@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-harness:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source harness publishes 65 skills: 54 governance skills and 11 process skills. The entries below are generated from canonical `SKILL.md` frontmatter; edit the source skill, then run `ki repo conform --skill ki-repo-harness` to republish this section.
+This source harness publishes 66 skills: 54 governance skills and 12 process skills. The entries below are generated from canonical `SKILL.md` frontmatter; edit the source skill, then run `ki repo conform --skill ki-repo-harness` to republish this section.
 
 ### Acquire
 
@@ -410,6 +410,16 @@ Create, audit or refresh a repository's living Archify diagrams: committed sourc
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit [dir] | conform [dir] | help | educate [dir] | refresh`
+- **Dependencies:** None
+- **Runtime:** Portable
+
+#### `ki-e2e`
+
+Add, write, and run browser tests for a website or web app a Capital owns with the e2e runner: exact steps, roles and names, polling, tightened screenshot comparisons, a check that each test bites, and captioned videos with a report page as ticket evidence. Use for browser or end-to-end testing; `ki-engineering` owns unit tests and the toolchain, and `ki-repo-website` the site's structure.
+
+- **Kind:** Process
+- **Applicability:** Invocation Only
+- **Arguments:** `evidence <site> | help | refresh | setup <site> | write <site> <behaviour>`
 - **Dependencies:** None
 - **Runtime:** Portable
 

@@ -42,7 +42,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     groups: [
       { title: 'Records', skills: ['ki-decision-records', 'ki-specs', 'ki-guides'] },
       { title: 'Writing and figures', skills: ['ki-authoring', 'ki-diagrams'] },
-      { title: 'Code', skills: ['ki-engineering'] }
+      { title: 'Code', skills: ['ki-engineering', 'ki-e2e'] }
     ]
   },
   {
