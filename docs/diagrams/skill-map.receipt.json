@@ -4,13 +4,13 @@
   "type": "architecture",
   "source": {
     "file": "skill-map.architecture.json",
-    "sha256": "811907c597562dc56c8a20184c7e1cc9c54cc36c123dae855b75ea9611259511",
-    "bytes": 32138
+    "sha256": "045518d5c9b28c1cb5c28b6334a471acd7f519c5082eef9300456cce086c89a6",
+    "bytes": 32499
   },
   "html": {
     "file": "skill-map.html",
-    "sha256": "7ed03f93c8e6022fc8c30404c8cd6d6ce1dbb5dd72de14d0f750e25ea52f6c02",
-    "bytes": 929987
+    "sha256": "819de2342c1f9c573b8bb2e4e1c5ecd4a14d16bef38d260a88cda1eb0e9d6edc",
+    "bytes": 931571
   },
   "renderer": {
     "name": "archify",

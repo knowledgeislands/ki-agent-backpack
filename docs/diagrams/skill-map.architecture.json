@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agentic-harness",
       "provider": "github",
-      "revision": "8a9f740965a43b84b8ac929416bf1aa61c91751e"
+      "revision": "8f24e8fbfb5aa09aefa899f03061d1fe9d62be85"
     },
     "legend": {
       "mode": "auto",
@@ -212,6 +212,25 @@
       ],
       "pos": [
         712,
+        344
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "ki-e2e",
+      "type": "frontend",
+      "label": "ki-e2e",
+      "sublabel": "records · command",
+      "sources": [
+        {
+          "path": "skills/governance/ki-e2e/SKILL.md"
+        }
+      ],
+      "pos": [
+        920,
         344
       ],
       "size": [
@@ -1324,7 +1343,8 @@
       "kind": "region",
       "label": "Records and code · Code",
       "wraps": [
-        "ki-engineering"
+        "ki-engineering",
+        "ki-e2e"
       ],
       "pad": 10
     },
@@ -1357,7 +1377,7 @@
     },
     {
       "kind": "region",
-      "label": "Governance · 13 skills",
+      "label": "Governance · 14 skills",
       "wraps": [
         "ki-authoring",
         "ki-diagrams",
@@ -1366,6 +1386,7 @@
         "ki-guides",
         "ki-specs",
         "ki-engineering",
+        "ki-e2e",
         "ki-work-package",
         "ki-delegation",
         "ki-trades",
@@ -1616,7 +1637,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "65 skills in 8 concerns and 10 functional areas: 2 always on, 19 automatic, 33 opt-in, 11 commands.",
+        "66 skills in 8 concerns and 10 functional areas: 2 always on, 19 automatic, 33 opt-in, 12 commands.",
         "Regenerate with ki repo conform --skill ki-repo-harness; ki-skills owns the kind and applicability fields it reads."
       ]
     }

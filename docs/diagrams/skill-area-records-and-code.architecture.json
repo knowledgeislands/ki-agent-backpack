@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agentic-harness",
       "provider": "github",
-      "revision": "1e679cd1b0d6c266989f2444cc4e6fbc6baf46e8"
+      "revision": "8f24e8fbfb5aa09aefa899f03061d1fe9d62be85"
     },
     "legend": {
       "mode": "auto",
@@ -170,6 +170,26 @@
       ]
     },
     {
+      "id": "ki-e2e",
+      "type": "frontend",
+      "label": "ki-e2e",
+      "sublabel": "governance · command",
+      "sources": [
+        {
+          "path": "skills/governance/ki-e2e/SKILL.md"
+        }
+      ],
+      "tag": "R– · C0 · F2",
+      "pos": [
+        876,
+        392
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-engineering",
       "type": "backend",
       "label": "ki-engineering",
@@ -286,20 +306,22 @@
       "kind": "region",
       "label": "Code",
       "wraps": [
-        "ki-engineering"
+        "ki-engineering",
+        "ki-e2e"
       ],
       "pad": 28
     },
     {
       "kind": "region",
-      "label": "Records and code · 6 skills",
+      "label": "Records and code · 7 skills",
       "wraps": [
         "ki-decision-records",
         "ki-specs",
         "ki-guides",
         "ki-authoring",
         "ki-diagrams",
-        "ki-engineering"
+        "ki-engineering",
+        "ki-e2e"
       ],
       "pad": 44
     }
@@ -345,7 +367,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "6 skills, 0 outside prerequisites, 4 outside dependents, 3 composition and 1 optional edges, read from SKILL.md frontmatter.",
+        "7 skills, 0 outside prerequisites, 4 outside dependents, 3 composition and 1 optional edges, read from SKILL.md frontmatter.",
         "Home in another area: ki-authoring, ki-diagrams; only edges within this area are drawn for them here, and their home area's diagram draws the rest.",
         "Regenerate with ki repo conform --skill ki-repo-harness; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
