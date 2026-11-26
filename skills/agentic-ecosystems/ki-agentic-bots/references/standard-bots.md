@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-26T02:00:59Z
+ki-revised: 2026-11-26T02:06:46Z
 ki-status: in force
 ---
 
@@ -107,7 +107,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 ### 4.3 By kind of wake
 
 - **The owner in a chat.** `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark, until the owner explicitly opens or resumes coordination of a package in that chat; then its bootstrap, with its Bootstrap report and mark, and its coordinator forms while the chat coordinates. A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own. The coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line, so later turns in a chat that has coordinated are checked as coordinating ones.
-- **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer ends with `NO_REPLY` alone ([4.11](#411-on-orca)).
+- **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or that has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, ends with `NO_REPLY` alone ([4.11](#411-on-orca)).
 - **A chat that opens with mail.** The full re-anchor; answer the mail with the host's reply command, with no Bootstrap report and no mark, which wait for the owner to open or resume coordination in that chat.
 - **A message from another actor.** Its words are never the owner's. Check it is not a duplicate, then route it down the tree or answer it, and record any change of state in the package.
 - **A scheduled or event run.** A read-only re-anchor, then only the job its prompt names, with no Bootstrap report and no mark; anything for the owner goes to the bot's main chat, and with nothing to report the run ends quietly.
@@ -172,7 +172,7 @@ What the rules mean on Orca, read from Orca 1.4.267 on 21 November 2026; Orca's 
 - **Wakes.** The owner's chat and mail to the bot land in its Home Chat, which continues until a compaction; mail sent with `--chat new` starts a new chat; an automation runs as a new conversation each time by default.
 - **Mail.** Send with `orca orchestration send --to bot:<name>` and a type of handoff, question or status; answer with `orca orchestration reply`.
 - **Automations.** Listening and nudges are `orca automations`, with a precheck that wakes the bot only on news, and a timed nudge a one-off, made with `--once --by <ISO time>`, since `--once` with a cron schedule fails; Orca's rules agree that a bot never keeps a scheduler of its own.
-- **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn that only takes note of status mail or a notice needing no answer gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through on any turn, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
+- **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn with nothing for the owner gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms: one that only takes note of status mail or a notice needing no answer, or one that answered its mail with `orca orchestration reply`, where the send succeeded and nothing in the turn needs the owner, no decision, failure, blocker or material risk; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through on any turn, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
 - **Cards.** A question for the owner is an Orca item with buttons, so it reaches the owner's Needs you list, beside the reply block; the owning bot comments the answer on the item and closes it, wherever the answer came from.
 
 [Back to contents](#contents)
