@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T05:07:52Z
+ki-revised: 2026-11-24T10:18:15Z
 ki-status: in force
 ---
 
@@ -24,6 +24,7 @@ ki-status: in force
   - [4.8 Messages](#48-messages)
   - [4.9 Writers](#49-writers)
   - [4.10 The tidy](#410-the-tidy)
+    - [4.10.1 WIP reset](#4101-wip-reset)
   - [4.11 Work identity and native sessions](#411-work-identity-and-native-sessions)
   - [4.12 Optional runtime reminder consumers](#412-optional-runtime-reminder-consumers)
   - [4.13 Update lifecycle](#413-update-lifecycle)
@@ -71,7 +72,7 @@ What a work package holds, where it lives, and how it is kept.
 
 | Term | Definition |
 | --- | --- |
-| **Work package** | The folder for one piece of work above a work item: its entry file and its change documents, with sub-packages of the same shape. **Standard:** this one, [4.3](#43-the-shape) |
+| **Work package** | The folder for one piece of work above a work item: its entry file and its change documents, each with at most one draft file, with sub-packages of the same shape. **Standard:** this one, [4.3](#43-the-shape) |
 | **Entry file** | A package's `_index.md`: purpose, repositories, the state for recovery, and links to its changes and sub-packages. **Standard:** this one, [4.4](#44-the-entry-file) |
 | **State** | Where the work lies now: the state fields, at most five Now lines, Held and the live seats under `ki-workers`, with no history. **Standard:** this one, [4.5](#45-the-state) |
 | **Sub-package** | One strand of a package's work, with the same shape as a package. **Standard:** this one, [4.7](#47-sub-packages) |
@@ -111,9 +112,9 @@ A work package lives in the Cairn store, at `work/<territory>/<work id>/`, one p
 
 A package names the repositories it mainly works in under `repositories:` in its entry file, and it may still change others. Records remain in the repositories that own their plans, priority and acceptance; a record's `project` resolves through the Capital's registry without execution authority. A record without `project` goes first to its regular or ad hoc owner, then to State of play only when unresolved.
 
-Roadmap records stay with their code and hold work ready to build, under `ki-work-roadmap`'s [Records and work packages](../../ki-work-roadmap/references/standard-repository-roadmaps.md#49-records-and-work-packages). A package names the records it works in its entry file's `ki-records`, by full record id, so the Wayfinder can follow them, and never copies their state; a change document's steps become records in the repositories they touch. A package manages and runs what is left: residual fallout and the changes themselves. Once the packages are worked through, most work runs from roadmap items directly in the repositories, which keeps roadmaps simple, as the Cairn summit's [change 42](https://github.com/krisb/ki-cairn-store/blob/4af7d31/work/cairn/cairn.summit/42-roadmap-2.change.md#62-roadmap-items-work-packages-and-change-documents) sets out.
+<a id="three-places"></a>**Three places, each with one job,** as the owner set on 24 November 2026. A repository's roadmap holds high-level, long-lived items, under `ki-work-roadmap`'s [Records and work packages](../../ki-work-roadmap/references/standard-repository-roadmaps.md#49-records-and-work-packages): an understanding of what may be needed, which can sit there a long time. A work package holds work in hand: an item is pulled into a package when it is taken up, and only then worked, as change documents with an outline, steps and open questions; a record carrying that detail itself is possible but not the norm. An Orca item, or any host's equivalent, is only a pointer, under [change documents](#46-change-documents). A package names the records it works in its entry file's `ki-records`, by full record id, so the Wayfinder can follow them, and never copies their state.
 
-An old package's open work comes into the store's owning package, the territory's summit or a node, as its outstanding items, in one shape the Wayfinder reviews, and becomes a roadmap record only once it is ready to build, never as a record first, as the [same change](https://github.com/krisb/ki-cairn-store/blob/4af7d31/work/cairn/cairn.summit/42-roadmap-2.change.md#63-roadmaps-for-the-migrated-packages) sets out.
+Work no longer in hand goes back to the roadmaps of the repositories it belongs to as high-level items, Git keeping the detail; a parked package's work goes under [parking](#parking).
 
 `cairn.summit`, `ki-level: root`, is the estate package and the guardian's seat, not a territory's. It stands apart from the territories' trees rather than over them, a special case rather than the parent of the territories' summits: it carries no `ki-parent`, no territory's summit names it as one, and the `cairn.*` packages name it as theirs. Each territory's top is its summit, `<territory>.summit`, its State of play, which carries no `ki-parent` and roots its territory's tree, because each territory needs an independence of its own; the summit replaces the main State of play, `<territory>.sop.main`. Every other package, a Project, regular work, ad hoc work or a secondary State of play, is a node beneath the summit: its id is `<territory>.<slug>`, with a further dot segment for a node beneath a node, as `ki.cairn` beneath `ki.summit` and `personal.rig.sol` beneath `personal.rig.summit`, and its level `regular`, or `project` where it carries one Project, the id naming no kind. Each names as `ki-parent` the node of its own territory whose authority it sits under, its summit or a node beneath it; a sub-package names its parent package instead. Any node can split its authority by adding nodes beneath it, and nodes fold back up when they are no longer needed, so a Project sits where the authority it needs is. The tree is the register: a node covers everything beneath it, read from the `ki-parent` links, and work with no package yet belongs on the roadmap, not in any package. Check that each parent resolves, stays within its territory and closes no cycle.
 
@@ -131,18 +132,20 @@ An old package's open work comes into the store's owning package, the territory'
 
 ### 4.3 The shape
 
-A package is its entry file and its change documents. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
+A package is its entry file and its change documents, each with at most one draft file beside it. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
 
 ```text
 <package>/
   _index.md              entry: purpose, repositories, state for recovery, links to its changes and sub-packages
   NN-<slug>.change.md    the work: its agreed outline and Steps, open points in its Open section
+  NN-<slug>.<word>.md    optional: the draft of that change's result, deleted with it
   <sub-package>/         a strand of work, the same shape again
     _index.md
     NN-<slug>.change.md
 ```
 
 - **The package's `_index.md` is enough to recover.** It holds the state, what is in hand, what waits and who is working, and links to every change and sub-package, so an agent pointed at it knows where things stand.
+- **A change document may have one draft file beside it,** holding only the draft of its result, under [4.6](#draft-file).
 - **There are no other package files:** no `state.md`, `decisions.md`, `discussions.md` or `messages.md`, and no focus folders, run reports, briefs, findings or feedback files. The words focus and theme are not used for sub-packages: theme belongs to roadmaps, and focus suggests what is looked at first.
 - **No empty folders.**
 - **Temporary output** belongs in the run's temporary directory, `$TMPDIR/ki-agents/<run>/<name>/`, outside every repository, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet); scripts, screenshots, `scratch/` folders and the output of tools never enter a package.
@@ -285,7 +288,7 @@ ki-raised:
 
 History stays out: the recap since the mark reads the package's Git log, so nothing needs a dated log in Now or Held. Evidence, such as commit identifiers, test counts and artefact hashes, lives in the run report and the commit; the state may link one, not copy it.
 
-**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its hold with `release` and `ki-since`, are independent, each recorded in its own place, though often aligned. A return time on the roster and one in a hold's `release` can drift apart.
+**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its hold with `release` and `ki-since`, are independent, each recorded in its own place, though often aligned. A return time on the roster and one in a hold's `release` can drift apart. A stand-down parks nothing; where the owner parks the package too, [parking](#parking) applies.
 
 - **While an actor is paused,** a request for it goes into its package, a change as a change document and a short request as a message, never to the actor.
 - **What cannot wait:** the guardian tells the owner about anything that cannot wait for the return, because of a deadline or because the pilot group is blocked, and the owner brings the actor back early or moves the item to a working seat.
@@ -302,7 +305,9 @@ Standing an actor down and bringing it back are `ki-coordination`'s [holds](../.
 - **They are named by name, not number.** The number is only a change document's priority; its name is the slug after the number, in sentence case. Wherever one is mentioned, in a file or a reply, it is called by that name, with its number in brackets after it if at all, as "Case website (70)", never "change 70" or "70" alone, and a link to it takes the same text, as `[Case website (70)](70-case-website.change.md)`. Replies follow `ki-coordination`'s [Links and wording](../../ki-coordination/references/standard-reporting.md#43-links-and-wording).
 - **Decisions are applied to the change document they belong to.** When the owner decides, the decision is applied to the change document's outline or Steps and its question removed from the Open section, and then the work acts on it. The output, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. No change document or `_index.md` keeps a decision log, a `Decided` section or the owner's words; Git history is the only trace. Review and graduation are `ki-work design`'s.
 - **A change document that runs past about 1,500 words or holds a `Decided` section is due a tidy,** which applies its decided points to the outline or Steps, removes them, and deletes the document once its work has landed.
+- <a id="draft-file"></a>**A change document may have one draft file beside it,** `NN-<slug>.<word>.md`: its number and slug are the change document's own, and its word is one lower-case word naming what it drafts, never `change` nor a word naming a file kind the closed list bars, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, as `20-site-layout.layout.md` beside `20-site-layout.change.md`. It holds only the draft of the change's result, the text that will land in the output's own home, and nothing the change document carries: no outline, Steps, open points or decisions. It is a file, not the `draft` status a change document carries while its outline is agreed. It is not a change document, so the length and `Decided` check does not read it and the Changes section need not link it. It is deleted with its change document, and a draft with no change document beside it, or a second draft of one change document, falls outside the closed list.
 - **Open points live in a change document's Open section,** in full, and nothing already answered stays there. An answered question leaves Open in the same turn its answer is applied to the outline or Steps; an `_Answered <letter>_` marker left on it meanwhile is temporary and goes at the next tidy, and Questions read None by `agreed`. A question overtaken before it is answered is struck through as withdrawn, under `ki-authoring`'s [change format](../../../keystone/ki-authoring/references/standard-formats-change.md).
+- **An Orca item is only a pointer.** An Orca item, or any host's equivalent, is a doorbell: it says something needs the owner and links to one question or step in a change document. It holds no question, answer or work of its own, and it closes once answered, the answer applied in the change document.
 
 [Back to contents](#contents)
 
@@ -336,8 +341,8 @@ Every writer is named, and every other party only reads. This standing contract 
 
 | Writer | Writes | Never |
 | --- | --- | --- |
-| The package's keyholder† | `_index.md`, its change documents and sub-packages, and tidy deletions | Another package |
-| A background run, design runs and `ki-work design` included | A change document in the package its brief names | Any other kind, its report included |
+| The package's keyholder† | `_index.md`, its change documents with their draft files, and sub-packages, and tidy deletions | Another package |
+| A background run, design runs and `ki-work design` included | A change document in the package its brief names, and that change document's draft file | Any other kind, its report included |
 
 † The keyholder is the actor seated at the package, as its `ki-workers` name it. A package with no seat, or only a vacant one, is held by its parent node's keyholder, a summit's by the guardian since it has no parent, under the rule that [work cascades down](#cascade-down), who writes in it as its keyholder until a seat is taken. Every other party writes nothing in a package: it asks the keyholder in a meeting or a conversation.
 
@@ -371,10 +376,24 @@ The pass each package receives to reach the shape, and to keep it:
 Each tidy ends with a check against the work-package rubric and a short report: what changed, what was deleted and why, and what needs the owner.
 
 - **When:** `ki-coordination` says when a coordinator tidies; regular and ad hoc work tidies at its own next update.
-- **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
+- **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. A draft file goes in the same commit as its change document. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
 - **Who:** each piece of work tidies only its own package. Territory work never tidies another package; it names each package the rubric flags in a message to that work, and the owning work tidies at its next send. The one exception is a finished work's package, which no coordinator reads once the work is Finished: territory work closes it itself under Close-out.
 - **Before a hold:** work going On hold, for either reason and whoever sets it, first tidies its package, so that it holds nothing already dealt with: each change document goes once it has landed. A hold expecting more is no exception: it still carries nothing already dealt with.
-- **Close-out:** finished work's package is deleted at the mark that closes it, in one commit, once its decisions' results have landed and its change documents are resolved, under [4.15](#415-removal-lifecycle). Where the package outlives the finishing thread, territory work closes it at an owner-authorised mark of its own whose report names the package, so that the package is deleted rather than flagged. This is administrative close-out only: it reopens nothing, accepts nothing and settles nothing on the owner's behalf. It first checks that the state is `finished`, every decision's result has landed and other durable information has reached its owners, no change document is left open, and no run of the work is running or queued. If all hold, it deletes the package in one commit by explicit path, `docs(work): <id> close-out`. If any check fails, it deletes nothing and puts one open point to the owner in a change document of its own.
+- <a id="parking"></a>**Parking:** when the owner parks part of the work tree, one package or a branch of packages, with a paused hold, its remaining work goes back onto the roadmaps of the repositories it belongs to, as high-level items under `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), never as detailed steps, Git keeping the detail, and each parked open question becomes an open question on its record. The package then closes under Close-out, or is pruned to a pointer: its `_index.md` alone, `on-hold`, naming those records in `ki-records`, with nothing live in Now or Held. A parked package holds nothing live. A Snoozing or idle hold parks nothing, since its work is still in hand.
+- **Close-out:** finished work's package is deleted at the mark that closes it, in one commit, once its decisions' results have landed and its change documents are resolved, their draft files with them, under [4.15](#415-removal-lifecycle). Where the package outlives the finishing thread, territory work closes it at an owner-authorised mark of its own whose report names the package, so that the package is deleted rather than flagged. This is administrative close-out only: it reopens nothing, accepts nothing and settles nothing on the owner's behalf. It first checks that the state is `finished`, every decision's result has landed and other durable information has reached its owners, no change document is left open, and no run of the work is running or queued. If all hold, it deletes the package in one commit by explicit path, `docs(work): <id> close-out`. If any check fails, it deletes nothing and puts one open point to the owner in a change document of its own. A parked package closes by the same checks, save that its state is `on-hold` and its remaining work and open questions are on their records under [parking](#parking).
+
+[Back to contents](#contents)
+
+#### 4.10.1 WIP reset
+
+The WIP reset, set by the owner on 24 November 2026, is the repeatable procedure that brings an over-full package back to the work in hand, under the [three places](#three-places). The package's owner runs it, in this order:
+
+1. **Gather.** Take everything in the package, steps and open questions alike, and read it beside the roadmap records of the repositories the package names.
+2. **Map first.** Before anything leaves the package, commit a map in it, as a change document of its own: one line per step and question, giving the record it went to, or "dropped". Git keeps the detail.
+3. **Merge and write back.** Merge the two and write the result back onto the roadmaps as high-level records, each at its right horizon, `now`, `next` or `triage`, through `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), with each open question carried on the record it belongs to.
+4. **Keep only the work in hand.** The package keeps only the work actually in hand, as minimal change documents; the map is deleted at the next tidy once every record it names stands. From then on, work is only ever pulled forward from a roadmap into the package.
+
+**Trigger:** the package's owner, or the weekly work-tree check, runs the reset on a package once its in-hand load passes a limit, the numbers being set by WIP-LIMIT.
 
 [Back to contents](#contents)
 
@@ -440,7 +459,7 @@ No retired copy is kept. Git is the recovery mechanism, so `_RETIRED`, archive, 
 
 ### 4.16 Prohibited payloads and claims
 
-A package contains its definition, its current state and its change documents, not a transcript. It has no vendor-session field, conversation URL, runtime identifier or chat log. A session's host seat, where it runs or will resume, stays out of packages, holds and reports. A host or category required by the work may appear on a message, brief, record or package label. Names resolve through the territory's machine inventory, with concrete hosts distinguished from categories; bootstrap and re-anchoring map the local machine to that inventory rather than trusting a raw hostname. Unknown, renamed or ambiguous names block device-dependent execution until resolved. Prose must not claim that a future agent can access or reopen the session that last held the work.
+A package contains its definition, its current state and its change documents with their draft files, not a transcript. It has no vendor-session field, conversation URL, runtime identifier or chat log. A session's host seat, where it runs or will resume, stays out of packages, holds and reports. A host or category required by the work may appear on a message, brief, record or package label. Names resolve through the territory's machine inventory, with concrete hosts distinguished from categories; bootstrap and re-anchoring map the local machine to that inventory rather than trusting a raw hostname. Unknown, renamed or ambiguous names block device-dependent execution until resolved. Prose must not claim that a future agent can access or reopen the session that last held the work.
 
 It is also not a completion signal, roadmap, decision record, knowledge store, or session recap. Project notes and theme pages ([the Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md)) are the durable home of standing outcome and status, and the entry file names its Project while the Project note does not link down. `ki-work recap` owns the user-facing judgment-led recap; the relevant governance skill owns each durable artifact. An optional runtime reminder consumer may use only an already-selected valid record under [its explicit contract](#412-optional-runtime-reminder-consumers). It does not grant write authority, choose work, invoke recap, read session material, or turn a portable procedure into a native host operation.
 

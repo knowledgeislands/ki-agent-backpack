@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-11-24T11:26:59Z
 ki-status: in force
 ---
 
@@ -84,7 +84,8 @@ On hold is the Work Process note's state, with its two reasons: paused, and more
 - **Tidy first:** before any hold, paused, Snoozing or idle, the package keeps nothing already dealt with, under the `ki-work-package` [tidy before a hold](../../ki-work-package/references/standard-work-package.md#410-the-tidy). The rubric fails a held package that still does.
 - **Parking:**
   - strike the mark under [The mark](standard-mark.md#41-the-mark), delete each change document whose work has landed under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle) and prune the package;
-  - park every open query where it stands in its change document's Open section, marking it parked, with its tag, one line of context and its recommended option;
+  - for a paused hold, which parks that part of the work tree, one package or a branch of packages: put its remaining work back onto the roadmaps of the repositories it belongs to as high-level items, never as detailed steps, Git keeping the detail; make each open query an open question on its record, with its tag, one line of context and its recommended option; then close the package, or prune it to a pointer holding nothing live, under `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking);
+  - while Snoozing, whose work is still in hand, park every open query where it stands in its change document's Open section, marking it parked, with its tag, one line of context and its recommended option;
   - carry every held item, parked item and waiting-on item into its home in the package, with its release condition where it has one, so nothing outstanding is left only in the session;
   - write `_index.md`'s Now and Held for when the work is back in use;
   - copy into the package anything its agent host or an open run packet keeps that is needed to resume, in `_index.md` or the change document it belongs to;
@@ -92,7 +93,7 @@ On hold is the Work Process note's state, with its two reasons: paused, and more
   - commit with the subject `docs(work): <id> hold, paused` or `docs(work): <id> hold, snoozing`, and push. Make no baseline or empty commit.
 - **Report:** the Stop, trigger T3 in the [coordinator reply format](standard-report-forms.md#412-triggers), is the send that announces the hold, and nothing else is said.
   - Form line `**Stop at <local time> · mark <local time>**`, under the [report heading](standard-report-forms.md#42-banner-detail); the state shows only in the banner heading.
-  - Sections `## Done`, one line per repository; `## In Progress`, holding Left over, another session's uncommitted file, or `Nothing`; and `## Queries`, holding the tags parked in the change documents, one line each, with no **Context**, **Query**, **Options** or reply block.
+  - Sections `## Done`, one line per repository; `## In Progress`, holding Left over, another session's uncommitted file, or `Nothing`; and `## Queries`, holding the parked tags, on their records or, while Snoozing, in the change documents, one line each, with no **Context**, **Query**, **Options** or reply block.
   - The On hold or Snoozing banner, listing nothing waiting under [Banner](standard-coordination.md#46-banner): counts `⏸️ drained · 🅿️ <n> queries parked`, or `💤 waiting for a message · 🅿️ <n> queries parked`; items only `🅿️` parked and the release under the hold's own glyph, `⏸️` or `💤`.
   - The thread line is the last line; no send or resume prompt follows. Nothing about pushes appears beyond a failure.
 
@@ -115,8 +116,8 @@ On hold is the Work Process note's state, with its two reasons: paused, and more
   - The banner is Snoozing's, with the heading `### 💤 Snoozing (on hold) · idle · at <time>`. It listens only while `ki-listening_enabled` is true.
   - A line arriving on a listening idle coordinator is received at once, moving the work straight to With worker, not Handoff to worker, because the worker is already there.
   - The owner's `pause`, `done for now` or `snooze` turns an idle hold into the owner's form, `hold.set_by: owner`. A hold with no `set_by` was set by the owner.
-- **Paused work and urgent work:** a paused hold stays closed to whatever arrives. Work sent to it waits in its package. The node above, acting for the held work under [acting for idle work](standard-territory.md#411-territory-work), puts anything that will not wait to the owner as a `resume` query in the Open section of its own change document for that work; the package stays paused until the owner answers. A sender with genuinely urgent work sends it to the owner under [Urgent work](standard-messages.md#messages-between-work), not into the paused package.
-- **Release:** `resume`, the release condition being met, or, while Snoozing, a new line or new work, moves the work to Handoff to worker. The coordinator re-reads the package, takes the parked queries in the change documents' Open sections back up as open and starts from `_index.md`'s Now. `finish` moves the work to Finished. A paused hold older than 31 days is flagged in the views.
+- **Paused work and urgent work:** a paused hold stays closed to whatever arrives. Work sent to it waits on its roadmap as a high-level item, since a parked package holds nothing live. The node above, acting for the held work under [acting for idle work](standard-territory.md#411-territory-work), puts anything that will not wait to the owner as a `resume` query in the Open section of its own change document for that work; the package stays paused until the owner answers. A sender with genuinely urgent work sends it to the owner under [Urgent work](standard-messages.md#messages-between-work), not into the paused package.
+- **Release:** `resume`, the release condition being met, or, while Snoozing, a new line or new work, moves the work to Handoff to worker. The coordinator re-reads the package, takes the parked queries back up as open, pulling parked work's records back into the package as change documents, and starts from `_index.md`'s Now. `finish` moves the work to Finished. A paused hold older than 31 days is flagged in the views.
   - A stood-down seat comes back only on the owner's word. When a timed return falls due, the guardian nudges the owner about every hour until the owner restarts the seat or gives a new return time. A seat is never restarted automatically: a due return is a reminder, not a release.
 
 [Back to contents](#contents)
@@ -129,6 +130,6 @@ A hold rests a package; a stand-down rests the actor seated at it. The two are i
 - **The roster mark** is `ki-presence: stood-down`, with `ki-presence_until` and `ki-presence_said` for a timed return, as the Cairn store's roster holds under STANDDOWN-FIELD a. An indefinite stand-down means no fixed return; it says nothing about how much the work matters.
 - **The guardian is never stood down:** the root's coordinator stays the owner's main conduit. When a stood-down seat's package has a deadline coming up, the guardian tells the owner, who decides whether the seat comes back.
 - **Focus mode:** a pilot group keeps working, today Cairn, Personal and Knowledge Islands, and changes are tried there before they spread; every other seat takes a break. The group is not fixed.
-- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a field of its own, `ki-attention: background-only`, since `ki-presence` stays for stood-down alone. A timed instruction adds `ki-attention_until`, an ISO instant with its zone, and `ki-attention_said`, the owner's own words. The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster.
+- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a field of its own, `ki-attention: background-only`, since `ki-presence` stays for stood-down alone. A timed instruction adds `ki-attention_until`, an ISO instant with its zone, and `ki-attention_said`, what the owner asked for in plain words, not the owner's own words. The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster.
 
 [Back to contents](#contents)

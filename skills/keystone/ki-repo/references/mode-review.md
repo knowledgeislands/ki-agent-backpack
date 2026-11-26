@@ -58,7 +58,7 @@ Scope: <full review or named checklist sections>
 Out of scope: <explicit exclusions>
 Readers: <intended audience>
 Time horizon: <current state, release, or longer-term direction>
-Depth and budget: <broad scan, standard review, or deep assessment; any practical limit>
+Depth and budget: <round, broad scan, standard review, or deep assessment; any practical limit>
 Comparison baseline: <declared stable state, previous assessment, release, or none>
 Focus questions: <repository-specific tensions or uncertainties the review must investigate>
 Required conclusions: <decisions or suitability judgements the assessment must reach>
@@ -70,6 +70,20 @@ Verification and measurements: <exact commands or permission to discover them>
 Assessment destination: <conversation or durable path>
 Retain review evidence: <yes or no>
 ```
+
+### The round
+
+A round is the named depth for an overnight pass over a repository. It answers the items a round must answer and no others:
+
+- governance, the Repository governance items on declared skills and configuration;
+- the roadmap, the items on its adapter, its clear-down, its diagnostics and its held records;
+- the working area, the items on the `+/` inbox and any leftover `+/_WORK/`;
+- pull requests, the items reconciling each open pull request and stating whether live coverage was checked;
+- orientation, the items on root `AGENTS.md`, `CLAUDE.md` and the README;
+- documentation, the Documentation and knowledge lens;
+- the build and check gate, the Automated verification lens.
+
+Its invocation records `round` as its depth and names every other lens as out of scope. The full review stays on demand: a round never stands in for one, and a question that needs another lens goes to the owner as a full review to commission.
 
 ## Reusable assessment prompt
 
@@ -370,7 +384,7 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 - [ ] Derived-data freshness is observable through the last successful refresh and any outstanding or failed refresh work.
 - [ ] Website servers use a deterministic port outside tests so start and stop operations can target them reliably.
 - [ ] Nothing depends on a path outside the repository without declaring it.
-- [ ] Build and script steps invoke an executable directly, or by resolving the owning package manifest, rather than through a package-manager runner such as `npx` or `bunx`.
+- [ ] Build and script steps invoke an executable directly, by resolving the owning package manifest, or through a package-manager runner such as `bunx` only for a dependency the repository declares and locks, as `ki-repo-website-cloudflare`'s `bunx wrangler` scripts do; never through a runner that fetches an undeclared package.
 - [ ] Where a build host installs with a different package manager from local development, nothing in the build depends on that difference.
 - [ ] In a scheduled or unattended pipeline, unconditional work runs, and is committed, before any step that can fail — so one step's failure does not silently suppress an independent record.
 - [ ] Any committer that cannot reword and retry its own message satisfies the repository's commit-message rules mechanically, rather than by a message that happens to pass.
@@ -378,7 +392,6 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 ### Language and presentation
 
 - [ ] British English throughout.
-- [ ] ASCII hyphens only, with no em dashes or en dashes.
 - [ ] One paragraph per line, with no mid-sentence breaks.
 - [ ] Table rows stay within the print width, with long content moved to footnotes.
 - [ ] Prose is direct, with no corporate filler.
