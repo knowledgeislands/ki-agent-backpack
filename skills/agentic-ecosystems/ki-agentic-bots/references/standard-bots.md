@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:22:52Z
+ki-revised: 2026-11-26T02:00:59Z
 ki-status: in force
 ---
 
@@ -95,7 +95,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 1. Read the clock.
 2. Fetch and fast-forward the store; if it cannot fast-forward, stop and say so.
 3. Read the store's instruction file.
-4. Load `ki-coordination`, and the coordinating output style where the store sets one; the style governs only a chat that coordinates a package ([4.3](#43-by-kind-of-wake)).
+4. Load `ki-coordination`, and the coordinating output style where the bot's seat coordinates a package: the keyholder of a summit package, whose home selects the style. Every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in a summit, selects none and uses `ki-coordination`'s conversational reply forms. Even where it is loaded, the style governs only a chat that coordinates a package ([4.3](#43-by-kind-of-wake)).
 5. Resolve the opener in its soul to its package, and read the package's `_index.md`, the change documents in hand and every change document's Open section.
 6. Read the meetings it sits in, and its own roster entry.
 7. Check its own chats, scheduled runs and their recent history on the host.
@@ -167,12 +167,12 @@ Each store that runs bots keeps one bootstrap file, tracked at its root, as its 
 
 What the rules mean on Orca, read from Orca 1.4.267 on 21 November 2026; Orca's bots are in beta and change from release to release.
 
-- **Home and files.** A bot lives in its own folder under `~/.orca/bots/`, which is not a Git repository. Orca owns `AGENTS.md`, `CLAUDE.md` and `bot.json` there and rewrites edits to them; `SOUL.md`'s first paragraph is the bot's description. Orca reads `SOUL.md` and the start of `MEMORY.md` once, at a chat's start, so a change to either shows only in a new chat; `MEMORY.md` is one fact per line, and a line is removed only through Orca's own forget command.
+- **Home and files.** A bot lives in its own folder under `~/.orca/bots/`, which is not a Git repository. Orca owns `AGENTS.md`, `CLAUDE.md` and `bot.json` there and rewrites edits to them, but leaves the home's project settings, `.claude/settings.json`, alone, so a coordinating seat's home selects the output style there and the user environment keeps that selection to the seats of [4.2](#42-the-bootstrap-on-every-wake); `SOUL.md`'s first paragraph is the bot's description. Orca reads `SOUL.md` and the start of `MEMORY.md` once, at a chat's start, so a change to either shows only in a new chat; `MEMORY.md` is one fact per line, and a line is removed only through Orca's own forget command.
 - **The override.** Orca's rules tell a bot to hand code work to a worker unless `SOUL.md` says otherwise, so the override of [4.4](#44-background-work) is written in the bot's Orca `SOUL.md`.
 - **Wakes.** The owner's chat and mail to the bot land in its Home Chat, which continues until a compaction; mail sent with `--chat new` starts a new chat; an automation runs as a new conversation each time by default.
 - **Mail.** Send with `orca orchestration send --to bot:<name>` and a type of handoff, question or status; answer with `orca orchestration reply`.
 - **Automations.** Listening and nudges are `orca automations`, with a precheck that wakes the bot only on news, and a timed nudge a one-off, made with `--once --by <ISO time>`, since `--once` with a cron schedule fails; Orca's rules agree that a bot never keeps a scheduler of its own.
-- **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn that only takes note of status mail or a notice needing no answer gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through where every prompt of the turn is status mail or a task notification, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
+- **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn that only takes note of status mail or a notice needing no answer gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through on any turn, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
 - **Cards.** A question for the owner is an Orca item with buttons, so it reaches the owner's Needs you list, beside the reply block; the owning bot comments the answer on the item and closes it, wherever the answer came from.
 
 [Back to contents](#contents)

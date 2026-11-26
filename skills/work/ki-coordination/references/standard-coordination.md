@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:25:30Z
+ki-revised: 2026-11-26T02:00:59Z
 ki-status: in force
 ---
 
@@ -144,7 +144,7 @@ Three layers support the rules:
 
 Every opener or brief that starts a session, coordinating or not, carries the same discipline in short: delegate to the agent host's own subagents, stay responsive while they run, and check what they return before posting it, under [Opening work](standard-opening.md#43-opening-work).
 
-The backpack's `ki-coordinator` output style keeps the full rules and the owner-report contract; a declaring repository selects it with `outputStyle` in tracked `.claude/settings.json`. The coordinator re-bootstraps on request, after compaction and after a model switch.
+The backpack's `ki-coordinator` output style keeps the full rules and the owner-report contract; a declaring repository selects it with `outputStyle` in tracked `.claude/settings.json`, and a bot's home selects it only where its seat coordinates a package, under `ki-agentic-bots`. The coordinator re-bootstraps on request, after compaction and after a model switch.
 
 [Back to contents](#contents)
 
@@ -416,7 +416,7 @@ Edit the text here, never in a rendered file. A hook source holds no single quot
 - **Checks** every Summary, Status, Bootstrap and Stop, every reply that opens a banner, and every other reply in a coordinating session, one in a checkout declaring `[skills.ki-coordination]` that has already closed a reply with its thread line in either form, whatever the owner's last message, a wake's Update and a plain Answer included. A conversational session, which has closed no reply with a thread line, is never held to the banner. It cannot tell every trigger a reply met; the banner's depth stays the coordinator's judgement.
 - **Checks the reply block in every session,** coordinating or not: a reply holding a fenced `text` block with `<TAG> <letter>` lines is asking for a decision, and is held back unless the block opens with its `1 ·` group heading, every such line carries `(high)`, `(medium)` or `(low)` after the recommended option's letter, never a `?` in its place, and a `: <gloss>` after that, and each tag appears on one line only, its recommended option's, never offering alternatives, under the owner report's **Reply block**. A reply with no such block is never touched by it, and the banner checks stay coordinating only.
 - **Checks the reply id in every session:** a first line `**Reply HH:MM**` more than about 5 minutes from the clock's UTC time warns and is never held back, the gap read round the clock face so a reply across UTC midnight reads true and a reply slow to write is allowed for.
-- **Lets a turn end quietly:** a last line `NO_REPLY`, which Orca takes as nothing to report, is set aside and the rest checked as usual, so it may follow a well-formed footer, though Orca's chat still shows that footer. A reply that is `NO_REPLY` alone, whitespace aside, shows nothing, and is the one reply of a turn that only takes note of status mail or a notice needing no answer, under [Reply forms](standard-reporting.md#41-reply-forms). It passes where every prompt of the turn, the one that opened it and any delivered while it ran, is an Orca message holding status mail and no mail of another kind, or a task notification, a compaction's summary counting as no prompt; on any other turn it is held to the banner like any reply. Any other text, the marker dressed or worded round included, is read as the reply.
+- **Lets a turn end quietly:** a last line `NO_REPLY`, which Orca takes as nothing to report, is set aside and the rest checked as usual, so it may follow a well-formed footer, though Orca's chat still shows that footer. A reply that is `NO_REPLY` alone, whitespace aside, shows nothing, and is the one reply of a turn that only takes note of status mail or a notice needing no answer, under [Reply forms](standard-reporting.md#41-reply-forms). It passes on any turn in every session, with no other check: whether the turn needed a reply stays the session's judgement under that rule, never the hook's. Any other text, the marker dressed or worded round included, is read as the reply.
 - The [hooks README](../../../../hooks/README.md) gives its decision rules and the payload's registrations.
 
 <!-- ki-coordination:source hook-line -->

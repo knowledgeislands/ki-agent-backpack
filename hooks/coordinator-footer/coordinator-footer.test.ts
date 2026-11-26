@@ -82,10 +82,6 @@ const shortBanner = [heading, counts, items, listening, thread].join('\n\n')
 interface Turn {
   readonly owner?: string | readonly unknown[]
   readonly meta?: boolean
-  // A compaction's summary, which Claude Code records as a user line.
-  readonly summary?: boolean
-  // Prompts Claude Code delivered while the turn ran, recorded as queued-command attachments.
-  readonly queued?: readonly string[]
   readonly reply?: string
 }
 
@@ -95,16 +91,7 @@ const transcript = (turns: readonly Turn[]): string => {
   const lines: string[] = []
   for (const turn of turns) {
     if (turn.owner !== undefined)
-      lines.push(
-        JSON.stringify({
-          type: 'user',
-          ...(turn.meta ? { isMeta: true } : {}),
-          ...(turn.summary ? { isCompactSummary: true } : {}),
-          message: { role: 'user', content: turn.owner }
-        })
-      )
-    for (const prompt of turn.queued ?? [])
-      lines.push(JSON.stringify({ type: 'attachment', attachment: { type: 'queued_command', prompt: [{ type: 'text', text: prompt }], commandMode: 'prompt' } }))
+      lines.push(JSON.stringify({ type: 'user', ...(turn.meta ? { isMeta: true } : {}), message: { role: 'user', content: turn.owner } }))
     if (turn.reply !== undefined) {
       lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: {} }] } }))
       lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'mark' }] } }))
@@ -823,7 +810,7 @@ test('a banner item with an agreed glyph and brackets warns; a provisional glyph
   )
 })
 
-// The hook lets a bot end a status-only turn silently. Orca tells nobody of a reply whose last line is NO_REPLY,
+// The hook lets any turn end silently. Orca tells nobody of a reply whose last line is NO_REPLY,
 // though its chat still shows any text before it.
 const orcaMail = (kind: string, from = 'ORCA_SESSION_ID:ABC (orca_session_id:abc)'): string =>
   [
@@ -847,81 +834,39 @@ test('a last NO_REPLY line after a well-formed footer passes, and the rest is ch
   expect(run(stop(`${rebootstrap(shortBanner)}\n\nNO_REPLY`, plain), {}, '/bin/bash')).toEqual(silent)
 })
 
-test('a reply of NO_REPLY alone passes on a status turn, and is held back on any other in a coordinating session', () => {
-  const quiet = (owner: Turn['owner']): Outcome => run(stop('NO_REPLY', coordinated(owner)))
-  expect(quiet(orcaMail('status'))).toEqual(silent)
-  expect(quiet([{ type: 'text', text: `[Orca: a preamble]\n\n${orcaMail('status')}` }])).toEqual(silent)
-  expect(quiet('<task-notification>\n<task-id>b1</task-id>\n</task-notification>')).toEqual(silent)
-  expect(run(stop('\nNO_REPLY\n', coordinated(orcaMail('status'))), {}, '/bin/bash')).toEqual(silent)
-  for (const owner of ['how is the run doing?', orcaMail('question'), orcaMail('handoff'), 'Subject: (status) ────']) {
-    const outcome = quiet(owner)
-    expect(outcome.reason).toContain("the banner's ### state heading")
-    expect(outcome.reason).toContain('A reply of NO_REPLY alone ends a turn quietly only where every prompt of the turn is Orca status mail or a task notification')
+test('a reply of NO_REPLY alone passes on any turn, in every session', () => {
+  const image = [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AA==' } }]
+  const owners: readonly Turn['owner'][] = [
+    orcaMail('status'),
+    orcaMail('handoff'),
+    orcaMail('question'),
+    `${orcaMail('status')}\n\n${orcaMail('handoff')}`,
+    '<task-notification>\n<task-id>b1</task-id>\n</task-notification>',
+    'how is the run doing?',
+    image
+  ]
+  for (const owner of owners) {
+    expect(run(stop('NO_REPLY', coordinated(owner)))).toEqual(silent)
+    expect(run(stop('NO_REPLY', coordinated(owner)), {}, '/bin/bash')).toEqual(silent)
   }
-  // A conversational session stays quiet whatever the turn.
+  // A conversational session, a reply read from the transcript alone and a second stop pass it too.
   expect(run(stop('NO_REPLY', transcript([{ owner: 'and now?' }])))).toEqual(silent)
+  expect(run(stop(undefined, transcript([{ owner: 'Open ki.prj.demo', reply: rebootstrap(shortBanner) }, { owner: orcaMail('handoff'), reply: 'NO_REPLY' }])))).toEqual(silent)
+  expect(run(stop('NO_REPLY', coordinated('and now?'), coordinating, { stop_hook_active: true }))).toEqual(silent)
+  // It carries no reply id, so a clock far from any id raises no warning.
+  expect(run(stop('NO_REPLY', coordinated('and now?')), at('14:00'))).toEqual(silent)
 })
 
 test('a bare NO_REPLY is the whole reply, whitespace aside, and nothing else passes as one', () => {
-  const status = coordinated(orcaMail('status'))
+  const asked = coordinated(orcaMail('handoff'))
   for (const reply of ['  NO_REPLY', 'NO_REPLY  \n', '\n\t NO_REPLY \n\n']) {
-    expect(run(stop(reply, status))).toEqual(silent)
-    expect(run(stop(reply, status), {}, '/bin/bash')).toEqual(silent)
+    expect(run(stop(reply, asked))).toEqual(silent)
+    expect(run(stop(reply, asked), {}, '/bin/bash')).toEqual(silent)
   }
-  // Any other text, the marker dressed or worded round, is checked as a reply and asks for its banner.
-  for (const reply of ['NO_REPLY.', '**NO_REPLY**', 'NO_REPLY, noted', 'Noted. NO_REPLY', 'Noted.\nNO_REPLY']) {
-    const outcome = run(stop(reply, status))
-    expect(outcome.reason).toContain("the banner's ### state heading")
-    expect(outcome.reason).not.toContain('A reply of NO_REPLY alone')
+  // Any other text, the marker dressed or worded round, a reply id before it included, is checked as a reply and asks for its banner.
+  for (const reply of ['NO_REPLY.', '**NO_REPLY**', 'NO_REPLY, noted', 'Noted. NO_REPLY', 'Noted.\nNO_REPLY', '**Reply 10:51**\n\nNO_REPLY']) {
+    expect(run(stop(reply, asked)).reason).toContain("the banner's ### state heading")
   }
-})
-
-test('a status turn is one whose every prompt, the opening one and any delivered while it ran, is status mail or a task notification', () => {
-  const opened = (owner: Turn['owner'], queued: readonly string[] = [], after: readonly Turn[] = []): string =>
-    transcript([{ owner: 'Open ki.prj.demo', reply: rebootstrap(shortBanner) }, { owner, queued }, ...after])
-  const notice = '<task-notification>\n<task-id>b1</task-id>\n</task-notification>'
-  const quiet = (path: string): Outcome => run(stop('NO_REPLY', path))
-  expect(quiet(opened(orcaMail('status'), [orcaMail('status'), notice]))).toEqual(silent)
-  expect(quiet(opened(notice, [orcaMail('status')]))).toEqual(silent)
-  expect(quiet(opened(orcaMail('status', 'Orca (orca:items)')))).toEqual(silent)
-  // Status mail delivered while a turn ran counts only where the opening prompt was status too.
-  expect(quiet(opened('how is the run doing?', [orcaMail('status')])).reason).toContain('A reply of NO_REPLY alone')
-  expect(quiet(opened(orcaMail('status'), [orcaMail('question')])).reason).toContain('A reply of NO_REPLY alone')
-  expect(quiet(opened(orcaMail('status'), [orcaMail('status'), 'and the rest?'])).reason).toContain('A reply of NO_REPLY alone')
-  // A message holding status mail beside mail of another kind is no status turn.
-  expect(quiet(opened(`${orcaMail('status')}\n\n${orcaMail('handoff')}`)).reason).toContain('A reply of NO_REPLY alone')
-  // A compaction's summary is no prompt, and the turn's prompts before it still count.
-  expect(quiet(opened(orcaMail('status'), [], [{ owner: 'This session is being continued from a previous conversation.', summary: true }]))).toEqual(
-    silent
-  )
-  expect(quiet(opened('how is the run doing?', [], [{ owner: 'This session is being continued.', summary: true }])).reason).toContain(
-    'A reply of NO_REPLY alone'
-  )
-  expect(run(stop('NO_REPLY', opened(orcaMail('status'), [orcaMail('status')])), {}, '/bin/bash')).toEqual(silent)
-  // A prompt with no text, such as an image alone, still opens a turn of its own.
-  const image = [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AA==' } }]
-  expect(quiet(transcript([{ owner: 'Open ki.prj.demo', reply: rebootstrap(shortBanner) }, { owner: orcaMail('status') }, { owner: image }])).reason).toContain(
-    'A reply of NO_REPLY alone'
-  )
-  // A reply id before the marker makes it no bare NO_REPLY.
-  expect(run(stop('**Reply 10:51**\n\nNO_REPLY', opened(orcaMail('status')))).reason).toContain("the banner's ### state heading")
-})
-
-test('a queued prompt recorded as plain text counts, and a turn whose opening prompt lies outside the window read is no status turn', () => {
-  const raw = (...entries: unknown[]): string => {
-    const path = join(root, `t-${++transcripts}.jsonl`)
-    writeFileSync(path, `${entries.map((entry) => JSON.stringify(entry)).join('\n')}\n`)
-    return path
-  }
-  const opening = { type: 'user', message: { role: 'user', content: 'Open ki.prj.demo' } }
-  const closing = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: rebootstrap(shortBanner) }] } }
-  const queued = (prompt: unknown) => ({ type: 'attachment', attachment: { type: 'queued_command', prompt, commandMode: 'prompt' } })
-  const toolResult = { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'ok' }] } }
-  const status = { type: 'user', message: { role: 'user', content: orcaMail('status') } }
-  expect(run(stop('NO_REPLY', raw(opening, closing, status, toolResult, queued('<task-notification>\n</task-notification>'))))).toEqual(silent)
-  expect(run(stop('NO_REPLY', raw(opening, closing, status, queued('and the rest?')))).reason).toContain('A reply of NO_REPLY alone')
-  // The window opens mid-turn: a reply closing with its thread line, then only tool results and queued status mail.
-  expect(run(stop('NO_REPLY', raw(closing, toolResult, queued(orcaMail('status'))))).reason).toContain('A reply of NO_REPLY alone')
 })
 
 test('a reply closing its footer before NO_REPLY still makes the session a coordinating one', () => {
