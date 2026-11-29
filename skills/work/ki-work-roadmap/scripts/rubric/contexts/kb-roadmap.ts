@@ -99,24 +99,23 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
   const raw = (values as Record<string, unknown>).id
   const fields = values as Record<string, unknown>
   const unknownFields = Object.keys(values).filter((key) => !RECORD_FIELDS.has(key) && !KB_NOTE_FIELDS.has(key))
-  // A record deliberately parked for later, a draft at soon or future, is left out of the advisory warnings until it
-  // becomes relevant again; its defects still fail.
-  const parked = fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future')
+  // An unassigned upcoming draft, a draft at soon or future, is left out of the advisory warnings; its defects still
+  // fail, and an assigned one keeps its warnings so that assigned work stays visible.
+  const assigned = typeof fields.assignee === 'string' && fields.assignee.trim() !== ''
+  const upcomingDraft =
+    fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future') && !assigned
   const unknown = {
     ...(typeof fields.area === 'string' ? { area: fields.area } : {}),
     ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
       ? {}
       : { projectless: true }),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
-    ...(parked
+    ...(upcomingDraft
       ? {}
       : {
           ...(unknownFields.length ? { unknown: unknownFields } : {}),
           ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
-          ...((typeof fields.assignee === 'string' && fields.assignee.trim()) ||
-          CLOSED_STATUSES.has(String(fields.status))
-            ? {}
-            : { unassigned: true }),
+          ...(assigned || CLOSED_STATUSES.has(String(fields.status)) ? {} : { unassigned: true }),
           // XL work is split before adoption: an adopted draft warns until it is split.
           ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
         })

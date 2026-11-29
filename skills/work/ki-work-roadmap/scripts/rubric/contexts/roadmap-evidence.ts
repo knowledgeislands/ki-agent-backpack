@@ -99,10 +99,10 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const INTAKE_DISPOSITIONS = new Set(['rejected', 'duplicate', 'merged'])
 const IMMEDIATE = new Set<string>(['now', 'next'])
 /**
- * The horizons of a record deliberately parked for later, a draft at `soon` or `future`. The roadmap audits leave such
- * a record out of ITEM-2's advisory findings until it becomes relevant again; a format failure on it still fails.
+ * The horizons of an upcoming draft, a draft at `soon` or `future`. ITEM-2 leaves an unassigned upcoming draft out of
+ * its advisory findings; a format failure on it still fails, and an assigned one keeps its warnings.
  */
-const PARKED_HORIZONS = new Set<string>(['soon', 'future'])
+const UPCOMING_HORIZONS = new Set<string>(['soon', 'future'])
 const ADVISORY_LEVELS = new Set<Level>(['WARN', 'POLISH', 'ADVISORY', 'INFO'])
 const RECORD_FIELDS = new Set([
   'id',
@@ -740,9 +740,19 @@ const validateLegacyIntake = (
     tolerate('intake_disposition_target must differ from the disposed item', display)
 }
 
-/** Drops the ITEM-2 advisory findings added for a parked record since `from`, leaving its failures in place. */
-const leaveOutParked = (from: number, file: string, status?: string, horizon?: string): void => {
-  if (status !== 'draft' || horizon === undefined || !PARKED_HORIZONS.has(horizon)) return
+/**
+ * Drops the ITEM-2 advisory findings added since `from` for an unassigned upcoming draft, leaving its failures in place.
+ * An assigned upcoming draft keeps its warnings, so assigned work stays visible.
+ */
+const leaveOutUpcomingDraft = (
+  from: number,
+  file: string,
+  status?: string,
+  horizon?: string,
+  assignee?: string
+): void => {
+  if (status !== 'draft' || horizon === undefined || !UPCOMING_HORIZONS.has(horizon)) return
+  if (assignee?.trim()) return
   findings = [
     ...findings.slice(0, from),
     ...findings
@@ -903,7 +913,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef))
   )
     add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable baseline_ref', FORMAT, display)
-  leaveOutParked(from, display, status, horizon)
+  leaveOutUpcomingDraft(from, display, status, horizon, assignee)
   const serial = Number.parseInt(id?.split('-').at(-1) ?? '', 10)
   if (!id || !title || !status || !blocks || !blockedBy || !Number.isSafeInteger(serial)) return undefined
   const item: WorkItem = {
