@@ -140,6 +140,7 @@ A package is its entry file and its change documents, each with at most one draf
   NN-<slug>.change.md    the work: its agreed outline and Steps, open points in its Open section
   NN-<slug>.<word>.md    optional: the draft of that change's result, deleted with it
   <name>.html            optional: a view Markdown cannot serve, linked from a Markdown page beside it
+  <slug>/                optional: that change's review images, only while its decision is pending
   <sub-package>/         a strand of work, the same shape again
     _index.md
     NN-<slug>.change.md
@@ -148,6 +149,7 @@ A package is its entry file and its change documents, each with at most one draf
 - **The package's `_index.md` is enough to recover.** It holds the state, what is in hand, what waits and who is working, and links to every change and sub-package, so an agent pointed at it knows where things stand.
 - **A change document may have one draft file beside it,** holding only the draft of its result, under [4.6](#draft-file).
 - **A stand-alone HTML page may sit beside the Markdown page that links it,** where Markdown cannot serve, under [4.6](#html-page).
+- **Review images may sit beside their Markdown while a decision is pending,** so the owner can open them from his phone: the images a change document's review needs go in a folder named by its slug, `<slug>/` beside `NN-<slug>.change.md`, holding only image files, and move to their permanent home once the decision is taken, the folder going with them. The store still keeps large binary files out of Git; review images are a narrow exception because the owner must review them beside their material, so they stay only while the decision is pending.
 - **There are no other package files:** no `state.md`, `decisions.md`, `discussions.md` or `messages.md`, and no focus folders, run reports, briefs, findings or feedback files. The words focus and theme are not used for sub-packages: theme belongs to roadmaps, and focus suggests what is looked at first.
 - **No empty folders.**
 - **Temporary output** belongs in the run's temporary directory, `$TMPDIR/ki-agents/<run>/<name>/`, outside every repository, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet); scripts, screenshots, `scratch/` folders and the output of tools never enter a package.
