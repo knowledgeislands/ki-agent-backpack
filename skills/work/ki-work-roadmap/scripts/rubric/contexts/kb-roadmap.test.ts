@@ -196,6 +196,32 @@ describe('KB roadmap records', () => {
     ])
   })
 
+  test('leaves a draft parked at soon or future out of the warnings, keeping held and triage records in', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    for (const [serial, horizon] of [
+      ['001', 'soon'],
+      ['002', 'future']
+    ])
+      writeFileSync(
+        join(roadmap, `KB-OPS-${serial}-parked.md`),
+        `---\nid: KB-OPS-${serial}\ntitle: Parked\nsize: xl\nowner: Kris\nhorizon: ${horizon}\nstatus: draft\n---\n`
+      )
+    expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
+
+    writeFileSync(
+      join(roadmap, 'KB-OPS-003-held.md'),
+      '---\nid: KB-OPS-003\ntitle: Held\nhorizon: hold\nstatus: draft\n---\n'
+    )
+    writeFileSync(join(roadmap, 'KB-OPS-004-triage.md'), '---\nid: KB-OPS-004\ntitle: Triage\nstatus: triage\n---\n')
+    const warned = new Set(
+      of(root, 'ITEM-2')
+        .filter((finding) => finding.level === 'WARN')
+        .map((finding) => finding.file)
+    )
+    expect([...warned].sort()).toEqual([subject('KB-OPS-003-held.md'), subject('KB-OPS-004-triage.md')])
+  })
+
   test("mirrors the roadmap adapter's current record fields", () => {
     const source = readFileSync(join(import.meta.dir, 'roadmap-evidence.ts'), 'utf8')
     const block = /const RECORD_FIELDS = new Set\(\[([\s\S]*?)\]\)/.exec(source)?.[1] ?? ''
