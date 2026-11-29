@@ -1,8 +1,8 @@
 /**
  * Where work packages live and what each holds, read for the `ki-work-package` STRUCTURE and FOLDER families: the
  * packages under `work/<territory>/<work id>/`, each with its sub-packages; each package against its closed list,
- * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, and
- * sub-packages of the same shape; whether its Changes section
+ * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, a
+ * `<slug>/` folder of review images beside a change document, and sub-packages of the same shape; whether its Changes section
  * links every change document and sub-package; change documents due a tidy, by length or a Decided section; finished
  * work still standing; and the earlier copies of packages left in the retired working areas. The listings name
  * candidates; they are never permission to delete.
@@ -191,17 +191,42 @@ const admittedDrafts = (listed: readonly Dirent[]): ReadonlySet<string> => {
   return new Set([...drafts.values()].flatMap((names) => (names.length === 1 ? names : [])))
 }
 
+/** An image a change document's review needs, held beside it only while its decision is pending. */
+export const REVIEW_IMAGE = /\.(?:png|svg|jpe?g|webp|gif)$/i
+
+/**
+ * What a review-image folder holds outside its closed list, named relative to the package: anything but plain image
+ * files, or the folder itself when it is empty.
+ */
+const reviewImageStray = (folder: string, name: string): readonly string[] => {
+  const held = entries(join(folder, name))
+  if (held.length === 0) return [`${name}/`]
+  return held.flatMap((entry) =>
+    plainFile(entry) && REVIEW_IMAGE.test(entry.name)
+      ? []
+      : [`${name}/${entry.name}${entry.isDirectory() && !entry.isSymbolicLink() ? '/' : ''}`]
+  )
+}
+
 /**
  * Entries of a package folder outside its closed list: anything but `_index.md`, change documents, each change
- * document's one draft file beside it, and sub-packages, each named relative to the package.
+ * document's one draft file beside it, the review-image folder named by a change document's slug, and sub-packages,
+ * each named relative to the package.
  */
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
   const drafts = admittedDrafts(listed)
+  const slugs = new Set(
+    listed
+      .filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name))
+      .map((entry) => entry.name.replace(/^\d{2}-/, '').replace(/\.change\.md$/, ''))
+  )
   return listed.flatMap((entry) => {
     if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
     if (drafts.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
+    if (entry.isDirectory() && !entry.isSymbolicLink() && slugs.has(entry.name))
+      return reviewImageStray(folder, entry.name)
     return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
   })
 }
@@ -395,7 +420,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, a \`<slug>/\` folder of review images beside a change document while its decision is pending, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
     if (folder.parent && changeDocuments(folder.path).length === 0)

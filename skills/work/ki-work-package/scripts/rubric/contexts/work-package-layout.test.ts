@@ -97,7 +97,7 @@ describe('FOLDER-1 closed list', () => {
       'findings/',
       'messages.md',
       'notes.md',
-      'pilot/',
+      'pilot/run.brief.md',
       'reports/',
       'scratch/',
       'state.md'
@@ -115,6 +115,20 @@ describe('FOLDER-1 closed list', () => {
     expect(packageStray(folder)).toEqual([])
     expect(packageStray(join(folder, 'viewer'))).toEqual([])
     expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+  })
+
+  test('review images in the folder named by a change document slug pass, and nothing else there', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    for (const name of ['01-loop.svg', '01-loop.png', 'banner.JPG', 'crop.webp'])
+      write(root, join(PACKAGE, 'pilot', name), 'x')
+    expect(packageStray(folder)).toEqual([])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+    write(root, join(PACKAGE, 'pilot', 'LICENSE.txt'), 'x')
+    write(root, join(PACKAGE, 'pilot', 'nav', 'a.png'), 'x')
+    write(root, join(PACKAGE, 'other', 'a.png'), 'x')
+    expect(packageStray(folder)).toEqual(['other/', 'pilot/LICENSE.txt', 'pilot/nav/'])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['VIOLATION'])
   })
 
   test('a draft file without its change document fails', () => {
