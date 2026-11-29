@@ -2,8 +2,8 @@
  * Where work packages live and what each holds, read for the `ki-work-package` STRUCTURE and FOLDER families: the
  * packages under `work/<territory>/<work id>/`, each with its sub-packages; each package against its closed list,
  * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, a
- * `<slug>/` folder of review images beside a change document, and sub-packages of the same shape; whether its Changes section
- * links every change document and sub-package; change documents due a tidy, by length or a Decided section; finished
+ * `<slug>/` folder of review images beside a change document, each image within its size limit, and sub-packages of the
+ * same shape; whether its Changes section links every change document and sub-package; change documents due a tidy, by length or a Decided section; finished
  * work still standing; and the earlier copies of packages left in the retired working areas. The listings name
  * candidates; they are never permission to delete.
  */
@@ -193,6 +193,9 @@ const admittedDrafts = (listed: readonly Dirent[]): ReadonlySet<string> => {
 
 /** An image a change document's review needs, held beside it only while its decision is pending. */
 export const REVIEW_IMAGE = /\.(?:png|svg|jpe?g|webp|gif)$/i
+/** The size above which a review image warns, 1 MB, and above which it fails, 5 MB, in bytes. */
+export const REVIEW_IMAGE_WARN_BYTES = 1_000_000
+export const REVIEW_IMAGE_FAIL_BYTES = 5_000_000
 
 /**
  * What a review-image folder holds outside its closed list, named relative to the package: anything but plain image
@@ -216,20 +219,53 @@ const reviewImageStray = (folder: string, name: string): readonly string[] => {
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
   const drafts = admittedDrafts(listed)
+  const reviewFolders = new Set(reviewImageFolders(folder, listed))
+  return listed.flatMap((entry) => {
+    if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
+    if (drafts.has(entry.name)) return []
+    if (isSubPackage(folder, entry)) return []
+    if (reviewFolders.has(entry.name)) return reviewImageStray(folder, entry.name)
+    return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
+  })
+}
+
+/** The review-image folders of a package: each physical folder named by a change document's slug, not a sub-package. */
+const reviewImageFolders = (folder: string, listed = entries(folder)): readonly string[] => {
   const slugs = new Set(
     listed
       .filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name))
       .map((entry) => entry.name.replace(/^\d{2}-/, '').replace(/\.change\.md$/, ''))
   )
-  return listed.flatMap((entry) => {
-    if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
-    if (drafts.has(entry.name)) return []
-    if (isSubPackage(folder, entry)) return []
-    if (entry.isDirectory() && !entry.isSymbolicLink() && slugs.has(entry.name))
-      return reviewImageStray(folder, entry.name)
-    return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
-  })
+  return listed
+    .filter(
+      (entry) => entry.isDirectory() && !entry.isSymbolicLink() && slugs.has(entry.name) && !isSubPackage(folder, entry)
+    )
+    .map((entry) => entry.name)
 }
+
+const megabytes = (bytes: number): string => `${(bytes / 1_000_000).toFixed(1)} MB`
+
+/**
+ * The review images of a package over the size limit: above 1 MB warns and above 5 MB fails, so the store keeps large
+ * binary files out of Git.
+ */
+export const reviewImageSizeOutcomes = (folder: PackageFolder): readonly AuditOutcome[] =>
+  reviewImageFolders(folder.path).flatMap((name) =>
+    entries(join(folder.path, name)).flatMap((entry): AuditOutcome[] => {
+      if (!plainFile(entry) || !REVIEW_IMAGE.test(entry.name)) return []
+      const bytes = lstatSync(join(folder.path, name, entry.name)).size
+      if (bytes <= REVIEW_IMAGE_WARN_BYTES) return []
+      const fails = bytes > REVIEW_IMAGE_FAIL_BYTES
+      return [
+        {
+          status: 'VIOLATION',
+          level: fails ? 'FAIL' : 'WARN',
+          message: `a review image over ${fails ? '5 MB fails' : '1 MB warns'}, since the store keeps large binary files out of Git: this one is ${megabytes(bytes)}; shrink or crop it`,
+          subject: join(folder.subject, name, entry.name)
+        }
+      ]
+    })
+  )
 
 /** The change documents directly in a package folder. */
 export const changeDocuments = (folder: string): readonly string[] =>
@@ -423,6 +459,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
         message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, a \`<slug>/\` folder of review images beside a change document while its decision is pending, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
+    closed.push(...reviewImageSizeOutcomes(folder))
     if (folder.parent && changeDocuments(folder.path).length === 0)
       closed.push({
         status: 'VIOLATION',
