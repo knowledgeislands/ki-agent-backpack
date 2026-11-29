@@ -96,6 +96,12 @@ const SIZES = new Set(['s', 'm', 'l', 'xl'])
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const INTAKE_DISPOSITIONS = new Set(['rejected', 'duplicate', 'merged'])
 const IMMEDIATE = new Set<string>(['now', 'next'])
+/**
+ * The horizons of a record deliberately parked for later, a draft at `soon` or `future`. The roadmap audits leave such
+ * a record out of ITEM-2's advisory findings until it becomes relevant again; a format failure on it still fails.
+ */
+const PARKED_HORIZONS = new Set<string>(['soon', 'future'])
+const ADVISORY_LEVELS = new Set<Level>(['WARN', 'POLISH', 'ADVISORY', 'INFO'])
 const RECORD_FIELDS = new Set([
   'id',
   'area',
@@ -723,6 +729,17 @@ const validateLegacyIntake = (
     tolerate('intake_disposition_target must differ from the disposed item', display)
 }
 
+/** Drops the ITEM-2 advisory findings added for a parked record since `from`, leaving its failures in place. */
+const leaveOutParked = (from: number, file: string, status?: string, horizon?: string): void => {
+  if (status !== 'draft' || horizon === undefined || !PARKED_HORIZONS.has(horizon)) return
+  findings = [
+    ...findings.slice(0, from),
+    ...findings
+      .slice(from)
+      .filter((finding) => !(finding.area === 'ITEM-2' && finding.file === file && ADVISORY_LEVELS.has(finding.level)))
+  ]
+}
+
 const parseItem = (repository: string, name: string, configuration?: RoadmapConfiguration): WorkItem | undefined => {
   const directory = join(repository, 'docs', 'roadmap')
   const absolute = join(directory, name)
@@ -736,6 +753,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     add('FAIL', 'SAFE-1', 'work item must not be a symlink', STANDARD, display)
     return undefined
   }
+  const from = findings.length
   const parsed = parseFrontmatter(readFileSync(absolute, 'utf8'), display)
   if (!parsed) return undefined
   const value = (key: string): string | undefined =>
@@ -870,6 +888,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef))
   )
     add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable baseline_ref', FORMAT, display)
+  leaveOutParked(from, display, status, horizon)
   const serial = Number.parseInt(id?.split('-').at(-1) ?? '', 10)
   if (!id || !title || !status || !blocks || !blockedBy || !Number.isSafeInteger(serial)) return undefined
   const item: WorkItem = {

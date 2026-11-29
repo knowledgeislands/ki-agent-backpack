@@ -189,6 +189,8 @@ Starting implementation moves the record to Now in the same change, so Now holds
 
 The checker still admits `soon`, `future` and a held draft, so no existing record fails while it waits for its review.
 
+**Audit scope.** The roadmap audits leave out records deliberately parked for later, a `draft` at `soon` or `future`, until they become relevant again: they give no count of them, and ITEM-2's warnings pass them by, though a record that breaks the format still fails. Every other record stays visible: held records, work assigned to or waiting on someone, and triage, so that what still needs triaging shows.
+
 Hold replaces the former Waiting for and Parked horizons. The record's `hold` mapping gives its `reason`: `waiting-for` an external condition, or `parked` as an intentional pause. A held record keeps its status, `baseline_ref`, completed Steps, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `updated_at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
 
 The root orientation holds no horizon headings or item list.

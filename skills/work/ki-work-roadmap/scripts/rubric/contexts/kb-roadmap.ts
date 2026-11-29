@@ -98,16 +98,24 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
   const raw = (values as Record<string, unknown>).id
   const fields = values as Record<string, unknown>
   const unknownFields = Object.keys(values).filter((key) => !RECORD_FIELDS.has(key) && !KB_NOTE_FIELDS.has(key))
+  // A record deliberately parked for later, a draft at soon or future, is left out of the advisory warnings until it
+  // becomes relevant again; its defects still fail.
+  const parked = fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future')
   const unknown = {
     ...(typeof fields.area === 'string' ? { area: fields.area } : {}),
-    ...(unknownFields.length ? { unknown: unknownFields } : {}),
-    ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
-    ...((typeof fields.assignee === 'string' && fields.assignee.trim()) || CLOSED_STATUSES.has(String(fields.status))
-      ? {}
-      : { unassigned: true }),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
-    // XL work is split before adoption: an adopted draft warns until it is split.
-    ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
+    ...(parked
+      ? {}
+      : {
+          ...(unknownFields.length ? { unknown: unknownFields } : {}),
+          ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
+          ...((typeof fields.assignee === 'string' && fields.assignee.trim()) ||
+          CLOSED_STATUSES.has(String(fields.status))
+            ? {}
+            : { unassigned: true }),
+          // XL work is split before adoption: an adopted draft warns until it is split.
+          ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
+        })
   }
   const id = typeof raw === 'string' ? raw.trim() : ''
   if (!id) return { path: display, defect: 'has no frontmatter id', ...unknown }
