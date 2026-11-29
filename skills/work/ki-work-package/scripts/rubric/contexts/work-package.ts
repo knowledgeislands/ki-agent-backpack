@@ -809,7 +809,7 @@ const oneSeatEvidence = (packages: readonly Package[], evidence: Evidence): void
       evidence.schema.push(
         warning(
           item.entry,
-          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its seat vacant, its ki-parent naming the carrier`
+          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its ki-workers empty or its seat vacant, its ki-parent naming the carrier`
         )
       )
   }
