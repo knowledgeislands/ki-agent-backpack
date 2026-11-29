@@ -23,6 +23,8 @@ const TOOLS_TABLE = 'ki-repo-tools'
 
 export type ToolBinary = {
   readonly name: string
+  /** Repository-relative: `bin/<name>`, or `packages/<tool>/bin/<name>` in a tool family. */
+  readonly path: string
   readonly executable: boolean
 }
 
@@ -31,8 +33,11 @@ export type ToolRepositoryContext = {
   readonly rootState: RootState
   readonly applicable: boolean
   readonly binState: DirectoryState
+  /** The executable directories read: `bin/`, or each `packages/<tool>/bin/` of a tool family. */
+  readonly binDirectories: readonly string[]
   readonly bins: readonly ToolBinary[]
   readonly unsafeBinEntries: readonly string[]
+  /** The primary bin's repository-relative path. */
   readonly primary: string | null
   readonly primaryText: string
   readonly releaseVersion: string | null
@@ -58,6 +63,7 @@ export type BatsSuite = {
 
 export type ShellToolsContext = {
   readonly applicable: boolean
+  /** The primary bin's repository-relative path. */
   readonly primary: string | null
   readonly shell: boolean
   readonly workflows: DirectoryState
@@ -245,6 +251,51 @@ const inspectDirectory = (
   return { state: 'present', files: files.sort(), unsafe: unsafe.sort() }
 }
 
+type BinInspection = {
+  readonly state: DirectoryState
+  readonly directories: readonly string[]
+  readonly bins: readonly ToolBinary[]
+  readonly unsafe: readonly string[]
+}
+
+const inspectBinDirectory = (directory: string, root: string): BinInspection => {
+  const inspected = inspectDirectory(join(root, directory), root, () => true)
+  return {
+    state: inspected.state,
+    directories: inspected.state === 'missing' ? [] : [`${directory}/`],
+    bins: inspected.files.map((name) => ({
+      name,
+      path: `${directory}/${name}`,
+      executable: executable(join(root, directory, name))
+    })),
+    unsafe: inspected.unsafe
+  }
+}
+
+/**
+ * A tool family's executables, each tool's `packages/<tool>/bin/`; a shared library has no `bin/`.
+ * Read only when the root has no `bin/`, and a family only when some package has one.
+ */
+const inspectFamilyBins = (root: string): BinInspection | null => {
+  if (nodeKind(join(root, 'packages')) !== 'directory') return null
+  const packages = entries(join(root, 'packages'))
+  if (packages === null) return null
+  const directories: string[] = []
+  const bins: ToolBinary[] = []
+  const unsafe: string[] = []
+  for (const name of packages.map((entry) => entry.name).sort()) {
+    const packageKind = nodeKind(join(root, 'packages', name))
+    if (packageKind === 'unsafe') unsafe.push(`packages/${name}`)
+    if (packageKind !== 'directory' || nodeKind(join(root, 'packages', name, 'bin')) === 'missing') continue
+    const inspected = inspectBinDirectory(`packages/${name}/bin`, root)
+    directories.push(...inspected.directories)
+    bins.push(...inspected.bins)
+    unsafe.push(...inspected.unsafe)
+  }
+  if (directories.length === 0) return null
+  return { state: 'present', directories, bins, unsafe: unsafe.sort() }
+}
+
 export const createToolsSession = ({
   mode,
   repository,
@@ -254,17 +305,19 @@ export const createToolsSession = ({
   const rootKind = nodeKind(root)
   const rootState: RootState = rootKind === 'missing' ? 'absent' : rootKind === 'directory' ? 'physical' : 'unsafe'
 
-  const binPath = join(root, 'bin')
-  const inspectedBins =
+  const rootBins: BinInspection =
     rootState === 'physical'
-      ? inspectDirectory(binPath, root, () => true)
-      : { state: 'missing' as const, files: [], unsafe: [] }
-  const bins = inspectedBins.files.map((name) => ({ name, executable: executable(join(binPath, name)) }))
+      ? inspectBinDirectory('bin', root)
+      : { state: 'missing', directories: [], bins: [], unsafe: [] }
+  const inspectedBins =
+    (rootBins.state === 'missing' && rootState === 'physical' && inspectFamilyBins(root)) || rootBins
+  const { bins } = inspectedBins
   const expected = basename(root).replace(/^tools-/, '')
   const manualPath = `man/${expected}.1`
-  const primary = bins.find(({ name }) => name === expected)?.name ?? null
-  const primaryPath = primary ? join(binPath, primary) : null
-  const primaryText = primaryPath ? (readableText(primaryPath) ?? '') : ''
+  // The primary bin is `bin/<name>`, or in a tool family the front's `packages/<name>/bin/<name>`.
+  const primary =
+    bins.find(({ path }) => path === `bin/${expected}` || path === `packages/${expected}/bin/${expected}`)?.path ?? null
+  const primaryText = primary ? (readableText(join(root, primary)) ?? '') : ''
   const shell = /^#!.*\b(bash|sh|dash|zsh|ksh)\b/.test(primaryText.split(/\r?\n/, 1)[0] ?? '')
 
   // `ki-repo` owns whether the commit gate exists; this context reads only what it runs.
@@ -410,6 +463,7 @@ export const createToolsSession = ({
       rootState,
       applicable,
       binState: inspectedBins.state,
+      binDirectories: inspectedBins.directories,
       bins,
       unsafeBinEntries: inspectedBins.unsafe,
       primary,
@@ -428,7 +482,7 @@ export const createToolsSession = ({
       ...(mode === 'conform' && bins.some((bin) => !bin.executable)
         ? {
             requestBinExecutables: () => {
-              for (const bin of bins) if (!bin.executable) requestedExecutables.add(`bin/${bin.name}`)
+              for (const bin of bins) if (!bin.executable) requestedExecutables.add(bin.path)
             }
           }
         : {}),
