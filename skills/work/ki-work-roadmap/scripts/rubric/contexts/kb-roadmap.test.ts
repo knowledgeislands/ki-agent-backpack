@@ -196,7 +196,7 @@ describe('KB roadmap records', () => {
     ])
   })
 
-  test('leaves a draft parked at soon or future out of the warnings, keeping held and triage records in', () => {
+  test('leaves an unassigned upcoming draft out of the warnings, keeping assigned, held and triage records in', () => {
     const root = kbFixture()
     const roadmap = join(root, 'Streams', 'Roadmap')
     for (const [serial, horizon] of [
@@ -204,8 +204,8 @@ describe('KB roadmap records', () => {
       ['002', 'future']
     ])
       writeFileSync(
-        join(roadmap, `KB-OPS-${serial}-parked.md`),
-        `---\nid: KB-OPS-${serial}\ntitle: Parked\nsize: xl\nowner: Kris\nhorizon: ${horizon}\nstatus: draft\n---\n`
+        join(roadmap, `KB-OPS-${serial}-upcoming.md`),
+        `---\nid: KB-OPS-${serial}\ntitle: Upcoming\nsize: xl\nowner: Kris\nhorizon: ${horizon}\nstatus: draft\n---\n`
       )
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
 
@@ -214,12 +214,20 @@ describe('KB roadmap records', () => {
       '---\nid: KB-OPS-003\ntitle: Held\nhorizon: hold\nstatus: draft\n---\n'
     )
     writeFileSync(join(roadmap, 'KB-OPS-004-triage.md'), '---\nid: KB-OPS-004\ntitle: Triage\nstatus: triage\n---\n')
+    writeFileSync(
+      join(roadmap, 'KB-OPS-005-assigned.md'),
+      '---\nid: KB-OPS-005\ntitle: Assigned\nsize: xl\nassignee: owner\nhorizon: future\nstatus: draft\n---\n'
+    )
     const warned = new Set(
       of(root, 'ITEM-2')
         .filter((finding) => finding.level === 'WARN')
         .map((finding) => finding.file)
     )
-    expect([...warned].sort()).toEqual([subject('KB-OPS-003-held.md'), subject('KB-OPS-004-triage.md')])
+    expect([...warned].sort()).toEqual([
+      subject('KB-OPS-003-held.md'),
+      subject('KB-OPS-004-triage.md'),
+      subject('KB-OPS-005-assigned.md')
+    ])
   })
 
   test("mirrors the roadmap adapter's current record fields", () => {

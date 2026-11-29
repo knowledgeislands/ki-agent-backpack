@@ -182,20 +182,26 @@ test('an assignee takes a holder value; an open record without one warns and a c
   expect(warnings(unassigned('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null'))).toEqual([])
 })
 
-test('a draft parked at soon or future is left out of the warnings until it is relevant, and still fails a breach', () => {
-  const parked = (fields: string) => {
+test('an unassigned upcoming draft is left out of the warnings and still fails a breach; an assigned one is warned', () => {
+  const upcoming = (fields: string) => {
     const repository = createRepository(`size: xl\n${fields}\nstatus: draft\nbaseline_ref: null`, '')
     const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
     writeFileSync(item, readFileSync(item, 'utf8').replace('assignee: owner\n', ''))
     return repository
   }
-  const future = parked('horizon: future')
+  const future = upcoming('horizon: future')
   expect(failures(future)).toEqual([])
   expect(warnings(future)).toEqual([])
-  expect(failures(parked('horizon: future\npriority: urgent'))).toContainEqual(
+  expect(failures(upcoming('horizon: future\npriority: urgent'))).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'priority must be high, medium or low' })
   )
-  const held = parked('kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.')
+  const assigned = upcoming('horizon: future\nassignee: person/kris')
+  expect(failures(assigned)).toEqual([])
+  expect(warnings(assigned)).toEqual([
+    'an adopted record must not be size xl; split it before adoption',
+    'migration window: an adopted record should declare kind'
+  ])
+  const held = upcoming('kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.')
   expect(warnings(held)).toEqual([
     'an adopted record must not be size xl; split it before adoption',
     'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
