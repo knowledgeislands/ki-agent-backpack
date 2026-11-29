@@ -9,6 +9,8 @@ import {
   changeTidy,
   folderOutcomes,
   packageStray,
+  REVIEW_IMAGE_FAIL_BYTES,
+  REVIEW_IMAGE_WARN_BYTES,
   sectionText,
   unlinkedChanges,
   workLayout
@@ -129,6 +131,22 @@ describe('FOLDER-1 closed list', () => {
     write(root, join(PACKAGE, 'other', 'a.png'), 'x')
     expect(packageStray(folder)).toEqual(['other/', 'pilot/LICENSE.txt', 'pilot/nav/'])
     expect(statuses(folderOutcomes(root).closed)).toEqual(['VIOLATION'])
+  })
+
+  test('a review image over 1 MB warns and one over 5 MB fails', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, 'pilot', 'small.png'), 'x'.repeat(REVIEW_IMAGE_WARN_BYTES))
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+    write(root, join(PACKAGE, 'pilot', 'large.png'), 'x'.repeat(REVIEW_IMAGE_WARN_BYTES + 1))
+    const warned = folderOutcomes(root).closed
+    expect(statuses(warned)).toEqual(['WARN'])
+    expect(warned[0]?.subject).toBe(join(PACKAGE, 'pilot', 'large.png'))
+    write(root, join(PACKAGE, 'pilot', 'huge.png'), 'x'.repeat(REVIEW_IMAGE_FAIL_BYTES + 1))
+    const outcomes = folderOutcomes(root).closed
+    expect(statuses(outcomes)).toEqual(['FAIL', 'WARN'])
+    expect(outcomes[0]?.subject).toBe(join(PACKAGE, 'pilot', 'huge.png'))
+    expect(outcomes[0]?.message).toContain('5.0 MB')
   })
 
   test('a draft file without its change document fails', () => {
