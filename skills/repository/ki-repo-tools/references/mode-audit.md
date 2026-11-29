@@ -21,7 +21,7 @@ _On-demand procedure for `ki-repo-tools` AUDIT. The canonical shape, the contain
    - **Manual authoring**: a physical manual's command groups match help; its roff uses the portable macros, a `\&` line follows each `.SH` / `.SS`, and `mandoc -Tutf8 … | col -b` renders the intended spacing.
    - **Manual distribution**: where a physical manual exists, the release installer installs it and `--link` links it with the executable.
    - **Homebrew formula**: a companion `Formula/<name>.rb` exists in the tap as the second channel (audit the tap itself under [Homebrew tap](#homebrew-tap) below).
-   - **One tool per repo**; XDG for any config/state the tool writes.
+   - **One tool per repo**, or one tool family under the [standard's 4.1 exception](standard-tool-repositories.md#41-scope-container-not-contents); XDG for any config/state the tool writes.
 5. **Report.** Group findings on the ladder: a missing/non-executable `bin/<tool>` is a **FAIL**; a missing `install.sh` / `CHANGELOG` / CI source / tests / capability gate is a **WARN**; runtime `--version`, release/tag, and executed CI checks are separate evidence for a human. Cite the rubric ID and the fix for each.
 
 ## Homebrew tap

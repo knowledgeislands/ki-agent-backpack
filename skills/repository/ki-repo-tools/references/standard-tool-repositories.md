@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:28:25Z
+ki-revised: 2026-11-29T02:45:00Z
 ki-status: in force
 ---
 
@@ -63,8 +63,10 @@ The container of a `tools-*` repository and the small public interface its tools
 
 | Term | Definition |
 | --- | --- |
-| **Tool repository** | A `tools-*` repository holding one standalone command-line tool, distributed by a `curl \| bash` installer and a companion Homebrew formula. **Standard:** this one, [1](#1-introduction) |
-| **Primary bin** | The `bin/` file whose name matches the repository's `<name>`; the capability checks read its shebang. **Standard:** this one, [4.2](#42-repository-layout) |
+| **Tool repository** | A `tools-*` repository holding one standalone command-line tool, or one tool family, distributed by a `curl \| bash` installer and a companion Homebrew formula. **Standard:** this one, [1](#1-introduction) |
+| **Tool family** | Several tools behind one front command in one workspace repository, each tool keeping its own executable, tests, version marker, tags, changelog, release and formula. **Standard:** this one, [4.1](#41-scope-container-not-contents) |
+| **Front command** | The tool in front of a family, such as `ki`: it exposes the family's common commands and runs another tool of the family for every other command. **Standard:** this one, [4.11](#411-shared-cli-conventions) |
+| **Primary bin** | The `bin/` file whose name matches the repository's `<name>`, or in a tool family the front command's `packages/<name>/bin/<name>`; the capability checks read its shebang. **Standard:** this one, [4.2](#42-repository-layout) |
 | **Capability conditional** | A check that a repository signal, such as a shell shebang, a `package.json` or a manual page, turns on. **Standard:** this one, [4.10](#410-capability-conditionals) |
 | **Diagnostic baseline** | The common execution context that `diag` and `doctor` report before tool-specific facts. **Standard:** this one, [4.11.1](#4111-diagnostic-baseline) |
 
@@ -80,7 +82,7 @@ This standard judges the **container** (the repo's shape) and a small shared pub
 
 Applicability is declaration or structure: `[skills.ki-repo-tools]` in `.ki.toml` or a root `bin/` directory activates the complete audit. With neither, `ki repo audit --skill ki-repo-tools` reports one `NA` and stops. A declared repository without `bin/` and an undeclared repository with `bin/` remain applicable; the former fails the executable-container requirement and the latter is audited for the missing declaration.
 
-One tool per repo. A repo that would ship two distinct tools is two repos.
+One tool per repo. A repo that would ship two distinct tools is two repos, with one exception: a **tool family**, several tools behind one front command, may share one workspace repository. Each tool in it keeps its own executable, tests, version marker, tags, changelog, release and formula, under [4.2](#42-repository-layout), [4.5](#45-versioning--releases) and [4.8](#48-the-distribution-contract), and a library the tools share has no executable. `tools-ki` is the first: the `ki` front command over separately shipped `ki-<name>` tools.
 
 [Back to contents](#contents)
 
@@ -104,6 +106,23 @@ tools-<name>/
 - **`bin/` with ≥1 executable file and both developer delivery guides are hard requirements** — their absence is a FAIL. Everything else is expected-but-optional (WARN when absent): a repo can be mid-scaffold.
 - **CI may run on manual dispatch only.** A tool repository may trigger its CI and release workflows by `workflow_dispatch` alone, with no push trigger, because its local commit gate is the per-change check.
 - The **primary** bin file is the one whose name matches the repo's `<name>` (a `tools-mgit` repo → `bin/mgit`); the capability checks read its shebang.
+
+A tool family under [4.1](#41-scope-container-not-contents)'s exception keeps the root files above, less `bin/` and `CHANGELOG.md`, and gives each tool a workspace package:
+
+```text
+tools-<name>/
+├── packages/<name>/        # The front command.
+│   ├── bin/<name>          # The front's executable and the primary bin — required, chmod +x.
+│   ├── CHANGELOG.md        # The front's changelog. Expected.
+│   └── tests/              # The front's test suite. Expected.
+├── packages/<tool>/        # Each other tool, the same shape: bin/<tool>, CHANGELOG.md, tests/.
+├── packages/<library>/     # A library the tools share: no bin/.
+├── install.sh              # One installer for the family. Expected.
+└── …                       # The other root files above.
+```
+
+- **Each tool's `packages/<tool>/bin/<tool>` is a hard requirement,** as `bin/` is for a single tool; a shared library has none.
+- The primary bin is the front command's, `packages/<name>/bin/<name>` (`tools-ki` → `packages/ki/bin/ki`).
 
 [Back to contents](#contents)
 
@@ -131,6 +150,7 @@ Keep repository `AGENTS.md` and developer guides as local deltas. Promote recurr
 - Releases are **`vX.Y.Z` git tags**, each with a **GitHub release**. The executable version marker and tag agree at every release. The changelog's shape depends on whether the tool has reached 1.0.
 - Before `1.0.0`, `CHANGELOG.md` is one explicitly labelled **Pre-1.0 baseline**: a consolidated account of the current command surface and notable behaviours and changes. Update that baseline as the tool evolves; do not maintain chronological 0.x release sections or label pending work as `Unreleased` or an in-progress 1.0 release. Tags, releases, and commit history retain the exact 0.x snapshots. The mechanical audit does not compare a pre-1.0 version marker to a changelog release heading; judgment checks the baseline against the current CLI, manual, and README.
 - From `1.0.0` onward, `CHANGELOG.md` uses [Keep a Changelog](https://keepachangelog.com/) style: an optional `Unreleased` section followed by dated semantic-version entries grouped by `Added`, `Changed`, `Fixed`, and `Removed` as applicable. The first dated entry identifies the latest shipped release and agrees with its version marker and tag. The pre-1.0 baseline may remain as historical orientation, but it is not a substitute for a dated 1.0+ entry.
+- **A tool family** keeps these rules per tool: each tool's package carries its own version marker and `CHANGELOG.md`, and each tool has its own tags and GitHub releases, the front command's `vX.Y.Z` and every other tool's `<tool>-vX.Y.Z` (`ki-work-v0.1.0`).
 - Tags and releases can't be seen from a checkout path — the checker hands this to the judgment pass (RELEASE, ADVISORY).
 
 [Back to contents](#contents)
@@ -159,6 +179,8 @@ Two delivery channels, both required for a shipped tool:
    - Executable itself (`chmod +x install.sh`).
    - When a physical `man/<tool>.1` exists, honours a matching manual-target override (for example `MGIT_MAN_INSTALL_DIR`), installs the manual with a release, and makes `--link` link the manual source with the local executable.
 2. **A companion Homebrew formula** — `Formula/<name>.rb` in the tap repo (`homebrew-<x>`), installable via `brew tap` + `brew install`. The **tap** and its formula are governed by the sibling `ki-repo-homebrew-tap` skill, not here — this standard only requires that a tap formula exists as the second channel; it does not reproduce the formula rules.
+
+A tool family has one root `install.sh` for the family, which installs by default the front command and the core set of tools the family names, and any other tool named in its tools override (`KI_TOOLS` for `tools-ki`), and one companion formula per tool, `Formula/<tool>.rb`.
 
 [Back to contents](#contents)
 
@@ -230,6 +252,7 @@ These are Knowledge Islands house style across the standalone tools; they do not
 
 - `--help` describes the currently available command surface and completes successfully. Successful commands exit 0; a normal operational error exits 1; invalid syntax the tool itself owns exits 2.
 - Every tool exposes `help [command]`, `completion <shell>`, `diag`, and `doctor` at the root. `help` gives general or command-specific usage; `diag` gives factual, share-safe environment information (with an explicit fuller form when local identities are needed); `doctor` evaluates read-only health and uses an operational failure status for findings. Do not make a wrapper such as `manage` the only route to these common actions.
+- In a tool family, the front command exposes `help`, `completion`, `diag` and `doctor` for the whole family, and each other tool answers `--help`, `--version` and a machine-readable `doctor` whose counts the front sums.
 - `init` creates user configuration and `bootstrap` activates a configured environment only where those acts belong to the tool. `repair` exists only when there is a specific owned recovery operation: its default is a non-mutating preview, and writing requires an explicit option such as `--apply` or a reviewed proposal output. Do not add inert parity commands or preserve duplicate repair routes.
 - The CLI exposes one documented root `completion <shell>` action; do not retain retired or plural aliases. It accepts `bash` and `zsh`, writes only the selected definition to standard output, and rejects an unsupported shell as owned invalid syntax.
 - The Bash definition is sourceable and registers the executable with `complete`. The Zsh definition is an autoloadable `_<tool>` artifact: it declares `#compdef <tool>` and registers `compdef _<tool> <tool>` without invoking the completion function while it is loaded. Test both emitted forms and the Zsh registration under `compinit`.
