@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T22:17:13Z
+ki-revised: 2026-11-30T17:54:17Z
 ki-status: in force
 ---
 
@@ -207,11 +207,12 @@ How participants reach each other, four levels, the first that works:
 1. **Sittings.** A meeting has no fixed end; it runs in sittings, A, B, C and on. A sitting that reaches its end, or runs out of work, is adjourned: the caller writes its minutes and a resume note saying where the next sitting picks up. The meeting closes after its last sitting.
 2. **Each sitting has a stated end,** except in a standing room, whose sittings have none ([its standard](standard-standing-room.md#43-holding-a-standing-room)). The sitting's opening message states its end, from `date -u`, and the chair may extend it by posting a new one. Fifteen minutes before the end, the chair sends one closing call, asking what each participant will finish by then.
 3. **Waking does not rely on listening.** The sitting's opening names how each participant is woken; today that is the owner pasting an opener the chair gives the owner for each participant. The sitting starts once every roll call is in, and if one is still missing at a time the opening states, the chair tells the owner.
-4. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code). A participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.summit)`, under the same thread line rule; an unnamed one keeps the bare line. The same opener tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
-5. **Roll call.** Each sitting opens with one. Every participant answers with its clock, from `date -u`, its role, and the sitting's goal in its own words, so all work to one time and one aim.
-6. **Each route to Git.** At roll call each participant also states its route to Git: whether it can commit, pull and push.
-7. **The join check.** In the first sitting, the roll call also proves each route. The caller sends each participant a code word by its own route, the owner gives each a small task in its own session, and each answers by its route, which proves listening and replying before real work starts.
-8. **First needs.** Each participant's first message says what it needs from the meeting.
+4. **A sitting starts fast.** When a sitting is asked for, the chair confirms within about two minutes that it is listening, without waiting to be prompted, and brings in the participant that holds the topic. That participant's first message gives enough context in the room to begin, never only a link or a path to another repository, so the chair need not ask twice or go elsewhere to start.
+5. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code). A participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.summit)`, under the same thread line rule; an unnamed one keeps the bare line. The same opener tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
+6. **Roll call.** Each sitting opens with one. Every participant answers with its clock, from `date -u`, its role, and the sitting's goal in its own words, so all work to one time and one aim.
+7. **Each route to Git.** At roll call each participant also states its route to Git: whether it can commit, pull and push.
+8. **The join check.** In the first sitting, the roll call also proves each route. The caller sends each participant a code word by its own route, the owner gives each a small task in its own session, and each answers by its route, which proves listening and replying before real work starts.
+9. **First needs.** Each participant's first message says what it needs from the meeting.
 
 [Back to contents](#contents)
 
@@ -282,7 +283,7 @@ The old message queue's best parts come into meetings here:
 
 ### 4.10 A busy participant
 
-1. **Briefs are whole.** Each brief is posted whole, in `brief/` or in a message, complete enough to act on without asking, so a participant busy elsewhere picks it up when free.
+1. **Briefs are whole.** Each brief is posted whole, in `brief/` or in a message, complete enough to act on without asking, so a participant busy elsewhere picks it up when free. A brief is never only a link to another repository.
 2. **No one waits on a reply** to keep working. A participant that meets a choice only the owner can make finishes what does not depend on it, lists the choice with its recommendation, and moves to other work, never leaving work stopped on it.
 
 [Back to contents](#contents)
