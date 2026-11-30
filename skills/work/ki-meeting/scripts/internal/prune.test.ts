@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { decide, githubBase, type Message, postedAt } from './prune.ts'
+import { decide, githubBase, type Message, postedAt, roomLink } from './prune.ts'
 
 const message = (name: string, fields: Record<string, string>): Message => ({
   name,
@@ -60,5 +60,14 @@ describe('helpers', () => {
     expect(githubBase('git@github.com:krisb/ki-cairn-store.git')).toBe('https://github.com/krisb/ki-cairn-store')
     expect(githubBase('https://github.com/krisb/ki-cairn-store')).toBe('https://github.com/krisb/ki-cairn-store')
     expect(githubBase('https://example.org/x.git')).toBeNull()
+  })
+
+  test('links the room once, as its messages folder at one commit', () => {
+    const commit = '38a5b99a75109f7de3f2f1505030d6db99241dbe'
+    const folder = 'meetings/cairn.summit/20261114-voice/messages'
+    expect(roomLink('https://github.com/krisb/ki-cairn-store', commit, folder)).toBe(
+      `[The room's messages at 38a5b99](https://github.com/krisb/ki-cairn-store/tree/${commit}/${folder})`
+    )
+    expect(roomLink(null, commit, folder)).toBe(`\`${folder}\` at ${commit}`)
   })
 })

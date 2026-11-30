@@ -73,7 +73,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 | --- | --- |
 | **Meeting** | A room at one node of the work tree that named participants attend for a while, with a purpose, a type and an end. **Standard:** this one, [4.1](#41-when-to-meet) |
 | **Owner** | The person whose work it is; owns every meeting, and whose word decides. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
-| **Caller** | The session that calls a meeting, keeps it and closes it, and the only session in Orca in the room. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
+| **Caller** | The session that calls a meeting, keeps it and closes it, and chairs it. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Chair** | The session that runs a meeting's sittings; the caller, unless the owner starts another session to chair. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Facilitator** | The voice client in a sitting held with one: it keeps the sitting to its agenda, brings participants in through the chair and captures each decision and action for the handover. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Participant** | Each session or person taking part, with a role stated in the agenda, such as caller, maker, reviewer, graphic designer or owner. **Standard:** this one, [4.5](#45-the-entry-file) |
@@ -88,7 +88,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 | **Roll call** | Each participant's answer at a sitting's start: its clock, its role and the sitting's goal in its own words. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Message** | One file in the meeting's `messages/`, opening with a front matter block of Orca mail's fields, never edited once written. **Standard:** this one, [4.8](#48-messages) |
 | **Open ask** | Something a message asks of a named participant, tracked in the entry file until answered. **Standard:** this one, [4.8](#48-messages) |
-| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, decisions, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and the transcript. **Standard:** this one, [4.14](#414-minutes) |
+| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, decisions, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and one link to its messages. **Standard:** this one, [4.14](#414-minutes) |
 | **Pruning** | Deleting from the working tree a room's messages whose outcomes have a home elsewhere; Git history keeps them. **Standard:** this one, [4.17](#417-pruning) |
 
 [Back to contents](#contents)
@@ -120,7 +120,7 @@ So a meeting can change its transport, as when a tool or Orca mail takes over fr
 
 1. **Who calls.** The session holding the node, or one above it; at the root, the root's guardian. A session below the node asks up.
 2. **The owner owns the meeting.** The owner's word decides. A participant that disagrees says so in a message, and does not change course on its own.
-3. **One caller in the room.** The caller is the only session in Orca that listens in the room. A seat outside Orca, one Orca mail cannot reach, such as a desktop design session or a voice client, sits in the room with it and is treated almost as a subagent. Other sessions in Orca stay out and talk to the caller by Orca mail; the caller brings them what the room needs and carries their answers back.
+3. **Any actor may join.** Any actor, a session in Orca or a seat outside it, may join a running meeting when it has something to bring, such as questions to put to the owner, by posting in the room, and reads its own answers there during a sitting. It acts only on answers to its own questions and records those decisions itself in its change document, so no other actor relays an answer it has read for itself. A seat outside Orca, one Orca mail cannot reach, such as a desktop design session or a voice client, works through the room; a session in Orca may instead talk to the caller by Orca mail, and the caller brings it what the room needs.
 4. **The caller keeps it.** It makes the folder, writes and keeps the entry file, opens and adjourns each sitting, keeps the open asks and the minutes, and closes the meeting.
 5. **A chair who need not hold the package.** The caller chairs the meeting. The chair need not hold the work package the meeting serves; the owner may start a session to chair it. The entry file names the owning package and its change document; the package's holder takes part from outside the room by Orca mail, or in it. The chair puts each outcome and each choice left to the owner in the minutes and sends them to the holder, who records them in its change documents, since only the session bound to a package changes it; while no session holds the package, the root's guardian does.
 6. **The voice client facilitates.** In a sitting held with a voice client, the voice client, Natter today, is its facilitator: it keeps the sitting to its agenda, brings participants in through the chair, and captures each decision and each action, with its owner and deadline, for its handover. It decides nothing; the owner's word decides, and the chair keeps the room and writes the minutes.
@@ -326,7 +326,7 @@ The old message queue's best parts come into meetings here:
    - the choices left to the owner, each with its recommendation;
    - each point left unresolved, carried to the next sitting's agenda;
    - the resume note, after an adjournment;
-   - the transcript: the sitting's messages in order, a line each linking to its file at its last commit, as `prune-room.ts` prints it, since the sitting's messages are then pruned ([4.17](#417-pruning)).
+   - one link to the room's `messages/` folder at the commit that last held the sitting's messages, as `prune-room.ts` prints it, since they are then pruned ([4.17](#417-pruning)), never a line for each message or its sender.
 2. **Choices left to the owner.** Whoever did the work lists them, each with its recommendation, and the caller carries them into the change document's open questions, which feeds the owner's next report.
 3. **Choices go to the owner whole.** Each choice carries its context, its options and a recommendation with its confidence, in the message itself.
 4. **A short pointer at a pause.** When a sitting pauses, the room needs only a short pointer to the change it fed, since the change, not the room's messages, carries the decisions and outcomes.
@@ -347,7 +347,7 @@ The old message queue's best parts come into meetings here:
 
 How the rules above fall on the agent hosts in use when the standard was written. The rules stand without them.
 
-- **Orca mail:** `orca orchestration send`, `reply`, `check` and `inbox`, for every session in Orca, Claude Code or Codex, running or idle, on one rig or across the bridge with `--on <host>`. The caller is a session in Orca; other sessions in Orca stay out of the room and reach it by Orca mail. Orca's own guide says to send another agent a message with Orca mail, never by typing into its terminal, and to prefer a session's own subagents for work within one session.
+- **Orca mail:** `orca orchestration send`, `reply`, `check` and `inbox`, for every session in Orca, Claude Code or Codex, running or idle, on one rig or across the bridge with `--on <host>`. The caller is a session in Orca; another session in Orca may join the room or reach the caller by Orca mail. Orca's own guide says to send another agent a message with Orca mail, never by typing into its terminal, and to prefer a session's own subagents for work within one session.
 - **Agent host messaging:** Claude Code's SendMessage reaches only running Claude Code sessions on one Mac; it is used only for a session outside Orca.
 - **In the room on the file system:** Claude Design in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, each reading and writing the folder directly and committing its own files.
 - **Through a connector:** ChatGPT's voice mode, which cannot reach the file system, through its own GitHub connector.
@@ -363,12 +363,12 @@ How the rules above fall on the agent hosts in use when the standard was written
 
 A room keeps its messages only while they are needed: about a day for a message that has been answered or acknowledged. Each room's caller prunes it; Git history keeps every message.
 
-Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints the transcript lines, each linking a message at its last commit, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which has no commit to link.
+Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which the linked commit would not hold.
 
-1. **At each adjournment,** once the minutes carry each outcome, the caller runs `prune-room.ts adjourn`, puts its transcript in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
+1. **At each adjournment,** once the minutes carry each outcome, the caller runs `prune-room.ts adjourn`, puts its link in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
 2. **At the close,** likewise, the caller runs `prune-room.ts close` once the minutes carry the outcomes ([4.15](#415-closing)), deleting the room's remaining messages.
-3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting the messages more than 24 hours old that have been answered or acknowledged, by a message whose `ki-answers` names them; the sitting's transcript still lists each at its last commit when the sitting adjourns.
+3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting the messages more than 24 hours old that have been answered or acknowledged, by a message whose `ki-answers` names them; the minutes carry the link each such prune prints beside the adjournment's.
 4. **Never pruned:** the entry file, with its summary, open asks and minutes; a message carrying an ask not yet answered; a message carrying the owner's words, a voice client's above all, until they are recorded in a change document; the current brief and outputs, which are what a room is for; and Git history, which is never rewritten.
-5. **A link to a pruned message** points to its file at a commit, so it still opens.
+5. **A link to pruned messages** points to their folder at a commit, so it still opens.
 
 [Back to contents](#contents)
