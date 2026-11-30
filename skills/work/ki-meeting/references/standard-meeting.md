@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-30T17:54:17Z
+ki-revised: 2026-11-30T21:55:28Z
 ki-status: in force
 ---
 
@@ -49,7 +49,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 - When a meeting is worth calling, rooms being optional, and who calls, keeps and owns one.
 - The four types of meeting and what each produces, with a standard of its own for each.
 - The meeting folder, its entry file and its messages.
-- Routes, sittings, roll calls, listening and check-ins.
+- Routes, sittings with their agendas, live and asynchronous, roll calls, the facilitator, listening and check-ins.
 - How work, Git, private data and decisions are handled in a meeting, and its minutes and close.
 - Pruning a room's messages.
 
@@ -75,18 +75,20 @@ What a meeting is, how it is called, held and closed, and how its participants r
 | **Owner** | The person whose work it is; owns every meeting, and whose word decides. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Caller** | The session that calls a meeting, keeps it and closes it, and the only session in Orca in the room. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Chair** | The session that runs a meeting's sittings; the caller, unless the owner starts another session to chair. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
+| **Facilitator** | The voice client in a sitting held with one: it keeps the sitting to its agenda, brings participants in through the chair and captures each decision and action for the handover. **Standard:** this one, [4.2](#42-who-calls-keeps-and-owns-a-meeting) |
 | **Participant** | Each session or person taking part, with a role stated in the agenda, such as caller, maker, reviewer, graphic designer or owner. **Standard:** this one, [4.5](#45-the-entry-file) |
 | **Layers** | The four parts of how a meeting carries what is said, each of which can change without the others: the transport, the delivery, the waking and the record. **Standard:** this one, [4](#4-rules) |
 | **Orca mail** | Orca's mail between agent sessions, `orca orchestration send`, `reply`, `check` and `inbox`, reaching any session in Orca, running or idle, on the same Mac or across the bridge. **Standard:** `ki-coordination`'s [messages standard](../../ki-coordination/references/standard-messages.md#42-orca-mail-and-the-cairn-beacon) |
 | **The bridge** | Orca mail between two paired Orca hosts on different Macs, sent with `--on <host>`. **Standard:** this one, [4.6](#46-routes) |
 | **Route** | How a participant reaches the others: Orca mail, its agent host's own messaging outside Orca, the meeting folder, or exchange mode. **Standard:** this one, [4.6](#46-routes) |
 | **Exchange mode** | The exception in which the owner carries prompts both ways for a participant that cannot reach the folder. **Standard:** this one, [4.6](#46-routes) |
-| **Sitting** | One period of a meeting, lettered A, B, C and on, with a stated end except in a standing room, opened by a roll call and ended by its minutes. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
+| **Sitting** | One period of a meeting, lettered A, B, C and on, with a stated end except in a standing room, opened by its agenda and a roll call and ended by its minutes. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
+| **Asynchronous sitting** | A sitting held over a window with a deadline for answers, in which each participant answers when it arrives. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Closing call** | The chair's message, 15 minutes before a sitting's stated end, that asks what each participant will finish by then. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Roll call** | Each participant's answer at a sitting's start: its clock, its role and the sitting's goal in its own words. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Message** | One file in the meeting's `messages/`, opening with a front matter block of Orca mail's fields, never edited once written. **Standard:** this one, [4.8](#48-messages) |
 | **Open ask** | Something a message asks of a named participant, tracked in the entry file until answered. **Standard:** this one, [4.8](#48-messages) |
-| **Minutes** | A sitting's record in the entry file: what was done, decisions, other business, actions, choices left to the owner and the transcript. **Standard:** this one, [4.14](#414-minutes) |
+| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, decisions, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and the transcript. **Standard:** this one, [4.14](#414-minutes) |
 | **Pruning** | Deleting from the working tree a room's messages whose outcomes have a home elsewhere; Git history keeps them. **Standard:** this one, [4.17](#417-pruning) |
 
 [Back to contents](#contents)
@@ -121,6 +123,7 @@ So a meeting can change its transport, as when a tool or Orca mail takes over fr
 3. **One caller in the room.** The caller is the only session in Orca that listens in the room. A seat outside Orca, one Orca mail cannot reach, such as a desktop design session or a voice client, sits in the room with it and is treated almost as a subagent. Other sessions in Orca stay out and talk to the caller by Orca mail; the caller brings them what the room needs and carries their answers back.
 4. **The caller keeps it.** It makes the folder, writes and keeps the entry file, opens and adjourns each sitting, keeps the open asks and the minutes, and closes the meeting.
 5. **A chair who need not hold the package.** The caller chairs the meeting. The chair need not hold the work package the meeting serves; the owner may start a session to chair it. The entry file names the owning package and its change document; the package's holder takes part from outside the room by Orca mail, or in it. The chair puts each outcome and each choice left to the owner in the minutes and sends them to the holder, who records them in its change documents, since only the session bound to a package changes it; while no session holds the package, the root's guardian does.
+6. **The voice client facilitates.** In a sitting held with a voice client, the voice client, Natter today, is its facilitator: it keeps the sitting to its agenda, brings participants in through the chair, and captures each decision and each action, with its owner and deadline, for its handover. It decides nothing; the owner's word decides, and the chair keeps the room and writes the minutes.
 
 [Back to contents](#contents)
 
@@ -205,7 +208,7 @@ How participants reach each other, four levels, the first that works:
 ### 4.7 Sittings and the roll call
 
 1. **Sittings.** A meeting has no fixed end; it runs in sittings, A, B, C and on. A sitting that reaches its end, or runs out of work, is adjourned: the caller writes its minutes and a resume note saying where the next sitting picks up. The meeting closes after its last sitting.
-2. **Each sitting has a stated end,** except in a standing room, whose sittings have none ([its standard](standard-standing-room.md#43-holding-a-standing-room)). The sitting's opening message states its end, from `date -u`, and the chair may extend it by posting a new one. Fifteen minutes before the end, the chair sends one closing call, asking what each participant will finish by then.
+2. **Each sitting opens with its agenda and has a stated end.** The sitting's opening message posts its agenda in the room, in a standing room too: its items in order, each with the participant that holds it, the points the last minutes carried first ([4.14](#414-minutes)). A standing room's sittings have no end ([its standard](standard-standing-room.md#43-holding-a-standing-room)); any other sitting's opening message states its end, from `date -u`, and the chair may extend it by posting a new one. Fifteen minutes before the end, the chair sends one closing call, asking what each participant will finish by then.
 3. **Waking does not rely on listening.** The sitting's opening names how each participant is woken; today that is the owner pasting an opener the chair gives the owner for each participant. The sitting starts once every roll call is in, and if one is still missing at a time the opening states, the chair tells the owner.
 4. **A sitting starts fast.** When a sitting is asked for, the chair confirms within about two minutes that it is listening, without waiting to be prompted, and brings in the participant that holds the topic. That participant's first message gives enough context in the room to begin, never only a link or a path to another repository, so the chair need not ask twice or go elsewhere to start.
 5. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code). A participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.summit)`, under the same thread line rule; an unnamed one keeps the bare line. The same opener tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
@@ -213,6 +216,7 @@ How participants reach each other, four levels, the first that works:
 7. **Each route to Git.** At roll call each participant also states its route to Git: whether it can commit, pull and push.
 8. **The join check.** In the first sitting, the roll call also proves each route. The caller sends each participant a code word by its own route, the owner gives each a small task in its own session, and each answers by its route, which proves listening and replying before real work starts.
 9. **First needs.** Each participant's first message says what it needs from the meeting.
+10. **An asynchronous sitting.** A sitting may run over a window rather than live, as when participants answer at different times. Its opening message posts the agenda, the window and the deadline for answers. It has no roll call with clocks, no closing call and no 15-minute check-ins: each participant answers when it arrives, in short conversational turns that reply to each other, each naming the message it answers in `ki-answers` ([4.8](#48-messages)). At the deadline the chair adjourns it with its minutes, carrying any point still open to the next agenda.
 
 [Back to contents](#contents)
 
@@ -276,14 +280,14 @@ The old message queue's best parts come into meetings here:
    - "End the sitting" adjourns the sitting with minutes ([4.14](#414-minutes)), which is distinct from checks stopping.
 5. **Voice cues.** In a sitting with a voice client, within a minute of each answer from the owner the caller posts a one-line "on it" to the room, and posts "done" when the work lands.
 6. **Sessions outside the room** do not watch it.
-7. **Check-ins.** While work is running, as in a workshop's round, every 15 minutes the caller posts a check-in in the folder, a message with `ki-type: heartbeat` and `ki-to: all`, and sends each participant outside the room a short note by Orca mail; each replies with what is done, what it is doing and what blocks it, or "nothing". A participant that wrote in the last 15 minutes may skip it. Between rounds, with no work running, the caller sends a check-in only when there is news, since an empty one wakes every participant for nothing.
+7. **Check-ins.** In a live sitting, while work is running, as in a workshop's round, every 15 minutes the caller posts a check-in in the folder, a message with `ki-type: heartbeat` and `ki-to: all`, and sends each participant outside the room a short note by Orca mail; each replies with what is done, what it is doing and what blocks it, or "nothing". A participant that wrote in the last 15 minutes may skip it. Between rounds, with no work running, the caller sends a check-in only when there is news, since an empty one wakes every participant for nothing.
 8. **At each wake.** Each time a participant wakes or is prompted, it reads the messages new since it last read, important ones first and then in the order of their times ([4.8](#48-messages)), and acts on them without stopping work already running.
 
 [Back to contents](#contents)
 
 ### 4.10 A busy participant
 
-1. **Briefs are whole.** Each brief is posted whole, in `brief/` or in a message, complete enough to act on without asking, so a participant busy elsewhere picks it up when free. A brief is never only a link to another repository.
+1. **Briefs are whole.** Each brief is posted whole, in `brief/` or in a message, complete enough to act on without asking, so a participant busy elsewhere picks it up when free. A brief is never only a link to another repository. A territory's context posted in a private room, legal work's included, is internal sharing between the owner's sessions, not a leak: each territory's boundary still holds, so nothing from it moves into another territory's files, or out to a party outside, without the owner's word.
 2. **No one waits on a reply** to keep working. A participant that meets a choice only the owner can make finishes what does not depend on it, lists the choice with its recommendation, and moves to other work, never leaving work stopped on it.
 
 [Back to contents](#contents)
@@ -314,12 +318,13 @@ The old message queue's best parts come into meetings here:
 
 ### 4.14 Minutes
 
-1. **Each sitting ends with its minutes** in the entry file:
-   - what was done;
+1. **Each sitting ends with short minutes** in the entry file, recording what was agreed and the outcomes, never who said what or the owner's words at length:
+   - what was agreed and done;
    - the decisions the owner took, each pointing to its change document;
    - any other business;
-   - the actions, each with its owner;
+   - the actions, each with its owner and a deadline agreed in the room, which its owner carries into its own work;
    - the choices left to the owner, each with its recommendation;
+   - each point left unresolved, carried to the next sitting's agenda;
    - the resume note, after an adjournment;
    - the transcript: the sitting's messages in order, a line each linking to its file at its last commit, as `prune-room.ts` prints it, since the sitting's messages are then pruned ([4.17](#417-pruning)).
 2. **Choices left to the owner.** Whoever did the work lists them, each with its recommendation, and the caller carries them into the change document's open questions, which feeds the owner's next report.
@@ -347,7 +352,7 @@ How the rules above fall on the agent hosts in use when the standard was written
 - **In the room on the file system:** Claude Design in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, each reading and writing the folder directly and committing its own files.
 - **Through a connector:** ChatGPT's voice mode, which cannot reach the file system, through its own GitHub connector.
 - **Between machines:** Claude Code's Remote Control was the remote messaging tried between a session on sol and one on terra. It does not reach the sessions in use, which run Claude Code as their harness inside Orca as their host, since Remote Control comes only with Claude Code's own interface, so rigs reached each other through a standing room. Orca mail across the bridge between the paired Orca hosts now carries it, as Hob Sol and Hob Terra used it on 20 November 2026, and the housekeepers' standing room closed.
-- **Seats outside Orca,** which keep a room: the voice client in ChatGPT's voice mode; on 20 November 2026 also a Claude Design session and a Claude chat in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, while each stays outside Orca.
+- **Seats outside Orca,** which keep a room: the voice client in ChatGPT's voice mode, Natter, which facilitates the voice room's sittings; on 20 November 2026 also a Claude Design session and a Claude chat in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, while each stays outside Orca.
 - **Sharing outputs:** Claude Design shares its boards as its own artifacts, which is what the owner expects there, and in a meeting puts them in the project or design system they belong to, not in the room; the graphic designer works in its own app and puts what it makes there too, and does not send the owner to GitHub.
 - **Without Git:** Claude Design works in a sandboxed shell that cannot delete Git's lock files and has no checkout or push of its own, so it is a participant without Git, and the chair commits its files.
 - **Listening:** the caller runs a shell watcher on the folder; Claude Desktop, which cannot keep a shell loop open between turns, listens by scheduled wake-ups. In the first sitting the caller checked every 30 seconds and Claude Design every two minutes until a set time.
