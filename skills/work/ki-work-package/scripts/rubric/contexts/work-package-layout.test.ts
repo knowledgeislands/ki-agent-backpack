@@ -239,6 +239,69 @@ describe('FOLDER-1 closed list', () => {
     expect(outcomes[0]?.message).toContain('stand-alone HTML pages `<name>.html` a Markdown page beside them links')
   })
 
+  test('a review image beside the Markdown page that links it passes', () => {
+    const root = fixture()
+    const folder = pkg(root, ['10-pilot.change.md', 'viewer/'])
+    write(
+      root,
+      join(PACKAGE, '10-pilot.change.md'),
+      '# Pilot\n\n![On a phone](10-pilot.phone.png)\n\n[Crop](<crop.JPG>)\n'
+    )
+    write(root, join(PACKAGE, '10-pilot.phone.png'), 'x')
+    write(root, join(PACKAGE, 'crop.JPG'), 'x')
+    write(root, join(PACKAGE, '10-pilot.draft.md'), '# Pilot draft\n\n![Loop](./loop.svg#top)\n')
+    write(root, join(PACKAGE, 'loop.svg'), '<svg/>')
+    write(
+      root,
+      join(PACKAGE, 'viewer', '_index.md'),
+      '# x\n\n## Changes\n\n- [x](20-view.change.md)\n- ![Banner](banner.webp)\n- [Spin](spin.gif)\n- [Shot](shot.jpeg)\n'
+    )
+    write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
+    for (const name of ['banner.webp', 'spin.gif', 'shot.jpeg']) write(root, join(PACKAGE, 'viewer', name), 'x')
+    expect(packageStray(folder)).toEqual([])
+    expect(packageStray(join(folder, 'viewer'))).toEqual([])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+  })
+
+  test('an image no Markdown page beside it links fails', () => {
+    const root = fixture()
+    const folder = pkg(root, ['10-pilot.change.md', 'viewer/'])
+    write(root, join(PACKAGE, 'orphan.png'), 'x')
+    write(root, join(PACKAGE, 'stray.md'), '# Stray\n\n![Banner](linked-by-stray.webp)\n')
+    write(root, join(PACKAGE, 'linked-by-stray.webp'), 'x')
+    write(
+      root,
+      join(PACKAGE, 'viewer', '_index.md'),
+      '# x\n\n## Changes\n\n- [x](20-view.change.md)\n- ![Up](../up.svg)\n'
+    )
+    write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
+    write(root, join(PACKAGE, 'up.svg'), '<svg/>')
+    write(root, join(PACKAGE, 'source.jpg'), 'x')
+    symlinkSync(join(root, PACKAGE, 'source.jpg'), join(root, PACKAGE, 'linked.jpg'))
+    write(root, join(PACKAGE, '10-pilot.change.md'), '# Pilot\n\n![Linked](linked.jpg)\n')
+    expect(packageStray(folder)).toEqual([
+      'linked-by-stray.webp',
+      'linked.jpg',
+      'orphan.png',
+      'source.jpg',
+      'stray.md',
+      'up.svg'
+    ])
+    const outcomes = folderOutcomes(root).closed
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
+    expect(outcomes[0]?.message).toContain('review images a Markdown page beside them links')
+  })
+
+  test('a review image beside its page is held to the same size limit', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, '10-pilot.change.md'), '# Pilot\n\n![Big](big.png)\n')
+    write(root, join(PACKAGE, 'big.png'), 'x'.repeat(REVIEW_IMAGE_FAIL_BYTES + 1))
+    const outcomes = folderOutcomes(root).closed
+    expect(statuses(outcomes)).toEqual(['FAIL'])
+    expect(outcomes[0]?.subject).toBe(join(PACKAGE, 'big.png'))
+  })
+
   test('a draft name other than one lower-case word fails', () => {
     const root = fixture()
     const folder = pkg(root)

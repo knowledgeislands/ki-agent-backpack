@@ -132,7 +132,7 @@ Work no longer in hand goes back to the roadmaps of the repositories it belongs 
 
 ### 4.3 The shape
 
-A package is its entry file and its change documents, each with at most one draft file beside it, and any stand-alone HTML page one of them links. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
+A package is its entry file and its change documents, each with at most one draft file beside it, and any stand-alone HTML page or review image one of them links. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
 
 ```text
 <package>/
@@ -140,6 +140,7 @@ A package is its entry file and its change documents, each with at most one draf
   NN-<slug>.change.md    the work: its agreed outline and Steps, open points in its Open section
   NN-<slug>.<word>.md    optional: the draft of that change's result, deleted with it
   <name>.html            optional: a view Markdown cannot serve, linked from a Markdown page beside it
+  <name>.png             optional: a review image, linked from a Markdown page beside it, while a decision is pending
   <slug>/                optional: that change's review images, only while its decision is pending
   <sub-package>/         a strand of work, the same shape again
     _index.md
@@ -149,7 +150,7 @@ A package is its entry file and its change documents, each with at most one draf
 - **The package's `_index.md` is enough to recover.** It holds the state, what is in hand, what waits and who is working, and links to every change and sub-package, so an agent pointed at it knows where things stand.
 - **A change document may have one draft file beside it,** holding only the draft of its result, under [4.6](#draft-file).
 - **A stand-alone HTML page may sit beside the Markdown page that links it,** where Markdown cannot serve, under [4.6](#html-page).
-- **Review images may sit beside their Markdown while a decision is pending,** so the owner can open them from his phone: the images a change document's review needs go in a folder named by its slug, `<slug>/` beside `NN-<slug>.change.md`, holding only image files, each kept small, the checker warning on one above 1 MB and failing one above 5 MB, and move to their permanent home once the decision is taken, the folder going with them. The store still keeps large binary files out of Git; review images are a narrow exception because the owner must review them beside their material, so they stay only while the decision is pending.
+- <a id="review-images"></a>**Review images may sit beside the Markdown page that links them while a decision is pending,** so the owner can open them from his phone. A PNG, JPEG, WebP, GIF or SVG image is admitted while the package's `_index.md`, a change document or a draft file in the same folder links it by its bare name, as `![Banner on a phone](90-profile-banner.phone.png)`; a change document's larger review set may instead go in a folder named by its slug, `<slug>/` beside `NN-<slug>.change.md`, holding only image files. Each image is kept small, the checker warning on one above 1 MB and failing one above 5 MB, and once the decision is taken the images move to their permanent home, going with the page that links them or with their folder (IMAGES-HOME, 29 November 2026). The store still keeps large binary files out of Git; review images are a narrow exception because the owner must review them beside their material, so they stay only while the decision is pending. An image no Markdown page beside it links, outside such a folder, falls outside the closed list.
 - **There are no other package files:** no `state.md`, `decisions.md`, `discussions.md` or `messages.md`, and no focus folders, run reports, briefs, findings or feedback files. The words focus and theme are not used for sub-packages: theme belongs to roadmaps, and focus suggests what is looked at first.
 - **No empty folders.**
 - **Temporary output** belongs in the run's temporary directory, `$TMPDIR/ki-agents/<run>/<name>/`, outside every repository, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet); scripts, screenshots other than review images, `scratch/` folders and the output of tools never enter a package.
@@ -378,12 +379,12 @@ The pass each package receives to reach the shape, and to keep it:
 8. **Every rule has a home.** A decision that changes how work is done goes into the standard that owns the practice or, if local to one repository, that repository's `AGENTS.md`.
 9. **The roster is current.** The package is registered under its current id, with nothing left under an old id.
 10. **Earlier copies listed.** Any copy left elsewhere after a move or rename is listed, and removed only on its owner's word.
-11. **Review images go home.** Once a change document's decision is taken, its review images move to their permanent home, and its `<slug>/` folder goes in the same commit as the change document, as its draft file does.
+11. **Review images go home.** Once a decision is taken, its review images move to their permanent home, and the copies in the package, beside the page that links them or in a change document's `<slug>/` folder, go in the same commit as the change document, as its draft file does.
 
 Each tidy ends with a check against the work-package rubric and a short report: what changed, what was deleted and why, and what needs the owner.
 
 - **When:** `ki-coordination` says when a coordinator tidies; regular and ad hoc work tidies at its own next update.
-- **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. A draft file, and a review-image folder, goes in the same commit as its change document. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
+- **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. A draft file goes in the same commit as its change document, and so do the review images the two link and the document's review-image folder. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
 - **Who:** each piece of work tidies only its own package. Territory work never tidies another package; it names each package the rubric flags in a message to that work, and the owning work tidies at its next send. The one exception is a finished work's package, which no coordinator reads once the work is Finished: territory work closes it itself under Close-out.
 - **Before a hold:** work going On hold, for either reason and whoever sets it, first tidies its package, so that it holds nothing already dealt with: each change document goes once it has landed. A hold expecting more is no exception: it still carries nothing already dealt with.
 - <a id="parking"></a>**Parking:** when the owner parks part of the work tree, one package or a branch of packages, with a paused hold, its remaining work goes back onto the roadmaps of the repositories it belongs to, as high-level items under `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), never as detailed steps, Git keeping the detail, and each parked open question becomes an open question on its record. The package then closes under Close-out, or is pruned to a pointer: its `_index.md` alone, `on-hold`, naming those records in `ki-records`, with nothing live in Now or Held. A parked package holds nothing live. A Snoozing or idle hold parks nothing, since its work is still in hand.
