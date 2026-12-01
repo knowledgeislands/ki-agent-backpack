@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-01T21:00:00Z
+ki-revised: 2026-12-01T20:30:00Z
 ki-status: in force
 ---
 
@@ -59,8 +59,8 @@ The forge, its parts, and its reboot from the first stop to the forge back onlin
 | **Hard shutdown** | Immediate: every actor stops where it stands, its work left as it was. **Standard:** this one, [4.3.1](#431-hard-shutdown) |
 | **Soft shutdown** | Orderly: every actor first goes through what it has in flight and reconciles its packages, then stops. **Standard:** this one, [4.3.2](#432-soft-shutdown) |
 | **Startup** | The guardian, then the housekeepers, then the estate's own actors, then each territory in turn, its governor first and then down its tree; the same after either shutdown. **Standard:** this one, [4.4](#44-startup) |
-| **Bot** | An actor with a persistent session. Between wakes it sleeps; on its return it wakes and takes stock of its packages. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/roster/README.md#statuses), and `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
-| **Agent** | An actor with an on-demand session. Between sessions it is paused, never sleeping, and it comes back when a seat starts it. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/roster/README.md#statuses) |
+| **Bot** | An actor with a persistent session. Between wakes it sleeps; on its return it wakes and takes stock of its packages. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/e562b17f/roster/README.md#statuses), and `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
+| **Agent** | An actor with an on-demand session. Between sessions it is paused, never sleeping, and it comes back when a seat starts it. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/e562b17f/roster/README.md#statuses) |
 | **Responsible actor** | For a package: its keyholder, the actor seated in it or, where none is, the first actor seated in a package above it, under `ki-work-package`'s cascade rule. **Standard:** `ki-work-package`, [cascade down](../../ki-work-package/references/standard-work-package.md#cascade-down) |
 | **In flight** | Whatever an actor had started and not finished when it stopped: a change in hand, a run, a question waiting on the owner. **Standard:** this one, [4.3](#43-shutdown) |
 | **Reinstatement policy** | Who brings an actor back, and what it does first. **Standard:** this one, [4.4](#44-startup) |
@@ -160,7 +160,7 @@ Territories come back as the owner needs them, not all at once, so the work can 
 
 The guardian brings each territory back on the owner's word, one at a time, `startup <territory>`, dated work first, then the work that unblocks the most: its governor first, then down its tree, its councillors, then its managers, then the makers seated in it.
 
-As each leader or manager comes back, before anything else, it puts all its work in flight on hold, then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), taking work back off hold one piece at a time.
+As each leader or manager comes back, before anything else, it puts all its work in flight on hold, setting each package's state to on hold as in [4.3.1](#431-hard-shutdown), then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), taking work back off hold one piece at a time as it carries each on.
 
 [Back to contents](#contents)
 
@@ -169,7 +169,7 @@ As each leader or manager comes back, before anything else, it puts all its work
 Each returning leader or manager brings every package it is responsible for into order: its own, and each beneath it with no actor of its own. The guardian goes first, with its own package. It reconciles each package with the roadmaps of the repositories that package names, under `ki-work-package`'s [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset), deciding each piece of what was in flight, with the owner where a call is the owner's:
 
 - **Carry on:** still wanted and still right; it comes off hold and stays in its package as a change in hand.
-- **Set aside:** wanted, but not now; it is parked, as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) sets: onto the roadmap of the repository it belongs to as a high-level item, its open questions with it, or, where none fits, at `triage` on the roadmap of the territory's principal repository. Nothing is kept in the package's Held. In a reboot every hold parks a package's work this way, whether paused, snoozing or idle, since none of them is work in hand; the package itself keeps only its state, `ki-state: on-hold`, a flag the Wayfinder's default views and its Escalations count leave out.
+- **Set aside:** wanted, but not now; it is parked, as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) sets: onto the roadmap of the repository it belongs to as a high-level item, its open questions with it, or, where none fits, at `triage` on the roadmap of the territory's principal repository, where it passes the roadmap standard's graduation test; work not yet ready waits in its Project's Notes. Nothing is kept in the package's Held. Every hold parks a package's work this way, paused, snoozing or idle alike, since none of them is work in hand, as `ki-work-package`'s parking rule sets; the package itself keeps only its state, `ki-state: on-hold`, a flag the Wayfinder's default views and its Escalations count leave out.
 - **Close:** overtaken or no longer wanted; it is removed, Git keeping it.
 
 After a soft shutdown this was done before the stop, and the returning actor only checks that nothing has changed.

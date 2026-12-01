@@ -47,11 +47,10 @@ A returning leader or manager, woken under a startup, puts its work in flight on
 
 ## Open points
 
-Where change 01's outline was silent or undecided, this skill decides nothing. Each point waits on the owner.
+Where change 01's outline leaves a question open, this skill decides nothing; each waits on the owner in that change's Open section, 7.1.
 
-- **OPEN-1 · Escalations.** What the Forge group's Escalations page shows, and how an escalation is raised, held and cleared, is change 01's open question ESCALATIONS-DETAIL, not yet worked through.
-- **OPEN-2 · The returning hold.** The outline has a returning leader or manager put all its work in flight on hold, citing a question 6 that it no longer carries. Which hold, its reason and who releases it are not set.
-- **OPEN-3 · Every hold parks.** The outline parks a package's work under every hold, paused, snoozing or idle; `ki-work-package`'s parking rule says a snoozing or idle hold parks nothing. The standard keeps the outline's rule within a reboot only, until the two are brought into line.
-- **OPEN-4 · The stand-down mark.** The outline says a reboot has no status of its own, a stood-down bot showing Sleeping; it does not say whether a stood-down actor also sets `ki-coordination`'s roster stand-down mark, which would show it as Paused instead.
-- **OPEN-5 · The kind and the drill.** The outline gives the trade-off between a hard and a soft shutdown, but not who chooses between them beyond the owner's word, nor how often a drill runs or what it covers.
-- **OPEN-6 · The WIP reset's sizes.** The outline records the reset's sizes as guidance, not limits, and the `triage` shelf, to go into `ki-work-package` and the roadmap standard with this skill; neither is written here, and `ki-work-package`'s reset still calls them limits.
+- **ESCALATIONS-DETAIL:** what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.
+- **FORGE-SKILL-KIND:** whether this stays a process skill carrying a standard file, as drafted.
+- **STAND-DOWN-MARK:** whether a stood-down actor also sets the roster's stand-down mark in a reboot.
+- **REBOOT-CHOOSER:** who chooses a hard or a soft shutdown.
+- **DRILL-CADENCE:** how often a drill runs, and what it covers.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T10:18:15Z
+ki-revised: 2026-12-01T20:30:00Z
 ki-status: in force
 ---
 
@@ -293,7 +293,7 @@ ki-raised:
 
 History stays out: the recap since the mark reads the package's Git log, so nothing needs a dated log in Now or Held. Evidence, such as commit identifiers, test counts and artefact hashes, lives in the run report and the commit; the state may link one, not copy it.
 
-**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its hold with `release` and `ki-since`, are independent, each recorded in its own place, though often aligned. A return time on the roster and one in a hold's `release` can drift apart. A stand-down parks nothing; where the owner parks the package too, [parking](#parking) applies.
+**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its hold with `release` and `ki-since`, are independent, each recorded in its own place, though often aligned. A return time on the roster and one in a hold's `release` can drift apart. A stand-down alone parks nothing; once its package goes on hold, whether paused, snoozing or idle, [parking](#parking) applies and none of its work stays in hand.
 
 - **While an actor is paused,** a request for it goes into its package, a change as a change document and a short request as a message, never to the actor.
 - **What cannot wait:** the guardian tells the owner about anything that cannot wait for the return, because of a deadline or because the pilot group is blocked, and the owner brings the actor back early or moves the item to a working seat.
@@ -387,7 +387,7 @@ Each tidy ends with a check against the work-package rubric and a short report: 
 - **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. A draft file goes in the same commit as its change document, and so do the review images the two link and the document's review-image folder. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
 - **Who:** each piece of work tidies only its own package. Territory work never tidies another package; it names each package the rubric flags in a message to that work, and the owning work tidies at its next send. The one exception is a finished work's package, which no coordinator reads once the work is Finished: territory work closes it itself under Close-out.
 - **Before a hold:** work going On hold, for either reason and whoever sets it, first tidies its package, so that it holds nothing already dealt with: each change document goes once it has landed. A hold expecting more is no exception: it still carries nothing already dealt with.
-- <a id="parking"></a>**Parking:** when the owner parks part of the work tree, one package or a branch of packages, with a paused hold, its remaining work goes back onto the roadmaps of the repositories it belongs to, as high-level items under `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), never as detailed steps, Git keeping the detail, and each parked open question becomes an open question on its record. The package then closes under Close-out, or is pruned to a pointer: its `_index.md` alone, `on-hold`, naming those records in `ki-records`, with nothing live in Now or Held. A parked package holds nothing live. A Snoozing or idle hold parks nothing, since its work is still in hand.
+- <a id="parking"></a>**Parking:** every hold parks, set by the owner on 26 November 2026 (PARK-ANY-HOLD a). When a package or a branch of packages goes on hold, whether paused, snoozing or idle, none of its work stays in hand: its remaining work goes back onto the roadmaps of the repositories it belongs to, as high-level items under `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), never as detailed steps, Git keeping the detail, and each parked open question becomes an open question on its record. The package then closes under Close-out, or is pruned to a pointer: its `_index.md` alone, `on-hold`, naming those records in `ki-records`, with nothing live in Now or Held. A parked package holds nothing live.
 - **Close-out:** finished work's package is deleted at the mark that closes it, in one commit, once its decisions' results have landed and its change documents are resolved, their draft files with them, under [4.15](#415-removal-lifecycle). Where the package outlives the finishing thread, territory work closes it at an owner-authorised mark of its own whose report names the package, so that the package is deleted rather than flagged. This is administrative close-out only: it reopens nothing, accepts nothing and settles nothing on the owner's behalf. It first checks that the state is `finished`, every decision's result has landed and other durable information has reached its owners, no change document is left open, and no run of the work is running or queued. If all hold, it deletes the package in one commit by explicit path, `docs(work): <id> close-out`. If any check fails, it deletes nothing and puts one open point to the owner in a change document of its own. A parked package closes by the same checks, save that its state is `on-hold` and its remaining work and open questions are on their records under [parking](#parking).
 
 [Back to contents](#contents)
@@ -401,7 +401,9 @@ The WIP reset, set by the owner on 24 November 2026, is the repeatable procedure
 3. **Merge and write back.** Merge the two and write the result back onto the roadmaps as high-level records, each at its right horizon, `now`, `next` or `triage`, through `ki-work next`'s [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), with each open question carried on the record it belongs to.
 4. **Keep only the work in hand.** The package keeps only the work actually in hand, as minimal change documents; the map is deleted at the next tidy once every record it names stands. From then on, work is only ever pulled forward from a roadmap into the package.
 
-**Trigger:** the package's owner, or the weekly work-tree check, runs the reset on a package once its in-hand load passes a limit, the numbers being set by WIP-LIMIT.
+**Sizes, guidance not limits,** set by the owner on 26 November 2026 (WIP-LIMIT): a healthy package has about three live change documents, about ten undone steps and nothing untouched for a fortnight. Going past one prompts a look, not a reset: the guardian's weekly work-tree check flags the package, and its keeper trims, splits, parks part of the work on the roadmap, or keeps it with a reason. The same check counts in-hand work per territory against three, also only a prompt.
+
+**Trigger:** a full reset runs only on the owner's word or the keeper's choice.
 
 [Back to contents](#contents)
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-01T21:00:00Z
+ki-revised: 2026-12-01T20:30:00Z
 ki-refresh: canonical · on-change
 ---
 
@@ -43,15 +43,14 @@ The change and the store files the standard draws on.
 
 ## 3. Last review
 
-On 1 December 2026 the standard was written from change 01's outline as it stood once its first run ended, at store commit `7ca62fd8`. The skill follows no outside specification.
+On 1 December 2026 the standard was written from change 01's outline as it stood once its first run ended, and brought into line with the outline at store commit `e562b17f`, after the owner settled every hold parking, the reset's sizes, the shelf and the returning hold. The skill follows no outside specification.
 
 **Watching:**
 
-- Change 01's open question on what the Escalations page shows, and how an escalation is raised, held and cleared.
-- The WIP reset's sizes and the `triage` shelf, which change 01 records for `ki-work-package` and the roadmap standard.
+- Change 01's open questions: ESCALATIONS-DETAIL, FORGE-SKILL-KIND, STAND-DOWN-MARK, REBOOT-CHOOSER and DRILL-CADENCE.
 - The next reboot or drill, the first run under this standard, for anything the first run did not exercise, such as a soft shutdown.
 
 [Back to contents](#contents)
 
-[c01]: https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/work/cairn/cairn.summit/01-forge.change.md
-[roster]: https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/roster/README.md#statuses
+[c01]: https://github.com/krisb/ki-cairn-store/blob/e562b17f/work/cairn/cairn.summit/01-forge.change.md
+[roster]: https://github.com/krisb/ki-cairn-store/blob/e562b17f/roster/README.md#statuses
