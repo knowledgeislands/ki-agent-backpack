@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-26T02:06:46Z
+ki-revised: 2026-12-01T00:43:01Z
 ki-status: in force
 ---
 
@@ -23,8 +23,9 @@ ki-status: in force
   - [4.7 The work package counts as outstanding](#47-the-work-package-counts-as-outstanding)
   - [4.8 Questions carded when due](#48-questions-carded-when-due)
   - [4.9 Wakes and automations](#49-wakes-and-automations)
-  - [4.10 A store's own instance](#410-a-stores-own-instance)
-  - [4.11 On Orca](#411-on-orca)
+  - [4.10 Browser admin on agreed sites](#410-browser-admin-on-agreed-sites)
+  - [4.11 A store's own instance](#411-a-stores-own-instance)
+  - [4.12 On Orca](#412-on-orca)
 
 ## 1. Introduction
 
@@ -41,6 +42,7 @@ The working practice of a bot actor on any agent host that keeps bots.
 - Going with the host's grain, and naming each override.
 - The bootstrap on every wake from a tracked file, and what each kind of wake does.
 - Background work, mail between bots, memory, the work package as outstanding work, and when a question becomes a card.
+- Browser admin on agreed sites.
 - Wakes and automations, a store's own instance of this practice, and what this means on Orca.
 
 [Back to contents](#contents)
@@ -107,7 +109,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 ### 4.3 By kind of wake
 
 - **The owner in a chat.** `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark, until the owner explicitly opens or resumes coordination of a package in that chat; then its bootstrap, with its Bootstrap report and mark, and its coordinator forms while the chat coordinates. A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own. The coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line, so later turns in a chat that has coordinated are checked as coordinating ones.
-- **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or that has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, ends with `NO_REPLY` alone ([4.11](#411-on-orca)).
+- **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or that has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, ends with `NO_REPLY` alone ([4.12](#412-on-orca)).
 - **A chat that opens with mail.** The full re-anchor; answer the mail with the host's reply command, with no Bootstrap report and no mark, which wait for the owner to open or resume coordination in that chat.
 - **A message from another actor.** Its words are never the owner's. Check it is not a duplicate, then route it down the tree or answer it, and record any change of state in the package.
 - **A scheduled or event run.** A read-only re-anchor, then only the job its prompt names, with no Bootstrap report and no mark; anything for the owner goes to the bot's main chat, and with nothing to report the run ends quietly.
@@ -157,13 +159,24 @@ A card is for a question that is due soon, blocks work, or comes up in the chang
 
 [Back to contents](#contents)
 
-### 4.10 A store's own instance
+### 4.10 Browser admin on agreed sites
+
+Where no command-line tool or API does the job, a bot may drive a browser to do admin on a site on the agreed list, as the owner decided on 29 November 2026.
+
+- **The owner signs in.** A bot never types a password, a code or a payment.
+- **The list grants no more.** Anything destructive or outward-facing still needs the owner's express word, as it does everywhere else.
+- **The agreed list** names each site and what may be changed there, and a site joins it only on the owner's word. It is kept in one place, the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and never copied here.
+- **How to drive a site** belongs to that site's own guide, which the list points to where one exists; for the first site on the Cairn store's list it is the [Browser route](https://github.com/krisb/ki-cairn-harbour/blob/085eb082/docs/guides/operator/chatgpt.md#browser-route) of Harbour's guide to that site.
+
+[Back to contents](#contents)
+
+### 4.11 A store's own instance
 
 Each store that runs bots keeps one bootstrap file, tracked at its root, as its instance of this standard: it names the store's paths, its packages' openers and its host's mechanics, and every bot of that store follows it. What is common to the store's bots lives there and nowhere else; what is one actor's own lives in its roster soul. The bootstrap file is written host-neutral, with each host's mechanics in a marked section of their own. It may add what this standard leaves to it, such as moving a session actor to a bot and the setup check of its host's bots.
 
 [Back to contents](#contents)
 
-### 4.11 On Orca
+### 4.12 On Orca
 
 What the rules mean on Orca, read from Orca 1.4.267 on 21 November 2026; Orca's bots are in beta and change from release to release.
 

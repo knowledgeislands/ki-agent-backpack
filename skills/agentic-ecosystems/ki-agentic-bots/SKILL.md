@@ -20,7 +20,7 @@ argument-hint: help
 
 A bot is an actor that its agent host keeps and wakes, with its own memory and processes; the two actor types, session and bot, and the constraints a bot works under are defined on the [bot card](../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md). This skill holds how a bot actor works on its host, generalised from the first bots' trial: what it does on every wake, where its background work goes, how it reaches other actors, what its memory may hold, what it counts as outstanding and when it puts a question to the owner as a card.
 
-It is a practice for any agent host that keeps bots. Each store that runs bots keeps its own instance, a tracked bootstrap file that names its paths, its packages and its host's mechanics; this skill is the general practice that file follows, and [Orca](references/standard-bots.md#411-on-orca) is named only where the content is Orca's own.
+It is a practice for any agent host that keeps bots. Each store that runs bots keeps its own instance, a tracked bootstrap file that names its paths, its packages and its host's mechanics; this skill is the general practice that file follows, and [Orca](references/standard-bots.md#412-on-orca) is named only where the content is Orca's own.
 
 Read [the bot practice standard](references/standard-bots.md) before setting up, running or reviewing a bot. Read [the sources](references/sources.md) only to trace a rule to its sources.
 
@@ -34,6 +34,7 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 6. **Count the work package as outstanding work** whenever you report what is outstanding. → [The work package](references/standard-bots.md#47-the-work-package-counts-as-outstanding)
 7. **Card a question only when it is due, blocking or in the change being taken.** → [Questions](references/standard-bots.md#48-questions-carded-when-due)
 8. **Wake by the host's automations,** never a watcher held in a session, and end quietly with nothing to report. → [Wakes and automations](references/standard-bots.md#49-wakes-and-automations)
+9. **Drive a browser only for admin on an agreed site,** where no command-line tool or API does the job: the owner signs in, and no password, code or payment is ever typed. → [Browser admin](references/standard-bots.md#410-browser-admin-on-agreed-sites)
 
 `help`, `-h` or `?` explains this boundary and the procedure, then stops.
 
