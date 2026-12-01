@@ -59,7 +59,7 @@ A territory's Project and theme registry.
 - The registry instance: each territory's Capital owns it.
 - Work records' own fields and lifecycle: `ki-work-roadmap`.
 - Work packages and the state of work: `ki-work-package`.
-- Keeping concepts before they are rooted: Harbour (cairn.harbour).
+- Keeping ideas before they become outline Projects: the estate Harbour (cairn.harbour) and each Capital's Harbour area.
 
 [Back to contents](#contents)
 
@@ -69,7 +69,8 @@ A territory's Project and theme registry.
 | --- | --- |
 | **Project** | A finite outcome with a lead, a target and a lifecycle: a registry entry, never a project repository. **Standard:** this one, [4.2](#42-project-note) |
 | **Idea-stage Project** | A `planned` Project whose outcome is a decision its lead takes, holding ideas before delivery is committed. **Standard:** this one, [4.3](#43-idea-stage-project) |
-| **Concept** | A rooted idea held as a Project with no ready records yet, starting as a high-level outline. **Standard:** this one, [4.8](#48-rooting) |
+| **Outline Project** | A `planned` Project with a delivery outcome, holding a high-level outline and no roadmap yet: a territory's Initiative stage. **Standard:** this one, [4.2](#42-project-note) |
+| **Full Project** | An `active` Project with its roadmap, its records in the Capital and member repositories each naming it. **Standard:** this one, [4.2](#42-project-note) |
 | **Theme** | A label with its own page, not a level: it holds no work and has no holder. **Standard:** this one, [4.6](#46-theme-page) |
 | **Close-out assessment** | A Project's plain statement, once its records have finished, of what was delivered against its outcome and what follow-up is needed. **Standard:** this one, [4.5](#45-close-out-assessment) |
 
@@ -116,7 +117,7 @@ target: 2026-12-31
 - `slug` matches the filename and never changes. It is never `regular` or `sop`, the second id segments the `ki-coordination` [Work naming](../../../work/ki-coordination/references/standard-opening.md#42-work-naming) reserves for regular work and secondary States of play.
 - `outcome` is one sentence naming the finite outcome.
 - `theme`, when present, is the slug of the theme the Project carries. A theme is a label: a Project may carry none, and relabelling it renames nothing, because no identifier carries a theme.
-- `lifecycle` is `planned`, `active`, `paused`, `completed`, or `cancelled`. A `planned` Project whose `outcome` is a decision is an [idea-stage Project](#43-idea-stage-project); a `paused` one states its [release condition](#44-paused-project). Completing or cancelling a Project is an accountable human decision taken after its [close-out assessment](#45-close-out-assessment); it is never inferred from its records' status.
+- `lifecycle` is `planned`, `active`, `paused`, `completed`, or `cancelled`. A `planned` Project with a delivery outcome is an **outline Project**, holding a high-level outline and no roadmap yet; it becomes a **full Project**, `active`, as its roadmap fills. A `planned` Project whose `outcome` is a decision is an [idea-stage Project](#43-idea-stage-project); a `paused` one states its [release condition](#44-paused-project). Completing or cancelling a Project is an accountable human decision taken after its [close-out assessment](#45-close-out-assessment); it is never inferred from its records' status.
 - `lead` names the accountable person.
 - `target` is an ISO date, or `null` when none is set.
 
@@ -134,7 +135,7 @@ The note tracks state with `lifecycle` alone. It carries no dated `## Update`, h
 An idea-stage Project holds ideas, philosophies and approaches that are worth keeping before anyone is ready to commit to delivering them. It is an ordinary Project at its earliest stage, not a separate kind, so it takes no type field: inception is the idea-stage pattern, never a new kind of Project. It is a planned Project whose Outcome is a decision, with its ideas in Notes, no records and no Project work, at most one per theme and three across the territory.
 
 - `lifecycle` is `planned`.
-- `outcome` is a decision its lead takes. It opens with the lead's name, or their first name, followed by "decides", as in "Kris decides whether Delta earns a bounded trial ...", and its test is that the decision is taken and routed to its durable owner. This form is what marks the stage: a `planned` Project with a delivery outcome is delivery not yet started.
+- `outcome` is a decision its lead takes. It opens with the lead's name, or their first name, followed by "decides", as in "Kris decides whether Delta earns a bounded trial ...", and its test is that the decision is taken and routed to its durable owner. This form is what marks the stage: a `planned` Project with a delivery outcome is an [outline Project](#42-project-note), delivery not yet started.
 - `## Notes` holds the ideas. Captures that name the Project fold back into its Notes.
 - No work record names it, and no Project work runs for it.
 - A territory holds at most one idea-stage Project per theme and three in all, and the territory work reviews them at each mark. A further one waits until another graduates or folds, or its lead lifts the cap.
@@ -208,11 +209,13 @@ Projects and themes take no type field, and `kind` and `purpose` are record clas
 
 ### 4.8 Rooting
 
-Rooting decides where a new idea, philosophy or piece of work lives: first its territory, then its Project or theme, then whether it is a concept or work. It covers ideas, philosophies and approaches still under discussion as well as committed work.
+Rooting decides where a new idea, philosophy or piece of work lives: first its territory and its route, then its Project or theme. It covers ideas, philosophies and approaches still under discussion as well as committed work.
 
-- **The rooting step.** A concept waits in Harbour (cairn.harbour) as an idea, kept by Harbour's keeper for every territory. Harbour's keeper proposes the rooting, which territory takes the concept and when it is ready; the owner confirms, and that territory's keeper creates the concept as a Project in its Capital's `Streams/Projects/`, under [Location](#41-location). Work that arises in a piece of work is rooted at that work's mark: the owner confirms the owning territory and the nearest Project or theme on that work's proposal, and a concept that arises there goes to Harbour.
+Work moves through four stages at three scopes, as the owner set on 1 December 2026. The stages are **Ideation**, ideas waiting in the estate Harbour or a Capital's Harbour area; **Initiative**, an outline Project; **Project**, a full Project with its roadmap; and **Work**, what is in hand, in work packages under [`ki-work-package`](../../../work/ki-work-package/SKILL.md). The scopes are **estate-wide**, the Harbour and the Cairn store; the **territory**, held in its Capital, the principal repository; and the **member repository**, keeping roadmap records under the territory's Projects. Estate-wide work has no Initiative or Project stage: it goes straight from the Harbour to the store's packages.
+
+- **Two routes out of the estate Harbour.** Harbour's keeper keeps the estate Harbour (cairn.harbour) for every territory and proposes the route for each idea ready to leave it; the owner confirms. An idea rooted in one territory goes into that Capital's Harbour area, kept by the territory's leader, and becomes an outline Project there when it is ready. An idea that spans territories goes straight from the estate Harbour to an outline Project in each territory it touches. Work that arises in a piece of work is rooted at that work's mark: the owner confirms the owning territory and the nearest Project or theme on that work's proposal, and an idea that arises there goes to the estate Harbour.
 - **The owning territory** is the one whose Capital must accept it. The model and method root in Knowledge Islands, and the owner's own life and machine bindings root in Personal.
-- **A rooted concept is a Project.** A concept, a philosophy or approach not yet committed to, is held, once rooted, as a `planned` Project whose note starts as a high-level outline in its `## Outcome` and `## Notes`. Roadmap items sit inside Projects, each record naming its Project, and the Project fills out as it moves from concept to roadmap: a Project with no ready records yet is a concept. There is no separate concepts note. Work is held as an `Idea:` bullet in the `## Notes` of the nearest Project note or theme page, or in an [idea-stage Project](#43-idea-stage-project) when a decision must come first.
+- **Outline and full Projects.** An idea, philosophy or approach not yet committed to becomes, once it leaves Ideation, an [outline Project](#42-project-note) in the Capital's `Streams/Projects/`, under [Location](#41-location), its note starting as a high-level outline in its `## Outcome` and `## Notes`. It becomes a full Project, `active`, as its roadmap fills, every record naming it under the work-item format's [classification](../../../work/ki-work-roadmap/references/standard-work-item-format.md#46-classification). There is no separate concepts note. Work not yet ready is held as an `Idea:` bullet in the `## Notes` of the nearest Project note or theme page, or in an [idea-stage Project](#43-idea-stage-project) when a decision must come first.
 - **One home, never a mirror.** Another territory that must act gets one handoff, a message along the work tree under `ki-coordination`; otherwise it gets at most a one-line link to the owning home.
 - **Graduation is slice by slice.** What settles leaves its idea home by the [quotation rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation), so the ideation behind it can carry on.
 
