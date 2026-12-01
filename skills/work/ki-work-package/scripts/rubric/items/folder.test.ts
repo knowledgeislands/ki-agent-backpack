@@ -54,4 +54,12 @@ describe('FOLDER-1 text', () => {
     expect(description).toContain('stand-alone HTML page `<name>.html`')
     expect(description).toContain('an HTML file no Markdown page beside it links')
   })
+
+  test('admits a review image only where a Markdown page beside it links it, or in its review-image folder', () => {
+    const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
+    expect(description).toContain(
+      'any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links'
+    )
+    expect(description).toContain('an image no Markdown page beside it links outside such a folder')
+  })
 })
