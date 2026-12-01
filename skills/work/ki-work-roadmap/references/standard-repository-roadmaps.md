@@ -191,9 +191,9 @@ Starting implementation moves the record to Now in the same change, so Now holds
 
 The checker still admits `soon`, `future` and a held draft, so no existing record fails while it waits for its review.
 
-**Audit scope.** ITEM-2 leaves upcoming drafts, a `draft` at `soon` or `future` with no `assignee`, out of its warnings; an upcoming draft that breaks the format still fails. Every other record keeps its warnings, so that assigned work and what still needs triaging stay visible: an upcoming draft with an assignee, a held record, work waiting on someone, and triage. An upcoming draft is work deliberately planned for later, so it stays quiet. A held draft whose `hold.reason` is `parked` is different: parked means pre-empted, an unwanted state, so it keeps warning until it is dealt with.
+**Audit scope.** ITEM-2 leaves upcoming drafts, a `draft` at `soon` or `future` with no `assignee`, out of its warnings; an upcoming draft that breaks the format still fails. Every other record keeps its warnings, so that assigned work and what still needs triaging stay visible: an upcoming draft with an assignee, a held record, work waiting on someone, and triage. An upcoming draft is work deliberately planned for later, so it stays quiet. A held draft whose `hold.reason` is `pre-empted` is different: pre-empted work is an unwanted state, so it keeps warning until it is dealt with.
 
-Hold replaces the former Waiting for and Parked horizons. The record's `hold` mapping gives its `reason`: `waiting-for` an external condition, or `parked` when the work was pre-empted, deferred to let more critical work through. Pre-empted work is never wanted, so a parked hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not parked. A held record keeps its status, `baseline_ref`, completed Steps, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `updated_at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
+Hold replaces the former Waiting for and Parked horizons. The record's `hold` mapping gives its `reason`: `waiting-for` an external condition, or `pre-empted` when the work was pushed aside so more critical work could pass. Pre-emption is never wanted, so a pre-empted hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not pre-empted. A held record keeps its status, `baseline_ref`, completed Steps, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `updated_at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
 
 The root orientation holds no horizon headings or item list.
 
@@ -279,7 +279,8 @@ Unknown implementation is fine for an investigation or decision, and a missing p
 The model stays at v1: new fields and statuses entered v1 directly. The migration window has closed, and done records were pruned rather than migrated. The checker now fails these retired shapes in any record or configuration:
 
 - a `themes` list or area-to-theme map in `.ki.toml`;
-- `horizon: waiting-for` or `horizon: parked`, which `horizon: hold` with a `hold` mapping replaces;
+- `horizon: waiting-for` or `horizon: parked`, which `horizon: hold` with a `hold` mapping replaces, a parked record failing with a message telling its keeper to unpark it;
+- `hold.reason: parked`, which `pre-empted` replaced on 1 December 2026, failing the same way;
 - `horizon: triage`, which `status: triage` without a horizon replaces;
 - `intake_disposition` and `intake_disposition_target`, which a cancellation with a `resolution` replaces.
 

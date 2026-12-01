@@ -177,6 +177,28 @@ describe('KB roadmap records', () => {
     ])
   })
 
+  test('fails a parked hold reason or horizon until it is unparked, and passes a pre-empted hold', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    const write = (serial: string, fields: string) =>
+      writeFileSync(
+        join(roadmap, `KB-OPS-${serial}-held.md`),
+        `---\nid: KB-OPS-${serial}\ntitle: Held\nsize: m\nassignee: owner\nproject: ops\nstatus: ready\n${fields}---\n`
+      )
+    write('001', 'horizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\n')
+    expect(of(root, 'ITEM-2').filter((finding) => finding.level === 'FAIL')).toEqual([])
+    write('002', 'horizon: hold\nhold:\n  reason: parked\n  condition: Later.\n')
+    write('003', 'horizon: parked\n')
+    expect(
+      of(root, 'ITEM-2')
+        .filter((finding) => finding.level === 'FAIL')
+        .map((finding) => finding.msg)
+    ).toEqual([
+      `Roadmap record ${subject('KB-OPS-002-held.md')} has hold.reason parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`,
+      `Roadmap record ${subject('KB-OPS-003-held.md')} has horizon parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`
+    ])
+  })
+
   test('fails an open record without a project once project_required is on, and checks the switch', () => {
     const record = '---\nid: KB-OPS-001\ntitle: Known\nsize: m\nassignee: owner\ntheme: ops\nhorizon: next\n---\n'
     const on = kbFixture('project_required = true')

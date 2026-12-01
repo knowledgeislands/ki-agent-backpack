@@ -78,6 +78,7 @@ type RoadmapRecord = {
   unassigned?: boolean
   projectless?: boolean
   upcomingDraft?: boolean
+  parked?: 'horizon' | 'hold.reason'
   oversized?: boolean
   adoptedOversized?: boolean
 }
@@ -105,8 +106,17 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
   const assigned = typeof fields.assignee === 'string' && fields.assignee.trim() !== ''
   const upcomingDraft =
     fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future') && !assigned
+  const hold = fields.hold as Record<string, unknown> | undefined
+  // The retired parked hold reason and horizon fail until the record's keeper unparks it.
+  const parked =
+    fields.horizon === 'parked'
+      ? ('horizon' as const)
+      : hold && typeof hold === 'object' && hold.reason === 'parked'
+        ? ('hold.reason' as const)
+        : undefined
   const unknown = {
     ...(typeof fields.area === 'string' ? { area: fields.area } : {}),
+    ...(parked ? { parked } : {}),
     ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
       ? {}
       : { projectless: true }),
@@ -225,7 +235,8 @@ const roadmapFrontmatterEvidence = (
   if (records.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
   const defective = records.filter((record) => record.defect)
   const oversized = records.filter((record) => record.oversized)
-  if (defective.length === 0 && oversized.length === 0)
+  const parked = records.filter((record) => record.parked)
+  if (defective.length === 0 && oversized.length === 0 && parked.length === 0)
     return [
       {
         level: 'PASS',
@@ -243,6 +254,11 @@ const roadmapFrontmatterEvidence = (
     ...oversized.map((record) => ({
       level: 'FAIL' as const,
       message: `Roadmap record ${record.path} is ready at size xl; split it before Ready.`,
+      subject: record.path
+    })),
+    ...parked.map((record) => ({
+      level: 'FAIL' as const,
+      message: `Roadmap record ${record.path} has ${record.parked} parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`,
       subject: record.path
     }))
   ]

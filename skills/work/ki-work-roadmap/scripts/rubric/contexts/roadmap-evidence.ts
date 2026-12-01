@@ -85,7 +85,9 @@ const HORIZONS_BY_STATUS: Readonly<Record<string, readonly string[]>> = {
   'in-progress': ['now', 'hold'],
   'awaiting-review': ['now', 'hold']
 }
-const HOLD_REASONS = new Set(['waiting-for', 'parked'])
+const HOLD_REASONS = new Set(['waiting-for', 'pre-empted'])
+/** What a record still carrying the retired `parked` hold reason or horizon is told. */
+const UNPARK = 'unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
 const HOLD_FIELDS = new Set(['reason', 'condition', 'review'])
 const HOLD_STALE_DAYS = 31
 const HOLD_PARSE_ERROR = Symbol('hold parse error')
@@ -592,10 +594,12 @@ const validateHorizon = (
     return
   }
   if (legacy) {
-    retire(
-      `horizon '${horizon}'; use ${horizon === 'triage' ? 'status triage without a horizon' : 'horizon hold with a hold mapping'}`,
-      display
-    )
+    if (horizon === 'parked') retire(`horizon parked; ${UNPARK}`, display)
+    else
+      retire(
+        `horizon '${horizon}'; use ${horizon === 'triage' ? 'status triage without a horizon' : 'horizon hold with a hold mapping'}`,
+        display
+      )
     if (horizon === 'triage' && status !== 'draft' && status !== 'done')
       add('FAIL', 'ITEM-2', 'open Triage item must remain draft until adopted', FORMAT, display)
     else if (horizon !== 'triage' && status !== 'draft')
@@ -644,8 +648,9 @@ const validateHold = (
   const unexpected = Object.keys(fields).filter((key) => !HOLD_FIELDS.has(key))
   if (unexpected.length)
     add('FAIL', 'ITEM-2', `hold has unexpected field(s): ${unexpected.join(', ')}`, FORMAT, display)
-  if (typeof fields.reason !== 'string' || !HOLD_REASONS.has(fields.reason))
-    add('FAIL', 'ITEM-2', 'hold.reason must be waiting-for or parked', FORMAT, display)
+  if (fields.reason === 'parked') add('FAIL', 'ITEM-2', `hold.reason parked is retired; ${UNPARK}`, FORMAT, display)
+  else if (typeof fields.reason !== 'string' || !HOLD_REASONS.has(fields.reason))
+    add('FAIL', 'ITEM-2', 'hold.reason must be waiting-for or pre-empted', FORMAT, display)
   if (typeof fields.condition !== 'string' || !fields.condition.trim())
     add('FAIL', 'ITEM-2', 'hold.condition must name the release condition', FORMAT, display)
   if ('review' in fields && !isoDate(fields.review))

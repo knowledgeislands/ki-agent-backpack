@@ -268,7 +268,7 @@ hold:
   review: 2026-11-01
 ```
 
-`reason` is `waiting-for` for an external condition or `parked` for work pre-empted to let more critical work through, an unwanted state that keeps its warnings until it is dealt with. `condition` is the non-empty named release condition. `review` is an optional ISO date, required in substance where release cannot be observed. The body states the exact condition observed.
+`reason` is `waiting-for` for an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that keeps its warnings until it is dealt with. The retired reason `parked` fails until the record's keeper unparks it. `condition` is the non-empty named release condition. `review` is an optional ISO date, required in substance where release cannot be observed. The body states the exact condition observed.
 
 A held record keeps its status, `baseline_ref`, completed Steps, and review evidence. Release chooses a horizon afresh.
 

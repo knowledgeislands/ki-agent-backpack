@@ -116,7 +116,7 @@ test('the horizon table admits each status only at its horizons', () => {
 
 test('an adopted open record without kind warns during the migration window', () => {
   const repository = createRepository(
-    'horizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'horizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(failures(repository)).toEqual([])
@@ -126,7 +126,7 @@ test('an adopted open record without kind warns during the migration window', ()
 test('priority and size take their vocabularies; a missing size warns and a missing priority passes', () => {
   const sized = (fields: string) =>
     createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
   const clean = sized('priority: high\nsize: l')
@@ -149,7 +149,7 @@ test('priority and size take their vocabularies; a missing size warns and a miss
 test('an assignee takes a holder value; an open record without one warns and a closed one needs none', () => {
   const assigned = (fields: string) =>
     createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
   for (const holder of [
@@ -173,7 +173,7 @@ test('an assignee takes a holder value; an open record without one warns and a c
     return repository
   }
   const open = unassigned(
-    'kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null'
+    'kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null'
   )
   expect(failures(open)).toEqual([])
   expect(warnings(open)).toEqual([
@@ -235,7 +235,7 @@ test('an unassigned upcoming draft is left out of the warnings and still fails a
     'an adopted record must not be size xl; split it before adoption',
     'migration window: an adopted record should declare kind'
   ])
-  const held = upcoming('kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.')
+  const held = upcoming('kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.')
   expect(warnings(held)).toEqual([
     'an adopted record must not be size xl; split it before adoption',
     'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
@@ -305,7 +305,7 @@ test('a closed record needs no size and a ready record must not be xl', () => {
 
 test('an adopted draft record must not be xl and warns until it is split', () => {
   const draft = createRepository(
-    'kind: deliver\nsize: xl\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'kind: deliver\nsize: xl\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(warnings(draft)).toContain('an adopted record must not be size xl; split it before adoption')
@@ -316,7 +316,7 @@ test('an adopted draft record must not be xl and warns until it is split', () =>
 
 test('a theme named beside a project warns during the migration window, registry or not', () => {
   const repository = createRepository(
-    'kind: deliver\nproject: baseline-rollout\ntheme: platform-foundations\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'kind: deliver\nproject: baseline-rollout\ntheme: platform-foundations\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(warnings(repository)).toContain(
@@ -326,7 +326,7 @@ test('a theme named beside a project warns during the migration window, registry
 
 test('purpose adoption is retired and warns during the migration window', () => {
   const repository = createRepository(
-    'kind: deliver\npurpose: adoption\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'kind: deliver\npurpose: adoption\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(failures(repository)).toEqual([])
@@ -344,7 +344,7 @@ test('hold requires a valid mapping and is forbidden elsewhere', () => {
   )
   expect(failures(held('hold:\n  reason: someday\n  condition: ""\n  trades: [TRD-1234abcd]'))).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ msg: 'hold.reason must be waiting-for or parked' }),
+      expect.objectContaining({ msg: 'hold.reason must be waiting-for or pre-empted' }),
       expect.objectContaining({ msg: 'hold.condition must name the release condition' }),
       expect.objectContaining({ msg: 'hold has unexpected field(s): trades' })
     ])
@@ -352,16 +352,37 @@ test('hold requires a valid mapping and is forbidden elsewhere', () => {
   expect(
     failures(
       createRepository(
-        'kind: deliver\nhorizon: now\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+        'kind: deliver\nhorizon: now\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
         EXECUTION
       )
     )
   ).toContainEqual(expect.objectContaining({ msg: 'hold is valid only at horizon hold' }))
 })
 
+test('a pre-empted hold is valid, and a parked hold reason or horizon fails until it is unparked', () => {
+  const record = (fields: string) => createRepository(`kind: deliver\n${fields}\nbaseline_ref: ${BASE}`, EXECUTION)
+  expect(
+    failures(record('horizon: hold\nhold:\n  reason: pre-empted\n  condition: The release ships.\nstatus: ready'))
+  ).toEqual([])
+  expect(
+    failures(record('horizon: hold\nhold:\n  reason: parked\n  condition: The release ships.\nstatus: ready'))
+  ).toEqual([
+    expect.objectContaining({
+      area: 'ITEM-2',
+      msg: 'hold.reason parked is retired; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
+    })
+  ])
+  expect(failures(record('horizon: parked\nstatus: draft'))).toContainEqual(
+    expect.objectContaining({
+      area: 'ITEM-2',
+      msg: 'retired: horizon parked; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
+    })
+  )
+})
+
 test('a stale in-progress hold warns', () => {
   const repository = createRepository(
-    `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Kris resumes it.\nstatus: in-progress\nbaseline_ref: ${BASE}`,
+    `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Kris resumes it.\nstatus: in-progress\nbaseline_ref: ${BASE}`,
     EXECUTION
   )
   expect(warnings(repository).some((message) => message.startsWith('in-progress hold has not been updated'))).toBe(
@@ -620,7 +641,7 @@ test('Project references must resolve while an unavailable registry remains unkn
   const capital = createCapital()
   const member = (fields: string, registry = true): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
     writeFileSync(
@@ -741,7 +762,7 @@ test('qualified membership resolves in the named territory and warns when it can
   )
   const member = (fields: string): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
     writeFileSync(
