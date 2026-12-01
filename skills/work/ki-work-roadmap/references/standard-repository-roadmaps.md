@@ -149,6 +149,8 @@ A bare list of codes (`areas = ["FND", "GOV"]`) is the legacy form. The checker 
 
 The optional `components` list is the repository's kebab-case vocabulary for which part of the repository a record touches. An item's `component`, when present, must be declared there. Components are repository-owned; Projects and themes are territory-owned and live in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 
+The optional `project_required` switch, `true` or `false` and off when absent, says the territory's Project rollout is done for this repository. While it is off, an open record without a `project` warns; once it is `true`, such a record fails, under the work-item format's [classification](standard-work-item-format.md#46-classification). A value other than a boolean fails. The switch stays off until the territory's leader confirms the rollout is done.
+
 Keep statuses, horizons, lifecycle moves, work-item location, and reporting behaviour universal rather than per-repository configuration.
 
 The former repository `theme` grouping is retired. The checker fails a `themes = [...]` list and an area-to-theme map, whose values are theme slugs (`FND = "foundation-tooling"`) rather than titles. A record's `theme` field is a different thing: it names a territory theme from the Project registry.

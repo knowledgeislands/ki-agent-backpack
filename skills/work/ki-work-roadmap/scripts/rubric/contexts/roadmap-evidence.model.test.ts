@@ -89,9 +89,10 @@ const createRepository = (frontmatter: string, body: string, config = 'component
 }
 
 const failures = (repository: string) => inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')
+// The Project rollout warning has its own test; the others read the remaining warnings.
 const warnings = (repository: string) =>
   inspectRoadmap(repository)
-    .filter((finding) => finding.level === 'WARN')
+    .filter((finding) => finding.level === 'WARN' && !finding.msg.startsWith('project rollout:'))
     .map((finding) => finding.msg)
 
 test('a triage record carries no horizon, baseline or delivery sections', () => {
@@ -169,6 +170,39 @@ test('an assignee takes a holder value; an open record without one warns and a c
   ])
   expect(warnings(unassigned('status: triage\nbaseline_ref: null'))).toHaveLength(1)
   expect(warnings(unassigned('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null'))).toEqual([])
+})
+
+test('an open record without a project warns, and fails once project_required is on', () => {
+  const rollout = (repository: string) =>
+    inspectRoadmap(repository).filter((finding) => finding.msg.includes('name its project'))
+  const open = 'kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null'
+  expect(rollout(createRepository(open, ''))).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      area: 'ITEM-2',
+      msg: "project rollout: an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
+    })
+  ])
+  expect(rollout(createRepository(`${open}\ntheme: platform`, ''))).toEqual([
+    expect.objectContaining({ level: 'WARN' })
+  ])
+  expect(
+    rollout(createRepository('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null', ''))
+  ).toEqual([])
+  const required = 'components = ["checker"]\nproject_required = true\n'
+  expect(rollout(createRepository(open, '', required))).toEqual([
+    expect.objectContaining({
+      level: 'FAIL',
+      area: 'ITEM-2',
+      msg: 'an open record must name its project: project_required is on for this repository'
+    })
+  ])
+  expect(rollout(createRepository('status: triage\nbaseline_ref: null', '', required))).toEqual([
+    expect.objectContaining({ level: 'FAIL' })
+  ])
+  expect(failures(createRepository(open, '', 'project_required = "yes"\n'))).toContainEqual(
+    expect.objectContaining({ area: 'ROAD-6', msg: 'ki-work-roadmap project_required must be true or false' })
+  )
 })
 
 test("an in-progress record's assignee is fixed from the commit that started it", () => {

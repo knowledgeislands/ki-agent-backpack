@@ -292,7 +292,11 @@ test('work-item timestamps are mandatory, paired, canonical, ordered, and clock-
   )
 
   writeFileSync(item, timestamped)
-  expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ITEM-2')).toEqual([])
+  expect(
+    inspectRoadmap(repository).filter(
+      (finding) => finding.area === 'ITEM-2' && !finding.msg.startsWith('project rollout:')
+    )
+  ).toEqual([])
 
   writeFileSync(item, source.replace('baseline_ref: null', 'baseline_ref: null\ncreated_at: 2026-09-13T12:00:00Z'))
   expect(inspectRoadmap(repository)).toContainEqual(

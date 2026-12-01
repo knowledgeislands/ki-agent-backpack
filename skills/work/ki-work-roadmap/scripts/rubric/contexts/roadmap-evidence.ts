@@ -51,6 +51,8 @@ type RoadmapConfiguration = {
   /** Issuing area codes, each with its title; a legacy bare list leaves the title undefined. */
   readonly areas: ReadonlyMap<string, string | undefined>
   readonly components: ReadonlySet<string>
+  /** Set once the territory's Project rollout is done: an open record without a `project` then fails. */
+  readonly projectRequired: boolean
 }
 
 /** An identifier names a record of this repository: its code and, when configured, one declared area. */
@@ -338,6 +340,10 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       typeof table === 'object' && table !== null && !Array.isArray(table)
         ? (table as Record<string, unknown>)
         : undefined
+    if (values?.project_required !== undefined && typeof values.project_required !== 'boolean') {
+      add('FAIL', 'ROAD-6', 'ki-work-roadmap project_required must be true or false', STANDARD, '.ki.toml')
+      return undefined
+    }
     if (values?.themes !== undefined)
       retire('ki-work-roadmap themes; remove the themes list', '.ki.toml', 'ROAD-6', STANDARD)
     const { areas, legacy, error } = inspectRoadmapAreas(values?.areas)
@@ -371,7 +377,7 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       }
       for (const component of configuredComponents) components.add(component)
     }
-    return { repoCode: code, areas, components }
+    return { repoCode: code, areas, components, projectRequired: values?.project_required === true }
   } catch {
     add('FAIL', 'ROAD-6', 'cannot parse .ki.toml', STANDARD, '.ki.toml')
     return undefined
@@ -536,6 +542,11 @@ const tolerate = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): vo
  * Shapes the field migration window set on 2026-10-19 tolerates: a missing size or kind on an open record, a theme
  * named beside a project, and the retired `initiative` and `purpose: adoption` warn until the window closes, then fail.
  */
+/** Every record names its Project; until the territory's rollout is done an open record without one warns. */
+export const PROJECT_EXPECTED =
+  "an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
+export const PROJECT_REQUIRED = 'an open record must name its project: project_required is on for this repository'
+
 const migrate = (msg: string, file?: string, area = 'ITEM-2'): void =>
   add('WARN', area, `migration window: ${msg}`, STANDARD, file)
 
@@ -824,6 +835,10 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
       FORMAT,
       display
     )
+  if (project === undefined && (!status || !TERMINAL_STATUSES.has(status))) {
+    if (configuration?.projectRequired) add('FAIL', 'ITEM-2', PROJECT_REQUIRED, FORMAT, display)
+    else add('WARN', 'ITEM-2', `project rollout: ${PROJECT_EXPECTED}`, FORMAT, display)
+  }
   for (const [key, slug] of [
     ['project', project],
     ['theme', theme],

@@ -76,6 +76,7 @@ type RoadmapRecord = {
   unknown?: readonly string[]
   sizeless?: boolean
   unassigned?: boolean
+  projectless?: boolean
   oversized?: boolean
   adoptedOversized?: boolean
 }
@@ -105,6 +106,9 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
     ...((typeof fields.assignee === 'string' && fields.assignee.trim()) || CLOSED_STATUSES.has(String(fields.status))
       ? {}
       : { unassigned: true }),
+    ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
+      ? {}
+      : { projectless: true }),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
     // XL work is split before adoption: an adopted draft warns until it is split.
     ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
@@ -239,22 +243,43 @@ const roadmapFrontmatterEvidence = (
 // The KB adapter otherwise skips frontmatter it does not read, so an undefined field such as `owner` would pass
 // silently; it warns instead. An open record without the required `size` warns during the roadmap standard's field
 // migration window.
-const roadmapFieldEvidence = (root: string, roadmapPath: string, records: readonly RoadmapRecord[]): Evidence[] => {
-  if (records.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
+const roadmapFieldEvidence = (
+  root: string,
+  roadmapPath: string,
+  records: readonly RoadmapRecord[],
+  configuration: KbRoadmapConfiguration
+): Evidence[] => {
+  const switchValue = configuration.roadmap?.project_required
+  const badSwitch: Evidence[] =
+    switchValue !== undefined && typeof switchValue !== 'boolean'
+      ? [{ level: 'FAIL', message: 'ki-work-roadmap project_required must be true or false.', subject: '.ki.toml' }]
+      : []
+  if (records.length === 0)
+    return [...badSwitch, { level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
+  const projectRequired = switchValue === true
+  const projectless = records.filter((record) => record.projectless)
   const unknown = records.filter((record) => record.unknown?.length)
   const sizeless = records.filter((record) => record.sizeless)
   const unassigned = records.filter((record) => record.unassigned)
   const adoptedOversized = records.filter((record) => record.adoptedOversized)
-  if (unknown.length === 0 && sizeless.length === 0 && unassigned.length === 0 && adoptedOversized.length === 0)
+  if (
+    unknown.length === 0 &&
+    sizeless.length === 0 &&
+    unassigned.length === 0 &&
+    projectless.length === 0 &&
+    adoptedOversized.length === 0
+  )
     return [
+      ...badSwitch,
       {
         level: 'PASS',
         message:
-          'Every open roadmap record carries a size and an assignee, and only work-item fields the roadmap adapter defines.',
+          'Every open roadmap record carries a size, an assignee and a project, and only work-item fields the roadmap adapter defines.',
         subject: relative(root, roadmapPath)
       }
     ]
   return [
+    ...badSwitch,
     ...unknown.map((record) => ({
       level: 'WARN' as const,
       message: `Roadmap record ${record.path} has unknown field(s): ${record.unknown?.join(', ')}.`,
@@ -268,6 +293,13 @@ const roadmapFieldEvidence = (root: string, roadmapPath: string, records: readon
     ...unassigned.map((record) => ({
       level: 'WARN' as const,
       message: `Roadmap record ${record.path} has no assignee; name its holder, such as owner or work/<id>.`,
+      subject: record.path
+    })),
+    ...projectless.map((record) => ({
+      level: projectRequired ? ('FAIL' as const) : ('WARN' as const),
+      message: projectRequired
+        ? `Roadmap record ${record.path} has no project; name it, as project_required is on for this base.`
+        : `Roadmap record ${record.path} has no project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
       subject: record.path
     })),
     ...adoptedOversized.map((record) => ({
@@ -363,11 +395,12 @@ const findingsFor = (code: string, ref: string, evidence: readonly Evidence[]): 
 export const inspectKbRoadmap = (root: string, standard: string, format: string): Finding[] => {
   const roadmapPath = join(root, 'Streams', 'Roadmap')
   const records = roadmapRecords(root, roadmapPath)
-  const { areaTitles, areaDeclarations } = roadmapAreaEvidence(parseConfiguration(root), records)
+  const configuration = parseConfiguration(root)
+  const { areaTitles, areaDeclarations } = roadmapAreaEvidence(configuration, records)
   return [
     ...findingsFor('ITEM-1', format, roadmapIdentityEvidence(root, roadmapPath, records)),
     ...findingsFor('ITEM-2', format, roadmapFrontmatterEvidence(root, roadmapPath, records)),
-    ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records)),
+    ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records, configuration)),
     ...findingsFor('ROAD-6', standard, [...areaTitles, ...areaDeclarations]),
     ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath))
   ]

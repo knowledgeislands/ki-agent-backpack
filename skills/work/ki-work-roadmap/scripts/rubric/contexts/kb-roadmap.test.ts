@@ -112,7 +112,10 @@ describe('KB roadmap records', () => {
     const root = kbFixture()
     const roadmap = join(root, 'Streams', 'Roadmap')
     const write = (name: string, content: string) => writeFileSync(join(roadmap, name), content)
-    write('KB-OPS-001-valid.md', '---\nid: KB-OPS-001\ntitle: Valid\nsize: s\nassignee: owner\n---\n\n# Valid\n')
+    write(
+      'KB-OPS-001-valid.md',
+      '---\nid: KB-OPS-001\ntitle: Valid\nsize: s\nassignee: owner\nproject: ops\n---\n\n# Valid\n'
+    )
     write('Roadmap.md', '# Roadmap index note without frontmatter\n')
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
 
@@ -139,7 +142,7 @@ describe('KB roadmap records', () => {
     const roadmap = join(root, 'Streams', 'Roadmap')
     writeFileSync(
       join(roadmap, 'KB-OPS-001-known.md'),
-      '---\nnote_type: stream-roadmap\nid: KB-OPS-001\ntitle: Known\npriority: high\nsize: m\nassignee: owner\nhorizon: next\ntags:\n  - topic/ops\n---\n'
+      '---\nnote_type: stream-roadmap\nid: KB-OPS-001\ntitle: Known\npriority: high\nsize: m\nassignee: owner\nproject: ops\nhorizon: next\ntags:\n  - topic/ops\n---\n'
     )
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
 
@@ -163,8 +166,40 @@ describe('KB roadmap records', () => {
         msg: `Roadmap record ${file} has no assignee; name its holder, such as owner or work/<id>.`,
         ref: FORMAT,
         file
+      },
+      {
+        level: 'WARN',
+        area: 'ITEM-2',
+        msg: `Roadmap record ${file} has no project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
+        ref: FORMAT,
+        file
       }
     ])
+  })
+
+  test('fails an open record without a project once project_required is on, and checks the switch', () => {
+    const record = '---\nid: KB-OPS-001\ntitle: Known\nsize: m\nassignee: owner\ntheme: ops\nhorizon: next\n---\n'
+    const on = kbFixture('project_required = true')
+    writeFileSync(join(on, 'Streams', 'Roadmap', 'KB-OPS-001-known.md'), record)
+    const file = subject('KB-OPS-001-known.md')
+    expect(of(on, 'ITEM-2').filter((finding) => finding.level !== 'PASS')).toEqual([
+      {
+        level: 'FAIL',
+        area: 'ITEM-2',
+        msg: `Roadmap record ${file} has no project; name it, as project_required is on for this base.`,
+        ref: FORMAT,
+        file
+      }
+    ])
+    writeFileSync(
+      join(on, 'Streams', 'Roadmap', 'KB-OPS-002-closed.md'),
+      '---\nid: KB-OPS-002\ntitle: Closed\nstatus: done\n---\n'
+    )
+    expect(of(on, 'ITEM-2').filter((finding) => finding.level === 'FAIL')).toHaveLength(1)
+    const malformed = kbFixture('project_required = "yes"')
+    expect(of(malformed, 'ITEM-2')).toContainEqual(
+      expect.objectContaining({ level: 'FAIL', msg: 'ki-work-roadmap project_required must be true or false.' })
+    )
   })
 
   test('exempts a closed record from size and assignee, and fails a ready record of size xl', () => {
@@ -183,7 +218,7 @@ describe('KB roadmap records', () => {
     const root = kbFixture()
     writeFileSync(
       join(root, 'Streams', 'Roadmap', 'KB-OPS-001-known.md'),
-      '---\nid: KB-OPS-001\ntitle: Known\nsize: xl\nassignee: owner\nhorizon: next\nstatus: draft\n---\n'
+      '---\nid: KB-OPS-001\ntitle: Known\nsize: xl\nassignee: owner\nproject: ops\nhorizon: next\nstatus: draft\n---\n'
     )
     expect(of(root, 'ITEM-2').filter((finding) => finding.level === 'WARN')).toEqual([
       {
