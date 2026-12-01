@@ -217,6 +217,7 @@ Moves are authored, judgment-led decisions. CONFORM never chooses a move; it onl
 | Release | evidence that the hold condition changed; choose `now` or `next` afresh and revalidate scope and dependencies | `ki-work next` |
 | Replan | `ready` -> `draft`; replanning in-progress work keeps its baseline and delivered evidence and replaces only the remaining plan, under renewed approval | `ki-work plan` |
 | Start | `ready` -> `in-progress`, moving the record to Now in the same change | `ki-work implement` |
+| Pull | an adopted `draft` or `ready` record taken into a work package -> `in-progress` at `now`, recording `baseline_ref` and setting `assignee` to that package, `work/<id>`, in the same change, under [Records and work packages](#49-records-and-work-packages) | the package's holder, under `ki-work-package` |
 | Accept | `awaiting-review` -> `done`, removing the horizon in the closure change | `ki-work accept` |
 | Failed review | `awaiting-review` -> `in-progress` | `ki-work accept` |
 | Cancel | any open record, including triage, -> `cancelled` with a `resolution` and a `## Cancelled` section, with explicit human approval; the horizon is removed | `ki-work accept` |
@@ -244,7 +245,7 @@ Every confirmed move is re-evaluated at its destination.
 
 ### 4.6 Ideas and graduation
 
-An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and whether it is a concept or work; a concept waits in Harbour until it is rooted and then in its owning Capital's Emerging Concepts note, and work waits outside the record queue:
+An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and whether it is a concept or work; a concept waits in Harbour until it is rooted and then becomes a Project in its owning Capital's registry, and work waits outside the record queue:
 
 - as an `Idea:` bullet in its Project note's `## Notes` section when a Project is known, under the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md);
 - in an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project) when a decision must be taken before any delivery, the Project's `## Notes` holding the ideas;
@@ -330,7 +331,9 @@ Every process-owned lifecycle or semantic work-item mutation preserves `created_
 
 ### 4.9 Records and work packages
 
-Roadmap records stay with their code. Each lives in the repository whose code it changes and is closed against that code by the record chain. A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. When an item is actually taken up, it is pulled into a work package in the Cairn store and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places); planning a record in place under [4.8](#48-work-item-discipline) is possible but not the norm. A work package names the records it works, so the Wayfinder can follow them, and never holds a record's state.
+Roadmap records stay with their code. Each lives in the repository whose code it changes and is closed against that code by the record chain. A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. When an item is actually taken up, it is pulled into a work package in the Cairn store and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places); planning a record in place under [4.8](#48-work-item-discipline) is possible but not the norm. Everything in hand has a work package, however small, so no record is worked straight from the queue without one.
+
+Work traces back, as the owner set on 1 December 2026. A work package names the records it was pulled from, so the Wayfinder can follow them, and never holds a record's state. A pulled record is marked in progress and points to its package under the Pull move in [Lifecycle moves](#45-lifecycle-moves): `status: in-progress` at `now`, its `assignee` naming the package as `work/<id>`, which the [assignee lock](standard-work-item-format.md#44-assignee) then keeps fixed while it is in progress; the package's change documents carry its plan. Work started without a record gets one written afterwards in the repository whose code it changes, marked and named in the same way, so the trail runs from the work in progress to its record, its Project and its idea.
 
 Work no longer in hand goes back to the roadmap as high-level items, Git keeping the detail. When the owner parks a package or a branch of packages, its remaining work comes back onto the roadmaps of the repositories it belongs to as such items, never as detailed steps, and each parked open question becomes an open question in its record's Discussion, under `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking). Every legacy batch has since been folded or carried, and the store's `work-legacy/` folder is retired; its history is in the store's Git.
 
