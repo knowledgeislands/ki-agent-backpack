@@ -1,8 +1,9 @@
 /**
  * Where work packages live and what each holds, read for the `ki-work-package` STRUCTURE and FOLDER families: the
  * packages under `work/<territory>/<work id>/`, each with its sub-packages; each package against its closed list,
- * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, and
- * sub-packages of the same shape; whether its Changes section
+ * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, each
+ * stand-alone HTML page `<name>.html` that a Markdown page beside it links, and sub-packages of the same shape; whether
+ * its Changes section
  * links every change document and sub-package; change documents due a tidy, by length or a Decided section; finished
  * work still standing; and the earlier copies of packages left in the retired working areas. The listings name
  * candidates; they are never permission to delete.
@@ -36,6 +37,8 @@ export const BARRED_DRAFT_WORDS = [
  * document.
  */
 export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
+/** A stand-alone HTML page, `<name>.html`, admitted only where a Markdown page beside it links it. */
+export const HTML_PAGE = /\.html$/
 /** A territory folder's name, and a sub-package folder's slug. */
 export const SLUG = new RegExp(`^${KEBAB}$`)
 /** The retired working areas, in each of which a package left behind is an earlier copy, listed under the tidy. */
@@ -192,15 +195,36 @@ const admittedDrafts = (listed: readonly Dirent[]): ReadonlySet<string> => {
 }
 
 /**
+ * The stand-alone HTML pages a package folder admits: each plain `<name>.html` file that a Markdown page of the folder's
+ * closed list, its `_index.md`, a change document or an admitted draft file, links by its bare name. An HTML file no
+ * such page links is left out.
+ */
+const admittedPages = (folder: string, listed: readonly Dirent[], drafts: ReadonlySet<string>): ReadonlySet<string> => {
+  const pages = listed.filter((entry) => plainFile(entry) && HTML_PAGE.test(entry.name)).map((entry) => entry.name)
+  if (pages.length === 0) return new Set()
+  const linked = new Set(
+    listed
+      .filter(
+        (entry) =>
+          plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name) || drafts.has(entry.name))
+      )
+      .flatMap((entry) => [...linkTargets(readFileSync(join(folder, entry.name), 'utf8'))])
+  )
+  return new Set(pages.filter((name) => linked.has(name)))
+}
+
+/**
  * Entries of a package folder outside its closed list: anything but `_index.md`, change documents, each change
- * document's one draft file beside it, and sub-packages, each named relative to the package.
+ * document's one draft file beside it, each HTML page a Markdown page beside it links, and sub-packages, each named
+ * relative to the package.
  */
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
   const drafts = admittedDrafts(listed)
+  const pages = admittedPages(folder, listed, drafts)
   return listed.flatMap((entry) => {
     if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
-    if (drafts.has(entry.name)) return []
+    if (drafts.has(entry.name) || pages.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
     return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
   })
@@ -395,7 +419,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
     if (folder.parent && changeDocuments(folder.path).length === 0)

@@ -48,4 +48,10 @@ describe('FOLDER-1 text', () => {
     const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
     for (const word of BARRED_DRAFT_WORDS) expect(description).toContain(`\`${word}\``)
   })
+
+  test('admits an HTML page only where a Markdown page beside it links it', () => {
+    const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
+    expect(description).toContain('stand-alone HTML page `<name>.html`')
+    expect(description).toContain('an HTML file no Markdown page beside it links')
+  })
 })

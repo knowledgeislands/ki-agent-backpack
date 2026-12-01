@@ -132,13 +132,14 @@ Work no longer in hand goes back to the roadmaps of the repositories it belongs 
 
 ### 4.3 The shape
 
-A package is its entry file and its change documents, each with at most one draft file beside it. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
+A package is its entry file and its change documents, each with at most one draft file beside it, and any stand-alone HTML page one of them links. Where it holds more than one strand of work, each strand is a sub-package with the same shape; where it holds one, the change documents sit at the top.
 
 ```text
 <package>/
   _index.md              entry: purpose, repositories, state for recovery, links to its changes and sub-packages
   NN-<slug>.change.md    the work: its agreed outline and Steps, open points in its Open section
   NN-<slug>.<word>.md    optional: the draft of that change's result, deleted with it
+  <name>.html            optional: a view Markdown cannot serve, linked from a Markdown page beside it
   <sub-package>/         a strand of work, the same shape again
     _index.md
     NN-<slug>.change.md
@@ -146,6 +147,7 @@ A package is its entry file and its change documents, each with at most one draf
 
 - **The package's `_index.md` is enough to recover.** It holds the state, what is in hand, what waits and who is working, and links to every change and sub-package, so an agent pointed at it knows where things stand.
 - **A change document may have one draft file beside it,** holding only the draft of its result, under [4.6](#draft-file).
+- **A stand-alone HTML page may sit beside the Markdown page that links it,** where Markdown cannot serve, under [4.6](#html-page).
 - **There are no other package files:** no `state.md`, `decisions.md`, `discussions.md` or `messages.md`, and no focus folders, run reports, briefs, findings or feedback files. The words focus and theme are not used for sub-packages: theme belongs to roadmaps, and focus suggests what is looked at first.
 - **No empty folders.**
 - **Temporary output** belongs in the run's temporary directory, `$TMPDIR/ki-agents/<run>/<name>/`, outside every repository, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet); scripts, screenshots, `scratch/` folders and the output of tools never enter a package.
@@ -306,6 +308,7 @@ Standing an actor down and bringing it back are `ki-coordination`'s [holds](../.
 - **Decisions are applied to the change document they belong to.** When the owner decides, the decision is applied to the change document's outline or Steps and its question removed from the Open section, and then the work acts on it. The output, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. No change document or `_index.md` keeps a decision log, a `Decided` section or the owner's words; Git history is the only trace. Review and graduation are `ki-work design`'s.
 - **A change document that runs past about 1,500 words or holds a `Decided` section is due a tidy,** which applies its decided points to the outline or Steps, removes them, and deletes the document once its work has landed.
 - <a id="draft-file"></a>**A change document may have one draft file beside it,** `NN-<slug>.<word>.md`: its number and slug are the change document's own, and its word is one lower-case word naming what it drafts, never `change` nor a word naming a file kind the closed list bars, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, as `20-site-layout.layout.md` beside `20-site-layout.change.md`. It holds only the draft of the change's result, the text that will land in the output's own home, and nothing the change document carries: no outline, Steps, open points or decisions. It is a file, not the `draft` status a change document carries while its outline is agreed. It is not a change document, so the length and `Decided` check does not read it and the Changes section need not link it. It is deleted with its change document, and a draft with no change document beside it, or a second draft of one change document, falls outside the closed list.
+- <a id="html-page"></a>**A stand-alone HTML page may sit beside the Markdown page that links it,** `<name>.html`, where Markdown cannot serve, such as an interactive or 3D view. Markdown in the package stays the rule for anything the owner is to look at; the HTML page is committed beside its page and opened in the owner's own browser, never published elsewhere (PAGES-FORM a, 1 December 2026). It is admitted only while the package's `_index.md`, a change document or a draft file in the same folder links it by its bare name, as `[Assembly view](80-3d-robots.assembly.html)`, and it goes with the page that links it. An HTML file no Markdown page beside it links falls outside the closed list.
 - **Open points live in a change document's Open section,** in full, and nothing already answered stays there. An answered question leaves Open in the same turn its answer is applied to the outline or Steps; an `_Answered <letter>_` marker left on it meanwhile is temporary and goes at the next tidy, and Questions read None by `agreed`. A question overtaken before it is answered is struck through as withdrawn, under `ki-authoring`'s [change format](../../../keystone/ki-authoring/references/standard-formats-change.md).
 - **An Orca item is only a pointer.** An Orca item, or any host's equivalent, is a doorbell: it says something needs the owner and links to one question or step in a change document. It holds no question, answer or work of its own, and it closes once answered, the answer applied in the change document.
 
