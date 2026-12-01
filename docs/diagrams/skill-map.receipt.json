@@ -4,12 +4,12 @@
   "type": "architecture",
   "source": {
     "file": "skill-map.architecture.json",
-    "sha256": "4e33a2890f25ef44f169523afea6f2fc1fa854086a4c83089fd8903cddaaa79e",
+    "sha256": "9ee8466305a15a83c004cf15de6ffefb54de36880f9a668b3baae82a241769d1",
     "bytes": 28350
   },
   "html": {
     "file": "skill-map.html",
-    "sha256": "db8455e14667a8a49b5bf33ccd4549a2248f338f709a4cce635cc52ea159c8d4",
+    "sha256": "24015f89dd9c1a634c6c166248dca717e9858d6e6e1ad69efe997b79af2638af",
     "bytes": 914331
   },
   "renderer": {
