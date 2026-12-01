@@ -147,7 +147,7 @@ updated_at: 2026-08-12T09:30:00Z
 
 `candidate` is retired and must be absent.
 
-`status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is captured but unadopted intake.
+`status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project.
 
 `horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Triage, done, and cancelled records omit it.
 
@@ -283,7 +283,7 @@ A held record keeps its status, `baseline_ref`, completed Steps, and review evid
 - `duplicate` - another record already owns the same work;
 - `merged` - the work was folded into another record;
 - `superseded` - a later record replaces it;
-- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it.
+- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
 
 `resolution_target` names the replacing record for `duplicate`, `merged`, and `superseded` when it lives in the same repository, and is forbidden otherwise. It is a canonical work-item identifier of this repository, different from the record, and should resolve in the roadmap; a target with another repository's code fails, because records are pruned and cross-repository identifiers and links break. Where the replacing work lives in another repository, the record keeps its resolution with no `resolution_target`, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Only the owning repository closes its own record: closing a duplicate here never closes or edits the target.
 
@@ -384,7 +384,7 @@ What a record holds at each stage, from triage to done.
 
 `Goal`, `Context`, `Boundary`, and final `Discussion` are sufficient.
 
-They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `status: triage` means the item is captured but not adopted; Future means it has been adopted as long-term work.
+They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `status: triage` means the item is captured but not yet taken on, under its Project; Future means it has been adopted as long-term work.
 
 [Back to contents](#contents)
 

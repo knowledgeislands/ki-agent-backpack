@@ -27,7 +27,7 @@ const ROAD_2: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-2',
   title: 'honest horizon placement',
   description:
-    'Triage records are captured, unadopted work without a horizon; adopted records sit in honest horizons for their status; held records name their reason, condition, and review date; cancelled records carry an evidence-backed resolution.',
+    'Triage records are captured, unadopted work without a horizon, each under its Project; adopted records sit in honest horizons for their status; held records name their reason, condition, and review date; cancelled records carry an evidence-backed resolution.',
   sources: [SOURCE],
   judgment: {
     scope: 'Every horizon, triage adoption boundary, hold, and cancellation.',

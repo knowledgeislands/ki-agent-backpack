@@ -68,7 +68,7 @@ The repository-roadmap adapter's shape and lifecycle for non-KB repositories.
 | **Issue-allocation ledger** | `docs/roadmap/_ISSUES.md`, the durable high-water mark that keeps a pruned identifier from reuse. **Standard:** this one, [4.2](#42-canonical-shape) |
 | **Status** | How far work has got: `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done` or `cancelled`. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Horizon** | When adopted, open work is intended: `now`, `next`, `soon`, `future` or `hold`. **Standard:** this one, [4.3](#43-status-and-horizon) |
-| **Triage** | Captured but unadopted intake, a status with no horizon. **Standard:** this one, [4.4](#44-triage) |
+| **Triage** | A record not yet taken on: captured but unadopted, under its Project, with no horizon. **Standard:** this one, [4.4](#44-triage) |
 | **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Graduation test** | When an idea becomes a `status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Prune** | The removal of explicitly selected terminal records, or those due under the standing prune after 7 days, in a commit of its own. **Standard:** this one, [4.10](#410-lifecycle-commit-boundaries) |
@@ -161,7 +161,7 @@ The former repository `theme` grouping is retired. The checker fails a `themes =
 
 `status` says how far work has got; `horizon` says when it is intended. They are independent axes.
 
-`status` is one of `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is captured but unadopted intake; `done` and `cancelled` are the two terminal endings.
+`status` is one of `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project; `done` and `cancelled` are the two terminal endings.
 
 Every adopted, open record carries exactly one `horizon`. In selection order:
 
@@ -204,6 +204,8 @@ Continuous practices belong in a standard or orientation file, not among finite 
 ### 4.4 Triage
 
 A substantive prospective outcome, concern, dependency, or decision that passes the [graduation test](#46-ideas-and-graduation) may be captured as `status: triage` without prior approval after checking for an existing owner, within the capture gate the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) sets: only a blocker, a defect seen failing or an owner-requested item, and never by a background run. Creating one does not adopt, prioritise, plan, implement, or accept the work. A human must explicitly approve every exit from triage: adoption to `draft`, or cancellation. Approval does not bypass the terminal-before-prune rule, and triage has no direct discard path.
+
+A `triage` record stays in the Project stage as a record not yet taken on, each under its Project like every record, as the owner set on 1 December 2026. One that is really an idea, with no outcome yet to take on, moves to its Capital's Harbour area during the territory's Project rollout: the idea goes there under [Ideas and graduation](#46-ideas-and-graduation), and the record is cancelled with `resolution: returned`, its `## Cancelled` naming where the idea now waits, under the human-approved Cancel move.
 
 [Back to contents](#contents)
 
@@ -252,9 +254,9 @@ An idea has no identifier, horizon, or status, and never owns state. The Project
 - as an `Idea:` bullet in its Project note's `## Notes` section when a Project is known, under the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md);
 - in an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project) when a decision must be taken before any delivery, the Project's `## Notes` holding the ideas;
 - as an `Idea:` bullet in its theme page's `## Notes` when the theme is known and no Project fits; or
-- otherwise in the Inbox, where it goes through capture, intake and maturation until it is ready to become a record.
+- otherwise in the Capital's Harbour area, or its Inbox until the territory's Project rollout sets that area up, where it goes through capture, intake and maturation until it is ready to become a record.
 
-A new idea therefore starts as an `Idea:` bullet in its owning Project note or theme page, and an idea that no Project or theme owns goes to the Inbox. Roadmaps keep no `_IDEAS.md`: an idea goes through capture, intake and maturation in the Inbox until it is ready to become a record, and an `Idea:` bullet in an owning Project note stays.
+A new idea therefore starts as an `Idea:` bullet in its owning Project note or theme page, and an idea that no Project or theme owns goes to the Capital's Harbour area, or its Inbox until the territory's Project rollout sets that area up. Roadmaps keep no `_IDEAS.md`: an idea goes through capture, intake and maturation in the Capital's Harbour area or Inbox until it is ready to become a record, and an `Idea:` bullet in an owning Project note stays.
 
 A roadmap no longer keeps `docs/roadmap/_IDEAS.md`, or `Streams/Roadmap/_IDEAS.md` in a Knowledge Base, and no idea is added to one. Until its entries have moved to the Inbox and it is deleted, an existing `_IDEAS.md` is not a record: it carries no identity, the structural-validity invariant skips it, and CONFORM never creates or rewrites it. When a whole idea graduates, its bullet is removed and useful research moves into the record; a Project note or theme page never names a record identifier, because [links point upwards](../../../keystone/ki-work/references/standard-project-registry.md#49-links-point-upwards). No record names an idea-stage Project: the Project graduates to `active` first.
 
@@ -311,7 +313,7 @@ This adapter owns the concrete local record lifecycle independently of `horizon`
 
 `triage` → `draft` → `ready` → `in-progress` → `awaiting-review` → `done`, with `cancelled` reachable from any open state.
 
-`triage` is unadopted intake; `draft` covers adopted work that is captured or actively shaped. The [status and horizon table](#43-status-and-horizon) governs where each state may sit.
+`triage` is a record not yet taken on, under its Project; `draft` covers adopted work that is captured or actively shaped. The [status and horizon table](#43-status-and-horizon) governs where each state may sit.
 
 `ki-work implement` owns `ready` → `in-progress` → `awaiting-review`.
 
