@@ -60,6 +60,7 @@ A territory's Project and theme registry.
 - Work records' own fields and lifecycle: `ki-work-roadmap`.
 - Work packages and the state of work: `ki-work-package`.
 - Where a concept is placed in a knowledge base: `ki-repo-kb`.
+- Keeping concepts before they are rooted: Harbour (cairn.harbour).
 
 [Back to contents](#contents)
 
@@ -209,9 +210,9 @@ Projects and themes take no type field, and `kind` and `purpose` are record clas
 
 Rooting decides where a new idea, philosophy or piece of work lives: first its territory, then its Project or theme, then whether it is a concept or work. It covers ideas, philosophies and approaches still under discussion as well as committed work.
 
-- **The rooting step.** At the mark of the work where the idea arose, the owner confirms the owning territory, the nearest Project or theme, and the split between concept and work, on that work's proposal.
+- **The rooting step.** A concept waits in Harbour (cairn.harbour) as an idea, kept by Harbour's keeper for every territory. Harbour's keeper proposes the rooting, which territory takes the concept and when it is ready; the owner confirms, and that territory's keeper takes the concept into its Capital's Emerging Concepts note. Work that arises in a piece of work is rooted at that work's mark: the owner confirms the owning territory and the nearest Project or theme on that work's proposal, and a concept that arises there goes to Harbour.
 - **The owning territory** is the one whose Capital must accept it. The model and method root in Knowledge Islands, and the owner's own life and machine bindings root in Personal.
-- **Concepts and work are held apart.** A concept, a philosophy or approach not yet committed to, is held as an Emerging Concepts note in the owning Capital's knowledge base, which [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) places. Work is held as an `Idea:` bullet in the `## Notes` of the nearest Project note or theme page, or in an [idea-stage Project](#43-idea-stage-project) when a decision must come first.
+- **Concepts and work are held apart.** A concept, a philosophy or approach not yet committed to, is held, once rooted, as an Emerging Concepts note in the owning Capital's knowledge base, which [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) places. Work is held as an `Idea:` bullet in the `## Notes` of the nearest Project note or theme page, or in an [idea-stage Project](#43-idea-stage-project) when a decision must come first.
 - **One home, never a mirror.** Another territory that must act gets one handoff, a message along the work tree under `ki-coordination`; otherwise it gets at most a one-line link to the owning home.
 - **Graduation is slice by slice.** What settles leaves its idea home by the [quotation rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation), so the ideation behind it can carry on.
 

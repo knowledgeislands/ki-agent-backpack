@@ -244,7 +244,7 @@ Every confirmed move is re-evaluated at its destination.
 
 ### 4.6 Ideas and graduation
 
-An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and whether it is a concept or work; a concept waits in its owning Capital's Emerging Concepts note, and work waits outside the record queue:
+An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and whether it is a concept or work; a concept waits in Harbour until it is rooted and then in its owning Capital's Emerging Concepts note, and work waits outside the record queue:
 
 - as an `Idea:` bullet in its Project note's `## Notes` section when a Project is known, under the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md);
 - in an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project) when a decision must be taken before any delivery, the Project's `## Notes` holding the ideas;
