@@ -243,6 +243,12 @@ describe('KB roadmap records', () => {
         `---\nid: KB-OPS-${serial}\ntitle: Upcoming\nsize: xl\nowner: Kris\nhorizon: ${horizon}\nstatus: draft\n---\n`
       )
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
+    const required = kbFixture('project_required = true')
+    writeFileSync(
+      join(required, 'Streams', 'Roadmap', 'KB-OPS-001-upcoming.md'),
+      '---\nid: KB-OPS-001\ntitle: Upcoming\nhorizon: future\nstatus: draft\n---\n'
+    )
+    expect(levels(required, 'ITEM-2').filter((level) => level !== 'PASS')).toEqual(['FAIL'])
 
     writeFileSync(
       join(roadmap, 'KB-OPS-003-held.md'),

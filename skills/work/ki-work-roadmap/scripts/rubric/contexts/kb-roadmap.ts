@@ -77,6 +77,7 @@ type RoadmapRecord = {
   sizeless?: boolean
   unassigned?: boolean
   projectless?: boolean
+  upcomingDraft?: boolean
   oversized?: boolean
   adoptedOversized?: boolean
 }
@@ -111,7 +112,7 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
       : { projectless: true }),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
     ...(upcomingDraft
-      ? {}
+      ? { upcomingDraft: true }
       : {
           ...(unknownFields.length ? { unknown: unknownFields } : {}),
           ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
@@ -264,7 +265,8 @@ const roadmapFieldEvidence = (
   if (records.length === 0)
     return [...badSwitch, { level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
   const projectRequired = switchValue === true
-  const projectless = records.filter((record) => record.projectless)
+  // An unassigned upcoming draft is spared the project warning but still fails once project_required is on.
+  const projectless = records.filter((record) => record.projectless && (projectRequired || !record.upcomingDraft))
   const unknown = records.filter((record) => record.unknown?.length)
   const sizeless = records.filter((record) => record.sizeless)
   const unassigned = records.filter((record) => record.unassigned)
