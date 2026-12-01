@@ -1,0 +1,57 @@
+---
+ki-document-type: sources@2026-11-24T04:52:17Z
+ki-revised: 2026-12-01T21:00:00Z
+ki-refresh: canonical · on-change
+---
+
+# Sources — where the forge standard comes from
+
+## Contents
+
+- [1. Introduction](#1-introduction)
+- [2. Outside sources](#2-outside-sources)
+  - [2.1 Authoritative](#21-authoritative)
+  - [2.2 Advisory](#22-advisory)
+- [3. Last review](#3-last-review)
+
+## 1. Introduction
+
+The sources behind [the forge standard](standard-forge.md). The standard is owned in house, so its source is the house's own design and the first forge reboot it was written from, rather than an outside specification. It was agreed in the Cairn summit's [change 01, Forge][c01], whose outline it carries, and whose first run began with a hard shutdown on 24 November 2026 and brought the forge back online on 1 December 2026.
+
+[Back to contents](#contents)
+
+## 2. Outside sources
+
+The change and the store files the standard draws on.
+
+### 2.1 Authoritative
+
+| Source | Governs | Last reviewed |
+| --- | --- | --- |
+| [Change 01, Forge][c01], the Cairn summit's, §1 to §4 | Every rule in the standard: what the forge is and its parts, the reboot, the hard and soft shutdowns, the startup's order, the housekeepers' baseline, the readiness checks, the territories one at a time, reconciling each package and the forge back online | 2026-12-01 |
+| [The Cairn store's roster, Statuses][roster] | What Sleeping and Paused mean, and that bots sleep and agents pause | 2026-12-01 |
+
+[Back to contents](#contents)
+
+### 2.2 Advisory
+
+| Source | Informs | Last reviewed |
+| --- | --- | --- |
+| [Change 01, Forge][c01], the Cairn summit's, §5 | The first run's Steps: a worked example of a hard shutdown, the machines brought level, each package reconciled and marked, the estate's own actors back, territories returning on the owner's word, and the readiness check that brought the forge back online | 2026-12-01 |
+
+[Back to contents](#contents)
+
+## 3. Last review
+
+On 1 December 2026 the standard was written from change 01's outline as it stood once its first run ended, at store commit `7ca62fd8`. The skill follows no outside specification.
+
+**Watching:**
+
+- Change 01's open question on what the Escalations page shows, and how an escalation is raised, held and cleared.
+- The WIP reset's sizes and the `triage` shelf, which change 01 records for `ki-work-package` and the roadmap standard.
+- The next reboot or drill, the first run under this standard, for anything the first run did not exercise, such as a soft shutdown.
+
+[Back to contents](#contents)
+
+[c01]: https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/work/cairn/cairn.summit/01-forge.change.md
+[roster]: https://github.com/krisb/ki-cairn-store/blob/7ca62fd8/roster/README.md#statuses

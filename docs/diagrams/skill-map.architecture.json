@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "755f49305cc6f9e1eec5e318d61efd25a8d1448b"
+      "revision": "cc3430458eb03143508d484c2bcc4777b8909daf"
     },
     "legend": {
       "mode": "auto",
@@ -508,6 +508,25 @@
       ]
     },
     {
+      "id": "ki-work-forge",
+      "type": "frontend",
+      "label": "ki-work-forge",
+      "sublabel": "coordination · command",
+      "sources": [
+        {
+          "path": "skills/work/ki-work-forge/SKILL.md"
+        }
+      ],
+      "pos": [
+        32,
+        1020
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
       "id": "ki-work-linear",
       "type": "database",
       "label": "ki-work-linear",
@@ -519,7 +538,7 @@
       ],
       "pos": [
         32,
-        1076
+        1160
       ],
       "size": [
         200,
@@ -538,7 +557,7 @@
       ],
       "pos": [
         240,
-        1076
+        1160
       ],
       "size": [
         200,
@@ -557,7 +576,7 @@
       ],
       "pos": [
         448,
-        1076
+        1160
       ],
       "size": [
         200,
@@ -690,7 +709,7 @@
       ],
       "pos": [
         32,
-        1248
+        1332
       ],
       "size": [
         200,
@@ -709,7 +728,7 @@
       ],
       "pos": [
         240,
-        1248
+        1332
       ],
       "size": [
         200,
@@ -728,7 +747,7 @@
       ],
       "pos": [
         448,
-        1248
+        1332
       ],
       "size": [
         200,
@@ -747,7 +766,7 @@
       ],
       "pos": [
         32,
-        1420
+        1504
       ],
       "size": [
         200,
@@ -766,7 +785,7 @@
       ],
       "pos": [
         240,
-        1420
+        1504
       ],
       "size": [
         200,
@@ -785,7 +804,7 @@
       ],
       "pos": [
         448,
-        1420
+        1504
       ],
       "size": [
         200,
@@ -804,7 +823,7 @@
       ],
       "pos": [
         32,
-        1504
+        1588
       ],
       "size": [
         200,
@@ -823,7 +842,7 @@
       ],
       "pos": [
         32,
-        1644
+        1728
       ],
       "size": [
         200,
@@ -842,7 +861,7 @@
       ],
       "pos": [
         240,
-        1644
+        1728
       ],
       "size": [
         200,
@@ -861,7 +880,7 @@
       ],
       "pos": [
         448,
-        1644
+        1728
       ],
       "size": [
         200,
@@ -880,7 +899,7 @@
       ],
       "pos": [
         32,
-        1784
+        1868
       ],
       "size": [
         200,
@@ -899,7 +918,7 @@
       ],
       "pos": [
         240,
-        1784
+        1868
       ],
       "size": [
         200,
@@ -918,7 +937,7 @@
       ],
       "pos": [
         448,
-        1784
+        1868
       ],
       "size": [
         200,
@@ -1208,7 +1227,8 @@
       "wraps": [
         "ki-work-package",
         "ki-coordination",
-        "ki-meeting"
+        "ki-meeting",
+        "ki-work-forge"
       ],
       "pad": 10
     },
@@ -1224,11 +1244,12 @@
     },
     {
       "kind": "region",
-      "label": "Work · 6 skills",
+      "label": "Work · 7 skills",
       "wraps": [
         "ki-work-package",
         "ki-coordination",
         "ki-meeting",
+        "ki-work-forge",
         "ki-work-linear",
         "ki-work-recurring",
         "ki-work-roadmap"
@@ -1397,7 +1418,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "54 skills in 8 concerns and 10 functional areas: 3 always on, 17 automatic, 30 opt-in, 4 commands.",
+        "55 skills in 8 concerns and 10 functional areas: 3 always on, 17 automatic, 30 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

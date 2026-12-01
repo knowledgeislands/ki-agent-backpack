@@ -47,6 +47,7 @@ Its other members, each with when to use it:
 - **`ki-work-package`** to create, resume, audit or tidy a work package in the Cairn store.
 - **`ki-coordination`** while coordinating opened work, and for how every session replies.
 - **`ki-meeting`** to call, hold or close a meeting at one node of the work tree.
+- **`ki-work-forge`** to reboot the forge, the estate's agentic factory, when the picture of what is in flight is lost, or to run one as a drill: a hard or soft shutdown, then a startup down the work tree.
 
 ## Shared model
 

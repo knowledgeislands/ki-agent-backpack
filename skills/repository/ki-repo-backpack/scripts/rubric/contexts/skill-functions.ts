@@ -54,7 +54,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     groups: [
       {
         title: 'Delegation and programme',
-        skills: ['ki-delegation', 'ki-work-package', 'ki-coordination', 'ki-meeting']
+        skills: ['ki-delegation', 'ki-work-package', 'ki-coordination', 'ki-meeting', 'ki-work-forge']
       }
     ]
   },

@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 54 skills: 50 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 55 skills: 50 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -544,6 +544,16 @@ Call, hold and close a meeting: a room at one node of the work tree where named 
 - **Applicability:** Invocation Only
 - **Arguments:** `adjourn <meeting> | call <node id> <slug> | close <meeting> | help | join <meeting> | sit <meeting>`
 - **Dependencies:** None
+- **Runtime:** Portable
+
+#### `ki-work-forge`
+
+Hold the forge, Knowledge Islands' agentic factory of actors, work packages, machines and automations, and its reboot: a hard or soft shutdown of every actor but the guardian, then a startup down the work tree, housekeepers, the estate's own actors and each territory in turn, until the forge runs on its own again. Use to reboot the forge or run a drill, shut it down, bring the estate or one territory back, or reconcile a returning actor's packages; `ki-work-package` owns the package and its WIP reset, and `ki-coordination` holds, marks and stand-downs.
+
+- **Kind:** Process
+- **Applicability:** Invocation Only
+- **Arguments:** `help | shutdown hard | shutdown soft | startup | startup <territory>`
+- **Dependencies:** `ki-coordination`, `ki-work-package`
 - **Runtime:** Portable
 
 #### `ki-work-linear`
