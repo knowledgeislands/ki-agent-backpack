@@ -4,8 +4,10 @@ import type { ConformProposal, ConformWrite } from '../../shared/rubric.ts'
 import { ASSIGNEE_RE } from './assignee-lock.ts'
 import {
   type Finding,
+  hasIssueLedger,
   ISSUE_LEDGER,
   issueLedger,
+  issueLedgerName,
   ledgerAllocation,
   rootRoadmap,
   workItemsFor
@@ -21,7 +23,7 @@ export type RoadmapDraft = {
 }
 
 const safeToDraft = (repository: string, findings: readonly Finding[]): boolean => {
-  const ledgerMissing = !existsSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER))
+  const ledgerMissing = !hasIssueLedger(join(repository, 'docs', 'roadmap'))
   return !findings.some(
     (finding) => finding.level === 'FAIL' && finding.area !== 'ROOT-1' && !(finding.area === 'ROAD-7' && ledgerMissing)
   )
@@ -39,7 +41,7 @@ export const createRoadmapDraft = (
       writes.push(create ? { path, content, create: true } : { path, content })
   }
   const scaffoldIssueLedger = (): void => {
-    if (existsSync(join(_repository, 'docs', 'roadmap', ISSUE_LEDGER))) return
+    if (hasIssueLedger(join(_repository, 'docs', 'roadmap'))) return
     const items = workItemsFor(_repository)
     const areas = new Map<string, number>()
     for (const item of items) {
@@ -51,11 +53,12 @@ export const createRoadmapDraft = (
   }
   // Rewrites only a ledger whose body exactly matches a superseded canonical form, preserving its allocation and work package.
   const repairIssueLedger = (): void => {
-    const path = join(_repository, 'docs', 'roadmap', ISSUE_LEDGER)
+    const name = issueLedgerName(join(_repository, 'docs', 'roadmap'))
+    const path = join(_repository, 'docs', 'roadmap', name)
     if (!existsSync(path) || !lstatSync(path).isFile()) return
     const ledger = ledgerAllocation(readFileSync(path, 'utf8'))
     if (ledger?.form !== 'superseded') return
-    addWrite(`docs/roadmap/${ISSUE_LEDGER}`, issueLedger(ledger.allocation, ledger.work))
+    addWrite(`docs/roadmap/${name}`, issueLedger(ledger.allocation, ledger.work))
   }
   // An in-progress record with no assignee, named in exactly one standing package's ki-records, is held by that
   // package. The assignee lock lets an absent assignee be filled in once; any other holder is left to its owner.

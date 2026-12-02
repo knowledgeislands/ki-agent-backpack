@@ -30,7 +30,9 @@ const regularFile = (path: string): boolean =>
 // other than the ledger, the ideas list and the KB index note carries parseable frontmatter whose `id` matches
 // its filename identifier, and no two records share an `id`. One walk feeds both ITEM-1 and ITEM-2, so
 // a record ITEM-1 cannot compare is always reported by ITEM-2.
-const ROADMAP_NON_RECORDS = new Set(['_ISSUES.md', '_IDEAS.md', 'Roadmap.md'])
+/** The ledger, `_index.md` read before `_ISSUES.md` as `ki` reads it, until every roadmap renames it (ki.summit 11, gap 2). */
+const ISSUE_LEDGERS = ['_index.md', '_ISSUES.md'] as const
+const ROADMAP_NON_RECORDS = new Set([...ISSUE_LEDGERS, '_IDEAS.md', 'Roadmap.md'])
 // Mirrors the roadmap adapter's filename identifier grammar without its slug grammar.
 const FILENAME_IDENTIFIER = new RegExp(`^(${workIdentifierSource()})-.`)
 const WORK_ITEM_IDENTIFIER = workIdentifier()
@@ -372,7 +374,8 @@ const ledgerAllocation = (text: string): number | ReadonlyMap<string, number> | 
 }
 
 const issueLedgerEvidence = (root: string, roadmapPath: string): Evidence[] => {
-  const path = join(roadmapPath, '_ISSUES.md')
+  const name = ISSUE_LEDGERS.find((candidate) => existsSync(join(roadmapPath, candidate))) ?? '_ISSUES.md'
+  const path = join(roadmapPath, name)
   const subject = relative(root, path)
   if (!existsSync(path)) return [{ level: 'NOT_APPLICABLE', message: 'No issue ledger is present.', subject }]
   if (!regularFile(path)) return [{ level: 'FAIL', message: 'The issue ledger must be a regular file.', subject }]

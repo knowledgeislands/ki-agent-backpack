@@ -219,7 +219,7 @@ export const streamsEvidence = (
   ]
   const roadmapPath = join(streamsPath, 'Roadmap')
   const hasRoadmapRecords = markdownPaths(roadmapPath).some(
-    (path) => !['_ISSUES.md', '_IDEAS.md'].includes(basename(path))
+    (path) => !['_index.md', '_ISSUES.md', '_IDEAS.md'].includes(basename(path))
   )
   const anchorFiles = ['CLAUDE.md', 'AGENTS.md'].filter((name) => regularFile(join(root, name)))
   const anchored = anchorFiles.some((name) => {

@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { RoadmapRubricContext } from '../contexts/roadmap.ts'
-import { HORIZONS, ISSUE_LEDGER, inspectRoadmap, issueLedger, rootRoadmap } from '../contexts/roadmap-evidence.ts'
+import {
+  HORIZONS,
+  ISSUE_LEDGER,
+  ISSUE_LEDGER_INDEX,
+  inspectRoadmap,
+  issueLedger,
+  rootRoadmap
+} from '../contexts/roadmap-evidence.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -708,6 +715,40 @@ test('conform scaffolds a missing issue ledger from the highest retained issue',
   expect(session.proposal().writes).toEqual([
     { path: `docs/roadmap/${ISSUE_LEDGER}`, content: issueLedger(1), create: true }
   ])
+})
+
+test('a ledger renamed to _index.md is the issue ledger, and conform scaffolds nothing beside it', () => {
+  const repository = createFixture()
+  const roadmap = join(repository, 'docs', 'roadmap')
+  renameSync(join(roadmap, ISSUE_LEDGER), join(roadmap, ISSUE_LEDGER_INDEX))
+  const ledgerFindings = inspectRoadmap(repository).filter((finding) => finding.area === 'ROAD-7')
+  expect(ledgerFindings.filter((finding) => finding.level !== 'PASS')).toEqual([])
+  expect(unretiredFailures(repository)).toEqual([])
+  writeFileSync(join(roadmap, ISSUE_LEDGER_INDEX), issueLedger(0))
+  expect(inspectRoadmap(repository)).toContainEqual(
+    expect.objectContaining({
+      area: 'ROAD-7',
+      msg: 'issue ledger last_id 0 is below retained issue 1',
+      file: `docs/roadmap/${ISSUE_LEDGER_INDEX}`
+    })
+  )
+  writeFileSync(join(roadmap, ISSUE_LEDGER_INDEX), issueLedger(1))
+  const session = catalogue.createSession({ mode: 'conform', repository, userHome: '/tmp', configuration: {} })
+  const context = session.subjects[1]?.context() as RoadmapRubricContext
+  const family = catalogue.families.find((candidate) => candidate.code === 'ROAD')
+  const item = family?.items.find((candidate) => candidate.code === 'ROAD-7') as
+    | RubricItem<typeof context.roadmaps>
+    | undefined
+  item?.mechanical?.conform?.run(context.roadmaps)
+  expect(session.proposal().writes).toEqual([])
+})
+
+test('a roadmap holding both _index.md and _ISSUES.md warns', () => {
+  const repository = createFixture()
+  writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER_INDEX), issueLedger(1))
+  expect(inspectRoadmap(repository)).toContainEqual(
+    expect.objectContaining({ level: 'WARN', area: 'ROAD-7', file: `docs/roadmap/${ISSUE_LEDGER}` })
+  )
 })
 
 test('the issue ledger prevents a retained issue from exceeding the allocated range', () => {

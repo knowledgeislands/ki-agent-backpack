@@ -153,10 +153,26 @@ export const legacyAreaList = (repository: string): { level: 'FAIL' | 'WARN'; ms
     : { level: 'WARN', msg: `outside the Knowledge Islands territory, ${LEGACY_AREA_LIST}` }
 
 export const ISSUE_LEDGER = '_ISSUES.md'
+const ledgerPresent = (path: string): boolean => {
+  try {
+    lstatSync(path)
+    return true
+  } catch {
+    return false
+  }
+}
+/** The ledger's new name (ki.summit 11, gap 2); `ki` reads it before `_ISSUES.md`, which stays valid until renamed. */
+export const ISSUE_LEDGER_INDEX = '_index.md'
+/** The roadmap folder's ledger name: `_index.md` where present, as `ki` reads it, else `_ISSUES.md`. */
+export const issueLedgerName = (roadmap: string): string =>
+  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) ? ISSUE_LEDGER_INDEX : ISSUE_LEDGER
+/** Whether the roadmap folder holds a ledger under either name. */
+export const hasIssueLedger = (roadmap: string): boolean =>
+  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) || ledgerPresent(join(roadmap, ISSUE_LEDGER))
 export const IDEAS_LIST = '_IDEAS.md'
 /** Roadmap index holding area definitions; not a record. */
 export const ROADMAP_INDEX = 'README.md'
-const NON_RECORDS = new Set([ISSUE_LEDGER, IDEAS_LIST, ROADMAP_INDEX])
+const NON_RECORDS = new Set([ISSUE_LEDGER, ISSUE_LEDGER_INDEX, IDEAS_LIST, ROADMAP_INDEX])
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 let findings: Finding[] = []
@@ -1278,14 +1294,23 @@ export const inspectRoadmap = (
   for (const item of items)
     for (const finding of pulledRecordFindings(item, store))
       add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
-  const ledgerPath = join(roadmap, ISSUE_LEDGER)
+  const ledgerName = issueLedgerName(roadmap)
+  const ledgerPath = join(roadmap, ledgerName)
+  if (ledgerName === ISSUE_LEDGER_INDEX && ledgerPresent(join(roadmap, ISSUE_LEDGER)))
+    add(
+      'WARN',
+      'ROAD-7',
+      `docs/roadmap holds both ${ISSUE_LEDGER_INDEX} and ${ISSUE_LEDGER}; ${ISSUE_LEDGER_INDEX} is the ledger, so remove ${ISSUE_LEDGER}`,
+      STANDARD,
+      `docs/roadmap/${ISSUE_LEDGER}`
+    )
   if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile())
     add(
       'FAIL',
       'ROAD-7',
-      `docs/roadmap/${ISSUE_LEDGER} must be a regular issue-allocation ledger`,
+      `docs/roadmap/${ledgerName} must be a regular issue-allocation ledger`,
       STANDARD,
-      `docs/roadmap/${ISSUE_LEDGER}`
+      `docs/roadmap/${ledgerName}`
     )
   else {
     const ledger = ledgerAllocation(readFileSync(ledgerPath, 'utf8'))
@@ -1296,15 +1321,15 @@ export const inspectRoadmap = (
         'ROAD-7',
         'ledger body uses a superseded canonical form; run conform',
         STANDARD,
-        `docs/roadmap/${ISSUE_LEDGER}`
+        `docs/roadmap/${ledgerName}`
       )
     if (allocation === undefined)
       add(
         'FAIL',
         'ROAD-7',
-        `docs/roadmap/${ISSUE_LEDGER} must use the canonical immutable ledger shape`,
+        `docs/roadmap/${ledgerName} must use the canonical immutable ledger shape`,
         STANDARD,
-        `docs/roadmap/${ISSUE_LEDGER}`
+        `docs/roadmap/${ledgerName}`
       )
     else if (configuration?.areas.size) {
       if (
@@ -1317,7 +1342,7 @@ export const inspectRoadmap = (
           'ROAD-7',
           'issue ledger areas must exactly match configured issuing areas',
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
       else {
         for (const area of configuration.areas.keys()) {
@@ -1329,7 +1354,7 @@ export const inspectRoadmap = (
               'ROAD-7',
               `issue ledger area ${area} high-water ${lastId} is below retained issue ${highest}`,
               STANDARD,
-              `docs/roadmap/${ISSUE_LEDGER}`
+              `docs/roadmap/${ledgerName}`
             )
         }
       }
@@ -1341,7 +1366,7 @@ export const inspectRoadmap = (
           'ROAD-7',
           'repository-scoped roadmap ledger must use last_id',
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
       else if (allocation < highest)
         add(
@@ -1349,7 +1374,7 @@ export const inspectRoadmap = (
           'ROAD-7',
           `issue ledger last_id ${allocation} is below retained issue ${highest}`,
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
     }
   }

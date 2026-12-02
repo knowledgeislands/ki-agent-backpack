@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-01T20:30:00Z
+ki-revised: 2026-12-02T07:52:00Z
 ki-status: in force
 ---
 
@@ -122,6 +122,8 @@ The item identifier is globally unique within its repository. A repository choos
 `<NNN>` is a zero-padded serial allocated from `001`. In repository-wide mode it is one repository sequence. In fixed-area mode it is one sequence per area. Never lower a high-water mark, fill a gap, or reuse a number after pruning. An identifier proposed during planning is provisional, not reserved. A serial becomes reserved only when its advanced ledger is committed, and the commit that advances the ledger precedes the commit that writes the record. The writer must re-read the applicable `_ISSUES.md` high-water mark immediately before allocating, allocate one greater than that current value, and commit the advance before the record exists. If the ledger changed since inspection, discard the proposed serial and reallocate from the latest value. [Number reservation](#411-number-reservation) owns the ordering and the write locus it depends on.
 
 `docs/roadmap/_ISSUES.md` is the canonical durable allocation ledger. Repository-wide mode uses `last_id`; fixed-area mode uses a code-sorted `areas: { AREA: N }` map. Its front matter may also carry `work: <package id>` on the line after the allocation, naming the work package in the Cairn store that does the roadmap's work, since work packages moved to the store; the checker accepts it under ROAD-7, requires only that it is a work id, lower-case kebab-case segments joined by dots, and CONFORM keeps it. The checker verifies that the ledger matches the configured issuing mode and no retained item exceeds its applicable high-water mark; CONFORM scaffolds the file only when it is absent.
+
+The ledger may instead be named `_index.md`, ahead of a rename this standard does not yet require. The checker and `ki` accept either name and read `_index.md` first; the checker warns where `docs/roadmap/` holds both, and CONFORM scaffolds `_ISSUES.md` only when neither exists.
 
 The filename repeats the identifier followed by a lowercase kebab-case slug.
 

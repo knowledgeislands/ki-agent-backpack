@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inspectKbRoadmap, RECORD_FIELDS } from './kb-roadmap.ts'
@@ -361,6 +361,28 @@ describe('the KB issue ledger under ROAD-7', () => {
 
     writeFileSync(ledger, '# Roadmap issue ledger\n\n| Area | High-water mark |\n| --- | --- |\n| `GOV` | 027 |\n')
     expect(levels(root, 'ROAD-7')).toEqual(['FAIL'])
+  })
+
+  test('reads a ledger renamed to _index.md as the ledger, not as a record', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    writeFileSync(
+      join(roadmap, '_ISSUES.md'),
+      `---\nareas: { GOV: 27 }\n---\n\n# Roadmap issue ledger\n\n${header}\n\n- \`GOV\` reserves through \`027\`.\n`
+    )
+    renameSync(join(roadmap, '_ISSUES.md'), join(roadmap, '_index.md'))
+    expect(of(root, 'ROAD-7')).toEqual([
+      {
+        level: 'PASS',
+        area: 'ROAD-7',
+        msg: 'The issue ledger holds only its header and counters.',
+        ref: STANDARD,
+        file: 'Streams/Roadmap/_index.md'
+      }
+    ])
+    expect(
+      inspect(root).filter((finding) => finding.file === subject('_index.md') && finding.area !== 'ROAD-7')
+    ).toEqual([])
   })
 
   test('reads a digit-leading area counter but fails an all-digit one', () => {

@@ -19,7 +19,7 @@ const TERMINAL_STATUSES = new Set(['done', 'cancelled'])
 const OPEN_LIFECYCLES = new Set(['active', 'paused'])
 const CLOSED_LIFECYCLES = new Set(['completed', 'cancelled'])
 const ROADMAP_DIRECTORIES = [join('docs', 'roadmap'), join('Streams', 'Roadmap')] as const
-const ROADMAP_NON_RECORDS = new Set(['_ISSUES.md', '_IDEAS.md', 'Roadmap.md'])
+const ROADMAP_NON_RECORDS = new Set(['_index.md', '_ISSUES.md', '_IDEAS.md', 'Roadmap.md'])
 const CLOSE_OUT_HEADING = /^###\s+Close-out assessment\s*$/m
 // The Project registry standard's idea-stage caps: one per theme and three across the territory.
 const IDEA_STAGE_PER_THEME = 1
