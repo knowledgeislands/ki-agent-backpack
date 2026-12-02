@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:46:41Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -114,6 +114,8 @@ Measured, not documented.
 
 The latest review, on 23 November 2026, re-read every documentation source and the case-study repository; the measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version they were measured on. The chezmoi.io pages read as the standard says, and chezmoi's releases up to v2.74.2 change no rule here; the format-tooling sources and the house convention's loader, `bin/`, templating and layering patterns stand. All 46 scripts HEADER-1 covers carry the five-part header.
 
-**Watching:** whether the script-header rule should cover the five `modify_` fragment bindings, bash scripts chezmoi runs that carry no Created line; a second and third chezmoi repository audited against the skill, to confirm or narrow every `[J]` criterion; and the measured claims on another platform or a materially newer chezmoi.
+Since 2 December 2026 HEADER-1 also covers `modify_` sources, as §4.4 of the standard says, so the five fragment bindings in the case-study repository carry the header too.
+
+**Watching:** a second and third chezmoi repository audited against the skill, to confirm or narrow every `[J]` criterion; and the measured claims on another platform or a materially newer chezmoi.
 
 [Back to contents](#contents)

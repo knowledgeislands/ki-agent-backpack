@@ -218,7 +218,8 @@ const inHeaderScope = (path: string): boolean => {
   const segments = path.split('/')
   if (segments.some((segment) => HEADER_EXCLUDED_TARGETS.has(targetSegment(segment)))) return false
   const leaf = segments.at(-1) ?? ''
-  if (/(?:^|_)executable_/.test(leaf) || leaf.startsWith('run_')) return true
+  // chezmoi runs a `modify_` source on every apply to change its existing target, so it is a script too.
+  if (/(?:^|_)executable_/.test(leaf) || leaf.startsWith('run_') || leaf.startsWith('modify_')) return true
   const target = leaf.replace(/\.tmpl$/, '')
   return SCRIPT_EXTENSIONS.some((extension) => target.endsWith(extension))
 }

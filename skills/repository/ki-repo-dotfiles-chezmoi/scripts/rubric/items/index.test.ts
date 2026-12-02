@@ -221,7 +221,7 @@ test('a complete header passes and each missing part is named', () => {
   ).toEqual([])
 })
 
-test('HEADER-1 covers executables, run scripts and script files but not tests or loader fragments', () => {
+test('HEADER-1 covers executables, run and modify scripts and script files but not tests or loader fragments', () => {
   const repository = fixture()
   writeFileSync(join(repository, 'bin', 'executable_tidy_leftovers'), HEADER_TEXT)
   mkdirSync(join(repository, '.chezmoiscripts'))
@@ -231,6 +231,12 @@ test('HEADER-1 covers executables, run scripts and script files but not tests or
   mkdirSync(join(repository, 'tests'))
   writeFileSync(join(repository, 'tests', 'bin.test.mjs'), 'import "node:test"\n')
   writeFileSync(join(repository, 'dot_gitconfig'), '[user]\n')
+  mkdirSync(join(repository, 'dot_claude'))
+  writeFileSync(join(repository, 'dot_claude', 'modify_private_settings.json.tmpl'), '#!/usr/bin/env bash\ncat\n')
+  writeFileSync(
+    join(repository, 'modify_private_dot_claude.json.tmpl'),
+    HEADER_TEXT.replace('tidy_leftovers - find', '.claude.json - keep')
+  )
   const family = catalogue.families.find((entry) => entry.code === 'HEADER') as RubricFamily<
     ChezmoiRubricContext,
     unknown
@@ -243,7 +249,8 @@ test('HEADER-1 covers executables, run scripts and script files but not tests or
   const outcomes = item.audit.run(family.selectContext(subject.context()))
   expect(outcomes.map((outcome) => outcome.subject)).toEqual([
     '.chezmoiscripts/run_onchange_after_install.sh.tmpl',
-    'bin/executable_setup'
+    'bin/executable_setup',
+    'dot_claude/modify_private_settings.json.tmpl'
   ])
   expect(outcomes.every((outcome) => outcome.status === 'VIOLATION')).toBe(true)
 })
