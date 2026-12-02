@@ -118,7 +118,7 @@ audience = "The owner, coordinating threads and agents learning how threads and 
 traced = ["skills/work/ki-coordination/references/standard-coordination.md", "skills/work/ki-coordination/references/standard-decisions.md", "skills/work/ki-coordination/references/standard-bootstrap.md", "skills/work/ki-coordination/references/standard-reporting.md", "skills/work/ki-coordination/references/standard-report-forms.md", "skills/work/ki-coordination/references/standard-mark.md", "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md"]
 stale_when = "a step of the coordinating-thread loop, the run packet, the report-and-finish-notice hand-off, the mark or Project close changes in the ki-coordination or ki-delegation standards, or a cited heading moves"
 regenerate = "Re-trace the thread loop from the ki-coordination core and purpose files and the ki-delegation background-runs standard at HEAD, keeping the five lanes and the layout where the facts hold, cite each node's source heading by line at the pinned revision, then run `bun run self:diagrams:html --svg thread-model` to finalize it at showcase quality, commit its HTML and re-export the SVG."
-last_checked = "a70f7a5dc690697e9a16807bea59a134e68a42d7"
+last_checked = "65bbf7c781f4eaa8e1e19efbc89a63d0221eb754"
 commit_html = true
 
 [agentic-terms-by-example]
