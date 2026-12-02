@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T05:49:10Z
+ki-revised: 2026-12-02T10:08:03Z
 ki-status: in force
 ---
 
@@ -87,7 +87,7 @@ The rules, part by part.
 
 ### 4.3 How a round runs
 
-1. **Read the brief and the code's names first,** then the design system and this skill: the page notes, the coded regions, and lettered alternatives with the preferred one marked.
+1. **Read the brief and the code's names first,** the brief being `ki-design`'s, written and agreed under its [loop](../../../keystone/ki-design/references/standard-design.md#42-how-a-design-is-shaped) before any option is drawn, then the design system and this skill: the page notes, the coded regions, and lettered alternatives with the preferred one marked.
 2. **Draw the architecture, and stop for agreement** on names and structure before anything finer is drawn.
 3. **Draw the wireframes that share a shape together,** side by side with the same region codes, so that what stays and what changes are both plain.
 4. **Mock up in every state.** Loading, empty and failed are part of the first mock-up, not a later round.

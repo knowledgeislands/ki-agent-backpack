@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:31:59Z
+ki-revised: 2026-12-02T10:08:03Z
 ki-status: in force
 ---
 
@@ -136,7 +136,7 @@ Pruning a `done` or `cancelled` record is sanctioned cleanup. Git history is the
 
 Search the owning repository and relevant accessible peers identified by the selected registry or territory scope, declared relationships, and known inbound references. Include an identified archived or deregistered peer: removal from discovery does not remove its links. Report the roots searched and any relevant unavailable source; a local-only scan is not evidence that peer references are absent. Do not silently widen access to unrelated repositories or fetch private sources.
 
-Use mechanical searches for each candidate's canonical path, filename and identifier, then resolve matches as relative Markdown links, wikilinks or repository URLs. Distinguish references removed by the same approved prune from surviving references. A bare historical identifier is not automatically a dangling link; a commit-pinned reference survives only when the named committed record is verified. Review whether surviving prose still depends on the candidate for rationale, authority or correction, rather than treating every search hit as a blocker. `ki repo audit` does not report a link a prune leaves dangling, so these searches are the only check: a prune on 22 November 2026 left relative links broken in the records that pointed at it (Tower step 46).
+Use mechanical searches for each candidate's canonical path, filename and identifier, then resolve matches as relative Markdown links, wikilinks or repository URLs. Distinguish references removed by the same approved prune from surviving references. A bare historical identifier is not automatically a dangling link; a commit-pinned reference survives only when the named committed record is verified. Review whether surviving prose still depends on the candidate for rationale, authority or correction, rather than treating every search hit as a blocker. `ki repo audit` reports a prune's dangling links only within the roadmap's own records, where `ki-work-roadmap`'s ITEM-7 warns on a relative link to a pruned record; it does not report a link from another repository, so for those these searches are the only check: a prune on 22 November 2026 left relative links broken in the records that pointed at it (Tower step 46).
 
 Preserve useful references by linking to the appropriate durable current document or a verified immutable Git-history copy. Verify that the chosen history locator is available to its intended readers; a local Git object alone does not prove a hosted URL resolves. A link to a pruned record can break twice, by a wrong prefix as well as by the deleted file: read the record's real file name in the prune commit's parent before repointing the link to that revision (Tower step 49). Repair only within the authorised repository scope, committing repairs before deletion. Prune approval does not authorise peer edits, unarchiving or publication. If an orphaning reference cannot be repaired within that authority, or relevant reference evidence is unavailable, retain the affected Done record and report the exact blocker. Continue pruning only independently safe candidates; never claim exhaustive cross-repository coverage from an incomplete scan.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:53Z
+ki-revised: 2026-12-02T10:08:03Z
 ki-status: in force
 ---
 
@@ -63,7 +63,7 @@ The working practice of a bot actor on any agent host that keeps bots.
 | **Bot** | An agent that has its own memory and processes; a bot actor is an actor run as one. **Standard:** `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
 | **Actor** | Whoever acts at a node of the work tree, persisting across sessions, with one roster entry. **Standard:** `ki-agentic-ecosystems`' [actor card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.actor.md) |
 | **Agent host** | The application or process that runs agent harnesses and owns their sessions; the host, in this standard, always means one. **Standard:** `ki-agentic-ecosystems`' [agent host card](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-host.md) |
-| **Bootstrap file** | The tracked file at a store's root that every bot of that store reads and follows on every wake, holding what is common to them. **Standard:** this one, [4.2](#42-the-bootstrap-on-every-wake) |
+| **Bootstrap file** | The tracked file at a store's root that every bot of that store reads and follows on every wake, holding what is common to them, such as the Cairn store's `BOTS.md`. **Standard:** this one, [4.2](#42-the-bootstrap-on-every-wake) |
 | **Soul** | An actor's own file in its roster folder, `SOUL.md`, saying who and what it is and how it works. **Standard:** this one, [4.2](#42-the-bootstrap-on-every-wake) |
 | **Wake** | Anything that starts or resumes a bot's turn: the owner in a chat, mail, a scheduled or event run, or the host's own housekeeping. **Standard:** this one, [4.3](#43-by-kind-of-wake) |
 | **Card** | A question put to the owner on the host's own surface, answered with a press, beside the reply block. **Standard:** this one, [4.8](#48-questions-carded-when-due) |
@@ -86,7 +86,7 @@ The rules, part by part, each with the decision behind it.
 
 A bot starts in its own home on its host, not in the store, so the store's instruction file, hooks, output style and some skills never reach it unless it fetches them. It bootstraps from tracked files on every wake:
 
-- **The bootstrap file** at the store's root holds what is common to every bot of that store and nothing else; each bot reads and follows it on every wake.
+- **The bootstrap file** at the store's root, `BOTS.md` in the Cairn store, holds what is common to every bot of that store and nothing else; each bot reads and follows it on every wake.
 - **The actor's own soul,** `SOUL.md` in its roster folder, in Git and readable by any host, holds its purpose first, then who and what it is, then how it works: the pointer to the bootstrap file, the worker rule, its opener, roster id and thread line, and that the store and its package are the record.
 - **The host's own files only point there:** the host's soul file holds the purpose, so the host can show it, the pointer to the roster soul and any override of the host's own rules; its memory holds one dated pointer line.
 

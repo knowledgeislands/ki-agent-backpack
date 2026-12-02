@@ -128,14 +128,14 @@ const FILENAME_4: RubricItem<FilenameRubricContext> = {
   code: 'FILENAME-4',
   title: 'Self-contained collection',
   description:
-    'The decisions directory holds only Decision Records and their index: no `references/` or other subdirectory and no supporting file. Working material lives beside the Project or Initiative it serves and is deleted once consolidated.',
+    'The decisions directory holds only Decision Records and their index: no `references/` or other subdirectory and no supporting file. Working material lives in the run packet and the work package’s change document, and goes once consolidated.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Consolidate what the record needs into its own words, move live working material beside its Project or Initiative, and delete the rest.'
+        'Consolidate what the record needs into its own words, move live working material into the work package’s change document, and delete the rest.'
     },
     audit: {
       phase: 'INSPECT',

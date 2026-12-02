@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:02:30Z
+ki-revised: 2026-12-02T10:08:03Z
 ki-status: in force
 ---
 
@@ -58,7 +58,7 @@ How Decision Records are named, placed, written, indexed and linked in any Knowl
 - What is required of a system: Specifications, `ki-specs`.
 - How to do something: guides, `ki-guides`.
 - A repository's `repo_code` and documentation topology: `ki-repo`.
-- Working material a design loop keeps beside its Project or Initiative.
+- Working material a design loop keeps in its run packet and its work package's change document, under `ki-work design`.
 - Generic note metadata: the KI-wide front matter format, `ki-authoring`; this standard owns only decision-specific metadata.
 - How the checker runs and reports: its output follows the JSONL response and reporter contract `ki-skills` owns, run by the `ki` host, and judgment criteria are counted as unevaluated rather than emitted as synthetic findings.
 
@@ -130,7 +130,7 @@ The repo type is declared in `.ki.toml` under `[skills.ki-repo]`. The checker au
 
 The decisions directory holds Decision Records and their index, and nothing else: no `references/` or other subdirectory, and no supporting file of any kind. A subdirectory or a non-record file in the collection is a finding (mechanical - FILENAME-4).
 
-A record MUST read completely without following any link. It states the decision as it now stands in its own words, rather than pointing at the material that informed it. Briefs, reviews, reports, surveys and evidence tables are working material: a design loop keeps them beside the Project or Initiative it serves and deletes them once their outcome is consolidated, so a record never depends on them. Skills, guides, workflows, standards and notes the decision grounds in are named in the body, never linked.
+A record MUST read completely without following any link. It states the decision as it now stands in its own words, rather than pointing at the material that informed it. Briefs, reviews, reports, surveys and evidence tables are working material: a design loop keeps them in its run packet and the change document of the work package it serves, under `ki-work design`'s [artefact home](../../../keystone/ki-work/references/standard-work-design.md#41-artefact-home), and they go once their outcome is consolidated, so a record never depends on them. Skills, guides, workflows, standards and notes the decision grounds in are named in the body, never linked.
 
 A record links only to sibling Decision Records and to external URLs. A relative link or wikilink from a record to any other file - a supporting file, a note, a guide or a work record - is a finding (mechanical - BODY-11). Cross-repository provenance uses a canonical source reference: an external URL to the source at a known revision, such as a pinned GitHub blob URL.
 

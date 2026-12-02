@@ -42,8 +42,8 @@ Canonical decision-record filenames and serial namespaces.
   - _Remediation:_ diagnostic — Rename the record to its canonical ID and title slug, then update every affected citation.
 - **FILENAME-2 [M] — Unique serial within prefix and scope** — NNN is unique per prefix within its `<SCOPE>` namespace; two files may share the same integer if they carry different prefixes; no two files share the same prefix+scope+serial combination. `XXX` files are exempt from uniqueness. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Choose the canonical record identity, then rename or retire the duplicate and update affected citations.
-- **FILENAME-4 [M] — Self-contained collection** — The decisions directory holds only Decision Records and their index: no `references/` or other subdirectory and no supporting file. Working material lives beside the Project or Initiative it serves and is deleted once consolidated. (standard-decision-records.md)
-  - _Remediation:_ diagnostic — Consolidate what the record needs into its own words, move live working material beside its Project or Initiative, and delete the rest.
+- **FILENAME-4 [M] — Self-contained collection** — The decisions directory holds only Decision Records and their index: no `references/` or other subdirectory and no supporting file. Working material lives in the run packet and the work package’s change document, and goes once consolidated. (standard-decision-records.md)
+  - _Remediation:_ diagnostic — Consolidate what the record needs into its own words, move live working material into the work package’s change document, and delete the rest.
 - **FILENAME-5 [M] — Contiguous serial series** — Within each prefix+scope series the serials start at `001` and are contiguous. A gap left by a removed or reclassified record is closed by renumbering the series and sweeping every citation of the shifted codes in the same change. `XXX` pending files are exempt. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Renumber the series contiguously from 001 and update every citation of each shifted record ID.
 
