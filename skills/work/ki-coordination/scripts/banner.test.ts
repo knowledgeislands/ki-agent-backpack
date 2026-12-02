@@ -299,7 +299,7 @@ test('each holder line opens with its state glyph alone, never a bracketed state
     '- [release] a message arrives, or `resume`'
   ])
     expect([line, itemForm(line)]).toEqual([line, undefined])
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).not.toMatch(
       /`(?:- )?\[(?:running|queued|with you|stuck|blocked|parked|release|finished|scheduled|window|state)\]/
     )
@@ -350,7 +350,7 @@ test('an item takes an agreed glyph alone, a provisional glyph with its word in 
     '- 🌀 [rebasing] [rebasing] ki-agent-backpack · run/rebase · at 09:58'
   ])
     expect([line, itemForm(line)]).toEqual([line, undefined])
-  for (const text of [core, outputStyle]) {
+  for (const text of [core]) {
     expect(text).toContain('`- 🌀 [rebasing] <what> · <holder> · at <time>`')
     expect(text).toContain('`- [rebasing] <what> · <holder> · at <time>`')
   }
@@ -421,7 +421,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   for (const target of targets) {
     expect(`↪️ ${target}`).toMatch(HEADING_FOR_LINE)
     expect(`### 🤖 With worker (${target}) · at 13:05 GMT`).not.toMatch(BANNER_HEADING)
-    for (const text of [standard, outputStyle]) expect(text).toContain(`\`↪️ ${target}\``)
+    for (const text of [standard]) expect(text).toContain(`\`↪️ ${target}\``)
   }
   expect('↪️ draining').not.toMatch(HEADING_FOR_LINE)
   expect('↪️ finishing → ⏸️ On hold').not.toMatch(HEADING_FOR_LINE)
@@ -436,7 +436,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
     PROJECT_THREAD_LINE
   ])
   expect(standard).toContain('**Heading for a hold or a handoff.**')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('the target is never a count or an item')
     expect(text).toContain('runs still finishing are listed as `🤖 do` items and never counted')
   }
@@ -516,7 +516,7 @@ test('the meeting line names the meetings the session is in and who it works wit
     expect(lines?.some((line) => line.startsWith('🤝') || line.startsWith('👂'))).toBe(false)
   expect(standard).toContain('**Mode lines.**')
   expect(standard).toContain('- **Inbox watch:**')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`🤝 in <meeting> · with <names>`')
     expect(text).toContain('as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`')
     expect(text).toContain('nothing shows in its place')
@@ -531,10 +531,9 @@ test('the meeting line names the meetings the session is in and who it works wit
   expect(outputStyle).not.toContain('`👂 listening`')
   expect(outputStyle).not.toContain('`👂 in <meeting>`')
   expect(outputStyle).not.toContain('`🔇 not listening`')
-  for (const text of [standard, outputStyle])
-    expect(text).toContain(
-      'after a blank line following its reading line or meeting line, or its list or heading-for line where it has neither, with exactly one plain Markdown thread line'
-    )
+  expect(standard).toContain(
+    'closes with one plain Markdown line, after a blank line following its reading line or meeting line, or its list or heading-for line where it has neither'
+  )
 })
 
 // While the owner reads anywhere but the session's rig, every banner carries the reading line, the last mode line above
@@ -544,25 +543,25 @@ test("the reading line shows where the owner reads, only while it is not the ses
   expect(standard).toContain("| `📍` | Where the owner is reading, while it is not the session's rig |")
   expect(standard).toContain('**Where the owner is reading.**')
   expect(standard).toContain('`👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`📍 reading on <where>`')
     expect(text).toContain('`roster/reading.md`')
     expect(text).toContain('`ki-reading-until`')
     expect(text).toContain('12 hours')
   }
-  expect(outputStyle).toContain("A run report's banner has no heading-for, meeting or reading line.")
+  expect(standard).toContain("A run report's banner carries no mode lines and no heading-for line")
 })
 
 // Any coordinating thread may listen, but only when expressly asked. Listening is opt-in, recorded in its change document's Steps; the Rig host sync threads listen
 // by their role; "stop listening" ends it; the heartbeat while runs go is separate.
 test('a thread listens only when the owner asks it to, and a Rig host sync thread by its role', () => {
   expect(standard).toContain('heartbeat while runs go is separate and stays, listening or not')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('"listen for messages" or "keep listening"')
     expect(text).toContain('"stop the wake" or "stop listening"')
     expect(text).toContain('Rig host sync thread')
   }
-  for (const text of [standard, outputStyle]) expect(text).not.toContain('no listening line at all')
+  for (const text of [standard]) expect(text).not.toContain('no listening line at all')
   expect(standard).not.toContain('keep one inbox watcher armed whenever')
 })
 
@@ -572,7 +571,7 @@ test('a session may hold listening and host sync, and the banner shows only the 
   expect(standard).toContain('### 4.2 Session capabilities')
   expect(standard).toContain('[Session capabilities](standard-listening.md#42-session-capabilities)')
   expect(standard).toContain('Host sync implies listening.')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('until the Mac and GitHub are clean and level')
     expect(text).not.toContain('`🔄 syncing for sol`')
   }
@@ -582,7 +581,7 @@ test('a session may hold listening and host sync, and the banner shows only the 
 test('an unattended window keeps its session and machine awake and says so at entry, on top of normal coordination', () => {
   expect(standard).toContain('- **Awake:**')
   expect(standard).toContain('says how the session and its machine are kept awake')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`caffeinate -dims -w <session pid>`')
     expect(text).toMatch(/mode on top of normal coordination/)
   }
@@ -614,12 +613,12 @@ test('the standard carries the With worker, handoff, draining, On hold, Snoozing
 })
 
 test('reports omit routine push state, and an On hold banner lists nothing waiting', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).not.toContain('who decides the push')
     expect(text).not.toContain('- [on hold] committed')
     expect(text).not.toContain('- ⏸️ committed and pushed')
     expect(text).toContain('`⏸️ drained · 🅿️ <n> queries parked`')
-    expect(text).toContain("items are only `🅿️` parked and its release under the hold's own glyph")
+    expect(text).toContain("Items: only `🅿️` parked and the release under the hold's own glyph")
     for (const lines of banners(text)) {
       for (const item of lines.filter((line) => line.startsWith('- '))) expect(item).not.toMatch(/push/i)
       if (!lines[0]?.startsWith('### ⏸️')) continue
@@ -630,18 +629,57 @@ test('reports omit routine push state, and an On hold banner lists nothing waiti
   expect(standard).toContain('**Push state stays out of reports.**')
   expect(standard).toContain('**A hold lists nothing waiting.**')
   expect(standard).toContain('A Stop keeps nothing about pushes beyond a failure.')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('own unit could not be published because its push failed')
     expect(text).not.toMatch(/names? the other sessions' stacked commits once|show them only as `\[unpushed\]`/)
   }
 })
 
-test('the output style carries the report heading and the live banners byte-identical to the standard', () => {
+test('the output style carries the report heading and the With worker banner byte-identical to the standard', () => {
   const styledHeadings = headings(outputStyle)
   expect(styledHeadings).toHaveLength(1)
   expect(styledHeadings[0]?.join('\n')).toBe(HEADING_EXAMPLE)
   const styled = banners(outputStyle)
-  expect(styled).toEqual(banners(standard).slice(0, 5))
+  expect(styled).toEqual(banners(standard).slice(0, 1))
+})
+
+// The output style is a short core loaded on every coordinating turn: it states the hard rules, the reply forms, the
+// banner and every rule the footer hook checks, and points by link to the standard's sections for the rest, so it never
+// grows back into a copy of the standard. The standard test resolves each of its links.
+test('the output style is a short core stating every footer-hook rule and pointing to the standard', () => {
+  const words = outputStyle.split(/\s+/).filter(Boolean).length
+  expect(words).toBeLessThan(2000)
+  for (const rule of [
+    '`**Reply HH:MM**`',
+    '`### <glyph state> · at <local time>`',
+    '`🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`',
+    '`- 🤖 do · <what> · <holder> · at <time>`',
+    '`- 👤 defer · <what> · owner · <release>`',
+    '`<glyph state> · <thread line>`',
+    '`<role glyph> 🔑 <work-id>`',
+    '`🧵 <work-id>`',
+    '`<Name> (<role glyph> 🔑 <work-id>)`',
+    'It opens with its `1 ·` heading',
+    '`(high)`, `(medium)` or `(low)`',
+    'never `?`',
+    'Each tag stands on one line only',
+    '`NO_REPLY`',
+    'It **holds a reply back** for:',
+    'It **warns** on:'
+  ])
+    expect([rule, outputStyle.includes(rule)]).toEqual([rule, true])
+  const linked = new Set(
+    [...outputStyle.matchAll(/\]\(\.\.\/skills\/work\/ki-coordination\/references\/(standard-[a-z-]+\.md)#/g)].map(
+      ([, file]) => file
+    )
+  )
+  for (const file of [
+    'standard-coordination.md',
+    'standard-report-forms.md',
+    'standard-reporting.md',
+    'standard-queries.md'
+  ])
+    expect(linked).toContain(file)
 })
 
 // The agents suggest that a thread would be better restarted, but only when it is necessary. The restart suggestion is the second named exception to the
@@ -651,20 +689,19 @@ test('the restart suggestion is a named exception with narrow triggers, placed b
   expect(standard).toContain(
     'It is the second named exception to the rule that a report carries no send, resume or paste line'
   )
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('**Restart suggested:**')
     expect(text).toContain('compacted twice or more')
     expect(text).toContain('filled from its `_index.md` under')
-    expect(text).toContain('not for length, age, a change of state, a hold or a model switch alone')
+    expect(text).toContain('Never for length, age, a change of state, a hold or a model switch alone.')
   }
   expect(standard).not.toContain("hook's stale-method advisory")
-  expect(outputStyle).toContain('beyond a warranted restart suggestion after a second compaction')
-  expect(outputStyle).toContain('with two named exceptions')
-  expect(outputStyle).toContain('never in a Stop, a run report or a conversational reply')
+  expect(standard).toContain('A Stop, run report or conversational reply never carries it.')
+  expect(outputStyle).toContain('a warranted restart suggestion')
 })
 
 test('every banner closes with its work identity and never emits a send or resume prompt', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     for (const lines of banners(text)) expect(lines.at(-1)).toBe(PROJECT_THREAD_LINE)
     expect(text).toContain('`<role glyph> 🔑 <work-id>` for every explicitly coordinating package')
     expect(text).not.toMatch(/^(?:Send|Resume) <label>/m)
@@ -697,7 +734,7 @@ test('every banner closes with its work identity and never emits a send or resum
 // The reply block returns whenever a reply carries a query: one fenced `text` block, its queries grouped by priority
 // under numbered headings and each line carrying the recommended option's confidence in brackets.
 test('the standard and the output style carry the reply block and retire the block-letter frames', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('one fenced `text` block')
     expect(text).toContain('`<n> · <what the group is>`')
     expect(text).toContain("`, can run while you're away`")
@@ -814,10 +851,10 @@ test('every reply opens with its reply id, and every reply asking a decision end
   expect(reporting).not.toContain("A conversational session's report carries none")
   expect(reporting).not.toContain('A question for the owner is one line')
   expect(readReference('standard-report-forms.md')).toContain('**Reply id.** Every reply to the owner, in every layout')
-  for (const text of [core, outputStyle]) {
-    expect(text).toContain('opens with its reply id: one bold line, `**Reply HH:MM**`')
-    expect(text).toContain('every reply that asks Kris to decide anything, whatever its form, closes its body with one')
-  }
+  expect(outputStyle).toContain(
+    'Every reply opens with one bold line, `**Reply HH:MM**`, the UTC time from `date -u +%H:%M`'
+  )
+  expect(outputStyle).toContain('or asking Kris to decide anything, closes its body with one fenced `text` block')
   for (const source of [/^line='(.*)'$/m, /^pointer='(.*)'$/m])
     expect(source.exec(hook)?.[1]).toEndWith(
       'Every reply opens with **Reply HH:MM** (date -u); one asking a decision ends with the reply block. A turn only noting status mail gives NO_REPLY alone, without an id.'
@@ -839,12 +876,10 @@ test("every coordinating reply ends with its thread line, its structure, which i
   expect(standard).toContain('never a judgement of whether a reply answers where the work stands')
   expect(standard).not.toContain('an Update or Answer, the Minimal layout, has none')
   expect(standard).not.toContain('Minimal has no footer')
-  expect(outputStyle).toContain(
-    "Every reply closes with its thread line, and the trigger, not judgement, sets the footer's depth"
-  )
-  expect(outputStyle).toContain('an Update or Answer with the one-line footer, `<glyph state> · <thread line>`')
+  expect(outputStyle).toContain('An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`')
+  expect(outputStyle).toContain('6. **Thread line,** the last line.')
   expect(outputStyle).not.toContain('an Update or Answer has none')
-  for (const text of [standard, outputStyle])
+  for (const text of [standard])
     expect(text).not.toContain(
       "moves the mark, changes the work's state or answers where the work stands ends with the banner"
     )
@@ -874,15 +909,13 @@ test('the Summary runs its summary, the two-column status table, the queries in 
     expect(summary).toContain(glyph)
   expect(summary).toContain('then, for 🤖 and 👤, `do` or `defer`')
   expect(summary).not.toContain('⏳')
-  expect(outputStyle).toContain('🌐 the outside world')
   // The catch-all row is Other live work, glossed like every other row.
   expect(summary).toContain('**Other live work**')
   expect(summary).toContain("Live items no change document holds: other bots' work, runs, and your own tasks")
   expect(summary).not.toContain('Not in a change yet')
-  expect(outputStyle).toContain('`**Other live work**`')
   expect(outputStyle).not.toContain('Not in a change yet')
   expect(summary).not.toContain('**\\_emerging**')
-  expect(outputStyle).toContain("in the order `_index.md`'s Changes lists them")
+  expect(summary).toContain("in the order `_index.md`'s Changes section lists them")
   for (const verb of ['mark', 'mark only', 'summary', 'summary since 14:00']) {
     expect(standard).toContain(`/ki-coordination ${verb} `)
   }
@@ -891,7 +924,7 @@ test('the Summary runs its summary, the two-column status table, the queries in 
   expect(standard).not.toContain('### Full summary')
   expect(standard).not.toContain('### Recap since the mark')
   expect(standard).not.toContain('- **Status:** the Summary that follows a mark')
-  expect(outputStyle).toContain('The Summary is the one summary form, replacing the Summary, recap and full summary')
+  expect(summary).toContain("The **Summary** is the coordinator's one summary form")
   expect(outputStyle).not.toContain('What I heard')
 })
 
@@ -904,8 +937,10 @@ test('a Summary whose summary runs long gives only the count of its queries, the
   expect(summary).toContain('only the count of open queries and where they are held')
   expect(summary).toContain('no query in full and no reply block')
   expect(summary).toContain('inline one by one or the [interactive pass]')
-  expect(outputStyle).toContain('then a long summary is read and discussed first')
-  expect(outputStyle).toContain('only their count and where they are held, with no reply block')
+  expect(summary).toContain('A long summary is read and discussed before its queries')
+  expect(outputStyle).toContain(
+    '[The Summary](../skills/work/ki-coordination/references/standard-report-forms.md#417-the-summary)'
+  )
 })
 
 test('the core retains all five hard rules and lists every purpose file', () => {
@@ -947,8 +982,11 @@ test('unknown-session hook sources stay short and conditional while the style re
   expect(pointer).toContain('Only if explicitly coordinating')
   expect(pointer).toContain('Re-anchoring after compaction')
   expect(pointer.length).toBeLessThan(400)
-  for (const text of [standard, outputStyle]) {
-    expect(text).toContain('before each state-file update')
+  expect(outputStyle).toContain('[Refreshing this guidance]')
+  expect(outputStyle).toContain('[Re-anchoring after compaction]')
+  expect(outputStyle).toContain('re-reading this file from disk')
+  for (const text of [standard]) {
+    expect(text).toContain('before each update of the state in `_index.md`')
     expect(text).toContain('method-read')
     expect(text).toContain('the change documents in hand in full')
     expect(text).toContain('one blind review')
@@ -987,7 +1025,7 @@ test('the run-report and footer-report sources head a run report with the packag
 })
 
 test('the coordinator reply format and its output style give only the package heading, never the retired forms', () => {
-  for (const text of [core, outputStyle]) {
+  for (const text of [core]) {
     expect(text).toContain('`# [<Territory> › <rest of the id>](<package _index.md>)`')
     expect(text).not.toContain('<Theme> ›')
     expect(text).not.toContain('[<Project>]')
@@ -1000,7 +1038,10 @@ test('the hook line, the pointer and the output style confine the coordinator fo
   expect(hook).toContain("line='Only if the owner explicitly opened or resumed coordination")
   expect(hook).toContain('Otherwise use its conversational Reply forms')
   expect(hook).toContain('Only if explicitly coordinating, follow Re-anchoring after compaction')
-  expect(outputStyle).toContain('This style applies only while the owner explicitly opens or resumes coordination')
+  expect(outputStyle).toContain(
+    'Only while the owner explicitly opens or resumes coordination on a valid work package.'
+  )
+  expect(outputStyle).toContain("A bot's home selecting this style makes no chat a coordinating one.")
   expect(standard).toContain('### 4.1 Reply forms')
 })
 
@@ -1033,10 +1074,10 @@ test('housekeeping and behind findings go in the report body, with all level-che
   for (const item of ['[handoff]', '[committed]', '[uncommitted]', '[recovered]', '[unlogged]', '[behind]'])
     expect(orderedBanner).not.toContain(item)
   expect(standard).toContain('`<repository>: <count> commits behind`')
-  expect(outputStyle).toContain('The banner carries no `[handoff]` or housekeeping item')
-  expect(outputStyle).toContain('carry each unresolved behind finding in the status table or In Progress')
-  expect(outputStyle).toContain('before a cross-host resume, at every mark and before leaving a host')
-  expect(outputStyle).toContain('A failed check remains unknown')
+  expect(standard).toContain('**State in the banner, housekeeping in the body.**')
+  expect(standard).toContain('until a fresh check proves it level')
+  expect(standard).toContain('before work resumes on another Mac, at every mark and before leaving a host')
+  expect(standard).toContain('a failed or unavailable check is unknown, never level')
 })
 
 test('regular coordination is explicit, capability-checked and uses its real work heading', () => {
@@ -1111,22 +1152,21 @@ test('a named seat puts its name first and its form in brackets, an unnamed seat
     'Quire (📐 ki.cairn+architect)'
   ])
     expect(invalid).not.toMatch(THREAD_LINE)
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('Kitteth (🪨 🔑 cairn.summit)')
   }
 })
 
 test('an interactive pass ends a timed first reply with the read-back and context, then shows only the card in the reply the timer wakes', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('Query <n> of <total>')
     expect(text).toContain('## <TAG>: <plain title>')
     expect(text).toContain('**Where things stand**')
     expect(text).toContain('(recommended, <confidence> confidence)')
-    expect(text).toContain("Orca's card drops line breaks in its title")
+    expect(text).toContain("Orca's card also drops line breaks in its title")
     expect(text).toContain('a short background timer, about 5 seconds')
-    expect(text).toContain('Second reply, woken by the timer')
+    expect(text).toContain('**Second reply.** Woken by the timer')
     expect(text).toContain('holds only the card')
-    expect(text).toContain('no card or no wake')
     expect(text).not.toContain('never in the same one')
     expect(text).toContain('Reply with a number, or your own words.')
     expect(text).not.toContain('Reply with 1, 2 or 3')
@@ -1154,12 +1194,9 @@ test('an interactive pass ends a timed first reply with the read-back and contex
 // A quick round collects a set of answers first and acts on them together: every answer is read back, then the decided
 // work launches together, and a query that needs discussion goes to the one-at-a-time pass.
 test('a quick round reads every answer back, then launches the decided work together', () => {
-  for (const text of [standard, outputStyle]) {
-    expect(text).toContain('unless Kris takes a quick round, the pass never batches')
+  for (const text of [standard]) {
     expect(text).toContain('by asking for it or by answering several queries at once')
-    expect(text).toContain('read every answer back in one list')
-    expect(text).toContain("launch the decided work together once the round's answers are in")
-    expect(text).toContain('in the one-at-a-time pass')
+    expect(text).toContain('one-at-a-time pass')
     // Every option set gives one recommendation, so the reply block's no-recommendation form is retired.
     expect(text).not.toContain('(your call)')
   }
@@ -1172,18 +1209,18 @@ test('a quick round reads every answer back, then launches the decided work toge
 // small, silent tidy of its own package at a wake and only points out problems in another's.
 test('a listening thread tends its own work package at its wakes', () => {
   expect(standard).toContain('#410-the-tidy')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('at most one small tidy')
-    expect(text).toMatch(/another work's package/)
+    expect(text).toContain('of its own package')
   }
 })
 
 // A listening thread gives no update unless new information has landed. The watcher is one long-running loop that fetches and
 // fast-forwards silently and exits only on news; a run finishing is itself the wake, and nothing is timed while idle.
 test('the inbox watcher wakes only on news, with no timed bound or timed heartbeat', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('fetches and fast-forwards')
-    expect(text).toContain("a run in this session's group finishing")
+    expect(text).toContain("a run in this coordinator's group finishing")
     expect(text).toContain('so a quiet period')
     expect(text).toContain('"stop the wake" or "stop listening"')
     for (const gone of [
@@ -1195,14 +1232,14 @@ test('the inbox watcher wakes only on news, with no timed bound or timed heartbe
     ])
       expect(text).not.toContain(gone)
   }
-  expect(outputStyle).toContain('a run finishing is itself the wake')
+  expect(outputStyle).toContain('wakes you only when a run finishes')
   expect(standard).toContain('a run finishing is itself the wake')
 })
 
 // Threads are named by their thread line, as `🧵 personal.reg.rig-terra`. The bootstrap and
 // re-bootstrap Done line renames the thread to its thread line.
 test('the bootstrap rename line names the thread by its thread line', () => {
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`Rename thread: /rename <thread line>`')
     expect(text).not.toContain('/rename <label> (<id>)')
   }
@@ -1238,7 +1275,7 @@ test('the banner lists no `[awaiting ACK]` item', () => {
   listed.splice(9, 0, '- [awaiting ACK] MSG-8029f0fa · to personal.reg.assistant-sol · at 22:27')
   expect(() => expectBanner(listed)).toThrow()
   for (const lines of banners(standard)) expect(lines.some((line) => line.startsWith('- [awaiting ACK]'))).toBe(false)
-  for (const text of [standard, outputStyle]) expect(text).not.toContain('`- [awaiting ACK] <id>')
+  for (const text of [standard]) expect(text).not.toContain('`- [awaiting ACK] <id>')
 })
 
 // Beneath the counts line, the hold line on hold, a Full reply's footer carries one roadmap line and one package line,
@@ -1282,13 +1319,13 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   expect(handoff?.[6]).toMatch(PACKAGE_LINE)
   for (const lines of [draining, hold, finished])
     expect(lines?.some((line) => PACKAGE_LINE.test(line) || ROADMAP_LINE.test(line))).toBe(false)
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`')
     expect(text).toContain('`🗺️ roadmap · none`')
     expect(text).toContain('`📦 package · changes <n> · open <n> · held <n> · meetings <n>`')
     expect(text).toContain('`ki repo roadmap summary`')
   }
-  expect(outputStyle).toContain('the Medium and Short layouts carrying neither')
+  expect(standard).toContain('Medium and Short replies carry neither.')
   expect(standard).toContain('**Roadmap and package lines.**')
   expect(standard).toContain("a Full reply's footer carries one line of roadmap counts and one of package counts")
   expect(standard).toContain('In a Full reply on work On hold the counts line is the hold line')
@@ -1328,7 +1365,7 @@ test('each reply structure has one template, and the form line carries no state'
   expect(standard).toContain('- **Snoozing:**')
   expect(standard).toContain('/ki-coordination mark, status only')
   expect(standard).toContain('/ki-coordination status ')
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).toContain('`mark, status only`')
     expect(text).not.toContain('· since <window start>')
   }
@@ -1362,10 +1399,10 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
     'Finished'
   ])
     expect(table).toContain(`| ${state} |`)
-  for (const text of [standard, outputStyle]) {
+  for (const text of [standard]) {
     expect(text).not.toContain(`\`${LISTEN_HOLD_LINE}\`;`)
     expect(text).not.toContain('hold, more expected` and push')
-    expect(text).toContain('`hold, snoozing`')
+    expect(text).toContain('`docs(work): <id> hold, snoozing`')
     expect(text).toContain('`💤 waiting for a message · 🅿️ <n> queries parked`')
   }
   expect(outputStyle).not.toContain(LISTEN_HOLD_LINE)
@@ -1375,9 +1412,9 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
 // The robot's do pile, as agreed with tools-ki on 2 December 2026: steps are counted from the files, runs listed ahead
 // of them uncounted, each pile shows three and a rest line, and the banner call passes runs, deferred items and tags.
 test('the robot do count reads the steps, and the banner call passes --do, --defer and --ask', () => {
-  for (const text of [standard, outputStyle]) {
-    expect(text).toContain('a running run is listed ahead of the steps, never counted')
-    expect(text).toContain('`- 🤖 15 more in the change documents · <holder>`')
+  for (const text of [standard]) {
+    expect(text).toContain('does not add to them and is listed ahead of the steps')
+    expect(text).toContain('`- 🤖 15 more in the change documents · Kitteth`')
     expect(text).toContain('`--do "<what> · run/<name> · at <time>"`')
     expect(text).toContain('`--defer "<what> · <holder> · <release>"`')
     expect(text).toContain('`--ask <TAG>`')

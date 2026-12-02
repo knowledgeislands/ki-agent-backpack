@@ -714,6 +714,23 @@
     "30-minute",
     "three agents",
     "🤖 2 running",
-    "📦 package · changes 3 · open 1 · held 0 · meetings 0"
+    "📦 package · changes 3 · open 1 · held 0 · meetings 0",
+    "## <TAG>: <plain title>",
+    "### 🏁 Finished",
+    "**Context:**",
+    "**Options:**",
+    "**Query:**",
+    "19:13 BST",
+    "Pillars/Philosophy/Model/Processes/Work Process/Work Process.md",
+    "Query <n> of <total>",
+    "a) (recommended, confidence <level> - <reason>) <the recommended course>",
+    "b) (<why someone would choose it>) <an alternative>",
+    "docs(work): <id> send to owner",
+    "hold, snoozing",
+    "two-column",
+    "{{draining-banner}}",
+    "{{handoff-banner}}",
+    "{{hold-banner}}",
+    "{{snoozing-banner}}"
   ]
 }

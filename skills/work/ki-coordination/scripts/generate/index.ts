@@ -1,7 +1,7 @@
 /**
  * Renders the runtime surfaces that carry the owner-report shape from the marked source blocks of the `ki-coordination`
- * standard's reference files, so the standard is their one source: the coordinator hook's `line` and `pointer`, the whole
- * `ki-coordinator` output style, the run-prompt skeleton's Report paragraph and each authority footer's report rule, and
+ * standard's reference files, so the standard is their one source: the coordinator hook's `line` and `pointer`, the
+ * `ki-coordinator` output style's short core, the run-prompt skeleton's Report paragraph and each authority footer's report rule, and
  * the review-independence line of the run-prompt skeleton and the `ki-work design` brief template.
  *
  * Boundary: reads the standard's reference files and the current surfaces under the backpack root and returns each surface's rendered
@@ -27,15 +27,8 @@ const DELEGATION_ASSETS = 'skills/agentic-ecosystems/ki-delegation/assets'
 const RUN_PROMPT = `${DELEGATION_ASSETS}/run-prompt.md`
 const DESIGN_BRIEF = 'skills/keystone/ki-work/assets/design/brief.md'
 const FOOTERS = ['none', 'push', 'prune', 'release'].map((tier) => `${DELEGATION_ASSETS}/rules-${tier}.md`)
-/** The Banner examples the output style source names by token, each written once in the standard. */
-const BANNER_BLOCKS = [
-  'heading-example',
-  'with-worker-banner',
-  'handoff-banner',
-  'draining-banner',
-  'hold-banner',
-  'snoozing-banner'
-] as const
+/** The Banner examples the output style's short core names by token, each written once in the standard. */
+const BANNER_BLOCKS = ['heading-example', 'with-worker-banner'] as const
 
 type Marked = { readonly block: string; readonly body: string }
 
