@@ -49,11 +49,10 @@ const OPTIONAL_FIELDS = ['commit_html', 'svg_form'] as const
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const REVISION = /^[0-9a-f]{7,40}$/
 
-/** Local absolute paths and personal addresses that must not reach a committed source or SVG. */
+/** Local absolute paths and file URLs that must not reach a committed source or SVG; an email address may. */
 const PRIVATE_PATTERNS: readonly (readonly [string, RegExp])[] = [
   ['local absolute path', /(?:^|[\s"'(=:])(?:\/Users\/|\/home\/|\/private\/|\/var\/folders\/|[A-Za-z]:\\Users\\)/],
-  ['file URL', /file:\/\//i],
-  ['email address', /\b(?!git@)[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/]
+  ['file URL', /file:\/\//i]
 ]
 
 export type DiagramEntry = {

@@ -240,7 +240,7 @@ test('a traced entry may carry a private repository citation, path:revision:line
   expect(tracedPath('src/beacon.ts')).toBe('src/beacon.ts')
 })
 
-test('DIAG-2 fails for a local absolute path, a file URL or an address, and leaves a Git remote alone', () => {
+test('DIAG-2 fails for a local absolute path or a file URL, and leaves an email address and a Git remote alone', () => {
   const { root } = repository()
   writeFileSync(
     join(root, 'docs/diagrams/architecture.architecture.json'),
@@ -253,7 +253,7 @@ test('DIAG-2 fails for a local absolute path, a file URL or an address, and leav
     })
   ])
   expect(privateFindings('a.svg', '<a href="file:///tmp/x">')).toEqual(['a.svg: file URL'])
-  expect(privateFindings('a.json', '"owner": "someone@example.org"')).toEqual(['a.json: email address'])
+  expect(privateFindings('a.json', '"owner": "someone@example.org"')).toEqual([])
   expect(privateFindings('a.json', '"url": "git@github.com:knowledgeislands/apps-observatory.git"')).toEqual([])
   expect(privateFindings('a.json', '"file": "apps/site/src/main.ts"')).toEqual([])
   expect(privateFindings('a.svg', '<style>@media (prefers-color-scheme: light){}</style>')).toEqual([])

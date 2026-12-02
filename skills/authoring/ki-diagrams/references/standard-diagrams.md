@@ -265,7 +265,7 @@ A page whose own theme switch overrides the system theme swaps the same two file
 No committed source, SVG or HTML may carry:
 
 - a local absolute path (`/Users/...`, `/home/...`, a temporary directory) or a `file://` URL;
-- an email address or other personal identity;
+- a personal identity, such as a person's name, though an email address may appear;
 - a private repository's name, note content, or a commit subject.
 
 Sources cite repository-relative paths. A repository URL in a source's metadata is the repository's own public remote or is omitted. The audit checks the mechanical cases; naming a private repository or a person is a judgment it asks for.
