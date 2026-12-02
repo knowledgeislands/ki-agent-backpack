@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-002
 title: 'The ki- naming model and harness-as-source vs plugin-as-projection'
-date: 2026-07-07
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -13,7 +13,7 @@ decision_type: architecture
 
 Two structural facts about this harness need a stated home so that later decisions can reason against them rather than re-derive them.
 
-The first is naming. The `knowledgeislands` GitHub organisation holds several repositories, and their names carry meaning: they signal what governs what. **Knowledge Islands** is the portable model — the framework: the organisation itself, the family of `ki-*` skills, and the `KI-` decision-record scope. **Arcadia** is the first and canonical Knowledge Island, the exemplar base that proves the model in practice. A repository name that does not align to this distinction leaves a reader guessing whether a repo is framework-level infrastructure or territory-scoped island content.
+The first is naming. The `knowledgeislands` GitHub organisation holds several repositories, and their names carry meaning: they signal what governs what. **Knowledge Islands** is the portable model — the framework: the organisation itself, the family of `ki-*` skills, and the `KI-` decision-record scope. **Knowledge Islands Principal** is the Capital of the Knowledge Islands territory, the canonical knowledge base that proves the model in practice. A repository name that does not align to this distinction leaves a reader guessing whether a repo is framework-level infrastructure or territory-scoped island content.
 
 The second is packaging. This repository is an agentic harness: a dev-time source bundle that co-locates its parts — `skills/`, `subagents/`, `mcp/`, `evals/`, `hooks/` (ADR-KI-HARNESS-001) — each installed by its own native mechanism. Separately, the Claude plugin/marketplace format (the Cowork packaging format) is a way to distribute skills, agents, and MCP servers to a host. These are two different things at two different points in the lifecycle, and conflating them — treating the plugin as something the harness "becomes", or as a competitor to it — misstates how the source reaches each surface.
 
@@ -21,10 +21,10 @@ The second is packaging. This repository is an agentic harness: a dev-time sourc
 
 **Naming.** The `ki-` namespace runs through the whole family. It names not only the `knowledgeislands` org's repositories but the artefacts inside the harness — skills, agents, and hooks are each named `ki-<concern>` (with a `-<technology>` suffix where the concern is stack-specific), so a name signals what it governs regardless of which part of the bundle it lives in. Repository names align to their governance scope:
 
-- **`ki-arcadia-principal`** is the canonical Knowledge Island — the exemplar base, the source of the KI model. The `-principal` role marker is retained, as used archipelago-wide (kit-principal, hnr-principal, and so on).
-- **`ki-agentic-harness`** is the framework's general tooling — the skills, agents, MCP wrappers, evals, and hooks any island adopts. It is framework-level (scope `KI-HARNESS`), not Arcadia-territory-scoped.
-- **`ki-repo-specifications`** is the framework's normative portable contract layer — KIPs, KIS documents, schemas, templates, conformance rules, and reference examples. It is framework-level, not Arcadia-territory-scoped.
-- **`ki-repo-website`** is the framework's own public site (knowledgeislands.info). It too is framework-level, not Arcadia-territory-scoped.
+- **`ki-principal`** is Knowledge Islands Principal, the territory's Capital — the canonical knowledge base, the source of the KI model. The `-principal` role marker is retained, as used archipelago-wide (personal-principal, hnr-principal, and so on).
+- **`ki-agent-backpack`** is the framework's general tooling — the skills, agents, MCP wrappers, evals, and hooks any island adopts. It is framework-level (scope `KI-HARNESS`), not Capital content.
+- **`ki-specifications`** is the framework's home for Knowledge Islands-wide specifications, held pre-v1 while repository-level specifications stay with their repositories. It is framework-level, not Capital content.
+- **`apps-knowledgeislands.info`** is the framework's own public site (knowledgeislands.info). It too is framework-level, not Capital content.
 
 The per-artefact grammar (the `ki-<concern>[-<technology>]` form and how names relate) is fixed in its own decision; here the point is that the single `ki-` namespace spans repositories and the artefacts alike.
 
@@ -32,7 +32,7 @@ The per-artefact grammar (the `ki-<concern>[-<technology>]` form and how names r
 
 ## Consequences
 
-- Repository names are self-describing: a `ki-` repo is framework-level unless its name marks a territory (`ki-arcadia-principal`), and the framework/base split is legible from the org listing alone.
+- Repository names are self-describing: a `ki-` repo is framework-level unless its name marks a territory's Capital (`ki-principal`), and the framework/base split is legible from the org listing alone.
 - The bundle stays the single source of truth. Distribution to any surface is a projection performed by binding, not a fork or a rewrite; nothing "becomes" a plugin.
 - Any projection is understood to be lossy per surface: skills and agents travel as files, while host-local MCP servers need separate portability work before a sandboxed surface can reach them. A surface receiving fewer parts is expected, not a defect.
 - Decisions about a given surface's enablement have one reasoning home — binding and the cross-surface design record — rather than being scattered across per-surface scripts.

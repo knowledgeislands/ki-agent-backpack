@@ -33,5 +33,5 @@ Existing alpha-leading scopes are unaffected, and no record is renamed by this d
 
 ## References
 
-- [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-non-kb-repositories.md) introduced the roadmap identifiers built from `repo_code`
+- [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) introduced the roadmap identifiers built from `repo_code`
 - [ADR-KI-HARNESS-SKILLS-013](ADR-KI-HARNESS-SKILLS-013-readable-identifier-presentation.md) keeps stable codes opaque and moves human meaning into titles

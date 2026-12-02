@@ -48,7 +48,7 @@ The records are living, compact, and independent. The order below is a **curated
 19. [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — guild folders, explicit skill kind and the implication graph.
 20. [ADR-KI-HARNESS-SKILLS-007](ADR-KI-HARNESS-SKILLS-007-provider-neutral-ai-session-acquisition-and-adapter-pairing.md) — provider session acquisition and adapter pairing.
 21. [ADR-KI-HARNESS-SKILLS-008](ADR-KI-HARNESS-SKILLS-008-a-specifications-skill-for-what.md) — a Specifications skill for the "what".
-22. [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-two-repository-structure-skills-for-standalone-tools-and-their-homebrew-tap.md) — ki-repo-tools and ki-repo-homebrew-tap repo-structure skills.
+22. [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-one-repository-structure-skill-for-standalone-tools-and-their-homebrew-tap.md) — ki-repo-tools as the one repo-structure skill for standalone tools and their Homebrew tap.
 23. [ADR-KI-HARNESS-AGENTS-001](ADR-KI-HARNESS-AGENTS-001-subagent-isolation-for-multi-skill-invocation.md) — subagent isolation for multi-skill invocation.
 24. [ADR-KI-HARNESS-AGENTS-002](ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) — portable subagent meaning with separate Claude Code and Codex adapters.
 25. [ADR-KI-HARNESS-007](ADR-KI-HARNESS-007-uniform-skill-modes-bare-mode-scripts-and-a-coverage-scoped-aggregate-gate.md) — uniform skill modes (bare audit/conform/educate), the toolchain collapse, and the coverage-scoped aggregate gate.
@@ -56,7 +56,7 @@ The records are living, compact, and independent. The order below is a **curated
 27. [ADR-KI-HARNESS-TOOLCHAIN-005](ADR-KI-HARNESS-TOOLCHAIN-005-generated-and-vendored-code-is-excluded-from-linting-and-knip.md) — generated and vendored code excluded from linting and knip.
 28. [ADR-KI-HARNESS-008](ADR-KI-HARNESS-008-vendored-cross-skill-tools-for-harness-shaped-targets.md) — vendoring cross-skill graph and HELP tools into `.ki-meta/bin/` for harness-shaped targets.
 29. [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-comparable-cited-checker-findings-across-audit-and-conform.md) — comparable, cited checker findings across audit and conform (the `ref`/`file` finding fields, conform `--json`, and the shared aggregate renderer).
-30. [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-non-kb-repositories.md) — the non-KB repo-roadmap profiles, thematic plan layout, and Knowledge Base Streams boundary.
+30. [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) — one flat repository-roadmap shape for project repositories and Knowledge Bases alike.
 31. [ADR-KI-HARNESS-009](ADR-KI-HARNESS-009-portable-model-types-not-vendor-model-names-in-governance-config.md) — portable model _types_ (`frontier`/`reasoning`/`standard`/`fast`) not vendor model names in governance config; the `preferred_model_type` rename and `model_tier_bindings` sub-table.
 32. [ADR-KI-HARNESS-010](ADR-KI-HARNESS-010-managed-hook-payloads-and-user-environment-binding.md) — durable hook payloads, user-environment settings binding, and the repository-bootstrap boundary.
 33. [ADR-KI-HARNESS-011](ADR-KI-HARNESS-011-project-skill-copies-and-repository-local-links.md) — complete runtime-skill copies by default and explicit repository-local links.

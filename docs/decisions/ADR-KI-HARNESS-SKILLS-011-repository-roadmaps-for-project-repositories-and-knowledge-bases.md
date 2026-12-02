@@ -1,25 +1,23 @@
 ---
 id: ADR-KI-HARNESS-SKILLS-011
-title: 'Repository roadmaps for non-KB repositories'
+title: 'Repository roadmaps for project repositories and Knowledge Bases'
 date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-011: Repository roadmaps for non-KB repositories
+# ADR-KI-HARNESS-SKILLS-011: Repository roadmaps for project repositories and Knowledge Bases
 
 ## Context
 
-Non-KB repositories need one durable forward-work model without separate issue, plan, theme-roadmap, and projection records describing the same work.
-
-Knowledge Bases already use their own Streams, Focus, proposals, and Checklist model through `ki-repo-kb-streams`.
+Every repository, project repository and Knowledge Base alike, needs one durable forward-work model without separate issue, plan, theme-roadmap, and projection records describing the same work.
 
 ## Decision
 
-`ki-work-roadmap` governs one non-KB shape: flat canonical work items directly below `docs/roadmap/` and a concise root `ROADMAP.md` orientation.
+`ki-work-roadmap` governs one shape for every repository, project repository and Knowledge Base alike: flat canonical work items directly below `docs/roadmap/items/` and a concise root `ROADMAP.md` orientation.
 
-Each item has a stable `<REPO>-<NNN>` identifier, a human-readable `theme`, horizon, lifecycle status, and dependency fields.
+Each item has a stable `<REPO>-<NNN>` or fixed-area `<REPO>-<AREA>-<NNN>` identifier, a human-readable `theme`, horizon, lifecycle status, and dependency fields.
 
 Theme remains an explicit grouping for related work, selection, and presentation; it does not create a directory hierarchy.
 
@@ -33,19 +31,19 @@ The replacement is direct.
 
 There is no simple-profile exception, thematic profile, `plans/` directory, item locator, compatibility path, dual-write period, or fallback runner.
 
-A Knowledge Base uses `ki-repo-kb-streams`, not repository roadmap artefacts.
+A Knowledge Base keeps its roadmap in this shape through the same `roadmap` adapter as a project repository; a `Streams/Roadmap/` tree is an old position that the one-time migration moves to `docs/roadmap/items/`.
 
-Six horizons hold adopted work; a seventh `triage` horizon holds captured but unadopted work. Substantive prospective work may be deduplicated and captured into Triage without prior approval, but adoption requires explicit human approval. Rejected, duplicate, or merged intake requires an exact human-approved disposition and closes through `ki-work`'s `accept` mode as retained Triage / done before any later prune; duplicate and merged records name their retained canonical target. `draft` remains delivery maturity, not adoption state. Future means adopted long-term work, and the former `candidate` marker is retired. Knowledge Bases use the same record meaning through `ki-repo-kb-streams`; Triage is metadata, never a directory.
+Six horizons hold adopted work; a seventh `triage` horizon holds captured but unadopted work. Substantive prospective work may be deduplicated and captured into Triage without prior approval, but adoption requires explicit human approval. Rejected, duplicate, or merged intake requires an exact human-approved disposition and closes through `ki-work`'s `accept` mode as retained Triage / done before any later prune; duplicate and merged records name their retained canonical target. `draft` remains delivery maturity, not adoption state. Future means adopted long-term work, and the former `candidate` marker is retired. Triage is metadata, never a directory.
 
 ## Consequences
 
-- Every non-KB work item has one durable file and one stable identifier.
+- Every work item, in a project repository or a Knowledge Base, has one durable file and one stable identifier.
 - Capturing useful work is cheap and durable without silently adopting it into the delivery queue.
 - Intake can be resolved without fake implementation evidence or direct deletion, while preserving the universal done-before-prune history boundary.
 - Readiness adds one Pull section rather than a parallel plan, so lifecycle state and the agreed approach read together while plans and progress live in the package.
 - Theme retains useful project grouping without tying organisation to the filesystem.
 - The concise root orientation keeps repository entry points clear while CLI reporting presents the live portfolio.
-- Existing non-KB roadmap trees are cut over atomically; Git history remains the recovery mechanism.
+- Existing roadmap trees, a Knowledge Base's `Streams/Roadmap/` among them, are cut over atomically; Git history remains the recovery mechanism.
 
 ## References
 
