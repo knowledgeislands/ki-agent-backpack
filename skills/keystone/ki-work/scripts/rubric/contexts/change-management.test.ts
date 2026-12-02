@@ -82,7 +82,7 @@ test("reports a Capital's Project registry close-out under PROJ", () => {
   mkdirSync(join(repository, 'Streams', 'Projects'), { recursive: true })
   writeFileSync(
     join(repository, 'Streams', 'Projects', 'finished.md'),
-    '---\nnote_type: streams/project\nslug: finished\nlifecycle: completed\n---\n\n# Finished\n\n## Notes\n'
+    '---\nki-note-type: streams/project\nki-slug: finished\nki-lifecycle: completed\n---\n\n# Finished\n\n## Notes\n'
   )
   const session = createChangeManagementSession({ mode: 'audit', repository, userHome: '/tmp', configuration: {} })
   expect(session.subjects[0]?.families).toEqual(['SELECT', 'PROJ'])
@@ -92,4 +92,5 @@ test("reports a Capital's Project registry close-out under PROJ", () => {
   expect(session.subjects[0]?.context().projects.ideaStage).toEqual([
     expect.objectContaining({ status: 'NOT_APPLICABLE' })
   ])
+  expect(session.subjects[0]?.context().projects.noteFields).toEqual([expect.objectContaining({ status: 'PASS' })])
 })

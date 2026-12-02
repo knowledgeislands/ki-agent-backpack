@@ -2,7 +2,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { AuditOutcome, RubricContextOptions, RubricSession } from '../../shared/rubric.ts'
 import type { ChangeManagementRubricContext } from '../types.ts'
-import { activated, closeOutEvidence, ideaStageEvidence, outlineEvidence, type ProjectEvidence } from './closeout.ts'
+import {
+  activated,
+  closeOutEvidence,
+  ideaStageEvidence,
+  noteFieldEvidence,
+  outlineEvidence,
+  type ProjectEvidence
+} from './closeout.ts'
 
 const TABLE = 'ki-work'
 type AdapterDefinition = { readonly skill: string; readonly repositoryKind?: 'project' | 'kb' }
@@ -120,7 +127,7 @@ export const createChangeManagementSession = (
     }
   }
 
-  // A Capital's Project registry, in its Streams, gets its close-out, idea-stage and outline checks here.
+  // A Capital's Project registry, in its Streams, gets its close-out, idea-stage, outline and note-field checks here.
   const streams = join(root, 'Streams')
   const outline = outlineEvidence(root, streams, environment)
   const writes: { path: string; content: string }[] = []
@@ -138,6 +145,7 @@ export const createChangeManagementSession = (
       closeOut: auditOutcomes(closeOutEvidence(root, streams, environment)),
       ideaStage: auditOutcomes(ideaStageEvidence(root, streams, environment)),
       outline: auditOutcomes(outline),
+      noteFields: auditOutcomes(noteFieldEvidence(root, streams)),
       activate
     }
   }

@@ -39,7 +39,7 @@ Those responsibilities belong to the other subcommands; `ki-work plan` carries n
 
 In a KI code repository the canonical record is `docs/roadmap/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand—not a runtime-native Plan Mode scratch file.
 
-`ki-work-roadmap` owns the stable `<REPO>` code and any fixed `<AREA>` namespace in `.ki.toml`; grouping lives in the classification fields `kind`, `purpose`, `project`, `initiative`, and `component`.
+`ki-work-roadmap` owns the stable `<REPO>` code and any fixed `<AREA>` namespace in `.ki.toml`; grouping lives in the classification fields `ki-kind`, `ki-purpose`, `ki-project`, `ki-initiative`, and `ki-component`.
 
 A native scratch file is only a draft.
 

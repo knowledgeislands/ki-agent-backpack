@@ -3,7 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createChangeManagementSession } from './change-management.ts'
-import { activated, closeOutEvidence, ideaStageEvidence, isIdeaStage, outlineEvidence } from './closeout.ts'
+import {
+  activated,
+  closeOutEvidence,
+  ideaStageEvidence,
+  isIdeaStage,
+  noteFieldEvidence,
+  outlineEvidence
+} from './closeout.ts'
 
 const roots: string[] = []
 
@@ -29,13 +36,16 @@ const checkout = (root: string, repository: string, capital = CAPITAL, prefix?: 
 const project = (capital: string, slug: string, lifecycle: string, notes = ''): void => {
   writeFileSync(
     join(capital, 'Streams', 'Projects', `${slug}.md`),
-    `---\nnote_type: streams/project\nslug: ${slug}\nlifecycle: ${lifecycle}\n---\n\n# ${slug}\n\n## Outcome\n\nDone.\n\n## Notes\n\n${notes}`
+    `---\nki-note-type: streams/project\nki-slug: ${slug}\nki-lifecycle: ${lifecycle}\n---\n\n# ${slug}\n\n## Outcome\n\nDone.\n\n## Notes\n\n${notes}`
   )
 }
 
 const record = (root: string, area: string, name: string, project: string, status: string): void => {
   mkdirSync(join(root, area), { recursive: true })
-  writeFileSync(join(root, area, name), `---\nid: ${name.slice(0, 11)}\nproject: ${project}\nstatus: ${status}\n---\n`)
+  writeFileSync(
+    join(root, area, name),
+    `---\nki-id: ${name.slice(0, 11)}\nki-project: ${project}\nki-status: ${status}\n---\n`
+  )
 }
 
 const territory = () => {
@@ -101,7 +111,7 @@ const idea = (
 ): void => {
   writeFileSync(
     join(capital, 'Streams', 'Projects', `${slug}.md`),
-    `---\nnote_type: streams/project\nslug: ${slug}\noutcome: ${outcome}\ninitiative: ${initiative}\nlifecycle: planned\nlead: Kris Brown\n---\n\n# ${slug}\n\n## Outcome\n\nA decision.\n\n## Notes\n`
+    `---\nki-note-type: streams/project\nki-slug: ${slug}\nki-outcome: ${outcome}\nki-initiative: ${initiative}\nki-lifecycle: planned\nki-lead: Kris Brown\n---\n\n# ${slug}\n\n## Outcome\n\nA decision.\n\n## Notes\n`
   )
 }
 
@@ -176,11 +186,13 @@ test('outline Projects holding only triage records pass, and without the registr
 })
 
 test('only the lifecycle line of an outline Project is rewritten', () => {
-  const note = '---\nnote_type: streams/project\nlifecycle: planned\n---\n\nlifecycle: planned stays in the body.\n'
+  const note =
+    '---\nki-note-type: streams/project\nki-lifecycle: planned\n---\n\nki-lifecycle: planned stays in the body.\n'
   expect(activated(note)).toBe(
-    '---\nnote_type: streams/project\nlifecycle: active\n---\n\nlifecycle: planned stays in the body.\n'
+    '---\nki-note-type: streams/project\nki-lifecycle: active\n---\n\nki-lifecycle: planned stays in the body.\n'
   )
-  expect(activated(note.replace('lifecycle: planned\n---', 'lifecycle: active\n---'))).toBeUndefined()
+  expect(activated(note.replace('ki-lifecycle: planned\n---', 'ki-lifecycle: active\n---'))).toBeUndefined()
+  expect(activated('---\nnote_type: streams/project\nlifecycle: planned\n---\n')).toBeUndefined()
 })
 
 test('conform moves an outline Project with a record past triage to active', () => {
@@ -199,5 +211,53 @@ test('conform moves an outline Project with a record past triage to active', () 
   session.subjects[0]?.context().projects.activate?.()
   const writes = session.proposal().writes
   expect(writes.map((write) => write.path)).toEqual([join('Streams', 'Projects', 'taken-on.md')])
-  expect(writes[0]?.content).toContain('lifecycle: active')
+  expect(writes[0]?.content).toContain('ki-lifecycle: active')
+})
+
+test('a record on old forms is not counted towards its Project', () => {
+  const { capital, member, environment } = territory()
+  project(capital, 'finished', 'active')
+  mkdirSync(join(member, 'docs', 'roadmap'), { recursive: true })
+  writeFileSync(
+    join(member, 'docs', 'roadmap', 'EX-MEM-001-a.md'),
+    '---\nid: EX-MEM-001\nproject: finished\nstatus: draft\n---\n'
+  )
+  expect(levels(closeOutEvidence(capital, join(capital, 'Streams'), environment))).toEqual({
+    [join('Streams', 'Projects', 'finished.md')]: 'WARN'
+  })
+})
+
+test('a registry note on old forms warns naming its old fields and is not read', () => {
+  const { capital, environment } = territory()
+  mkdirSync(join(capital, 'Streams', 'Themes'), { recursive: true })
+  project(capital, 'forward', 'active')
+  writeFileSync(
+    join(capital, 'Streams', 'Projects', 'old.md'),
+    '---\nnote_type: streams/project\nslug: old\ntitle: Old\nlifecycle: completed\n---\n\n# Old\n'
+  )
+  writeFileSync(
+    join(capital, 'Streams', 'Themes', 'rig.md'),
+    '---\nki-note-type: streams/theme\nki-slug: rig\ntitle: Rig\nki-created_at: 2026-12-01\n---\n'
+  )
+  writeFileSync(join(capital, 'Streams', 'Projects', 'Projects.md'), '---\nnote_type: streams/index\n---\n')
+  const evidence = noteFieldEvidence(capital, join(capital, 'Streams'))
+  expect(evidence.map((item) => [item.level, item.subject])).toEqual([
+    ['WARN', join('Streams', 'Projects', 'old.md')],
+    ['WARN', join('Streams', 'Themes', 'rig.md')]
+  ])
+  expect(evidence[0]?.message).toContain('note_type, slug, lifecycle are not `ki-` kebab case')
+  expect(evidence[1]?.message).toContain('ki-created_at is not `ki-` kebab case')
+  // The old-form note is not read: its completed lifecycle raises no close-out finding.
+  expect(levels(closeOutEvidence(capital, join(capital, 'Streams'), environment))).toEqual({
+    [join('Streams', 'Projects', 'forward.md')]: 'WARN'
+  })
+})
+
+test('forward registry notes pass, and a base that is not a Capital is not assessed', () => {
+  const { capital, member } = territory()
+  project(capital, 'forward', 'active')
+  expect(noteFieldEvidence(capital, join(capital, 'Streams')).map((item) => item.level)).toEqual(['PASS'])
+  mkdirSync(join(member, 'Streams', 'Themes'), { recursive: true })
+  expect(noteFieldEvidence(member, join(member, 'Streams'))[0]?.level).toBe('NOT_APPLICABLE')
+  expect(noteFieldEvidence(member, join(member, 'Nowhere'))[0]?.level).toBe('NOT_APPLICABLE')
 })

@@ -8,7 +8,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
   code: 'PROJ',
   title: 'Project registry',
   description:
-    "A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, and ideas reach them by the two routes out of the estate Harbour.",
+    "A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, its registry notes carry `ki-` kebab fields, and ideas reach them by the two routes out of the estate Harbour.",
   standard: SOURCE,
   selectContext: (context) => context.projects,
   items: [
@@ -85,6 +85,22 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
         outcomes: ['conforming', 'wrong route', 'route not confirmed', 'exclusion'],
         guidance:
           "Ask Harbour's keeper to propose the route an idea should have taken and the owner to confirm it; move the idea or outline Project accordingly, never deleting what the territory has written."
+      }
+    },
+    {
+      code: 'PROJ-6',
+      title: 'registry note fields',
+      description:
+        "Each Project note in a Capital's `Streams/Projects/` and theme page in `Streams/Themes/` carries its top-level front matter fields `ki-` and kebab case, as `ki-note-type`, `ki-slug` and `ki-lifecycle`, `title` and the other fields an outside tool defines keeping their names. A note on an old form, such as `note_type`, `slug` or `lifecycle`, warns, one finding naming its old fields, and the other registry checks do not read it.",
+      sources: [`${SOURCE}#42-project-note`],
+      mechanical: {
+        level: 'WARN',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'The one-time migration renames each old field to its `ki-` kebab form; no conform step renames them.'
+        },
+        audit: { phase: 'INSPECT', run: (context) => context.noteFields }
       }
     }
   ]

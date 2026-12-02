@@ -14,6 +14,7 @@ export type ChangeManagementRubricContext = {
     closeOut: readonly AuditOutcome[]
     ideaStage: readonly AuditOutcome[]
     outline: readonly AuditOutcome[]
+    noteFields: readonly AuditOutcome[]
     /** Conform: moves each outline Project with a record past triage to active. */
     activate?: () => void
   }

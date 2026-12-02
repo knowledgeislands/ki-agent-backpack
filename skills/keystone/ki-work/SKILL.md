@@ -7,7 +7,7 @@ ki-guild: keystone
 ki-leads: work
 ki-depends-on: []
 ki-optional-depends-on: [ki-authoring, ki-decision-records, ki-delegation]
-ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers]
+ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers, ki-authoring:outside-fields]
 ki-contributes: ['.ki.toml']
 description: >
   Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide

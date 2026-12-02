@@ -56,7 +56,7 @@ The adapter contract is a backpack-owned boundary; review its sources when addin
 | [Knowledge Base Streams layout](../../../repository/ki-repo-kb/references/standard-knowledge-base.md) | The adapters' local sources: where a Knowledge Base keeps its records | On change |
 | [Change-management adapter standard](standard-change-management-adapters.md) | `implement` and `accept`: selected-adapter resolution and the remote no-execution boundary | On change |
 | [Repository work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) | `implement` and `accept`: the roadmap review packet, its six headings, exact order, and producer/consumer semantics | On change |
-| [Repository-roadmap lifecycle](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#48-work-item-discipline) | `implement`: the local record lifecycle and `baseline_ref` evidence; `accept`: closure, selected pruning, and completion-observation retention | On change |
+| [Repository-roadmap lifecycle](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#48-work-item-discipline) | `implement`: the local record lifecycle and `ki-baseline-ref` evidence; `accept`: closure, selected pruning, and completion-observation retention | On change |
 | [Housekeeping template state machine](../../../work/ki-work-recurring/references/standard-recurring-work.md#47-due-run-procedure) | `accept`: template shape and the division between spawning and successful completion | On change |
 
 [Back to contents](#contents)

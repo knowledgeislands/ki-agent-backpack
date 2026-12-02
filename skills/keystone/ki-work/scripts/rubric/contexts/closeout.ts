@@ -8,6 +8,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
+import { fieldShape } from '../../shared/outside-fields.ts'
 
 export type ProjectEvidence = {
   level: 'FAIL' | 'WARN' | 'INFO' | 'NOT_APPLICABLE' | 'PASS'
@@ -98,16 +99,16 @@ const projectNotes = (root: string, projectsPath: string): ProjectNote[] =>
     .flatMap((path): ProjectNote[] => {
       const text = readFileSync(path, 'utf8')
       const values = frontmatter(text)
-      if (values?.note_type !== 'streams/project' || typeof values.slug !== 'string') return []
+      if (values?.['ki-note-type'] !== 'streams/project' || typeof values['ki-slug'] !== 'string') return []
       const notes = text.split(/^##\s+Notes\s*$/m)[1] ?? ''
       return [
         {
-          slug: values.slug,
-          lifecycle: trimmed(values.lifecycle),
-          // A thread-model Project note names its theme as `initiative:`.
-          theme: trimmed(values.theme) || trimmed(values.initiative),
-          lead: trimmed(values.lead),
-          outcome: trimmed(values.outcome),
+          slug: values['ki-slug'],
+          lifecycle: trimmed(values['ki-lifecycle']),
+          // A thread-model Project note names its theme as `ki-initiative`.
+          theme: trimmed(values['ki-theme']) || trimmed(values['ki-initiative']),
+          lead: trimmed(values['ki-lead']),
+          outcome: trimmed(values['ki-outcome']),
           assessed: CLOSE_OUT_HEADING.test(notes),
           subject: relative(root, path)
         }
@@ -134,8 +135,8 @@ const recordCounts = (checkouts: Iterable<string>, capital: string, handles: rea
       for (const entry of readdirSync(path, { withFileTypes: true })) {
         if (!entry.isFile() || !entry.name.endsWith('.md') || ROADMAP_NON_RECORDS.has(entry.name)) continue
         const values = frontmatter(readFileSync(join(path, entry.name), 'utf8'))
-        const project = values?.project
-        const status = typeof values?.status === 'string' ? values.status : undefined
+        const project = values?.['ki-project']
+        const status = typeof values?.['ki-status'] === 'string' ? values['ki-status'] : undefined
         if (typeof project !== 'string') continue
         const handle = handles.find((candidate) => project.startsWith(`${candidate}/`))
         const slug = handle ? project.slice(handle.length + 1) : member && !project.includes('/') ? project : undefined
@@ -332,10 +333,66 @@ export const outlineEvidence = (
       ]
 }
 
-/** The `lifecycle: planned` line of a Project note's front matter turned to `active`, or undefined where it has none. */
+/** The `ki-lifecycle: planned` line of a Project note's front matter turned to `active`, or undefined where it has none. */
 export const activated = (text: string): string | undefined => {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
   const front = match?.[1]
-  if (front === undefined || !/^lifecycle:[ \t]*['"]?planned['"]?[ \t]*$/m.test(front)) return undefined
-  return text.replace(front, front.replace(/^lifecycle:[ \t]*['"]?planned['"]?[ \t]*$/m, 'lifecycle: active'))
+  const planned = /^ki-lifecycle:[ \t]*['"]?planned['"]?[ \t]*$/m
+  if (front === undefined || !planned.test(front)) return undefined
+  return text.replace(front, front.replace(planned, 'ki-lifecycle: active'))
+}
+
+/** A registry note's top-level front matter fields on an old form, neither `ki-` kebab case nor an outside field. */
+const oldFields = (text: string): readonly string[] =>
+  Object.keys(frontmatter(text) ?? {}).filter((field) => fieldShape(field) === 'old')
+
+/** The Capital's registry notes: Project notes, folder notes included, and theme pages, never their index notes. */
+const registryNotes = (streamsPath: string): string[] =>
+  (
+    [
+      ['Projects', 'Projects.md'],
+      ['Themes', 'Themes.md']
+    ] as const
+  ).flatMap(([folder, index]) => {
+    const path = join(streamsPath, folder)
+    if (!directory(path)) return []
+    return readdirSync(path, { withFileTypes: true })
+      .flatMap((entry): string[] => {
+        if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== index) return [join(path, entry.name)]
+        const folderNote = join(path, entry.name, `${entry.name}.md`)
+        return entry.isDirectory() && existsSync(folderNote) && lstatSync(folderNote).isFile() ? [folderNote] : []
+      })
+      .sort()
+  })
+
+/**
+ * PROJ-6: every Project note and theme page carries its top-level fields `ki-` and kebab case, the fields an outside
+ * tool defines keeping their names. A note on an old form warns, one finding naming its old fields, and the other
+ * registry checks do not read it; the one-time migration renames them.
+ */
+export const noteFieldEvidence = (root: string, streamsPath: string): ProjectEvidence[] => {
+  if (!directory(join(streamsPath, 'Projects')) && !directory(join(streamsPath, 'Themes')))
+    return [{ level: 'NOT_APPLICABLE', message: 'No Project registry is present.' }]
+  const own = repoTable(root)
+  if (typeof own?.capital !== 'string' || own.repository !== own.capital)
+    return [
+      { level: 'NOT_APPLICABLE', message: 'The base is not a Capital; its territory holds the Project registry.' }
+    ]
+  const notes = registryNotes(streamsPath)
+  if (notes.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No registry notes are present.' }]
+  const findings = notes.flatMap((path): ProjectEvidence[] => {
+    const old = oldFields(readFileSync(path, 'utf8'))
+    return old.length
+      ? [
+          {
+            level: 'WARN',
+            message: `Registry note on old forms: ${old.join(', ')} ${old.length === 1 ? 'is' : 'are'} not \`ki-\` kebab case; the one-time migration renames ${old.length === 1 ? 'it' : 'them'}, and the note is not read until then.`,
+            subject: relative(root, path)
+          }
+        ]
+      : []
+  })
+  return findings.length
+    ? findings
+    : [{ level: 'PASS', message: `${notes.length} registry note(s) carry only \`ki-\` kebab and outside fields.` }]
 }

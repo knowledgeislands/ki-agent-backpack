@@ -28,7 +28,7 @@ One declared, locally resolvable, applicable forward-work adapter, with no impli
 
 → [standard](standard-project-registry.md)
 
-A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, and ideas reach them by the two routes out of the estate Harbour.
+A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, its registry notes carry `ki-` kebab fields, and ideas reach them by the two routes out of the estate Harbour.
 
 - **PROJ-1 [M] — Project close-out assessment** — A Capital's active or paused Project with no open record in any locally registered checkout, or a completed or cancelled Project, carries a ### Close-out assessment in its ## Notes before its lead closes it. (standard-project-registry.md#45-close-out-assessment)
   - _Remediation:_ diagnostic — Assess what was delivered against the Project's Outcome and whether follow-up or remedial work is needed, capture that work as triage records in the owning repositories, and write the assessment in ## Notes; the lead then decides whether to close the Project.
@@ -46,3 +46,5 @@ A Capital's Projects are assessed before they close, its idea-stage Projects sta
   - _Review prompt:_ Review whether each idea that left the estate Harbour took the route its reach calls for, one territory through the Capital's Harbour area and several straight to an outline Project in each, and whether the owner confirmed Harbour's keeper's proposal.
   - _Outcomes:_ conforming; wrong route; route not confirmed; exclusion
   - _Conforming guidance:_ Ask Harbour's keeper to propose the route an idea should have taken and the owner to confirm it; move the idea or outline Project accordingly, never deleting what the territory has written.
+- **PROJ-6 [M] — registry note fields** — Each Project note in a Capital's `Streams/Projects/` and theme page in `Streams/Themes/` carries its top-level front matter fields `ki-` and kebab case, as `ki-note-type`, `ki-slug` and `ki-lifecycle`, `title` and the other fields an outside tool defines keeping their names. A note on an old form, such as `note_type`, `slug` or `lifecycle`, warns, one finding naming its old fields, and the other registry checks do not read it. (standard-project-registry.md#42-project-note)
+  - _Remediation:_ diagnostic — The one-time migration renames each old field to its `ki-` kebab form; no conform step renames them.
