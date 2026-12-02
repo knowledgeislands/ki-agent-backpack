@@ -8,8 +8,9 @@ const REQUIRED = ['kind', 'standing', 'maker', 'benefits'] as const
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
 const QUALIFIED = /^([\w.-]+\/[\w.-]+):(\S+)$/
 const SHOWN = 5
-/** A Knowledge Base's Pillar zone: knowledge in the graph, never design work the sidecar lists. */
-const PILLARS = 'Pillars/'
+/** A Knowledge Base's Pillar zone and its `knowledge/` or `graph/` graph: knowledge, never design work the sidecar lists. */
+const KNOWLEDGE = ['Pillars/', 'knowledge/', 'graph/'] as const
+const isKnowledge = (path: string): boolean => KNOWLEDGE.some((folder) => path.startsWith(folder))
 
 const notApplicable: AuditOutcome = {
   status: 'NOT_APPLICABLE',
@@ -34,7 +35,15 @@ const folderStructure = ({ catalogue }: DesignContext): AuditOutcome[] => {
         subject,
         message: `has no \`${SIDECAR}\` sidecar; conform adds an empty one`
       })
-    if (!folder.page) outcomes.push({ status: 'VIOLATION', subject, message: `has no page; conform adds \`${PAGE}\`` })
+    if (folder.oldPage)
+      outcomes.push({
+        status: 'VIOLATION',
+        level: 'WARN',
+        subject: folder.oldPage,
+        message: `is the old form of the folder page \`${posix.join(folder.path, PAGE)}\`; the one-time migration renames it`
+      })
+    else if (!folder.page)
+      outcomes.push({ status: 'VIOLATION', subject, message: `has no page; conform adds \`${PAGE}\`` })
   }
   return passOr(outcomes, `every design folder has its page and \`${SIDECAR}\``)
 }
@@ -55,16 +64,16 @@ const listing = ({ catalogue }: DesignContext): AuditOutcome[] => {
   }
   for (const { path, index } of catalogue.missing)
     outcomes.push({ status: 'VIOLATION', subject: index, message: `lists \`${path}\`, which does not exist` })
-  const pillar = new Map<string, string>()
+  const knowledge = new Map<string, string>()
   for (const index of catalogue.indexes)
-    for (const { resolved } of index.includes) if (resolved.startsWith(PILLARS)) pillar.set(resolved, index.path)
+    for (const { resolved } of index.includes) if (isKnowledge(resolved)) knowledge.set(resolved, index.path)
   for (const entry of catalogue.entries)
-    for (const path of entry.paths) if (path.startsWith(PILLARS)) pillar.set(path, entry.index)
-  for (const [path, index] of pillar)
+    for (const path of entry.paths) if (isKnowledge(path)) knowledge.set(path, entry.index)
+  for (const [path, index] of knowledge)
     outcomes.push({
       status: 'VIOLATION',
       subject: index,
-      message: `lists \`${path}\`, Pillar material that stays with the knowledge it supports`
+      message: `lists \`${path}\`, ${path.startsWith('Pillars/') ? 'Pillar' : 'knowledge graph'} material that stays with the knowledge it supports`
     })
   return passOr(outcomes, 'every design file is listed and every listed path exists')
 }
@@ -260,7 +269,7 @@ const DESIGN_7: RubricItem<DesignContext> = {
   code: 'DESIGN-7',
   title: 'each design folder has its page and its `_index.json` sidecar',
   description:
-    '`docs/design/` and each design folder below it, one holding an `_index.json` sidecar, have a readable page, `_index.md` (an earlier `README.md` is still read, as `ki-authoring` allows), and the metadata sidecar beside it, `_index.json`, the only index name the checks read. CONFORM adds an empty sidecar to a `docs/design/` that has none and adds each missing page; it never moves or renames files. `docs/design/` is read alike in a project repository and a Knowledge Base. DESIGN-7 to DESIGN-11 warn until the `strict` switch under `[skills.ki-design]` is `true` and fail after it; CONFORM sets it once the repository passes all five, and leaves a `strict = false` the owner set alone. A value other than a boolean fails.',
+    '`docs/design/` and each design folder below it, one holding an `_index.json` sidecar, have a readable page, `_index.md`, and the metadata sidecar beside it, `_index.json`, the only index name the checks read. A `README.md` standing as the page of a design folder is the old form: it warns, naming the `_index.md` that replaces it, is not read as the page, and CONFORM creates no `_index.md` beside it. CONFORM adds an empty sidecar to a `docs/design/` that has none and adds each missing page; it never moves or renames files. `docs/design/` is read alike in a project repository and a Knowledge Base. DESIGN-7 to DESIGN-11 warn until the `strict` switch under `[skills.ki-design]` is `true` and fail after it; CONFORM sets it once the repository passes all five, and leaves a `strict = false` the owner set alone. A value other than a boolean fails.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -276,7 +285,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
   code: 'DESIGN-8',
   title: 'every design file is listed and every listed path exists',
   description:
-    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/`, whose images are knowledge in the graph. Prose locations and store pointers are not read as paths; no checksum is compared.",
+    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/`, `knowledge/` or `graph/`, whose material is knowledge, not the repository's design work. Prose locations and store pointers are not read as paths; no checksum is compared.",
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -284,7 +293,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each Pillar path from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
+        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `Pillars/`, `knowledge/` or `graph/` path from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
     },
     audit: { phase: 'INSPECT', run: graded(listing) }
   }

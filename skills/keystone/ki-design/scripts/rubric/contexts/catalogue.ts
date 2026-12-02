@@ -6,8 +6,8 @@ import type { ConformWrite } from '../../shared/rubric.ts'
 export const DESIGN_ROOT = 'docs/design'
 export const SIDECAR = '_index.json'
 export const PAGE = '_index.md'
-/** An earlier folder page, read until its keeper renames it, as `ki-authoring`'s docs folder pages allow. */
-const EARLIER_PAGE = 'README.md'
+/** The old form of a design folder's page, warned on and never read; the one-time migration renames it. */
+export const OLD_PAGE = 'README.md'
 const CATALOGUE_TYPE = 'design-catalogue'
 
 /** The agreed standing values, from `standard-design.md` 4.4. */
@@ -56,6 +56,8 @@ export type DesignFolder = {
   /** The folder's `_index.json` sidecar, when it has one. */
   readonly index?: string
   readonly page?: string
+  /** The folder's old-form page, `README.md`, standing where `_index.md` is missing. */
+  readonly oldPage?: string
   /** Design files whose nearest design folder is this one. */
   readonly files: readonly string[]
 }
@@ -142,14 +144,14 @@ const findFolders = (repository: string, directories: readonly string[]) =>
     const sidecar = posix.join(directory, SIDECAR)
     const hasSidecar = isFile(join(repository, sidecar))
     if (directory !== DESIGN_ROOT && !hasSidecar) return []
-    const page = [PAGE, EARLIER_PAGE]
-      .map((name) => posix.join(directory, name))
-      .find((p) => isFile(join(repository, p)))
+    const page = posix.join(directory, PAGE)
+    const oldPage = posix.join(directory, OLD_PAGE)
+    const hasPage = isFile(join(repository, page))
     return [
       {
         path: directory,
         ...(hasSidecar ? { index: sidecar } : {}),
-        ...(page ? { page } : {})
+        ...(hasPage ? { page } : isFile(join(repository, oldPage)) ? { oldPage } : {})
       }
     ]
   })
@@ -310,8 +312,9 @@ export const planCatalogueConform = (evidence: CatalogueEvidence): readonly Conf
   const root = evidence.folders.find((folder) => folder.path === DESIGN_ROOT)
   if (root && !root.index)
     writes.push({ path: posix.join(DESIGN_ROOT, SIDECAR), content: SIDECAR_SKELETON, create: true })
+  // A page is never created beside its old-form `README.md`: the one-time migration renames that.
   for (const folder of evidence.folders)
-    if (!folder.page)
+    if (!folder.page && !folder.oldPage)
       writes.push({ path: posix.join(folder.path, PAGE), content: pageSkeleton(folder.path), create: true })
   return writes
 }
