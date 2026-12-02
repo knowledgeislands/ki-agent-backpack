@@ -65,12 +65,12 @@ const DEFINITION_FIELDS: readonly string[] = [
   'project',
   'parent',
   'role',
-  'created_at',
+  'created-at',
   'records'
 ]
 /** The thread capability fields. */
 const CAPABILITIES = ['listening', 'syncing'] as const
-const CAPABILITY_FIELDS = CAPABILITIES.flatMap((capability) => [`${capability}_enabled`, `${capability}_status`])
+const CAPABILITY_FIELDS = CAPABILITIES.flatMap((capability) => [`${capability}-enabled`, `${capability}-status`])
 const CAPABILITY_STATUSES: readonly unknown[] = ['on', 'off']
 /** The state fields that stand beside the definition in `_index.md`. */
 const STATE_REQUIRED = ['state', 'since'] as const
@@ -82,7 +82,7 @@ const STATE_FIELDS: readonly string[] = [
   'received',
   'beat',
   'mark',
-  'method_read',
+  'method-read',
   'raised',
   'workers',
   ...CAPABILITY_FIELDS
@@ -161,7 +161,7 @@ const TEST_COUNT = /\b\d+\s+(?:tests?|pass(?:ed|es)?|fail(?:ed|s|ures?)?)\b/gi
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const OPAQUE_SESSION_NAME = /^(?:sess(?:ion)?|conversation)[_-][a-z0-9]{12,}$/i
-const FORBIDDEN_KEY = /^(?:claude_|codex_)?(?:session|conversation|transcript)(?:_id|_url|_ref)?$/i
+const FORBIDDEN_KEY = /^(?:claude[_-]|codex[_-])?(?:session|conversation|transcript)(?:[_-](?:id|url|ref))?$/i
 const TRANSCRIPT_LINE = /^(?:user|assistant|human|agent):\s+\S/im
 const SESSION_CONTINUITY =
   /\b(?:resume|reopen|reattach|reconnect|authenticate|connect)\b[^\n.]{0,60}\b(?:conversation|session)\b/i
@@ -175,10 +175,13 @@ const SESSION_LOCATOR = new RegExp(
 
 type ParsedRecord = {
   readonly path: string
-  /** The front matter, each `ki-` field under its name without the prefix, so the checks below read one name. */
+  /** The front matter, each `ki-` field under its kebab name without the prefix, so the checks below read one name. */
   readonly fields: Readonly<Record<string, unknown>> | null
-  /** The fields written without the `ki-` prefix, read as their `ki-` names and warned on. */
-  readonly unprefixed: readonly string[]
+  /**
+   * The fields written in an old form, without the `ki-` prefix or in snake case, each written key by the name it is
+   * read as, and warned on.
+   */
+  readonly oldForms: Readonly<Record<string, string>>
   readonly body: string
 }
 
@@ -220,43 +223,48 @@ const one = (outcomes: readonly AuditOutcome[], pass: string, absent?: string): 
 const KI_PREFIX = 'ki-'
 
 /**
- * The entry file's fields under their names without the `ki-` prefix, and those written without it, which are read the
- * same while packages are swept; where a field is written both ways, the `ki-` one stands.
+ * The entry file's top-level fields under their kebab names without the `ki-` prefix, and those written in an old form,
+ * without the prefix, as `since`, or in snake case after it, as `ki-created_at`, which are read the same while packages
+ * are swept; where a field is written both ways, the `ki-` kebab one stands. Keys nested inside a field's value, such as
+ * a `ki-hold`'s `set_by`, keep their names and are not read here.
  */
 const unprefix = (
   raw: Readonly<Record<string, unknown>> | null
-): { fields: Readonly<Record<string, unknown>> | null; unprefixed: readonly string[] } => {
-  if (!raw) return { fields: raw, unprefixed: [] }
+): { fields: Readonly<Record<string, unknown>> | null; oldForms: Readonly<Record<string, string>> } => {
+  if (!raw) return { fields: raw, oldForms: {} }
   const fields: Record<string, unknown> = {}
-  const unprefixed: string[] = []
+  const oldForms: Record<string, string> = {}
   for (const [key, value] of Object.entries(raw)) {
-    if (key.startsWith(KI_PREFIX)) fields[key.slice(KI_PREFIX.length)] = value
-    else if (!(`${KI_PREFIX}${key}` in raw)) {
-      fields[key] = value
-      unprefixed.push(key)
+    const name = (key.startsWith(KI_PREFIX) ? key.slice(KI_PREFIX.length) : key).replaceAll('_', '-')
+    if (key === `${KI_PREFIX}${name}`) {
+      fields[name] = value
+      delete oldForms[name]
+    } else if (!(`${KI_PREFIX}${name}` in raw) && !(name in oldForms && oldForms[name]?.startsWith(KI_PREFIX))) {
+      fields[name] = value
+      oldForms[name] = key
     }
   }
-  return { fields, unprefixed }
+  return { fields, oldForms }
 }
 
 const parseRecord = (path: string, root: string): ParsedRecord => {
   const text = readFileSync(path, 'utf8')
   const lines = text.split(/\r?\n/)
   let fields: Readonly<Record<string, unknown>> | null = null
-  let unprefixed: readonly string[] = []
+  let oldForms: Readonly<Record<string, string>> = {}
   let body = text
   if (lines[0]?.trim() === '---') {
     const closing = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
     if (closing > 0) {
       try {
-        ;({ fields, unprefixed } = unprefix(table(Bun.YAML.parse(lines.slice(1, closing).join('\n')))))
+        ;({ fields, oldForms } = unprefix(table(Bun.YAML.parse(lines.slice(1, closing).join('\n')))))
       } catch {
         fields = null
       }
       body = lines.slice(closing + 1).join('\n')
     }
   }
-  return { path: relative(root, path), fields, unprefixed, body }
+  return { path: relative(root, path), fields, oldForms, body }
 }
 
 const validTimestamp = (value: unknown): value is string =>
@@ -382,7 +390,7 @@ const subPackageFailures = (
 /** A full record id, as `KI-HARNESS-GOV-152`, found by its prefix through the ki registry. */
 const RECORD_ID = workIdentifier()
 
-/** The definition fields: level, label, project, placement, holders, created_at, repositories and records. */
+/** The definition fields: level, label, project, placement, holders, created-at, repositories and records. */
 const definitionChecks = (
   item: Package,
   fields: Readonly<Record<string, unknown>>,
@@ -437,8 +445,8 @@ const definitionChecks = (
   for (const field of ['worker', 'supervisor'] as const)
     if (!HOLDER.test(String(fields[field] ?? '')))
       fail(evidence.schema, `${field} must be a holder: owner, agent, run/, work/, person/ or repo/`)
-  if ('created_at' in fields && fields.created_at !== null && !validTimestamp(fields.created_at))
-    fail(evidence.schema, 'created_at must be a UTC RFC 3339 timestamp or null')
+  if ('created-at' in fields && fields['created-at'] !== null && !validTimestamp(fields['created-at']))
+    fail(evidence.schema, 'created-at must be a UTC RFC 3339 timestamp or null')
   if (
     'repositories' in fields &&
     (!Array.isArray(fields.repositories) || fields.repositories.some((name) => !singleLine(name)))
@@ -451,7 +459,7 @@ const definitionChecks = (
     fail(evidence.schema, 'records must be a list of full record ids, as KI-HARNESS-GOV-152')
 }
 
-/** The state fields: state, target, hold, blocking, the move times, method_read and raised. */
+/** The state fields: state, target, hold, blocking, the move times, method-read and raised. */
 const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
   const fail = (message: string): void => {
     evidence.schema.push({ status: 'VIOLATION', message, subject: record.path })
@@ -483,11 +491,11 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
     if (field in fields && fields[field] !== null && !validTimestamp(fields[field]))
       fail(`${field} must be a UTC RFC 3339 timestamp or null`)
   if (
-    'method_read' in fields &&
-    fields.method_read !== null &&
-    (typeof fields.method_read !== 'string' || !REVISION.test(fields.method_read))
+    'method-read' in fields &&
+    fields['method-read'] !== null &&
+    (typeof fields['method-read'] !== 'string' || !REVISION.test(fields['method-read']))
   )
-    fail('method_read must be a short backpack revision or null')
+    fail('method-read must be a short backpack revision or null')
   if ('raised' in fields) {
     const raised = fields.raised
     if (
@@ -510,8 +518,8 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
- * The thread capability fields, whose meaning `ki-coordination` owns: each `_enabled` a boolean, absent reading false;
- * each `_status` `on` or `off`, required while its capability is enabled, optional otherwise and `on` only while it is
+ * The thread capability fields, whose meaning `ki-coordination` owns: each `-enabled` a boolean, absent reading false;
+ * each `-status` `on` or `off`, required while its capability is enabled, optional otherwise and `on` only while it is
  * enabled; and a syncing thread is always a listening thread.
  */
 const capabilityChecks = (
@@ -523,17 +531,17 @@ const capabilityChecks = (
     evidence.schema.push({ status: 'VIOLATION', message, subject: record.path })
   }
   for (const capability of CAPABILITIES) {
-    const enabled = fields[`${capability}_enabled`]
-    const status = `${capability}_status`
-    if (`${capability}_enabled` in fields && typeof enabled !== 'boolean')
-      fail(`${capability}_enabled must be true or false`)
+    const enabled = fields[`${capability}-enabled`]
+    const status = `${capability}-status`
+    if (`${capability}-enabled` in fields && typeof enabled !== 'boolean')
+      fail(`${capability}-enabled must be true or false`)
     if (status in fields ? !CAPABILITY_STATUSES.includes(fields[status]) : enabled === true)
-      fail(`${status} is on or off, and required while ${capability}_enabled is true`)
+      fail(`${status} is on or off, and required while ${capability}-enabled is true`)
     else if (fields[status] === 'on' && enabled !== true)
-      fail(`${status} is on only while ${capability}_enabled is true`)
+      fail(`${status} is on only while ${capability}-enabled is true`)
   }
-  if (fields.syncing_enabled === true && fields.listening_enabled !== true)
-    fail('syncing_enabled true requires listening_enabled true: a syncing thread is always a listening thread')
+  if (fields['syncing-enabled'] === true && fields['listening-enabled'] !== true)
+    fail('syncing-enabled true requires listening-enabled true: a syncing thread is always a listening thread')
 }
 
 export type CatalogueRole = { readonly tier: string; readonly rank: number; readonly glyph: string }
@@ -682,19 +690,19 @@ const packageEvidence = (
     return
   }
   const keys = Object.keys(fields)
-  const written = (field: string) => (entry.unprefixed.includes(field) ? field : `${KI_PREFIX}${field}`)
+  const written = (field: string) => entry.oldForms[field] ?? `${KI_PREFIX}${field}`
   const missing = ENTRY_REQUIRED.filter((field) => !keys.includes(field))
   const unknown = keys.filter((field) => !ENTRY_FIELDS.has(field) && !ENTRY_RETIRED_FIELDS.has(field))
   if (missing.length > 0 || unknown.length > 0)
     fail(
       `${ENTRY_FILE} front matter must use only its closed field set${missing.length > 0 ? `; missing: ${missing.map((field) => `${KI_PREFIX}${field}`).join(', ')}` : ''}${unknown.length > 0 ? `; outside it: ${unknown.map(written).join(', ')}` : ''}`
     )
-  const bare = entry.unprefixed.filter((field) => ENTRY_FIELDS.has(field) || ENTRY_RETIRED_FIELDS.has(field))
-  if (bare.length > 0)
+  const old = Object.keys(entry.oldForms).filter((field) => ENTRY_FIELDS.has(field) || ENTRY_RETIRED_FIELDS.has(field))
+  if (old.length > 0)
     evidence.schema.push({
       status: 'VIOLATION',
       level: 'WARN',
-      message: `tolerance: ${ENTRY_FILE} writes ${bare.join(', ')} without the \`${KI_PREFIX}\` prefix, read as ${bare.map((field) => `${KI_PREFIX}${field}`).join(', ')} until packages are swept`,
+      message: `tolerance: ${ENTRY_FILE} writes ${old.map(written).join(', ')} outside the \`${KI_PREFIX}\` kebab form, read as ${old.map((field) => `${KI_PREFIX}${field}`).join(', ')} until packages are swept`,
       subject: entry.path
     })
   const retired = keys.filter((field) => ENTRY_RETIRED_FIELDS.has(field))
@@ -744,13 +752,13 @@ const packageEvidence = (
   capabilityChecks(entry, fields, evidence)
   workersChecks(entry, fields, evidence, catalogue)
   if (
-    validTimestamp(fields.created_at) &&
+    validTimestamp(fields['created-at']) &&
     validTimestamp(fields.since) &&
-    Date.parse(fields.created_at) > Date.parse(fields.since)
+    Date.parse(fields['created-at']) > Date.parse(fields.since)
   )
     evidence.lifecycle.push({
       status: 'VIOLATION',
-      message: 'created_at must not be later than since',
+      message: 'created-at must not be later than since',
       subject: entry.path
     })
   evidence.boundary.push(...boundaryOutcomes(entry, fields))

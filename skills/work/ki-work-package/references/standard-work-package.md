@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T06:27:56Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -110,7 +110,7 @@ A work package lives in the Cairn store, at `work/<territory>/<work id>/`, one p
 
 `work/` holds only territory folders and the root's own, `cairn`, and each of them only packages, each a physical directory with its entry file. Symlinked, timestamped, archived and alternate layouts are invalid; the one nesting is a [sub-package](#47-sub-packages). There is no holding area for work awaiting review: live work is a package, and work that is not live is deleted, Git keeping its history.
 
-A package names the repositories it mainly works in under `repositories:` in its entry file, and it may still change others. Records remain in the repositories that own their plans, priority and acceptance; a record's `project` resolves through the Capital's registry without execution authority. A record without `project` goes first to its regular or ad hoc owner, then to State of play only when unresolved.
+A package names the repositories it mainly works in under `ki-repositories` in its entry file, and it may still change others. Records remain in the repositories that own their plans, priority and acceptance; a record's `ki-project` resolves through the Capital's registry without execution authority. A record without `ki-project` goes first to its regular or ad hoc owner, then to State of play only when unresolved.
 
 <a id="three-places"></a>**Three places, each with one job,** as the owner set on 24 November 2026. A repository's roadmap holds high-level, long-lived items, under `ki-work-roadmap`'s [Records and work packages](../../ki-work-roadmap/references/standard-repository-roadmaps.md#49-records-and-work-packages): an understanding of what may be needed, which can sit there a long time. A work package holds work in hand: an item is pulled into a package when it is taken up, and only then worked, as change documents with an outline, steps and open questions; a record never carries a plan or its progress, as the owner set on 2 December 2026. An Orca item, or any host's equivalent, is only a pointer, under [change documents](#46-change-documents). Everything in hand has a package, however small, as the owner set on 1 December 2026: a record is never worked straight from the queue without one. A package names the records it was pulled from in its entry file's `ki-records`, by full record id, so the Wayfinder can follow them, and never copies their state; each pulled record is marked in progress and names the package as its `assignee`, under `ki-work-roadmap`'s [Records and work packages](../../ki-work-roadmap/references/standard-repository-roadmaps.md#49-records-and-work-packages), and work started without a record gets one written afterwards and named here.
 
@@ -118,7 +118,7 @@ A package names the repositories it mainly works in under `repositories:` in its
 
 1. **Ask.** The keeper puts the pull to the owner in the Ready decision's shape: the record's link, the package, the acceptance, any concern, and the territory's in-hand count against three.
 2. **Seed.** On a yes, the keeper writes the package's first change document from the record's `## Pull` section, field by field: Approach its outline's first sketch, Acceptance its last step, Dependencies each step's Waits on, Open questions its questions word for word, Repositories its `ki-repositories` and `ki-outputs`, and Package where it goes. It cites the record in `ki-inputs` and names it in `ki-records`; a new package is opened first.
-3. **Mark.** The record takes `ki-work-roadmap`'s Pull move: `in-progress` at `now`, `baseline_ref` set and `assignee: work/<id>`. It keeps its sections, its Pull section as written. From then on nothing keeps the two in step: the package moves past the record and goes into far more detail, and anything useful may be reflected back into the record, but nothing ties them. Its open questions live in the change document.
+3. **Mark.** The record takes `ki-work-roadmap`'s Pull move: `in-progress` at `now`, `ki-baseline-ref` set and `ki-assignee: work/<id>`. It keeps its sections, its Pull section as written. From then on nothing keeps the two in step: the package moves past the record and goes into far more detail, and anything useful may be reflected back into the record, but nothing ties them. Its open questions live in the change document.
 4. **Return.** Work pushed back follows [parking](#parking), each open question back in the record's Discussion.
 
 The record closes under `ki-work accept` once the package's work for it has landed. A Project takes no pull of its own: only its records are pulled.
@@ -183,7 +183,7 @@ ki-description: >-
 ki-worker: agent
 ki-supervisor: owner
 ki-role: warden
-ki-created_at: 2026-10-13T23:50:00Z
+ki-created-at: 2026-10-13T23:50:00Z
 ki-repositories:
   - ki/apps-observatory.local
 ki-state: with-worker
@@ -196,7 +196,7 @@ ki-workers:
 ---
 ```
 
-Every field takes the `ki-` prefix, as KI defines them all, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter): the keys inside a `ki-workers` entry or a `ki-hold` keep their names, and a field written without the prefix is read as its `ki-` name and warned on until packages are swept. The definition's field set is closed; the state fields of [4.5](#45-the-state) stand beside it, and nothing else:
+Every field takes the `ki-` prefix, as KI defines them all, and is kebab case after it, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter): the keys inside a `ki-workers` entry, a `ki-hold` or a `ki-raised` entry keep their names, such as `set_by`, and the checks read only top-level fields. A field written in an old form, without the prefix, as `since`, or in snake case after it, as `ki-created_at`, is read as its `ki-` kebab name and warned on until packages are swept. The definition's field set is closed; the state fields of [4.5](#45-the-state) stand beside it, and nothing else:
 
 | Field | Presence | Value |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ Every field takes the `ki-` prefix, as KI defines them all, under the [format fo
 | `ki-description` | required | the routing description, at most 500 characters |
 | `ki-worker`, `ki-supervisor` | required | each a holder |
 | `ki-role` | required | the package's role, one role from [the role catalogue](standard-roles.md#43-role-catalogue); a package without one is warned on under [the role migration file](migration-roles.md) |
-| `ki-created_at` | optional | UTC time the package was created, no later than `ki-since` |
+| `ki-created-at` | optional | UTC time the package was created, no later than `ki-since` |
 | `ki-repositories` | required | a list of the repositories the package mainly works in, each named `<territory folder>/<repository>`, as `ki/apps-cairn.local` or `cairn/ki-cairn-store`, empty where it works in none |
 | `ki-records` | optional | a list of the records the package was pulled from, under the [three places](#three-places), each by its full record id, as `KI-HARNESS-GOV-152`, never a short one; each links to its record by the id's prefix through the ki registry, and the record's state is never copied |
 
@@ -235,7 +235,7 @@ The body has exactly this heading sequence, with an optional one-line `## Values
 ```
 
 - **Goals** - the node's **direction**: the standing goals of the work, stable across its waves, as few as it needs. For Project work the first line links the Project note's `outcome` and never restates it; for regular work it links the Activity note; for territory work, the Charter. Links point upward: the package names its Project, and the Project note never links down.
-- **Scope** - the node's **remit**: `In:` and `Out:` lines, In naming what the work may decide and do, and Out what goes up or belongs to which other work, by id, a line saying the package works mainly in the repositories `repositories:` names and may still change others, and its [Signposts](#signposts). This is what State of play reads when two descriptions both match.
+- **Scope** - the node's **remit**: `In:` and `Out:` lines, In naming what the work may decide and do, and Out what goes up or belongs to which other work, by id, a line saying the package works mainly in the repositories `ki-repositories` names and may still change others, and its [Signposts](#signposts). This is what State of play reads when two descriptions both match.
 - **Values** - optional: one line linking the shared values, written once in the Work Process note under an Enactment record, and adding any the work holds itself.
 - **Now** and **Held** - the state's body, under [4.5](#45-the-state).
 - **Changes** - a link to every change document and every sub-package, one list item each, saying in a line what it is and where it stands.
@@ -276,15 +276,15 @@ The state lives in `_index.md`: its state fields, at most five Now lines, Held a
 | `ki-received` | optional | UTC time of the supervisor's receive, or `null` |
 | `ki-beat` | optional | UTC time of the last heartbeat while with a worker, or `null` |
 | `ki-mark` | optional | UTC time of the last mark |
-| `ki-method_read` | optional | the short ki-agent-backpack revision whose `ki-coordination` and `ki-work-package` guidance the worker last read, or `null` |
+| `ki-method-read` | optional | the short ki-agent-backpack revision whose `ki-coordination` and `ki-work-package` guidance the worker last read, or `null` |
 | `ki-raised` | optional, on a guardian's package only; absent when nothing is raised | the interrupts the guardian has raised to the owner and not yet seen settled: a list of entries, each a mapping of only `tag`, the query's tag, and `since`, the UTC time it was raised |
-| `ki-listening_enabled` | optional | `true` when the thread has the listening capability, by the owner's express word or an agreed role; absent reads `false` |
-| `ki-listening_status` | required while `ki-listening_enabled` is `true`, else optional | `on` while the inbox watcher is armed, `off` otherwise; `on` only while `ki-listening_enabled` is `true` |
-| `ki-syncing_enabled` | optional | `true` when the thread is its host's sync thread; absent reads `false`; `true` requires `ki-listening_enabled: true` |
-| `ki-syncing_status` | required while `ki-syncing_enabled` is `true`, else optional | `on` while host sync runs, `off` otherwise; `on` only while `ki-syncing_enabled` is `true` |
+| `ki-listening-enabled` | optional | `true` when the thread has the listening capability, by the owner's express word or an agreed role; absent reads `false` |
+| `ki-listening-status` | required while `ki-listening-enabled` is `true`, else optional | `on` while the inbox watcher is armed, `off` otherwise; `on` only while `ki-listening-enabled` is `true` |
+| `ki-syncing-enabled` | optional | `true` when the thread is its host's sync thread; absent reads `false`; `true` requires `ki-listening-enabled: true` |
+| `ki-syncing-status` | required while `ki-syncing-enabled` is `true`, else optional | `on` while host sync runs, `off` otherwise; `on` only while `ki-syncing-enabled` is `true` |
 | `ki-workers` | optional | the package's seats, live or vacant, each its binding: a mapping of `role` and `tier` and at most `id`, the holding actor's typed id `actor:<id>`, an actor with no name taking its seat's id, `<package>@<role>`, `since` and `status`, `active`, `idle` or `vacant`, a vacant seat carrying no `id` or `since`, under [the role standard's fields](standard-roles.md#45-role-fields), presence staying in the actor's roster file; absent or empty when it has no seat, since a node may have no worker, as when a seat above carries it under [sub-packages](#47-sub-packages) |
 
-The holder the work lies with now and its role are derived from `ki-state`, `ki-target`, `ki-worker` and `ki-supervisor`, never stored. Timestamps use UTC RFC 3339 second precision; quote `ki-label` in YAML where it contains `>`. There is no `title` field: a package's id and its place in the tree name it, and a view works out its words from them. The four capability fields record the thread capabilities under `ki-coordination`'s [Thread capabilities](../../ki-coordination/references/standard-listening.md#thread-capabilities): each thread carries `ki-listening_enabled`, `ki-listening_status`, `ki-syncing_enabled` and `ki-syncing_status`, and if `ki-syncing_enabled` is true, `ki-listening_enabled` must be true, because a syncing thread is always a listening thread. `_enabled` says whether the thread has the capability; `_status` says whether it is on now, and the banner's mode lines read both. These are the fields the Work Process note's Observatory fields read through `ki work status`. `ki-method_read` replaces the body line a coordinator once wrote under its refresh rule; setting it is the confirmation that a `REFRESH` message has been acted on, under `ki-coordination`'s [Refreshing this guidance](../../ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance).
+The holder the work lies with now and its role are derived from `ki-state`, `ki-target`, `ki-worker` and `ki-supervisor`, never stored. Timestamps use UTC RFC 3339 second precision; quote `ki-label` in YAML where it contains `>`. There is no `title` field: a package's id and its place in the tree name it, and a view works out its words from them. The four capability fields record the thread capabilities under `ki-coordination`'s [Thread capabilities](../../ki-coordination/references/standard-listening.md#thread-capabilities): each thread carries `ki-listening-enabled`, `ki-listening-status`, `ki-syncing-enabled` and `ki-syncing-status`, and if `ki-syncing-enabled` is true, `ki-listening-enabled` must be true, because a syncing thread is always a listening thread. `-enabled` says whether the thread has the capability; `-status` says whether it is on now, and the banner's mode lines read both. These are the fields the Work Process note's Observatory fields read through `ki work status`. `ki-method-read` replaces the body line a coordinator once wrote under its refresh rule; setting it is the confirmation that a `REFRESH` message has been acted on, under `ki-coordination`'s [Refreshing this guidance](../../ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance).
 
 `ki-raised` is the mark of a raised interrupt, as the Cairn summit's [Rooms (50)](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#46-decided) sets out. The guardian adds an entry when it raises a query to the owner under the same change's [Timed and indefinite stand-downs](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#49-timed-and-indefinite-stand-downs), which lets news from a background-only, stood-down or paused actor interrupt the owner only through the guardian; it removes the entry when the owner answers the query or the query lapses. An entry holds only the query's tag and when it was raised, never its text, and the field is absent, not empty, when nothing is raised. Only a guardian's package carries it for now. Cairn reads the field read-only for its map, using only each entry's `tag` and `since`.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:07:47Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -97,7 +97,7 @@ Its duties:
 - **Owns:** cross-Project priorities; releases; decisions touching more than one Project; [steer](standard-messages.md#messages-between-work) to Project work, recorded in their packages and Project notes; the Project-work queue; and a territory hold with the list of work to restart from it.
 - **Views:** it rolls up the five views the Work Process note sets, with you, stuck, blocked, moving and on hold, across the territory through `ki work status`. Work awaiting review stays out of the five views and shows as a count.
 - **Regular work:** it may discuss regular work and send it steer without opening coordination on that package; dispatch follows its explicit assignment and the owner-approved scope.
-- **Acting for idle work:** where a package in its territory has no active session, `ki-listening_status` not `on`, the State of play takes what is sent to it; otherwise nothing would until the package is next opened.
+- **Acting for idle work:** where a package in its territory has no active session, `ki-listening-status` not `on`, the State of play takes what is sent to it; otherwise nothing would until the package is next opened.
   - Where the package has no one seated at all, no seat under its `ki-workers`, there is no one to cascade to: under [the cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down) the node above owns the work and does it itself, as its own work within its own remit, rather than leaving it in the empty package to wait for a seat. What follows is for a seated package whose session is idle.
   - It takes what reaches the package along the tree under [Work between packages](standard-messages.md#messages-between-work), one package per turn.
   - It routes a part belonging to other work as steer to that work, under **Dispatch** below; answers what the territory's coordination can answer as feedback to the sender's node; and puts what needs the package's own judgement or the owner into the package's `_index.md` Now or Held or the Open section of the change document it belongs to.

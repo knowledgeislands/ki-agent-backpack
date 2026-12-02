@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -72,14 +72,14 @@ The rules, part by part.
   - Polling is the baseline. AHP may later replace the polling, and only the polling, for an agent host the `ki-radar` radar shows supports it, under [Orca mail and the Cairn Beacon](standard-messages.md#42-orca-mail-and-the-cairn-beacon).
 - **At a wake:** speak only about what landed. On a new message, act on it under `ki-meeting`'s [messages](../../ki-meeting/references/standard-meeting.md#48-messages), commit, re-arm and tell the owner in one timed line what was done. On a finished run, receive it in one timed line and re-arm.
 - **One loop:** a coordinator never holds more than one loop. After a compaction or a recovery it checks whether one is armed before arming another.
-- **Session-bound:** the watcher lives and dies with the session. It is a session wake, not a scheduled agent, and promises nothing once the session closes. A runtime with no proven way for the watcher's exit to wake the session checks the inbox only at owner messages and run events, with `ki-listening_status: off`.
+- **Session-bound:** the watcher lives and dies with the session. It is a session wake, not a scheduled agent, and promises nothing once the session closes. A runtime with no proven way for the watcher's exit to wake the session checks the inbox only at owner messages and run events, with `ki-listening-status: off`.
 - **Open questions:** a shared shell command for the watcher, and each runtime's wake, remain with the owner.
-- **Watcher status:** `ki-listening_status` is `on` while the watcher is armed and `off` otherwise, which is the default:
+- **Watcher status:** `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default:
   - while draining, from `pause`, `done for now` or `drain` until the drain ends, because a drain disarms the watcher;
   - On hold and paused;
   - after "stop the wake" or "stop listening";
   - where the runtime cannot be woken;
-  - where the owner has not asked the session to listen and it is no host sync thread, `ki-listening_enabled: false`.
+  - where the owner has not asked the session to listen and it is no host sync thread, `ki-listening-enabled: false`.
 
   Work [Snoozing](standard-holds.md#41-putting-work-on-hold), the idle hold included, keeps the watcher armed. The watcher shows no line in the banner: the [banner's meeting line](standard-report-forms.md#42-banner-detail) names only the meetings the session is in and who it works with there.
 
@@ -93,12 +93,12 @@ A coordinator may hold two capabilities. Each is switched on only by the owner's
 
 | Field | Values | Set |
 | --- | --- | --- |
-| `ki-listening_enabled`, `ki-syncing_enabled` | `true` or `false` | when the owner's word or the agreed role grants the capability; cleared only when the owner withdraws it |
-| `ki-listening_status`, `ki-syncing_status` | `on` or `off` | each `_status` at every arm, stop, drain, hold and resume |
+| `ki-listening-enabled`, `ki-syncing-enabled` | `true` or `false` | when the owner's word or the agreed role grants the capability; cleared only when the owner withdraws it |
+| `ki-listening-status`, `ki-syncing-status` | `on` or `off` | each `-status` at every arm, stop, drain, hold and resume |
 
-- `ki-syncing_enabled: true` requires `ki-listening_enabled: true`: a syncing session always listens.
+- `ki-syncing-enabled: true` requires `ki-listening-enabled: true`: a syncing session always listens.
 - "stop the wake" or "stop listening" sets the status to `off` and keeps the capability.
-- The close-out at [Finished](standard-mark.md#45-finishing-project-work) clears both `_enabled` fields.
+- The close-out at [Finished](standard-mark.md#45-finishing-project-work) clears both `-enabled` fields.
 
 **Listening.** The coordinator keeps the [watcher](#41-inbox-watch) armed. At each wake it also makes at most one small tidy of its own package, within the turn budget:
 
@@ -112,6 +112,6 @@ It mentions a tidy only when something needs the owner. It never edits another p
 
 **Host sync.** The coordinator is its Mac's sync thread. It repeats each pass until the Mac and GitHub are clean and level, or something needs judgement, and only then waits for its next slot. A quiet pass says nothing, a pass that changed something says at most one short line, and only a matter for judgement or the owner gets a full report. Host sync implies listening.
 
-Neither capability has a banner line: the meeting line names only the meetings the session is in and who it works with there. Host sync has no banner line either, because Cairn keeps the machines in sync through each machine's household package; the `ki-syncing_enabled` and `ki-syncing_status` fields stay in `_index.md`'s state fields.
+Neither capability has a banner line: the meeting line names only the meetings the session is in and who it works with there. Host sync has no banner line either, because Cairn keeps the machines in sync through each machine's household package; the `ki-syncing-enabled` and `ki-syncing-status` fields stay in `_index.md`'s state fields.
 
 [Back to contents](#contents)

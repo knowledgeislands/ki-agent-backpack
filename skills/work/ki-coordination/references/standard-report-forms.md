@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:35:18Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -518,7 +518,7 @@ A summit opening a Bootstrap whose last mark was the day before:
 
 **Mode lines.** The mode lines, F8, sit below the list and any heading-for line and above the thread line, each with a blank line before it: the meeting line, in any reply that closes with the banner while the session is in a meeting, and nowhere else, then the reading line, while the owner reads anywhere but the session's rig.
 
-- `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name and, after `· with`, the other participants it works with there by their roster names, or a seat's id where it has none, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`, two or more meetings joined by `, `, each with its own list; the owner is not named, and with no other participant the `· with <names>` part is left off. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). It is a meeting line, not a listening line. In no meeting the line is left off and nothing stands in its place. The [inbox watcher](standard-listening.md#41-inbox-watch) has no line; the earlier `👂 listening`, `🔇 not listening` and `👂 in <meeting>` are gone, and the `ki-listening_enabled` and `ki-listening_status` fields still record the watcher.
+- `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name and, after `· with`, the other participants it works with there by their roster names, or a seat's id where it has none, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`, two or more meetings joined by `, `, each with its own list; the owner is not named, and with no other participant the `· with <names>` part is left off. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). It is a meeting line, not a listening line. In no meeting the line is left off and nothing stands in its place. The [inbox watcher](standard-listening.md#41-inbox-watch) has no line; the earlier `👂 listening`, `🔇 not listening` and `👂 in <meeting>` are gone, and the `ki-listening-enabled` and `ki-listening-status` fields still record the watcher.
 - `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); its links follow that place. At the default, the owner on the session's rig, it is left off and nothing stands in its place.
 - There is no sync line. A host sync thread on sol, whose seat Hob Sol holds, sitting in one meeting while the owner reads on the phone closes:
 

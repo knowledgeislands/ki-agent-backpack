@@ -98,7 +98,7 @@ A report written before 18 October keeps its reply block, and anything that read
 
 ## Older summary words
 
-For the tolerance window the older words stay readable: `recap` is read as `summary`, `recap and mark` as `ki-mark`, and `full summary` or `summary in full` as a `summary since` the work's `ki-created_at`. This adjusts the verbs under [Report forms](standard-report-forms.md#41-coordinator-reply-format); delete it when [the tolerance window](#thread-model) closes.
+For the tolerance window the older words stay readable: `recap` is read as `summary`, `recap and mark` as `ki-mark`, and `full summary` or `summary in full` as a `summary since` the work's `ki-created-at`. This adjusts the verbs under [Report forms](standard-report-forms.md#41-coordinator-reply-format); delete it when [the tolerance window](#thread-model) closes.
 
 ## Pre-SUMMARY-MODEL summaries
 

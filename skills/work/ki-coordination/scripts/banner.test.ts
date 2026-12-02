@@ -511,7 +511,7 @@ test('the meeting line names the meetings the session is in and who it works wit
     expect(text).toContain('nothing shows in its place')
     expect(text).toContain('a sitting under way')
     expect(withoutSources(text)).not.toMatch(/^🔄 /mu)
-    for (const field of ['listening_enabled', 'listening_status', 'syncing_enabled', 'syncing_status'])
+    for (const field of ['listening-enabled', 'listening-status', 'syncing-enabled', 'syncing-status'])
       expect(text).toContain(field)
     expect(text).not.toContain('draining, so not listening')
     expect(text).not.toContain('not the sync thread for <host>')
@@ -536,7 +536,7 @@ test("the reading line shows where the owner reads, only while it is not the ses
   for (const text of [standard, outputStyle]) {
     expect(text).toContain('`📍 reading on <where>`')
     expect(text).toContain('`roster/reading.md`')
-    expect(text).toContain('`ki-reading_until`')
+    expect(text).toContain('`ki-reading-until`')
     expect(text).toContain('12 hours')
   }
   expect(outputStyle).toContain("A run report's banner has no heading-for, meeting or reading line.")
@@ -936,7 +936,7 @@ test('unknown-session hook sources stay short and conditional while the style re
   expect(pointer.length).toBeLessThan(400)
   for (const text of [standard, outputStyle]) {
     expect(text).toContain('before each state-file update')
-    expect(text).toContain('method_read')
+    expect(text).toContain('method-read')
     expect(text).toContain('the change documents in hand in full')
     expect(text).toContain('one blind review')
   }

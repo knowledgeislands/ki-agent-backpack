@@ -80,7 +80,7 @@ RESUME is an agent procedure, not a current `ki repo` host command. Require the 
 
 ### Mode UPDATE
 
-UPDATE is an agent procedure, not a current `ki repo` host command. Require a user-selected `<id>` plus a move, an explicit request or a documented local trigger. Rewrite the state in `_index.md` in the exact form of [the work-package standard](references/standard-work-package.md#45-the-state), setting `ki-since` at each move, and change its definition only when the work's definition changes, preserving `ki-created_at`; replace the current state in place rather than appending a moves list or history. Record only current state and references to durable owners. Never manufacture decisions, copy a transcript, add a runtime-session identifier or host seat, or create a package from an unqualified Stop event. A decision taken is applied to the outline or Steps of the change document it belongs to, never logged.
+UPDATE is an agent procedure, not a current `ki repo` host command. Require a user-selected `<id>` plus a move, an explicit request or a documented local trigger. Rewrite the state in `_index.md` in the exact form of [the work-package standard](references/standard-work-package.md#45-the-state), setting `ki-since` at each move, and change its definition only when the work's definition changes, preserving `ki-created-at`; replace the current state in place rather than appending a moves list or history. Record only current state and references to durable owners. Never manufacture decisions, copy a transcript, add a runtime-session identifier or host seat, or create a package from an unqualified Stop event. A decision taken is applied to the outline or Steps of the change document it belongs to, never logged.
 
 ## Verification boundary
 

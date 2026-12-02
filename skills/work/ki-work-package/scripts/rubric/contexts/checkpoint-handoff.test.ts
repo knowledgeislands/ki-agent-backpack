@@ -31,7 +31,7 @@ test('fresh agent can reconstruct a portable hand-off without transcript or runt
         'ki-worker: agent',
         'ki-supervisor: owner',
         'ki-role: warden',
-        'ki-created_at: 2026-09-15T12:00:00Z',
+        'ki-created-at: 2026-09-15T12:00:00Z',
         'ki-repositories:',
         '  - ki-agent-backpack',
         'ki-state: with-worker',

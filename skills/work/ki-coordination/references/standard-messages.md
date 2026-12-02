@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:07:47Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -112,7 +112,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
   - only the part it judges is not its own goes back up, once and with the reason, after it has done what it can with the rest, and never the whole;
   - otherwise only an escalation goes back up, a decision beyond its remit, along the path the work came down: never for want of a response, and never because the work is hard.
 - **A proposed transfer** of work goes at the bottom of the Summary's Queries, naming the receiving package and asking permission before sending, unless the owner has already authorised that transfer.
-- **Method changes** reach work at its next bootstrap, re-anchoring or update of its state, under [Refreshing this guidance](standard-coordination.md#482-refreshing-this-guidance): it compares `ki-method_read` with the backpack's latest revision and rereads what changed. No line is sent.
+- **Method changes** reach work at its next bootstrap, re-anchoring or update of its state, under [Refreshing this guidance](standard-coordination.md#482-refreshing-this-guidance): it compares `ki-method-read` with the backpack's latest revision and rereads what changed. No line is sent.
 - **Release notices:** after an authorised release, the releasing coordinator sends each affected package a notice along the tree, naming the released version, the relevant change, compatibility, adoption steps and any reply needed. The receiver owns adoption and any genuinely deferred record. The notice is an obligation only: it grants no release authority, consumer selection, rollout execution or foreign-record creation.
 - **Owner feedback on a document** reaches the work that produced it along the tree: its holder records each point in the change document the point reaches, as what is to change rather than the owner's words, under the `ki-work-package` [Messages](../../ki-work-package/references/standard-work-package.md#48-messages); a package holds no feedback files.
 - **Urgent work:** a unit is urgent only when it carries a stated deadline or rolls out a process change other work must follow; not everything is an escalation. Urgent work never waits in a package:

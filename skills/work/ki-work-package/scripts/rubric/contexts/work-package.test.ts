@@ -60,14 +60,14 @@ const BASE_FIELDS = (id: string): Record<string, string> => ({
   worker: 'worker: agent',
   supervisor: 'supervisor: owner',
   role: 'role: warden',
-  created_at: 'created_at: 2026-11-01T10:00:00Z',
+  'created-at': 'created-at: 2026-11-01T10:00:00Z',
   repositories: 'repositories:\n  - ki-agent-backpack',
   state: 'state: with-worker',
   since: 'since: 2026-11-09T10:00:00Z'
 })
 
 /** A field line with its top-level key given the `ki-` prefix, as every entry file field takes. */
-const prefixed = (line: string): string => line.replace(/^(?!ki-)([a-z_]+):/, 'ki-$1:')
+const prefixed = (line: string): string => line.replace(/^(?!ki-)([a-z-]+):/, 'ki-$1:')
 
 /**
  * An entry file: the base fields less `drop`, plus `fields`, each top-level key given the `ki-` prefix unless `bare`,
@@ -215,6 +215,31 @@ describe('a store in the standard shape', () => {
       entry({ id: 'ki.pilot', bare: true, drop: ['since'], fields: ['ki-since: 2026-11-09T10:00:00Z'] })
     )
     expect(messages(run(RECORD, 'RECORD-2', context(root)))).not.toContain('since')
+  })
+
+  test('fields written in snake case after the ki- prefix are read as their kebab names and warned on, never failed', () => {
+    const root = store({
+      drop: ['created-at'],
+      fields: ['ki-created_at: 2026-11-01T10:00:00Z', 'ki-listening_enabled: true', 'ki-listening_status: on']
+    })
+    const outcomes = run(RECORD, 'RECORD-2', context(root))
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain('writes ki-created_at, ki-listening_enabled, ki-listening_status')
+    expect(messages(outcomes)).toContain('read as ki-created-at, ki-listening-enabled, ki-listening-status')
+  })
+
+  test('the kebab entry fields pass with no tolerance warning, nested keys keeping their names', () => {
+    const root = store({
+      fields: [
+        'ki-method-read: abc1234',
+        'ki-listening-enabled: true',
+        'ki-listening-status: on',
+        'ki-state: on-hold',
+        'ki-hold:\n  reason: more-expected\n  release: later\n  set_by: worker'
+      ],
+      drop: ['state']
+    })
+    expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
   })
 
   test('a repository without `work/` is not applicable, and an undeclared one is never read', () => {
@@ -372,23 +397,23 @@ describe('RECORD-2 schema', () => {
       },
       'hold carries reason'
     ],
-    ['a status on without its capability', { fields: ['listening_status: on'] }, 'listening_status is on only while'],
+    ['a status on without its capability', { fields: ['listening-status: on'] }, 'listening-status is on only while'],
 
-    ['a status outside on and off', { fields: ['listening_status: armed'] }, 'listening_status is on or off'],
+    ['a status outside on and off', { fields: ['listening-status: armed'] }, 'listening-status is on or off'],
 
     [
       'an enabled capability with no status',
-      { fields: ['listening_enabled: true'] },
-      'required while listening_enabled'
+      { fields: ['listening-enabled: true'] },
+      'required while listening-enabled'
     ],
     [
       'syncing without listening',
       {
-        fields: ['syncing_enabled: true', 'syncing_status: on']
+        fields: ['syncing-enabled: true', 'syncing-status: on']
       },
       'a syncing thread is always a listening thread'
     ],
-    ['a bad method_read', { fields: ['method_read: latest'] }, 'method_read must be'],
+    ['a bad method-read', { fields: ['method-read: latest'] }, 'method-read must be'],
     [
       'a raised entry with more than a tag and since',
       {
@@ -457,10 +482,10 @@ describe('RECORD-2 schema', () => {
 
   test('the four capability fields, off and not enabled, pass as ki-coordination records them', () => {
     const fields = [
-      'listening_enabled: false',
-      'listening_status: off',
-      'syncing_enabled: false',
-      'syncing_status: off'
+      'listening-enabled: false',
+      'listening-status: off',
+      'syncing-enabled: false',
+      'syncing-status: off'
     ]
     const outcomes = run(RECORD, 'RECORD-2', context(store({ fields })))
     expect(statuses(outcomes)).toEqual(['PASS'])
@@ -780,13 +805,13 @@ describe('RECORD-2 pulled records', () => {
 })
 
 describe('LIFECYCLE', () => {
-  test('created_at later than since fails', () => {
+  test('created-at later than since fails', () => {
     const outcomes = run(
       LIFECYCLE,
       'LIFECYCLE-1',
-      context(store({ drop: ['created_at'], fields: ['created_at: 2026-11-10T10:00:00Z'] }))
+      context(store({ drop: ['created-at'], fields: ['created-at: 2026-11-10T10:00:00Z'] }))
     )
-    expect(messages(outcomes)).toContain('created_at must not be later than since')
+    expect(messages(outcomes)).toContain('created-at must not be later than since')
   })
 
   test('a long description, a long Now and history in the state warn', () => {

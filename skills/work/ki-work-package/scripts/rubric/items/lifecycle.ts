@@ -7,7 +7,7 @@ const LIFECYCLE_1: RubricItem<LifecycleContext> = {
   code: 'LIFECYCLE-1',
   title: 'timestamps agree',
   description:
-    "A package's created_at is no later than its since. Removal deletes the package rather than creating a retired state.",
+    "A package's created-at is no later than its since. Removal deletes the package rather than creating a retired state.",
   sources: [`${SOURCE}#45-the-state`, `${SOURCE}#415-removal-lifecycle`],
   mechanical: {
     level: 'FAIL',

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -76,8 +76,8 @@ A one-line opener brings a new or running session onto this contract, for exampl
 1. where the opener starts a new session, renames the session to the thread line the opener names, as its first act, before any read, by its agent host's rename (runtime-specific: `/rename <thread line>` in Claude Code), under [Opening work](standard-opening.md#43-opening-work);
 2. reads this standard and the Work Process note;
 3. checks through its agent host which of its agents still run and reconciles what is actually running;
-4. [resolves the opener](#42-resolving-the-opener) to one package, `work/<territory>/<id>/` in the Cairn store, reads its `_index.md`, the change documents in hand and every change document's Open section, reconciles it under the work-package standard and checks `ki-method_read`;
-5. makes sure, as it takes up an actor or seat, that its actor has an entry at `roster/actors/<id>/_index.md` in the Cairn store, `<id>` being the actor's name in lower case, or for an actor with no name its seat, `<package>@<role>`, and refreshes there each of its own presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-last_seen` in quoted UTC with milliseconds, under the store's [Roster](https://github.com/krisb/ki-cairn-store/blob/9336a6a/STORE.md#roster) contract. It writes `ki-environment` only when it has checked its isolation, and otherwise leaves it `null`; it never invents a value for any field. A session with no entry adds one in the seat form, with that contract's front matter, and tells the guardian, who keeps names, character pages and every other actor's entry; a session never edits another actor's entry;
+4. [resolves the opener](#42-resolving-the-opener) to one package, `work/<territory>/<id>/` in the Cairn store, reads its `_index.md`, the change documents in hand and every change document's Open section, reconciles it under the work-package standard and checks `ki-method-read`;
+5. makes sure, as it takes up an actor or seat, that its actor has an entry at `roster/actors/<id>/_index.md` in the Cairn store, `<id>` being the actor's name in lower case, or for an actor with no name its seat, `<package>@<role>`, and refreshes there each of its own presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-last-seen` in quoted UTC with milliseconds, under the store's [Roster](https://github.com/krisb/ki-cairn-store/blob/9336a6a/STORE.md#roster) contract. It writes `ki-environment` only when it has checked its isolation, and otherwise leaves it `null`; it never invents a value for any field. A session with no entry adds one in the seat form, with that contract's front matter, and tells the guardian, who keeps names, character pages and every other actor's entry; a session never edits another actor's entry;
 6. acts first on the top line of `_index.md`'s Now, the work's first step, then on whatever has reached the work along the tree under [Work between packages](standard-messages.md#messages-between-work), before launching any work;
 7. as the summit, gathers every record awaiting acceptance across its territory's repositories, the work beneath its nodes included, and brings them first, ahead of every other query, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles);
 8. gives the Bootstrap, trigger T2 in the [coordinator reply format](standard-report-forms.md#412-triggers), a full Medium [report](standard-reporting.md#42-owner-report) under the [report heading](standard-report-forms.md#42-banner-detail), form line `**Bootstrap at <local time> · last mark <local time>**`:
@@ -163,6 +163,6 @@ A red x in the editor's session list means the backend turn errored, not that th
 
 **Targeted refresh.** No `REFRESH` line is sent since the message queue retired: a method change reaches work through the bootstrap and update revision checks under [Refreshing this guidance](standard-coordination.md#482-refreshing-this-guidance), and the receiver rereads at its next safe point, before launching further work. Held work is not woken.
 
-**Landed notices.** When a change a coordinator asked for lands, or one that changes how it works, the session that landed it says so along the tree, as steer recorded in that work's package. A coordinator that finds its `ki-method_read` behind at bootstrap, says in its next reply, in a line or two, how its own behaviour has changed, naming the Ways of working change. No acknowledgement line is needed: setting `ki-method_read` is the confirmation.
+**Landed notices.** When a change a coordinator asked for lands, or one that changes how it works, the session that landed it says so along the tree, as steer recorded in that work's package. A coordinator that finds its `ki-method-read` behind at bootstrap, says in its next reply, in a line or two, how its own behaviour has changed, naming the Ways of working change. No acknowledgement line is needed: setting `ki-method-read` is the confirmation.
 
 [Back to contents](#contents)

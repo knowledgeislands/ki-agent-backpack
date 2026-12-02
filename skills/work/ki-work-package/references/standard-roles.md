@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:41:54Z
 ki-status: in force
 ---
 
@@ -184,7 +184,7 @@ An agent actor's presence is six fields, each holding one plain value so that ea
 | `ki-rig` | Where it runs: the machine's name, a virtual machine counting as a machine, such as `sol`, or `cloud` for a vendor's machines that cannot be identified |
 | `ki-environment` | Its [execution environment](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.environment.md#our-conventions)'s isolation only: `none`, checked and running directly on the rig within what its configuration allows; `harness-sandbox`, the agent harness's own sandbox; `container`; or `vendor-sandbox`, a sandbox the vendor provides |
 | `ki-model` | The model id its latest session runs, exactly as its harness records it, such as `claude-opus-5-5` |
-| `ki-last_seen` | UTC time it was last seen, with milliseconds |
+| `ki-last-seen` | UTC time it was last seen, with milliseconds |
 
 Location stays in `ki-rig` and isolation in `ki-environment`; "remote" is not stored, since it depends on where one looks from, and `null` in `ki-environment` means unknown, never `none`. The compact display shows the machine, then the environment unless it is `none`, then the agent host, joined by ` · `, as `sol · orca` or `sol · container · orca`; the stored values stay separate.
 
