@@ -27,16 +27,12 @@ The house's composition decision is the one source the core follows.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| TAXONOMY — `docs/decisions/ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md` | Purpose-specific composition and mutual exclusion | 2026-11-23 |
+| TAXONOMY — `docs/decisions/ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md` | Purpose-specific composition and mutual exclusion | 2026-12-02 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read TAXONOMY against [the website core standard](standard-website.md): the neutral seam, exactly one purpose-specific implementation, and an orthogonal hosting adapter still hold, and the `apps/site` default, override contract and lifecycle seam need no change.
-
-**Watching:**
-
-- TAXONOMY's Mutual exclusion bullet still names `ki-repo-website-app`, which was renamed `ki-repo-website-interactive` on 22 November 2026; the decision record's wording is behind the skill's.
+The latest check, on 2 December 2026, brought TAXONOMY's Mutual exclusion bullet to `ki-repo-website-interactive`, the name the skill took on 22 November 2026. The review of 23 November still holds: TAXONOMY and [the website core standard](standard-website.md) agree on the neutral seam, exactly one purpose-specific implementation, and an orthogonal hosting adapter, and the `apps/site` default, override contract and lifecycle seam need no change.
 
 [Back to contents](#contents)

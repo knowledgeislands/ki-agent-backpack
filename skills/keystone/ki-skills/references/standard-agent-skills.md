@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:54Z
 ki-status: in force
 ---
 
@@ -132,7 +132,7 @@ Descriptions are standing source cost in runtimes that advertise them, so review
 
 #### 4.3.5 Frontmatter: optional fields
 
-Open-spec optional fields are validated when present: `compatibility` (1–500 chars, only for real environment requirements), `metadata` (string→string map), experimental `allowed-tools` (a space-separated string of valid tool rules), and `license` (mechanically, a non-empty YAML string scalar; prefer a short name or bundled-file reference). `disallowed-tools` is **Claude-Code-only**, where it may be a space- or comma-separated string or YAML list of valid tool rules. A larger set of fields is also **Claude-Code-only** (`disable-model-invocation`, `user-invocable`, `context`, `agent`, `paths`, `model`, `effort`, `when_to_use`, `argument-hint`, `arguments`, `background`, `hooks`, `shell`) — CC extensions, not in the open spec, to flag when cross-platform portability matters (see ※3). Three carry behavioural nuance worth stating:
+Open-spec optional fields are validated when present: `compatibility` (1–500 chars, only for real environment requirements), `metadata` (string→string map), experimental `allowed-tools` (a space-separated string of valid tool rules), and `license` (mechanically, a non-empty YAML string scalar; prefer a short name or bundled-file reference). `disallowed-tools` is **Claude-Code-only**, where it may be a space- or comma-separated string or YAML list of valid tool rules. A larger set of fields is also **Claude-Code-only** (`disable-model-invocation`, `user-invocable`, `context`, `agent`, `paths`, `model`, `effort`, `when_to_use`, `argument-hint`, `arguments`, `background`, `hooks`, `shell`) — CC extensions, not in the open spec, which claude.ai uploads and the Skills API reject, to flag when cross-platform portability matters (see ※3). Three carry behavioural nuance worth stating:
 
 - **`disable-model-invocation: true`** is for side-effecting / manually-timed workflows (deploy, commit, send) so they can't auto-fire. In the CC runtime it also removes the skill's description from the context listing entirely — contrast `user-invocable: false`, which only hides the skill from the `/` menu while keeping the description in context.
 - **`disallowed-tools`** removes tools from Claude's available pool for the current turn — the restriction clears on the next user message. Use it for autonomous or background-loop skills that must never call certain tools (e.g. blocking the question tool in a skill meant to run without human intervention). Contrast with per-session permission settings, which persist across turns. (CC)
@@ -189,7 +189,7 @@ These check the skill against **time** — they matter most once it ships into a
 
 - **※1 `name` required vs optional.** Open spec: required, must match the directory. Claude Code: optional (defaults to directory name). For portable skills, always state it and match the directory.
 - **※2 Description length.** Authoring cap is **1024 chars** (spec, BP). Claude Code's _runtime_ listing truncates `description` + `when_to_use` at **1,536 chars** (configurable; budget scales ~1% of context). Author to 1024; the larger number is a display limit, not an authoring target.
-- **※3 CC-only frontmatter.** Many Claude Code fields aren't in the open spec; valid in CC, may not port to Cowork/other platforms. CC also adds non-frontmatter extensions: dynamic context injection (`` !`cmd` `` or ` ```! ` fenced blocks — run shell commands whose output is inlined before Claude sees the skill) and string substitutions (`$ARGUMENTS`, `$ARGUMENTS[N]`, `$N`, `$name`, `${CLAUDE_SESSION_ID}`, `${CLAUDE_EFFORT}`, `${CLAUDE_SKILL_DIR}`). These are CC runtime features, not part of the open spec. (CC)
+- **※3 CC-only frontmatter.** Many Claude Code fields aren't in the open spec. Claude Code accepts them as well as the spec's `license`, `compatibility` and `metadata`, and ignores a field it doesn't recognise without reporting an error. claude.ai skill uploads (including enabling a personal skill for the account, as Cowork and cloud sessions need), the Skills API, and packaging with `package_skill.py` allow only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail with a hard error ("Unexpected key(s) in SKILL.md frontmatter") on any other key. CC also adds non-frontmatter extensions: dynamic context injection (`` !`cmd` `` or ` ```! ` fenced blocks — run shell commands whose output is inlined before Claude sees the skill) and string substitutions (`$ARGUMENTS`, `$ARGUMENTS[N]`, `$N`, `$name`, `${CLAUDE_SESSION_ID}`, `${CLAUDE_EFFORT}`, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}`, and, substituted only in plugin skills, `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}`). These are CC runtime features, not part of the open spec. (CC)
 - **※4 Commands → skills.** In Claude Code, `.claude/commands/*.md` and `.claude/skills/<name>/SKILL.md` both yield `/<name>`; skills are the recommended form. Suggest migrating old command files.
 - **※5 Budgets are soft.** "< 500 lines" and "< 5,000 tokens" are performance recommendations, not enforced — the linter reports them as WARN, never FAIL. The reference validator (`skills-ref validate`) checks frontmatter/naming only.
 
@@ -197,7 +197,7 @@ These check the skill against **time** — they matter most once it ships into a
 
 #### 4.5.2 Codex skill-list budget
 
-Codex initially lists each skill's name, description, and file path within at most two per cent of the model context, or 8,000 characters when the context size is unknown. With many installed skills it shortens descriptions first and may then omit skills with a warning. Treat this as a shared runtime budget, not a per-description target: optimise the complete description set, front-load the key use case and trigger words, and test realistic positive and negative prompts. A description-only rewrite cannot promise that every skill remains listed because names, paths, and skills outside the current set also consume the budget. (OA, KI)
+Codex initially lists each skill's name, description, and file path within at most two per cent of the model context by default, or 8,000 characters when the context size is unknown; `skills.max_context_tokens` sets a different budget, capped at 10,000 tokens. With many installed skills it shortens descriptions first and may then omit skills with a warning. Treat this as a shared runtime budget, not a per-description target: optimise the complete description set, front-load the key use case and trigger words, and test realistic positive and negative prompts. A description-only rewrite cannot promise that every skill remains listed because names, paths, and skills outside the current set also consume the budget. (OA, KI)
 
 [Back to contents](#contents)
 
