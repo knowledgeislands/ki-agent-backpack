@@ -84,11 +84,6 @@ insert_final_newline = true
 trim_trailing_whitespace = false
 `
 
-// Trade records are formatted like any other Markdown. Their integrity is proven by the
-// ki-trades AUTH-1 comparison against the sender's copy, which is insensitive to formatting
-// and sensitive to meaning — an exclusion list only avoided touching them and never checked
-// them, and it never covered Biome at all.
-
 // The Markdown scope lives in .rumdl.toml's own exclude list rather than in a glob list
 // passed by the caller, so a bare `rumdl check` at the repository root means the same thing
 // as the gate does.

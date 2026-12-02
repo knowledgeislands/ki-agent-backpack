@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -75,16 +75,15 @@ supported_runtimes = [
 
 ### 4.2 Configuration structure
 
-In `.ki.toml`, the exact conformance header, skill-root declarations, semantic neighbourhoods, and owner boundaries belong to the `ki-repo` contract. Presentation makes those boundaries legible without changing the parsed data. Do not rename or create keys or tables to satisfy this style. Every `.ki.toml` follows six layout rules:
+In `.ki.toml`, the exact conformance header, skill-root declarations, semantic neighbourhoods, and owner boundaries belong to the `ki-repo` contract. Presentation makes those boundaries legible without changing the parsed data. Do not rename or create keys or tables to satisfy this style. Every `.ki.toml` follows five layout rules:
 
 1. **Header, then banners.** The exact two-line conformance header comes first, then the neighbourhood banners in a fixed order: Foundation, Repository shape, Governance and runtime, Change management, Relationships. Omit an empty neighbourhood. No other decorative rule precedes, wraps or separates them.
 2. **One blank line.** Exactly one blank line precedes every table heading and every banner. A comment above a heading belongs to it, so the blank line comes before the comment.
 3. **No inline tables, multiline arrays.** As [Keys and values](#41-keys-and-values) states.
 4. **Comments above.** A comment goes on the line above what it describes, never at the end of a line.
-5. **Relationships order.** Within Relationships, `[skills.ki-trades]` is always the last table in the file.
-6. **Ordinary subtables for data maps only.** Use an ordinary subtable only for a genuine data map, whose keys are data: `[skills.ki-work-roadmap.areas]` maps area codes to titles, and `[skills.ki-env-binding.clients]` maps client names to their bindings. Never use a subtable to group a fixed set of fields; those keys belong in the skill's own table. Where the owning schema requires an array of records, use array-of-tables headings such as `[[skills.ki-repo-tools.assembled]]`, with each record's fields below its heading and any array-valued fields in multiline form. A list of names that each need a reason is an array, with each reason as a comment on the line above its entry. `[skills.ki-trades.territory]` is exempt while its trade-policy model is under separate review.
+5. **Ordinary subtables for data maps only.** Use an ordinary subtable only for a genuine data map, whose keys are data: `[skills.ki-work-roadmap.areas]` maps area codes to titles, and `[skills.ki-env-binding.clients]` maps client names to their bindings. Never use a subtable to group a fixed set of fields; those keys belong in the skill's own table. Where the owning schema requires an array of records, use array-of-tables headings such as `[[skills.ki-repo-tools.assembled]]`, with each record's fields below its heading and any array-valued fields in multiline form. A list of names that each need a reason is an array, with each reason as a comment on the line above its entry.
 
-`ki-repo` checks rules 2, the array part of 3, 5 and 6 mechanically, and defines the compact/substantial banner threshold and the banner ordering in the shared configuration contract. Each banner is a concise three-line comment:
+`ki-repo` checks rules 2, the array part of 3, and 5 mechanically, and defines the compact/substantial banner threshold and the banner ordering in the shared configuration contract. Each banner is a concise three-line comment:
 
 ```toml
 # Knowledge Islands repository configuration.

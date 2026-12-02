@@ -194,15 +194,15 @@ test('conform retains drafts, coalesces writes, and leaves publication to the ho
   expect(existsSync(join(repository, '.rumdl.toml'))).toBe(false)
 })
 
-test('trade records are normalized like any other authored Markdown', () => {
+test('working-area records are normalized like any other authored Markdown', () => {
   const repository = temporaryRepository()
-  const inbound = join(repository, '+', '_TRADES', 'peer', 'repo')
-  const outbound = join(repository, '-', '_TRADES', 'peer', 'repo')
+  const inbound = join(repository, '+', '_BATCHES', 'batch-1')
+  const outbound = join(repository, '-', '_DIGESTS')
   mkdirSync(inbound, { recursive: true })
   mkdirSync(outbound, { recursive: true })
-  writeFileSync(join(inbound, 'TRD-00000001.md'), '---\nid: "TRD-00000001"\n---\n\n# Submitted\n')
-  writeFileSync(join(outbound, 'TRD-00000002.md'), '---\nid: "TRD-00000002"\n---\n\n# Preparation\n')
-  writeFileSync(join(repository, '+', '_TRADES', 'README.md'), '---\nid: "trade-readme"\n---\n\n# Trade README\n')
+  writeFileSync(join(inbound, 'note.md'), '---\nid: "batch-note"\n---\n\n# Batch note\n')
+  writeFileSync(join(outbound, 'digest.md'), '---\nid: "digest"\n---\n\n# Digest\n')
+  writeFileSync(join(repository, '+', '_BATCHES', 'README.md'), '---\nid: "batches-readme"\n---\n\n# Batches README\n')
 
   const session = createAuthoringSession(
     { mode: 'conform', repository, userHome: tmpdir(), configuration: {} },
@@ -210,12 +210,10 @@ test('trade records are normalized like any other authored Markdown', () => {
   )
   const context = session.subjects[1]?.context()
 
-  // ki-trades AUTH-1 compares a record's meaning against the sender's copy, so formatting
-  // one is safe and no longer needs an exclusion that never covered Biome anyway.
   expect(context?.markdown.frontmatter.files.map((file) => file.path)).toEqual([
-    '+/_TRADES/README.md',
-    '+/_TRADES/peer/repo/TRD-00000001.md',
-    '-/_TRADES/peer/repo/TRD-00000002.md'
+    '+/_BATCHES/README.md',
+    '+/_BATCHES/batch-1/note.md',
+    '-/_DIGESTS/digest.md'
   ])
 })
 
