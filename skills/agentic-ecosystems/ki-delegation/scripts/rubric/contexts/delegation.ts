@@ -16,10 +16,8 @@ const REQUIRED_WORKER_FIELDS = [
   'Checkpoint'
 ]
 
-const ROADMAP_ADAPTERS = [
-  ['docs', 'roadmap'],
-  ['Streams', 'Roadmap']
-] as const
+/** The one `roadmap` adapter's records, flat in `docs/roadmap/items/` in both shapes. */
+const ROADMAP_ADAPTERS = [['docs', 'roadmap', 'items']] as const
 
 const delegationSection = (content: string): string | null => {
   const match = /^## Delegation\s*$(?<section>[\s\S]*?)(?=^##\s|$(?![\s\S]))/m.exec(content)
@@ -100,7 +98,7 @@ export const createDelegationSession = (
       message: presentAdapters.length
         ? 'No delegation packets are present.'
         : 'No roadmap adapter directory is present.',
-      subject: presentAdapters.join(', ') || 'docs/roadmap or Streams/Roadmap'
+      subject: presentAdapters.join(', ') || 'docs/roadmap/items'
     })
   const context: DelegationRubricContext = {
     packets: {
