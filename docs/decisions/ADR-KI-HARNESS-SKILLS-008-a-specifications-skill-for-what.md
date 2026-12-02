@@ -29,7 +29,7 @@ Introduce **`ki-specs`**, a general-governance skill that codifies Specification
 ## Consequences
 
 - The harness dogfoods the skill by declaring `[skills.ki-specs]` and shipping its own `docs/specs/` corpus, audited through `ki repo audit --skill ki-specs`.
-- The skill sits in the governance concern defined by [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md), is explicitly selected per repository, and has `ki-depends-on: []`.
+- The skill is stored in the Authoring guild's folder under [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md), is explicitly selected per repository, and has `ki-depends-on: []`.
 - Each registered prefix has a clear append-only identity sequence even when prefixes share a file.
 - Acceptance can precede implementation without losing the contract or overstating current behaviour.
 - Verification plans and current evidence are separate, so a future check is not mistaken for proof.
@@ -37,5 +37,5 @@ Introduce **`ki-specs`**, a general-governance skill that codifies Specification
 
 ## References
 
-- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md) — places the skill in the governance concern.
+- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — stores the skill in its guild's folder.
 - [ADR-KI-HARNESS-SKILLS-001](ADR-KI-HARNESS-SKILLS-001-audit-conform-educate-refresh-canonical-modes-help.md) — defines the universal modes carried by the skill.

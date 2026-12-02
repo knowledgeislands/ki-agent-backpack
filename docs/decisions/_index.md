@@ -45,7 +45,7 @@ The records are living, compact, and independent. The order below is a **curated
 16. [ADR-KI-HARNESS-TOOLCHAIN-002](ADR-KI-HARNESS-TOOLCHAIN-002-complementary-tooling-current-adoptions.md) — complementary tooling currently adopted.
 17. [ADR-KI-HARNESS-TOOLCHAIN-003](ADR-KI-HARNESS-TOOLCHAIN-003-proxy-local-mcp-servers-behind-mcporter.md) — proxying local MCP servers behind mcporter.
 18. [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-delegation-and-trades-are-distinct-capabilities.md) — delegation and cross-repository trades are distinct capabilities.
-19. [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md) — the concern-first taxonomy and the implication graph.
+19. [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — guild folders, explicit skill kind and the implication graph.
 20. [ADR-KI-HARNESS-SKILLS-007](ADR-KI-HARNESS-SKILLS-007-provider-neutral-ai-session-acquisition-and-adapter-pairing.md) — provider session acquisition and adapter pairing.
 21. [ADR-KI-HARNESS-SKILLS-008](ADR-KI-HARNESS-SKILLS-008-a-specifications-skill-for-what.md) — a Specifications skill for the "what".
 22. [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-two-repository-structure-skills-for-standalone-tools-and-their-homebrew-tap.md) — ki-repo-tools and ki-repo-homebrew-tap repo-structure skills.

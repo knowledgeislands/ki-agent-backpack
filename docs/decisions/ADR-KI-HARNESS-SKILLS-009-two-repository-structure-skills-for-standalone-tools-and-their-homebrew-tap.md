@@ -34,4 +34,4 @@ Automated conformance may repair bounded structural properties, but it does not 
 ## References
 
 - [ADR-KI-HARNESS-004](ADR-KI-HARNESS-004-composition-over-extension.md) — composes distinct concerns instead of extending a monolithic repository type.
-- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-concern-first-skill-taxonomy-and-implication-graph.md) — defines the concern-first skill taxonomy and repository-structure overlays.
+- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — sets the guild folders, skill kind and the composition of repository-structure specialisations.

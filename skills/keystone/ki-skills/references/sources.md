@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T09:01:14Z
+ki-revised: 2026-12-02T09:11:46Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -89,7 +89,7 @@ The Agent Skills [documentation index][agentskills-index] is the inventory autho
 | --- | --- | --- |
 | ki-agent-backpack README — The repo's own `README.md` | Backpack structure | 2026-11-23 |
 | ADR-KI-HARNESS-SKILLS-004 — Local decision record | Standalone skills and variation | 2026-11-23 |
-| ADR-KI-HARNESS-SKILLS-006 — Local decision record | Kind, taxonomy, and dependencies | 2026-11-23 |
+| ADR-KI-HARNESS-SKILLS-006 — Local decision record | Guild folders, kind, and dependencies | 2026-12-02 |
 
 The README is cited only for the backpack's four-part structure. Local decision records, rather than the README, support the semantic house claims.
 
@@ -150,7 +150,6 @@ The latest check, on 2 December 2026, re-read CC and OA to settle three of the f
 
 **Watching:**
 
-- ADR-KI-HARNESS-SKILLS-006 still describes concern-first folders, which the backpack has since replaced with a folder per guild; proposed on 2026-11-23, and held for the owner's choice of how the record is brought up to date.
 - ADR-KI-HARNESS-SKILLS-006 names only the `governance` and `process` kinds, while [the Knowledge Islands standard](standard-knowledge-islands.md) also allows `ki-kind: knowledge`; no decision record yet backs the third kind.
 
 [Back to contents](#contents)
