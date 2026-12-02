@@ -96,3 +96,18 @@ test('duplicate source names fail without any write proposal', () => {
   expect(item('CLAUDE-5')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
   expect(session.proposal().writes).toEqual([])
 })
+
+test('folder pages, README.md and _index.md, are never read as definitions', () => {
+  const repository = fixture()
+  mkdirSync(join(repository, 'subagents', 'team'), { recursive: true })
+  for (const page of ['subagents/README.md', 'subagents/_index.md', 'subagents/team/_index.md'])
+    writeFileSync(join(repository, page), '# Subagents\n\nThe roles this backpack carries.\n')
+  const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+  expect(
+    session.subjects.filter((subject) => subject.families.includes('CLAUDE')).map((subject) => subject.subject)
+  ).toEqual(['subagents/reviewer.md'])
+  const context = contextFor(repository, 'reviewer')
+  expect(context.definitions.map((definition) => definition.stem)).toEqual(['reviewer'])
+  for (const code of ['CLAUDE-1', 'CLAUDE-5'])
+    expect(item(code)?.mechanical?.audit.run(context)[0]?.status).toBe('PASS')
+})

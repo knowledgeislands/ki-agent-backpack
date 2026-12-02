@@ -20,6 +20,12 @@ export type ClaudeContext = {
   definitions: readonly ClaudeDefinition[]
 }
 
+/**
+ * A folder's landing page, never an agent definition: `README.md`, and `_index.md`, the page every folder opens on under
+ * cairn.summit's Repository shapes change (11), 4.4.
+ */
+const FOLDER_PAGES: ReadonlySet<string> = new Set(['README.md', '_index.md'])
+
 const state = (path: string): 'missing' | 'file' | 'directory' | 'unsafe' => {
   try {
     const entry = lstatSync(path)
@@ -90,7 +96,7 @@ export const createAgentsSession = ({
       return
     }
     for (const entry of entries) {
-      if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'README.md') continue
+      if (entry.name.startsWith('.') || entry.name === 'node_modules' || FOLDER_PAGES.has(entry.name)) continue
       const path = join(directory, entry.name)
       const entryState = state(path)
       if (entryState === 'directory') walk(path, depth + 1)
