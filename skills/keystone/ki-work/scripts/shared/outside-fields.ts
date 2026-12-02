@@ -4,6 +4,9 @@
  * outside tool's own name. The checks and the one-time migration script read this list, so no file carries both an
  * outside field and a `ki-` copy of it. Only top-level fields are named: keys nested inside a field's value keep
  * their names. Consumers import their materialised local copy.
+ *
+ * The list's one source is the language-neutral `ki-authoring` data file `assets/outside-fields.json`, which tools
+ * outside the backpack read; `OUTSIDE_FIELDS` restates it, and a test fails when the two drift.
  */
 export const OUTSIDE_FIELDS = {
   /** Obsidian's own fields. */
