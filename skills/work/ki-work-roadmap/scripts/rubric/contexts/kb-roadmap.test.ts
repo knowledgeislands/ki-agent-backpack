@@ -399,6 +399,24 @@ describe('the KB issue ledger under ROAD-7', () => {
   })
 })
 
+describe('a residual ideas list in a KB', () => {
+  test('warns under ROAD-1 and is never read as a record', () => {
+    const root = kbFixture()
+    expect(of(root, 'ROAD-1')).toEqual([])
+    writeFileSync(join(root, 'Streams', 'Roadmap', '_IDEAS.md'), '# Ideas\n\n- Try a faster parser.\n')
+    expect(of(root, 'ROAD-1')).toEqual([
+      {
+        level: 'WARN',
+        area: 'ROAD-1',
+        msg: expect.stringContaining('_IDEAS.md is retired'),
+        ref: STANDARD,
+        file: 'Streams/Roadmap/_IDEAS.md'
+      }
+    ])
+    expect(inspect(root).filter((finding) => finding.file === 'Streams/Roadmap/_IDEAS.md')).toHaveLength(1)
+  })
+})
+
 describe('the roadmap rubric in a KB', () => {
   test('reports the KB record checks after a passing SCOPE-1', () => {
     const root = kbFixture()

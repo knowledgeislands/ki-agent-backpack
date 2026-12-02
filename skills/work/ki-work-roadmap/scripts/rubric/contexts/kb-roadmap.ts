@@ -1,7 +1,8 @@
 /**
  * The roadmap record checks for a Knowledge Base, whose records live flat in `Streams/Roadmap/`. They came from
  * `ki-repo-kb-streams` when it was split on 22 November 2026: record identity and frontmatter report
- * under ITEM-1 and ITEM-2, the issue ledger under ROAD-7, and issuing areas under ROAD-6, as they do for a Project.
+ * under ITEM-1 and ITEM-2, the issue ledger under ROAD-7, issuing areas under ROAD-6 and a residual ideas list under
+ * ROAD-1, as they do for a Project.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -32,7 +33,11 @@ const regularFile = (path: string): boolean =>
 // a record ITEM-1 cannot compare is always reported by ITEM-2.
 /** The ledger, `_index.md` read before `_ISSUES.md` as `ki` reads it, until every roadmap renames it (ki.summit 11, gap 2). */
 const ISSUE_LEDGERS = ['_index.md', '_ISSUES.md'] as const
-const ROADMAP_NON_RECORDS = new Set([...ISSUE_LEDGERS, '_IDEAS.md', 'Roadmap.md'])
+/** The retired ideas list: never read as a record, and warned on while it remains. */
+const IDEAS_LIST = '_IDEAS.md'
+const ROADMAP_NON_RECORDS = new Set([...ISSUE_LEDGERS, IDEAS_LIST, 'Roadmap.md'])
+/** ROAD-1's warning on a residual ideas list, in `docs/roadmap/` or a Knowledge Base's `Streams/Roadmap/`. */
+export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to its owning Project note, its theme page or the Capital's Harbour area, then delete the file`
 // Mirrors the roadmap adapter's filename identifier grammar without its slug grammar.
 const FILENAME_IDENTIFIER = new RegExp(`^(${workIdentifierSource()})-.`)
 const WORK_ITEM_IDENTIFIER = workIdentifier()
@@ -430,6 +435,11 @@ const pulledEvidence = (
   )
 }
 
+const ideasListEvidence = (root: string, roadmapPath: string): Evidence[] => {
+  const path = join(roadmapPath, IDEAS_LIST)
+  return regularFile(path) ? [{ level: 'WARN', message: RETIRED_IDEAS_LIST, subject: relative(root, path) }] : []
+}
+
 const LEVELS: Readonly<Record<Evidence['level'], Finding['level']>> = {
   FAIL: 'FAIL',
   WARN: 'WARN',
@@ -464,6 +474,7 @@ export const inspectKbRoadmap = (
     ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records, configuration)),
     ...findingsFor('ROAD-6', standard, [...areaTitles, ...areaDeclarations]),
     ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath)),
+    ...findingsFor('ROAD-1', standard, ideasListEvidence(root, roadmapPath)),
     ...pulledEvidence(records, environment, standard, format)
   ]
 }

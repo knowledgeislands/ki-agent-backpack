@@ -5,7 +5,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import { ASSIGNEE_RE, lockedAssignee } from './assignee-lock.ts'
-import { inspectKbRoadmap } from './kb-roadmap.ts'
+import { inspectKbRoadmap, RETIRED_IDEAS_LIST } from './kb-roadmap.ts'
 import {
   isEnforcingTerritoryRepository,
   loadProjectRegistry,
@@ -1280,13 +1280,7 @@ export const inspectRoadmap = (
     if (!entry.isFile()) {
       add('FAIL', 'ROAD-1', 'docs/roadmap contains only regular work-item files', STANDARD, display)
     } else if (entry.name === IDEAS_LIST) {
-      add(
-        'WARN',
-        'ROAD-1',
-        `${IDEAS_LIST} is retired: move each idea to its owning Project note, its theme page or the Inbox, then delete the file`,
-        STANDARD,
-        display
-      )
+      add('WARN', 'ROAD-1', RETIRED_IDEAS_LIST, STANDARD, display)
     }
   }
   const items = workItemsFor(root, configuration)
