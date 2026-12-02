@@ -15,6 +15,7 @@ import {
   type RegistryLookup
 } from './project-registry.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
+import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
 type Level = 'FAIL' | 'WARN' | 'POLISH' | 'ADVISORY' | 'INFO' | 'NA' | 'PASS'
 export type Finding = { level: Level; area: string; msg: string; ref?: string; file?: string }
@@ -1209,7 +1210,10 @@ export const ledgerAllocation = (
   return undefined
 }
 
-export const inspectRoadmap = (repository: string): readonly Finding[] => {
+export const inspectRoadmap = (
+  repository: string,
+  environment: NodeJS.ProcessEnv = process.env
+): readonly Finding[] => {
   findings = []
   const root = resolve(repository)
   const roadmap = join(root, 'docs', 'roadmap')
@@ -1224,7 +1228,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
         STANDARD
       )
     else add('PASS', 'SCOPE-1', 'KB repository keeps its roadmap in Streams/Roadmap/', STANDARD)
-    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT))
+    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT, environment))
     return findings
   }
   const configuration = roadmapConfiguration(root)
@@ -1249,6 +1253,10 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
   validateAssigneeLock(root, items)
   validateClassification(root, items)
   validatePrunedLinks(root, items)
+  const store = items.some((item) => item.status === 'in-progress') ? cairnStore(environment) : undefined
+  for (const item of items)
+    for (const finding of pulledRecordFindings(item, store))
+      add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
   const ledgerPath = join(roadmap, ISSUE_LEDGER)
   if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile())
     add(

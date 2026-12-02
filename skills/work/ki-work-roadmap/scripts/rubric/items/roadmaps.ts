@@ -160,11 +160,27 @@ const ROAD_8: RubricItem<RoadmapAuditContext> = {
   }
 }
 
+const ROAD_9: RubricItem<RoadmapAuditContext> = {
+  code: 'ROAD-9',
+  title: 'triage ideas move to the Harbour area',
+  description:
+    "A `triage` record is a record not yet taken on under its Project. One that is really an idea, with no outcome yet to take on, moves to its Capital's Harbour area during the territory's Project rollout and is cancelled as `returned`, its `## Cancelled` naming where the idea now waits.",
+  sources: [`${SOURCE}#44-triage`],
+  judgment: {
+    scope: 'Every `triage` record in the roadmap, and every record cancelled as `returned`.',
+    prompt:
+      "Review whether each `triage` record names an outcome that could be taken on under its Project, or is really an idea; and whether each idea found among them has moved to the Capital's Harbour area, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.",
+    outcomes: ['conforming', 'idea kept as a triage record', 'returned record names no idea home', 'exclusion'],
+    guidance:
+      "Move an idea held as a `triage` record to the Capital's Harbour area, or to the Capital's Inbox until that area is set, and cancel the record with `resolution: returned` under the human-approved Cancel move."
+  }
+}
+
 export const ROAD: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
   code: 'ROAD',
   title: 'roadmaps',
   description: 'Canonical generated-index structure, placement, and readiness.',
   standard: SOURCE,
   selectContext: (context) => context.roadmaps,
-  items: [ROAD_1, ROAD_2, ROAD_3, ROAD_4, ROAD_5, ROAD_6, ROAD_7, ROAD_8]
+  items: [ROAD_1, ROAD_2, ROAD_3, ROAD_4, ROAD_5, ROAD_6, ROAD_7, ROAD_8, ROAD_9]
 }

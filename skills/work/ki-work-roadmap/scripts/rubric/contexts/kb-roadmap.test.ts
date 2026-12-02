@@ -394,3 +394,36 @@ describe('the roadmap rubric in a KB', () => {
     expect(session.proposal()).toEqual({ writes: [] })
   })
 })
+
+describe('work in hand in a KB', () => {
+  test('an in-progress record is held by a package that stands in the Cairn store', () => {
+    const store = mkdtempSync(join(tmpdir(), 'ki-store-'))
+    const state = mkdtempSync(join(tmpdir(), 'ki-state-'))
+    roots.push(store, state)
+    writeFileSync(join(store, '.ki.toml'), '[skills.ki-work-package]\n')
+    mkdirSync(join(store, 'work', 'ki', 'ki.pilot'), { recursive: true })
+    writeFileSync(join(store, 'work', 'ki', 'ki.pilot', '_index.md'), '---\nki-id: ki.pilot\n---\n')
+    writeFileSync(join(state, 'registry.toml'), `[repositories."ki-cairn-store"]\npath = "${store}"\n`)
+    const environment = { KI_STATE_HOME: state }
+    const root = kbFixture()
+    const write = (name: string, id: string, assignee: string) =>
+      writeFileSync(
+        join(root, 'Streams', 'Roadmap', name),
+        `---\nid: ${id}\ntitle: Known\nsize: m\nassignee: ${assignee}\nproject: ops\nhorizon: now\nstatus: in-progress\n---\n`
+      )
+    write('KB-OPS-001-held.md', 'KB-OPS-001', 'work/ki.pilot')
+    write('KB-OPS-002-owner.md', 'KB-OPS-002', 'owner')
+    write('KB-OPS-003-gone.md', 'KB-OPS-003', 'work/ki.gone')
+    const pulled = (env: NodeJS.ProcessEnv) =>
+      inspectKbRoadmap(root, STANDARD, FORMAT, env)
+        .filter((finding) => finding.msg.includes('work package') || finding.msg.includes('names no package'))
+        .map((finding) => [finding.area, finding.file])
+    expect(pulled(environment)).toEqual([
+      ['ITEM-8', subject('KB-OPS-002-owner.md')],
+      ['ITEM-2', subject('KB-OPS-003-gone.md')]
+    ])
+    expect(pulled({ KI_STATE_HOME: mkdtempSync(join(tmpdir(), 'ki-empty-')) })).toEqual([
+      ['ITEM-8', subject('KB-OPS-002-owner.md')]
+    ])
+  })
+})

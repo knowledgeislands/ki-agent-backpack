@@ -8,6 +8,7 @@ import { join, relative } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import type { Finding } from './roadmap-evidence.ts'
+import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
 type Evidence = {
   level: 'FAIL' | 'WARN' | 'INFO' | 'NOT_APPLICABLE' | 'PASS'
@@ -76,6 +77,8 @@ type RoadmapRecord = {
   unknown?: readonly string[]
   sizeless?: boolean
   unassigned?: boolean
+  status?: string
+  assignee?: string
   projectless?: boolean
   upcomingDraft?: boolean
   parked?: 'horizon' | 'hold.reason'
@@ -120,6 +123,8 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
     ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
       ? {}
       : { projectless: true }),
+    ...(typeof fields.status === 'string' ? { status: fields.status } : {}),
+    ...(typeof fields.assignee === 'string' ? { assignee: fields.assignee } : {}),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
     ...(upcomingDraft
       ? { upcomingDraft: true }
@@ -399,6 +404,29 @@ const parseConfiguration = (root: string): KbRoadmapConfiguration => {
   }
 }
 
+/** Work in hand has a package, and a pulled record's `work/<id>` names one standing in the Cairn store. */
+const pulledEvidence = (
+  records: readonly RoadmapRecord[],
+  environment: NodeJS.ProcessEnv,
+  standard: string,
+  format: string
+): Finding[] => {
+  const store = records.some((record) => record.status === 'in-progress') ? cairnStore(environment) : undefined
+  return records.flatMap((record) =>
+    record.id
+      ? pulledRecordFindings({ id: record.id, status: record.status, assignee: record.assignee }, store).map(
+          (finding): Finding => ({
+            level: 'WARN',
+            area: finding.area,
+            msg: finding.msg,
+            ref: finding.area === 'ITEM-8' ? standard : format,
+            file: record.path
+          })
+        )
+      : []
+  )
+}
+
 const LEVELS: Readonly<Record<Evidence['level'], Finding['level']>> = {
   FAIL: 'FAIL',
   WARN: 'WARN',
@@ -417,7 +445,12 @@ const findingsFor = (code: string, ref: string, evidence: readonly Evidence[]): 
   }))
 
 /** The Knowledge Base record checks over `Streams/Roadmap/`, reported under the roadmap codes they share. */
-export const inspectKbRoadmap = (root: string, standard: string, format: string): Finding[] => {
+export const inspectKbRoadmap = (
+  root: string,
+  standard: string,
+  format: string,
+  environment: NodeJS.ProcessEnv = process.env
+): Finding[] => {
   const roadmapPath = join(root, 'Streams', 'Roadmap')
   const records = roadmapRecords(root, roadmapPath)
   const configuration = parseConfiguration(root)
@@ -427,6 +460,7 @@ export const inspectKbRoadmap = (root: string, standard: string, format: string)
     ...findingsFor('ITEM-2', format, roadmapFrontmatterEvidence(root, roadmapPath, records)),
     ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records, configuration)),
     ...findingsFor('ROAD-6', standard, [...areaTitles, ...areaDeclarations]),
-    ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath))
+    ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath)),
+    ...pulledEvidence(records, environment, standard, format)
   ]
 }

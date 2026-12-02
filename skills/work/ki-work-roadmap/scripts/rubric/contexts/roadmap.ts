@@ -13,6 +13,7 @@ export type RoadmapAuditContext = {
   readonly findings: readonly Finding[]
   readonly scaffoldIssueLedger?: () => void
   readonly repairIssueLedger?: () => void
+  readonly holdInPackage?: () => void
 }
 
 export type RoadmapIndexContext = RoadmapAuditContext & {
@@ -71,7 +72,7 @@ export const createRoadmapSession = ({
       ...audit,
       ...(draft ? { scaffoldIssueLedger: draft.scaffoldIssueLedger, repairIssueLedger: draft.repairIssueLedger } : {})
     },
-    items: audit,
+    items: { ...audit, ...(draft ? { holdInPackage: draft.holdInPackage } : {}) },
     index: { ...audit, ...(draft ? { normaliseRoot: draft.normaliseRoot } : {}) },
     execution: audit,
     safety: audit

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { AuditOutcome, RubricContextOptions, RubricSession } from '../../shared/rubric.ts'
 import type { ChangeManagementRubricContext } from '../types.ts'
-import { closeOutEvidence, ideaStageEvidence, type ProjectEvidence } from './closeout.ts'
+import { activated, closeOutEvidence, ideaStageEvidence, outlineEvidence, type ProjectEvidence } from './closeout.ts'
 
 const TABLE = 'ki-work'
 type AdapterDefinition = { readonly skill: string; readonly repositoryKind?: 'project' | 'kb' }
@@ -32,9 +32,10 @@ const auditOutcomes = (evidence: readonly ProjectEvidence[]): readonly AuditOutc
     })
   )
 
-export const createChangeManagementSession = ({
-  repository
-}: RubricContextOptions): RubricSession<ChangeManagementRubricContext> => {
+export const createChangeManagementSession = (
+  { repository }: RubricContextOptions,
+  environment: NodeJS.ProcessEnv = process.env
+): RubricSession<ChangeManagementRubricContext> => {
   const root = resolve(repository)
   const config = join(root, '.ki.toml')
   let outcomes: AuditOutcome[]
@@ -119,17 +120,29 @@ export const createChangeManagementSession = ({
     }
   }
 
-  // A Capital's Project registry, in its Streams, gets its close-out and idea-stage checks here.
+  // A Capital's Project registry, in its Streams, gets its close-out, idea-stage and outline checks here.
   const streams = join(root, 'Streams')
+  const outline = outlineEvidence(root, streams, environment)
+  const writes: { path: string; content: string }[] = []
+  // Each outline Project with a record past triage is moved to active, its note's lifecycle line alone rewritten.
+  const activate = (): void => {
+    for (const { level, subject } of outline) {
+      if (level !== 'WARN' || !subject || writes.some((write) => write.path === subject)) continue
+      const content = activated(readFileSync(join(root, subject), 'utf8'))
+      if (content) writes.push({ path: subject, content })
+    }
+  }
   const context: ChangeManagementRubricContext = {
     selection: { outcomes },
     projects: {
-      closeOut: auditOutcomes(closeOutEvidence(root, streams)),
-      ideaStage: auditOutcomes(ideaStageEvidence(root, streams))
+      closeOut: auditOutcomes(closeOutEvidence(root, streams, environment)),
+      ideaStage: auditOutcomes(ideaStageEvidence(root, streams, environment)),
+      outline: auditOutcomes(outline),
+      activate
     }
   }
   return {
     subjects: [{ families: ['SELECT', 'PROJ'], context: () => context }],
-    proposal: () => ({ writes: [] })
+    proposal: () => ({ writes })
   }
 }

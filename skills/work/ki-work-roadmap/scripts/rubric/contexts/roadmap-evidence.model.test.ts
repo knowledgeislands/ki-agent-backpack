@@ -9,6 +9,7 @@ import {
   loadTerritoryRegistry,
   parseRegistryReference
 } from './project-registry.ts'
+import { createRoadmapDraft } from './roadmap-drafts.ts'
 import {
   IDEAS_LIST,
   ISSUE_LEDGER,
@@ -939,3 +940,64 @@ for (const target of [
       expect.objectContaining({ area: 'ITEM-2', msg: expect.stringContaining('target') })
     )
   })
+
+/** A Cairn store with one package naming its records, found through a temporary ki registry. */
+const storeWith = (records: readonly string[], packages = ['ki.pilot']): NodeJS.ProcessEnv => {
+  const store = temporary('ki-store-')
+  writeFileSync(join(store, '.ki.toml'), '[skills.ki-work-package]\n')
+  for (const id of packages) {
+    mkdirSync(join(store, 'work', 'ki', id), { recursive: true })
+    writeFileSync(
+      join(store, 'work', 'ki', id, '_index.md'),
+      `---\nki-id: ${id}\nki-records:\n${records.map((record) => `  - ${record}`).join('\n')}\n---\n\n# ${id}\n`
+    )
+  }
+  const state = temporary('ki-state-')
+  writeFileSync(join(state, 'registry.toml'), `[repositories."ki-cairn-store"]\npath = "${store}"\n`)
+  return { KI_STATE_HOME: state }
+}
+
+const inProgress = (assignee: string) =>
+  `kind: deliver\nhorizon: now\nstatus: in-progress\nbaseline_ref: ${BASE}\nassignee: ${assignee}`
+
+test('work in hand has a package: an in-progress record is held by a package that stands', () => {
+  const environment = storeWith(['TEST-001'])
+  const found = (repository: string, area: string) =>
+    inspectRoadmap(repository, environment)
+      .filter((finding) => finding.area === area && finding.level === 'WARN')
+      .map((finding) => finding.msg)
+  expect(found(createRepository(inProgress('work/ki.pilot'), EXECUTION), 'ITEM-8')).toEqual([])
+  expect(found(createRepository(inProgress('work/ki.pilot'), EXECUTION), 'ITEM-2')).not.toContainEqual(
+    expect.stringContaining('names no package')
+  )
+  expect(found(createRepository(inProgress('owner'), EXECUTION), 'ITEM-8')).toEqual([
+    'in-progress record is held by owner, not a work package: everything in hand has a package, so pull it into one and name it as assignee work/<id>'
+  ])
+  expect(found(createRepository(inProgress('work/ki.gone'), EXECUTION), 'ITEM-2')).toContainEqual(
+    expect.stringContaining('assignee work/ki.gone names no package in the Cairn store')
+  )
+  // Without a readable registry the package cannot be checked, so nothing is said of it.
+  const unread = inspectRoadmap(createRepository(inProgress('work/ki.gone'), EXECUTION), {
+    KI_STATE_HOME: temporary('ki-empty-')
+  })
+  expect(unread.filter((finding) => finding.msg.includes('names no package'))).toEqual([])
+  expect(
+    found(createRepository('kind: deliver\nhorizon: next\nstatus: draft\nbaseline_ref: null', ''), 'ITEM-8')
+  ).toEqual([])
+})
+
+test('conform holds an unassigned in-progress record in the one package that names it', () => {
+  const holds = (environment: NodeJS.ProcessEnv) => {
+    const repository = createRepository(inProgress('null'), EXECUTION)
+    const draft = createRoadmapDraft(repository, inspectRoadmap(repository, environment), environment)
+    draft?.holdInPackage()
+    return draft?.proposal().writes ?? []
+  }
+  const writes = holds(storeWith(['TEST-001']))
+  expect(writes.map((write) => write.path)).toEqual(['docs/roadmap/TEST-001-deliver-the-slice.md'])
+  expect(writes[0]?.content).toMatch(/^assignee: work\/ki\.pilot$/m)
+  expect(writes[0]?.content).not.toMatch(/^assignee: null$/m)
+  expect(holds(storeWith(['TEST-001'], ['ki.pilot', 'ki.other']))).toEqual([])
+  expect(holds(storeWith(['TEST-002']))).toEqual([])
+  expect(holds({ KI_STATE_HOME: temporary('ki-empty-') })).toEqual([])
+})

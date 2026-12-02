@@ -114,12 +114,18 @@ const projectNotes = (root: string, projectsPath: string): ProjectNote[] =>
       ]
     })
 
+type RecordCounts = { open: Map<string, number>; past: Map<string, number> }
+
 /**
- * Open records per Project slug: bare slugs from the Capital's members, and `<handle>/<slug>` from anywhere, where a
- * handle is the Capital's territory prefix or its registry key.
+ * Records per Project slug: bare slugs from the Capital's members, and `<handle>/<slug>` from anywhere, where a
+ * handle is the Capital's territory prefix or its registry key. `open` counts those not yet done or cancelled, and
+ * `past` those past `triage` and not cancelled, so taken on.
  */
-const openRecords = (checkouts: Iterable<string>, capital: string, handles: readonly string[]): Map<string, number> => {
-  const counts = new Map<string, number>()
+const recordCounts = (checkouts: Iterable<string>, capital: string, handles: readonly string[]): RecordCounts => {
+  const counts: RecordCounts = { open: new Map(), past: new Map() }
+  const add = (map: Map<string, number>, slug: string): void => {
+    map.set(slug, (map.get(slug) ?? 0) + 1)
+  }
   for (const checkout of new Set(checkouts)) {
     const member = repoTable(checkout)?.capital === capital
     for (const area of ROADMAP_DIRECTORIES) {
@@ -129,18 +135,25 @@ const openRecords = (checkouts: Iterable<string>, capital: string, handles: read
         if (!entry.isFile() || !entry.name.endsWith('.md') || ROADMAP_NON_RECORDS.has(entry.name)) continue
         const values = frontmatter(readFileSync(join(path, entry.name), 'utf8'))
         const project = values?.project
-        const status = values?.status
-        if (typeof project !== 'string' || (typeof status === 'string' && TERMINAL_STATUSES.has(status))) continue
+        const status = typeof values?.status === 'string' ? values.status : undefined
+        if (typeof project !== 'string') continue
         const handle = handles.find((candidate) => project.startsWith(`${candidate}/`))
         const slug = handle ? project.slice(handle.length + 1) : member && !project.includes('/') ? project : undefined
-        if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1)
+        if (!slug) continue
+        if (!status || !TERMINAL_STATUSES.has(status)) add(counts.open, slug)
+        if (status && status !== 'triage' && status !== 'cancelled') add(counts.past, slug)
       }
     }
   }
   return counts
 }
 
-type RegistryScan = { projects: ProjectNote[]; counts: Map<string, number>; registered: boolean }
+type RegistryScan = {
+  projects: ProjectNote[]
+  counts: Map<string, number>
+  past: Map<string, number>
+  registered: boolean
+}
 
 /** The Capital's Project notes and open-record counts, or the evidence saying why the registry is not assessed. */
 const registryScan = (
@@ -161,8 +174,8 @@ const registryScan = (
   const registered = registeredCheckouts(environment)
   const ownKey = [...(registered ?? [])].find(([, path]) => path === resolve(root))?.[0]
   const handles = [own?.territory_prefix, ownKey].filter((handle): handle is string => typeof handle === 'string')
-  const counts = openRecords([resolve(root), ...(registered?.values() ?? [])], capital, handles)
-  return { projects, counts, registered: registered !== undefined }
+  const { open, past } = recordCounts([resolve(root), ...(registered?.values() ?? [])], capital, handles)
+  return { projects, counts: open, past, registered: registered !== undefined }
 }
 
 /**
@@ -281,4 +294,48 @@ export const ideaStageEvidence = (
           message: `${ideas.length} idea-stage Project(s) hold no open record and are within the caps: ${ideas.map((project) => project.slug).join(', ')}.`
         }
       ]
+}
+
+/**
+ * An outline Project, `planned` with a delivery outcome, becomes a full Project, `active`, once a record under it is
+ * past `triage`. Records are counted in the Capital and, through the local ki registry, every registered checkout;
+ * where the registry cannot be read only the Capital's own are counted, so nothing is said of the rest.
+ */
+export const outlineEvidence = (
+  root: string,
+  streamsPath: string,
+  environment: NodeJS.ProcessEnv = process.env
+): ProjectEvidence[] => {
+  const scan = registryScan(root, streamsPath, environment)
+  if (Array.isArray(scan)) return scan
+  const outlines = scan.projects.filter((project) => project.lifecycle === 'planned' && !isIdeaStage(project))
+  if (outlines.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No outline Projects are present.' }]
+  const findings = outlines.flatMap((project): ProjectEvidence[] => {
+    const past = scan.past.get(project.slug) ?? 0
+    return past
+      ? [
+          {
+            level: 'WARN',
+            message: `Outline Project '${project.slug}' is planned while ${past} record(s) under it are past triage: it is a full Project now, so move its lifecycle to active.`,
+            subject: project.subject
+          }
+        ]
+      : []
+  })
+  return findings.length
+    ? findings
+    : [
+        {
+          level: 'PASS',
+          message: `${outlines.length} outline Project(s) hold no record past triage: ${outlines.map((project) => project.slug).join(', ')}.`
+        }
+      ]
+}
+
+/** The `lifecycle: planned` line of a Project note's front matter turned to `active`, or undefined where it has none. */
+export const activated = (text: string): string | undefined => {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
+  const front = match?.[1]
+  if (front === undefined || !/^lifecycle:[ \t]*['"]?planned['"]?[ \t]*$/m.test(front)) return undefined
+  return text.replace(front, front.replace(/^lifecycle:[ \t]*['"]?planned['"]?[ \t]*$/m, 'lifecycle: active'))
 }
