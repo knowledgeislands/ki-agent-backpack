@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T22:24:41Z
+ki-revised: 2026-12-02T05:48:34Z
 ki-status: in force
 ---
 
@@ -35,7 +35,7 @@ The shaping of a design, technical or visual, from its brief to the choices it s
 - The brief, the options and the review every design goes through.
 - Each kind of design's levels, and who holds them.
 - What a design's review adds to the general one.
-- Where a design is written down, and its life cycle.
+- Where a design is written down, where it lives and what is kept, and its life cycle.
 
 [Back to contents](#contents)
 
@@ -58,6 +58,8 @@ The shaping of a design, technical or visual, from its brief to the choices it s
 | **Level** | One grain at which a kind of design is drawn, agreed before the finer one, as information architecture comes before a wireframe. **Standard:** this one, [4.3](#43-each-kinds-levels) |
 | **Finding** | One reviewer's point on one anchored part of a design, in the shape the review standard sets. **Standard:** [review standard](../../ki-authoring/references/standard-review.md#44-a-findings-shape) |
 | **Anchor** | What a finding names exactly: the review standard's general anchors, and for a design a board code with its region, a component, a C4 element, or an API resource or operation. **Standard:** [review standard](../../ki-authoring/references/standard-review.md#43-anchors), and this one, [4.2](#42-how-a-design-is-shaped) |
+| **Benefiting repository** | The repository a piece of design work is made for, which owns it, its previews and its catalogue entry. **Standard:** this one, [4.4](#44-where-a-design-is-written-down) |
+| **Design folder** | A folder that holds design work, with its readable page and its `_index.json` sidecar beside it. **Standard:** this one, [4.4](#44-where-a-design-is-written-down) |
 | **Design document** | The design that stands, in `ki-authoring`'s design format, changed only through change documents. **Standard:** [design format](../../ki-authoring/references/standard-formats-design.md) |
 
 [Back to contents](#contents)
@@ -112,8 +114,22 @@ Design shapes; Authoring writes down. A design is written down as a design docum
 
 This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agreed`, `current`, `shelved` or `replaced` only through a change document, whose review is the design's review, as [4.2](#42-how-a-design-is-shaped) sets out. A living design, which every build adds to, takes a build's additions only in its Built section; anything else changes through a change document.
 
-**Proposed and shelved designs are kept.** A project's design book, its design documents under `docs/design/` with their boards, keeps its current design and also any proposed or shelved designs, each clearly marked with its state. Only a change document makes a proposed design current, or drops it to Git history, and Git still keeps every version. An option not chosen but still promising is not retired with the working material: it goes into the design book as proposed.
+**Every design has a durable, browsable home.** The benefiting repository owns the design, its portable previews and its catalogue entry in its design folder. Work packages and maker-local delivery folders are review and routing locations; they link to that entry and are never the only home. Editable sources stay in the repository where suitable for Git, or in its declared, approved source store with a durable reference and an allowed preview. Do not create a source-store binding by inference.
 
-A Project's shape, before any work exists, is `ki-work design`'s. Rubric **DESIGN-5** reviews it.
+**Keep what was considered.** Current, proposed, alternative, superseded, discounted and obsolete work remains listed and available. Replacing or setting aside a design changes its standing and records its decision and relationships; it does not authorise deletion or removal to Git history alone. Keep distinct variants under stable ids. Git retains earlier edits of each variant. Any later request to prune is an explicit owner decision, not part of a maker's tidy-up.
+
+**A page and a sidecar in every design folder.** Every design folder has a readable page for the narrative, what stands, the decisions and what was considered, and a metadata sidecar beside it, `_index.json`, for the technical details, as an extension of the page's front matter. In a project repository the page is `docs/design/_index.md`, with `docs/design/_index.json` beside it. In a Knowledge Base the page follows the base's folder-note convention, `<Folder>.md`, with `_index.json` beside it. A nested design folder has its own page and `_index.json`.
+
+> **Pending DESIGN-KB-HOME:** where a Knowledge Base keeps its design folder is not yet settled. A line follows here once it is decided; until then the rubric checks only `docs/design/`.
+
+**One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index through a `design-catalogue` wrapper, preserving its export, with includes for existing indexes and overlays for catalogue metadata on their entries. Paths are relative to the containing sidecar; ids are stable and unique within the repository, and cross-repository relations use `<owner>/<repo>:<id>`. Each entry names its kind, standing, stage, applicable Alpha/Beta maturity, maker, revision date, benefiting repositories, sources, previews, decisions and privacy. Image dimensions apply to visual files. Privacy defaults to `repo`, including legacy entries; only explicit `estate` entries appear in the Estate catalogue. An index never widens the source's disclosure permissions or authorises publication.
+
+**The rubric checks consistency, never checksums.** Every design file in the folder is listed and every listed path exists; ids are unique; every entry has kind, standing, maker and benefiting repositories; every standing value comes from the agreed list, `current`, `alternative`, `superseded`, `discounted` or `obsolete`; every design the page names has an entry and every current entry is named on the page; every cross-repository reference resolves. Conform renames a legacy `docs/design/index.json`, or a nested `catalogue.json` that is a design folder's index, to `_index.json` and gives that folder its page.
+
+**Delivery includes placement.** A maker's hand-back names the owning repository, catalogue entry id, previews, editable source or approved store reference, decision and any retained alternative. If placement is guarded or awaiting its owner, report it as pending durable placement with its present location and receiving seat. A local delivery is not a completed migration. The receiving repository owner places its assets; sharing a design uses references to its owning entry rather than new masters. The work package keeps the routing and decision links.
+
+The catalogue shows what stands first, with an accessible “Show what was considered” control for the rest and stable addresses for every entry. Superseded work retains its previews, a link to the replacement and the reason. Maturity and placement do not imply adoption.
+
+A Project's shape, before any work exists, is `ki-work design`'s. Rubric **DESIGN-5** reviews how a design is written down, **DESIGN-6** its home and what it keeps, and **DESIGN-7** to **DESIGN-11** each design folder's page and sidecar.
 
 [Back to contents](#contents)

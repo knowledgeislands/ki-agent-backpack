@@ -19,7 +19,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 The Design guild covers all design, technical as well as visual, with two architects among its makers: the information architect for a piece's structure, naming, navigation and models, and the technical architect for its components, data, interfaces and technology choices. This skill says how a design is shaped, from a brief through options and review, each kind's levels, and which member or neighbouring skill takes each kind. [The design standard](references/standard-design.md) holds the rules.
 
-Design shapes; Authoring writes down. A design is written down as a design document, in `ki-authoring`'s [design format](../ki-authoring/references/standard-formats-design.md), under `docs/design/`, which selects this skill among a repository's documentation roots; this skill owns its life cycle, from `draft` through change documents. The choices, contracts and architecture it settles still go to Authoring's other skills, linked from it: a decision record for a choice whose reason must be kept, a specification for a contract, and diagrams for an architecture.
+Design shapes; Authoring writes down. A design is written down as a design document, in `ki-authoring`'s [design format](../ki-authoring/references/standard-formats-design.md), under `docs/design/`, which selects this skill among a repository's documentation roots; this skill owns its life cycle, from `draft` through change documents, and where it lives: every design has a durable, browsable home in the repository it benefits, never only a work package or a maker's delivery folder, and what was considered, chosen or not, stays listed by its standing rather than deleted. Every design folder has a readable page, `docs/design/_index.md` in a project repository, and an `_index.json` sidecar beside it for the technical details; where a Knowledge Base keeps its design folder is still pending (DESIGN-KB-HOME). The choices, contracts and architecture it settles still go to Authoring's other skills, linked from it: a decision record for a choice whose reason must be kept, a specification for a contract, and diagrams for an architecture.
 
 ## Members
 
@@ -40,11 +40,11 @@ For `help`, `-h`, `?` or no recognised mode, explain the guild, how a design is 
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-design --repo <repo>`; the host checks the rubric publication. Then review the repository's design work against [the standard](references/standard-design.md): whether each design started from a brief, weighed options, was reviewed as its review step sets out, was drawn at its kind's levels, and is written as a design document under `docs/design/`, linking its records in Authoring's forms.
+Run `ki repo audit --skill ki-design --repo <repo>`; the host checks the rubric publication and each design folder's page and sidecar: that every design file is listed and every listed path exists, ids are unique, entries carry their required fields and an agreed standing, the page and sidecar name the same designs, and references resolve. Then review the repository's design work against [the standard](references/standard-design.md): whether each design started from a brief, weighed options, was reviewed as its review step sets out, was drawn at its kind's levels, is written as a design document under `docs/design/`, linking its records in Authoring's forms, and has its durable home and catalogue entry in the repository it benefits, with what was considered kept.
 
 ### Mode CONFORM
 
-Run AUDIT, then `ki repo conform --skill ki-design --repo <repo> --dry-run`. The host may regenerate the rubric publication; nothing else is changed automatically, because a design's shape is decided, not repaired.
+Run AUDIT, then `ki repo conform --skill ki-design --repo <repo> --dry-run`. The host may regenerate the rubric publication, and conform repairs each design folder's structure: it renames a legacy `docs/design/index.json`, or a nested `catalogue.json` that is a design folder's index, to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and gives each design folder its page. Nothing else is changed automatically, because a design's shape and its catalogue entries are decided, not repaired.
 
 ### Mode EDUCATE
 

@@ -1,0 +1,320 @@
+import { posix } from 'node:path'
+import { AUTOMATIC_REMEDIATION, type AuditOutcome, type RubricItem } from '../../shared/rubric.ts'
+import { type CatalogueEvidence, DESIGN_ROOT, isDesignFile, PAGE, SIDECAR, STANDINGS } from '../contexts/catalogue.ts'
+import type { DesignContext } from '../contexts/design.ts'
+
+const SOURCE = 'standard-design.md#44-where-a-design-is-written-down'
+const REQUIRED = ['kind', 'standing', 'maker', 'benefits'] as const
+const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
+const QUALIFIED = /^([\w.-]+\/[\w.-]+):(\S+)$/
+const SHOWN = 5
+
+const notApplicable: AuditOutcome = {
+  status: 'NOT_APPLICABLE',
+  message: `no \`${DESIGN_ROOT}/\` folder; a Knowledge Base's design home is pending (DESIGN-KB-HOME)`
+}
+
+/** A short list for a message: the first few, then how many more. */
+const sample = (values: readonly string[]): string =>
+  values.length > SHOWN ? `${values.slice(0, SHOWN).join(', ')} and ${values.length - SHOWN} more` : values.join(', ')
+
+const passOr = (outcomes: AuditOutcome[], message: string): AuditOutcome[] =>
+  outcomes.length ? outcomes : [{ status: 'PASS', message }]
+
+const folderStructure = ({ catalogue }: DesignContext): AuditOutcome[] => {
+  if (!catalogue.exists) return [notApplicable]
+  const outcomes: AuditOutcome[] = []
+  for (const folder of catalogue.folders) {
+    const subject = `${folder.path}/`
+    if (folder.conflict)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject,
+        message: `keeps \`${posix.basename(folder.conflict)}\` beside its \`${SIDECAR}\`; merge it into the sidecar by hand`
+      })
+    else if (folder.legacy)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject,
+        message: `its index is \`${posix.basename(folder.legacy)}\`, the earlier name; conform renames it to \`${SIDECAR}\``
+      })
+    else if (!folder.index)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject,
+        message: `has no \`${SIDECAR}\` sidecar; conform adds an empty one`
+      })
+    if (!folder.page) outcomes.push({ status: 'VIOLATION', subject, message: `has no page; conform adds \`${PAGE}\`` })
+  }
+  return passOr(outcomes, `every design folder has its page and \`${SIDECAR}\``)
+}
+
+const listing = ({ catalogue }: DesignContext): AuditOutcome[] => {
+  if (!catalogue.exists) return [notApplicable]
+  const outcomes: AuditOutcome[] = []
+  for (const index of catalogue.indexes)
+    if (index.problem) outcomes.push({ status: 'VIOLATION', subject: index.path, message: index.problem })
+  for (const folder of catalogue.folders) {
+    const unlisted = folder.files.filter((file) => !catalogue.listed.has(file))
+    if (unlisted.length)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: `${folder.path}/`,
+        message: `${unlisted.length} design file(s) are not listed: ${sample(unlisted.map((file) => posix.relative(folder.path, file)))}`
+      })
+  }
+  for (const { path, index } of catalogue.missing)
+    outcomes.push({ status: 'VIOLATION', subject: index, message: `lists \`${path}\`, which does not exist` })
+  return passOr(outcomes, 'every design file is listed and every listed path exists')
+}
+
+const entryFields = ({ catalogue }: DesignContext): AuditOutcome[] => {
+  if (!catalogue.exists) return [notApplicable]
+  const outcomes: AuditOutcome[] = []
+  const owners = new Map<string, string[]>()
+  for (const entry of catalogue.entries)
+    if (entry.id) owners.set(entry.id, [...(owners.get(entry.id) ?? []), entry.index])
+  for (const [id, indexes] of owners)
+    if (indexes.length > 1)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: id,
+        message: `id is used ${indexes.length} times: ${sample(indexes)}`
+      })
+
+  const byIndex = new Map<string, { unnamed: number; short: string[]; standing: string[] }>()
+  const record = (index: string) => {
+    const found = byIndex.get(index) ?? { unnamed: 0, short: [], standing: [] }
+    byIndex.set(index, found)
+    return found
+  }
+  for (const entry of catalogue.entries) {
+    if (!entry.id) record(entry.index).unnamed += 1
+    if (typeof entry.effective.moved_to === 'string') continue
+    const absent = REQUIRED.filter((field) =>
+      field === 'benefits' ? !Array.isArray(entry.effective.benefits) : !entry.effective[field]
+    )
+    if (absent.length) record(entry.index).short.push(`${entry.id ?? '(no id)'} (${absent.join(', ')})`)
+    const standing = entry.effective.standing
+    if (standing !== undefined && !(STANDINGS as readonly unknown[]).includes(standing))
+      record(entry.index).standing.push(`${entry.id ?? '(no id)'} (${String(standing)})`)
+  }
+  for (const [index, found] of byIndex) {
+    if (found.unnamed)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: index,
+        message: `${found.unnamed} entry(ies) have neither id nor file`
+      })
+    if (found.short.length)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: index,
+        message: `${found.short.length} entry(ies) lack required fields: ${sample(found.short)}`
+      })
+    if (found.standing.length)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: index,
+        message: `${found.standing.length} standing value(s) are not ${STANDINGS.join(', ')}: ${sample(found.standing)}`
+      })
+  }
+  return passOr(outcomes, 'every entry has a unique id, its required fields and an agreed standing')
+}
+
+/** The relative link targets a page draws or links, without anchors or queries. */
+const linkTargets = (text: string): string[] =>
+  [...text.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|\bsrc="([^"]+)"/g)]
+    .map((match) => (match[1] ?? match[2] ?? '').replace(/[#?].*$/, ''))
+    .filter((target) => target && !target.includes('://') && !target.startsWith('/') && !target.startsWith('mailto:'))
+
+const pageAgreement = ({ catalogue }: DesignContext): AuditOutcome[] => {
+  if (!catalogue.exists) return [notApplicable]
+  const outcomes: AuditOutcome[] = []
+  for (const folder of catalogue.folders) {
+    if (!folder.page) continue
+    const text = catalogue.pages.get(folder.page) ?? ''
+    const unnamed = catalogue.entries
+      .filter((entry) => entry.folder === folder.path && entry.effective.standing === 'current' && entry.id)
+      .filter(
+        (entry) =>
+          !text.includes(entry.id as string) && !entry.paths.some((path) => text.includes(posix.basename(path)))
+      )
+      .map((entry) => entry.id as string)
+    if (unnamed.length)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: folder.page,
+        message: `${unnamed.length} current design(s) are not named on the page: ${sample(unnamed)}`
+      })
+    const unlisted = linkTargets(text)
+      .map((target) => posix.normalize(posix.join(posix.dirname(folder.page as string), target)))
+      .filter((path) => isDesignFile(path) && !catalogue.listed.has(path))
+    if (unlisted.length)
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: folder.page,
+        message: `names design file(s) with no entry: ${sample([...new Set(unlisted)])}`
+      })
+  }
+  return passOr(outcomes, 'each page and its sidecar name the same designs')
+}
+
+const ownRepositories = (catalogue: CatalogueEvidence): Set<string> =>
+  new Set(catalogue.indexes.flatMap((index) => (index.repo ? [index.repo] : [])))
+
+const references = ({ catalogue }: DesignContext): AuditOutcome[] => {
+  if (!catalogue.exists) return [notApplicable]
+  const outcomes: AuditOutcome[] = []
+  const ids = new Set(catalogue.entries.flatMap((entry) => (entry.id ? [entry.id] : [])))
+  const own = ownRepositories(catalogue)
+  for (const overlay of catalogue.overlays)
+    if (!ids.has(overlay.id))
+      outcomes.push({
+        status: 'VIOLATION',
+        subject: overlay.index,
+        message: `overlays \`${overlay.id}\`, which no entry has`
+      })
+  for (const entry of catalogue.entries) {
+    const subject = `${entry.index}#${entry.id ?? '(no id)'}`
+    const relations = entry.effective.relations
+    const targets = (
+      relations && typeof relations === 'object' && !Array.isArray(relations) ? Object.values(relations) : []
+    )
+      .flatMap((value) => (Array.isArray(value) ? value : [value]))
+      .filter((value): value is string => typeof value === 'string')
+    for (const target of targets) {
+      const qualified = QUALIFIED.exec(target)
+      if (target.includes(':') && !qualified)
+        outcomes.push({
+          status: 'VIOLATION',
+          subject,
+          message: `relation \`${target}\` is not \`<owner>/<repo>:<id>\``
+        })
+      else if (!qualified && !ids.has(target))
+        outcomes.push({
+          status: 'VIOLATION',
+          subject,
+          message: `relation \`${target}\` names no entry in this repository`
+        })
+      else if (qualified?.[1] && own.has(qualified[1]) && !ids.has(qualified[2] as string))
+        outcomes.push({
+          status: 'VIOLATION',
+          subject,
+          message: `relation \`${target}\` names no entry in this repository`
+        })
+    }
+    const benefits = entry.effective.benefits
+    if (Array.isArray(benefits))
+      for (const benefit of benefits)
+        if (typeof benefit !== 'string' || !REPOSITORY.test(benefit))
+          outcomes.push({
+            status: 'VIOLATION',
+            subject,
+            message: `benefit \`${String(benefit)}\` is not \`<owner>/<repo>\``
+          })
+  }
+  return passOr(outcomes, 'every overlay and relation resolves, and every cross-repository reference is well formed')
+}
+
+const DESIGN_7: RubricItem<DesignContext> = {
+  code: 'DESIGN-7',
+  title: 'each design folder has its page and its `_index.json` sidecar',
+  description:
+    "`docs/design/` and each design folder below it, one holding a sidecar or a `design-catalogue` `catalogue.json`, have a readable page, `_index.md` (an earlier `README.md` is still read), and a metadata sidecar beside it, `_index.json`; a legacy `docs/design/index.json` or nested `catalogue.json` is the sidecar under its earlier name. CONFORM renames each to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and adds each missing page; an earlier index beside an existing sidecar is merged by hand. A Knowledge Base's design home is pending (DESIGN-KB-HOME), so only `docs/design/` is read.",
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: AUTOMATIC_REMEDIATION,
+    audit: { phase: 'INSPECT', run: folderStructure },
+    conform: { phase: 'PRIMARY', run: (context) => context.conformCatalogue() }
+  }
+}
+
+const DESIGN_8: RubricItem<DesignContext> = {
+  code: 'DESIGN-8',
+  title: 'every design file is listed and every listed path exists',
+  description:
+    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; and every path an index lists exists in the repository. Prose locations and store pointers are not read as paths; no checksum is compared.",
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Add an entry, or a path on an existing entry, for each unlisted design file, and correct or remove each listed path that does not exist; a file set aside keeps its entry with its standing rather than being deleted.'
+    },
+    audit: { phase: 'INSPECT', run: listing }
+  }
+}
+
+const DESIGN_9: RubricItem<DesignContext> = {
+  code: 'DESIGN-9',
+  title: 'ids are unique and each entry carries its required fields',
+  description: `Every entry, after its include defaults and overlay, has an id unique in the repository (its \`id\`, or its \`file\` without \`.html\`), a kind, a standing, a maker and its benefiting repositories as a \`benefits\` list; each standing is one of ${STANDINGS.map((standing) => `\`${standing}\``).join(', ')}. An entry carrying \`moved_to\` is a stub and needs no other field.`,
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Give each entry a unique id, and add its kind, standing, maker and benefits, in the entry or, for an included legacy export, in an overlay in the including sidecar; use only the agreed standing values.'
+    },
+    audit: { phase: 'INSPECT', run: entryFields }
+  }
+}
+
+const DESIGN_10: RubricItem<DesignContext> = {
+  code: 'DESIGN-10',
+  title: 'each page and its sidecar name the same designs',
+  description:
+    'Every current entry a design folder owns is named on its page, by its id or the name of one of its files, and every design file the page links or draws has an entry. The page tells the narrative: what stands, the decisions and what was considered.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Name each current design on its folder page, and add an entry for each design file the page links or draws, or remove the link.'
+    },
+    audit: { phase: 'INSPECT', run: pageAgreement }
+  },
+  judgment: {
+    scope: 'Each design folder page and its sidecar.',
+    prompt:
+      'Does each page tell what stands, the decisions and what was considered, and does every design it names in prose, not only by link, have an entry?',
+    outcomes: ['conforming', 'gap', 'exclusion'],
+    guidance: 'Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.'
+  }
+}
+
+const DESIGN_11: RubricItem<DesignContext> = {
+  code: 'DESIGN-11',
+  title: 'every catalogue reference resolves',
+  description:
+    'Every overlay names an entry; every relation is a bare id or `<owner>/<repo>:<id>`, and one in this repository names an entry here; every benefit is `<owner>/<repo>`. Whether a cross-repository reference names a design that exists in that repository is reviewed by judgment, since the audit reads only this repository.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Correct each overlay key and relation to an existing id, write cross-repository relations as `<owner>/<repo>:<id>` and benefits as `<owner>/<repo>`.'
+    },
+    audit: { phase: 'INSPECT', run: references }
+  },
+  judgment: {
+    scope: 'Each sidecar entry that names another repository.',
+    prompt: 'Does each cross-repository relation and benefit name a repository, and a design entry, that exists there?',
+    outcomes: ['conforming', 'gap', 'exclusion'],
+    guidance: 'Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.'
+  }
+}
+
+export const CATALOGUE_ITEMS: readonly RubricItem<DesignContext>[] = [
+  DESIGN_7,
+  DESIGN_8,
+  DESIGN_9,
+  DESIGN_10,
+  DESIGN_11
+]
