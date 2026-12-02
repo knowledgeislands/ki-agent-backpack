@@ -1,7 +1,7 @@
 /**
- * Read-only discovery of the Capital's registry: theme pages under `Streams/Themes/` and flat Project notes under
- * `Streams/Projects/` naming an optional `ki-theme:`, under the work model. For the tolerance window it still reads
- * `Streams/Initiatives/`, folder notes and a Project's `initiative:`, flagging each in `legacy`.
+ * Read-only discovery of the Capital's registry: theme pages in `docs/roadmap/themes/` and flat Project notes in
+ * `docs/roadmap/projects/` naming an optional `ki-theme:`, under the work model, each folder's `_index.md` page never
+ * read as a note. A Project note's `ki-initiative:` is still read as its theme, flagged in `legacy`.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -13,12 +13,10 @@ export type ProjectRegistry = {
   readonly root: string
   /** Each Project slug and the theme, or legacy Initiative, it names. */
   readonly projects: ReadonlyMap<string, string | undefined>
-  /** Theme slugs from `Streams/Themes/` and from Project notes' `theme:`. */
+  /** Theme slugs from `docs/roadmap/themes/` and from Project notes' `ki-theme:`. */
   readonly themes: ReadonlySet<string>
-  /** Legacy Initiative slugs from `Streams/Initiatives/` and from Project notes' `initiative:`. */
+  /** Initiative slugs from Project notes' `ki-initiative:`, read as their themes. */
   readonly initiatives: ReadonlySet<string>
-  /** Set when Initiative slugs still come from the retired `Streams/Projects/Initiatives.md` index. */
-  readonly legacyInitiativesIndex: boolean
   /** The thread-model shapes the registry still holds, each a short phrase for a tolerance-window warning. */
   readonly legacy: readonly string[]
   /**
@@ -30,10 +28,9 @@ export type ProjectRegistry = {
 export type RegistryLookup = { readonly registry: ProjectRegistry } | { readonly unavailable: string }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const PROJECTS_DIRECTORY = join('Streams', 'Projects')
-const INITIATIVES_DIRECTORY = join('Streams', 'Initiatives')
-const THEMES_DIRECTORY = join('Streams', 'Themes')
-const INDEX_NOTES = new Set(['Projects.md', 'Initiatives.md', 'Themes.md'])
+const PROJECTS_DIRECTORY = join('docs', 'roadmap', 'projects')
+const THEMES_DIRECTORY = join('docs', 'roadmap', 'themes')
+const FOLDER_PAGE = '_index.md'
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 const table = (value: unknown): Record<string, unknown> | undefined =>
@@ -135,60 +132,41 @@ const frontmatter = (text: string): Record<string, unknown> | 'old' | undefined 
 
 const isDirectory = (path: string): boolean => existsSync(path) && lstatSync(path).isDirectory()
 
-/**
- * Registry notes inside a registry folder, by name and text: each regular Markdown note directly inside it, and the
- * folder note `<slug>/<slug>.md` of a registry note that holds a `ki-work design` design folder.
- */
-const notes = (directory: string | undefined, onFolderNote?: () => void): [string, string][] =>
+/** Registry notes inside a registry folder, by name and text: each regular Markdown note directly inside it, bar its page. */
+const notes = (directory: string | undefined): [string, string][] =>
   directory === undefined
     ? []
-    : readdirSync(directory, { withFileTypes: true }).flatMap((entry): [string, string][] => {
-        if (entry.isFile() && entry.name.endsWith('.md'))
-          return [[entry.name, readFileSync(join(directory, entry.name), 'utf8')]]
-        const folderNote = join(directory, entry.name, `${entry.name}.md`)
-        if (entry.isDirectory() && existsSync(folderNote) && lstatSync(folderNote).isFile()) {
-          onFolderNote?.()
-          return [[`${entry.name}.md`, readFileSync(folderNote, 'utf8')]]
-        }
-        return []
-      })
+    : readdirSync(directory, { withFileTypes: true }).flatMap((entry): [string, string][] =>
+        entry.isFile() && entry.name.endsWith('.md') && entry.name !== FOLDER_PAGE
+          ? [[entry.name, readFileSync(join(directory, entry.name), 'utf8')]]
+          : []
+      )
 
 /** Reads one Capital's registry folders, or reports why they are absent. */
 const readRegistry = (root: string): RegistryLookup => {
   const projectsDirectory = join(root, PROJECTS_DIRECTORY)
-  const initiativesDirectory = join(root, INITIATIVES_DIRECTORY)
   const themesDirectory = join(root, THEMES_DIRECTORY)
   const hasProjects = isDirectory(projectsDirectory)
-  const hasInitiatives = isDirectory(initiativesDirectory)
   const hasThemes = isDirectory(themesDirectory)
-  if (!hasProjects && !hasInitiatives && !hasThemes)
-    return {
-      unavailable: `the capital has no ${THEMES_DIRECTORY}/, ${PROJECTS_DIRECTORY}/ or ${INITIATIVES_DIRECTORY}/ registry`
-    }
+  if (!hasProjects && !hasThemes)
+    return { unavailable: `the capital has no ${THEMES_DIRECTORY}/ or ${PROJECTS_DIRECTORY}/ registry` }
   const projects = new Map<string, string | undefined>()
   const themes = new Set<string>()
   const initiatives = new Set<string>()
   const legacy = new Set<string>()
   const unread = new Set<string>()
-  let legacyInitiativesIndex = false
-  const folderNote = () => legacy.add('a Project folder note; Project notes are flat, `Streams/Projects/<slug>.md`')
-  for (const [name, text] of notes(hasProjects ? projectsDirectory : undefined, folderNote)) {
+  for (const [name, text] of notes(hasProjects ? projectsDirectory : undefined)) {
     const read = frontmatter(text)
-    if (read === 'old' && !INDEX_NOTES.has(name)) unread.add(name.slice(0, -3))
-    const values = read === 'old' ? undefined : read
-    if (name === 'Initiatives.md') {
-      // Retired index: still read, with a warning.
-      legacyInitiativesIndex = true
-      const declared = Array.isArray(values?.['ki-initiatives']) ? values['ki-initiatives'] : []
-      for (const slug of declared) if (typeof slug === 'string' && SLUG_RE.test(slug)) initiatives.add(slug)
-      for (const match of text.matchAll(/^Slug `([a-z0-9]+(?:-[a-z0-9]+)*)`\./gm)) initiatives.add(match[1])
+    if (read === 'old') {
+      unread.add(name.slice(0, -3))
       continue
     }
-    if (INDEX_NOTES.has(name) || values?.['ki-note-type'] !== 'streams/project') continue
-    const slug = values['ki-slug']
+    // The folder makes a note a Project; no note type is required.
+    if (!read) continue
+    const slug = read['ki-slug']
     if (typeof slug !== 'string' || !SLUG_RE.test(slug)) continue
-    const theme = typeof values['ki-theme'] === 'string' ? values['ki-theme'] : undefined
-    const initiative = typeof values['ki-initiative'] === 'string' ? values['ki-initiative'] : undefined
+    const theme = typeof read['ki-theme'] === 'string' ? read['ki-theme'] : undefined
+    const initiative = typeof read['ki-initiative'] === 'string' ? read['ki-initiative'] : undefined
     projects.set(slug, theme ?? initiative)
     if (theme) themes.add(theme)
     if (initiative) {
@@ -198,7 +176,6 @@ const readRegistry = (root: string): RegistryLookup => {
   }
   for (const [name, text] of notes(hasThemes ? themesDirectory : undefined)) {
     const read = frontmatter(text)
-    if (INDEX_NOTES.has(name)) continue
     if (read === 'old') {
       unread.add(name.slice(0, -3))
       continue
@@ -206,15 +183,7 @@ const readRegistry = (root: string): RegistryLookup => {
     const slug = read?.['ki-slug']
     themes.add(typeof slug === 'string' && SLUG_RE.test(slug) ? slug : name.slice(0, -3))
   }
-  if (hasInitiatives)
-    legacy.add('`Streams/Initiatives/`; each Initiative becomes a theme page, `Streams/Themes/<theme>.md`')
-  for (const [name, text] of notes(hasInitiatives ? initiativesDirectory : undefined)) {
-    const values = frontmatter(text)
-    if (INDEX_NOTES.has(name) || values === 'old' || values?.['ki-note-type'] !== 'streams/initiative') continue
-    const slug = values['ki-slug']
-    if (typeof slug === 'string' && SLUG_RE.test(slug)) initiatives.add(slug)
-  }
-  return { registry: { root, projects, themes, initiatives, legacyInitiativesIndex, legacy: [...legacy], unread } }
+  return { registry: { root, projects, themes, initiatives, legacy: [...legacy], unread } }
 }
 
 /** Resolves the repository's own Capital registry; any unavailable step is reported once by the caller, never as a failure. */

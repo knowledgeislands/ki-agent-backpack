@@ -5,9 +5,8 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
-import { inspectAreaDefinitions } from './area-definitions.ts'
 import { createRoadmapDraft } from './roadmap-drafts.ts'
-import { type Finding, inspectRoadmap, isKb } from './roadmap-evidence.ts'
+import { type Finding, inspectRoadmap } from './roadmap-evidence.ts'
 
 export type RoadmapAuditContext = {
   readonly findings: readonly Finding[]
@@ -61,9 +60,8 @@ export const createRoadmapSession = ({
   repository,
   publication
 }: RubricContextOptions): RubricSession<RoadmapRubricContext> => {
-  const findings = [...inspectRoadmap(repository), ...inspectAreaDefinitions(repository)]
-  // A Knowledge Base's ledger lives in Streams/Roadmap/, which the docs/roadmap drafts must not write.
-  const draft = mode === 'conform' && !isKb(repository) ? createRoadmapDraft(repository, findings) : undefined
+  const findings = inspectRoadmap(repository)
+  const draft = mode === 'conform' ? createRoadmapDraft(repository, findings) : undefined
   const audit = { findings }
   const context: RoadmapRubricContext = {
     rubric: { publication },

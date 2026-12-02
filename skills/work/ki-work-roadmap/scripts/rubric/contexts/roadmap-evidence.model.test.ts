@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -64,13 +64,14 @@ const BASE = 'a'.repeat(40)
 
 const createRepository = (frontmatter: string, body: string, config = 'components = ["checker"]\n'): string => {
   const repository = temporary('ki-work-roadmap-model-')
-  mkdirSync(join(repository, 'docs', 'roadmap'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')
   writeFileSync(
     join(repository, '.ki.toml'),
     `[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\n${config}`
   )
   writeFileSync(
-    join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md'),
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md'),
     `---\nki-id: TEST-001\ntitle: Deliver the slice\n${/^ki-size:/m.test(frontmatter) ? '' : 'ki-size: m\n'}${/^ki-assignee:/m.test(frontmatter) ? '' : 'ki-assignee: owner\n'}${frontmatter}\nki-blocks: []\nki-blocked-by: []\nki-created-at: 2026-10-07T12:00:00Z\nki-updated-at: 2026-10-07T12:00:00Z\n---\n\n## Goal\n\nDeliver the slice.\n\n## Context\n\nThe slice is needed.\n\n## Boundary\n\nOnly the slice.\n\n${body}## Discussion\n\nNone.\n`
   )
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(1))
@@ -130,7 +131,7 @@ test('priority and size take their vocabularies; a missing size warns and a miss
     ])
   )
   const sizeless = sized('ki-priority: low')
-  const item = join(sizeless, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+  const item = join(sizeless, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
   writeFileSync(item, readFileSync(item, 'utf8').replace('ki-size: m\n', ''))
   expect(failures(sizeless)).toEqual([])
   expect(warnings(sizeless)).toEqual(['migration window: a record should declare ki-size: s, m, l or xl'])
@@ -158,7 +159,7 @@ test('an assignee takes a holder value; an open record without one warns and a c
   )
   const unassigned = (frontmatter: string) => {
     const repository = createRepository(frontmatter, '')
-    const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+    const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
     writeFileSync(item, readFileSync(item, 'utf8').replace('ki-assignee: owner\n', ''))
     return repository
   }
@@ -213,7 +214,7 @@ test('an open record without a project warns, and fails once project_required is
 test('an unassigned upcoming draft is left out of the warnings and still fails a breach; an assigned one is warned', () => {
   const upcoming = (fields: string) => {
     const repository = createRepository(`ki-size: xl\n${fields}\nki-status: draft\nki-baseline-ref: null`, '')
-    const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+    const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
     writeFileSync(item, readFileSync(item, 'utf8').replace('ki-assignee: owner\n', ''))
     return repository
   }
@@ -244,7 +245,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   const started = (assignee: string) =>
     `ki-kind: deliver\nki-horizon: now\nki-status: in-progress\nki-baseline-ref: ${BASE}\nki-assignee: ${assignee}`
   const repository = createRepository(started('run/first'), EXECUTION)
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
   const lockFailure = expect.objectContaining({
     area: 'ITEM-2',
     msg: "an in-progress record's assignee is fixed: it started with 'run/first', not 'run/second'"
@@ -270,7 +271,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   git(ready, 'init', '-q')
   git(ready, 'add', '.')
   git(ready, 'commit', '-q', '-m', 'ready')
-  const readyItem = join(ready, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+  const readyItem = join(ready, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
   writeFileSync(
     readyItem,
     readFileSync(readyItem, 'utf8')
@@ -284,7 +285,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
 test('a closed record needs no size and a ready record must not be xl', () => {
   const unsized = (frontmatter: string) => {
     const repository = createRepository(frontmatter, '')
-    const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+    const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
     writeFileSync(item, readFileSync(item, 'utf8').replace('ki-size: m\n', ''))
     return repository
   }
@@ -599,28 +600,35 @@ test('a residual ideas list beside the ledger is not a record, and warns as reti
   ])
 })
 
+const PROJECTS = join('docs', 'roadmap', 'projects')
+const THEMES = join('docs', 'roadmap', 'themes')
+
+/** Copies a Capital's registry folders into another checkout, beside its own roadmap. */
+const copyRegistry = (from: string, to: string): void => {
+  for (const folder of [PROJECTS, THEMES])
+    if (existsSync(join(from, folder))) cpSync(join(from, folder), join(to, folder), { recursive: true })
+}
+
 const createCapital = (): string => {
   const capital = temporary('ki-capital-')
   writeFileSync(
     join(capital, '.ki.toml'),
     '[skills.ki-repo]\nrepository = "https://example.test/capital"\ncapital = "https://example.test/capital"\nrepo_code = "CAP"\n'
   )
-  mkdirSync(join(capital, 'Streams', 'Projects'), { recursive: true })
-  mkdirSync(join(capital, 'Streams', 'Initiatives'), { recursive: true })
-  writeFileSync(
-    join(capital, 'Streams', 'Initiatives', 'Initiatives.md'),
-    '---\nki-note-type: streams/initiatives\n---\n\n# Initiatives\n\n- [[platform-foundations]]\n- [[techne]]\n'
-  )
+  mkdirSync(join(capital, PROJECTS), { recursive: true })
+  mkdirSync(join(capital, THEMES), { recursive: true })
+  writeFileSync(join(capital, THEMES, '_index.md'), '# Themes\n')
   for (const [slug, title] of [
     ['platform-foundations', 'Platform foundations'],
     ['techne', 'Techne']
   ])
     writeFileSync(
-      join(capital, 'Streams', 'Initiatives', `${slug}.md`),
-      `---\nki-note-type: streams/initiative\nki-slug: ${slug}\ntitle: ${title}\nki-direction: A long-lived direction.\nki-lifecycle: active\nki-lead: Kris Brown\n---\n\n# ${title}\n`
+      join(capital, THEMES, `${slug}.md`),
+      `---\nki-note-type: streams/theme\nki-slug: ${slug}\ntitle: ${title}\nki-direction: A long-lived direction.\n---\n\n# ${title}\n`
     )
+  writeFileSync(join(capital, PROJECTS, '_index.md'), '# Projects\n')
   writeFileSync(
-    join(capital, 'Streams', 'Projects', 'baseline-rollout.md'),
+    join(capital, PROJECTS, 'baseline-rollout.md'),
     '---\nki-note-type: streams/project\nki-slug: baseline-rollout\ntitle: Baseline rollout\nki-initiative: platform-foundations\nki-lifecycle: active\n---\n\n# Baseline rollout\n'
   )
   return capital
@@ -630,8 +638,8 @@ test('the project registry resolves through the capital and the local ki registr
   const capital = createCapital()
   const own = loadProjectRegistry(capital, {})
   expect('registry' in own && [...own.registry.projects]).toEqual([['baseline-rollout', 'platform-foundations']])
-  expect('registry' in own && [...own.registry.initiatives].sort()).toEqual(['platform-foundations', 'techne'])
-  expect('registry' in own && own.registry.legacyInitiativesIndex).toBe(false)
+  expect('registry' in own && [...own.registry.initiatives].sort()).toEqual(['platform-foundations'])
+  expect('registry' in own && [...own.registry.themes].sort()).toEqual(['platform-foundations', 'techne'])
 
   const island = temporary('ki-island-')
   writeFileSync(
@@ -652,30 +660,27 @@ test('the project registry resolves through the capital and the local ki registr
   })
 })
 
-test('a registry note holding a design folder is read as its folder note', () => {
+test('only flat notes in the registry folders are read, never a folder page, a subfolder or the old Streams/', () => {
   const capital = createCapital()
-  const folder = join(capital, 'Streams', 'Projects', 'agent-host')
-  mkdirSync(join(folder, 'design'), { recursive: true })
+  const folder = join(capital, PROJECTS, 'agent-host')
+  mkdirSync(folder, { recursive: true })
   writeFileSync(
     join(folder, 'agent-host.md'),
-    '---\nki-note-type: streams/project\nki-slug: agent-host\ntitle: Agent host\nki-initiative: techne\nki-lifecycle: active\n---\n\n# Agent host\n'
+    '---\nki-slug: agent-host\ntitle: Agent host\nki-theme: techne\nki-lifecycle: active\n---\n\n# Agent host\n'
   )
-  writeFileSync(join(folder, 'design', 'design.md'), '# Design\n')
+  mkdirSync(join(capital, 'Streams', 'Projects'), { recursive: true })
   writeFileSync(
-    join(folder, 'design', 'agent-host-brief.md'),
-    '---\nki-note-type: streams/project\nki-slug: stray\n---\n'
+    join(capital, 'Streams', 'Projects', 'stray.md'),
+    '---\nki-note-type: streams/project\nki-slug: stray\ntitle: Stray\nki-lifecycle: active\n---\n'
   )
   const lookup = loadProjectRegistry(capital, {})
-  expect('registry' in lookup && [...lookup.registry.projects].sort()).toEqual([
-    ['agent-host', 'techne'],
-    ['baseline-rollout', 'platform-foundations']
-  ])
+  expect('registry' in lookup && [...lookup.registry.projects]).toEqual([['baseline-rollout', 'platform-foundations']])
 })
 
 test('a registry note on old forms is not read, and a record naming it is neither resolved nor failed', () => {
   const capital = createCapital()
   writeFileSync(
-    join(capital, 'Streams', 'Projects', 'old-rollout.md'),
+    join(capital, PROJECTS, 'old-rollout.md'),
     '---\nnote_type: streams/project\nslug: old-rollout\ntitle: Old rollout\nlifecycle: active\n---\n\n# Old rollout\n'
   )
   const lookup = loadProjectRegistry(capital, {})
@@ -690,7 +695,7 @@ test('a registry note on old forms is not read, and a record naming it is neithe
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\nrepository = "https://example.test/own"\ncapital = "https://example.test/own"\n'
   )
-  cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
+  copyRegistry(capital, repository)
   expect(failures(repository)).toEqual([])
 })
 
@@ -699,10 +704,10 @@ test('a dependency on a record on old forms neither fails as missing nor as unre
     'ki-kind: deliver\nki-horizon: next\nki-status: draft\nki-baseline-ref: null\nki-project: example',
     EXECUTION
   )
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
   writeFileSync(item, readFileSync(item, 'utf8').replace('ki-blocked-by: []', 'ki-blocked-by: [TEST-002]'))
   writeFileSync(
-    join(repository, 'docs', 'roadmap', 'TEST-002-old-record.md'),
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-002-old-record.md'),
     '---\nid: TEST-002\ntitle: Old record\nstatus: draft\nblocks: []\n---\n\n## Goal\n\nOld.\n'
   )
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(2))
@@ -721,13 +726,13 @@ test('Project references must resolve while an unavailable registry remains unkn
       join(repository, '.ki.toml'),
       '[skills.ki-repo]\nrepo_code = "TEST"\nrepository = "https://example.test/own"\ncapital = "https://example.test/own"\n'
     )
-    if (registry) cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
+    if (registry) copyRegistry(capital, repository)
     return repository
   }
   const unavailable = member('ki-project: baseline-rollout', false)
   expect(failures(unavailable)).toEqual([])
   expect(warnings(unavailable)).toContain(
-    'project registry is unavailable: the capital has no Streams/Themes/, Streams/Projects/ or Streams/Initiatives/ registry'
+    'project registry is unavailable: the capital has no docs/roadmap/themes/ or docs/roadmap/projects/ registry'
   )
 
   expect(failures(member('ki-project: baseline-rollout'))).toEqual([])
@@ -873,7 +878,7 @@ test('qualified membership resolves in the named territory and warns when it can
       })
     )
     const local = member('ki-project: capital/baseline-rollout\nki-initiative: platform-foundations')
-    cpSync(join(capital, 'Streams'), join(local, 'Streams'), { recursive: true })
+    copyRegistry(capital, local)
     expect(failures(local)).toContainEqual(
       expect.objectContaining({
         msg: "ki-initiative 'platform-foundations' contradicts ki-project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
@@ -885,45 +890,18 @@ test('qualified membership resolves in the named territory and warns when it can
   }
 })
 
-test('the retired Initiatives index inside Projects still resolves slugs with a migration warning', () => {
-  const capital = createCapital()
-  rmSync(join(capital, 'Streams', 'Initiatives'), { recursive: true })
-  writeFileSync(
-    join(capital, 'Streams', 'Projects', 'Initiatives.md'),
-    '---\nki-note-type: streams/initiatives\n---\n\n# Initiatives\n\n## Platform foundations\n\nSlug `platform-foundations`. The shared base.\n\n## Techne\n\nSlug `techne`. Agent work.\n'
-  )
-  const legacy = loadProjectRegistry(capital, {})
-  expect('registry' in legacy && [...legacy.registry.initiatives].sort()).toEqual(['platform-foundations', 'techne'])
-  expect('registry' in legacy && legacy.registry.legacyInitiativesIndex).toBe(true)
-
-  const repository = createRepository(
-    'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null\nki-initiative: techne',
-    ''
-  )
-  writeFileSync(
-    join(repository, '.ki.toml'),
-    '[skills.ki-repo]\nrepo_code = "TEST"\nrepository = "https://example.test/own"\ncapital = "https://example.test/own"\n'
-  )
-  cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
-  expect(failures(repository)).toEqual([])
-  expect(warnings(repository)).toContain(
-    'legacy: Streams/Projects/Initiatives.md is retired; keep one theme page per theme in Streams/Themes/'
-  )
-  expect(warnings(repository)).not.toContain("initiative 'techne' is not in the project registry")
-})
-
 test('theme pages and flat Project notes naming a theme resolve, and the thread-model shapes warn', () => {
   const capital = temporary('ki-capital-')
   writeFileSync(
     join(capital, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\nrepository = "https://example.test/own"\ncapital = "https://example.test/own"\n'
   )
-  mkdirSync(join(capital, 'Streams', 'Themes'), { recursive: true })
-  mkdirSync(join(capital, 'Streams', 'Projects'), { recursive: true })
-  writeFileSync(join(capital, 'Streams', 'Themes', 'model.md'), '---\ntitle: Model\n---\n\n# Model\n')
-  writeFileSync(join(capital, 'Streams', 'Themes', 'foundations.md'), '# Foundations\n')
+  mkdirSync(join(capital, THEMES), { recursive: true })
+  mkdirSync(join(capital, PROJECTS), { recursive: true })
+  writeFileSync(join(capital, THEMES, 'model.md'), '---\ntitle: Model\n---\n\n# Model\n')
+  writeFileSync(join(capital, THEMES, 'foundations.md'), '# Foundations\n')
   writeFileSync(
-    join(capital, 'Streams', 'Projects', 'ways-of-working.md'),
+    join(capital, PROJECTS, 'ways-of-working.md'),
     '---\nki-note-type: streams/project\nki-slug: ways-of-working\ntitle: Ways of working\nki-theme: model\nki-lifecycle: active\n---\n\n# Ways of working\n'
   )
   const lookup = loadProjectRegistry(capital, {})
@@ -937,7 +915,7 @@ test('theme pages and flat Project notes naming a theme resolve, and the thread-
       ''
     )
     writeFileSync(join(repository, '.ki.toml'), readFileSync(join(capital, '.ki.toml'), 'utf8'))
-    cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
+    copyRegistry(capital, repository)
     return repository
   }
   expect(failures(member('ki-purpose: upkeep\nki-theme: foundations'))).toEqual([])
@@ -960,8 +938,7 @@ test('theme pages and flat Project notes naming a theme resolve, and the thread-
   const old = createCapital()
   const legacy = loadProjectRegistry(old, {})
   expect('registry' in legacy && legacy.registry.legacy).toEqual([
-    "a Project note's `ki-initiative:`; it names an optional `ki-theme:`",
-    '`Streams/Initiatives/`; each Initiative becomes a theme page, `Streams/Themes/<theme>.md`'
+    "a Project note's `ki-initiative:`; it names an optional `ki-theme:`"
   ])
 })
 
@@ -1066,7 +1043,7 @@ test('conform holds an unassigned in-progress record in the one package that nam
     return draft?.proposal().writes ?? []
   }
   const writes = holds(storeWith(['TEST-001']))
-  expect(writes.map((write) => write.path)).toEqual(['docs/roadmap/TEST-001-deliver-the-slice.md'])
+  expect(writes.map((write) => write.path)).toEqual(['docs/roadmap/items/TEST-001-deliver-the-slice.md'])
   expect(writes[0]?.content).toMatch(/^ki-assignee: work\/ki\.pilot$/m)
   expect(writes[0]?.content).not.toMatch(/^ki-assignee: null$/m)
   expect(holds(storeWith(['TEST-001'], ['ki.pilot', 'ki.other']))).toEqual([])

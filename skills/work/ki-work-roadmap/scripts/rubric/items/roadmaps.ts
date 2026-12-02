@@ -7,7 +7,7 @@ const ROAD_1: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-1',
   title: 'roadmap structure and root orientation',
   description:
-    'The canonical docs/roadmap structure contains only regular work-item files, the issue ledger and an optional README index, and root ROADMAP.md is a concise orientation rather than a duplicate queue. A residual `_IDEAS.md`, in docs/roadmap or a Knowledge Base’s Streams/Roadmap, retired with the ideas list, warns until its ideas move to their Project note, theme page or the Capital’s Harbour area.',
+    'The canonical docs/roadmap/ folder holds its `_index.md` page and ledger, `items/` with the records flat inside it and its own `_index.md` page, and in a Capital `projects/` and `themes/`; root ROADMAP.md is a concise orientation rather than a duplicate queue. Old positions warn and are never read, the one-time migration moving them: a record directly under docs/roadmap/, and a `docs/roadmap/README.md` folder page. A missing `items/_index.md` page warns. A residual `_IDEAS.md`, retired with the ideas list, warns until its ideas move to their Project note, theme page or the Capital’s Harbour area.',
   sources: [SOURCE, `${SOURCE}#46-ideas-and-graduation`],
   mechanical: {
     level: 'FAIL',
@@ -94,7 +94,7 @@ const ROAD_6: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-6',
   title: 'repository work-item code',
   description:
-    'The ki-repo table declares a valid stable repository code; roadmap configuration declares any identifier areas as a map from code to title and any components as a vocabulary; a bare area list fails in the Knowledge Islands territory and warns elsewhere, where each listed code is defined under ## Areas in the roadmap index; retired themes and area-to-theme maps fail.',
+    'The ki-repo table declares a valid stable repository code; roadmap configuration declares any identifier areas as a map from code to title and any components as a vocabulary; a bare area list fails in the Knowledge Islands territory and warns elsewhere; retired themes and area-to-theme maps fail.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -115,7 +115,7 @@ const ROAD_7: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-7',
   title: 'issue-allocation ledger',
   description:
-    "docs/roadmap/_ISSUES.md, or Streams/Roadmap/_ISSUES.md in a KB, records repository-wide or fixed-area high-water marks; `_index.md` in the same folder is accepted as the ledger under its new name and read first, as `ki` reads it. It may name the work package that does the roadmap's work as `work: <package id>`. A number is reserved by committing the applicable ledger advance on its own before the record is written, in the one designated writing checkout the repository serialises roadmap writes through. The mechanical checks read the ledger alone — its issuing mode, its exact match against the configured areas, and its high-water floor against retained items — and cannot observe the commit ordering or the checkout that made the advance.",
+    "`docs/roadmap/_index.md`, the roadmap folder's page, is the issue-allocation ledger and records repository-wide or fixed-area high-water marks, as `ki-last-id` or a `ki-areas` map. It may name the work package that does the roadmap's work as `ki-work: <package id>`. A number is reserved by committing the applicable ledger advance on its own before the record is written, in the one designated writing checkout the repository serialises roadmap writes through. The mechanical checks read the ledger alone — its issuing mode, its exact match against the configured areas, and its high-water floor against retained items — and cannot observe the commit ordering or the checkout that made the advance. A `docs/roadmap/_ISSUES.md` is the ledger's old position, and a ledger field on an old form, such as `last_id`, `areas` or `work`, is an old form: each warns and is not read, the one-time migration moving or renaming it. CONFORM scaffolds `_index.md` only where it is absent and no old position stands.",
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

@@ -1,11 +1,10 @@
 #!/usr/bin/env bun
-/** Mechanical auditor for flat non-KB repository work items. */
+/** Mechanical auditor for a repository's flat work items in `docs/roadmap/items/`, in a project repository and a Knowledge Base alike. */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import { ASSIGNEE_RE, lockedAssignee } from './assignee-lock.ts'
-import { inspectKbRoadmap, RETIRED_IDEAS_LIST } from './kb-roadmap.ts'
 import {
   isEnforcingTerritoryRepository,
   loadProjectRegistry,
@@ -110,6 +109,13 @@ const UPCOMING_HORIZONS = new Set<string>(['soon', 'future'])
 const ADVISORY_LEVELS = new Set<Level>(['WARN', 'POLISH', 'ADVISORY', 'INFO'])
 const RECORD_FIELDS: ReadonlySet<string> = new Set([
   ...CURRENT_FIELDS,
+  // A record in a Knowledge Base is also a note, so it may carry ki-repo-kb's universal note fields.
+  'ki-note-type',
+  'ki-updated',
+  'ki-reviewed',
+  'ki-created',
+  'ki-author',
+  'tags',
   // Retired fields, recognised only so the checker can fail them.
   'ki-intake-disposition',
   'ki-intake-disposition-target'
@@ -127,7 +133,6 @@ export const legacyAreaList = (repository: string): { level: 'FAIL' | 'WARN'; ms
     ? { level: 'FAIL', msg: LEGACY_AREA_LIST }
     : { level: 'WARN', msg: `outside the Knowledge Islands territory, ${LEGACY_AREA_LIST}` }
 
-export const ISSUE_LEDGER = '_ISSUES.md'
 const ledgerPresent = (path: string): boolean => {
   try {
     lstatSync(path)
@@ -136,19 +141,31 @@ const ledgerPresent = (path: string): boolean => {
     return false
   }
 }
-/** The ledger's new name (ki.summit 11, gap 2); `ki` reads it before `_ISSUES.md`, which stays valid until renamed. */
-export const ISSUE_LEDGER_INDEX = '_index.md'
-/** The roadmap folder's ledger name: `_index.md` where present, as `ki` reads it, else `_ISSUES.md`. */
-export const issueLedgerName = (roadmap: string): string =>
-  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) ? ISSUE_LEDGER_INDEX : ISSUE_LEDGER
-/** Whether the roadmap folder holds a ledger under either name. */
-export const hasIssueLedger = (roadmap: string): boolean =>
-  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) || ledgerPresent(join(roadmap, ISSUE_LEDGER))
+/** The roadmap folder, `docs/roadmap/`, in every repository. */
+export const ROADMAP_FOLDER = join('docs', 'roadmap')
+/** The folder the records sit in, flat, one file each: `docs/roadmap/items/`. */
+const RECORD_FOLDER_NAME = 'items'
+export const RECORD_FOLDER = join(ROADMAP_FOLDER, RECORD_FOLDER_NAME)
+/** A Capital's registry folders beside `items/`, checked by `ki-work`. */
+const REGISTRY_FOLDERS = new Set(['projects', 'themes'])
+/** The roadmap folder's page, `docs/roadmap/_index.md`, which is also the issue-allocation ledger. */
+export const ISSUE_LEDGER = '_index.md'
+/** Each folder's page, never a record. */
+export const FOLDER_PAGE = '_index.md'
+/** The ledger's old position, warned on and never read. */
+export const OLD_ISSUE_LEDGER = '_ISSUES.md'
+/** The roadmap folder page's old position, warned on and never read. */
+export const OLD_ROADMAP_INDEX = 'README.md'
+/** Whether the roadmap folder holds its ledger. */
+export const hasIssueLedger = (roadmap: string): boolean => ledgerPresent(join(roadmap, ISSUE_LEDGER))
 /** The retired ideas list: never read as a record, and warned on while it remains. */
 export const IDEAS_LIST = '_IDEAS.md'
-/** Roadmap index holding area definitions; not a record. */
-export const ROADMAP_INDEX = 'README.md'
-const NON_RECORDS = new Set([ISSUE_LEDGER, ISSUE_LEDGER_INDEX, IDEAS_LIST, ROADMAP_INDEX])
+/** ROAD-1's warning on a residual ideas list in `docs/roadmap/`. */
+export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to its owning Project note, its theme page or the Capital's Harbour area, then delete the file`
+/** The old position of a Knowledge Base's records, warned on and never read. */
+export const OLD_KB_ROADMAP = join('Streams', 'Roadmap')
+/** The one-time migration's phrase, named in every old-position warning. */
+const MIGRATION = 'the one-time migration moves it'
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 let findings: Finding[] = []
@@ -302,23 +319,6 @@ const parseFrontmatter = (
     } else values[key] = parseScalar(raw)
   }
   return { values, old, body: text.slice(match[0].length) }
-}
-
-export const isKb = (repository: string): boolean => {
-  const config = join(repository, '.ki.toml')
-  if (!existsSync(config)) return false
-  try {
-    const parsed = TOML.parse(readFileSync(config, 'utf8')) as Record<string, unknown>
-    const table = (parsed.skills as Record<string, unknown> | undefined)?.[REPO_CONFIG]
-    return (
-      typeof table === 'object' &&
-      table !== null &&
-      !Array.isArray(table) &&
-      (table as Record<string, unknown>).repo_type === 'kb'
-    )
-  } catch {
-    return false
-  }
 }
 
 const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefined => {
@@ -790,8 +790,7 @@ const leaveOutUpcomingDraft = (
 }
 
 const parseItem = (repository: string, name: string, configuration?: RoadmapConfiguration): WorkItem | undefined => {
-  const directory = join(repository, 'docs', 'roadmap')
-  const absolute = join(directory, name)
+  const absolute = join(repository, RECORD_FOLDER, name)
   const display = relative(repository, absolute)
   const file = FILE_RE.exec(name)
   if (!file) {
@@ -998,10 +997,10 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
 
 export const workItemsFor = (repository: string, configuration?: RoadmapConfiguration): readonly WorkItem[] => {
   const root = resolve(repository)
-  const directory = join(root, 'docs', 'roadmap')
+  const directory = join(root, RECORD_FOLDER)
   if (!existsSync(directory) || !lstatSync(directory).isDirectory()) return []
   return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !NON_RECORDS.has(entry.name))
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== FOLDER_PAGE)
     .sort((left, right) => left.name.localeCompare(right.name))
     .flatMap((entry) => [parseItem(root, entry.name, configuration)].filter((item): item is WorkItem => Boolean(item)))
 }
@@ -1113,13 +1112,6 @@ const validateClassification = (repository: string, items: readonly WorkItem[]):
       const lookup = territory === undefined ? loadProjectRegistry(repository) : loadTerritoryRegistry(territory)
       lookups.set(key, lookup)
       if (!('unavailable' in lookup)) {
-        if (territory === undefined && lookup.registry.legacyInitiativesIndex)
-          tolerate(
-            'Streams/Projects/Initiatives.md is retired; keep one theme page per theme in Streams/Themes/',
-            undefined,
-            'ITEM-2',
-            STANDARD
-          )
         if (territory === undefined)
           for (const shape of lookup.registry.legacy)
             tolerate(`the project registry holds ${shape}`, undefined, 'ITEM-2', STANDARD)
@@ -1184,13 +1176,13 @@ type LedgerBody = (allocation: LedgerAllocation, work?: string) => string
 
 const LEDGER_KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /**
- * The work package that does the roadmap's work, `work: <package id>`, checked under ROAD-7:
+ * The work package that does the roadmap's work, `ki-work: <package id>`, checked under ROAD-7:
  * packages live in the Cairn store, and the ledger names its package beside the allocation. Optional; a ledger without it is still canonical.
  */
 const LEDGER_WORK_ID = new RegExp(`^${LEDGER_KEBAB}(?:\\.${LEDGER_KEBAB})*$`)
 
 const ledgerFrontMatter = (allocationLine: string, work: string | undefined): string =>
-  `---\n${allocationLine}\n${work === undefined ? '' : `work: ${work}\n`}---\n`
+  `---\n${allocationLine}\n${work === undefined ? '' : `ki-work: ${work}\n`}---\n`
 
 const ledgerAreas = (allocation: ReadonlyMap<string, number>) => {
   const areas = [...allocation.entries()].sort(([left], [right]) => left.localeCompare(right))
@@ -1204,18 +1196,18 @@ const ledgerAreas = (allocation: ReadonlyMap<string, number>) => {
 // The ledger body before KI-HARNESS-GOV-105 added the commit-before-record ordering sentence.
 const ledgerBodyAllocateOnly: LedgerBody = (allocation, work) => {
   if (typeof allocation === 'number')
-    return `${ledgerFrontMatter(`last_id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`last_id\`; never lower this value or reuse an issued number after a record is pruned.\n`
+    return `${ledgerFrontMatter(`ki-last-id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`ki-last-id\`; never lower this value or reuse an issued number after a record is pruned.\n`
   const { values, detail } = ledgerAreas(allocation)
-  return `${ledgerFrontMatter(`areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n${detail}\n`
+  return `${ledgerFrontMatter(`ki-areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n${detail}\n`
 }
 
 const RESERVATION_ORDER = "Reserve a number by committing this ledger's advance on its own before writing the record."
 
 const ledgerBodyCommitFirst: LedgerBody = (allocation, work) => {
   if (typeof allocation === 'number')
-    return `${ledgerFrontMatter(`last_id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`last_id\`; never lower this value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER}\n`
+    return `${ledgerFrontMatter(`ki-last-id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`ki-last-id\`; never lower this value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER}\n`
   const { values, detail } = ledgerAreas(allocation)
-  return `${ledgerFrontMatter(`areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER} Areas are not mutable themes or groups.\n\n${detail}\n`
+  return `${ledgerFrontMatter(`ki-areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER} Areas are not mutable themes or groups.\n\n${detail}\n`
 }
 
 export const issueLedger: LedgerBody = ledgerBodyCommitFirst
@@ -1232,17 +1224,17 @@ export type LedgerForm = 'canonical' | 'superseded'
 type ParsedLedger = { readonly allocation: LedgerAllocation; readonly work?: string }
 
 const parseLedgerAllocation = (text: string): ParsedLedger | undefined => {
-  const frontMatter = text.match(/^---\r?\n([^\r\n]*)\r?\n(?:work:[ \t]*([^\r\n]*?)[ \t]*\r?\n)?---\r?\n/)
+  const frontMatter = text.match(/^---\r?\n([^\r\n]*)\r?\n(?:ki-work:[ \t]*([^\r\n]*?)[ \t]*\r?\n)?---\r?\n/)
   if (!frontMatter) return undefined
   const work = frontMatter[2]
   if (work !== undefined && !LEDGER_WORK_ID.test(work)) return undefined
   const allocationLine = frontMatter[1]
-  const matched = allocationLine.match(/^last_id:\s*(\d+)\s*$/)
+  const matched = allocationLine.match(/^ki-last-id:\s*(\d+)\s*$/)
   if (matched) {
     const lastId = Number.parseInt(matched[1], 10)
     return Number.isSafeInteger(lastId) && lastId >= 0 ? { allocation: lastId, work } : undefined
   }
-  const areaMatch = allocationLine.match(/^areas:\s*\{\s*(.*?)\s*}\s*$/)
+  const areaMatch = allocationLine.match(/^ki-areas:\s*\{\s*(.*?)\s*}\s*$/)
   if (!areaMatch) return undefined
   const allocation = new Map<string, number>()
   for (const entry of areaMatch[1].split(',')) {
@@ -1267,6 +1259,97 @@ export const ledgerAllocation = (
   return undefined
 }
 
+/** The ledger's top-level front matter fields on an old form, such as `last_id`, `areas` or `work`. */
+const ledgerOldFields = (text: string): readonly string[] => {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  if (!match) return []
+  return oldFormFields((match[1] ?? '').split(/\r?\n/).flatMap((line) => line.match(/^([a-z][a-z0-9_-]*):/)?.[1] ?? []))
+}
+
+/** The old positions of the roadmap, each warned on once and never read, the one-time migration moving them. */
+const inspectOldPositions = (root: string, roadmap: string): void => {
+  if (existsSync(join(root, OLD_KB_ROADMAP)))
+    add(
+      'WARN',
+      'SCOPE-1',
+      `${OLD_KB_ROADMAP}/ is the old position of the roadmap; records sit in ${RECORD_FOLDER}/, the ledger in ${ROADMAP_FOLDER}/${ISSUE_LEDGER} and ROADMAP.md at the root, and ${MIGRATION}; nothing in it is read`,
+      STANDARD,
+      `${OLD_KB_ROADMAP}`
+    )
+  if (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory()) return
+  for (const entry of readdirSync(roadmap, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const display = relative(root, join(roadmap, entry.name))
+    if (entry.name === RECORD_FOLDER_NAME || REGISTRY_FOLDERS.has(entry.name)) {
+      if (!entry.isDirectory()) add('FAIL', 'ROAD-1', `${display} must be a folder`, STANDARD, display)
+    } else if (entry.name === ISSUE_LEDGER) continue
+    else if (entry.name === OLD_ISSUE_LEDGER)
+      add(
+        'WARN',
+        'ROAD-7',
+        `${display} is the old position of the ledger, which is ${ROADMAP_FOLDER}/${ISSUE_LEDGER}; ${MIGRATION}, and it is not read`,
+        STANDARD,
+        display
+      )
+    else if (entry.name === OLD_ROADMAP_INDEX)
+      add(
+        'WARN',
+        'ROAD-1',
+        `${display} is the old position of the folder page, which is ${ROADMAP_FOLDER}/${FOLDER_PAGE}; ${MIGRATION}`,
+        STANDARD,
+        display
+      )
+    else if (entry.name === IDEAS_LIST) add('WARN', 'ROAD-1', RETIRED_IDEAS_LIST, STANDARD, display)
+    else if (entry.isFile() && FILE_RE.test(entry.name))
+      add(
+        'WARN',
+        'ROAD-1',
+        `a record directly under ${ROADMAP_FOLDER}/ is in its old position; records sit flat in ${RECORD_FOLDER}/, ${MIGRATION}, and it is not read`,
+        STANDARD,
+        display
+      )
+    else
+      add(
+        'FAIL',
+        'ROAD-1',
+        `${ROADMAP_FOLDER}/ holds only ${ISSUE_LEDGER}, items/, and in a Capital projects/ and themes/`,
+        STANDARD,
+        display
+      )
+  }
+  const records = join(root, RECORD_FOLDER)
+  if (!existsSync(records) || !lstatSync(records).isDirectory()) return
+  const entries = readdirSync(records, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+  for (const entry of entries)
+    if (!entry.isFile() && !entry.isSymbolicLink())
+      add(
+        'FAIL',
+        'ROAD-1',
+        `${RECORD_FOLDER}/ holds its records flat, one file each`,
+        STANDARD,
+        relative(root, join(records, entry.name))
+      )
+  if (!entries.some((entry) => entry.name === FOLDER_PAGE))
+    add(
+      'WARN',
+      'ROAD-1',
+      `${RECORD_FOLDER}/ opens on its folder page, ${FOLDER_PAGE}`,
+      STANDARD,
+      join(RECORD_FOLDER, FOLDER_PAGE)
+    )
+}
+
+/** Whether an old position of the ledger or the records still stands, so CONFORM must not scaffold a new ledger. */
+export const oldRoadmapStands = (repository: string): boolean => {
+  const root = resolve(repository)
+  const roadmap = join(root, ROADMAP_FOLDER)
+  if (existsSync(join(root, OLD_KB_ROADMAP)) || ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))) return true
+  return (
+    existsSync(roadmap) &&
+    lstatSync(roadmap).isDirectory() &&
+    readdirSync(roadmap, { withFileTypes: true }).some((entry) => entry.isFile() && FILE_RE.test(entry.name))
+  )
+}
+
 export const inspectRoadmap = (
   repository: string,
   environment: NodeJS.ProcessEnv = process.env
@@ -1274,34 +1357,16 @@ export const inspectRoadmap = (
   findings = []
   unread = new Set()
   const root = resolve(repository)
-  const roadmap = join(root, 'docs', 'roadmap')
+  const roadmap = join(root, ROADMAP_FOLDER)
   const rootIndexPath = join(root, 'ROADMAP.md')
-  if (isKb(root)) {
-    // A Knowledge Base keeps its records flat in Streams/Roadmap/.
-    if (existsSync(roadmap) || existsSync(rootIndexPath))
-      add(
-        'FAIL',
-        'SCOPE-1',
-        'KB repository keeps its roadmap in Streams/Roadmap/, not in repository roadmap artefacts',
-        STANDARD
-      )
-    else add('PASS', 'SCOPE-1', 'KB repository keeps its roadmap in Streams/Roadmap/', STANDARD)
-    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT, environment))
-    return findings
-  }
   const configuration = roadmapConfiguration(root)
+  inspectOldPositions(root, roadmap)
+  const ledgerPath = join(roadmap, ISSUE_LEDGER)
+  const ledgerDisplay = `${ROADMAP_FOLDER}/${ISSUE_LEDGER}`
+  const oldLedger = ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))
   if (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory()) {
-    add('FAIL', 'ROAD-1', 'non-KB repository requires docs/roadmap/ as a directory', STANDARD)
-    return findings
-  }
-  const names = readdirSync(roadmap, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
-  for (const entry of names) {
-    const display = relative(root, join(roadmap, entry.name))
-    if (!entry.isFile()) {
-      add('FAIL', 'ROAD-1', 'docs/roadmap contains only regular work-item files', STANDARD, display)
-    } else if (entry.name === IDEAS_LIST) {
-      add('WARN', 'ROAD-1', RETIRED_IDEAS_LIST, STANDARD, display)
-    }
+    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROAD-1', `every repository keeps its roadmap in ${ROADMAP_FOLDER}/, a folder`, STANDARD)
   }
   const items = workItemsFor(root, configuration)
   const ids = new Set<string>()
@@ -1317,56 +1382,36 @@ export const inspectRoadmap = (
   for (const item of items)
     for (const finding of pulledRecordFindings(item, store))
       add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
-  const ledgerName = issueLedgerName(roadmap)
-  const ledgerPath = join(roadmap, ledgerName)
-  if (ledgerName === ISSUE_LEDGER_INDEX && ledgerPresent(join(roadmap, ISSUE_LEDGER)))
-    add(
-      'WARN',
-      'ROAD-7',
-      `docs/roadmap holds both ${ISSUE_LEDGER_INDEX} and ${ISSUE_LEDGER}; ${ISSUE_LEDGER_INDEX} is the ledger, so remove ${ISSUE_LEDGER}`,
-      STANDARD,
-      `docs/roadmap/${ISSUE_LEDGER}`
-    )
-  if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile())
-    add(
-      'FAIL',
-      'ROAD-7',
-      `docs/roadmap/${ledgerName} must be a regular issue-allocation ledger`,
-      STANDARD,
-      `docs/roadmap/${ledgerName}`
-    )
-  else {
-    const ledger = ledgerAllocation(readFileSync(ledgerPath, 'utf8'))
+  if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile()) {
+    // A ledger still in its old position is warned on above; the missing one is not failed as well.
+    if (!oldLedger && !existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROAD-7', `${ledgerDisplay} must be a regular issue-allocation ledger`, STANDARD, ledgerDisplay)
+  } else {
+    const text = readFileSync(ledgerPath, 'utf8')
+    const old = ledgerOldFields(text)
+    const ledger = old.length ? undefined : ledgerAllocation(text)
     const allocation = ledger?.allocation
-    if (ledger?.form === 'superseded')
+    if (old.length)
       add(
         'WARN',
         'ROAD-7',
-        'ledger body uses a superseded canonical form; run conform',
+        `old form: ${old.join(', ')} ${old.length === 1 ? 'is' : 'are'} not \`ki-\` kebab case; the one-time migration renames ${old.length === 1 ? 'it' : 'them'}, and the ledger is not read until then`,
         STANDARD,
-        `docs/roadmap/${ledgerName}`
+        ledgerDisplay
       )
-    if (allocation === undefined)
-      add(
-        'FAIL',
-        'ROAD-7',
-        `docs/roadmap/${ledgerName} must use the canonical immutable ledger shape`,
-        STANDARD,
-        `docs/roadmap/${ledgerName}`
-      )
+    else if (ledger?.form === 'superseded')
+      add('WARN', 'ROAD-7', 'ledger body uses a superseded canonical form; run conform', STANDARD, ledgerDisplay)
+    if (old.length) {
+      // Not read: its allocation is neither checked nor failed.
+    } else if (allocation === undefined)
+      add('FAIL', 'ROAD-7', `${ledgerDisplay} must use the canonical immutable ledger shape`, STANDARD, ledgerDisplay)
     else if (configuration?.areas.size) {
       if (
         typeof allocation === 'number' ||
         [...configuration.areas.keys()].some((area) => !allocation.has(area)) ||
         [...allocation.keys()].some((area) => !configuration.areas.has(area))
       )
-        add(
-          'FAIL',
-          'ROAD-7',
-          'issue ledger areas must exactly match configured issuing areas',
-          STANDARD,
-          `docs/roadmap/${ledgerName}`
-        )
+        add('FAIL', 'ROAD-7', 'issue ledger areas must exactly match configured issuing areas', STANDARD, ledgerDisplay)
       else {
         for (const area of configuration.areas.keys()) {
           const highest = Math.max(0, ...items.filter((item) => item.area === area).map((item) => item.serial))
@@ -1377,33 +1422,29 @@ export const inspectRoadmap = (
               'ROAD-7',
               `issue ledger area ${area} high-water ${lastId} is below retained issue ${highest}`,
               STANDARD,
-              `docs/roadmap/${ledgerName}`
+              ledgerDisplay
             )
         }
       }
     } else {
       const highest = Math.max(0, ...items.map((item) => item.serial))
       if (typeof allocation !== 'number')
-        add(
-          'FAIL',
-          'ROAD-7',
-          'repository-scoped roadmap ledger must use last_id',
-          STANDARD,
-          `docs/roadmap/${ledgerName}`
-        )
+        add('FAIL', 'ROAD-7', 'repository-scoped roadmap ledger must use ki-last-id', STANDARD, ledgerDisplay)
       else if (allocation < highest)
         add(
           'FAIL',
           'ROAD-7',
-          `issue ledger last_id ${allocation} is below retained issue ${highest}`,
+          `issue ledger ki-last-id ${allocation} is below retained issue ${highest}`,
           STANDARD,
-          `docs/roadmap/${ledgerName}`
+          ledgerDisplay
         )
     }
   }
-  if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink())
-    add('FAIL', 'ROOT-1', 'root ROADMAP.md must be a regular work-item orientation', STANDARD, 'ROADMAP.md')
-  else if (readFileSync(rootIndexPath, 'utf8') !== rootRoadmap())
+  if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink()) {
+    // A roadmap still in its old position is warned on under SCOPE-1, which names ROADMAP.md; it is not failed as well.
+    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROOT-1', 'root ROADMAP.md must be a regular work-item orientation', STANDARD, 'ROADMAP.md')
+  } else if (readFileSync(rootIndexPath, 'utf8') !== rootRoadmap())
     add('FAIL', 'ROOT-1', 'root ROADMAP.md must be the canonical work-item orientation', STANDARD, 'ROADMAP.md')
   return findings
 }

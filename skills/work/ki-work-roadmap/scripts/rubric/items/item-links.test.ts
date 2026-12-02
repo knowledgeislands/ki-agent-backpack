@@ -40,9 +40,10 @@ ${discussion}
 const fixture = (...records: [string, string][]): string => {
   const repository = mkdtempSync(join(tmpdir(), 'ki-work-roadmap-links-'))
   directories.push(repository)
-  mkdirSync(join(repository, 'docs', 'roadmap'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\n')
-  for (const [name, text] of records) writeFileSync(join(repository, 'docs', 'roadmap', name), text)
+  for (const [name, text] of records) writeFileSync(join(repository, 'docs', 'roadmap', 'items', name), text)
   return repository
 }
 
@@ -63,7 +64,7 @@ describe('ITEM-7 warns on links to pruned records', () => {
     const [finding, ...rest] = item7(repository)
     expect(rest).toEqual([])
     expect(finding?.level).toBe('WARN')
-    expect(finding?.file).toBe('docs/roadmap/TEST-002-second-slice.md')
+    expect(finding?.file).toBe('docs/roadmap/items/TEST-002-second-slice.md')
     expect(finding?.msg).toContain('links pruned record TEST-001')
     expect(finding?.msg).toContain('`ki link TEST-001`')
   })

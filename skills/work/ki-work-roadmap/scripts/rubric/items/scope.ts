@@ -5,15 +5,16 @@ const SOURCE = 'standard-repository-roadmaps.md'
 
 const SCOPE_1: RubricItem<RoadmapAuditContext> = {
   code: 'SCOPE-1',
-  title: 'KB scope',
+  title: 'roadmap place',
   description:
-    'A KB keeps its roadmap records flat in `Streams/Roadmap/`, checked under ITEM-1, ITEM-2, ROAD-6 and ROAD-7; repository-roadmap artifacts in a KB fail.',
+    'Every repository, project repository and Knowledge Base alike, keeps its roadmap in `docs/roadmap/`, its records flat in `docs/roadmap/items/`, the ledger in `docs/roadmap/_index.md` and `ROADMAP.md` at the root, under the one record model. A `Streams/Roadmap/` folder is the old position: it warns, naming the forward position, nothing in it is read, and the one-time migration moves it.',
   sources: [SOURCE],
   mechanical: {
-    level: 'FAIL',
+    level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Remove repository-roadmap artifacts from a KB repository and keep its records in Streams/Roadmap/.'
+      guidance:
+        'The one-time migration moves the records into docs/roadmap/items/ and the ledger to docs/roadmap/_index.md; no conform step moves them.'
     },
     audit: { phase: 'INSPECT', run: (context) => outcomesFor(context, 'SCOPE-1', 'The repository is in scope.') }
   }
@@ -22,7 +23,7 @@ const SCOPE_1: RubricItem<RoadmapAuditContext> = {
 export const SCOPE: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
   code: 'SCOPE',
   title: 'scope',
-  description: 'Repository-roadmap applicability.',
+  description: 'Where every repository keeps its roadmap.',
   standard: SOURCE,
   selectContext: (context) => context.scope,
   items: [SCOPE_1]

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:57:12Z
+ki-revised: 2026-12-02T08:35:11Z
 ki-status: in force
 ---
 
@@ -43,7 +43,7 @@ The shape of one repository work item: where it sits, its front matter fields an
 
 ## 2. Scope
 
-One work item's file, fields and sections, in a project roadmap or a Knowledge Base's Streams.
+One work item's file, fields and sections, in any repository's roadmap.
 
 ### 2.1 In scope
 
@@ -83,16 +83,14 @@ The rules, part by part.
 
 ### 4.1 Placement and identity
 
-Each work item is one regular Markdown file directly under its adapter's roadmap directory:
+Each work item is one regular Markdown file directly under `docs/roadmap/items/`, in a project repository and a Knowledge Base alike:
 
 ```text
-docs/roadmap/<REPO>-<NNN>-<slug>.md
-docs/roadmap/<REPO>-<AREA>-<NNN>-<slug>.md
-Streams/Roadmap/<REPO>-<NNN>-<slug>.md
-Streams/Roadmap/<REPO>-<AREA>-<NNN>-<slug>.md
+docs/roadmap/items/<REPO>-<NNN>-<slug>.md
+docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md
 ```
 
-`<REPO>-<NNN>` or `<REPO>-<AREA>-<NNN>` is the identifier described by [the repository-roadmap standard](standard-repository-roadmaps.md). The adapter-local `_ISSUES.md` retains the applicable repository or area high-water mark so a pruned record never makes its identifier reusable.
+`<REPO>-<NNN>` or `<REPO>-<AREA>-<NNN>` is the identifier described by [the repository-roadmap standard](standard-repository-roadmaps.md). The ledger, `docs/roadmap/_index.md`, retains the applicable repository or area high-water mark so a pruned record never makes its identifier reusable.
 
 `<slug>` is lowercase kebab-case and no longer than 50 characters.
 
@@ -212,7 +210,7 @@ Until work starts the assignee changes freely: whoever runs out of work may take
 
 These shapes are retired. A record still carrying one is tolerated with a warning during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes; new records never use them:
 
-- `ki-initiative`, the thread-model name for `ki-theme`: name the theme in `ki-theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-tolerance-window);
+- `ki-initiative`, the thread-model name for `ki-theme`: name the theme in `ki-theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-old-positions-and-forms);
 - `ki-purpose: adoption`, which no record has used: use `capability` or `upkeep`.
 
 The same review on 2026-10-19 kept three sparsely used shapes: `ki-kind: decide`, which the [graduation test](standard-repository-roadmaps.md#46-ideas-and-graduation) names for decision records; `ki-resolution-target`, which a duplicate, merged or superseded cancellation needs to name its replacement; and [`ki-task-links`](#410-task-links), the durable link from a record to its tasks in another system.
@@ -322,7 +320,7 @@ These links preserve historical evaluation, implementation and integration evide
 
 Before publishing a local mutation, the writer compares the record revision it observed with the revision it will replace and stops on drift. Validation requires pair presence, canonical shape, and `created_at <= updated_at`. It deliberately does not compare either value with the auditor's wall clock, so clock skew or a previously recorded future value cannot make an otherwise monotonic record invalid.
 
-Remote adapters project their provider-native creation and update timestamps into the portable work-item view. They do not duplicate those values into provider bodies. The repository-roadmap adapter owns validation and mutation of the local projection, under `docs/roadmap/` or a Knowledge Base's `Streams/Roadmap/`.
+Remote adapters project their provider-native creation and update timestamps into the portable work-item view. They do not duplicate those values into provider bodies. The repository-roadmap adapter owns validation and mutation of the local projection, under `docs/roadmap/items/`.
 
 The timestamp pair supports age, inactivity, coverage, and stale-active reporting; it does not establish lifecycle event history, cycle time, throughput, or time-in-state evidence.
 

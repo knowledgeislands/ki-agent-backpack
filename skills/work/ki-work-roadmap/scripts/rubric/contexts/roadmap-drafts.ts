@@ -7,8 +7,9 @@ import {
   hasIssueLedger,
   ISSUE_LEDGER,
   issueLedger,
-  issueLedgerName,
   ledgerAllocation,
+  oldRoadmapStands,
+  ROADMAP_FOLDER,
   rootRoadmap,
   workItemsFor
 } from './roadmap-evidence.ts'
@@ -23,7 +24,7 @@ export type RoadmapDraft = {
 }
 
 const safeToDraft = (repository: string, findings: readonly Finding[]): boolean => {
-  const ledgerMissing = !hasIssueLedger(join(repository, 'docs', 'roadmap'))
+  const ledgerMissing = !hasIssueLedger(join(repository, ROADMAP_FOLDER))
   return !findings.some(
     (finding) => finding.level === 'FAIL' && finding.area !== 'ROOT-1' && !(finding.area === 'ROAD-7' && ledgerMissing)
   )
@@ -40,8 +41,9 @@ export const createRoadmapDraft = (
     if (!writes.some((write) => write.path === path))
       writes.push(create ? { path, content, create: true } : { path, content })
   }
+  // The ledger is scaffolded only where it is absent and no old position of it, or of the records, still stands.
   const scaffoldIssueLedger = (): void => {
-    if (hasIssueLedger(join(_repository, 'docs', 'roadmap'))) return
+    if (hasIssueLedger(join(_repository, ROADMAP_FOLDER)) || oldRoadmapStands(_repository)) return
     const items = workItemsFor(_repository)
     const areas = new Map<string, number>()
     for (const item of items) {
@@ -53,12 +55,11 @@ export const createRoadmapDraft = (
   }
   // Rewrites only a ledger whose body exactly matches a superseded canonical form, preserving its allocation and work package.
   const repairIssueLedger = (): void => {
-    const name = issueLedgerName(join(_repository, 'docs', 'roadmap'))
-    const path = join(_repository, 'docs', 'roadmap', name)
+    const path = join(_repository, ROADMAP_FOLDER, ISSUE_LEDGER)
     if (!existsSync(path) || !lstatSync(path).isFile()) return
     const ledger = ledgerAllocation(readFileSync(path, 'utf8'))
     if (ledger?.form !== 'superseded') return
-    addWrite(`docs/roadmap/${name}`, issueLedger(ledger.allocation, ledger.work))
+    addWrite(`docs/roadmap/${ISSUE_LEDGER}`, issueLedger(ledger.allocation, ledger.work))
   }
   // An in-progress record with no assignee, named in exactly one standing package's ki-records, is held by that
   // package. The assignee lock lets an absent assignee be filled in once; any other holder is left to its owner.

@@ -12,12 +12,13 @@ afterEach(() => {
 const findingsFor = (taskLinks: string): string[] => {
   const repository = mkdtempSync(join(tmpdir(), 'ki-task-links-'))
   directories.push(repository)
-  mkdirSync(join(repository, 'docs', 'roadmap'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\n')
   writeFileSync(join(repository, 'ROADMAP.md'), rootRoadmap())
-  writeFileSync(join(repository, 'docs', 'roadmap', '_ISSUES.md'), issueLedger(1))
+  writeFileSync(join(repository, 'docs', 'roadmap', '_index.md'), issueLedger(1))
   writeFileSync(
-    join(repository, 'docs', 'roadmap', 'TEST-001-build-foundation.md'),
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-foundation.md'),
     `---
 ki-id: TEST-001
 title: Build foundation
