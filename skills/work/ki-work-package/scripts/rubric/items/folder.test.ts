@@ -121,6 +121,52 @@ describe('FOLDER-10 Defer clauses', () => {
     expect(found[5]).toBe('a Defer clause whose `after` link reaches no change document: "90-gone.change.md"')
   })
 
+  test('reads an item whole, its continuation lines included', () => {
+    const passing = [
+      '1. **CAPITAL-INOUT - what goes in and out?**',
+      '   Context, then the options.',
+      '   **Defer:** owner · until 2026-12-04',
+      '',
+      '   - a. One option, nested.',
+      '2. [ ] **Next.** Lazy continuation',
+      'ending with its clause. **Defer:** Gilder · until 2026-12-31 23:59 UTC'
+    ].join('\n')
+    expect(findings(passing)).toEqual([])
+    const found = findings(
+      [
+        '1. [ ] **A.** **Defer:** owner · until 2026-12-04',
+        '   and more after the clause.',
+        '2. [ ] **B.** **Defer:** owner · until 2026-12-04',
+        '   **Defer:** owner · until 2026-12-05',
+        '',
+        '   An indented paragraph that ends the item.'
+      ].join('\n')
+    )
+    expect(found).toHaveLength(2)
+    expect(found[0]).toStartWith('a Defer clause not in its machine form')
+    expect(found[1]).toStartWith('more than one Defer clause on one item')
+  })
+
+  test('warns on a date that names no real moment, and on an after link that is not a relative path', () => {
+    const found = findings(
+      [
+        '1. [ ] **A.** **Defer:** owner · until 2026-02-30',
+        '2. [ ] **B.** **Defer:** owner · until 2026-12-04 24:00 UTC',
+        '3. [ ] **C.** **Defer:** owner · until 2026-12-04 12:60 UTC',
+        '4. [ ] **D.** **Defer:** owner · until 2026-13-01',
+        '5. [ ] **E.** **Defer:** owner · after [Remote (11)](https://example.com/11-remote.change.md)',
+        '6. [ ] **F.** **Defer:** owner · after [Rooted (11)](/work/ki/11-rooted.change.md)'
+      ].join('\n')
+    )
+    expect(found).toHaveLength(6)
+    expect(
+      found.slice(0, 4).every((finding) => finding.startsWith('a Defer clause whose date names no real moment'))
+    ).toBe(true)
+    expect(
+      found.slice(4).every((finding) => finding.startsWith('a Defer clause whose `after` link is not a relative path'))
+    ).toBe(true)
+  })
+
   test('FOLDER-10 warns through the folder outcomes, and names its anchor', () => {
     const root = mkdtempSync(join(tmpdir(), 'ki-folder-defer-'))
     roots.push(root)

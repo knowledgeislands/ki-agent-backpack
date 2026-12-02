@@ -470,23 +470,74 @@ export const changeTidy = (file: string): { readonly words: number; readonly dec
 /**
  * A Defer clause in its machine form: its holder, `owner`, `run/<name>` or an actor's name, then its release, `until` an
  * ISO date with an optional UTC time, or `after` a link to the change document it waits on with an optional step. It
- * ends its item, so nothing follows it on the line but trailing space.
+ * ends its item, so nothing follows it but trailing space. The groups are the date, the hour, the minute and the link.
  */
 export const DEFER_CLAUSE =
-  /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until \d{4}-\d{2}-\d{2}(?: \d{2}:\d{2} UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?)\s*$/
+  /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?)\s*$/
 
-/** What is wrong with each Defer clause of a change document: a clause not in its machine form, or an `after` link to no change document. */
+/** A line opening a list item, with its indentation. */
+const LIST_ITEM = /^([ \t]*)(?:[-*+]|\d+[.)])[ \t]/
+
+/**
+ * The items of a change document's prose, each read whole: a list item with its continuation lines, lazy or indented,
+ * up to the next list item, heading or blank line, and past a blank line only into lines indented beyond its marker;
+ * a paragraph outside a list likewise runs to its blank line. Inline code is left out.
+ */
+const proseItems = (lines: readonly string[]): string[] => {
+  const items: string[] = []
+  let current: { indent: number; parts: string[] } | undefined
+  let blank = false
+  const close = () => {
+    if (current) items.push(current.parts.join(' '))
+    current = undefined
+  }
+  for (const raw of lines) {
+    const line = raw.replace(/`[^`]*`/g, '')
+    if (!line.trim()) {
+      blank = true
+      continue
+    }
+    const marker = LIST_ITEM.exec(line)
+    const indent = line.length - line.trimStart().length
+    const continues = current !== undefined && !marker && !ATX_HEADING.test(line) && (!blank || indent > current.indent)
+    if (continues) current?.parts.push(line.trim())
+    else {
+      close()
+      current = { indent: marker ? (marker[1] ?? '').length : indent, parts: [line.trim()] }
+    }
+    blank = false
+  }
+  close()
+  return items
+}
+
+/** Whether an ISO date, with an optional hour and minute, names a real moment: a calendar date, hour 00-23, minute 00-59. */
+const realMoment = (date: string, hour?: string, minute?: string): boolean => {
+  const [year, month, day] = date.split('-').map(Number)
+  const moment = new Date(Date.UTC(year ?? 0, (month ?? 0) - 1, day ?? 0))
+  const calendar = moment.getUTCFullYear() === year && moment.getUTCMonth() + 1 === month && moment.getUTCDate() === day
+  return calendar && (hour === undefined || (Number(hour) <= 23 && Number(minute) <= 59))
+}
+
+/**
+ * What is wrong with each Defer clause of a change document, each item read whole: more than one on an item, one not in
+ * its machine form or not at its item's end, a date that names no real moment, or an `after` link that is not a
+ * relative path to an existing change document.
+ */
 export const deferFindings = (file: string): readonly string[] =>
-  proseLines(readFileSync(file, 'utf8')).flatMap((line) => {
-    const text = line.replace(/`[^`]*`/g, '')
+  proseItems(proseLines(readFileSync(file, 'utf8'))).flatMap((text) => {
     const count = text.split('**Defer:**').length - 1
     if (count === 0) return []
     const clause = text.slice(text.indexOf('**Defer:**')).trim()
     if (count > 1) return [`more than one Defer clause on one item: "${clause}"`]
     const match = DEFER_CLAUSE.exec(clause)
     if (!match) return [`a Defer clause not in its machine form, ending its item: "${clause}"`]
-    const target = match[1]
-    if (target === undefined || target.includes('://')) return []
+    const [, date, hour, minute, target] = match
+    if (date !== undefined)
+      return realMoment(date, hour, minute) ? [] : [`a Defer clause whose date names no real moment: "${clause}"`]
+    if (target === undefined) return []
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/'))
+      return [`a Defer clause whose \`after\` link is not a relative path to a change document: "${target}"`]
     const path = join(file, '..', target)
     return physicalFile(path) && CHANGE_DOCUMENT.test(basename(path))
       ? []
