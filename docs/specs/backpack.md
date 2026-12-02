@@ -1,6 +1,6 @@
 # Backpack structure — `HARN`
 
-The behaviour of the backpack as a repository: the four-part container and the invariants a Knowledge Islands source backpack must satisfy so its skills, agents, and checkers are discoverable and self-describing. Part of the Specifications corpus; see [index.md](index.md).
+The behaviour of the backpack as a repository: the four-part container and the invariants a Knowledge Islands source backpack must satisfy so its skills, agents, and checkers are discoverable and self-describing. Part of the Specifications corpus; see [_index.md](_index.md).
 
 > **Status:** accepted contract; conformance is declared per requirement.
 

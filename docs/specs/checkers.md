@@ -2,7 +2,7 @@
 
 The behaviour of a conformant governance checker: the deterministic half of a standard and the canonical report it gives the aggregate to render.
 
-Part of the Specifications corpus; see [index.md](index.md).
+Part of the Specifications corpus; see [_index.md](_index.md).
 
 > **Status:** current-state contract.
 

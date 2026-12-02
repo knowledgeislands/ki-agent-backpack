@@ -39,9 +39,9 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 The corpus has a populated registry that maps prefixes to area files.
 
-- **INDEX-1 [M] — docs/specs/index.md exists** — `docs/specs/index.md` exists. Missing is a FAIL — there is no registry to validate against. (standard-specs.md)
-  - _Remediation:_ diagnostic — Create the Specifications index with an authoritative areas table, then rerun the audit.
-- **INDEX-2 [M] — index.md contains a populated areas table** — `index.md` contains at least one areas table with `Prefix` and `File` columns and at least one row. (standard-specs.md)
+- **INDEX-1 [M] — docs/specs/_index.md is the corpus landing page** — `docs/specs/_index.md` exists as the corpus landing page, with no `index.md` beside it. Missing is a FAIL — there is no registry to validate against; an earlier `docs/specs/index.md` alone serves as the index and warns until its keeper renames it. (standard-specs.md)
+  - _Remediation:_ diagnostic — Create `docs/specs/_index.md` with an authoritative areas table, renaming an earlier `index.md` and removing any `index.md` beside it, then rerun the audit.
+- **INDEX-2 [M] — _index.md contains a populated areas table** — The index, `_index.md` or an earlier `index.md`, contains at least one areas table with `Prefix` and `File` columns and at least one row. (standard-specs.md)
   - _Remediation:_ diagnostic — Add a populated Prefix and File areas table to the index, then rerun the audit.
 - **INDEX-3 [M] — each prefix has one registered area-file owner** — A prefix appears in one areas-table file cell only; duplicate registrations are reported rather than silently overwritten. (standard-specs.md)
   - _Remediation:_ diagnostic — Choose the prefix’s one owning area file and remove the duplicate registration before rerunning the audit.
@@ -54,7 +54,7 @@ Area-table files and corpus files agree.
 
 - **AREA-1 [M] — every file named in an areas table exists** — Every file named in an areas table exists as a safe physical file. A missing or unsafe file fails closed because the registry cannot establish its corpus. (standard-specs.md)
   - _Remediation:_ diagnostic — Restore the missing safe area file or correct the areas table, then rerun the audit.
-- **AREA-2 [M] — every area file is registered** — Every Markdown file in `docs/specs/`, except `index.md`, is registered under at least one prefix in an areas table. (standard-specs.md)
+- **AREA-2 [M] — every area file is registered** — Every Markdown file in `docs/specs/`, except the index `_index.md` (or an earlier `index.md`), is registered under at least one prefix in an areas table. (standard-specs.md)
   - _Remediation:_ diagnostic — Add the area file to the appropriate areas table, then rerun the audit.
 
 ## ID — requirement identity

@@ -1,8 +1,18 @@
 import { afterEach, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { RubricContextOptions, RubricItem } from '../../shared/rubric.ts'
+import { AREA } from '../items/area.ts'
 import { ID } from '../items/identity.ts'
 import { INDEX } from '../items/index-family.ts'
 import { REQ } from '../items/requirement.ts'
@@ -36,7 +46,7 @@ const fixture = (): { repository: string; area: string; original: string } => {
   mkdirSync(directory, { recursive: true })
   declareSpecs(repository)
   writeFileSync(
-    join(directory, 'index.md'),
+    join(directory, '_index.md'),
     ['# Specifications', '', '| File | Prefix |', '| --- | --- |', '| authentication.md | AUTH |', ''].join('\n')
   )
   const area = join(directory, 'authentication.md')
@@ -124,7 +134,7 @@ test('a symlinked area file is not read or proposed for replacement', () => {
   mkdirSync(directory, { recursive: true })
   declareSpecs(repository)
   writeFileSync(
-    join(directory, 'index.md'),
+    join(directory, '_index.md'),
     ['# Specifications', '', '| File | Prefix |', '| --- | --- |', '| authentication.md | AUTH |', ''].join('\n')
   )
   const outside = join(temporaryDirectory('ki-specs-outside-'), 'outside.md')
@@ -150,7 +160,7 @@ test('a symlinked specifications directory is not traversed', () => {
   identityItem().conform?.run(identityContext(session))
 
   expect(session.proposal()).toEqual({ writes: [] })
-  expect(existsSync(join(outside, 'index.md'))).toBe(false)
+  expect(existsSync(join(outside, '_index.md'))).toBe(false)
   expect(readFileSync(join(outside, 'authentication.md'), 'utf8')).toBe('### AUTH-001 - Outside\n')
 })
 
@@ -185,7 +195,7 @@ test('an undeclared incidental corpus is not applicable', () => {
   const repository = temporaryDirectory('ki-specs-undeclared-')
   const directory = join(repository, 'docs', 'specs')
   mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, 'index.md'), '# Incidental notes\n')
+  writeFileSync(join(directory, '_index.md'), '# Incidental notes\n')
   const session = createSpecsSession(options(repository, 'audit'))
   const context = INDEX.selectContext(session.subjects[0]?.context() as never)
 
@@ -204,10 +214,60 @@ test('a declared missing corpus fails closed', () => {
   })
 })
 
+test('the _index.md landing page passes INDEX-1 and is not read as an area file', () => {
+  const { repository } = fixture()
+  const session = createSpecsSession(options(repository, 'audit'))
+  const context = session.subjects[0]?.context() as never
+  const indexContext = INDEX.selectContext(context)
+
+  expect(mechanicalItem(INDEX, 'INDEX-1').audit.run(indexContext as never)[0]).toMatchObject({
+    status: 'PASS',
+    subject: '_index.md'
+  })
+  expect(mechanicalItem(INDEX, 'INDEX-2').audit.run(indexContext as never)[0]?.status).toBe('PASS')
+  expect(AREA.selectContext(context).unregisteredFiles).toEqual([])
+})
+
+test('an earlier index.md alone still serves as the index and warns until renamed', () => {
+  const { repository } = fixture()
+  const directory = join(repository, 'docs', 'specs')
+  renameSync(join(directory, '_index.md'), join(directory, 'index.md'))
+  const session = createSpecsSession(options(repository, 'audit'))
+  const context = session.subjects[0]?.context() as never
+  const indexContext = INDEX.selectContext(context)
+
+  expect(mechanicalItem(INDEX, 'INDEX-1').audit.run(indexContext as never)[0]).toMatchObject({
+    status: 'VIOLATION',
+    level: 'WARN',
+    subject: 'docs/specs/index.md',
+    message: expect.stringContaining('rename it to _index.md')
+  })
+  expect(mechanicalItem(INDEX, 'INDEX-2').audit.run(indexContext as never)[0]).toMatchObject({
+    status: 'PASS',
+    subject: 'index.md'
+  })
+  expect(AREA.selectContext(context).unregisteredFiles).toEqual([])
+})
+
+test('an index.md beside _index.md warns and is not read as an area file', () => {
+  const { repository } = fixture()
+  writeFileSync(join(repository, 'docs', 'specs', 'index.md'), '# Old index\n')
+  const session = createSpecsSession(options(repository, 'audit'))
+  const context = session.subjects[0]?.context() as never
+
+  expect(mechanicalItem(INDEX, 'INDEX-1').audit.run(INDEX.selectContext(context) as never)[0]).toMatchObject({
+    status: 'VIOLATION',
+    level: 'WARN',
+    subject: 'docs/specs/index.md',
+    message: expect.stringContaining('beside')
+  })
+  expect(AREA.selectContext(context).unregisteredFiles).toEqual([])
+})
+
 test('independent prefixes in one area start independent serial sequences', () => {
   const { repository, area } = fixture()
   writeFileSync(
-    join(repository, 'docs/specs/index.md'),
+    join(repository, 'docs/specs/_index.md'),
     ['# Specifications', '', '| File | Prefix |', '| --- | --- |', '| authentication.md | AUTH · TOKEN |', ''].join(
       '\n'
     )
@@ -400,7 +460,7 @@ test('a wrapped opening statement satisfies the BCP 14 keyword check', () => {
 test('duplicate areas-table prefix ownership is reported rather than overwritten', () => {
   const { repository } = fixture()
   writeFileSync(
-    join(repository, 'docs/specs/index.md'),
+    join(repository, 'docs/specs/_index.md'),
     [
       '# Specifications',
       '',
@@ -426,7 +486,7 @@ test('a requirement prefix may begin with a digit when the segment carries a let
   mkdirSync(directory, { recursive: true })
   declareSpecs(repository)
   writeFileSync(
-    join(directory, 'index.md'),
+    join(directory, '_index.md'),
     ['# Specifications', '', '| File | Prefix |', '| --- | --- |', '| telemetry.md | 5GE-P2 |', ''].join('\n')
   )
   writeFileSync(

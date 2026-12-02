@@ -1,6 +1,6 @@
 # Agent hand-off — `AHO`
 
-Accepted user-observable behaviour for a portable hand-off from one governed agent work cycle to a fresh agent. Part of the [Specifications corpus](index.md). Provider selection, sandboxing, controllers, lifecycle infrastructure, and remote working style remain owned by Techne.
+Accepted user-observable behaviour for a portable hand-off from one governed agent work cycle to a fresh agent. Part of the [Specifications corpus](_index.md). Provider selection, sandboxing, controllers, lifecycle infrastructure, and remote working style remain owned by Techne.
 
 > **Status:** accepted contract; conformance is declared per requirement.
 

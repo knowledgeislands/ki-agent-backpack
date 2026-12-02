@@ -1,6 +1,6 @@
 # Bootstrap — `BOOT`
 
-The behaviour of user bootstrap, backpack selection, skill activation, and native repository operations. Part of the Specifications corpus; see [index.md](index.md).
+The behaviour of user bootstrap, backpack selection, skill activation, and native repository operations. Part of the Specifications corpus; see [_index.md](_index.md).
 
 > **Status:** accepted contract; conformance is declared per requirement.
 

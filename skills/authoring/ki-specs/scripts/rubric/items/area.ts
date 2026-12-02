@@ -28,7 +28,7 @@ const AREA_1: RubricItem<SpecAreaContext> = {
               context.registeredMissingFiles.map(({ prefix, file }) => ({
                 status: 'VIOLATION',
                 message: `The areas table lists ${file} for prefix ${prefix}, but the file is missing.`,
-                subject: 'index.md'
+                subject: context.indexFile
               })),
               'Every file registered by the areas table exists.'
             )
@@ -40,7 +40,7 @@ const AREA_2: RubricItem<SpecAreaContext> = {
   code: 'AREA-2',
   title: 'every area file is registered',
   description:
-    'Every Markdown file in `docs/specs/`, except `index.md`, is registered under at least one prefix in an areas table.',
+    'Every Markdown file in `docs/specs/`, except the index `_index.md` (or an earlier `index.md`), is registered under at least one prefix in an areas table.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -56,7 +56,7 @@ const AREA_2: RubricItem<SpecAreaContext> = {
           : outcomes(
               context.unregisteredFiles.map((file) => ({
                 status: 'VIOLATION',
-                message: 'The area file is not registered in the index.md areas table.',
+                message: `The area file is not registered in the ${context.indexFile} areas table.`,
                 subject: file
               })),
               'Every area file is registered by the areas table.'

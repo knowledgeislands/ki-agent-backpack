@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:08:04Z
+ki-revised: 2026-12-02T10:07:31Z
 ki-status: in force
 ---
 
@@ -35,7 +35,7 @@ How a Specifications corpus is laid out and how each accepted requirement is wri
 ### 2.1 In scope
 
 - The Specifications concern within the repository's documentation, and its two reader-facing forms.
-- The corpus layout, `index.md` and its areas table.
+- The corpus layout, its `_index.md` landing page and its areas table.
 - The requirement's heading, statement and lifecycle fields.
 - Append-only IDs, retired IDs and Gaps.
 - Judging what to require.
@@ -59,7 +59,7 @@ How a Specifications corpus is laid out and how each accepted requirement is wri
 | **User-observable behaviour** | An outcome a person or integrating system can observe through the supported product surface. **Standard:** this one, [4.1](#41-the-four-document-split) |
 | **Quality property** | A measurable or reviewable characteristic of those outcomes, such as accessibility or performance. **Standard:** this one, [4.1](#41-the-four-document-split) |
 | **Area** | One comprehensible feature area, kept as one file in `docs/specs/` and registered under one or more prefixes. **Standard:** this one, [4.2](#42-layout) |
-| **Areas table** | The table in `index.md` mapping each area file to its prefixes. **Standard:** this one, [4.3](#43-areas-table) |
+| **Areas table** | The table in `_index.md` mapping each area file to its prefixes. **Standard:** this one, [4.3](#43-areas-table) |
 | **Requirement** | A level-3 heading with one normative statement and its lifecycle fields. **Standard:** this one, [4.4](#44-requirement-shape) |
 | **Conformance** | The current relationship between an accepted requirement and the system: `conforming`, `pending` or `divergent`. **Standard:** this one, [4.4](#44-requirement-shape) |
 | **Gap** | An unnumbered candidate behaviour or quality property not yet accepted into the contract. **Standard:** this one, [4.6](#46-gaps) |
@@ -96,14 +96,14 @@ Use those names as H2 sections where they fit. A narrower H2 may be used when it
 
 - Applicability is declaration-led. A repository that does not declare `[skills.ki-specs]` has no Specifications obligation. Once declared, missing, malformed, symlinked, or otherwise unsafe corpus evidence fails closed.
 - Specifications live flat in **`docs/specs/`**, with **one file per comprehensible feature area** rather than one file per implementation package.
-- **`index.md`** explains the corpus, ID scheme, conformance states, Gaps convention, and registers every area in an areas table.
-- Each area file opens with `# <Title> — <PREFIX>`, a one-paragraph scope linking to `index.md`, optional status context, then requirements grouped under H2 sections, and finally an optional `## Gaps` section.
+- **`_index.md`** is the corpus's landing page, the folder's page under `ki-authoring`'s docs-folder rule, with no `index.md` beside it: it explains the corpus, ID scheme, conformance states, Gaps convention, and registers every area in an areas table. An earlier `index.md` alone still serves as the index, and INDEX-1 warns until its keeper renames it to `_index.md`.
+- Each area file opens with `# <Title> — <PREFIX>`, a one-paragraph scope linking to `_index.md`, optional status context, then requirements grouped under H2 sections, and finally an optional `## Gaps` section.
 
 [Back to contents](#contents)
 
 ### 4.3 Areas table
 
-In `index.md`, a Markdown table registers each area. The checker locates columns by the header labels **`Prefix`** and **`File`**; other columns such as `Covers` are free-form.
+In `_index.md`, a Markdown table registers each area. The checker locates columns by the header labels **`Prefix`** and **`File`**; other columns such as `Covers` are free-form.
 
 ```markdown
 | File              | Prefix     | Covers                                  |

@@ -5,14 +5,17 @@ const SOURCE = 'standard-specs.md'
 
 const INDEX_1: RubricItem<SpecIndexContext> = {
   code: 'INDEX-1',
-  title: 'docs/specs/index.md exists',
-  description: '`docs/specs/index.md` exists. Missing is a FAIL — there is no registry to validate against.',
+  title: 'docs/specs/_index.md is the corpus landing page',
+  description:
+    '`docs/specs/_index.md` exists as the corpus landing page, with no `index.md` beside it. Missing is a FAIL — there is no registry to validate against; an earlier `docs/specs/index.md` alone serves as the index and warns until its keeper renames it.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
-      guidance: 'Create the Specifications index with an authoritative areas table, then rerun the audit.'
+      guidance:
+        'Create `docs/specs/_index.md` with an authoritative areas table, renaming an earlier `index.md` and removing any `index.md` beside it, then rerun the audit.'
     },
     audit: {
       phase: 'INSPECT',
@@ -21,9 +24,25 @@ const INDEX_1: RubricItem<SpecIndexContext> = {
           ? { status: 'NOT_APPLICABLE', message: 'ki-specs is not declared for this repository.' }
           : context.unavailableReason
             ? { status: 'VIOLATION', message: context.unavailableReason, subject: 'docs/specs/' }
-            : context.exists
-              ? { status: 'PASS', message: 'The Specifications index exists.', subject: 'index.md' }
-              : { status: 'VIOLATION', message: 'The Specifications index is missing.', subject: 'index.md' }
+            : // A docs folder's page is `_index.md` alone.
+              context.legacyIndex
+              ? {
+                  status: 'VIOLATION',
+                  level: 'WARN',
+                  message:
+                    'The Specifications index is still index.md; rename it to _index.md, the folder page, when its keeper next works there.',
+                  subject: 'docs/specs/index.md'
+                }
+              : context.legacyBeside
+                ? {
+                    status: 'VIOLATION',
+                    level: 'WARN',
+                    message: 'An index.md sits beside docs/specs/_index.md; the corpus has _index.md alone.',
+                    subject: 'docs/specs/index.md'
+                  }
+                : context.exists
+                  ? { status: 'PASS', message: 'The Specifications index exists.', subject: '_index.md' }
+                  : { status: 'VIOLATION', message: 'The Specifications index is missing.', subject: '_index.md' }
       ]
     }
   }
@@ -31,8 +50,9 @@ const INDEX_1: RubricItem<SpecIndexContext> = {
 
 const INDEX_2: RubricItem<SpecIndexContext> = {
   code: 'INDEX-2',
-  title: 'index.md contains a populated areas table',
-  description: '`index.md` contains at least one areas table with `Prefix` and `File` columns and at least one row.',
+  title: '_index.md contains a populated areas table',
+  description:
+    'The index, `_index.md` or an earlier `index.md`, contains at least one areas table with `Prefix` and `File` columns and at least one row.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -50,19 +70,19 @@ const INDEX_2: RubricItem<SpecIndexContext> = {
             : !context.exists
               ? {
                   status: 'NOT_APPLICABLE',
-                  message: 'The areas table cannot be inspected until index.md exists.',
-                  subject: 'index.md'
+                  message: 'The areas table cannot be inspected until _index.md exists.',
+                  subject: '_index.md'
                 }
               : context.prefixToFile.size > 0
                 ? {
                     status: 'PASS',
                     message: 'The index contains a populated Prefix and File areas table.',
-                    subject: 'index.md'
+                    subject: context.file
                   }
                 : {
                     status: 'VIOLATION',
                     message: 'No populated areas table with Prefix and File columns was found.',
-                    subject: 'index.md'
+                    subject: context.file
                   }
       ]
     }
@@ -94,7 +114,7 @@ const INDEX_3: RubricItem<SpecIndexContext> = {
               : context.duplicatePrefixRegistrations.map(({ prefix, firstFile, duplicateFile }) => ({
                   status: 'VIOLATION' as const,
                   message: `Prefix ${prefix} is registered to both ${firstFile} and ${duplicateFile}.`,
-                  subject: 'index.md'
+                  subject: context.file
                 }))
     }
   }

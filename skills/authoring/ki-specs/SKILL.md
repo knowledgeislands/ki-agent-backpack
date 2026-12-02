@@ -23,7 +23,7 @@ Read [Specifications standard](references/standard-specs.md) completely before a
 
 `ki-repo` owns the repository-wide documentation topology. This skill owns the `docs/specs/` concern within it.
 
-1. **The layout** — Specifications live flat in `docs/specs/`, one file per comprehensible feature area. `index.md` explains the purpose, ID scheme, conformance states, Gaps convention, and areas table.
+1. **The layout** — Specifications live flat in `docs/specs/`, one file per comprehensible feature area. `_index.md`, the corpus's landing page, explains the purpose, ID scheme, conformance states, Gaps convention, and areas table.
 2. **The table** — rows map each area file to one or more prefixes and a short scope. A prefix belongs to exactly one file.
 3. **The ID scheme** — each requirement heading is `### <PREFIX>-NNN — <title>`. Serials are zero-padded, append-only, and sequential within their prefix; complete IDs are unique. Retired IDs remain claimed and are never reused.
 4. **The requirement shape** — one BCP-14 normative statement describing a user-observable behaviour or quality property, followed by `_Conformance:_ conforming | pending | divergent`, `_Verify:_` naming the planned check, and `_Evidence:_` naming current proof when conforming.

@@ -6,7 +6,7 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 These shapes illustrate the [Specifications standard](standard-specs.md) but do not add requirements.
 
-## An `index.md` skeleton
+## An `_index.md` skeleton
 
 ```markdown
 # Specifications
@@ -30,7 +30,7 @@ Each requirement uses `### <PREFIX>-NNN — <title>`, one BCP-14 statement, a cu
 ```markdown
 # Authentication — AUTH
 
-Accepted authentication behaviour and quality properties. Part of the [Specifications corpus](index.md).
+Accepted authentication behaviour and quality properties. Part of the [Specifications corpus](_index.md).
 
 ## User-observable behaviours
 

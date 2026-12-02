@@ -8,7 +8,7 @@ Read the [Specifications standard](standard-specs.md) and [exemplars](exemplars.
 
 ## Adding a requirement
 
-1. Find the registered prefix in `index.md` and allocate the next unused serial, zero-padded to at least three digits.
+1. Find the registered prefix in `_index.md` and allocate the next unused serial, zero-padded to at least three digits.
 2. Place the requirement in the feature area's user-observable behaviour or quality-property section.
 3. Write `### <PREFIX>-NNN — <short title>` and one normative BCP-14 statement without rationale.
 4. If a recorded decision governs it, cite the Decision Record inline.
@@ -19,7 +19,7 @@ Read the [Specifications standard](standard-specs.md) and [exemplars](exemplars.
 ## Adding a new area
 
 1. Choose a unique uppercase prefix.
-2. Create `docs/specs/<feature-area>.md` with `# <Title> — <PREFIX>`, a scope paragraph linking to `index.md`, classification sections, and optional Gaps.
+2. Create `docs/specs/<feature-area>.md` with `# <Title> — <PREFIX>`, a scope paragraph linking to `_index.md`, classification sections, and optional Gaps.
 3. Register its file, prefix, and coverage in the index areas table.
 4. Seed only accepted requirements; keep unaccepted candidates in Gaps.
 5. Run the checker.

@@ -1,6 +1,6 @@
 # Universal modes — `MODE`
 
-The behavioural contract of the operating vocabulary every governance skill exposes: the four universal modes plus the introspective HELP. What each mode must do and output, who must carry them, and who is exempt. Part of the Specifications corpus; see [index.md](index.md).
+The behavioural contract of the operating vocabulary every governance skill exposes: the four universal modes plus the introspective HELP. What each mode must do and output, who must carry them, and who is exempt. Part of the Specifications corpus; see [_index.md](_index.md).
 
 > **Status:** accepted contract; conformance is declared per requirement.
 

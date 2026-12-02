@@ -19,7 +19,7 @@ const repositoryWith = (body: string): string => {
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-specs]\n')
   writeFileSync(
-    join(directory, 'index.md'),
+    join(directory, '_index.md'),
     ['# Specifications', '', '| File | Prefix |', '| --- | --- |', '| feature.md | FEATURE |', ''].join('\n')
   )
   writeFileSync(

@@ -9,7 +9,9 @@ import type {
 import { SCOPE, SERIAL } from '../../shared/work-identifiers.ts'
 
 const DEFAULT_DIRECTORY = 'docs/specs'
-const INDEX_FILE = 'index.md'
+/** The corpus's landing page, `_index.md`, and the earlier name read until its keeper renames it. */
+const INDEX_FILE = '_index.md'
+const LEGACY_INDEX_FILE = 'index.md'
 const BCP14_KEYWORD =
   /\b(MUST NOT|MUST|SHALL NOT|SHALL|SHOULD NOT|SHOULD|MAY|REQUIRED|RECOMMENDED|NOT RECOMMENDED|OPTIONAL)\b/
 const REQUIREMENT_HEADING = new RegExp(`^###\\s+(${SCOPE})-(${SERIAL})\\s+—\\s+(.+?)\\s*$`)
@@ -57,12 +59,20 @@ export type SpecIndexContext = {
   readonly applicable: boolean
   readonly unavailableReason?: string
   readonly exists: boolean
+  /** The file read as the index: `_index.md`, or the earlier `index.md` where it stands alone. */
+  readonly file: string
+  /** Set where the index is still the earlier `index.md`, with no `_index.md`. */
+  readonly legacyIndex: boolean
+  /** Set where an earlier `index.md` sits beside `_index.md`. */
+  readonly legacyBeside: boolean
   readonly prefixToFile: ReadonlyMap<string, string>
   readonly duplicatePrefixRegistrations: readonly DuplicatePrefixRegistration[]
 }
 
 export type SpecAreaContext = {
   readonly applicable: boolean
+  /** The file read as the index, named in findings about its areas table. */
+  readonly indexFile: string
   readonly registeredMissingFiles: readonly {
     readonly prefix: string
     readonly file: string
@@ -236,12 +246,19 @@ export const createSpecsSession = ({
           : undefined
   const inspectable = applicable && !unavailableReason
   const entries = directorySafe ? readdirSync(directory, { withFileTypes: true }) : []
-  const indexPath = join(directory, INDEX_FILE)
-  const indexExists = entries.some((entry) => entry.name === INDEX_FILE && entry.isFile()) && isFile(indexPath)
-  const indexContent = indexExists ? readFileSync(indexPath, 'utf8') : ''
+  const present = (name: string): boolean =>
+    entries.some((entry) => entry.name === name && entry.isFile()) && isFile(join(directory, name))
+  const pageExists = present(INDEX_FILE)
+  const legacyExists = present(LEGACY_INDEX_FILE)
+  const indexFile = pageExists || !legacyExists ? INDEX_FILE : LEGACY_INDEX_FILE
+  const indexExists = pageExists || legacyExists
+  const indexContent = indexExists ? readFileSync(join(directory, indexFile), 'utf8') : ''
   const { prefixToFile, duplicatePrefixRegistrations } = parseAreasTables(indexContent)
   const areaFiles = entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== INDEX_FILE)
+    .filter(
+      (entry) =>
+        entry.isFile() && entry.name.endsWith('.md') && entry.name !== INDEX_FILE && entry.name !== LEGACY_INDEX_FILE
+    )
     .map((entry) => entry.name)
     .sort()
   const registeredFiles = new Set(prefixToFile.values())
@@ -363,11 +380,15 @@ export const createSpecsSession = ({
       applicable,
       ...(unavailableReason ? { unavailableReason } : {}),
       exists: indexExists,
+      file: indexFile,
+      legacyIndex: legacyExists && !pageExists,
+      legacyBeside: legacyExists && pageExists,
       prefixToFile,
       duplicatePrefixRegistrations
     },
     area: {
       applicable: inspectable,
+      indexFile,
       registeredMissingFiles,
       unregisteredFiles
     },
