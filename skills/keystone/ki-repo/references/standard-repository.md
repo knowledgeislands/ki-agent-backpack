@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:25:30Z
+ki-revised: 2026-12-02T07:56:36Z
 ki-status: in force
 ---
 
@@ -317,6 +317,8 @@ The engineering coverage manifest assigns the `package.json` **identity & metada
 **Package repositories.** A repository that declares `[skills.ki-repo-packages]` keeps its root `package.json` as a private workspace that is never released, so its `"private": true` is exempt from the `private` rule even when the repository is public; its vendored packages carry the releases, under `ki-repo-packages`.
 
 **Homepage.** `.ki.toml` is the master for the repository's homepage, as it is for its description: an optional `homepage` in `[skills.ki-repo]` names the repository's one live landing page, and the root `package.json` `homepage` and the GitHub homepage mirror it, never the other way round. Where `.ki.toml` declares no `homepage`, the repository has no homepage: a value left in the root `package.json` or on GitHub is stale, the audit reports it as drift, and conform proposes clearing it but clears nothing without explicit approval. Workspace packages' own `homepage` fields are outside this rule. The `present` warning above stands until the metadata checker that implements this rule lands; the checker then replaces it.
+
+**Keywords.** `.ki.toml` is likewise the master for the repository's keywords: an optional `keywords` array of strings in `[skills.ki-repo]` holds its discovery terms, and the root `package.json` `"keywords"` mirror it, never the other way round, so that the public topics, which follow `package.json` under `TOPICS-1`, follow it too. Where `.ki.toml` declares no `keywords`, the root `package.json` keeps its own. Workspace packages' own `keywords` are outside this rule. No checker compares the two lists yet; the `non-empty array` warning above stands until one does.
 
 [Back to contents](#contents)
 

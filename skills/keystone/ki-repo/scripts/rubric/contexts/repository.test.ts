@@ -1081,7 +1081,7 @@ describe('repository kind and Knowledge Base stores', () => {
     }
   }, 10_000)
 
-  test('warns on each undocumented key in its own table, leaving the retired territory table to TERR-1', async () => {
+  test('warns on each undocumented key in its own table, accepting homepage and keywords and leaving the retired territory table to TERR-1', async () => {
     const root = repository()
     writeFileSync(
       join(root, '.ki.toml'),
@@ -1092,8 +1092,7 @@ describe('repository kind and Knowledge Base stores', () => {
     )
     const findings = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'CHECKS-2')
     expect(findings).toEqual([
-      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('"visiblity" is not a documented') }),
-      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('"keywords" is not a documented') })
+      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('"visiblity" is not a documented') })
     ])
     writeFileSync(join(root, '.ki.toml'), project)
     expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'CHECKS-2')).toEqual([])
