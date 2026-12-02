@@ -113,12 +113,12 @@ commit_html = true
 
 [thread-model]
 type = "workflow"
-question = "What steps does a piece of owner-directed work take, from the owner's message through a coordinating thread and a detached agent to the report, the mark and Project close?"
+question = "What steps does a piece of owner-directed work take, from the owner's message through a coordinating thread and a background agent to the report, the mark and Project close?"
 audience = "The owner, coordinating threads and agents learning how threads and background runs fit together"
-traced = ["skills/work/ki-coordination/references/standard-coordination.md", "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md"]
-stale_when = "a step of the coordinating-thread loop, the run packet, the report-and-DONE hand-off, the mark or Project close changes in either standard, or a cited heading moves"
-regenerate = "Re-trace the thread loop from the ki-coordination and ki-delegation standards at HEAD, keeping the five lanes and the layout where the facts hold, cite each node's source heading by line at the pinned revision, then run `bun run self:diagrams:html --svg thread-model` to finalize it at showcase quality, commit its HTML and re-export the SVG."
-last_checked = "b3b6a8085316555dfe92712595a442194b34905e"
+traced = ["skills/work/ki-coordination/references/standard-coordination.md", "skills/work/ki-coordination/references/standard-decisions.md", "skills/work/ki-coordination/references/standard-bootstrap.md", "skills/work/ki-coordination/references/standard-reporting.md", "skills/work/ki-coordination/references/standard-report-forms.md", "skills/work/ki-coordination/references/standard-mark.md", "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md"]
+stale_when = "a step of the coordinating-thread loop, the run packet, the report-and-finish-notice hand-off, the mark or Project close changes in the ki-coordination or ki-delegation standards, or a cited heading moves"
+regenerate = "Re-trace the thread loop from the ki-coordination core and purpose files and the ki-delegation background-runs standard at HEAD, keeping the five lanes and the layout where the facts hold, cite each node's source heading by line at the pinned revision, then run `bun run self:diagrams:html --svg thread-model` to finalize it at showcase quality, commit its HTML and re-export the SVG."
+last_checked = "a70f7a5dc690697e9a16807bea59a134e68a42d7"
 commit_html = true
 
 [agentic-terms-by-example]

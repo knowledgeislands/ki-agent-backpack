@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "791c4ed635f658f0dc6e2e480281aee26feddeac"
+      "revision": "a70f7a5dc690697e9a16807bea59a134e68a42d7"
     },
     "viewBox": [
       1232,
@@ -22,13 +22,13 @@
           "label": "Owner step"
         },
         "database": {
-          "label": "Log, work package or record"
+          "label": "Change document, package or record"
         },
         "security": {
           "label": "Coordinator rule step"
         },
         "cloud": {
-          "label": "Launcher step"
+          "label": "Agent host step"
         },
         "backend": {
           "label": "Agent work"
@@ -53,15 +53,15 @@
     },
     {
       "id": "launcher",
-      "label": "Launcher · ki agent"
+      "label": "Agent host · own subagents"
     },
     {
       "id": "agent",
-      "label": "Detached agent · ki-delegation"
+      "label": "Background agent · ki-delegation"
     },
     {
       "id": "homes",
-      "label": "Durable records"
+      "label": "Durable homes"
     }
   ],
   "phases": [
@@ -114,8 +114,8 @@
       "sublabel": "instruction or answer",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 175,
+          "path": "skills/work/ki-coordination/references/standard-coordination.md",
+          "line": 173,
           "label": "coordinator responsiveness"
         }
       ],
@@ -126,18 +126,18 @@
       "lane": "thread",
       "col": 0,
       "type": "database",
-      "label": "Log decision",
-      "sublabel": "decisions.md",
+      "label": "Apply decision",
+      "sublabel": "to its change document",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 797,
-          "label": "decisions log"
+          "path": "skills/work/ki-coordination/references/standard-decisions.md",
+          "line": 75,
+          "label": "applying decisions"
         },
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 161,
-          "label": "decisions log, run side"
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 349,
+          "label": "applying decisions, run side"
         }
       ],
       "width": 160
@@ -151,12 +151,17 @@
       "sublabel": "Cairn work/<territory>/<id>/",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 877,
-          "label": "committing the work package"
+          "path": "skills/work/ki-coordination/references/standard-coordination.md",
+          "line": 533,
+          "label": "committing the package"
         },
         {
-          "path": "skills/governance/ki-work-package/SKILL.md",
+          "path": "skills/work/ki-coordination/references/standard-bootstrap.md",
+          "line": 121,
+          "label": "picking work up"
+        },
+        {
+          "path": "skills/work/ki-work-package/SKILL.md",
           "line": 1
         }
       ],
@@ -172,13 +177,13 @@
       "tag": "ki-delegation",
       "sources": [
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 111,
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 164,
           "label": "prompt shape"
         },
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 135,
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 215,
           "label": "authority tiers"
         }
       ],
@@ -189,23 +194,23 @@
       "lane": "launcher",
       "col": 2,
       "type": "cloud",
-      "label": "Launch or queue",
-      "sublabel": "detached, own session",
+      "label": "Start the agent",
+      "sublabel": "own subagent, detached",
       "sources": [
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 35,
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 96,
+          "label": "background runs"
+        },
+        {
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 110,
           "label": "detachment"
         },
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 186,
-          "label": "run queue"
-        },
-        {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 217,
-          "label": "reference launcher"
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 399,
+          "label": "concurrency"
         }
       ],
       "width": 160
@@ -220,9 +225,9 @@
       "tag": "ki-git",
       "sources": [
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 169,
-          "label": "coordination"
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 365,
+          "label": "coordination rules"
         }
       ],
       "width": 160
@@ -236,7 +241,7 @@
       "sublabel": "next → plan → accept",
       "sources": [
         {
-          "path": "skills/change-management/ki-work-roadmap/SKILL.md",
+          "path": "skills/work/ki-work-roadmap/SKILL.md",
           "line": 1
         }
       ],
@@ -247,17 +252,17 @@
       "lane": "agent",
       "col": 4,
       "type": "messagebus",
-      "label": "Report + DONE",
+      "label": "Owner report",
       "sublabel": "$TMPDIR/ki-agents/<run>/",
       "sources": [
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 203,
-          "label": "reporting"
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 134,
+          "label": "runs and the packet"
         },
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 209,
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 434,
           "label": "owner report"
         }
       ],
@@ -268,12 +273,17 @@
       "lane": "launcher",
       "col": 4,
       "type": "cloud",
-      "label": "Wait or watch",
-      "sublabel": "non-blocking monitor",
+      "label": "Finish notice",
+      "sublabel": "no foreground wait",
       "sources": [
         {
-          "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
-          "line": 195,
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 399,
+          "label": "waking"
+        },
+        {
+          "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
+          "line": 410,
           "label": "monitoring"
         }
       ],
@@ -289,14 +299,14 @@
       "tag": "ki-coordination",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 447,
+          "path": "skills/work/ki-coordination/references/standard-reporting.md",
+          "line": 168,
           "label": "owner report"
         },
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 197,
-          "label": "coordinating practices"
+          "path": "skills/work/ki-coordination/references/standard-report-forms.md",
+          "line": 433,
+          "label": "the Summary"
         }
       ],
       "width": 160
@@ -307,11 +317,11 @@
       "col": 5,
       "type": "external",
       "label": "Answer by tag",
-      "sublabel": "speech, tag or a letter",
+      "sublabel": "reply block or speech",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 531,
+          "path": "skills/work/ki-coordination/references/standard-reporting.md",
+          "line": 272,
           "label": "answers"
         }
       ],
@@ -323,17 +333,17 @@
       "col": 5,
       "type": "security",
       "label": "Mark",
-      "sublabel": "home decisions, prune folder",
+      "sublabel": "land decisions, prune package",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 823,
-          "label": "decisions life cycle"
+          "path": "skills/work/ki-coordination/references/standard-mark.md",
+          "line": 67,
+          "label": "the mark"
         },
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 881,
-          "label": "pruning the work package"
+          "path": "skills/work/ki-coordination/references/standard-mark.md",
+          "line": 97,
+          "label": "pruning the package"
         }
       ],
       "width": 160
@@ -344,11 +354,11 @@
       "col": 5,
       "type": "database",
       "label": "Durable homes",
-      "sublabel": "record, standard, ADR",
+      "sublabel": "standard, record, DR",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 808,
+          "path": "skills/work/ki-coordination/references/standard-decisions.md",
+          "line": 88,
           "label": "decision classes"
         }
       ],
@@ -360,12 +370,17 @@
       "col": 5,
       "type": "cloud",
       "label": "Finish Project",
-      "sublabel": "finish, ki agent close",
+      "sublabel": "close out, delete package",
       "sources": [
         {
-          "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
-          "line": 835,
+          "path": "skills/work/ki-coordination/references/standard-mark.md",
+          "line": 131,
           "label": "finishing project work"
+        },
+        {
+          "path": "skills/work/ki-coordination/references/standard-mark.md",
+          "line": 113,
+          "label": "closing out Orca workers"
         }
       ],
       "width": 160
@@ -388,7 +403,7 @@
     {
       "from": "brief",
       "to": "launch",
-      "label": "ki agent"
+      "label": "start run"
     },
     {
       "from": "launch",
@@ -408,7 +423,7 @@
     {
       "from": "report",
       "to": "wait",
-      "label": "DONE"
+      "label": "ends"
     },
     {
       "from": "wait",
@@ -436,7 +451,7 @@
     {
       "from": "mark",
       "to": "homes",
-      "label": "promote",
+      "label": "lands",
       "variant": "dashed",
       "role": "branch"
     },
@@ -453,9 +468,9 @@
       "dot": "emerald",
       "title": "One loop",
       "items": [
-        "An owner message is logged in the owner's words before any work it authorises launches.",
-        "The coordinator writes only the work package, the decisions log and a brief; a detached agent does the work.",
-        "The agent ends with an owner report and DONE; the coordinator sends a Summary and the owner answers by tag."
+        "An owner decision is applied to its change document before any work it authorises starts.",
+        "The coordinator writes only the work package and a brief; a background agent, the agent host's own subagent, does the work.",
+        "The agent ends with an owner report; the host's finish notice wakes the coordinator, which sends a Summary, and the owner answers by tag."
       ]
     },
     {
@@ -463,16 +478,16 @@
       "title": "Who owns each step",
       "items": [
         "ki-coordination: how coordinating work behaves, its Summary, marks and finishing.",
-        "ki-delegation: the run packet, prompt shape, authority footers, run queue and reporting.",
-        "ki-work-package, ki-git and the ki-work family: the work package, the agent's commits and the record's lifecycle."
+        "ki-delegation: the run packet, prompt shape, authority footers, concurrency and reporting.",
+        "ki-work-package, ki-git and the ki-work family: the package in the Cairn store, the agent's commits and the record's lifecycle."
       ]
     },
     {
       "dot": "slate",
       "title": "Marks and close",
       "items": [
-        "At a mark the coordinator homes each logged decision under its life cycle and prunes the work package.",
-        "On finish it homes what remains, sets the state finished, deletes the work package and closes the runs."
+        "At a mark the coordinator works the decisions life cycle, deleting each change document whose work has landed, and prunes the package.",
+        "On finish every change document has landed, the state is set finished, Orca workers are closed out and the package is deleted at the closing mark."
       ]
     }
   ]
