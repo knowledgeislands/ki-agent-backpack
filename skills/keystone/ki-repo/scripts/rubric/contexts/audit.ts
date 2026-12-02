@@ -665,6 +665,10 @@ async function remoteContentEvidence(nwo: string, branch: string): Promise<Conte
   }
 }
 
+// A subagent role file under `subagents/`: any Markdown there except a folder's own page, `_index.md`, or the
+// `README.md` it opened on before, which describe the shelf rather than declare a role.
+const isSubagentRole = (path: string): boolean =>
+  /^subagents\/.+\.md$/.test(path) && !/(^|\/)(README|_index)\.md$/i.test(path)
 const COVERAGE: { skill: string; table: string; artifact: string; detect: (s: Signals) => boolean }[] = [
   {
     skill: 'decision-records',
@@ -753,16 +757,13 @@ const COVERAGE: { skill: string; table: string; artifact: string; detect: (s: Si
     skill: 'subagents',
     table: skillTable('ki-subagents'),
     artifact: 'subagents/**/*.md or .codex/agents/**/*.toml',
-    detect: (s) =>
-      [...s.tree].some(
-        (p) => (/^subagents\/.+\.md$/.test(p) && !/(^|\/)README\.md$/i.test(p)) || /^\.codex\/agents\/.+\.toml$/.test(p)
-      )
+    detect: (s) => [...s.tree].some((p) => isSubagentRole(p) || /^\.codex\/agents\/.+\.toml$/.test(p))
   },
   {
     skill: 'subagents-claude',
     table: skillTable('ki-subagents-claude'),
     artifact: 'subagents/**/*.md',
-    detect: (s) => [...s.tree].some((p) => /^subagents\/.+\.md$/.test(p) && !/(^|\/)README\.md$/i.test(p))
+    detect: (s) => [...s.tree].some(isSubagentRole)
   },
   {
     skill: 'subagents-chatgpt',

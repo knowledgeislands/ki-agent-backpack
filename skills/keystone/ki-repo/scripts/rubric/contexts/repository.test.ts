@@ -1417,6 +1417,20 @@ coverage-guides = false
     expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')).toEqual([])
   })
 
+  test('a subagents shelf holding only its page, _index.md or README.md, detects no subagent coverage', async () => {
+    const root = repository()
+    mkdirSync(join(root, 'subagents', 'governance'), { recursive: true })
+    writeFileSync(join(root, 'subagents', '_index.md'), '# Subagents\n')
+    writeFileSync(join(root, 'subagents', 'governance', '_index.md'), '# Governance\n')
+    writeFileSync(join(root, 'subagents', 'governance', 'README.md'), '# Governance\n')
+
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-subagents')
+      )
+    ).toEqual([])
+  })
+
   test('accepts an undetected coverage table that a declared skill requires', async () => {
     const root = repository()
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-backpack]\n\n[skills.ki-subagents]\n')

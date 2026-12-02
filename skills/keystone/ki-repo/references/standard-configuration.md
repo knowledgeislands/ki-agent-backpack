@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:07:54Z
+ki-revised: 2026-12-02T11:12:34Z
 ki-status: in force
 ---
 
@@ -352,7 +352,7 @@ The detection signals `ki-repo` uses (one recursive tree read + `package.json`):
 | `ki-repo-tools` | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |
 | `ki-skills` | `skills/*/SKILL.md` | `[skills.ki-skills]` |
 | `ki-subagents` | Claude Markdown or Codex TOML projection | `[skills.ki-subagents]` |
-| `ki-subagents-claude` | `subagents/**/*.md` | `[skills.ki-subagents-claude]` |
+| `ki-subagents-claude` | `subagents/**/*.md` other than a folder's page, `_index.md` or `README.md` | `[skills.ki-subagents-claude]` |
 | `ki-subagents-chatgpt` | `.codex/agents/**/*.toml` | `[skills.ki-subagents-chatgpt]` |
 | `ki-work-package` | the old `+/_CHECKPOINTS/` subarea | `[skills.ki-work-package]` |
 
