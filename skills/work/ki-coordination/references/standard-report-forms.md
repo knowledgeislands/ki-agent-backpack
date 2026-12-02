@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T13:56:35Z
+ki-revised: 2026-12-02T14:09:31Z
 ki-status: in force
 ---
 
@@ -180,10 +180,10 @@ Each part: what it carries, when it appears and how the structure, the state and
 
 - **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `SOL  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
 - **F2 Banner heading:** `### <glyph state> · at <time the work entered this state>`, from the [one table of states](standard-coordination.md#46-banner). It is the only place the work's state appears, with the one-line footer, which carries its glyph state without the time.
-- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do · <n> defer` counts the robots' items the same way, under **Glyph banner** in [the core](standard-coordination.md#46-banner). The state sets its content on hold: `⏸️ drained · 🅿️ <n> queries parked` on a paused hold, `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing. Left out only when the work is Finished.
+- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer clause, read from the change documents, a running run listed but not counted, and `<n> defer` the deferred robot items, under **Glyph banner** in [the core](standard-coordination.md#46-banner). The state sets its content on hold: `⏸️ drained · 🅿️ <n> queries parked` on a paused hold, `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing. Left out only when the work is Finished.
 - **F4 Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, or `🗺️ roadmap · none` where the package's repository has no roadmap, under **Roadmap and package lines** in [Banner detail](#42-banner-detail).
 - **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, under the same.
-- **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, with one `👤 do` line per query B5 shows and one line for the rest of those with the owner, as `- 👤 do · 7 more held in the change documents · owner`, and each deferred item naming its release, `until <date>` or `after <change title> (<n>)`, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. On hold it lists only `🅿️` parked and the release under the hold's own glyph, `⏸️` or `💤`; Finished lists `🏁`.
+- **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, each of the four piles listing at most three items, runs and then the oldest steps for `🤖 do` and the queries B5 shows for `👤 do`, then one rest line counting the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full, and each deferred item naming its release, `until <date>` or `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. On hold it lists only `🅿️` parked and the release under the hold's own glyph, `⏸️` or `💤`; Finished lists `🏁`.
 - **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a hold or a handoff, under **Heading for a hold or a handoff** in [the core](standard-coordination.md#46-banner).
 - **F8 Mode lines:** the meeting line, then the reading line, each only on its condition and each after a blank line. The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). In no meeting the line is left off and nothing shows in its place; the [inbox watcher](standard-listening.md#41-inbox-watch) has no line. The reading line is `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); at the default nothing shows.
 - **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Kitteth (🪨 🔑 cairn.summit)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `, and after `📍 reading on <where>` and its own ` · ` while the reading line shows.
@@ -539,7 +539,7 @@ With worker, closing a Summary while runs are out:
 ```markdown
 ### 🤖 With worker · at 23:41 BST
 
-🤖 2 do · 0 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked
+🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked
 
 🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea
 
@@ -547,6 +547,9 @@ With worker, closing a Summary while runs are out:
 
 - 🤖 do · work-model · run/work-model · at 23:20
 - 🤖 do · tools-burndown fix · run/tools-burndown · at 23:05
+- 🤖 do · Name the work routes · Kitteth · at 21:30
+- 🤖 4 more in the change documents · Kitteth
+- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · until 4 December
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
 - ⛔ package commit · repo/ki-cairn-store · at 22:40
@@ -586,6 +589,7 @@ With worker, a Position while draining towards a hold after `pause`, with one ru
 🤖 1 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked
 
 - 🤖 do · work-model · run/work-model · at 23:20
+- 🤖 do · work-model step 3 · Kitteth · at 22:10
 - 👤 do · WORK-HOME · owner · at 22:58
 
 ↪️ draining → ⏸️ On hold

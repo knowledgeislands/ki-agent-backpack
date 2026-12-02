@@ -355,7 +355,7 @@ footer() {
         }
       }
       # An item of a robot or of the owner reads do or defer straight after its glyph.
-      if (heading && $0 ~ /^- (🤖|👤) / && $0 !~ /^- (🤖|👤) (do|defer) · /) nodo = 1
+      if (heading && $0 ~ /^- (🤖|👤) / && $0 !~ /^- (🤖|👤) (do|defer) · / && $0 !~ /^- (🤖|👤) [0-9]+ more in the change documents · /) nodo = 1
       if (heading && $0 ~ /^🗺/ && index($0, "roadmap")) road = 1
       if (heading && $0 ~ /^📦/ && index($0, "package")) pack = 1
       # The meeting line names the meetings the session is in and who it works with there, and is left off in
@@ -392,7 +392,7 @@ footer() {
       if (heading && counts && odd) warn[++w] = "a counts line opening with none of the counts glyphs"
       if (heading && oldcounts) warn[++w] = "a counts line in the earlier running, queued and with you form, which do and defer replace: 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked"
       if (heading && badcounts) warn[++w] = "a counts line not in the form 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked, with · 📥 <n> to accept last only from 1"
-      if (nodo) warn[++w] = "a 🤖 or 👤 item reading neither do nor defer after its glyph, as - 👤 do · <what> · owner · at <time> or - 👤 defer · <what> · owner · <release>"
+      if (nodo) warn[++w] = "a 🤖 or 👤 item reading neither do nor defer after its glyph, as - 👤 do · <what> · owner · at <time> or - 👤 defer · <what> · owner · <release>, or a rest line, - 👤 <n> more in the change documents · owner"
       if (heading && oldlisten) warn[++w] = "a meeting line in an earlier form, 👂 listening, 🔇 not listening or 👂 in <meeting>, which the current form replaces with 🤝 in <meeting> · with <names>, or no line in no meeting"
       # The whole heading is one link, the package name, to its _index.md in the Cairn store;
       # a run report adds › <run name> after it.

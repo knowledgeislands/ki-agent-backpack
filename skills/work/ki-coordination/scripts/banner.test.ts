@@ -132,13 +132,15 @@ const itemForm = (line: string): 'agreed' | 'provisional' | 'bracketed' | undefi
 }
 /** The items moved out of the banner and into the report body. */
 const BODY_ITEM = /^- \[(handoff|committed|uncommitted|recovered|unlogged|behind)\]/
-const HOLDER = String.raw`(?:owner|run\/[\w-]+|repo\/[\w-]+|\p{Lu}[\p{L}-]*)`
+/** A holder: the owner, a run, a repository, an actor's roster name, or a seat's actor id or `worker` where it has none. */
+const HOLDER = String.raw`(?:run\/[\w-]+|repo\/[\w-]+|\p{Lu}[\p{L}-]*|[a-z][a-z0-9-]*)`
 /**
  * A live item naming its holder: a robot's or the owner's reads `do` with the time it took its place or `defer` with its
- * release, `until <date>` or `after <change title> (<n>)`; a stuck or blocked item keeps `· at <time>`.
+ * release, `until <date>` or `after <change title> (<n>)`; a pile's rest line counts the items past its three with their
+ * holders; a stuck or blocked item keeps `· at <time>`.
  */
 const HOLDER_ITEM = new RegExp(
-  String.raw`^- (?:(?:🤖|👤) do · [^·]+ · ${HOLDER} · at \d{2}:\d{2}|(?:🤖|👤) defer · [^·]+ · ${HOLDER} · (?:until \d{1,2} \p{Lu}\p{Ll}+(?: \d{2}:\d{2})?|after .+ \(\d+\)(?: step \d+)?)|⛔ [^·]+ · ${HOLDER} · at \d{2}:\d{2})$`,
+  String.raw`^- (?:(?:🤖|👤) \d+ more in the change documents · ${HOLDER}(?:, ${HOLDER})*|(?:🤖|👤) do · [^·]+ · ${HOLDER} · at \d{2}:\d{2}|(?:🤖|👤) defer · [^·]+ · ${HOLDER} · (?:until \d{1,2} \p{Lu}\p{Ll}+(?: \d{2}:\d{2})?|after .+ \(\d+\)(?: step \d+)?)|⛔ [^·]+ · ${HOLDER} · at \d{2}:\d{2})$`,
   'u'
 )
 const PROJECT_THREAD_LINE = '⚒️ 🔑 ki.ways-of-working'
@@ -279,6 +281,8 @@ test('each holder line opens with its state glyph alone, never a bracketed state
     '- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)',
     '- 🤖 do · work-model · run/work-model · at 23:20',
     '- 🤖 defer · RIG-RELEASE-GOV · Ferris · until 4 December',
+    '- 🤖 15 more in the change documents · Kitteth',
+    '- 👤 7 more in the change documents · owner',
     '- ⛔ work-model stuck · run/work-model · at 23:20',
     '- 🅿️ 2 queries in the change documents',
     '- ⏸️ after the backpack migration lands, or `resume`',
@@ -596,8 +600,9 @@ test('the standard carries the With worker, handoff, draining, On hold, Snoozing
   ])
   for (const lines of found) expectBanner(lines)
   const [withWorker, handoff, , hold] = found
-  expect(withWorker?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
+  expect(withWorker?.[2]).toBe('🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
   expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
+  expect(withWorker).toContain('- 🤖 4 more in the change documents · Kitteth')
   expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
   expect(handoff).toContain('- 🅿️ 1')
   expect(found.flat().some((line) => BODY_ITEM.test(line))).toBe(false)
@@ -1267,7 +1272,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   ).toThrow()
   const [withWorker, handoff, draining, hold, finished] = banners(standard)
   expect(withWorker?.slice(2, 7)).toEqual([
-    '🤖 2 do · 0 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
+    '🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
     '',
     '🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea',
     '',
@@ -1365,4 +1370,15 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
   }
   expect(outputStyle).not.toContain(LISTEN_HOLD_LINE)
   expect(standard).not.toContain('- **Listening hold:**')
+})
+
+// The robot's do pile, as agreed with tools-ki on 2 December 2026: steps are counted from the files, runs listed ahead
+// of them uncounted, each pile shows three and a rest line, and the banner call passes runs with --do.
+test('the robot do count reads the steps, and the banner call passes runs with --do and --defer', () => {
+  for (const text of [standard, outputStyle]) {
+    expect(text).toContain('a running run is listed ahead of the steps, never counted')
+    expect(text).toContain('`- 🤖 15 more in the change documents · <holder>`')
+    expect(text).toContain('`--do "<what> · run/<name> · at <time>"`')
+    expect(text).toContain('`--defer <n>`')
+  }
 })

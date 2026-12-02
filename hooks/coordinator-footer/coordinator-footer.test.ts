@@ -238,7 +238,7 @@ test('an odd counts line or an unrecognised state heading passes with a warning'
 
 // Do and defer for each actor, as the owner set on 2 December 2026: the counts line gives the robots' and the owner's do
 // and defer, then blocked and parked, with 📥 only from 1; the earlier running, queued and with you form warns, and so
-// does a robot's or the owner's item reading neither do nor defer.
+// does a robot's or the owner's item reading neither do nor defer, other than a pile's rest line.
 test('the counts line and the items read do and defer, and the earlier forms warn', () => {
   const banner = (line: string, item = items): string => summary(art, heading, line, roadmap, pkg, item, listening, thread)
   for (const line of [
@@ -247,6 +247,8 @@ test('the counts line and the items read do and defer, and the earlier forms war
     '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked · 📥 2 to accept'
   ])
     expect(run(stop(banner(line), plain))).toEqual(silent)
+  for (const item of ['- 🤖 15 more in the change documents · Kitteth', '- 👤 7 more in the change documents · owner'])
+    expect(run(stop(banner(counts, `${items}\n${item}`), plain))).toEqual(silent)
   expect(run(stop(banner('🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked'), plain)).warning).toContain(
     'a counts line in the earlier running, queued and with you form'
   )
