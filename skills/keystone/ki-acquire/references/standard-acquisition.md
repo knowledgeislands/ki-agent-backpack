@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:08:03Z
+ki-revised: 2026-12-02T10:24:16Z
 ki-status: in force
 ---
 
@@ -99,7 +99,7 @@ Route from owner and source evidence and the relevant territory context. An unkn
 
 ### 4.4 Preservation and originals
 
-Preserve the material the source route promises, with provenance and explicit omissions, keeping source statements, digest and interpretation distinguishable. Keep a capture lean: a short note goes in the capture's README rather than a separate verbatim text file, such as Acquire's `original.txt`, where the README note will do. Preserve required originals as exact bytes under their original filename. Where the capture is committed to Git, Git's object hashes are the checksum and no separate checksum file is kept; Acquire's CAPTURE.md says: "There is no `original.txt` and no `SHA256SUMS`, because Git fingerprints every committed file." An original held outside Git keeps a recorded locator and hash. A preview, resized rendition or offered download does not establish receipt of an original. Optional originals awaiting consent may follow later; essential originals remain an explicit incomplete obligation.
+Preserve the material the source route promises, with provenance and explicit omissions, keeping source statements, digest and interpretation distinguishable. Keep a capture lean: a short note goes in the capture's README rather than a separate verbatim text file, such as Acquire's `original.txt`, where the README note will do. Preserve required originals as exact bytes under their original filename. A capture that travels outside Git before it is committed carries a `SHA256SUMS` file, one `sha256sum`-format line for every other file in the capture and never one for itself, and keeps it once committed: Harbour's ZIP capture holds one beside its digest and manifest (Harbour CAPTURE.md, `a298e785`). Material committed straight to Git needs no separate checksum file, because Git's object hashes fingerprint every committed file, as Harbour's route for supplied text says. An original held outside Git keeps a recorded locator and hash. A preview, resized rendition or offered download does not establish receipt of an original. Optional originals awaiting consent may follow later; essential originals remain an explicit incomplete obligation.
 
 [Back to contents](#contents)
 
