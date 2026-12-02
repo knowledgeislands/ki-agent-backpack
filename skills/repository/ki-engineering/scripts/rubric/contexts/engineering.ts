@@ -188,7 +188,7 @@ const versions: Record<string, string> = {
   '@commitlint/cli': '^21.2.4',
   '@commitlint/config-conventional': '^21.2.4',
   knip: '^6.44.2',
-  rumdl: '^0.3.4',
+  rumdl: '^0.3.5',
   'lint-staged': '^17.6.0',
   syncpack: '^15.3.3',
   typescript: '^7.0.2'

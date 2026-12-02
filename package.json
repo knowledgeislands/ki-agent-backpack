@@ -11,7 +11,7 @@
     "@types/node": "^26.6.6",
     "knip": "^6.48.0",
     "lint-staged": "^17.6.2",
-    "rumdl": "^0.3.4",
+    "rumdl": "^0.3.5",
     "syncpack": "^15.3.4",
     "typescript": "^7.0.2"
   },
