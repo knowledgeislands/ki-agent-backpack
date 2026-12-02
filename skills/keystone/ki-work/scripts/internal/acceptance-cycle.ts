@@ -14,7 +14,7 @@ const EMBEDDED_WORK_ITEM_ID_RE = new RegExp(`(?<![A-Z0-9-])${workIdentifierSourc
 const LINK_RE = /\]\(|https?:\/\//
 
 export type AcceptanceAdapter =
-  | { kind: 'local'; adapter: 'roadmap' | 'kb-streams'; root: 'docs/roadmap' | 'Streams/Roadmap' }
+  | { kind: 'local'; adapter: 'roadmap'; root: 'docs/roadmap/items' }
   | { kind: 'remote-execution-unavailable'; adapter: 'linear' }
   | { kind: 'unresolved'; reason: string }
 

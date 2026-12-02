@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:57:12Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -94,8 +94,8 @@ When a `ki-work recap` precedes this cycle, require its bounded handoff to be co
 
 1. Resolve the current git repository physically and read `.ki.toml`.
 2. Run `ki repo audit --skill ki-work --repo <git-root>` and stop on any failure. Read its selected adapter literal and require the matching declared owner table. This process does not reimplement the base selector's semantic validation and never infers an adapter from repository shape.
-3. For `roadmap`, run `ki repo audit --skill ki-work-roadmap --repo <git-root>` and stop on any FAIL or WARN. Read `ROADMAP.md`, every canonical item directly below `docs/roadmap/`, and active `docs/housekeeping/` templates; derive lifecycle status and dependencies from frontmatter.
-4. For `kb-streams`, run `ki repo audit --skill ki-work-roadmap --repo <git-root>` and stop on any FAIL or WARN. Read the flat records and `_ISSUES.md` ledger in `Streams/Roadmap/`, plus active recurring Activity notes in the Activity collection that `ki-repo-kb`'s Activity standard configures, fresh.
+3. For `roadmap`, run `ki repo audit --skill ki-work-roadmap --repo <git-root>` and stop on any FAIL or WARN. Read `ROADMAP.md`, every canonical item in `docs/roadmap/items/`, and active `docs/housekeeping/` templates; derive lifecycle status and dependencies from frontmatter.
+4. In a Knowledge Base, also read fresh the active recurring Activity notes in the Activity collection that `ki-repo-kb`'s Activity standard configures.
 5. For `linear`, stop before reading or writing records: remote process execution is not implemented. Do not fall back to local paths or a compatibility representation.
 
 [Back to contents](#contents)
@@ -120,7 +120,7 @@ Do not change adopted content until the user confirms exact wording and placemen
 
 #### 4.3.2 Capture substantive prospective work
 
-Any identifier named before publication is provisional. Immediately before allocating, re-read the applicable `_ISSUES.md` scope; if its high-water mark differs from the inspected value or the proposed serial is not exactly one greater, discard the proposed serial and reallocate from the latest value. Then commit the ledger advance on its own, in the repository's designated roadmap writing checkout, before writing the record it reserves. Never treat a plan, recap, approval, warm session context, or an uncommitted working copy as an identifier reservation. The [roadmap standard](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#411-number-reservation) owns that ordering and the write locus it depends on.
+Any identifier named before publication is provisional. Immediately before allocating, re-read the applicable ledger scope in `docs/roadmap/_index.md`; if its high-water mark differs from the inspected value or the proposed serial is not exactly one greater, discard the proposed serial and reallocate from the latest value. Then commit the ledger advance on its own, in the repository's designated roadmap writing checkout, before writing the record it reserves. Never treat a plan, recap, approval, warm session context, or an uncommitted working copy as an identifier reservation. The [roadmap standard](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#411-number-reservation) owns that ordering and the write locus it depends on.
 
 During the current interaction, capture a distinct prospective outcome, concern, dependency, or decision once it is substantive enough to state a plain-language Goal, Context, Boundary, and decision-useful Discussion, and it passes the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation): it is actionable, a decision with an owner and a needed-by date, or must survive the session. Goal, Context, and Boundary alone are not enough. An idea that does not yet graduate goes to its Project note's `## Notes` section when the Project is known, otherwise to the Capital's Harbour area, `+/_HARBOUR/`, under the roadmap standard's [ideas rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation); roadmaps no longer keep `_IDEAS.md`. Capture follows the shelf rule the owner set on 26 November 2026 (ROADMAP-ENTRY a): `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in its Project's Notes; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage). A background run never creates a record: an idea it finds it captures into the Capital's Harbour area, `+/_HARBOUR/`, never as a `triage` record, as the owner set on 2 December 2026 (TRIAGE-GATE a), and it names any other candidate in its report; in coordinating work the owning work's coordinator captures. The standing burn-down focus still applies to all Knowledge Islands work and every agent brief: prefer closing, merging or rejecting existing work to opening new. A handoff or a rollout is never captured as a record in the receiving repository: it goes along the tree under `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work), and a rollout that needs people to make its changes soon goes as a message; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule. Anything else that graduates goes to the Project note or the Harbour area as above, a small audit fix needs no record, and closing, merging or rejecting existing work is preferred to opening new. Within this rule no further prior approval is required. Allocate the next canonical identity, create one `ki-status: triage` record with no horizon, a [title of at most four words](../../../work/ki-work-roadmap/references/standard-work-item-format.md#42-frontmatter), which the audit enforces, a [`ki-priority` and `ki-size`](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) set by judgement as the [migration tolerance](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance) allows, and matching timestamps, and report the capture after writing it. Capture creates durable intake only; it does not adopt, plan, implement, batch, accept, or prune work.
 
@@ -149,7 +149,7 @@ Selection follows one order, as the [work-item format](../../../work/ki-work-roa
 
 #### 4.4.2 Knowledge Bases
 
-Use the same horizon vocabulary on flat `Streams/Roadmap/` records. A recurring Activity is the standing definition, not a delivery destination; due runs become linked roadmap records at the profile's declared horizon.
+Use the same horizon vocabulary on a Knowledge Base's records in `docs/roadmap/items/`. A recurring Activity is the standing definition, not a delivery destination; due runs become linked roadmap records at the profile's declared horizon.
 
 [Back to contents](#contents)
 

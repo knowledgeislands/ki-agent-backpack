@@ -12,13 +12,15 @@ export const SELECT: RubricFamily<ChangeManagementRubricContext, ChangeManagemen
       code: 'SELECT-1',
       title: 'explicit adapter',
       description:
-        'The repository selects exactly one supported adapter, declares its owning skill, and uses it for the declared repository kind.',
+        'The repository declares an explicit repository kind and selects exactly one supported adapter, the local `roadmap` adapter in either shape or the remote `linear`, declaring its owning skill table. The retired Knowledge Base adapter `kb-streams` warns, naming `roadmap` as its replacement.',
       sources: ['standard-change-management-adapters.md'],
       mechanical: {
         level: 'FAIL',
+        overrideLevels: ['WARN'],
         remediation: {
           class: 'diagnostic',
-          guidance: 'Declare one supported adapter, its owning skill table, and a compatible repository kind.'
+          guidance:
+            'Declare one supported adapter and its owning skill table; a Knowledge Base selecting `kb-streams` selects `roadmap` instead.'
         },
         audit: { phase: 'INSPECT', run: (context) => context.outcomes }
       }

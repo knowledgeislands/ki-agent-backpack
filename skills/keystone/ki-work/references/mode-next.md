@@ -37,7 +37,7 @@ ki-work recap (optional current-session context)
                     └─> one window grant in its change document
                           └─> ki-work implement (each named pulled item through Awaiting review)
 
-The base selector governs adapter choice; `ki-work-roadmap` governs the local record model, in a Knowledge Base's `Streams/Roadmap/` too, and `ki-repo-kb` the Streams layout.
+The base selector governs adapter choice; `ki-work-roadmap` governs the local record model and the roadmap folder, in a Knowledge Base too.
 ```
 
 `ki-work recap` is optional.
@@ -58,7 +58,7 @@ The subcommands are invocation surfaces, not separate `.ki.toml` governance root
 
 With no argument or `next`, run the full procedure.
 
-`--review` asks for the optional relevance pass before selection; it does not grant permission to change roadmap or Streams content.
+`--review` asks for the optional relevance pass before selection; it does not grant permission to change roadmap content.
 
 `defer <item> <horizon>` identifies an exact proposed deferral; it still requires confirmation unless the governing promotion rule declares the move automatic.
 
@@ -66,5 +66,5 @@ With no argument or `next`, run the full procedure.
 
 - A housekeeping template may create a due run only under its declared spawning policy. Bounded triage capture is automatic; adoption, selection, and every other queue transition follow the applicable confirmed rule.
 - `ki-work next` does not start or authorise a wave from similarity alone. A confirmed candidate group proceeds only to a frozen wave under a recorded window grant; implementation still requires that skill's reviewed authorisation.
-- Resolve `[skills.ki-work].adapter` and require its matching declared owner table before reading any local root. The base audit remains the authority for semantic selection validation; this process makes no shape fallback. `roadmap` uses `docs/roadmap/`; `kb-streams` uses `Streams/Roadmap/`; `linear` stops without writes until its remote execution is separately implemented.
+- Resolve `[skills.ki-work].adapter` and require its matching declared owner table before reading any local root. The base audit remains the authority for semantic selection validation; this process makes no shape fallback. `roadmap` uses `docs/roadmap/items/` in either shape; `linear` stops without writes until its remote execution is separately implemented.
 - `ki-work next` may recommend `ki-status: done` records for pruning, but it never deletes them. `ki-work accept` owns explicit path or glob selection; `ki repo roadmap prune` is the separate deterministic selected-repository sweep, which commits its deletions by default under the standardised prune message unless run with `--no-commit`.

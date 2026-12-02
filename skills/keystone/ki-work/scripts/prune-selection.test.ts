@@ -3,7 +3,7 @@ import { evaluatePruneSelection, type PruneSelectionInput, pruneCommitMessage } 
 
 const input = (overrides: Partial<PruneSelectionInput> = {}): PruneSelectionInput => ({
   adapter: 'roadmap',
-  root: 'docs/roadmap',
+  root: 'docs/roadmap/items',
   selectors: ['KI-HARNESS-001-complete.md'],
   completeResolution: true,
   candidates: [
@@ -53,7 +53,7 @@ test('groups multiple eligible done records under one prune-only commit boundary
 })
 
 test('stops without writes for an invalid root, traversal, incomplete resolution, symlink, or non-terminal record', () => {
-  expect(evaluatePruneSelection(input({ root: 'Streams/Roadmap' }))).toMatchObject({
+  expect(evaluatePruneSelection(input({ root: 'docs/roadmap' as PruneSelectionInput['root'] }))).toMatchObject({
     kind: 'stop',
     reason: 'selected adapter root is invalid',
     writes: false

@@ -11,8 +11,8 @@ export type PruneCandidate = {
 }
 
 export type PruneSelectionInput = {
-  adapter: 'roadmap' | 'kb-streams'
-  root: 'docs/roadmap' | 'Streams/Roadmap'
+  adapter: 'roadmap'
+  root: 'docs/roadmap/items'
   selectors: readonly string[]
   completeResolution: boolean
   candidates: readonly PruneCandidate[]
@@ -50,8 +50,8 @@ export const evaluatePruneSelection = ({
   completeResolution,
   candidates
 }: PruneSelectionInput): PruneSelectionOutcome => {
-  const expectedRoot = adapter === 'roadmap' ? 'docs/roadmap' : 'Streams/Roadmap'
-  if (root !== expectedRoot) return { kind: 'stop', reason: 'selected adapter root is invalid', writes: false }
+  if (adapter !== 'roadmap' || root !== 'docs/roadmap/items')
+    return { kind: 'stop', reason: 'selected adapter root is invalid', writes: false }
   if (!selectors.length || selectors.some((selector) => !selectorIsSafe(selector)))
     return { kind: 'stop', reason: 'prune selection contains an unsafe path or glob', writes: false }
   if (!completeResolution || !candidates.length)

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:57:12Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -72,9 +72,9 @@ The steps run in order.
 
 1. Resolve the physical Git root and the selected adapter through `ki-work`; never infer an adapter from a filesystem shape.
 2. Stop before reading or writing an operational record when the adapter is unresolved or remote. Remote discovery, stale-read checks, and every mutation remain unavailable.
-3. Resolve one canonical regular local record under the selected adapter's exact root. `roadmap` uses `docs/roadmap/`; `kb-streams` uses `Streams/Roadmap/`.
+3. Resolve one canonical regular local record under the selected adapter's exact root. `roadmap` uses `docs/roadmap/items/` in either shape.
 4. Classify the proposed closure as delivery acceptance, failed review, or cancellation.
-5. For delivery, confirm that the record is `awaiting-review`, the steps of its package's change document for it are done, and its immutable delivery evidence is present. Confirm `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap`. Confirm that the governing audits pass on the record as it will be committed: the selected adapter's record audit (`ki-work-roadmap` for both `roadmap` and `kb-streams`), `ki-authoring`, and every check the Acceptance in the record's Pull section names, judged by its stated criterion. A failing governing audit blocks closure, and there is no waiver: repair the failure and re-run, or return the record to `in-progress` under a failed review.
+5. For delivery, confirm that the record is `awaiting-review`, the steps of its package's change document for it are done, and its immutable delivery evidence is present. Confirm `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap`. Confirm that the governing audits pass on the record as it will be committed: the selected adapter's record audit (`ki-work-roadmap` for `roadmap`), `ki-authoring`, and every check the Acceptance in the record's Pull section names, judged by its stated criterion. A failing governing audit blocks closure, and there is no waiver: repair the failure and re-run, or return the record to `in-progress` under a failed review.
 6. For cancellation, confirm that the record is open: `triage`, `draft`, `ready`, `in-progress`, or `awaiting-review`. Present exactly one proposed `ki-resolution` - `obsolete`, `rejected`, `duplicate`, `merged`, `superseded`, or `returned` - and its rationale. Duplicate, merged, and superseded name a `ki-resolution-target` when the replacing record is in this repository: another canonical work-item identifier of this repository, which must resolve in the selected roadmap. When the replacing work lives in another repository, they name no target, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Obsolete, rejected, and returned name no target; a returned record's `## Cancelled` names where its idea now waits. Do not require execution Steps, delivery evidence, or a Review packet. Only the owning repository closes its own record: never close or edit the target, or a record in another repository, from here.
 7. Re-check current repository evidence that materially affects the proposed closure decision.
 
@@ -124,7 +124,7 @@ Pruning a `done` or `cancelled` record is sanctioned cleanup. Git history is the
 
 #### 4.4.1 Select and delete
 
-1. Accept one or more explicit canonical work-record paths or filename globs. Resolve their complete matching set only beneath the selected local adapter root: `docs/roadmap/` for `roadmap` or `Streams/Roadmap/` for `kb-streams`. Reject absolute paths, parent traversal, an empty or incomplete match, symlinks, directories, and files outside the canonical work-record shape. The caller should quote a shell glob so the procedure receives it.
+1. Accept one or more explicit canonical work-record paths or filename globs. Resolve their complete matching set only beneath the selected local adapter root: `docs/roadmap/items/` for `roadmap`. Reject absolute paths, parent traversal, an empty or incomplete match, symlinks, directories, and files outside the canonical work-record shape. The caller should quote a shell glob so the procedure receives it.
 2. Resolve the full matching set before deleting anything. Confirm every result is a regular canonical record with `ki-status: done` or `ki-status: cancelled`.
 3. The explicit paths or globs are the deletion authority. Do not ask for a second confirmation merely because the complete resolved set contains more than one done item.
 4. Before deleting anything, apply the cross-repository reference preflight below to every record in the set. Repair orphaning references and statements that depended on the record to stay true in a separate commit ahead of the prune. That keeps the prune-only commit to deletions and preserves inspectable evidence.

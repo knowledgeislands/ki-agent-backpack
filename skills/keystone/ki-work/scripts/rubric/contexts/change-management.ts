@@ -8,18 +8,21 @@ import {
   ideaStageEvidence,
   noteFieldEvidence,
   outlineEvidence,
-  type ProjectEvidence
+  type ProjectEvidence,
+  registryFolderEvidence,
+  upwardEvidence
 } from './closeout.ts'
 
 const TABLE = 'ki-work'
-type AdapterDefinition = { readonly skill: string; readonly repositoryKind?: 'project' | 'kb' }
-type Adapter = 'roadmap' | 'kb-streams' | 'linear'
+type AdapterDefinition = { readonly skill: string }
+type Adapter = 'roadmap' | 'linear'
+/** The one local `roadmap` adapter serves both shapes, its records in `docs/roadmap/items/`; `linear` is remote. */
 const ADAPTERS: Readonly<Record<Adapter, AdapterDefinition>> = {
-  roadmap: { skill: 'ki-work-roadmap', repositoryKind: 'project' },
-  // A Knowledge Base's records are checked by ki-work-roadmap.
-  'kb-streams': { skill: 'ki-work-roadmap', repositoryKind: 'kb' },
+  roadmap: { skill: 'ki-work-roadmap' },
   linear: { skill: 'ki-work-linear' }
 }
+/** The Knowledge Base adapter that gave way to `roadmap`: warned on, never resolved. */
+const OLD_ADAPTER = 'kb-streams'
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 const tableAt = (skills: Record<string, unknown> | undefined, name: string): Record<string, unknown> | undefined => {
@@ -28,7 +31,7 @@ const tableAt = (skills: Record<string, unknown> | undefined, name: string): Rec
     ? (table as Record<string, unknown>)
     : undefined
 }
-const isAdapter = (value: unknown): value is Adapter => typeof value === 'string' && value in ADAPTERS
+const isAdapter = (value: unknown): value is Adapter => typeof value === 'string' && Object.hasOwn(ADAPTERS, value)
 
 const auditOutcomes = (evidence: readonly ProjectEvidence[]): readonly AuditOutcome[] =>
   evidence.map(
@@ -63,7 +66,6 @@ export const createChangeManagementSession = (
         const unknown = Object.keys(table).filter((key) => key !== 'adapter')
         const definition = isAdapter(adapter) ? ADAPTERS[adapter] : undefined
         const declaredType = tableAt(parsedSkills, 'ki-repo')?.repo_type
-        const repoType = declaredType
         const violations: AuditOutcome[] = [
           ...(declaredType !== 'project' && declaredType !== 'kb'
             ? [
@@ -83,29 +85,30 @@ export const createChangeManagementSession = (
                 }
               ]
             : []),
-          ...(!definition
+          ...(adapter === OLD_ADAPTER
             ? [
                 {
                   status: 'VIOLATION' as const,
-                  message: 'adapter must be one of: roadmap, kb-streams, linear.',
+                  level: 'WARN' as const,
+                  message:
+                    'adapter kb-streams is the old form: a Knowledge Base selects the one roadmap adapter, its records in docs/roadmap/items/.',
                   subject: '.ki.toml'
                 }
               ]
-            : []),
+            : !definition
+              ? [
+                  {
+                    status: 'VIOLATION' as const,
+                    message: 'adapter must be one of: roadmap, linear.',
+                    subject: '.ki.toml'
+                  }
+                ]
+              : []),
           ...(definition && !tableAt(parsedSkills, definition.skill)
             ? [
                 {
                   status: 'VIOLATION' as const,
                   message: `Selected ${adapter} adapter requires a declared [skills.${definition.skill}] table.`,
-                  subject: '.ki.toml'
-                }
-              ]
-            : []),
-          ...(definition?.repositoryKind && repoType !== definition.repositoryKind
-            ? [
-                {
-                  status: 'VIOLATION' as const,
-                  message: `Selected ${adapter} adapter applies only to a ${definition.repositoryKind} repository, not ${repoType}.`,
                   subject: '.ki.toml'
                 }
               ]
@@ -127,9 +130,9 @@ export const createChangeManagementSession = (
     }
   }
 
-  // A Capital's Project registry, in its Streams, gets its close-out, idea-stage, outline and note-field checks here.
-  const streams = join(root, 'Streams')
-  const outline = outlineEvidence(root, streams, environment)
+  // A Capital's Project registry, in docs/roadmap/projects/ and themes/, gets its registry checks here.
+  const roadmap = join(root, 'docs', 'roadmap')
+  const outline = outlineEvidence(root, roadmap, environment)
   const writes: { path: string; content: string }[] = []
   // Each outline Project with a record past triage is moved to active, its note's lifecycle line alone rewritten.
   const activate = (): void => {
@@ -142,10 +145,12 @@ export const createChangeManagementSession = (
   const context: ChangeManagementRubricContext = {
     selection: { outcomes },
     projects: {
-      closeOut: auditOutcomes(closeOutEvidence(root, streams, environment)),
-      ideaStage: auditOutcomes(ideaStageEvidence(root, streams, environment)),
+      closeOut: auditOutcomes(closeOutEvidence(root, roadmap, environment)),
+      ideaStage: auditOutcomes(ideaStageEvidence(root, roadmap, environment)),
       outline: auditOutcomes(outline),
-      noteFields: auditOutcomes(noteFieldEvidence(root, streams)),
+      noteFields: auditOutcomes(noteFieldEvidence(root, roadmap)),
+      upward: auditOutcomes(upwardEvidence(root, roadmap)),
+      folders: auditOutcomes(registryFolderEvidence(root, roadmap)),
       activate
     }
   }

@@ -14,7 +14,7 @@ The class-level standard—horizons, identity, and file shape—is owned by `ki-
 
 `ki-work plan` resolves the selected record through the repository adapter and writes its `## Pull` section, under the [ready-to-pull test](standard-plan-lifecycle.md#ready-to-pull). `ki-work next` captures unadopted triage records and separately adopts or promotes them; this subcommand accepts only selected Now or Next drafts and never creates a duplicate plan record.
 
-For the selected `roadmap` adapter it writes the Pull section in the record; for selected `kb-streams` it applies the same record model inside the Streams container. It never adds a plan or progress to the record: the package's change documents hold both once the record is pulled. Readiness is explicit and all-or-nothing: validate every named record before publishing any `ready` transition. Commit the resulting state with its coherent planning unit; the transition does not require a standalone commit, and an item may first land as `ready` when capture, shaping, and approval occur together. A Linear selection stops without writes until its remote process execution exists.
+For the selected `roadmap` adapter it writes the Pull section in the record, in either shape. It never adds a plan or progress to the record: the package's change documents hold both once the record is pulled. Readiness is explicit and all-or-nothing: validate every named record before publishing any `ready` transition. Commit the resulting state with its coherent planning unit; the transition does not require a standalone commit, and an item may first land as `ready` when capture, shaping, and approval occur together. A Linear selection stops without writes until its remote process execution exists.
 
 ## Responsibility boundary
 
@@ -37,7 +37,7 @@ Those responsibilities belong to the other subcommands; `ki-work plan` carries n
 
 ## Planning is repo-first
 
-In a KI code repository the canonical record is `docs/roadmap/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand—not a runtime-native Plan Mode scratch file.
+In a KI code repository the canonical record is `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand—not a runtime-native Plan Mode scratch file.
 
 `ki-work-roadmap` owns the stable `<REPO>` code and any fixed `<AREA>` namespace in `.ki.toml`; grouping lives in the classification fields `ki-kind`, `ki-purpose`, `ki-project`, `ki-initiative`, and `ki-component`.
 
@@ -55,7 +55,7 @@ When referring to a specific work item in prose, link its canonical document usi
 
 1. Run `git rev-parse --show-toplevel` and physically resolve the result.
 2. Run `ki repo audit --skill ki-work --repo <git-root>` and stop on any failure. Read the selected adapter literal and require its matching declared owner table; the base audit remains the semantic selector authority.
-3. `roadmap` uses `ki-work-roadmap` and `docs/roadmap/`; `kb-streams` uses `ki-work-roadmap` and `Streams/Roadmap/`. Run the selected local adapter audit and stop on any failure or warning. `linear` stops without reads or writes because remote process execution is not implemented.
+3. `roadmap` uses `ki-work-roadmap` and `docs/roadmap/items/`, in either shape. Run the selected local adapter audit and stop on any failure or warning. `linear` stops without reads or writes because remote process execution is not implemented.
 4. Resolve each record only inside the selected canonical root; never follow a symlink outside the physical git root, infer an alternate tree, or use repository shape as an adapter fallback.
 
 ## Notes

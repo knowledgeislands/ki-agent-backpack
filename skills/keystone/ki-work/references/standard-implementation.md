@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:57:12Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -70,7 +70,7 @@ The steps run in order; 4.5 and 4.6 hold what applies around them.
 
 1. Resolve the physical git root and the selected adapter through `ki-work`; never infer an adapter from filesystem shape.
 2. Stop before execution if the adapter is unresolved or remote: remote discovery, authentication, stale-read checks, and every write remain unavailable.
-3. Resolve exactly one canonical record through the selected local adapter. For the roadmap adapter, it is one regular work-item file under `docs/roadmap/` or `Streams/Roadmap/`.
+3. Resolve exactly one canonical record through the selected local adapter. For the roadmap adapter, it is one regular work-item file in `docs/roadmap/items/`.
 4. Confirm that the item is `in-progress`, pulled into a standing work package that names it in `ki-records` and holds it as its `ki-assignee`, `work/<id>`; that the package's change document carries an approved, bounded plan for it ending in its acceptance; that its dependencies are satisfied; and that it passed `ki-work next`'s [start gate](standard-next-work.md#444-the-two-gates) at the pull.
 5. Confirm the repository's applicable read-only gates are clean before changing lifecycle state.
 6. Read the item boundary, locked decisions, escalation points, delegation instruction, and stop conditions.

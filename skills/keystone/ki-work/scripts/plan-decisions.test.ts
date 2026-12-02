@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { delegationDecision, readinessDecision, resolveSelectedAdapter } from './internal/plan-decisions.ts'
 
-const selected = (adapter: 'roadmap' | 'kb-streams') => ({
+const selected = (adapter: string) => ({
   skills: {
     'ki-work': { adapter },
     'ki-work-roadmap': {}
@@ -9,8 +9,8 @@ const selected = (adapter: 'roadmap' | 'kb-streams') => ({
 })
 
 test('uses selected local adapter roots without a shape fallback and refuses remote execution', () => {
-  expect(resolveSelectedAdapter(selected('roadmap'))).toMatchObject({ kind: 'local', recordRoot: 'docs/roadmap' })
-  expect(resolveSelectedAdapter(selected('kb-streams'))).toMatchObject({ kind: 'local', recordRoot: 'Streams/Roadmap' })
+  expect(resolveSelectedAdapter(selected('roadmap'))).toMatchObject({ kind: 'local', recordRoot: 'docs/roadmap/items' })
+  expect(resolveSelectedAdapter(selected('kb-streams'))).toMatchObject({ kind: 'refusal' })
   expect(resolveSelectedAdapter({ skills: { 'ki-work': { adapter: 'roadmap' } } })).toMatchObject({
     kind: 'refusal'
   })
@@ -25,8 +25,8 @@ test('uses selected local adapter roots without a shape fallback and refuses rem
 test('permits readiness only as one approved, contained, dependency-ready transition', () => {
   const ready = {
     id: 'TEST-001',
-    path: 'docs/roadmap/TEST-001.md',
-    root: 'docs/roadmap',
+    path: 'docs/roadmap/items/TEST-001.md',
+    root: 'docs/roadmap/items',
     horizon: 'next' as const,
     status: 'draft' as const,
     dependenciesReady: true,
@@ -34,11 +34,11 @@ test('permits readiness only as one approved, contained, dependency-ready transi
     auditClean: true,
     approved: true
   }
-  expect(readinessDecision([ready, { ...ready, id: 'TEST-002', path: 'docs/roadmap/TEST-002.md' }])).toBe(
+  expect(readinessDecision([ready, { ...ready, id: 'TEST-002', path: 'docs/roadmap/items/TEST-002.md' }])).toBe(
     'ready-atomically'
   )
   expect(readinessDecision([ready, { ...ready, id: 'TEST-002', approved: false }])).toBe('refuse')
-  expect(readinessDecision([{ ...ready, path: 'docs/roadmap/../outside.md' }])).toBe('refuse')
+  expect(readinessDecision([{ ...ready, path: 'docs/roadmap/items/../outside.md' }])).toBe('refuse')
   expect(readinessDecision([{ ...ready, dependenciesReady: false }])).toBe('refuse')
   expect(readinessDecision([{ ...ready, auditClean: false }])).toBe('refuse')
   expect(readinessDecision([{ ...ready, horizon: null, status: 'triage' }])).toBe('refuse')

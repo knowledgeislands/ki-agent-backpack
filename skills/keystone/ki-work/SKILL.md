@@ -14,7 +14,7 @@ description: >
   what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept`
   to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design`
   to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter:
-  local roadmap, KB Streams or Linear.
+  the local roadmap, in either repository shape, or Linear.
 argument-hint: 'accept <work> | accept prune [<record-or-glob>...] | audit <repo> | conform <repo> | design start <subject> | design resume <id> | educate <repo> | help | implement <work> | next [--review] | next defer <item> <horizon> | plan <work>... | recap [--runtime <runtime>] [--transcript <session-file>] | refresh'
 ---
 
@@ -43,7 +43,7 @@ Two boundaries the separate skills kept are rules of their subcommands: **`imple
 
 Its other members, each with when to use it:
 
-- **`ki-work-roadmap`** to audit or shape flat local work records in `docs/roadmap/`, the default adapter, or in a Knowledge Base's `Streams/Roadmap/`; **`ki-work-linear`** when a repository selects the remote tracker.
+- **`ki-work-roadmap`** to audit or shape flat local work records in `docs/roadmap/items/`, the default adapter in either shape; **`ki-work-linear`** when a repository selects the remote tracker.
 - **`ki-work-recurring`** for recurring work: templates, cadence and due runs.
 - **`ki-work-package`** to create, resume, audit or tidy a work package in the Cairn store.
 - **`ki-coordination`** while coordinating opened work, and for how every session replies.
@@ -52,7 +52,7 @@ Its other members, each with when to use it:
 
 ## Shared model
 
-`[skills.ki-work]` declares exactly one adapter and the matching adapter table is declared beside it. `roadmap` is the default for an ordinary Project repository; `kb-streams` is the default for a Knowledge Base; `linear` is the explicit remote alternative. Resolution has no fallback: an absent, unknown, undeclared, or inapplicable declaration stops the process rather than guessing from a directory. This skill owns the abstract lifecycle and classification terms, while the owning adapter retains concrete status mapping, record storage, identity, and structural rules. The [Project registry standard](references/standard-project-registry.md) owns the portable shape of territory Projects and themes.
+`[skills.ki-work]` declares exactly one adapter and the matching adapter table is declared beside it. `roadmap` is the default in a Project repository and a Knowledge Base alike; `kb-streams` is retired and warns where selected; `linear` is the explicit remote alternative. Resolution has no fallback: an absent, unknown, undeclared, or inapplicable declaration stops the process rather than guessing from a directory. This skill owns the abstract lifecycle and classification terms, while the owning adapter retains concrete status mapping, record storage, identity, and structural rules. The [Project registry standard](references/standard-project-registry.md) owns the portable shape of territory Projects and themes.
 
 **What a roadmap holds.** A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. An item actually taken up is pulled into a work package and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../work/ki-work-package/references/standard-work-package.md#three-places): everything in hand has a package, however small, the package names the items it was pulled from, each pulled item is marked in progress and points to its package, and work started without an item gets one written afterwards. A record never carries a plan or tracks progress: `plan` makes it ready to pull, with a Pull section that seeds the package's first change document, and the package holds the plan from then on. Work no longer in hand, a parked package's included, comes back through `next` as high-level items, its open questions on their records, and an over-full package does the same under `ki-work-package`'s [WIP reset](../../work/ki-work-package/references/standard-work-package.md#4101-wip-reset).
 

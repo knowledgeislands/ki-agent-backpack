@@ -3,12 +3,13 @@ import type { ChangeManagementRubricContext } from '../types.ts'
 
 const SOURCE = 'standard-project-registry.md'
 
-// PROJ-1 and PROJ-2 were ki-repo-kb-streams' STREAM-10 and STREAM-11 until 22 November 2026.
+// PROJ-1 and PROJ-2 were ki-repo-kb-streams' STREAM-10 and STREAM-11 until 22 November 2026; PROJ-7 was ki-repo-kb's
+// STREAM-9 until the registry moved to docs/roadmap/ on 2 December 2026.
 export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementRubricContext['projects']> = {
   code: 'PROJ',
   title: 'Project registry',
   description:
-    "A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, its registry notes carry `ki-` kebab fields, and ideas reach them by the two routes out of the estate Harbour.",
+    "A Capital's Projects, in `docs/roadmap/projects/`, are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, its registry notes carry `ki-` kebab fields and link upwards only, its registry folders open on `_index.md`, and ideas reach them by the two routes out of the estate Harbour.",
   standard: SOURCE,
   selectContext: (context) => context.projects,
   items: [
@@ -61,10 +62,10 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-4',
       title: "the territory's governor creates outline Projects",
       description:
-        "Each outline Project in a Capital's `Streams/Projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`.",
+        "Each outline Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`.",
       sources: [`${SOURCE}#48-rooting`],
       judgment: {
-        scope: "Every outline Project in the Capital's `Streams/Projects/`, and the commits that created them.",
+        scope: "Every outline Project in the Capital's `docs/roadmap/projects/`, and the commits that created them.",
         prompt:
           "Review whether each outline Project was created by the territory's governor from an idea that had left Ideation, and whether its note starts as a high-level outline rather than a roadmap.",
         outcomes: ['conforming', 'created by another seat', 'no idea behind it', 'exclusion'],
@@ -91,7 +92,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-6',
       title: 'registry note fields',
       description:
-        "Each Project note in a Capital's `Streams/Projects/` and theme page in `Streams/Themes/` carries its top-level front matter fields `ki-` and kebab case, as `ki-note-type`, `ki-slug` and `ki-lifecycle`, `title` and the other fields an outside tool defines keeping their names. A note on an old form, such as `note_type`, `slug` or `lifecycle`, warns, one finding naming its old fields, and the other registry checks do not read it.",
+        "Each Project note in a Capital's `docs/roadmap/projects/` and theme page in `docs/roadmap/themes/` carries its top-level front matter fields `ki-` and kebab case, as `ki-slug`, `ki-lifecycle` and `ki-theme`, `title` and the other fields an outside tool defines keeping their names. A note on an old form, such as `note_type`, `slug` or `lifecycle`, warns, one finding naming its old fields, and the other registry checks do not read it.",
       sources: [`${SOURCE}#42-project-note`],
       mechanical: {
         level: 'WARN',
@@ -101,6 +102,38 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
             'The one-time migration renames each old field to its `ki-` kebab form; no conform step renames them.'
         },
         audit: { phase: 'INSPECT', run: (context) => context.noteFields }
+      }
+    },
+    {
+      code: 'PROJ-7',
+      title: 'upward-only registry notes',
+      description:
+        'Each Project note in `docs/roadmap/projects/` and theme page in `docs/roadmap/themes/` names no work-record identifier, Decision Record identifiers apart, and carries no dated `## Update` section: records name their Project or theme, and `ki` views derive the downward lists. A note on old forms is left to PROJ-6.',
+      sources: [`${SOURCE}#49-links-point-upwards`],
+      mechanical: {
+        level: 'FAIL',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Remove record lists, record links and status narrative from the note, keeping any idea or context in ## Notes. Records carry their own Project or theme, and ki views list them.'
+        },
+        audit: { phase: 'INSPECT', run: (context) => context.upward }
+      }
+    },
+    {
+      code: 'PROJ-8',
+      title: 'registry folders',
+      description:
+        "A Capital's `docs/roadmap/projects/` and `docs/roadmap/themes/`, each made only when something goes in it, open on their `_index.md` folder pages and hold flat notes, one file each. A `Projects.md` or `Themes.md` index note, a subfolder in either, and a `Streams/Projects/` or `Streams/Themes/` folder are old positions and warn, never read; the one-time migration moves them.",
+      sources: [`${SOURCE}#41-location`],
+      mechanical: {
+        level: 'WARN',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Write the missing `_index.md` folder page; the one-time migration moves the old positions, and no conform step moves or renames them.'
+        },
+        audit: { phase: 'INSPECT', run: (context) => context.folders }
       }
     }
   ]
