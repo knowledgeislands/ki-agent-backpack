@@ -136,14 +136,14 @@ test('optional commit fields are validated while an unevidenced anchor is a sche
 const activity = (status = 'active') =>
   [
     '---',
-    'note_type: admin/operations/activity',
-    'id: KI-BASE-HK-001',
+    'ki-note-type: admin/operations/activity',
+    'ki-id: KI-BASE-HK-001',
     'title: Weekly review',
-    `status: ${status}`,
-    'realization: manual',
-    'author: Repository owner',
+    `ki-status: ${status}`,
+    'ki-realization: manual',
+    'ki-author: Repository owner',
     'tags: [review, maintenance]',
-    'housekeeping:',
+    'ki-housekeeping:',
     '  cadence: P1W',
     '  last_run: null',
     '  last_run_ref: null',
@@ -164,7 +164,7 @@ const kbRepository = (location = 'Admin/Operations/Activities') => {
     join(repository, '.ki.toml'),
     `[skills.ki-repo]\nrepo_type = "kb"\n[skills.ki-repo-kb]\nactivities_dir = "${location}"\n[skills.ki-work-recurring]\n`
   )
-  writeFileSync(join(root, 'Activities.md'), '# Activities\n')
+  writeFileSync(join(root, '_index.md'), '# Activities\n')
   return { repository, root }
 }
 
@@ -187,7 +187,7 @@ test('uses configured Activities placement and safely discovers nested recurring
   writeFileSync(join(root, 'Reviews', 'Weekly.md'), activity())
   writeFileSync(
     join(root, 'Conversation.md'),
-    '---\nstatus: active\nrealization: conversational\n---\n# Conversation\n'
+    '---\nki-status: active\nki-realization: conversational\n---\n# Conversation\n'
   )
   expect(outcomes(repository)).toHaveLength(1)
   expect(outcomes(repository)[0]).toMatchObject({
@@ -200,7 +200,7 @@ test('ordinary Activities do not acquire recurring-work obligations', () => {
   const { repository, root } = kbRepository()
   writeFileSync(
     join(root, 'Daily Report.md'),
-    '---\nstatus: active\nrealization: scheduled-task\nschedule_name: daily\n---\n# Report\n'
+    '---\nki-status: active\nki-realization: scheduled-task\nki-schedule-name: daily\n---\n# Report\n'
   )
   expect(outcomes(repository)[0]?.status).toBe('NOT_APPLICABLE')
   expect(createHousekeepingSession(options(repository)).subjects[0]?.context().templates.schedules).toEqual([])
@@ -222,7 +222,7 @@ test('recurring Activity rejects malformed profiles, duplicate YAML keys, wrong 
   const { repository, root } = kbRepository()
   const path = join(root, 'Weekly.md')
   for (const content of [
-    activity().replace('housekeeping:\n', 'housekeeping: true\n'),
+    activity().replace('ki-housekeeping:\n', 'ki-housekeeping: true\n'),
     activity().replace('  cadence: P1W', '  cadence: P1W\n  cadence: P1D'),
     activity().replace('  last_run: null', '  last-run: null'),
     activity().replace('  active_run: null', '  active_run: []'),
@@ -235,6 +235,27 @@ test('recurring Activity rejects malformed profiles, duplicate YAML keys, wrong 
   writeFileSync(path, activity())
   writeFileSync(join(root, 'Duplicate.md'), activity())
   expect(outcomes(repository).every((outcome) => outcome.message.includes('identity must be unique'))).toBe(true)
+})
+
+test('a recurring Activity whose fields stand in an old form warns once and is not read', () => {
+  const { repository, root } = kbRepository()
+  const path = join(root, 'Weekly.md')
+  for (const [forward, old] of [
+    ['ki-housekeeping:', 'housekeeping:'],
+    ['ki-id:', 'id:'],
+    ['ki-status:', 'status:']
+  ] as const) {
+    writeFileSync(path, activity().replace(forward, old))
+    expect(outcomes(repository)).toEqual([
+      {
+        status: 'VIOLATION',
+        level: 'WARN',
+        message: `Activity fields stand in an old form, which the one-time migration renames: ${old.slice(0, -1)} for ${forward.slice(0, -1)}. The Activity is not read until then.`,
+        subject: 'Admin/Operations/Activities/Weekly.md'
+      }
+    ])
+    expect(createHousekeepingSession(options(repository)).subjects[0]?.context().templates.schedules).toEqual([])
+  }
 })
 
 test('recurring Activity shares the roadmap reservation and remains read-only', () => {

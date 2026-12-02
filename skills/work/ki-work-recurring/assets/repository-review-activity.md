@@ -1,11 +1,11 @@
 ---
-note_type: admin/operations/activity
-id: EXAMPLE-HK-001
+ki-note-type: admin/operations/activity
+ki-id: EXAMPLE-HK-001
 title: Repository review
-status: paused
-realization: manual
-author: Repository owner
-housekeeping:
+ki-status: paused
+ki-realization: manual
+ki-author: Repository owner
+ki-housekeeping:
   cadence: P1W
   last_run: null
   last_run_ref: null

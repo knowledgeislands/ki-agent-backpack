@@ -44,6 +44,7 @@ export type RubricFamily<Root, Selected> = {
     sources: readonly string[]
     mechanical: {
       level: 'FAIL' | 'WARN'
+      overrideLevels?: readonly ('FAIL' | 'WARN')[]
       remediation: MechanicalRemediation
       audit: { phase: 'INSPECT'; run: (context: Selected) => readonly AuditOutcome[] }
     }

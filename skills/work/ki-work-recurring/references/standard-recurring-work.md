@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:26:13Z
+ki-revised: 2026-12-02T08:04:48Z
 ki-status: in force
 ---
 
@@ -120,7 +120,7 @@ purpose: upkeep
 ---
 ```
 
-`status` is `active` or `paused` for Project templates. Retiring a Project template means explicitly ending its schedule and disposing any active run before deleting the template. KB Activities also permit retained `retired` status with rationale and `housekeeping.active_run: null`; retired Activities never enter schedule evaluation. The other fields follow; the KB profile maps them as described below.
+`status` is `active` or `paused` for Project templates. Retiring a Project template means explicitly ending its schedule and disposing any active run before deleting the template. KB Activities also permit retained `retired` status in `ki-status`, with rationale and `ki-housekeeping.active_run: null`; retired Activities never enter schedule evaluation. The other fields follow; the KB profile maps them as described below.
 
 `cadence` and `grace` are ISO-8601 calendar durations using one positive unit: `P<n>D`, `P<n>W`, or `P<n>M`. `last-run` is the evidenced ISO date of the last successfully completed review, or `null` for a template without successful-run evidence. A future `last-run` is invalid completion evidence and blocks evaluation; it cannot postpone calendar review or enable volume-triggered work. `active-run` is `null` or the linked run identity. `spawn-policy` is `manual`, `when-due`, or `when-overdue`; `spawn-horizon` is one of `now`, `next`, `soon`, or `future`. The former `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
 
@@ -142,25 +142,25 @@ An opted-in threshold with an absent or null anchor is valid but its volume is u
 
 The body has non-empty `## Goal`, `## Procedure`, `## Successful-run evidence`, and `## Obsolescence` sections. It is a concise source record, not a history log.
 
-AUDIT accepts only safe regular Markdown files below the selected root, without following symbolic links. Project templates admit only the required and optional fields above. A KB Activity keeps its normal Activity and KB metadata; only its nested `housekeeping` mapping has a closed scheduling schema. The audit checks identity, dates, body sections, and linkage. A non-null active-run must resolve to exactly one unfinished roadmap record naming this definition in `housekeeping_template` and carrying a valid `scheduled_for` date. No two definitions may name the same active run.
+AUDIT accepts only safe regular Markdown files below the selected root, without following symbolic links. Project templates admit only the required and optional fields above. A KB Activity keeps its normal Activity and KB metadata; only its nested `ki-housekeeping` mapping has a closed scheduling schema. The audit checks identity, dates, body sections, and linkage. A non-null active-run must resolve to exactly one unfinished roadmap record naming this definition in `housekeeping_template` and carrying a valid `scheduled_for` date. No two definitions may name the same active run.
 
 [Back to contents](#contents)
 
 ### 4.5 KB recurring-work profile
 
-An Activity opts into this lifecycle by declaring a `housekeeping` mapping. Declare and activate `ki-work-recurring` alongside `ki-repo-kb`; the latter owns Activity identity, indexing, realization, and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
+An Activity opts into this lifecycle by declaring a `ki-housekeeping` mapping. Declare and activate `ki-work-recurring` alongside `ki-repo-kb`; the latter owns Activity identity, indexing, realization, and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
 
-Keep `id`, `title`, and `status` at the Activity's top level. Use snake_case inside the mapping: required `cadence`, `last_run`, `grace`, `spawn_policy`, `spawn_horizon`, and `active_run`; optional `commit_threshold`, `last_run_ref`, `theme`, `component`, `purpose`, and `kind`, with the former `initiative` accepted with a warning. These map one-to-one to the Project template's hyphenated fields. There is one status, not a second nested lifecycle. All schedule and acceptance rules below apply to those mapped fields.
+Keep `ki-id`, `title`, and `ki-status` at the Activity's top level, where `ki-id` and `ki-status` carry the template's `id` and `status`. The keys nested inside the mapping keep their snake_case names: required `cadence`, `last_run`, `grace`, `spawn_policy`, `spawn_horizon`, and `active_run`; optional `commit_threshold`, `last_run_ref`, `theme`, `component`, `purpose`, and `kind`, with the former `initiative` accepted with a warning. These map one-to-one to the Project template's hyphenated fields. There is one status, not a second nested lifecycle. All schedule and acceptance rules below apply to those mapped fields.
 
 ```yaml
 ---
-note_type: admin/operations/activity
-id: EXAMPLE-HK-001
+ki-note-type: admin/operations/activity
+ki-id: EXAMPLE-HK-001
 title: Weekly review
-status: active
-realization: manual
-author: Repository owner
-housekeeping:
+ki-status: active
+ki-realization: manual
+ki-author: Repository owner
+ki-housekeeping:
   cadence: P1W
   last_run: null
   last_run_ref: null

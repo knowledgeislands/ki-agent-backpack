@@ -17,6 +17,14 @@ const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit'])
 const PURPOSES = new Set(['capability', 'corrective', 'debt', 'governance', 'learning', 'adoption', 'upkeep'])
 const CLASSIFICATION_FIELDS = ['theme', 'initiative', 'component', 'purpose', 'kind'] as const
 const RUN_STATES = new Set(['draft', 'ready', 'in-progress', 'awaiting-review'])
+/** An Activity's top-level fields read here, with the old form each replaces. */
+const ACTIVITY_FIELDS = [
+  ['ki-housekeeping', 'housekeeping'],
+  ['ki-id', 'id'],
+  ['ki-status', 'status']
+] as const
+/** The Activity field a checked value comes from, for messages in a Knowledge Base. */
+const ACTIVITY_FIELD_NAMES: Readonly<Record<string, string>> = { id: 'ki-id', status: 'ki-status' }
 const KB_SCHEDULE_FIELDS = new Set([
   'cadence',
   'last_run',
@@ -40,6 +48,8 @@ type Frontmatter = {
   body: string
   errors: readonly string[]
   selected: boolean
+  /** Activity fields standing in an old form; their values are never read. */
+  oldForms?: readonly string[]
 }
 type Template = {
   id: string
@@ -104,14 +114,19 @@ const frontmatter = (content: string, kb = false): Frontmatter => {
   try {
     const document: unknown = parseYaml(match[1] ?? '')
     if (!record(document)) throw new Error('frontmatter must be a mapping')
-    selected = !kb || Object.hasOwn(document, 'housekeeping')
+    selected = !kb || Object.hasOwn(document, 'ki-housekeeping') || Object.hasOwn(document, 'housekeeping')
     if (kb && !selected) return { values, body: match[2] ?? '', errors, selected }
     let fields = document
     if (kb) {
-      if (!record(document.housekeeping)) throw new Error('housekeeping must be a mapping')
-      fields = { id: document.id, title: document.title, status: document.status }
-      for (const [key, value] of Object.entries(document.housekeeping)) {
-        if (!KB_SCHEDULE_FIELDS.has(key)) errors.push(`has unexpected housekeeping field '${key}'`)
+      const oldForms = ACTIVITY_FIELDS.filter(
+        ([field, old]) => !Object.hasOwn(document, field) && Object.hasOwn(document, old)
+      ).map(([field, old]) => `${old} for ${field}`)
+      if (oldForms.length) return { values, body: match[2] ?? '', errors, selected, oldForms }
+      const profile = document['ki-housekeeping']
+      if (!record(profile)) throw new Error('ki-housekeeping must be a mapping')
+      fields = { id: document['ki-id'], title: document.title, status: document['ki-status'] }
+      for (const [key, value] of Object.entries(profile)) {
+        if (!KB_SCHEDULE_FIELDS.has(key)) errors.push(`has unexpected ki-housekeeping field '${key}'`)
         else fields[key.replaceAll('_', '-')] = value
       }
     }
@@ -214,7 +229,9 @@ const templateErrors = ({
     'spawn-horizon',
     'active-run'
   ])
-  for (const key of expected) if (!(key in parsed.values)) errors.push(`is missing frontmatter field '${key}'`)
+  for (const key of expected)
+    if (!(key in parsed.values))
+      errors.push(`is missing frontmatter field '${kb ? (ACTIVITY_FIELD_NAMES[key] ?? key) : key}'`)
   const allowed = new Set([...expected, 'commit-threshold', 'last-run-ref', ...CLASSIFICATION_FIELDS])
   const unexpected = Object.keys(parsed.values).filter((key) => !allowed.has(key))
   if (unexpected.length) errors.push(`has unexpected frontmatter field(s): ${unexpected.join(', ')}`)
@@ -225,7 +242,7 @@ const templateErrors = ({
   if (!kb && (!id || !new RegExp(`^${id}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$`).test(basename(path))))
     errors.push('filename must repeat the template id followed by a lowercase kebab-case slug')
   if (!(kb ? ['active', 'paused', 'retired'] : ['active', 'paused']).includes(parsed.values.status ?? ''))
-    errors.push(kb ? "status must be 'active', 'paused', or 'retired'" : "status must be 'active' or 'paused'")
+    errors.push(kb ? "ki-status must be 'active', 'paused', or 'retired'" : "status must be 'active' or 'paused'")
   if (kb && parsed.values.status === 'retired' && parsed.values['active-run'] !== 'null')
     errors.push('retirement requires explicit disposition of active-run before retaining the retired Activity')
   if (!CADENCE.test(parsed.values.cadence ?? '')) errors.push('cadence must be a positive one-unit ISO-8601 duration')
@@ -310,7 +327,7 @@ export const createHousekeepingSession = ({
     for (const path of collectionEntries(templateRoot, kb)) {
       const name = basename(path)
       const subject = relative(root, path)
-      if (kb && file(path) && (path === join(templateRoot, 'Activities.md') || !name.endsWith('.md'))) continue
+      if (kb && file(path) && (path === join(templateRoot, '_index.md') || !name.endsWith('.md'))) continue
       if (!name.endsWith('.md') || !file(path)) {
         outcomes.push({
           status: 'VIOLATION',
@@ -321,6 +338,15 @@ export const createHousekeepingSession = ({
       }
       const parsed = frontmatter(readFileSync(path, 'utf8'), kb)
       if (kb && !parsed.selected && !parsed.errors.length) continue
+      if (parsed.oldForms?.length) {
+        outcomes.push({
+          status: 'VIOLATION',
+          level: 'WARN',
+          message: `Activity fields stand in an old form, which the one-time migration renames: ${parsed.oldForms.join('; ')}. The Activity is not read until then.`,
+          subject
+        })
+        continue
+      }
       templates.push({
         id: parsed.values.id ?? '',
         activeRun: parsed.values['active-run'] === 'null' ? null : (parsed.values['active-run'] ?? null),
