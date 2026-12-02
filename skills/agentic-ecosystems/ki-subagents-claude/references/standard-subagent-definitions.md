@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:53Z
+ki-revised: 2026-12-02T09:01:15Z
 ki-status: in force
 ---
 
@@ -65,7 +65,7 @@ Candidate source payloads live under a physical repository `subagents/` director
 
 ### 4.2 Required fields
 
-Claude Code requires string `name` and `description` fields. It skips a definition whose name starts with a hyphen, contains a colon (reserved for plugin-scoped identifiers), or is longer than 256 characters; digits are valid, as in `reviewer-v2`. A source name uses lowercase letters, digits and hyphens only, which keeps within all three. The source filename is a useful human convention, not native identity authority.
+Claude Code requires string `name` and `description` fields. It skips a definition whose name starts with a hyphen, contains a colon (reserved for plugin-scoped identifiers), or is longer than 256 characters; digits are valid, as in `reviewer-v2`. A source name is lowercase words of letters and digits joined by single hyphens, which keeps within all three. The source filename is a useful human convention, not native identity authority.
 
 [Back to contents](#contents)
 
