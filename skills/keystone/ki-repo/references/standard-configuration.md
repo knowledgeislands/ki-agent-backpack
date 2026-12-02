@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:23:20Z
+ki-revised: 2026-12-02T10:07:54Z
 ki-status: in force
 ---
 
@@ -128,7 +128,7 @@ Every `.ki.toml` follows the `ki-authoring` TOML layout rules. `ki-repo` checks 
 
 - Exactly one blank line precedes every table heading and every neighbourhood banner. A comment attached directly above a heading belongs to it, so the blank line comes before the comment.
 - Every array is multiline: the opening bracket ends its line, each element sits on its own line with a trailing comma, and the closing bracket has a line of its own.
-- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, client names, check names, zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. A retired skill's leftover tables, such as `[skills.ki-trades]`, are `STRUCT-2`'s to report, so this rule does not read them; the retired `[skills.ki-repo.territory]` is not exempt.
+- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, `ki-dodecakrisis`' `mailboxes`, client names, check names, zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. A retired skill's leftover tables, such as `[skills.ki-trades]`, are `STRUCT-2`'s to report, so this rule does not read them; the retired `[skills.ki-repo.territory]` is not exempt.
 
 `FILES-10` fails in the Knowledge Islands territory and warns elsewhere, as the roadmap's bare-area-list check does. Its enforcing Capital is the canonical identity `https://github.com/knowledgeislands/ki-principal`, resolved through the local registry as [Territory and Capital](#48-territory-and-capital) describes. Only repositories listed in that Capital's `territory_members`, including the Capital itself, receive strict enforcement. Short territory or backpack prefixes do not determine this policy. An unavailable or ambiguous Capital reads as outside the enforcing territory, so the check warns rather than fails.
 

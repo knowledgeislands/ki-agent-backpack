@@ -45,11 +45,18 @@ const run = (items: readonly unknown[], context: DodecakrisisContext) =>
 const statuses = (outcomes: readonly { status: string }[]) => outcomes.map(({ status }) => status)
 const messages = (outcomes: readonly { message: string }[]) => outcomes.map(({ message }) => message)
 
-const configuration = {
-  rules: 'd12/rules.toml',
-  corrections: 'd12/corrections.jsonl',
-  mailboxes: { gmail: { provider: 'gmail', server: 'kb-mcp-gsuite', root: 'D12' } }
-}
+/** The standard's example declaration, each mailbox its own table, parsed as `ki` hands it over. */
+const configuration = (
+  Bun.TOML.parse(`[skills.ki-dodecakrisis]
+rules = "d12/rules.toml"
+corrections = "d12/corrections.jsonl"
+
+[skills.ki-dodecakrisis.mailboxes.gmail]
+provider = "gmail"
+server = "kb-mcp-gsuite"
+root = "D12"
+`) as { skills: { 'ki-dodecakrisis': Record<string, unknown> } }
+).skills['ki-dodecakrisis']
 
 const goodRules = `
 [[guard]]

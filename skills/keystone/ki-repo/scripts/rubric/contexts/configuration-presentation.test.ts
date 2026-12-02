@@ -222,6 +222,24 @@ artifact = "bin/demo"
     ])
   })
 
+  test("reads ki-dodecakrisis' mailboxes as a data map, each mailbox its own table", () => {
+    expect(
+      inspectConfigurationLayout(`${header}[repo]
+
+[skills.ki-dodecakrisis]
+rules = "d12/rules.toml"
+corrections = "d12/corrections.jsonl"
+
+[skills.ki-dodecakrisis.mailboxes]
+
+[skills.ki-dodecakrisis.mailboxes.gmail]
+provider = "gmail"
+server = "kb-mcp-gsuite"
+root = "D12"
+`)
+    ).toEqual([])
+  })
+
   test("reserves skill subtables for data maps and leaves a retired skill's tables to STRUCT-2", () => {
     const issues = inspectConfigurationLayout(`${header}[repo]
 

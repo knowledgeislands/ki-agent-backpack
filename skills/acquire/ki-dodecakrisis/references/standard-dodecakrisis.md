@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:54Z
+ki-revised: 2026-12-02T10:07:54Z
 ki-status: in force
 ---
 
@@ -108,7 +108,7 @@ The declaring repository's `.ki.toml` holds one `[skills.ki-dodecakrisis]` table
 
 | Property | Shape | Meaning |
 | --- | --- | --- |
-| `mailboxes` | Table of named mailboxes | Each entry has `provider` (`gmail` or `m365`), `server` (the mail server's name in the MCP inventory, such as `kb-mcp-gsuite`) and `root` (the label or folder root, normally `D12`) |
+| `mailboxes` | Table of named mailboxes, each its own `[skills.ki-dodecakrisis.mailboxes.<name>]` table | Each entry has `provider` (`gmail` or `m365`), `server` (the mail server's name in the MCP inventory, such as `kb-mcp-gsuite`) and `root` (the label or folder root, normally `D12`) |
 | `rules` | Repository-relative path | The rules file |
 | `corrections` | Repository-relative path | The corrections log |
 
@@ -117,8 +117,10 @@ The declaring repository's `.ki.toml` holds one `[skills.ki-dodecakrisis]` table
 rules = "d12/rules.toml"
 corrections = "d12/corrections.jsonl"
 
-[skills.ki-dodecakrisis.mailboxes]
-gmail = { provider = "gmail", server = "kb-mcp-gsuite", root = "D12" }
+[skills.ki-dodecakrisis.mailboxes.gmail]
+provider = "gmail"
+server = "kb-mcp-gsuite"
+root = "D12"
 ```
 
 An empty table declares the skill with no mailbox, and then nothing else is required. Once a mailbox is declared, `rules` and `corrections` are required and both files exist. The protected-label list is never configured here: it belongs to the mail server's per-account configuration, as the [mailbox standard](standard-mailbox.md#42-protected-labels) sets out.
