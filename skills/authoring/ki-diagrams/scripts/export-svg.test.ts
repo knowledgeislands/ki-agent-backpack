@@ -1,13 +1,16 @@
 import { expect, test } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
+  ARCHIFY_THEMES,
   acceptExport,
   acceptFlattened,
   dynamicStyle,
   externalReference,
   flatteningFor,
+  isArchifyForm,
+  locateArchifyExport,
   locateChrome,
   parseArguments,
   Refusal,
@@ -17,8 +20,6 @@ import {
 } from './export-svg.ts'
 import { KI_GLYPHS } from './internal/ki-design-glyphs.ts'
 import { TESSERA_TOKENS } from './internal/tessera-tokens.ts'
-
-const CANONICAL = { format: 'svg', canonical: 'true' } as const
 
 test('the arguments name one finalized HTML input, one SVG output and an optional form', () => {
   expect(parseArguments(['build/a.html', 'docs/diagrams/a.svg'])).toEqual({
@@ -33,26 +34,50 @@ test('the arguments name one finalized HTML input, one SVG output and an optiona
   for (const argv of [[], ['a.html'], ['a.html', 'a.svg', 'extra'], ['a.json', 'a.svg'], ['a.html', 'a.png']])
     expect(() => parseArguments(argv)).toThrow(Refusal)
   for (const argv of [
-    ['--form', 'dark', 'a.html', 'a.svg'],
+    ['--form', 'auto', 'a.html', 'a.svg'],
     ['a.html', 'a.svg', '--form']
   ])
-    expect(() => parseArguments(argv)).toThrow(/--form must be one of dual, light, ki, ki-night/)
+    expect(() => parseArguments(argv)).toThrow(/--form must be one of dual, light, dark, ki, ki-night/)
+})
+
+test("dual, light and dark are Archify's own export themes, and only ki and ki-night are painted here", () => {
+  expect(ARCHIFY_THEMES).toEqual({ dual: 'auto', light: 'light', dark: 'dark' })
+  expect(SVG_FORMS.filter(isArchifyForm)).toEqual(['dual', 'light', 'dark'])
+  expect(SVG_FORMS.filter((form) => !isArchifyForm(form))).toEqual(['ki', 'ki-night'])
+})
+
+test("Archify's own export command is found where Archify is, and refused where it is missing or too old", () => {
+  const home = mkdtempSync(join(tmpdir(), 'ki-diagrams-export-home-'))
+  try {
+    expect(() => locateArchifyExport({}, home)).toThrow(/Archify is not installed/)
+    const root = join(home, '.agents/skills/archify')
+    mkdirSync(join(root, 'bin'), { recursive: true })
+    writeFileSync(join(root, 'bin/archify.mjs'), '')
+    expect(() => locateArchifyExport({}, home)).toThrow(/has no bin\/export-svg.mjs, which Archify 3.3 added/)
+    writeFileSync(join(root, 'bin/export-svg.mjs'), '')
+    expect(locateArchifyExport({}, home)).toBe(join(root, 'bin/export-svg.mjs'))
+    const custom = join(home, 'custom')
+    mkdirSync(join(custom, 'bin'), { recursive: true })
+    writeFileSync(join(custom, 'bin/archify.mjs'), '')
+    writeFileSync(join(custom, 'bin/export-svg.mjs'), '')
+    expect(locateArchifyExport({ ARCHIFY_HOME: custom }, home)).toBe(join(custom, 'bin/export-svg.mjs'))
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
 })
 
 test('a flattened SVG is written only when no stylesheet, custom property, font face or external reference is left', () => {
   const svg = '<?xml version="1.0"?><svg viewBox="0 0 1 1"><rect fill="#f5efe0" fill-opacity="0.5"/></svg>'
   expect(dynamicStyle(svg)).toBeUndefined()
-  expect(acceptFlattened(svg, 'light')).toBe(svg)
-  expect(() => acceptFlattened('<svg><style>rect{fill:red}</style></svg>', 'light')).toThrow(/still carries <style/)
+  expect(acceptFlattened(svg, 'ki')).toBe(svg)
+  expect(() => acceptFlattened('<svg><style>rect{fill:red}</style></svg>', 'ki')).toThrow(/still carries <style/)
   expect(() => acceptFlattened('<svg><rect fill="var(--bg)"/></svg>', 'ki')).toThrow(/still carries var\(/)
   expect(() => acceptFlattened('<svg><g data-x="@font-face"/></svg>', 'ki')).toThrow(/still carries @font-face/)
   expect(() => acceptFlattened('<svg><a href="https://example.com"/></svg>', 'ki-night')).toThrow(/external/)
-  expect(() => acceptFlattened('<html></html>', 'light')).toThrow(/did not return an SVG/)
+  expect(() => acceptFlattened('<html></html>', 'ki-night')).toThrow(/did not return an SVG/)
 })
 
-test('each static form flattens under its theme, palette and font stack', () => {
-  expect(flatteningFor('light')).toEqual(expect.objectContaining({ theme: 'light', variables: {} }))
-  expect(flatteningFor('light').font).not.toContain('JetBrains')
+test('each KI form flattens under its theme, palette and font stack', () => {
   const day = flatteningFor('ki')
   const night = flatteningFor('ki-night')
   expect([day.theme, night.theme]).toEqual(['light', 'dark'])
@@ -64,8 +89,7 @@ test('each static form flattens under its theme, palette and font stack', () => 
   expect(day.font).toBe('ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace')
 })
 
-test('the KI forms draw the node icons a KI symbol carries with its glyph, and the light form keeps Archify’s', () => {
-  expect(flatteningFor('light').glyphs).toEqual({})
+test('the KI forms draw the node icons a KI symbol carries with its glyph', () => {
   for (const form of ['ki', 'ki-night'] as const) {
     const { glyphs, glyphScale } = flatteningFor(form)
     expect(Object.keys(glyphs).sort()).toEqual(Object.keys(KI_GLYPHS).sort())
@@ -83,15 +107,12 @@ test('only fragments and inline data stay inside the file', () => {
   expect(externalReference("<svg><style>a{background:url('fonts/a.woff2')}</style></svg>")).toBe("url('f")
 })
 
-test('a download is written only when the viewer calls it canonical and it is self-contained', () => {
+test('an Archify export is written only when it is an SVG and self-contained', () => {
   const svg = '<?xml version="1.0"?><svg viewBox="0 0 1 1"></svg>'
-  expect(acceptExport(CANONICAL, svg, 'a.svg')).toBe(svg)
-  expect(() => acceptExport({ format: 'png', canonical: 'true' }, svg, 'a.png')).toThrow(/canonical SVG/)
-  expect(() => acceptExport({ format: 'svg', canonical: null }, svg, 'a.svg')).toThrow(/canonical SVG/)
-  expect(() => acceptExport(CANONICAL, '<html></html>', 'a.svg')).toThrow(/not an SVG/)
-  expect(() => acceptExport(CANONICAL, '<svg><a href="https://example.com"/></svg>', 'a.svg')).toThrow(
-    /external reference/
-  )
+  expect(acceptExport(svg, 'dual')).toBe(svg)
+  expect(acceptExport('<svg viewBox="0 0 1 1"></svg>', 'dark')).toBe('<svg viewBox="0 0 1 1"></svg>')
+  expect(() => acceptExport('<html><svg></svg></html>', 'light')).toThrow(/light export is not an SVG/)
+  expect(() => acceptExport('<svg><a href="https://example.com"/></svg>', 'dual')).toThrow(/external reference/)
 })
 
 test('without a Chrome or Chromium the export refuses with Archify’s message and names the override', () => {
@@ -123,7 +144,7 @@ test('help is asked for with -h or --help, prints without a browser, and names t
   })
   expect(result.exitCode).toBe(0)
   expect(result.stdout.toString()).toContain(
-    'usage: bun scripts/export-svg.ts [--form dual|light|ki|ki-night] <input.html> <output.svg>'
+    'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>'
   )
   expect(result.stdout.toString()).toContain(`Verified against Archify ${VERIFIED_ARCHIFY}`)
 })

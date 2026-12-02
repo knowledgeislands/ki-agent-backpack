@@ -7,7 +7,19 @@ const DIAGRAMS_DIRECTORY = 'docs/diagrams'
 export const RECEIPT_SUFFIX = '.receipt.json'
 /** The receipt shape's version, raised only when a field changes meaning. */
 export const RECEIPT_SCHEMA = 1
-export const DIAGRAM_TYPES = ['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle'] as const
+/** The Archify diagram types a manifest's `type` admits, the five original ones then those Archify added in 3.1. */
+export const DIAGRAM_TYPES = [
+  'architecture',
+  'workflow',
+  'sequence',
+  'dataflow',
+  'lifecycle',
+  'erd',
+  'class',
+  'tree',
+  'timeline',
+  'waterfall'
+] as const
 
 export type ReceiptEntry = { readonly slug: string; readonly type: string; readonly commitHtml: boolean }
 /** One file a receipt vouches for: its name under docs/diagrams, its SHA-256 and its byte count. */

@@ -1,55 +1,60 @@
 #!/usr/bin/env bun
 /**
- * Purpose: Export the dual-theme SVG of a finalized Archify diagram through its viewer, or a static flattened form.
+ * Purpose: Export the SVG of a finalized Archify diagram through Archify's own `export-svg` command, or paint it in the
+ * Tessera palette.
  * Run: bun scripts/export-svg.ts --help
- * Boundary: Reads one finalized Archify HTML file and writes one SVG; needs a system Google Chrome or Chromium,
- * launched headless against the local file only, and never edits a diagram source.
+ * Boundary: Reads one finalized Archify HTML file and writes one SVG; needs the installed Archify skill and a system
+ * Google Chrome or Chromium, launched headless against local files only, and never edits a diagram source.
  *
- * Usage: bun scripts/export-svg.ts [--form dual|light|ki|ki-night] <input.html> <output.svg>
+ * Usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>
  *
- * The dual-theme SVG a finalized Archify diagram's viewer exports, written without opening the viewer by hand.
+ * Archify 3.3 ships its own SVG export, `bin/export-svg.mjs <input.html> <output.svg> [auto|light|dark]`, which opens
+ * the finalized HTML in headless Chrome and keeps the file the viewer's Export menu downloads. The `dual`, `light` and
+ * `dark` forms are that command's `auto`, `light` and `dark` exports, written as Archify writes them: `dual` dark by
+ * default and light under `prefers-color-scheme: light`, `light` and `dark` one theme each, fonts inlined. Archify
+ * refuses an existing output file, so it writes into a fresh folder and the result is moved into place.
  *
- * Archify's command line renders, checks, and finalizes the HTML but has no SVG export: that lives only in the
- * viewer's Export menu. This opens the HTML in headless Chrome and calls `Archify.exportMenu.run('svg')`, the
- * function the menu's SVG item calls, and keeps the file the viewer downloads byte for byte: viewer state stripped,
- * fonts inlined, dark by default and light under `prefers-color-scheme: light`. A serializer of our own would drift
- * from Archify's at its next release; driving the viewer cannot.
+ * The exporter keeps only what Archify's command does not offer: the Tessera-painted `ki` and `ki-night` forms. It
+ * takes Archify's `dual` export, then flattens it in Chrome under the Tessera day or night palette: every computed
+ * fill, stroke, opacity and text style is written as a plain attribute, colours as hex, the font becomes the Tessera
+ * monospace stack, and the stylesheet, custom properties, font data and animation are dropped, so any previewer,
+ * `rsvg-convert` included, renders it as the viewer shows it. Each node icon whose meaning a KI symbol carries is drawn
+ * with that symbol's glyph. A flattened file that still carries a stylesheet, a `var(` or a font face is refused.
  *
- * The browser is the same one Archify's own browser gate drives, found and launched the same way (see
- * `internal/chrome.ts`, verified against Archify 3.0.1), so a repository that can finalize a diagram can also export
- * it, with no Playwright and no cached Chromium. The export fails closed. Without a Chrome or Chromium it stops with
- * Archify's own message and the `ARCHIFY_CHROME` override. The viewer records whether its clone came out free of
- * viewer state, and an export it does not call canonical, or one that carries an external reference, is refused
- * rather than written.
- *
- * `--form` chooses what is written. `dual`, the default, is the viewer's file as it is. The static forms, `light`
- * under Archify's light theme, `ki` under the Tessera day palette and `ki-night` under its night palette, flatten
- * that same canonical file in Chrome: every computed fill, stroke, opacity and text style is written as a plain
- * attribute, colours as hex, the font becomes a system monospace stack, and the stylesheet, custom properties, font
- * data and animation are dropped, so any previewer, `rsvg-convert` included, renders it as the viewer shows it. The
- * `ki` forms also draw each node icon whose meaning a KI symbol carries with that symbol's glyph. A flattened file that
- * still carries a stylesheet, a `var(` or a font face is refused.
+ * The export fails closed. Without Archify it stops with the Rig install instruction, and without a Chrome or Chromium
+ * with Archify's own message and the `ARCHIFY_CHROME` override; any result that is not an SVG, or that carries an
+ * external reference, is refused rather than written.
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { ARCHIFY_MISSING, archifyExportCommand, findArchify } from './internal/archify.ts'
 import { Chrome, findChrome, NO_CHROME } from './internal/chrome.ts'
 import { KI_GLYPH_GRID, kiGlyphBodies } from './internal/ki-design-glyphs.ts'
 import { kiMonoStack, kiThemeVariables } from './internal/tessera-tokens.ts'
 
-const USAGE = 'usage: bun scripts/export-svg.ts [--form dual|light|ki|ki-night] <input.html> <output.svg>'
+const USAGE = 'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>'
 
-/** The committed SVG forms: the viewer's dual-theme file, or one flattened static palette. */
-export const SVG_FORMS = ['dual', 'light', 'ki', 'ki-night'] as const
+/** The committed SVG forms: Archify's own dual, light or dark export, or one Tessera-painted static palette. */
+export const SVG_FORMS = ['dual', 'light', 'dark', 'ki', 'ki-night'] as const
 export type SvgForm = (typeof SVG_FORMS)[number]
 
-/** Archify's system fallback stack, without the web font the static forms cannot carry. */
-const SYSTEM_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace'
+/** The forms Archify's own `export-svg` writes, each with the theme argument that command takes for it. */
+export const ARCHIFY_THEMES = { dual: 'auto', light: 'light', dark: 'dark' } as const
+export type ArchifyForm = keyof typeof ARCHIFY_THEMES
 
-/** The Archify release whose viewer and browser route this exporter was verified against, byte for byte. */
-export const VERIFIED_ARCHIFY = '3.0.1'
+/** The forms this exporter paints itself, from Archify's `dual` export, under the Tessera palette. */
+export type KiForm = Exclude<SvgForm, ArchifyForm>
+
+/** Whether Archify's own command writes `form` as it stands. */
+export const isArchifyForm = (form: SvgForm): form is ArchifyForm => form in ARCHIFY_THEMES
+
+/** The Archify release whose own `export-svg` this exporter was verified against, its `dual` byte for byte. */
+export const VERIFIED_ARCHIFY = '3.3.4'
 
 /** An `href` or `url()` that leaves the file: anything but a fragment or an inline `data:` URI. */
 const EXTERNAL = /(?:href\s*=\s*["']|url\(\s*["']?)(?!#|data:)[^"')\s]/i
@@ -89,8 +94,8 @@ export const externalReference = (svg: string): string | undefined => svg.match(
 /** The first stylesheet, custom property or font face left in a flattened SVG, or `undefined` when it is static. */
 export const dynamicStyle = (svg: string): string | undefined => svg.match(/<style|var\(|@font-face/)?.[0]
 
-/** Refuse a flattened SVG that still depends on CSS or carries a reference out of the file. */
-export const acceptFlattened = (svg: string, form: SvgForm): string => {
+/** Refuse a flattened KI SVG that still depends on CSS or carries a reference out of the file. */
+export const acceptFlattened = (svg: string, form: KiForm): string => {
   if (!svg.includes('<svg')) throw new Refusal(`the ${form} flattening did not return an SVG`)
   const dynamic = dynamicStyle(svg)
   if (dynamic) throw new Refusal(`the ${form} SVG still carries ${dynamic}`)
@@ -99,35 +104,42 @@ export const acceptFlattened = (svg: string, form: SvgForm): string => {
   return svg
 }
 
-/** The Archify theme, variable overrides, font stack and node-icon glyphs each static form is flattened under. */
+/** The Archify theme, Tessera variable overrides, font stack and node-icon glyphs each KI form is flattened under. */
 export const flatteningFor = (
-  form: Exclude<SvgForm, 'dual'>
+  form: KiForm
 ): {
   readonly theme: 'light' | 'dark'
   readonly variables: Record<string, string>
   readonly font: string
   readonly glyphs: Record<string, string>
   readonly glyphScale: number
-} => {
-  const glyphScale = 16 / KI_GLYPH_GRID
-  if (form === 'light') return { theme: 'light', variables: {}, font: SYSTEM_MONO, glyphs: {}, glyphScale }
-  const theme = form === 'ki' ? 'light' : 'dark'
-  const variables = kiThemeVariables(form === 'ki' ? 'light' : 'night')
-  return { theme, variables, font: kiMonoStack(), glyphs: kiGlyphBodies(), glyphScale }
+} => ({
+  theme: form === 'ki' ? 'light' : 'dark',
+  variables: kiThemeVariables(form === 'ki' ? 'light' : 'night'),
+  font: kiMonoStack(),
+  glyphs: kiGlyphBodies(),
+  glyphScale: 16 / KI_GLYPH_GRID
+})
+
+/** Refuse an Archify export that is not an SVG, or one that is not self-contained. */
+export const acceptExport = (svg: string, form: ArchifyForm): string => {
+  if (!/^\s*(?:<\?xml[^?]*\?>\s*)?<svg\b/.test(svg)) throw new Refusal(`Archify's ${form} export is not an SVG`)
+  const external = externalReference(svg)
+  if (external) throw new Refusal(`Archify's ${form} export carries an external reference: ${external}`)
+  return svg
 }
 
-/** Refuse a download the viewer did not call a canonical SVG, or one that is not self-contained. */
-export const acceptExport = (
-  receipt: { readonly format: string | null; readonly canonical: string | null },
-  svg: string,
-  filename: string
-): string => {
-  if (receipt.format !== 'svg' || receipt.canonical !== 'true')
-    throw new Refusal(`the viewer did not report a canonical SVG export (${JSON.stringify(receipt)})`)
-  if (!svg.includes('<svg')) throw new Refusal(`the download ${filename} is not an SVG`)
-  const external = externalReference(svg)
-  if (external) throw new Refusal(`the SVG carries an external reference: ${external}`)
-  return svg
+/**
+ * Archify's own SVG export command, or a refusal: the Rig install instruction without Archify, and an update
+ * instruction where the installed Archify predates the command; `env` and `home` are injectable for the tests.
+ */
+export const locateArchifyExport = (env: NodeJS.ProcessEnv = process.env, home = homedir()): string => {
+  const root = findArchify(env, home)
+  if (!root) throw new Refusal(ARCHIFY_MISSING)
+  const command = archifyExportCommand(root)
+  if (!existsSync(command))
+    throw new Refusal(`Archify at ${root} has no bin/export-svg.mjs, which Archify 3.3 added: update it through Rig.`)
+  return command
 }
 
 /** The browser to launch, or the refusal Archify's own gate would give; `env` is injectable for the tests. */
@@ -136,25 +148,6 @@ export const locateChrome = (env: NodeJS.ProcessEnv = process.env): string => {
   if (!chrome) throw new Refusal(NO_CHROME)
   return chrome
 }
-
-/** The page-side wait for the viewer's export function, polled until it exists or the protocol timeout ends it. */
-const VIEWER_READY = `new Promise((ready) => {
-  const poll = () => {
-    if (typeof globalThis.Archify?.exportMenu?.run === 'function') ready(true)
-    else setTimeout(poll, 50)
-  }
-  poll()
-})`
-
-/** The export inlines the page's font faces, so wait for them as a reader's click would. */
-const FONTS_READY = 'document.fonts.ready.then(() => true)'
-
-const RUN_EXPORT = "Archify.exportMenu.run('svg').then(() => true)"
-
-const RECEIPT = `({
-  format: document.documentElement.getAttribute('data-last-export-format'),
-  canonical: document.documentElement.getAttribute('data-last-export-canonical')
-})`
 
 /**
  * The page-side flattening, run in Chrome on the exported SVG opened as its own document. It pins the theme, stops
@@ -258,8 +251,8 @@ const FLATTEN = `(({ theme, variables, font, glyphs, glyphScale }) => {
   return '<?xml version="1.0" encoding="UTF-8"?>\\n' + new XMLSerializer().serializeToString(svg)
 })`
 
-/** Open the canonical SVG at `file` as its own document in Chrome and return it flattened under `form`. */
-const flattenSvg = async (chrome: Chrome, file: string, form: Exclude<SvgForm, 'dual'>): Promise<string> => {
+/** Open Archify's dual export at `file` as its own document in Chrome and return it flattened under `form`. */
+const flattenSvg = async (chrome: Chrome, file: string, form: KiForm): Promise<string> => {
   const session = await chrome.session
   const loaded = chrome.protocol.waitFor('Page.loadEventFired', session)
   loaded.catch(() => {})
@@ -270,51 +263,35 @@ const flattenSvg = async (chrome: Chrome, file: string, form: Exclude<SvgForm, '
   return acceptFlattened(svg, form)
 }
 
-/** Open `source` in the viewer, run its SVG export, and return the downloaded file's text. */
-const exportSvg = async (chrome: Chrome, source: string, downloads: string): Promise<string> => {
-  const session = await chrome.session
-  // Chrome writes each download to `downloads/<guid>` and reports its progress on the browser session.
-  await chrome.protocol.send('Browser.setDownloadBehavior', {
-    behavior: 'allowAndName',
-    downloadPath: downloads,
-    eventsEnabled: true
-  })
-
-  const loaded = chrome.protocol.waitFor('Page.loadEventFired', session)
-  loaded.catch(() => {})
-  const navigation = await chrome.protocol.send('Page.navigate', { url: pathToFileURL(source).href }, session)
-  if (navigation.errorText) throw new Refusal(`Chrome could not open ${source}: ${navigation.errorText}`)
-  await loaded
-  await chrome.evaluate(VIEWER_READY)
-  await chrome.evaluate(FONTS_READY)
-
-  const began = chrome.protocol.waitFor('Browser.downloadWillBegin')
-  began.catch(() => {})
-  const finished = chrome.protocol.waitFor(
-    'Browser.downloadProgress',
-    undefined,
-    (params) => params.state === 'completed' || params.state === 'canceled'
-  )
-  finished.catch(() => {})
-  await chrome.evaluate(RUN_EXPORT)
-  const { guid, suggestedFilename } = (await began) as { guid: string; suggestedFilename: string }
-  const { state } = (await finished) as { state: string }
-  if (state !== 'completed') throw new Refusal(`the viewer's download of ${suggestedFilename} was ${state}`)
-
-  const receipt = await chrome.evaluate<{ format: string | null; canonical: string | null }>(RECEIPT)
-  const download = Bun.file(join(downloads, guid))
-  if (!(await download.exists())) throw new Refusal(`the viewer's download of ${suggestedFilename} was not written`)
-  return acceptExport(receipt, await download.text(), suggestedFilename)
+/**
+ * Run Archify's own `export-svg` on `source` for `form`, writing into the fresh folder `staging`, since the command
+ * refuses an existing output, and return the exported file's text.
+ */
+const exportThroughArchify = async (
+  command: string,
+  source: string,
+  form: ArchifyForm,
+  staging: string
+): Promise<string> => {
+  const output = join(staging, `${form}.svg`)
+  const result = spawnSync('node', [command, source, output, ARCHIFY_THEMES[form]], { encoding: 'utf8', shell: false })
+  if (result.error || result.status !== 0) {
+    const reason = (result.stderr ?? '').trim().split('\n').at(-1) || result.error?.message || 'it failed'
+    throw new Refusal(`Archify's export-svg could not export ${source}: ${reason}`)
+  }
+  if (!existsSync(output)) throw new Refusal(`Archify's export-svg wrote no file for ${source}`)
+  return acceptExport(await readFile(output, 'utf8'), form)
 }
 
 const HELP = `${USAGE}
 
-Export the dual-theme SVG of a finalized Archify diagram through the viewer's own Export > SVG action.
---form light, ki or ki-night flattens that export into a static SVG under Archify's light theme or the
-Tessera day or night palette, with no stylesheet, custom properties or embedded fonts; the ki forms also draw
-node icons a KI symbol carries with its glyph. dual is the default.
-Needs a system Google Chrome or Chromium, the browser Archify's own browser gate drives; set ARCHIFY_CHROME to
-choose the executable. Verified against Archify ${VERIFIED_ARCHIFY}.`
+Export the SVG of a finalized Archify diagram through Archify's own export-svg command: dual, the default, is
+its dual-theme export, and light and dark its single-theme ones. --form ki or ki-night flattens the dual export
+into a static SVG under the Tessera day or night palette, with no stylesheet, custom properties or embedded
+fonts, drawing the node icons a KI symbol carries with its glyph.
+Needs the installed Archify skill, found at ARCHIFY_HOME, otherwise under ~/.claude/skills/archify or
+~/.agents/skills/archify, and a system Google Chrome or Chromium, the browser Archify's own browser gate drives;
+set ARCHIFY_CHROME to choose the executable. Verified against Archify ${VERIFIED_ARCHIFY}.`
 
 /** Whether the command line asks for help rather than an export. */
 export const wantsHelp = (argv: readonly string[]): boolean => argv.some((arg) => arg === '-h' || arg === '--help')
@@ -328,22 +305,26 @@ const main = async (argv: readonly string[]): Promise<void> => {
   if (!(await Bun.file(source).exists())) throw new Refusal(`no such file: ${source}`)
 
   const chromePath = locateChrome()
-  const downloads = await mkdtemp(join(tmpdir(), 'ki-diagrams-export-'))
-  const chrome = new Chrome(chromePath)
+  const command = locateArchifyExport()
+  const staging = await mkdtemp(join(tmpdir(), 'ki-diagrams-export-'))
   try {
-    const dual = await exportSvg(chrome, source, downloads)
-    let svg = dual
-    if (form !== 'dual') {
-      const canonical = join(downloads, 'canonical.svg')
-      await writeFile(canonical, dual)
-      svg = await flattenSvg(chrome, canonical, form)
+    let svg: string
+    if (isArchifyForm(form)) svg = await exportThroughArchify(command, source, form, staging)
+    else {
+      const canonical = join(staging, 'dual.svg')
+      await exportThroughArchify(command, source, 'dual', staging)
+      const chrome = new Chrome(chromePath)
+      try {
+        svg = await flattenSvg(chrome, canonical, form)
+      } finally {
+        await chrome.close()
+      }
     }
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, svg)
     console.log(`${target} (${Buffer.byteLength(svg)} bytes)`)
   } finally {
-    await chrome.close()
-    await rm(downloads, { recursive: true, force: true })
+    await rm(staging, { recursive: true, force: true })
   }
 }
 

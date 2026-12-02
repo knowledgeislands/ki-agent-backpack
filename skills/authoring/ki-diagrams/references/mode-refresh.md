@@ -17,7 +17,7 @@ REFRESH regenerates diagrams. It needs Archify; without it, stop with the Rig in
 
 ## In `ki-agent-backpack`
 
-1. Re-examine each entry in [sources.md](sources.md): has Archify gained a command-line SVG export, a tree layout or an importer, and has any considered alternative changed enough to revisit the choice?
-2. If Archify ships a command-line SVG export, shrink `scripts/export-svg.ts` to a wrapper or retire it.
+1. Re-examine each entry in [sources.md](sources.md): has Archify gained an importer, a new diagram type or a change to its `export-svg` command, and has any considered alternative changed enough to revisit the choice?
+2. If Archify's own `export-svg` changes, or comes to offer a Tessera-painted form, re-check `scripts/export-svg.ts`, which wraps it for `dual`, `light` and `dark`, and shrink or retire its own `ki` and `ki-night` painting where Archify now covers it.
 3. Edit the standard and the rubric catalogue together, then regenerate `rubric.md` with `ki dev skill rubric ki-diagrams --write`.
 4. Update review dates and the `## Last review` block in `sources.md`; record the substantive change in the commit rather than a changelog.

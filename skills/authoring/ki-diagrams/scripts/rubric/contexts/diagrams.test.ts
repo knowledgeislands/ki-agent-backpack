@@ -196,9 +196,28 @@ test('the manifest names an optional SVG form, absent meaning dual', () => {
     expect(parsed.issues).toEqual([])
     expect(parsed.entries[0]?.svgForm).toBe(form)
   }
-  expect(parseManifest(`${base}svg_form = "dark"\n`).issues).toEqual([
-    'architecture: svg_form must be one of dual, light, ki, ki-night'
+  expect(parseManifest(`${base}svg_form = "auto"\n`).issues).toEqual([
+    'architecture: svg_form must be one of dual, light, dark, ki, ki-night'
   ])
+})
+
+test("the manifest's type admits Archify's ten diagram types and no other", () => {
+  for (const type of [
+    'architecture',
+    'workflow',
+    'sequence',
+    'dataflow',
+    'lifecycle',
+    'erd',
+    'class',
+    'tree',
+    'timeline',
+    'waterfall'
+  ])
+    expect(parseManifest(entry('subject', type, '0000000')).issues).toEqual([])
+  expect(parseManifest(entry('subject', 'explainer', '0000000')).issues).toContain(
+    'subject: type must be one of architecture, workflow, sequence, dataflow, lifecycle, erd, class, tree, timeline, waterfall'
+  )
 })
 
 test('DIAG-1 fails without a manifest or diagrams directory and reports every schema problem', () => {
@@ -217,7 +236,7 @@ test('DIAG-1 fails without a manifest or diagrams directory and reports every sc
     'Bad_Slug: missing regenerate',
     'Bad_Slug: missing last_checked',
     'Bad_Slug: unknown field extra',
-    'Bad_Slug: type must be one of architecture, workflow, sequence, dataflow, lifecycle',
+    'Bad_Slug: type must be one of architecture, workflow, sequence, dataflow, lifecycle, erd, class, tree, timeline, waterfall',
     'Bad_Slug: traced must be a non-empty list of repository-relative paths, each a path, a pathspec glob or path:revision:lines'
   ])
   expect(parseManifest('not = [toml').issues[0]).toStartWith('diagrams.toml is not valid TOML')

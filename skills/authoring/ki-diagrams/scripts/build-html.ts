@@ -22,6 +22,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ARCHIFY_MISSING, findArchify } from './internal/archify.ts'
 import {
   type DiagramEntry,
   type DiagramReceipt,
@@ -79,17 +80,9 @@ export const parseArguments = (argv: readonly string[]): BuildArguments => {
 
 /** The Archify command line, or a refusal with the Rig install instruction; `env` and `home` are injectable. */
 export const locateArchify = (env: NodeJS.ProcessEnv = process.env, home = homedir()): string => {
-  const candidates = [
-    ...(env.ARCHIFY_HOME ? [env.ARCHIFY_HOME] : []),
-    join(home, '.claude/skills/archify'),
-    join(home, '.agents/skills/archify')
-  ].map((root) => join(root, 'bin/archify.mjs'))
-  const found = candidates.find((path) => existsSync(path))
-  if (!found)
-    throw new Refusal(
-      'Archify is not installed: add [skill.archify] (source tt-a1i/archify) to the Rig skills configuration and apply it, or set ARCHIFY_HOME.'
-    )
-  return found
+  const root = findArchify(env, home)
+  if (!root) throw new Refusal(ARCHIFY_MISSING)
+  return join(root, 'bin/archify.mjs')
 }
 
 /** The renderer's identity for a receipt: the name and version in Archify's own `package.json`. */
@@ -231,7 +224,7 @@ Finalize every diagram listed in ${MANIFEST} at showcase quality into +/diagrams
 fresh --out-dir, and copy it to docs/diagrams/<slug>.html, with its <slug>.receipt.json of source and HTML
 hashes, where the manifest sets commit_html = true. Each working folder gets a mark.toml naming the work, the
 session and the time; --work names the work. Name slugs to build only those. --svg also re-exports each
-docs/diagrams/<slug>.svg through the viewer, in the form its svg_form names, dual where it names none. --check renders nothing and needs no Archify: it fails when a
+docs/diagrams/<slug>.svg through Archify's own export-svg, in the form its svg_form names, dual where it names none. --check renders nothing and needs no Archify: it fails when a
 committed viewer's receipt is missing or does not match its source and HTML. Archify is found at ARCHIFY_HOME,
 otherwise under ~/.claude/skills/archify or ~/.agents/skills/archify.`
 

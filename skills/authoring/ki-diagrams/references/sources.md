@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T09:01:13Z
+ki-revised: 2026-12-02T10:41:56Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -80,8 +80,7 @@ The full review, on 23 November 2026, reviewed every source, the [2.2.2](#222-ad
 **Watching:**
 
 - Mermaid's re-evaluation on its current rendering (state, Sankey), which settles the standard's Mermaid warning and Mermaid's place in the order; Mermaid 12.3's defaults are the evidence to judge.
-- Archify's own `export-svg.mjs`, which could shrink or retire `scripts/export-svg.ts`; it covers `auto`, `light` and `dark` exports but not the `ki` and `ki-night` forms.
-- Archify's ten diagram types against the manifest's five.
+- Archify's own `export-svg.mjs`, which `scripts/export-svg.ts` now wraps for the `dual`, `light` and `dark` forms; the exporter paints only the `ki` and `ki-night` forms itself, which Archify does not offer.
 - Stately's place in the order: its § footnote still limits it to XState machines, though Sketch now reads Mermaid, JSON and YAML too.
 - FossFLOW's home: no official successor to `stan-smith/FossFLOW` yet.
 
