@@ -665,7 +665,14 @@ test('the output style is a short core stating every footer-hook rule and pointi
     'Each tag stands on one line only',
     '`NO_REPLY`',
     'It **holds a reply back** for:',
-    'It **warns** on:'
+    'It **warns** on:',
+    "retired seat forms, `⭐` or `🔧` beside the role glyph, `<work-id>+<role>` and `🧵` in the role glyph's place",
+    "T1 a gap, Kris's message 30 minutes or more after his last while a query is with him, or 120 minutes without a Full reply",
+    '`<glyph state> · 📍 reading on <where> · <thread line>`',
+    'read `roster/reading.md` at each wake and before each reply',
+    'within the repositories its package names, never another session',
+    'a `🧹` item naming no holder',
+    '[Work between packages](../skills/work/ki-coordination/references/standard-messages.md#43-work-between-packages)'
   ])
     expect([rule, outputStyle.includes(rule)]).toEqual([rule, true])
   const linked = new Set(
@@ -984,7 +991,7 @@ test('unknown-session hook sources stay short and conditional while the style re
   expect(pointer.length).toBeLessThan(400)
   expect(outputStyle).toContain('[Refreshing this guidance]')
   expect(outputStyle).toContain('[Re-anchoring after compaction]')
-  expect(outputStyle).toContain('re-reading this file from disk')
+  expect(outputStyle).toContain('re-reading this file, `output-styles/ki-coordinator.md`, from disk')
   for (const text of [standard]) {
     expect(text).toContain('before each update of the state in `_index.md`')
     expect(text).toContain('method-read')
