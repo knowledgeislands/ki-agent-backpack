@@ -1,5 +1,5 @@
 schema = 1
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 
 [evidence]
 
@@ -36,7 +36,7 @@ title = "OpenAI Agents SDK MCP integration"
 url = "https://openai.github.io/openai-agents-js/guides/mcp/"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "OpenAI documents independent MCP client support in its Agents SDK."
 
 [evidence.mcp-cloudflare-implementation]
@@ -45,8 +45,8 @@ title = "Cloudflare Agents MCP implementation"
 url = "https://developers.cloudflare.com/agents/model-context-protocol/"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
-notes = "Cloudflare documents building and deploying independent remote MCP servers on its Agents platform; on 2026-11-15 the page names MCP clients only in its terminology."
+reviewed_on = "2026-11-23"
+notes = "Cloudflare documents building and deploying independent remote MCP servers on its Agents platform; on 2026-11-23 the page names MCP clients only in its terminology."
 
 [evidence.mcp-ki-local]
 id = "mcp-ki-local"
@@ -54,7 +54,7 @@ title = "Knowledge Islands MCP binding"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/tree/main/skills/environment/ki-env-binding"
 evidence_class = "local-evaluation"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Knowledge Islands has an accepted portable MCP inventory and binding capability."
 
 [evidence.acp-v1-spec]
@@ -63,7 +63,7 @@ title = "Agent Client Protocol version 1 overview"
 url = "https://agentclientprotocol.com/protocol/v1/overview"
 evidence_class = "normative-text"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The stable wire protocol identifies protocolVersion 1 independently of schema package releases."
 
 [evidence.acp-schema-v1-23-0]
@@ -90,8 +90,8 @@ title = "Agent Client Protocol schema v1.25.0"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.25.0"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
-notes = "The official project published schema v1.25.0 on 2026-10-09, still on wire protocolVersion 1. It stabilizes session notices and session compaction, adds error stop reasons for failures after prompt insertion (unstable tier), and fixes the schema rejecting malformed values. Supersedes v1.24.1; superseded by v1.26.0 (2026-10-16) onward, with v1.32.0 the latest on 2026-11-15."
+reviewed_on = "2026-11-23"
+notes = "The official project published schema v1.25.0 on 2026-10-09, still on wire protocolVersion 1. It stabilizes session notices and session compaction, adds error stop reasons for failures after prompt insertion (unstable tier), and fixes the schema rejecting malformed values. Supersedes v1.24.1; superseded by v1.26.0 (2026-10-16) onward, with v1.34.1 the latest stable release on 2026-11-23."
 
 [evidence.acp-schema-v1-32-0]
 id = "acp-schema-v1-32-0"
@@ -109,8 +109,8 @@ title = "Agent Client Protocol schema v1.34.0"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.34.0"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The official project published schema v1.34.0 on 2026-11-20, still on wire protocolVersion 1. It stabilises subagent sessions, which Clients still opt into through a capability, and plan operations. v1.33.0 (2026-11-18) added only unstable session cursors, and v1.34.1 (2026-11-21), the latest stable release on 2026-11-22, only reorders protocol pages. MCP-over-ACP remains a draft RFD."
+reviewed_on = "2026-11-23"
+notes = "The official project published schema v1.34.0 on 2026-11-20, still on wire protocolVersion 1. It stabilises subagent sessions, which Clients still opt into through a capability, and plan operations. v1.33.0 (2026-11-18) added only unstable session cursors, and v1.34.1 (2026-11-21), still the latest stable release on 2026-11-23, only reorders protocol pages. MCP-over-ACP remains a draft RFD."
 [evidence.acp-schema-v2-alpha-5]
 
 id = "acp-schema-v2-alpha-5"
@@ -155,7 +155,7 @@ title = "Agent Client Protocol schema v2.0.0 beta 1"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-beta.1"
 evidence_class = "governance-release"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "The official project published v2 beta 1 as a prerelease on 2026-11-20, when ACP v2 moved from Draft to Preview; beta 3 followed on 2026-11-21. The project states that Preview carries no stability contract and is not frozen, and advises Clients to keep requesting v2 opt-in, so v2 has not stabilised and protocolVersion 1 remains the stable wire contract."
 [evidence.acp-governance]
 id = "acp-governance"
@@ -163,8 +163,8 @@ title = "Agent Client Protocol governance"
 url = "https://agentclientprotocol.com/community/governance"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "Zed and JetBrains describe interim joint governance and an intention to move to an independent foundation; unchanged on 2026-11-22."
+reviewed_on = "2026-11-23"
+notes = "Zed and JetBrains describe interim joint governance and an intention to move to an independent foundation; unchanged on 2026-11-23."
 
 [evidence.acp-gemini-implementation]
 id = "acp-gemini-implementation"
@@ -172,7 +172,7 @@ title = "Gemini CLI Agent Client Protocol adapter"
 url = "https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/acp/README.md"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Google's Gemini CLI repository documents an ACP adapter implementation."
 
 [evidence.acp-codecompanion-implementation]
@@ -181,7 +181,7 @@ title = "CodeCompanion Agent Client Protocol client"
 url = "https://github.com/olimorris/codecompanion.nvim/blob/main/doc/codecompanion.txt"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "CodeCompanion documents an ACP client that can connect to compatible agents."
 
 [evidence.acp-gemini-codecompanion-demo]
@@ -190,7 +190,7 @@ title = "CodeCompanion and Gemini CLI ACP integration"
 url = "https://github.com/olimorris/codecompanion.nvim/discussions/2030"
 evidence_class = "interoperability-demonstration"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The CodeCompanion project records a working cross-project ACP integration with Gemini CLI."
 
 [evidence.acp-remote-limit]
@@ -199,8 +199,8 @@ title = "Agent Client Protocol remote-agent limitation"
 url = "https://agentclientprotocol.com/get-started/introduction"
 evidence_class = "normative-text"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-22"
-notes = "The official introduction marks full remote-agent support as work in progress; unchanged on 2026-11-22."
+reviewed_on = "2026-11-23"
+notes = "The official introduction marks full remote-agent support as work in progress; unchanged on 2026-11-23."
 
 [evidence.ahp-spec-0-9-0]
 id = "ahp-spec-0-9-0"
@@ -244,8 +244,8 @@ title = "Agent Host Protocol implementation catalogue"
 url = "https://microsoft.github.io/agent-host-protocol/guide/implementations.html"
 evidence_class = "reference-implementation"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The official catalogue lists Microsoft project clients and the reference server plus independent clients, among them AHPX, ahpc and WeChat AHP, and independent hosts, among them pi-ahp, ahpd, hydra-ahp, an AHP-ACP gateway and AgentConnect; on 2026-11-22 only AgentConnect states a protocol version in the catalogue, as an AHP 1.0 host, and the catalogue reports no interoperability or conformance result."
+reviewed_on = "2026-11-23"
+notes = "The official catalogue lists Microsoft project clients and the reference server plus independent clients, among them AHPX, ahpc and WeChat AHP, and independent hosts, among them pi-ahp, ahpd, hydra-ahp, an AHP-ACP gateway and AgentConnect; on 2026-11-23 only AgentConnect states a protocol version in the catalogue, as an AHP 1.0 host, and the catalogue reports no interoperability or conformance result."
 
 [evidence.ahp-pi-host]
 id = "ahp-pi-host"
@@ -253,8 +253,8 @@ title = "pi-ahp independent Agent Host Protocol host"
 url = "https://github.com/Qusic/pi-ahp"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-22"
-notes = "The independent pi-ahp project implements AHP over WebSocket and documents tests with VS Code and Agent Console clients; on 2026-11-15 it states support for protocol versions 1.0.0 and 0.9.0."
+reviewed_on = "2026-11-23"
+notes = "The independent pi-ahp project implements AHP over WebSocket and documents tests with VS Code and Agent Console clients; on 2026-11-23 it states support for protocol versions 1.0.0 and 0.9.0."
 
 [evidence.ahp-wyrd-server]
 
@@ -263,7 +263,7 @@ title = "Wyrd Company Agent Host Protocol server"
 url = "https://github.com/wyrd-company/ahp-server"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "The independent TypeScript server implements a bounded AHP surface and publishes compatibility tests against Microsoft's TypeScript client; this is implementation evidence, not an independently witnessed interoperability result."
 
 
@@ -273,8 +273,8 @@ title = "ahpd independent Agent Host Protocol host"
 url = "https://github.com/softov/ahpd"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-22"
-notes = "The independent ahpd project is a plugin-based WebSocket AHP host with an SDK for building hosts; on 2026-11-22 it states AHP 1.1.0. This is implementation evidence, not an independently witnessed interoperability result."
+reviewed_on = "2026-11-23"
+notes = "The independent ahpd project is a plugin-based WebSocket AHP host with an SDK for building hosts; on 2026-11-23 it states AHP 1.1.0. This is implementation evidence, not an independently witnessed interoperability result."
 [evidence.ahp-mixed-stability]
 id = "ahp-mixed-stability"
 title = "Agent Host Protocol versioning and stability policy"
@@ -344,8 +344,8 @@ title = "Agent2Agent Protocol specification v1.0"
 url = "https://a2a-protocol.org/latest/specification/"
 evidence_class = "normative-text"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The Linux Foundation project publishes a stable version 1 protocol specification; on 2026-11-22 the latest specification page names 1.0.0 as the latest released version."
+reviewed_on = "2026-11-23"
+notes = "The Linux Foundation project publishes a stable version 1 protocol specification; on 2026-11-23 the latest specification page names 1.0.0 as the latest released version."
 
 [evidence.a2a-release-1-0-1]
 id = "a2a-release-1-0-1"
@@ -353,8 +353,8 @@ title = "Agent2Agent Protocol v1.0.1 release"
 url = "https://github.com/a2aproject/A2A/releases/tag/v1.0.1"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The official project released v1.0.1 on 2026-05-28; still the latest release on 2026-11-22."
+reviewed_on = "2026-11-23"
+notes = "The official project released v1.0.1 on 2026-05-28; still the latest release on 2026-11-23."
 
 
 [evidence.a2a-aaif-governance]
@@ -363,7 +363,7 @@ title = "A2A joins the Agentic AI Foundation"
 url = "https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "The A2A project records, on 2026-08-27, its acceptance as a Growth Stage project of the Linux Foundation's Agentic AI Foundation, beside MCP and AGENTS.md; A2A was already a Linux Foundation project, so stewardship stays foundation."
 [evidence.a2a-google-adk-implementation]
 id = "a2a-google-adk-implementation"
@@ -371,8 +371,8 @@ title = "Google Agent Development Kit A2A support"
 url = "https://github.com/google/adk-docs/blob/main/docs/a2a/index.md"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
-notes = "Google documents A2A agent exposure and consumption in its Agent Development Kit, labelled Experimental for Python, Go, and Java."
+reviewed_on = "2026-12-02"
+notes = "Google documents A2A agent exposure and consumption in its Agent Development Kit for Python, Go, and Java; on 2026-12-02 the guide marks A2A support experimental in ADK Go, Java, and Kotlin, not Python."
 
 [evidence.a2a-beeai-implementation]
 id = "a2a-beeai-implementation"
@@ -380,7 +380,7 @@ title = "BeeAI Framework A2A support"
 url = "https://github.com/i-am-bee/beeai-framework"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "The independent BeeAI Framework repository advertises A2A support."
 
 [evidence.a2a-tck]
@@ -389,8 +389,8 @@ title = "Agent2Agent technology compatibility kit"
 url = "https://github.com/a2aproject/a2a-tck"
 evidence_class = "reference-implementation"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The official kit tests gRPC, JSON-RPC, and HTTP plus JSON bindings and writes compatibility reports for each local run; on 2026-11-22 no reviewed public result matrix or certification was found."
+reviewed_on = "2026-12-02"
+notes = "The official kit tests gRPC, JSON-RPC, and HTTP plus JSON bindings and writes compatibility reports for each local run; on 2026-12-02 no reviewed public result matrix or certification was found."
 
 [evidence.agents-format]
 id = "agents-format"
@@ -398,8 +398,8 @@ title = "AGENTS.md format"
 url = "https://agents.md/"
 evidence_class = "normative-text"
 source_role = "primary"
-reviewed_on = "2026-11-22"
-notes = "The format site defines repository and nested instruction discovery but does not publish a numbered specification version; on 2026-11-22 it states stewardship by the Agentic AI Foundation under the Linux Foundation and names no conformance suite."
+reviewed_on = "2026-12-02"
+notes = "The format site defines repository and nested instruction discovery but does not publish a numbered specification version; on 2026-12-02 it states stewardship by the Agentic AI Foundation under the Linux Foundation and names no conformance suite."
 
 [evidence.agents-aaif-governance]
 id = "agents-aaif-governance"
@@ -407,7 +407,7 @@ title = "Linux Foundation announces the Agentic AI Foundation"
 url = "https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "The Linux Foundation records AGENTS.md, contributed by OpenAI, as a founding Agentic AI Foundation project on 2025-12-09."
 
 [evidence.agents-codex-implementation]
@@ -416,8 +416,8 @@ title = "OpenAI Codex AGENTS.md implementation"
 url = "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
-notes = "OpenAI documents that Codex reads AGENTS.md files from the project root down to the working directory before doing any work."
+reviewed_on = "2026-12-02"
+notes = "OpenAI documents that Codex reads AGENTS.md files from the project root down to the working directory before doing any work. On 2026-12-02 it also reads a global file from the Codex home directory, ~/.codex unless CODEX_HOME is set, prefers AGENTS.override.md to AGENTS.md in each directory, taking at most one file per directory, and stops adding files once their combined size reaches project_doc_max_bytes, 32 KiB by default."
 
 [evidence.agents-vscode-implementation]
 id = "agents-vscode-implementation"
@@ -425,7 +425,7 @@ title = "Visual Studio Code AGENTS.md implementation"
 url = "https://code.visualstudio.com/docs/agent-customization/custom-instructions"
 evidence_class = "independent-implementation"
 source_role = "corroborating"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "Visual Studio Code independently discovers AGENTS.md as agent instructions."
 
 [evidence.agents-adoption]
@@ -434,8 +434,8 @@ title = "AGENTS.md reported ecosystem adoption"
 url = "https://agents.md/"
 evidence_class = "operational-adoption"
 source_role = "corroborating"
-reviewed_on = "2026-11-22"
-notes = "The project reports use across more than 60,000 open-source projects and lists over twenty compatible tools; unchanged on 2026-11-22."
+reviewed_on = "2026-12-02"
+notes = "The project reports use across more than 60,000 open-source projects and lists over twenty compatible tools; unchanged on 2026-12-02."
 
 [evidence.agents-ki-local]
 id = "agents-ki-local"
@@ -443,7 +443,7 @@ title = "Knowledge Islands AGENTS.md"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/blob/main/AGENTS.md"
 evidence_class = "local-evaluation"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "This repository uses AGENTS.md as its runtime-neutral agent orientation."
 
 [evidence.agents-vscode-nesting-limit]
@@ -452,8 +452,8 @@ title = "Visual Studio Code experimental nested AGENTS.md support"
 url = "https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference"
 evidence_class = "independent-implementation"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-22"
-notes = "VS Code's custom instructions reference marks nested AGENTS.md files as experimental, and Local nested-file discovery as experimental and off by default, limiting claims of uniform semantics. On 2026-11-22 it also states that discovery rules differ by harness and that the Local harness is deprecated, due for removal in February 2027."
+reviewed_on = "2026-12-02"
+notes = "VS Code's custom instructions reference marks the Local harness's nested AGENTS.md discovery as experimental and off by default, while its Copilot and Codex harnesses discover nested files, limiting claims of uniform semantics. On 2026-12-02 it also states that discovery rules differ by harness and that the Local harness is deprecated, due for removal in February 2027."
 
 [evidence.w3c-agent-group]
 id = "w3c-agent-group"

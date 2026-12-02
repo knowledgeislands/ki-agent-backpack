@@ -1,5 +1,5 @@
 schema = 1
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 
 [evidence]
 
@@ -9,7 +9,7 @@ title = "KI-HARNESS-REV-003 initial model and route ownership"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/blob/dd45807722a06cf3e54686f4eaa38c1149836e3a/docs/roadmap/KI-HARNESS-REV-003-establish-model-radar.md"
 unit = "model-agent"
 independence = "local"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Local owner evidence for the 2026-09-26 defaults, available higher-tier routes, and initial candidate posture, pinned to its last commit because the roadmap file left main on 2026-09-15; it is not an independent performance evaluation. The 2026-10-06 review found the local Zed agent configuration now selects the opus alias for Claude Code and gpt-6.1-sol for Codex; the owner then decided that Claude Opus 5.5 through Claude Code and GPT-6.1 Sol through Codex become the default routes, matching that configuration without a separate recorded local-fit evaluation."
 
 [evidence.local-default-route-use]
@@ -18,7 +18,7 @@ title = "Owner decision adopting the 2026-10-06 default routes"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/commit/709f49fec523f596d1b388391bff6aed39ac5198"
 unit = "model-agent"
 independence = "local"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The pinned commit records the owner's 2026-10-06 decision adopting Claude Opus 5.5 through Claude Code and GPT-6.1 Sol through Codex as defaults. The local-fit evidence is the owner's day-to-day use of both routes, stated by the owner on 2026-10-06 and recorded in the sources ledger changelog rather than at this URL. It is owner practice accepted in lieu of a structured representative-task assessment, not an independent or controlled performance evaluation."
 
 [evidence.benchlm-methodology]
@@ -27,8 +27,8 @@ title = "BenchLM BenchAlign methodology"
 url = "https://benchlm.ai/methodology"
 unit = "bare-model"
 independence = "independent"
-reviewed_on = "2026-11-15"
-notes = "Method v5.8, its retrospective validation dated 2026-09-30; methodology page updated and benchmark catalogue refreshed 2026-11-13; Supported and Estimated labels expose evidence completeness."
+reviewed_on = "2026-12-02"
+notes = "BenchAlign v6.0, method bench-align-v6.0-2026-11-19, replaces v5.8; methodology page updated and benchmark catalogue refreshed 2026-11-27, then covering 1,041 models and 850 benchmarks; Supported and Estimated labels expose evidence completeness."
 
 [evidence.aa-intelligence-methodology]
 id = "aa-intelligence-methodology"
@@ -36,7 +36,7 @@ title = "Artificial Analysis Intelligence Index v5.0.1 methodology"
 url = "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 the page presents v5.0.1 (November 2026, regrading every model on CritPt v2), after v5.0 (October to November 2026) replaced v4.3.2 with four equally weighted categories: Knowledge Work (AA-Briefcase v1.1, AutomationBench-AA, GDP.pdf), Coding (FrontierCode-AA 2.0, Terminal-Bench 4.0), Science (Terminal-Bench-Science 0.1, CritPt v2 Hard Subset), and General (AA-Omniscience v1.1, HLE-Diamond); GDPval-AA, SciCode, AA-LCR, and Humanity's Last Exam left the index. It remains a primarily text-based English evaluation. The version history supplies only months and the page gives no data date, so both benchmark dates use the first day of November 2026, a floor for data regraded under v5.0.1."
 
 [evidence.aa-coding-agent-methodology]
@@ -45,7 +45,7 @@ title = "Artificial Analysis Coding Agent Index v2.1 methodology"
 url = "https://artificialanalysis.ai/methodology/coding-agents-benchmarking/"
 unit = "model-agent"
 independence = "independent"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 the page presents v2.1 (November 2026 to date): an equal-weight composite of FrontierCode-AA 2.0 (132 private tasks, rubric graded by a GPT-6 Luna judge with rule-based and Claude Opus 5.5 integrity checks), Terminal-Bench 4.1 (66 tasks, deterministic verifiers and an agent reward-hacking review), and SWE-Atlas-QnA-AA (124 tasks, a GPT-6 Luna judge with five votes per criterion), 322 tasks with three attempts each; each public row is an agent variant, not a model. v2.0 (October to November 2026) replaced DeepSWE with FrontierCode v1.1. The version history supplies only months and the page gives no data date, so both benchmark dates use the first day of November 2026."
 
 [evidence.arena-rank-methodology]
@@ -54,7 +54,7 @@ title = "Arena-Rank open leaderboard methodology"
 url = "https://arena.ai/blog/arena-rank"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "Published 2025-12-18 and updated 2026-02-21; describes the open-source Apache-2.0 Arena-Rank package fitting Bradley-Terry ratings with closed-form 95 percent confidence intervals from pairwise human preferences."
 
 [evidence.arena-leaderboard-policy]
@@ -63,7 +63,7 @@ title = "Arena Leaderboard Policy"
 url = "https://arena.ai/blog/policy"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-02"
 notes = "Current leaderboard publication and model-testing policy, last updated 2026-09-01."
 
 [evidence.arena-leaderboard-changelog]
@@ -72,8 +72,8 @@ title = "Arena Leaderboard Changelog"
 url = "https://arena.ai/company/leaderboard-changelog"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-15"
-notes = "Records leaderboard and method changes through 2026-11-12, including a 2026-09-30 Agent Arena steerability method change, the 2026-10-08 Alignment Index launch, a 2026-10-12 rework of Bash Recovery into an LLM-judged Bash Reliability score, and a 2026-10-26 change counting agent-mode image battles in the Image Arena."
+reviewed_on = "2026-12-02"
+notes = "Records leaderboard and method changes through 2026-11-30, including a 2026-09-30 Agent Arena steerability method change, the 2026-10-08 Alignment Index launch, a 2026-10-12 rework of Bash Recovery into an LLM-judged Bash Reliability score, and a 2026-10-26 change counting agent-mode image battles in the Image Arena. On 2026-11-17 the Alignment Index moved to LLM judges from several labs that review every sampled session in full and flag a failure only by majority vote, so measured failure rates are generally higher; on 2026-11-18 the Agent Arena gained an overall index with six focused indexes and scores anchored to established models, Confirmed Success was renamed Task Completion, and the Tool Hallucination signal was retired."
 
 [evidence.swe-bench-leaderboards]
 id = "swe-bench-leaderboards"
@@ -81,7 +81,7 @@ title = "SWE-bench official leaderboards"
 url = "https://www.swebench.com/"
 unit = "task-environment"
 independence = "independent"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The full set has 2,294 real issues; Verified has 500 human-filtered instances and its default view uses one mini-SWE-agent environment. On 2026-10-18 and again on 2026-11-15 the page rendered only its Verified, Multimodal, Multilingual, Lite, and Full tabs and the mini-SWE-agent environment filter, so the instance counts carry from the 2026-10-06 review."
 
 [evidence.terminal-bench-4]
@@ -90,8 +90,8 @@ title = "Terminal-Bench 4.1 official leaderboard"
 url = "https://www.tbench.ai/"
 unit = "task-environment"
 independence = "independent"
-reviewed_on = "2026-11-15"
-notes = "Current leaderboard identifies model and agent separately and reports resolution rate with 95 percent confidence intervals. On 2026-11-15 the page leads with Terminal-Bench 4.1, announced 2026-11-09 after 4.0 on 2026-08-28; Artificial Analysis describes 4.1 as the same 66 tasks with verifiers updated for reliability and resistance to reward hacking. Its newest entries are dated 2026-11-14."
+reviewed_on = "2026-12-02"
+notes = "Current leaderboard identifies model and agent separately and reports resolution rate with 95 percent confidence intervals. On 2026-12-02 the page leads with Terminal-Bench 4.1, announced 2026-11-09 after 4.0 on 2026-08-28; Artificial Analysis describes 4.1 as the same 66 tasks with verifiers updated for reliability and resistance to reward hacking. Its newest entries are dated 2026-11-18."
 
 [evidence.harbor-task-environment]
 id = "harbor-task-environment"
@@ -99,7 +99,7 @@ title = "Harbor task-environment concepts"
 url = "https://docs.harborframework.com/core-concepts/index"
 unit = "task-environment"
 independence = "independent"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "A task defines one or more instructions, a sandbox environment, and a verifier; the dataset, agent, model, and environment remain material to results."
 
 [evidence.helm-maintenance]
@@ -108,7 +108,7 @@ title = "Stanford CRFM HELM maintenance policy"
 url = "https://github.com/stanford-crfm/helm/blob/main/docs/maintenance_mode.md"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "HELM entered maintenance mode on 2026-06-01; no new features or leaderboard evaluations are planned and API integrations may break."
 
 [evidence.anthropic-opus-5]
@@ -117,7 +117,7 @@ title = "Anthropic Claude Opus 5 launch"
 url = "https://www.anthropic.com/news/claude-opus-5"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Confirms the Claude Opus 5 identity, claude-opus-5 API name, hosted availability, and 2026-07-24 release."
 
 [evidence.anthropic-fable-5-1]
@@ -126,7 +126,7 @@ title = "Anthropic Claude Fable 5.1 model overview"
 url = "https://platform.claude.com/docs/en/models/fable-5-1/overview"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Confirms claude-fable-5-1 as active and legacy, released 2026-09-01 with retirement not sooner than 2027-09-01, on the Claude API, Amazon Bedrock, Google Cloud, Microsoft Foundry, and Claude Platform on AWS. Moved here on 2026-11-15 because the Fable product page now presents Claude Fable 5.2; that page still states 30-day default safety-monitoring retention for Fable models."
 
 [evidence.anthropic-lifecycle]
@@ -135,7 +135,7 @@ title = "Anthropic model deprecations"
 url = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Lists claude-fable-5-2 active with retirement not sooner than 2027-11-09, claude-opus-5 active with retirement not sooner than 2027-07-24, claude-opus-5-5 active with retirement not sooner than 2027-09-22, claude-fable-5-1 active with retirement not sooner than 2027-09-01, claude-sonnet-5-5 active with retirement not sooner than 2027-09-28, claude-haiku-5-5 active with retirement not sooner than 2027-10-07, and claude-haiku-4-5-20251001 still active on 2026-11-22 with no deprecation notice although its not-sooner-than date of 2026-10-15 has passed; claude-sonnet-4-5-20250929 was deprecated on 2026-09-30 for retirement on 2026-11-30, and no new deprecation was announced after that. Anthropic gives at least 60 days' notice before retiring a publicly released model."
 
 [evidence.anthropic-current-models]
@@ -144,7 +144,7 @@ title = "Anthropic current Claude models overview"
 url = "https://platform.claude.com/docs/en/models/overview"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Identifies Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 as the current lineup, and lists Fable 5.1, Haiku 4.5, Opus 5, and Fable 5 among older models still available, with exact Claude API IDs, capabilities, effort defaults, and retirement commitments; on 2026-11-22 it also lists Claude Mythos 5.2, 5.1, and 5 under limited availability to verified organisations. Provider positioning is not independent performance evidence."
 
 [evidence.openai-models]
@@ -153,7 +153,7 @@ title = "OpenAI API model catalogue"
 url = "https://developers.openai.com/api/docs/models"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 lists gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, and gpt-6-luna as the current flagship hosted API models; gpt-6-astra and gpt-6.1-sol, listed on 2026-11-15, no longer appear, nor do gpt-6-sol, gpt-5.6-sol, or gpt-5.6-terra, and gpt-5.6-cyber is the only GPT-5.6 model listed."
 
 [evidence.openai-gpt-6-guide]
@@ -162,7 +162,7 @@ title = "OpenAI GPT-6 family guide"
 url = "https://developers.openai.com/api/docs/guides/latest-model"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 the guide covers GPT-6.2 and names only GPT-6.2 Astra and GPT-6.2 Sol as current choices; it no longer mentions GPT-6 Astra, GPT-6.1 Sol, GPT-6 Sol, GPT-6.1 Terra, Luna, or GPT-5.6 Terra, and gives no release date. It does not establish KI route quality."
 
 [evidence.openai-gpt-5-6-terra]
@@ -171,7 +171,7 @@ title = "OpenAI GPT-5.6 Terra model page"
 url = "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the exact previous-family Terra identity remains available with no deprecation notice on 2026-11-22; it is not a current GPT-6 family choice."
 
 [evidence.openai-gpt-5-6-sol]
@@ -180,7 +180,7 @@ title = "OpenAI GPT-5.6 Sol model page"
 url = "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the gpt-5.6-sol snapshot and gpt-5.6 alias remain available with no deprecation notice on 2026-11-22, although the model catalogue no longer lists it; its promotional pricing runs until 2026-11-30, and the page does not say what follows."
 
 [evidence.openai-gpt-6-astra]
@@ -189,7 +189,7 @@ title = "OpenAI GPT-6 Astra model page"
 url = "https://developers.openai.com/api/docs/models/gpt-6-astra"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the gpt-6-astra snapshot remains available on Chat Completions, Responses, and Batch, and on Amazon Bedrock, with no deprecation notice or named successor on 2026-11-22, although the model catalogue and GPT-6 guide now present GPT-6.2 Astra. It gives no release date."
 
 [evidence.openai-astra-release]
@@ -207,7 +207,7 @@ title = "OpenAI GPT-6.1 Sol model page"
 url = "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the gpt-6.1-sol snapshot remains available on Chat Completions, Responses, and Batch, and on Amazon Bedrock, with no deprecation notice or named successor on 2026-11-22, although the model catalogue and GPT-6 guide now present GPT-6.2 Sol. OpenAI's deprecations page names gpt-6.1-sol as the replacement for gpt-5 and o3 at their 2026-12-11 shutdown."
 
 [evidence.openai-gpt-6-sol]
@@ -216,7 +216,7 @@ title = "OpenAI GPT-6 Sol model page"
 url = "https://developers.openai.com/api/docs/models/gpt-6-sol"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the gpt-6-sol snapshot remains available with no deprecation notice on 2026-11-22 and points to GPT-6.1 Sol as the newer Sol model without naming it a replacement."
 
 [evidence.openai-codex-models]
@@ -225,7 +225,7 @@ title = "OpenAI Codex models"
 url = "https://learn.chatgpt.com/docs/models"
 unit = "model-agent"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Moved from developers.openai.com/codex/models. On 2026-11-22 recommends GPT-6.2 Astra and GPT-6.2 Sol for the Codex app and CLI, its sample configuration uses gpt-6.2-sol, and it still lists gpt-6-astra and gpt-6.1-sol for the desktop app, CLI, and IDE extension, suggesting gpt-6.1-sol for configurations shared with the IDE extension; it does not mention gpt-5.6-sol, ACP, or Zed, and it names no single CLI default."
 
 [evidence.anthropic-claude-code-model-config]
@@ -234,7 +234,7 @@ title = "Claude Code model configuration"
 url = "https://code.claude.com/docs/en/model-config"
 unit = "model-agent"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 the opus alias resolves to claude-opus-5-5 on the Anthropic API, and claude-opus-5 and claude-fable-5-1 remain selectable by full model name. From Claude Code v2.1.321, a claude-fable-5-1 saved in user settings on Pro, Max, and Ultra plans is migrated to the fable alias, now Fable 5.2, and may follow on Team and Enterprise plans; it can still be selected explicitly. The page does not mention ACP or Zed."
 
 [evidence.zed-external-agents]
@@ -243,7 +243,7 @@ title = "Zed external agents"
 url = "https://zed.dev/docs/ai/external-agents"
 unit = "model-agent"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 Zed installs Claude Agent, Codex, OpenCode, and Gemini CLI as ACP external agents from its ACP Registry, with extension-provided agents migrated to the registry; each agent owns its authentication, billing, and model selection. Zed is the ACP client, not a model or agent provider; this establishes integration and access only, so it is classed with provider evidence."
 
 [evidence.google-gemini-cli-acp]
@@ -252,7 +252,7 @@ title = "Gemini CLI ACP mode"
 url = "https://geminicli.com/docs/cli/acp-mode"
 unit = "model-agent"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 Gemini CLI runs as an ACP agent with gemini --acp, not marked experimental. The page also states that Gemini CLI was replaced by Antigravity CLI for unpaid-tier and Google One users on 2026-06-18 and has not been optimised for Gemini 4 Argon; it does not name Gemini 3.8 Flash or a default model."
 
 [evidence.opencode-acp]
@@ -261,7 +261,7 @@ title = "OpenCode ACP support"
 url = "https://opencode.ai/docs/acp/"
 unit = "model-agent"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "On 2026-11-22 opencode acp runs OpenCode as an ACP agent over stdio, with a Zed configuration example; one prompt per session at a time, no MCP over ACP, and some features depend on unfinalised ACP RFDs. It does not establish which model vendors OpenCode reaches."
 
 [evidence.google-gemini-3-8-flash]
@@ -270,7 +270,7 @@ title = "Google Gemini 3.8 Flash model page"
 url = "https://aistudio.google.com/docs/models/gemini-3.8-flash"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms gemini-3.8-flash as a stable hosted model with multimodal input and a one-million-token context window, with no deprecation or successor named on 2026-11-22. The page moved from ai.google.dev to aistudio.google.com by 2026-11-15."
 
 [evidence.google-gemini-lifecycle]
@@ -279,7 +279,7 @@ title = "Google Gemini model deprecations"
 url = "https://aistudio.google.com/docs/deprecations"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Lists a 2026-09-02 release and no announced shutdown date for gemini-3.8-flash. On 2026-11-22 the page, moved from ai.google.dev to aistudio.google.com, lists gemini-4-argon (released 2026-10-13), gemini-4-carbon (2026-11-10), gemini-4-hydrogen (2026-11-12), and gemini-4-neon (2026-11-18), none with a shutdown date."
 
 [evidence.zai-glm-5-3-checkpoint]
@@ -288,7 +288,7 @@ title = "Z.AI GLM-5.3 checkpoint"
 url = "https://huggingface.co/zai-org/GLM-5.3"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Publishes the 753B checkpoint and self-hosting instructions for vLLM, SGLang, Transformers, and related engines; on 2026-11-22 the card states it shares its base model with GLM-5.2, its gains coming from post-training, and names no successor."
 
 [evidence.zai-glm-5-3-license]
@@ -297,7 +297,7 @@ title = "GLM-5.3 License"
 url = "https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "Custom licence requires a Z.AI security review for qualifying high-revenue model-service operators; it is not an OSAID conformance claim."
 
 [evidence.zai-glm-5-3-flash-release]
@@ -306,7 +306,7 @@ title = "Z.AI GLM-5.3-Flash release"
 url = "https://autoclaw.z.ai/blog/model/glm-5.3-flash/"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms 320B total and 18B active parameters, native multimodality, public weights, and server-oriented deployment engines."
 
 [evidence.zai-glm-5-3-flash-license]
@@ -315,7 +315,7 @@ title = "GLM-5.3-Flash MIT License"
 url = "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The checkpoint is MIT licensed; that fact alone does not establish Open Source AI Definition conformance."
 
 [evidence.moonshot-kimi-k3]
@@ -324,7 +324,7 @@ title = "Moonshot AI Kimi K3 repository"
 url = "https://github.com/MoonshotAI/Kimi-K3"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms 2.8T total and 104B active parameters, public weights, kimi-k3 API access, and deployment engines."
 
 [evidence.moonshot-kimi-k3-license]
@@ -333,8 +333,26 @@ title = "Moonshot AI Kimi K3 License"
 url = "https://github.com/MoonshotAI/Kimi-K3/blob/main/LICENSE"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-11-23"
 notes = "The public weights use a custom licence with commercial conditions; open-weight does not establish Open Source AI Definition conformance."
+
+[evidence.moonshot-kimi-k3-1-pro]
+id = "moonshot-kimi-k3-1-pro"
+title = "Moonshot AI Kimi K3.1 Pro repository"
+url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+unit = "bare-model"
+independence = "provider"
+reviewed_on = "2026-12-02"
+notes = "Publishes the open weights of Kimi K3.1 Pro, post-trained from Kimi K3 as the first K3.1 model, with 2.8T total and 104B active parameters and a one-million-token context window; the repository was created on 2026-11-02, and it names kimi-k3.1-pro API access and vLLM and SGLang deployment."
+
+[evidence.moonshot-kimi-k3-1-pro-license]
+id = "moonshot-kimi-k3-1-pro-license"
+title = "Moonshot AI Kimi K3.1-Pro License"
+url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE"
+unit = "bare-model"
+independence = "provider"
+reviewed_on = "2026-12-02"
+notes = "The public weights use a custom licence with commercial conditions: a large Model-as-a-Service business needs a separate agreement, and a large commercial product must display the model's name. Open-weight does not establish Open Source AI Definition conformance."
 
 [evidence.alibaba-qwen-3-8-max]
 id = "alibaba-qwen-3-8-max"
@@ -342,7 +360,7 @@ title = "Alibaba Cloud qwen3.8-max model page"
 url = "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-8-max"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the exact qwen3.8-max hosted identity, 2.4T MoE scale, 1M-token context, and image, text, and video input; it adds an upgraded qwen3.8-max-0902 snapshot with no deprecation or successor notice. On 2026-11-22 the documentation sidebar labels qwen4-max as the latest model, with qwen4-max-preview listed separately."
 
 [evidence.qwen-3-8-family]
@@ -351,7 +369,7 @@ title = "Qwen3.8 open-model repository"
 url = "https://github.com/QwenLM/Qwen3.8"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Names Qwen3.8-2.4T-A95B and Qwen3.8-27B as open releases; it does not publish a checkpoint under the exact Max identity."
 
 [evidence.qwen-3-8-27b]
@@ -360,7 +378,7 @@ title = "Qwen3.8-27B checkpoint"
 url = "https://huggingface.co/Qwen/Qwen3.8-27B"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Publishes a 27B checkpoint under Apache License 2.0 with vLLM and SGLang serving instructions."
 
 [evidence.xai-grok-4-6-release]
@@ -369,7 +387,7 @@ title = "SpaceXAI Grok 4.6 launch"
 url = "https://x.ai/news/grok-4-6"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the 2026-08-12 release and hosted access through Grok Build, Cursor, the API, and gateways."
 
 [evidence.xai-grok-4-6-model]
@@ -378,7 +396,7 @@ title = "SpaceXAI Grok 4.6 model page"
 url = "https://docs.x.ai/developers/models/grok-4.6"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms grok-4.6 as an API identity and hosted model with a 500K context window and no deprecation notice; it neither deprecates grok-4.6 nor names a successor."
 
 [evidence.xai-grok-4-7-release]
@@ -387,7 +405,7 @@ title = "SpaceXAI Grok 4.7 launch"
 url = "https://x.ai/news/grok-4-7"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms the 2026-09-21 release and availability in Cursor and Grok Build, through the Grok API, third-party coding harnesses, model routers, and cloud platforms."
 
 [evidence.xai-grok-4-7-model]
@@ -396,7 +414,7 @@ title = "SpaceXAI Grok 4.7 model page"
 url = "https://docs.x.ai/developers/models/grok-4.7"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Confirms grok-4.7 as an API identity and hosted model with a 500K context window and no deprecation notice."
 
 [evidence.xai-models]
@@ -405,7 +423,7 @@ title = "SpaceXAI models and pricing index"
 url = "https://docs.x.ai/developers/models"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-22"
+reviewed_on = "2026-11-23"
 notes = "Lists grok-4.7 first and recommends it for code and general use, with grok-4.6 still listed at the same price and context window and grok-build-0.1 also listed; neither grok-4.7 nor grok-4.6 carries a deprecation notice and no public weights or licence terms are given."
 
 [models]
@@ -618,6 +636,17 @@ retirement = "active"
 reviewed_on = "2026-11-22"
 evidence = ["moonshot-kimi-k3"]
 counter_evidence = ["moonshot-kimi-k3-license"]
+
+[models.kimi-k3-1-pro]
+id = "kimi-k3-1-pro"
+display_name = "Kimi K3.1 Pro"
+provider = "Moonshot AI"
+openness = "open-weight"
+license = "Kimi K3.1-Pro License"
+retirement = "active"
+reviewed_on = "2026-12-02"
+evidence = ["moonshot-kimi-k3-1-pro"]
+counter_evidence = ["moonshot-kimi-k3-1-pro-license"]
 
 [models.qwen-3-8-max]
 id = "qwen-3-8-max"
@@ -918,9 +947,9 @@ risks = "Derived aggregation mixes benchmark families; missing evidence is estim
 run_cost = "No local run; public aggregation"
 applicability = "discovery"
 lifecycle = "current"
-published_on = "2026-09-30"
-data_as_of = "2026-11-13"
-reviewed_on = "2026-11-15"
+published_on = "2026-11-19"
+data_as_of = "2026-11-27"
+reviewed_on = "2026-12-02"
 evidence = ["benchlm-methodology"]
 
 [benchmarks.artificial-analysis-intelligence]
@@ -973,8 +1002,8 @@ run_cost = "Community platform; no local benchmark run"
 applicability = "corroborating"
 lifecycle = "current"
 published_on = "2025-12-18"
-data_as_of = "2026-11-12"
-reviewed_on = "2026-11-15"
+data_as_of = "2026-11-30"
+reviewed_on = "2026-12-02"
 evidence = ["arena-rank-methodology", "arena-leaderboard-policy", "arena-leaderboard-changelog"]
 
 [benchmarks.swe-bench]
@@ -1009,8 +1038,8 @@ run_cost = "High container, agent, and model cost"
 applicability = "primary"
 lifecycle = "current"
 published_on = "2026-11-09"
-data_as_of = "2026-11-14"
-reviewed_on = "2026-11-15"
+data_as_of = "2026-11-18"
+reviewed_on = "2026-12-02"
 evidence = ["terminal-bench-4", "harbor-task-environment"]
 
 [benchmarks.stanford-helm]

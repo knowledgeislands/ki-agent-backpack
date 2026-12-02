@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T11:24:46Z
+ki-revised: 2026-12-02T08:37:35Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -38,7 +38,7 @@ The primary and corroborating sources accepted into the radar, by subject kind a
 
 ### 2.1 Authoritative, agentic subjects
 
-Each row's date is when its sources were last re-fetched; the weekly reviews of 22 and 23 November 2026 re-fetched every row dated on those days.
+Each row's date is when its sources were last re-fetched; the weekly reviews of 22 and 23 November 2026 and the check of 2 December 2026 re-fetched every row dated on those days.
 
 #### 2.1.1 Identity, specification, and governance
 
@@ -48,7 +48,7 @@ Each row's date is when its sources were last re-fetched; the weekly reviews of 
 | Agent Client Protocol (ACP) | the [version 1 protocol overview](https://agentclientprotocol.com/protocol/v1/overview), stable [schema v1.34.0 release](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.34.0), and [governance page](https://agentclientprotocol.com/community/governance) define the stable wire contract and interim joint stewardship by Zed and JetBrains. The [v1.25.0 release](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.25.0) (2026-10-09) stabilises session notices and session compaction, v1.30.0 (2026-11-09) the client system prompt, and v1.34.0 (2026-11-20) subagent sessions and plan operations; v1.34.1 (2026-11-21) is still the latest stable release on 2026-11-23. The separately published [v2.0.0 beta 1 schema](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-beta.1) marks ACP v2's move to Preview, which carries no stability contract, and beta 3 (2026-11-21) only adds documentation-level changes: pre-stable counter-evidence, not a replacement for protocolVersion 1. | 2026-11-23 |
 | Agent Host Protocol (AHP) | the [specification overview](https://microsoft.github.io/agent-host-protocol/specification/overview.html), [1.0.0 release](https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv1.0.0), and [versioning policy](https://microsoft.github.io/agent-host-protocol/specification/versioning) establish a 1.0 Microsoft protocol (released 2026-10-02) with SemVer compatibility within a MAJOR for Stable channels. The [1.1.0 release](https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv1.1.0) (2026-11-12) is current and a 1.2.0 draft is published; 1.1.0 promotes no channel and adds an experimental TCP channel. Root, Session, Chat, Terminal, Telemetry, and Resource watch are Stable; Canvas, Annotations, Changeset, MCP, TCP, and both Automation channels remain below Stable; unchanged on 2026-11-22. | 2026-11-22 |
 | Agent2Agent Protocol (A2A) | the [latest specification](https://a2a-protocol.org/latest/specification/) and [v1.0.1 release](https://github.com/a2aproject/A2A/releases/tag/v1.0.1) establish the current Linux Foundation protocol release, still the latest on 2026-11-23; the project's [Agentic AI Foundation post](https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/) of 2026-08-27 records its move into the foundation as a Growth Stage project. | 2026-11-23 |
-| AGENTS.md | the [format site](https://agents.md/) describes the unversioned repository instruction format; the [Linux Foundation Agentic AI Foundation announcement](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) records its transfer to foundation governance, which the format site states on 2026-11-23, still with no version or formal specification. | 2026-11-23 |
+| AGENTS.md | the [format site](https://agents.md/) describes the unversioned repository instruction format; the [Linux Foundation Agentic AI Foundation announcement](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) records its transfer to foundation governance, which the format site states on 2026-12-02, still with no version or formal specification. | 2026-12-02 |
 | W3C AI Agent Protocol Community Group | the [Community Group page](https://www.w3.org/community/agentprotocol/) identifies the incubating group and its draft report; the [living protocol draft](https://w3c-cg.github.io/ai-agent-protocol/protocol.html) is exploratory Community Group work, not a W3C Recommendation; on 2026-11-22 the newest drafts are still those of 2025-08-19. | 2026-11-22 |
 
 > [!IMPORTANT]
@@ -64,8 +64,8 @@ Each row's date is when its sources were last re-fetched; the weekly reviews of 
 | ACP | [Gemini CLI's ACP adapter](https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/acp/README.md) and [CodeCompanion's ACP client](https://github.com/olimorris/codecompanion.nvim/blob/main/doc/codecompanion.txt) are independent implementations. Their [documented integration result](https://github.com/olimorris/codecompanion.nvim/discussions/2030) is bounded interoperability evidence. The ACP introduction still marks [full remote-agent support as work in progress](https://agentclientprotocol.com/get-started/introduction), unchanged on 2026-11-23. | 2026-11-23 |
 | AHP | the official [implementation catalogue](https://microsoft.github.io/agent-host-protocol/guide/implementations.html) lists Microsoft-project clients and reference surfaces plus independent clients and hosts, among them [pi-ahp](https://github.com/Qusic/pi-ahp), which states AHP 1.0.0 and 0.9.0 support, and [ahpd](https://github.com/softov/ahpd), which states AHP 1.1.0 on 2026-11-23; AgentConnect is the only catalogue entry that names a version, as an AHP 1.0 host. Wyrd Company's independent [AHP server](https://github.com/wyrd-company/ahp-server) implements a bounded server surface and publishes compatibility tests against Microsoft's TypeScript client. That establishes multiple independent implementations, not an independently witnessed interoperability result. | 2026-11-23 |
 | AHP adoption by agent host | checked on 2026-11-10, 2026-11-15 and 2026-11-22 against [Orca's releases](https://github.com/stablyai/orca/releases), [Claude's release notes](https://support.claude.com/en/articles/12138966-release-notes) and [OpenAI's changelog](https://learn.chatgpt.com/docs/changelog) for ChatGPT Desktop and ChatGPT Mobile. None names AHP support; each absence is dated counter-evidence on the AHP subject, not a finding that support is ruled out. | 2026-11-22 |
-| A2A | [Google ADK](https://github.com/google/adk-docs/blob/main/docs/a2a/index.md) and [BeeAI Framework](https://github.com/i-am-bee/beeai-framework) provide independent implementations. The official [A2A technology compatibility kit](https://github.com/a2aproject/a2a-tck) covers the protocol bindings, but no reviewed public pass or certification matrix was found, still so on 2026-11-23. ADK's A2A guide covers Python, Go and Java, with Go and Java marked experimental. | 2026-11-23 |
-| AGENTS.md | [OpenAI Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and [Visual Studio Code](https://code.visualstudio.com/docs/agent-customization/custom-instructions) implement the format independently. The format site reports broad operational adoption, while VS Code's [custom instructions reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference) makes discovery differ by harness: nested `AGENTS.md` discovery is experimental and off by default only in the Local harness, which is deprecated and due for removal in February 2027. This repository's [AGENTS.md](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/AGENTS.md) is the local adoption evidence. | 2026-11-23 |
+| A2A | [Google ADK](https://github.com/google/adk-docs/blob/main/docs/a2a/index.md) and [BeeAI Framework](https://github.com/i-am-bee/beeai-framework) provide independent implementations. The official [A2A technology compatibility kit](https://github.com/a2aproject/a2a-tck) covers the protocol bindings, but no reviewed public pass or certification matrix was found, still so on 2026-12-02. ADK's A2A guide covers Python, Go and Java, and on 2026-12-02 marks A2A experimental in ADK Go, Java and Kotlin. | 2026-12-02 |
+| AGENTS.md | [OpenAI Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and [Visual Studio Code](https://code.visualstudio.com/docs/agent-customization/custom-instructions) implement the format independently; on 2026-12-02 Codex also reads a global file from `~/.codex`, prefers `AGENTS.override.md` in each directory and stops at a combined 32 KiB by default. The format site reports broad operational adoption, while VS Code's [custom instructions reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference) makes discovery differ by harness: nested `AGENTS.md` discovery is experimental and off by default only in the Local harness, which is deprecated and due for removal in February 2027. This repository's [AGENTS.md](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/AGENTS.md) is the local adoption evidence. | 2026-12-02 |
 | W3C AI Agent Protocol Community Group | no reviewed implementation, conformance result, or interoperability demonstration was found in the group's primary publications. | 2026-11-22 |
 
 [Back to contents](#contents)
@@ -157,6 +157,8 @@ Provider evidence may establish identity, access, licence, pricing and lifecycle
 | [GLM-5.3-Flash licence][glm-53-flash-license] | Exact weights licence | 2026-11-23 |
 | [Kimi K3 repository][kimi-k3] | Identity, weights, access | 2026-11-23 |
 | [Kimi K3 licence][kimi-k3-license] | Exact weights licence | 2026-11-23 |
+| [Kimi K3.1 Pro repository][kimi-k31-pro] | Identity, weights, access | 2026-12-02 |
+| [Kimi K3.1 Pro licence][kimi-k31-pro-license] | Exact weights licence | 2026-12-02 |
 | [Qwen3.8 Max model page][qwen-max] | Exact hosted Max identity | 2026-11-23 |
 | [Qwen3.8 repository][qwen-family] | Open-model family boundary | 2026-11-23 |
 | [Qwen3.8-27B checkpoint][qwen-27b] | Workstation-lane weights and licence | 2026-11-23 |
@@ -180,14 +182,14 @@ Independent benchmark and methodology owners.
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| [BenchLM methodology][benchlm] | BenchAlign aggregation and uncertainty | 2026-11-23 |
+| [BenchLM methodology][benchlm] | BenchAlign aggregation and uncertainty | 2026-12-02 |
 | [AA Intelligence methodology][aa-intelligence] | Intelligence Index v5.0.1 | 2026-11-23 |
 | [AA Coding Agent methodology][aa-coding] | Coding Agent Index v2.1 | 2026-11-23 |
-| [Arena-Rank methodology][arena-rank] | Bradley–Terry ranking and uncertainty | 2026-11-23 |
-| [Arena leaderboard policy][arena-policy] | Public model and data policy | 2026-11-23 |
-| [Arena leaderboard changelog][arena-changelog] | Leaderboard method and data changes | 2026-11-23 |
+| [Arena-Rank methodology][arena-rank] | Bradley–Terry ranking and uncertainty | 2026-12-02 |
+| [Arena leaderboard policy][arena-policy] | Public model and data policy | 2026-12-02 |
+| [Arena leaderboard changelog][arena-changelog] | Leaderboard method and data changes | 2026-12-02 |
 | [SWE-bench leaderboards][swe-bench] | Current benchmark-family shape | 2026-11-23 |
-| [Terminal-Bench 4.1][terminal-bench] | Current terminal benchmark | 2026-11-23 |
+| [Terminal-Bench 4.1][terminal-bench] | Current terminal benchmark | 2026-12-02 |
 | [Harbor core concepts][harbor] | Task-environment evaluation unit | 2026-11-23 |
 | [HELM repository][helm] | Framework and leaderboard scope | 2026-11-23 |
 | [HELM maintenance policy][helm-maintenance] | Maintenance lifecycle | 2026-11-23 |
@@ -200,20 +202,19 @@ The latest review of each subject kind, and what it is watching.
 
 ### 3.1 Agentic subjects
 
-The latest review, on 23 November 2026, re-fetched the sources the 22 November review had left at their 15 November dates, the structural vocabulary and the independent-implementation pages for MCP, ACP, A2A and AGENTS.md, and rechecked the fast-moving releases; the 22 November review had re-fetched every other row. ACP's latest stable schema is still v1.34.1, A2A still v1.0.1 and AHP still spec v1.1.0, no agent host names AHP support, and no stance or movement needs to change.
+The latest review, on 23 November 2026, re-fetched the sources the 22 November review had left at their 15 November dates, the structural vocabulary and the independent-implementation pages for MCP, ACP, A2A and AGENTS.md, and rechecked the fast-moving releases; the 22 November review had re-fetched every other row. ACP's latest stable schema is still v1.34.1, A2A still v1.0.1 and AHP still spec v1.1.0, no agent host names AHP support, and no stance or movement needs to change. A check on 2 December 2026 brought `agentic-radar.toml`'s root and evidence dates up to those re-fetches, re-fetched the A2A and AGENTS.md implementation and AGENTS.md format sources, found ADK's A2A guide now marking only Go, Java and Kotlin experimental, and recorded Codex's global file, `AGENTS.override.md` preference and 32 KiB default cap; no stance or movement changed.
 
 **Watching:**
 
 - Seek public cross-implementation conformance or interoperability results for AHP, A2A, and AGENTS.md rather than inferring them from package or implementation counts.
 - Obscura documents persistent profiles; moving the browser runtime inward still needs a bounded local ChatGPT acquisition trial, which is `ki-work next`'s to capture.
 - ACP v2 is in Preview with beta schemas; watch for its stabilisation, which is the ACP subject's return trigger.
-- `agentic-radar.toml`'s evidence dates have not been brought up to the sources re-fetched on 23 November 2026.
 
 [Back to contents](#contents)
 
 ### 3.2 Model subjects
 
-The latest review, on 23 November 2026, rechecked every tracked source, including the standards, licences and local owner sources, and found no ring, support level, applicability or default that needs to change; the data updates it found are held as proposals under Watching. Provider identities, lifecycles and licences are otherwise unchanged since 22 November, the model-tier tables still match the Claude models overview and the GPT-6 guide, and the Thoughtworks FAQ still names the fourth ring Caution, as the radar's local adaptation of its four rings reads.
+The latest review, on 23 November 2026, rechecked every tracked source, including the standards, licences and local owner sources, and found no ring, support level, applicability or default that needs to change; the data updates it found are held as proposals under Watching. Provider identities, lifecycles and licences are otherwise unchanged since 22 November, the model-tier tables still match the Claude models overview and the GPT-6 guide, and the Thoughtworks FAQ still names the fourth ring Caution, as the radar's local adaptation of its four rings reads. A check on 2 December 2026 brought `model-radar.toml`'s root and evidence dates up to that review and re-fetched the benchmark sources it had held as proposals: BenchLM now reads BenchAlign v6.0, method bench-align-v6.0-2026-11-19, with data of 2026-11-27; Arena's changelog runs to 2026-11-30 and records the 17 November Alignment Index and 18 November Agent Arena method changes; Terminal-Bench 4.1's newest entries are of 2026-11-18. It also fetched Kimi K3.1 Pro's own repository and licence and added it as a model identity with no route.
 
 **Watching:**
 
@@ -225,8 +226,6 @@ The latest review, on 23 November 2026, rechecked every tracked source, includin
 - watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so it cannot retire before mid-January 2027. It has no route today.
 - GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide in favour of GPT-6.2 Sol and Astra, with no deprecation notice; watch for one, and for Codex dropping either model. On 2026-11-23 both model pages show no notice and Codex still lists both.
 - recheck the GPT-5.6 Sol route after its promotional pricing ends on 2026-11-30: on 2026-11-22 Codex's models page no longer mentions it, and its own model page shows it available.
-- decide whether Kimi K3.1 Pro, an open-weight successor to Kimi K3 released on 2026-10-23 with weights from early November, joins the radar; its own repository and licence need fetching first, and Kimi K3 has no successor recorded.
-- BenchLM's record still reads method v5.8 and data of 2026-11-13, the Arena record data of 2026-11-12 and Terminal-Bench data of 2026-11-14; on 2026-11-23 they read BenchAlign v6.0 with data of 2026-11-21, 2026-11-20 and 2026-11-18, held as proposals.
 
 [Back to contents](#contents)
 
@@ -258,6 +257,8 @@ The latest review, on 23 November 2026, rechecked every tracked source, includin
 [helm]: https://github.com/stanford-crfm/helm
 [kimi-k3]: https://github.com/MoonshotAI/Kimi-K3
 [kimi-k3-license]: https://github.com/MoonshotAI/Kimi-K3/blob/main/LICENSE
+[kimi-k31-pro]: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+[kimi-k31-pro-license]: https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE
 [local-defaults]: https://github.com/knowledgeislands/ki-agent-backpack/commit/709f49fec523f596d1b388391bff6aed39ac5198
 [local-roadmap]: https://github.com/knowledgeislands/ki-agent-backpack/blob/dd45807722a06cf3e54686f4eaa38c1149836e3a/docs/roadmap/KI-HARNESS-REV-003-establish-model-radar.md
 [openai-astra]: https://openai.com/index/gpt-6-astra/
