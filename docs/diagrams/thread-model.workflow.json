@@ -148,7 +148,7 @@
       "col": 1,
       "type": "database",
       "label": "Update state",
-      "sublabel": "state.md · ki-work-package",
+      "sublabel": "Cairn work/<territory>/<id>/",
       "sources": [
         {
           "path": "skills/change-management/ki-coordination/references/standards-coordination.md",
@@ -248,7 +248,7 @@
       "col": 4,
       "type": "messagebus",
       "label": "Report + DONE",
-      "sublabel": "+/_WORK/<id>/",
+      "sublabel": "$TMPDIR/ki-agents/<run>/",
       "sources": [
         {
           "path": "skills/governance/ki-delegation/references/standards-background-runs.md",
