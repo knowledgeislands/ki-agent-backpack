@@ -1,16 +1,16 @@
 ---
-id: EXAMPLE-HK-001
+ki-id: EXAMPLE-HK-001
 title: Repository review
-status: paused
-cadence: P1W
-last-run: null
-last-run-ref: null
-grace: P1D
-spawn-policy: manual
-spawn-horizon: next
-active-run: null
-theme: example-theme
-purpose: upkeep
+ki-status: paused
+ki-cadence: P1W
+ki-last-run: null
+ki-last-run-ref: null
+ki-grace: P1D
+ki-spawn-policy: manual
+ki-spawn-horizon: next
+ki-active-run: null
+ki-theme: example-theme
+ki-purpose: upkeep
 ---
 
 # Repository review

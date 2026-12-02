@@ -5,7 +5,7 @@ ki-kind: governance
 ki-applicability: declaration-only
 ki-guild: work
 ki-depends-on: []
-ki-shared-dependencies: [ki-work-roadmap:work-identifiers]
+ki-shared-dependencies: [ki-work-roadmap:work-identifiers, ki-authoring:outside-fields]
 ki-contributes: ['.ki.toml']
 description: >
   Govern recurring-work identity, cadence, due-run reservation, and successful-run evidence for Project templates
@@ -16,13 +16,13 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Knowledge Islands recurring-work standard
 
-**Kind:** governance. `ki-work-recurring` owns recurring-work templates, not the delivery of a particular run. The shared forward-work lifecycle is owned by `ki-work-roadmap`; `ki-repo-kb` lays out the KB records under `Streams/Roadmap/`. Read [the housekeeping template standard](references/standard-recurring-work.md) before creating or changing a template, [the generated rubric](references/rubric.md) for checkable criteria, and [the sources](references/sources.md) when refreshing this standard.
+**Kind:** governance. `ki-work-recurring` owns recurring-work templates, not the delivery of a particular run. The shared forward-work lifecycle is owned by `ki-work-roadmap`, which keeps every repository's records in `docs/roadmap/items/`. Read [the housekeeping template standard](references/standard-recurring-work.md) before creating or changing a template, [the generated rubric](references/rubric.md) for checkable criteria, and [the sources](references/sources.md) when refreshing this standard.
 
 ## Shared model
 
 A housekeeping definition is a durable instruction to create ordinary work when its cadence becomes due. Active definitions are evaluated; paused definitions never spawn work. Project templates are explicitly deleted on retirement; KB Activities retain retired rationale without scheduling. Calendar due and overdue are calculated from cadence, successful-run evidence, and grace; an optional commit threshold also makes work due from verified first-parent history. These are computed evidence, not stored states. Use the owner's [read-only schedule capability](scripts/rubric/contexts/schedule.ts) after filtering retired Activities; it never creates runs.
 
-Project templates live directly below `docs/housekeeping/`. A KB uses an Activity note in the collection owned by `ki-repo-kb`, with one nested `ki-housekeeping` profile; there is no duplicate definition in Streams. The standard owns the exact field mapping. `ki-work next` reads active definitions and atomically creates a linked `draft` run while reserving that definition's active run. The run follows the common lifecycle through `ki-work accept`; an external scheduler grants no additional authority.
+Project templates live directly below `docs/housekeeping/`. A KB uses an Activity note in the collection owned by `ki-repo-kb`, with one nested `ki-housekeeping` profile; there is no second definition beside it. The standard owns the exact field mapping. `ki-work next` reads active definitions and atomically creates a linked `draft` run while reserving that definition's active run. The run follows the common lifecycle through `ki-work accept`; an external scheduler grants no additional authority.
 
 `ki-work accept` records the actual successful completion date and evidenced reviewed revision on the template only after the run is `done`. It never marks a template as run merely because a draft was created. An unfinished linked run prevents a duplicate spawn.
 
@@ -38,7 +38,7 @@ Run `ki repo audit --skill ki-work-recurring --repo <repo>`. It checks placement
 
 ### Mode CONFORM
 
-Run `ki repo conform --skill ki-work-recurring --repo <repo> --dry-run`. CONFORM makes no schedule decision, creates no run, and never changes `last-run`; it may only apply a declared safe normalisation. Re-run AUDIT afterwards.
+Run `ki repo conform --skill ki-work-recurring --repo <repo> --dry-run`. CONFORM makes no schedule decision, creates no run, and never changes `ki-last-run`; it may only apply a declared safe normalisation. Re-run AUDIT afterwards.
 
 ### Mode EDUCATE
 
@@ -48,7 +48,7 @@ Run `ki repo educate --skill ki-work-recurring --repo <repo>` to explain the loc
 
 **Precondition:** REFRESH writes only this skill's canonical files in `ki-agent-backpack`. From an installed copy, stop and redirect to that backpack.
 
-On the cadence in [the sources](references/sources.md), compare observed template use with [the housekeeping template standard](references/standard-recurring-work.md), the shared `ki-work-roadmap` lifecycle, and the `kb-streams` adapter. Update the source review and explain any normative change in the commit.
+On the cadence in [the sources](references/sources.md), compare observed template use with [the housekeeping template standard](references/standard-recurring-work.md), and the shared `ki-work-roadmap` lifecycle under the one `roadmap` adapter. Update the source review and explain any normative change in the commit.
 
 ## Boundaries
 

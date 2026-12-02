@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, isAbsolute, join, relative, resolve } from 'node:path'
+import { fieldShape } from '../../shared/outside-fields.ts'
 import { workIdentifier } from '../../shared/work-identifiers.ts'
 import type { AuditOutcome, RubricContextOptions, RubricPublicationContext, RubricSession } from '../types.ts'
 import { evaluateHousekeepingSchedule, FULL_COMMIT_REF, type HousekeepingSchedule } from './schedule.ts'
@@ -48,7 +49,7 @@ type Frontmatter = {
   body: string
   errors: readonly string[]
   selected: boolean
-  /** Activity fields standing in an old form; their values are never read. */
+  /** Top-level fields standing in an old form; their values are never read. */
   oldForms?: readonly string[]
 }
 type Template = {
@@ -116,8 +117,14 @@ const frontmatter = (content: string, kb = false): Frontmatter => {
     if (!record(document)) throw new Error('frontmatter must be a mapping')
     selected = !kb || Object.hasOwn(document, 'ki-housekeeping') || Object.hasOwn(document, 'housekeeping')
     if (kb && !selected) return { values, body: match[2] ?? '', errors, selected }
-    let fields = document
-    if (kb) {
+    let fields: Record<string, unknown> = {}
+    if (!kb) {
+      // A Project template's top-level fields are `ki-` kebab case, `title` keeping its name as an outside field; a
+      // template carrying an old form, such as `cadence` or `last-run`, is named once and not otherwise read.
+      const oldForms = Object.keys(document).filter((key) => fieldShape(key) === 'old')
+      if (oldForms.length) return { values, body: match[2] ?? '', errors, selected, oldForms }
+      for (const [key, value] of Object.entries(document)) fields[key.startsWith('ki-') ? key.slice(3) : key] = value
+    } else {
       const oldForms = ACTIVITY_FIELDS.filter(
         ([field, old]) => !Object.hasOwn(document, field) && Object.hasOwn(document, old)
       ).map(([field, old]) => `${old} for ${field}`)
@@ -185,21 +192,23 @@ const repositoryLayout = (root: string): { kb: boolean; templateRoot: string; er
   }
 }
 
-const runIndex = (root: string, kb: boolean): ReadonlyMap<string, Run[]> => {
-  const roadmap = kb ? join(root, 'Streams', 'Roadmap') : join(root, 'docs', 'roadmap')
+/** Run records sit flat in `docs/roadmap/items/` in both shapes; a record on old forms is not read. */
+const runIndex = (root: string): ReadonlyMap<string, Run[]> => {
+  const roadmap = join(root, 'docs', 'roadmap', 'items')
   if (!safeContainedPath(root, roadmap) || !directory(roadmap)) return new Map()
   const runs = new Map<string, Run[]>()
   for (const entry of readdirSync(roadmap, { withFileTypes: true })) {
     const path = join(roadmap, entry.name)
-    if (!entry.name.endsWith('.md') || !file(path)) continue
-    const parsed = frontmatter(readFileSync(path, 'utf8')).values
-    const id = parsed.id
+    if (entry.name === '_index.md' || !entry.name.endsWith('.md') || !file(path)) continue
+    const parsed = frontmatter(readFileSync(path, 'utf8'))
+    if (parsed.oldForms?.length) continue
+    const id = parsed.values.id
     if (!id) continue
     const run: Run = {
       id,
-      status: parsed.status ?? '',
-      housekeepingTemplate: parsed.housekeeping_template ?? '',
-      scheduledFor: parsed.scheduled_for ?? ''
+      status: parsed.values.status ?? '',
+      housekeepingTemplate: parsed.values['housekeeping-template'] ?? '',
+      scheduledFor: parsed.values['scheduled-for'] ?? ''
     }
     runs.set(id, [...(runs.get(id) ?? []), run])
   }
@@ -229,11 +238,13 @@ const templateErrors = ({
     'spawn-horizon',
     'active-run'
   ])
-  for (const key of expected)
-    if (!(key in parsed.values))
-      errors.push(`is missing frontmatter field '${kb ? (ACTIVITY_FIELD_NAMES[key] ?? key) : key}'`)
+  // A Project template names its fields `ki-` kebab case, `title` apart; an Activity names its own top-level fields.
+  const field = (key: string): string => (kb ? (ACTIVITY_FIELD_NAMES[key] ?? key) : key === 'title' ? key : `ki-${key}`)
+  for (const key of expected) if (!(key in parsed.values)) errors.push(`is missing frontmatter field '${field(key)}'`)
   const allowed = new Set([...expected, 'commit-threshold', 'last-run-ref', ...CLASSIFICATION_FIELDS])
-  const unexpected = Object.keys(parsed.values).filter((key) => !allowed.has(key))
+  const unexpected = Object.keys(parsed.values)
+    .filter((key) => !allowed.has(key))
+    .map(field)
   if (unexpected.length) errors.push(`has unexpected frontmatter field(s): ${unexpected.join(', ')}`)
 
   const id = parsed.values.id
@@ -242,7 +253,7 @@ const templateErrors = ({
   if (!kb && (!id || !new RegExp(`^${id}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$`).test(basename(path))))
     errors.push('filename must repeat the template id followed by a lowercase kebab-case slug')
   if (!(kb ? ['active', 'paused', 'retired'] : ['active', 'paused']).includes(parsed.values.status ?? ''))
-    errors.push(kb ? "ki-status must be 'active', 'paused', or 'retired'" : "status must be 'active' or 'paused'")
+    errors.push(kb ? "ki-status must be 'active', 'paused', or 'retired'" : "ki-status must be 'active' or 'paused'")
   if (kb && parsed.values.status === 'retired' && parsed.values['active-run'] !== 'null')
     errors.push('retirement requires explicit disposition of active-run before retaining the retired Activity')
   if (!CADENCE.test(parsed.values.cadence ?? '')) errors.push('cadence must be a positive one-unit ISO-8601 duration')
@@ -299,14 +310,6 @@ export const createHousekeepingSession = ({
     subject: '.ki.toml'
   }))
   const schedules: AuditOutcome[] = []
-  if (kb && present(join(root, 'Streams', 'Housekeeping'))) {
-    outcomes.push({
-      status: 'VIOLATION',
-      message:
-        'Reconcile retained Streams/Housekeeping records into canonical Activity notes before scheduling; preserve identities, run links, and review evidence. No files were moved or deleted.',
-      subject: 'Streams/Housekeeping'
-    })
-  }
   if (!safeContainedPath(root, templateRoot)) {
     outcomes.push({
       status: 'VIOLATION',
@@ -342,7 +345,9 @@ export const createHousekeepingSession = ({
         outcomes.push({
           status: 'VIOLATION',
           level: 'WARN',
-          message: `Activity fields stand in an old form, which the one-time migration renames: ${parsed.oldForms.join('; ')}. The Activity is not read until then.`,
+          message: kb
+            ? `Activity fields stand in an old form, which the one-time migration renames: ${parsed.oldForms.join('; ')}. The Activity is not read until then.`
+            : `Template fields stand in an old form, not \`ki-\` kebab case, which the one-time migration renames: ${parsed.oldForms.join(', ')}. The template is not read until then.`,
           subject
         })
         continue
@@ -362,7 +367,7 @@ export const createHousekeepingSession = ({
         subject: relativeRoot
       })
 
-    const runs = runIndex(root, kb)
+    const runs = runIndex(root)
     const identities = new Map<string, number>()
     for (const template of templates) identities.set(template.id, (identities.get(template.id) ?? 0) + 1)
     for (const template of templates)
@@ -381,8 +386,8 @@ export const createHousekeepingSession = ({
         if (!RUN_STATES.has(run.status))
           template.errors.push('active-run must reference an unfinished lifecycle record')
         if (run.housekeepingTemplate !== template.id)
-          template.errors.push('linked run must name this template in housekeeping_template')
-        if (!validDate(run.scheduledFor)) template.errors.push('linked run must carry a valid scheduled_for date')
+          template.errors.push('linked run must name this template in ki-housekeeping-template')
+        if (!validDate(run.scheduledFor)) template.errors.push('linked run must carry a valid ki-scheduled-for date')
       }
       if ((activeOwners.get(template.activeRun)?.length ?? 0) > 1)
         template.errors.push('active-run cannot be linked by more than one housekeeping template')
@@ -436,6 +441,15 @@ export const createHousekeepingSession = ({
         })
     }
   }
+  // Streams/ retires: a Streams/Housekeeping/ folder is an old position, warned on and never read.
+  if (kb && present(join(root, 'Streams', 'Housekeeping')))
+    outcomes.push({
+      status: 'VIOLATION',
+      level: 'WARN',
+      message:
+        'Streams/Housekeeping/ is an old position and is not read: each recurring definition is an Activity note in the Activities collection, and Streams/ retires.',
+      subject: 'Streams/Housekeeping'
+    })
   const context: HousekeepingRubricContext = { rubric: { publication }, templates: { outcomes, schedules } }
   return { subjects: [{ families: ['HOUSE'], context: () => context }], proposal: () => ({ writes: [] }) }
 }
