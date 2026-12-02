@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { BARRED_DRAFT_WORDS, folderOutcomes } from '../contexts/work-package-layout.ts'
+import { BARRED_DRAFT_WORDS, deferFindings, folderOutcomes } from '../contexts/work-package-layout.ts'
 import { FOLDER } from './folder.ts'
 
 const roots: string[] = []
@@ -26,6 +26,11 @@ describe('FOLDER family levels', () => {
     write(root, join(PACKAGE, '_index.md'), '---\nid: ki.reg.held\nstate: finished\n---\n# ki.reg.held\n')
     write(root, join(PACKAGE, '10-held.change.md'), '# Held\n\n## Decided\n')
     write(root, join(PACKAGE, 'state.md'), '# state\n')
+    write(
+      root,
+      join(PACKAGE, '20-later.change.md'),
+      '# Later\n\n1. [ ] **Ship it.** **Defer:** owner · after [Gone (90)](90-gone.change.md)\n'
+    )
     const outcomes = folderOutcomes(root)
     const found = FOLDER.items.flatMap(({ code, mechanical }) => {
       if (!mechanical) return []
@@ -38,7 +43,7 @@ describe('FOLDER family levels', () => {
             : []
         )
     })
-    expect(found.map(({ code }) => code)).toEqual(['FOLDER-1', 'FOLDER-4', 'FOLDER-8', 'FOLDER-9'])
+    expect(found.map(({ code }) => code)).toEqual(['FOLDER-1', 'FOLDER-4', 'FOLDER-8', 'FOLDER-9', 'FOLDER-10'])
     expect(found.filter(({ declared }) => !declared)).toEqual([])
   })
 })
@@ -61,5 +66,74 @@ describe('FOLDER-1 text', () => {
       'any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links'
     )
     expect(description).toContain('an image no Markdown page beside it links outside such a folder')
+  })
+})
+
+describe('FOLDER-10 Defer clauses', () => {
+  const findings = (text: string, others: readonly string[] = []): readonly string[] => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-defer-'))
+    roots.push(root)
+    write(root, join(PACKAGE, '33-query-priority.change.md'), text)
+    for (const other of others) write(root, other, '# Other\n')
+    return deferFindings(join(root, PACKAGE, '33-query-priority.change.md'))
+  }
+
+  test('passes the machine forms, holder and release included, and an item with no clause', () => {
+    const text = [
+      '# Query priority',
+      '',
+      '1. **CAPITAL-INOUT - what goes in and out?** Context. **Defer:** owner · after [Repository shapes (11)](../../cairn/cairn.summit/11-repository-shapes.change.md)',
+      '2. [ ] **Bump rumdl to 0.3.5** with its MD076 reformat. **Defer:** Gilder · until 2026-12-02 16:30 UTC',
+      '3. [ ] **Tidy.** **Defer:** run/tidy-pass · until 2026-12-04',
+      '4. [ ] **Land it.** **Defer:** Ferris · after [Ready to pull (31)](31-ready-to-pull.change.md) step 4',
+      '5. [ ] **Do it now.**',
+      '',
+      'The clause reads `**Defer:** owner · after later`, an example in inline code.',
+      '',
+      '```text',
+      '**Defer:** whoever · someday',
+      '```'
+    ].join('\n')
+    expect(
+      findings(text, [
+        join('work', 'cairn', 'cairn.summit', '11-repository-shapes.change.md'),
+        join(PACKAGE, '31-ready-to-pull.change.md')
+      ])
+    ).toEqual([])
+  })
+
+  test('warns on a clause out of form, two on one item, or an after link reaching no change document', () => {
+    const found = findings(
+      [
+        '1. [ ] **A.** **Defer:** owner · later',
+        '2. [ ] **B.** **Defer:** kris · until 2026-12-04',
+        '3. [ ] **C.** **Defer:** owner · until 4 December',
+        '4. [ ] **D.** **Defer:** owner · until 2026-12-04 then more',
+        '5. [ ] **E.** **Defer:** owner · until 2026-12-04 **Defer:** owner · until 2026-12-05',
+        '6. [ ] **F.** **Defer:** owner · after [Gone (90)](90-gone.change.md)'
+      ].join('\n')
+    )
+    expect(found.length).toBe(6)
+    expect(found.slice(0, 4).every((finding) => finding.startsWith('a Defer clause not in its machine form'))).toBe(
+      true
+    )
+    expect(found[4]).toStartWith('more than one Defer clause on one item')
+    expect(found[5]).toBe('a Defer clause whose `after` link reaches no change document: "90-gone.change.md"')
+  })
+
+  test('FOLDER-10 warns through the folder outcomes, and names its anchor', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-defer-'))
+    roots.push(root)
+    write(
+      root,
+      join(PACKAGE, '_index.md'),
+      '---\nid: ki.reg.held\n---\n# ki.reg.held\n\n## Changes\n\n- [Later (20)](20-later.change.md)\n'
+    )
+    write(root, join(PACKAGE, '20-later.change.md'), '# Later\n\n1. [ ] **Ship.** **Defer:** owner · someday\n')
+    const item = FOLDER.items.find(({ code }) => code === 'FOLDER-10')
+    expect(item?.sources).toContain('standard-work-package.md#defer-clause')
+    expect(item?.mechanical?.level).toBe('WARN')
+    const outcomes = item?.mechanical?.audit.run(folderOutcomes(root)) ?? []
+    expect(outcomes.map(({ status }) => status)).toEqual(['VIOLATION'])
   })
 })

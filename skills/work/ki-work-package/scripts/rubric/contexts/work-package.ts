@@ -917,7 +917,7 @@ export const createWorkPackageSession = ({
       size: one(evidence.size, 'Every package keeps within its limits and carries no history.', absent)
     },
     folder: notRead
-      ? { closed: [notRead], finished: [notRead], changes: [notRead], tidy: [notRead] }
+      ? { closed: [notRead], finished: [notRead], changes: [notRead], tidy: [notRead], defer: [notRead] }
       : folderOutcomes(root, layout),
     boundary: {
       outcomes: one(

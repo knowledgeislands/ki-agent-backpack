@@ -79,6 +79,23 @@ const FOLDER_9: RubricItem<FolderOutcomes> = {
   }
 }
 
+const FOLDER_10: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-10',
+  title: 'every Defer clause is in its machine form and reaches what it waits on',
+  description:
+    "An open question or unticked step in a change document is do unless it carries a Defer clause, which ends its item once, in its machine form: `**Defer:** <holder> · until <YYYY-MM-DD>`, optionally with a UTC time, `<HH:MM> UTC`, after a space, or `**Defer:** <holder> · after [<change title> (<n>)](<relative path>.change.md)`, optionally with `step <k>` after a space, the holder `owner`, `run/<name>` or an actor's name. A clause not in that form, two on one item, or an `after` link that reaches no change document is warned, never failed, so the do and defer piles read from the files stay true. A clause inside inline code or a fenced block is an example, and is not read.",
+  sources: [`${SOURCE}#defer-clause`, `${SOURCE}#46-change-documents`],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Rewrite the clause in its machine form at the end of its question or step, or repoint its `after` link at the change document it waits on; where that change document has gone, its work has landed, so remove the clause and the item is do again. Fix only your own work's package; tell other work by a message."
+    },
+    audit: { phase: 'INSPECT', run: ({ defer }) => defer }
+  }
+}
+
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
   code: 'FOLDER',
   title: 'Work-package closed list and tidy',
@@ -86,5 +103,5 @@ export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
     'Each package holds only its closed list and links all of its work, and what is due for close-out or a tidy is listed, so packages stay pruned without relying on memory.',
   standard: SOURCE,
   selectContext: (context) => context.folder,
-  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9]
+  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10]
 }

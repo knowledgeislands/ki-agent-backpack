@@ -9,7 +9,7 @@
  * areas. The listings name candidates; they are never permission to delete.
  */
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 
 /** The store's folder of packages, `work/<territory>/<work id>/`. */
@@ -69,6 +69,7 @@ export type FolderOutcomes = {
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
+  readonly defer: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -466,6 +467,41 @@ export const changeTidy = (file: string): { readonly words: number; readonly dec
   return { words: proseWords(lines), decided: decidedHeadings(lines) }
 }
 
+/**
+ * A Defer clause in its machine form: its holder, `owner`, `run/<name>` or an actor's name, then its release, `until` an
+ * ISO date with an optional UTC time, or `after` a link to the change document it waits on with an optional step. It
+ * ends its item, so nothing follows it on the line but trailing space.
+ */
+export const DEFER_CLAUSE =
+  /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until \d{4}-\d{2}-\d{2}(?: \d{2}:\d{2} UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?)\s*$/
+
+/** What is wrong with each Defer clause of a change document: a clause not in its machine form, or an `after` link to no change document. */
+export const deferFindings = (file: string): readonly string[] =>
+  proseLines(readFileSync(file, 'utf8')).flatMap((line) => {
+    const text = line.replace(/`[^`]*`/g, '')
+    const count = text.split('**Defer:**').length - 1
+    if (count === 0) return []
+    const clause = text.slice(text.indexOf('**Defer:**')).trim()
+    if (count > 1) return [`more than one Defer clause on one item: "${clause}"`]
+    const match = DEFER_CLAUSE.exec(clause)
+    if (!match) return [`a Defer clause not in its machine form, ending its item: "${clause}"`]
+    const target = match[1]
+    if (target === undefined || target.includes('://')) return []
+    const path = join(file, '..', target)
+    return physicalFile(path) && CHANGE_DOCUMENT.test(basename(path))
+      ? []
+      : [`a Defer clause whose \`after\` link reaches no change document: "${target}"`]
+  })
+
+const deferOutcomes = (folder: PackageFolder): AuditOutcome[] =>
+  changeDocuments(folder.path).flatMap((name) =>
+    deferFindings(join(folder.path, name)).map((finding) => ({
+      status: 'VIOLATION' as const,
+      message: `this change document holds ${finding}; write it \`**Defer:** <holder> · until <YYYY-MM-DD>[ <HH:MM> UTC]\` or \`**Defer:** <holder> · after [<change title> (<n>)](<path>.change.md)[ step <k>]\`, at the end of its question or step`,
+      subject: join(folder.subject, name)
+    }))
+  )
+
 const TIDY_GUIDANCE =
   'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work has landed'
 
@@ -494,8 +530,10 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const finished: AuditOutcome[] = []
   const changes: AuditOutcome[] = []
   const tidy: AuditOutcome[] = []
+  const defer: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
+    defer.push(...deferOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -533,6 +571,11 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     tidy: one(
       tidy,
       `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no Decided section.`,
+      absent
+    ),
+    defer: one(
+      defer,
+      'Every Defer clause is in its machine form, and every `after` link reaches a change document.',
       absent
     )
   }
