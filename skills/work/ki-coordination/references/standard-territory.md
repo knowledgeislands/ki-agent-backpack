@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:52:17Z
+ki-revised: 2026-12-02T10:07:47Z
 ki-status: in force
 ---
 
@@ -118,7 +118,7 @@ Its duties:
   - It never names a finished work's package so: it closes that package itself under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), putting the query in the Open section of its own change document for that close-out if a check fails.
   - It never prunes another package otherwise.
   - At the same mark it runs the [worktree sweep](#44-worktree-sweep) and reports only what it finds.
-- **Other territories:** it coordinates with another territory's State of play only through the owner, and never acts with authority in another territory's repositories. Each Capital keeps its own ownership; cross-repository work moves under `ki-trades` or the receiving repository's own process.
+- **Other territories:** it coordinates with another territory's State of play only through the owner, and never acts with authority in another territory's repositories. Each Capital keeps its own ownership; cross-repository work moves along the tree or under the receiving repository's own process.
 
 **Dispatch.** The State of play is the single dispatch coordinator. Every new unit with no clear owner, an owner dump, a handoff with no owning work, a cross-work item whose owner is unclear, and every method improvement, comes to it, pasted by the owner or as feedback from below. A work's own follow-ups and an item in a record already naming its work go direct.
 

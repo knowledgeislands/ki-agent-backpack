@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:07:47Z
 ki-status: in force
 ---
 
@@ -102,7 +102,7 @@ A member-repository Project session is a seat for its Capital package, not autho
 **Id.**
 
 - **Segments:** joined by `.`, which builds a package's name, each a lower-case kebab name, `[a-z0-9]+(-[a-z0-9]+)*`, so a segment never holds a dot, an underscore, a host or a runtime session identifier.
-- **Territory:** the alias of the territory whose Capital holds `_index.md`, from the estate's territory list in the principal Knowledge Base: `ki`, `hnr`, `er`, `tmx`, `va`, `lgl`, `personal` or `si`. `personal` is the reserved handle for the owner's own territory under the `ki-repo` [territory selection](../../../keystone/ki-repo/references/standard-configuration.md#49-territory-selection) standard.
+- **Territory:** the alias of the territory whose Capital holds `_index.md`, its code in the Cairn store's register of territories, `roster/territories/<code>/_index.md`: today `5ge`, `er`, `fam`, `fo`, `hnr`, `ki`, `personal`, `si`, `tc`, `tmx` or `va`. `cairn` stands in that place for the store's root, `cairn.summit`, and the nodes beneath it, though it is no territory. `personal` is the reserved handle for the owner's own territory under the `ki-repo` [territory selection](../../../keystone/ki-repo/references/standard-configuration.md#49-territory-selection) standard.
 - **Node:** every package beneath a territory's summit is a node, `<territory>.<slug>`, its `ki-level` `regular`, or `project` where it carries one Project; a node beneath another node adds a dot segment to that node's path, as `personal.rig.sol` beneath `personal.rig.summit`. A [secondary State of play](standard-territory.md#413-secondary-states-of-play) is such a node, `ki-level: regular`.
 - **Project slug:** a node carrying Project work takes the `slug` of the Project note under the `ki-work` [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md), such as `tools-burndown`. No id carries a theme, so relabelling a Project's theme renames nothing.
 - **Node slug:** any other node's slug is chosen when the work first takes a package, by the owner, or proposed by the agent and confirmed: a short kebab name for the subject, led by the system it works on where the subject alone would be ambiguous, as in `acquire-intake` rather than `intake`. It is never `summit`, which names a summit, never a Project slug of the territory, and never carries a date or host.
@@ -118,7 +118,7 @@ A member-repository Project session is a seat for its Capital package, not autho
 
 **Title and label.** The title is the human name, built from display names joined by ` > `. It keeps the theme as display text while the id carries none:
 
-- **Territory:** the territory's name where it is one word, `Personal`, `Legal` or `Techmedix`, otherwise its alias in capitals, `KI`, `HNR`, `ER`, `VA` or `SI`.
+- **Territory:** the territory's name in the register where it is one word, `Personal` or `Techmedix`, otherwise its code in capitals, such as `KI`, `HNR`, `ER`, `VA`, `SI`, `5GE`, `FAM`, `FO` or `TC`, and `Cairn` for the root's `cairn`.
 - **Theme and Project:** the `title` fields of the theme page and the Project note as they stand, such as `Model` and `Ways of working`. A title follows a registry change at `_index.md`'s next update; the id does not.
 - **State of play:** `SoP` in the title; the report heading names the package, as `KI › summit`.
 - **Node:** a node's slug in words, in sentence case, unless the owner names it otherwise, as `KI > Tools` for `ki.tools`.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-01T21:00:00Z
+ki-revised: 2026-12-02T10:07:47Z
 ki-status: in force
 ---
 
@@ -559,10 +559,7 @@ Every time a session records, in a report, a log, a message or a record, comes f
 
 ### 4.9 Mechanical boundary
 
-The native rubric is thin and complements `ki-work-package`'s. It checks only what the repository shows:
-
-- a repository that declares `ki-coordination` selects the coordinator output style, and, where the user's settings are present, they run the coordinator hook and the style is deployed, as COORD-8 sets for the one runtime binding it checks;
-- each package holds only its closed list, and reports with open queries.
+The native rubric is thin and complements `ki-work-package`'s. Its one mechanical item checks only what the repository shows: a repository that declares `ki-coordination` selects the coordinator output style, and, where the user's settings are present, they run the coordinator hook and the style is deployed, as COORD-8 sets for the one runtime binding it checks. Whether each package holds only its closed list is `ki-work-package`'s FOLDER-1 to check, in the Cairn store.
 
 It cannot judge whether a coordinator kept its turn budget, whether a report took the owner-report shape under its heading and closed with the banner, whether each answer was applied to its change document and read back, whether a Summary covered the window since the mark, whether each change document was deleted once its work had landed, or whether the coordinator refreshed this guidance. The COORD judgement items review those from transcripts, reports and packages the owner selects. No item reads report files: whether every record identifier is a link, whether a recommended option carries its confidence with no second option recommended, and whether a report opens with its heading are judged under COORD-5 and COORD-6. Nor does any item check where territory work sits or the level a work file declares: no packages remain in a repository's `+/_WORK/`, and `ki-work-package` checks the packages in the Cairn store.
 
