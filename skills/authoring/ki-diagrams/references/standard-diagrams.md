@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:51Z
 ki-status: in force
 ---
 
@@ -83,16 +83,14 @@ The rules, part by part.
 
 ### 4.1 The tool: Archify
 
-Diagrams are authored with [Archify](https://tt-a1i.github.io/archify/) (MIT), installed for the principal as an Agent Skill through Rig (`[skill.archify]`, source `tt-a1i/archify`). Its command line is `node <archify>/bin/archify.mjs`, where `<archify>` is the installed skill directory.
+Diagrams are authored with [Archify](https://tt-a1i.github.io/archify/) (Apache-2.0), installed for the principal as an Agent Skill through Rig (`[skill.archify]`, source `tt-a1i/archify`). Its command line is `node <archify>/bin/archify.mjs`, where `<archify>` is the installed skill directory.
 
 Archify was chosen on 2026-10-03 against six criteria: visual quality, a committable text source, local-first use for private repositories, SVG and interactive HTML output, generation from code, and licence and maintenance. It has the best look of the tools considered, a JSON source, local use, interactive HTML, a dual-theme SVG through its viewer, and the five diagram types below. Its limits are known and accepted:
 
-- nodes are placed by hand;
-- it has no tree layout;
-- it has no route or import-graph importer;
-- its command line has no SVG export, which [the exporter](#483-the-svg-exporter) supplies.
+- nodes are placed by hand, except in Architecture and Lifecycle diagrams, which Archify 3.3 lays out itself;
+- it has no route or import-graph importer: its Code Analysis module reads a repository's import graph into its own workbench, not into a diagram source.
 
-Mermaid and Graphviz are excluded as not good enough to look at. Mermaid's place is pending re-evaluation on its current rendering (state, Sankey), which has much improved; until that re-evaluation settles it, the exclusion and the audit warning below stand. The audit warns on each fenced `mermaid` block left in the repository's tracked Markdown, naming its file and line, until it is replaced by an Archify diagram or the owner decides to keep it. A kept diagram carries `<!-- ki-diagrams: keep mermaid -->` on the line before its fence, so the decision sits beside it: Mermaid diagrams found in a repository are replaced by Archify diagrams wherever Archify can carry them, such as activity diagrams, and the rest are flagged to the owner to decide. D2 is allowed only for maps generated mechanically from code, such as a route manifest or a dependency graph, styled from the Tessera tokens; it has no interactive HTML. LikeC4 models C4 architecture only; Structurizr looks dated; Stately suits state charts only where XState is adopted; SlickMap has no dark theme; Ilograph, Eraser and IcePanel need payment or SaaS, which fails the private-repository rule; tldraw and Excalidraw are hand-drawn rather than generated; react-scanner, Storybook Composition and framework route visualisers are category mismatches. [Sources](sources.md) lists the evidence for each, and [tool preference by diagram kind](#42-tool-preference-by-diagram-kind) ranks the candidates in preference order.
+Mermaid and Graphviz are excluded as not good enough to look at. Mermaid's place is pending re-evaluation on its current rendering (state, Sankey), which has much improved; until that re-evaluation settles it, the exclusion and the audit warning below stand. The audit warns on each fenced `mermaid` block left in the repository's tracked Markdown, naming its file and line, until it is replaced by an Archify diagram or the owner decides to keep it. A kept diagram carries `<!-- ki-diagrams: keep mermaid -->` on the line before its fence, so the decision sits beside it: Mermaid diagrams found in a repository are replaced by Archify diagrams wherever Archify can carry them, such as activity diagrams, and the rest are flagged to the owner to decide. D2 is allowed only for maps generated mechanically from code, such as a route manifest or a dependency graph, styled from the Tessera tokens; it has no interactive HTML. LikeC4 models architecture only, though each model defines its own element kinds beyond C4's; Structurizr looks dated; Stately Sketch draws state machines only, read from XState code, JSON, YAML or Mermaid; SlickMap has no dark theme; Ilograph, Eraser and IcePanel need payment or SaaS, which fails the private-repository rule; tldraw and Excalidraw are hand-drawn rather than generated; react-scanner, Storybook Composition and framework route visualisers are category mismatches. [Sources](sources.md) lists the evidence for each, and [tool preference by diagram kind](#42-tool-preference-by-diagram-kind) ranks the candidates in preference order.
 
 The tool choice is recorded here rather than in a Decision Record. `ADR-KI-HARNESS-TOOLCHAIN-002` lists Archify among the backpack's adopted complementary tools and links back to this section.
 
@@ -109,7 +107,7 @@ The tool preference order, how a diagram is sketched and then beautified, the to
 The diagram tools are ranked as candidates for each kind of diagram, in a preference order, so that the best use is made of them. The order is built only from the owner's stated likes:
 
 1. **Archify** first: "I really like Archify".
-2. **Liked:** Stately/XState ("Stately might be pretty decent"), LikeC4 for C4 architecture ("the C4 ones, they're really good") and Isoflow/FossFLOW ("I love Isoflow as well").
+2. **Liked:** Stately/XState ("Stately might be pretty decent"), LikeC4 for C4 architecture ("the C4 ones, they're really good") and Isoflow/FossFLOW ("I love Isoflow as well"). FossFLOW's own repository has gone, leaving the open-source [Isoflow](https://github.com/markmanx/isoflow) and unofficial FossFLOW forks.
 3. **Then**, in this order: Mermaid, D2/TALA, D3 used directly ("we shouldn't rule out using D3 directly"), Typst/fletcher and TikZ.
 
 For each kind of diagram, reach for the first tool in that order that can draw it:
@@ -134,7 +132,7 @@ For each kind of diagram, reach for the first tool in that order that can draw i
 
 § Where the machine is an XState machine.
 
-¶ Archify 3.2 draws single-parent trees as its `tree` type, which the 3.0.1 limits above predate. The manifest's `type` field still takes only the five types below, so committing a tree under this standard waits until the standard adds the type.
+¶ Archify draws single-parent trees as its `tree` type from 3.1. The manifest's `type` field still takes only the five types below, so committing a tree under this standard waits until the standard adds the type.
 
 The order says which tool to reach for. It widens nothing about what is committed: a committed diagram under this standard is still an Archify source and SVG listed in the manifest, D2 keeps its allowance for maps generated from code, and committing another tool's output in its own right waits until this standard adopts that tool.
 
