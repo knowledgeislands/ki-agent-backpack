@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-SKILLS-015
 title: 'Identifier scope segments accept any legal repository code'
-date: 2026-09-25
+date: 2026-12-02
 status: current
 decision_type: architecture
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
@@ -11,7 +11,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 
 ## Context
 
-A decision-record scope segment and a specification requirement prefix segment both had to be alpha-leading, matching `[A-Z][A-Z0-9]*`. The identifier a repository actually declares does not carry that restriction: `repo_code` in the `ki-repo` table matches `[A-Z0-9][A-Z0-9-]{1,23}`, and `ki-work-roadmap` builds every item identifier from it. A repository whose code leads with a digit could therefore name its work but not its decisions, and the two governance instruments that are supposed to share one vocabulary disagreed about what a vocabulary may contain. The roadmap half of that gap had already closed: `ki-repo`, `ki-work-roadmap`, `ki-work-recurring` and `ki-accept` were relaxed to accept a digit-leading code on 2026-09-24, which left the governance instruments as the only surface still refusing one.
+A decision-record scope segment and a specification requirement prefix segment both had to be alpha-leading, matching `[A-Z][A-Z0-9]*`. The identifier a repository actually declares does not carry that restriction: `repo_code` in the `ki-repo` table matches `[A-Z0-9][A-Z0-9-]{1,23}`, and `ki-work-roadmap` builds every item identifier from it. A repository whose code leads with a digit could therefore name its work but not its decisions, and the two governance instruments that are supposed to share one vocabulary disagreed about what a vocabulary may contain. The roadmap half of that gap had already closed: `ki-repo`, `ki-work-roadmap`, `ki-work-recurring` and `ki-work`'s `accept` mode were relaxed to accept a digit-leading code on 2026-09-24, which left the governance instruments as the only surface still refusing one.
 
 That was not hypothetical. `5g-emerge-phase2` declares `repo_code = "5GE-P2"` and opened its collection under the invented scope `EMERGE-P2` — a second identifier for one repository, matching neither its roadmap items nor the standard's own exemplars, and the reason was visible only to whoever read the grammar.
 

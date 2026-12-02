@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-SKILLS-001
 title: 'AUDIT/CONFORM/EDUCATE/REFRESH canonical modes (+ HELP)'
-date: 2026-08-13
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -41,7 +41,7 @@ A mode name means the same thing in every skill that carries it — the contract
 
 **Heading standard.** Each governance skill presents its modes under a single `## Operating modes` H2 — the home for the shared no-mode/HELP intro — with each mode as a `### Mode <NAME>` H3, or, for router skills with many operational verbs, a `| Mode | … |` dispatch table inside that section. Every verb in the skill's `argument-hint` appears in that body section.
 
-**Process skills are exempt.** This decision scopes the four universal acting modes to **governance skills** (those that hold a standard). A **process skill** — one that drives an action or lifecycle rather than holding a standard — does **not** carry AUDIT/CONFORM/EDUCATE/REFRESH; its modes follow its own lifecycle, such as `ki-next` queue operations, `ki-plan` readiness shaping, `ki-implement` delivery, `ki-accept` closure, or `ki-recap` session recap. It exposes the **HELP** entry point only optionally. The skills rubric gates the four-mode and HELP-entry-point requirements on "governance skill" accordingly, so a process skill passes with no relaxation of the checker.
+**Process skills are exempt.** This decision scopes the four universal acting modes to **governance skills** (those that hold a standard). A **process skill** — one that drives an action or lifecycle rather than holding a standard — does **not** carry AUDIT/CONFORM/EDUCATE/REFRESH; its modes follow its own lifecycle, such as `ki-meeting` calling, sitting, adjourning and closing a meeting, or `ki-work-forge` shutting the forge down and starting it up. It exposes the **HELP** entry point only optionally. The skills rubric gates the four-mode and HELP-entry-point requirements on "governance skill" accordingly, so a process skill passes with no relaxation of the checker.
 
 The skills rubric enforces that every governance skill exposes this shape.
 

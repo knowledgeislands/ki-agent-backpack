@@ -25,7 +25,7 @@ Theme remains an explicit grouping for related work, selection, and presentation
 
 An item starts concise and is never enriched with a plan or progress. A ready item carries a `## Pull` section (Approach, Acceptance, Dependencies, Open questions, Repositories, Package) that seeds its work package's first change document. The Pull move sets the item `in-progress` at `now` with `assignee: work/<id>`; from then on nothing keeps the item and the package in step.
 
-`ki-plan` drives that lifecycle and never creates a second plan file.
+`ki-work`'s `plan` mode drives that lifecycle and never creates a second plan file.
 
 The root orientation points to the canonical work-item directory and is not a second prose home or a duplicated queue; CLI tooling reports the items.
 
@@ -35,7 +35,7 @@ There is no simple-profile exception, thematic profile, `plans/` directory, item
 
 A Knowledge Base uses `ki-repo-kb-streams`, not repository roadmap artefacts.
 
-Six horizons hold adopted work; a seventh `triage` horizon holds captured but unadopted work. Substantive prospective work may be deduplicated and captured into Triage without prior approval, but adoption requires explicit human approval. Rejected, duplicate, or merged intake requires an exact human-approved disposition and closes through `ki-accept` as retained Triage / done before any later prune; duplicate and merged records name their retained canonical target. `draft` remains delivery maturity, not adoption state. Future means adopted long-term work, and the former `candidate` marker is retired. Knowledge Bases use the same record meaning through `ki-repo-kb-streams`; Triage is metadata, never a directory.
+Six horizons hold adopted work; a seventh `triage` horizon holds captured but unadopted work. Substantive prospective work may be deduplicated and captured into Triage without prior approval, but adoption requires explicit human approval. Rejected, duplicate, or merged intake requires an exact human-approved disposition and closes through `ki-work`'s `accept` mode as retained Triage / done before any later prune; duplicate and merged records name their retained canonical target. `draft` remains delivery maturity, not adoption state. Future means adopted long-term work, and the former `candidate` marker is retired. Knowledge Bases use the same record meaning through `ki-repo-kb-streams`; Triage is metadata, never a directory.
 
 ## Consequences
 
