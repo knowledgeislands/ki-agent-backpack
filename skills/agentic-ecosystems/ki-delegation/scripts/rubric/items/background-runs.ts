@@ -28,12 +28,12 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
       code: 'RUN-2',
       title: 'run prompts are cold-agent ready and authority-bounded',
       description:
-        'A background-run prompt cites the owner decision that authorises it by what it decided and its date, has numbered steps, a verification step, a landing step and a report path, forbids background subagents and ending while waiting, and ends with the lowest sufficient authority footer.',
+        'A background-run prompt cites the owner decision that authorises it by what it decided and its date, has numbered steps, a verification step, a landing step and a report path, forbids background subagents and ending while waiting, and ends with the lowest sufficient authority footer; it is a lean brief of about 400 words that names what to read by path or link rather than pasting it, starts a fresh run rather than a fork unless the task needs that context, and runs on a model that fits its kind of work.',
       sources: ['standard-background-runs.md'],
       judgment: {
         scope: 'Background-run prompts, change documents and run reports the delegating owner selects for review.',
         prompt:
-          'Does each prompt cite a real owner decision by what it decided and its date, name every remote call it relies on, use the lowest sufficient authority tier, and give a detached agent with no hidden context enough to finish, verify and report? Was the complete current concrete brief written and checked for unresolved templates before the agent started?',
+          'Does each prompt cite a real owner decision by what it decided and its date, name every remote call it relies on, use the lowest sufficient authority tier, and give a detached agent with no hidden context enough to finish, verify and report? Was the complete current concrete brief written and checked for unresolved templates before the agent started? Is the brief lean, pointing to files rather than pasting them, and was the run started fresh rather than forked unless it needed that context, on a cheaper model for mail, housekeeping or mechanical work and the strongest only for blind reviews, design and judgement that needs it?',
         outcomes: ['conforming', 'revise prompt', 'escalate to owner'],
         guidance:
           'Revise a prompt only within the authority its cited decision grants, the push tier resting on the remit Kris gave on the change documents the task cites, for high-confidence or reversible work; escalate to the owner when the work needs the prune or release tier, cannot be undone by more work, or needs a decision that does not exist yet.'
