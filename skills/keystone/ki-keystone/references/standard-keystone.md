@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:08:03Z
 ki-status: in force
 ---
 
@@ -69,7 +69,7 @@ A skill joins Keystone only when it leads a guild, or when every guild rests on 
 
 ### 4.2 One lead for each guild
 
-Once any skill in a repository's `skills/` collection declares a guild, every skill there declares one. Every guild a skill declares or leads has exactly one lead, and every lead is a member of Keystone, so Keystone lists the leads and each guild opens from its lead. Rubric **KEYSTONE-1** and **KEYSTONE-2** check it, and the backpack's capability publication checks the same of the collection it publishes.
+Once any skill in a repository's `skills/` collection declares a guild, every skill there declares one. Every guild a skill declares or leads has exactly one lead, and every lead is a member of Keystone, so Keystone lists the leads and each guild opens from its lead. Rubric **KEYSTONE-1** and **KEYSTONE-2** check it, and the backpack's capability publication checks the same of the collection it publishes. A repository that keeps a skill collection, a backpack, declares `[skills.ki-keystone]` in its `.ki.toml`, so that `ki repo audit` runs KEYSTONE-1 to KEYSTONE-3 there.
 
 A lead discloses its guild as the guilds standard sets out: a line of purpose, and each member once with when to use it. Rubric **KEYSTONE-5** reviews it.
 

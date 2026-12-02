@@ -54,6 +54,8 @@ prefix = "ki"
 
 [skills.ki-skills]
 
+[skills.ki-keystone]
+
 [skills.ki-subagents]
 
 [skills.ki-subagents-claude]
