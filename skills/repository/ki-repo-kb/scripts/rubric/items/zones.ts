@@ -34,8 +34,9 @@ const ZONE_1 = mechanical(
 
 const ZONE_2: RubricItem<KbZoneContext> = {
   code: 'ZONE-2',
-  title: 'same-name zone indexes',
-  description: 'Each present zone has its same-name index note.',
+  title: 'folder pages',
+  description:
+    'Each present zone opens on its `_index.md` folder page; a same-name `<Folder>.md` folder note anywhere in the zones is the old form and warns. CONFORM creates a missing zone page, never beside its old same-name note.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -61,7 +62,7 @@ const ZONE_3: RubricItem<KbZoneContext> = {
 const ZONE_4 = mechanical(
   'ZONE-4',
   'working areas are not zones',
-  '+/ and -/ are reported as working areas only and are exempt from the zone-index rule.',
+  '+/ and -/ are reported as working areas only and keep their README pages rather than folder pages.',
   'WARN',
   (context) => context.workingAreas
 )
@@ -69,7 +70,7 @@ const ZONE_4 = mechanical(
 const ZONE_5 = mechanical(
   'ZONE-5',
   'produced outputs use the outbound working area',
-  'Notes with note_type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades.',
+  'Notes with ki-note-type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades.',
   'FAIL',
   (context) => context.outboundPlacement
 )

@@ -45,13 +45,13 @@ Required zones, indexes, working areas, output placement, and retained digest sc
 
 - **ZONE-1 [M] — required zone layout** — Calendar/, Pillars/, Resources/, Streams/, and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
-- **ZONE-2 [M] — same-name zone indexes** — Each present zone has its same-name index note. (standard-knowledge-base.md)
+- **ZONE-2 [M] — folder pages** — Each present zone opens on its `_index.md` folder page; a same-name `<Folder>.md` folder note anywhere in the zones is the old form and warns. CONFORM creates a missing zone page, never beside its old same-name note. (standard-knowledge-base.md)
   - _Remediation:_ automatic
 - **ZONE-3 [M] — root memory index** — The resolved Admin zone carries MEMORY.md. (standard-knowledge-base.md)
   - _Remediation:_ automatic
-- **ZONE-4 [M] — working areas are not zones** — +/ and -/ are reported as working areas only and are exempt from the zone-index rule. (standard-knowledge-base.md)
+- **ZONE-4 [M] — working areas are not zones** — +/ and -/ are reported as working areas only and keep their README pages rather than folder pages. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
-- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with note_type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades. (standard-knowledge-base.md)
+- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with ki-note-type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
 - **ZONE-6 [M] — session-digest scaffold is canonical** — A declared ki-repo-kb capability retains the exact -/_DIGESTS/README.md scaffold after digest records are removed. (standard-knowledge-base.md)
   - _Remediation:_ automatic
@@ -83,7 +83,7 @@ Validate-down `[skills.ki-repo-kb]` configuration and zone aliases.
 
 Optional Admin subdivisions and their governance baseline.
 
-- **ADMIN-1 [M] — optional Admin subdivisions** — When Governance/ or Operations/ is active, it has its same-name index; absent subdivisions warn only. (standard-knowledge-base.md)
+- **ADMIN-1 [M] — optional Admin subdivisions** — When Governance/ or Operations/ is active, it opens on its `_index.md` folder page, a same-name note being the old form; absent subdivisions warn only. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
 - **ADMIN-2 [M] — governance charter** — An active Admin/Governance/ directory carries Charter.md. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
@@ -108,18 +108,18 @@ Judgment review of the knowledge-base routing test.
 
 Frontmatter mechanics and note-authoring judgment.
 
-- **NOTE-1 [M + J] — declared required frontmatter** — When required_frontmatter is declared, each note with frontmatter carries those keys; otherwise key requirements remain a judgment call. (standard-frontmatter.md, standard-knowledge-base.md)
-  - _Remediation:_ diagnostic — Add the declared required frontmatter keys, then rerun the audit.
+- **NOTE-1 [M + J] — declared required frontmatter** — When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; otherwise field requirements remain a judgment call. (standard-frontmatter.md, standard-knowledge-base.md)
+  - _Remediation:_ diagnostic — Add the declared required frontmatter fields and declare them in their `ki-` kebab form, then rerun the audit; an old form is renamed by the one-time migration.
   - _Evidence scope:_ The base frontmatter convention and its host guidance.
   - _Review prompt:_ When no required_frontmatter list is declared, are the required keys appropriate to this base and its host guidance?
   - _Outcomes:_ conforming; convention revision; not applicable
   - _Conforming guidance:_ Set required keys through the base owner’s convention; do not infer them from a mechanical finding.
 - **NOTE-1a [M] — well-formed frontmatter fences** — Every opening frontmatter fence closes. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Close the affected frontmatter fence, then rerun the audit.
-- **NOTE-1b [M] — snake_case frontmatter keys** — Top-level frontmatter keys use snake_case. (standard-frontmatter.md)
-  - _Remediation:_ diagnostic — Rename affected top-level frontmatter keys to snake_case, then rerun the audit.
-- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter uses note_type and never the legacy generic type field or retired handoff classification; acquisition-adapter and protocol records remain with their owning skills. (standard-frontmatter.md)
-  - _Remediation:_ diagnostic — Use note_type for KB notes. Route retired handoff records through ki-trades rather than relabelling them; preserve adapter and protocol metadata.
+- **NOTE-1b [M] — `ki-` kebab frontmatter fields** — Every top-level frontmatter field is `ki-` then kebab case, or a field an outside tool defines from the one tracked list; an unprefixed or prefix-then-snake field is an old form and warns. Nested keys keep their names. (standard-frontmatter.md)
+  - _Remediation:_ diagnostic — Leave the old-form fields to the one-time migration, which renames them to their `ki-` kebab form; write new fields in that form.
+- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; acquisition-adapter and protocol records remain with their owning skills. (standard-frontmatter.md)
+  - _Remediation:_ diagnostic — Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Route retired handoff records through ki-trades rather than relabelling them; preserve adapter and protocol metadata.
 - **NOTE-2 [J] — note naming convention** — Calendar notes are dated and other note names follow the base convention. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes and the base naming convention.
   - _Review prompt:_ Do note names follow the base-specific naming convention?
@@ -130,7 +130,7 @@ Frontmatter mechanics and note-authoring judgment.
   - _Review prompt:_ Are facts sourced and analysis labelled according to the base convention?
   - _Outcomes:_ conforming; note revision; convention revision
   - _Conforming guidance:_ Add evidence or labels according to the base convention; do not manufacture sources.
-- **NOTE-4 [M + J] — substantive source mirrors** — Declared source mirrors name one aliased store file, an allowed mirror_type, checksum syntax and, unless indexed, some body content; fidelity remains judgment. (standard-knowledge-base.md, standard-source-mirrors.md)
+- **NOTE-4 [M + J] — substantive source mirrors** — Declared source mirrors name one aliased store file in ki-mirrors, an allowed ki-mirror-type, ki-mirror-sha256 checksum syntax and, unless indexed, some body content; an old-form mirror field warns and is not read; fidelity remains judgment. (standard-knowledge-base.md, standard-source-mirrors.md)
   - _Remediation:_ diagnostic — Have the base owner reconcile mirror provenance and durable extracts; never open a source store during this audit.
   - _Evidence scope:_ Sampled declared source mirrors and the base-owned enrichment record.
   - _Review prompt:_ Does each extract carry the durable facts a reader would otherwise open the binary for, without private detail of no enduring use? Are fidelity and checksum freshness verified only under base authority?
@@ -216,7 +216,7 @@ The always-loaded canonical-change gate anchor, routing changes through ki-work.
 
 Activity note structure, frontmatter, realization-specific declarations, and safe index maintenance.
 
-- **ACT-S-1 [M + J] — activity index** — `Activities.md` exists when one or more activity notes exist and links every note with Markdown or Obsidian wikilinks. (standard-activities.md)
+- **ACT-S-1 [M + J] — activity index** — The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown or Obsidian wikilinks; a same-name `Activities.md` is its old form and warns. (standard-activities.md)
   - _Remediation:_ automatic
   - _Evidence scope:_ The Activities index, its note entries, ordering, and reader-facing descriptions.
   - _Review prompt:_ Is the index current, well ordered, and informative rather than merely mechanically complete?
@@ -226,25 +226,25 @@ Activity note structure, frontmatter, realization-specific declarations, and saf
   - _Remediation:_ diagnostic — Correct activities_dir so it resolves safely beneath the selected base, or repair the unsafe collection entry without following links.
 - **ACT-S-3 [M] — current Activity configuration** — activities_dir and backpack sit in [skills.ki-repo-kb]; harness is read as backpack's old name and warned. CONFIG-1 owns the table's other keys. (standard-activities.md)
   - _Remediation:_ diagnostic — Rename harness to backpack, or remove harness where backpack is already declared.
-- **ACT-F-1 [M] — activity status** — Frontmatter-bearing activity notes declare `status` as `active`, `paused`, or `retired`. (standard-activities.md)
+- **ACT-F-1 [M] — activity status** — Frontmatter-bearing activity notes declare `ki-status` as `active`, `paused`, or `retired`. (standard-activities.md)
   - _Remediation:_ diagnostic — Add a valid activity status that reflects the activity’s actual lifecycle state.
-- **ACT-F-2 [M] — activity realization** — Frontmatter-bearing activity notes declare a `realization`. (standard-activities.md)
+- **ACT-F-2 [M] — activity realization** — Frontmatter-bearing activity notes declare a `ki-realization`. (standard-activities.md)
   - _Remediation:_ diagnostic — Declare the activity realization that accurately describes how the activity is invoked or operated.
 - **ACT-F-3 [M] — recognized realization** — Unknown realization values are surfaced for environment documentation without blocking extension. (standard-activities.md)
   - _Remediation:_ diagnostic — Document an unknown realization in the agentic environment or select a known realization only when it accurately describes the activity.
-- **ACT-F-4 [M] — activity author** — Frontmatter-bearing activity notes declare who authored or adopted the activity. (standard-activities.md)
+- **ACT-F-4 [M] — activity author** — Frontmatter-bearing activity notes declare in `ki-author` who authored or adopted the activity. (standard-activities.md)
   - _Remediation:_ diagnostic — Declare the person or agent that authored or adopted the activity according to its actual provenance.
-- **ACT-F-5 [M] — activity home and theme** — An active Activity's home is the territory's regular work, or the Project named in `project` when it is that Project's own recurring check. A `theme`, at the top level or in its housekeeping profile, is an optional label and the two agree; the former `initiative` warns until 2026-11-07 and fails from that day. (standard-activities.md#43-home)
-  - _Remediation:_ diagnostic — Rename `initiative` to the optional `theme`, agreed with the Activity owner; name `project` only for a Project's own recurring check.
-- **ACT-R-1 [M] — slash-command skill field** — A `slash-command` activity declares its `skill` field. (standard-activities.md)
+- **ACT-F-5 [M] — activity home and theme** — An active Activity's home is the territory's regular work, or the Project named in `ki-project` when it is that Project's own recurring check. A theme, `ki-theme` at the top level or `theme` in its housekeeping profile, is an optional label and the two agree; the former `ki-initiative`, or `initiative` in the profile, warns until 2026-11-07 and fails from that day. A home or theme field in its old form warns and is not read. (standard-activities.md#43-home)
+  - _Remediation:_ diagnostic — Rename the former initiative to the optional theme, agreed with the Activity owner; name `ki-project` only for a Project's own recurring check.
+- **ACT-R-1 [M] — slash-command skill field** — A `slash-command` activity declares its `ki-skill` field. (standard-activities.md)
   - _Remediation:_ diagnostic — Declare the owning SKILL.md for the slash-command activity after confirming the command’s intended capability.
 - **ACT-R-2 [M] — slash-command skill resolution** — A declared slash-command skill resolves when a backpack path is supplied. (standard-activities.md)
   - _Remediation:_ diagnostic — Correct the declared skill or configure the intended backpack path; do not infer a substitute capability automatically.
-- **ACT-R-3 [M] — scheduled-task name** — A `scheduled-task` activity declares its `schedule_name`. (standard-activities.md)
+- **ACT-R-3 [M] — scheduled-task name** — A `scheduled-task` activity declares its `ki-schedule-name`. (standard-activities.md)
   - _Remediation:_ diagnostic — Declare the external scheduler’s actual task name for the scheduled activity.
 - **ACT-R-4 [M] — scheduled-task registration** — Scheduled-task registrations are surfaced for verification in their external environment. (standard-activities.md)
   - _Remediation:_ diagnostic — Verify the named task in its external scheduler and update the activity note or scheduler registration through the owning environment.
-- **ACT-R-5 [M] — recurring-work lifecycle owner** — An Activity with a housekeeping mapping requires declared ki-work-recurring; that capability validates its schedule, identity, and run evidence in the same note. (standard-activities.md#45-recurring-work-profile)
+- **ACT-R-5 [M] — recurring-work lifecycle owner** — An Activity with a ki-housekeeping mapping requires declared ki-work-recurring; that capability validates its schedule, identity, and run evidence in the same note. A housekeeping mapping in its old form warns and is not read. (standard-activities.md#45-recurring-work-profile)
   - _Remediation:_ diagnostic — Declare and activate ki-work-recurring for recurring-work Activities, then audit its profile. Do not create a duplicate template or start a run.
 - **ACT-J-1 [J] — activity note clarity** — Each activity note body explains what the activity does, when it runs, and why it was adopted. (standard-activities.md)
   - _Evidence scope:_ Every activity note body and its stated purpose, trigger, and adoption rationale.
@@ -280,7 +280,7 @@ Artifact pairing, index, freshness, and judgment prompts.
 
 - **LA-S-0 [M] — safe artifact configuration** — The artifact table parses and any configured directory remains beneath the base without symlink traversal. (standard-live-artifacts.md)
   - _Remediation:_ diagnostic — Correct the artifact configuration before auditing or proposing changes.
-- **LA-S-1 [M] — artifact index** — The index note exists when artifact sources are present and may safely gain omitted source names. (standard-live-artifacts.md)
+- **LA-S-1 [M] — artifact index** — The collection opens on its `_index.md` folder page when artifact sources are present, which may safely gain omitted source names; a same-name `Live Artifacts.md` is its old form and warns. (standard-live-artifacts.md)
   - _Remediation:_ automatic
 - **LA-S-2 [M] — published sources** — Every Markdown artifact has a same-stem HTML render. (standard-live-artifacts.md)
   - _Remediation:_ diagnostic — Render or correct the artifact source through the responsible owner.
@@ -315,11 +315,11 @@ Artifact pairing, index, freshness, and judgment prompts.
 
 Required metadata on Markdown artifact sources.
 
-- **LA-F-1 [M] — artifact status** — Each artifact source declares status: active or status: archived. (standard-live-artifacts.md)
+- **LA-F-1 [M] — artifact status** — Each artifact source declares ki-status: active or ki-status: archived; an old-form field warns and is not read. (standard-live-artifacts.md)
   - _Remediation:_ diagnostic — Correct the artifact status from authoritative live-artifact evidence.
-- **LA-F-2 [M] — render declaration** — Each frontmatter block includes html in its renders declaration. (standard-live-artifacts.md)
+- **LA-F-2 [M] — render declaration** — Each frontmatter block includes html in its ki-renders declaration; CONFORM adds a missing one, never beside an old-form renders field. (standard-live-artifacts.md)
   - _Remediation:_ automatic
-- **LA-F-3 [M] — artifact owner** — Each artifact source declares the author who owns and maintains it. (standard-live-artifacts.md)
+- **LA-F-3 [M] — artifact owner** — Each artifact source declares in ki-author the author who owns and maintains it. (standard-live-artifacts.md)
   - _Remediation:_ diagnostic — Correct the artifact owner through the responsible author.
 
 ## PRINCIPAL — principal governance
@@ -328,7 +328,7 @@ Required metadata on Markdown artifact sources.
 
 A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and authored territorial relationships.
 
-- **PRINCIPAL-1 [M] — principal governance surface exists** — A principal base carries the required governance, memory, and Enactment Process entry points. (standard-principal.md)
+- **PRINCIPAL-1 [M] — principal governance surface exists** — A principal base carries the required governance, memory, and Enactment Process entry points; a required folder page standing as its old same-name note warns. (standard-principal.md)
   - _Remediation:_ diagnostic — Create or restore the missing principal governance entry point through the principal owner.
 - **PRINCIPAL-3 [J] — territorial declarations agree** — Charter and Known Lands agree on the territory, its one Capital, canonical repository identities, and governed membership; registry location, repository selection, company binding, or a passing audit does not appoint a principal or grant exchange rights. (standard-principal.md#43-territorial-declaration)
   - _Evidence scope:_ The Charter, internal Known Lands inventory, and their cited authority declarations.

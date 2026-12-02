@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:07:30Z
 ki-status: in force
 ---
 
@@ -54,8 +54,8 @@ Notes that mirror or derive from source-store files, in a base declaring the `so
 | Term | Definition |
 | --- | --- |
 | **Sources store** | Material kept as it came: originals, binaries, caches, exports and verbatim text such as `.eml.txt`, bound locally as `sources-<territory code>/<repository>/` or `sources-<purpose>/`. **Standard:** [repository standard](../../../keystone/ki-repo/references/standard-repository.md#421-kind-and-stores) |
-| **Mirror** | A note that stands in for exactly one source file, declared by `mirrors`, `mirror_type` and `mirror_sha256`. **Standard:** this one, [4.2](#42-mirrors-and-source-provenance) |
-| **Source provenance** | A note's record of the source it was produced from, by `source_path` and `source_sha256`. **Standard:** this one, [4.2](#42-mirrors-and-source-provenance) |
+| **Mirror** | A note that stands in for exactly one source file, declared by `ki-mirrors`, `ki-mirror-type` and `ki-mirror-sha256`. **Standard:** this one, [4.2](#42-mirrors-and-source-provenance) |
+| **Source provenance** | A note's record of the source it was produced from, by `ki-source-path` and `ki-source-sha256`. **Standard:** this one, [4.2](#42-mirrors-and-source-provenance) |
 | **`mirror_content`** | Derived response metadata labelling a note `null`, `extract`, `pointer` or `unknown`. **Standard:** this one, [4.5](#45-derived-search-label-schema) |
 
 [Back to contents](#contents)
@@ -76,24 +76,24 @@ A base can relate a note to a source-store file in two distinct ways. Each has i
 
 | Relationship | Meaning | Fields |
 | --- | --- | --- |
-| Mirror | The note stands in for exactly one source file: what the file is and the durable facts a reader would otherwise open it for. | `mirrors`, `mirror_type`, `mirror_sha256` |
-| Source provenance | The note was produced from a source, often as one of many notes derived from it, such as one day of a message export. | `source_path`, `source_sha256` |
+| Mirror | The note stands in for exactly one source file: what the file is and the durable facts a reader would otherwise open it for. | `ki-mirrors`, `ki-mirror-type`, `ki-mirror-sha256` |
+| Source provenance | The note was produced from a source, often as one of many notes derived from it, such as one day of a message export. | `ki-source-path`, `ki-source-sha256` |
 
-Only `mirrors`, `mirror_type` and `mirror_sha256` make a note a mirror. A mirror carries no `source_*` fields for the file it mirrors. A derived note carries no `mirror*` fields. An acquisition adapter's own upstream provenance, such as a meeting identifier, is a third relationship; preserve it in that adapter's fields rather than turning it into either of these.
+Only `ki-mirrors`, `ki-mirror-type` and `ki-mirror-sha256` make a note a mirror. A mirror carries no `ki-source-*` fields for the file it mirrors. A derived note carries no `ki-mirror*` fields. An acquisition adapter's own upstream provenance, such as a meeting identifier, is a third relationship; preserve it in that adapter's fields rather than turning it into either of these.
 
 [Back to contents](#contents)
 
 ### 4.3 Authored mirror contract
 
-A mirror keeps its zone's appropriate `note_type`. Its frontmatter carries:
+A mirror keeps its zone's appropriate `ki-note-type`. Its frontmatter carries:
 
-- `mirrors` — one file, written as the store alias followed by the store-relative POSIX path, such as `kit-legal-sources/Pillars/Matter/Correspondence/2026-01-05 Letter.pdf`. The alias is the first segment and ends in `-sources`. The path has no absolute root, empty segment, `.` or `..` segment, backslash, colon or control character, and it never names a directory or a list of files. A note with several files to cover is several mirrors, or one mirror with the others named in its body.
-- `mirror_type` — one of `verbatim` (faithful transcription), `annotated` (source content followed by author additions under a horizontal rule and a single `## Notes` heading), `summarised` (a digest of the key facts) or `indexed` (verified provenance and classification only; contents remain unanalysed).
-- `mirror_sha256` — exactly 64 hexadecimal characters identifying the file's content when the mirror was written. Quote numeric-looking hashes to preserve their string type.
+- `ki-mirrors` — one file, written as the store alias followed by the store-relative POSIX path, such as `kit-legal-sources/Pillars/Matter/Correspondence/2026-01-05 Letter.pdf`. The alias is the first segment and ends in `-sources`. The path has no absolute root, empty segment, `.` or `..` segment, backslash, colon or control character, and it never names a directory or a list of files. A note with several files to cover is several mirrors, or one mirror with the others named in its body.
+- `ki-mirror-type` — one of `verbatim` (faithful transcription), `annotated` (source content followed by author additions under a horizontal rule and a single `## Notes` heading), `summarised` (a digest of the key facts) or `indexed` (verified provenance and classification only; contents remain unanalysed).
+- `ki-mirror-sha256` — exactly 64 hexadecimal characters identifying the file's content when the mirror was written. Quote numeric-looking hashes to preserve their string type.
 
 None of these fields proves that a private source exists or is currently available.
 
-The body states what the file is and records the durable facts a reader would otherwise open it for. Link canonical knowledge rather than duplicating private detail with no enduring use. Do not copy or Git-track the binary. `mirror_type` is the author's claim about the body: a short source warrants a short summary, so no length is required. Except for `indexed` mirrors, the body must contain some text beyond frontmatter, headings, inline Markdown links, wikilinks, link definitions, bare HTTP URLs, inline code, label-only lines such as `Source:` and HTML comments; an empty body is a pointer under the wrong type. The `NOTE-4` judgment assesses actual usefulness and fidelity.
+The body states what the file is and records the durable facts a reader would otherwise open it for. Link canonical knowledge rather than duplicating private detail with no enduring use. Do not copy or Git-track the binary. `ki-mirror-type` is the author's claim about the body: a short source warrants a short summary, so no length is required. Except for `indexed` mirrors, the body must contain some text beyond frontmatter, headings, inline Markdown links, wikilinks, link definitions, bare HTTP URLs, inline code, label-only lines such as `Source:` and HTML comments; an empty body is a pointer under the wrong type. The `NOTE-4` judgment assesses actual usefulness and fidelity.
 
 A coverage or index note that lists many source files is an ordinary note, not a mirror, and carries no mirror fields.
 
@@ -101,22 +101,24 @@ A coverage or index note that lists many source files is an ordinary note, not a
 
 ### 4.4 Source provenance contract
 
-A derived note may carry `source_path`, in the same `<store-alias>-sources/<store-relative path>` form, and `source_sha256`, the 64-hexadecimal-character digest of the source it was derived from. Many notes may share one `source_path`. These fields record origin only; mirror labels and `NOTE-4` ignore them.
+A derived note may carry `ki-source-path`, in the same `<store-alias>-sources/<store-relative path>` form, and `ki-source-sha256`, the 64-hexadecimal-character digest of the source it was derived from. Many notes may share one `ki-source-path`. These fields record origin only; mirror labels and `NOTE-4` ignore them.
 
 [Back to contents](#contents)
 
 ### 4.5 Derived search label schema
 
-The pure [classifier](../scripts/internal/source-mirrors.ts) accepts parsed top-level YAML fields, body text after frontmatter and an explicit malformed-frontmatter flag. Callers reject duplicate YAML keys and unterminated, malformed or non-mapping frontmatter before classification; a last-wins parser alone is insufficient. Pass `malformed: true` for ambiguous declarations, even when one parsed value looks valid. Pass the raw YAML payload as `frontmatter` to the same pure classifier in every caller, including `NOTE-4`, so parsing differences cannot confer an extract label. The shared `ambiguousMirrorFrontmatter` check accepts plain, unquoted top-level snake_case keys and plain or quoted scalar mirror values; duplicate keys, quoted or escaped keys, merges, flow documents, indented mirror keys, aliases, anchors, tags, block scalars and scalar escape sequences are conservatively unknown. Ordinary nested metadata may remain; this is a mirror eligibility grammar, not a general YAML parser. The [synthetic fixtures](../scripts/internal/source-mirrors.test.ts) and [native audit fixtures](../scripts/rubric/items/index.test.ts) are the executable examples. Search consumers may vendor the canonical helper with a byte-drift check; there is no public package requirement.
+The pure [classifier](../scripts/internal/source-mirrors.ts) accepts parsed top-level YAML fields, body text after frontmatter and an explicit malformed-frontmatter flag. Callers reject duplicate YAML keys and unterminated, malformed or non-mapping frontmatter before classification; a last-wins parser alone is insufficient. Pass `malformed: true` for ambiguous declarations, even when one parsed value looks valid. Pass the raw YAML payload as `frontmatter` to the same pure classifier in every caller, including `NOTE-4`, so parsing differences cannot confer an extract label. The shared `ambiguousMirrorFrontmatter` check accepts plain, unquoted top-level keys in lowercase kebab or snake case and plain or quoted scalar mirror values; duplicate keys, quoted or escaped keys, merges, flow documents, indented mirror keys, aliases, anchors, tags, block scalars and scalar escape sequences are conservatively unknown. Ordinary nested metadata may remain; this is a mirror eligibility grammar, not a general YAML parser. The [synthetic fixtures](../scripts/internal/source-mirrors.test.ts) and [native audit fixtures](../scripts/rubric/items/index.test.ts) are the executable examples. Search consumers may vendor the canonical helper with a byte-drift check; there is no public package requirement.
+
+A mirror field in an old form, `mirrors`, `mirror_type` or `mirror_sha256`, is not read: the note is labelled `unknown`, with one issue for each such field naming its `ki-` form, and `NOTE-4` warns on it.
 
 `mirror_content` is derived response metadata, never required authored frontmatter:
 
 - **null** — no mirror field is present in a well-formed note; it is an ordinary or derived note.
-- **extract** — all three mirror fields pass the declaration checks, `mirror_type` is not `indexed`, and the body has content.
+- **extract** — all three mirror fields pass the declaration checks, `ki-mirror-type` is not `indexed`, and the body has content.
 - **pointer** — all three mirror fields pass, but the mirror is `indexed` or its body has no content.
 - **unknown** — YAML cannot be assessed, or a mirror field is present but the path, type or checksum declaration is missing, wrongly typed or invalid.
 
-Responses also carry `mirrors`, `mirror_type` and `mirror_sha256` as declared values or null. Invalid declarations remain `unknown`; consumers must not present them as a verified source location. The classifier exposes `word_count` and `issues` for diagnostics. The label cannot attest source existence, authorisation, checksum match or freshness, substantive accuracy, or complete coverage of unlabelled legacy mirrors. Owner review remains necessary. A valid-looking forged checksum passes syntax only.
+Responses also carry the declared `ki-mirrors`, `ki-mirror-type` and `ki-mirror-sha256` values, or null, in the response fields `mirrors`, `mirror_type` and `mirror_sha256`. Invalid declarations remain `unknown`; consumers must not present them as a verified source location. The classifier exposes `word_count` and `issues` for diagnostics. The label cannot attest source existence, authorisation, checksum match or freshness, substantive accuracy, or complete coverage of unlabelled legacy mirrors. Owner review remains necessary. A valid-looking forged checksum passes syntax only.
 
 Labels operate only over authorised Markdown, after zone and access checks and before snippets or engine expansion. No label reader opens, hashes, follows, crawls or resolves a source store. A selected-checkout audit must skip symlinked note files and directories. `NOTE-4` warns on declared mirrors with invalid declarations or, except for `indexed` mirrors, an empty body, and reports not applicable where the sources role is absent; it never fails merely for mirror quality.
 

@@ -1,12 +1,12 @@
 ---
-note_type: resources/note
-created: <YYYY-MM-DDTHH:MM:SSZ>
-updated: <YYYY-MM-DDTHH:MM:SSZ>
-reviewed:
+ki-note-type: resources/note
+ki-created: <YYYY-MM-DDTHH:MM:SSZ>
+ki-updated: <YYYY-MM-DDTHH:MM:SSZ>
+ki-reviewed:
 tags:
   - topic/<pillar>
-url:
-author:
+ki-url:
+ki-author:
 ---
 
 # <Source Title>

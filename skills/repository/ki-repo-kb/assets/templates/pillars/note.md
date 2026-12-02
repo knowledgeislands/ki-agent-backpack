@@ -1,11 +1,11 @@
 ---
-note_type: pillars/note
-created: <YYYY-MM-DDTHH:MM:SSZ>
-updated: <YYYY-MM-DDTHH:MM:SSZ>
-reviewed:
+ki-note-type: pillars/note
+ki-created: <YYYY-MM-DDTHH:MM:SSZ>
+ki-updated: <YYYY-MM-DDTHH:MM:SSZ>
+ki-reviewed:
 tags:
   - topic/<pillar>
-author:
+ki-author:
 ---
 
 # <Note Title>

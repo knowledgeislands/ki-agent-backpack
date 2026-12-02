@@ -20,11 +20,11 @@ Retain `-/_DIGESTS/README.md` while `ki-repo-kb` is declared. It is the capabili
 ## Session digest
 
 1. Write the digest to `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case).
-2. Carry `note_type: session-digest` and `retain_until: YYYY-MM-DD` (default 30 days out).
+2. Carry `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days out).
 3. Structure: Context, Decisions, Facts Learned, Related Work, Keywords.
 
 ## Cross-repository handoff
 
 A cross-repository handoff uses `ki-trades`, which owns its preparation, peer-qualified `-/_TRADES/<owner>/<repo>/TRD-<eight-hex>.md` path, metadata, receipt, and retention. Route the request to that skill; DIGEST does not create a separate handoff note or confer authority to write into the receiving repository. The local session digest remains independently useful until its content has been extracted or routed.
 
-The former direct timestamped `-/_TRADES/*.md` format and `note_type: handoff` are retired. Review any retained legacy note for migration through `ki-trades`; do not relabel it as a digest or delete useful content merely to pass an audit.
+The former direct timestamped `-/_TRADES/*.md` format and `ki-note-type: handoff` are retired. Review any retained legacy note for migration through `ki-trades`; do not relabel it as a digest or delete useful content merely to pass an audit.

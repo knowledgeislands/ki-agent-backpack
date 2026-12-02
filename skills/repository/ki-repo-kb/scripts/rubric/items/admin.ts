@@ -26,7 +26,7 @@ const mechanical = (
 const ADMIN_1 = mechanical(
   'ADMIN-1',
   'optional Admin subdivisions',
-  'When Governance/ or Operations/ is active, it has its same-name index; absent subdivisions warn only.',
+  'When Governance/ or Operations/ is active, it opens on its `_index.md` folder page, a same-name note being the old form; absent subdivisions warn only.',
   (context) => context.subdivisions
 )
 const ADMIN_2 = mechanical(

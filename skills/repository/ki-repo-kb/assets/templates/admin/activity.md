@@ -1,7 +1,8 @@
 ---
-status: active
-realization: conversational
-author:
+ki-note-type: admin/operations/activity
+ki-status: active
+ki-realization: conversational
+ki-author:
 ---
 
 # <Activity Name>

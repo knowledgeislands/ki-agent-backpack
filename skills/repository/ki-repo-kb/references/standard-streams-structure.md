@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:08:01Z
 ki-status: in force
 ---
 
@@ -95,7 +95,7 @@ The container does not prescribe a topical-folder or `groups` vocabulary. Where 
 
 ### 4.3 Recurring Activities
 
-Recurring obligations are canonical Activity notes in the collection the [Activity standard](standard-activities.md) configures (default `Admin/Operations/Activities/`). Each active Activity names its home, the territory's regular work or a Project, and may carry a `theme`. An Activity with the `housekeeping` profile uses `ki-work-recurring` for scheduling, due-run reservation and successful-run evidence. It is the single authoritative definition, not a duplicate of a Streams template. Its due runs are ordinary linked roadmap records under `Streams/Roadmap/`.
+Recurring obligations are canonical Activity notes in the collection the [Activity standard](standard-activities.md) configures (default `Admin/Operations/Activities/`). Each active Activity names its home, the territory's regular work or a Project, and may carry a `ki-theme`. An Activity with the `ki-housekeeping` profile uses `ki-work-recurring` for scheduling, due-run reservation and successful-run evidence. It is the single authoritative definition, not a duplicate of a Streams template. Its due runs are ordinary linked roadmap records under `Streams/Roadmap/`.
 
 A due run is a linked ordinary roadmap record in `Streams/Roadmap/`. Its horizon and lifecycle remain record metadata; it is not moved into a Streams state folder.
 

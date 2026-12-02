@@ -4,7 +4,7 @@ ki-document-type: skill@2026-11-17T00:55:00Z
 ki-kind: governance
 ki-applicability: detected
 ki-guild: repository
-ki-shared-dependencies: [ki-skills:rubric]
+ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields]
 ki-depends-on: []
 ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
 ki-owns: ['-/_DIGESTS/README.md', '+/_ACQUIRED/README.md']
@@ -42,7 +42,7 @@ The principal standard applies whenever the base is its territory's Capital, whi
 
 ## The Knowledge Islands structure
 
-Five zones — `Calendar/`, `Pillars/`, `Resources/`, `Streams/`, `Admin/` — each carry an index note of the same name. `+/` (inbound) and `-/` (outbound) are working areas, not zones, and carry no such index.
+Five zones — `Calendar/`, `Pillars/`, `Resources/`, `Streams/`, `Admin/` — each open on an `_index.md` folder page, as does every folder beneath them. `+/` (inbound) and `-/` (outbound) are working areas, not zones, and keep their `README.md` pages.
 
 | Folder       | Holds                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:06:14Z
 ki-status: in force
 ---
 
@@ -17,7 +17,7 @@ ki-status: in force
   - [4.1 The Knowledge Islands model](#41-the-knowledge-islands-model)
   - [4.2 Identity, provenance, and adoption](#42-identity-provenance-and-adoption)
   - [4.3 Linking within a base](#43-linking-within-a-base)
-  - [4.4 Index note shape](#44-index-note-shape)
+  - [4.4 Folder pages](#44-folder-pages)
   - [4.5 Source mirrors](#45-source-mirrors)
   - [4.6 Onboarding a base to this skill](#46-onboarding-a-base-to-this-skill)
   - [4.7 Zone aliases and the `[skills.ki-repo-kb]` config table](#47-zone-aliases-and-the-skillski-repo-kb-config-table)
@@ -42,7 +42,7 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 
 - The five zones, the two working areas, Pillars and settling.
 - Identity, provenance and adoption of knowledge items.
-- Linking, index notes and source mirrors within a base.
+- Linking, folder pages and source mirrors within a base.
 - Onboarding, zone aliases and the `[skills.ki-repo-kb]` config table.
 - Session digests, the commit gate and per-base configuration.
 - The `Admin/` subdivisions, the governance baseline and note templates.
@@ -90,7 +90,7 @@ The standard applies when a base either declares `[skills.ki-repo-kb]` / `[skill
 
 The base's governed declaration identifies its owning island and territory. Knowledge items may inherit that identity rather than repeat it in every note. Territorial authority belongs in the Charter and, for a principal base, its governed Known Lands inventory. A local registry resolves physical locations without assigning jurisdiction; company bindings and repository selection remain distinct from territorial authority.
 
-Record item-specific provenance and exceptions explicitly: identify the source and relevant revision, whether material is original, an external reference, or an adopted adaptation, and any audience or ownership boundary that differs from the inherited declaration. Kind, subject, lifecycle, audience, and provenance have different jobs. Preserve the existing frontmatter vocabulary: `note_type` classifies kind, tags describe subject, and lifecycle belongs to the owning note type. This contract introduces no new required metadata keys; a reader must be able to recover the meaning from the governed notes and source references.
+Record item-specific provenance and exceptions explicitly: identify the source and relevant revision, whether material is original, an external reference, or an adopted adaptation, and any audience or ownership boundary that differs from the inherited declaration. Kind, subject, lifecycle, audience, and provenance have different jobs. Preserve the existing frontmatter vocabulary: `ki-note-type` classifies kind, tags describe subject, and lifecycle belongs to the owning note type. This contract introduces no new required metadata keys; a reader must be able to recover the meaning from the governed notes and source references.
 
 The receiver chooses whether external knowledge becomes canonical local knowledge and when to adopt later revisions. A source reference remains external reference material; an adopted adaptation records its source and revision while following the destination's canonical-change process. Public consumption or adoption may be recorded privately by its receiver without a reciprocal consumer list in the publishing territory. Contributions back to the publisher follow its own intake and acceptance rules. Territorial membership or repository visibility alone does not permit access to, or redistribution of, linked restricted source material.
 
@@ -98,23 +98,23 @@ The receiver chooses whether external knowledge becomes canonical local knowledg
 
 ### 4.3 Linking within a base
 
-GFM is preferred for notes and zone indexes under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
+GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
 
-`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The five index-carrying zones are Calendar, Pillars, Resources, Streams and Admin; the working areas have no same-name zone index.
+`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The five zones Calendar, Pillars, Resources, Streams and Admin each open on their `_index.md` folder page; the working areas keep their `README.md` pages.
 
 [Back to contents](#contents)
 
-### 4.4 Index note shape
+### 4.4 Folder pages
 
-Wherever a base gives a folder a same-name index note, that note contextualises and points rather than duplicating content. Its `note_type` follows the index taxonomy. The body opens with a prose `## Overview` of the folder's purpose and how its contents fit together, then gives each direct child its own H2 section of two to four substantive sentences: what it covers, why it exists and what a reader will find. A `## Contents` list is a last resort for children that cannot be contextualised in prose; a bare list of child names with one-line descriptions is a navigation menu that adds nothing to the folder tree.
+Every folder's own page is `_index.md`: each zone, each Pillar and its subfolders, and Admin's subdivisions. A folder page contextualises and points rather than duplicating content. Its `ki-note-type` follows the index taxonomy. The body opens with a prose `## Overview` of the folder's purpose and how its contents fit together, then gives each direct child its own H2 section of two to four substantive sentences: what it covers, why it exists and what a reader will find. A `## Contents` list is a last resort for children that cannot be contextualised in prose; a bare list of child names with one-line descriptions is a navigation menu that adds nothing to the folder tree.
 
-The `+/` and `-/` working areas and their subfolders carry no same-name index. Staging is a state, not a place: material brought into a repository lands in the `+` working area and is staged there until it is accepted or routed. `+/` is an inbox, not an asset store: an image or diagram belongs in the folder of the note it supports.
+A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder page: ZONE-2 warns on it, naming the `_index.md` that replaces it, and CONFORM creates no `_index.md` beside it. The repository root keeps its `README.md`, and the `+/` and `-/` working areas and everything in them keep theirs, such as `-/_DIGESTS/README.md`; they take no `_index.md`. Staging is a state, not a place: material brought into a repository lands in the `+` working area and is staged there until it is accepted or routed. `+/` is an inbox, not an asset store: an image or diagram belongs in the folder of the note it supports.
 
 [Back to contents](#contents)
 
 ### 4.5 Source mirrors
 
-A base declaring `sources` in `[skills.ki-repo].store_roles` follows the [source mirror content and derived label contract](standard-source-mirrors.md). It owns substantive extracts, one-file `mirrors` declarations with `mirror_type` and `mirror_sha256`, and its enrichment work. Notes derived from a source rather than mirroring it record `source_path` and `source_sha256` instead, and are not mirrors. Search labels describe only checks over authorised Markdown; neither a label nor a backpack audit establishes source existence, fidelity or freshness. Both relationships are distinct from an acquisition adapter’s upstream provenance.
+A base declaring `sources` in `[skills.ki-repo].store_roles` follows the [source mirror content and derived label contract](standard-source-mirrors.md). It owns substantive extracts, one-file `ki-mirrors` declarations with `ki-mirror-type` and `ki-mirror-sha256`, and its enrichment work. Notes derived from a source rather than mirroring it record `ki-source-path` and `ki-source-sha256` instead, and are not mirrors. Search labels describe only checks over authorised Markdown; neither a label nor a backpack audit establishes source existence, fidelity or freshness. Both relationships are distinct from an acquisition adapter’s upstream provenance.
 
 [Back to contents](#contents)
 
@@ -161,7 +161,7 @@ Rules, following the `.ki.toml` contract:
 
 Declaring `[skills.ki-repo-kb]` requires the exact retained `-/_DIGESTS/README.md` scaffold. It remains as the visible capability boundary after the last digest is deleted; digest records themselves remain temporary outputs.
 
-Destination `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case), beside the retained `README.md` scaffold. Frontmatter is `note_type: session-digest` and `retain_until: YYYY-MM-DD` (default 30 days from the write date). Body sections are:
+Destination `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case), beside the retained `README.md` scaffold. Frontmatter is `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days from the write date). Body sections are:
 
 - **Context** - what the session was about.
 - **Decisions** - choices made and their rationale.
@@ -190,7 +190,7 @@ Relationships to sibling skills use explicit boundaries, never extension. The Ac
 
 ### 4.11 Admin subdivisions and the governance baseline
 
-`Admin/` carries two canonical subdivisions, each with a same-name index note: `Admin/Governance/` (`Governance.md`) for decisions, charters, conformance records and structural agreements, and `Admin/Operations/` (`Operations.md`) for day-to-day operational artefacts such as Activities, runbooks and logs. The root `Admin/MEMORY.md` stays the memory-cascade anchor. A missing subdivision, or one without its index note, is a WARN, since a base may not yet need it.
+`Admin/` carries two canonical subdivisions, each opening on its `_index.md` folder page: `Admin/Governance/` (`Admin/Governance/_index.md`) for decisions, charters, conformance records and structural agreements, and `Admin/Operations/` (`Admin/Operations/_index.md`) for day-to-day operational artefacts such as Activities, runbooks and logs. The root `Admin/MEMORY.md` stays the memory-cascade anchor. A missing subdivision, or one without its folder page, is a WARN, since a base may not yet need it; a same-name `Governance.md` or `Operations.md` is the old form of the folder page and warns likewise.
 
 When `Admin/Governance/` is present, it holds `Charter.md`, the scope, purpose and owner of the base, and `Conformance.md`, the active skill set with adoption dates. EDUCATE and CONFORM create them as stubs; a missing one is a WARN. Decision Records stay with `ki-decision-records`.
 

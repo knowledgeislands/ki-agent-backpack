@@ -163,7 +163,7 @@ test('audit is read-only and returns one stable focused context', () => {
   }
 
   expect(session.proposal()).toEqual({ writes: [] })
-  expect(existsSync(join(repository, 'Admin', 'Admin.md'))).toBe(false)
+  expect(existsSync(join(repository, 'Admin', '_index.md'))).toBe(false)
   expect(existsSync(join(repository, 'Admin', 'MEMORY.md'))).toBe(false)
 })
 
@@ -172,7 +172,7 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
   const note = join(repository, 'Resources', 'Mirror.md')
   writeFileSync(
     note,
-    '---\nnote_type: resource\nmirrors: kit-example-sources/Records/Example.pdf\nmirror_type: summarised\n---\n\n# Mirror\n\nSee source.\n'
+    '---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\n---\n\n# Mirror\n\nSee source.\n'
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('NOT_APPLICABLE')
   writeFileSync(
@@ -183,12 +183,12 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
     subject: 'Resources/Mirror.md',
-    message: expect.stringContaining('mirror_sha256')
+    message: expect.stringContaining('ki-mirror-sha256')
   })
   expect(readFileSync(note, 'utf8')).toBe(before)
   writeFileSync(
     note,
-    `---\nnote_type: resource\nmirrors: kit-example-sources/Records/Example.pdf\nmirror_type: summarised\nmirror_sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\n**Source:** \`kit-example-sources/Records/Example.pdf\`\n`
+    `---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\n**Source:** \`kit-example-sources/Records/Example.pdf\`\n`
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
@@ -197,18 +197,31 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
   })
   writeFileSync(
     note,
-    `---\nnote_type: resource\nmirrors: kit-example-sources/Records/Example.pdf\nmirror_type: summarised\nmirror_sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\nReceipt for one laptop.\n`
+    `---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\nReceipt for one laptop.\n`
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('PASS')
   writeFileSync(
     note,
-    `---\nnote_type: resource\nmirrors: kit-example-sources/Records/Example.xlsx\nmirror_type: indexed\nmirror_sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\nTimesheet for April.\n`
+    `---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.xlsx\nki-mirror-type: indexed\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\nTimesheet for April.\n`
   )
   writeFileSync(
     join(repository, 'Resources', 'Derived.md'),
-    `---\nnote_type: resource\nsource_path: kit-example-sources/Records/Export.txt\nsource_sha256: ${'b'.repeat(64)}\n---\n\n# Derived\n\nOne day.\n`
+    `---\nki-note-type: resource\nki-source-path: kit-example-sources/Records/Export.txt\nki-source-sha256: ${'b'.repeat(64)}\n---\n\n# Derived\n\nOne day.\n`
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('PASS')
+  writeFileSync(
+    join(repository, 'Resources', 'Old.md'),
+    `---\nki-note-type: resource\nmirrors: kit-example-sources/Records/Old.pdf\nmirror_type: summarised\nmirror_sha256: ${'c'.repeat(64)}\n---\n\n# Old\n\nA durable fact.\n`
+  )
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-4')).toEqual([
+    {
+      level: 'WARN',
+      code: 'NOTE-4',
+      message:
+        'Source mirror: `mirrors` is the old form of `ki-mirrors`; the one-time migration renames it; `mirror_type` is the old form of `ki-mirror-type`; the one-time migration renames it; `mirror_sha256` is the old form of `ki-mirror-sha256`; the one-time migration renames it.',
+      subject: 'Resources/Old.md'
+    }
+  ])
 })
 
 test('wikilink resolution honours local precedence and rejects ambiguous targets', () => {
@@ -256,7 +269,7 @@ test('source mirror auditing skips external symlinked Markdown without following
   )
   const outside = mkdtempSync(join(tmpdir(), 'ki-mirror-outside-'))
   temporaryDirectories.push(outside)
-  writeFileSync(join(outside, 'Private.md'), '---\nmirrors: ../secret.pdf\n---\n')
+  writeFileSync(join(outside, 'Private.md'), '---\nki-mirrors: ../secret.pdf\n---\n')
   symlinkSync(join(outside, 'Private.md'), join(repository, 'Resources', 'Linked.md'))
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('PASS')
 })
@@ -264,7 +277,7 @@ test('source mirror auditing skips external symlinked Markdown without following
 test('unassessable provenance warns and sources-role binding survives an absent KB table', () => {
   const repository = createBase()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nstore_roles = ["notes", "sources"]\n')
-  writeFileSync(join(repository, 'Resources', 'Unknown.md'), '---\nmirrors: [\n---\n\n# Unknown\n')
+  writeFileSync(join(repository, 'Resources', 'Unknown.md'), '---\nki-mirrors: [\n---\n\n# Unknown\n')
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
@@ -283,7 +296,7 @@ test('duplicate provenance keys are unassessable rather than accepting the last 
   )
   writeFileSync(
     join(repository, 'Resources', 'Duplicate.md'),
-    `---\nnote_type: resource\nmirrors: ../Outside.pdf\nmirrors: kit-example-sources/Records/Example.pdf\nmirror_type: summarised\nmirror_sha256: ${'a'.repeat(64)}\n---\n\n${'A durable fact about the synthetic source record. '.repeat(8)}`
+    `---\nki-note-type: resource\nki-mirrors: ../Outside.pdf\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n${'A durable fact about the synthetic source record. '.repeat(8)}`
   )
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-1a')?.level).toBe('FAIL')
@@ -305,18 +318,18 @@ test('index and MEMORY actions aggregate safe creates behind one session proposa
     zone?.items.find((item) => item.code === code)?.mechanical?.conform?.run(zoneContext)
 
   expect(session.proposal().writes).toEqual([
-    { path: 'Admin/Admin.md', content: '# Admin\n', create: true },
+    { path: 'Admin/_index.md', content: '# Admin\n', create: true },
     {
       path: 'Admin/MEMORY.md',
       content: '# MEMORY\n\n## Active Pillars\n\n<!-- list active Pillars here -->\n',
       create: true
     },
-    { path: 'Calendar/Calendar.md', content: '# Calendar\n', create: true },
-    { path: 'Pillars/Pillars.md', content: '# Pillars\n', create: true },
-    { path: 'Resources/Resources.md', content: '# Resources\n', create: true },
-    { path: 'Streams/Streams.md', content: '# Streams\n', create: true }
+    { path: 'Calendar/_index.md', content: '# Calendar\n', create: true },
+    { path: 'Pillars/_index.md', content: '# Pillars\n', create: true },
+    { path: 'Resources/_index.md', content: '# Resources\n', create: true },
+    { path: 'Streams/_index.md', content: '# Streams\n', create: true }
   ])
-  expect(existsSync(join(repository, 'Admin', 'Admin.md'))).toBe(false)
+  expect(existsSync(join(repository, 'Admin', '_index.md'))).toBe(false)
   expect(existsSync(join(repository, 'Admin', 'MEMORY.md'))).toBe(false)
 })
 
@@ -324,13 +337,13 @@ test('a symlinked output is never proposed or followed', () => {
   const repository = createBase()
   const outside = join(repository, 'outside.md')
   writeFileSync(outside, 'outside\n')
-  symlinkSync(outside, join(repository, 'Admin', 'Admin.md'))
+  symlinkSync(outside, join(repository, 'Admin', '_index.md'))
   const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
   const context = session.subjects[1]?.context() as KbRubricContext
   const zone = families.find((family) => family.code === 'ZONE')
   zone?.items.find((item) => item.code === 'ZONE-2')?.mechanical?.conform?.run(zone.selectContext(context))
 
-  expect(session.proposal().writes.some((write) => write.path === 'Admin/Admin.md')).toBe(false)
+  expect(session.proposal().writes.some((write) => write.path === 'Admin/_index.md')).toBe(false)
   expect(readFileSync(outside, 'utf8')).toBe('outside\n')
 })
 
@@ -368,7 +381,7 @@ test('a zone alias through an intermediate symlink produces no unsafe proposal',
   zone?.items.find((item) => item.code === 'ZONE-2')?.mechanical?.conform?.run(zone.selectContext(context))
 
   expect(session.proposal().writes.some((write) => write.path.startsWith('linked/'))).toBe(false)
-  expect(existsSync(join(outside, 'Resources', 'linked', 'Resources.md'))).toBe(false)
+  expect(existsSync(join(outside, 'Resources', '_index.md'))).toBe(false)
 })
 
 test('ZONE-1 accepts a readable zone symlink resolving to a directory', () => {
@@ -415,28 +428,174 @@ test('ZONE-1 rejects dangling and file-valued zone symlinks', () => {
   }
 })
 
-test('governed note frontmatter requires note_type and rejects the generic type field', () => {
+test('governed note frontmatter requires ki-note-type and warns on its old forms without reading them', () => {
   const repository = createBase()
   const note = join(repository, 'Pillars', 'Note.md')
-  writeFileSync(note, '---\nnote_type: pillars/note\n---\n\n# Note\n')
+  const noteType = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')
+  writeFileSync(note, '---\nki-note-type: pillars/note\n---\n\n# Note\n')
+  expect(noteType()).toEqual([{ level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }])
 
-  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
+  writeFileSync(note, '---\nki-updated: 2026-12-02T00:00:00Z\n---\n\n# Note\n')
+  expect(noteType()).toEqual([
+    { level: 'FAIL', code: 'NOTE-1c', message: 'Invalid note-type metadata: missing ki-note-type: Pillars/Note.md.' }
+  ])
+
+  for (const old of ['note_type: pillars/note', 'type: pillars/note', 'note_type: handoff']) {
+    writeFileSync(note, `---\n${old}\n---\n\n# Note\n`)
+    expect(noteType()).toEqual([
+      {
+        level: 'WARN',
+        code: 'NOTE-1c',
+        message: `The note type stands in an old form, which the one-time migration renames to ki-note-type: Pillars/Note.md (${old.split(':')[0]}).`
+      }
+    ])
+  }
+})
+
+test('NOTE-1b warns on old-form top-level fields only, passing ki- kebab, outside and nested keys', () => {
+  const repository = createBase()
+  const note = join(repository, 'Pillars', 'Note.md')
+  const keys = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1b')
+  writeFileSync(
+    note,
+    '---\nki-note-type: pillars/note\nki-reading-until: 2026-12-31\ntags: [topic/x]\naliases: [N]\ntitle: Note\nki-housekeeping:\n  last_run: null\n---\n\n# Note\n'
+  )
+  expect(keys()).toEqual([
     {
       level: 'PASS',
-      code: 'NOTE-1c',
-      message: 'Frontmatter uses note_type and does not use the legacy type field.'
+      code: 'NOTE-1b',
+      message: 'Top-level frontmatter fields are `ki-` kebab case or fields an outside tool defines.'
     }
   ])
-
-  writeFileSync(note, '---\ntype: pillars/note\n---\n\n# Note\n')
-
-  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
+  writeFileSync(
+    note,
+    '---\nki-note-type: pillars/note\nupdated: 2026-12-02\nki-created_at: 2026-12-01\n---\n\n# Note\n'
+  )
+  expect(keys()).toEqual([
     {
-      level: 'FAIL',
-      code: 'NOTE-1c',
-      message: 'Invalid note-type metadata: missing note_type: Pillars/Note.md; legacy type: Pillars/Note.md.'
+      level: 'WARN',
+      code: 'NOTE-1b',
+      message:
+        'Old-form frontmatter fields, which the one-time migration renames to `ki-` kebab case: Pillars/Note.md: updated; Pillars/Note.md: ki-created_at.'
     }
   ])
+})
+
+test('NOTE-1 checks declared fields as written and warns, never fails, on an old form', () => {
+  const repository = createBase()
+  const note = join(repository, 'Pillars', 'Note.md')
+  const required = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-status"]\n')
+  writeFileSync(note, '---\nki-note-type: pillars/note\nki-status: active\n---\n\n# Note\n')
+  expect(required()).toEqual([{ level: 'PASS', code: 'NOTE-1', message: 'Declared required frontmatter is present.' }])
+  writeFileSync(note, '---\nki-note-type: pillars/note\nstatus: active\n---\n\n# Note\n')
+  expect(required()).toEqual([
+    {
+      level: 'WARN',
+      code: 'NOTE-1',
+      message:
+        'Required frontmatter stands in an old form, which the one-time migration renames: Pillars/Note.md (status for ki-status).'
+    }
+  ])
+  writeFileSync(note, '---\nki-note-type: pillars/note\n---\n\n# Note\n')
+  expect(required()).toEqual([
+    { level: 'FAIL', code: 'NOTE-1', message: 'Required frontmatter is missing: Pillars/Note.md (ki-status).' }
+  ])
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["status"]\n')
+  writeFileSync(note, '---\nki-note-type: pillars/note\nstatus: active\n---\n\n# Note\n')
+  expect(required()).toEqual([
+    {
+      level: 'WARN',
+      code: 'NOTE-1',
+      message: 'required_frontmatter names old-form fields; declare their `ki-` kebab forms: status.',
+      subject: '.ki.toml'
+    }
+  ])
+})
+
+test('ZONE-2 reads each zone and folder page as _index.md and warns on a same-name folder note', () => {
+  const repository = createBase()
+  const pages = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-2')
+  for (const zone of ZONES) writeFileSync(join(repository, zone, '_index.md'), `# ${zone}\n`)
+  expect(pages().every((finding) => finding.level === 'PASS')).toBe(true)
+
+  rmSync(join(repository, 'Pillars', '_index.md'))
+  writeFileSync(join(repository, 'Pillars', 'Pillars.md'), '# Pillars\n')
+  mkdirSync(join(repository, 'Pillars', 'Law', 'Cases'), { recursive: true })
+  writeFileSync(join(repository, 'Pillars', 'Law', 'Law.md'), '# Law\n')
+  writeFileSync(join(repository, 'Pillars', 'Law', 'Cases', '_index.md'), '# Cases\n')
+  expect(pages().filter((finding) => finding.level === 'WARN')).toEqual([
+    {
+      level: 'WARN',
+      code: 'ZONE-2',
+      message:
+        'Pillars/Pillars.md is the old form of the folder page Pillars/_index.md; the one-time migration renames it.',
+      subject: 'Pillars/Pillars.md'
+    },
+    {
+      level: 'WARN',
+      code: 'ZONE-2',
+      message:
+        "Same-name folder notes are the old form of each folder's _index.md; the one-time migration renames them: Pillars/Law/Law.md."
+    }
+  ])
+
+  const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
+  const zone = families.find((family) => family.code === 'ZONE')
+  zone?.items
+    .find((item) => item.code === 'ZONE-2')
+    ?.mechanical?.conform?.run(zone.selectContext(session.subjects[1]?.context() as KbRubricContext))
+  expect(session.proposal().writes.some((write) => write.path.startsWith('Pillars/'))).toBe(false)
+})
+
+test('ZONE-2 leaves the folder pages other checks warn on to those checks, so one old file earns one warning', () => {
+  const repository = createBase()
+  for (const zone of ZONES) writeFileSync(join(repository, zone, '_index.md'), `# ${zone}\n`)
+  for (const folder of [
+    'Governance',
+    'Operations',
+    'Governance/Conventions',
+    'Operations/Activities',
+    'Operations/Live Artifacts'
+  ]) {
+    mkdirSync(join(repository, 'Admin', folder), { recursive: true })
+    writeFileSync(join(repository, 'Admin', folder, `${folder.split('/').at(-1)}.md`), '# Old page\n')
+  }
+  expect(
+    collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-2' && finding.level === 'WARN')
+  ).toEqual([])
+})
+
+test('ADMIN-1 reads each subdivision page as _index.md and warns on its same-name note', () => {
+  const repository = createBase()
+  mkdirSync(join(repository, 'Admin', 'Governance'))
+  mkdirSync(join(repository, 'Admin', 'Operations'))
+  writeFileSync(join(repository, 'Admin', 'Governance', '_index.md'), '# Governance\n')
+  writeFileSync(join(repository, 'Admin', 'Operations', 'Operations.md'), '# Operations\n')
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ADMIN-1')).toEqual([
+    {
+      level: 'PASS',
+      code: 'ADMIN-1',
+      message: 'The Admin subdivision folder page is present.',
+      subject: 'Admin/Governance/_index.md'
+    },
+    {
+      level: 'WARN',
+      code: 'ADMIN-1',
+      message:
+        'Admin/Operations/Operations.md is the old form of the folder page Admin/Operations/_index.md; the one-time migration renames it.',
+      subject: 'Admin/Operations/Operations.md'
+    }
+  ])
+})
+
+test('ZONE-5 reads ki-note-type and leaves an old-form session digest unread', () => {
+  const repository = createBase()
+  const placement = () => collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-5')?.level
+  writeFileSync(join(repository, 'Pillars', 'Digest.md'), '---\nnote_type: session-digest\n---\n\n# Digest\n')
+  expect(placement()).toBe('PASS')
+  writeFileSync(join(repository, 'Pillars', 'Digest.md'), '---\nki-note-type: session-digest\n---\n\n# Digest\n')
+  expect(placement()).toBe('FAIL')
 })
 
 test('adapter and protocol records delegate note-type metadata to their owning skills', () => {
@@ -457,14 +616,14 @@ test('adapter and protocol records delegate note-type metadata to their owning s
       : relativePath.includes('/_ACQUIRE/')
         ? 'type: granola-meeting\n'
         : ''
-    writeFileSync(path, `---\n${classification}status: active\n---\n\n# Delegated record\n`)
+    writeFileSync(path, `---\n${classification}ki-status: active\n---\n\n# Delegated record\n`)
   }
 
   expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
     {
       level: 'PASS',
       code: 'NOTE-1c',
-      message: 'Frontmatter uses note_type and does not use the legacy type field.'
+      message: 'KB-owned notes declare ki-note-type.'
     }
   ])
 })
@@ -479,13 +638,13 @@ test('package files left under the retired +/_WORK/ area are out of place, point
   for (const relativePath of records) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, '---\nstatus: active\n---\n\n# Earlier copy\n')
+    writeFileSync(path, '---\nki-status: active\n---\n\n# Earlier copy\n')
   }
 
   const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
   expect(finding?.level).toBe('FAIL')
   expect(finding?.message).toContain("earlier work-package copy, out of place (a package lives in the Cairn store's")
-  expect(finding?.message).not.toContain('missing note_type')
+  expect(finding?.message).not.toContain('missing ki-note-type')
   for (const relativePath of records) expect(finding?.message).toContain(relativePath)
 })
 
@@ -493,11 +652,11 @@ test('other files under the retired +/_WORK/ area keep the note-type metadata ch
   const repository = createBase()
   const path = join(repository, '+/_WORK/ki.ways-of-working/sweep.report.md')
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, '---\nstatus: active\n---\n\n# Report\n')
+  writeFileSync(path, '---\nki-status: active\n---\n\n# Report\n')
 
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')).toMatchObject({
     level: 'FAIL',
-    message: expect.stringContaining('missing note_type: +/_WORK/ki.ways-of-working/sweep.report.md')
+    message: expect.stringContaining('missing ki-note-type: +/_WORK/ki.ways-of-working/sweep.report.md')
   })
 })
 
@@ -505,36 +664,44 @@ test('former Streams housekeeping definitions no longer delegate note-type metad
   const repository = createBase()
   const directory = join(repository, 'Streams', 'Housekeeping')
   mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, 'Template.md'), '---\ntype: stream-housekeeping\n---\n\n# Template\n')
+  writeFileSync(join(directory, 'Template.md'), '---\nki-status: active\n---\n\n# Template\n')
 
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')).toMatchObject({
     level: 'FAIL',
-    message: expect.stringContaining('missing note_type: Streams/Housekeeping/Template.md')
+    message: expect.stringContaining('missing ki-note-type: Streams/Housekeeping/Template.md')
   })
 })
 
-test('direct KB digests and undelegated trade files require note_type', () => {
+test('direct KB digests and undelegated trade files require ki-note-type', () => {
   const repository = createBase()
   const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
   const handoff = join(repository, '-', '_TRADES', 'Handoff.md')
   mkdirSync(dirname(digest), { recursive: true })
   mkdirSync(dirname(handoff), { recursive: true })
   writeFileSync(digest, '---\ntype: session-digest\n---\n\n# Digest\n')
-  writeFileSync(handoff, '---\nstatus: ready\n---\n\n# Handoff\n')
+  writeFileSync(handoff, '---\nki-status: ready\n---\n\n# Handoff\n')
 
-  const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
-  expect(finding).toMatchObject({ level: 'FAIL', code: 'NOTE-1c' })
-  expect(finding?.message).toContain('missing note_type:')
-  expect(finding?.message).toContain('-/_DIGESTS/Digest.md')
-  expect(finding?.message).toContain('-/_TRADES/Handoff.md')
-  expect(finding?.message).toContain('legacy type: -/_DIGESTS/Digest.md')
+  const findings = collectKbAuditEvidence(repository).filter((candidate) => candidate.code === 'NOTE-1c')
+  expect(findings).toEqual([
+    {
+      level: 'WARN',
+      code: 'NOTE-1c',
+      message:
+        'The note type stands in an old form, which the one-time migration renames to ki-note-type: -/_DIGESTS/Digest.md (type).'
+    },
+    {
+      level: 'FAIL',
+      code: 'NOTE-1c',
+      message: 'Invalid note-type metadata: missing ki-note-type: -/_TRADES/Handoff.md.'
+    }
+  ])
 })
 
 test('retired handoff classification fails even in a valid trade path while local digests remain valid', () => {
   const repository = createBase()
   const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
   mkdirSync(dirname(digest), { recursive: true })
-  writeFileSync(digest, '---\nnote_type: session-digest\nretain_until: 2026-10-14\n---\n\n# Digest\n')
+  writeFileSync(digest, '---\nki-note-type: session-digest\nki-retain-until: 2026-10-14\n---\n\n# Digest\n')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')?.level).toBe('PASS')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-5')?.level).toBe('PASS')
   const records = [
@@ -547,18 +714,18 @@ test('retired handoff classification fails even in a valid trade path while loca
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(
       path,
-      '---\nnote_type: handoff\nintended_for: recipient\nretain_until: 2026-10-14\n---\n\n# Handoff\n'
+      '---\nki-note-type: handoff\nki-intended-for: recipient\nki-retain-until: 2026-10-14\n---\n\n# Handoff\n'
     )
   }
   const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
   expect(finding?.level).toBe('FAIL')
-  expect(finding?.message).toContain('retired handoff note_type (use ki-trades)')
+  expect(finding?.message).toContain('retired handoff ki-note-type (use ki-trades)')
   for (const relativePath of records) expect(finding?.message).toContain(relativePath)
 })
 
 test('acquisition and active checkpoint delegation preserve YAML and configured field validation', () => {
   const repository = createBase()
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["author"]\n')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-author"]\n')
   const active = join(repository, '+', '_CHECKPOINTS', 'Active.md')
   mkdirSync(dirname(active), { recursive: true })
   writeFileSync(active, '---\ntype: ki-checkpoint\ninvalidKey: value\n---\n\n# Active\n')
@@ -590,7 +757,7 @@ test('delegation does not cover obsolete batch paths or noncanonical checkpoint 
   for (const relativePath of records) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, '---\ntype: ki-checkpoint\n---\n\n# Record\n')
+    writeFileSync(path, '---\nki-status: active\n---\n\n# Record\n')
   }
   const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
   expect(finding?.level).toBe('FAIL')

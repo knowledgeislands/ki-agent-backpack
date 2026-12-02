@@ -16,32 +16,32 @@ Curated patterns showing what well-formed Knowledge Islands KB notes, folder str
 
 | Source | URL | What it covers |
 | --- | --- | --- |
-| ki-principal | [knowledgeislands/ki-principal](https://github.com/knowledgeislands/ki-principal) | Zone layout, folder-note, frontmatter, link style † |
+| ki-principal | [knowledgeislands/ki-principal](https://github.com/knowledgeislands/ki-principal) | Zone layout, folder pages, frontmatter, link style † |
 
-† Zone layout, folder-note structure, frontmatter, and internal link style across a live KB conforming to the standard. `ki-principal` is the reference base the skill tracks — see `sources.md` for conformance status.
+† Zone layout, folder-page structure, frontmatter, and internal link style across a live KB conforming to the standard. `ki-principal` is the reference base the skill tracks — see `sources.md` for conformance status.
 
 ## Selected patterns
 
 ### Correct note frontmatter
 
-Every KB note carries `note_type`; the current exemplar also uses `status`, `tags`, and `author`. The `note_type` field drives routing; `status` carries a note-type-specific state where one exists; `tags` carry the topic context; `author` records provenance for curation. The generic `type` field is not valid KB note metadata. The following is the canonical shape for `Admin/Admin.md`, a zone-root index note:
+Every KB note carries `ki-note-type`; the current exemplar also uses `ki-status`, `tags`, and `ki-author`. The `ki-note-type` field drives routing; `ki-status` carries a note-type-specific state where one exists; `tags` carry the topic context; `ki-author` records provenance for curation. Every field KI defines is `ki-` kebab case, while `tags`, an outside tool's field, keeps its name. The following is the canonical shape for `Admin/_index.md`, the zone's folder page:
 
 ```yaml
 ---
-note_type: admin/zone
+ki-note-type: admin/zone
 tags:
   - card/note
   - topic/knowledge-islands
-status: draft - May 2026
-author: AI-assisted
+ki-status: draft - May 2026
+ki-author: AI-assisted
 ---
 ```
 
-Key points: `note_type` is the sole note-kind classifier and is constrained by the note's location; `tags` is a YAML list, never an inline string; the `status` field uses a freeform date suffix so the age of a status assessment is visible without opening the note body; `author` distinguishes human-authored, AI-authored, and collaborative notes (`AI-assisted` / `Manual` / `Mixed`).
+Key points: `ki-note-type` is the sole note-kind classifier and is constrained by the note's location; `tags` is a YAML list, never an inline string; the `ki-status` field uses a freeform date suffix so the age of a status assessment is visible without opening the note body; `ki-author` distinguishes human-authored, AI-authored, and collaborative notes (`AI-assisted` / `Manual` / `Mixed`).
 
-### Folder-note structure (zone root)
+### Folder-page structure (zone root)
 
-Each index-carrying zone has a same-name index note at its root. The note body lists sub-areas as relative markdown links. From `Admin/Admin.md`:
+Each zone opens on its `_index.md` folder page. The page body lists sub-areas as relative markdown links. From `Admin/_index.md`:
 
 ```markdown
 # Admin
@@ -61,12 +61,12 @@ Each index-carrying zone has a same-name index note at its root. The note body l
 
 - [[Admin/MEMORY|MEMORY]] — root memory index: the island's active Admin content.
 - [[Admin/Governance/Charter|Charter]] — island identity and adoption position.
-- [[Admin/Governance/Governance|Governance]] — governance arm index.
-- [[Admin/Operations/Operations|Operations]] — operations arm index.
-- [[Admin/Governance/Decisions/Decisions|Decisions]] — the island's Decision Records.
+- [[Admin/Governance/_index|Governance]] — governance arm index.
+- [[Admin/Operations/_index|Operations]] — operations arm index.
+- [[Admin/Governance/Decisions/_index|Decisions]] — the island's Decision Records.
 ```
 
-The index note's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`Governance/`, `Operations/`) gets its own same-name index note, creating a navigable tree one level at a time.
+The folder page's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`Governance/`, `Operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
 
 ### Well-structured zone layout
 
@@ -77,23 +77,23 @@ ki-principal/
 ├── +/                   ← inbound working area (unsettled, not yet routed)
 ├── -/                   ← outbound working area (leaving the base)
 ├── Admin/               ← governance and operations (gated by Enactment Process)
-│   ├── Admin.md         ← zone root index
+│   ├── _index.md        ← zone folder page
 │   ├── Governance/
 │   └── Operations/
 │       └── Activities/  ← adopted behaviours, including recurring obligations
 ├── Calendar/            ← time-bound records (sessions, reviews)
 ├── Pillars/             ← stable internal knowledge
-│   ├── Pillars.md       ← zone root index
+│   ├── _index.md        ← zone folder page
 │   ├── Aesthetics/
 │   ├── Philosophy/
 │   └── Technē/
 ├── Resources/           ← reference material with external origin
 └── Streams/             ← work in motion (see the Streams structure standard)
-    ├── Streams.md
+    ├── _index.md
     └── Roadmap/
 ```
 
-The working areas (`+/`, `-/`) have no zone index note; only the five canonical zones carry one. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each carries a same-name index note at its root.
+The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
 
 ### Internal vs external link style
 
@@ -125,10 +125,10 @@ Shapes for the Activity, Live Artifact and Streams standards, which came from th
 
 ```yaml
 ---
-status: active
-realization: slash-command
-skill: ki-repo-kb
-author: AI-assisted
+ki-status: active
+ki-realization: slash-command
+ki-skill: ki-repo-kb
+ki-author: AI-assisted
 ---
 ```
 
@@ -144,11 +144,11 @@ Adopted because the KB grows rapidly and manual structure reviews are error-pron
 
 ```yaml
 ---
-status: active
-realization: scheduled-task
-schedule_name: Morning Briefing
-schedule_env: scheduler
-author: AI-assisted
+ki-status: active
+ki-realization: scheduled-task
+ki-schedule-name: Morning Briefing
+ki-schedule-env: scheduler
+ki-author: AI-assisted
 ---
 ```
 
@@ -164,9 +164,9 @@ Verify registration in the selected scheduling runtime. The base's Charter recor
 
 ```yaml
 ---
-status: active
-realization: conversational
-author: AI-assisted
+ki-status: active
+ki-realization: conversational
+ki-author: AI-assisted
 ---
 ```
 
@@ -184,9 +184,9 @@ A recurring conversation with the island custodian each Friday to review the wee
 
 ```yaml
 ---
-status: active
-renders: html
-author: AI-assisted
+ki-status: active
+ki-renders: html
+ki-author: AI-assisted
 ---
 ```
 
@@ -203,7 +203,7 @@ The paired `Status Board.html` is generated from this source and lives in the sa
 
 #### Index entry
 
-`Admin/Operations/Live Artifacts/Live Artifacts.md` entry:
+`Admin/Operations/Live Artifacts/_index.md` entry:
 
 ```markdown
 | Status Board | active | Current open streams and inbox count. |
@@ -213,11 +213,11 @@ The paired `Status Board.html` is generated from this source and lives in the sa
 
 ```yaml
 ---
-status: archived
-renders: html
-archived: 2026-06-01
-archive_reason: Replaced by the consolidated Status Board.
-author: AI-assisted
+ki-status: archived
+ki-renders: html
+ki-archived: 2026-06-01
+ki-archive-reason: Replaced by the consolidated Status Board.
+ki-author: AI-assisted
 ---
 ```
 
@@ -236,7 +236,7 @@ Streams/
 Admin/
   Operations/
     Activities/
-      Activities.md
+      _index.md
       Weekly Knowledge Review.md
 ```
 

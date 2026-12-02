@@ -1,4 +1,5 @@
-import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { oldFolderPageMessage } from '../contexts/fields.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 import type { PrincipalContext } from '../contexts/principal.ts'
 
@@ -9,34 +10,48 @@ const NOT_CAPITAL = "The base is not its territory's Capital; the principal stan
 const PRINCIPAL_1: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-1',
   title: 'principal governance surface exists',
-  description: 'A principal base carries the required governance, memory, and Enactment Process entry points.',
+  description:
+    'A principal base carries the required governance, memory, and Enactment Process entry points; a required folder page standing as its old same-name note warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance: 'Create or restore the missing principal governance entry point through the principal owner.'
     },
     audit: {
       phase: 'INSPECT',
-      run: (context) =>
-        !context.capital
-          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
-          : context.missing.length || context.empty.length
-            ? context.missing
-                .map((subject) => ({
-                  status: 'VIOLATION' as const,
-                  message: 'Missing or unsafe principal entry point.',
-                  subject
-                }))
-                .concat(
-                  context.empty.map((subject) => ({
-                    status: 'VIOLATION' as const,
-                    message: 'Principal entry point is empty and cannot provide structural orientation.',
-                    subject
-                  }))
-                )
-            : [{ status: 'PASS', message: 'The principal governance surface is present.' }]
+      run: (context): AuditOutcome[] => {
+        if (!context.capital) return [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+        const outcomes: AuditOutcome[] = [
+          ...context.oldPages.map(
+            ({ old, page }): AuditOutcome => ({
+              status: 'VIOLATION',
+              level: 'WARN',
+              message: oldFolderPageMessage(old, page),
+              subject: old
+            })
+          ),
+          ...context.missing.map(
+            (subject): AuditOutcome => ({
+              status: 'VIOLATION',
+              message: 'Missing or unsafe principal entry point.',
+              subject
+            })
+          ),
+          ...context.empty.map(
+            (subject): AuditOutcome => ({
+              status: 'VIOLATION',
+              message: 'Principal entry point is empty and cannot provide structural orientation.',
+              subject
+            })
+          )
+        ]
+        return outcomes.length
+          ? outcomes
+          : [{ status: 'PASS', message: 'The principal governance surface is present.' }]
+      }
     }
   }
 }

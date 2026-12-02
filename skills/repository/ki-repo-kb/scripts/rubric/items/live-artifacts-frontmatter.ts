@@ -7,7 +7,8 @@ const SOURCE = 'standard-live-artifacts.md'
 const LA_F_1: RubricItem<LiveArtifactsFrontmatterContext> = {
   code: 'LA-F-1',
   title: 'artifact status',
-  description: 'Each artifact source declares status: active or status: archived.',
+  description:
+    'Each artifact source declares ki-status: active or ki-status: archived; an old-form field warns and is not read.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -22,7 +23,8 @@ const LA_F_1: RubricItem<LiveArtifactsFrontmatterContext> = {
 const LA_F_2: RubricItem<LiveArtifactsFrontmatterContext> = {
   code: 'LA-F-2',
   title: 'render declaration',
-  description: 'Each frontmatter block includes html in its renders declaration.',
+  description:
+    'Each frontmatter block includes html in its ki-renders declaration; CONFORM adds a missing one, never beside an old-form renders field.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -40,7 +42,7 @@ const LA_F_2: RubricItem<LiveArtifactsFrontmatterContext> = {
 const LA_F_3: RubricItem<LiveArtifactsFrontmatterContext> = {
   code: 'LA-F-3',
   title: 'artifact owner',
-  description: 'Each artifact source declares the author who owns and maintains it.',
+  description: 'Each artifact source declares in ki-author the author who owns and maintains it.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

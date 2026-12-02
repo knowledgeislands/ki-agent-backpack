@@ -1,5 +1,6 @@
 import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import { type ActivitiesContext, type ActivityNote, indexLinkTargets } from '../contexts/activities.ts'
+import { oldFormMessage, oldFormOf } from '../contexts/fields.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 
 const SOURCE = 'standard-activities.md'
@@ -33,6 +34,22 @@ const unavailable = (context: ActivitiesContext): RubricOutcomes<AuditOutcome> |
           ]
         : null
 
+/** An Activity's top-level field, `ki-<name>`. */
+const field = (note: ActivityNote, name: string): string | undefined => note.frontmatter?.[`ki-${name}`] || undefined
+
+/** The one warning an Activity field standing only in its old form earns; its value is never read. */
+const oldForm = (note: ActivityNote, name: string, level?: 'WARN'): AuditOutcome | undefined => {
+  const old = oldFormOf(note.keys, `ki-${name}`)
+  return old
+    ? {
+        status: 'VIOLATION',
+        ...(level ? { level } : {}),
+        message: oldFormMessage(old, `ki-${name}`),
+        subject: note.relative
+      }
+    : undefined
+}
+
 const notesWithFrontmatter = (context: ActivitiesContext): readonly ActivityNote[] =>
   context.notes.filter((note) => note.frontmatter !== null)
 
@@ -45,7 +62,7 @@ const ACT_S_1: RubricItem<ActivitiesContext> = {
   code: 'ACT-S-1',
   title: 'activity index',
   description:
-    '`Activities.md` exists when one or more activity notes exist and links every note with Markdown or Obsidian wikilinks.',
+    'The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown or Obsidian wikilinks; a same-name `Activities.md` is its old form and warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -63,6 +80,14 @@ const ACT_S_1: RubricItem<ActivitiesContext> = {
               status: 'VIOLATION',
               message: 'index path is not a regular file and cannot be inspected safely',
               subject: context.index.relative
+            }
+          ]
+        if (context.index.oldPage)
+          return [
+            {
+              status: 'VIOLATION',
+              message: `${context.index.oldPage} is the old form of the folder page ${context.index.relative}; the one-time migration renames it`,
+              subject: context.index.oldPage
             }
           ]
         if (!context.index.content)
@@ -194,7 +219,7 @@ const ACT_S_3: RubricItem<ActivitiesContext> = {
 const ACT_F_1: RubricItem<ActivitiesContext> = {
   code: 'ACT-F-1',
   title: 'activity status',
-  description: 'Frontmatter-bearing activity notes declare `status` as `active`, `paused`, or `retired`.',
+  description: 'Frontmatter-bearing activity notes declare `ki-status` as `active`, `paused`, or `retired`.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -221,22 +246,24 @@ const ACT_F_1: RubricItem<ActivitiesContext> = {
               message: 'no frontmatter block — judgment check only',
               subject: note.relative
             })
-          else if (!note.frontmatter.status)
+          else if (!field(note, 'status'))
+            outcomes.push(
+              oldForm(note, 'status') ?? {
+                status: 'VIOLATION',
+                message: "missing required field 'ki-status' (active | paused | retired)",
+                subject: note.relative
+              }
+            )
+          else if (!KNOWN_STATUSES.includes(field(note, 'status') as (typeof KNOWN_STATUSES)[number]))
             outcomes.push({
               status: 'VIOLATION',
-              message: "missing required field 'status' (active | paused | retired)",
-              subject: note.relative
-            })
-          else if (!KNOWN_STATUSES.includes(note.frontmatter.status as (typeof KNOWN_STATUSES)[number]))
-            outcomes.push({
-              status: 'VIOLATION',
-              message: `status '${note.frontmatter.status}' is not one of active / paused / retired`,
+              message: `ki-status '${field(note, 'status')}' is not one of active / paused / retired`,
               subject: note.relative
             })
           else
             outcomes.push({
               status: 'PASS',
-              message: `status '${note.frontmatter.status}' is valid`,
+              message: `ki-status '${field(note, 'status')}' is valid`,
               subject: note.relative
             })
         }
@@ -251,7 +278,7 @@ const ACT_F_1: RubricItem<ActivitiesContext> = {
 const ACT_F_2: RubricItem<ActivitiesContext> = {
   code: 'ACT-F-2',
   title: 'activity realization',
-  description: 'Frontmatter-bearing activity notes declare a `realization`.',
+  description: 'Frontmatter-bearing activity notes declare a `ki-realization`.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -267,13 +294,17 @@ const ACT_F_2: RubricItem<ActivitiesContext> = {
         const outcomes: AuditOutcome[] = []
         for (const note of notesWithFrontmatter(context))
           outcomes.push(
-            note.frontmatter?.realization
+            field(note, 'realization')
               ? {
                   status: 'PASS',
-                  message: `realization '${note.frontmatter.realization}' declared`,
+                  message: `ki-realization '${field(note, 'realization')}' declared`,
                   subject: note.relative
                 }
-              : { status: 'VIOLATION', message: "missing required field 'realization'", subject: note.relative }
+              : (oldForm(note, 'realization') ?? {
+                  status: 'VIOLATION',
+                  message: "missing required field 'ki-realization'",
+                  subject: note.relative
+                })
           )
         return outcomes.length
           ? oneOrMore(outcomes)
@@ -301,17 +332,17 @@ const ACT_F_3: RubricItem<ActivitiesContext> = {
         const stop = unavailable(context)
         if (stop) return stop
         const outcomes = notesWithFrontmatter(context)
-          .filter((note) => note.frontmatter?.realization)
+          .filter((note) => field(note, 'realization'))
           .map((note) =>
-            KNOWN_REALIZATIONS.includes(note.frontmatter?.realization as (typeof KNOWN_REALIZATIONS)[number])
+            KNOWN_REALIZATIONS.includes(field(note, 'realization') as (typeof KNOWN_REALIZATIONS)[number])
               ? {
                   status: 'PASS' as const,
-                  message: `realization '${note.frontmatter?.realization}' is known`,
+                  message: `ki-realization '${field(note, 'realization')}' is known`,
                   subject: note.relative
                 }
               : {
                   status: 'INFO' as const,
-                  message: `realization '${note.frontmatter?.realization}' is not in the known list — ensure the agentic environment is documented`,
+                  message: `ki-realization '${field(note, 'realization')}' is not in the known list — ensure the agentic environment is documented`,
                   subject: note.relative
                 }
           )
@@ -326,7 +357,7 @@ const ACT_F_3: RubricItem<ActivitiesContext> = {
 const ACT_F_4: RubricItem<ActivitiesContext> = {
   code: 'ACT-F-4',
   title: 'activity author',
-  description: 'Frontmatter-bearing activity notes declare who authored or adopted the activity.',
+  description: 'Frontmatter-bearing activity notes declare in `ki-author` who authored or adopted the activity.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -339,14 +370,15 @@ const ACT_F_4: RubricItem<ActivitiesContext> = {
       run: (context) => {
         const stop = unavailable(context)
         if (stop) return stop
-        const outcomes = notesWithFrontmatter(context).map((note) =>
-          note.frontmatter?.author
-            ? {
-                status: 'PASS' as const,
-                message: `author '${note.frontmatter.author}' declared`,
-                subject: note.relative
-              }
-            : { status: 'VIOLATION' as const, message: "missing required field 'author'", subject: note.relative }
+        const outcomes = notesWithFrontmatter(context).map(
+          (note): AuditOutcome =>
+            field(note, 'author')
+              ? { status: 'PASS', message: `ki-author '${field(note, 'author')}' declared`, subject: note.relative }
+              : (oldForm(note, 'author') ?? {
+                  status: 'VIOLATION',
+                  message: "missing required field 'ki-author'",
+                  subject: note.relative
+                })
         )
         return outcomes.length
           ? oneOrMore(outcomes)
@@ -360,14 +392,14 @@ const ACT_F_5: RubricItem<ActivitiesContext> = {
   code: 'ACT-F-5',
   title: 'activity home and theme',
   description:
-    "An active Activity's home is the territory's regular work, or the Project named in `project` when it is that Project's own recurring check. A `theme`, at the top level or in its housekeeping profile, is an optional label and the two agree; the former `initiative` warns until 2026-11-07 and fails from that day.",
+    "An active Activity's home is the territory's regular work, or the Project named in `ki-project` when it is that Project's own recurring check. A theme, `ki-theme` at the top level or `theme` in its housekeeping profile, is an optional label and the two agree; the former `ki-initiative`, or `initiative` in the profile, warns until 2026-11-07 and fails from that day. A home or theme field in its old form warns and is not read.",
   sources: [`${SOURCE}#43-home`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Rename `initiative` to the optional `theme`, agreed with the Activity owner; name `project` only for a Project's own recurring check."
+        "Rename the former initiative to the optional theme, agreed with the Activity owner; name `ki-project` only for a Project's own recurring check."
     },
     audit: {
       phase: 'INSPECT',
@@ -375,11 +407,13 @@ const ACT_F_5: RubricItem<ActivitiesContext> = {
         const stop = unavailable(context)
         if (stop) return stop
         const outcomes = notesWithFrontmatter(context)
-          .filter((note) => note.frontmatter?.status === 'active')
+          .filter((note) => field(note, 'status') === 'active')
           .map((note): AuditOutcome => {
-            const legacy = note.frontmatter?.initiative ?? note.recurringInitiative
+            const old = ['initiative', 'theme', 'project'].map((name) => oldForm(note, name)).find(Boolean)
+            if (old) return old
+            const legacy = field(note, 'initiative') ?? note.recurringInitiative
             if (legacy) return legacyInitiativeOutcome(legacy, note.relative)
-            const declared = note.frontmatter?.theme
+            const declared = field(note, 'theme')
             const profile = note.recurringTheme
             if (declared && profile && declared !== profile)
               return {
@@ -387,11 +421,11 @@ const ACT_F_5: RubricItem<ActivitiesContext> = {
                 message: `theme '${declared}' disagrees with the housekeeping profile's '${profile}'`,
                 subject: note.relative
               }
-            const project = note.frontmatter?.project
+            const project = field(note, 'project')
             if (project !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project))
               return {
                 status: 'VIOLATION',
-                message: `project '${project}' must be a Project registry slug`,
+                message: `ki-project '${project}' must be a Project registry slug`,
                 subject: note.relative
               }
             const home = project ? `Project '${project}'` : "the territory's regular work"
@@ -413,7 +447,7 @@ const ACT_F_5: RubricItem<ActivitiesContext> = {
 const ACT_R_1: RubricItem<ActivitiesContext> = {
   code: 'ACT-R-1',
   title: 'slash-command skill field',
-  description: 'A `slash-command` activity declares its `skill` field.',
+  description: 'A `slash-command` activity declares its `ki-skill` field.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -427,21 +461,18 @@ const ACT_R_1: RubricItem<ActivitiesContext> = {
       run: (context) => {
         const stop = unavailable(context)
         if (stop) return stop
-        const notes = notesWithFrontmatter(context).filter((note) => note.frontmatter?.realization === 'slash-command')
+        const notes = notesWithFrontmatter(context).filter((note) => field(note, 'realization') === 'slash-command')
         if (notes.length === 0) return [{ status: 'NOT_APPLICABLE', message: 'no slash-command activities found' }]
         return oneOrMore(
-          notes.map((note) =>
-            note.frontmatter?.skill
-              ? {
-                  status: 'PASS' as const,
-                  message: `skill '${note.frontmatter.skill}' declared`,
-                  subject: note.relative
-                }
-              : {
-                  status: 'VIOLATION' as const,
-                  message: "slash-command requires a 'skill' field naming the SKILL.md",
-                  subject: note.relative
-                }
+          notes.map(
+            (note): AuditOutcome =>
+              field(note, 'skill')
+                ? { status: 'PASS', message: `ki-skill '${field(note, 'skill')}' declared`, subject: note.relative }
+                : (oldForm(note, 'skill') ?? {
+                    status: 'VIOLATION',
+                    message: "slash-command requires a 'ki-skill' field naming the SKILL.md",
+                    subject: note.relative
+                  })
           )
         )
       }
@@ -467,28 +498,28 @@ const ACT_R_2: RubricItem<ActivitiesContext> = {
         const stop = unavailable(context)
         if (stop) return stop
         const notes = notesWithFrontmatter(context).filter(
-          (note) => note.frontmatter?.realization === 'slash-command' && note.frontmatter.skill
+          (note) => field(note, 'realization') === 'slash-command' && field(note, 'skill')
         )
         if (notes.length === 0) return [{ status: 'NOT_APPLICABLE', message: 'no declared slash-command skills found' }]
         if (!context.backpack)
           return oneOrMore(
             notes.map((note) => ({
               status: 'INFO' as const,
-              message: `skill '${note.frontmatter?.skill}' declared but no backpack path is configured under [skills.ki-repo-kb]`,
+              message: `ki-skill '${field(note, 'skill')}' declared but no backpack path is configured under [skills.ki-repo-kb]`,
               subject: note.relative
             }))
           )
         return oneOrMore(
           notes.map((note) =>
-            context.backpack?.hasSkill(note.frontmatter?.skill ?? '')
+            context.backpack?.hasSkill(field(note, 'skill') ?? '')
               ? {
                   status: 'PASS' as const,
-                  message: `skill '${note.frontmatter?.skill}' exists in the backpack`,
+                  message: `ki-skill '${field(note, 'skill')}' exists in the backpack`,
                   subject: note.relative
                 }
               : {
                   status: 'VIOLATION' as const,
-                  message: `skill '${note.frontmatter?.skill}' is absent from the backpack`,
+                  message: `ki-skill '${field(note, 'skill')}' is absent from the backpack`,
                   subject: note.relative
                 }
           )
@@ -501,7 +532,7 @@ const ACT_R_2: RubricItem<ActivitiesContext> = {
 const ACT_R_3: RubricItem<ActivitiesContext> = {
   code: 'ACT-R-3',
   title: 'scheduled-task name',
-  description: 'A `scheduled-task` activity declares its `schedule_name`.',
+  description: 'A `scheduled-task` activity declares its `ki-schedule-name`.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -514,21 +545,22 @@ const ACT_R_3: RubricItem<ActivitiesContext> = {
       run: (context) => {
         const stop = unavailable(context)
         if (stop) return stop
-        const notes = notesWithFrontmatter(context).filter((note) => note.frontmatter?.realization === 'scheduled-task')
+        const notes = notesWithFrontmatter(context).filter((note) => field(note, 'realization') === 'scheduled-task')
         if (notes.length === 0) return [{ status: 'NOT_APPLICABLE', message: 'no scheduled-task activities found' }]
         return oneOrMore(
-          notes.map((note) =>
-            note.frontmatter?.schedule_name
-              ? {
-                  status: 'PASS' as const,
-                  message: `schedule '${note.frontmatter.schedule_name}' declared`,
-                  subject: note.relative
-                }
-              : {
-                  status: 'VIOLATION' as const,
-                  message: "scheduled-task requires a 'schedule_name' field",
-                  subject: note.relative
-                }
+          notes.map(
+            (note): AuditOutcome =>
+              field(note, 'schedule-name')
+                ? {
+                    status: 'PASS',
+                    message: `schedule '${field(note, 'schedule-name')}' declared`,
+                    subject: note.relative
+                  }
+                : (oldForm(note, 'schedule-name') ?? {
+                    status: 'VIOLATION',
+                    message: "scheduled-task requires a 'ki-schedule-name' field",
+                    subject: note.relative
+                  })
           )
         )
       }
@@ -554,14 +586,14 @@ const ACT_R_4: RubricItem<ActivitiesContext> = {
         const stop = unavailable(context)
         if (stop) return stop
         const notes = notesWithFrontmatter(context).filter(
-          (note) => note.frontmatter?.realization === 'scheduled-task' && note.frontmatter.schedule_name
+          (note) => field(note, 'realization') === 'scheduled-task' && field(note, 'schedule-name')
         )
         if (notes.length === 0)
           return [{ status: 'NOT_APPLICABLE', message: 'no named scheduled-task activities found' }]
         return oneOrMore(
           notes.map((note) => ({
             status: 'INFO' as const,
-            message: `verify '${note.frontmatter?.schedule_name}' is registered and active in ${note.frontmatter?.schedule_env ?? 'the external scheduling system'}`,
+            message: `verify '${field(note, 'schedule-name')}' is registered and active in ${field(note, 'schedule-env') ?? 'the external scheduling system'}`,
             subject: note.relative
           }))
         )
@@ -574,10 +606,11 @@ const ACT_R_5: RubricItem<ActivitiesContext> = {
   code: 'ACT-R-5',
   title: 'recurring-work lifecycle owner',
   description:
-    'An Activity with a housekeeping mapping requires declared ki-work-recurring; that capability validates its schedule, identity, and run evidence in the same note.',
+    'An Activity with a ki-housekeeping mapping requires declared ki-work-recurring; that capability validates its schedule, identity, and run evidence in the same note. A housekeeping mapping in its old form warns and is not read.',
   sources: [`${SOURCE}#45-recurring-work-profile`],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
@@ -588,18 +621,22 @@ const ACT_R_5: RubricItem<ActivitiesContext> = {
       run: (context) => {
         const stop = unavailable(context)
         if (stop) return stop
+        const old = context.notes.flatMap((note) => oldForm(note, 'housekeeping', 'WARN') ?? [])
         const notes = context.notes.filter((note) => note.recurring)
-        if (!notes.length)
+        if (!notes.length && !old.length)
           return [{ status: 'NOT_APPLICABLE', message: 'No Activities opt into the recurring-work lifecycle.' }]
-        return notes.map(
-          (note): AuditOutcome => ({
-            status: context.configuration.housekeepingDeclared ? 'PASS' : 'VIOLATION',
-            message: context.configuration.housekeepingDeclared
-              ? 'Recurring-work lifecycle owner is declared; ki-work-recurring validates this same Activity note.'
-              : 'A housekeeping profile requires [skills.ki-work-recurring] and its installed capability.',
-            subject: note.relative
-          })
-        )
+        return [
+          ...old,
+          ...notes.map(
+            (note): AuditOutcome => ({
+              status: context.configuration.housekeepingDeclared ? 'PASS' : 'VIOLATION',
+              message: context.configuration.housekeepingDeclared
+                ? 'Recurring-work lifecycle owner is declared; ki-work-recurring validates this same Activity note.'
+                : 'A housekeeping profile requires [skills.ki-work-recurring] and its installed capability.',
+              subject: note.relative
+            })
+          )
+        ]
       }
     }
   }

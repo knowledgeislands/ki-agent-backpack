@@ -1,5 +1,5 @@
 import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { ambiguousWikilinks, unresolvedInternalLinks } from '../../internal/internal-links.ts'
 import { classifySourceMirror } from '../../internal/source-mirrors.ts'
 import type {
@@ -11,6 +11,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { type ActivitiesContext, createActivitiesSession } from './activities.ts'
+import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } from './fields.ts'
 import { createLiveArtifactsSession, type LiveArtifactsRubricContext } from './live-artifacts.ts'
 import { createPrincipalSession, type PrincipalContext } from './principal.ts'
 import { type EnactmentRubricContext, type StreamRubricContext, streamsEvidence } from './streams.ts'
@@ -23,7 +24,6 @@ const CONFIG_TABLE = 'ki-repo-kb'
 // The bindings of the folded satellites: the Activity collection and its backpack,
 // harness being backpack's old name that ACT-S-3 warns on, the Live Artifacts collection, and the process note.
 const FOLDED_KEYS = ['activities_dir', 'backpack', 'harness', 'artifacts_dir', 'sync_threshold_hours', 'process_note']
-const SNAKE_CASE = /^[a-z][a-z0-9_]*$/
 const TRADE_RECORD = /^TRD-[0-9a-f]{8}\.md$/
 const WORK_PACKAGE_FILES: ReadonlySet<string> = new Set([
   '_index.md',
@@ -103,6 +103,9 @@ type KiKbConfig = {
   requiredFrontmatter: string[]
   preflight: string[]
   processNote?: string
+  /** The Activity and Live Artifact collections, whose own checks warn on their folder pages. */
+  activitiesDir?: string
+  artifactsDir?: string
 }
 export type KbEvidenceFinding = {
   level: 'FAIL' | 'WARN' | 'INFO' | 'NOT_APPLICABLE' | 'PASS'
@@ -131,6 +134,26 @@ const isPresent = (path: string): boolean => {
     return false
   }
 }
+/** A folder's page, `_index.md`; a same-name folder note standing in its place is its old form and warns. */
+const folderPage = (
+  root: string,
+  folder: string,
+  label: string
+): { level: 'PASS' | 'WARN'; message: string; subject: string } => {
+  const page = `${folder}/${FOLDER_PAGE}`
+  if (isFile(join(root, page))) return { level: 'PASS', message: `${label} folder page is present.`, subject: page }
+  const old = `${folder}/${basename(folder)}.md`
+  return isFile(join(root, old))
+    ? { level: 'WARN', message: `${oldFolderPageMessage(old, page)}.`, subject: old }
+    : { level: 'WARN', message: `${label} folder page is missing.`, subject: page }
+}
+
+/** A same-name folder note, `<Folder>/<Folder>.md`, the old form of the folder's `_index.md`. */
+const sameNameFolderNote = (path: string): boolean => {
+  const parent = basename(dirname(path))
+  return parent !== '.' && basename(path) === `${parent}.md`
+}
+
 const sample = (values: readonly string[], maximum = 10): string =>
   `${values.slice(0, maximum).join('; ')}${values.length > maximum ? `; …+${values.length - maximum} more` : ''}`
 
@@ -163,6 +186,8 @@ const parseConfig = (text: string): { value: KiKbConfig | null; malformed: boole
     return {
       value: {
         strictLinkResolution: record.strict_link_resolution === true,
+        ...(typeof record.activities_dir === 'string' ? { activitiesDir: record.activities_dir } : {}),
+        ...(typeof record.artifacts_dir === 'string' ? { artifactsDir: record.artifacts_dir } : {}),
         invalidStrictLinkResolution:
           record.strict_link_resolution !== undefined && typeof record.strict_link_resolution !== 'boolean',
         keys: Object.fromEntries<string>(
@@ -245,7 +270,7 @@ const frontmatter = (
       keys: Object.keys(fields),
       terminated: true,
       valid: true,
-      noteType: typeof fields.note_type === 'string' ? fields.note_type : null,
+      noteType: typeof fields['ki-note-type'] === 'string' ? fields['ki-note-type'] : null,
       fields,
       body: text.slice(match[0].length),
       raw: match[1]
@@ -408,13 +433,8 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       continue
     }
     add('PASS', 'ZONE-1', `Required zone ${zone} is present.`, `${folder}/`)
-    const index = join(root, folder, `${folder}.md`)
-    add(
-      isFile(index) ? 'PASS' : 'WARN',
-      'ZONE-2',
-      isFile(index) ? 'Same-name zone index is present.' : 'Same-name zone index is missing.',
-      `${folder}/${folder}.md`
-    )
+    const page = folderPage(root, folder, 'The zone')
+    add(page.level, 'ZONE-2', page.message, page.subject)
   }
   const admin = zoneOf('Admin')
   if (isDirectory(join(root, admin))) {
@@ -426,14 +446,12 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${admin}/MEMORY.md`
     )
     for (const subdivision of ['Governance', 'Operations']) {
-      const directory = join(root, admin, subdivision)
-      const index = join(directory, `${subdivision}.md`)
-      add(
-        isDirectory(directory) && isFile(index) ? 'PASS' : 'WARN',
-        'ADMIN-1',
-        isDirectory(directory) ? 'Admin subdivision index is present.' : 'Admin subdivision is absent.',
-        `${admin}/${subdivision}/`
-      )
+      if (!isDirectory(join(root, admin, subdivision)))
+        add('WARN', 'ADMIN-1', 'Admin subdivision is absent.', `${admin}/${subdivision}/`)
+      else {
+        const page = folderPage(root, `${admin}/${subdivision}`, 'The Admin subdivision')
+        add(page.level, 'ADMIN-1', page.message, page.subject)
+      }
     }
     const governance = join(root, admin, 'Governance')
     for (const [code, name, message] of [
@@ -522,8 +540,9 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const malformedFrontmatter: string[] = []
   const badKeys: string[] = []
   const missingRequired: string[] = []
+  const oldRequired: string[] = []
   const missingNoteType: string[] = []
-  const legacyType: string[] = []
+  const oldNoteType: string[] = []
   const misplacedOutputs: string[] = []
   const retiredHandoffs: string[] = []
   const earlierPackages: string[] = []
@@ -562,12 +581,18 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         add('WARN', 'NOTE-4', `Source mirror: ${label.issues.join('; ')}.`, relative)
       }
     }
-    for (const key of value.keys) if (!SNAKE_CASE.test(key)) badKeys.push(`${relative}: ${key}`)
-    for (const key of required) if (!value.keys.includes(key)) missingRequired.push(`${relative} (${key})`)
+    for (const key of value.keys) if (isOldField(key)) badKeys.push(`${relative}: ${key}`)
+    for (const key of required) {
+      if (value.keys.includes(key)) continue
+      const old = oldFormOf(value.keys, key)
+      if (old) oldRequired.push(`${relative} (${old} for ${key})`)
+      else missingRequired.push(`${relative} (${key})`)
+    }
     if (earlierPackageFile(relative, inboundZone)) earlierPackages.push(relative)
     else if (!delegatedNoteTypeRecord(relative, delegatedZones)) {
-      if (!value.noteType) missingNoteType.push(relative)
-      if (value.keys.includes('type')) legacyType.push(relative)
+      const old = oldFormsOf('ki-note-type').filter((key) => value.keys.includes(key))
+      if (old.length) oldNoteType.push(`${relative} (${old.join(', ')})`)
+      else if (!value.noteType) missingNoteType.push(relative)
     }
     if (value.noteType === 'handoff') retiredHandoffs.push(relative)
     if (value.noteType === 'session-digest' && !relative.startsWith(outbound)) misplacedOutputs.push(relative)
@@ -586,38 +611,82 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       ? `Malformed or unterminated frontmatter: ${sample(malformedFrontmatter)}.`
       : 'Frontmatter fences and YAML are well formed.'
   )
-  add(
-    missingRequired.length ? 'FAIL' : 'PASS',
-    'NOTE-1',
-    missingRequired.length
-      ? `Required frontmatter is missing: ${sample(missingRequired)}.`
-      : required.length
-        ? 'Declared required frontmatter is present.'
-        : 'No required frontmatter is declared.'
-  )
+  const declaredOld = required.filter(isOldField)
+  if (missingRequired.length) add('FAIL', 'NOTE-1', `Required frontmatter is missing: ${sample(missingRequired)}.`)
+  if (oldRequired.length)
+    add(
+      'WARN',
+      'NOTE-1',
+      `Required frontmatter stands in an old form, which the one-time migration renames: ${sample(oldRequired)}.`
+    )
+  if (declaredOld.length)
+    add(
+      'WARN',
+      'NOTE-1',
+      `required_frontmatter names old-form fields; declare their \`ki-\` kebab forms: ${sample(declaredOld)}.`,
+      CONFIG
+    )
+  if (!missingRequired.length && !oldRequired.length && !declaredOld.length)
+    add(
+      'PASS',
+      'NOTE-1',
+      required.length ? 'Declared required frontmatter is present.' : 'No required frontmatter is declared.'
+    )
   add(
     badKeys.length ? 'WARN' : 'PASS',
     'NOTE-1b',
-    badKeys.length ? `Non-snake_case frontmatter keys: ${sample(badKeys)}.` : 'Frontmatter keys use snake_case.'
+    badKeys.length
+      ? `Old-form frontmatter fields, which the one-time migration renames to \`ki-\` kebab case: ${sample(badKeys)}.`
+      : 'Top-level frontmatter fields are `ki-` kebab case or fields an outside tool defines.'
   )
-  const invalidNoteType =
-    missingNoteType.length || legacyType.length || retiredHandoffs.length || earlierPackages.length
-  add(
-    invalidNoteType ? 'FAIL' : 'PASS',
-    'NOTE-1c',
-    invalidNoteType
-      ? `Invalid note-type metadata: ${[
-          missingNoteType.length ? `missing note_type: ${sample(missingNoteType)}` : '',
-          legacyType.length ? `legacy type: ${sample(legacyType)}` : '',
-          retiredHandoffs.length ? `retired handoff note_type (use ki-trades): ${sample(retiredHandoffs)}` : '',
-          earlierPackages.length
-            ? `earlier work-package copy, out of place (a package lives in the Cairn store's work/<territory>/<id>/): ${sample(earlierPackages)}`
-            : ''
-        ]
-          .filter(Boolean)
-          .join('; ')}.`
-      : 'Frontmatter uses note_type and does not use the legacy type field.'
-  )
+  if (oldNoteType.length)
+    add(
+      'WARN',
+      'NOTE-1c',
+      `The note type stands in an old form, which the one-time migration renames to ki-note-type: ${sample(oldNoteType)}.`
+    )
+  const invalidNoteType = missingNoteType.length || retiredHandoffs.length || earlierPackages.length
+  if (invalidNoteType || !oldNoteType.length)
+    add(
+      invalidNoteType ? 'FAIL' : 'PASS',
+      'NOTE-1c',
+      invalidNoteType
+        ? `Invalid note-type metadata: ${[
+            missingNoteType.length ? `missing ki-note-type: ${sample(missingNoteType)}` : '',
+            retiredHandoffs.length ? `retired handoff ki-note-type (use ki-trades): ${sample(retiredHandoffs)}` : '',
+            earlierPackages.length
+              ? `earlier work-package copy, out of place (a package lives in the Cairn store's work/<territory>/<id>/): ${sample(earlierPackages)}`
+              : ''
+          ]
+            .filter(Boolean)
+            .join('; ')}.`
+        : 'KB-owned notes declare ki-note-type.'
+    )
+  const zoneFolders = ZONES.map(zoneOf)
+  // Folders whose own check already warns on an old folder page: Admin's subdivisions (ADMIN-1), the Activity and
+  // Live Artifact collections (ACT-S-1, LA) and the principal Conventions page, so one old file earns one warning.
+  const adminFolder = zoneOf('Admin')
+  const ownedFolders = new Set([
+    `${adminFolder}/Governance`,
+    `${adminFolder}/Operations`,
+    `${adminFolder}/Governance/Conventions`,
+    config?.activitiesDir ?? 'Admin/Operations/Activities',
+    config?.artifactsDir ?? 'Admin/Operations/Live Artifacts'
+  ])
+  const folderNotes = notes
+    .map((path) => path.slice(root.length + 1))
+    .filter(
+      (path) =>
+        sameNameFolderNote(path) &&
+        !ownedFolders.has(dirname(path)) &&
+        zoneFolders.some((folder) => path.startsWith(`${folder}/`) && dirname(path) !== folder)
+    )
+  if (folderNotes.length)
+    add(
+      'WARN',
+      'ZONE-2',
+      `Same-name folder notes are the old form of each folder's ${FOLDER_PAGE}; the one-time migration renames them: ${sample(folderNotes)}.`
+    )
   const workingAreas = WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`)
   const linked = notes
     .map((path) => path.slice(root.length + 1))
@@ -645,12 +714,15 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   return findings
 }
 
+// The items whose findings carry their own level beside the item's default.
+const LEVELLED: ReadonlySet<string> = new Set(['LINK-1', 'CONFIG-1', 'NOTE-1', 'NOTE-1c'])
+
 const auditOutcome = (finding: KbEvidenceFinding): AuditOutcome => {
   const evidence = { message: finding.message, ...(finding.subject ? { subject: finding.subject } : {}) }
   if (finding.level === 'FAIL' || finding.level === 'WARN')
     return {
       status: 'VIOLATION',
-      ...(finding.code === 'LINK-1' || finding.code === 'CONFIG-1' ? { level: finding.level } : {}),
+      ...(LEVELLED.has(finding.code) ? { level: finding.level } : {}),
       ...evidence
     }
   if (finding.level === 'NOT_APPLICABLE') return { status: 'NOT_APPLICABLE', ...evidence }
@@ -706,7 +778,9 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
         const folder = zoneOf(zone)
         const directory = resolve(root, folder)
         if (!contained(directory) || !safeDirectory(directory)) continue
-        stageCreate(join(directory, `${folder}.md`), `# ${folder}\n`)
+        // A folder page is never created beside its old same-name note: the one-time migration renames that.
+        if (existsSync(join(directory, `${basename(folder)}.md`))) continue
+        stageCreate(join(directory, FOLDER_PAGE), `# ${basename(folder)}\n`)
       }
     },
     scaffoldMemoryIndex: () => {
