@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-22T17:59:30Z
+ki-revised: 2026-12-02T07:57:15Z
 ki-status: in force
 ---
 
@@ -95,7 +95,7 @@ ki-review: awaiting
 - **`ki-theme`** names the record's one theme, a word from the list of themes: for a dated record, the theme its batch served most; for a living record, its own, which is also its file's name. A batch that served two themes takes the one its owner would look under first, and the other's living record may still say what it changed.
 - **`ki-packages`** lists the ids of the packages the batch served; a consolidated review lists every package its records served, and a living record every package its theme's work served.
 - **`ki-review`** takes one of the two values in [4.2](#42-review).
-- **Older records** open `type: record`, with no version, and may lack `id` and `revised`; their fields are written without the `ki-` prefix, which the [format format](standard-formats-format.md#42-front-matter) reads under the `ki-` names and warns on. They are read as they are written, and each comes into line when it is next changed or consolidated.
+- **Older records** name `ki-document-type: record`, with no version, and may lack `ki-id` and `ki-revised`. They are read as they are written, and each comes into line when it is next changed or consolidated. A field in an old form, unprefixed or not in kebab case, is not read: the [format format](standard-formats-format.md#42-front-matter)'s check warns on it.
 
 [Back to contents](#contents)
 
@@ -172,6 +172,6 @@ Beyond the format format's checks, as this standard replaces them, a validator c
 3. **Opening line:** a consolidated review's first paragraph under the H1 links at least one record, and each record it links is pinned at a commit.
 4. **Name:** the file name is a time and a slug of five words at most, or a theme.
 
-An older record, whose `type` has no version, is read as written: only its `at`, its `review` and any `id` it carries are checked, each read as its `ki-` name. These checks are `ki-authoring`'s FMT-record rubric item, run mechanically by `ki repo audit --skill ki-authoring`, and a record that breaks one fails; only the slug's length, whether a living record's theme is on the list and whether its history is complete are left to review, since a hyphen may join one word, as in walk-through, or separate two, and the list is its keeper's.
+An older record, whose `ki-document-type` has no version, is read as written: only its `ki-at`, its `ki-review` and any `ki-id` it carries are checked. A field is read under its `ki-` kebab name alone, and a required field missing beside its old form is left to the format format's warning. These checks are `ki-authoring`'s FMT-record rubric item, run mechanically by `ki repo audit --skill ki-authoring`, and a record that breaks one fails; only the slug's length, whether a living record's theme is on the list and whether its history is complete are left to review, since a hyphen may join one word, as in walk-through, or separate two, and the list is its keeper's.
 
 [Back to contents](#contents)

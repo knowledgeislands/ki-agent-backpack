@@ -1,10 +1,11 @@
 import { basename } from 'node:path'
 import { DIAGNOSTIC_REMEDIATION, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
-import type {
-  AuthoringRubricContext,
-  FormatsRubricContext,
-  RecordEvidence,
-  TypedDocumentEvidence
+import {
+  type AuthoringRubricContext,
+  type FormatsRubricContext,
+  forwardField,
+  type RecordEvidence,
+  type TypedDocumentEvidence
 } from '../contexts/authoring.ts'
 
 // A version ref is a UTC time to the second or a Git ref; only a time can be compared without the repository's history.
@@ -24,6 +25,10 @@ const revisedBehind = (document: TypedDocumentEvidence): boolean => {
   return !Number.isNaN(revised) && !Number.isNaN(committed) && committed - revised > REVISED_TOLERANCE_MS
 }
 
+// Whether a document carries a required `ki-` field's old form, which FMT-prefix warns on in place of the missing field.
+const hasOldForm = (subject: { oldFields?: readonly string[] }, field: string): boolean =>
+  subject.oldFields?.some((old) => forwardField(old) === field) ?? false
+
 const noStandards = (context: FormatsRubricContext) =>
   context.standards.length === 0
     ? [{ status: 'NOT_APPLICABLE' as const, message: 'no format standards beside this rubric to check against' }]
@@ -33,7 +38,7 @@ const FMT_TYPE: RubricItem<FormatsRubricContext> = {
   code: 'FMT-type',
   title: 'a typed document names a format standard that exists and keeps `ki-revised` up with its commits',
   description:
-    "A Markdown document whose front matter `ki-document-type`, or the older `type`, is `<type>@<version ref>` names a format standard, `standard-formats-<type>.md`, that exists in `ki-authoring`, and carries `ki-revised`, which is no earlier than the file's last Git commit by more than five minutes, a commit carrying the `Revised-Unchanged: true` trailer being passed over; a `ki-revised` behind its commit warns, since a mechanical edit leaves it where it is, and a file not in Git or with no commits is not compared. A kind with no `@` has no format standard, a knowledge graph card's own `type` names its card type, and a skill's own files, `skill`, `mode`, `exemplars` and `rubric`, follow `ki-skills`' formats, which its SKILL-FMT items check; none is checked here.",
+    "A Markdown document whose front matter `ki-document-type` is `<type>@<version ref>` names a format standard, `standard-formats-<type>.md`, that exists in `ki-authoring`, and carries `ki-revised`, or else its old form, which FMT-prefix warns on, which is no earlier than the file's last Git commit by more than five minutes, a commit carrying the `Revised-Unchanged: true` trailer being passed over; a `ki-revised` behind its commit warns, since a mechanical edit leaves it where it is, and a file not in Git or with no commits is not compared. A kind with no `@` has no format standard, a knowledge graph card's own `type` names its card type, and a skill's own files, `skill`, `mode`, `exemplars` and `rubric`, follow `ki-skills`' formats, which its SKILL-FMT items check; none is checked here.",
   sources: ['standard-formats-format.md#42-front-matter', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',
@@ -54,7 +59,7 @@ const FMT_TYPE: RubricItem<FormatsRubricContext> = {
                   subject: document.path
                 }
               ]),
-          ...(document.revised
+          ...(document.revised || hasOldForm(document, 'ki-revised')
             ? []
             : [
                 { status: 'VIOLATION' as const, message: 'typed document has no `ki-revised`', subject: document.path }
@@ -79,36 +84,38 @@ const FMT_TYPE: RubricItem<FormatsRubricContext> = {
 
 const FMT_PREFIX: RubricItem<FormatsRubricContext> = {
   code: 'FMT-prefix',
-  title: 'a typed document writes the fields KI defines with the `ki-` prefix',
+  title: 'a typed document writes every top-level field KI defines as `ki-` and kebab case',
   description:
-    'Every top-level front matter field of a typed document or a record but `title` is one KI defines, and carries the `ki-` prefix, as `ki-document-type`, `ki-revised` and `ki-status`, so that no other tool reads or misreads it. While files are swept, a field written without the prefix, such as the older `type` or `revised`, is read under its `ki-` name and warned on, never failed.',
+    "Every top-level front matter field of a typed document or a record is `ki-` and kebab case after the prefix, as `ki-document-type`, `ki-revised` and `ki-status`, or a field an outside tool defines, which keeps that tool's name from the one tracked list, `ki-authoring:outside-fields`, as `title`, `tags` and `date`. A field in an old form, unprefixed and not on that list, as `type`, `revised` or `status`, or `ki-` and not kebab case, as `ki-created_at`, warns, naming its `ki-` kebab name, and is never read: a document that names its format only in the old `type`, as `type: change@<ref>` or `type: record`, is warned on here and checked by no other FMT item. Keys nested inside a field's value keep their names and are not read.",
   sources: ['standard-formats-format.md#42-front-matter', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Rename each field to its `ki-` name, `type` becoming `ki-document-type`, in a mechanical commit carrying the `Revised-Unchanged: true` trailer, leaving `ki-revised` where it is.'
+        'The one-time migration script renames each old-form field to its `ki-` kebab name, `type` becoming `ki-document-type`; a field written since takes its `ki-` kebab name from the start.'
     },
     audit: {
       phase: 'INSPECT',
       run: (context) => {
-        const subjects = [...context.documents, ...(context.records ?? [])]
+        const subjects = [...context.documents, ...(context.records ?? []), ...(context.oldFormDocuments ?? [])]
         const seen = new Set<string>()
         const findings = subjects.flatMap((subject) => {
-          if (seen.has(subject.path) || !subject.unprefixed?.length) return []
+          if (seen.has(subject.path) || !subject.oldFields?.length) return []
           seen.add(subject.path)
           return [
             {
               status: 'VIOLATION' as const,
-              message: `fields without the \`ki-\` prefix, read under their \`ki-\` names: ${subject.unprefixed.join(', ')}`,
+              message: `old-form fields, not read; the one-time migration renames them: ${subject.oldFields
+                .map((field) => `${field} to ${forwardField(field)}`)
+                .join(', ')}`,
               subject: subject.path
             }
           ]
         })
         if (findings.length > 0) return findings
         return subjects.length > 0
-          ? [{ status: 'PASS', message: 'every typed document writes its KI fields with the `ki-` prefix' }]
+          ? [{ status: 'PASS', message: 'every typed document writes its KI fields as `ki-` and kebab case' }]
           : [{ status: 'NOT_APPLICABLE', message: 'no typed documents' }]
       }
     }
@@ -235,29 +242,35 @@ const revisedBeforeAt = (record: RecordEvidence): boolean => {
 }
 
 // What one record breaks of the record format's 4.8; a record with no version is an older record, read as written,
-// with only its `ki-at`, `ki-review` and any `ki-id` checked. Each is read under its older bare name too. A living
-// record is named by its theme and carries no `ki-at`.
+// with only its `ki-at`, `ki-review` and any `ki-id` checked. A field is read under its `ki-` kebab name alone, and a
+// required field missing beside its old form is left to FMT-prefix's warning. A living record is named by its theme
+// and carries no `ki-at`.
 const recordProblems = (record: RecordEvidence): readonly string[] => {
   const name = basename(record.path, '.md')
   const named = RECORD_NAME.exec(name)
   const living = record.versioned && !named && THEME.test(name)
   const time = named ? `${named[1]}-${named[2]}-${named[3]}T${named[4]}:${named[5]}` : undefined
+  const missing = (field: string, present: unknown) => !present && !hasOldForm(record, field)
   const problems = [
-    ...(!living && (!record.at || (time && !record.at.startsWith(time)))
+    ...(!living && (missing('ki-at', record.at) || (record.at && time && !record.at.startsWith(time)))
       ? ["`ki-at` is missing or differs from the file name's time"]
       : []),
-    ...(record.review && REVIEW_VALUES.has(record.review) ? [] : ['`ki-review` is not awaiting or approved']),
+    ...((record.review ? !REVIEW_VALUES.has(record.review) : missing('ki-review', record.review))
+      ? ['`ki-review` is not awaiting or approved']
+      : []),
     ...(record.id && record.id !== `record:${name}` ? [`\`ki-id\` is not record:${name}`] : [])
   ]
   if (!record.versioned) return problems
   return [
     ...problems,
     ...(named || living ? [] : ['the file name is not <YYYYMMDD>T<HHMM>Z-<slug> or a theme']),
-    ...(record.id ? [] : ['no `ki-id`']),
-    ...(record.revised ? [] : ['no `ki-revised`']),
+    ...(missing('ki-id', record.id) ? ['no `ki-id`'] : []),
+    ...(missing('ki-revised', record.revised) ? ['no `ki-revised`'] : []),
     ...(revisedBeforeAt(record) ? ['`ki-revised` is earlier than `ki-at`'] : []),
-    ...(record.theme && THEME.test(record.theme) ? [] : ['`ki-theme` is missing or not a lower-case word']),
-    ...(record.packagesList ? [] : ['`ki-packages` is not a list']),
+    ...((record.theme && THEME.test(record.theme)) || (!record.theme && !missing('ki-theme', record.theme))
+      ? []
+      : ['`ki-theme` is missing or not a lower-case word']),
+    ...(record.packagesList || hasOldForm(record, 'ki-packages') ? [] : ['`ki-packages` is not a list']),
     ...(living
       ? [
           ...(record.theme && record.theme !== name ? [`a living record's \`ki-theme\` is not ${name}`] : []),
@@ -273,7 +286,7 @@ const FMT_RECORD: RubricItem<FormatsRubricContext> = {
   code: 'FMT-record',
   title: 'a record follows the record format',
   description:
-    "A record, a document whose `ki-document-type` is `record@<version>`, passes the record format's Validation: `ki-id` is `record:` and its file name, `ki-revised` is present, `ki-theme` a lower-case word, `ki-packages` a list and `ki-review` `awaiting` or `approved`; a dated record's `ki-at` matches the name's time and its `ki-revised`, when it was last written, is at or after its `ki-at`, and its name is a time and a slug, whose length in words is left to review, since a hyphen may join one word or separate two; a batch record has Purpose, Goals, What changed and Lessons, or a review's sections, one following a version of the format before Lessons passing without it; a consolidated review, named `review-…`, has What stands today and Left open, and its opening line links the records it replaces, each pinned at a commit; and a living record, named by its theme, carries that theme in `ki-theme`, needs no `ki-at`, and has What stands today, Left open and History. An older record, `record` with no version, is read as written: only its `ki-at`, `ki-review` and any `ki-id` are checked. Each field is read under its older bare name too, as FMT-prefix warns.",
+    "A record, a document whose `ki-document-type` is `record@<version>`, passes the record format's Validation: `ki-id` is `record:` and its file name, `ki-revised` is present, `ki-theme` a lower-case word, `ki-packages` a list and `ki-review` `awaiting` or `approved`; a dated record's `ki-at` matches the name's time and its `ki-revised`, when it was last written, is at or after its `ki-at`, and its name is a time and a slug, whose length in words is left to review, since a hyphen may join one word or separate two; a batch record has Purpose, Goals, What changed and Lessons, or a review's sections, one following a version of the format before Lessons passing without it; a consolidated review, named `review-…`, has What stands today and Left open, and its opening line links the records it replaces, each pinned at a commit; and a living record, named by its theme, carries that theme in `ki-theme`, needs no `ki-at`, and has What stands today, Left open and History. An older record, `record` with no version, is read as written: only its `ki-at`, `ki-review` and any `ki-id` are checked. Each field is read under its `ki-` kebab name alone; one in an old form is not read, and a required field missing beside its old form is left to FMT-prefix, which warns.",
   sources: ['standard-formats-record.md#48-validation'],
   mechanical: {
     level: 'FAIL',

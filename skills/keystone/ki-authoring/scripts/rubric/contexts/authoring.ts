@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   AuditOutcome,
   ConformCommand,
@@ -149,24 +150,29 @@ export type OwnedRubricContext = {
 }
 export type TomlRubricContext = Record<string, never>
 export type SynchronisationRubricContext = Record<string, never>
-/**
- * A Markdown document whose front matter `ki-document-type`, or the older `type`, names a format at a version,
- * `<word>@<ref>`.
- */
+/** A Markdown document whose front matter `ki-document-type` names a format at a version, `<word>@<ref>`. */
 export type TypedDocumentEvidence = {
   path: string
   word: string
   ref: string
   revised: boolean
-  /** The front matter's `ki-revised`, or the older `revised`, as written. */
+  /** The front matter's `ki-revised`, as written. */
   revisedAt?: string
   /**
    * When the file was last committed by a commit of substance, one without the `Revised-Unchanged: true` trailer;
    * absent when it is not in Git or has no such commit.
    */
   committed?: string
-  /** The front matter fields KI defines that are written without the `ki-` prefix, read under their `ki-` names. */
-  unprefixed?: readonly string[]
+  /** The top-level fields in an old form, warned on and never read. */
+  oldFields?: readonly string[]
+}
+/**
+ * A document that names a format only in the old-form `type`, as `type: change@<ref>` or `type: record`: recognised
+ * only so that FMT-prefix warns on its old-form fields, and never read as a typed document.
+ */
+export type OldFormDocumentEvidence = {
+  path: string
+  oldFields: readonly string[]
 }
 /** A format standard beside this rubric, `standard-formats-<word>.md`, and its current version, its `ki-revised`. */
 export type FormatStandardEvidence = {
@@ -174,20 +180,20 @@ export type FormatStandardEvidence = {
   revised?: string
 }
 /**
- * A record, a Markdown document whose `ki-document-type`, or the older `type`, is `record`, with or without a version;
- * one without is an older record.
+ * A record, a Markdown document whose `ki-document-type` is `record`, with or without a version; one without is an
+ * older record.
  */
 export type RecordEvidence = {
   path: string
   versioned: boolean
   /** The version of the record format it follows, the part of its `ki-document-type` after `@`. */
   version?: string
-  /** The front matter fields KI defines that are written without the `ki-` prefix, read under their `ki-` names. */
-  unprefixed?: readonly string[]
+  /** The top-level fields in an old form, warned on and never read. */
+  oldFields?: readonly string[]
   id?: string
   at?: string
   revised: boolean
-  /** The front matter's `ki-revised`, or the older `revised`, unquoted. */
+  /** The front matter's `ki-revised`, unquoted. */
   revisedAt?: string
   review?: string
   theme?: string
@@ -199,10 +205,24 @@ export type FormatsRubricContext = {
   documents: readonly TypedDocumentEvidence[]
   standards: readonly FormatStandardEvidence[]
   records?: readonly RecordEvidence[]
+  oldFormDocuments?: readonly OldFormDocumentEvidence[]
+}
+/**
+ * A folder page in an old position: a `README.md` below the repository root, or a same-name folder note,
+ * `<Folder>/<Folder>.md`, where the folder's page is its `_index.md`.
+ */
+export type OldFolderPageEvidence = {
+  path: string
+  kind: 'readme' | 'folder-note'
+}
+export type FolderPagesRubricContext = {
+  exists: boolean
+  pages: readonly OldFolderPageEvidence[]
 }
 export type AuthoringRubricContext = {
   rubric: RubricPublicationContext
   formats: FormatsRubricContext
+  folderPages: FolderPagesRubricContext
   markdown: MarkdownRubricContext
   owned: OwnedRubricContext
   toml: TomlRubricContext
@@ -332,20 +352,30 @@ const createFrontmatterDrafts = (repository: string, mutable: boolean): readonly
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
 const frontmatterField = (frontmatter: string, field: string): string | undefined =>
   new RegExp(`^${field}:[ \\t]*(.*?)[ \\t]*$`, 'm').exec(frontmatter)?.[1]
+/** A field KI defines, read under its `ki-` kebab name alone. */
+const kiField = (frontmatter: string, name: string): string | undefined => frontmatterField(frontmatter, `ki-${name}`)
+const documentType = (frontmatter: string): string | undefined => kiField(frontmatter, 'document-type')
 /**
- * A field KI defines, read under its `ki-` name, or, while files are swept, under its older bare name; the
- * document's kind, `ki-document-type`, was `type`.
+ * The top-level fields in an old form: neither an outside tool's, from the one tracked list, nor `ki-` and kebab case.
+ * Keys nested inside a field's value are indented, so they are never read.
  */
-const kiField = (frontmatter: string, name: string, older: string = name): string | undefined =>
-  frontmatterField(frontmatter, `ki-${name}`) ?? frontmatterField(frontmatter, older)
-const documentType = (frontmatter: string): string | undefined => kiField(frontmatter, 'document-type', 'type')
-// The one field of a typed document KI does not define, kept for the tools that read it.
-const FOREIGN_FIELDS: ReadonlySet<string> = new Set(['title'])
-// Every top-level field of a typed document but `title` is KI's, so one written without `ki-` is listed.
-const unprefixedFields = (frontmatter: string): readonly string[] =>
-  [...frontmatter.matchAll(/^([A-Za-z_][\w-]*):/gm)]
+const oldFormFields = (frontmatter: string): readonly string[] =>
+  [...frontmatter.matchAll(/^([A-Za-z_][\w.-]*):/gm)]
     .map((match) => match[1] ?? '')
-    .filter((name) => !name.startsWith('ki-') && !FOREIGN_FIELDS.has(name))
+    .filter((name) => fieldShape(name) === 'old')
+/**
+ * The `ki-` kebab name an old-form field takes, as the one-time migration renames it: a document's `type` becomes
+ * `ki-document-type`, and any other field takes the prefix and kebab case, as `revised` becomes `ki-revised` and
+ * `ki-created_at` becomes `ki-created-at`.
+ */
+export const forwardField = (field: string): string =>
+  field === 'type'
+    ? 'ki-document-type'
+    : `ki-${field
+        .replace(/^ki-/, '')
+        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .replace(/[_.]/g, '-')
+        .toLowerCase()}`
 // A format's word and version ref, as `ki-document-type: change@<ref>`; a kind with no `@` has no format standard.
 const TYPED = /^([a-z][a-z0-9-]*)@(\S+)$/
 /**
@@ -435,7 +465,7 @@ const inspectTypedDocuments = (repository: string, paths: readonly string[]): re
     const typed = frontmatter ? TYPED.exec(documentType(frontmatter) ?? '') : null
     if (!frontmatter || !typed || SKILL_FILE_FORMATS.has(typed[1] ?? '')) return []
     const revisedAt = kiField(frontmatter, 'revised')?.replace(/^(['"])(.*)\1$/, '$2')
-    const unprefixed = unprefixedFields(frontmatter)
+    const oldFields = oldFormFields(frontmatter)
     return [
       {
         path,
@@ -443,7 +473,7 @@ const inspectTypedDocuments = (repository: string, paths: readonly string[]): re
         ref: typed[2],
         revised: Boolean(revisedAt),
         ...(revisedAt ? { revisedAt } : {}),
-        ...(unprefixed.length > 0 ? { unprefixed } : {})
+        ...(oldFields.length > 0 ? { oldFields } : {})
       }
     ]
   })
@@ -463,8 +493,8 @@ const inspectTypedDocuments = (repository: string, paths: readonly string[]): re
 // A record's kind is `record`, with `@<version>` when it follows the record format; readers take the part before `@`.
 const RECORD_TYPE = /^record(?:@\S+)?$/
 const MARKDOWN_LINK = /\]\(([^)\s]+)\)/g
-// `ki-packages`, or the older `packages`, as a block list of at least one item, or a flow list.
-const PACKAGES_LIST = /^(?:ki-)?packages:[ \t]*(?:\[.*\][ \t]*|\n[ \t]*-[ \t]+\S.*)$/m
+// `ki-packages` as a block list of at least one item, or a flow list.
+const PACKAGES_LIST = /^ki-packages:[ \t]*(?:\[.*\][ \t]*|\n[ \t]*-[ \t]+\S.*)$/m
 
 const inspectRecords = (repository: string, paths: readonly string[]): readonly RecordEvidence[] =>
   paths.flatMap((path) => {
@@ -485,13 +515,13 @@ const inspectRecords = (repository: string, paths: readonly string[]): readonly 
     const revisedAt = field('revised')?.replace(/^(['"])(.*)\1$/, '$2')
     const review = field('review')
     const theme = field('theme')
-    const unprefixed = unprefixedFields(frontmatter)
+    const oldFields = oldFormFields(frontmatter)
     return [
       {
         path,
         versioned: type.includes('@'),
         ...(type.includes('@') ? { version: type.slice(type.indexOf('@') + 1) } : {}),
-        ...(unprefixed.length > 0 ? { unprefixed } : {}),
+        ...(oldFields.length > 0 ? { oldFields } : {}),
         ...(id ? { id } : {}),
         ...(at ? { at } : {}),
         revised: Boolean(revisedAt),
@@ -504,6 +534,58 @@ const inspectRecords = (repository: string, paths: readonly string[]): readonly 
       }
     ]
   })
+
+// A format named in the old-form `type`: a word and a version ref, or `record`, the older records' kind.
+const OLD_TYPED = /^(?:[a-z][a-z0-9-]*@\S+|record)$/
+
+const inspectOldFormDocuments = (repository: string, paths: readonly string[]): readonly OldFormDocumentEvidence[] =>
+  paths.flatMap((path) => {
+    const frontmatter = FRONTMATTER.exec(readFileSync(join(repository, path), 'utf8'))?.[1]
+    if (!frontmatter || documentType(frontmatter) !== undefined) return []
+    if (!OLD_TYPED.test(frontmatterField(frontmatter, 'type') ?? '')) return []
+    return [{ path, oldFields: oldFormFields(frontmatter) }]
+  })
+
+// The working areas keep their own READMEs, and so does everything in them.
+const WORKING_AREAS: ReadonlySet<string> = new Set(['+', '-'])
+// A Knowledge Base's graph folders at its top level, inside which no check reads.
+const GRAPH_FOLDERS: ReadonlySet<string> = new Set(['knowledge', 'graph'])
+
+const isKnowledgeBase = (repository: string): boolean => {
+  const path = join(repository, '.ki.toml')
+  if (!existsSync(path) || !lstatSync(path).isFile()) return false
+  try {
+    const parsed = Bun.TOML.parse(readFileSync(path, 'utf8')) as { skills?: { 'ki-repo'?: { repo_type?: unknown } } }
+    return parsed.skills?.['ki-repo']?.repo_type === 'kb'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The folder pages in an old position, from the repository's Markdown files: a `README.md` below the root, and a
+ * same-name folder note, `<Folder>/<Folder>.md`. The root's `README.md`, the working areas and everything in them, a
+ * Knowledge Base's top-level `knowledge/` and `graph/`, hidden folders such as `.github/`, and a package's own
+ * `README.md` beside its `package.json` are passed over.
+ */
+export const inspectOldFolderPages = (
+  repository: string,
+  paths: readonly string[]
+): readonly OldFolderPageEvidence[] => {
+  const knowledgeBase = isKnowledgeBase(repository)
+  return paths.flatMap((path): OldFolderPageEvidence[] => {
+    const parts = path.split('/')
+    if (parts.length < 2) return []
+    const top = parts[0] ?? ''
+    if (WORKING_AREAS.has(top) || (knowledgeBase && GRAPH_FOLDERS.has(top))) return []
+    if (parts.some((part) => part.startsWith('.'))) return []
+    const name = parts[parts.length - 1] ?? ''
+    const folder = parts[parts.length - 2] ?? ''
+    if (name === 'README.md')
+      return existsSync(join(repository, ...parts.slice(0, -1), 'package.json')) ? [] : [{ path, kind: 'readme' }]
+    return name === `${folder}.md` ? [{ path, kind: 'folder-note' }] : []
+  })
+}
 
 const inspectOwnedFile = (repository: string, name: OwnedFile): OwnedFileState => {
   const path = join(repository, name)
@@ -701,8 +783,10 @@ export const createAuthoringSession = (
     formats: {
       documents: targetExists ? inspectTypedDocuments(target, typedPaths) : [],
       standards: inspectFormatStandards(formatStandards),
-      records: targetExists ? inspectRecords(target, typedPaths) : []
+      records: targetExists ? inspectRecords(target, typedPaths) : [],
+      oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : []
     },
+    folderPages: { exists: targetExists, pages: targetExists ? inspectOldFolderPages(target, typedPaths) : [] },
     markdown: {
       target,
       exists: targetExists,
@@ -730,7 +814,7 @@ export const createAuthoringSession = (
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => context },
-      { families: ['FMT', 'MD', 'OWN', 'TOML', 'WP', 'SYNC'], context: () => context }
+      { families: ['FMT', 'PAGE', 'MD', 'OWN', 'TOML', 'WP', 'SYNC'], context: () => context }
     ],
     proposal: () => ({
       writes: ownedDrafts
