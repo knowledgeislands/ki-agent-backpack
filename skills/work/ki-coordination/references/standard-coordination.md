@@ -322,11 +322,13 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 7. a blank line, then F9, the thread line, `<role glyph> 🔑 <work-id>`, `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>`, last.
 
 - **Heading:** the glyph state alone, never a target in brackets, and `· at <local time>`. It is the only place the work's state appears.
+
 - **Counts:** one line of six counts, each actor's glyph once before its do count and its defer count after it, joined by ` · `, every count written even when zero: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`. For a robot, do replaces running; for the owner, do replaces with you; queued is no longer a view.
   - `🤖` counts the robots' items, read from the package's change documents: do, each unticked step with no Defer clause, the worker's; defer, each unticked step carrying one. Both counts come only from the files: a running run, or a deferred item the session holds, does not add to them and is listed ahead of the steps.
   - `👤` counts every open query with the owner, not only those the reply shows: do, each the owner can take now; defer, each whose question carries a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause).
   - In Project work with records awaiting the owner's acceptance, `· 📥 <n> to accept` comes last, only when `<n>` is 1 or more, under the [owner queue](standard-territory.md#42-owner-queue) cap.
   - On hold the hold line stands in its place; a Finished banner has none.
+
 - **List:** one Markdown list, in the order of the counts line, each item opening with its actor's agreed glyph from the [table of glyphs](#46-banner) alone, never a bracketed state word beside it, and for `🤖` and `👤` the word `do` or `defer`:
   - `- 🤖 do · <what> · <holder> · at <time>` and `- 👤 do · <what> · owner · at <time>`, the time when it took its place;
   - `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release in place of a time, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)` and `- 🤖 defer · RIG-RELEASE-GOV · Ferris · until 4 December`;
@@ -341,10 +343,15 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
   - on hold, the release under the hold's own glyph, `⏸️` on a paused hold and `💤` while Snoozing;
   - `🪟` for an [unattended window](standard-unattended.md#42-unattended-windows) and `⏰` for a [scheduled wake](standard-unattended.md#41-away-grants-and-scheduled-wakes);
   - in a State of play, `🧹` for each finding of its [worktree sweep](standard-territory.md#44-worktree-sweep), its what opening with `stranded`, `branch` or `stash` and naming no holder.
+
 - The glyphs are the counts line's own, so an item and the count that counts it read alike; a finished item takes `🏁`.
+
 - The counts and the list say do and defer, because they are piles by holder; the heading gives the state in role words.
+
 - A deferred item is neither blocked nor parked: it stays with its holder and names its release. `⛔` blocked and `🅿️` parked keep their meanings.
+
 - A step with no Defer clause is do whatever its **Waits on** says; `⛔` stays for stuck or blocked work.
+
 - Nothing in the banner cites a decision number.
 
 **Push state stays out of reports.** Reports, run reports and banners omit routine push state and other sessions' stacked commits. A push of stacked commits is never a `👤` item, a `👤` count or a query. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).

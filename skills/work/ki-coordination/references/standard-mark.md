@@ -120,10 +120,15 @@ A coordinator that starts Orca supervised workers, or whose runs start them, clo
   - release it with `orca orchestration worker-release --dispatch <id> --json`. This is the default, done in the same wake as the completion message is received and acknowledged, never deferred to the mark, so no finished worker is left for the owner to raise.
 
   A release that fails or is refused is reported in that wake's timed line and named in the receive commit, and the Dispatch is carried as still owing a decision.
+
 - **Authority:** only an accepted settlement authorises release. Absence, a timeout, an idle terminal, a heartbeat, a status, a question, an escalation, a stale or rejected completion, `unverifiable` liveness or a status-file `DONE` without a settled Dispatch authorises nothing. `terminal close` is never a substitute. Follow the recovery action of a `release_pending` or `release_unknown` receipt exactly and report it.
+
 - **Mark, hold and Finished:** before a mark is struck, before a hold's Stop and before the Finished banner, `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json` returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
+
 - **What release does:** cleanup after settlement, not cancellation. It archives the worker's output, so `worker-read` still returns it, then closes only that worker's own coordinator-owned agent terminal, never setup, configured, reused, pre-existing or user-taken-over terminals. Release is terminal accounting, reported apart from Task status, and the worker is then listed as `released`.
+
 - **History is not close-out:** close-out never deletes an Orca AI Vault session. Deleting conversation history is the owner's own choice, and no background agent or coordinator makes it.
+
 - **Chat coordinators:** a coordinator in an Orca chat, not an Orca terminal, may release a worker it started. The proof covers chat coordinators only on a runtime Orca's own `orchestration` skill names as supporting it. Where a release is refused or its effect is uncertain, name the Dispatch as still owing a decision and close nothing by hand. Release never stands in for stopping an unfinished worker, which stops only under Orca's own `orchestration` skill.
 
 [Back to contents](#contents)

@@ -132,8 +132,11 @@ After a Summary that lists open queries, or on the owner's request, the coordina
    - **Descriptions:** one or two sentences for each real option: what it changes, then `Why:` and its justification, why someone would choose it, so every option carries its own case and not only the recommended one, whose label also carries its confidence.
    - **Own words:** the card's free-text box takes the owner's own words, so no option offers them.
    - **Pairs:** two related questions may share one card, each with a short header and its own two discussion options; otherwise one question per card.
+
 3. **After the answer.** Apply a real choice to the change document it belongs to, under [Applying decisions](standard-decisions.md#411-applying-decisions), then go back to step 1, whose read-back, saying what was chosen and what it changes, opens the next query's first reply. A discussion option changes nothing; [the discussion options](#the-discussion-options) say what follows.
+
 4. **Why.** Orca folds everything in a reply under "Worked for" except its last text, and does not show text written after a card's answer in the same reply. So the context is the first reply's last text, the card stands alone in its own reply, and the read-back, plain chat after the answer, breaks the run of tool calls so the next context renders on its own instead of folding away with them. Orca's card also drops line breaks in its title, as reported to Orca, while chat text renders in full above the card.
+
 5. **At the end of the set.** Take again the queries deferred to the end, in the order they were deferred, each opening with a short discussion in plain chat before its first reply; each may then be left open for another day, as [the discussion options](#the-discussion-options) say. When the last query is answered and applied, the next reply reads it back, with what it changes, takes a mark and gives the Summary, for a clean baseline and a fresh view.
 
 <a id="where-things-stand"></a>**Where things stand** is a few short bullets, enough to decide without scrolling back, each opening with a short bold lead-in naming its part, such as where things stand, why this comes to you, what the review found and what it unblocks.

@@ -64,16 +64,23 @@ The rules, part by part.
 ### 4.1 Inbox watch
 
 - **Inbox watch:** a coordinator listens only once the owner expressly asks, in words such as "listen for messages" or "keep listening", and records the request in the Steps of the change document it belongs to. A Rig host sync thread, `personal.reg.rig-<host>`, listens by its role, because [host sync](#thread-capabilities) implies listening. A coordinator never asked does not listen. "stop the wake" or "stop listening" ends listening until the owner asks again.
+
 - **When:** while a listening coordinator is open and its work is not draining, On hold or Finished, it keeps one watcher armed, whoever holds the work. Work [Snoozing](standard-holds.md#41-putting-work-on-hold) keeps it armed On hold too.
+
 - **The watcher:** one long-running detached shell loop that spends no model time. The heartbeat while runs go is separate and stays, listening or not, and joins the watcher in one loop.
   - Every couple of minutes it fetches and fast-forwards local `main` silently and compares the `messages/` folder of each meeting the session sits in with the one it started from, reading no content.
   - It exits only on news: a new message in such a meeting, a run in this coordinator's group finishing, or a pull that cannot fast-forward, which needs a resolve.
   - It has no timed bound while idle, so a quiet period brings no wake, no tool calls and no chat line.
   - Polling is the baseline. AHP may later replace the polling, and only the polling, for an agent host the `ki-radar` radar shows supports it, under [Orca mail and the Cairn Beacon](standard-messages.md#42-orca-mail-and-the-cairn-beacon).
+
 - **At a wake:** speak only about what landed. On a new message, act on it under `ki-meeting`'s [messages](../../ki-meeting/references/standard-meeting.md#48-messages), commit, re-arm and tell the owner in one timed line what was done. On a finished run, receive it in one timed line and re-arm.
+
 - **One loop:** a coordinator never holds more than one loop. After a compaction or a recovery it checks whether one is armed before arming another.
+
 - **Session-bound:** the watcher lives and dies with the session. It is a session wake, not a scheduled agent, and promises nothing once the session closes. A runtime with no proven way for the watcher's exit to wake the session checks the inbox only at owner messages and run events, with `ki-listening-status: off`.
+
 - **Open questions:** a shared shell command for the watcher, and each runtime's wake, remain with the owner.
+
 - **Watcher status:** `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default:
   - while draining, from `pause`, `done for now` or `drain` until the drain ends, because a drain disarms the watcher;
   - On hold and paused;

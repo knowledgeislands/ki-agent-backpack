@@ -104,7 +104,9 @@ An index, not a memory: one line per memory file, in this exact shape —
 ```
 
 - The checker reports the aggregate UTF-8 bytes in the index but does not infer a native effective loading limit from an individual line or local file size.
+
 - Organized **semantically by topic**, not chronologically.
+
 - May carry a trailing Headroom-managed block, verbatim:
 
   ```markdown
@@ -126,6 +128,7 @@ An index, not a memory: one line per memory file, in this exact shape —
 The rendered block proves only that text exists in `MEMORY.md`; it does not prove a Headroom installation, version, database, configured sweep, or executed command. When separately authorized runtime evidence identifies a stale source record, edit or clear neither the rendered block nor an unverified database blindly: the next learn sweep can render it again. Use the recorded Headroom procedure only after independently confirming the selected database and runtime authority:
 
 1. Choose the database explicitly. Headroom defaults to `./.headroom/memory.db` when that project store exists and otherwise falls back to `~/.headroom/memory.db`, so a command run from the wrong directory can inspect or mutate the wrong store. Check the plausible project and global paths, then use `--db-path` on every command.
+
 2. Locate the USER-scope memory using distinctive text, then inspect the full record before deletion:
 
    ```bash
