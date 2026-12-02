@@ -23,7 +23,7 @@ Native Markdown/YAML source shape only; no host publication or activation assura
 
 - **CLAUDE-1 [M] — Markdown and parseable YAML** — Each candidate is a physical Markdown file with a parseable mapping frontmatter block. (standard-subagent-definitions.md#41-source-format, CC)
   - _Remediation:_ diagnostic — Repair the Claude source payload through its owner; do not publish it from this audit.
-- **CLAUDE-2 [M] — Required Claude fields and name grammar** — Claude source has string name and description fields; its name uses lowercase letters and hyphens only. (standard-subagent-definitions.md#42-required-fields, CC)
+- **CLAUDE-2 [M] — Required Claude fields and name grammar** — Claude source has string name and description fields; its name uses lowercase letters, digits and hyphens, at most 256 characters. (standard-subagent-definitions.md#42-required-fields, CC)
   - _Remediation:_ diagnostic — Repair required Claude fields through the payload owner.
 - **CLAUDE-3 [M] — Supported Claude field set** — The source contains only current Claude Code subagent fields. (standard-subagent-definitions.md#43-supported-fields, CC)
   - _Remediation:_ diagnostic — Remove or route an unsupported Claude field through the source-payload owner.

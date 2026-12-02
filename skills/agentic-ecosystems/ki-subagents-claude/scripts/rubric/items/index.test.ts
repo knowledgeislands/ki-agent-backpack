@@ -50,15 +50,40 @@ test('malformed YAML fails closed', () => {
   expect(item('CLAUDE-2')?.mechanical?.audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
 })
 
-test('current Claude name grammar rejects digits and unsupported fields', () => {
+test('Claude name grammar accepts digits and rejects capitals, colons, leading hyphens and overlong names', () => {
+  const repository = fixture()
+  const write = (file: string, name: string): void =>
+    writeFileSync(
+      join(repository, 'subagents', `${file}.md`),
+      `---\nname: "${name}"\ndescription: Reviews.\n---\n\nBody\n`
+    )
+  write('digits', 'reviewer-v2')
+  write('colon', 'plugin:reviewer')
+  write('hyphen', '-reviewer')
+  write('long', 'a'.repeat(257))
+  write('limit', 'b'.repeat(256))
+  write('capital', 'Reviewer')
+  const status = (file: string) => item('CLAUDE-2')?.mechanical?.audit.run(contextFor(repository, file))[0]?.status
+  expect(status('digits')).toBe('PASS')
+  expect(status('limit')).toBe('PASS')
+  expect(status('colon')).toBe('VIOLATION')
+  expect(status('hyphen')).toBe('VIOLATION')
+  expect(status('long')).toBe('VIOLATION')
+  expect(status('capital')).toBe('VIOLATION')
+})
+
+test('current Claude fields pass and unsupported fields fail', () => {
   const repository = fixture()
   writeFileSync(
-    join(repository, 'subagents', 'bad.md'),
-    '---\nname: reviewer2\ndescription: Reviews.\nunknown: true\n---\n\nBody\n'
+    join(repository, 'subagents', 'current.md'),
+    '---\nname: current\ndescription: Reviews.\nautoCompactWindow: 100000\nomitClaudeMd: true\nexperimental:\n  cacheTtl: 1h\n---\n\nBody\n'
   )
-  const context = contextFor(repository, 'bad')
-  expect(item('CLAUDE-2')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
-  expect(item('CLAUDE-3')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
+  writeFileSync(
+    join(repository, 'subagents', 'bad.md'),
+    '---\nname: bad\ndescription: Reviews.\nunknown: true\n---\n\nBody\n'
+  )
+  expect(item('CLAUDE-3')?.mechanical?.audit.run(contextFor(repository, 'current'))[0]?.status).toBe('PASS')
+  expect(item('CLAUDE-3')?.mechanical?.audit.run(contextFor(repository, 'bad'))[0]?.status).toBe('VIOLATION')
 })
 
 test('duplicate source names fail without any write proposal', () => {

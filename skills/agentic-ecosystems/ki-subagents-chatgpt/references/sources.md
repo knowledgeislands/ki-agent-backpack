@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:53Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -34,7 +34,7 @@ The Codex documentation and the local host boundary.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| CODEX — [OpenAI Codex Subagents documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents) | TOML locations, required fields, supported source keys, and runtime boundaries | 2026-11-23 |
+| CODEX — [OpenAI Codex Subagents documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents) | TOML locations, required fields, supported source keys, and runtime boundaries | 2026-12-02 |
 
 The refreshed official OpenAI documentation confirms source paths, native fields, and default runtime availability. Repository evidence still cannot prove effective installation, activation, or execution.
 
@@ -56,11 +56,6 @@ None.
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read the Codex Subagents page. Custom agents still sit in `.codex/agents/` or `~/.codex/agents/`, still require `name`, `description` and `developer_instructions`, still take `name` over the filename, and subagents are still on by default; the page adds that a custom agent named like a built-in takes precedence over it, and its global `[agents]` table now names `max_concurrent_threads_per_session` and `interrupt_message`, neither a source field. `tools-ki` still gives the Codex agent the skills capability only, and its subagents path serves Claude Code alone, so the host boundary holds.
-
-**Watching:**
-
-- The page now says that `sandbox_mode` and `mcp_servers`, like `approval_policy` and `model_provider`, have no effect in a custom agent file and do not override the parent configuration, although the standard lists both as supported keys.
-- The page names keys the standard lacks: `model_reasoning_summary`, `model_verbosity`, the `features` switches, and the `skills.config`, `skills.bundled.enabled` and `skills.include_instructions` settings. The note under the Codex documentation table, that the documentation confirms the native fields, is watched with the key list until the supported keys are settled.
+The latest review, on 2 December 2026, re-read the Codex Subagents page's custom agent file schema. It still requires `name`, `description` and `developer_instructions`, and it documents `model`, `model_reasoning_effort`, `model_reasoning_summary` and `model_verbosity`, the `features` switches `shell_tool`, `apps`, `plugins`, `memories` and `request_permissions_tool`, and the `skills.config`, `skills.bundled.enabled` and `skills.include_instructions` settings. It says that `sandbox_mode`, `approval_policy`, `model_provider` and `mcp_servers` do not override the parent configuration in a custom agent file. The supported keys and CODEX-3 now follow that list, and CODEX-3 reports `sandbox_mode` and `mcp_servers` as unsupported. The host boundary from 23 November is unchanged: `tools-ki` gives the Codex agent the skills capability only, and its subagents path serves Claude Code alone.
 
 [Back to contents](#contents)

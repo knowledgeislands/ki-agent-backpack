@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:53Z
 ki-status: in force
 ---
 
@@ -65,13 +65,13 @@ Candidate source payloads live under a physical repository `subagents/` director
 
 ### 4.2 Required fields
 
-Claude Code requires string `name` and `description` fields. A source name uses lowercase letters and hyphens only; digits and colons are invalid. The source filename is a useful human convention, not native identity authority.
+Claude Code requires string `name` and `description` fields. It skips a definition whose name starts with a hyphen, contains a colon (reserved for plugin-scoped identifiers), or is longer than 256 characters; digits are valid, as in `reviewer-v2`. A source name uses lowercase letters, digits and hyphens only, which keeps within all three. The source filename is a useful human convention, not native identity authority.
 
 [Back to contents](#contents)
 
 ### 4.3 Supported fields
 
-Current Claude Code supports `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `color`, and `initialPrompt`. The adapter checks that a candidate source uses only this set. It does not infer effective model, permissions, scheduling, nesting, tool availability, or spawned-agent policy from source text.
+Current Claude Code supports `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, and `experimental` (a map whose only documented key is `cacheTtl`). The adapter checks that a candidate source uses only this set. It does not infer effective model, permissions, scheduling, nesting, tool availability, or spawned-agent policy from source text.
 
 [Back to contents](#contents)
 

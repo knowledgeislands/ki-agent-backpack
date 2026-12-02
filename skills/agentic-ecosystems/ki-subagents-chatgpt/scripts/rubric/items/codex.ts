@@ -8,10 +8,25 @@ const fields = new Set([
   'developer_instructions',
   'model',
   'model_reasoning_effort',
-  'sandbox_mode',
-  'mcp_servers',
+  'model_reasoning_summary',
+  'model_verbosity',
+  'features',
   'skills'
 ])
+const nested: Readonly<Record<string, ReadonlySet<string>>> = {
+  features: new Set(['shell_tool', 'apps', 'plugins', 'memories', 'request_permissions_tool']),
+  skills: new Set(['config', 'bundled', 'include_instructions'])
+}
+const unsupportedKeys = (values: ReadonlyMap<string, unknown>): string[] =>
+  [...values.entries()].flatMap(([key, value]) => {
+    if (!fields.has(key)) return [key]
+    const allowed = nested[key]
+    if (!allowed) return []
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return [key]
+    return Object.keys(value)
+      .filter((child) => !allowed.has(child))
+      .map((child) => `${key}.${child}`)
+  })
 const blocked = (context: CodexContext): readonly AuditOutcome[] | null => {
   if (context.unsafePath)
     return [
@@ -121,7 +136,7 @@ const CODEX_3: RubricItem<CodexContext> = {
         const unavailable = blocked(context)
         if (unavailable || !context.definition || context.definition.parseError)
           return unavailable ?? [{ status: 'NOT_APPLICABLE', message: 'Malformed TOML cannot provide key evidence.' }]
-        const unsupported = [...context.definition.values.keys()].filter((key) => !fields.has(key))
+        const unsupported = unsupportedKeys(context.definition.values)
         return [
           {
             status: unsupported.length ? 'VIOLATION' : 'PASS',

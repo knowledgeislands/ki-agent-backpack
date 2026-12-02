@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:53Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -34,7 +34,7 @@ The Claude Code documentation and the local host boundary.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| CC — [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) | Markdown/YAML source shape, required/supported fields, discovery, and runtime-only limits | 2026-11-23 |
+| CC — [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) | Markdown/YAML source shape, required/supported fields, discovery, and runtime-only limits | 2026-12-02 |
 
 [Back to contents](#contents)
 
@@ -54,11 +54,6 @@ None.
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read the Claude Code subagents page: it still documents Markdown files with YAML frontmatter, still requires only `name` and `description`, still makes `name` the identity, the filename need not match except for plugin-scoped ids, and still silently ignores unrecognised fields, now traceable through `claude --debug`. The host check also holds: `tools-ki` acquires the `subagents/` payload but nothing publishes it to `.claude/agents`, so placement stays with the install run.
-
-**Watching:**
-
-- The page lists three fields the standard's supported set lacks, `autoCompactWindow`, `omitClaudeMd` and `experimental`, so the adapter would flag them although Claude Code accepts them.
-- The page allows a name of up to 256 characters that contains no colon and does not start with a hyphen, giving `reviewer-v2` as an example, so the standard's rule that digits are invalid is stricter than Claude Code.
+The latest review, on 2 December 2026, re-read the Claude Code subagents page. Its frontmatter table now lists `autoCompactWindow` (from v2.1.296), `omitClaudeMd` (from v2.1.271) and `experimental`, a map whose `cacheTtl` key sets the prompt cache lifetime (from v2.1.248), so the supported set and CLAUDE-3 now include all three. The page skips a file whose name starts with a hyphen, contains a colon, or is longer than 256 characters, and gives `reviewer-v2` as an example, so the house name rule and CLAUDE-2 now accept digits: lowercase letters, digits and hyphens, at most 256 characters, which keeps within all three. It still requires only `name` and `description`, still makes `name` the identity, and still ignores unrecognised fields silently, now traceable through `claude --debug`. The host check from 23 November is unchanged: `tools-ki` acquires the `subagents/` payload but nothing publishes it to `.claude/agents`, so placement stays with the install run.
 
 [Back to contents](#contents)

@@ -49,6 +49,35 @@ test('missing required fields and unsupported keys fail', () => {
   expect(item('CODEX-2')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
   expect(item('CODEX-3')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
 })
+test('documented keys pass and keys without effect in a custom agent file fail', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, '.codex', 'agents', 'current.toml'),
+    [
+      'name = "current"',
+      'description = "Reviews."',
+      'developer_instructions = "Body"',
+      'model_reasoning_summary = "concise"',
+      'model_verbosity = "low"',
+      '[features]',
+      'shell_tool = false',
+      'request_permissions_tool = false',
+      '[skills]',
+      'include_instructions = false',
+      '[skills.bundled]',
+      'enabled = false',
+      ''
+    ].join('\n')
+  )
+  writeFileSync(
+    join(repository, '.codex', 'agents', 'ignored.toml'),
+    'name = "ignored"\ndescription = "Reviews."\ndeveloper_instructions = "Body"\nsandbox_mode = "read-only"\n[mcp_servers.docs]\nurl = "https://example.com/mcp"\n[features]\nweb_search = false\n'
+  )
+  expect(item('CODEX-3')?.mechanical?.audit.run(contextFor(repository, 'current'))[0]?.status).toBe('PASS')
+  const ignored = item('CODEX-3')?.mechanical?.audit.run(contextFor(repository, 'ignored'))[0]
+  expect(ignored?.status).toBe('VIOLATION')
+  expect(ignored?.message).toBe('Unsupported Codex keys: sandbox_mode, mcp_servers, features.web_search.')
+})
 test('duplicate names fail without a write proposal', () => {
   const repository = fixture()
   writeFileSync(

@@ -10,16 +10,23 @@ const fields = new Set([
   'model',
   'permissionMode',
   'maxTurns',
+  'autoCompactWindow',
   'skills',
   'mcpServers',
   'hooks',
   'memory',
   'background',
+  'omitClaudeMd',
   'effort',
   'isolation',
   'color',
-  'initialPrompt'
+  'initialPrompt',
+  'experimental'
 ])
+// House grammar: lowercase words of letters and digits joined by single hyphens, which also keeps
+// within Claude Code's own limits (no leading hyphen, no colon, at most 256 characters).
+const validName = (name: unknown): boolean =>
+  typeof name === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && name.length <= 256
 const unavailable = (context: ClaudeContext): readonly AuditOutcome[] | null => {
   if (context.unsafePath)
     return [
@@ -84,7 +91,7 @@ const CLAUDE_2: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-2',
   title: 'Required Claude fields and name grammar',
   description:
-    'Claude source has string name and description fields; its name uses lowercase letters and hyphens only.',
+    'Claude source has string name and description fields; its name uses lowercase letters, digits and hyphens, at most 256 characters.',
   sources: [`${STANDARD}#42-required-fields`, 'CC'],
   mechanical: {
     level: 'FAIL',
@@ -98,15 +105,15 @@ const CLAUDE_2: RubricItem<ClaudeContext> = {
         const definition = context.definition
         const name = definition.keys.get('name')
         const description = definition.keys.get('description')
-        const validName = typeof name === 'string' && /^[a-z]+(?:-[a-z]+)*$/.test(name)
+        const nameValid = validName(name)
         return [
           {
-            status: typeof description === 'string' && description.trim() && validName ? 'PASS' : 'VIOLATION',
+            status: typeof description === 'string' && description.trim() && nameValid ? 'PASS' : 'VIOLATION',
             message:
               typeof description !== 'string' || !description.trim()
                 ? 'Claude source requires a non-empty string description.'
-                : !validName
-                  ? 'Claude name must use lowercase letters and hyphens only; digits and colons are invalid.'
+                : !nameValid
+                  ? 'Claude name must use lowercase letters, digits and hyphens only, at most 256 characters; Claude Code skips a colon, a leading hyphen or a longer name.'
                   : 'Required Claude fields and name grammar are valid.',
             subject: source(definition)
           }
