@@ -39,7 +39,7 @@ ki bootstrap
 - [Local backpack development](docs/guides/developer/local-backpack-development.md) — use a local checkout as the active canonical backpack.
 - [Prompting guides](https://knowledgeislands.info/guidance/prompting/) — how to prompt the models we run, with one source-backed guide per model.
 
-The public website guidance is self-contained. For how it relates to the decisions, specifications, roadmap items, and skill code underneath it — and to the Knowledge Islands concept — see [docs/docs.md](docs/_index.md).
+The public website guidance is self-contained. For how it relates to the decisions, specifications, roadmap items, and skill code underneath it — and to the Knowledge Islands concept — see [docs/_index.md](docs/_index.md).
 
 ## Roadmap
 
