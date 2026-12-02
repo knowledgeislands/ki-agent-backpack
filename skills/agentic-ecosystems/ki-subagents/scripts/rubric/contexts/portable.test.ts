@@ -37,18 +37,18 @@ test('a repository without subagents/ has nothing to register', () => {
 
 test('every linked role source passes', () => {
   const root = repository({
-    'subagents/README.md': '| Agent | Lane |\n| --- | --- |\n| [`a`](team/a.md) | A |\n| [`b`](team/b.md) | B |\n',
+    'subagents/_index.md': '| Agent | Lane |\n| --- | --- |\n| [`a`](team/a.md) | A |\n| [`b`](team/b.md) | B |\n',
     'subagents/team/a.md': role('a'),
     'subagents/team/b.md': role('b')
   })
   expect(run(root)).toEqual([
-    { status: 'PASS', message: 'All 2 role sources are registered.', subject: 'subagents/README.md' }
+    { status: 'PASS', message: 'All 2 role sources are registered.', subject: 'subagents/_index.md' }
   ])
 })
 
 test('an unregistered source, a nameless source and a dangling link are each a violation', () => {
   const root = repository({
-    'subagents/README.md': '- [A](team/a.md)\n- [Gone](team/gone.md)\n',
+    'subagents/_index.md': '- [A](team/a.md)\n- [Gone](team/gone.md)\n',
     'subagents/team/a.md': '# no frontmatter\n',
     'subagents/team/b.md': role('b')
   })
@@ -56,13 +56,13 @@ test('an unregistered source, a nameless source and a dangling link are each a v
     { status: 'VIOLATION', message: 'The role source declares no frontmatter name.', subject: 'subagents/team/a.md' },
     {
       status: 'VIOLATION',
-      message: 'The role source is not registered: subagents/README.md does not link it.',
+      message: 'The role source is not registered: subagents/_index.md does not link it.',
       subject: 'subagents/team/b.md'
     },
     {
       status: 'VIOLATION',
       message: 'The register links subagents/team/gone.md, which is not a role source.',
-      subject: 'subagents/README.md'
+      subject: 'subagents/_index.md'
     }
   ])
 })
@@ -71,8 +71,51 @@ test('a subagents/ directory without a register is a violation', () => {
   expect(run(repository({ 'subagents/team/a.md': role('a') }))).toEqual([
     {
       status: 'VIOLATION',
-      message: 'subagents/ has no register: add subagents/README.md linking every role source.',
+      message: 'subagents/ has no register: add subagents/_index.md linking every role source.',
+      subject: 'subagents/_index.md'
+    }
+  ])
+})
+
+test('a README.md register is read until it is renamed, and warned on', () => {
+  const root = repository({
+    'subagents/README.md': '- [A](team/a.md)\n',
+    'subagents/team/a.md': role('a')
+  })
+  expect(run(root)).toEqual([
+    {
+      status: 'VIOLATION',
+      message:
+        "The register is subagents/README.md, read until it is renamed: rename it to subagents/_index.md, the folder's own page.",
       subject: 'subagents/README.md'
     }
+  ])
+})
+
+test('a README.md left beside the _index.md register is warned on and not read', () => {
+  const root = repository({
+    'subagents/_index.md': '- [A](team/a.md)\n',
+    'subagents/README.md': '- [Gone](team/gone.md)\n',
+    'subagents/team/a.md': role('a')
+  })
+  expect(run(root)).toEqual([
+    {
+      status: 'VIOLATION',
+      message:
+        'subagents/README.md stands beside the register, subagents/_index.md, and is not read: fold it into subagents/_index.md and remove it.',
+      subject: 'subagents/README.md'
+    }
+  ])
+})
+
+test('folder pages below subagents/ are never role sources', () => {
+  const root = repository({
+    'subagents/_index.md': '- [A](team/a.md)\n',
+    'subagents/team/_index.md': '# Team\n',
+    'subagents/team/README.md': '# Team\n',
+    'subagents/team/a.md': role('a')
+  })
+  expect(run(root)).toEqual([
+    { status: 'PASS', message: 'All 1 role sources are registered.', subject: 'subagents/_index.md' }
   ])
 })

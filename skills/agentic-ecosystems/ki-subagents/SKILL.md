@@ -30,7 +30,7 @@ Use `ki-subagents-claude` to project an approved role into Claude Code Markdown/
 1. Establish the role's identity, purpose and delegation cues without naming a runtime.
 2. Review the core instructions for a bounded lane, grounding-before-action, explicit hand-offs, and intended orchestration.
 3. Record evidence from representative work that the role was selected appropriately and improved the result. Source shape alone is not outcome evidence.
-4. Check that every role source is registered (REGISTER-1): the backpack's `subagents/README.md` links each one, so the install run picks every one up.
+4. Check that every role source is registered (REGISTER-1): the backpack's `subagents/_index.md` links each one, so the install run picks every one up.
 5. Route native serialization and source-payload checks to the selected adapter. Installation is the install run's, from the register, under [register and install](references/standard-portable-subagents.md#45-register-and-install); route activation, effective configuration, and execution to an authorised host/runtime evidence owner.
 
 ### Mode CONFORM

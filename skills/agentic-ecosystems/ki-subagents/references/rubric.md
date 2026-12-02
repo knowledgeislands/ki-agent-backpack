@@ -57,8 +57,8 @@ No source-only false assurance.
 
 Every role source is registered, so the install run picks every one up.
 
-- **REGISTER-1 [M + J] — Every role source is registered** — subagents/README.md links every role source under subagents/, each source declares a name, and every link resolves to a source. (standard-portable-subagents.md#45-register-and-install)
-  - _Remediation:_ diagnostic — Add a link to each unregistered role source in subagents/README.md, give each source a frontmatter name, and remove or correct each link that resolves to no source.
+- **REGISTER-1 [M + J] — Every role source is registered** — subagents/_index.md, the folder's own page, links every role source under subagents/, each source declares a name, and every link resolves to a source; a folder page, _index.md or README.md, is never a role source. A subagents/README.md register is read while no _index.md stands and warned on until it is renamed to subagents/_index.md, and one left beside _index.md is warned on. (standard-portable-subagents.md#45-register-and-install)
+  - _Remediation:_ diagnostic — Rename a subagents/README.md register to subagents/_index.md, add a link to each unregistered role source in it, give each source a frontmatter name, and remove or correct each link that resolves to no source.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ The register gives each role its lane, so the install run and a reader can tell the roles apart without opening each source.
   - _Outcomes:_ conforming; gap; exclusion
