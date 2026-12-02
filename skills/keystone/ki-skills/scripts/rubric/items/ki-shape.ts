@@ -65,8 +65,8 @@ const KI_SHAPE_3: RubricItem<KiShapeRubricContext> = {
   code: 'KI-SHAPE-3',
   title: 'the skill declares its kind',
   description:
-    'Every KI skill declares its **kind** in exact frontmatter as `ki-kind: governance`, `ki-kind: process` or `ki-kind: knowledge`; a directory and prose never establish kind (ADR-KI-HARNESS-SKILLS-006). A **governance skill** holds a house standard and exposes the four universal acting modes plus the required HELP entry point (KI-SHAPE-5, KI-SHAPE-11). A **process skill** drives an action or lifecycle rather than holding a standard: it is lightweight, may bundle a helper `scripts/` and a `references/` procedure, and is exempt from universal governance modes — its mode count follows its own lifecycle and it exposes HELP only optionally. A **knowledge skill** only equips a session with a body of knowledge, held as a knowledge graph in its `knowledge/`: it audits and conforms nothing, publishes no rubric, and its modes are EDUCATE and REFRESH with HELP. Every kind uses the closed Knowledge Islands reference vocabulary (KI-SHAPE-6) and is dual-invocable (`/<name>` and model-triggered).',
-  sources: ['ki-agent-backpack README', 'ADR-KI-HARNESS-SKILLS-006'],
+    'Every KI skill declares its **kind** in exact frontmatter as `ki-kind: governance`, `ki-kind: process` or `ki-kind: knowledge`; a directory and prose never establish kind (ADR-KI-HARNESS-SKILLS-005). A **governance skill** holds a house standard and exposes the four universal acting modes plus the required HELP entry point (KI-SHAPE-5, KI-SHAPE-11). A **process skill** drives an action or lifecycle rather than holding a standard: it is lightweight, may bundle a helper `scripts/` and a `references/` procedure, and is exempt from universal governance modes — its mode count follows its own lifecycle and it exposes HELP only optionally. A **knowledge skill** only equips a session with a body of knowledge, held as a knowledge graph in its `knowledge/`: it audits and conforms nothing, publishes no rubric, and its modes are EDUCATE and REFRESH with HELP. Every kind uses the closed Knowledge Islands reference vocabulary (KI-SHAPE-6) and is dual-invocable (`/<name>` and model-triggered).',
+  sources: ['ki-agent-backpack README', 'ADR-KI-HARNESS-SKILLS-005'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -308,7 +308,7 @@ const KI_SHAPE_12: RubricItem<KiShapeRubricContext> = {
   title: 'governance mode vocabulary is canonical and complete',
   description:
     '_Mode vocabulary is canonical and complete._ A governance skill exposes the four acting modes **AUDIT**, **CONFORM**, **EDUCATE**, and **REFRESH**, plus the non-acting **HELP** entry point, all spelled exactly so — a governance skill missing any required verb from its `argument-hint` (EDUCATE is the common gap) **WARNs**; `NEW`, `OPTIMISE`, and operational verbs are additive, never substitutes for a universal mode (a collection skill exposes both EDUCATE and NEW). The current source-entrypoint migration invariant is validated by KI-SHAPE-15; direct delivery resolves registered operations from the verified collection. Process skills are exempt throughout.',
-  sources: ['ADR-KI-HARNESS-SKILLS-001', 'ADR-KI-HARNESS-SKILLS-006', 'ADR-KI-HARNESS-007'],
+  sources: ['ADR-KI-HARNESS-SKILLS-001', 'ADR-KI-HARNESS-SKILLS-005', 'ADR-KI-HARNESS-007'],
   mechanical: {
     level: 'WARN',
     remediation: AUTOMATIC_REMEDIATION,
@@ -379,7 +379,7 @@ const KI_SHAPE_14: RubricItem<KiShapeRubricContext> = {
   title: 'REFRESH states its ownership precondition',
   description:
     "_REFRESH states its ownership precondition._ REFRESH's write target is normally the skill's own canonical files under `skills/<name>/` in `ki-agent-backpack` — or in a compatible source backpack that declares `ki-repo-backpack` and its canonical repository identity. A governance skill's `### Mode REFRESH` section (or, per REF-5, its `references/mode-refresh.md`) must name that exact source owner as the only place it writes, and instruct the agent to stop and redirect when invoked from an installed copy (to the backpack, or — for a pattern recurring across bases — to `ki-repo-kb`'s IMPROVE mode). The one committed repository-local source at `.agents/skills/ki-self/` instead names that local source and stops to promote reusable rules to their shared owner. Missing either half **WARNs**. Process skills (KI-SHAPE-3) are exempt; a skill with no REFRESH section at all is already caught by KI-SHAPE-12.",
-  sources: ['ADR-KI-HARNESS-SKILLS-001', 'ADR-KI-HARNESS-SKILLS-006'],
+  sources: ['ADR-KI-HARNESS-SKILLS-001', 'ADR-KI-HARNESS-SKILLS-005'],
   mechanical: {
     level: 'WARN',
     remediation: {
@@ -513,7 +513,7 @@ const KI_SHAPE_17: RubricItem<KiShapeRubricContext> = {
   title: 'dependencies are declared explicitly',
   description:
     "_Explicit dependency declaration._ Every skill declares `ki-depends-on:` as a single-line flow list. `ki-depends-on: []` is the required explicit form when a skill has no governance dependencies. The listed capability names and a governed repository's matching `.ki.toml` tables are validated by the dependency graph and bootstrap; the skill checker enforces the local declaration shape.",
-  sources: ['ADR-KI-HARNESS-SKILLS-006'],
+  sources: ['ADR-KI-HARNESS-SKILLS-005'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -629,7 +629,7 @@ const KI_SHAPE_19: RubricItem<KiShapeRubricContext> = {
   title: 'repository applicability is explicit',
   description:
     'Every canonical Knowledge Islands skill declares one orthogonal `ki-applicability: baseline | detected | declaration-only | invocation-only`. Only `ki-repo`, `ki-authoring` and `ki-keystone` are baseline; every process and knowledge skill is invocation-only; governance skills are detected or declaration-only. `ki-repo` alone declares a non-empty, duplicate-free `ki-detects:` flow list.',
-  sources: ['ADR-KI-HARNESS-SKILLS-014', 'standard-knowledge-islands.md §4.2'],
+  sources: ['ADR-KI-HARNESS-SKILLS-013', 'standard-knowledge-islands.md §4.2'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -712,7 +712,7 @@ const KI_SHAPE_20: RubricItem<KiShapeRubricContext> = {
   title: 'dependency declarations resolve and are acyclic',
   description:
     'Every name in `ki-depends-on:` and `ki-optional-depends-on:` is a sibling skill of the same collection, is not the skill itself, and appears in only one of the two lists; `ki-optional-depends-on:`, when present, is a single-line flow list. No skill lies on a cycle over the union of hard and optional edges, because the edges define a prerequisite partial order. The declared edge set is the source of the published skill graph, so a stale or dangling declaration misdraws the graph.',
-  sources: ['ADR-KI-HARNESS-SKILLS-006', 'standard-knowledge-islands.md §4.2'],
+  sources: ['ADR-KI-HARNESS-SKILLS-005', 'standard-knowledge-islands.md §4.2'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -782,7 +782,7 @@ const KI_SHAPE_21: RubricItem<KiShapeRubricContext> = {
   title: 'body references to sibling skills are declared or routed',
   description:
     'Every backticked `ki-*` skill name in the `SKILL.md` body resolves to a skill in the same collection, the skill itself, or the source backpack, so a rename leaves no dangling reference. A mention preceded by a reliance cue — "composes", "follow", "per", "apply", "according to", "defined by", "as defined in", "consult" — expresses reliance on that skill’s standard and must be declared in `ki-depends-on:` or `ki-optional-depends-on:`. Other mentions are routing or off-ramps and need no declaration.',
-  sources: ['ADR-KI-HARNESS-SKILLS-006', 'standard-knowledge-islands.md §4.2'],
+  sources: ['ADR-KI-HARNESS-SKILLS-005', 'standard-knowledge-islands.md §4.2'],
   mechanical: {
     level: 'WARN',
     heuristic: true,

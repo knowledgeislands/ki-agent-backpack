@@ -89,7 +89,7 @@ The Agent Skills [documentation index][agentskills-index] is the inventory autho
 | --- | --- | --- |
 | ki-agent-backpack README — The repo's own `README.md` | Backpack structure | 2026-11-23 |
 | ADR-KI-HARNESS-SKILLS-004 — Local decision record | Standalone skills and variation | 2026-11-23 |
-| ADR-KI-HARNESS-SKILLS-006 — Local decision record | Guild folders, kind, and dependencies | 2026-12-02 |
+| ADR-KI-HARNESS-SKILLS-005 — Local decision record | Guild folders, kind, and dependencies | 2026-12-02 |
 
 The README is cited only for the backpack's four-part structure. Local decision records, rather than the README, support the semantic house claims.
 

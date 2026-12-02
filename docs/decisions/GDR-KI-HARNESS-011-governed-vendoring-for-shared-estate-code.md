@@ -1,5 +1,5 @@
 ---
-id: GDR-KI-HARNESS-012
+id: GDR-KI-HARNESS-011
 title: Governed vendoring for shared estate code
 date: 2026-09-24
 status: current
@@ -7,7 +7,7 @@ decision_type: governance
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
-# GDR-KI-HARNESS-012: Governed vendoring for shared estate code
+# GDR-KI-HARNESS-011: Governed vendoring for shared estate code
 
 ## Context
 
@@ -30,4 +30,4 @@ Repositories retain buildable local copies without a package registry, while the
 
 ## References
 
-- [GDR-KI-HARNESS-011](GDR-KI-HARNESS-011-versioned-source-installation-for-mcp-servers.md)
+- [GDR-KI-HARNESS-010](GDR-KI-HARNESS-010-versioned-source-installation-for-mcp-servers.md)

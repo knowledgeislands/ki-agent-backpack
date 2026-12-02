@@ -102,7 +102,7 @@ The rules, part by part.
 - **A line or range** in a file, as `path:line` at the fixed commit.
 - **A front matter field,** by its name, such as `ki-status`.
 - **A rubric item,** by its code, such as DESIGN-4.
-- **An id:** a requirement's, a decision's or a resource's, such as `design:wayfinder` or ADR-KI-HARNESS-SKILLS-017.
+- **An id:** a requirement's, a decision's or a resource's, such as `design:wayfinder` or ADR-KI-HARNESS-SKILLS-016.
 - **The whole thing,** by its id or path, for a finding that is about no one part of it.
 
 A finding about several places is several findings, unless it is about the whole. Each kind's skill adds the anchors its kind needs, as [4.7](#47-what-each-kind-adds) sets out.

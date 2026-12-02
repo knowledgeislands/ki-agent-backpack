@@ -64,7 +64,7 @@ The canonical in-house structure definition.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [ADR-KI-HARNESS-SKILLS-017](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-017-commit-gate-existence-and-content-are-owned-separately.md) | Commit-gate existence and content owned separately, in the [knowledge-base standard][kb-standard] | 2026-11-24 |
+| [ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md) | Commit-gate existence and content owned separately, in the [knowledge-base standard][kb-standard] | 2026-11-24 |
 | [ADR-KI-HARNESS-TOOLCHAIN-006](../../../../docs/decisions/ADR-KI-HARNESS-TOOLCHAIN-006-qmd-derived-kb-search-index.md) | The qmd derived KB search index, in the [derived search standard](standard-search.md) | 2026-11-24 |
 | [DDR-KI-HARNESS-001](../../../../docs/decisions/DDR-KI-HARNESS-001-mirrors-and-source-provenance-are-separate-relationships.md) | Mirrors and source provenance as separate relationships, in the [source mirror standard](standard-source-mirrors.md) | 2026-11-24 |
 

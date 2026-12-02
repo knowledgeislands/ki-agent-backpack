@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-015
+id: ADR-KI-HARNESS-SKILLS-014
 title: 'Identifier scope segments accept any legal repository code'
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type: architecture
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
-# ADR-KI-HARNESS-SKILLS-015: Identifier scope segments accept any legal repository code
+# ADR-KI-HARNESS-SKILLS-014: Identifier scope segments accept any legal repository code
 
 ## Context
 
@@ -33,5 +33,5 @@ Existing alpha-leading scopes are unaffected, and no record is renamed by this d
 
 ## References
 
-- [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) introduced the roadmap identifiers built from `repo_code`
-- [ADR-KI-HARNESS-SKILLS-013](ADR-KI-HARNESS-SKILLS-013-readable-identifier-presentation.md) keeps stable codes opaque and moves human meaning into titles
+- [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) introduced the roadmap identifiers built from `repo_code`
+- [ADR-KI-HARNESS-SKILLS-012](ADR-KI-HARNESS-SKILLS-012-readable-identifier-presentation.md) keeps stable codes opaque and moves human meaning into titles

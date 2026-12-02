@@ -1,14 +1,13 @@
 ---
-id: GDR-KI-HARNESS-008
+id: GDR-KI-HARNESS-007
 title: 'Portable work-item timestamps'
-date: 2026-09-13
+date: 2026-12-02
 status: current
 decision_type: governance
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_depends_on: ['GDR-KI-HARNESS-005']
 ---
 
-# GDR-KI-HARNESS-008: Portable work-item timestamps
+# GDR-KI-HARNESS-007: Portable work-item timestamps
 
 ## Context
 
@@ -29,7 +28,3 @@ The fields remain optional during compatibility rollout. Making them universally
 Local and remote portfolios can report creation age, inactivity, timestamp coverage, and stale active records through one portable vocabulary. The monotonic rule remains deterministic despite second-level clock resolution and tolerates previously recorded future values without moving time backwards.
 
 When the pair is present, every process that semantically mutates a local work item must preserve creation time, advance update time, and refuse stale publication. Existing records continue to validate while support rolls out, so repository backfills and CLI adoption can remain separately reviewable. These two fields do not justify delivery-throughput or time-in-state statistics.
-
-## References
-
-- [GDR-KI-HARNESS-005](GDR-KI-HARNESS-005-cross-repository-trade-routes.md) — receiver-controlled cross-repository work routing.

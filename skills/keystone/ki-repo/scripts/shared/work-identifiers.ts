@@ -1,6 +1,6 @@
 /**
  * The single definition of the identifier grammar shared by roadmap records, housekeeping runs, batch envelopes,
- * Decision Records and Specification requirements (ADR-KI-HARNESS-SKILLS-015). A scope segment is uppercase
+ * Decision Records and Specification requirements (ADR-KI-HARNESS-SKILLS-014). A scope segment is uppercase
  * alphanumeric, may lead with a digit, and contains at least one letter, so `5GE` is legal and an all-digit segment is
  * not. A repository code may lead with a digit and carries its hyphens inside a 24-character limit. Consumers import
  * their materialised local copy and compose these sources rather than restating them.

@@ -54,7 +54,7 @@ const KI_CHECKER_3: RubricItem<KiCheckerRubricContext> = {
   title: 'ki-skills publishes the portable rubric contract',
   description:
     '`ki-skills` publishes the sole portable shared dependency, `scripts/shared/rubric.ts`, declared as `ki-shared-modules: [rubric]`. It provides catalogue authoring types for independently installed skills; `ki` owns execution, reporting, and transaction handling. The provider never declares a dependency on itself.',
-  sources: ['ADR-KI-HARNESS-SKILLS-012'],
+  sources: ['ADR-KI-HARNESS-SKILLS-011'],
   mechanical: {
     level: 'FAIL',
     remediation: {

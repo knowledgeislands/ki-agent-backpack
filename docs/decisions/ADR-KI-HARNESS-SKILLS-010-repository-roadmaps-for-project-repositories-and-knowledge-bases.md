@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-011
+id: ADR-KI-HARNESS-SKILLS-010
 title: 'Repository roadmaps for project repositories and Knowledge Bases'
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-011: Repository roadmaps for project repositories and Knowledge Bases
+# ADR-KI-HARNESS-SKILLS-010: Repository roadmaps for project repositories and Knowledge Bases
 
 ## Context
 
@@ -48,4 +48,4 @@ Six horizons hold adopted work; a seventh `triage` horizon holds captured but un
 ## References
 
 - [ADR-KI-HARNESS-SKILLS-003](ADR-KI-HARNESS-SKILLS-003-dependency-order-for-multi-skill-composition.md)
-- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md)
+- [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md)

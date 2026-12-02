@@ -1,5 +1,5 @@
 ---
-id: GDR-KI-HARNESS-007
+id: GDR-KI-HARNESS-006
 title: 'Document metadata and principal authority'
 date: 2026-09-16
 status: current
@@ -8,7 +8,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_depends_on: ['GDR-KI-HARNESS-004']
 ---
 
-# GDR-KI-HARNESS-007: Document metadata and principal authority
+# GDR-KI-HARNESS-006: Document metadata and principal authority
 
 ## Context
 

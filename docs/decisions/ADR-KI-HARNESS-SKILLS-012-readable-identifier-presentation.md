@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-013
+id: ADR-KI-HARNESS-SKILLS-012
 title: 'Readable identifier presentation'
 date: 2026-07-18
 status: current
@@ -7,7 +7,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-013: Readable identifier presentation
+# ADR-KI-HARNESS-SKILLS-012: Readable identifier presentation
 
 ## Context
 
@@ -33,5 +33,5 @@ Existing code families remain valid. A future request to replace opaque identifi
 
 ## References
 
-- [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-comparable-cited-checker-findings-across-audit-and-conform.md) — comparable cited checker findings and the aggregate rendering boundary.
-- [ADR-KI-HARNESS-SKILLS-012](ADR-KI-HARNESS-SKILLS-012-local-copies-for-shared-modules.md) — local shared modules and their portable ownership boundary.
+- [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-comparable-cited-checker-findings-across-audit-and-conform.md) — comparable cited checker findings and the aggregate rendering boundary.
+- [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-local-copies-for-shared-modules.md) — local shared modules and their portable ownership boundary.

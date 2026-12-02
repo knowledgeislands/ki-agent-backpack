@@ -44,48 +44,45 @@ The records are living, compact, and independent. The order below is a **curated
 15. [ADR-KI-HARNESS-TOOLCHAIN-001](ADR-KI-HARNESS-TOOLCHAIN-001-bun-biome-and-knip-standard-toolchain.md) — the Bun / Biome / knip standard toolchain.
 16. [ADR-KI-HARNESS-TOOLCHAIN-002](ADR-KI-HARNESS-TOOLCHAIN-002-complementary-tooling-current-adoptions.md) — complementary tooling currently adopted.
 17. [ADR-KI-HARNESS-TOOLCHAIN-003](ADR-KI-HARNESS-TOOLCHAIN-003-proxy-local-mcp-servers-behind-mcporter.md) — proxying local MCP servers behind mcporter.
-18. [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-delegation-and-trades-are-distinct-capabilities.md) — delegation and cross-repository trades are distinct capabilities.
-19. [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — guild folders, explicit skill kind and the implication graph.
-20. [ADR-KI-HARNESS-SKILLS-007](ADR-KI-HARNESS-SKILLS-007-provider-neutral-ai-session-acquisition-and-adapter-pairing.md) — provider session acquisition and adapter pairing.
-21. [ADR-KI-HARNESS-SKILLS-008](ADR-KI-HARNESS-SKILLS-008-a-specifications-skill-for-what.md) — a Specifications skill for the "what".
-22. [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-one-repository-structure-skill-for-standalone-tools-and-their-homebrew-tap.md) — ki-repo-tools as the one repo-structure skill for standalone tools and their Homebrew tap.
-23. [ADR-KI-HARNESS-AGENTS-001](ADR-KI-HARNESS-AGENTS-001-subagent-isolation-for-multi-skill-invocation.md) — subagent isolation for multi-skill invocation.
-24. [ADR-KI-HARNESS-AGENTS-002](ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) — portable subagent meaning with separate Claude Code and Codex adapters.
-25. [ADR-KI-HARNESS-007](ADR-KI-HARNESS-007-uniform-skill-modes-bare-mode-scripts-and-a-coverage-scoped-aggregate-gate.md) — uniform skill modes (bare audit/conform/educate), the toolchain collapse, and the coverage-scoped aggregate gate.
-26. [ADR-KI-HARNESS-TOOLCHAIN-004](ADR-KI-HARNESS-TOOLCHAIN-004-checker-remediation-metadata-and-learn-block-context-check.md) — structured checker remediation metadata and the `headroom:learn` cross-repository context check.
-27. [ADR-KI-HARNESS-TOOLCHAIN-005](ADR-KI-HARNESS-TOOLCHAIN-005-generated-and-vendored-code-is-excluded-from-linting-and-knip.md) — generated and vendored code excluded from linting and knip.
-28. [ADR-KI-HARNESS-008](ADR-KI-HARNESS-008-vendored-cross-skill-tools-for-harness-shaped-targets.md) — vendoring cross-skill graph and HELP tools into `.ki-meta/bin/` for harness-shaped targets.
-29. [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-comparable-cited-checker-findings-across-audit-and-conform.md) — comparable, cited checker findings across audit and conform (the `ref`/`file` finding fields, conform `--json`, and the shared aggregate renderer).
-30. [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) — one flat repository-roadmap shape for project repositories and Knowledge Bases alike.
-31. [ADR-KI-HARNESS-009](ADR-KI-HARNESS-009-portable-model-types-not-vendor-model-names-in-governance-config.md) — portable model _types_ (`frontier`/`reasoning`/`standard`/`fast`) not vendor model names in governance config; the `preferred_model_type` rename and `model_tier_bindings` sub-table.
-32. [ADR-KI-HARNESS-010](ADR-KI-HARNESS-010-managed-hook-payloads-and-user-environment-binding.md) — durable hook payloads, user-environment settings binding, and the repository-bootstrap boundary.
-33. [ADR-KI-HARNESS-011](ADR-KI-HARNESS-011-project-skill-copies-and-repository-local-links.md) — complete runtime-skill copies by default and explicit repository-local links.
-34. [ADR-KI-HARNESS-SKILLS-012](ADR-KI-HARNESS-SKILLS-012-local-copies-for-shared-modules.md) — local copied shared modules without cross-skill imports.
-35. [ADR-KI-HARNESS-SKILLS-013](ADR-KI-HARNESS-SKILLS-013-readable-identifier-presentation.md) — title-first human presentation with stable machine identifiers.
-36. [ODR-KI-HARNESS-001](ODR-KI-HARNESS-001-scoped-lifecycle-operations.md) — separate repository and user lifecycle operations.
-37. [ADR-KI-HARNESS-012](ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) — compatible harness publication and the governed-rubric boundary.
-38. [ADR-KI-HARNESS-013](ADR-KI-HARNESS-013-compositional-ignore-management-and-generated-report-namespace.md) — skill-attributed ignore composition, terminal unmanaged inventory, and the `reports/` namespace.
-39. [GDR-KI-HARNESS-003](GDR-KI-HARNESS-003-portable-git-governance-ownership.md) — portable Git governance ownership.
-40. [GDR-KI-HARNESS-004](GDR-KI-HARNESS-004-four-doc-repository-documentation-ownership.md) — four-doc repository documentation ownership.
-41. [ADR-KI-HARNESS-014](ADR-KI-HARNESS-014-route-state-by-authority-and-durability.md) — route Harness state by canonical authority, durability, sensitivity, regeneration, and recovery.
-42. [GDR-KI-HARNESS-005](GDR-KI-HARNESS-005-cross-repository-trade-routes.md) — archived: locally declared trade routes, superseded by GDR-KI-HARNESS-013.
-43. [GDR-KI-HARNESS-006](GDR-KI-HARNESS-006-territory-derived-working-sets.md) — working sets derived from the Capital's territory roster, with no separately declared groups and explicit local target selection.
-44. [GDR-KI-HARNESS-007](GDR-KI-HARNESS-007-document-metadata-and-principal-authority.md) — ownership of document metadata and principal authority.
-45. [GDR-KI-HARNESS-008](GDR-KI-HARNESS-008-portable-work-item-timestamps.md) — portable work-item creation and semantic-update timestamps.
-46. [GDR-KI-HARNESS-009](GDR-KI-HARNESS-009-lean-exact-set-batch-authority.md) — lean exact-set authority for autonomous batch delivery and consolidated acceptance.
-47. [GDR-KI-HARNESS-010](GDR-KI-HARNESS-010-named-multi-site-governance.md) — named website registries, overlay subsets, and the primary command seam.
-48. [ADR-KI-HARNESS-SKILLS-014](ADR-KI-HARNESS-SKILLS-014-explicit-skill-applicability.md) — exhaustive repository applicability classification and detector ownership.
-49. [GDR-KI-HARNESS-011](GDR-KI-HARNESS-011-versioned-source-installation-for-mcp-servers.md) — versioned Git source installation for MCP servers without mandatory package publication.
-50. [GDR-KI-HARNESS-012](GDR-KI-HARNESS-012-governed-vendoring-for-shared-estate-code.md) — digested skill-owned source profiles with receiver-owned seams and guarded projection.
-51. [GDR-KI-HARNESS-013](GDR-KI-HARNESS-013-capital-owned-territory-trade-policy.md) — Capital-owned territory trade policy: channels and standing grants replace member route declarations; receiver-controlled trade records.
-52. [ADR-KI-HARNESS-SKILLS-015](ADR-KI-HARNESS-SKILLS-015-identifier-scope-segments-accept-any-legal-repository-code.md) — identifier scope segments accept any declared repository code that carries a letter.
-53. [XDR-KI-HARNESS-001](XDR-KI-HARNESS-001-dependabot-security-updates-without-auto-merge.md) — Dependabot alerts and security updates everywhere; no version-update configuration and no dependency auto-merge except released `ki` pin bumps in the `knowledgeislands` organisation.
-54. [ADR-KI-HARNESS-TOOLCHAIN-006](ADR-KI-HARNESS-TOOLCHAIN-006-qmd-derived-kb-search-index.md) — optional qmd derived search behind governed KI surfaces, with explicit independent KB boundaries.
-55. [ADR-KI-HARNESS-015](ADR-KI-HARNESS-015-retire-the-claude-plugin-projection.md) — retire the Claude plugin projection; the `ki` CLI and `npx skills add` distribute the harness.
-56. [DDR-KI-HARNESS-001](DDR-KI-HARNESS-001-mirrors-and-source-provenance-are-separate-relationships.md) — mirrors and source provenance use separate field families; only `mirrors`, `mirror_type` and `mirror_sha256` make a note a mirror.
-57. [ADR-KI-HARNESS-SKILLS-016](ADR-KI-HARNESS-SKILLS-016-every-guide-lives-in-an-audience-folder.md) — every guide lives in an open-vocabulary audience folder, enforced mechanically.
-58. [ADR-KI-HARNESS-SKILLS-017](ADR-KI-HARNESS-SKILLS-017-commit-gate-existence-and-content-are-owned-separately.md) — `ki-repo` owns commit-gate existence and binding; each shape skill owns the check-only content.
-59. [ADR-KI-HARNESS-SKILLS-018](ADR-KI-HARNESS-SKILLS-018-decision-record-serials-are-gap-free-and-records-are-living.md) — Decision Records are refined in place, and serials are contiguous from `001`; a removal or reclassification renumbers the series and sweeps every citation.
+18. [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md) — guild folders, explicit skill kind and the implication graph.
+19. [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-provider-neutral-ai-session-acquisition-and-adapter-pairing.md) — provider session acquisition and adapter pairing.
+20. [ADR-KI-HARNESS-SKILLS-007](ADR-KI-HARNESS-SKILLS-007-a-specifications-skill-for-what.md) — a Specifications skill for the "what".
+21. [ADR-KI-HARNESS-SKILLS-008](ADR-KI-HARNESS-SKILLS-008-one-repository-structure-skill-for-standalone-tools-and-their-homebrew-tap.md) — ki-repo-tools as the one repo-structure skill for standalone tools and their Homebrew tap.
+22. [ADR-KI-HARNESS-AGENTS-001](ADR-KI-HARNESS-AGENTS-001-subagent-isolation-for-multi-skill-invocation.md) — subagent isolation for multi-skill invocation.
+23. [ADR-KI-HARNESS-AGENTS-002](ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) — portable subagent meaning with separate Claude Code and Codex adapters.
+24. [ADR-KI-HARNESS-007](ADR-KI-HARNESS-007-uniform-skill-modes-bare-mode-scripts-and-a-coverage-scoped-aggregate-gate.md) — uniform skill modes (bare audit/conform/educate), the toolchain collapse, and the coverage-scoped aggregate gate.
+25. [ADR-KI-HARNESS-TOOLCHAIN-004](ADR-KI-HARNESS-TOOLCHAIN-004-checker-remediation-metadata-and-learn-block-context-check.md) — structured checker remediation metadata and the `headroom:learn` cross-repository context check.
+26. [ADR-KI-HARNESS-TOOLCHAIN-005](ADR-KI-HARNESS-TOOLCHAIN-005-generated-and-vendored-code-is-excluded-from-linting-and-knip.md) — generated and vendored code excluded from linting and knip.
+27. [ADR-KI-HARNESS-008](ADR-KI-HARNESS-008-vendored-cross-skill-tools-for-harness-shaped-targets.md) — vendoring cross-skill graph and HELP tools into `.ki-meta/bin/` for harness-shaped targets.
+28. [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-comparable-cited-checker-findings-across-audit-and-conform.md) — comparable, cited checker findings across audit and conform (the `ref`/`file` finding fields, conform `--json`, and the shared aggregate renderer).
+29. [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) — one flat repository-roadmap shape for project repositories and Knowledge Bases alike.
+30. [ADR-KI-HARNESS-009](ADR-KI-HARNESS-009-portable-model-types-not-vendor-model-names-in-governance-config.md) — portable model _types_ (`frontier`/`reasoning`/`standard`/`fast`) not vendor model names in governance config; the `preferred_model_type` rename and `model_tier_bindings` sub-table.
+31. [ADR-KI-HARNESS-010](ADR-KI-HARNESS-010-managed-hook-payloads-and-user-environment-binding.md) — durable hook payloads, user-environment settings binding, and the repository-bootstrap boundary.
+32. [ADR-KI-HARNESS-011](ADR-KI-HARNESS-011-project-skill-copies-and-repository-local-links.md) — complete runtime-skill copies by default and explicit repository-local links.
+33. [ADR-KI-HARNESS-SKILLS-011](ADR-KI-HARNESS-SKILLS-011-local-copies-for-shared-modules.md) — local copied shared modules without cross-skill imports.
+34. [ADR-KI-HARNESS-SKILLS-012](ADR-KI-HARNESS-SKILLS-012-readable-identifier-presentation.md) — title-first human presentation with stable machine identifiers.
+35. [ODR-KI-HARNESS-001](ODR-KI-HARNESS-001-scoped-lifecycle-operations.md) — separate repository and user lifecycle operations.
+36. [ADR-KI-HARNESS-012](ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) — compatible harness publication and the governed-rubric boundary.
+37. [ADR-KI-HARNESS-013](ADR-KI-HARNESS-013-compositional-ignore-management-and-generated-report-namespace.md) — skill-attributed ignore composition, terminal unmanaged inventory, and the `reports/` namespace.
+38. [GDR-KI-HARNESS-003](GDR-KI-HARNESS-003-portable-git-governance-ownership.md) — portable Git governance ownership.
+39. [GDR-KI-HARNESS-004](GDR-KI-HARNESS-004-four-doc-repository-documentation-ownership.md) — four-doc repository documentation ownership.
+40. [ADR-KI-HARNESS-014](ADR-KI-HARNESS-014-route-state-by-authority-and-durability.md) — route Harness state by canonical authority, durability, sensitivity, regeneration, and recovery.
+41. [GDR-KI-HARNESS-005](GDR-KI-HARNESS-005-territory-derived-working-sets.md) — working sets derived from the Capital's territory roster, with no separately declared groups and explicit local target selection.
+42. [GDR-KI-HARNESS-006](GDR-KI-HARNESS-006-document-metadata-and-principal-authority.md) — ownership of document metadata and principal authority.
+43. [GDR-KI-HARNESS-007](GDR-KI-HARNESS-007-portable-work-item-timestamps.md) — portable work-item creation and semantic-update timestamps.
+44. [GDR-KI-HARNESS-008](GDR-KI-HARNESS-008-lean-exact-set-batch-authority.md) — lean exact-set authority for autonomous batch delivery and consolidated acceptance.
+45. [GDR-KI-HARNESS-009](GDR-KI-HARNESS-009-named-multi-site-governance.md) — named website registries, overlay subsets, and the primary command seam.
+46. [ADR-KI-HARNESS-SKILLS-013](ADR-KI-HARNESS-SKILLS-013-explicit-skill-applicability.md) — exhaustive repository applicability classification and detector ownership.
+47. [GDR-KI-HARNESS-010](GDR-KI-HARNESS-010-versioned-source-installation-for-mcp-servers.md) — versioned Git source installation for MCP servers without mandatory package publication.
+48. [GDR-KI-HARNESS-011](GDR-KI-HARNESS-011-governed-vendoring-for-shared-estate-code.md) — digested skill-owned source profiles with receiver-owned seams and guarded projection.
+49. [ADR-KI-HARNESS-SKILLS-014](ADR-KI-HARNESS-SKILLS-014-identifier-scope-segments-accept-any-legal-repository-code.md) — identifier scope segments accept any declared repository code that carries a letter.
+50. [XDR-KI-HARNESS-001](XDR-KI-HARNESS-001-dependabot-security-updates-without-auto-merge.md) — Dependabot alerts and security updates everywhere; no version-update configuration and no dependency auto-merge except released `ki` pin bumps in the `knowledgeislands` organisation.
+51. [ADR-KI-HARNESS-TOOLCHAIN-006](ADR-KI-HARNESS-TOOLCHAIN-006-qmd-derived-kb-search-index.md) — optional qmd derived search behind governed KI surfaces, with explicit independent KB boundaries.
+52. [ADR-KI-HARNESS-015](ADR-KI-HARNESS-015-retire-the-claude-plugin-projection.md) — retire the Claude plugin projection; the `ki` CLI and `npx skills add` distribute the harness.
+53. [DDR-KI-HARNESS-001](DDR-KI-HARNESS-001-mirrors-and-source-provenance-are-separate-relationships.md) — mirrors and source provenance use separate field families; only `mirrors`, `mirror_type` and `mirror_sha256` make a note a mirror.
+54. [ADR-KI-HARNESS-SKILLS-015](ADR-KI-HARNESS-SKILLS-015-every-guide-lives-in-an-audience-folder.md) — every guide lives in an open-vocabulary audience folder, enforced mechanically.
+55. [ADR-KI-HARNESS-SKILLS-016](ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md) — `ki-repo` owns commit-gate existence and binding; each shape skill owns the check-only content.
+56. [ADR-KI-HARNESS-SKILLS-017](ADR-KI-HARNESS-SKILLS-017-decision-record-serials-are-gap-free-and-records-are-living.md) — Decision Records are refined in place, and serials are contiguous from `001`; a removal or reclassification renumbers the series and sweeps every citation.
 
 ## Template
 

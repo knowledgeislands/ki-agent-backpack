@@ -1,5 +1,5 @@
 ---
-id: GDR-KI-HARNESS-009
+id: GDR-KI-HARNESS-008
 title: 'Lean exact-set batch authority'
 date: 2026-09-15
 status: current
@@ -7,7 +7,7 @@ decision_type: governance
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
-# GDR-KI-HARNESS-009: Lean exact-set batch authority
+# GDR-KI-HARNESS-008: Lean exact-set batch authority
 
 ## Context
 

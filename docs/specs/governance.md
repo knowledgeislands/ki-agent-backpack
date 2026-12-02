@@ -50,7 +50,7 @@ _Evidence:_ no `skills/*/scripts/**/*.ts` relative import resolves outside its o
 
 ### GOV-005 — Machine-readable dependency graph
 
-Each `SKILL.md` MUST declare a `ki-depends-on:` frontmatter list, and the resulting graph MUST be acyclic with every edge resolving to an existing skill, per [ADR-KI-HARNESS-SKILLS-006](../decisions/ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md).
+Each `SKILL.md` MUST declare a `ki-depends-on:` frontmatter list, and the resulting graph MUST be acyclic with every edge resolving to an existing skill, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
 
 A dependency identifies a prerequisite governance capability that selection of a skill also selects. The host MUST execute every dependency before its dependent; the order of names within `ki-depends-on` has no meaning, and the host MUST use a stable order between otherwise independent capabilities. Coverage selection is separate. A target that declares a skill MUST explicitly declare each of its dependencies in `.ki.toml`.
 
@@ -62,7 +62,7 @@ _Evidence:_ `bun run ki:skills:graph:check` passes — it validates that every e
 
 ### GOV-006 — Exactly one primary repo structure per repo
 
-A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table and a Knowledge Base no `[skills.ki-repo-project]` table; either is a governance error. Since 22 November 2026 (REPO-CORE a) the general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table, so a leftover `[skills.ki-repo-project]` table in a Project is only stale. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-SKILLS-006](../decisions/ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md).
+A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table and a Knowledge Base no `[skills.ki-repo-project]` table; either is a governance error. Since 22 November 2026 (REPO-CORE a) the general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table, so a leftover `[skills.ki-repo-project]` table in a Project is only stale. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
 
 _Conformance:_ conforming
 
@@ -82,7 +82,7 @@ _Evidence:_ `ki-repo`'s `audit-repo.ts` `license` / `license-file` / `package-li
 
 ### GOV-008 — Self-governing checker-contract root
 
-`ki-skills` MUST provide its compatible native rubric catalogue from its own shipped files and MUST NOT declare a shared-module dependency on itself or another skill, per [ADR-KI-HARNESS-SKILLS-012](../decisions/ADR-KI-HARNESS-SKILLS-012-local-copies-for-shared-modules.md).
+`ki-skills` MUST provide its compatible native rubric catalogue from its own shipped files and MUST NOT declare a shared-module dependency on itself or another skill, per [ADR-KI-HARNESS-SKILLS-011](../decisions/ADR-KI-HARNESS-SKILLS-011-local-copies-for-shared-modules.md).
 
 _Conformance:_ conforming
 

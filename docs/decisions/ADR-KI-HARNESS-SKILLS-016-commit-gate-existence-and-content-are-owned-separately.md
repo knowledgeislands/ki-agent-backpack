@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-017
+id: ADR-KI-HARNESS-SKILLS-016
 title: 'Commit-gate existence and content are owned separately'
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type: architecture
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
-# ADR-KI-HARNESS-SKILLS-017: Commit-gate existence and content are owned separately
+# ADR-KI-HARNESS-SKILLS-016: Commit-gate existence and content are owned separately
 
 ## Context
 
@@ -45,4 +45,4 @@ The binding is a property of each clone, so `HOOK-2` is not applicable in CI whe
 ## References
 
 - [ADR-KI-HARNESS-SKILLS-002](ADR-KI-HARNESS-SKILLS-002-mechanical-and-judgment-checker-split.md) separates what the checker proves from what the reviewer judges.
-- [ADR-KI-HARNESS-SKILLS-014](ADR-KI-HARNESS-SKILLS-014-explicit-skill-applicability.md) makes `ki-repo` the baseline skill that reaches every repository.
+- [ADR-KI-HARNESS-SKILLS-013](ADR-KI-HARNESS-SKILLS-013-explicit-skill-applicability.md) makes `ki-repo` the baseline skill that reaches every repository.

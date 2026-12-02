@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-006
+id: ADR-KI-HARNESS-SKILLS-005
 title: 'Guild folders, explicit kind and implication graph'
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-006: Guild folders, explicit kind and implication graph
+# ADR-KI-HARNESS-SKILLS-005: Guild folders, explicit kind and implication graph
 
 ## Context
 

@@ -1,5 +1,5 @@
 ---
-id: GDR-KI-HARNESS-011
+id: GDR-KI-HARNESS-010
 title: Versioned source installation for MCP servers
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type: governance
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
-# GDR-KI-HARNESS-011: Versioned source installation for MCP servers
+# GDR-KI-HARNESS-010: Versioned source installation for MCP servers
 
 ## Context
 

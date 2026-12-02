@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-018
+id: ADR-KI-HARNESS-SKILLS-017
 title: 'Decision-record serials are gap-free and records are living'
 date: 2026-10-09
 status: current
@@ -7,7 +7,7 @@ decision_type: architecture
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
-# ADR-KI-HARNESS-SKILLS-018: Decision-record serials are gap-free and records are living
+# ADR-KI-HARNESS-SKILLS-017: Decision-record serials are gap-free and records are living
 
 ## Context
 
@@ -32,4 +32,4 @@ A citation outside Git history that names an old code is a defect to correct, no
 
 ## References
 
-- [ADR-KI-HARNESS-SKILLS-015](ADR-KI-HARNESS-SKILLS-015-identifier-scope-segments-accept-any-legal-repository-code.md) settles the scope grammar these serials sit under.
+- [ADR-KI-HARNESS-SKILLS-014](ADR-KI-HARNESS-SKILLS-014-identifier-scope-segments-accept-any-legal-repository-code.md) settles the scope grammar these serials sit under.

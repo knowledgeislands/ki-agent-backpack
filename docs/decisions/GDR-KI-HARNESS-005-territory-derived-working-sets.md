@@ -1,5 +1,5 @@
 ---
-id: GDR-KI-HARNESS-006
+id: GDR-KI-HARNESS-005
 title: "Territory-derived working sets"
 date: 2026-10-11
 status: current
@@ -8,7 +8,7 @@ decision_type: governance
 decision_depends_on: ["GDR-KI-ARCADIA-006", "ADR-KI-ARCADIA-002"]
 ---
 
-# GDR-KI-HARNESS-006: Territory-derived working sets
+# GDR-KI-HARNESS-005: Territory-derived working sets
 
 ## Context
 

@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-012
+id: ADR-KI-HARNESS-SKILLS-011
 title: 'Local copies for shared modules'
 date: 2026-07-17
 status: current
@@ -7,7 +7,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-012: Local copies for shared modules
+# ADR-KI-HARNESS-SKILLS-011: Local copies for shared modules
 
 ## Context
 
@@ -59,4 +59,4 @@ This is deliberately narrower than a shared runtime library or a general skill-d
 
 - [ADR-KI-HARNESS-SKILLS-004](ADR-KI-HARNESS-SKILLS-004-skills-must-be-valid-standalone.md) — standalone skill constraint.
 - [ADR-KI-HARNESS-006](ADR-KI-HARNESS-006-user-installation-repository-bootstrap-and-self-sufficiency.md) — durable vendored payloads.
-- [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-comparable-cited-checker-findings-across-audit-and-conform.md) — shared finding model and aggregate rendering boundary.
+- [ADR-KI-HARNESS-SKILLS-009](ADR-KI-HARNESS-SKILLS-009-comparable-cited-checker-findings-across-audit-and-conform.md) — shared finding model and aggregate rendering boundary.

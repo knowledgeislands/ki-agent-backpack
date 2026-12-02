@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-009
+id: ADR-KI-HARNESS-SKILLS-008
 title: 'One repository-structure skill for standalone tools and their Homebrew tap'
 date: 2026-12-02
 status: current
@@ -7,7 +7,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
 decision_type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-009: One repository-structure skill for standalone tools and their Homebrew tap
+# ADR-KI-HARNESS-SKILLS-008: One repository-structure skill for standalone tools and their Homebrew tap
 
 ## Context
 
@@ -34,4 +34,4 @@ Automated conformance may repair bounded structural properties, but it does not 
 ## References
 
 - [ADR-KI-HARNESS-004](ADR-KI-HARNESS-004-composition-over-extension.md) — composes distinct concerns instead of extending a monolithic repository type.
-- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — sets the guild folders, skill kind and the composition of repository-structure specialisations.
+- [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md) — sets the guild folders, skill kind and the composition of repository-structure specialisations.

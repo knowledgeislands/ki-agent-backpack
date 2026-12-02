@@ -1,5 +1,5 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-014
+id: ADR-KI-HARNESS-SKILLS-013
 title: 'Explicit skill applicability'
 date: 2026-09-16
 status: current
@@ -7,7 +7,7 @@ decision_type: architecture
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
-# ADR-KI-HARNESS-SKILLS-014: Explicit skill applicability
+# ADR-KI-HARNESS-SKILLS-013: Explicit skill applicability
 
 ## Context
 
@@ -24,5 +24,5 @@ The harness can prove every published capability has an intentional route into u
 ## References
 
 - [ADR-KI-HARNESS-005](ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md) — repository declarations remain the validate-down configuration boundary.
-- [ADR-KI-HARNESS-SKILLS-006](ADR-KI-HARNESS-SKILLS-006-guild-folders-explicit-kind-and-implication-graph.md) — skill kind and dependency composition remain independent axes.
+- [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md) — skill kind and dependency composition remain independent axes.
 - [ADR-KI-HARNESS-012](ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) — compatible harness publication owns collection-level completeness.
