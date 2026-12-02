@@ -26,7 +26,13 @@ const REQUIRED = [
 const surface = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-1')
 
 test('the principal family keeps its codes without the retired Enactment anchor', () => {
-  expect(PRINCIPAL.items.map((item) => item.code)).toEqual(['PRINCIPAL-1', 'PRINCIPAL-3', 'PRINCIPAL-4', 'PRINCIPAL-5'])
+  expect(PRINCIPAL.items.map((item) => item.code)).toEqual([
+    'PRINCIPAL-1',
+    'PRINCIPAL-3',
+    'PRINCIPAL-4',
+    'PRINCIPAL-5',
+    'PRINCIPAL-6'
+  ])
   for (const item of PRINCIPAL.items.slice(1, 3)) {
     expect(item.mechanical).toBeUndefined()
     expect(item.judgment?.outcomes).toContain('owner decision required')
@@ -58,6 +64,32 @@ test("a base that is not its territory's Capital is outside the principal standa
   expect(surface?.mechanical?.audit.run(context as never)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
   PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-5')?.mechanical?.conform?.run(context as never)
   expect(session.proposal()).toEqual({ writes: [] })
+})
+
+const harbour = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-6')
+const harbourAudit = (repository: string) =>
+  harbour?.mechanical?.audit.run(
+    createPrincipalSession({
+      mode: 'audit',
+      repository,
+      userHome: tmpdir(),
+      configuration: {}
+    }).subjects[1]?.context() as never
+  )
+
+test("a Capital's Harbour area at its old position, +/harbour/, is warned on", () => {
+  const repository = capital('ki-repo-kb-principal-harbour-')
+  expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
+  mkdirSync(join(repository, '+', '_HARBOUR'), { recursive: true })
+  expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
+  mkdirSync(join(repository, '+', 'harbour'))
+  expect(harbour?.mechanical?.level).toBe('WARN')
+  expect(harbourAudit(repository)).toMatchObject([
+    { status: 'VIOLATION', subject: '+/harbour/', message: expect.stringContaining('+/_HARBOUR/') }
+  ])
+  const member = capital('ki-repo-kb-principal-harbour-member-', false)
+  mkdirSync(join(member, '+', 'harbour'), { recursive: true })
+  expect(harbourAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
 })
 
 const scaffoldPath = '+/_ACQUIRED/README.md'

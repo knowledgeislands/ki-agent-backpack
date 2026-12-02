@@ -30,7 +30,7 @@ test('permits readiness only as one approved, contained, dependency-ready transi
     horizon: 'next' as const,
     status: 'draft' as const,
     dependenciesReady: true,
-    verificationDefined: true,
+    readyToPull: true,
     auditClean: true,
     approved: true
   }

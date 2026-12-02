@@ -10,11 +10,12 @@ const input = (overrides: Partial<ImplementationCycleInput> = {}): Implementatio
   adapter: { kind: 'local', adapter: 'roadmap' },
   item: {
     canonical: true,
-    status: 'ready',
+    status: 'in-progress',
     approved: true,
+    pulled: true,
     dependenciesSatisfied: true,
     boundedPlan: true,
-    stepsComplete: false,
+    stepsComplete: true,
     scopeHeld: true,
     delegation: 'none'
   },
@@ -25,11 +26,16 @@ const input = (overrides: Partial<ImplementationCycleInput> = {}): Implementatio
   ...overrides
 })
 
-test('starts one canonical ready local record only with an immutable baseline', () => {
-  expect(evaluateImplementationCycle(input())).toEqual({
-    kind: 'start',
-    transition: 'ready-to-in-progress',
-    baselineRef: baseline,
+test('never starts a record: a ready or draft record goes to the pull first', () => {
+  for (const status of ['ready', 'draft'] as const)
+    expect(evaluateImplementationCycle(input({ item: { ...input().item, status } }))).toEqual({
+      kind: 'stop',
+      reason: 'work record is not pulled: the pull, under ki-work-package, starts it',
+      writes: false
+    })
+  expect(evaluateImplementationCycle(input({ item: { ...input().item, pulled: false } }))).toMatchObject({
+    kind: 'stop',
+    reason: 'work record is not held by a standing work package',
     writes: false
   })
   expect(evaluateImplementationCycle(input({ baselineRef: 'short' }))).toMatchObject({
@@ -90,7 +96,7 @@ test('stops without writes for unresolved or remote adapters and every authority
   })
   expect(
     evaluateImplementationCycle(input({ item: { ...input().item, status: 'in-progress', stepsComplete: false } }))
-  ).toMatchObject({ kind: 'stop', reason: 'approved plan steps are incomplete', writes: false })
+  ).toMatchObject({ kind: 'stop', reason: "the change document's steps for it are incomplete", writes: false })
   expect(
     evaluateImplementationCycle(
       input({ item: { ...input().item, status: 'in-progress', stepsComplete: true }, verificationPasses: false })

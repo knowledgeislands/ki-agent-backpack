@@ -49,6 +49,6 @@ The loop ends when the rollout is captured. From there:
 
 - `ki-work next` captures each record with the relevant decisions in its Context, and selects the pilot;
 - `ki-work plan` readies each record against the decisions;
-- `ki-work implement` delivers each Ready record; while you are away the coordinator delivers independent ones in frozen waves under your unattended-window grant, and `ki-work accept` closes a wave's records only where that grant names closure.
+- `ki-work implement` delivers each pulled record through its package; while you are away the coordinator delivers independent ones in frozen waves under your unattended-window grant, and `ki-work accept` closes a wave's records only where that grant names closure.
 
 The loop never decides for you, and never pushes, prunes or accepts beyond the grant your decisions file quotes.

@@ -63,43 +63,31 @@ The foundation needs implementation.
 
 Do not broaden the work beyond the first slice.
 
-## Current state
+## Pull
 
-The first slice is not implemented.
+### Approach
 
-## Steps
+Build the first slice behind the existing interface.
 
-- [ ] Implement the first slice.
+### Acceptance
 
-## Files touched
+\`bun test\` passes with the first slice in place.
 
-- \`src/foundation.ts\`
+### Dependencies
 
-## Verify
+None.
 
-- \`bun test\`
+### Open questions
 
-## Dependencies / blocks
+None.
 
-No dependencies.
+### Repositories
 
-## Documentation impact
+The test repository.
 
-### Decision Records
+### Package
 
-No durable decision is needed.
-
-### Specifications
-
-The foundation interface needs a behaviour-level contract.
-
-### Guides
-
-No contributor workflow changes.
-
-### Roadmap
-
-No follow-on work is identified.
+\`work/ki/ki.pilot\`, kept by the territory's keeper.
 
 ## Discussion
 
@@ -121,7 +109,7 @@ const writeTerminalTriage = (repository: string, dispositionFields: string, disp
     readFileSync(item, 'utf8')
       .replace('horizon: next\nstatus: draft', `horizon: triage\nstatus: done${fields}`)
       .replace(
-        /\n## Current state[\s\S]*?\n## Discussion\n/,
+        /\n## Pull[\s\S]*?\n## Discussion\n/,
         `\n## Intake disposition\n\n${dispositionBody}\n\n## Done\n\nDisposition approved and captured.\n\n## Discussion\n`
       )
   )
@@ -174,7 +162,9 @@ test('the structured catalogue represents the flat work-item standard', () => {
     'EXEC-1',
     'EXEC-2',
     'EXEC-3',
-    'EXEC-4',
+    'EXEC-5',
+    'EXEC-6',
+    'EXEC-7',
     'SAFE-1'
   ])
 })
@@ -399,16 +389,7 @@ test('terminal Triage rejected disposition is done without delivery evidence or 
 })
 
 test('terminal Triage rejects delivery sections', () => {
-  for (const heading of [
-    'Current state',
-    'Steps',
-    'Files touched',
-    'Verify',
-    'Dependencies / blocks',
-    'Documentation impact',
-    'Delegation',
-    'Review'
-  ]) {
+  for (const heading of ['Review']) {
     const repository = createFixture()
     const item = writeTerminalTriage(repository, 'intake_disposition: rejected')
     writeFileSync(
@@ -550,14 +531,14 @@ test('the retired candidate frontmatter field is unsupported', () => {
   )
 })
 
-test('invalid lifecycle placement and missing execution sections fail', () => {
+test('invalid lifecycle placement and a missing section fail', () => {
   const repository = createFixture()
   const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
     readFileSync(item, 'utf8')
       .replace('horizon: next\nstatus: draft', 'horizon: future\nstatus: in-progress')
-      .replace('## Current state', '## Baseline')
+      .replace('## Boundary', '## Baseline')
   )
   const failures = inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')
   expect(failures).toContainEqual(
@@ -575,24 +556,88 @@ test('every item ends with Discussion', () => {
   )
 })
 
-test('Soon work carries shaping detail', () => {
+test('a record ready to pull carries its Pull section, each field saying something', () => {
+  const repository = createFixture()
+  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const pullFindings = () => inspectRoadmap(repository).filter((finding) => finding.area === 'EXEC-5')
+  expect(pullFindings()).toEqual([])
+  const original = readFileSync(item, 'utf8')
+  writeFileSync(item, original.replace(/\n## Pull[\s\S]*?\n## Discussion\n/, '\n## Discussion\n'))
+  expect(pullFindings()).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      msg: 'a draft record at next has no ## Pull section: write ### Approach, ### Acceptance, ### Dependencies, ### Open questions, ### Repositories, ### Package under the ready-to-pull test'
+    })
+  ])
+  writeFileSync(item, original.replace('### Repositories\n\nThe test repository.\n\n', ''))
+  expect(pullFindings()).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      msg: '## Pull holds ### Approach, ### Acceptance, ### Dependencies, ### Open questions, ### Repositories, ### Package, in that order'
+    })
+  ])
+  writeFileSync(item, original.replace('Build the first slice behind the existing interface.', ''))
+  expect(pullFindings()).toEqual([expect.objectContaining({ level: 'WARN', msg: '## Pull leaves ### Approach empty' })])
+  writeFileSync(
+    item,
+    original
+      .replace('horizon: next', 'horizon: soon')
+      .replace(/\n## Pull[\s\S]*?\n## Discussion\n/, '\n## Discussion\n')
+  )
+  expect(pullFindings()).toEqual([])
+  expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
+})
+
+test('a Pull section stands after Boundary', () => {
+  const repository = createFixture()
+  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const text = readFileSync(item, 'utf8')
+  const pull = text.slice(text.indexOf('## Pull'), text.indexOf('## Discussion'))
+  writeFileSync(item, text.replace(pull, '').replace('## Context', `${pull}## Context`))
+  expect(inspectRoadmap(repository)).toContainEqual(
+    expect.objectContaining({
+      area: 'ITEM-3',
+      msg: 'body must contain Goal → Context → Boundary → Pull → Discussion in order'
+    })
+  )
+})
+
+test('a record carries no plan sections and tracks no progress in its body', () => {
+  const repository = createFixture()
+  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const planFindings = () => inspectRoadmap(repository).filter((finding) => finding.area === 'EXEC-6')
+  expect(planFindings()).toEqual([])
+  writeFileSync(
+    item,
+    readFileSync(item, 'utf8').replace(
+      '## Discussion',
+      '## Steps\n\n- [ ] Implement the first slice.\n\n## Verify\n\n`bun test`\n\n## Discussion'
+    )
+  )
+  expect(planFindings()).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      msg: "a record carries no plan or progress: remove ## Steps, ## Verify, which its package's change documents hold"
+    }),
+    expect.objectContaining({
+      level: 'WARN',
+      msg: "a record tracks no progress in its body: remove its task-list items, which its package's change documents hold"
+    })
+  ])
+  expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
+})
+
+test('a task list inside fenced code is not progress', () => {
   const repository = createFixture()
   const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
-    readFileSync(item, 'utf8')
-      .replace('horizon: next', 'horizon: soon')
-      .replace(
-        '\n## Current state\n\nThe first slice is not implemented.\n\n## Steps\n\n- [ ] Implement the first slice.\n\n## Files touched\n\n- `src/foundation.ts`\n\n## Verify\n\n- `bun test`\n\n## Dependencies / blocks\n\nNo dependencies.\n',
-        ''
-      )
+    readFileSync(item, 'utf8').replace(
+      'No open questions are recorded.',
+      'An example:\n\n```markdown\n- [ ] A step in a change document.\n```'
+    )
   )
-  expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({
-      area: 'ITEM-3',
-      msg: 'body must contain Goal → Context → Boundary → Shaping → Discussion in order'
-    })
-  )
+  expect(inspectRoadmap(repository).filter((finding) => finding.area === 'EXEC-6')).toEqual([])
 })
 
 test('a Goal is mandatory and non-empty', () => {
@@ -616,22 +661,7 @@ test('a title has at most four words', () => {
   )
 })
 
-test('execution Steps use lifecycle-appropriate task lists', () => {
-  const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(
-    item,
-    readFileSync(item, 'utf8').replace('- [ ] Implement the first slice.', '1. [ ] Implement the first slice.')
-  )
-  expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({
-      area: 'ITEM-3',
-      msg: '## Steps must contain only task-list entries using - [ ] or - [x]'
-    })
-  )
-})
-
-test('awaiting-review Steps are all checked', () => {
+test('awaiting-review carries the ordered review packet', () => {
   const repository = createFixture()
   const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
   writeFileSync(
@@ -639,7 +669,6 @@ test('awaiting-review Steps are all checked', () => {
     readFileSync(item, 'utf8')
       .replace('status: draft', 'status: awaiting-review')
       .replace('baseline_ref: null', 'baseline_ref: 0123456789abcdef0123456789abcdef01234567')
-      .replace('- [ ] Implement the first slice.', '- [x] Implement the first slice.')
       .replace(
         '## Discussion',
         '## Review\n\n### Delivered\n\nThe first slice is delivered.\n\n### Change Summary\n\nOne change.\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n### Post-change review\n\nReady for the user review.\n\n### Mini recap\n\nNo learning route proposed.\n\n## Discussion'
@@ -652,15 +681,6 @@ test('awaiting-review Steps are all checked', () => {
       area: 'ITEM-3',
       msg: '## Review must contain Delivered → Change Summary → Verification → Outstanding concerns → Post-change review → Mini recap in order'
     })
-  )
-  writeFileSync(
-    item,
-    readFileSync(item, 'utf8')
-      .replace('### Delivered boundary', '### Delivered')
-      .replace('- [x] Implement the first slice.', '- [ ] Implement the first slice.')
-  )
-  expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-3', msg: 'awaiting-review and done items must mark every Step as - [x]' })
   )
 })
 

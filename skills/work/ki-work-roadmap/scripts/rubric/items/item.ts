@@ -56,15 +56,14 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
       code: 'ITEM-3',
       title: 'item body shape',
       description:
-        'Every item has a non-empty Goal, ends with Discussion, carries the deterministic sections required by its horizon and lifecycle state, and uses task-list Steps.',
+        'Every item has a non-empty Goal, ends with Discussion, and carries the deterministic sections required by its lifecycle state in order, its Pull section, where it has one, after Boundary.',
       sources: [FORMAT],
       mechanical: {
         level: 'FAIL',
         overrideLevels: ['WARN'],
         remediation: {
           class: 'diagnostic',
-          guidance:
-            'Restore the lifecycle-appropriate canonical sections and task-list shape from the work-item format standard.'
+          guidance: 'Restore the lifecycle-appropriate canonical sections from the work-item format standard.'
         },
         audit: {
           phase: 'INSPECT',

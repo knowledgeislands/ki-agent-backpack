@@ -393,15 +393,21 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
   }
 }
 
-const EXECUTION_SECTIONS = [
+/** The six fields of a ready record's `## Pull` section, which seeds its package's first change document. */
+const PULL_FIELDS = ['Approach', 'Acceptance', 'Dependencies', 'Open questions', 'Repositories', 'Package'] as const
+/** Plan and progress sections a record no longer carries: its package's change documents hold both. */
+const PLAN_SECTIONS = [
+  'Shaping',
   'Current state',
   'Steps',
   'Files touched',
   'Verify',
   'Dependencies / blocks',
-  'Documentation impact'
+  'Documentation impact',
+  'Delegation',
+  'Status',
+  'Progress'
 ] as const
-const DOCUMENTATION_IMPACT_SECTIONS = ['Decision Records', 'Specifications', 'Guides', 'Roadmap'] as const
 const REVIEW_SECTIONS = [
   'Delivered',
   'Change Summary',
@@ -411,20 +417,19 @@ const REVIEW_SECTIONS = [
   'Mini recap'
 ] as const
 
-const requiredSections = (item: WorkItem): readonly string[] => {
+const requiredSections = (item: WorkItem, present: readonly string[]): readonly string[] => {
   const sections: string[] = ['Goal', 'Context', 'Boundary']
   if (item.terminalTriage) {
     sections.push('Intake disposition', 'Done', 'Discussion')
     return sections
   }
+  // A Pull section, where a record has one, stands after Boundary and before any closing section.
+  if (present.includes('Pull')) sections.push('Pull')
   if (item.status === 'triage' || item.status === 'cancelled') {
     if (item.status === 'cancelled') sections.push('Cancelled')
     sections.push('Discussion')
     return sections
   }
-  if (item.status === 'draft' && item.horizon === 'soon') sections.push('Shaping')
-  if (item.status !== 'draft' || (item.horizon !== null && IMMEDIATE.has(item.horizon)))
-    sections.push(...EXECUTION_SECTIONS)
   if (item.status === 'awaiting-review' || item.status === 'done') sections.push('Review')
   if (item.status === 'done') sections.push('Done')
   sections.push('Discussion')
@@ -460,51 +465,67 @@ const subsectionContent = (content: string, heading: string): string | undefined
     .trim()
 }
 
-const validateSteps = (item: WorkItem): void => {
-  const content = sectionContent(item.body, 'Steps')
-  if (content === undefined) return
-  const steps = content.split(/\r?\n/).filter((line) => line.trim())
-  if (!steps.length || steps.some((step) => !/^- \[(?: |x)\] \S/.test(step))) {
-    add('FAIL', 'ITEM-3', '## Steps must contain only task-list entries using - [ ] or - [x]', FORMAT, item.file)
-    return
-  }
-  const hasUnchecked = steps.some((step) => step.startsWith('- [ ]'))
-  if (['awaiting-review', 'done'].includes(item.status) && hasUnchecked)
-    add('FAIL', 'ITEM-3', 'awaiting-review and done items must mark every Step as - [x]', FORMAT, item.file)
-  if (['draft', 'ready'].includes(item.status) && !hasUnchecked)
-    add('FAIL', 'ITEM-3', 'draft and ready items must retain at least one - [ ] Step', FORMAT, item.file)
-}
+/** The body outside fenced code, where task lists and headings are read. */
+const unfenced = (body: string): string => body.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
 
-const validateDocumentationImpact = (item: WorkItem): void => {
-  const impact = sectionContent(item.body, 'Documentation impact')
-  if (impact === undefined) return
-
-  const sections = subsectionHeadings(impact)
-  if (JSON.stringify(sections) !== JSON.stringify(DOCUMENTATION_IMPACT_SECTIONS)) {
+/**
+ * EXEC-5: a record ready to pull, `ready` or a `draft` at `now` or `next`, carries a `## Pull` section holding its six
+ * fields in order, each saying something, under `ki-work`'s readiness procedure.
+ */
+const validatePull = (item: WorkItem): void => {
+  const due =
+    item.status === 'ready' || (item.status === 'draft' && item.horizon !== null && IMMEDIATE.has(item.horizon))
+  if (!due) return
+  const pull = sectionContent(item.body, 'Pull')
+  const fields = PULL_FIELDS.map((field) => `### ${field}`).join(', ')
+  if (pull === undefined) {
     add(
-      'FAIL',
-      'EXEC-4',
-      `## Documentation impact requires ${DOCUMENTATION_IMPACT_SECTIONS.map((heading) => `### ${heading}`).join(', ')}`,
+      'WARN',
+      'EXEC-5',
+      `a ${item.status} record at ${item.horizon} has no ## Pull section: write ${fields} under the ready-to-pull test`,
       FORMAT,
       item.file
     )
     return
   }
-
-  for (const heading of DOCUMENTATION_IMPACT_SECTIONS) {
-    if (!subsectionContent(impact, heading)) {
-      add('FAIL', 'EXEC-4', `### ${heading} documentation impact is non-empty`, FORMAT, item.file)
-    }
+  if (JSON.stringify(subsectionHeadings(pull)) !== JSON.stringify(PULL_FIELDS)) {
+    add('WARN', 'EXEC-5', `## Pull holds ${fields}, in that order`, FORMAT, item.file)
+    return
   }
+  const empty = PULL_FIELDS.filter((field) => !subsectionContent(pull, field))
+  if (empty.length)
+    add('WARN', 'EXEC-5', `## Pull leaves ${empty.map((field) => `### ${field}`).join(', ')} empty`, FORMAT, item.file)
+}
+
+/**
+ * EXEC-6: a record carries no plan and no progress, which its package's change documents hold: no plan or progress
+ * section, and no task-list item anywhere in its body.
+ */
+const validateNoPlan = (item: WorkItem, present: readonly string[]): void => {
+  const plan = present.filter((heading) => (PLAN_SECTIONS as readonly string[]).includes(heading))
+  if (plan.length)
+    add(
+      'WARN',
+      'EXEC-6',
+      `a record carries no plan or progress: remove ${plan.map((heading) => `## ${heading}`).join(', ')}, which its package's change documents hold`,
+      FORMAT,
+      item.file
+    )
+  if (/^\s*[-*+] \[[ xX]\]/m.test(unfenced(item.body)))
+    add(
+      'WARN',
+      'EXEC-6',
+      "a record tracks no progress in its body: remove its task-list items, which its package's change documents hold",
+      FORMAT,
+      item.file
+    )
 }
 
 const validateBody = (item: WorkItem): void => {
   const present = headings(item.body)
-  const required = requiredSections(item)
+  const required = requiredSections(item, present)
   if (item.terminalTriage || (item.status === 'cancelled' && item.baselineRef === null)) {
-    const deliveryHeadings = present.filter((heading) =>
-      [...EXECUTION_SECTIONS, 'Delegation', 'Review'].includes(heading)
-    )
+    const deliveryHeadings = present.filter((heading) => heading === 'Review')
     if (deliveryHeadings.length && item.terminalTriage)
       tolerate(
         `terminal Triage must not contain delivery sections: ${deliveryHeadings.join(', ')}`,
@@ -534,8 +555,8 @@ const validateBody = (item: WorkItem): void => {
   }
   if (present.at(-1) !== 'Discussion')
     add('FAIL', 'ITEM-3', '## Discussion must be the final top-level section', FORMAT, item.file)
-  if (required.includes('Steps')) validateSteps(item)
-  if (required.includes('Documentation impact')) validateDocumentationImpact(item)
+  validatePull(item)
+  validateNoPlan(item, present)
   if (item.status === 'awaiting-review' || item.status === 'done') {
     const review = sectionContent(item.body, 'Review')
     if (review && JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS))

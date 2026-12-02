@@ -10,7 +10,7 @@ Selects and prepares forward work through the configured local adapter's canonic
 
 The full procedure is in [the next-work standard](standard-next-work.md).
 
-Capture follows the shelf rule (ROADMAP-ENTRY a): `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in its Project's Notes; `now` and `next` keep their own rules. A background run never creates a record, and in coordinating work the owning coordinator captures. A handoff or rollout to another repository goes along the tree under `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work), never as a record there; only deferred work the receiver owns may become the receiver's record. Within that rule, substantive prospective work is captured without further approval only after deduplication, only when it passes the graduation test, and only as `status: triage` with no horizon; an idea that does not yet graduate waits in its Project note's Notes section or goes to the Inbox; roadmaps no longer keep `_IDEAS.md`. Adoption to `draft` with a horizon and `kind` requires explicit human approval. Cancelling intake requires exact human approval and routes to `ki-work accept`; capture never grants delivery authority.
+Capture follows the shelf rule (ROADMAP-ENTRY a): `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in its Project's Notes; `now` and `next` keep their own rules. A background run never creates a record: an idea it finds goes to the Capital's Harbour area, `+/_HARBOUR/`, never to a `triage` record (TRIAGE-GATE a); in coordinating work the owning coordinator captures. A handoff or rollout to another repository goes along the tree under `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work), never as a record there; only deferred work the receiver owns may become the receiver's record. Within that rule, substantive prospective work is captured without further approval only after deduplication, only when it passes the graduation test, and only as `status: triage` with no horizon; an idea that does not yet graduate waits in its Project note's Notes section or goes to the Capital's Harbour area; roadmaps no longer keep `_IDEAS.md`. Adoption to `draft` with a horizon and `kind` requires explicit human approval. Cancelling intake requires exact human approval and routes to `ki-work accept`; capture never grants delivery authority.
 
 ## What this subcommand does
 
@@ -30,12 +30,12 @@ Capture follows the shelf rule (ROADMAP-ENTRY a): `triage` holds only records th
 ki-work recap (optional current-session context)
   └─> ki-work next (capture, adoption, selection, promotion, and deferral)
         ├─> ki-work accept (human-approved cancellation with resolution)
-        └─> ki-work plan (shape each selected repository item through Ready)
-              ├─> ki-work implement (one Ready item through Awaiting review)
+        └─> ki-work plan (shape each selected repository item until it is ready to pull)
+              ├─> ki-work implement (one pulled item through Awaiting review)
               │     └─> ki-work accept (Awaiting review through Done)
-              └─> ki-coordination (a frozen wave of confirmed independent, synergistic Ready records)
+              └─> ki-coordination (a frozen wave of confirmed independent, synergistic pulled records)
                     └─> one window grant in its change document
-                          └─> ki-work implement (each named Ready item through Awaiting review)
+                          └─> ki-work implement (each named pulled item through Awaiting review)
 
 The base selector governs adapter choice; `ki-work-roadmap` governs the local record model, in a Knowledge Base's `Streams/Roadmap/` too, and `ki-repo-kb` the Streams layout.
 ```

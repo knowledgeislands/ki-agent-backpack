@@ -71,6 +71,11 @@ Closed metadata and document shape make one work package portable and determinis
   - _Review prompt:_ Can the schema correction be made without inventing or discarding user-owned work state?
   - _Outcomes:_ conforming; explicit update required; escalate to user
   - _Conforming guidance:_ Ask the user to update uncertain authored content; the checker must not infer missing work state.
+- **RECORD-3 [J] — a record is pulled through its four moves** — A roadmap record enters a package only by the pull: the keeper asks the owner in Ready's decision shape, with the record's link, the package, the acceptance, any concern and the territory's in-hand count against three; on a yes seeds the package's first change document from the record's Pull section, field by field, citing the record in `ki-inputs` and naming it in `ki-records`; marks the record with the Pull move; and returns work pushed back under parking, each open question back in the record's Discussion. A Project takes no pull of its own; only its records are pulled. (standard-work-package.md#the-pull, standard-work-package.md#parking)
+  - _Evidence scope:_ Every package's `ki-records`, the change document each record seeded, and each record the package returned to its roadmap.
+  - _Review prompt:_ Was each record the package holds pulled on the owner's yes, its first change document seeded field by field from the record's Pull section and citing it in `ki-inputs`, and was any work pushed back returned under parking with its open questions in the record's Discussion?
+  - _Outcomes:_ conforming; pulled without the owner; change document not seeded from the record; returned work lost
+  - _Conforming guidance:_ Put an unasked pull to the owner now; reseed a change document that does not trace to its record's Pull section; return lost work to its record's Discussion. Never edit the record to match the package: nothing keeps the two in step once it is pulled.
 
 ## LIFECYCLE — Work-package lifecycle
 

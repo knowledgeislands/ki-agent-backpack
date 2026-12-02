@@ -59,7 +59,7 @@ A territory's Project and theme registry.
 - The registry instance: each territory's Capital owns it.
 - Work records' own fields and lifecycle: `ki-work-roadmap`.
 - Work packages and the state of work: `ki-work-package`.
-- Keeping ideas before they become outline Projects: the estate Harbour (cairn.harbour) and each Capital's Harbour area.
+- Keeping ideas before they become outline Projects: the estate Harbour (cairn.harbour) and each Capital's Harbour area, `+/_HARBOUR/`.
 
 [Back to contents](#contents)
 
@@ -211,7 +211,7 @@ Projects and themes take no type field, and `kind` and `purpose` are record clas
 
 Rooting decides where a new idea, philosophy or piece of work lives: first its territory and its route, then its Project or theme. It covers ideas, philosophies and approaches still under discussion as well as committed work.
 
-Work moves through four stages at three scopes, as the owner set on 1 December 2026. The stages are **Ideation**, ideas waiting in the estate Harbour or a Capital's Harbour area; **Initiative**, an outline Project; **Project**, a full Project with its roadmap; and **Work**, what is in hand, in work packages under [`ki-work-package`](../../../work/ki-work-package/SKILL.md). The scopes are **estate-wide**, the Harbour and the Cairn store; the **territory**, held in its Capital, the principal repository; and the **member repository**, keeping roadmap records under the territory's Projects. Estate-wide work has no Initiative or Project stage: it goes straight from the Harbour to the store's packages.
+Work moves through four stages at three scopes, as the owner set on 1 December 2026. The stages are **Ideation**, ideas waiting in the estate Harbour or a Capital's Harbour area, `+/_HARBOUR/`; **Initiative**, an outline Project; **Project**, a full Project with its roadmap; and **Work**, what is in hand, in work packages under [`ki-work-package`](../../../work/ki-work-package/SKILL.md). The scopes are **estate-wide**, the Harbour and the Cairn store; the **territory**, held in its Capital, the principal repository; and the **member repository**, keeping roadmap records under the territory's Projects. Estate-wide work has no Initiative or Project stage: it goes straight from the Harbour to the store's packages.
 
 - **Two routes out of the estate Harbour.** Harbour's keeper keeps the estate Harbour (cairn.harbour) for every territory and proposes the route for each idea ready to leave it; the owner confirms. An idea rooted in one territory goes into that Capital's Harbour area, kept by the territory's leader, and becomes an outline Project there when it is ready. An idea that spans territories goes straight from the estate Harbour to an outline Project in each territory it touches. In either route the territory's governor creates the outline Project. Work that arises in a piece of work is rooted at that work's mark: the owner confirms the owning territory and the nearest Project or theme on that work's proposal, and an idea that arises there goes to the estate Harbour.
 - **The owning territory** is the one whose Capital must accept it. The model and method root in Knowledge Islands, and the owner's own life and machine bindings root in Personal.

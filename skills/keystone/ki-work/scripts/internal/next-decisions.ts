@@ -144,7 +144,7 @@ export const adoptionDecision = (
     ? 'adopt'
     : 'refuse'
 
-/** Defer or hold keeps status, baseline, completed steps and review evidence; only the horizon moves. */
+/** Defer or hold keeps status, baseline and review evidence; only the horizon moves. */
 export const deferralDecision = (
   candidate: Candidate,
   destination: Destination,

@@ -76,7 +76,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-5',
       title: 'two routes out of the estate Harbour',
       description:
-        "An idea leaves the estate Harbour by one of two routes, proposed by Harbour's keeper and confirmed by the owner: one rooted in a single territory goes into that Capital's Harbour area, kept by the territory's leader, and becomes an outline Project there when it is ready; one that spans territories goes straight to an outline Project in each territory it touches. Estate-wide work goes from the Harbour to work packages in the Cairn store.",
+        "An idea leaves the estate Harbour by one of two routes, proposed by Harbour's keeper and confirmed by the owner: one rooted in a single territory goes into that Capital's Harbour area, `+/_HARBOUR/`, kept by the territory's leader, and becomes an outline Project there when it is ready; one that spans territories goes straight to an outline Project in each territory it touches. Estate-wide work goes from the Harbour to work packages in the Cairn store.",
       sources: [`${SOURCE}#48-rooting`],
       judgment: {
         scope: "Every outline Project and every idea in the Capital's Harbour area that came from the estate Harbour.",

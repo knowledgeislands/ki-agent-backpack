@@ -31,43 +31,31 @@ const temporary = (prefix: string): string => {
   return directory
 }
 
-const EXECUTION = `## Current state
+const EXECUTION = `## Pull
 
-Nothing is delivered.
+### Approach
 
-## Steps
+Deliver the slice behind the current interface.
 
-- [ ] Deliver the slice.
+### Acceptance
 
-## Files touched
+\`bun test\` passes.
 
-- \`src/slice.ts\`
-
-## Verify
-
-- \`bun test\`
-
-## Dependencies / blocks
-
-No dependencies.
-
-## Documentation impact
-
-### Decision Records
+### Dependencies
 
 None.
 
-### Specifications
+### Open questions
 
 None.
 
-### Guides
+### Repositories
 
-None.
+This repository.
 
-### Roadmap
+### Package
 
-None.
+\`work/ki/ki.pilot\`.
 
 `
 
@@ -433,10 +421,15 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
     expect.objectContaining({ msg: 'body must contain Goal → Context → Boundary → Cancelled → Discussion in order' })
   )
   expect(
-    failures(cancelled('resolution: obsolete', `${EXECUTION}## Cancelled\n\nApproved by Kris Brown.\n\n`))
+    failures(
+      cancelled(
+        'resolution: obsolete',
+        `${EXECUTION}## Review\n\nNothing delivered.\n\n## Cancelled\n\nApproved by Kris Brown.\n\n`
+      )
+    )
   ).toContainEqual(
     expect.objectContaining({
-      msg: 'a record cancelled before it started must not contain delivery sections: Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact'
+      msg: 'a record cancelled before it started must not contain delivery sections: Review'
     })
   )
   expect(

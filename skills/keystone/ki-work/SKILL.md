@@ -11,7 +11,7 @@ ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers]
 ki-contributes: ['.ki.toml']
 description: >
   Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide
-  what comes next, `plan` to make selected work Ready, `implement` to deliver one Ready record to review, `accept`
+  what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept`
   to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design`
   to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter:
   local roadmap, KB Streams or Linear.
@@ -30,9 +30,10 @@ Read [the change-management adapter standard](references/standard-change-managem
 recap (optional current-session context)
   └─> next (capture, adoption, selection, promotion and deferral)
         ├─> accept (human-approved cancellation with resolution)
-        └─> plan (shape each selected record through Ready)
-              └─> implement (one Ready record through Awaiting review)
-                    └─> accept (Awaiting review through Done, and explicit pruning)
+        └─> plan (make each selected record ready to pull, with its Pull section)
+              └─> the pull, under ki-work-package (Ready into a work package, In progress)
+                    └─> implement (one pulled record through its package to Awaiting review)
+                          └─> accept (Awaiting review through Done, and explicit pruning)
 design (shape a new Project or model before any record exists; its rollout goes to next)
 ```
 
@@ -53,7 +54,7 @@ Its other members, each with when to use it:
 
 `[skills.ki-work]` declares exactly one adapter and the matching adapter table is declared beside it. `roadmap` is the default for an ordinary Project repository; `kb-streams` is the default for a Knowledge Base; `linear` is the explicit remote alternative. Resolution has no fallback: an absent, unknown, undeclared, or inapplicable declaration stops the process rather than guessing from a directory. This skill owns the abstract lifecycle and classification terms, while the owning adapter retains concrete status mapping, record storage, identity, and structural rules. The [Project registry standard](references/standard-project-registry.md) owns the portable shape of territory Projects and themes.
 
-**What a roadmap holds.** A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. An item actually taken up is pulled into a work package and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../work/ki-work-package/references/standard-work-package.md#three-places): everything in hand has a package, however small, the package names the items it was pulled from, each pulled item is marked in progress and points to its package, and work started without an item gets one written afterwards; a record planned in place through `plan` is possible but not the norm. Work no longer in hand, a parked package's included, comes back through `next` as high-level items, its open questions on their records, and an over-full package does the same under `ki-work-package`'s [WIP reset](../../work/ki-work-package/references/standard-work-package.md#4101-wip-reset).
+**What a roadmap holds.** A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. An item actually taken up is pulled into a work package and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../work/ki-work-package/references/standard-work-package.md#three-places): everything in hand has a package, however small, the package names the items it was pulled from, each pulled item is marked in progress and points to its package, and work started without an item gets one written afterwards. A record never carries a plan or tracks progress: `plan` makes it ready to pull, with a Pull section that seeds the package's first change document, and the package holds the plan from then on. Work no longer in hand, a parked package's included, comes back through `next` as high-level items, its open questions on their records, and an over-full package does the same under `ki-work-package`'s [WIP reset](../../work/ki-work-package/references/standard-work-package.md#4101-wip-reset).
 
 `ki-repo` keeps the GitHub Issues feature disabled, with no `package.json` `bugs` field, since no supported adapter is a GitHub Issues one.
 
@@ -83,7 +84,7 @@ Run `ki repo educate --skill ki-work --repo <repo>` to render the adapter contra
 
 ### Mode IMPLEMENT
 
-`implement <work>` delivers one approved Ready record from an immutable baseline through verification to Awaiting review. Read [the implement reference](references/mode-implement.md) and follow it. It never selects, replans, accepts its own work, prunes, pushes, releases or expands its authority.
+`implement <work>` delivers one record pulled into a work package, from the baseline the pull recorded, through its package's change document and verification to Awaiting review. Read [the implement reference](references/mode-implement.md) and follow it. It never selects, replans, accepts its own work, prunes, pushes, releases or expands its authority.
 
 ### Mode NEXT
 
@@ -91,7 +92,7 @@ Run `ki repo educate --skill ki-work --repo <repo>` to render the adapter contra
 
 ### Mode PLAN
 
-`plan <work>...` shapes selected Now or Next drafts in place until they are Ready. Read [the plan reference](references/mode-plan.md) and follow it. It never captures, selects, implements, closes or prunes work.
+`plan <work>...` shapes selected Now or Next drafts until they are ready to pull, writing each one's Pull section. Read [the plan reference](references/mode-plan.md) and follow it. It never captures, selects, implements, closes or prunes work.
 
 ### Mode RECAP
 

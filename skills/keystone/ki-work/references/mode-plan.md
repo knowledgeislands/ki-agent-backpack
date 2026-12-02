@@ -6,15 +6,15 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 `ki-work plan` is a subcommand of the Work guild's lead. It was the `ki-plan` process skill until the guild folded it into `ki-work`, and keeps that skill's procedure and boundaries.
 
-Shapes one or more selected Now or Next drafts through Ready.
+Shapes one or more selected Now or Next drafts until they are ready to pull into a work package.
 
 The class-level standard—horizons, identity, and file shape—is owned by `ki-work-roadmap`; read [the lifecycle procedure](standard-plan-lifecycle.md) for the complete operation.
 
 ## What this subcommand does
 
-`ki-work plan` resolves the selected record through the repository adapter and enriches it in place. `ki-work next` captures unadopted triage records and separately adopts or promotes them; this subcommand accepts only selected Now or Next drafts and never creates a duplicate plan record.
+`ki-work plan` resolves the selected record through the repository adapter and writes its `## Pull` section, under the [ready-to-pull test](standard-plan-lifecycle.md#ready-to-pull). `ki-work next` captures unadopted triage records and separately adopts or promotes them; this subcommand accepts only selected Now or Next drafts and never creates a duplicate plan record.
 
-For the selected `roadmap` adapter it adds the work-item execution sections; for selected `kb-streams` it applies the same record model inside the Streams container. Readiness is explicit and all-or-nothing: validate every named record before publishing any `ready` transition. Commit the resulting state with its coherent planning unit; the transition does not require a standalone commit, and an item may first land as `ready` when capture, shaping, and approval occur together. A Linear selection stops without writes until its remote process execution exists.
+For the selected `roadmap` adapter it writes the Pull section in the record; for selected `kb-streams` it applies the same record model inside the Streams container. It never adds a plan or progress to the record: the package's change documents hold both once the record is pulled. Readiness is explicit and all-or-nothing: validate every named record before publishing any `ready` transition. Commit the resulting state with its coherent planning unit; the transition does not require a standalone commit, and an item may first land as `ready` when capture, shaping, and approval occur together. A Linear selection stops without writes until its remote process execution exists.
 
 ## Responsibility boundary
 
@@ -22,14 +22,16 @@ For the selected `roadmap` adapter it adds the work-item execution sections; for
 ki-work next
   selection and horizon placement
     └─> ki-work plan
-          create, shape, and mark Ready
-            └─> ki-work implement
-                  Ready → In progress → Awaiting review
-                    └─> ki-work accept
-                          Awaiting review → Done and explicit prune selection
+          shape the Pull section and mark Ready
+            └─> the pull, under ki-work-package
+                  Ready → In progress, seeding the package's first change document
+                    └─> ki-work implement
+                          In progress → Awaiting review, through the package
+                            └─> ki-work accept
+                                  Awaiting review → Done and explicit prune selection
 ```
 
-`ki-work plan` does not implement work, assemble a review packet, close delivery, mark an item Done, or prune retained records.
+`ki-work plan` does not pull a record, implement work, assemble a review packet, close delivery, mark an item Done, or prune retained records.
 
 Those responsibilities belong to the other subcommands; `ki-work plan` carries no compatibility verbs or fallback path for them.
 

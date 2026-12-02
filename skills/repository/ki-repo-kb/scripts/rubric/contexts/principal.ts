@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type {
   ConformWrite,
@@ -43,10 +43,21 @@ export type PrincipalContext = {
   readonly capital: boolean
   readonly missing: readonly string[]
   readonly empty: readonly string[]
+  /** Folders at the Harbour area's old position, `+/harbour/`. */
+  readonly oldHarbour: readonly string[]
   readonly acquired: {
     readonly state: ScaffoldState
     readonly synchronise?: () => void
   }
+}
+
+/** Folders in `+/` standing where the Harbour area stood before it became `+/_HARBOUR/`. */
+const oldHarbour = (root: string): string[] => {
+  const inbound = join(root, '+')
+  if (!existsSync(inbound) || !lstatSync(inbound).isDirectory()) return []
+  return readdirSync(inbound, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.toLowerCase() === 'harbour')
+    .map((entry) => `+/${entry.name}/`)
 }
 
 const regular = (path: string): boolean =>
@@ -79,6 +90,7 @@ export const createPrincipalSession = ({
     capital,
     missing: REQUIRED.filter((path) => !regular(join(root, path))),
     empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
+    oldHarbour: oldHarbour(root),
     acquired: {
       state,
       ...(mode === 'conform' && capital && state !== 'unsafe'

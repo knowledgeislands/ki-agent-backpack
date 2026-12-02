@@ -155,7 +155,7 @@ updated_at: 2026-08-12T09:30:00Z
 
 `blocked_by` states **build order**: this item cannot be executed because something it must build on does not exist yet. It is discharged when that thing exists, not when the record that produced it reaches a particular lifecycle state. An item is therefore not blocked merely because a related record is unreviewed, unaccepted, or unpruned; a blocker whose work has landed is cleared even while its own record is still open. Recording a lifecycle wait as `blocked_by` stalls executable work behind an approval queue and misreports the reason. Where the real constraint is sequencing preference rather than build order, say so in `## Dependencies / blocks` and leave the field empty.
 
-`baseline_ref` is `null` until execution begins, then the immutable full lowercase commit ID.
+`baseline_ref` is `null` until the record is pulled into a work package, then the immutable full lowercase commit ID.
 
 `area` is the immutable issuing code included in an area-qualified identifier. It is not a mutable group.
 
@@ -270,7 +270,7 @@ hold:
 
 `reason` is `waiting-for` for an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that keeps its warnings until it is dealt with. The retired reason `parked` fails until the record's keeper unparks it. `condition` is the non-empty named release condition. `review` is an optional ISO date, required in substance where release cannot be observed. The body states the exact condition observed.
 
-A held record keeps its status, `baseline_ref`, completed Steps, and review evidence. Release chooses a horizon afresh.
+A held record keeps its status, `baseline_ref`, and review evidence. Release chooses a horizon afresh.
 
 [Back to contents](#contents)
 
@@ -283,7 +283,7 @@ A held record keeps its status, `baseline_ref`, completed Steps, and review evid
 - `duplicate` - another record already owns the same work;
 - `merged` - the work was folded into another record;
 - `superseded` - a later record replaces it;
-- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
+- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area, `+/_HARBOUR/`, under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
 
 `resolution_target` names the replacing record for `duplicate`, `merged`, and `superseded` when it lives in the same repository, and is forbidden otherwise. It is a canonical work-item identifier of this repository, different from the record, and should resolve in the roadmap; a target with another repository's code fails, because records are pruned and cross-repository identifiers and links break. Where the replacing work lives in another repository, the record keeps its resolution with no `resolution_target`, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Only the owning repository closes its own record: closing a duplicate here never closes or edits the target.
 
@@ -360,7 +360,7 @@ Do not turn it into a session log.
 
 Material decisions that outlive the item still belong in a Decision Record.
 
-An item may add concise structured sections between `## Boundary` and `## Discussion`.
+An item may add concise structured sections between `## Boundary` and `## Discussion`, but never a plan or progress: those live in the work package it is pulled into, under [4.13](#413-detail-by-stage).
 
 A focused one-step item may remain brief.
 
@@ -368,7 +368,7 @@ When an item adopts a material handoff, process design, or architectural proposa
 
 Use structured sections where the material has a stable shape and retain exploratory reasoning under topic headings in `Discussion`.
 
-The roadmap item is the durable handoff record until its work is planned; external links alone are insufficient.
+The roadmap item is the durable handoff record until it is pulled into a work package; external links alone are insufficient.
 
 When delivery uses a pull request, record its link in the work-item body, under Context or the relevant Review evidence. Identify the repository and pull-request number unambiguously, for example `[owner/repository#123](https://github.com/owner/repository/pull/123)`. This is a body reference, not a new required frontmatter field or a substitute for the work record's lifecycle: a pull request opening, merging, or closing does not itself change the item's status. Keep local roadmap reading and listing available offline; refresh live pull-request state during an authorised connected review rather than requiring network access for every listing.
 
@@ -390,81 +390,61 @@ They preserve the intended outcome, why the item exists, its deliberate exclusio
 
 #### 4.13.2 Cancelled
 
-A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `baseline_ref: null` and gains no execution sections or Review packet merely to close.
+A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `baseline_ref: null` and gains no Review packet merely to close.
 
 [Back to contents](#contents)
 
 #### 4.13.3 Soon / draft
 
-Add `## Shaping` between `Boundary` and `Discussion`.
-
-It states the intended approach, known dependencies, decisions still needed, and the conditions for promotion.
+The record may begin its `## Pull` section, under [4.13.4](#4134-next-or-now--draft-to-ready), as its approach, dependencies and open questions become known. Nothing more is required at Soon.
 
 [Back to contents](#contents)
 
 #### 4.13.4 Next or Now / draft to ready
 
-Once selected for immediate work, retain the earlier sections and add these sections before `Discussion`, in order:
+A record pulled into a work package is shaped first so that it is ready to pull, under `ki-work`'s [readiness procedure](../../../keystone/ki-work/references/standard-plan-lifecycle.md#ready-to-pull), which defines the test: its keeper could write the package's first change document from the record alone and start the first step this week. A `draft` at `now` or `next`, and every `ready` record, carries a `## Pull` section after `Boundary`, as the owner set on 2 December 2026, with these fields in order:
 
 ```markdown
-## Current state
+## Pull
 
-The honest baseline, including gaps.
+### Approach
 
-## Steps
+The intended approach, in a paragraph.
 
-- [ ] Concrete, inspectable action.
+### Acceptance
 
-## Files touched
+A checkable outcome the owner will recognise.
 
-The minimal expected scope.
+### Dependencies
 
-## Verify
+Each satisfied, or named with what releases it.
 
-A pass/fail command or assertion.
+### Open questions
 
-## Dependencies / blocks
+Each with its options, or None; none blocks the first step.
 
-Narrative dependency context.
+### Repositories
 
-## Documentation impact
+Each repository the work writes.
 
-### Decision Records
+### Package
 
-State the impact, or why no decision record is needed.
-
-### Specifications
-
-State the impact, or why no behaviour-level contract changes.
-
-### Guides
-
-State the impact, or why no human guidance changes.
-
-### Roadmap
-
-State the impact on follow-on work, or why no roadmap change is needed.
+An existing package, or a new one under a named parent, and its keeper.
 ```
 
-Immediate `Now` and `Next` records MUST retain this exact `Documentation impact` shape. Each concern records its intended change or a concise, justified non-applicability. The parser checks the shape and non-empty statements; review judges whether the claimed impact is truthful. This records documentation consequences without making documentation a fifth work-item category.
+The Pull section seeds the package's first change document under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull): Approach its outline's first sketch, Acceptance its last step, Dependencies each step's Waits on, Open questions its questions word for word, Repositories its `ki-repositories` and `ki-outputs`, and Package where it goes. A missing section or field warns (EXEC-5) and never fails.
 
-When delegated work is planned, add `## Delegation` after `## Dependencies / blocks`.
+A record becomes `status: ready` only once its Pull section passes the test and the owner approves it under `ki-work plan`.
 
-It names bounded worker deliverables and file boundaries, the gate between rounds, and the orchestrator’s final review and verification responsibility.
-
-An immediate item may remain `status: draft` while `ki-work plan` shapes these sections.
-
-It becomes `status: ready` only after the sections are concrete, dependencies are satisfied, verification is checkable, and the user approves the plan.
-
-Every Step is a Markdown task-list item. New and Ready plans use `- [ ]`; implementation marks completed work as `- [x]`. In-progress items may contain both states, while Acceptance and Done items require every Step to be `- [x]`. Steps holds task-list items only, so the audit (ITEM-3) refuses a sub-heading there: group steps, such as one checklist per machine, by a prefix on each item, `- [ ] sol: ...`, not by sub-headings (Tower step 49, 22 November 2026).
+A record carries no plan and no progress, which live in the package's change documents once it is pulled: no Shaping, Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact, Delegation, Status or Progress section, and no task-list item anywhere in its body. Each is warned on (EXEC-6).
 
 [Back to contents](#contents)
 
 #### 4.13.5 In progress
 
-The implementation process records the immutable full `HEAD` commit in `baseline_ref`, sets `status: in-progress`, and marks completed Steps `- [x]` without deleting them.
+The Pull move takes the record to `status: in-progress` at `now`, records the immutable full `HEAD` commit in `baseline_ref`, and names the package as its `assignee`, `work/<id>`, under the roadmap standard's [Lifecycle moves](standard-repository-roadmaps.md#45-lifecycle-moves). The record keeps its sections, its Pull section as written when it was pulled.
 
-Record material departures, decisions, and newly discovered constraints under the relevant topic in the final `Discussion`; do not record routine activity.
+From then on nothing keeps the record in step with the package: the package moves past it and goes into far more detail, in its change documents. Anything useful may be reflected back into the record, such as a material decision under its topic in the final `Discussion`, but nothing ties the two, and the record's body never tracks the package's progress.
 
 [Back to contents](#contents)
 
@@ -496,7 +476,5 @@ Retain the accepted or cancelled record until an explicitly selected prune path 
 Pruning destroys the record's contents along with the record. Before selecting an item, confirm that every concern its `### Outstanding concerns` still leaves open is carried by a live identifier elsewhere; a deferral that exists only inside the record being removed ceases to exist, and nothing reports that it did.
 
 At every stage, `Discussion` remains the final top-level section.
-
-Completed Steps remain `- [x]` rather than being removed.
 
 [Back to contents](#contents)

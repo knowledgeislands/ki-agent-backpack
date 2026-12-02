@@ -49,7 +49,8 @@ export type ReadinessInput = {
   readonly horizon: 'now' | 'next' | 'soon' | 'future' | 'hold' | null
   readonly status: 'triage' | 'draft' | 'ready' | 'in-progress' | 'awaiting-review' | 'done' | 'cancelled'
   readonly dependenciesReady: boolean
-  readonly verificationDefined: boolean
+  /** The Pull section holds its six fields and passes the ready-to-pull test. */
+  readonly readyToPull: boolean
   readonly auditClean: boolean
   readonly approved: boolean
 }
@@ -63,7 +64,7 @@ export const readinessDecision = (items: readonly ReadinessInput[]): 'ready-atom
       (item.horizon === 'now' || item.horizon === 'next') &&
       item.status === 'draft' &&
       item.dependenciesReady &&
-      item.verificationDefined &&
+      item.readyToPull &&
       item.auditClean &&
       item.approved
   )

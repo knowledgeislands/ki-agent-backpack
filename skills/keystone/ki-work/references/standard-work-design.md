@@ -103,7 +103,7 @@ Decisions carry no running numbers, under the [coordination decisions life cycle
 
 - `ki-work next` captures each record the decisions call for, stating the relevant decisions in its Context and naming the Decision Record where one exists, and selects the pilot.
 - `ki-work plan` readies each record against the decisions; a record that needs a choice the decisions did not make stops and returns it to the owner.
-- `ki-coordination` delivers each frozen wave of independent Ready records under the grant in its change document; `ki-work accept` closes records under the same grant where it names closure.
+- `ki-coordination` delivers each frozen wave of independent pulled records under the grant in its change document; `ki-work accept` closes records under the same grant where it names closure.
 - Delegation to background agents follows the delegation contract in force; a high-risk handoff uses `ki-delegation`'s packet when that skill is selected.
 
 [Back to contents](#contents)
