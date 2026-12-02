@@ -95,6 +95,11 @@ Update, resume, and removal preserve one package per piece of work without inven
   - _Review prompt:_ Is the flagged content needed in the state, or does it belong in a link, the commit or a durable home?
   - _Outcomes:_ conforming; trim at next update; escalate to user
   - _Conforming guidance:_ Trim only at the work's own next update; another session names the warning in a message.
+- **LIFECYCLE-4 [J] — a change document carries no step that only waits to check later** — No change document carries a step that only waits to check on something later, such as confirming after a week that a change has held. Such a check is a follow-up roadmap record, or a record held `waiting-for` with a `review` date, so the change document can be deleted once the rest of its work has landed. (standard-work-package.md#no-follow-up-steps)
+  - _Evidence scope:_ Every change document's Steps and outline.
+  - _Review prompt:_ Does any step only wait to check on something later, rather than doing work, and so would keep the change document open after its work has landed?
+  - _Outcomes:_ conforming; move to a roadmap record; escalate to user
+  - _Conforming guidance:_ Name each such step; at the package's next update its keyholder replaces it with a follow-up roadmap record, or a record held until a review date, and removes it from the change document.
 
 ## FOLDER — Work-package closed list and tidy
 

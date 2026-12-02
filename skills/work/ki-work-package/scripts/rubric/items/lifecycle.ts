@@ -70,11 +70,27 @@ const LIFECYCLE_3: RubricItem<LifecycleContext> = {
   }
 }
 
+const LIFECYCLE_4: RubricItem<LifecycleContext> = {
+  code: 'LIFECYCLE-4',
+  title: 'a change document carries no step that only waits to check later',
+  description:
+    'No change document carries a step that only waits to check on something later, such as confirming after a week that a change has held. Such a check is a follow-up roadmap record, or a record held `waiting-for` with a `review` date, so the change document can be deleted once the rest of its work has landed.',
+  sources: [`${SOURCE}#no-follow-up-steps`],
+  judgment: {
+    scope: "Every change document's Steps and outline.",
+    prompt:
+      'Does any step only wait to check on something later, rather than doing work, and so would keep the change document open after its work has landed?',
+    outcomes: ['conforming', 'move to a roadmap record', 'escalate to user'],
+    guidance:
+      "Name each such step; at the package's next update its keyholder replaces it with a follow-up roadmap record, or a record held until a review date, and removes it from the change document."
+  }
+}
+
 export const LIFECYCLE: RubricFamily<WorkPackageRubricContext, LifecycleContext> = {
   code: 'LIFECYCLE',
   title: 'Work-package lifecycle',
   description: 'Update, resume, and removal preserve one package per piece of work without inventing lifecycle state.',
   standard: SOURCE,
   selectContext: (context) => context.lifecycle,
-  items: [LIFECYCLE_1, LIFECYCLE_2, LIFECYCLE_3]
+  items: [LIFECYCLE_1, LIFECYCLE_2, LIFECYCLE_3, LIFECYCLE_4]
 }
