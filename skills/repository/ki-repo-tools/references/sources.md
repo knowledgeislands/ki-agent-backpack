@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T16:25:30Z
+ki-revised: 2026-12-02T08:37:52Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -47,7 +47,7 @@ The external specifications a conformant tool repository builds on.
 | AUDIT — [`brew audit` command reference][audit] | What `brew audit --strict` enforces: separate package-manager evidence, never run by static `TAP-7` | 2026-11-23 |
 | STYLE — [`brew style` / rubocop formula cops][style] | The `desc` rules (≤ 80 characters, no leading "A", "An" or "The") and the formula cops, the source of `TAP-4`, mirrored without running `brew` | 2026-11-23 |
 | ACCEPT — [Acceptable Formulae][acceptable] | Whether a tool is eligible for a formula (notability, stable release, versioned source), background for the sourcing rule | 2026-11-23 |
-| TAP — [Taps (third-party repositories)][taps] | How a tap is named (`homebrew-<x>`) and resolved by `brew tap` and `brew install`, the source of the fixed-name constraint | 2026-11-23 |
+| TAP — [Taps (third-party repositories)][taps] and [Tap Trust][taptrust] | How a tap is named (`homebrew-<x>`) and resolved by `brew tap` and `brew install`, the source of the fixed-name constraint; which tap items Homebrew trusts and loads since 6.0.0 | 2026-12-02 |
 | TESTBOT — [BrewTestBot][testbot] | The `brew test-bot` CI a tap may run, the backstop when a local audit has no `brew` | 2026-11-23 |
 
 A `TAP` finding is spec-driven only if it traces to one of the six Homebrew rows; everything else in the [Homebrew tap standard](standard-homebrew-tap.md) is tap-shape convention and is labelled so, never presented as a Homebrew requirement.
@@ -84,11 +84,12 @@ Non-normative.
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, read all seventeen outside sources and the five in-house tool repositories, and no rule changed. ShellCheck 0.11.0, bats-core 1.14.0, Keep a Changelog 1.1.0, Semantic Versioning 2.0.0, XDG 0.8, the POSIX utility conventions and `find`, clig.dev and `NO_COLOR` still say what the standards follow; GNU-CLI and BASH-EXIT were read from source mirrors, unchanged, because gnu.org refused automated requests. Homebrew is at 7.0.15: the Cookbook keeps the same required parts, the `desc` cop still allows 80 characters with no leading article, and `brew audit --new` implies `--strict` and `--online`. On 24 November 2026 the standard came to allow CI and release on manual dispatch only, which settles the watch on the five tool repositories' manual-dispatch CI, so that item is closed.
+A fact check on 2 December 2026 re-read Homebrew's Taps and Tap Trust pages: a non-official tap has needed explicit trust since Homebrew 6.0.0, a fully qualified install trusts only that item, and an install by short name needs `brew trust` first. The [tap README rule](standard-homebrew-tap.md#46-the-tap-readme) now says so, which closes the tap-trust watch, and the [tool-repository standard](standard-tool-repositories.md#48-the-distribution-contract) now points to this skill's own tap standard rather than the folded `ki-repo-homebrew-tap` skill.
+
+The full review, on 23 November 2026, read all seventeen outside sources and the five in-house tool repositories, and no rule changed. ShellCheck 0.11.0, bats-core 1.14.0, Keep a Changelog 1.1.0, Semantic Versioning 2.0.0, XDG 0.8, the POSIX utility conventions and `find`, clig.dev and `NO_COLOR` still say what the standards follow; GNU-CLI and BASH-EXIT were read from source mirrors, unchanged, because gnu.org refused automated requests. Homebrew is at 7.0.15: the Cookbook keeps the same required parts, the `desc` cop still allows 80 characters with no leading article, and `brew audit --new` implies `--strict` and `--online`. On 24 November 2026 the standard came to allow CI and release on manual dispatch only, which settles the watch on the five tool repositories' manual-dispatch CI, so that item is closed.
 
 **Watching:**
 
-- **Tap trust.** Since Homebrew 6.0.0 third-party taps are untrusted by default; the tap README rule's wording may need to say so.
 - **gnu.org refuses automated fetches.** GNU-CLI and BASH-EXIT are reviewed through source mirrors (gnulib, the Bash mirror); re-read the published pages once they can be reached.
 - **`tools-mgit`'s `Unreleased` section** and **`tools-rig`'s bats 1.11.1 pin**, both findings for those repositories rather than standard changes.
 - **Homebrew is a live target.** The Cookbook and the `brew audit` and `brew style` cops change without a versioned specification release; re-diff the required-fields list and the `desc` cops each cycle.
@@ -120,6 +121,7 @@ The latest review, on 23 November 2026, read all seventeen outside sources and t
 [acceptable]: https://docs.brew.sh/Acceptable-Formulae
 
 [taps]: https://docs.brew.sh/Taps
+[taptrust]: https://docs.brew.sh/Tap-Trust
 
 [testbot]: https://docs.brew.sh/BrewTestBot
 

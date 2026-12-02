@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-29T02:45:00Z
+ki-revised: 2026-12-02T08:37:52Z
 ki-status: in force
 ---
 
@@ -178,7 +178,7 @@ Two delivery channels, both required for a shipped tool:
    - **Idempotent**: re-running installs/upgrades cleanly without corrupting an existing install.
    - Executable itself (`chmod +x install.sh`).
    - When a physical `man/<tool>.1` exists, honours a matching manual-target override (for example `MGIT_MAN_INSTALL_DIR`), installs the manual with a release, and makes `--link` link the manual source with the local executable.
-2. **A companion Homebrew formula** — `Formula/<name>.rb` in the tap repo (`homebrew-<x>`), installable via `brew tap` + `brew install`. The **tap** and its formula are governed by the sibling `ki-repo-homebrew-tap` skill, not here — this standard only requires that a tap formula exists as the second channel; it does not reproduce the formula rules.
+2. **A companion Homebrew formula** — `Formula/<name>.rb` in the tap repo (`homebrew-<x>`), installable via `brew tap` + `brew install`. The **tap** and its formula are governed by this skill's [Homebrew tap standard](standard-homebrew-tap.md), not here — this standard only requires that a tap formula exists as the second channel; it does not reproduce the formula rules.
 
 A tool family has one root `install.sh` for the family, which installs by default the front command and the core set of tools the family names, and any other tool named in its tools override (`KI_TOOLS` for `tools-ki`), and one companion formula per tool, `Formula/<tool>.rb`.
 

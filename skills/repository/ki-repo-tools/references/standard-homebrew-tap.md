@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:52Z
 ki-status: in force
 ---
 
@@ -127,7 +127,7 @@ The `desc` length and article rules are `brew style`'s; `TAP-4` mirrors them so 
 
 ### 4.6 The tap README
 
-A tap README is read by someone deciding whether and how to install a tool, so it follows [Standard Readme][standardreadme] _(shape, advisory)_: a title, a one-line description, then `Install` and `Usage`. `Install` carries `brew install <owner>/<x>/<formula>` and the fact that naming the tap in the install argument taps it implicitly; a `Dependencies` subsection names Homebrew itself, and an `Updating` subsection gives `brew update` and `brew upgrade`. A `Contributing` section matters more here than in most repos because packaging bugs and tool bugs belong in different repositories, and the README is where a reader learns which is which.
+A tap README is read by someone deciding whether and how to install a tool, so it follows [Standard Readme][standardreadme] _(shape, advisory)_: a title, a one-line description, then `Install` and `Usage`. `Install` carries `brew install <owner>/<x>/<formula>` and the fact that naming the tap in the install argument taps it implicitly. Under Homebrew's [Tap Trust][taptrust], since 6.0.0 a non-official tap is untrusted by default: the fully qualified install trusts just that formula, while an install by short name needs `brew trust --formula <owner>/<x>/<formula>` first _(spec)_. A `Dependencies` subsection names Homebrew itself, and an `Updating` subsection gives `brew update` and `brew upgrade`. A `Contributing` section matters more here than in most repos because packaging bugs and tool bugs belong in different repositories, and the README is where a reader learns which is which.
 
 The `## Formulae` table is the tap's own extra section inside that shape. It lists **every** formula, its description, and a link to its source `tools-*` repo _(shape)_:
 
@@ -165,6 +165,7 @@ The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo
 
 [cookbook]: https://docs.brew.sh/Formula-Cookbook
 [standardreadme]: https://github.com/RichardLitt/standard-readme
+[taptrust]: https://docs.brew.sh/Tap-Trust
 [testbot]: https://docs.brew.sh/BrewTestBot
 
 [Back to contents](#contents)
