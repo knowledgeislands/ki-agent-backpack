@@ -88,12 +88,17 @@ ki-principal/
 │   ├── Philosophy/
 │   └── Technē/
 ├── Resources/           ← reference material with external origin
-└── Streams/             ← work in motion (see the Streams structure standard)
-    ├── _index.md
-    └── Roadmap/
+├── docs/                ← management, never another zone
+│   ├── design/          ← designs the base's work needs (ki-design)
+│   └── roadmap/
+│       ├── _index.md    ← folder page and ledger (ki-work-roadmap)
+│       ├── items/       ← roadmap records, one file each
+│       ├── projects/    ← the Capital's Project notes (ki-work)
+│       └── themes/      ← the Capital's theme pages (ki-work)
+└── ROADMAP.md           ← orientation at the root
 ```
 
-The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
+The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. A `knowledge/` or `graph/` graph folder, where a base has one, sits at the top level beside the zones and no check reads inside it. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
 
 ### Internal vs external link style
 
@@ -117,7 +122,7 @@ The `ki-repo-kb` skill writes Obsidian wikilinks inside the base while keeping i
 
 ## The folded standards
 
-Shapes for the Activity, Live Artifact and Streams standards, which came from their own skills.
+Shapes for the Activity and Live Artifact standards, which came from their own skills, and the roadmap they sit beside.
 
 ### Activities
 
@@ -155,7 +160,7 @@ ki-author: AI-assisted
 ```markdown
 # Morning Briefing
 
-Runs each working day at 06:00. Reads the calendar, active streams, and any outstanding items, then produces a briefing note in Calendar/.
+Runs each working day at 06:00. Reads the calendar, open roadmap records, and any outstanding items, then produces a briefing note in Calendar/.
 
 Verify registration in the selected scheduling runtime. The base's Charter records the adoption position.
 ```
@@ -173,7 +178,7 @@ ki-author: AI-assisted
 ```markdown
 # Weekly Review
 
-A recurring conversation with the island custodian each Friday to review the week's captures, route outstanding notes, and update the active streams. No external artefact — invoked by the user.
+A recurring conversation with the island custodian each Friday to review the week's captures, route outstanding notes, and update the open roadmap records. No external artefact — invoked by the user.
 ```
 
 ### Live Artifacts
@@ -195,7 +200,7 @@ ki-author: AI-assisted
 
 | Area    | Status  | Last updated |
 | ------- | ------- | ------------ |
-| Streams | 2 open  | 2026-06-27   |
+| Roadmap | 2 open  | 2026-06-27   |
 | Inbox   | 0 items | 2026-06-27   |
 ```
 
@@ -206,7 +211,7 @@ The paired `Status Board.html` is generated from this source and lives in the sa
 `Admin/Operations/Live Artifacts/_index.md` entry:
 
 ```markdown
-| Status Board | active | Current open streams and inbox count. |
+| Status Board | active | Current open roadmap records and inbox count. |
 ```
 
 #### Archived artifact
@@ -221,18 +226,17 @@ ki-author: AI-assisted
 ---
 ```
 
-### Streams
+### Roadmap and Activities
 
-These illustrations show the KB placement contract. They do not prescribe a base's repository code, roadmap areas, topical vocabulary, or historic migration map.
-
-#### Target structure
+These illustrations show where a base's forward work and recurring obligations sit. They do not prescribe a base's repository code, roadmap areas or topical vocabulary.
 
 ```text
-Streams/
-  Roadmap/
-    _ISSUES.md
-    KB-OPS-001-establish-streams-container.md
-    KB-GOV-002-record-local-authority.md
+docs/
+  roadmap/
+    _index.md
+    items/
+      KB-OPS-001-establish-the-roadmap.md
+      KB-GOV-002-record-local-authority.md
 Admin/
   Operations/
     Activities/
@@ -240,14 +244,4 @@ Admin/
       Weekly Knowledge Review.md
 ```
 
-`Streams/Roadmap/` is flat. Horizon and lifecycle are frontmatter in each record, not folders. The illustrated Activity location is the default; use the base's configured `activities_dir` when different. Weekly Knowledge Review is one authoritative Activity with a `ki-work-recurring` profile; its due run becomes a linked roadmap record, not a duplicate recurring definition.
-
-#### Legacy migration decision
-
-| Legacy record | Deliberate destination |
-| --- | --- |
-| `Streams/Active/Review Practice Proposal.md` | Flat roadmap item, if it is finite forward work. |
-| `Streams/Background/Monthly Review.md` | One recurring Activity in its configured collection. |
-| `Streams/Dormant/Knowledge Model.md` | Canonical knowledge, if it has become settled subject matter. |
-
-The owner confirms every classification. The legacy path never determines the new identifier or optional topical metadata.
+`docs/roadmap/items/` is flat. Horizon and lifecycle are frontmatter in each record, not folders. The illustrated Activity location is the default; use the base's configured `activities_dir` when different. Weekly Knowledge Review is one authoritative Activity with a `ki-work-recurring` profile; its due run becomes a linked roadmap record, not a duplicate recurring definition.

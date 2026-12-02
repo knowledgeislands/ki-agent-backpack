@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:07:30Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ The agreed mapping is `mapping.json` with `schema: ki/kb-search/v1`. The tools-k
 
 - **Identity:** `registry_id`, `repository`, physical absolute `root`, explicit `trust_boundary`, `index`, and safe opaque `generation` strings. `index` is exactly `ki-kb-<registry_id>`.
 - **Engine:** `engine: {name: "qmd", version: "2.8.3", revision: "facd35e01359e59d938bc9418e93fb9318addee3"}`; `collections: [index]` contains exactly that one collection.
-- **Declaration:** `purpose: {title, description}`, `zones: {Calendar, Pillars, Resources, Streams, Admin, inbound, outbound}` with declared local folder strings, and `declaration_sha256`, a full SHA-256 of the relevant declaration.
+- **Declaration:** `purpose: {title, description}`, `zones: {Calendar, Pillars, Resources, Admin, inbound, outbound}` with declared local folder strings, and `declaration_sha256`, a full SHA-256 of the relevant declaration.
 - **Generation files:** absolute owned `projection`, `config`, `database`, and `model_cache`. The generated config is `<owned-generation>/config/<index>.yml`, the database `<owned-generation>/index.sqlite`, and projection `<owned-generation>/projection`.
 - **Endpoint:** `daemon_url` is null or an explicitly assigned strict loopback HTTP URL. It is a trusted operator binding, not an identity attestation from qmd.
 - **Source declaration:** separate boolean `source_store_declared` and `source_store_binding_declared`; neither asserts private source existence, availability or completeness.

@@ -45,7 +45,7 @@ test('the structured catalogue preserves every KB criterion', () => {
   expect(catalogue.contract).toBe(1)
   expect(catalogue.name).toBe('ki-repo-kb')
   expect(catalogue.createSession).toBeFunction()
-  // STREAM to PRINCIPAL are the folded standards' families.
+  // ENACT to PRINCIPAL are the folded standards' families.
   expect(catalogue.families.map((family) => family.code)).toEqual([
     'RUBRIC',
     'ZONE',
@@ -56,7 +56,6 @@ test('the structured catalogue preserves every KB criterion', () => {
     'MEM',
     'LINK',
     'GATE',
-    'STREAM',
     'ENACT',
     'ACT',
     'LA',
@@ -92,11 +91,6 @@ test('the structured catalogue preserves every KB criterion', () => {
     'MEM-2',
     'LINK-1',
     'GATE-1',
-    'STREAM-1',
-    'STREAM-2',
-    'STREAM-4',
-    'STREAM-5',
-    'STREAM-9',
     'ENACT-1',
     'ENACT-2',
     'ACT-S-1',
@@ -135,7 +129,7 @@ test('the structured catalogue preserves every KB criterion', () => {
     'PRINCIPAL-5',
     'PRINCIPAL-6'
   ])
-  expect(items.filter((item) => item.judgment)).toHaveLength(22)
+  expect(items.filter((item) => item.judgment)).toHaveLength(20)
   expect(items.find((item) => item.code === 'LINK-1')?.mechanical?.level).toBe('FAIL')
   expect(items.filter((item) => item.judgment).every((item) => Boolean(item.judgment?.prompt.trim()))).toBe(true)
 })
@@ -326,8 +320,7 @@ test('index and MEMORY actions aggregate safe creates behind one session proposa
     },
     { path: 'Calendar/_index.md', content: '# Calendar\n', create: true },
     { path: 'Pillars/_index.md', content: '# Pillars\n', create: true },
-    { path: 'Resources/_index.md', content: '# Resources\n', create: true },
-    { path: 'Streams/_index.md', content: '# Streams\n', create: true }
+    { path: 'Resources/_index.md', content: '# Resources\n', create: true }
   ])
   expect(existsSync(join(repository, 'Admin', '_index.md'))).toBe(false)
   expect(existsSync(join(repository, 'Admin', 'MEMORY.md'))).toBe(false)
@@ -450,6 +443,17 @@ test('governed note frontmatter requires ki-note-type and warns on its old forms
       }
     ])
   }
+})
+
+test('a leftover trades area is not read for note types', () => {
+  const repository = createBase()
+  for (const area of ['+/_TRADES/ki/TRD-0000000a.md', '-/trades/out.md']) {
+    mkdirSync(dirname(join(repository, area)), { recursive: true })
+    writeFileSync(join(repository, area), '---\ntype: trade\n---\n\n# Trade\n')
+  }
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
+    { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }
+  ])
 })
 
 test('NOTE-1b warns on old-form top-level fields only, passing ki- kebab, outside and nested keys', () => {
@@ -601,12 +605,11 @@ test('ZONE-5 reads ki-note-type and leaves an old-form session digest unread', (
 test('adapter and protocol records delegate note-type metadata to their owning skills', () => {
   const repository = createBase()
   const records = [
-    'Streams/Roadmap/ITEM.md',
+    'docs/roadmap/items/KI-EXAMPLE-OPS-001-item.md',
+    'docs/roadmap/projects/example.md',
     '+/_BATCHES/KI-EXAMPLE-BATCH-001.md',
     '+/_CHECKPOINTS/active-thread.md',
-    '+/_ACQUIRE/granola/2026-07-28--example.md',
-    '+/_TRADES/sender/repository/TRD-01234567.md',
-    '-/_TRADES/receiver/repository/TRD-89abcdef.md'
+    '+/_ACQUIRE/granola/2026-07-28--example.md'
   ]
   for (const relativePath of records) {
     const path = join(repository, relativePath)
@@ -660,22 +663,136 @@ test('other files under the retired +/_WORK/ area keep the note-type metadata ch
   })
 })
 
-test('former Streams housekeeping definitions no longer delegate note-type metadata', () => {
+test('an old Streams/ warns once under ZONE-1, and nothing inside it is read', () => {
   const repository = createBase()
-  const directory = join(repository, 'Streams', 'Housekeeping')
-  mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, 'Template.md'), '---\nki-status: active\n---\n\n# Template\n')
-
-  expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')).toMatchObject({
-    level: 'FAIL',
-    message: expect.stringContaining('missing ki-note-type: Streams/Housekeeping/Template.md')
-  })
+  for (const path of ['Streams/Roadmap/KI-OPS-001-item.md', 'Streams/Projects/example.md']) {
+    mkdirSync(dirname(join(repository, path)), { recursive: true })
+    writeFileSync(join(repository, path), '---\nstatus: active\n---\n\n# Record\n\n[[Missing]]\n')
+  }
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.filter((finding) => finding.code === 'ZONE-1' && finding.level !== 'PASS')).toEqual([
+    {
+      level: 'WARN',
+      code: 'ZONE-1',
+      message:
+        'Streams/ is the old position of the roadmap and the Project registry, which sit in docs/roadmap/items/, docs/roadmap/projects/ and docs/roadmap/themes/; the one-time migration moves its contents.',
+      subject: 'Streams/'
+    }
+  ])
+  for (const code of ['NOTE-1b', 'NOTE-1c', 'LINK-1'])
+    expect(findings.find((finding) => finding.code === code)?.level, code).toBe('PASS')
 })
 
-test('direct KB digests and undelegated trade files require ki-note-type', () => {
+test('ZONE-1 accepts the shared folders, the zones and a graph folder, and warns on any other folder', () => {
+  const repository = createBase()
+  const zoneOne = () =>
+    collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-1' && finding.level !== 'PASS')
+  for (const folder of [
+    '+',
+    'docs/design',
+    'docs/diagrams',
+    'docs/guides',
+    'docs/specs',
+    'docs/roadmap/items',
+    'knowledge/cards',
+    'graph/evidence',
+    '.github',
+    '.claude',
+    'tmp'
+  ])
+    mkdirSync(join(repository, folder), { recursive: true })
+  writeFileSync(join(repository, 'docs', '_index.md'), '# Docs\n')
+  expect(zoneOne()).toEqual([])
+
+  mkdirSync(join(repository, 'scripts'))
+  mkdirSync(join(repository, 'docs', 'decisions'))
+  writeFileSync(join(repository, 'docs', 'notes.md'), '# Notes\n')
+  expect(zoneOne()).toEqual([
+    {
+      level: 'WARN',
+      code: 'ZONE-1',
+      message:
+        'scripts/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a knowledge/ or graph/ graph folder.',
+      subject: 'scripts/'
+    },
+    {
+      level: 'WARN',
+      code: 'ZONE-1',
+      message: "docs/decisions is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.",
+      subject: 'docs/decisions/'
+    },
+    {
+      level: 'WARN',
+      code: 'ZONE-1',
+      message: "docs/notes.md is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.",
+      subject: 'docs/notes.md'
+    }
+  ])
+})
+
+test('ZONE-1 reads the top level from Git, passing over ignored folders', () => {
+  const repository = createBase()
+  const git = (...args: string[]) => Bun.spawnSync(['git', '-C', repository, ...args], { stdout: 'ignore' })
+  git('init', '--quiet')
+  writeFileSync(join(repository, '.gitignore'), 'build/\n')
+  for (const path of ['build/out.md', 'scratch/note.md']) {
+    mkdirSync(dirname(join(repository, path)), { recursive: true })
+    writeFileSync(join(repository, path), '# File\n')
+  }
+  expect(
+    collectKbAuditEvidence(repository)
+      .filter((finding) => finding.code === 'ZONE-1' && finding.level === 'WARN')
+      .map((finding) => finding.subject)
+  ).toEqual(['scratch/'])
+})
+
+test('nothing inside a knowledge/ or graph/ graph folder is read by any check', () => {
+  const repository = createBase()
+  for (const path of ['knowledge/cards/term.md', 'graph/evidence/claim.md']) {
+    mkdirSync(dirname(join(repository, path)), { recursive: true })
+    writeFileSync(join(repository, path), '---\ntype: term\nbroken: [\n---\n\n# Card\n\n[[Missing]]\n')
+  }
+  const findings = collectKbAuditEvidence(repository)
+  for (const code of ['NOTE-1a', 'NOTE-1b', 'NOTE-1c', 'LINK-1'])
+    expect(findings.find((finding) => finding.code === code)?.level, code).toBe('PASS')
+})
+
+test('CONFIG-3 warns on a Streams zone alias as an old form', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n\n[skills.ki-repo-kb.zones]\nStreams = "Work"\n')
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'CONFIG-3')).toEqual([
+    {
+      level: 'WARN',
+      code: 'CONFIG-3',
+      message:
+        'Zone alias Streams names the retired Streams/ zone, an old form; drop it, as the one-time migration moves its contents to docs/roadmap/.',
+      subject: '.ki.toml'
+    }
+  ])
+})
+
+test('ENACT-1 reads the roadmap records in docs/roadmap/items/', () => {
+  const repository = createBase()
+  const anchor = () => {
+    const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+    const context = session.subjects[1]?.context() as KbRubricContext
+    return context.enactment.anchor[0]?.level
+  }
+  expect(anchor()).toBe('NOT_APPLICABLE')
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', 'KI-OPS-001-item.md'), '# Item\n')
+  expect(anchor()).toBe('WARN')
+  writeFileSync(
+    join(repository, 'AGENTS.md'),
+    '# Base\n\nRoute every canonical change through docs/roadmap/ before editing Pillars/.\n'
+  )
+  expect(anchor()).toBe('PASS')
+})
+
+test('direct KB digests and other outbound files require ki-note-type', () => {
   const repository = createBase()
   const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
-  const handoff = join(repository, '-', '_TRADES', 'Handoff.md')
+  const handoff = join(repository, '-', 'Handoff.md')
   mkdirSync(dirname(digest), { recursive: true })
   mkdirSync(dirname(handoff), { recursive: true })
   writeFileSync(digest, '---\ntype: session-digest\n---\n\n# Digest\n')
@@ -692,23 +809,19 @@ test('direct KB digests and undelegated trade files require ki-note-type', () =>
     {
       level: 'FAIL',
       code: 'NOTE-1c',
-      message: 'Invalid note-type metadata: missing ki-note-type: -/_TRADES/Handoff.md.'
+      message: 'Invalid note-type metadata: missing ki-note-type: -/Handoff.md.'
     }
   ])
 })
 
-test('retired handoff classification fails even in a valid trade path while local digests remain valid', () => {
+test('retired handoff classification fails anywhere while local digests remain valid', () => {
   const repository = createBase()
   const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
   mkdirSync(dirname(digest), { recursive: true })
   writeFileSync(digest, '---\nki-note-type: session-digest\nki-retain-until: 2026-10-14\n---\n\n# Digest\n')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')?.level).toBe('PASS')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-5')?.level).toBe('PASS')
-  const records = [
-    '-/_TRADES/2026-09-14T143000Z Recipient.md',
-    '-/_TRADES/receiver/repository/TRD-89abcdef.md',
-    'Pillars/Legacy.md'
-  ]
+  const records = ['-/2026-09-14T143000Z Recipient.md', 'Pillars/Legacy.md']
   for (const relativePath of records) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
@@ -719,7 +832,7 @@ test('retired handoff classification fails even in a valid trade path while loca
   }
   const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
   expect(finding?.level).toBe('FAIL')
-  expect(finding?.message).toContain('retired handoff ki-note-type (use ki-trades)')
+  expect(finding?.message).toContain('retired handoff ki-note-type:')
   for (const relativePath of records) expect(finding?.message).toContain(relativePath)
 })
 

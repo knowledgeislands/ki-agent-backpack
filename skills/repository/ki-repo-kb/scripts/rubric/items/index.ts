@@ -13,7 +13,6 @@ import { NOTE } from './notes.ts'
 import { PRINCIPAL } from './principal.ts'
 import { RUBRIC } from './publication.ts'
 import { ROUTE } from './routing.ts'
-import { STREAM } from './streams.ts'
 import { ZONE } from './zones.ts'
 
 export default {
@@ -21,7 +20,7 @@ export default {
   name: 'ki-repo-kb',
   concern: 'Knowledge Islands knowledge bases',
   createSession: createKbSession,
-  // STREAM, ENACT, ACT, LA, LA-F and PRINCIPAL are the folded standards' families.
+  // ENACT, ACT, LA, LA-F and PRINCIPAL are the folded standards' families.
   families: [
     RUBRIC,
     ZONE,
@@ -32,7 +31,6 @@ export default {
     MEM,
     LINK,
     GATE,
-    STREAM,
     ENACT,
     ACT,
     LA_STRUCTURE,

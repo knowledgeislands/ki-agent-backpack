@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:07:30Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -29,7 +29,7 @@ How a note in a base relates to a file in its source store: the mirror and sourc
 
 ## 2. Scope
 
-Notes that mirror or derive from source-store files, in a base declaring the `sources` store role.
+Notes that mirror or derive from source-store files, in any repository declaring the `sources` store role, a Knowledge Base or a project repository.
 
 ### 2.1 In scope
 
@@ -66,7 +66,7 @@ Applicability first, then the rules, part by part.
 
 ### 4.1 Applicability
 
-This is the normative source-mirror contract referenced by the [knowledge-base standard](standard-knowledge-base.md#45-source-mirrors). It applies only when `[skills.ki-repo].store_roles` includes `sources`. It does not bind a base merely because an external directory exists. [DDR-KI-HARNESS-001](../../../../docs/decisions/DDR-KI-HARNESS-001-mirrors-and-source-provenance-are-separate-relationships.md) records the rationale.
+This is the normative source-mirror contract referenced by the [knowledge-base standard](standard-knowledge-base.md#45-source-mirrors). It applies wherever `[skills.ki-repo].store_roles` includes `sources`, in a Knowledge Base or in a project repository, which `ki-repo` lets declare `store_roles = ["sources"]`, and `NOTE-4` reads its mirrors wherever this skill audits. It does not bind a repository merely because an external directory exists. [DDR-KI-HARNESS-001](../../../../docs/decisions/DDR-KI-HARNESS-001-mirrors-and-source-provenance-are-separate-relationships.md) records the rationale.
 
 [Back to contents](#contents)
 

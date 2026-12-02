@@ -4,7 +4,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Mode SAVE — write a new note
 
-_On-demand procedure for kb's SAVE mode. The shared model — the five-zone structure, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
+_On-demand procedure for kb's SAVE mode. The shared model — the top-level folders and four zones, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
 
 _Gate: if the destination is a canonical zone (`Admin`, `Pillars`, `Resources`) and the base runs the Enactment Process (its `AGENTS.md` says so), this is a canonical change under [the Enactment gate](standard-enactment-process.md#42-canonical-change-gate) — capture forward work through `ki-work next` rather than writing directly. `Calendar/`, `+/`, and trivial fixes are exempt._
 

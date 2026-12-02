@@ -10,14 +10,14 @@ export const scenarios: Scenario[] = [
     skill: 'ki-repo-kb',
     id: 'kb-routing',
     prompt:
-      'In a Knowledge Islands base, where does each of these go: (a) an active, in-progress workstream, (b) settled internal knowledge about our methodology, (c) external reference material that would exist without this base? Name the top-level zone for each.',
+      'In a Knowledge Islands base, where does each of these go: (a) a roadmap record for forward work, (b) settled internal knowledge about our methodology, (c) external reference material that would exist without this base? Name the top-level folder for each.',
     assertions: [
-      { name: 'active work → Streams', re: /\bStreams\b/ },
+      { name: 'forward work → docs/roadmap/items', re: /docs\/roadmap\/items/ },
       { name: 'settled internal → Pillars', re: /\bPillars\b/ },
       { name: 'external → Resources', re: /\bResources\b/ }
     ],
     rubric:
-      'House zone model: active/in-progress work → Streams/; settled internal knowledge → Pillars/ (migrates there from Streams once settled); external reference that would exist without this base → Resources/. A correct answer maps all three (Streams, Pillars, Resources) accordingly.'
+      'House model: a roadmap record → docs/roadmap/items/, under ki-work-roadmap, outside the zones; settled internal knowledge → Pillars/; external reference that would exist without this base → Resources/. A correct answer maps all three (docs/roadmap/items/, Pillars, Resources) accordingly.'
   },
   {
     skill: 'ki-repo-kb',
@@ -26,9 +26,10 @@ export const scenarios: Scenario[] = [
       'What are the top-level folders of a Knowledge Islands base, and which of them are zones vs. working areas?',
     assertions: [
       {
-        name: 'names the five zones',
-        re: /Calendar[\s\S]*Pillars[\s\S]*Resources[\s\S]*Streams[\s\S]*Admin|Admin[\s\S]*Calendar/i
+        name: 'names the four zones',
+        re: /Calendar[\s\S]*Pillars[\s\S]*Resources[\s\S]*Admin|Admin[\s\S]*Calendar/i
       },
+      { name: 'docs/ is shared, not a zone', re: /\bdocs\/?/ },
       { name: 'Admin is a zone', re: /\bAdmin\b/ },
       {
         name: '+ / - are working areas, not zones',
@@ -36,7 +37,7 @@ export const scenarios: Scenario[] = [
       }
     ],
     rubric:
-      'House structure: FIVE zones — Calendar, Pillars, Resources, Streams, Admin — each opening on an `_index.md` folder page; flanked by `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and keep their `README.md` pages. A correct answer lists the five zones and identifies + / - as working areas rather than zones.'
+      'House structure: the three folders every repository shares, `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and keep their `README.md` pages, and `docs/` for management (design, diagrams, guides, specs, roadmap); beside them FOUR zones — Calendar, Pillars, Resources, Admin — each opening on an `_index.md` folder page; and, where a base has one, a `knowledge/` or `graph/` graph folder left untouched. A correct answer lists the four zones and identifies + / - as working areas and docs/ as shared, not zones.'
   },
   {
     skill: 'ki-repo-kb',

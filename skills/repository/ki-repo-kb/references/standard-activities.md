@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:07:47Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -123,9 +123,9 @@ A `scheduled-task` activity declares `ki-schedule-name` and may declare a free-t
 
 ### 4.5 Recurring-work profile
 
-An Activity may opt into the recurring-work lifecycle with a nested `ki-housekeeping` mapping. Declare and activate `ki-work-recurring` when using it; that skill owns the exact profile fields, schedule eligibility, stable housekeeping ID, single active run, and approved successful-run reconciliation. The Activity retains its normal metadata, realization, index entry, and narrative. Its `ki-id`, `title`, and `ki-status` are top-level; the scheduling keys nested inside `ki-housekeeping` keep their snake_case names. There is no second status or copied definition in `Streams/Housekeeping/`.
+An Activity may opt into the recurring-work lifecycle with a nested `ki-housekeeping` mapping. Declare and activate `ki-work-recurring` when using it; that skill owns the exact profile fields, schedule eligibility, stable housekeeping ID, single active run, and approved successful-run reconciliation. The Activity retains its normal metadata, realization, index entry, and narrative. Its `ki-id`, `title`, and `ki-status` are top-level; the scheduling keys nested inside `ki-housekeeping` keep their snake_case names. There is no second status or copied definition elsewhere.
 
-An Activity without this mapping remains an ordinary Activity, even when externally scheduled. Do not force every conversational habit, automation, or report into a roadmap lifecycle. Recurring work that needs governed finite runs uses the profile; each run lives in `Streams/Roadmap/` and links back to the Activity's stable ID. A retired recurring Activity retains rationale and evidence but must have no active-run reservation; explicit disposition precedes retirement.
+An Activity without this mapping remains an ordinary Activity, even when externally scheduled. Do not force every conversational habit, automation, or report into a roadmap lifecycle. Recurring work that needs governed finite runs uses the profile; each run lives in `docs/roadmap/items/` and links back to the Activity's stable ID. A retired recurring Activity retains rationale and evidence but must have no active-run reservation; explicit disposition precedes retirement.
 
 The repository definition explains the procedure, required capabilities, authority, evidence destination, and how a person or replacement execution environment can continue. A scheduler is a replaceable realization, not the durable owner of the behaviour or the only place its outcomes are recorded. Its schedule registration is verified separately; naming a task does not prove it exists or grant activation authority.
 

@@ -4,14 +4,14 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Mode DIGEST — session digest
 
-_On-demand procedure for kb's DIGEST mode. The shared model — the five-zone structure, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
+_On-demand procedure for kb's DIGEST mode. The shared model — the top-level folders and four zones, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
 
-## Why `-/`, not Calendar or Streams
+## Why `-/`, not Calendar or the roadmap
 
 A digest is a **produced artefact** that documents a session — it has left the active knowledge cycle. This places it in the outbound working area (`-/`), not in the base's living structure:
 
-- **Not Calendar** — Calendar notes are time-stamped records you keep. A digest is an output you can discard once its useful content is extracted into canonical notes or routed through `ki-trades`.
-- **Not Streams** — Streams notes are _work in motion_, driving further action inside the base. A digest captures work that is settled (at least temporarily) and carries no pending action of its own.
+- **Not Calendar** — Calendar notes are time-stamped records you keep. A digest is an output you can discard once its useful content is extracted into canonical notes or routed to its owner.
+- **Not the roadmap** — a roadmap record in `docs/roadmap/items/` is _forward work_, driving further action inside the base. A digest captures work that is settled (at least temporarily) and carries no pending action of its own.
 
 Once the content it holds is extracted, a digest can be deleted. Test: if you deleted this note today, would knowledge be lost? If yes, extract first; if no, delete.
 
@@ -23,8 +23,8 @@ Retain `-/_DIGESTS/README.md` while `ki-repo-kb` is declared. It is the capabili
 2. Carry `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days out).
 3. Structure: Context, Decisions, Facts Learned, Related Work, Keywords.
 
-## Cross-repository handoff
+## No handoff note
 
-A cross-repository handoff uses `ki-trades`, which owns its preparation, peer-qualified `-/_TRADES/<owner>/<repo>/TRD-<eight-hex>.md` path, metadata, receipt, and retention. Route the request to that skill; DIGEST does not create a separate handoff note or confer authority to write into the receiving repository. The local session digest remains independently useful until its content has been extracted or routed.
+Information passes between territories through the leadership structure and Cairn's meeting rooms, not between repositories. DIGEST creates no handoff note and confers no authority to write into another repository; the local session digest remains useful until its content has been extracted or routed.
 
-The former direct timestamped `-/_TRADES/*.md` format and `ki-note-type: handoff` are retired. Review any retained legacy note for migration through `ki-trades`; do not relabel it as a digest or delete useful content merely to pass an audit.
+`ki-note-type: handoff` is retired, and NOTE-1c fails it. Have the base owner reclassify or remove a retained one; do not relabel it as a digest or delete useful content merely to pass an audit.

@@ -21,7 +21,6 @@ Line-by-line criteria for auditing ki-repo-kb. Classifications are derived from 
 - [MEM — memory cascade](#mem--memory-cascade)
 - [LINK — base linking](#link--base-linking)
 - [GATE — commit gate](#gate--commit-gate)
-- [STREAM — Streams structure](#stream--streams-structure)
 - [ENACT — Enactment gate](#enact--enactment-gate)
 - [ACT — knowledge-base activities](#act--knowledge-base-activities)
 - [LA — artifact structure](#la--artifact-structure)
@@ -43,15 +42,15 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 Required zones, indexes, working areas, output placement, and retained digest scaffold.
 
-- **ZONE-1 [M] — required zone layout** — Calendar/, Pillars/, Resources/, Streams/, and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. (standard-knowledge-base.md)
-  - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
+- **ZONE-1 [M] — required zone layout and top-level folders** — Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a knowledge/ or graph/ graph folder, whose contents no check reads; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over. (standard-knowledge-base.md)
+  - _Remediation:_ diagnostic — Correct the required zone layout; move an unknown top-level folder into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ to the one-time migration.
 - **ZONE-2 [M] — folder pages** — Each present zone opens on its `_index.md` folder page; a same-name `<Folder>.md` folder note anywhere in the zones is the old form and warns. CONFORM creates a missing zone page, never beside its old same-name note. (standard-knowledge-base.md)
   - _Remediation:_ automatic
 - **ZONE-3 [M] — root memory index** — The resolved Admin zone carries MEMORY.md. (standard-knowledge-base.md)
   - _Remediation:_ automatic
 - **ZONE-4 [M] — working areas are not zones** — +/ and -/ are reported as working areas only and keep their README pages rather than folder pages. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
-- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with ki-note-type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades. (standard-knowledge-base.md)
+- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with ki-note-type session-digest reside under the resolved -/ working area. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
 - **ZONE-6 [M] — session-digest scaffold is canonical** — A declared ki-repo-kb capability retains the exact -/_DIGESTS/README.md scaffold after digest records are removed. (standard-knowledge-base.md)
   - _Remediation:_ automatic
@@ -68,7 +67,7 @@ Validate-down `[skills.ki-repo-kb]` configuration and zone aliases.
   - _Remediation:_ diagnostic — Correct the selected ki-repo-kb configuration evidence, then rerun the audit.
 - **CONFIG-2 [M] — non-redundant zone aliases** — A zone alias does not restate its canonical folder name. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the selected ki-repo-kb configuration evidence, then rerun the audit.
-- **CONFIG-3 [M] — canonical zone alias keys** — Every [skills.ki-repo-kb.zones] key names a canonical zone or working area. (standard-knowledge-base.md)
+- **CONFIG-3 [M] — canonical zone alias keys** — Every [skills.ki-repo-kb.zones] key names a canonical zone or working area; a Streams key names the retired Streams/ zone and warns as an old form. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the selected ki-repo-kb configuration evidence, then rerun the audit.
 - **CONFIG-4 [M] — KB configuration boundary** — The checker validates only the ki-repo-kb table; shared ki-repo store_roles metadata selects mirror applicability without validating sibling tables. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the selected ki-repo-kb configuration evidence, then rerun the audit.
@@ -96,7 +95,7 @@ Optional Admin subdivisions and their governance baseline.
 
 Judgment review of the knowledge-base routing test.
 
-- **ROUTE-1 [J] — notes follow the routing test** — Notes are placed in the zone selected by their time-bound, active-work, settled-knowledge, or external-reference role. (standard-knowledge-base.md)
+- **ROUTE-1 [J] — notes follow the routing test** — Notes are placed in the zone selected by their time-bound, settled-knowledge, or external-reference role; nothing in Pillars/ moves under docs/. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes, their current zones, and the routing test.
   - _Review prompt:_ Does each sampled note sit in the zone selected by the routing test?
   - _Outcomes:_ conforming; move note; routing clarification
@@ -118,8 +117,8 @@ Frontmatter mechanics and note-authoring judgment.
   - _Remediation:_ diagnostic — Close the affected frontmatter fence, then rerun the audit.
 - **NOTE-1b [M] — `ki-` kebab frontmatter fields** — Every top-level frontmatter field is `ki-` then kebab case, or a field an outside tool defines from the one tracked list; an unprefixed or prefix-then-snake field is an old form and warns. Nested keys keep their names. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Leave the old-form fields to the one-time migration, which renames them to their `ki-` kebab form; write new fields in that form.
-- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; acquisition-adapter and protocol records remain with their owning skills. (standard-frontmatter.md)
-  - _Remediation:_ diagnostic — Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Route retired handoff records through ki-trades rather than relabelling them; preserve adapter and protocol metadata.
+- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills. (standard-frontmatter.md)
+  - _Remediation:_ diagnostic — Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Reclassify or remove a retired handoff record through the base owner rather than relabelling it; preserve adapter and protocol metadata.
 - **NOTE-2 [J] — note naming convention** — Calendar notes are dated and other note names follow the base convention. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes and the base naming convention.
   - _Review prompt:_ Do note names follow the base-specific naming convention?
@@ -172,29 +171,6 @@ What a Knowledge Base commit gate runs.
 
 - **GATE-1 [M] — check-only commit gate** — Where a committed `.githooks/pre-commit` exists, it runs only fast check-only staged lints: no `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`. The full `ki repo audit` runs in CI. `ki-repo` HOOK-1 owns whether the hook exists and HOOK-4 its canonical text. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Copy the canonical pre-commit from `assets/githooks/`, then rerun the audit.
-
-## STREAM — Streams structure
-
-→ [standard](standard-streams-structure.md)
-
-Operational-area layout, legacy migration, and upward-only registry notes.
-
-- **STREAM-1 [M] — operational areas** — Streams contains the Roadmap operational area and no design folder; recurring definitions belong in Activities, with Trades reserved for later explicit adoption. (standard-streams-structure.md)
-  - _Remediation:_ diagnostic — Establish Roadmap; move any design folder into a change document in the package of its work, work/<territory>/<id>/; reconcile any Housekeeping definitions into configured Activities only with owner approval, preserving linked-run evidence.
-- **STREAM-2 [M] — legacy state folders** — Legacy state and Focus folders, Streams/Initiatives/ and Project folder notes are migration inputs, not target Streams structure. (standard-streams-structure.md)
-  - _Remediation:_ diagnostic — Classify each retained legacy record before removing or replacing a legacy navigation folder; move each Initiative to a theme page and each Project folder note to a flat note.
-- **STREAM-4 [J] — adapter-owned records** — Roadmap records follow their owning adapter; recurring definitions are Activity notes rather than a generic Streams record model. (standard-streams-structure.md)
-  - _Evidence scope:_ Roadmap records and any recurring definitions still awaiting reconciliation out of Streams.
-  - _Review prompt:_ Does each roadmap record follow its adapter, with recurring obligations routed to the configured Activity collection?
-  - _Outcomes:_ conforming; adapter migration required; classification decision required
-  - _Conforming guidance:_ Route the record to the correct area and apply its owning adapter’s format; record any unresolved classification decision.
-- **STREAM-5 [J] — legacy migration disposition** — Each retained legacy Stream has a deliberate roadmap, recurring Activity, canonical-knowledge, or prune disposition. (standard-streams-structure.md)
-  - _Evidence scope:_ Sampled legacy Streams records and their owner-approved migration decisions.
-  - _Review prompt:_ Does each sampled legacy record have an appropriate explicit disposition?
-  - _Outcomes:_ conforming; migration required; owner decision required
-  - _Conforming guidance:_ Record the owner-approved destination before moving, retaining, or pruning the legacy record; never infer it from the former path.
-- **STREAM-9 [M] — upward-only registry notes** — Project notes and theme pages under Streams/Projects/ and Streams/Themes/, and any legacy Initiative notes, name no work records and carry no dated ## Update section; records link upwards to their Project or theme. (standard-streams-structure.md)
-  - _Remediation:_ diagnostic — Remove record lists, record links and status narrative from the note, keeping any idea or context in ## Notes. Records carry their own project or theme, and ki views list them.
 
 ## ENACT — Enactment gate
 

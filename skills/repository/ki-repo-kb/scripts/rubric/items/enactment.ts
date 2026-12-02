@@ -1,6 +1,6 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { auditEvidence, type EnactmentRubricContext } from '../contexts/enactment.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
-import { auditEvidence, type EnactmentRubricContext } from '../contexts/streams.ts'
 
 const SOURCE = 'standard-enactment-process.md'
 

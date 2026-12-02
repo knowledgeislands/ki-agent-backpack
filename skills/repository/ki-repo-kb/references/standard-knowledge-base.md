@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:06:14Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -40,13 +40,13 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 
 ### 2.1 In scope
 
-- The five zones, the two working areas, Pillars and settling.
+- The shared top-level folders, the four zones, a graph folder beside them, Pillars and settling.
 - Identity, provenance and adoption of knowledge items.
 - Linking, folder pages and source mirrors within a base.
 - Onboarding, zone aliases and the `[skills.ki-repo-kb]` config table.
 - Session digests, the commit gate and per-base configuration.
 - The `Admin/` subdivisions, the governance baseline and note templates.
-- Which focused standard of this skill governs the Streams layout, the Enactment gate, Activities, Live Artifacts and a Capital's principal overlay.
+- Which focused standard of this skill governs the Enactment gate, Activities, Live Artifacts and a Capital's principal overlay.
 
 [Back to contents](#contents)
 
@@ -54,7 +54,9 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 
 - Note frontmatter: [the frontmatter standard](standard-frontmatter.md).
 - The detail of source mirrors and their labels: [the source mirror standard](standard-source-mirrors.md).
-- The `Streams/` layout: [the Streams structure standard](standard-streams-structure.md); the roadmap records in it: `ki-work-roadmap`.
+- The roadmap in `docs/roadmap/`: `ki-work-roadmap`'s records in `items/`, and a Capital's Project registry in `projects/` and `themes/`, which `ki-work` keeps.
+- What a design folder in `docs/design/` holds: `ki-design`.
+- What sits inside a `knowledge/` or `graph/` graph folder.
 - The shared `.ki.toml` contract and whether a commit hook exists: `ki-repo`.
 
 [Back to contents](#contents)
@@ -65,7 +67,8 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 | --- | --- |
 | **Island** | A whole knowledge base. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Pillar** | A major strand of a base's subject matter, such as a case, a client, a domain or a theme. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
-| **Working area** | The inbound `+/` or outbound `-/` folder flanking the zones, which is not a canonical knowledge zone. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Working area** | The inbound `+/` or outbound `-/` folder every repository shares, which is not a canonical knowledge zone. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Graph folder** | A `knowledge/` or `graph/` folder at a base's top level holding a knowledge graph, accepted beside the zones and read by no check. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Zone alias** | A declared local folder name for a canonical zone or working area. **Standard:** this one, [4.7](#47-zone-aliases-and-the-skillski-repo-kb-config-table) |
 | **Session digest** | A temporary output note under `-/_DIGESTS/` recording a session's context, decisions and facts. **Standard:** this one, [4.8](#48-session-digest-structure) |
 
@@ -77,12 +80,22 @@ The rules, part by part.
 
 ### 4.1 The Knowledge Islands model
 
-A Knowledge Islands base is a single markdown store organised into five fixed zones — `Calendar/`, `Pillars/`, `Resources/`, `Streams/`, and `Admin/` — flanked by working areas. `+/` holds inputs to further local repository work, whether received or created locally; `-/` holds produced outputs awaiting use or delivery. They are working areas, not canonical knowledge zones. Specialist skills own their records: `ki-trades` owns peer-qualified `_TRADES` records and their lifecycle. Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`, and a `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
+A Knowledge Islands base keeps the three top-level folders every repository shares, and adds four fixed knowledge zones beside them, as an engineering project adds its workspaces:
+
+- **`+/`** for inbound material: inputs to further local repository work, whether received or created locally.
+- **`-/`** for outbound material: produced outputs awaiting use or delivery.
+- **`docs/`** for management functions: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it, and nothing else. It holds only what tools read or produce, so it never becomes another zone.
+- **The zones** `Calendar/`, `Pillars/`, `Resources/` and `Admin/`, which hold the base's knowledge and its governance.
+- **A graph folder**, where the base has one: a `knowledge/` or `graph/` folder at its top level, beside the zones, left untouched. The checks accept it there and read nothing inside it, and no other rule here applies within it.
+
+The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, and an untracked `tmp/` may sit beside them. `+/` and `-/` are working areas, not canonical knowledge zones. The roadmap sits in `docs/roadmap/`: `ki-work-roadmap` owns its records in `docs/roadmap/items/`, and a Capital's Project registry sits in `docs/roadmap/projects/` and `docs/roadmap/themes/` under `ki-work`. A design folder sits in `docs/design/` under `ki-design`, holding the designs the base's work needs; a diagram or design that is part of a Pillar's knowledge stays beside the note it supports, and nothing in `Pillars/` moves under `docs/`. Decision records stay in `Admin/Governance/Decisions/` under `ki-decision-records`. Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`, and a `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
+
+ZONE-1 checks the top level: a `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Dot-folders, such as `.github` and `.claude`, and untracked or ignored folders, such as `tmp/`, are passed over.
 
 The standard applies when a base either declares `[skills.ki-repo-kb]` / `[skills.ki-repo-kb.zones]` in `.ki.toml` or carries at least one canonical zone directory. With neither, the checker reports one `NA` and stops. Either signal activates the complete audit: a declared but structurally incomplete base still fails its missing zones, and a zone-bearing base without a declaration is audited with canonical zone names.
 
 - **Island vs Pillar.** Each whole knowledge base is an "island" (a legal base, a personal base, a research base). Within a base, a **Pillar** is a major strand of subject matter - a case, a client, a domain, a theme. A base that holds a zone under a different local folder name keeps that folder and declares it as a [zone alias](#47-zone-aliases-and-the-skillski-repo-kb-config-table) rather than counting as a different zone.
-- **Settling.** `Streams/` holds work in motion; once settled it migrates into `Pillars/` (internal) or `Resources/` (external). The discriminating question for internal vs external: _would this knowledge exist without this base?_ If yes, it is a resource. The `Streams/` layout is [the Streams structure standard](standard-streams-structure.md) and the gate on canonical change is [the Enactment gate](standard-enactment-process.md#42-canonical-change-gate); `ki-work-roadmap` owns the records inside `Streams/Roadmap/`.
+- **Settling.** Work in hand sits in its work package in the Cairn store, and forward work in a roadmap record in `docs/roadmap/items/`; what it settles migrates into `Pillars/` (internal) or `Resources/` (external). The discriminating question for internal vs external: _would this knowledge exist without this base?_ If yes, it is a resource. The gate on canonical change is [the Enactment gate](standard-enactment-process.md#42-canonical-change-gate).
 
 [Back to contents](#contents)
 
@@ -100,7 +113,7 @@ The receiver chooses whether external knowledge becomes canonical local knowledg
 
 GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
 
-`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The five zones Calendar, Pillars, Resources, Streams and Admin each open on their `_index.md` folder page; the working areas keep their `README.md` pages.
+`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The four zones Calendar, Pillars, Resources and Admin each open on their `_index.md` folder page; the working areas keep their `README.md` pages. `LINK-1` reads no note inside a `knowledge/` or `graph/` graph folder.
 
 [Back to contents](#contents)
 
@@ -114,7 +127,7 @@ A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder p
 
 ### 4.5 Source mirrors
 
-A base declaring `sources` in `[skills.ki-repo].store_roles` follows the [source mirror content and derived label contract](standard-source-mirrors.md). It owns substantive extracts, one-file `ki-mirrors` declarations with `ki-mirror-type` and `ki-mirror-sha256`, and its enrichment work. Notes derived from a source rather than mirroring it record `ki-source-path` and `ki-source-sha256` instead, and are not mirrors. Search labels describe only checks over authorised Markdown; neither a label nor a backpack audit establishes source existence, fidelity or freshness. Both relationships are distinct from an acquisition adapter’s upstream provenance.
+Wherever `sources` is declared in `[skills.ki-repo].store_roles`, in a Knowledge Base or in a project repository, which `ki-repo` lets declare `["sources"]`, the repository follows the [source mirror content and derived label contract](standard-source-mirrors.md), and NOTE-4 reads its mirrors wherever this skill audits. It owns substantive extracts, one-file `ki-mirrors` declarations with `ki-mirror-type` and `ki-mirror-sha256`, and its enrichment work. Notes derived from a source rather than mirroring it record `ki-source-path` and `ki-source-sha256` instead, and are not mirrors. Search labels describe only checks over authorised Markdown; neither a label nor a backpack audit establishes source existence, fidelity or freshness. Both relationships are distinct from an acquisition adapter’s upstream provenance.
 
 [Back to contents](#contents)
 
@@ -136,7 +149,7 @@ A base that follows the structure and defines the notes store needs nothing more
 
 ### 4.7 Zone aliases and the `[skills.ki-repo-kb]` config table
 
-The zone set is fixed, but a base may hold a zone under a different local folder name — whether **mid-migration** (renaming toward the canonical name) or as a **standing local naming choice**. Any canonical zone (`Calendar` / `Pillars` / `Resources` / `Streams` / `Admin`) or working area (`+` / `-`) may be aliased. So that the skill works against the real layout without hard-coding any one base's folders, the local folder name is a declared, reviewable override rather than a model change. (Bases that use an alias are recorded in [the source list](sources.md) for REFRESH.)
+The zone set is fixed, but a base may hold a zone under a different local folder name — whether **mid-migration** (renaming toward the canonical name) or as a **standing local naming choice**. Any canonical zone (`Calendar` / `Pillars` / `Resources` / `Admin`) or working area (`+` / `-`) may be aliased. A `Streams` alias names the retired zone and CONFIG-3 warns on it as an old form. So that the skill works against the real layout without hard-coding any one base's folders, the local folder name is a declared, reviewable override rather than a model change. (Bases that use an alias are recorded in [the source list](sources.md) for REFRESH.)
 
 A required zone is present when its resolved path is a readable directory, including a symbolic link that resolves to one. Dangling links and links to files do not satisfy the zone layout. Recognising a linked zone as present does not relax the separate containment and safe-write checks used by CONFORM.
 
@@ -166,7 +179,7 @@ Destination `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DD
 - **Context** - what the session was about.
 - **Decisions** - choices made and their rationale.
 - **Facts Learned** - durable facts surfaced during the session.
-- **Related Work** - links to the notes, Pillars, or streams touched.
+- **Related Work** - links to the notes, Pillars, or work touched.
 - **Keywords** - retrieval terms.
 
 [Back to contents](#contents)
@@ -184,7 +197,7 @@ A base never ships a `<base>-kb` extension skill. What it needs differently is *
 - **Structured data** → the base's `.ki.toml` `[skills.ki-repo-kb]` table, read **validate-down** by this skill: the `[skills.ki-repo-kb.zones]` aliases, `[skills.ki-repo-kb.templates]` overrides, the `required_frontmatter` array, and the `preflight` array (note paths/globs to read before drafting — the base-specific pre-flight that scope declaration and domain context once justified an extension for).
 - **Narrative bindings** (store alias, scope usage, writing standards) → the base's root `AGENTS.md`.
 
-Relationships to sibling skills use explicit boundaries, never extension. The Activity, Live Artifact, Streams, Enactment and principal checks are families of this skill's own audit, under [4.13](#413-the-standards-behind-the-router). Coverage selects `ki-authoring` separately for Markdown conventions. No skill imports another. A genuinely base-specific _behaviour_ that no declaration can express is a signal to generalise it into this standard skill (a REFRESH candidate), not to fork a coupled one.
+Relationships to sibling skills use explicit boundaries, never extension. The Activity, Live Artifact, Enactment and principal checks are families of this skill's own audit, under [4.13](#413-the-standards-behind-the-router). Coverage selects `ki-authoring` separately for Markdown conventions. No skill imports another. A genuinely base-specific _behaviour_ that no declaration can express is a signal to generalise it into this standard skill (a REFRESH candidate), not to fork a coupled one.
 
 [Back to contents](#contents)
 
@@ -208,12 +221,11 @@ Three satellite skills were folded into this one and a fourth was split on 22 No
 
 | Standard | Governs | Families | Keys under `[skills.ki-repo-kb]` |
 | --- | --- | --- | --- |
-| [Streams structure](standard-streams-structure.md) | The `Streams/` operational container and its legacy folders | STREAM | none |
 | [Enactment gate](standard-enactment-process.md) | The one gate on canonical change, pointing to `ki-work` | ENACT | `process_note` |
 | [Activities](standard-activities.md) | Activity notes in `Admin/Operations/Activities/` | ACT | `activities_dir`, `backpack` |
 | [Live Artifacts](standard-live-artifacts.md) | Markdown and HTML pairs in `Admin/Operations/Live Artifacts/` | LA, LA-F | `artifacts_dir`, `sync_threshold_hours` |
 | [Principal](standard-principal.md) | A Capital's governance surface, acquired-packet scaffold and territorial declarations | PRINCIPAL | none |
 
-The principal standard applies whenever the base is its territory's Capital, worked out from `[skills.ki-repo].capital` naming the repository itself; a base that is not its Capital reports those checks as not applicable. The retired `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` and `[skills.ki-repo-kb-streams]` tables are no longer read; `ki-repo` warns on each until it is removed. The roadmap record checks that `ki-repo-kb-streams` held now run under `ki-work-roadmap`, and its Project close-out checks under `ki-work`.
+The principal standard applies whenever the base is its territory's Capital, worked out from `[skills.ki-repo].capital` naming the repository itself; a base that is not its Capital reports those checks as not applicable. The retired `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` and `[skills.ki-repo-kb-streams]` tables are no longer read; `ki-repo` warns on each until it is removed. The roadmap record checks run under `ki-work-roadmap`, and the Project registry's checks under `ki-work`.
 
 [Back to contents](#contents)

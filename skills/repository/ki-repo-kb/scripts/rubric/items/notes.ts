@@ -62,7 +62,7 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
   code: 'NOTE-1c',
   title: 'explicit note type metadata',
   description:
-    'Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; acquisition-adapter and protocol records remain with their owning skills.',
+    'Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills.',
   sources: [FRONTMATTER],
   mechanical: {
     level: 'FAIL',
@@ -70,7 +70,7 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Route retired handoff records through ki-trades rather than relabelling them; preserve adapter and protocol metadata.'
+        'Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Reclassify or remove a retired handoff record through the base owner rather than relabelling it; preserve adapter and protocol metadata.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.noteType }
   }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:05:47Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
     - [4.4.2 Outbound working area (`-/`)](#442-outbound-working-area--)
     - [4.4.3 Calendar branch (`calendar/`)](#443-calendar-branch-calendar)
     - [4.4.4 Resources branch (`resources/`)](#444-resources-branch-resources)
-    - [4.4.5 Streams branch (`streams/`)](#445-streams-branch-streams)
+    - [4.4.5 Roadmap notes (`docs/roadmap/`)](#445-roadmap-notes-docsroadmap)
     - [4.4.6 Pillars branch (`pillars/`)](#446-pillars-branch-pillars)
   - [4.5 Dependent fields](#45-dependent-fields)
 
@@ -48,7 +48,7 @@ The frontmatter of every note in a Knowledge Islands base.
 ### 2.2 Out of scope
 
 - The fields of an instrument-specific note type, defined by the skill that introduces it.
-- Records delegated to their owning skills under NOTE-1c, such as Roadmap work records, checkpoints, acquisition records and trade records.
+- Records delegated to their owning skills under NOTE-1c, such as roadmap records, the Project registry, checkpoints and acquisition records.
 - The zone model and routing: [the knowledge-base standard](standard-knowledge-base.md).
 
 [Back to contents](#contents)
@@ -88,7 +88,7 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 | `tags` | Optional | Topical / temporal / source labels (`topic/*`, `date/*`, `source/*`) — retained, but never the **kind** classifier |
 | `ki-author` | Recommended | On an ordinary note, how it was written: `AI-assisted` / `Manual` / `Mixed`. On an [Activity](standard-activities.md#42-frontmatter) or a [Live Artifact](standard-live-artifacts.md#42-frontmatter), the person who authored, adopted or owns it, as their standards set |
 
-† NOTE-1c delegates metadata classification for `Streams/Roadmap/**`, old `+/_CHECKPOINTS/<thread>.md` checkpoints, canonical acquisition records under `+/_ACQUIRE/<adapter>/*.md`, and peer-qualified `TRD-*.md` protocol records under either working area to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint or acquisition paths, including `_RETIRED`, are not delegated. Local session digests under `-/_DIGESTS/` remain governed here. A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
+† NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are `ki-work-roadmap`'s and `ki-work`'s, old `+/_CHECKPOINTS/<thread>.md` checkpoints, and canonical acquisition records under `+/_ACQUIRE/<adapter>/*.md` to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint or acquisition paths, including `_RETIRED`, are not delegated. Local session digests under `-/_DIGESTS/` remain governed here. A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
 
 ‡ Component-specific status values remain under their component owners while KB-wide metadata reconciliation is pending.
 
@@ -132,13 +132,13 @@ The branches follow, zone by zone.
 | `admin/operations/activity`   | `Admin/Operations/Activities/**/*`                        | `ki-repo-kb`               |
 | `admin/operations/skill`      | `Admin/Operations/Skills/**/*`                            | TBD                   |
 
-`Admin/Operations/Activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by `ki-work-recurring`. They are canonical notes, not delegated Streams record types. `Admin/Operations/Live Artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
+`Admin/Operations/Activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by `ki-work-recurring`. They are canonical notes, not delegated roadmap records. `Admin/Operations/Live Artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
 
 [Back to contents](#contents)
 
 #### 4.4.2 Outbound working area (`-/`)
 
-Session digests are only valid under `-/`. Files carrying `ki-note-type: session-digest` elsewhere are a ZONE-5 FAIL (see the audit rubric). The former `ki-note-type: handoff` is rejected by NOTE-1c everywhere, including trade paths; cross-repository records use the schema and lifecycle owned by `ki-trades`.
+Session digests are only valid under `-/`. Files carrying `ki-note-type: session-digest` elsewhere are a ZONE-5 FAIL (see the audit rubric). The former `ki-note-type: handoff` is rejected by NOTE-1c everywhere.
 
 | Note type | Path context | Lifecycle | Defined by |
 | --- | --- | --- | --- |
@@ -175,16 +175,9 @@ External reference material. The kinds below are the cross-base **core**; a base
 
 [Back to contents](#contents)
 
-#### 4.4.5 Streams branch (`streams/`)
+#### 4.4.5 Roadmap notes (`docs/roadmap/`)
 
-The `Streams` zone's layout is the [Streams structure standard](standard-streams-structure.md); these are its note kinds.
-
-| Note type          | Path context                                     | Defined by      |
-| ------------------ | ------------------------------------------------ | --------------- |
-| `streams/zone`     | `Streams/_index.md` (folder page)                | `ki-repo-kb` |
-| `streams/project` | `Streams/Projects/<slug>.md` (Project note) | `ki-work` |
-| `streams/initiative` | `Streams/Initiatives/<slug>.md` (Initiative note) | `ki-work` |
-| _adapter-owned_ | Roadmap work-record metadata | `ki-work-roadmap` |
+The roadmap sits in `docs/roadmap/`, outside the zones. The Project registry's note kinds, such as `streams/project` and `streams/theme`, are defined by `ki-work` for the notes in a Capital's `docs/roadmap/projects/` and `docs/roadmap/themes/`, under its [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md); the records in `docs/roadmap/items/` carry `ki-work-roadmap`'s metadata.
 
 [Back to contents](#contents)
 
