@@ -6,7 +6,7 @@ import {
 } from './internal/acceptance-cycle.ts'
 
 const input = (overrides: Partial<AcceptanceCycleInput> = {}): AcceptanceCycleInput => ({
-  adapter: { kind: 'local', adapter: 'roadmap', root: 'docs/roadmap' },
+  adapter: { kind: 'local', adapter: 'roadmap', root: 'docs/roadmap/items' },
   item: {
     kind: 'delivery',
     id: 'KI-HARNESS-001',

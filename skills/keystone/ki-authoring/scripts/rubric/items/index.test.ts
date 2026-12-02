@@ -17,6 +17,7 @@ import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
 import * as markdownModule from './markdown.ts'
 import * as ownedModule from './owned.ts'
+import * as pagesModule from './pages.ts'
 import * as synchronisationModule from './sync.ts'
 import * as tomlModule from './toml.ts'
 import * as whitepapersModule from './whitepapers.ts'
@@ -38,10 +39,20 @@ test('the default export is the sole catalogue entrypoint and families are compl
   expect(Object.keys(formatsModule)).toEqual(['FORMATS'])
   expect(Object.keys(markdownModule)).toEqual(['MARKDOWN'])
   expect(Object.keys(ownedModule)).toEqual(['OWNED'])
+  expect(Object.keys(pagesModule)).toEqual(['FOLDER_PAGES'])
   expect(Object.keys(tomlModule)).toEqual(['TOML'])
   expect(Object.keys(whitepapersModule)).toEqual(['WHITEPAPERS'])
   expect(Object.keys(synchronisationModule)).toEqual(['SYNCHRONISATION'])
-  expect(catalogue.families.map((family) => family.code)).toEqual(['RUBRIC', 'FMT', 'MD', 'OWN', 'TOML', 'WP', 'SYNC'])
+  expect(catalogue.families.map((family) => family.code)).toEqual([
+    'RUBRIC',
+    'FMT',
+    'PAGE',
+    'MD',
+    'OWN',
+    'TOML',
+    'WP',
+    'SYNC'
+  ])
   expect(
     catalogue.families
       .filter((family) => family.code !== 'RUBRIC')
@@ -52,6 +63,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT-version',
     'FMT-record',
     'FMT-shape',
+    'PAGE-index',
     'MD-mech',
     'MD-frontmatter',
     'MD-table',
@@ -182,15 +194,15 @@ test('conform retains drafts, coalesces writes, and leaves publication to the ho
   expect(existsSync(join(repository, '.rumdl.toml'))).toBe(false)
 })
 
-test('trade records are normalized like any other authored Markdown', () => {
+test('working-area records are normalized like any other authored Markdown', () => {
   const repository = temporaryRepository()
-  const inbound = join(repository, '+', '_TRADES', 'peer', 'repo')
-  const outbound = join(repository, '-', '_TRADES', 'peer', 'repo')
+  const inbound = join(repository, '+', '_BATCHES', 'batch-1')
+  const outbound = join(repository, '-', '_DIGESTS')
   mkdirSync(inbound, { recursive: true })
   mkdirSync(outbound, { recursive: true })
-  writeFileSync(join(inbound, 'TRD-00000001.md'), '---\nid: "TRD-00000001"\n---\n\n# Submitted\n')
-  writeFileSync(join(outbound, 'TRD-00000002.md'), '---\nid: "TRD-00000002"\n---\n\n# Preparation\n')
-  writeFileSync(join(repository, '+', '_TRADES', 'README.md'), '---\nid: "trade-readme"\n---\n\n# Trade README\n')
+  writeFileSync(join(inbound, 'note.md'), '---\nid: "batch-note"\n---\n\n# Batch note\n')
+  writeFileSync(join(outbound, 'digest.md'), '---\nid: "digest"\n---\n\n# Digest\n')
+  writeFileSync(join(repository, '+', '_BATCHES', 'README.md'), '---\nid: "batches-readme"\n---\n\n# Batches README\n')
 
   const session = createAuthoringSession(
     { mode: 'conform', repository, userHome: tmpdir(), configuration: {} },
@@ -198,12 +210,10 @@ test('trade records are normalized like any other authored Markdown', () => {
   )
   const context = session.subjects[1]?.context()
 
-  // ki-trades AUTH-1 compares a record's meaning against the sender's copy, so formatting
-  // one is safe and no longer needs an exclusion that never covered Biome anyway.
   expect(context?.markdown.frontmatter.files.map((file) => file.path)).toEqual([
-    '+/_TRADES/README.md',
-    '+/_TRADES/peer/repo/TRD-00000001.md',
-    '-/_TRADES/peer/repo/TRD-00000002.md'
+    '+/_BATCHES/README.md',
+    '+/_BATCHES/batch-1/note.md',
+    '-/_DIGESTS/digest.md'
   ])
 })
 
@@ -694,18 +704,24 @@ test('FMT-type passes over a commit carrying the Revised-Unchanged trailer', () 
   expect(type?.mechanical?.audit.run(formats).map(({ subject }) => subject)).toEqual(['substance.md'])
 })
 
-test('FMT reads the fields written without the ki- prefix and FMT-prefix warns on them', () => {
+test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, never reading them', () => {
   const repository = temporaryRepository()
   const standards = temporaryRepository()
   writeFileSync(
     join(standards, 'standard-formats-change.md'),
+    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\n---\n'
+  )
+  writeFileSync(
+    join(standards, 'standard-formats-sources.md'),
     '---\ntype: standard@x\nrevised: 2026-11-09T21:36:32Z\n---\n'
   )
   const documents: Record<string, string> = {
     'older.md': '---\ntype: change@2026-11-09T21:36:32Z\nrevised: 2026-11-10T00:00:00Z\nstatus: draft\ntitle: T\n---\n',
     'mixed.md': '---\nki-document-type: change@2026-11-09T21:36:32Z\nrevised: 2026-11-10T00:00:00Z\n---\n',
+    'snake.md':
+      '---\nki-document-type: change@2026-11-09T21:36:32Z\nki-revised: 2026-11-10T00:00:00Z\nki-created_at: 2026-11-01\n---\n',
     'current.md':
-      '---\nki-document-type: change@2026-11-09T21:36:32Z\nki-revised: 2026-11-10T00:00:00Z\nki-status: draft\ntitle: T\nki-inputs:\n  - a/b@c\n---\n',
+      '---\nki-document-type: change@2026-11-09T21:36:32Z\nki-revised: 2026-11-10T00:00:00Z\nki-status: draft\ntitle: T\ntags: [a]\ndate: 2026-11-10\nki-inputs:\n  - a/b@c\nki-workers:\n  - id: one\n    role_name: lead\n---\n',
     'card.md': '---\nid: industry.tool\ntype: term\n---\n'
   }
   for (const [path, content] of Object.entries(documents)) writeFileSync(join(repository, path), content)
@@ -717,19 +733,27 @@ test('FMT reads the fields written without the ki- prefix and FMT-prefix warns o
   const formats = session.subjects[1]?.context()?.formats as NonNullable<
     ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
   >['formats']
-  expect(formats.standards).toEqual([{ word: 'change', revised: '2026-11-09T21:36:32Z' }])
-  expect(formats.documents.map((entry) => [entry.path, entry.word, entry.revisedAt])).toEqual([
-    ['current.md', 'change', '2026-11-10T00:00:00Z'],
-    ['mixed.md', 'change', '2026-11-10T00:00:00Z'],
-    ['older.md', 'change', '2026-11-10T00:00:00Z']
+  // A standard whose version is in the old-form `revised` has no current version.
+  expect(formats.standards).toEqual([{ word: 'change', revised: '2026-11-09T21:36:32Z' }, { word: 'sources' }])
+  // The old `type` names no typed document, and the old `revised` is never read as `ki-revised`.
+  expect(formats.documents.map((entry) => [entry.path, entry.revisedAt])).toEqual([
+    ['current.md', '2026-11-10T00:00:00Z'],
+    ['mixed.md', undefined],
+    ['snake.md', '2026-11-10T00:00:00Z']
   ])
+  expect(formats.oldFormDocuments?.map((entry) => entry.path)).toEqual(['older.md'])
   const type = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-type')
+  // A `ki-revised` missing beside its old form is FMT-prefix's warning, not FMT-type's finding.
   expect(type?.mechanical?.audit.run(formats).map(({ status }) => status)).toEqual(['PASS'])
   const prefix = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-prefix')
   expect(prefix?.mechanical?.level).toBe('WARN')
   expect(prefix?.mechanical?.audit.run(formats).map(({ subject, message }) => [subject, message])).toEqual([
-    ['mixed.md', 'fields without the `ki-` prefix, read under their `ki-` names: revised'],
-    ['older.md', 'fields without the `ki-` prefix, read under their `ki-` names: type, revised, status']
+    ['mixed.md', 'old-form fields, not read; the one-time migration renames them: revised to ki-revised'],
+    ['snake.md', 'old-form fields, not read; the one-time migration renames them: ki-created_at to ki-created-at'],
+    [
+      'older.md',
+      'old-form fields, not read; the one-time migration renames them: type to ki-document-type, revised to ki-revised, status to ki-status'
+    ]
   ])
   expect(
     prefix?.mechanical?.audit
@@ -769,9 +793,17 @@ test('FMT-record fails a record that breaks the record format, lets ki-revised f
     skills: living('skills', 'ki-theme: estate\n', '## What stands today\n\n## Left open\n'),
     legal: living('legal', '', '## What stands today\n\n## Left open\n\n## History\n'),
     '20261114T0339Z-an-older-record-with-a-long-slug':
-      '---\ntype: record\nat: 2026-11-14T03:39:00Z\ntitle: T\npackages:\n  - cairn.summit\nreview: approved\n---\n\n# T\n\nLead.\n\n## What stands today\n\n## Replaced since\n\n## Detail\n\n## Left open\n',
+      '---\nki-document-type: record\nki-at: 2026-11-14T03:39:00Z\ntitle: T\nki-packages:\n  - cairn.summit\nki-review: approved\n---\n\n# T\n\nLead.\n\n## What stands today\n\n## Replaced since\n\n## Detail\n\n## Left open\n',
     '20261114T0400Z-older-and-wrong':
-      '---\ntype: record\nat: 2026-11-14T05:00:00Z\ntitle: T\npackages: []\nreview: maybe\n---\n\n# T\n'
+      '---\nki-document-type: record\nki-at: 2026-11-14T05:00:00Z\ntitle: T\nki-packages: []\nki-review: maybe\n---\n\n# T\n',
+    // Old-form fields are not read: the missing `ki-at`, `ki-review` and `ki-theme` are left to FMT-prefix's warning,
+    // and the wrong time in `at` is not checked.
+    '20261116T2315Z-old-form-fields': `${front('20261116T2315Z-old-form-fields')
+      .replace('ki-at: 2026-11-16T23:15:00Z', 'at: 2026-11-16T05:00:00Z')
+      .replace('ki-review: awaiting', 'review: maybe')
+      .replace('ki-theme: store', 'theme: store')}Lead.\n\n## Purpose\n\n## Goals\n\n## What changed\n`,
+    // A record named only in the old `type` is no record here: FMT-prefix warns on it.
+    '20261114T0500Z-old-type': '---\ntype: record\nat: 2026-11-14T06:00:00Z\nreview: maybe\n---\n\n# T\n'
   }
   for (const [name, content] of Object.entries(records))
     writeFileSync(join(repository, 'record', `${name}.md`), content)
@@ -781,6 +813,8 @@ test('FMT-record fails a record that breaks the record format, lets ki-revised f
   const formats = session.subjects[1]?.context()?.formats as NonNullable<
     ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
   >['formats']
+  expect(formats.records?.some((entry) => entry.path.endsWith('-old-type.md'))).toBe(false)
+  expect(formats.oldFormDocuments?.map((entry) => entry.path)).toEqual(['record/20261114T0500Z-old-type.md'])
   const record = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-record')
   expect(record?.mechanical?.level).toBe('FAIL')
   expect(record?.mechanical?.audit.run(formats).map(({ subject, message }) => [subject, message])).toEqual([
@@ -824,4 +858,87 @@ test('FMT reads the real format standards beside the rubric', () => {
     'standard'
   ])
   expect(context?.formats.standards.every((standard) => Boolean(standard.revised))).toBe(true)
+})
+
+test('PAGE-index warns on a README.md folder page below the root and a same-name folder note', () => {
+  const repository = temporaryRepository()
+  const files = [
+    'README.md',
+    'docs/_index.md',
+    'docs/guides/README.md',
+    'evals/README.md',
+    'Pillars/Pillars.md',
+    'Pillars/Robots/_index.md',
+    'Pillars/Robots/notes.md',
+    'Admin/Governance/Governance.md',
+    '+/README.md',
+    '+/_HARBOUR/README.md',
+    '-/_DIGESTS/README.md',
+    '-/_DIGESTS/_DIGESTS.md',
+    'knowledge/maturation/README.md',
+    'graph/graph.md',
+    '.github/README.md',
+    'packages/tool/README.md',
+    'skills/repository/ki-repo-kb/assets/templates/acquired/README.md'
+  ]
+  for (const path of files) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# T\n')
+  }
+  writeFileSync(join(repository, 'packages/tool/package.json'), '{}\n')
+  const audit = () => {
+    const session = createAuthoringSession(
+      { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
+      () => ({
+        clean: true
+      })
+    )
+    const context = session.subjects[1]?.context()
+    const item = pagesModule.FOLDER_PAGES.items[0]
+    expect(item?.mechanical?.level).toBe('WARN')
+    return item?.mechanical?.audit
+      .run(pagesModule.FOLDER_PAGES.selectContext(context as NonNullable<typeof context>))
+      .map(({ status, subject }) => [status, subject])
+  }
+  // In a project repository, a top-level `knowledge/` or `graph/` is read like any other folder.
+  expect(audit()).toEqual([
+    ['VIOLATION', 'Admin/Governance/Governance.md'],
+    ['VIOLATION', 'Pillars/Pillars.md'],
+    ['VIOLATION', 'docs/guides/README.md'],
+    ['VIOLATION', 'evals/README.md'],
+    ['VIOLATION', 'graph/graph.md'],
+    ['VIOLATION', 'knowledge/maturation/README.md']
+  ])
+  // In a Knowledge Base, nothing inside its top-level graph folders is read.
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_type = "kb"\n')
+  expect(audit()).toEqual([
+    ['VIOLATION', 'Admin/Governance/Governance.md'],
+    ['VIOLATION', 'Pillars/Pillars.md'],
+    ['VIOLATION', 'docs/guides/README.md'],
+    ['VIOLATION', 'evals/README.md']
+  ])
+})
+
+test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
+  const repository = temporaryRepository()
+  for (const path of ['README.md', 'docs/_index.md', 'docs/roadmap/_index.md', '-/_DIGESTS/README.md']) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# T\n')
+  }
+  const item = pagesModule.FOLDER_PAGES.items[0]
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+  expect(item?.mechanical?.audit.run(context.folderPages).map(({ status }) => status)).toEqual(['PASS'])
+  expect(
+    item?.mechanical?.audit
+      .run({ exists: true, pages: [{ path: 'Pillars/Robots/Robots.md', kind: 'folder-note' }] })
+      .map(({ message }) => message)
+  ).toEqual([
+    "a same-name folder note; the folder's page is Pillars/Robots/_index.md, to which the one-time migration renames it"
+  ])
+  expect(item?.mechanical?.audit.run({ exists: false, pages: [] }).map(({ status }) => status)).toEqual([
+    'NOT_APPLICABLE'
+  ])
 })

@@ -20,7 +20,7 @@ const REQUIRED = [
   'Admin/MEMORY.md',
   'Admin/Governance/Charter.md',
   'Admin/Governance/Known Lands.md',
-  'Admin/Governance/Conventions/Conventions.md',
+  'Admin/Governance/Conventions/_index.md',
   'Admin/Operations/Processes/Enactment Process.md'
 ]
 const surface = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-1')
@@ -54,6 +54,32 @@ test('the principal checker distinguishes a missing surface from a complete or e
   const complete = context()
   expect(complete).toMatchObject({ missing: [], empty: [] })
   expect(surface?.mechanical?.audit.run(complete as never)).toMatchObject([{ status: 'PASS' }])
+})
+
+test("a Capital's Conventions page standing as its old same-name note warns once and is not missing", () => {
+  const repository = capital('ki-repo-kb-principal-old-page-')
+  for (const path of REQUIRED.filter((path) => !path.endsWith('_index.md'))) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# Record\n')
+  }
+  mkdirSync(join(repository, 'Admin/Governance/Conventions'), { recursive: true })
+  writeFileSync(join(repository, 'Admin/Governance/Conventions/Conventions.md'), '# Conventions\n')
+  const context = createPrincipalSession({
+    mode: 'audit',
+    repository,
+    userHome: tmpdir(),
+    configuration: {}
+  }).subjects[1]?.context()
+  expect(context).toMatchObject({ missing: [], empty: [] })
+  expect(surface?.mechanical?.audit.run(context as never)).toEqual([
+    {
+      status: 'VIOLATION',
+      level: 'WARN',
+      message:
+        'Admin/Governance/Conventions/Conventions.md is the old form of the folder page Admin/Governance/Conventions/_index.md; the one-time migration renames it',
+      subject: 'Admin/Governance/Conventions/Conventions.md'
+    }
+  ])
 })
 
 test("a base that is not its territory's Capital is outside the principal standard", () => {

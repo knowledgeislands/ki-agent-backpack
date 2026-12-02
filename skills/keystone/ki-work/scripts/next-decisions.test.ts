@@ -11,7 +11,7 @@ import {
   resolveSelectedAdapter
 } from './internal/next-decisions.ts'
 
-const local = (adapter: 'roadmap' | 'kb-streams') => ({
+const local = (adapter: string) => ({
   skills: {
     'ki-work': { adapter },
     'ki-work-roadmap': {}
@@ -19,8 +19,8 @@ const local = (adapter: 'roadmap' | 'kb-streams') => ({
 })
 
 test('resolves only declared local adapters and refuses remote or incomplete selection', () => {
-  expect(resolveSelectedAdapter(local('roadmap'))).toMatchObject({ kind: 'local', recordRoot: 'docs/roadmap' })
-  expect(resolveSelectedAdapter(local('kb-streams'))).toMatchObject({ kind: 'local', recordRoot: 'Streams/Roadmap' })
+  expect(resolveSelectedAdapter(local('roadmap'))).toMatchObject({ kind: 'local', recordRoot: 'docs/roadmap/items' })
+  expect(resolveSelectedAdapter(local('kb-streams'))).toMatchObject({ kind: 'refusal' })
   expect(resolveSelectedAdapter({ skills: { 'ki-work': { adapter: 'linear' } } })).toMatchObject({
     kind: 'refusal'
   })

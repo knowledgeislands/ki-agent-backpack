@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -57,7 +57,7 @@ How one pulled record's work is delivered and brought to review.
 
 | Term | Definition |
 | --- | --- |
-| **Baseline** | The full current `HEAD` commit ID the pull records in `baseline_ref`, the immutable starting evidence. **Standard:** this one, [4.2](#42-one-pulled-record) |
+| **Baseline** | The full current `HEAD` commit ID the pull records in `ki-baseline-ref`, the immutable starting evidence. **Standard:** this one, [4.2](#42-one-pulled-record) |
 | **Review packet** | The six `###` headings under a roadmap record's `## Review`, in fixed order, that bring delivered work to review. **Standard:** `ki-work-roadmap`'s [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) |
 
 [Back to contents](#contents)
@@ -70,8 +70,8 @@ The steps run in order; 4.5 and 4.6 hold what applies around them.
 
 1. Resolve the physical git root and the selected adapter through `ki-work`; never infer an adapter from filesystem shape.
 2. Stop before execution if the adapter is unresolved or remote: remote discovery, authentication, stale-read checks, and every write remain unavailable.
-3. Resolve exactly one canonical record through the selected local adapter. For the roadmap adapter, it is one regular work-item file under `docs/roadmap/` or `Streams/Roadmap/`.
-4. Confirm that the item is `in-progress`, pulled into a standing work package that names it in `ki-records` and holds it as its `assignee`, `work/<id>`; that the package's change document carries an approved, bounded plan for it ending in its acceptance; that its dependencies are satisfied; and that it passed `ki-work next`'s [start gate](standard-next-work.md#444-the-two-gates) at the pull.
+3. Resolve exactly one canonical record through the selected local adapter. For the roadmap adapter, it is one regular work-item file in `docs/roadmap/items/`.
+4. Confirm that the item is `in-progress`, pulled into a standing work package that names it in `ki-records` and holds it as its `ki-assignee`, `work/<id>`; that the package's change document carries an approved, bounded plan for it ending in its acceptance; that its dependencies are satisfied; and that it passed `ki-work next`'s [start gate](standard-next-work.md#444-the-two-gates) at the pull.
 5. Confirm the repository's applicable read-only gates are clean before changing lifecycle state.
 6. Read the item boundary, locked decisions, escalation points, delegation instruction, and stop conditions.
 
@@ -83,7 +83,7 @@ Do not select another candidate, promote a horizon, pull a record, invent plan d
 
 ### 4.2 One pulled record
 
-1. The pull starts the work, under `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull): the record is already `in-progress` at `now`, its `baseline_ref` the full `HEAD` commit ID recorded then, and its `assignee` the package. Confirm that baseline; never take a record out of `ready` here. A `ready` record not yet pulled goes to the pull first.
+1. The pull starts the work, under `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull): the record is already `in-progress` at `now`, its `ki-baseline-ref` the full `HEAD` commit ID recorded then, and its `ki-assignee` the package. Confirm that baseline; never take a record out of `ready` here. A `ready` record not yet pulled goes to the pull first.
 2. A held in-progress record resumes only after `ki-work next` releases it.
 3. The record's body stays as it was pulled. Nothing keeps it in step with the package: the plan, its steps and their progress live in the change document, and anything useful may be reflected back into the record's `Discussion`, never as a plan or a progress list.
 
@@ -107,7 +107,7 @@ Review and integrate every result before the next dependent unit.
 
 Stop rather than infer authority when scope must expand, a decision is escalated, verification fails, external coordination is needed, or an irreversible action is proposed.
 
-For each local lifecycle or semantic record mutation, preserve `created_at` and advance `updated_at` to the later of the current UTC second or one second after its observed value. Compare the observed source revision immediately before publication and stop on source drift, a absent or malformed timestamps. Verification-only reads do not advance timestamps; remote adapters project provider-native values.
+For each local lifecycle or semantic record mutation, preserve `ki-created-at` and advance `ki-updated-at` to the later of the current UTC second or one second after its observed value. Compare the observed source revision immediately before publication and stop on source drift, a absent or malformed timestamps. Verification-only reads do not advance timestamps; remote adapters project provider-native values.
 
 [Back to contents](#contents)
 

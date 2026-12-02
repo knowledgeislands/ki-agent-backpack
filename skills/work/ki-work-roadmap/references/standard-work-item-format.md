@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:35:11Z
 ki-status: in force
 ---
 
@@ -43,7 +43,7 @@ The shape of one repository work item: where it sits, its front matter fields an
 
 ## 2. Scope
 
-One work item's file, fields and sections, in a project roadmap or a Knowledge Base's Streams.
+One work item's file, fields and sections, in any repository's roadmap.
 
 ### 2.1 In scope
 
@@ -69,7 +69,7 @@ One work item's file, fields and sections, in a project roadmap or a Knowledge B
 | **Priority** | How important a record is among records at the same horizon: `high`, `medium` or `low`. **Standard:** this one, [4.3](#43-priority-and-size) |
 | **Size** | The relative end-to-end effort a record involves: `s`, `m`, `l` or `xl`. **Standard:** this one, [4.3](#43-priority-and-size) |
 | **Assignee** | Who holds a record, whose it is to take forward, as one of the work model's holder values. **Standard:** this one, [4.4](#44-assignee) |
-| **Classification** | The fields saying what sort of work a record is and what it serves: `kind`, `purpose`, `project`, `theme` and `component`. **Standard:** this one, [4.6](#46-classification) |
+| **Classification** | The fields saying what sort of work a record is and what it serves: `ki-kind`, `ki-purpose`, `ki-project`, `ki-theme` and `ki-component`. **Standard:** this one, [4.6](#46-classification) |
 | **Target** | An optional date the work aims towards, `due` or `milestone`, with its outcome. **Standard:** this one, [4.7](#47-target-dates) |
 | **Resolution** | Why a cancelled record ended: `obsolete`, `rejected`, `duplicate`, `merged`, `superseded` or `returned`. **Standard:** this one, [4.9](#49-cancellation-and-resolution) |
 | **Task link** | A verified, provider-keyed reference from a record to a task in another system. **Standard:** this one, [4.10](#410-task-links) |
@@ -83,16 +83,14 @@ The rules, part by part.
 
 ### 4.1 Placement and identity
 
-Each work item is one regular Markdown file directly under its adapter's roadmap directory:
+Each work item is one regular Markdown file directly under `docs/roadmap/items/`, in a project repository and a Knowledge Base alike:
 
 ```text
-docs/roadmap/<REPO>-<NNN>-<slug>.md
-docs/roadmap/<REPO>-<AREA>-<NNN>-<slug>.md
-Streams/Roadmap/<REPO>-<NNN>-<slug>.md
-Streams/Roadmap/<REPO>-<AREA>-<NNN>-<slug>.md
+docs/roadmap/items/<REPO>-<NNN>-<slug>.md
+docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md
 ```
 
-`<REPO>-<NNN>` or `<REPO>-<AREA>-<NNN>` is the identifier described by [the repository-roadmap standard](standard-repository-roadmaps.md). The adapter-local `_ISSUES.md` retains the applicable repository or area high-water mark so a pruned record never makes its identifier reusable.
+`<REPO>-<NNN>` or `<REPO>-<AREA>-<NNN>` is the identifier described by [the repository-roadmap standard](standard-repository-roadmaps.md). The ledger, `docs/roadmap/_index.md`, retains the applicable repository or area high-water mark so a pruned record never makes its identifier reusable.
 
 `<slug>` is lowercase kebab-case and no longer than 50 characters.
 
@@ -102,80 +100,82 @@ Streams/Roadmap/<REPO>-<AREA>-<NNN>-<slug>.md
 
 ```yaml
 ---
-id: KI-HARNESS-FND-001
-area: FND
+ki-id: KI-HARNESS-FND-001
+ki-area: FND
 title: Compact descriptive title
-priority: medium
-size: m
-assignee: owner
-status: triage
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-08-12T09:30:00Z
-updated_at: 2026-08-12T09:30:00Z
+ki-priority: medium
+ki-size: m
+ki-assignee: owner
+ki-status: triage
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-08-12T09:30:00Z
+ki-updated-at: 2026-08-12T09:30:00Z
 ---
 ```
 
-`id`, `title`, `status`, `blocks`, `blocked_by`, and `baseline_ref` are required. `size` is required on every open record from capture, whatever the horizon, under [Priority and size](#43-priority-and-size); during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) a missing `size` warns, and a closed record never needs one. `assignee` is required on every open record under [Assignee](#44-assignee); during the [assignee window](standard-repository-roadmaps.md#47-migration-tolerance) a missing one warns. `priority` is written at capture, and an absent `priority` reads as `medium`. `horizon` is required exactly when the record is adopted and open. `area` is required only when the repository configures fixed issuing areas, and prohibited otherwise. An adopted record also carries `kind`.
+Every top-level field KI defines is `ki-` and then kebab case. `title` keeps its name, as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. Keys nested inside a field's value keep their names: `ki-hold`'s `reason`, `ki-target`'s `date`, and the six fields of a `ki-task-links` reference. A record carrying an old form, an unprefixed field such as `status` or a prefix-then-snake one such as `ki-blocked_by`, warns under ITEM-2, in one finding naming its old fields, and is not otherwise read, so it never fails for a missing `ki-` field; the one-time migration renames them.
+
+`ki-id`, `title`, `ki-status`, `ki-blocks`, `ki-blocked-by`, and `ki-baseline-ref` are required. `ki-size` is required on every open record from capture, whatever the horizon, under [Priority and size](#43-priority-and-size); during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) a missing `ki-size` warns, and a closed record never needs one. `ki-assignee` is required on every open record under [Assignee](#44-assignee); during the [assignee window](standard-repository-roadmaps.md#47-migration-tolerance) a missing one warns. `ki-priority` is written at capture, and an absent `ki-priority` reads as `medium`. `ki-horizon` is required exactly when the record is adopted and open. `ki-area` is required only when the repository configures fixed issuing areas, and prohibited otherwise. An adopted record also carries `ki-kind`.
 
 An adopted record looks like this:
 
 ```yaml
 ---
-id: KI-HARNESS-FND-002
-area: FND
+ki-id: KI-HARNESS-FND-002
+ki-area: FND
 title: Compact descriptive title
-kind: deliver
-purpose: capability
-project: baseline-rollout
-component: checker
-priority: high
-size: l
-assignee: work/ki.baseline-rollout
-horizon: next
-status: draft
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-08-12T09:30:00Z
-updated_at: 2026-08-12T09:30:00Z
+ki-kind: deliver
+ki-purpose: capability
+ki-project: baseline-rollout
+ki-component: checker
+ki-priority: high
+ki-size: l
+ki-assignee: work/ki.baseline-rollout
+ki-horizon: next
+ki-status: draft
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-08-12T09:30:00Z
+ki-updated-at: 2026-08-12T09:30:00Z
 ---
 ```
 
 `title` contains at most four words. It is a compact human label for lists and reports; put scope and nuance in the Goal and Context rather than extending the title.
 
-`candidate` is retired and must be absent.
+`ki-candidate` is retired and must be absent.
 
-`status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project.
+`ki-status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project.
 
-`horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Triage, done, and cancelled records omit it.
+`ki-horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Triage, done, and cancelled records omit it.
 
-`blocks` and `blocked_by` are arrays of item identifiers and use `[]` when empty. They name records in this repository only. Describe work another repository must deliver in `## Dependencies / blocks`: name that repository, state the need in plain terms and link only durable documentation, never its roadmap record or identifier, because records are pruned and such links break. Hand that need over along the tree under `ki-coordination`'s [Work between packages](../../ki-coordination/references/standard-messages.md#messages-between-work), never as a record written into the receiver's roadmap or triage: a handoff is not a roadmap item. The receiver captures a record only for work genuinely deferred that it owns, under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
+`ki-blocks` and `ki-blocked-by` are arrays of item identifiers and use `[]` when empty. They name records in this repository only. Describe work another repository must deliver in `## Dependencies / blocks`: name that repository, state the need in plain terms and link only durable documentation, never its roadmap record or identifier, because records are pruned and such links break. Hand that need over along the tree under `ki-coordination`'s [Work between packages](../../ki-coordination/references/standard-messages.md#messages-between-work), never as a record written into the receiver's roadmap or triage: a handoff is not a roadmap item. The receiver captures a record only for work genuinely deferred that it owns, under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
 
-`blocked_by` states **build order**: this item cannot be executed because something it must build on does not exist yet. It is discharged when that thing exists, not when the record that produced it reaches a particular lifecycle state. An item is therefore not blocked merely because a related record is unreviewed, unaccepted, or unpruned; a blocker whose work has landed is cleared even while its own record is still open. Recording a lifecycle wait as `blocked_by` stalls executable work behind an approval queue and misreports the reason. Where the real constraint is sequencing preference rather than build order, say so in `## Dependencies / blocks` and leave the field empty.
+`ki-blocked-by` states **build order**: this item cannot be executed because something it must build on does not exist yet. It is discharged when that thing exists, not when the record that produced it reaches a particular lifecycle state. An item is therefore not blocked merely because a related record is unreviewed, unaccepted, or unpruned; a blocker whose work has landed is cleared even while its own record is still open. Recording a lifecycle wait as `ki-blocked-by` stalls executable work behind an approval queue and misreports the reason. Where the real constraint is sequencing preference rather than build order, say so in `## Dependencies / blocks` and leave the field empty.
 
-`baseline_ref` is `null` until the record is pulled into a work package, then the immutable full lowercase commit ID.
+`ki-baseline-ref` is `null` until the record is pulled into a work package, then the immutable full lowercase commit ID.
 
-`area` is the immutable issuing code included in an area-qualified identifier. It is not a mutable group.
+`ki-area` is the immutable issuing code included in an area-qualified identifier. It is not a mutable group.
 
-`intake_disposition`, `intake_disposition_target`, and `waiting_on_trades` are retired. The [migration window](standard-repository-roadmaps.md#47-migration-tolerance) has closed, so the checker fails them. The former free-text `theme` grouping is retired with them; `theme` now names a territory theme under [Classification](#46-classification).
+`ki-intake-disposition`, `ki-intake-disposition-target`, and `ki-waiting-on-trades` are retired. The [migration window](standard-repository-roadmaps.md#47-migration-tolerance) has closed, so the checker fails them. The former free-text `ki-theme` grouping is retired with them; `ki-theme` now names a territory theme under [Classification](#46-classification).
 
-An optional non-empty `transferred_from` records a durable handoff origin.
+An optional non-empty `ki-transferred-from` records a durable handoff origin.
 
 [Back to contents](#contents)
 
 ### 4.3 Priority and size
 
-`horizon` says when the work is intended; `priority` says how important it is among records at the same horizon. `priority` is `high`, `medium`, or `low`:
+`ki-horizon` says when the work is intended; `ki-priority` says how important it is among records at the same horizon. `ki-priority` is `high`, `medium`, or `low`:
 
 - `high` - deferring it carries a material cost;
 - `medium` - useful planned progress;
 - `low` - a discretionary benefit.
 
-It is written at capture, and an absent `priority` reads as `medium`, so its absence never fails.
+It is written at capture, and an absent `ki-priority` reads as `medium`, so its absence never fails.
 
-`size` measures the relative end-to-end effort a record involves: implementation, verification, integration and owner review, but not time spent waiting on others. It is not a count of hours, and it guides splitting and capacity, never importance or dispatch. It is required on every open record from capture, whatever its horizon, in roadmap and Streams records alike. The delivery shapes below are worked examples, not definitions:
+`ki-size` measures the relative end-to-end effort a record involves: implementation, verification, integration and owner review, but not time spent waiting on others. It is not a count of hours, and it guides splitting and capacity, never importance or dispatch. It is required on every open record from capture, whatever its horizon, in roadmap and Streams records alike. The delivery shapes below are worked examples, not definitions:
 
 - `s` - one run, one repository, one commit;
 - `m` - one run, several commits and a plan;
@@ -184,7 +184,7 @@ It is written at capture, and an absent `priority` reads as `medium`, so its abs
 
 Reports and messages display a size as a T-shirt label, 👕 and the letter in capitals: `👕 S`, `👕 M`, `👕 L` or `👕 XL`. The field value stays the lower-case `s`, `m`, `l` or `xl`, and there is no XS.
 
-A size set at capture is provisional, set by judgement, and is revisited at adoption and again before the record becomes Ready; a record whose size is uncertain warrants investigation rather than an invented estimate. XL work is split before adoption, since the roadmap holds only upcoming work that can become Ready; a short investigation to find the split counts as a known next step. A `ready` record with `size: xl` fails, and an adopted `draft` one warns until it is split. During the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) the checker warns on an open record without `size`; once the window closes it fails. A closed record, done or cancelled, never needs a retrospective `size` or `kind`. A value outside either vocabulary fails at once.
+A size set at capture is provisional, set by judgement, and is revisited at adoption and again before the record becomes Ready; a record whose size is uncertain warrants investigation rather than an invented estimate. XL work is split before adoption, since the roadmap holds only upcoming work that can become Ready; a short investigation to find the split counts as a known next step. A `ready` record with `ki-size: xl` fails, and an adopted `draft` one warns until it is split. During the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) the checker warns on an open record without `ki-size`; once the window closes it fails. A closed record, done or cancelled, never needs a retrospective `ki-size` or `ki-kind`. A value outside either vocabulary fails at once.
 
 Selection orders work in one sequence, which [`ki-work next`](../../../keystone/ki-work/references/standard-next-work.md#44-select-candidates) applies: adoption, holds and dependencies first, then horizon, then priority, then the nearer target date within that horizon and priority, then size, smallest first. An absent target has no date urgency. Priority never crosses horizons: a `high` record at a later horizon does not overtake a `medium` one at an earlier horizon, but prompts a proposal to move its horizon.
 
@@ -192,7 +192,7 @@ Selection orders work in one sequence, which [`ki-work next`](../../../keystone/
 
 ### 4.4 Assignee
 
-`assignee` names who holds the record: whose it is to take forward. It takes one of the work model's holder values, under the `ki-work-package` [state fields](../../ki-work-package/references/standard-work-package.md#45-the-state):
+`ki-assignee` names who holds the record: whose it is to take forward. It takes one of the work model's holder values, under the `ki-work-package` [state fields](../../ki-work-package/references/standard-work-package.md#45-the-state):
 
 - `owner` - Kris, the supervisor;
 - `work/<id>` - a piece of work, by its work id, such as `work/personal.reg.household-terra`;
@@ -202,7 +202,7 @@ Selection orders work in one sequence, which [`ki-work next`](../../../keystone/
 
 Every open record carries one from capture, whatever its status or horizon, so that someone always holds it; a closed record, done or cancelled, never needs a retrospective one. A value outside the vocabulary fails at once; during the [assignee window](standard-repository-roadmaps.md#47-migration-tolerance) an open record without one warns.
 
-Until work starts the assignee changes freely: whoever runs out of work may take a record, and a handover is an assignee change, with no other ceremony. A record pulled into a work package names that package, `work/<id>`, under the roadmap standard's [Records and work packages](standard-repository-roadmaps.md#49-records-and-work-packages). Once a record is `in-progress`, which `ki-work implement` or a pull into a package sets together with `baseline_ref`, its assignee is fixed: marking work in progress is what locks who holds it. The lock takes the assignee named in the earliest committed version of the record's current in-progress run, so a record that started with none may have one filled in once. The audit reads the record's Git history and fails an in-progress record whose assignee differs from that; where the history is unavailable it cannot check, and says nothing. The assignee grants no authority: delivery still follows the record's lifecycle and the repository's gates.
+Until work starts the assignee changes freely: whoever runs out of work may take a record, and a handover is an assignee change, with no other ceremony. A record pulled into a work package names that package, `work/<id>`, under the roadmap standard's [Records and work packages](standard-repository-roadmaps.md#49-records-and-work-packages). Once a record is `in-progress`, which `ki-work implement` or a pull into a package sets together with `ki-baseline-ref`, its assignee is fixed: marking work in progress is what locks who holds it. The lock takes the assignee named in the earliest committed version of the record's current in-progress run, so a record that started with none may have one filled in once. The audit reads the record's Git history and fails an in-progress record whose assignee differs from that; where the history is unavailable it cannot check, and says nothing. The assignee grants no authority: delivery still follows the record's lifecycle and the repository's gates.
 
 [Back to contents](#contents)
 
@@ -210,10 +210,10 @@ Until work starts the assignee changes freely: whoever runs out of work may take
 
 These shapes are retired. A record still carrying one is tolerated with a warning during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes; new records never use them:
 
-- `initiative`, the thread-model name for `theme`: name the theme in `theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-tolerance-window);
-- `purpose: adoption`, which no record has used: use `capability` or `upkeep`.
+- `ki-initiative`, the thread-model name for `ki-theme`: name the theme in `ki-theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-old-positions-and-forms);
+- `ki-purpose: adoption`, which no record has used: use `capability` or `upkeep`.
 
-The same review on 2026-10-19 kept three sparsely used shapes: `kind: decide`, which the [graduation test](standard-repository-roadmaps.md#46-ideas-and-graduation) names for decision records; `resolution_target`, which a duplicate, merged or superseded cancellation needs to name its replacement; and [`task_links`](#410-task-links), the durable link from a record to its tasks in another system.
+The same review on 2026-10-19 kept three sparsely used shapes: `ki-kind: decide`, which the [graduation test](standard-repository-roadmaps.md#46-ideas-and-graduation) names for decision records; `ki-resolution-target`, which a duplicate, merged or superseded cancellation needs to name its replacement; and [`ki-task-links`](#410-task-links), the durable link from a record to its tasks in another system.
 
 [Back to contents](#contents)
 
@@ -223,46 +223,46 @@ Classification fields say what sort of work a record is and what it serves. Each
 
 | Field | Owner | Values | Presence |
 | --- | --- | --- | --- |
-| `kind` | this standard | `deliver`, `decide`, `investigate`, `audit` | once adopted |
-| `purpose` | this standard | `capability`, `corrective`, `debt`, `governance`, `learning`, `upkeep` | optional |
-| `project` | territory | a Project registry slug, optionally territory-qualified | every record |
-| `theme` | territory | a theme registry slug, optionally territory-qualified | projectless records only |
-| `component` | repository | a `components` entry in `.ki.toml` | optional |
+| `ki-kind` | this standard | `deliver`, `decide`, `investigate`, `audit` | once adopted |
+| `ki-purpose` | this standard | `capability`, `corrective`, `debt`, `governance`, `learning`, `upkeep` | optional |
+| `ki-project` | territory | a Project registry slug, optionally territory-qualified | every record |
+| `ki-theme` | territory | a theme registry slug, optionally territory-qualified | projectless records only |
+| `ki-component` | repository | a `components` entry in `.ki.toml` | optional |
 
-`kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs. Kind-specific plan and review sections are a later change; today every kind carries the sections below.
+`ki-kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs. Kind-specific plan and review sections are a later change; today every kind carries the sections below.
 
-`purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
+`ki-purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
 
-`project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every record names its Project, as the owner set on 1 December 2026, so work reads at Project level; it need not link back to the idea it came from. Until a territory's Project rollout is done, a record without one, such as upkeep, may name its `theme` directly instead, and the roadmap check warns on each open record without `project`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it. A record with a Project takes its theme from it and does not name `theme` beside it: naming both warns during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes, and a contradiction with the registry fails at once. Under the [work model](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) a theme is a label only: it owns no work, and the work a record serves is the territory's regular work or a Project. A record still naming the [retired](#45-retired-fields-and-values) `initiative` reads it as its theme with a warning; naming both `theme` and `initiative` fails. Project and theme slugs are territory-scoped kebab-case. A bare slug names an entry in the repository's own Capital territory; a record serving another territory's Project or theme qualifies it as `<territory>/<slug>`, such as `ki-principal/agent-host`, under the [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md#411-cross-territory-references). A record whose `project` does not resolve in an available registry fails the roadmap check. An unavailable registry remains an explicit warning, not a successful resolution; unknown theme slugs retain their existing warning. Tagging another repository's record with a Project is classification, not authority: the owning repository keeps its plan, priority, and acceptance.
+`ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every record names its Project, as the owner set on 1 December 2026, so work reads at Project level; it need not link back to the idea it came from. Until a territory's Project rollout is done, a record without one, such as upkeep, may name its `ki-theme` directly instead, and the roadmap check warns on each open record without `ki-project`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it. A record with a Project takes its theme from it and does not name `ki-theme` beside it: naming both warns during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes, and a contradiction with the registry fails at once. Under the [work model](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) a theme is a label only: it owns no work, and the work a record serves is the territory's regular work or a Project. A record still naming the [retired](#45-retired-fields-and-values) `ki-initiative` reads it as its theme with a warning; naming both `ki-theme` and `ki-initiative` fails. Project and theme slugs are territory-scoped kebab-case. A bare slug names an entry in the repository's own Capital territory; a record serving another territory's Project or theme qualifies it as `<territory>/<slug>`, such as `ki-principal/agent-host`, under the [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md#411-cross-territory-references). A record whose `ki-project` does not resolve in an available registry fails the roadmap check. An unavailable registry remains an explicit warning, not a successful resolution; unknown theme slugs retain their existing warning. Tagging another repository's record with a Project is classification, not authority: the owning repository keeps its plan, priority, and acceptance.
 
-`component` names the part of the repository the record touches, from the repository's declared vocabulary.
+`ki-component` names the part of the repository the record touches, from the repository's declared vocabulary.
 
-A resolved Project's record is worked by the Project's package in the Cairn store, which names it in its [`ki-records`](../../ki-work-package/references/standard-work-package.md#44-the-entry-file); the `project` tag is the link, never a transfer of authority or records. Selection into `now` neither opens work nor grants execution. A record without `project` goes to the package that owns its repository, and up to the territory's leader only if ownership is unresolved, under `ki-work-package`'s rule that [work cascades down](../../ki-work-package/references/standard-work-package.md#cascade-down). Reclassification first reconciles runs in flight and their reporting package.
+A resolved Project's record is worked by the Project's package in the Cairn store, which names it in its [`ki-records`](../../ki-work-package/references/standard-work-package.md#44-the-entry-file); the `ki-project` tag is the link, never a transfer of authority or records. Selection into `now` neither opens work nor grants execution. A record without `ki-project` goes to the package that owns its repository, and up to the territory's leader only if ownership is unresolved, under `ki-work-package`'s rule that [work cascades down](../../ki-work-package/references/standard-work-package.md#cascade-down). Reclassification first reconciles runs in flight and their reporting package.
 
 [Back to contents](#contents)
 
 ### 4.7 Target dates
 
-An optional `target` mapping records the date the work aims towards:
+An optional `ki-target` mapping records the date the work aims towards:
 
 ```yaml
-target:
+ki-target:
   date: 2026-10-31
   kind: due
   what: Halloween activity planned
 ```
 
-The mapping contains exactly `date`, a valid ISO calendar date (`YYYY-MM-DD`), `kind`, either `due` for a hard due date or `milestone` for an aim, and `what`, a non-empty single-line description of the outcome. Both kinds may be used at any lifecycle stage, and absence means no target. A target grants no authority and never moves work across horizons or priorities; within one horizon and priority the nearer date goes first, before size. Views flag approaching and past targets and show the date, kind and outcome rather than treating a date as permission to execute. `hold.review` remains the date to reconsider a hold and does not stand in for a target.
+The mapping contains exactly `date`, a valid ISO calendar date (`YYYY-MM-DD`), `kind`, either `due` for a hard due date or `milestone` for an aim, and `what`, a non-empty single-line description of the outcome. Both kinds may be used at any lifecycle stage, and absence means no target. A target grants no authority and never moves work across horizons or priorities; within one horizon and priority the nearer date goes first, before size. Views flag approaching and past targets and show the date, kind and outcome rather than treating a date as permission to execute. `ki-hold.review` remains the date to reconsider a hold and does not stand in for a target.
 
 [Back to contents](#contents)
 
 ### 4.8 Hold
 
-A record at `horizon: hold` carries a `hold` mapping; every other record omits it.
+A record at `ki-horizon: hold` carries a `ki-hold` mapping; every other record omits it.
 
 ```yaml
-horizon: hold
-hold:
+ki-horizon: hold
+ki-hold:
   reason: waiting-for
   condition: tools-ki releases the roadmap list grouping
   review: 2026-11-01
@@ -270,13 +270,13 @@ hold:
 
 `reason` is `waiting-for` for an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that keeps its warnings until it is dealt with. The retired reason `parked` fails until the record's keeper unparks it. `condition` is the non-empty named release condition. `review` is an optional ISO date, required in substance where release cannot be observed. The body states the exact condition observed.
 
-A held record keeps its status, `baseline_ref`, and review evidence. Release chooses a horizon afresh.
+A held record keeps its status, `ki-baseline-ref`, and review evidence. Release chooses a horizon afresh.
 
 [Back to contents](#contents)
 
 ### 4.9 Cancellation and resolution
 
-`status: cancelled` is the second terminal ending. It requires `resolution`, one of:
+`ki-status: cancelled` is the second terminal ending. It requires `ki-resolution`, one of:
 
 - `obsolete` - the need has gone;
 - `rejected` - the work was considered and declined;
@@ -285,20 +285,20 @@ A held record keeps its status, `baseline_ref`, and review evidence. Release cho
 - `superseded` - a later record replaces it;
 - `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area, `+/_HARBOUR/`, under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
 
-`resolution_target` names the replacing record for `duplicate`, `merged`, and `superseded` when it lives in the same repository, and is forbidden otherwise. It is a canonical work-item identifier of this repository, different from the record, and should resolve in the roadmap; a target with another repository's code fails, because records are pruned and cross-repository identifiers and links break. Where the replacing work lives in another repository, the record keeps its resolution with no `resolution_target`, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Only the owning repository closes its own record: closing a duplicate here never closes or edits the target.
+`ki-resolution-target` names the replacing record for `duplicate`, `merged`, and `superseded` when it lives in the same repository, and is forbidden otherwise. It is a canonical work-item identifier of this repository, different from the record, and should resolve in the roadmap; a target with another repository's code fails, because records are pruned and cross-repository identifiers and links break. Where the replacing work lives in another repository, the record keeps its resolution with no `ki-resolution-target`, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Only the owning repository closes its own record: closing a duplicate here never closes or edits the target.
 
 When a merged record's detail is folded into its target, rewrite any section on how it relates to the target from the target's side: copied as it stands, it describes the surviving record as another one.
 
-`resolution` and `resolution_target` are forbidden on every other status.
+`ki-resolution` and `ki-resolution-target` are forbidden on every other status.
 
 [Back to contents](#contents)
 
 ### 4.10 Task links
 
-An item MAY carry `task_links` in its own frontmatter. This is the only authoritative structured map from that item to tasks in other systems; do not create a shared writable lookup table or copy remote task status into the KI lifecycle. The field is absent when no link has been verified. When present, it is a non-empty map from provider names matching `^[a-z][a-z0-9-]*$` to non-empty lists of reference objects. Each reference has exactly six non-empty string fields: `authority`, `scope`, `id`, `key`, `url`, and `relation`. Do not infer a URL scheme or provider-specific ID grammar from the portable field.
+An item MAY carry `ki-task-links` in its own frontmatter. This is the only authoritative structured map from that item to tasks in other systems; do not create a shared writable lookup table or copy remote task status into the KI lifecycle. The field is absent when no link has been verified. When present, it is a non-empty map from provider names matching `^[a-z][a-z0-9-]*$` to non-empty lists of reference objects. Each reference has exactly six non-empty string fields: `authority`, `scope`, `id`, `key`, `url`, and `relation`. Do not infer a URL scheme or provider-specific ID grammar from the portable field.
 
 ```yaml
-task_links:
+ki-task-links:
   github:
     - authority: https://github.com
       scope: knowledgeislands/ki-agent-backpack
@@ -310,17 +310,17 @@ task_links:
 
 `relation` is one of `evaluation`, `implementation`, `review`, `integration`, `coordination`, or `related`. It describes why the item cites the task, not whether the task is active, complete, or assigned. A single item may cite several tasks from one provider and several providers. The qualified identity is provider + authority + scope + id; `key` and `url` are readable locators that may change without changing identity. A duplicate identity with the same relation within one item is invalid. A task may be referenced as context from several items, but a delivery task has at most one governing KI work item, recorded in the task-side locator.
 
-These links preserve historical evaluation, implementation and integration evidence after task completion. They are neither a current claim nor a release. Before assigning work, reconcile the item's local claim or hold note against current task and worktree evidence and record the decision on the item through its designated writing checkout. Missing links, stale locators, paused agents and finished historical tasks do not establish availability. Offline structural validation cannot certify live task ownership. Map writes preserve `created_at`, advance `updated_at`, and follow the [roadmap write locus](standard-repository-roadmaps.md#412-roadmap-write-locus).
+These links preserve historical evaluation, implementation and integration evidence after task completion. They are neither a current claim nor a release. Before assigning work, reconcile the item's local claim or hold note against current task and worktree evidence and record the decision on the item through its designated writing checkout. Missing links, stale locators, paused agents and finished historical tasks do not establish availability. Offline structural validation cannot certify live task ownership. Map writes preserve `ki-created-at`, advance `ki-updated-at`, and follow the [roadmap write locus](standard-repository-roadmaps.md#412-roadmap-write-locus).
 
 [Back to contents](#contents)
 
 ### 4.11 Timestamps
 
-`created_at` and `updated_at` are mandatory for every local work item. Local work-item timestamps use canonical RFC 3339 UTC at second precision: `YYYY-MM-DDTHH:MM:SSZ`. A new record writes the same instant to both fields. `created_at` is immutable. A governed lifecycle or semantic body mutation preserves `created_at` and advances `updated_at` to the later of the current UTC second or one second after its previous value. Read-only inspection and formatting-only normalisation do not advance `updated_at`.
+`ki-created-at` and `ki-updated-at` are mandatory for every local work item. Local work-item timestamps use canonical RFC 3339 UTC at second precision: `YYYY-MM-DDTHH:MM:SSZ`. A new record writes the same instant to both fields. `ki-created-at` is immutable. A governed lifecycle or semantic body mutation preserves `ki-created-at` and advances `ki-updated-at` to the later of the current UTC second or one second after its previous value. Read-only inspection and formatting-only normalisation do not advance `ki-updated-at`.
 
 Before publishing a local mutation, the writer compares the record revision it observed with the revision it will replace and stops on drift. Validation requires pair presence, canonical shape, and `created_at <= updated_at`. It deliberately does not compare either value with the auditor's wall clock, so clock skew or a previously recorded future value cannot make an otherwise monotonic record invalid.
 
-Remote adapters project their provider-native creation and update timestamps into the portable work-item view. They do not duplicate those values into provider bodies. The repository-roadmap adapter owns validation and mutation of the local projection, under `docs/roadmap/` or a Knowledge Base's `Streams/Roadmap/`.
+Remote adapters project their provider-native creation and update timestamps into the portable work-item view. They do not duplicate those values into provider bodies. The repository-roadmap adapter owns validation and mutation of the local projection, under `docs/roadmap/items/`.
 
 The timestamp pair supports age, inactivity, coverage, and stale-active reporting; it does not establish lifecycle event history, cycle time, throughput, or time-in-state evidence.
 
@@ -384,13 +384,13 @@ What a record holds at each stage, from triage to done.
 
 `Goal`, `Context`, `Boundary`, and final `Discussion` are sufficient.
 
-They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `status: triage` means the item is captured but not yet taken on, under its Project; Future means it has been adopted as long-term work.
+They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `ki-status: triage` means the item is captured but not yet taken on, under its Project; Future means it has been adopted as long-term work.
 
 [Back to contents](#contents)
 
 #### 4.13.2 Cancelled
 
-A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `baseline_ref: null` and gains no Review packet merely to close.
+A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `ki-baseline-ref: null` and gains no Review packet merely to close.
 
 [Back to contents](#contents)
 
@@ -434,7 +434,7 @@ An existing package, or a new one under a named parent, and its keeper.
 
 The Pull section seeds the package's first change document under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull): Approach its outline's first sketch, Acceptance its last step, Dependencies each step's Waits on, Open questions its questions word for word, Repositories its `ki-repositories` and `ki-outputs`, and Package where it goes. A missing section or field warns (EXEC-5) and never fails.
 
-A record becomes `status: ready` only once its Pull section passes the test and the owner approves it under `ki-work plan`.
+A record becomes `ki-status: ready` only once its Pull section passes the test and the owner approves it under `ki-work plan`.
 
 A record carries no plan and no progress, which live in the package's change documents once it is pulled: no Shaping, Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact, Delegation, Status or Progress section, and no task-list item anywhere in its body. Each is warned on (EXEC-6).
 
@@ -442,7 +442,7 @@ A record carries no plan and no progress, which live in the package's change doc
 
 #### 4.13.5 In progress
 
-The Pull move takes the record to `status: in-progress` at `now`, records the immutable full `HEAD` commit in `baseline_ref`, and names the package as its `assignee`, `work/<id>`, under the roadmap standard's [Lifecycle moves](standard-repository-roadmaps.md#45-lifecycle-moves). The record keeps its sections, its Pull section as written when it was pulled.
+The Pull move takes the record to `ki-status: in-progress` at `now`, records the immutable full `HEAD` commit in `ki-baseline-ref`, and names the package as its `ki-assignee`, `work/<id>`, under the roadmap standard's [Lifecycle moves](standard-repository-roadmaps.md#45-lifecycle-moves). The record keeps its sections, its Pull section as written when it was pulled.
 
 From then on nothing keeps the record in step with the package: the package moves past it and goes into far more detail, in its change documents. Anything useful may be reflected back into the record, such as a material decision under its topic in the final `Discussion`, but nothing ties the two, and the record's body never tracks the package's progress.
 
@@ -450,7 +450,7 @@ From then on nothing keeps the record in step with the package: the package move
 
 #### 4.13.6 Awaiting review
 
-Before setting `status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap` in that exact order. The roadmap checker enforces this review-packet shape.
+Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap` in that exact order. The roadmap checker enforces this review-packet shape.
 
 - **Delivered** states the approved boundary and exclusions, plus immutable baseline and resulting evidence.
 - **Change Summary** names concrete changed files, material decisions, and approved deviations.
@@ -467,9 +467,9 @@ This is the required evidence and review packet for an explicit acceptance decis
 
 #### 4.13.7 Done
 
-After explicit acceptance, insert terminal `## Done` immediately before `Discussion` and set `status: done`. Keep the reviewed record until an explicitly selected prune path or glob removes it.
+After explicit acceptance, insert terminal `## Done` immediately before `Discussion` and set `ki-status: done`. Keep the reviewed record until an explicitly selected prune path or glob removes it.
 
-`## Done` is required, not optional decoration: the checker rejects a `done` record without it, so a record cannot reach the terminal state by changing `status` alone. It records who accepted the work and when, against the review packet above — `Accepted <date> by <name> on the review packet above.` — and nothing else. Evidence belongs in `## Review`, and anything learned during acceptance belongs in `Discussion`.
+`## Done` is required, not optional decoration: the checker rejects a `done` record without it, so a record cannot reach the terminal state by changing `ki-status` alone. It records who accepted the work and when, against the review packet above — `Accepted <date> by <name> on the review packet above.` — and nothing else. Evidence belongs in `## Review`, and anything learned during acceptance belongs in `Discussion`.
 
 Retain the accepted or cancelled record until an explicitly selected prune path or glob.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -130,7 +130,7 @@ The standard owns the placement ladder, promotion evidence, and duplicate-reconc
 | New reusable repository-review concept | The `ki-repo` REVIEW procedure — raise it as a repository-review checklist candidate and offer the canonical update |
 | A bounded procedure | An existing appropriate guide, rather than new standing orientation |
 | Durable personal fact or user preference | Runtime memory or synchronised personal configuration, according to its scope |
-| Deferred work with no home yet | Non-KB: `ROADMAP.md`, or a `ki-work plan` if it is multi-step. KB: `Streams/Roadmap/`, or a `ki-work plan` if it is multi-step. |
+| Deferred work with no home yet | A record in `docs/roadmap/items/`, or a `ki-work plan` if it is multi-step. |
 
 Use `highCostCandidates` from the grounding helper as a starting list, not the full set — warm context surfaces things the helper cannot see (a design dead-end, a rejected approach).
 

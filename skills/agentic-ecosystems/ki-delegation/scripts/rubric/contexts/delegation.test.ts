@@ -6,10 +6,10 @@ import { createDelegationSession } from './delegation.ts'
 
 const roots: string[] = []
 
-const repository = (packet: string, adapter: 'project' | 'kb' = 'project'): string => {
+const repository = (packet: string, folder: readonly string[] = ['docs', 'roadmap', 'items']): string => {
   const root = mkdtempSync(join(tmpdir(), 'ki-delegation-'))
   roots.push(root)
-  const roadmap = adapter === 'project' ? join(root, 'docs', 'roadmap') : join(root, 'Streams', 'Roadmap')
+  const roadmap = join(root, ...folder)
   mkdirSync(roadmap, { recursive: true })
   writeFileSync(join(roadmap, 'KI-TEST-GOV-001-packet.md'), packet)
   return root
@@ -42,14 +42,11 @@ const validPacket = `## Delegation
 `
 
 describe('ki-delegation session', () => {
-  for (const [adapter, subject] of [
-    ['project', 'docs/roadmap/KI-TEST-GOV-001-packet.md'],
-    ['kb', 'Streams/Roadmap/KI-TEST-GOV-001-packet.md']
-  ] as const)
-    test(`accepts a complete opted-in packet in the ${adapter} adapter`, () => {
+  for (const subject of ['docs/roadmap/items/KI-TEST-GOV-001-packet.md'])
+    test('accepts a complete opted-in packet in the roadmap adapter', () => {
       const session = createDelegationSession({
         mode: 'audit',
-        repository: repository(validPacket, adapter),
+        repository: repository(validPacket),
         userHome: '',
         configuration: {}
       })
@@ -72,7 +69,7 @@ describe('ki-delegation session', () => {
     expect(session.subjects[0]?.context().packets.outcomes).toContainEqual({
       status: 'VIOLATION',
       message: 'Delegation packet requires a non-empty `Escalate` section.',
-      subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+      subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
     })
   })
 
@@ -86,7 +83,7 @@ describe('ki-delegation session', () => {
     expect(session.subjects[0]?.context().packets.outcomes).toContainEqual({
       status: 'VIOLATION',
       message: 'Delegation worker is missing a non-empty `Scope` field.',
-      subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+      subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
     })
   })
 
@@ -102,7 +99,7 @@ describe('ki-delegation session', () => {
       expect(session.subjects[0]?.context().packets.outcomes).toContainEqual({
         status: 'VIOLATION',
         message: `Delegation worker is missing a non-empty \`${field}\` field.`,
-        subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+        subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
       })
     })
 
@@ -124,17 +121,17 @@ describe('ki-delegation session', () => {
       {
         status: 'VIOLATION',
         message: 'Delegation packet requires a non-empty `Locked decisions` section.',
-        subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+        subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
       },
       {
         status: 'VIOLATION',
         message: 'Delegation packet requires a non-empty `Escalate` section.',
-        subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+        subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
       },
       {
         status: 'VIOLATION',
         message: 'Delegation packet requires at least one `### Worker: <name>` subsection.',
-        subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+        subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
       }
     ])
   })
@@ -150,8 +147,23 @@ describe('ki-delegation session', () => {
       {
         status: 'NOT_APPLICABLE',
         message: 'The delegation note is not an opted-in delegation packet.',
-        subject: 'docs/roadmap/KI-TEST-GOV-001-packet.md'
+        subject: 'docs/roadmap/items/KI-TEST-GOV-001-packet.md'
       }
     ])
   })
+  for (const folder of [
+    ['docs', 'roadmap'],
+    ['Streams', 'Roadmap']
+  ])
+    test(`reads no packet in the old position ${folder.join('/')}/`, () => {
+      const session = createDelegationSession({
+        mode: 'audit',
+        repository: repository(validPacket, folder),
+        userHome: '',
+        configuration: {}
+      })
+      expect(session.subjects[0]?.context().packets.outcomes).toEqual([
+        { status: 'NOT_APPLICABLE', message: 'No roadmap adapter directory is present.', subject: 'docs/roadmap/items' }
+      ])
+    })
 })

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ The agreed mapping is `mapping.json` with `schema: ki/kb-search/v1`. The tools-k
 
 - **Identity:** `registry_id`, `repository`, physical absolute `root`, explicit `trust_boundary`, `index`, and safe opaque `generation` strings. `index` is exactly `ki-kb-<registry_id>`.
 - **Engine:** `engine: {name: "qmd", version: "2.8.3", revision: "facd35e01359e59d938bc9418e93fb9318addee3"}`; `collections: [index]` contains exactly that one collection.
-- **Declaration:** `purpose: {title, description}`, `zones: {Calendar, Pillars, Resources, Streams, Admin, inbound, outbound}` with declared local folder strings, and `declaration_sha256`, a full SHA-256 of the relevant declaration.
+- **Declaration:** `purpose: {title, description}`, `zones: {Calendar, Pillars, Resources, Admin, inbound, outbound}` with declared local folder strings, and `declaration_sha256`, a full SHA-256 of the relevant declaration.
 - **Generation files:** absolute owned `projection`, `config`, `database`, and `model_cache`. The generated config is `<owned-generation>/config/<index>.yml`, the database `<owned-generation>/index.sqlite`, and projection `<owned-generation>/projection`.
 - **Endpoint:** `daemon_url` is null or an explicitly assigned strict loopback HTTP URL. It is a trusted operator binding, not an identity attestation from qmd.
 - **Source declaration:** separate boolean `source_store_declared` and `source_store_binding_declared`; neither asserts private source existence, availability or completeness.
@@ -126,8 +126,8 @@ Loopback and qmd's Origin/Host checks are useful transport limits, not KB authen
 
 The shared response uses `schema: ki/kb-search-result/v1` with `registry_id`, `trust_boundary`, `index`, `generation`, `mode` (`query`, `search`, or `vsearch`), `profile`, `candidate_limit: 200`, `exhaustive: false`, boolean `truncated`, both source-store declaration booleans, and `results`.
 
-Each result carries authorised repository `path`, local `title` and bounded `snippet`, finite `score`, corroborating `docid` (`#` plus the first six raw-content SHA-256 characters), positive `line_start` and ordered `line_end`, and `mirror_content`, `mirrors`, `mirror_type`, `mirror_sha256`. The [source mirror contract](standard-source-mirrors.md) owns recognized mirror declarations, the shared raw-frontmatter eligibility check, labels and fixtures. Invalid declarations project to null in the KI response, with `mirror_content: unknown`; do not imply a usable private source from a malformed declaration.
+Each result carries authorised repository `path`, local `title` and bounded `snippet`, finite `score`, corroborating `docid` (`#` plus the first six raw-content SHA-256 characters), positive `line_start` and ordered `line_end`, and `mirror_content`, `mirrors`, `mirror_type`, `mirror_sha256`, the last three carrying a note's declared `ki-mirrors`, `ki-mirror-type` and `ki-mirror-sha256`. The [source mirror contract](standard-source-mirrors.md) owns recognized mirror declarations, the shared raw-frontmatter eligibility check, labels and fixtures. Invalid declarations project to null in the KI response, with `mirror_content: unknown`; do not imply a usable private source from a malformed declaration.
 
-`extract` means only a valid mirror declaration and a non-empty body under a non-`indexed` `mirror_type`. It cannot prove fidelity, freshness, binary existence or source authorisation. `pointer` and `unknown` results remain incomplete evidence. Engine snippets never expand to a binary source store, and bounded search never claims exhaustive inventory or source coverage.
+`extract` means only a valid mirror declaration and a non-empty body under a non-`indexed` `ki-mirror-type`. It cannot prove fidelity, freshness, binary existence or source authorisation. `pointer` and `unknown` results remain incomplete evidence. Engine snippets never expand to a binary source store, and bounded search never claims exhaustive inventory or source coverage.
 
 [Back to contents](#contents)

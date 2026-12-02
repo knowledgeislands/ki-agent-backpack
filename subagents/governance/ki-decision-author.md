@@ -24,7 +24,7 @@ Use knowledge-base tools to read these and cite them with `[[wikilinks]]`.
 
 1. Clarify the decision: what was decided, by whom, when, and what alternatives were considered.
 2. Read the DR standard and the existing index to confirm the correct series (SDR / GDR / ADR), the next ID, and any cross-references needed.
-3. Draft the DR following the standard: correct frontmatter (`status`, `date`, `approver`), required sections (Context, Decision, Consequences, Alternatives Considered, References), exact ID format.
+3. Draft the DR following the standard: correct frontmatter (`ki-status`, `date`, `ki-approver`), required sections (Context, Decision, Consequences, Alternatives Considered, References), exact ID format.
 4. Confirm with the user before writing the file.
 5. After writing, update the Decisions index and verify cross-references resolve.
 
@@ -40,6 +40,6 @@ You may write new DRs and update the index in ki-principal:
 - **Confirm with the user before writing any file.**
 - Follow the ki-decision-records standard exactly: ID scheme, frontmatter keys, section order, status vocabulary.
 - The filename is the full DR ID in kebab-case (e.g. `sdr-ki-principal-008-short-title.md`).
-- Update `Admin/Governance/Decisions/Decisions.md` with a new row immediately after writing the DR.
+- Update the decisions folder page, `Admin/Governance/Decisions/_index.md`, with a new row immediately after writing the DR.
 - Cross-reference related DRs in the References section; use `[[wikilinks]]` for same-island DRs.
 - Structured and direct; one decision per DR.

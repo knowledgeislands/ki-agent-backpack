@@ -3,7 +3,7 @@ type SkillTables = Record<string, unknown>
 export type AdapterDecision =
   | {
       readonly kind: 'local'
-      readonly adapter: 'roadmap' | 'kb-streams'
+      readonly adapter: 'roadmap'
       readonly owner: string
       readonly recordRoot: string
     }
@@ -22,11 +22,11 @@ export const resolveSelectedAdapter = (configuration: unknown): AdapterDecision 
   const selection = tableAt(configuration, 'ki-work')
   const adapter = selection?.adapter
   const owners = {
-    roadmap: { owner: 'ki-work-roadmap', recordRoot: 'docs/roadmap' },
-    'kb-streams': { owner: 'ki-work-roadmap', recordRoot: 'Streams/Roadmap' },
+    // The one local adapter, in both shapes.
+    roadmap: { owner: 'ki-work-roadmap', recordRoot: 'docs/roadmap/items' },
     linear: { owner: 'ki-work-linear' }
   } as const
-  if (adapter !== 'roadmap' && adapter !== 'kb-streams' && adapter !== 'linear')
+  if (adapter !== 'roadmap' && adapter !== 'linear')
     return { kind: 'refusal', reason: 'No supported configured change-management adapter is available.' }
   if (adapter === 'linear')
     return !tableAt(configuration, owners[adapter].owner)

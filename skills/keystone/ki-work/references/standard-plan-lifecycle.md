@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -65,7 +65,7 @@ The steps run in order: identity first, then shaping, then the Ready decision.
 
 `ki-work plan` resolves only an already-published identifier. It never allocates or reserves a new one. Re-resolve the named record and its source revision immediately before mutation; stop and reload if either changed after inspection.
 
-For every shaped local record, preserve `created_at` and advance `updated_at` to the later of the current UTC second or one second after its observed value. Compare the observed source revision immediately before publication and refuse absent or malformed timestamps or any source drift. Read-only planning does not advance timestamps; remote adapters project provider-native values.
+For every shaped local record, preserve `ki-created-at` and advance `ki-updated-at` to the later of the current UTC second or one second after its observed value. Compare the observed source revision immediately before publication and refuse absent or malformed timestamps or any source drift. Read-only planning does not advance timestamps; remote adapters project provider-native values.
 
 [Back to contents](#contents)
 
@@ -73,8 +73,8 @@ For every shaped local record, preserve `created_at` and advance `updated_at` to
 
 `ki-work plan <work>...` operates only records that `ki-work next` has selected into `now` or `next`.
 
-1. Run the base selection audit, then read the configured adapter literal and its required owner table. `roadmap` uses a fresh record in `docs/roadmap/`; `kb-streams` uses a fresh flat record in `Streams/Roadmap/`. Do not infer either from repository shape. `linear` fails closed before reads or writes because remote process execution is not implemented.
-2. Require a `draft` status, confirmed delivery boundary, understood dependencies, and a checkable acceptance. Refuse `status: triage`: capture is not adoption, and only adopted Now or Next work may become Ready. Refuse `size: xl` too: XL work is split before adoption under the work-item format's [priority and size](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size), so an adopted XL record goes back to `ki-work next` to be split. A held record is shaped only after release.
+1. Run the base selection audit, then read the configured adapter literal and its required owner table. `roadmap` uses a fresh record in `docs/roadmap/items/`, in either shape. Do not infer the adapter from repository shape. `linear` fails closed before reads or writes because remote process execution is not implemented.
+2. Require a `draft` status, confirmed delivery boundary, understood dependencies, and a checkable acceptance. Refuse `ki-status: triage`: capture is not adoption, and only adopted Now or Next work may become Ready. Refuse `ki-size: xl` too: XL work is split before adoption under the work-item format's [priority and size](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size), so an adopted XL record goes back to `ki-work next` to be split. A held record is shaped only after release.
 3. <a id="ready-to-pull"></a>Shape the record until it is **ready to pull**, as the owner set on 2 December 2026: its keeper could write the first change document of the work package it is pulled into from the record alone and start the first step this week. This is the one definition of the test; `ki-work-roadmap` and `ki-work-package` refer to it. Write the record's `## Pull` section after Boundary under the work-item format's [detail by stage](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4134-next-or-now--draft-to-ready): Approach, the intended approach in a paragraph; Acceptance, a checkable outcome the owner will recognise; Dependencies, each satisfied or named with what releases it; Open questions, each with its options, or None, none blocking the first step; Repositories, each repository it writes; and Package, an existing package or a new one under a named parent, and its keeper. Size stays `s`, `m` or `l`; an `l` usually takes its own package. The record gains no plan and no progress: Steps, Files touched, Verify and the like belong to the package's change documents, never the record. A Project takes no test of its own: only its records are pulled.
 4. Re-audit, stop for review, and atomically set every named record to `ready` only after explicit approval. When an approved Pull section must change, replan: return the ready record to `draft` and rework the section under renewed approval; in-progress work is replanned in its package's change documents. Commit that state with the coherent planning change; do not require a standalone lifecycle commit. When capture, shaping, and approval occur in one coherent operation, the item's first committed form may already be `ready`.
 

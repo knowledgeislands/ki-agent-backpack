@@ -2,7 +2,7 @@
  * The records a package was pulled from, read in the repositories that keep them. A record id resolves by its
  * repository code through the local ki registry: each registered checkout's `[skills.ki-repo] repo_code`, the
  * longest code the id begins with naming its repository, and the record is the `<id>-<slug>.md` file on that
- * repository's roadmap, `docs/roadmap/` or a Knowledge Base's `Streams/Roadmap/`. Where the registry cannot be read
+ * repository's roadmap, `docs/roadmap/items/` in either shape. Where the registry cannot be read
  * or no registered repository carries the code, the record cannot be read here and nothing is said of it.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
@@ -10,7 +10,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 
-const ROADMAPS = [join('docs', 'roadmap'), join('Streams', 'Roadmap')] as const
+/** Every repository's records, flat in `docs/roadmap/items/`. */
+const RECORDS = join('docs', 'roadmap', 'items')
 const IN_HAND = new Set(['in-progress', 'awaiting-review'])
 
 const table = (value: unknown): Record<string, unknown> | undefined =>
@@ -45,30 +46,35 @@ const checkoutsByCode = (environment: NodeJS.ProcessEnv): readonly (readonly [st
     .sort(([left], [right]) => right.length - left.length)
 }
 
-type Found = { readonly status: unknown; readonly assignee: unknown } | 'missing'
+/** The fields this check reads, each with the old form a record not yet migrated still carries. */
+const OLD_FORMS = ['status', 'assignee'] as const
+
+type Found = { readonly status: unknown; readonly assignee: unknown; readonly old: readonly string[] } | 'missing'
 
 const readRecord = (checkout: string, id: string): Found => {
-  for (const roadmap of ROADMAPS) {
-    const folder = join(checkout, roadmap)
-    if (!existsSync(folder) || !lstatSync(folder).isDirectory()) continue
-    const name = readdirSync(folder).find((file) => file.startsWith(`${id}-`) && file.endsWith('.md'))
-    if (!name) continue
-    const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(join(folder, name), 'utf8'))
-    try {
-      const fields = table(Bun.YAML.parse(match?.[1] ?? '')) ?? {}
-      return { status: fields.status, assignee: fields.assignee }
-    } catch {
-      return { status: undefined, assignee: undefined }
+  const folder = join(checkout, RECORDS)
+  if (!existsSync(folder) || !lstatSync(folder).isDirectory()) return 'missing'
+  const name = readdirSync(folder).find((file) => file.startsWith(`${id}-`) && file.endsWith('.md'))
+  if (!name) return 'missing'
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(join(folder, name), 'utf8'))
+  try {
+    const fields = table(Bun.YAML.parse(match?.[1] ?? '')) ?? {}
+    return {
+      status: fields['ki-status'],
+      assignee: fields['ki-assignee'],
+      old: OLD_FORMS.filter((field) => field in fields)
     }
+  } catch {
+    return { status: undefined, assignee: undefined, old: [] }
   }
-  return 'missing'
 }
 
 export type PulledPackage = { readonly id: string; readonly path: string; readonly records: readonly string[] }
 
 /**
- * Each record a package names stands on its roadmap, is in hand, `in-progress` or `awaiting-review`, and names the
- * package back as its `assignee`, `work/<id>`. Every gap warns.
+ * Each record a package names stands on its roadmap, is in hand, `ki-status` `in-progress` or `awaiting-review`, and
+ * names the package back as its `ki-assignee`, `work/<id>`. Every gap warns, as does a record still on the old
+ * `status` or `assignee` form, which is not read.
  */
 export const pulledRecordOutcomes = (
   packages: readonly PulledPackage[],
@@ -90,12 +96,20 @@ export const pulledRecordOutcomes = (
       const found = readRecord(owner[1], id)
       if (found === 'missing')
         return [warn(item, `ki-records names ${id}, which is not on the roadmap of ${owner[0]}: drop it, or write it`)]
+      // A record on old forms is not read: one warning names its old fields, which the one-time migration renames.
+      if (found.old.length)
+        return [
+          warn(
+            item,
+            `ki-records names ${id}, whose front matter is on old forms (${found.old.join(', ')}): the one-time migration renames them`
+          )
+        ]
       const status = typeof found.status === 'string' ? found.status : 'without a status'
       if (!IN_HAND.has(status))
         return [
           warn(
             item,
-            `ki-records names ${id}, which is ${status}, not in progress: mark it in progress with assignee work/${item.id}, or drop it`
+            `ki-records names ${id}, which is ${status}, not in progress: mark it in progress with ki-assignee work/${item.id}, or drop it`
           )
         ]
       return found.assignee === `work/${item.id}`

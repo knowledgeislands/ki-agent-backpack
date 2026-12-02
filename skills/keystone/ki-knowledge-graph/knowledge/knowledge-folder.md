@@ -37,7 +37,7 @@ Only `Pillars/` changes: it is replaced, over time, by `knowledge/`. `Admin/` (g
 
 ## Folder notes
 
-The Obsidian-style folder note, named after its folder, gives way to `_index.md`: the first file in every `knowledge/` folder and its [map of content][moc]. It stands for the folder's place in the graph, saying what the folder is about and linking its nodes and sub-folders. The leading underscore sorts it first and marks it as the folder's own node rather than one of its children. Work packages' focus folders start with `index.md` today, and the two names are to be settled together.
+The Obsidian-style folder note, named after its folder, gives way to `_index.md`, the page every folder opens on, in `knowledge/` as in the rest of the repository and in a work package's folders. In `knowledge/` it is the first file in every folder and its [map of content][moc]. It stands for the folder's place in the graph, saying what the folder is about and linking its nodes and sub-folders. The leading underscore sorts it first and marks it as the folder's own node rather than one of its children.
 
 ## Links between the new and the old
 
@@ -57,7 +57,6 @@ Knowledge Islands Principal goes first, bootstrapped from the assistant's staged
 - Whether the internal-versus-reference split is still needed inside `knowledge/`, or the primary home path is enough.
 - The minimum node: its front matter fields, its predicates and how small a fragment is.
 - Whether `Admin/` and `Streams/` link into `knowledge/` by plain links or have nodes of their own.
-- `_index.md` or `index.md` as the folder note.
 - When the older areas are renamed, and how fast the standard rolls out.
 
 This is a proposal, not adopted practice.

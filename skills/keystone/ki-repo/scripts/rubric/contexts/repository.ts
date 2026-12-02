@@ -1,4 +1,5 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
@@ -21,6 +22,7 @@ import {
   parseSupportedRuntimes,
   type RepoAuditCollection,
   type RepoEvidenceFinding,
+  type RepositoryConfiguration,
   requiredRuntimeSkills,
   runtimeSkillIgnoreRules
 } from './audit.ts'
@@ -160,6 +162,7 @@ export type TerritoryRubricContext = {
 export type KindRubricContext = {
   kind1: readonly RepoEvidenceFinding[]
   kind2: readonly RepoEvidenceFinding[]
+  kind3: readonly RepoEvidenceFinding[]
 }
 
 const PREVIOUS_WORKING_AREA_READMES = new Map([
@@ -220,7 +223,12 @@ export type DocumentationRubricContext = {
 
 export type WorkingAreasRubricContext = {
   workingAreas1: readonly AuditOutcome[]
+  workingAreas2: readonly AuditOutcome[]
   ensureWorkingAreaScaffold?: () => void
+}
+
+export type FolderRubricContext = {
+  folder1: readonly AuditOutcome[]
 }
 
 export type RepoRubricContext = {
@@ -249,6 +257,7 @@ export type RepoRubricContext = {
   synchronisation: Record<string, never>
   workingAreas: WorkingAreasRubricContext
   documentation: DocumentationRubricContext
+  folders: FolderRubricContext
   hooks: HooksRubricContext
 }
 
@@ -294,7 +303,7 @@ const pathState = (path: string): ReturnType<typeof lstatSync> | undefined => {
   }
 }
 
-/** `docs/` itself opens on `_index.md` like every folder below it; a `README.md` page, or no page at all, warns until its keeper fixes it. */
+/** `docs/` opens on `_index.md` in either shape, like every folder below it; a `README.md` page is in an old position. */
 export const docsPageOutcomes = (target: string): readonly AuditOutcome[] => {
   const docs = join(target, 'docs')
   if (!isSafeDirectory(docs))
@@ -307,7 +316,7 @@ export const docsPageOutcomes = (target: string): readonly AuditOutcome[] => {
         status: 'VIOLATION',
         message: page
           ? 'A README.md sits beside docs/_index.md; a docs folder has _index.md alone.'
-          : 'The docs/ page is still README.md; rename it to _index.md, the folder page, when its keeper next works there.',
+          : 'docs/README.md is in an old position: docs/ opens on _index.md, and the one-time migration renames it.',
         subject: 'docs/README.md'
       }
     ]
@@ -355,6 +364,138 @@ const workingAreaOutcomes = (target: string): readonly AuditOutcome[] => {
   return outcomes.length > 0
     ? outcomes
     : [{ status: 'PASS', message: 'working-area scaffold is present and conformed' }]
+}
+
+/** No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns. */
+export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
+  const outcomes: AuditOutcome[] = []
+  for (const directory of WORKING_AREA_DIRECTORIES) {
+    const path = join(target, directory)
+    if (!isSafeDirectory(path)) continue
+    for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)))
+      if (entry.isDirectory() && (entry.name === '_TRADES' || entry.name === 'trades'))
+        outcomes.push({
+          status: 'VIOLATION',
+          message: `${directory}/${entry.name}/ is a trades area, and no repository keeps one; the one-time migration parks its material in the estate Harbour, ki-cairn-harbour`,
+          subject: `${directory}/${entry.name}`
+        })
+  }
+  return outcomes.length > 0 ? outcomes : [{ status: 'PASS', message: 'no trades area in +/ or -/' }]
+}
+
+/** A Knowledge Base's zones keep their case, with everything beneath them. */
+const KNOWLEDGE_BASE_ZONES = new Set(['Pillars', 'Resources', 'Calendar', 'Admin'])
+/** A Knowledge Base's top-level graph folders, whose contents no check reads. */
+const KNOWLEDGE_BASE_GRAPHS = new Set(['knowledge', 'graph'])
+/** A folder the system manages directly in `+/` or `-/`, in underscore capitals, as `+/_HARBOUR/`. */
+const MANAGED_WORKING_FOLDER = /^_[A-Z0-9]+(?:_[A-Z0-9]+)*$/u
+/** Folders whose names an outside tool fixes: Homebrew reads a tap's root `Formula/` and `Casks/`. */
+const OUTSIDE_TOOL_FOLDERS = new Set(['Formula', 'Casks'])
+/** Code source trees, whose folder case is a code convention: `apps/`, `packages/` and `src/` at the root. */
+const CODE_TREE_ROOTS = ['apps', 'packages', 'src']
+/** FOLDER-1 names at most this many folders, then counts the rest, so a large tree stays readable. */
+const FOLDER_FINDING_LIMIT = 20
+
+/** Every folder that holds a tracked file, from `git ls-files`; undefined without a Git checkout. */
+export const trackedFolders = (target: string): readonly string[] | undefined => {
+  let output: string
+  try {
+    output = execFileSync('git', ['-C', target, 'ls-files', '-z'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024
+    })
+  } catch {
+    return undefined
+  }
+  const folders = new Set<string>()
+  for (const file of output.split('\0').filter(Boolean)) {
+    const segments = file.split('/').slice(0, -1)
+    for (let depth = 1; depth <= segments.length; depth++) folders.add(segments.slice(0, depth).join('/'))
+  }
+  return [...folders].sort()
+}
+
+/**
+ * The roots of the workspaces a root `package.json` declares, as `tools/*` gives `tools`: each is a code
+ * source tree. A glob segment ends the root, and a declaration that cannot be read declares none.
+ */
+export const declaredWorkspaceRoots = (target: string): readonly string[] => {
+  let manifest: unknown
+  try {
+    manifest = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'))
+  } catch {
+    return []
+  }
+  const declared =
+    manifest && typeof manifest === 'object' && 'workspaces' in manifest ? manifest.workspaces : undefined
+  const patterns = Array.isArray(declared)
+    ? declared
+    : declared && typeof declared === 'object' && 'packages' in declared && Array.isArray(declared.packages)
+      ? declared.packages
+      : []
+  return patterns
+    .filter((pattern): pattern is string => typeof pattern === 'string')
+    .map((pattern) => {
+      const segments = pattern.replace(/^\.\//u, '').split('/')
+      const literal = segments.findIndex((segment) => /[*?[{!]/u.test(segment))
+      return (literal === -1 ? segments : segments.slice(0, literal)).join('/').replace(/\/+$/u, '')
+    })
+    .filter((root) => root.length > 0 && root !== '.')
+}
+
+const insideTree = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`)
+
+const exemptFolder = (
+  path: string,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[]
+): boolean => {
+  const segments = path.split('/')
+  const [top = ''] = segments
+  if (segments.some((segment) => segment.startsWith('.'))) return true
+  if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
+  if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
+  if (configuration?.repositoryType === 'kb' && (KNOWLEDGE_BASE_ZONES.has(top) || KNOWLEDGE_BASE_GRAPHS.has(top)))
+    return true
+  if (segments.length === 2 && (top === '+' || top === '-') && MANAGED_WORKING_FOLDER.test(segments[1] ?? ''))
+    return true
+  return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
+}
+
+/**
+ * Folder names are lowercase, bar a base's zones and graph folders and the managed working-area folders.
+ * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone.
+ */
+export const folderNameOutcomes = (
+  folders: readonly string[] | undefined,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[] = []
+): readonly AuditOutcome[] => {
+  if (!folders)
+    return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked folders from.', subject: '.' }]
+  const uppercase = folders.filter(
+    (path) => /\p{Lu}/u.test(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces)
+  )
+  if (uppercase.length === 0) return [{ status: 'PASS', message: 'tracked folder names are lowercase' }]
+  const named = uppercase.slice(0, FOLDER_FINDING_LIMIT).map(
+    (path): AuditOutcome => ({
+      status: 'VIOLATION',
+      message: `${path}/ has an uppercase letter; folder names are lowercase, and the one-time migration renames it`,
+      subject: path
+    })
+  )
+  const rest = uppercase.length - named.length
+  return rest > 0
+    ? [
+        ...named,
+        {
+          status: 'VIOLATION',
+          message: `${rest} more tracked folder(s) have an uppercase letter; folder names are lowercase`,
+          subject: '.'
+        }
+      ]
+    : named
 }
 
 const canConformWorkingAreaScaffold = (target: string): boolean =>
@@ -521,7 +662,6 @@ export const createRepoSession = async (
   const territory = territoryEvidence(configSource, userHome)
   const capitalDeclaration =
     configSource && territory.inferredCapital ? declareCapital(configSource, territory.inferredCapital) : undefined
-  const coverage = evidence('COV-1')
   let repoConfigurationRequested = false
   let authoringConfigurationRequested = false
   let configurationHeaderRequested = false
@@ -585,12 +725,7 @@ export const createRepoSession = async (
     secrets: { evidence: evidence('SEC-1') },
     actions: { evidence: evidence('ACT-1') },
     checks: { evidence: evidence('CHECKS-1'), keys: evidence('CHECKS-2') },
-    coverage: {
-      evidence:
-        territory.coverage.length > 0
-          ? [...coverage.filter((finding) => finding.level !== 'PASS'), ...territory.coverage]
-          : coverage
-    },
+    coverage: { evidence: evidence('COV-1') },
     territory: {
       terr1: territory.terr1,
       terr2: territory.terr2,
@@ -610,7 +745,7 @@ export const createRepoSession = async (
       structure4: evidence('STRUCT-4')
     },
     access: { evidence: evidence('ACCESS-1') },
-    kind: { kind1: evidence('KIND-1'), kind2: evidence('KIND-2') },
+    kind: { kind1: evidence('KIND-1'), kind2: evidence('KIND-2'), kind3: evidence('KIND-3') },
     maturity: { evidence: evidence('MATURITY-1') },
     runtimes: {
       runtimes1: evidence('RUNTIMES-1'),
@@ -631,6 +766,7 @@ export const createRepoSession = async (
     synchronisation: {},
     workingAreas: {
       workingAreas1: workingAreaOutcomes(target),
+      workingAreas2: tradesAreaOutcomes(target),
       ...(mutable && canConformWorkingAreaScaffold(target)
         ? {
             ensureWorkingAreaScaffold: () => {
@@ -640,6 +776,13 @@ export const createRepoSession = async (
         : {})
     },
     documentation: { docsPage: docsPageOutcomes(target) },
+    folders: {
+      folder1: folderNameOutcomes(
+        trackedFolders(target),
+        configSource ? parsedRepositoryConfiguration : undefined,
+        declaredWorkspaceRoots(target)
+      )
+    },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)
   }
 
@@ -672,6 +815,7 @@ export const createRepoSession = async (
           'SYNC',
           'WORK',
           'DOC',
+          'FOLDER',
           'HOOK'
         ],
         context: () => context

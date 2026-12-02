@@ -6,16 +6,22 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { FOLDER_PAGE } from './fields.ts'
 
 const DEFAULT_ACTIVITIES_DIRECTORY = 'Admin/Operations/Activities'
-const ACTIVITIES_INDEX = 'Activities.md'
+const ACTIVITIES_INDEX = FOLDER_PAGE
+/** The collection's same-name index note, the old form of its `_index.md`. */
+const OLD_ACTIVITIES_INDEX = 'Activities.md'
 
 export type ActivityNote = {
   readonly relative: string
   readonly indexLink: string
   readonly title: string
   readonly frontmatter: Readonly<Record<string, string>> | null
+  /** Every top-level frontmatter field, whatever its value, so an old form can be recognised. */
+  readonly keys: readonly string[]
   readonly malformedFrontmatter: boolean
+  /** The note carries a `ki-housekeeping` profile. */
   readonly recurring: boolean
   /** The `theme` named inside a `housekeeping` profile, which spawned runs inherit. */
   readonly recurringTheme: string | undefined
@@ -39,6 +45,8 @@ export type ActivitiesContext = {
     readonly exists: boolean
     readonly content: string
     readonly unsafeEntry: boolean
+    /** The collection's old same-name index note, when it stands in place of `_index.md`. */
+    readonly oldPage?: string
   }
   readonly configuration: {
     readonly keys: readonly string[]
@@ -94,19 +102,20 @@ const parseFrontmatter = (
   text: string
 ): {
   value: Readonly<Record<string, string>> | null
+  keys: readonly string[]
   malformed: boolean
   recurring: boolean
   recurringTheme?: string
   recurringInitiative?: string
 } => {
-  if (text.split(/\r?\n/, 1)[0]?.trim() !== '---') return { value: null, malformed: false, recurring: false }
+  if (text.split(/\r?\n/, 1)[0]?.trim() !== '---') return { value: null, keys: [], malformed: false, recurring: false }
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
-  if (!match) return { value: null, malformed: true, recurring: false }
+  if (!match) return { value: null, keys: [], malformed: true, recurring: false }
   try {
     const parsed = Bun.YAML.parse(match[1] ?? '')
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-      return { value: null, malformed: true, recurring: false }
-    const profile = (parsed as Record<string, unknown>).housekeeping
+      return { value: null, keys: [], malformed: true, recurring: false }
+    const profile = (parsed as Record<string, unknown>)['ki-housekeeping']
     const profileField = (key: string): string | undefined => {
       const value =
         profile && typeof profile === 'object' && !Array.isArray(profile)
@@ -121,13 +130,14 @@ const parseFrontmatter = (
     )
     return {
       value: fields,
+      keys: Object.keys(parsed),
       malformed: false,
-      recurring: Object.hasOwn(parsed, 'housekeeping'),
+      recurring: Object.hasOwn(parsed, 'ki-housekeeping'),
       recurringTheme: profileField('theme'),
       recurringInitiative: profileField('initiative')
     }
   } catch {
-    return { value: null, malformed: true, recurring: false }
+    return { value: null, keys: [], malformed: true, recurring: false }
   }
 }
 
@@ -198,9 +208,12 @@ export const createActivitiesSession = ({
   const indexExists = activitiesAvailable && isFile(indexPath)
   const unsafeIndexEntry = indexEntryExists && !indexExists
   const indexContent = indexExists ? readFileSync(indexPath, 'utf8') : ''
+  const oldIndexPath = join(activitiesPath, OLD_ACTIVITIES_INDEX)
+  const oldPage =
+    activitiesAvailable && !indexEntryExists && isFile(oldIndexPath) ? relative(root, oldIndexPath) : undefined
   const notes = activitiesAvailable
     ? walkMarkdown(activitiesPath)
-        .filter((path) => path !== indexPath)
+        .filter((path) => path !== indexPath && path !== oldIndexPath)
         .map((path): ActivityNote => {
           const text = readFileSync(path, 'utf8')
           const link = relative(activitiesPath, path)
@@ -210,6 +223,7 @@ export const createActivitiesSession = ({
             indexLink: link,
             title: titleFromNote(text, link),
             frontmatter: frontmatter.value,
+            keys: frontmatter.keys,
             malformedFrontmatter: frontmatter.malformed,
             recurring: frontmatter.recurring,
             recurringTheme: frontmatter.recurringTheme,
@@ -237,7 +251,8 @@ export const createActivitiesSession = ({
         relative: indexRelative,
         exists: indexExists,
         content: indexContent,
-        unsafeEntry: unsafeIndexEntry
+        unsafeEntry: unsafeIndexEntry,
+        ...(oldPage ? { oldPage } : {})
       },
       configuration: { keys: Object.keys(configuration), housekeepingDeclared: housekeepingDeclared(root) },
       notes,
@@ -253,7 +268,8 @@ export const createActivitiesSession = ({
       ...(mode === 'conform'
         ? {
             ensureIndex: () => {
-              if (!activitiesAvailable || unsafeIndexEntry || notes.length === 0) return
+              // No folder page is created beside its old same-name note: the one-time migration renames that.
+              if (!activitiesAvailable || unsafeIndexEntry || oldPage || notes.length === 0) return
               const content = indexDraft || '# Activities'
               const targets = indexLinkTargets(content)
               const missing = notes.filter((note) => !targets.has(note.indexLink))

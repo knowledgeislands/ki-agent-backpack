@@ -40,8 +40,8 @@ const fixture = (): { root: string; directory: string; source: string } => {
   writeFileSync(
     source,
     `---
-status: active
-author: Operations
+ki-status: active
+ki-author: Operations
 ---
 # Status Board
 `
@@ -61,12 +61,12 @@ describe('ki-repo-kb-live-artifacts session', () => {
 
     const proposal = session.proposal()
     expect(proposal.writes.map((write) => write.path)).toEqual([
-      'Admin/Operations/Live Artifacts/Live Artifacts.md',
+      'Admin/Operations/Live Artifacts/_index.md',
       'Admin/Operations/Live Artifacts/Status Board.md'
     ])
     expect(proposal.writes[0]?.create).toBe(true)
     expect(proposal.writes[0]?.content).toContain('[Status Board](Status Board.md)')
-    expect(proposal.writes[1]?.content).toContain('renders: html')
+    expect(proposal.writes[1]?.content).toContain('ki-renders: html')
     expect(readFileSync(source, 'utf8')).toBe(original)
     expect(proposal.writes.some((write) => write.path.endsWith('.html'))).toBe(false)
     expect(session.proposal()).toEqual(proposal)
@@ -84,7 +84,7 @@ describe('ki-repo-kb-live-artifacts session', () => {
 
   test('reports and safely appends mechanically missing index entries', () => {
     const { root, directory } = fixture()
-    writeFileSync(join(directory, 'Live Artifacts.md'), '# Live Artifacts\n')
+    writeFileSync(join(directory, '_index.md'), '# Live Artifacts\n')
     const session = createLiveArtifactsSession(options(root, 'conform'))
     const context = rootContext(session)
 
@@ -92,7 +92,7 @@ describe('ki-repo-kb-live-artifacts session', () => {
     context.structure.ensureIndex?.()
     expect(session.proposal().writes).toEqual([
       {
-        path: 'Admin/Operations/Live Artifacts/Live Artifacts.md',
+        path: 'Admin/Operations/Live Artifacts/_index.md',
         content: '# Live Artifacts\n- [Status Board](Status Board.md) — _(description — see manual TODO)_\n'
       }
     ])
@@ -101,7 +101,7 @@ describe('ki-repo-kb-live-artifacts session', () => {
   test('refuses to replace a symlinked index', () => {
     const { root, directory } = fixture()
     writeFileSync(join(root, 'outside.md'), '# Outside\n')
-    symlinkSync(join(root, 'outside.md'), join(directory, 'Live Artifacts.md'))
+    symlinkSync(join(root, 'outside.md'), join(directory, '_index.md'))
     const session = createLiveArtifactsSession(options(root, 'conform'))
     const context = rootContext(session)
 
@@ -111,7 +111,7 @@ describe('ki-repo-kb-live-artifacts session', () => {
 
   test('does not duplicate an existing empty renders key', () => {
     const { root, source } = fixture()
-    writeFileSync(source, '---\nstatus: active\nrenders:\nauthor: Operations\n---\n')
+    writeFileSync(source, '---\nki-status: active\nki-renders:\nki-author: Operations\n---\n')
     const session = createLiveArtifactsSession(options(root, 'conform'))
     const context = rootContext(session)
 
@@ -126,13 +126,48 @@ describe('ki-repo-kb-live-artifacts session', () => {
     mkdirSync(join(root, 'Operational', 'Boards'), { recursive: true })
     writeFileSync(
       join(root, 'Operational', 'Boards', 'Queue.md'),
-      '---\nstatus: active\nrenders: html\nauthor: Ops\n---\n'
+      '---\nki-status: active\nki-renders: html\nki-author: Ops\n---\n'
     )
     const session = createLiveArtifactsSession(options(root, 'conform'))
     const context = rootContext(session)
     context.structure.ensureIndex?.()
 
-    expect(session.proposal().writes[0]?.path).toBe('Operational/Boards/Live Artifacts.md')
+    expect(session.proposal().writes[0]?.path).toBe('Operational/Boards/_index.md')
+  })
+
+  test('an old same-name index and old-form fields warn once, unread, and gain nothing beside them', () => {
+    const { root, directory, source } = fixture()
+    writeFileSync(join(directory, 'Live Artifacts.md'), '# Live Artifacts\n\n- Status Board\n')
+    writeFileSync(source, '---\nstatus: active\nrenders: html\nki-author: Operations\n---\n# Status Board\n')
+    const session = createLiveArtifactsSession(options(root, 'conform'))
+    const context = rootContext(session)
+    const subject = 'Admin/Operations/Live Artifacts/Status Board.md'
+
+    expect(context.structure.index).toEqual([
+      {
+        status: 'VIOLATION',
+        message:
+          'Admin/Operations/Live Artifacts/Live Artifacts.md is the old form of the folder page Admin/Operations/Live Artifacts/_index.md; the one-time migration renames it',
+        subject: 'Admin/Operations/Live Artifacts/Live Artifacts.md'
+      }
+    ])
+    expect(context.frontmatter.status).toEqual([
+      {
+        status: 'VIOLATION',
+        message: '`status` is the old form of `ki-status`; the one-time migration renames it',
+        subject
+      }
+    ])
+    expect(context.frontmatter.renders).toEqual([
+      {
+        status: 'VIOLATION',
+        message: '`renders` is the old form of `ki-renders`; the one-time migration renames it',
+        subject
+      }
+    ])
+    expect(context.structure.ensureIndex).toBeUndefined()
+    expect(context.frontmatter.ensureRenders).toBeUndefined()
+    expect(session.proposal()).toEqual({ writes: [] })
   })
 
   test('fails closed for malformed configuration and proposes no derived writes', () => {

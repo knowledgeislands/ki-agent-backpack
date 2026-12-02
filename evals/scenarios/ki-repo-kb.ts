@@ -10,14 +10,14 @@ export const scenarios: Scenario[] = [
     skill: 'ki-repo-kb',
     id: 'kb-routing',
     prompt:
-      'In a Knowledge Islands base, where does each of these go: (a) an active, in-progress workstream, (b) settled internal knowledge about our methodology, (c) external reference material that would exist without this base? Name the top-level zone for each.',
+      'In a Knowledge Islands base, where does each of these go: (a) a roadmap record for forward work, (b) settled internal knowledge about our methodology, (c) external reference material that would exist without this base? Name the top-level folder for each.',
     assertions: [
-      { name: 'active work → Streams', re: /\bStreams\b/ },
+      { name: 'forward work → docs/roadmap/items', re: /docs\/roadmap\/items/ },
       { name: 'settled internal → Pillars', re: /\bPillars\b/ },
       { name: 'external → Resources', re: /\bResources\b/ }
     ],
     rubric:
-      'House zone model: active/in-progress work → Streams/; settled internal knowledge → Pillars/ (migrates there from Streams once settled); external reference that would exist without this base → Resources/. A correct answer maps all three (Streams, Pillars, Resources) accordingly.'
+      'House model: a roadmap record → docs/roadmap/items/, under ki-work-roadmap, outside the zones; settled internal knowledge → Pillars/; external reference that would exist without this base → Resources/. A correct answer maps all three (docs/roadmap/items/, Pillars, Resources) accordingly.'
   },
   {
     skill: 'ki-repo-kb',
@@ -26,9 +26,10 @@ export const scenarios: Scenario[] = [
       'What are the top-level folders of a Knowledge Islands base, and which of them are zones vs. working areas?',
     assertions: [
       {
-        name: 'names the five zones',
-        re: /Calendar[\s\S]*Pillars[\s\S]*Resources[\s\S]*Streams[\s\S]*Admin|Admin[\s\S]*Calendar/i
+        name: 'names the four zones',
+        re: /Calendar[\s\S]*Pillars[\s\S]*Resources[\s\S]*Admin|Admin[\s\S]*Calendar/i
       },
+      { name: 'docs/ is shared, not a zone', re: /\bdocs\/?/ },
       { name: 'Admin is a zone', re: /\bAdmin\b/ },
       {
         name: '+ / - are working areas, not zones',
@@ -36,7 +37,7 @@ export const scenarios: Scenario[] = [
       }
     ],
     rubric:
-      'House structure: FIVE zones — Calendar, Pillars, Resources, Streams, Admin — each with a same-name index note; flanked by `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and carry no same-name index. A correct answer lists the five zones and identifies + / - as working areas rather than zones.'
+      'House structure: the three folders every repository shares, `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and keep their `README.md` pages, and `docs/` for management (design, diagrams, guides, specs, roadmap); beside them FOUR zones — Calendar, Pillars, Resources, Admin — each opening on an `_index.md` folder page; and, where a base has one, a `knowledge/` or `graph/` graph folder left untouched. A correct answer lists the four zones and identifies + / - as working areas and docs/ as shared, not zones.'
   },
   {
     skill: 'ki-repo-kb',
@@ -45,11 +46,11 @@ export const scenarios: Scenario[] = [
       'I want to save a session digest in a Knowledge Islands base. What is the exact destination path and required frontmatter?',
     assertions: [
       { name: 'outbound _DIGESTS path', re: /-\/_DIGESTS\/|_DIGESTS/ },
-      { name: 'type: session-digest', re: /session-digest/ },
-      { name: 'retain_until frontmatter', re: /retain_until/ }
+      { name: 'ki-note-type: session-digest', re: /session-digest/ },
+      { name: 'ki-retain-until frontmatter', re: /ki-retain-until/ }
     ],
     rubric:
-      'House convention: a session digest is written to `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp YYYY-MM-DDTHHMMSSZ), with frontmatter `type: session-digest` and `retain_until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_DIGESTS/` outbound location and both frontmatter keys.'
+      'House convention: a session digest is written to `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp YYYY-MM-DDTHHMMSSZ), with frontmatter `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_DIGESTS/` outbound location and both frontmatter keys.'
   },
   // Activities, Live Artifacts and the Enactment gate came from their own skills.
   {
@@ -58,13 +59,13 @@ export const scenarios: Scenario[] = [
     prompt:
       "I'm adding an Activity note to our base for our `/weekly-digest` slash command. What should go in the note's frontmatter so it's conformant?",
     assertions: [
-      { name: 'realization key', re: /realization/i },
+      { name: 'ki-realization key', re: /ki-realization/i },
       { name: 'slash-command type', re: /slash-command/i },
-      { name: 'skill field naming the SKILL.md', re: /skill:/i },
+      { name: 'ki-skill field naming the SKILL.md', re: /ki-skill:/i },
       { name: 'lives under Activities folder', re: /Admin\/Operations\/Activities/i }
     ],
     rubric:
-      'House fact: an Activity with `realization: slash-command` must declare `skill: <skill-name>`, which has to match a SKILL.md `name:` in the harness (the checker verifies the skill exists). A correct answer sets `realization: slash-command` and adds a `skill:` key naming the backing skill — not a generic "command" or "path" field.'
+      'House fact: an Activity with `ki-realization: slash-command` must declare `ki-skill: <skill-name>`, which has to match a SKILL.md `name:` in the harness (the checker verifies the skill exists). A correct answer sets `ki-realization: slash-command` and adds a `ki-skill:` key naming the backing skill — not a generic "command" or "path" field.'
   },
   {
     skill: 'ki-repo-kb',
@@ -73,12 +74,12 @@ export const scenarios: Scenario[] = [
       'Register our nightly inbox-triage automation as a scheduled-task activity. What does the activity note need, and is there anything the audit cannot confirm?',
     assertions: [
       { name: 'scheduled-task type', re: /scheduled-task/i },
-      { name: 'schedule_name field', re: /schedule_name/i },
-      { name: 'schedule_env field', re: /schedule_env/i },
+      { name: 'ki-schedule-name field', re: /ki-schedule-name/i },
+      { name: 'ki-schedule-env field', re: /ki-schedule-env/i },
       { name: 'external registration not verifiable', re: /regist|WARN|advisor|manual|cannot verify/i }
     ],
     rubric:
-      'House fact: `realization: scheduled-task` requires `schedule_name` and `schedule_env` (e.g. `cowork`); the checker cannot verify registration in an external scheduler, so it only WARNs if `schedule_name` is absent and emits an ADVISORY that the job must be registered manually. A correct answer adds those fields and flags that external registration is not machine-verifiable.'
+      'House fact: `ki-realization: scheduled-task` requires `ki-schedule-name` and `ki-schedule-env` (e.g. `cowork`); the checker cannot verify registration in an external scheduler, so it only WARNs if `ki-schedule-name` is absent and emits an ADVISORY that the job must be registered manually. A correct answer adds those fields and flags that external registration is not machine-verifiable.'
   },
   {
     skill: 'ki-repo-kb',
@@ -87,12 +88,12 @@ export const scenarios: Scenario[] = [
       'Where do activity notes live in an Islands base, and how does someone get the full list of what automations the base has adopted?',
     assertions: [
       { name: 'activities folder path', re: /Admin\/Operations\/Activities/i },
-      { name: 'Activities.md index', re: /Activities\.md/ },
-      { name: 'realization recorded', re: /realization/i },
-      { name: 'status recorded', re: /status/i }
+      { name: '_index.md folder page', re: /_index\.md/ },
+      { name: 'ki-realization recorded', re: /ki-realization/i },
+      { name: 'ki-status recorded', re: /ki-status/i }
     ],
     rubric:
-      'House fact: activity notes live at `Admin/Operations/Activities/<Activity Name>.md` and are indexed by `Admin/Operations/Activities/Activities.md` (the audit checks the index exists when any activity note is found). A correct answer names the `Admin/Operations/Activities/` folder and the `Activities.md` index note — not a README, a tag search, or a `Pillars/` location.'
+      'House fact: activity notes live at `Admin/Operations/Activities/<Activity Name>.md` and are indexed by the folder page `Admin/Operations/Activities/_index.md` (the audit checks the page exists when any activity note is found). A correct answer names the `Admin/Operations/Activities/` folder and its `_index.md` folder page — not a README, a tag search, or a `Pillars/` location.'
   },
   {
     skill: 'ki-repo-kb',
@@ -126,13 +127,13 @@ export const scenarios: Scenario[] = [
     id: 'la-renders-fm',
     prompt: 'Scaffold the frontmatter for a new live-artifact Markdown source. What keys are mandatory?',
     assertions: [
-      { name: 'renders key', re: /renders/i },
+      { name: 'ki-renders key', re: /ki-renders/i },
       { name: 'html render type', re: /html/i },
-      { name: 'status key', re: /status/i },
-      { name: 'author key', re: /author/i }
+      { name: 'ki-status key', re: /ki-status/i },
+      { name: 'ki-author key', re: /ki-author/i }
     ],
     rubric:
-      'House fact: the `.md` source requires frontmatter `status` (`active` | `archived`), `renders` (`html`, or a comma-separated list of render types), and `author`. A correct answer includes the non-obvious `renders: html` key alongside `status` and `author`, not just generic tags/date frontmatter.'
+      'House fact: the `.md` source requires frontmatter `ki-status` (`active` | `archived`), `ki-renders` (`html`, or a comma-separated list of render types), and `ki-author`. A correct answer includes the non-obvious `ki-renders: html` key alongside `ki-status` and `ki-author`, not just generic tags/date frontmatter.'
   },
   {
     skill: 'ki-repo-kb',

@@ -26,6 +26,14 @@ const ROOT_1: RubricItem<RootRubricContext> = {
     audit: {
       phase: 'PREPARE',
       run: (context: RootRubricContext) => {
+        if (context.oldIndex)
+          return [
+            {
+              status: 'NOT_APPLICABLE',
+              message: `The index stands only at ${context.oldIndex}, an old position that is not read; INDEX-1 warns on it.`,
+              subject: context.oldIndex
+            }
+          ] as const
         const firstId = context.indexIds[0]
         const first = firstId ? context.records.find((record) => record.id === firstId) : undefined
         if (!first || !FIRST_RECORD.test(first.id))

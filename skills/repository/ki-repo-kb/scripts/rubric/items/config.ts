@@ -51,7 +51,7 @@ const CONFIG_2 = mechanical(
 const CONFIG_3 = mechanical(
   'CONFIG-3',
   'canonical zone alias keys',
-  'Every [skills.ki-repo-kb.zones] key names a canonical zone or working area.',
+  'Every [skills.ki-repo-kb.zones] key names a canonical zone or working area; a Streams key names the retired Streams/ zone and warns as an old form.',
   (context) => context.canonicalAliasKeys
 )
 const CONFIG_4 = mechanical(

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-status: in force
 ---
 
@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard records how a Knowledge Base uses shared change-management capabilities after adopting the Streams operational container. It replaces the former self-contained Enactment process.
+This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. It replaces the former self-contained Enactment process.
 
 The sources behind it are in [the sources file](sources.md).
 
@@ -40,7 +40,7 @@ How a Knowledge Base routes change to the shared change-management skills.
 
 ### 2.2 Out of scope
 
-- The `Streams/` container's structure: the [Streams structure standard](standard-streams-structure.md).
+- The roadmap folder's layout: `ki-work-roadmap`'s [repository roadmaps standard](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md); a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/`: `ki-work`'s [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md).
 - The record formats and lifecycles the owning skills set.
 
 [Back to contents](#contents)
@@ -50,7 +50,6 @@ How a Knowledge Base routes change to the shared change-management skills.
 | Term | Definition |
 | --- | --- |
 | **Canonical change gate** | The rule that substantive changes to `Admin/`, `Pillars/`, or `Resources/` require explicitly approved forward work. **Standard:** this one, [4.2](#42-canonical-change-gate) |
-| **Streams operational container** | A Knowledge Base's `Streams/` folder, whose operational areas hold work-management records. **Standard:** [Streams structure](standard-streams-structure.md#41-operational-container) |
 
 [Back to contents](#contents)
 
@@ -62,9 +61,8 @@ Routing, the canonical change gate and the base's own migration.
 
 | Need | KB location | Owner |
 | --- | --- | --- |
-| Finite forward work | `Streams/Roadmap/` | `ki-work-roadmap` plus `ki-work next`, `ki-work plan`, `ki-work implement`, and `ki-work accept` |
+| Finite forward work | `docs/roadmap/items/` | `ki-work-roadmap` plus `ki-work next`, `ki-work plan`, `ki-work implement`, and `ki-work accept` |
 | Recurring obligation | Configured Activity collection † | the [Activity standard](standard-activities.md) and `ki-work-recurring` |
-| Cross-repository trade | Generic `+` / `-` working areas until a KB trade placement is adopted | `ki-trades` |
 
 † Default `Admin/Operations/Activities/`; the base may bind a different `activities_dir` under `[skills.ki-repo-kb]`.
 
@@ -76,7 +74,7 @@ The roadmap record carries the shared `draft` → `ready` → `in-progress` → 
 
 Substantive changes to `Admin/`, `Pillars/`, or `Resources/` require explicitly approved forward work. Time-bound `Calendar/` entries, inbound `+/` triage and trivial typo or formatting fixes are exempt; when in doubt, prefer a lightweight record. `ki-work` owns the lifecycle that approves and delivers the work: capture through `ki-work next`, shaping through `ki-work plan`, delivery through `ki-work implement`, and review and closure through `ki-work accept`.
 
-This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `Streams/Roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic Streams record. ENACT-1 checks the anchor once the base holds roadmap records; ENACT-2 reviews whether canonical changes follow it.
+This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `docs/roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic record. ENACT-1 checks the anchor once the base holds roadmap records; ENACT-2 reviews whether canonical changes follow it.
 
 A base whose Enactment Process note sits elsewhere than `Admin/Operations/Processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; CONFIG-6 checks that the binding stays inside the base.
 
@@ -84,6 +82,6 @@ A base whose Enactment Process note sits elsewhere than `Admin/Operations/Proces
 
 ### 4.3 Base-owned migration
 
-The receiving Knowledge Base chooses its repository code, roadmap issuing areas, serial high-water marks, retained identifier map, and any topical metadata. It classifies each retained legacy stream before moving it. The shared Harness neither derives a new identity from a former Focus path nor infers historic topical membership.
+The receiving Knowledge Base chooses its repository code, roadmap issuing areas, serial high-water marks, retained identifier map, and any topical metadata. It classifies each retained earlier record before moving it. The shared Harness neither derives a new identity from a former Focus path nor infers historic topical membership.
 
 [Back to contents](#contents)

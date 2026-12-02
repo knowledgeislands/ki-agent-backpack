@@ -32,6 +32,12 @@ describe('skillMentions', () => {
     ].join('\n')
     expect(skillMentions(body)).toEqual([{ name: 'ki-work-package', line: 2, reliance: true }])
   })
+
+  test('ignores the Repository shapes (11) note, ledger and registry fields', () => {
+    const body =
+      'A note carries `ki-note-type` and `ki-updated`; the ledger `ki-last-id` and `ki-areas`; a Project `ki-slug`.'
+    expect(skillMentions(body)).toEqual([])
+  })
 })
 
 describe('findDependencyCycle', () => {

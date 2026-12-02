@@ -1,7 +1,6 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
-import type { RepoEvidenceFinding } from './audit.ts'
 
 /**
  * Capital declaration, territory membership, and the registry-backed agreement check.
@@ -40,8 +39,6 @@ type Declaration = {
   territory?: { name?: unknown; members?: unknown; prefix?: unknown }
   /** The retired `[skills.ki-repo.territory]` table, when it is still present. */
   legacy?: unknown
-  /** `[skills.ki-trades]` when the repository declares the skill. */
-  trades?: Record<string, unknown>
 }
 
 /** Canonical Capital whose territory keeps the existing strict layout enforcement. */
@@ -50,7 +47,6 @@ export const ENFORCING_CAPITAL = 'https://github.com/knowledgeislands/ki-princip
 const declaration = (document: Record<string, unknown>): Declaration => {
   const skills = table(document.skills) ?? {}
   const repo = table(skills['ki-repo']) ?? {}
-  const trades = table(skills['ki-trades'])
   const declared =
     repo.territory_name !== undefined || repo.territory_members !== undefined || repo.territory_prefix !== undefined
   return {
@@ -59,8 +55,7 @@ const declaration = (document: Record<string, unknown>): Declaration => {
     ...(declared
       ? { territory: { name: repo.territory_name, members: repo.territory_members, prefix: repo.territory_prefix } }
       : {}),
-    ...(repo.territory !== undefined ? { legacy: repo.territory } : {}),
-    ...(trades ? { trades } : {})
+    ...(repo.territory !== undefined ? { legacy: repo.territory } : {})
   }
 }
 
@@ -129,8 +124,6 @@ export type TerritoryEvidence = {
   terr1: readonly AuditOutcome[]
   terr2: readonly AuditOutcome[]
   terr3: readonly AuditOutcome[]
-  /** The COV-1 `trades` signal, when the resolved Capital policy names this repository. */
-  coverage: readonly RepoEvidenceFinding[]
   /** The Capital URL TERR-1 conform may insert, when it is unambiguously inferable. */
   inferredCapital?: string
   /** True when the resolved enforcing Capital lists the repository in territory_members. */
@@ -150,8 +143,7 @@ const NO_CONFIGURATION: TerritoryEvidence = {
     }
   ],
   terr2: [{ status: 'NOT_APPLICABLE', message: 'no readable .ki.toml declares a territory' }],
-  terr3: [{ status: 'NOT_APPLICABLE', message: 'no readable .ki.toml declares a Capital' }],
-  coverage: []
+  terr3: [{ status: 'NOT_APPLICABLE', message: 'no readable .ki.toml declares a Capital' }]
 }
 
 const LEGACY_SUBJECT = '.ki.toml [skills.ki-repo.territory]'
@@ -309,16 +301,6 @@ const capitalAgreement = (local: Declaration & { repository: string }, registry:
     : [{ status: 'PASS', message: 'every locally registered territory member names this Capital' }, ...outcomes]
 }
 
-/** Whether any channel of the Capital's trade policy names `repository` as an endpoint. */
-const namedInChannels = (policy: Declaration, repository: string): boolean => {
-  const channels = table(table(policy.trades)?.territory)?.channels
-  if (!Array.isArray(channels)) return false
-  return channels.some((channel) => {
-    const value = table(channel)
-    return [value?.from, value?.to].some((side) => Array.isArray(side) && side.includes(repository))
-  })
-}
-
 const inferCapital = (local: Declaration, registry: Registry): string | undefined => {
   if (!canonical(local.repository)) return undefined
   if (local.territory !== undefined || local.legacy !== undefined) return local.repository
@@ -372,7 +354,6 @@ export const territoryEvidence = (configSource: string | undefined, userHome: st
       ],
       terr2: [{ status: 'NOT_APPLICABLE', message: 'capital is undeclared; TERR-1 reports it' }],
       terr3: [{ status: 'NOT_APPLICABLE', message: 'capital is undeclared; TERR-1 reports it' }],
-      coverage: [],
       ...(inferred ? { inferredCapital: inferred } : {})
     }
   }
@@ -386,25 +367,21 @@ export const territoryEvidence = (configSource: string | undefined, userHome: st
         }
       ],
       terr2: [{ status: 'NOT_APPLICABLE', message: 'capital is malformed; TERR-1 reports it' }],
-      terr3: [{ status: 'NOT_APPLICABLE', message: 'capital is malformed; TERR-1 reports it' }],
-      coverage: []
+      terr3: [{ status: 'NOT_APPLICABLE', message: 'capital is malformed; TERR-1 reports it' }]
     }
   const terr1: AuditOutcome[] = [{ status: 'PASS', message: `capital is declared as ${local.capital}` }]
   if (!canonical(local.repository))
     return {
       terr1,
       terr2: [{ status: 'NOT_APPLICABLE', message: 'repository identity is invalid; FILES-2 reports it' }],
-      terr3: [{ status: 'NOT_APPLICABLE', message: 'repository identity is invalid; FILES-2 reports it' }],
-      coverage: []
+      terr3: [{ status: 'NOT_APPLICABLE', message: 'repository identity is invalid; FILES-2 reports it' }]
     }
   const repository = local.repository
   if (local.capital === repository) {
-    // A Capital's channels live in its own [skills.ki-trades], so it can never lack the table they name.
     return {
       terr1,
       terr2: territoryShape(local),
       terr3: [...capitalAgreement({ ...local, repository }, registry), ...registryNote],
-      coverage: [],
       ...(inEnforcingTerritory(local, repository) ? { enforcingTerritory: true } : {})
     }
   }
@@ -428,18 +405,9 @@ export const territoryEvidence = (configSource: string | undefined, userHome: st
     terr1,
     terr2,
     terr3: [...member.outcomes, ...registryNote],
-    coverage:
-      member.policy && namedInChannels(member.policy, repository) && !local.trades ? [tradesSignal(repository)] : [],
     ...(member.policy && inEnforcingTerritory(member.policy, repository) ? { enforcingTerritory: true } : {})
   }
 }
-
-const tradesSignal = (repository: string): RepoEvidenceFinding => ({
-  level: 'FAIL',
-  code: 'COV-1',
-  message: `the territory trade policy names ${repository} in a channel, but .ki.toml declares no [skills.ki-trades]`,
-  subject: '.ki.toml'
-})
 
 const REPO_TABLE_HEADER = /^\s*\[\s*skills\s*\.\s*(?:ki-repo|"ki-repo"|'ki-repo')\s*\]\s*(?:#.*)?$/
 const TABLE_HEADER = /^\s*\[/

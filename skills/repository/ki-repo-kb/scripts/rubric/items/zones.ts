@@ -24,18 +24,29 @@ const mechanical = (
   }
 })
 
-const ZONE_1 = mechanical(
-  'ZONE-1',
-  'required zone layout',
-  'Calendar/, Pillars/, Resources/, Streams/, and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks.',
-  'FAIL',
-  (context) => context.requiredLayout
-)
+const ZONE_1: RubricItem<KbZoneContext> = {
+  code: 'ZONE-1',
+  title: 'required zone layout and top-level folders',
+  description:
+    'Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a knowledge/ or graph/ graph folder, whose contents no check reads; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Correct the required zone layout; move an unknown top-level folder into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ to the one-time migration.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.requiredLayout }
+  }
+}
 
 const ZONE_2: RubricItem<KbZoneContext> = {
   code: 'ZONE-2',
-  title: 'same-name zone indexes',
-  description: 'Each present zone has its same-name index note.',
+  title: 'folder pages',
+  description:
+    'Each present zone opens on its `_index.md` folder page; a same-name `<Folder>.md` folder note anywhere in the zones is the old form and warns. CONFORM creates a missing zone page, never beside its old same-name note.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -61,7 +72,7 @@ const ZONE_3: RubricItem<KbZoneContext> = {
 const ZONE_4 = mechanical(
   'ZONE-4',
   'working areas are not zones',
-  '+/ and -/ are reported as working areas only and are exempt from the zone-index rule.',
+  '+/ and -/ are reported as working areas only and keep their README pages rather than folder pages.',
   'WARN',
   (context) => context.workingAreas
 )
@@ -69,7 +80,7 @@ const ZONE_4 = mechanical(
 const ZONE_5 = mechanical(
   'ZONE-5',
   'produced outputs use the outbound working area',
-  'Notes with note_type session-digest reside under the resolved -/ working area; cross-repository handoffs belong to ki-trades.',
+  'Notes with ki-note-type session-digest reside under the resolved -/ working area.',
   'FAIL',
   (context) => context.outboundPlacement
 )

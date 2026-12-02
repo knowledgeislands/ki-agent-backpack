@@ -9,6 +9,7 @@ import { DEP } from './dependencies.ts'
 import { DESCFIT } from './description-fit.ts'
 import { DOC } from './documentation.ts'
 import { FILES } from './files.ts'
+import { FOLDER } from './folders.ts'
 import { GH } from './gh.ts'
 import { HOOK } from './hooks.ts'
 import { KIND } from './kind.ts'
@@ -58,6 +59,7 @@ export default {
     OVR,
     SYNC,
     WORK,
+    FOLDER,
     HOOK
   ]
 } satisfies SkillRubricDefinition<RepoRubricContext>

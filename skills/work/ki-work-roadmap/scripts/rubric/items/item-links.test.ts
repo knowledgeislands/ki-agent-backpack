@@ -13,18 +13,18 @@ afterEach(() => {
 const record = (id: string, slug: string, discussion: string): [string, string] => [
   `${id}-${slug}.md`,
   `---
-id: ${id}
+ki-id: ${id}
 title: Build the foundation
-size: m
-assignee: owner
-kind: deliver
-horizon: next
-status: draft
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-09-13T12:00:00Z
-updated_at: 2026-09-13T12:00:00Z
+ki-size: m
+ki-assignee: owner
+ki-kind: deliver
+ki-horizon: next
+ki-status: draft
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-09-13T12:00:00Z
+ki-updated-at: 2026-09-13T12:00:00Z
 ---
 
 ## Goal
@@ -40,9 +40,10 @@ ${discussion}
 const fixture = (...records: [string, string][]): string => {
   const repository = mkdtempSync(join(tmpdir(), 'ki-work-roadmap-links-'))
   directories.push(repository)
-  mkdirSync(join(repository, 'docs', 'roadmap'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\n')
-  for (const [name, text] of records) writeFileSync(join(repository, 'docs', 'roadmap', name), text)
+  for (const [name, text] of records) writeFileSync(join(repository, 'docs', 'roadmap', 'items', name), text)
   return repository
 }
 
@@ -63,7 +64,7 @@ describe('ITEM-7 warns on links to pruned records', () => {
     const [finding, ...rest] = item7(repository)
     expect(rest).toEqual([])
     expect(finding?.level).toBe('WARN')
-    expect(finding?.file).toBe('docs/roadmap/TEST-002-second-slice.md')
+    expect(finding?.file).toBe('docs/roadmap/items/TEST-002-second-slice.md')
     expect(finding?.msg).toContain('links pruned record TEST-001')
     expect(finding?.msg).toContain('`ki link TEST-001`')
   })

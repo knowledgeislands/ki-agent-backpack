@@ -1,11 +1,10 @@
 #!/usr/bin/env bun
-/** Mechanical auditor for flat non-KB repository work items. */
+/** Mechanical auditor for a repository's flat work items in `docs/roadmap/items/`, in a project repository and a Knowledge Base alike. */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import { ASSIGNEE_RE, lockedAssignee } from './assignee-lock.ts'
-import { inspectKbRoadmap, RETIRED_IDEAS_LIST } from './kb-roadmap.ts'
 import {
   isEnforcingTerritoryRepository,
   loadProjectRegistry,
@@ -14,6 +13,7 @@ import {
   parseRegistryReference,
   type RegistryLookup
 } from './project-registry.ts'
+import { RECORD_FIELDS as CURRENT_FIELDS, oldFormFields, oldFormMessage } from './record-fields.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
 import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
@@ -75,7 +75,7 @@ const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 const TASK_PROVIDER_RE = /^[a-z][a-z0-9-]*$/
 const TASK_RELATIONS = new Set(['evaluation', 'implementation', 'review', 'integration', 'coordination', 'related'])
 const TASK_FIELDS = ['authority', 'scope', 'id', 'key', 'url', 'relation'] as const
-const TASK_LINKS_PARSE_ERROR = Symbol('task_links parse error')
+const TASK_LINKS_PARSE_ERROR = Symbol('ki-task-links parse error')
 const MAX_TITLE_WORDS = 4
 const STATUS = new Set(['triage', 'draft', 'ready', 'in-progress', 'awaiting-review', 'done', 'cancelled'])
 const OPEN_STATUSES = new Set(['draft', 'ready', 'in-progress', 'awaiting-review'])
@@ -91,7 +91,7 @@ const HOLD_REASONS = new Set(['waiting-for', 'pre-empted'])
 const UNPARK = 'unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
 const HOLD_FIELDS = new Set(['reason', 'condition', 'review'])
 const HOLD_STALE_DAYS = 31
-const HOLD_PARSE_ERROR = Symbol('hold parse error')
+const HOLD_PARSE_ERROR = Symbol('ki-hold parse error')
 const RESOLUTIONS = new Set(['obsolete', 'rejected', 'duplicate', 'merged', 'superseded', 'returned'])
 const TARGETED_RESOLUTIONS = new Set(['duplicate', 'merged', 'superseded'])
 const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit'])
@@ -107,37 +107,18 @@ const IMMEDIATE = new Set<string>(['now', 'next'])
  */
 const UPCOMING_HORIZONS = new Set<string>(['soon', 'future'])
 const ADVISORY_LEVELS = new Set<Level>(['WARN', 'POLISH', 'ADVISORY', 'INFO'])
-const RECORD_FIELDS = new Set([
-  'id',
-  'area',
-  'title',
-  'kind',
-  'purpose',
-  'project',
-  'theme',
-  'initiative',
-  'component',
-  'priority',
-  'size',
-  'assignee',
-  'horizon',
-  'hold',
-  'target',
-  'status',
-  'resolution',
-  'resolution_target',
-  'blocks',
-  'blocked_by',
-  'task_links',
-  'baseline_ref',
-  'created_at',
-  'updated_at',
-  'transferred_from',
-  'housekeeping_template',
-  'scheduled_for',
+const RECORD_FIELDS: ReadonlySet<string> = new Set([
+  ...CURRENT_FIELDS,
+  // A record in a Knowledge Base is also a note, so it may carry ki-repo-kb's universal note fields.
+  'ki-note-type',
+  'ki-updated',
+  'ki-reviewed',
+  'ki-created',
+  'ki-author',
+  'tags',
   // Retired fields, recognised only so the checker can fail them.
-  'intake_disposition',
-  'intake_disposition_target'
+  'ki-intake-disposition',
+  'ki-intake-disposition-target'
 ])
 const STANDARD = 'references/standard-repository-roadmaps.md'
 const FORMAT = 'references/standard-work-item-format.md'
@@ -152,7 +133,6 @@ export const legacyAreaList = (repository: string): { level: 'FAIL' | 'WARN'; ms
     ? { level: 'FAIL', msg: LEGACY_AREA_LIST }
     : { level: 'WARN', msg: `outside the Knowledge Islands territory, ${LEGACY_AREA_LIST}` }
 
-export const ISSUE_LEDGER = '_ISSUES.md'
 const ledgerPresent = (path: string): boolean => {
   try {
     lstatSync(path)
@@ -161,22 +141,36 @@ const ledgerPresent = (path: string): boolean => {
     return false
   }
 }
-/** The ledger's new name (ki.summit 11, gap 2); `ki` reads it before `_ISSUES.md`, which stays valid until renamed. */
-export const ISSUE_LEDGER_INDEX = '_index.md'
-/** The roadmap folder's ledger name: `_index.md` where present, as `ki` reads it, else `_ISSUES.md`. */
-export const issueLedgerName = (roadmap: string): string =>
-  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) ? ISSUE_LEDGER_INDEX : ISSUE_LEDGER
-/** Whether the roadmap folder holds a ledger under either name. */
-export const hasIssueLedger = (roadmap: string): boolean =>
-  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) || ledgerPresent(join(roadmap, ISSUE_LEDGER))
+/** The roadmap folder, `docs/roadmap/`, in every repository. */
+export const ROADMAP_FOLDER = join('docs', 'roadmap')
+/** The folder the records sit in, flat, one file each: `docs/roadmap/items/`. */
+const RECORD_FOLDER_NAME = 'items'
+export const RECORD_FOLDER = join(ROADMAP_FOLDER, RECORD_FOLDER_NAME)
+/** A Capital's registry folders beside `items/`, checked by `ki-work`. */
+const REGISTRY_FOLDERS = new Set(['projects', 'themes'])
+/** The roadmap folder's page, `docs/roadmap/_index.md`, which is also the issue-allocation ledger. */
+export const ISSUE_LEDGER = '_index.md'
+/** Each folder's page, never a record. */
+export const FOLDER_PAGE = '_index.md'
+/** The ledger's old position, warned on and never read. */
+export const OLD_ISSUE_LEDGER = '_ISSUES.md'
+/** The roadmap folder page's old position, warned on and never read. */
+export const OLD_ROADMAP_INDEX = 'README.md'
+/** Whether the roadmap folder holds its ledger. */
+export const hasIssueLedger = (roadmap: string): boolean => ledgerPresent(join(roadmap, ISSUE_LEDGER))
 /** The retired ideas list: never read as a record, and warned on while it remains. */
 export const IDEAS_LIST = '_IDEAS.md'
-/** Roadmap index holding area definitions; not a record. */
-export const ROADMAP_INDEX = 'README.md'
-const NON_RECORDS = new Set([ISSUE_LEDGER, ISSUE_LEDGER_INDEX, IDEAS_LIST, ROADMAP_INDEX])
+/** ROAD-1's warning on a residual ideas list in `docs/roadmap/`. */
+export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to its owning Project note, its theme page or the Capital's Harbour area, then delete the file`
+/** The old position of a Knowledge Base's records, warned on and never read. */
+export const OLD_KB_ROADMAP = join('Streams', 'Roadmap')
+/** The one-time migration's phrase, named in every old-position warning. */
+const MIGRATION = 'the one-time migration moves it'
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 let findings: Finding[] = []
+/** The ids, from their filenames, of records on old forms, which stand on disc but are not read. */
+let unread = new Set<string>()
 const add = (level: Level, area: string, msg: string, ref = RUBRIC, file?: string): void => {
   findings.push({ level, area, msg, ref, file })
 }
@@ -198,10 +192,10 @@ const canonicalTimestamp = (value: string): boolean => {
 
 const parseTaskLinks = (lines: readonly string[], display: string): unknown => {
   try {
-    return (parseYaml(`task_links:\n${lines.join('\n')}`) as { task_links?: unknown } | null)?.task_links
+    return (parseYaml(`links:\n${lines.join('\n')}`) as { links?: unknown } | null)?.links
   } catch (error) {
     const detail = error instanceof Error ? error.message.split('\n')[0] : 'parse failed'
-    add('FAIL', 'ITEM-1', `task_links YAML is invalid: ${detail}`, FORMAT, display)
+    add('FAIL', 'ITEM-1', `ki-task-links YAML is invalid: ${detail}`, FORMAT, display)
     return TASK_LINKS_PARSE_ERROR
   }
 }
@@ -211,7 +205,7 @@ const parseHold = (lines: readonly string[], display: string): unknown => {
     return (parseYaml(`hold:\n${lines.join('\n')}`) as { hold?: unknown } | null)?.hold
   } catch (error) {
     const detail = error instanceof Error ? error.message.split('\n')[0] : 'parse failed'
-    add('FAIL', 'ITEM-2', `hold YAML is invalid: ${detail}`, FORMAT, display)
+    add('FAIL', 'ITEM-2', `ki-hold YAML is invalid: ${detail}`, FORMAT, display)
     return HOLD_PARSE_ERROR
   }
 }
@@ -219,33 +213,33 @@ const parseHold = (lines: readonly string[], display: string): unknown => {
 const validateTaskLinks = (links: unknown, display: string): void => {
   if (links === TASK_LINKS_PARSE_ERROR) return
   if (!links || typeof links !== 'object' || Array.isArray(links) || !Object.keys(links).length) {
-    add('FAIL', 'ITEM-1', 'task_links must be a non-empty provider map', FORMAT, display)
+    add('FAIL', 'ITEM-1', 'ki-task-links must be a non-empty provider map', FORMAT, display)
     return
   }
   for (const [provider, references] of Object.entries(links)) {
     if (!TASK_PROVIDER_RE.test(provider))
-      add('FAIL', 'ITEM-1', `task_links provider '${provider}' must be lowercase kebab-case`, FORMAT, display)
+      add('FAIL', 'ITEM-1', `ki-task-links provider '${provider}' must be lowercase kebab-case`, FORMAT, display)
     if (!Array.isArray(references) || !references.length) {
-      add('FAIL', 'ITEM-1', `task_links provider '${provider}' must have references`, FORMAT, display)
+      add('FAIL', 'ITEM-1', `ki-task-links provider '${provider}' must have references`, FORMAT, display)
       continue
     }
     const identities = new Set<string>()
     for (const reference of references) {
       if (!reference || typeof reference !== 'object' || Array.isArray(reference)) {
-        add('FAIL', 'ITEM-1', 'task_links reference must be a field map', FORMAT, display)
+        add('FAIL', 'ITEM-1', 'ki-task-links reference must be a field map', FORMAT, display)
         continue
       }
       const keys = Object.keys(reference)
       if (keys.length !== TASK_FIELDS.length || TASK_FIELDS.some((field) => !keys.includes(field)))
-        add('FAIL', 'ITEM-1', 'task_links reference must have exactly six required fields', FORMAT, display)
+        add('FAIL', 'ITEM-1', 'ki-task-links reference must have exactly six required fields', FORMAT, display)
       const record = reference as Record<string, unknown>
       if (TASK_FIELDS.some((field) => typeof record[field] !== 'string' || !(record[field] as string).trim()))
-        add('FAIL', 'ITEM-1', 'task_links reference fields must be non-empty strings', FORMAT, display)
+        add('FAIL', 'ITEM-1', 'ki-task-links reference fields must be non-empty strings', FORMAT, display)
       if (typeof record.relation === 'string' && !TASK_RELATIONS.has(record.relation))
-        add('FAIL', 'ITEM-1', `task_links relation '${record.relation}' is invalid`, FORMAT, display)
+        add('FAIL', 'ITEM-1', `ki-task-links relation '${record.relation}' is invalid`, FORMAT, display)
       const identity = JSON.stringify([provider, record.authority, record.scope, record.id, record.relation])
       if (identities.has(identity))
-        add('FAIL', 'ITEM-1', 'task_links repeats a task identity and relation', FORMAT, display)
+        add('FAIL', 'ITEM-1', 'ki-task-links repeats a task identity and relation', FORMAT, display)
       identities.add(identity)
     }
   }
@@ -254,39 +248,46 @@ const validateTaskLinks = (links: unknown, display: string): void => {
 const parseFrontmatter = (
   text: string,
   display: string
-): { values: Record<string, unknown>; body: string } | undefined => {
+): { values: Record<string, unknown>; old: readonly string[]; body: string } | undefined => {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
   if (!match) {
     add('FAIL', 'ITEM-1', 'work item must begin with YAML frontmatter', FORMAT, display)
     return undefined
   }
   const values: Record<string, unknown> = {}
+  const old: string[] = []
   const lines = match[1].split(/\r?\n/)
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index]
-    const field = line.match(/^([a-z][a-z0-9]*(?:_[a-z0-9]+)*):\s*(.*?)\s*$/)
+    const field = line.match(/^([a-z][a-z0-9_-]*):\s*(.*?)\s*$/)
     if (!field) {
       add('FAIL', 'ITEM-1', `frontmatter line is invalid: ${line}`, FORMAT, display)
       continue
     }
     const [, key, raw] = field
+    // An old form is named, its nested lines passed over, and its value never read.
+    if (oldFormFields([key]).length) {
+      old.push(key)
+      while (index + 1 < lines.length && (lines[index + 1] === '' || /^\s+/.test(lines[index + 1]))) index++
+      continue
+    }
     if (key in values) add('FAIL', 'ITEM-1', `frontmatter repeats '${key}'`, FORMAT, display)
-    if (key === 'target') {
+    if (key === 'ki-target') {
       const nested: string[] = []
       while (index + 1 < lines.length && (lines[index + 1] === '' || /^\s+/.test(lines[index + 1])))
         nested.push(lines[++index] as string)
       try {
         values[key] = (parseYaml(`target: ${raw}\n${nested.join('\n')}`) as { target?: unknown } | null)?.target
       } catch {
-        add('FAIL', 'ITEM-2', 'target must be a valid YAML mapping', FORMAT, display)
+        add('FAIL', 'ITEM-2', 'ki-target must be a valid YAML mapping', FORMAT, display)
         values[key] = null
       }
       continue
     }
 
-    if (key === 'hold') {
+    if (key === 'ki-hold') {
       if (raw) {
-        add('FAIL', 'ITEM-2', 'hold must be a nested mapping', FORMAT, display)
+        add('FAIL', 'ITEM-2', 'ki-hold must be a nested mapping', FORMAT, display)
         values[key] = HOLD_PARSE_ERROR
         continue
       }
@@ -296,9 +297,9 @@ const parseFrontmatter = (
       values[key] = parseHold(nested, display)
       continue
     }
-    if (key === 'task_links') {
+    if (key === 'ki-task-links') {
       if (raw) {
-        add('FAIL', 'ITEM-1', 'task_links must be a nested provider map', FORMAT, display)
+        add('FAIL', 'ITEM-1', 'ki-task-links must be a nested provider map', FORMAT, display)
         values[key] = TASK_LINKS_PARSE_ERROR
         continue
       }
@@ -317,24 +318,7 @@ const parseFrontmatter = (
         .filter(Boolean)
     } else values[key] = parseScalar(raw)
   }
-  return { values, body: text.slice(match[0].length) }
-}
-
-export const isKb = (repository: string): boolean => {
-  const config = join(repository, '.ki.toml')
-  if (!existsSync(config)) return false
-  try {
-    const parsed = TOML.parse(readFileSync(config, 'utf8')) as Record<string, unknown>
-    const table = (parsed.skills as Record<string, unknown> | undefined)?.[REPO_CONFIG]
-    return (
-      typeof table === 'object' &&
-      table !== null &&
-      !Array.isArray(table) &&
-      (table as Record<string, unknown>).repo_type === 'kb'
-    )
-  } catch {
-    return false
-  }
+  return { values, old, body: text.slice(match[0].length) }
 }
 
 const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefined => {
@@ -674,26 +658,26 @@ const validateHold = (
   display: string
 ): void => {
   if (horizon !== 'hold') {
-    if ('hold' in values) add('FAIL', 'ITEM-2', 'hold is valid only at horizon hold', FORMAT, display)
+    if ('ki-hold' in values) add('FAIL', 'ITEM-2', 'ki-hold is valid only at horizon hold', FORMAT, display)
     return
   }
-  const hold = values.hold
+  const hold = values['ki-hold']
   if (hold === HOLD_PARSE_ERROR) return
   if (!hold || typeof hold !== 'object' || Array.isArray(hold)) {
-    add('FAIL', 'ITEM-2', 'horizon hold requires a hold mapping with reason and condition', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'horizon hold requires a ki-hold mapping with reason and condition', FORMAT, display)
     return
   }
   const fields = hold as Record<string, unknown>
   const unexpected = Object.keys(fields).filter((key) => !HOLD_FIELDS.has(key))
   if (unexpected.length)
-    add('FAIL', 'ITEM-2', `hold has unexpected field(s): ${unexpected.join(', ')}`, FORMAT, display)
-  if (fields.reason === 'parked') add('FAIL', 'ITEM-2', `hold.reason parked is retired; ${UNPARK}`, FORMAT, display)
+    add('FAIL', 'ITEM-2', `ki-hold has unexpected field(s): ${unexpected.join(', ')}`, FORMAT, display)
+  if (fields.reason === 'parked') add('FAIL', 'ITEM-2', `ki-hold reason parked is retired; ${UNPARK}`, FORMAT, display)
   else if (typeof fields.reason !== 'string' || !HOLD_REASONS.has(fields.reason))
-    add('FAIL', 'ITEM-2', 'hold.reason must be waiting-for or pre-empted', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-hold reason must be waiting-for or pre-empted', FORMAT, display)
   if (typeof fields.condition !== 'string' || !fields.condition.trim())
-    add('FAIL', 'ITEM-2', 'hold.condition must name the release condition', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-hold condition must name the release condition', FORMAT, display)
   if ('review' in fields && !isoDate(fields.review))
-    add('FAIL', 'ITEM-2', 'hold.review must be an ISO date', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-hold review must be an ISO date', FORMAT, display)
   if (
     status === 'in-progress' &&
     updatedAt &&
@@ -710,22 +694,22 @@ const validateHold = (
 }
 
 const validateTarget = (values: Readonly<Record<string, unknown>>, display: string): void => {
-  if (!('target' in values)) return
-  const target = values.target
+  if (!('ki-target' in values)) return
+  const target = values['ki-target']
   if (!target || typeof target !== 'object' || Array.isArray(target)) {
-    add('FAIL', 'ITEM-2', 'target must be a mapping of date, kind and what', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-target must be a mapping of date, kind and what', FORMAT, display)
     return
   }
   const fields = target as Record<string, unknown>
   if (Object.keys(fields).length !== 3 || Object.keys(fields).some((key) => !['date', 'kind', 'what'].includes(key)))
-    add('FAIL', 'ITEM-2', 'target must contain exactly date, kind and what', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-target must contain exactly date, kind and what', FORMAT, display)
   const date = fields.date instanceof Date ? fields.date.toISOString().slice(0, 10) : fields.date
   if (!isoDate(date) || new Date(String(date)).toISOString().slice(0, 10) !== date)
-    add('FAIL', 'ITEM-2', 'target.date must be an ISO calendar date', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-target date must be an ISO calendar date', FORMAT, display)
   if (fields.kind !== 'due' && fields.kind !== 'milestone')
-    add('FAIL', 'ITEM-2', 'target.kind must be due or milestone', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-target kind must be due or milestone', FORMAT, display)
   if (typeof fields.what !== 'string' || !fields.what.trim() || /[\r\n]/.test(fields.what))
-    add('FAIL', 'ITEM-2', 'target.what must be a non-empty single-line description', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-target what must be a non-empty single-line description', FORMAT, display)
 }
 
 const validateResolution = (
@@ -737,24 +721,24 @@ const validateResolution = (
   display: string
 ): void => {
   if (status === 'cancelled') {
-    if (!resolution) add('FAIL', 'ITEM-2', 'cancelled record requires a resolution', FORMAT, display)
+    if (!resolution) add('FAIL', 'ITEM-2', 'cancelled record requires a ki-resolution', FORMAT, display)
     else if (!RESOLUTIONS.has(resolution))
-      add('FAIL', 'ITEM-2', 'resolution must be one canonical value', FORMAT, display)
-  } else if ('resolution' in values)
-    add('FAIL', 'ITEM-2', 'resolution is valid only on a cancelled record', FORMAT, display)
+      add('FAIL', 'ITEM-2', 'ki-resolution must be one canonical value', FORMAT, display)
+  } else if ('ki-resolution' in values)
+    add('FAIL', 'ITEM-2', 'ki-resolution is valid only on a cancelled record', FORMAT, display)
   if (resolution && TARGETED_RESOLUTIONS.has(resolution)) {
     // A replacement in another repository is named in plain words in ## Cancelled, so the target may be absent.
-    if (!('resolution_target' in values)) return
-    if (!target?.trim()) add('FAIL', 'ITEM-2', `${resolution} resolution_target must not be empty`, FORMAT, display)
+    if (!('ki-resolution-target' in values)) return
+    if (!target?.trim()) add('FAIL', 'ITEM-2', `${resolution} ki-resolution-target must not be empty`, FORMAT, display)
     else if (!ID_RE.test(target))
-      add('FAIL', 'ITEM-2', 'resolution_target must be a canonical work-item ID', FORMAT, display)
+      add('FAIL', 'ITEM-2', 'ki-resolution-target must be a canonical work-item ID', FORMAT, display)
     else if (target === id)
-      add('FAIL', 'ITEM-2', 'resolution_target must differ from the cancelled record', FORMAT, display)
-  } else if ('resolution_target' in values)
+      add('FAIL', 'ITEM-2', 'ki-resolution-target must differ from the cancelled record', FORMAT, display)
+  } else if ('ki-resolution-target' in values)
     add(
       'FAIL',
       'ITEM-2',
-      'resolution_target is valid only for a duplicate, merged or superseded resolution',
+      'ki-resolution-target is valid only for a duplicate, merged or superseded resolution',
       FORMAT,
       display
     )
@@ -768,20 +752,20 @@ const validateLegacyIntake = (
   target: string | undefined,
   display: string
 ): void => {
-  const hasTarget = 'intake_disposition_target' in values
-  if ('intake_disposition' in values || hasTarget)
-    retire('intake_disposition fields; cancel the record with a resolution', display)
+  const hasTarget = 'ki-intake-disposition-target' in values
+  if ('ki-intake-disposition' in values || hasTarget)
+    retire('ki-intake-disposition fields; cancel the record with a ki-resolution', display)
   if (!terminalTriage) return
   if (!disposition || !INTAKE_DISPOSITIONS.has(disposition))
-    tolerate('terminal Triage intake_disposition must be rejected, duplicate, or merged', display)
+    tolerate('terminal Triage ki-intake-disposition must be rejected, duplicate, or merged', display)
   if (disposition === 'rejected' && hasTarget)
-    tolerate('rejected Triage disposition must not name intake_disposition_target', display)
+    tolerate('rejected Triage disposition must not name ki-intake-disposition-target', display)
   else if ((disposition === 'duplicate' || disposition === 'merged') && (!hasTarget || !target?.trim()))
-    tolerate(`${disposition} Triage disposition requires intake_disposition_target`, display)
+    tolerate(`${disposition} Triage disposition requires ki-intake-disposition-target`, display)
   else if ((disposition === 'duplicate' || disposition === 'merged') && target && !ID_RE.test(target))
-    tolerate('intake_disposition_target must be a canonical work-item ID', display)
+    tolerate('ki-intake-disposition-target must be a canonical work-item ID', display)
   else if ((disposition === 'duplicate' || disposition === 'merged') && target === id)
-    tolerate('intake_disposition_target must differ from the disposed item', display)
+    tolerate('ki-intake-disposition-target must differ from the disposed item', display)
 }
 
 /**
@@ -806,8 +790,7 @@ const leaveOutUpcomingDraft = (
 }
 
 const parseItem = (repository: string, name: string, configuration?: RoadmapConfiguration): WorkItem | undefined => {
-  const directory = join(repository, 'docs', 'roadmap')
-  const absolute = join(directory, name)
+  const absolute = join(repository, RECORD_FOLDER, name)
   const display = relative(repository, absolute)
   const file = FILE_RE.exec(name)
   if (!file) {
@@ -821,42 +804,59 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   const from = findings.length
   const parsed = parseFrontmatter(readFileSync(absolute, 'utf8'), display)
   if (!parsed) return undefined
+  // A record on old forms warns once and is not otherwise read, so it is never failed for a missing `ki-` field.
+  if (parsed.old.length) {
+    add('WARN', 'ITEM-2', oldFormMessage(parsed.old), FORMAT, display)
+    unread.add(file[1])
+    return undefined
+  }
   const value = (key: string): string | undefined =>
     typeof parsed.values[key] === 'string' ? (parsed.values[key] as string) : undefined
-  const id = value('id')
-  const area = value('area')
+  const id = value('ki-id')
+  const area = value('ki-area')
   const title = value('title')
-  const theme = value('theme')
-  const horizon = value('horizon') as Horizon | undefined
-  const status = value('status')
-  const kind = value('kind')
-  const purpose = value('purpose')
-  const priority = value('priority')
-  const size = value('size')
-  const assignee = value('assignee')
-  const project = value('project')
-  const initiative = value('initiative')
-  const component = value('component')
-  const resolution = value('resolution')
-  const resolutionTarget = value('resolution_target')
-  const blocks = Array.isArray(parsed.values.blocks) ? (parsed.values.blocks as string[]) : undefined
-  const blockedBy = Array.isArray(parsed.values.blocked_by) ? (parsed.values.blocked_by as string[]) : undefined
-  const baselineRef = parsed.values.baseline_ref
-  const intakeDisposition = value('intake_disposition')
-  const intakeDispositionTarget = value('intake_disposition_target')
-  const createdAt = value('created_at')
-  const updatedAt = value('updated_at')
-  for (const key of ['id', 'title', 'status', 'blocks', 'blocked_by', 'baseline_ref', 'created_at', 'updated_at']) {
+  const theme = value('ki-theme')
+  const horizon = value('ki-horizon') as Horizon | undefined
+  const status = value('ki-status')
+  const kind = value('ki-kind')
+  const purpose = value('ki-purpose')
+  const priority = value('ki-priority')
+  const size = value('ki-size')
+  const assignee = value('ki-assignee')
+  const project = value('ki-project')
+  const initiative = value('ki-initiative')
+  const component = value('ki-component')
+  const resolution = value('ki-resolution')
+  const resolutionTarget = value('ki-resolution-target')
+  const blocks = Array.isArray(parsed.values['ki-blocks']) ? (parsed.values['ki-blocks'] as string[]) : undefined
+  const blockedBy = Array.isArray(parsed.values['ki-blocked-by'])
+    ? (parsed.values['ki-blocked-by'] as string[])
+    : undefined
+  const baselineRef = parsed.values['ki-baseline-ref']
+  const intakeDisposition = value('ki-intake-disposition')
+  const intakeDispositionTarget = value('ki-intake-disposition-target')
+  const createdAt = value('ki-created-at')
+  const updatedAt = value('ki-updated-at')
+  for (const key of [
+    'ki-id',
+    'title',
+    'ki-status',
+    'ki-blocks',
+    'ki-blocked-by',
+    'ki-baseline-ref',
+    'ki-created-at',
+    'ki-updated-at'
+  ]) {
     if (!(key in parsed.values)) add('FAIL', 'ITEM-1', `frontmatter is missing '${key}'`, FORMAT, display)
   }
   const unexpected = Object.keys(parsed.values).filter((key) => !RECORD_FIELDS.has(key))
   if (unexpected.length)
     add('FAIL', 'ITEM-1', `frontmatter has unexpected field(s): ${unexpected.join(', ')}`, FORMAT, display)
-  if ('task_links' in parsed.values) {
-    validateTaskLinks(parsed.values.task_links, display)
+  if ('ki-task-links' in parsed.values) {
+    validateTaskLinks(parsed.values['ki-task-links'], display)
   }
   if (!id || id !== file[1] || !ID_RE.test(id))
-    add('FAIL', 'ITEM-1', 'frontmatter id must match the filename identifier', FORMAT, display)
+    add('FAIL', 'ITEM-1', 'frontmatter ki-id must match the filename identifier', FORMAT, display)
   if (!title?.trim()) add('FAIL', 'ITEM-1', 'title must be non-empty', FORMAT, display)
   else if (title.trim().split(/\s+/).length > MAX_TITLE_WORDS)
     add('FAIL', 'ITEM-1', `title must contain at most ${MAX_TITLE_WORDS} words`, FORMAT, display)
@@ -868,42 +868,43 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
       FORMAT,
       display
     )
-  if (!status || !STATUS.has(status)) add('FAIL', 'ITEM-2', 'status must be one lifecycle value', FORMAT, display)
-  if (!blocks || !blockedBy) add('FAIL', 'ITEM-2', 'blocks and blocked_by must be arrays', FORMAT, display)
+  if (!status || !STATUS.has(status)) add('FAIL', 'ITEM-2', 'ki-status must be one lifecycle value', FORMAT, display)
+  if (!blocks || !blockedBy) add('FAIL', 'ITEM-2', 'ki-blocks and ki-blocked-by must be arrays', FORMAT, display)
   const legacyHorizon = horizon !== undefined && (LEGACY_HORIZONS as readonly string[]).includes(horizon)
   const terminalTriage = horizon === 'triage' && status === 'done'
   if (horizon !== undefined && !legacyHorizon && !(HORIZONS as readonly string[]).includes(horizon))
-    add('FAIL', 'ITEM-2', 'horizon must be one canonical value', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-horizon must be one canonical value', FORMAT, display)
   validateHorizon(status, horizon, legacyHorizon, display)
   validateHold(parsed.values, status, horizon, updatedAt, display)
   validateTarget(parsed.values, display)
   validateResolution(parsed.values, id, status, resolution, resolutionTarget, display)
-  if (kind !== undefined && !KINDS.has(kind)) add('FAIL', 'ITEM-2', 'kind must be one canonical value', FORMAT, display)
-  if (purpose === 'adoption') migrate('purpose adoption is retired; use capability or upkeep', display)
+  if (kind !== undefined && !KINDS.has(kind))
+    add('FAIL', 'ITEM-2', 'ki-kind must be one canonical value', FORMAT, display)
+  if (purpose === 'adoption') migrate('ki-purpose adoption is retired; use capability or upkeep', display)
   else if (purpose !== undefined && !PURPOSES.has(purpose))
-    add('FAIL', 'ITEM-2', 'purpose must be one canonical value', FORMAT, display)
-  if ('priority' in parsed.values && (priority === undefined || !PRIORITIES.has(priority)))
-    add('FAIL', 'ITEM-2', 'priority must be high, medium or low', FORMAT, display)
-  if (!('size' in parsed.values)) {
-    if (!status || !TERMINAL_STATUSES.has(status)) migrate('a record should declare size: s, m, l or xl', display)
+    add('FAIL', 'ITEM-2', 'ki-purpose must be one canonical value', FORMAT, display)
+  if ('ki-priority' in parsed.values && (priority === undefined || !PRIORITIES.has(priority)))
+    add('FAIL', 'ITEM-2', 'ki-priority must be high, medium or low', FORMAT, display)
+  if (!('ki-size' in parsed.values)) {
+    if (!status || !TERMINAL_STATUSES.has(status)) migrate('a record should declare ki-size: s, m, l or xl', display)
   } else if (size === undefined || !SIZES.has(size))
-    add('FAIL', 'ITEM-2', 'size must be s, m, l or xl', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-size must be s, m, l or xl', FORMAT, display)
   else if (size === 'xl' && status === 'ready')
     add('FAIL', 'ITEM-2', 'a ready record must not be size xl; split it before Ready', FORMAT, display)
   // XL work is split before adoption; an adopted draft warns until it is split.
   else if (size === 'xl' && status === 'draft')
     add('WARN', 'ITEM-2', 'an adopted record must not be size xl; split it before adoption', FORMAT, display)
-  if (!('assignee' in parsed.values) || parsed.values.assignee === null) {
+  if (!('ki-assignee' in parsed.values) || parsed.values['ki-assignee'] === null) {
     if (!status || !TERMINAL_STATUSES.has(status))
       assigneeWindow(
-        'an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>',
+        'an open record should declare a ki-assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>',
         display
       )
   } else if (assignee === undefined || !ASSIGNEE_RE.test(assignee))
     add(
       'FAIL',
       'ITEM-2',
-      'assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>',
+      'ki-assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>',
       FORMAT,
       display
     )
@@ -912,16 +913,19 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     else add('WARN', 'ITEM-2', `project rollout: ${PROJECT_EXPECTED}`, FORMAT, display)
   }
   for (const [key, slug] of [
-    ['project', project],
-    ['theme', theme],
-    ['initiative', initiative],
-    ['component', component]
+    ['ki-project', project],
+    ['ki-theme', theme],
+    ['ki-initiative', initiative],
+    ['ki-component', component]
   ] as const)
-    if (key in parsed.values && (!slug || !(key === 'component' ? SLUG_RE.test(slug) : parseRegistryReference(slug))))
+    if (
+      key in parsed.values &&
+      (!slug || !(key === 'ki-component' ? SLUG_RE.test(slug) : parseRegistryReference(slug)))
+    )
       add(
         'FAIL',
         'ITEM-2',
-        key === 'component'
+        key === 'ki-component'
           ? `${key} must be a lowercase kebab-case slug`
           : `${key} must be a lowercase kebab-case slug, optionally qualified as <territory>/<slug>`,
         FORMAT,
@@ -930,33 +934,33 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   if (component && SLUG_RE.test(component) && !configuration?.components.has(component))
     add('FAIL', 'ITEM-2', `component '${component}' must be declared in ki-work-roadmap components`, STANDARD, display)
   if (kind === undefined && status && OPEN_STATUSES.has(status) && !legacyHorizon)
-    migrate('an adopted record should declare kind', display)
-  if ('initiative' in parsed.values) migrate('initiative is retired; name the theme in theme', display)
-  if ('project' in parsed.values && ('theme' in parsed.values || 'initiative' in parsed.values))
+    migrate('an adopted record should declare ki-kind', display)
+  if ('ki-initiative' in parsed.values) migrate('ki-initiative is retired; name the theme in ki-theme', display)
+  if ('ki-project' in parsed.values && ('ki-theme' in parsed.values || 'ki-initiative' in parsed.values))
     migrate('the theme comes from the project; do not name it beside the project', display)
-  if ('theme' in parsed.values && 'initiative' in parsed.values)
-    add('FAIL', 'ITEM-2', 'name a theme or a legacy initiative, not both', FORMAT, display)
+  if ('ki-theme' in parsed.values && 'ki-initiative' in parsed.values)
+    add('FAIL', 'ITEM-2', 'name a ki-theme or a ki-initiative, not both', FORMAT, display)
   validateLegacyIntake(parsed.values, id, terminalTriage, intakeDisposition, intakeDispositionTarget, display)
   if (baselineRef !== null && (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef)))
-    add('FAIL', 'ITEM-2', 'baseline_ref must be null or a full lowercase commit ID', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-baseline-ref must be null or a full lowercase commit ID', FORMAT, display)
   if ((createdAt === undefined) !== (updatedAt === undefined))
-    add('FAIL', 'ITEM-2', 'created_at and updated_at must be present together', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'ki-created-at and ki-updated-at must be present together', FORMAT, display)
   if (createdAt !== undefined && updatedAt !== undefined) {
     if (!canonicalTimestamp(createdAt) || !canonicalTimestamp(updatedAt))
       add('FAIL', 'ITEM-2', 'timestamps must use canonical RFC 3339 UTC second precision', FORMAT, display)
     else if (Date.parse(createdAt) > Date.parse(updatedAt))
-      add('FAIL', 'ITEM-2', 'created_at must not be later than updated_at', FORMAT, display)
+      add('FAIL', 'ITEM-2', 'ki-created-at must not be later than ki-updated-at', FORMAT, display)
   }
-  if (terminalTriage && baselineRef !== null) tolerate('terminal Triage item baseline_ref must remain null', display)
+  if (terminalTriage && baselineRef !== null) tolerate('terminal Triage item ki-baseline-ref must remain null', display)
   if ((status === 'draft' || status === 'triage') && baselineRef !== null)
-    add('FAIL', 'ITEM-2', `${status} item baseline_ref must be null`, FORMAT, display)
+    add('FAIL', 'ITEM-2', `${status} item ki-baseline-ref must be null`, FORMAT, display)
   if (
     status &&
     ['in-progress', 'awaiting-review', 'done'].includes(status) &&
     !terminalTriage &&
     (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef))
   )
-    add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable baseline_ref', FORMAT, display)
+    add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable ki-baseline-ref', FORMAT, display)
   leaveOutUpcomingDraft(from, display, status, horizon, assignee)
   const serial = Number.parseInt(id?.split('-').at(-1) ?? '', 10)
   if (!id || !title || !status || !blocks || !blockedBy || !Number.isSafeInteger(serial)) return undefined
@@ -993,10 +997,10 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
 
 export const workItemsFor = (repository: string, configuration?: RoadmapConfiguration): readonly WorkItem[] => {
   const root = resolve(repository)
-  const directory = join(root, 'docs', 'roadmap')
+  const directory = join(root, RECORD_FOLDER)
   if (!existsSync(directory) || !lstatSync(directory).isDirectory()) return []
   return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !NON_RECORDS.has(entry.name))
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== FOLDER_PAGE)
     .sort((left, right) => left.name.localeCompare(right.name))
     .flatMap((entry) => [parseItem(root, entry.name, configuration)].filter((item): item is WorkItem => Boolean(item)))
 }
@@ -1012,7 +1016,7 @@ const validateDependencies = (items: readonly WorkItem[], configuration?: Roadma
       !byId.has(item.intakeDispositionTarget)
     )
       tolerate(
-        `intake_disposition_target '${item.intakeDispositionTarget}' does not resolve to a retained work item`,
+        `ki-intake-disposition-target '${item.intakeDispositionTarget}' does not resolve to a retained work item`,
         item.file
       )
     if (
@@ -1025,7 +1029,7 @@ const validateDependencies = (items: readonly WorkItem[], configuration?: Roadma
       add(
         'FAIL',
         'ITEM-2',
-        `resolution_target '${item.resolutionTarget}' must name a record in this repository; name another repository's work in plain words in ## Cancelled`,
+        `ki-resolution-target '${item.resolutionTarget}' must name a record in this repository; name another repository's work in plain words in ## Cancelled`,
         FORMAT,
         item.file
       )
@@ -1039,21 +1043,23 @@ const validateDependencies = (items: readonly WorkItem[], configuration?: Roadma
       add(
         'WARN',
         'ITEM-2',
-        `resolution_target '${item.resolutionTarget}' does not resolve to a retained work item; cite its revision in ## Cancelled`,
+        `ki-resolution-target '${item.resolutionTarget}' does not resolve to a retained work item; cite its revision in ## Cancelled`,
         FORMAT,
         item.file
       )
+    // A record on old forms stands on disc but is not read, so it is neither missing nor checked for reciprocity.
     for (const id of [...item.blocks, ...item.blockedBy])
-      if (!byId.has(id)) add('FAIL', 'ITEM-5', `dependency '${id}' does not exist`, FORMAT, item.file)
+      if (!byId.has(id) && !unread.has(id))
+        add('FAIL', 'ITEM-5', `dependency '${id}' does not exist`, FORMAT, item.file)
     for (const id of item.blocks)
-      if (!byId.get(id)?.blockedBy.includes(item.id))
-        add('FAIL', 'ITEM-5', `blocks '${id}' is not reciprocal`, FORMAT, item.file)
+      if (!unread.has(id) && !byId.get(id)?.blockedBy.includes(item.id))
+        add('FAIL', 'ITEM-5', `ki-blocks '${id}' is not reciprocal`, FORMAT, item.file)
     for (const id of item.blockedBy)
-      if (!byId.get(id)?.blocks.includes(item.id))
-        add('FAIL', 'ITEM-5', `blocked_by '${id}' is not reciprocal`, FORMAT, item.file)
+      if (!unread.has(id) && !byId.get(id)?.blocks.includes(item.id))
+        add('FAIL', 'ITEM-5', `ki-blocked-by '${id}' is not reciprocal`, FORMAT, item.file)
     if (
       ['ready', 'in-progress', 'awaiting-review'].includes(item.status) &&
-      item.blockedBy.some((id) => byId.get(id)?.status !== 'done')
+      item.blockedBy.some((id) => !unread.has(id) && byId.get(id)?.status !== 'done')
     )
       add('FAIL', 'ITEM-5', 'active item has a non-done blocker', FORMAT, item.file)
   }
@@ -1106,13 +1112,6 @@ const validateClassification = (repository: string, items: readonly WorkItem[]):
       const lookup = territory === undefined ? loadProjectRegistry(repository) : loadTerritoryRegistry(territory)
       lookups.set(key, lookup)
       if (!('unavailable' in lookup)) {
-        if (territory === undefined && lookup.registry.legacyInitiativesIndex)
-          tolerate(
-            'Streams/Projects/Initiatives.md is retired; keep one theme page per theme in Streams/Themes/',
-            undefined,
-            'ITEM-2',
-            STANDARD
-          )
         if (territory === undefined)
           for (const shape of lookup.registry.legacy)
             tolerate(`the project registry holds ${shape}`, undefined, 'ITEM-2', STANDARD)
@@ -1124,15 +1123,27 @@ const validateClassification = (repository: string, items: readonly WorkItem[]):
     return lookup && 'registry' in lookup ? lookup.registry : undefined
   }
   for (const item of classified) {
-    const key = item.theme ? 'theme' : 'initiative'
+    const key = item.theme ? 'ki-theme' : 'ki-initiative'
     const named = item.theme ?? item.initiative
     const project = item.project ? parseRegistryReference(item.project) : undefined
     const group = named ? parseRegistryReference(named) : undefined
     const projectRegistry = project && registryFor(project.territory)
     const groupRegistry = group && registryFor(group.territory)
-    if (project && projectRegistry && !projectRegistry.projects.has(project.slug))
-      add('FAIL', 'ITEM-2', `project '${item.project}' is not in the project registry`, STANDARD, item.file)
-    if (group && groupRegistry && !groupRegistry.themes.has(group.slug) && !groupRegistry.initiatives.has(group.slug))
+    // A registry note on old forms is not read, so a record naming it is neither resolved nor failed.
+    if (
+      project &&
+      projectRegistry &&
+      !projectRegistry.projects.has(project.slug) &&
+      !projectRegistry.unread.has(project.slug)
+    )
+      add('FAIL', 'ITEM-2', `ki-project '${item.project}' is not in the project registry`, STANDARD, item.file)
+    if (
+      group &&
+      groupRegistry &&
+      !groupRegistry.themes.has(group.slug) &&
+      !groupRegistry.initiatives.has(group.slug) &&
+      !groupRegistry.unread.has(group.slug)
+    )
       add('WARN', 'ITEM-2', `${key} '${named}' is not in the project registry`, STANDARD, item.file)
     if (!project || !group || !projectRegistry?.projects.has(project.slug) || !groupRegistry) continue
     const registered = projectRegistry.projects.get(project.slug)
@@ -1140,7 +1151,7 @@ const validateClassification = (repository: string, items: readonly WorkItem[]):
       add(
         'FAIL',
         'ITEM-2',
-        `${key} '${named}' contradicts project '${item.project}', which serves '${project.territory ? `${project.territory}/` : ''}${registered}'`,
+        `${key} '${named}' contradicts ki-project '${item.project}', which serves '${project.territory ? `${project.territory}/` : ''}${registered}'`,
         STANDARD,
         item.file
       )
@@ -1165,13 +1176,13 @@ type LedgerBody = (allocation: LedgerAllocation, work?: string) => string
 
 const LEDGER_KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /**
- * The work package that does the roadmap's work, `work: <package id>`, checked under ROAD-7:
+ * The work package that does the roadmap's work, `ki-work: <package id>`, checked under ROAD-7:
  * packages live in the Cairn store, and the ledger names its package beside the allocation. Optional; a ledger without it is still canonical.
  */
 const LEDGER_WORK_ID = new RegExp(`^${LEDGER_KEBAB}(?:\\.${LEDGER_KEBAB})*$`)
 
 const ledgerFrontMatter = (allocationLine: string, work: string | undefined): string =>
-  `---\n${allocationLine}\n${work === undefined ? '' : `work: ${work}\n`}---\n`
+  `---\n${allocationLine}\n${work === undefined ? '' : `ki-work: ${work}\n`}---\n`
 
 const ledgerAreas = (allocation: ReadonlyMap<string, number>) => {
   const areas = [...allocation.entries()].sort(([left], [right]) => left.localeCompare(right))
@@ -1185,18 +1196,18 @@ const ledgerAreas = (allocation: ReadonlyMap<string, number>) => {
 // The ledger body before KI-HARNESS-GOV-105 added the commit-before-record ordering sentence.
 const ledgerBodyAllocateOnly: LedgerBody = (allocation, work) => {
   if (typeof allocation === 'number')
-    return `${ledgerFrontMatter(`last_id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`last_id\`; never lower this value or reuse an issued number after a record is pruned.\n`
+    return `${ledgerFrontMatter(`ki-last-id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`ki-last-id\`; never lower this value or reuse an issued number after a record is pruned.\n`
   const { values, detail } = ledgerAreas(allocation)
-  return `${ledgerFrontMatter(`areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n${detail}\n`
+  return `${ledgerFrontMatter(`ki-areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n${detail}\n`
 }
 
 const RESERVATION_ORDER = "Reserve a number by committing this ledger's advance on its own before writing the record."
 
 const ledgerBodyCommitFirst: LedgerBody = (allocation, work) => {
   if (typeof allocation === 'number')
-    return `${ledgerFrontMatter(`last_id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`last_id\`; never lower this value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER}\n`
+    return `${ledgerFrontMatter(`ki-last-id: ${allocation}`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`${allocation.toString().padStart(3, '0')}\`. Allocate the next work item as one greater than \`ki-last-id\`; never lower this value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER}\n`
   const { values, detail } = ledgerAreas(allocation)
-  return `${ledgerFrontMatter(`areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER} Areas are not mutable themes or groups.\n\n${detail}\n`
+  return `${ledgerFrontMatter(`ki-areas: { ${values} }`, work)}\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. ${RESERVATION_ORDER} Areas are not mutable themes or groups.\n\n${detail}\n`
 }
 
 export const issueLedger: LedgerBody = ledgerBodyCommitFirst
@@ -1213,17 +1224,17 @@ export type LedgerForm = 'canonical' | 'superseded'
 type ParsedLedger = { readonly allocation: LedgerAllocation; readonly work?: string }
 
 const parseLedgerAllocation = (text: string): ParsedLedger | undefined => {
-  const frontMatter = text.match(/^---\r?\n([^\r\n]*)\r?\n(?:work:[ \t]*([^\r\n]*?)[ \t]*\r?\n)?---\r?\n/)
+  const frontMatter = text.match(/^---\r?\n([^\r\n]*)\r?\n(?:ki-work:[ \t]*([^\r\n]*?)[ \t]*\r?\n)?---\r?\n/)
   if (!frontMatter) return undefined
   const work = frontMatter[2]
   if (work !== undefined && !LEDGER_WORK_ID.test(work)) return undefined
   const allocationLine = frontMatter[1]
-  const matched = allocationLine.match(/^last_id:\s*(\d+)\s*$/)
+  const matched = allocationLine.match(/^ki-last-id:\s*(\d+)\s*$/)
   if (matched) {
     const lastId = Number.parseInt(matched[1], 10)
     return Number.isSafeInteger(lastId) && lastId >= 0 ? { allocation: lastId, work } : undefined
   }
-  const areaMatch = allocationLine.match(/^areas:\s*\{\s*(.*?)\s*}\s*$/)
+  const areaMatch = allocationLine.match(/^ki-areas:\s*\{\s*(.*?)\s*}\s*$/)
   if (!areaMatch) return undefined
   const allocation = new Map<string, number>()
   for (const entry of areaMatch[1].split(',')) {
@@ -1248,40 +1259,114 @@ export const ledgerAllocation = (
   return undefined
 }
 
+/** The ledger's top-level front matter fields on an old form, such as `last_id`, `areas` or `work`. */
+const ledgerOldFields = (text: string): readonly string[] => {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  if (!match) return []
+  return oldFormFields((match[1] ?? '').split(/\r?\n/).flatMap((line) => line.match(/^([a-z][a-z0-9_-]*):/)?.[1] ?? []))
+}
+
+/** The old positions of the roadmap, each warned on once and never read, the one-time migration moving them. */
+const inspectOldPositions = (root: string, roadmap: string): void => {
+  if (existsSync(join(root, OLD_KB_ROADMAP)))
+    add(
+      'WARN',
+      'SCOPE-1',
+      `${OLD_KB_ROADMAP}/ is the old position of the roadmap; records sit in ${RECORD_FOLDER}/, the ledger in ${ROADMAP_FOLDER}/${ISSUE_LEDGER} and ROADMAP.md at the root, and ${MIGRATION}; nothing in it is read`,
+      STANDARD,
+      `${OLD_KB_ROADMAP}`
+    )
+  if (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory()) return
+  for (const entry of readdirSync(roadmap, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const display = relative(root, join(roadmap, entry.name))
+    if (entry.name === RECORD_FOLDER_NAME || REGISTRY_FOLDERS.has(entry.name)) {
+      if (!entry.isDirectory()) add('FAIL', 'ROAD-1', `${display} must be a folder`, STANDARD, display)
+    } else if (entry.name === ISSUE_LEDGER) continue
+    else if (entry.name === OLD_ISSUE_LEDGER)
+      add(
+        'WARN',
+        'ROAD-7',
+        `${display} is the old position of the ledger, which is ${ROADMAP_FOLDER}/${ISSUE_LEDGER}; ${MIGRATION}, and it is not read`,
+        STANDARD,
+        display
+      )
+    else if (entry.name === OLD_ROADMAP_INDEX)
+      add(
+        'WARN',
+        'ROAD-1',
+        `${display} is the old position of the folder page, which is ${ROADMAP_FOLDER}/${FOLDER_PAGE}; ${MIGRATION}`,
+        STANDARD,
+        display
+      )
+    else if (entry.name === IDEAS_LIST) add('WARN', 'ROAD-1', RETIRED_IDEAS_LIST, STANDARD, display)
+    else if (entry.isFile() && FILE_RE.test(entry.name))
+      add(
+        'WARN',
+        'ROAD-1',
+        `a record directly under ${ROADMAP_FOLDER}/ is in its old position; records sit flat in ${RECORD_FOLDER}/, ${MIGRATION}, and it is not read`,
+        STANDARD,
+        display
+      )
+    else
+      add(
+        'FAIL',
+        'ROAD-1',
+        `${ROADMAP_FOLDER}/ holds only ${ISSUE_LEDGER}, items/, and in a Capital projects/ and themes/`,
+        STANDARD,
+        display
+      )
+  }
+  const records = join(root, RECORD_FOLDER)
+  if (!existsSync(records) || !lstatSync(records).isDirectory()) return
+  const entries = readdirSync(records, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+  for (const entry of entries)
+    if (!entry.isFile() && !entry.isSymbolicLink())
+      add(
+        'FAIL',
+        'ROAD-1',
+        `${RECORD_FOLDER}/ holds its records flat, one file each`,
+        STANDARD,
+        relative(root, join(records, entry.name))
+      )
+  if (!entries.some((entry) => entry.name === FOLDER_PAGE))
+    add(
+      'WARN',
+      'ROAD-1',
+      `${RECORD_FOLDER}/ opens on its folder page, ${FOLDER_PAGE}`,
+      STANDARD,
+      join(RECORD_FOLDER, FOLDER_PAGE)
+    )
+}
+
+/** Whether an old position of the ledger or the records still stands, so CONFORM must not scaffold a new ledger. */
+export const oldRoadmapStands = (repository: string): boolean => {
+  const root = resolve(repository)
+  const roadmap = join(root, ROADMAP_FOLDER)
+  if (existsSync(join(root, OLD_KB_ROADMAP)) || ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))) return true
+  return (
+    existsSync(roadmap) &&
+    lstatSync(roadmap).isDirectory() &&
+    readdirSync(roadmap, { withFileTypes: true }).some((entry) => entry.isFile() && FILE_RE.test(entry.name))
+  )
+}
+
 export const inspectRoadmap = (
   repository: string,
   environment: NodeJS.ProcessEnv = process.env
 ): readonly Finding[] => {
   findings = []
+  unread = new Set()
   const root = resolve(repository)
-  const roadmap = join(root, 'docs', 'roadmap')
+  const roadmap = join(root, ROADMAP_FOLDER)
   const rootIndexPath = join(root, 'ROADMAP.md')
-  if (isKb(root)) {
-    // A Knowledge Base keeps its records flat in Streams/Roadmap/.
-    if (existsSync(roadmap) || existsSync(rootIndexPath))
-      add(
-        'FAIL',
-        'SCOPE-1',
-        'KB repository keeps its roadmap in Streams/Roadmap/, not in repository roadmap artefacts',
-        STANDARD
-      )
-    else add('PASS', 'SCOPE-1', 'KB repository keeps its roadmap in Streams/Roadmap/', STANDARD)
-    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT, environment))
-    return findings
-  }
   const configuration = roadmapConfiguration(root)
+  inspectOldPositions(root, roadmap)
+  const ledgerPath = join(roadmap, ISSUE_LEDGER)
+  const ledgerDisplay = `${ROADMAP_FOLDER}/${ISSUE_LEDGER}`
+  const oldLedger = ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))
   if (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory()) {
-    add('FAIL', 'ROAD-1', 'non-KB repository requires docs/roadmap/ as a directory', STANDARD)
-    return findings
-  }
-  const names = readdirSync(roadmap, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
-  for (const entry of names) {
-    const display = relative(root, join(roadmap, entry.name))
-    if (!entry.isFile()) {
-      add('FAIL', 'ROAD-1', 'docs/roadmap contains only regular work-item files', STANDARD, display)
-    } else if (entry.name === IDEAS_LIST) {
-      add('WARN', 'ROAD-1', RETIRED_IDEAS_LIST, STANDARD, display)
-    }
+    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROAD-1', `every repository keeps its roadmap in ${ROADMAP_FOLDER}/, a folder`, STANDARD)
   }
   const items = workItemsFor(root, configuration)
   const ids = new Set<string>()
@@ -1297,56 +1382,36 @@ export const inspectRoadmap = (
   for (const item of items)
     for (const finding of pulledRecordFindings(item, store))
       add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
-  const ledgerName = issueLedgerName(roadmap)
-  const ledgerPath = join(roadmap, ledgerName)
-  if (ledgerName === ISSUE_LEDGER_INDEX && ledgerPresent(join(roadmap, ISSUE_LEDGER)))
-    add(
-      'WARN',
-      'ROAD-7',
-      `docs/roadmap holds both ${ISSUE_LEDGER_INDEX} and ${ISSUE_LEDGER}; ${ISSUE_LEDGER_INDEX} is the ledger, so remove ${ISSUE_LEDGER}`,
-      STANDARD,
-      `docs/roadmap/${ISSUE_LEDGER}`
-    )
-  if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile())
-    add(
-      'FAIL',
-      'ROAD-7',
-      `docs/roadmap/${ledgerName} must be a regular issue-allocation ledger`,
-      STANDARD,
-      `docs/roadmap/${ledgerName}`
-    )
-  else {
-    const ledger = ledgerAllocation(readFileSync(ledgerPath, 'utf8'))
+  if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile()) {
+    // A ledger still in its old position is warned on above; the missing one is not failed as well.
+    if (!oldLedger && !existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROAD-7', `${ledgerDisplay} must be a regular issue-allocation ledger`, STANDARD, ledgerDisplay)
+  } else {
+    const text = readFileSync(ledgerPath, 'utf8')
+    const old = ledgerOldFields(text)
+    const ledger = old.length ? undefined : ledgerAllocation(text)
     const allocation = ledger?.allocation
-    if (ledger?.form === 'superseded')
+    if (old.length)
       add(
         'WARN',
         'ROAD-7',
-        'ledger body uses a superseded canonical form; run conform',
+        `old form: ${old.join(', ')} ${old.length === 1 ? 'is' : 'are'} not \`ki-\` kebab case; the one-time migration renames ${old.length === 1 ? 'it' : 'them'}, and the ledger is not read until then`,
         STANDARD,
-        `docs/roadmap/${ledgerName}`
+        ledgerDisplay
       )
-    if (allocation === undefined)
-      add(
-        'FAIL',
-        'ROAD-7',
-        `docs/roadmap/${ledgerName} must use the canonical immutable ledger shape`,
-        STANDARD,
-        `docs/roadmap/${ledgerName}`
-      )
+    else if (ledger?.form === 'superseded')
+      add('WARN', 'ROAD-7', 'ledger body uses a superseded canonical form; run conform', STANDARD, ledgerDisplay)
+    if (old.length) {
+      // Not read: its allocation is neither checked nor failed.
+    } else if (allocation === undefined)
+      add('FAIL', 'ROAD-7', `${ledgerDisplay} must use the canonical immutable ledger shape`, STANDARD, ledgerDisplay)
     else if (configuration?.areas.size) {
       if (
         typeof allocation === 'number' ||
         [...configuration.areas.keys()].some((area) => !allocation.has(area)) ||
         [...allocation.keys()].some((area) => !configuration.areas.has(area))
       )
-        add(
-          'FAIL',
-          'ROAD-7',
-          'issue ledger areas must exactly match configured issuing areas',
-          STANDARD,
-          `docs/roadmap/${ledgerName}`
-        )
+        add('FAIL', 'ROAD-7', 'issue ledger areas must exactly match configured issuing areas', STANDARD, ledgerDisplay)
       else {
         for (const area of configuration.areas.keys()) {
           const highest = Math.max(0, ...items.filter((item) => item.area === area).map((item) => item.serial))
@@ -1357,33 +1422,29 @@ export const inspectRoadmap = (
               'ROAD-7',
               `issue ledger area ${area} high-water ${lastId} is below retained issue ${highest}`,
               STANDARD,
-              `docs/roadmap/${ledgerName}`
+              ledgerDisplay
             )
         }
       }
     } else {
       const highest = Math.max(0, ...items.map((item) => item.serial))
       if (typeof allocation !== 'number')
-        add(
-          'FAIL',
-          'ROAD-7',
-          'repository-scoped roadmap ledger must use last_id',
-          STANDARD,
-          `docs/roadmap/${ledgerName}`
-        )
+        add('FAIL', 'ROAD-7', 'repository-scoped roadmap ledger must use ki-last-id', STANDARD, ledgerDisplay)
       else if (allocation < highest)
         add(
           'FAIL',
           'ROAD-7',
-          `issue ledger last_id ${allocation} is below retained issue ${highest}`,
+          `issue ledger ki-last-id ${allocation} is below retained issue ${highest}`,
           STANDARD,
-          `docs/roadmap/${ledgerName}`
+          ledgerDisplay
         )
     }
   }
-  if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink())
-    add('FAIL', 'ROOT-1', 'root ROADMAP.md must be a regular work-item orientation', STANDARD, 'ROADMAP.md')
-  else if (readFileSync(rootIndexPath, 'utf8') !== rootRoadmap())
+  if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink()) {
+    // A roadmap still in its old position is warned on under SCOPE-1, which names ROADMAP.md; it is not failed as well.
+    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+      add('FAIL', 'ROOT-1', 'root ROADMAP.md must be a regular work-item orientation', STANDARD, 'ROADMAP.md')
+  } else if (readFileSync(rootIndexPath, 'utf8') !== rootRoadmap())
     add('FAIL', 'ROOT-1', 'root ROADMAP.md must be the canonical work-item orientation', STANDARD, 'ROADMAP.md')
   return findings
 }

@@ -8,7 +8,7 @@ export const REVIEW_PACKET_HEADINGS = [
 ] as const
 
 export type ImplementationAdapter =
-  | { kind: 'local'; adapter: 'roadmap' | 'kb-streams' }
+  | { kind: 'local'; adapter: 'roadmap' }
   | { kind: 'remote-execution-unavailable'; adapter: 'linear' }
   | { kind: 'unresolved'; reason: string }
 

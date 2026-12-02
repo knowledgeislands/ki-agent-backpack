@@ -31,24 +31,29 @@ test('requires the selected adapter to be declared and applicable', () => {
   expect(audit('[skills.ki-work]\nadapter = "roadmap"\n')).not.toEqual(
     expect.arrayContaining([expect.objectContaining({ status: 'PASS' })])
   )
+})
+
+test('the one roadmap adapter serves a Knowledge Base, and kb-streams warns as the old form', () => {
   expect(
     audit('[skills.ki-repo]\nrepo_type = "kb"\n\n[skills.ki-work]\nadapter = "roadmap"\n\n[skills.ki-work-roadmap]\n')
-  ).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ status: 'VIOLATION', message: expect.stringContaining('not kb') })
-    ])
-  )
+  ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('ki-work-roadmap') })])
+  expect(
+    audit(
+      '[skills.ki-repo]\nrepo_type = "kb"\n\n[skills.ki-work]\nadapter = "kb-streams"\n\n[skills.ki-work-roadmap]\n'
+    )
+  ).toEqual([
+    expect.objectContaining({
+      status: 'VIOLATION',
+      level: 'WARN',
+      message: expect.stringContaining('selects the one roadmap adapter')
+    })
+  ])
 })
 
 test('resolves valid local and remote adapters from declared tables', () => {
   expect(
     audit(
       '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-project"\n[skills.ki-work]\nadapter = "roadmap"\n\n[skills.ki-work-roadmap]\n'
-    )
-  ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('ki-work-roadmap') })])
-  expect(
-    audit(
-      '[skills.ki-repo]\nrepo_type = "kb"\n\n[skills.ki-work]\nadapter = "kb-streams"\n\n[skills.ki-work-roadmap]\n'
     )
   ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('ki-work-roadmap') })])
   expect(
@@ -79,17 +84,21 @@ test("reports a Capital's Project registry close-out under PROJ", () => {
     join(repository, '.ki.toml'),
     `[skills.ki-repo]\nrepo_type = "kb"\nrepository = "${capital}"\ncapital = "${capital}"\n`
   )
-  mkdirSync(join(repository, 'Streams', 'Projects'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'projects'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'projects', '_index.md'), '# Projects\n')
   writeFileSync(
-    join(repository, 'Streams', 'Projects', 'finished.md'),
-    '---\nnote_type: streams/project\nslug: finished\nlifecycle: completed\n---\n\n# Finished\n\n## Notes\n'
+    join(repository, 'docs', 'roadmap', 'projects', 'finished.md'),
+    '---\nki-note-type: streams/project\nki-slug: finished\nki-lifecycle: completed\n---\n\n# Finished\n\n## Notes\n'
   )
   const session = createChangeManagementSession({ mode: 'audit', repository, userHome: '/tmp', configuration: {} })
   expect(session.subjects[0]?.families).toEqual(['SELECT', 'PROJ'])
   expect(session.subjects[0]?.context().projects.closeOut).toContainEqual(
-    expect.objectContaining({ status: 'VIOLATION', subject: join('Streams', 'Projects', 'finished.md') })
+    expect.objectContaining({ status: 'VIOLATION', subject: join('docs', 'roadmap', 'projects', 'finished.md') })
   )
   expect(session.subjects[0]?.context().projects.ideaStage).toEqual([
     expect.objectContaining({ status: 'NOT_APPLICABLE' })
   ])
+  expect(session.subjects[0]?.context().projects.noteFields).toEqual([expect.objectContaining({ status: 'PASS' })])
+  expect(session.subjects[0]?.context().projects.upward).toEqual([expect.objectContaining({ status: 'PASS' })])
+  expect(session.subjects[0]?.context().projects.folders).toEqual([expect.objectContaining({ status: 'PASS' })])
 })

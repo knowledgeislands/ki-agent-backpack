@@ -7,8 +7,11 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { FOLDER_PAGE, oldFolderPageMessage, oldFormMessage, oldFormOf } from './fields.ts'
 
-const INDEX_NOTE = 'Live Artifacts.md'
+const INDEX_NOTE = FOLDER_PAGE
+/** The collection's same-name index note, the old form of its `_index.md`. */
+const OLD_INDEX_NOTE = 'Live Artifacts.md'
 const DEFAULT_ARTIFACTS_DIRECTORY = 'Admin/Operations/Live Artifacts'
 const DEFAULT_THRESHOLD_HOURS = 24
 // The bindings sit in ki-repo-kb's own table since ki-repo-kb-live-artifacts folded in.
@@ -20,6 +23,8 @@ type ArtifactSource = {
   htmlPath: string
   text: string
   frontmatter: Readonly<Record<string, string>> | null
+  /** Every top-level frontmatter field, whatever its value, so an old form can be recognised. */
+  keys: readonly string[]
   mtimeMs: number
   htmlMtimeMs: number | null
 }
@@ -58,18 +63,21 @@ const isDirectory = (path: string): boolean =>
 const isRegularFile = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
 
-const parseFrontmatter = (text: string): Record<string, string> | null => {
+const parseFrontmatter = (text: string): { fields: Record<string, string>; keys: string[] } | null => {
   if (text.split(/\r?\n/, 1)[0]?.trim() !== '---') return null
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
   if (!match) return null
   try {
     const parsed = Bun.YAML.parse(match[1] ?? '')
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
-    return Object.fromEntries(
-      Object.entries(parsed as Record<string, unknown>).flatMap(([key, value]) =>
-        typeof value === 'string' ? [[key, value]] : value === null ? [[key, '']] : []
-      )
-    )
+    return {
+      fields: Object.fromEntries(
+        Object.entries(parsed as Record<string, unknown>).flatMap(([key, value]) =>
+          typeof value === 'string' ? [[key, value]] : value === null ? [[key, '']] : []
+        )
+      ),
+      keys: Object.keys(parsed)
+    }
   } catch {
     return null
   }
@@ -138,7 +146,7 @@ const addRendersDeclaration = (text: string): string => {
   if (lines[0]?.trim() !== '---') return text
   const closing = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
   if (closing < 0) return text
-  lines.splice(closing, 0, 'renders: html')
+  lines.splice(closing, 0, 'ki-renders: html')
   return lines.join('\n')
 }
 
@@ -155,19 +163,26 @@ export const createLiveArtifactsSession = ({
   const indexRelativePath = relative(root, indexPath)
   const indexSafe = !existsSync(indexPath) || isRegularFile(indexPath)
   const indexText = isRegularFile(indexPath) ? readFileSync(indexPath, 'utf8') : null
+  const oldIndexPath = join(artifactsDirectory, OLD_INDEX_NOTE)
+  const oldIndex = !existsSync(indexPath) && isRegularFile(oldIndexPath) ? relative(root, oldIndexPath) : undefined
   const names = directoryExists ? readdirSync(artifactsDirectory, { withFileTypes: true }) : []
   const sources: ArtifactSource[] = names
-    .filter((entry) => entry.isFile() && extname(entry.name) === '.md' && entry.name !== INDEX_NOTE)
+    .filter(
+      (entry) =>
+        entry.isFile() && extname(entry.name) === '.md' && entry.name !== INDEX_NOTE && entry.name !== OLD_INDEX_NOTE
+    )
     .map((entry) => {
       const path = join(artifactsDirectory, entry.name)
       const text = readFileSync(path, 'utf8')
       const htmlPath = join(artifactsDirectory, `${basename(path, '.md')}.html`)
+      const frontmatter = parseFrontmatter(text)
       return {
         relativePath: relative(root, path),
         stem: basename(path, '.md'),
         htmlPath,
         text,
-        frontmatter: parseFrontmatter(text),
+        frontmatter: frontmatter?.fields ?? null,
+        keys: frontmatter?.keys ?? [],
         mtimeMs: lstatSync(path).mtimeMs,
         htmlMtimeMs: isRegularFile(htmlPath) ? lstatSync(htmlPath).mtimeMs : null
       }
@@ -200,8 +215,14 @@ export const createLiveArtifactsSession = ({
       : sources.filter(
           (source) => !indexText.includes(basename(source.relativePath)) && !indexText.includes(source.stem)
         )
+  /** The one warning an artifact field standing only in its old form earns; its value is never read. */
+  const oldForm = (source: ArtifactSource, field: string): AuditOutcome | undefined => {
+    const old = oldFormOf(source.keys, field)
+    return old ? { status: 'VIOLATION', message: oldFormMessage(old, field), subject: source.relativePath } : undefined
+  }
   const missingRenders = sources.filter(
-    (source) => source.frontmatter !== null && !Object.hasOwn(source.frontmatter, 'renders')
+    (source) =>
+      source.frontmatter !== null && !source.keys.includes('ki-renders') && !oldFormOf(source.keys, 'ki-renders')
   )
   const originals = new Map<string, string | null>([
     [indexRelativePath, indexText],
@@ -212,7 +233,9 @@ export const createLiveArtifactsSession = ({
   const index: AuditOutcome[] =
     unavailable === undefined
       ? indexText === null
-        ? [{ status: 'VIOLATION', message: 'The live artifacts index note is absent.', subject: indexRelativePath }]
+        ? oldIndex
+          ? [{ status: 'VIOLATION', message: oldFolderPageMessage(oldIndex, indexRelativePath), subject: oldIndex }]
+          : [{ status: 'VIOLATION', message: 'The live artifacts folder page is absent.', subject: indexRelativePath }]
         : missingIndexSources.length > 0
           ? [
               {
@@ -224,7 +247,7 @@ export const createLiveArtifactsSession = ({
           : [
               {
                 status: 'PASS',
-                message: `The index note is present for ${sources.length} source(s).`,
+                message: `The live artifacts folder page is present for ${sources.length} source(s).`,
                 subject: indexRelativePath
               }
             ]
@@ -269,13 +292,13 @@ export const createLiveArtifactsSession = ({
     unavailable
   )
   const status = violationsOrPass(
-    sources.flatMap((source) => {
-      const value = source.frontmatter?.status
+    sources.flatMap((source): AuditOutcome[] => {
+      const value = source.frontmatter?.['ki-status']
       if (!value)
         return [
-          {
-            status: 'VIOLATION' as const,
-            message: "The required frontmatter field 'status' is absent.",
+          oldForm(source, 'ki-status') ?? {
+            status: 'VIOLATION',
+            message: "The required frontmatter field 'ki-status' is absent.",
             subject: source.relativePath
           }
         ]
@@ -284,7 +307,7 @@ export const createLiveArtifactsSession = ({
         : [
             {
               status: 'VIOLATION' as const,
-              message: `status '${value}' is not one of active / archived.`,
+              message: `ki-status '${value}' is not one of active / archived.`,
               subject: source.relativePath
             }
           ]
@@ -296,27 +319,33 @@ export const createLiveArtifactsSession = ({
     sources
       .filter(
         (source) =>
-          !source.frontmatter?.renders
+          !source.frontmatter?.['ki-renders']
             ?.split(',')
             .map((value) => value.trim())
             .includes('html')
       )
-      .map((source) => ({
-        status: 'VIOLATION' as const,
-        message: "The required frontmatter field 'renders' does not include html.",
-        subject: source.relativePath
-      })),
+      .map(
+        (source): AuditOutcome =>
+          oldForm(source, 'ki-renders') ?? {
+            status: 'VIOLATION',
+            message: "The required frontmatter field 'ki-renders' does not include html.",
+            subject: source.relativePath
+          }
+      ),
     'Every frontmatter block declares an HTML render.',
     unavailable
   )
   const author = violationsOrPass(
     sources
-      .filter((source) => !source.frontmatter?.author)
-      .map((source) => ({
-        status: 'VIOLATION' as const,
-        message: "The required frontmatter field 'author' is absent.",
-        subject: source.relativePath
-      })),
+      .filter((source) => !source.frontmatter?.['ki-author'])
+      .map(
+        (source): AuditOutcome =>
+          oldForm(source, 'ki-author') ?? {
+            status: 'VIOLATION',
+            message: "The required frontmatter field 'ki-author' is absent.",
+            subject: source.relativePath
+          }
+      ),
     'Every artifact source declares its owner.',
     unavailable
   )
@@ -330,7 +359,13 @@ export const createLiveArtifactsSession = ({
       publishedSources,
       orphanedRenders,
       freshness,
-      ...(mutable && configuration.errors.length === 0 && directoryExists && sources.length > 0 && indexSafe
+      // No folder page is created beside its old same-name note: the one-time migration renames that.
+      ...(mutable &&
+      configuration.errors.length === 0 &&
+      directoryExists &&
+      sources.length > 0 &&
+      indexSafe &&
+      !oldIndex
         ? {
             ensureIndex: () => {
               const entry = (source: ArtifactSource): string =>

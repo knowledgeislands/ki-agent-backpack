@@ -43,7 +43,7 @@ It does not bypass readiness, baseline, scope, verification, or human-review gat
 
 `help` / `-h` / `?` explains this subcommand and stops, taking no action.
 
-`implement <work>` resolves the selected adapter, then one canonical work record. It may use a roadmap item, including one under `Streams/Roadmap/`, only when the selected local adapter resolves to that record shape. Remote execution stops.
+`implement <work>` resolves the selected adapter, then one canonical work record. It may use a roadmap item in `docs/roadmap/items/` only when the selected local adapter resolves to that record shape. Remote execution stops.
 
 With no item, identify that a record pulled into a work package is required and stop.
 

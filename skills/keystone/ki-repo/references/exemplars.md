@@ -122,7 +122,7 @@ visibility = "private"
 
 ### Required `+` / `-` working areas
 
-A KI repository always carries its generic inbound and outbound working-area scaffold. The two README files are conformed `ki-repo` direction and boundary orientation. A repository declaring `ki-trades` may additionally carry skill-owned `_TRADES` subdirectories; those are not part of the generic scaffold.
+A KI repository always carries its generic inbound and outbound working-area scaffold. The two README files are conformed `ki-repo` direction and boundary orientation. A declared capability may add a managed folder directly in either, named in underscore capitals, such as `-/_DIGESTS/`; no repository keeps a trades area.
 
 ```text
 my-repo/

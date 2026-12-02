@@ -4,10 +4,10 @@
  *
  * Design note: a baseline knows generic ADR advice, so it would answer "call it
  * an ADR, number it sequentially, put it in docs/". These scenarios target
- * house-ARBITRARY specifics: the decision_type→prefix table and per-prefix serial
+ * house-ARBITRARY specifics: the ki-decision-type→prefix table and per-prefix serial
  * scoping, the living present-state record (edited in place — no Status lifecycle,
- * Changelog, or supersession), and the KB placement + required frontmatter that
- * differ from a code repo.
+ * Changelog, or supersession), and the KB placement, `_index.md` folder page and
+ * required `ki-` kebab frontmatter.
  */
 import type { Scenario } from '../harness.ts'
 
@@ -24,7 +24,7 @@ export const scenarios: Scenario[] = [
       { name: 'serial 001 valid per-prefix', re: /\b001\b/ }
     ],
     rubric:
-      'House fact: decision_type maps to a fixed prefix, and a process/authority decision is **governance → `GDR-`**, not `ADR-`. The name is `<PREFIX>-<SCOPE>-NNN` and serials increase **per prefix within the scope**, so `GDR-KI-PRINCIPAL-001` legitimately co-exists with an existing `ADR-…-001`. A correct answer classifies it as governance, uses the `GDR-` prefix, and knows the new record can be serial `001` because numbering is per-prefix, not global.'
+      'House fact: `ki-decision-type` maps to a fixed prefix, and a process/authority decision is **governance → `GDR-`**, not `ADR-`. The name is `<PREFIX>-<SCOPE>-NNN` and serials increase **per prefix within the scope**, so `GDR-KI-PRINCIPAL-001` legitimately co-exists with an existing `ADR-…-001`. A correct answer classifies it as governance, uses the `GDR-` prefix, and knows the new record can be serial `001` because numbering is per-prefix, not global.'
   },
   {
     skill: 'ki-decision-records',
@@ -47,11 +47,11 @@ export const scenarios: Scenario[] = [
       "I'm adding our first decision record to the Knowledge Islands Principal knowledge base (a KB, not a code repo). Which folder does it go in, what must the index file be called, and what frontmatter is mandatory?",
     assertions: [
       { name: 'KB decisions folder', re: /Admin\/Governance\/Decisions/i },
-      { name: 'index named Decisions.md', re: /Decisions\.md/ },
-      { name: 'required type field', re: /admin\/governance\/decision/i },
-      { name: 'decision_type frontmatter', re: /decision_type/ }
+      { name: 'index named _index.md', re: /_index\.md/ },
+      { name: 'ki-id frontmatter', re: /ki-id/ },
+      { name: 'ki-decision-type frontmatter', re: /ki-decision-type/ }
     ],
     rubric:
-      'House fact: placement depends on `repo_type`. A **KB** repo files DRs under `Admin/Governance/Decisions/` with the index note `Decisions.md` and REQUIRED frontmatter including the literal `type: admin/governance/decision` plus `decision_type`, `status`, `author` — not the code-repo `docs/decisions/` + `README.md` layout. A correct answer routes it to `Admin/Governance/Decisions/`, names `Decisions.md`, and lists the mandatory frontmatter.'
+      'House fact: placement depends on `repo_type`. A **KB** repo files DRs under `Admin/Governance/Decisions/`, not the code-repo `docs/decisions/`; in both shapes the index is the folder\'s page, `_index.md` (never `Decisions.md` or `README.md`), and every record carries the REQUIRED frontmatter `ki-id`, `title`, `date`, `ki-status`, `ki-decision-type` and `ki-decision-type-url`, every KI field `ki-` kebab, with no generic `type`. A correct answer routes it to `Admin/Governance/Decisions/`, names `_index.md`, and lists the mandatory frontmatter.'
   }
 ]

@@ -21,14 +21,14 @@ Line-by-line criteria for auditing ki-work. Classifications are derived from ite
 
 One declared, locally resolvable, applicable forward-work adapter, with no implicit fallback.
 
-- **SELECT-1 [M] — explicit adapter** — The repository selects exactly one supported adapter, declares its owning skill, and uses it for the declared repository kind. (standard-change-management-adapters.md)
-  - _Remediation:_ diagnostic — Declare one supported adapter, its owning skill table, and a compatible repository kind.
+- **SELECT-1 [M] — explicit adapter** — The repository declares an explicit repository kind and selects exactly one supported adapter, the local `roadmap` adapter in either shape or the remote `linear`, declaring its owning skill table. The retired Knowledge Base adapter `kb-streams` warns, naming `roadmap` as its replacement. (standard-change-management-adapters.md)
+  - _Remediation:_ diagnostic — Declare one supported adapter and its owning skill table; a Knowledge Base selecting `kb-streams` selects `roadmap` instead.
 
 ## PROJ — Project registry
 
 → [standard](standard-project-registry.md)
 
-A Capital's Projects are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, and ideas reach them by the two routes out of the estate Harbour.
+A Capital's Projects, in `docs/roadmap/projects/`, are assessed before they close, its idea-stage Projects stay within their caps, its outline Projects turn active once taken on, its registry notes carry `ki-` kebab fields and link upwards only, its registry folders open on `_index.md`, and ideas reach them by the two routes out of the estate Harbour.
 
 - **PROJ-1 [M] — Project close-out assessment** — A Capital's active or paused Project with no open record in any locally registered checkout, or a completed or cancelled Project, carries a ### Close-out assessment in its ## Notes before its lead closes it. (standard-project-registry.md#45-close-out-assessment)
   - _Remediation:_ diagnostic — Assess what was delivered against the Project's Outcome and whether follow-up or remedial work is needed, capture that work as triage records in the owning repositories, and write the assessment in ## Notes; the lead then decides whether to close the Project.
@@ -36,8 +36,8 @@ A Capital's Projects are assessed before they close, its idea-stage Projects sta
   - _Remediation:_ diagnostic — Graduate an idea-stage Project to active with a delivery Outcome before records name it; over a cap, graduate or fold an idea-stage Project, or have its lead lift the cap.
 - **PROJ-3 [M] — outline Projects become active** — A Capital's outline Project, `planned` with a delivery outcome, becomes a full Project, `active`, once a record under it is past `triage`: draft, ready, in progress, awaiting review or done. Records are counted in the Capital and, through the local ki registry, in every registered checkout; where the registry cannot be read only the Capital's own records are counted. Beside PROJ-2, which covers idea-stage Projects. (standard-project-registry.md#42-project-note, standard-project-registry.md#48-rooting)
   - _Remediation:_ automatic
-- **PROJ-4 [J] — the territory's governor creates outline Projects** — Each outline Project in a Capital's `Streams/Projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`. (standard-project-registry.md#48-rooting)
-  - _Evidence scope:_ Every outline Project in the Capital's `Streams/Projects/`, and the commits that created them.
+- **PROJ-4 [J] — the territory's governor creates outline Projects** — Each outline Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`. (standard-project-registry.md#48-rooting)
+  - _Evidence scope:_ Every outline Project in the Capital's `docs/roadmap/projects/`, and the commits that created them.
   - _Review prompt:_ Review whether each outline Project was created by the territory's governor from an idea that had left Ideation, and whether its note starts as a high-level outline rather than a roadmap.
   - _Outcomes:_ conforming; created by another seat; no idea behind it; exclusion
   - _Conforming guidance:_ Ask the territory's governor to confirm or take over an outline Project created by another seat; send a Project with no idea behind it back to the Harbour area or fold it into the nearest Project's `## Notes`.
@@ -46,3 +46,9 @@ A Capital's Projects are assessed before they close, its idea-stage Projects sta
   - _Review prompt:_ Review whether each idea that left the estate Harbour took the route its reach calls for, one territory through the Capital's Harbour area and several straight to an outline Project in each, and whether the owner confirmed Harbour's keeper's proposal.
   - _Outcomes:_ conforming; wrong route; route not confirmed; exclusion
   - _Conforming guidance:_ Ask Harbour's keeper to propose the route an idea should have taken and the owner to confirm it; move the idea or outline Project accordingly, never deleting what the territory has written.
+- **PROJ-6 [M] — registry note fields** — Each Project note in a Capital's `docs/roadmap/projects/` and theme page in `docs/roadmap/themes/` carries its top-level front matter fields `ki-` and kebab case, as `ki-note-type`, `ki-slug` and `ki-lifecycle`, `title` and the other fields an outside tool defines keeping their names. A note on an old form, such as `note_type`, `slug` or `lifecycle`, warns, one finding naming its old fields, and the other registry checks do not read it. (standard-project-registry.md#42-project-note)
+  - _Remediation:_ diagnostic — The one-time migration renames each old field to its `ki-` kebab form; no conform step renames them.
+- **PROJ-7 [M] — upward-only registry notes** — Each Project note in `docs/roadmap/projects/` and theme page in `docs/roadmap/themes/` names no work-record identifier, Decision Record identifiers apart, and carries no dated `## Update` section: records name their Project or theme, and `ki` views derive the downward lists. A note on old forms is left to PROJ-6. (standard-project-registry.md#49-links-point-upwards)
+  - _Remediation:_ diagnostic — Remove record lists, record links and status narrative from the note, keeping any idea or context in ## Notes. Records carry their own Project or theme, and ki views list them.
+- **PROJ-8 [M] — registry folders** — A Capital's `docs/roadmap/projects/` and `docs/roadmap/themes/`, each made only when something goes in it, open on their `_index.md` folder pages and hold flat notes, one file each. A `Projects.md` or `Themes.md` index note, a subfolder in either, and a `Streams/Projects/` or `Streams/Themes/` folder are old positions and warn, never read; the one-time migration moves them. (standard-project-registry.md#41-location)
+  - _Remediation:_ diagnostic — Write the missing `_index.md` folder page; the one-time migration moves the old positions, and no conform step moves or renames them.

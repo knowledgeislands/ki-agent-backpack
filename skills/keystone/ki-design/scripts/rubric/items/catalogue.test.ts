@@ -290,19 +290,45 @@ test('DESIGN-11 flags unresolved overlays and relations, and malformed reference
   ])
 })
 
-test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar never lists Pillar material', () => {
+test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar never lists Pillar or graph material', () => {
   const root = repository({
     'Pillars/Robots/Design/robot.png': 'png',
+    'knowledge/cards/robot.svg': 'svg',
+    'graph/cards/robot.svg': 'svg',
     'Resources/_index.md': '# Resources\n',
     'docs/design/_index.md': '# Design\n\nWhat stands: `roadmap-board`.\n',
     'docs/design/_index.json': catalogue([
       entry('roadmap-board'),
-      entry('robot', { file: '../../Pillars/Robots/Design/robot.png', standing: 'alternative' })
+      entry('robot', { file: '../../Pillars/Robots/Design/robot.png', standing: 'alternative' }),
+      entry('card', { file: '../../knowledge/cards/robot.svg', standing: 'alternative' }),
+      entry('graph-card', { file: '../../graph/cards/robot.svg', standing: 'alternative' })
     ]),
     'docs/design/roadmap-board.png': 'png'
   })
   expect(statuses(run('DESIGN-7', root))).toEqual(['PASS'])
   expect(run('DESIGN-8', root).map((outcome) => `${outcome.subject} ${outcome.message}`)).toEqual([
-    'docs/design/_index.json lists `Pillars/Robots/Design/robot.png`, Pillar material that stays with the knowledge it supports'
+    'docs/design/_index.json lists `Pillars/Robots/Design/robot.png`, Pillar material that stays with the knowledge it supports',
+    'docs/design/_index.json lists `knowledge/cards/robot.svg`, knowledge graph material that stays with the knowledge it supports',
+    'docs/design/_index.json lists `graph/cards/robot.svg`, knowledge graph material that stays with the knowledge it supports'
   ])
+})
+
+test('a README.md design folder page is the old form: it warns, is not read, and conform adds no page beside it', () => {
+  const root = repository({
+    'docs/design/README.md': '# Design\n\nWhat stands: `alpha`.\n',
+    'docs/design/_index.json': catalogue([entry('alpha')]),
+    'docs/design/alpha.png': 'png'
+  })
+  for (const configuration of [{}, STRICT])
+    expect(run('DESIGN-7', root, configuration)).toEqual([
+      {
+        status: 'VIOLATION',
+        level: 'WARN',
+        subject: 'docs/design/README.md',
+        message: 'is the old form of the folder page `docs/design/_index.md`; the one-time migration renames it'
+      }
+    ])
+  expect(context(root).catalogue.pages.size).toBe(0)
+  expect(statuses(run('DESIGN-10', root))).toEqual(['PASS'])
+  expect(conformWrites(root)).toEqual([])
 })

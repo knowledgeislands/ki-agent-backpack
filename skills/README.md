@@ -371,7 +371,7 @@ Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_grap
 
 #### `ki-repo`
 
-Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`, including setup, GitHub settings, and top-level `+` and `-` working areas. Use for whole-repository review or to find the skill for a kind of repository; specialised `ki-repo-*`, `ki-engineering`, and `ki-work-roadmap` skills own their narrower structures.
+Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`, including setup, GitHub settings, and the top-level `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to find the skill for a kind of repository; specialised `ki-repo-*`, `ki-engineering`, and `ki-work-roadmap` skills own their narrower structures.
 
 - **Kind:** Governance
 - **Leads:** Repository
@@ -393,7 +393,7 @@ Create, audit, review, extract, or optimise Agent Skills. Use for SKILL.md scope
 
 #### `ki-work`
 
-Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept` to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design` to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter: local roadmap, KB Streams or Linear.
+Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept` to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design` to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter: the local roadmap, in either repository shape, or Linear.
 
 - **Kind:** Governance
 - **Leads:** Work
@@ -446,7 +446,7 @@ Audit or conform KI chezmoi source repositories: source-versus-target editing, a
 
 #### `ki-repo-kb`
 
-Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources, Streams and Admin zones with their `+` and `-` working areas, the Streams layout and Enactment gate, Activity notes, Live Artifact pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
+Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources and Admin zones beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
 
 - **Kind:** Governance
 - **Applicability:** Detected

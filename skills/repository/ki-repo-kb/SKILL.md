@@ -4,14 +4,14 @@ ki-document-type: skill@2026-11-17T00:55:00Z
 ki-kind: governance
 ki-applicability: detected
 ki-guild: repository
-ki-shared-dependencies: [ki-skills:rubric]
+ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields]
 ki-depends-on: []
 ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
 ki-owns: ['-/_DIGESTS/README.md', '+/_ACQUIRED/README.md']
 ki-contributes: ['.githooks/pre-commit']
 description: >
-  Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources, Streams and Admin
-  zones with their `+` and `-` working areas, the Streams layout and Enactment gate, Activity notes, Live Artifact
+  Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources and Admin zones
+  beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact
   pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance;
   `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
 argument-hint: 'audit | conform | digest | extract | help | improve | educate | query <question> | refresh | save | update <note>'
@@ -27,22 +27,21 @@ Read the standard for the concern in hand before acting. All of them are checked
 
 | Concern | Standard | Families |
 | --- | --- | --- |
-| Zones, working areas, linking, indexes, configuration, digests, commit gate, `Admin/` subdivisions, templates | [Knowledge-base standard](references/standard-knowledge-base.md) | ZONE, CONFIG, ADMIN, ROUTE, MEM, LINK, GATE |
-| Note metadata and the `note_type` taxonomy | [Frontmatter standard](references/standard-frontmatter.md) | NOTE |
-| `Streams/` operational container and legacy folders | [Streams structure standard](references/standard-streams-structure.md) | STREAM |
+| Top-level folders, zones, working areas, linking, indexes, configuration, digests, commit gate, `Admin/` subdivisions, templates | [Knowledge-base standard](references/standard-knowledge-base.md) | ZONE, CONFIG, ADMIN, ROUTE, MEM, LINK, GATE |
+| Note metadata and the `ki-note-type` taxonomy | [Frontmatter standard](references/standard-frontmatter.md) | NOTE |
 | The one gate on canonical change | [Enactment gate](references/standard-enactment-process.md) | ENACT |
 | Activity notes in `Admin/Operations/Activities/` | [Activity standard](references/standard-activities.md) | ACT |
 | Markdown and HTML pairs in `Admin/Operations/Live Artifacts/` | [Live Artifact standard](references/standard-live-artifacts.md) | LA, LA-F |
 | A Capital's Charter, Known Lands and acquired-packet scaffold | [Principal standard](references/standard-principal.md) | PRINCIPAL |
 | Packets arriving in `+/_ACQUIRED/` | [Receiver triage](references/standard-acquired-triage.md) | none |
-| Paired sources stores | [Source mirror standard](references/standard-source-mirrors.md) | ZONE |
+| Sources stores, wherever `sources` is declared | [Source mirror standard](references/standard-source-mirrors.md) | NOTE |
 | Optional bounded retrieval for QUERY | [Derived search contract](references/standard-search.md) | none |
 
-The principal standard applies whenever the base is its territory's Capital, which the audit works out from `[skills.ki-repo].capital` naming the base itself; a base that is not its Capital skips it. These standards came from four skills folded or split here; the roadmap records inside `Streams/Roadmap/` belong to `ki-work-roadmap`, and the Project registry's close-out checks to `ki-work`. Decision Records stay with `ki-decision-records`, and an Activity's recurring-work profile with `ki-work-recurring`.
+The principal standard applies whenever the base is its territory's Capital, which the audit works out from `[skills.ki-repo].capital` naming the base itself; a base that is not its Capital skips it. These standards came from four skills folded or split here; the roadmap records in `docs/roadmap/items/` belong to `ki-work-roadmap`, and a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/` to `ki-work`. Decision Records stay with `ki-decision-records`, and an Activity's recurring-work profile with `ki-work-recurring`.
 
 ## The Knowledge Islands structure
 
-Five zones — `Calendar/`, `Pillars/`, `Resources/`, `Streams/`, `Admin/` — each carry an index note of the same name. `+/` (inbound) and `-/` (outbound) are working areas, not zones, and carry no such index.
+A base keeps the three top-level folders every repository shares, `+/` (inbound), `-/` (outbound) and `docs/` (management: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it), and adds four zones beside them — `Calendar/`, `Pillars/`, `Resources/`, `Admin/` — each opening on an `_index.md` folder page, as does every folder beneath them. `+/` and `-/` are working areas, not zones, and keep their `README.md` pages. A `knowledge/` or `graph/` graph folder at the top level is left untouched: the checks accept it and read nothing inside it. A `Streams/` folder is the old position of the roadmap and warns.
 
 | Folder       | Holds                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------- |
@@ -50,29 +49,30 @@ Five zones — `Calendar/`, `Pillars/`, `Resources/`, `Streams/`, `Admin/` — e
 | `Calendar/`  | Time-stamped records: daily, meeting, session, weekly, monthly notes.                           |
 | `Pillars/`   | Internal canonical knowledge - the base's primary subject matter. One folder per pillar.        |
 | `Resources/` | External reference material that exists independently of this base.                             |
-| `Streams/`   | Work in motion — finite adapter-owned work records, laid out by the Streams structure standard. |
+| `docs/`      | Management: the roadmap, designs, diagrams, guides and specifications. Never another zone.     |
 | `-/`         | Outbound working area - produced artefacts (session digests, compiled outputs).‡ Not a zone.   |
 | `Admin/`     | Base-agnostic governance and operations, in `Governance/` and `Operations/` subdivisions.       |
 
 A zone may sit under a different local folder name, declared as a **zone alias** in `.ki.toml`, not treated as a different zone. Each whole base is an "island"; a **Pillar** is a major strand of its subject matter (a case, a client, a domain, a theme).
 
-† `+/` holds inputs to further local work, including locally created records. `ki-trades` owns received cross-repository records under `+/_TRADES/`.
+† `+/` holds inputs to further local work, including locally created records.
 
-‡ `ki-trades` owns outgoing cross-repository records under `-/_TRADES/<owner>/<repo>/TRD-<eight-hex>.md`, including their format and lifecycle.
+‡ `-/` holds produced outputs awaiting use or delivery.
 
 How notes link, and what `LINK-1` resolves and reports, is [the knowledge-base standard's 4.3](references/standard-knowledge-base.md#43-linking-within-a-base).
 
 ### Routing test
 
-Produced outputs (session digests, compiled artefacts, handoffs) **bypass this test** — they always go to `-/` (see [Mode DIGEST](references/mode-digest.md)).
+Produced outputs (session digests, compiled artefacts) **bypass this test** — they always go to `-/` (see [Mode DIGEST](references/mode-digest.md)).
 
 For all other notes, most-specific match wins:
 
 1. Time-bound record -> `Calendar/`.
-2. Active, in-progress work -> `Streams/` (finite work as a `Streams/Roadmap/` record; a recurring obligation as an Activity note).
-3. Canonical internal knowledge -> `Pillars/<Pillar>/`.
-4. External reference (would exist without this base) -> `Resources/`.
-5. Unsure -> `+/<Title>.md` at the most specific applicable level.
+2. Canonical internal knowledge -> `Pillars/<Pillar>/`.
+3. External reference (would exist without this base) -> `Resources/`.
+4. Unsure -> `+/<Title>.md` at the most specific applicable level.
+
+Work is not a note: forward work is a roadmap record in `docs/roadmap/items/` under `ki-work-roadmap`, a recurring obligation an Activity note, and work in hand its work package in the Cairn store under `ki-work-package`. Nothing in `Pillars/` moves under `docs/`.
 
 ### Memory cascade
 

@@ -37,7 +37,7 @@ Every source the standards follow is in-house.
 | --- | --- | --- |
 | `ROADMAP.md` | Repository-local planning practice, work items, horizons, theme grouping, indexes, and lifecycle | 2026-09-22 |
 | [Change-management adapter standard](../../../keystone/ki-work/references/standard-change-management-adapters.md) | Selector resolution, abstract lifecycle vocabulary, and ownership boundary | 2026-09-22 |
-| [`ki-repo-kb` Knowledge Base standard](../../../repository/ki-repo-kb/references/standard-knowledge-base.md) | KB boundary and the Streams layout | 2026-11-22 |
+| [`ki-repo-kb` Knowledge Base standard](../../../repository/ki-repo-kb/references/standard-knowledge-base.md) | KB boundary: the zones beside the shared `docs/roadmap/` | 2026-12-02 |
 
 [Back to contents](#contents)
 

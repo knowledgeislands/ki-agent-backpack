@@ -1,11 +1,12 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import type {
   ConformWrite,
   RubricContextOptions,
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { FOLDER_PAGE } from './fields.ts'
 
 const ACQUIRED_PATH = '+/_ACQUIRED/README.md'
 const ACQUIRED_TEMPLATE = readFileSync(new URL('../../../assets/templates/acquired/README.md', import.meta.url), 'utf8')
@@ -33,7 +34,7 @@ const REQUIRED = [
   'Admin/MEMORY.md',
   'Admin/Governance/Charter.md',
   'Admin/Governance/Known Lands.md',
-  'Admin/Governance/Conventions/Conventions.md',
+  `Admin/Governance/Conventions/${FOLDER_PAGE}`,
   'Admin/Operations/Processes/Enactment Process.md'
 ] as const
 
@@ -42,6 +43,8 @@ export type PrincipalContext = {
   /** The base is its territory's Capital: `[skills.ki-repo]` names itself as `capital`. */
   readonly capital: boolean
   readonly missing: readonly string[]
+  /** Required folder pages standing in their old form, a same-name folder note. */
+  readonly oldPages: readonly { readonly old: string; readonly page: string }[]
   readonly empty: readonly string[]
   /** Folders at the Harbour area's old position, `+/harbour/`. */
   readonly oldHarbour: readonly string[]
@@ -85,10 +88,21 @@ export const createPrincipalSession = ({
   const state = scaffoldState(root)
   let requested = false
   const capital = isCapital(root)
+  const absent = REQUIRED.filter((path) => !regular(join(root, path)))
+  const oldPage = (page: string): string | undefined => {
+    if (basename(page) !== FOLDER_PAGE) return undefined
+    const old = join(dirname(page), `${basename(dirname(page))}.md`)
+    return regular(join(root, old)) ? old : undefined
+  }
+  const oldPages = absent.flatMap((page) => {
+    const old = oldPage(page)
+    return old ? [{ old, page }] : []
+  })
   const context: PrincipalContext = {
     rubric: { publication },
     capital,
-    missing: REQUIRED.filter((path) => !regular(join(root, path))),
+    missing: absent.filter((path) => !oldPage(path)),
+    oldPages,
     empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
     acquired: {

@@ -212,7 +212,7 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 - [ ] Where root `CLAUDE.md` accompanies `AGENTS.md`, it imports `AGENTS.md` and contains only Claude-specific additions.
 - [ ] Root orientation records only repository-specific facts and points at the governing skill or Decision Record, rather than restating a rule a declared skill already owns.
 - [ ] GitHub Issues and `package.json` bug-reporting metadata agree with the selected work adapter: both are absent unless `ki-work-github-issues` is declared.
-- [ ] A physical roadmap directory (`docs/roadmap/` or `Streams/Roadmap/`) matches the declared `[skills.ki-work]` adapter and its adapter table. Roadmap tooling reads only the declaration, so an undeclared directory is invisible to it and a declared adapter without its table is a usage error.
+- [ ] A physical roadmap directory, `docs/roadmap/` in either shape, matches the declared `[skills.ki-work]` adapter and its adapter table. Roadmap tooling reads only the declaration, so an undeclared directory is invisible to it and a declared adapter without its table is a usage error.
 - [ ] Short subordinate data maps use compact dotted keys under their explicit owner root; larger maps use legible nested tables. Arrays remain multiline and inline tables are not used.
 - [ ] The declared skill set covers every governance capability the repository uses, including capabilities without an automatic detection signal.
 - [ ] Every declared runtime-bound skill is linked into the repository through a KI-managed local projection.
@@ -222,7 +222,7 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 - [ ] The work record exists and its status matches reality.
 - [ ] The roadmap is cleared down: every [triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage) record has a disposition, adopted, merged, cancelled or held, and none is left without a decision; every record awaiting review is brought to acceptance; and done and cancelled records are pruned once nothing live depends on them, under the `ki-work-roadmap` [lifecycle commit boundaries](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#410-lifecycle-commit-boundaries).
 - [ ] `ki repo roadmap summary` reports no diagnostic, such as a record whose issuing area `.ki.toml` does not declare.
-- [ ] Each [held](../../../work/ki-work-roadmap/references/standard-work-item-format.md#48-hold) record past its `hold.review` date is raised with the owner.
+- [ ] Each [held](../../../work/ki-work-roadmap/references/standard-work-item-format.md#48-hold) record past its `ki-hold.review` date is raised with the owner.
 - [ ] After a merge, cancellation or prune, every reference to the retired record is repointed: to the surviving record's section, or to the record's last revision under the `ki-coordination` [linking rule](../../../work/ki-coordination/references/standard-reporting.md#44-linking-records).
 - [ ] The `+/` inbox is triaged: every hand-in is sorted to its owner and nothing is left stale, under the [working areas](standard-repository.md#44-working-areas) standard.
 - [ ] No `+/_WORK/` is left in the repository: a work package lives in the Cairn store, at `work/<territory>/<id>/`, and is tidied there by its own work under the `ki-work-package` [tidying rules](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy); a leftover `+/_WORK/` holds only earlier copies of packages, out of place, which the review reports under COV-1 for their owner, as the [working areas](standard-repository.md#44-working-areas) standard sets.
@@ -432,9 +432,9 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 
 ## Review records and closure
 
-Create a review record only when the user asks to retain working evidence beyond the conversation. Place it at `docs/reviews/REV-<NNN>-<slug>.md` and give it frontmatter with immutable `id`, `status`, owning `roadmap` locator where one exists, and `retained-by` listing concrete plan or Decision Record identifiers, or `—`.
+Create a review record only when the user asks to retain working evidence beyond the conversation. Place it at `docs/reviews/REV-<NNN>-<slug>.md` and give it frontmatter with immutable `ki-id`, `ki-status`, owning `ki-roadmap` locator where one exists, and `ki-retained-by` listing concrete plan or Decision Record identifiers, or `—`.
 
-Review records are working evidence, not permanent documentation. Before closing an owning delivery item, move every independently durable conclusion to its route. When no concrete artefact remains in `retained-by`, show the exact review record and its dependent state, then require explicit confirmation before pruning it. Preserve identifiers in Git history; never reuse them.
+Review records are working evidence, not permanent documentation. Before closing an owning delivery item, move every independently durable conclusion to its route. When no concrete artefact remains in `ki-retained-by`, show the exact review record and its dependent state, then require explicit confirmation before pruning it. Preserve identifiers in Git history; never reuse them.
 
 `review close <REV-NNN>` is a review-evidence decision, not `ki-work accept prune`: it must not remove a plan, roadmap item, Decision Record, or guide.
 

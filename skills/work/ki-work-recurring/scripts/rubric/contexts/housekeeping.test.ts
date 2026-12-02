@@ -28,16 +28,16 @@ const outcomes = (repository: string) => {
 const template = (id = 'KI-HARNESS-HK-001') =>
   [
     '---',
-    `id: ${id}`,
+    `ki-id: ${id}`,
     'title: Monthly maintenance',
-    'status: active',
-    'cadence: P1M',
-    'last-run: null',
-    'grace: P7D',
-    'spawn-policy: when-due',
-    'spawn-horizon: next',
-    'theme: platform-foundations',
-    'active-run: null',
+    'ki-status: active',
+    'ki-cadence: P1M',
+    'ki-last-run: null',
+    'ki-grace: P7D',
+    'ki-spawn-policy: when-due',
+    'ki-spawn-horizon: next',
+    'ki-theme: platform-foundations',
+    'ki-active-run: null',
     '---',
     '',
     '# Monthly maintenance',
@@ -109,7 +109,7 @@ test('optional commit fields are validated while an unevidenced anchor is a sche
   const path = join(root, 'KI-HARNESS-HK-001-monthly-maintenance.md')
   const content = template().replace(
     'last-run: null',
-    'last-run: 2026-09-01\ncommit-threshold: 100\nlast-run-ref: null'
+    'last-run: 2026-09-01\nki-commit-threshold: 100\nki-last-run-ref: null'
   )
   writeFileSync(path, content)
   expect(outcomes(repository)[0]?.status).toBe('PASS')
@@ -122,11 +122,11 @@ test('optional commit fields are validated while an unevidenced anchor is a sche
   expect(session.proposal()).toEqual({ writes: [] })
   expect(readFileSync(path, 'utf8')).toBe(content)
   for (const fields of [
-    'commit-threshold: 0',
-    'commit-threshold: 1.5',
-    'commit-threshold: 9007199254740992',
-    'last-run-ref: HEAD',
-    `last-run-ref: ${'a'.repeat(40)}`
+    'ki-commit-threshold: 0',
+    'ki-commit-threshold: 1.5',
+    'ki-commit-threshold: 9007199254740992',
+    'ki-last-run-ref: HEAD',
+    `ki-last-run-ref: ${'a'.repeat(40)}`
   ]) {
     writeFileSync(path, template().replace('last-run: null', `last-run: null\n${fields}`))
     expect(outcomes(repository)[0]?.status).toBe('VIOLATION')
@@ -136,14 +136,14 @@ test('optional commit fields are validated while an unevidenced anchor is a sche
 const activity = (status = 'active') =>
   [
     '---',
-    'note_type: admin/operations/activity',
-    'id: KI-BASE-HK-001',
+    'ki-note-type: admin/operations/activity',
+    'ki-id: KI-BASE-HK-001',
     'title: Weekly review',
-    `status: ${status}`,
-    'realization: manual',
-    'author: Repository owner',
+    `ki-status: ${status}`,
+    'ki-realization: manual',
+    'ki-author: Repository owner',
     'tags: [review, maintenance]',
-    'housekeeping:',
+    'ki-housekeeping:',
     '  cadence: P1W',
     '  last_run: null',
     '  last_run_ref: null',
@@ -164,7 +164,7 @@ const kbRepository = (location = 'Admin/Operations/Activities') => {
     join(repository, '.ki.toml'),
     `[skills.ki-repo]\nrepo_type = "kb"\n[skills.ki-repo-kb]\nactivities_dir = "${location}"\n[skills.ki-work-recurring]\n`
   )
-  writeFileSync(join(root, 'Activities.md'), '# Activities\n')
+  writeFileSync(join(root, '_index.md'), '# Activities\n')
   return { repository, root }
 }
 
@@ -187,7 +187,7 @@ test('uses configured Activities placement and safely discovers nested recurring
   writeFileSync(join(root, 'Reviews', 'Weekly.md'), activity())
   writeFileSync(
     join(root, 'Conversation.md'),
-    '---\nstatus: active\nrealization: conversational\n---\n# Conversation\n'
+    '---\nki-status: active\nki-realization: conversational\n---\n# Conversation\n'
   )
   expect(outcomes(repository)).toHaveLength(1)
   expect(outcomes(repository)[0]).toMatchObject({
@@ -200,7 +200,7 @@ test('ordinary Activities do not acquire recurring-work obligations', () => {
   const { repository, root } = kbRepository()
   writeFileSync(
     join(root, 'Daily Report.md'),
-    '---\nstatus: active\nrealization: scheduled-task\nschedule_name: daily\n---\n# Report\n'
+    '---\nki-status: active\nki-realization: scheduled-task\nki-schedule-name: daily\n---\n# Report\n'
   )
   expect(outcomes(repository)[0]?.status).toBe('NOT_APPLICABLE')
   expect(createHousekeepingSession(options(repository)).subjects[0]?.context().templates.schedules).toEqual([])
@@ -222,7 +222,7 @@ test('recurring Activity rejects malformed profiles, duplicate YAML keys, wrong 
   const { repository, root } = kbRepository()
   const path = join(root, 'Weekly.md')
   for (const content of [
-    activity().replace('housekeeping:\n', 'housekeeping: true\n'),
+    activity().replace('ki-housekeeping:\n', 'ki-housekeeping: true\n'),
     activity().replace('  cadence: P1W', '  cadence: P1W\n  cadence: P1D'),
     activity().replace('  last_run: null', '  last-run: null'),
     activity().replace('  active_run: null', '  active_run: []'),
@@ -237,14 +237,36 @@ test('recurring Activity rejects malformed profiles, duplicate YAML keys, wrong 
   expect(outcomes(repository).every((outcome) => outcome.message.includes('identity must be unique'))).toBe(true)
 })
 
+test('a recurring Activity whose fields stand in an old form warns once and is not read', () => {
+  const { repository, root } = kbRepository()
+  const path = join(root, 'Weekly.md')
+  for (const [forward, old] of [
+    ['ki-housekeeping:', 'housekeeping:'],
+    ['ki-id:', 'id:'],
+    ['ki-status:', 'status:']
+  ] as const) {
+    writeFileSync(path, activity().replace(forward, old))
+    expect(outcomes(repository)).toEqual([
+      {
+        status: 'VIOLATION',
+        level: 'WARN',
+        message: `Activity fields stand in an old form, which the one-time migration renames: ${old.slice(0, -1)} for ${forward.slice(0, -1)}. The Activity is not read until then.`,
+        subject: 'Admin/Operations/Activities/Weekly.md'
+      }
+    ])
+    expect(createHousekeepingSession(options(repository)).subjects[0]?.context().templates.schedules).toEqual([])
+  }
+})
+
 test('recurring Activity shares the roadmap reservation and remains read-only', () => {
   const { repository, root } = kbRepository()
   writeFileSync(join(root, 'Weekly.md'), activity().replace('active_run: null', 'active_run: KI-BASE-001'))
-  const roadmap = join(repository, 'Streams', 'Roadmap')
+  const roadmap = join(repository, 'docs', 'roadmap', 'items')
   mkdirSync(roadmap, { recursive: true })
+  writeFileSync(join(roadmap, '_index.md'), '# Items\n')
   writeFileSync(
     join(roadmap, 'KI-BASE-001-review.md'),
-    '---\nid: KI-BASE-001\nstatus: draft\nhousekeeping_template: KI-BASE-HK-001\nscheduled_for: 2026-09-28\n---\n'
+    '---\nki-id: KI-BASE-001\nki-status: draft\nki-housekeeping-template: KI-BASE-HK-001\nki-scheduled-for: 2026-09-28\n---\n'
   )
   expect(outcomes(repository)[0]?.status).toBe('PASS')
   const session = createHousekeepingSession(options(repository))
@@ -252,18 +274,56 @@ test('recurring Activity shares the roadmap reservation and remains read-only', 
   expect(session.proposal()).toEqual({ writes: [] })
 })
 
-test('retained Streams definitions block scheduling without being moved or deleted', () => {
+test('a Streams/Housekeeping folder is an old position: warned on, never read, never moved', () => {
   const { repository, root } = kbRepository()
   writeFileSync(join(root, 'Weekly.md'), activity())
   const oldRoot = join(repository, 'Streams', 'Housekeeping')
   mkdirSync(oldRoot, { recursive: true })
   const path = join(oldRoot, 'Retained.md')
   writeFileSync(path, 'retained work')
-  expect(outcomes(repository)[0]).toMatchObject({ status: 'VIOLATION', subject: 'Streams/Housekeeping' })
+  expect(outcomes(repository)).toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: 'Streams/Housekeeping' })
+  )
+  expect(outcomes(repository).filter((outcome) => outcome.status === 'VIOLATION')).toHaveLength(1)
   expect(
     createHousekeepingSession(options(repository)).subjects[0]?.context().templates.schedules[0]?.message
-  ).toContain('no schedule was evaluated')
+  ).toContain('Schedule action:')
   expect(readFileSync(path, 'utf8')).toBe('retained work')
+})
+
+test('run records are read only from docs/roadmap/items/ and only in ki- kebab form', () => {
+  const { repository, root } = kbRepository()
+  writeFileSync(join(root, 'Weekly.md'), activity().replace('active_run: null', 'active_run: KI-BASE-001'))
+  const run =
+    '---\nki-id: KI-BASE-001\nki-status: draft\nki-housekeeping-template: KI-BASE-HK-001\nki-scheduled-for: 2026-09-28\n---\n'
+  for (const [folder, text] of [
+    [join('Streams', 'Roadmap'), run],
+    [join('docs', 'roadmap'), run],
+    [join('docs', 'roadmap', 'items'), run.replace('ki-status: draft', 'status: draft')]
+  ] as const) {
+    mkdirSync(join(repository, folder), { recursive: true })
+    writeFileSync(join(repository, folder, 'KI-BASE-001-review.md'), text)
+  }
+  expect(outcomes(repository)[0]?.message).toContain('active-run must resolve to exactly one linked roadmap record')
+})
+
+test('a Project template on old field forms warns once and is not read', () => {
+  const repository = temporaryDirectory()
+  const root = join(repository, 'docs', 'housekeeping')
+  mkdirSync(root, { recursive: true })
+  writeFileSync(
+    join(root, 'KI-HARNESS-HK-001-monthly-maintenance.md'),
+    template().replace('ki-cadence: P1M', 'cadence: weekly').replace('ki-grace: P7D', 'grace: P7D')
+  )
+  expect(outcomes(repository)).toEqual([
+    {
+      status: 'VIOLATION',
+      level: 'WARN',
+      message:
+        'Template fields stand in an old form, not `ki-` kebab case, which the one-time migration renames: cadence, grace. The template is not read until then.',
+      subject: 'docs/housekeeping/KI-HARNESS-HK-001-monthly-maintenance.md'
+    }
+  ])
 })
 
 test('housekeeping rejects escaped and symlinked collections and malformed configuration', () => {
@@ -315,7 +375,7 @@ test('rejects malformed template identity and missing required body sections', (
 test('rejects unsafe entries and duplicate or stale active-run linkage', () => {
   const repository = temporaryDirectory()
   const housekeeping = join(repository, 'docs', 'housekeeping')
-  const roadmap = join(repository, 'docs', 'roadmap')
+  const roadmap = join(repository, 'docs', 'roadmap', 'items')
   mkdirSync(housekeeping, { recursive: true })
   mkdirSync(roadmap, { recursive: true })
   const active = template().replace('active-run: null', 'active-run: KI-HARNESS-123')
@@ -329,10 +389,10 @@ test('rejects unsafe entries and duplicate or stale active-run linkage', () => {
     join(roadmap, 'KI-HARNESS-123-stale-run.md'),
     [
       '---',
-      'id: KI-HARNESS-123',
-      'status: done',
-      'housekeeping_template: KI-HARNESS-HK-001',
-      'scheduled_for: 2026-08-12',
+      'ki-id: KI-HARNESS-123',
+      'ki-status: done',
+      'ki-housekeeping-template: KI-HARNESS-HK-001',
+      'ki-scheduled-for: 2026-08-12',
       '---'
     ].join('\n')
   )
@@ -372,7 +432,10 @@ test('a retired spawn horizon or legacy initiative is a migration notice, while 
   )
   writeFileSync(
     path,
-    template().replace('theme: platform-foundations', 'theme: Platform\ncomponent: skills\npurpose: fun\nkind: build')
+    template().replace(
+      'theme: platform-foundations',
+      'theme: Platform\nki-component: skills\nki-purpose: fun\nki-kind: build'
+    )
   )
   expect(outcomes(repository)).toContainEqual(
     expect.objectContaining({

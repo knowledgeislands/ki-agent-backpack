@@ -7,7 +7,8 @@ const SOURCE = 'standard-live-artifacts.md'
 const LA_S_1: RubricItem<LiveArtifactsStructureContext> = {
   code: 'LA-S-1',
   title: 'artifact index',
-  description: 'The index note exists when artifact sources are present and may safely gain omitted source names.',
+  description:
+    'The collection opens on its `_index.md` folder page when artifact sources are present, which may safely gain omitted source names; a same-name `Live Artifacts.md` is its old form and warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

@@ -37,10 +37,10 @@ const activityBase = (): string => {
     join(activities, 'Morning Briefing.md'),
     [
       '---',
-      'status: active',
-      'realization: scheduled-task',
-      'schedule_name: Morning Briefing',
-      'author: Test',
+      'ki-status: active',
+      'ki-realization: scheduled-task',
+      'ki-schedule-name: Morning Briefing',
+      'ki-author: Test',
       '---',
       '# Morning Briefing',
       ''
@@ -68,13 +68,36 @@ test('recurring-work lifecycle is required only for opted-in Activities', () => 
   if (!criterion) throw new Error('Missing recurring-work criterion')
   const audit = () => criterion.audit.run(activityContext(createActivitiesSession(options(repository, 'audit'))))
   expect(audit()[0]?.status).toBe('NOT_APPLICABLE')
-  writeFileSync(
-    path,
-    readFileSync(path, 'utf8').replace('status: active', 'status: active\nhousekeeping:\n  cadence: P1W')
-  )
+  const original = readFileSync(path, 'utf8')
+  writeFileSync(path, original.replace('ki-status: active', 'ki-status: active\nki-housekeeping:\n  cadence: P1W'))
   expect(audit()[0]?.status).toBe('VIOLATION')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-work-recurring]\n')
   expect(audit()[0]?.status).toBe('PASS')
+  writeFileSync(path, original.replace('ki-status: active', 'ki-status: active\nhousekeeping:\n  cadence: P1W'))
+  expect(audit()).toEqual([
+    {
+      status: 'VIOLATION',
+      level: 'WARN',
+      message: '`housekeeping` is the old form of `ki-housekeeping`; the one-time migration renames it',
+      subject: 'Admin/Operations/Activities/Morning Briefing.md'
+    }
+  ])
+})
+
+test('an Activity field in its old form warns once and is never read', () => {
+  const repository = activityBase()
+  const path = join(repository, 'Admin', 'Operations', 'Activities', 'Morning Briefing.md')
+  writeFileSync(path, readFileSync(path, 'utf8').replace('ki-status: active', 'status: active'))
+  const context = activityContext(createActivitiesSession(options(repository, 'audit')))
+  const run = (code: string) => ACT.items.find((item) => item.code === code)?.mechanical?.audit.run(context)
+  expect(run('ACT-F-1')).toEqual([
+    {
+      status: 'VIOLATION',
+      message: '`status` is the old form of `ki-status`; the one-time migration renames it',
+      subject: 'Admin/Operations/Activities/Morning Briefing.md'
+    }
+  ])
+  expect(run('ACT-F-5')?.[0]?.status).toBe('NOT_APPLICABLE')
 })
 
 test("an Activity's home is regular work or its Project, and a legacy initiative warns", () => {
@@ -84,21 +107,25 @@ test("an Activity's home is regular work or its Project, and a legacy initiative
   const criterion = ACT.items.find((item) => item.code === 'ACT-F-5')?.mechanical
   if (!criterion) throw new Error('Missing activity home criterion')
   const audit = (fields: string) => {
-    writeFileSync(path, original.replace('status: active', `status: active\n${fields}`))
+    writeFileSync(path, original.replace('ki-status: active', `ki-status: active\n${fields}`))
     const [outcome] = criterion.audit.run(activityContext(createActivitiesSession(options(repository, 'audit'))))
     return { status: outcome?.status, message: outcome?.message }
   }
-  expect(audit('author_note: none')).toEqual({ status: 'PASS', message: "home is the territory's regular work" })
-  expect(audit('theme: model\nproject: ways-of-working')).toEqual({
+  expect(audit('ki-author-note: none')).toEqual({ status: 'PASS', message: "home is the territory's regular work" })
+  expect(audit('ki-theme: model\nki-project: ways-of-working')).toEqual({
     status: 'PASS',
     message: "home is Project 'ways-of-working', theme 'model'"
   })
-  expect(audit('initiative: platform-foundations').message).toStartWith('legacy: ')
-  expect(audit('housekeeping:\n  initiative: platform-foundations').status).toBe('VIOLATION')
-  expect(audit('theme: model\nhousekeeping:\n  theme: foundations').message).toBe(
+  expect(audit('ki-initiative: platform-foundations').message).toStartWith('legacy: ')
+  expect(audit('ki-housekeeping:\n  initiative: platform-foundations').status).toBe('VIOLATION')
+  expect(audit('ki-theme: model\nki-housekeeping:\n  theme: foundations').message).toBe(
     "theme 'model' disagrees with the housekeeping profile's 'foundations'"
   )
-  expect(audit('project: Ways of working').status).toBe('VIOLATION')
+  expect(audit('ki-project: Ways of working').status).toBe('VIOLATION')
+  expect(audit('theme: model')).toEqual({
+    status: 'VIOLATION',
+    message: '`theme` is the old form of `ki-theme`; the one-time migration renames it'
+  })
 })
 
 test('audit is read-only and returns one stable prepared context', () => {
@@ -111,7 +138,7 @@ test('audit is read-only and returns one stable prepared context', () => {
   expect(context.ensureIndex).toBeUndefined()
   expect(indexItem().audit.run(context)[0]?.status).toBe('VIOLATION')
   expect(session.proposal()).toEqual({ writes: [] })
-  expect(existsSync(join(repository, 'Admin', 'Operations', 'Activities', 'Activities.md'))).toBe(false)
+  expect(existsSync(join(repository, 'Admin', 'Operations', 'Activities', '_index.md'))).toBe(false)
 })
 
 test('the index item stages one idempotent create behind the session proposal', () => {
@@ -125,13 +152,35 @@ test('the index item stages one idempotent create behind the session proposal', 
   expect(session.proposal()).toEqual({
     writes: [
       {
-        path: 'Admin/Operations/Activities/Activities.md',
+        path: 'Admin/Operations/Activities/_index.md',
         content: '# Activities\n\n- [Morning Briefing](<Morning Briefing.md>)\n',
         create: true
       }
     ]
   })
-  expect(existsSync(join(repository, 'Admin', 'Operations', 'Activities', 'Activities.md'))).toBe(false)
+  expect(existsSync(join(repository, 'Admin', 'Operations', 'Activities', '_index.md'))).toBe(false)
+})
+
+test('an old same-name Activities.md warns, is not read as a note, and gains no folder page beside it', () => {
+  const repository = activityBase()
+  writeFileSync(
+    join(repository, 'Admin', 'Operations', 'Activities', 'Activities.md'),
+    '# Activities\n\n- [[Morning Briefing]]\n'
+  )
+  const session = createActivitiesSession(options(repository, 'conform'))
+  const context = activityContext(session)
+
+  expect(context.notes.map((note) => note.indexLink)).toEqual(['Morning Briefing.md'])
+  expect(indexItem().audit.run(context)).toEqual([
+    {
+      status: 'VIOLATION',
+      message:
+        'Admin/Operations/Activities/Activities.md is the old form of the folder page Admin/Operations/Activities/_index.md; the one-time migration renames it',
+      subject: 'Admin/Operations/Activities/Activities.md'
+    }
+  ])
+  indexItem().conform?.run(context)
+  expect(session.proposal()).toEqual({ writes: [] })
 })
 
 test('a configured collection path produces one bounded index proposal', () => {
@@ -145,14 +194,14 @@ test('a configured collection path produces one bounded index proposal', () => {
 
   indexItem().conform?.run(activityContext(session))
 
-  expect(session.proposal().writes.map((write) => write.path)).toEqual(['Operations/Activity Register/Activities.md'])
+  expect(session.proposal().writes.map((write) => write.path)).toEqual(['Operations/Activity Register/_index.md'])
 })
 
 test('an index symlink is neither followed nor proposed for replacement', () => {
   const repository = activityBase()
   const outside = join(temporaryDirectory('ki-repo-kb-activities-outside-'), 'outside.md')
   writeFileSync(outside, 'outside\n')
-  symlinkSync(outside, join(repository, 'Admin', 'Operations', 'Activities', 'Activities.md'))
+  symlinkSync(outside, join(repository, 'Admin', 'Operations', 'Activities', '_index.md'))
   const session = createActivitiesSession(options(repository, 'conform'))
 
   indexItem().conform?.run(activityContext(session))
@@ -165,7 +214,7 @@ test('prose and code lookalikes do not satisfy index-link coverage', () => {
   const repository = activityBase()
   const activities = join(repository, 'Admin', 'Operations', 'Activities')
   writeFileSync(
-    join(activities, 'Activities.md'),
+    join(activities, '_index.md'),
     '# Activities\n\nMorning Briefing.md is adopted.\n\n```md\n- [Morning Briefing](<Morning Briefing.md>)\n```\n'
   )
   const session = createActivitiesSession(options(repository, 'audit'))
@@ -176,7 +225,7 @@ test('prose and code lookalikes do not satisfy index-link coverage', () => {
 test('Obsidian wikilinks satisfy index coverage without a conform write', () => {
   const repository = activityBase()
   const activities = join(repository, 'Admin', 'Operations', 'Activities')
-  writeFileSync(join(activities, 'Activities.md'), '# Activities\n\n- [[Morning Briefing]]\n')
+  writeFileSync(join(activities, '_index.md'), '# Activities\n\n- [[Morning Briefing]]\n')
   const session = createActivitiesSession(options(repository, 'conform'))
   const context = activityContext(session)
 
@@ -188,7 +237,7 @@ test('Obsidian wikilinks satisfy index coverage without a conform write', () => 
 test('aliased Obsidian wikilinks satisfy index coverage', () => {
   const repository = activityBase()
   const activities = join(repository, 'Admin', 'Operations', 'Activities')
-  writeFileSync(join(activities, 'Activities.md'), '# Activities\n\n- [[Morning Briefing|Daily briefing]]\n')
+  writeFileSync(join(activities, '_index.md'), '# Activities\n\n- [[Morning Briefing|Daily briefing]]\n')
   const session = createActivitiesSession(options(repository, 'audit'))
 
   expect(indexItem().audit.run(activityContext(session))[0]).toMatchObject({ status: 'PASS' })
@@ -197,7 +246,7 @@ test('aliased Obsidian wikilinks satisfy index coverage', () => {
 test('Obsidian wikilinks inside fenced code do not satisfy index coverage', () => {
   const repository = activityBase()
   const activities = join(repository, 'Admin', 'Operations', 'Activities')
-  writeFileSync(join(activities, 'Activities.md'), '# Activities\n\n```md\n- [[Morning Briefing]]\n```\n')
+  writeFileSync(join(activities, '_index.md'), '# Activities\n\n```md\n- [[Morning Briefing]]\n```\n')
   const session = createActivitiesSession(options(repository, 'audit'))
 
   expect(indexItem().audit.run(activityContext(session))[0]).toMatchObject({ status: 'VIOLATION' })
@@ -206,7 +255,7 @@ test('Obsidian wikilinks inside fenced code do not satisfy index coverage', () =
 test('malformed YAML frontmatter fails rather than appearing as an unstructured note', () => {
   const repository = activityBase()
   const activities = join(repository, 'Admin', 'Operations', 'Activities')
-  writeFileSync(join(activities, 'Morning Briefing.md'), '---\nstatus: [active\n---\n# Morning Briefing\n')
+  writeFileSync(join(activities, 'Morning Briefing.md'), '---\nki-status: [active\n---\n# Morning Briefing\n')
   const context = activityContext(createActivitiesSession(options(repository, 'audit')))
   const status = ACT.items.find((item) => item.code === 'ACT-F-1')?.mechanical?.audit.run(context)
 
@@ -224,7 +273,7 @@ test('a configured collection cannot traverse an intermediate symlink', () => {
   indexItem().conform?.run(activityContext(session))
 
   expect(session.proposal()).toEqual({ writes: [] })
-  expect(existsSync(join(outside, 'Activities', 'Activities.md'))).toBe(false)
+  expect(existsSync(join(outside, 'Activities', '_index.md'))).toBe(false)
 })
 
 test('encoded spaces cover the Activity index without decoding reserved escapes or literal percent signs', () => {
@@ -233,7 +282,7 @@ test('encoded spaces cover the Activity index without decoding reserved escapes 
   writeFileSync(join(directory, 'Literal%23.md'), '# Literal escape\n')
   writeFileSync(join(directory, '100%.md'), '# Literal percent\n')
   writeFileSync(
-    join(directory, 'Activities.md'),
+    join(directory, '_index.md'),
     '# Activities\n\n- [Morning](Morning%20Briefing.md)\n- [Literal](Literal%23.md)\n- [Percent](100%.md)\n'
   )
   expect(indexItem().audit.run(activityContext(createActivitiesSession(options(repository, 'audit'))))[0]?.status).toBe(
@@ -245,7 +294,7 @@ test('legacy initiative fields warn before the cutover day and fail from it', ()
   const repository = activityBase()
   const path = join(repository, 'Admin', 'Operations', 'Activities', 'Morning Briefing.md')
   const original = readFileSync(path, 'utf8')
-  writeFileSync(path, original.replace('status: active', 'status: active\ninitiative: model'))
+  writeFileSync(path, original.replace('ki-status: active', 'ki-status: active\nki-initiative: model'))
   const criterion = ACT.items.find((item) => item.code === 'ACT-F-5')?.mechanical
   if (!criterion) throw new Error('Missing activity home criterion')
   try {
@@ -270,9 +319,15 @@ test('the backpack key resolves skills, and harness is read as its old name with
   writeFileSync(join(backpack, 'skills', 'ki-briefing', 'SKILL.md'), '# ki-briefing\n')
   writeFileSync(
     join(repository, 'Admin', 'Operations', 'Activities', 'Briefing Command.md'),
-    ['---', 'status: active', 'realization: slash-command', 'skill: ki-briefing', '---', '# Briefing Command', ''].join(
-      '\n'
-    )
+    [
+      '---',
+      'ki-status: active',
+      'ki-realization: slash-command',
+      'ki-skill: ki-briefing',
+      '---',
+      '# Briefing Command',
+      ''
+    ].join('\n')
   )
   const item = (code: string) => {
     const criterion = ACT.items.find((candidate) => candidate.code === code)?.mechanical

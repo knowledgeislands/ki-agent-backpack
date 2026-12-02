@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:56:36Z
+ki-revised: 2026-12-02T08:23:20Z
 ki-status: in force
 ---
 
@@ -17,6 +17,7 @@ ki-status: in force
   - [4.1 Layer 1 — repo files](#41-layer-1--repo-files)
     - [4.1.1 Root files](#411-root-files)
     - [4.1.2 `.ki/` — legacy migration state, not an executor](#412-ki--legacy-migration-state-not-an-executor)
+    - [4.1.3 Top-level folders and folder names](#413-top-level-folders-and-folder-names)
   - [4.2 Repository kind and Knowledge Base stores](#42-repository-kind-and-knowledge-base-stores)
     - [4.2.1 Kind and stores](#421-kind-and-stores)
     - [4.2.2 Project shapes](#422-project-shapes)
@@ -54,7 +55,8 @@ The configuration every Knowledge Islands repo carries, locally and on GitHub, a
 ### 2.1 In scope
 
 - Layer 1, the repository files, including orientation, the ignore contract and the legacy `.ki/` state.
-- The repository kind, Knowledge Base stores and Project shapes.
+- The top-level folders every repository shares, and the case of folder names.
+- The repository kind, a principal repository's kind, store roles and Project shapes.
 - Repository write authority, working areas, sharing what a session makes, and the commit gate.
 - Layer 2, the core GitHub settings and `package.json` identity, and Layer 3, the deeper GitHub settings.
 - Repository naming, visibility, island maturity, per-repo overrides and the coverage cascade.
@@ -90,7 +92,7 @@ The rules, part by part.
 
 ### 4.1 Layer 1 — repo files
 
-The files every repo carries at its root, and the legacy `.ki/` state.
+The files every repo carries at its root, the legacy `.ki/` state, and the folders every repo shares.
 
 #### 4.1.1 Root files
 
@@ -107,7 +109,7 @@ Every repo carries these at the root. A local audit reads the selected checkout'
 
 † The values it carries: mandatory `title`, `description`, and `capital` (the territory Capital, a canonical HTTPS GitHub URL), `visibility`, the declared `license` (SPDX id, default MIT), and any per-repo check overrides. A repository that declares `ki-work-roadmap` also carries its stable `repo_code` here.
 
-‡ The root `README.md` is not a docs folder's page: `docs/` and every folder below it open on `_index.md` alone, with no `README.md` pointer beside it, and DOC-2 warns while `docs/` still opens on a `README.md` or has no page at all, until its keeper next works there and renames or adds it, under `ki-authoring`'s [docs folder pages](../../ki-authoring/references/standard-readme.md#46-docs-folder-pages).
+‡ The root `README.md` is not a folder page: `docs/` and every folder below it open on `_index.md` alone, in a project repository and a Knowledge Base alike, with no `README.md` pointer beside it, under `ki-authoring`'s [folder pages](../../ki-authoring/references/standard-readme.md#46-folder-pages). DOC-2 warns on a `docs/` with no page, and on a `docs/README.md`, an old position the one-time migration renames to `docs/_index.md`.
 
 **Baseline governance is declared, not assumed.** Every Knowledge Islands repo is governed by `ki-repo` **and** `ki-authoring`; both are required declarations — a `.ki.toml` missing `[skills.ki-authoring]` is a FAIL (`authoring-baseline`). Authoring is no longer an implicit universal hidden in the tooling ([ADR-KI-HARNESS-005](../../../../docs/decisions/ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md)); the config shows the full governance set. Portable tokenomics and the real environment capabilities mapped from `[skills.ki-repo].supported_runtimes` are likewise explicit required capabilities. `ki-repo` derives the exact names and checks their declarations without reading sibling-owned contents; verified source resolution and managed runtime projections remain host evidence.
 
@@ -115,7 +117,7 @@ Every repo carries these at the root. A local audit reads the selected checkout'
 
 **Native self-check capability is required.** A confirmed ki-repo must be auditable by resolving its declared governance roots to compatible registered operations in the verified active installed collection. It is not self-sufficient by carrying a vendored `.ki/bin` runner: package-local runners, manifests, and a nearby backpack checkout are not execution fallbacks.
 
-`ROADMAP.md` is **expected but not required** — a warn, not a fail: most repos carry one, but a Knowledge Base (`repo_type = "kb"`) keeps its roadmap records flat in `Streams/Roadmap/` and adds no `ROADMAP.md`, under `ki-work-roadmap`'s [Repositories it applies to](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#41-repositories-it-applies-to).
+`ROADMAP.md` is **expected but not required** — a warn, not a fail. A project repository and a Knowledge Base alike keep it at the root, with the roadmap's records in `docs/roadmap/items/`, under `ki-work-roadmap`'s [Repositories it applies to](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#41-repositories-it-applies-to).
 
 **Root orientation for a multi-runtime repo.** When a repo's declared [`supported_runtimes`](standard-configuration.md#43-backpacks-and-the-skills-namespace) includes a runtime other than `claude-code` (e.g. `chatgpt-codex`), the repo's orientation should live in a literal physical root `AGENTS.md` — not an `@`-import index or a redirect to `CLAUDE.md`, since a non-Claude-Code runtime can't resolve that syntax — with any root `CLAUDE.md` containing a bare `@AGENTS.md` import line and staying a thin, Claude-only appendix. `RUNTIMES-4` reports violations as WARN while the existing estate is conformed; promotion to FAIL requires a separately reviewed conformance boundary. The check is root-only and does not infer a violation from nested orientation files. A repo whose `supported_runtimes` is `["claude-code"]` only has no reason to split: `CLAUDE.md` alone, with its own topic-file imports, is sufficient.
 
@@ -152,6 +154,25 @@ No document may represent a legacy `.ki/bin` runner as the current self-check co
 
 [Back to contents](#contents)
 
+#### 4.1.3 Top-level folders and folder names
+
+Every repository, project or Knowledge Base, shares three top-level folders:
+
+- **`+/`** for inbound material, awaiting further work, under [4.4](#44-working-areas).
+- **`-/`** for outbound material, awaiting delivery, under the same section.
+- **`docs/`** for management functions: `roadmap/`, `design/`, `diagrams/`, `guides/` and `specs/`, and in a project repository `decisions/`, each made only when something goes in it. `docs/` holds only what tools read or produce, so it never becomes a Knowledge Base zone.
+
+Beside them, each repository adds the folders its primary responsibility expects. A project repository adds its workspaces, `package.json` and the like. A Knowledge Base adds its four knowledge zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, under `ki-repo-kb`, and may keep a `knowledge/` or `graph/` graph folder at its top level beside them: no check reads inside either, and no rule here applies within them. A Knowledge Base keeps its decision records in `Admin/Governance/Decisions/`, and nothing in `Pillars/` moves under `docs/`. The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
+
+Folder names are lowercase in every repository, as in `docs/roadmap/items/`, with two exceptions:
+
+- A Knowledge Base's zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, and everything beneath them keep their case.
+- A folder the system manages directly in `+/` or `-/` takes underscore capitals, a leading underscore and the name in capitals, as `+/_HARBOUR/`, `+/_ACQUIRED/`, `-/_DIGESTS/` and `-/_CONTEXT/`.
+
+Folders whose names an outside tool fixes are not read: a hidden folder such as `.github/` and everything in it, a Homebrew tap's root `Formula/` and `Casks/`, and a chezmoi source tree, whose folder names are its targets'. Code source trees are skipped too, because the case of their folders is a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. The one-time migration leaves them alone. `FOLDER-1` reads the tracked folders of a local Git checkout and warns on each other folder whose name has an uppercase letter, naming at most twenty and counting the rest; a remote-only run has no checkout to read, so it is not applicable there. The one-time migration renames the folders that exist, a case-only rename going through a temporary name.
+
+[Back to contents](#contents)
+
 ### 4.2 Repository kind and Knowledge Base stores
 
 The repository kind and its stores, and the shapes a Project composes.
@@ -160,9 +181,11 @@ The repository kind and its stores, and the shapes a Project composes.
 
 `ki-repo` owns the repository kind: **Project** or **Knowledge Base**. Every repository declares both `repo_type` and `primary_shape` under `[skills.ki-repo]`. A Project writes `repo_type = "project"`; a Knowledge Base writes `repo_type = "kb"` and `primary_shape = "ki-repo-kb"`. No omitted kind, inferred default, alias, or declaration under another skill table is accepted. A general Project's structure is this standard's [4.2.3](#423-general-project); a Knowledge Base's is the declared `ki-repo-kb`.
 
-A Knowledge Base declares its roles with `store_roles`. `notes` is required and names the selected repository itself; `sources` and `legacy` are optional external roles. Roles are stable identities only, never filesystem paths, URLs, or local bindings. User-local tooling chooses and validates physical bindings separately, so an external store is not silently made a KI repository.
+A principal repository is a Knowledge Base, so it can hold the Project registry: a repository whose `capital` names itself, as a Capital's does, or whose GitHub name ends `-principal`, declares `repo_type = "kb"` with `primary_shape = "ki-repo-kb"`. `KIND-3` warns on one declared a Project. Its change of kind follows [4.2.3](#423-general-project)'s migration.
 
-A sources store holds material kept as it came: originals, binaries, caches, exports and verbatim text such as `.eml.txt`. Its local binding conventionally follows `sources-<territory code>/<repository>/` for a territory's repository and `sources-<purpose>/` for a store kept for one purpose, under the user's synced store root.
+A Knowledge Base declares its roles with `store_roles`. `notes` is required and names the selected repository itself; `sources` and `legacy` are optional external roles. A project repository may declare `store_roles = ["sources"]`, the `sources` role only, so both shapes may keep a sources store; `notes` and `legacy` are a Knowledge Base's, and any other role in a Project fails `KIND-1`. Roles are stable identities only, never filesystem paths, URLs, or local bindings. User-local tooling chooses and validates physical bindings separately, so an external store is not silently made a KI repository.
+
+A sources store holds material kept as it came: originals, binaries, caches, exports and verbatim text such as `.eml.txt`. The repository keeps a source mirror for each file it draws on, under `ki-repo-kb`'s source-mirror rules, which apply wherever `sources` is declared; images a note embeds stay in Git beside the note. Its local binding conventionally follows `sources-<territory code>/<repository>/` for a territory's repository and `sources-<purpose>/` for a store kept for one purpose, under the user's synced store root.
 
 ```toml
 [skills.ki-repo]
@@ -171,7 +194,7 @@ primary_shape = "ki-repo-kb"
 store_roles = ["notes", "sources", "legacy"]
 ```
 
-A KB must declare `ki-repo-kb`. It may also declare `ki-work-roadmap` for the shared record model and its issuing-area and component configuration, whose records sit in the `Streams/Roadmap/` container that `ki-repo-kb` lays out. That declaration does not select the project `roadmap` adapter or authorise a parallel `ROADMAP.md` or `docs/roadmap/` tree: `ki-work` owns adapter compatibility and the roadmap skill owns the artefact prohibition. Conversely, the `ki-repo-kb` structure declaration requires `repo_type = "kb"`. This validates operating model separately from the structural skill that implements its layout.
+A KB must declare `ki-repo-kb`. It may also declare `ki-work-roadmap`, whose records sit in `docs/roadmap/items/`, with `ROADMAP.md` at the root, exactly as in a project repository; `ki-work` owns adapter compatibility. Conversely, the `ki-repo-kb` structure declaration requires `repo_type = "kb"`. This validates operating model separately from the structural skill that implements its layout.
 
 [Back to contents](#contents)
 
@@ -197,9 +220,9 @@ Changing Project to Knowledge Base, or back, changes the repository's primary co
 
 ### 4.3 Repository write authority
 
-The selected repository is the sole default write target for a task. Its task-scoped files may be edited and committed under the repository’s normal workflow. A sibling repository is read-only by default, including when a trade, route, workspace, or local checkout makes it visible.
+The selected repository is the sole default write target for a task. Its task-scoped files may be edited and committed under the repository’s normal workflow. A sibling repository is read-only by default, including when a workspace or local checkout makes it visible.
 
-A caller must explicitly authorise a bounded sibling write before it is made. That approval names the target repository and intended change; after the target and staged scope are known, every sibling commit needs its own explicit approval. A trade records a handoff and observation, never write authority. `ki-git` governs how an already authorised commit is prepared; `ki-repo` owns whether that repository may be changed.
+A caller must explicitly authorise a bounded sibling write before it is made. That approval names the target repository and intended change; after the target and staged scope are known, every sibling commit needs its own explicit approval. `ki-git` governs how an already authorised commit is prepared; `ki-repo` owns whether that repository may be changed.
 
 [Back to contents](#contents)
 
@@ -220,12 +243,11 @@ During the tools-ki v0.4.0 release bridge, `WORK-1` audit also accepts the exact
 
 Every KI repository, Knowledge Bases included, may also use a top-level `tmp/` working area for disposable local output: build previews, scratch renders, and anything else safe to delete and rebuildable from committed sources. The managed `ki-repo` ignore block reserves it, so nothing under it is ever tracked. It is not scaffolded and carries no README; create it when needed and delete it freely. Unlike `+/` and `-/`, it holds nothing awaiting further work or delivery: material that must survive, or be handed on, belongs in a directional working area or its owning collection.
 
-`ki-trades` owns the optional `_TRADES` subdirectories, their README files, cross-repository records, Capital-granted routes, and submission lifecycle only in a repository that declares that skill. `ki-repo` neither creates nor interprets those subdirectories. Knowledge Bases retain their own fixed `+/` and `-/` working-area model under `ki-repo-kb`; a declared `ki-trades` capability remains the separate owner of repository-level cross-repository submissions.
+No repository keeps a trades area: information passes between territories through the leadership structure and Cairn's meeting rooms, not between repositories. `WORK-2` warns on a `_TRADES/` or `trades/` folder directly in `+/` or `-/`; the one-time migration parks its material with the trades idea in the estate Harbour, `ki-cairn-harbour`, at `knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md`.
 
 A declared capability with a stable specialist working-area subarea owns an exact README scaffold, requires it while declared, retains it when no records remain, and safely restores it through its own CONFORM. The scaffold is the visible capability boundary; records inside retain their shorter owner-defined lifecycle. Before removing the declaration, resolve or remove owned records and then remove the now-undeclared scaffold. `ki-repo` owns only the generic working-area scaffold and neither creates, interprets, nor retains specialist subareas.
 
 - `ki-work-package` owns no working area: a work package lives in the Cairn store, at `work/<territory>/<id>/`, and a `+/_WORK/` left in a repository holds only earlier copies of packages, out of place: `ki-repo`'s audit warns on it under COV-1, naming the Cairn store, and `ki-work-package`'s audit lists its packages for their owner.
-- `ki-trades` owns `+/_TRADES/README.md`, `-/_TRADES/README.md`, and cross-repository trade records.
 - `ki-repo-kb` owns `-/_DIGESTS/README.md` and session digests in a Knowledge Base.
 
 For the work model's tolerance window, which phase 5 of the migration closes, the thread-model areas stay accepted until each territory's migration moves them, each with a COV-1 warning naming its new home: `ki-work-package`'s `+/_CHECKPOINTS/README.md` and its old checkpoints, and `ki-delegation`'s `+/_THREADS/<run>/` thread folders, a coordinating thread's decisions log and its background agents' reports.
@@ -457,11 +479,11 @@ The rubric carries the **org default** for every check. Most are bedrock — fil
 
 `ki-repo` is the sole owner of repository applicability detection. Its `SKILL.md` declares the complete, duplicate-free detector registry as `ki-detects: [<skill-name>...]`. Every registry target must exist and declare `ki-applicability: detected`; every detected skill must appear in the registry; and the registry must exactly match the target skills represented by executable coverage evidence below. Baseline, declaration-only, and invocation-only skills never appear in `ki-detects`. The registry describes applicability only: it neither activates a skill nor creates a dependency edge.
 
-`.ki.toml`'s presence is the **gate** (Layer 1): once it confirms the repo is a ki-repo, the auditor checks that the repo **declares an opt-in `[skills.ki-<skill>]` table for every governance skill whose applicability it can detect**. Website signals are deliberately separate: Eleventy requires the neutral website core plus the content implementation; React/Vite requires the core plus the app implementation; Wrangler independently requires the Cloudflare hosting adapter. React/Vite discovery resolves the Vite configuration and dependencies from the core-owned `site-root`, including the default `apps/site/package.json`. A `Streams/` zone, MCP SDK dependency, plugin manifest, tool layout, Homebrew formula, or skill source similarly selects only its own standard. Documentation roots select their named owners: `docs/decisions/` (and the Knowledge Base decision path) selects `ki-decision-records`, `docs/specs/` selects `ki-specs`, `docs/guides/` selects `ki-guides`, and `docs/design/` selects `ki-design`, whose design documents follow `ki-authoring`'s design format. Detected-but-undeclared FAILs; a declared table with no matching artifact WARNs as possibly stale.
+`.ki.toml`'s presence is the **gate** (Layer 1): once it confirms the repo is a ki-repo, the auditor checks that the repo **declares an opt-in `[skills.ki-<skill>]` table for every governance skill whose applicability it can detect**. Website signals are deliberately separate: Eleventy requires the neutral website core plus the content implementation; React/Vite requires the core plus the app implementation; Wrangler independently requires the Cloudflare hosting adapter. React/Vite discovery resolves the Vite configuration and dependencies from the core-owned `site-root`, including the default `apps/site/package.json`. An MCP SDK dependency, plugin manifest, tool layout, Homebrew formula, or skill source similarly selects only its own standard. Documentation roots select their named owners: `docs/decisions/` (and the Knowledge Base decision path) selects `ki-decision-records`, `docs/specs/` selects `ki-specs`, `docs/guides/` selects `ki-guides`, and `docs/design/` selects `ki-design`, whose design documents follow `ki-authoring`'s design format. Detected-but-undeclared FAILs; a declared table with no matching artifact WARNs as possibly stale.
 
 A repo that is **not** a ki-repo (no `.ki.toml`) is never coverage-checked — it just takes the `ki-config` FAIL, so a lookalike repo (an `eleventy.config` but no marker) is not falsely told to opt in. This is `ki-repo`'s single cross-table read. It normally reads only table **presence**; the one value it consumes is the core website `site-root`, solely to locate the app evidence whose coverage it detects. The owning website skill validates that value. The full signal list and the marker-vs-config model live in [the `.ki.toml` standard](standard-configuration.md#410-coverage-enforcement). Silence one signal with `coverage-<skill> = false` under `[skills.ki-repo.checks]`; the resulting informational note makes the intentional omission visible.
 
-The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count. `primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed. So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb` on 22 November 2026, their keys moving under `[skills.ki-repo-kb]`.
+The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count. `primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed. So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb` on 22 November 2026, their keys moving under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
 
 Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: `[skills.ki-repo-website-content]` or `[skills.ki-repo-website-interactive]`. Declaring both FAILs; declaring the core without either WARNs. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 

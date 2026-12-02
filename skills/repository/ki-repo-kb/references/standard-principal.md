@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:07:57Z
 ki-status: in force
 ---
 
@@ -73,7 +73,7 @@ The required surface, the acquired-packet scaffold, the territorial declaration,
 - `Admin/MEMORY.md` is the root memory anchor.
 - `Admin/Governance/Charter.md` states the base's scope, stewardship, territory, Capital, and authority boundary.
 - `Admin/Governance/Known Lands.md` distinguishes the territory's governed internal inventory from external lands known to this island.
-- `Admin/Governance/Conventions/Conventions.md` points to the local authoring and classification conventions.
+- `Admin/Governance/Conventions/_index.md` points to the local authoring and classification conventions. A same-name `Conventions/Conventions.md` is the old form of that folder page and warns.
 - `Admin/Operations/Processes/Enactment Process.md` defines the route from approved forward work to canonical content.
 
 The Enactment gate itself, and its one check, belong to the [KB change-management routing standard](standard-enactment-process.md#42-canonical-change-gate).

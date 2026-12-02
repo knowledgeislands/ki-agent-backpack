@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:31:59Z
 ki-status: in force
 ---
 
@@ -47,7 +47,7 @@ How a repository selects its one change-management adapter, and what every adapt
 
 | Term | Definition |
 | --- | --- |
-| **Adapter** | The one configured source of a repository's forward-work records: `roadmap`, `kb-streams` or `linear`. **Standard:** this one, [4.1](#41-selection) |
+| **Adapter** | The one configured source of a repository's forward-work records: `roadmap` or `linear`. **Standard:** this one, [4.1](#41-selection) |
 | **Abstract record vocabulary** | The lifecycle terms every adapter maps: status, horizon, priority, size, selection order, resolution and classification. **Standard:** this one, [4.3](#43-abstract-record-vocabulary) |
 
 [Back to contents](#contents)
@@ -62,12 +62,12 @@ The repository declares exactly one supported value:
 
 ```toml
 [skills.ki-work]
-adapter = "roadmap" # or kb-streams, linear
+adapter = "roadmap" # or linear
 ```
 
-`roadmap` resolves to `ki-work-roadmap` and is the default for an ordinary Project repository. `kb-streams` resolves to `ki-work-roadmap`, which checks a Knowledge Base's records in `Streams/Roadmap/`, and is the default for a Knowledge Base. `linear` resolves to `ki-work-linear`, the one remote-tracker adapter, an explicit alternative for either primary structure. A GitHub Issues adapter is spun out of it only when one is needed.
+`roadmap` resolves to `ki-work-roadmap`, which checks the records in `docs/roadmap/items/`, and is the default in both shapes, a Project repository and a Knowledge Base alike. `linear` resolves to `ki-work-linear`, the one remote-tracker adapter, an explicit alternative for either primary structure. A GitHub Issues adapter is spun out of it only when one is needed.
 
-The selected adapter's `[skills.<skill-name>]` table must be declared in the same configuration. `roadmap` is valid only for an explicit `repo_type = "project"`; `kb-streams` is valid only for `repo_type = "kb"`. The remote adapter supports either valid kind. `ki-repo` owns validation of the mandatory kind and primary shape; no inferred kind or alternate value is accepted. Missing, unknown, undeclared, or inapplicable values are failures, not opportunities for shape-based inference. The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit.
+The selected adapter's `[skills.<skill-name>]` table must be declared in the same configuration. Both adapters support either valid kind. A selection of `kb-streams`, the retired Knowledge Base adapter, warns under SELECT-1 and names `roadmap` as its replacement; it is not resolved. `ki-repo` owns validation of the mandatory kind and primary shape; no inferred kind or alternate value is accepted. Missing, unknown, undeclared, or inapplicable values are failures, not opportunities for shape-based inference. The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit.
 
 Repository feature selection follows the adapter declaration rather than a parallel toggle. `ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
 
@@ -91,7 +91,7 @@ Every adapter maps these abstract terms; the [repository-roadmap standard](../..
 - **Size** - the relative end-to-end effort the work involves, from implementation to owner review but not external waiting, and not hours: s, m, l, or xl, xl meaning split before Ready. Required on open work from capture, provisional until revisited before Ready.
 - **Selection order** - adoption, holds and dependencies first, then horizon, then priority, then size, smallest first. Priority never crosses horizons; a high-priority record at a later horizon prompts a proposal to move its horizon.
 - **Resolution** - why cancelled work ended: obsolete, rejected, duplicate, merged, superseded, or returned, with a qualified target record for duplicate, merged, and superseded. Only the owning repository closes its own record.
-- **Classification** - `kind` (deliver, decide, investigate, audit), optional `purpose`, territory-owned `project` or, for projectless work, an optional `theme`, and repository-owned `component`.
+- **Classification** - `ki-kind` (deliver, decide, investigate, audit), optional `ki-purpose`, territory-owned `ki-project` or, for projectless work, an optional `ki-theme`, and repository-owned `ki-component`.
 
 Projects and themes are territory registry entries under the [Project registry standard](standard-project-registry.md); an adapter maps them to its native grouping where one exists, such as Linear Projects and Initiatives for themes, and otherwise stores the slugs.
 

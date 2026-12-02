@@ -8,11 +8,16 @@ const NOTE_1: RubricItem<KbNoteContext> = {
   code: 'NOTE-1',
   title: 'declared required frontmatter',
   description:
-    'When required_frontmatter is declared, each note with frontmatter carries those keys; otherwise key requirements remain a judgment call.',
+    'When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; otherwise field requirements remain a judgment call.',
   sources: [FRONTMATTER, KB],
   mechanical: {
     level: 'FAIL',
-    remediation: { class: 'diagnostic', guidance: 'Add the declared required frontmatter keys, then rerun the audit.' },
+    overrideLevels: ['WARN'],
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Add the declared required frontmatter fields and declare them in their `ki-` kebab form, then rerun the audit; an old form is renamed by the one-time migration.'
+    },
     audit: { phase: 'INSPECT', run: (context) => context.requiredFrontmatter }
   },
   judgment: {
@@ -38,14 +43,16 @@ const NOTE_1A: RubricItem<KbNoteContext> = {
 
 const NOTE_1B: RubricItem<KbNoteContext> = {
   code: 'NOTE-1b',
-  title: 'snake_case frontmatter keys',
-  description: 'Top-level frontmatter keys use snake_case.',
+  title: '`ki-` kebab frontmatter fields',
+  description:
+    'Every top-level frontmatter field is `ki-` then kebab case, or a field an outside tool defines from the one tracked list; an unprefixed or prefix-then-snake field is an old form and warns. Nested keys keep their names.',
   sources: [FRONTMATTER],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Rename affected top-level frontmatter keys to snake_case, then rerun the audit.'
+      guidance:
+        'Leave the old-form fields to the one-time migration, which renames them to their `ki-` kebab form; write new fields in that form.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.frontmatterKeys }
   }
@@ -55,14 +62,15 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
   code: 'NOTE-1c',
   title: 'explicit note type metadata',
   description:
-    'Every KB-owned note frontmatter uses note_type and never the legacy generic type field or retired handoff classification; acquisition-adapter and protocol records remain with their owning skills.',
+    'Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills.',
   sources: [FRONTMATTER],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Use note_type for KB notes. Route retired handoff records through ki-trades rather than relabelling them; preserve adapter and protocol metadata.'
+        'Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Reclassify or remove a retired handoff record through the base owner rather than relabelling it; preserve adapter and protocol metadata.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.noteType }
   }
@@ -99,7 +107,7 @@ const NOTE_4: RubricItem<KbNoteContext> = {
   code: 'NOTE-4',
   title: 'substantive source mirrors',
   description:
-    'Declared source mirrors name one aliased store file, an allowed mirror_type, checksum syntax and, unless indexed, some body content; fidelity remains judgment.',
+    'Declared source mirrors name one aliased store file in ki-mirrors, an allowed ki-mirror-type, ki-mirror-sha256 checksum syntax and, unless indexed, some body content; an old-form mirror field warns and is not read; fidelity remains judgment.',
   sources: [KB, 'standard-source-mirrors.md'],
   mechanical: {
     level: 'WARN',

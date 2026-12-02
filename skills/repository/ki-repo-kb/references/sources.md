@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:27:33Z
 ki-refresh: canonical · on-change
 ---
 
@@ -20,7 +20,7 @@ ki-refresh: canonical · on-change
 
 ## 1. Introduction
 
-The sources behind the [knowledge-base standard][kb-standard], the [frontmatter standard][frontmatter], the [source mirror standard](standard-source-mirrors.md), the [derived search standard](standard-search.md), the [acquired-packet triage standard](standard-acquired-triage.md), the [Streams structure standard](standard-streams-structure.md), the [KB change-management routing standard](standard-enactment-process.md), the [Activity standard](standard-activities.md), the [Live Artifact standard](standard-live-artifacts.md), the [principal standard](standard-principal.md) and the [rubric](rubric.md). The last five came from `ki-repo-kb-streams`, `ki-repo-kb-activities`, `ki-repo-kb-live-artifacts` and `ki-repo-kb-principal`, with their sources below.
+The sources behind the [knowledge-base standard][kb-standard], the [frontmatter standard][frontmatter], the [source mirror standard](standard-source-mirrors.md), the [derived search standard](standard-search.md), the [acquired-packet triage standard](standard-acquired-triage.md), the [KB change-management routing standard](standard-enactment-process.md), the [Activity standard](standard-activities.md), the [Live Artifact standard](standard-live-artifacts.md), the [principal standard](standard-principal.md) and the [rubric](rubric.md). The last five came from `ki-repo-kb-streams`, `ki-repo-kb-activities`, `ki-repo-kb-live-artifacts` and `ki-repo-kb-principal`, with their sources below.
 
 The canonical and living sources behind this skill's zone model, note metadata, routing test, and project-bindings table. Mode REFRESH reads this file, re-anchors the model against each source, then **bumps the `last reviewed` dates** (what changed is recorded in the commit, not a changelog — history lives in git). This is the skill's memory of where its structure comes from - keep it current.
 
@@ -43,13 +43,12 @@ The canonical in-house structure definition.
 | [Knowledge Islands knowledge-base standard][kb-standard] | † The zone model, conventions, routing, and per-base configuration | 2026-08-12 |
 | [Knowledge Islands frontmatter standard][frontmatter] | Universal note metadata, note-type taxonomy, location constraints, and dependent fields | 2026-08-16 |
 
-† The authoritative structure: five zones (Calendar / Pillars / Resources / Streams / Admin) flanked by the inbound `+` and outbound `-` working areas. This in-house Reference is the canonical definition — the skill follows no external spec.
+† The authoritative structure: the inbound `+`, outbound `-` and `docs` folders every repository shares, with four zones (Calendar / Pillars / Resources / Admin) beside them and, where a base has one, a `knowledge` or `graph` graph folder. This in-house Reference is the canonical definition — the skill follows no external spec.
 
 #### 2.1.2 The folded standards
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [Streams structure standard](standard-streams-structure.md) | The `Streams/` container, recurring Activity off-ramp, owner-approved migration and retention | On change |
 | [KB change-management routing standard](standard-enactment-process.md) | The one always-loaded canonical-change gate, pointing to `ki-work` | On change |
 | ki-principal `Admin/Operations/Activities/` | Live collection sampled for current Activity fields and placement | 2026-08-12 |
 | `ki-repo-backpack` SKILL.md | The backpack layout; the `skills/<name>/SKILL.md` path an Activity's `skill` resolves against | 2026-08-12 |
@@ -83,7 +82,6 @@ These have no URL; they are sampled at REFRESH time through each base's own `kb-
 | `kit-legal` base[^kl] | The same, from a base further along the structure, now on the canonical zone names (alias dropped) | 2026-07-04 |
 | Other bases actively using this skill | The same, as further bases adopt the skill | 2026-07-04 |
 | Per-base `.ki.toml` declarations | Which base-specific declarations recur across bases※ | 2026-08-12 |
-| Receiver bases' local `Streams/` zones and always-loaded instructions | Receiver-owned classification and migration decisions, never the target layout | On change |
 
 ※ Which base-specific declarations recur across bases and should be promoted into this standard skill.
 

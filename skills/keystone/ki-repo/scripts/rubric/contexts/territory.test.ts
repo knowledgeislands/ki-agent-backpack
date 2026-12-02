@@ -3,7 +3,6 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
-import { COV } from '../items/coverage.ts'
 import { TERR } from '../items/territory.ts'
 import { createRepoSession } from './repository.ts'
 import { declareCapital, ENFORCING_CAPITAL, territoryEvidence } from './territory.ts'
@@ -62,11 +61,8 @@ const registerClaimed = (...entries: readonly (readonly [path: string, repositor
 const repo = (repository: string, extra = ''): string =>
   `[skills.ki-repo]\nrepository = "${repository}"\ntitle = "Example"\n${extra}`
 
-const capitalConfig = (members: readonly string[], trades = '', capital = CAPITAL): string =>
-  `${repo(capital, `capital = "${capital}"\nterritory_name = "Example"\nterritory_members = ${JSON.stringify(members)}\n`)}${trades}`
-
-const channel = (from: string, to: string): string =>
-  `\n[skills.ki-trades]\n\n[[skills.ki-trades.territory.channels]]\nid = "c"\npurpose = "p"\nfrom = ["${from}"]\nto = ["${to}"]\nkinds = ["work"]\n`
+const capitalConfig = (members: readonly string[], extra = '', capital = CAPITAL): string =>
+  `${repo(capital, `capital = "${capital}"\nterritory_name = "Example"\nterritory_members = ${JSON.stringify(members)}\n`)}${extra}`
 
 const statuses = (outcomes: readonly { status: string; level?: string }[]) =>
   outcomes.map(({ status, level }) => (level ? `${status}:${level}` : status))
@@ -284,7 +280,7 @@ describe('several territories in one registry', () => {
   beforeEach(() => {
     register(
       checkout(capitalConfig([CAPITAL, MEMBER])),
-      checkout(capitalConfig([CAPITAL_B, MEMBER_B], channel(MEMBER_B, MEMBER), CAPITAL_B)),
+      checkout(capitalConfig([CAPITAL_B, MEMBER_B], '', CAPITAL_B)),
       checkout(member),
       checkout(memberB)
     )
@@ -298,12 +294,6 @@ describe('several territories in one registry', () => {
     )
   })
 
-  test('a channel in another territory naming a member raises no coverage signal there', () => {
-    // CAPITAL_B's channel names MEMBER, but MEMBER reads only its own Capital's policy.
-    expect(territoryEvidence(member, '/x').coverage).toEqual([])
-    expect(territoryEvidence(memberB, '/x').coverage.map(({ code }) => code)).toEqual(['COV-1'])
-  })
-
   test('each Capital checks only its own members, and inference picks the listing Capital', () => {
     expect(statuses(territoryEvidence(capitalConfig([CAPITAL, MEMBER]), '/x').terr3)).toEqual(['PASS'])
     expect(statuses(territoryEvidence(capitalConfig([CAPITAL_B, MEMBER_B], '', CAPITAL_B), '/x').terr3)).toEqual([
@@ -312,37 +302,6 @@ describe('several territories in one registry', () => {
     expect(territoryEvidence(repo(MEMBER), '/x').inferredCapital).toBe(CAPITAL)
     expect(territoryEvidence(repo(MEMBER_B), '/x').inferredCapital).toBe(CAPITAL_B)
     expect(territoryEvidence(repo(OTHER), '/x').inferredCapital).toBeUndefined()
-  })
-})
-
-describe('COV-1 trades signal', () => {
-  const member = repo(MEMBER, `capital = "${CAPITAL}"\n`)
-
-  test('a member named in a channel without ki-trades fails coverage', () => {
-    register(checkout(capitalConfig([CAPITAL, MEMBER, OTHER], channel(MEMBER, OTHER))))
-    expect(territoryEvidence(member, '/x').coverage.map(({ level, code }) => `${code}:${level}`)).toEqual([
-      'COV-1:FAIL'
-    ])
-    expect(territoryEvidence(`${member}\n[skills.ki-trades]\n`, '/x').coverage).toEqual([])
-  })
-
-  test('unnamed members and unavailable policies are skipped', () => {
-    expect(territoryEvidence(member, '/x').coverage).toEqual([])
-    register(checkout(capitalConfig([CAPITAL, MEMBER, OTHER], channel(OTHER, CAPITAL))))
-    expect(territoryEvidence(member, '/x').coverage).toEqual([])
-  })
-
-  test('the session folds the signal into COV-1', async () => {
-    register(checkout(capitalConfig([CAPITAL, MEMBER, OTHER], channel(OTHER, MEMBER))))
-    const root = checkout(member)
-    const session = await createRepoSession(
-      { mode: 'audit', repository: root, userHome: root, configuration: {} },
-      (target) => ({ target, findings: [] })
-    )
-    const subject = session.subjects.find(({ families }) => families.includes('COV'))
-    if (!subject) throw new Error('ki-repo session did not expose COV')
-    const outcomes = COV.items[0]?.mechanical?.audit.run(COV.selectContext(subject.context())) ?? []
-    expect(statuses(outcomes)).toEqual(['VIOLATION'])
   })
 })
 

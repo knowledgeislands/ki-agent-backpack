@@ -3,15 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, w
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { oldFormMessage } from '../contexts/record-fields.ts'
 import type { RoadmapRubricContext } from '../contexts/roadmap.ts'
-import {
-  HORIZONS,
-  ISSUE_LEDGER,
-  ISSUE_LEDGER_INDEX,
-  inspectRoadmap,
-  issueLedger,
-  rootRoadmap
-} from '../contexts/roadmap-evidence.ts'
+import { HORIZONS, ISSUE_LEDGER, inspectRoadmap, issueLedger, rootRoadmap } from '../contexts/roadmap-evidence.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -36,26 +30,27 @@ afterEach(() => {
 const createFixture = (): string => {
   const repository = mkdtempSync(join(tmpdir(), 'ki-work-roadmap-flat-'))
   temporaryDirectories.push(repository)
-  mkdirSync(join(repository, 'docs', 'roadmap'), { recursive: true })
+  mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')
   writeFileSync(
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\ncomponents = ["checker"]\n'
   )
   writeFileSync(
-    join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md'),
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md'),
     `---
-id: TEST-001
+ki-id: TEST-001
 title: Build the foundation
-size: m
-assignee: owner
-kind: deliver
-horizon: next
-status: draft
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-09-13T12:00:00Z
-updated_at: 2026-09-13T12:00:00Z
+ki-size: m
+ki-assignee: owner
+ki-kind: deliver
+ki-horizon: next
+ki-status: draft
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-09-13T12:00:00Z
+ki-updated-at: 2026-09-13T12:00:00Z
 ---
 
 ## Goal
@@ -109,12 +104,12 @@ No open questions are recorded.
 }
 
 const writeTerminalTriage = (repository: string, dispositionFields: string, dispositionBody = 'Not adopted.') => {
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const fields = dispositionFields ? `\n${dispositionFields}` : ''
   writeFileSync(
     item,
     readFileSync(item, 'utf8')
-      .replace('horizon: next\nstatus: draft', `horizon: triage\nstatus: done${fields}`)
+      .replace('ki-horizon: next\nki-status: draft', `ki-horizon: triage\nki-status: done${fields}`)
       .replace(
         /\n## Pull[\s\S]*?\n## Discussion\n/,
         `\n## Intake disposition\n\n${dispositionBody}\n\n## Done\n\nDisposition approved and captured.\n\n## Discussion\n`
@@ -127,9 +122,9 @@ const unretiredFailures = (repository: string) =>
   inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL' && !finding.msg.startsWith('retired: '))
 
 const addRetainedTarget = (repository: string): void => {
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  const target = join(repository, 'docs', 'roadmap', 'TEST-002-build-the-foundation.md')
-  writeFileSync(target, readFileSync(source, 'utf8').replace('id: TEST-001', 'id: TEST-002'))
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', 'TEST-002-build-the-foundation.md')
+  writeFileSync(target, readFileSync(source, 'utf8').replace('ki-id: TEST-001', 'ki-id: TEST-002'))
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(2))
 }
 
@@ -232,7 +227,10 @@ test('a flat work item and concise root orientation conform', () => {
 
 test('a record without leading frontmatter fails ITEM-1 under the structural-validity invariant', () => {
   const repository = createFixture()
-  writeFileSync(join(repository, 'docs', 'roadmap', 'TEST-002-unformatted-record.md'), '# Unformatted record\n')
+  writeFileSync(
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-002-unformatted-record.md'),
+    '# Unformatted record\n'
+  )
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(2))
 
   expect(inspectRoadmap(repository)).toContainEqual(
@@ -240,15 +238,18 @@ test('a record without leading frontmatter fails ITEM-1 under the structural-val
       level: 'FAIL',
       area: 'ITEM-1',
       msg: 'work item must begin with YAML frontmatter',
-      file: join('docs', 'roadmap', 'TEST-002-unformatted-record.md')
+      file: join('docs', 'roadmap', 'items', 'TEST-002-unformatted-record.md')
     })
   )
 })
 
 test('two records sharing an id fail ITEM-1 under the structural-validity invariant', () => {
   const repository = createFixture()
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(join(repository, 'docs', 'roadmap', 'TEST-001-build-it-again.md'), readFileSync(source, 'utf8'))
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(
+    join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-it-again.md'),
+    readFileSync(source, 'utf8')
+  )
 
   expect(
     inspectRoadmap(repository).filter((finding) => finding.area === 'ITEM-1' && finding.msg.startsWith('duplicate'))
@@ -256,25 +257,52 @@ test('two records sharing an id fail ITEM-1 under the structural-validity invari
     expect.objectContaining({
       level: 'FAIL',
       msg: "duplicate work-item id 'TEST-001'",
-      file: join('docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+      file: join('docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
     })
   ])
 })
 
-test('frontmatter keys use snake_case', () => {
+test('frontmatter keys are `ki-` and kebab case', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('blocked_by: []', 'blocked-by: []'))
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-blocked-by: []', 'Ki-Blocked-By: []'))
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-1', msg: 'frontmatter line is invalid: blocked-by: []' })
+    expect.objectContaining({ area: 'ITEM-1', msg: 'frontmatter line is invalid: Ki-Blocked-By: []' })
   )
+})
+
+test('a record on old forms warns once, naming its old fields, and is not otherwise read', () => {
+  const repository = createFixture()
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const forward = readFileSync(item, 'utf8')
+  // The old fields' values are never read, so neither the bad status nor the missing ki- fields fail.
+  writeFileSync(
+    item,
+    forward
+      .replace('ki-id: TEST-001', 'id: TEST-001')
+      .replace('ki-status: draft', 'status: nonsense')
+      .replace('ki-blocked-by: []', 'ki-blocked_by: []')
+  )
+  const findings = inspectRoadmap(repository).filter(
+    (finding) => finding.file === 'docs/roadmap/items/TEST-001-build-the-foundation.md'
+  )
+  expect(findings).toEqual([
+    {
+      level: 'WARN',
+      area: 'ITEM-2',
+      msg: oldFormMessage(['id', 'status', 'ki-blocked_by']),
+      ref: 'references/standard-work-item-format.md',
+      file: 'docs/roadmap/items/TEST-001-build-the-foundation.md'
+    }
+  ])
+  expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
 })
 
 test('work-item timestamps are mandatory, paired, canonical, ordered, and clock-independent', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const source = readFileSync(item, 'utf8').replace(
-    '\ncreated_at: 2026-09-13T12:00:00Z\nupdated_at: 2026-09-13T12:00:00Z',
+    '\nki-created-at: 2026-09-13T12:00:00Z\nki-updated-at: 2026-09-13T12:00:00Z',
     ''
   )
   writeFileSync(item, source)
@@ -282,12 +310,12 @@ test('work-item timestamps are mandatory, paired, canonical, ordered, and clock-
     expect.objectContaining({
       level: 'FAIL',
       area: 'ITEM-1',
-      msg: "frontmatter is missing 'created_at'"
+      msg: "frontmatter is missing 'ki-created-at'"
     })
   )
   const timestamped = source.replace(
-    'baseline_ref: null',
-    'baseline_ref: null\ncreated_at: 2099-01-01T00:00:00Z\nupdated_at: 2099-01-01T00:00:01Z'
+    'ki-baseline-ref: null',
+    'ki-baseline-ref: null\nki-created-at: 2099-01-01T00:00:00Z\nki-updated-at: 2099-01-01T00:00:01Z'
   )
 
   writeFileSync(item, timestamped)
@@ -297,16 +325,19 @@ test('work-item timestamps are mandatory, paired, canonical, ordered, and clock-
     )
   ).toEqual([])
 
-  writeFileSync(item, source.replace('baseline_ref: null', 'baseline_ref: null\ncreated_at: 2026-09-13T12:00:00Z'))
+  writeFileSync(
+    item,
+    source.replace('ki-baseline-ref: null', 'ki-baseline-ref: null\nki-created-at: 2026-09-13T12:00:00Z')
+  )
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-2', msg: 'created_at and updated_at must be present together' })
+    expect.objectContaining({ area: 'ITEM-2', msg: 'ki-created-at and ki-updated-at must be present together' })
   )
 
   writeFileSync(
     item,
     source.replace(
-      'baseline_ref: null',
-      'baseline_ref: null\ncreated_at: 2026-09-13T12:00:00Z\nupdated_at: 2026-09-13T12:00:00+00:00'
+      'ki-baseline-ref: null',
+      'ki-baseline-ref: null\nki-created-at: 2026-09-13T12:00:00Z\nki-updated-at: 2026-09-13T12:00:00+00:00'
     )
   )
   expect(inspectRoadmap(repository)).toContainEqual(
@@ -316,12 +347,12 @@ test('work-item timestamps are mandatory, paired, canonical, ordered, and clock-
   writeFileSync(
     item,
     source.replace(
-      'baseline_ref: null',
-      'baseline_ref: null\ncreated_at: 2026-09-13T12:00:01Z\nupdated_at: 2026-09-13T12:00:00Z'
+      'ki-baseline-ref: null',
+      'ki-baseline-ref: null\nki-created-at: 2026-09-13T12:00:01Z\nki-updated-at: 2026-09-13T12:00:00Z'
     )
   )
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-2', msg: 'created_at must not be later than updated_at' })
+    expect.objectContaining({ area: 'ITEM-2', msg: 'ki-created-at must not be later than ki-updated-at' })
   )
 })
 
@@ -331,10 +362,10 @@ test('an area-qualified work item uses its configured namespace and area ledger'
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap.areas]\nCORE = "Foundation tooling"\n'
   )
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  const target = join(repository, 'docs', 'roadmap', 'TEST-CORE-001-build-the-foundation.md')
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', 'TEST-CORE-001-build-the-foundation.md')
   renameSync(source, target)
-  writeFileSync(target, readFileSync(target, 'utf8').replace('id: TEST-001', 'id: TEST-CORE-001\narea: CORE'))
+  writeFileSync(target, readFileSync(target, 'utf8').replace('ki-id: TEST-001', 'ki-id: TEST-CORE-001\nki-area: CORE'))
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(new Map([['CORE', 1]])))
   expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
 })
@@ -342,10 +373,10 @@ test('an area-qualified work item uses its configured namespace and area ledger'
 test('a repository code and work-item identifier may begin with a digit', () => {
   const repository = createFixture()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_code = "5GE"\n\n[skills.ki-work-roadmap]\n')
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  const target = join(repository, 'docs', 'roadmap', '5GE-001-build-the-foundation.md')
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', '5GE-001-build-the-foundation.md')
   renameSync(source, target)
-  writeFileSync(target, readFileSync(target, 'utf8').replace('id: TEST-001', 'id: 5GE-001'))
+  writeFileSync(target, readFileSync(target, 'utf8').replace('ki-id: TEST-001', 'ki-id: 5GE-001'))
   expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
 })
 
@@ -355,13 +386,13 @@ test('fixed areas reject an unknown namespace and a ledger below its retained se
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap.areas]\nCORE = "Foundation tooling"\n'
   )
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  const target = join(repository, 'docs', 'roadmap', 'TEST-CORE-001-build-the-foundation.md')
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', 'TEST-CORE-001-build-the-foundation.md')
   renameSync(source, target)
-  writeFileSync(target, readFileSync(target, 'utf8').replace('id: TEST-001', 'id: TEST-CORE-001\narea: OTHER'))
+  writeFileSync(target, readFileSync(target, 'utf8').replace('ki-id: TEST-001', 'ki-id: TEST-CORE-001\nki-area: OTHER'))
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(new Map([['CORE', 0]])))
   expect(inspectRoadmap(repository)).toEqual(expect.arrayContaining([expect.objectContaining({ area: 'ITEM-1' })]))
-  writeFileSync(target, readFileSync(target, 'utf8').replace('area: OTHER', 'area: CORE'))
+  writeFileSync(target, readFileSync(target, 'utf8').replace('ki-area: OTHER', 'ki-area: CORE'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ area: 'ROAD-7', msg: 'issue ledger area CORE high-water 0 is below retained issue 1' })
   )
@@ -369,15 +400,15 @@ test('fixed areas reject an unknown namespace and a ledger below its retained se
 
 test('the retired triage horizon fails, and an adopted lifecycle state there still fails', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('horizon: next', 'horizon: triage'))
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-horizon: next', 'ki-horizon: triage'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ level: 'FAIL', msg: "retired: horizon 'triage'; use status triage without a horizon" })
   )
 
   expect(unretiredFailures(repository)).toEqual([])
 
-  writeFileSync(item, readFileSync(item, 'utf8').replace('status: draft', 'status: ready'))
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-status: draft', 'ki-status: ready'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'open Triage item must remain draft until adopted' })
   )
@@ -385,20 +416,20 @@ test('the retired triage horizon fails, and an adopted lifecycle state there sti
 
 test('terminal Triage rejected disposition is done without delivery evidence or a baseline', () => {
   const repository = createFixture()
-  const item = writeTerminalTriage(repository, 'intake_disposition: rejected')
+  const item = writeTerminalTriage(repository, 'ki-intake-disposition: rejected')
 
   expect(unretiredFailures(repository)).toEqual([])
 
-  writeFileSync(item, readFileSync(item, 'utf8').replace('baseline_ref: null', `baseline_ref: ${'a'.repeat(40)}`))
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-baseline-ref: null', `ki-baseline-ref: ${'a'.repeat(40)}`))
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-2', msg: 'legacy: terminal Triage item baseline_ref must remain null' })
+    expect.objectContaining({ area: 'ITEM-2', msg: 'legacy: terminal Triage item ki-baseline-ref must remain null' })
   )
 })
 
 test('terminal Triage rejects delivery sections', () => {
   for (const heading of ['Review']) {
     const repository = createFixture()
-    const item = writeTerminalTriage(repository, 'intake_disposition: rejected')
+    const item = writeTerminalTriage(repository, 'ki-intake-disposition: rejected')
     writeFileSync(
       item,
       readFileSync(item, 'utf8').replace(
@@ -418,17 +449,20 @@ test('terminal Triage rejects delivery sections', () => {
 test('terminal Triage duplicate and merged dispositions require a retained target', () => {
   for (const disposition of ['duplicate', 'merged']) {
     const missingTargetRepository = createFixture()
-    writeTerminalTriage(missingTargetRepository, `intake_disposition: ${disposition}`)
+    writeTerminalTriage(missingTargetRepository, `ki-intake-disposition: ${disposition}`)
     expect(inspectRoadmap(missingTargetRepository)).toContainEqual(
       expect.objectContaining({
         area: 'ITEM-2',
-        msg: `legacy: ${disposition} Triage disposition requires intake_disposition_target`
+        msg: `legacy: ${disposition} Triage disposition requires ki-intake-disposition-target`
       })
     )
 
     const validRepository = createFixture()
     addRetainedTarget(validRepository)
-    writeTerminalTriage(validRepository, `intake_disposition: ${disposition}\nintake_disposition_target: TEST-002`)
+    writeTerminalTriage(
+      validRepository,
+      `ki-intake-disposition: ${disposition}\nki-intake-disposition-target: TEST-002`
+    )
     expect(unretiredFailures(validRepository)).toEqual([])
   }
 })
@@ -439,48 +473,57 @@ test('terminal Triage requires an allowed disposition, valid target shape, and d
   expect(inspectRoadmap(missingDispositionRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'legacy: terminal Triage intake_disposition must be rejected, duplicate, or merged'
+      msg: 'legacy: terminal Triage ki-intake-disposition must be rejected, duplicate, or merged'
     })
   )
 
   const rejectedTargetRepository = createFixture()
-  writeTerminalTriage(rejectedTargetRepository, 'intake_disposition: rejected\nintake_disposition_target: TEST-002')
+  writeTerminalTriage(
+    rejectedTargetRepository,
+    'ki-intake-disposition: rejected\nki-intake-disposition-target: TEST-002'
+  )
   expect(inspectRoadmap(rejectedTargetRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'legacy: rejected Triage disposition must not name intake_disposition_target'
+      msg: 'legacy: rejected Triage disposition must not name ki-intake-disposition-target'
     })
   )
 
   const malformedTargetRepository = createFixture()
-  writeTerminalTriage(malformedTargetRepository, 'intake_disposition: duplicate\nintake_disposition_target: test-002')
+  writeTerminalTriage(
+    malformedTargetRepository,
+    'ki-intake-disposition: duplicate\nki-intake-disposition-target: test-002'
+  )
   expect(inspectRoadmap(malformedTargetRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'legacy: intake_disposition_target must be a canonical work-item ID'
+      msg: 'legacy: ki-intake-disposition-target must be a canonical work-item ID'
     })
   )
 
   const selfTargetRepository = createFixture()
-  writeTerminalTriage(selfTargetRepository, 'intake_disposition: merged\nintake_disposition_target: TEST-001')
+  writeTerminalTriage(selfTargetRepository, 'ki-intake-disposition: merged\nki-intake-disposition-target: TEST-001')
   expect(inspectRoadmap(selfTargetRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'legacy: intake_disposition_target must differ from the disposed item'
+      msg: 'legacy: ki-intake-disposition-target must differ from the disposed item'
     })
   )
 
   const unresolvedTargetRepository = createFixture()
-  writeTerminalTriage(unresolvedTargetRepository, 'intake_disposition: duplicate\nintake_disposition_target: TEST-002')
+  writeTerminalTriage(
+    unresolvedTargetRepository,
+    'ki-intake-disposition: duplicate\nki-intake-disposition-target: TEST-002'
+  )
   expect(inspectRoadmap(unresolvedTargetRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: "legacy: intake_disposition_target 'TEST-002' does not resolve to a retained work item"
+      msg: "legacy: ki-intake-disposition-target 'TEST-002' does not resolve to a retained work item"
     })
   )
 
   const emptyRationaleRepository = createFixture()
-  writeTerminalTriage(emptyRationaleRepository, 'intake_disposition: rejected', '')
+  writeTerminalTriage(emptyRationaleRepository, 'ki-intake-disposition: rejected', '')
   expect(inspectRoadmap(emptyRationaleRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-3',
@@ -491,60 +534,60 @@ test('terminal Triage requires an allowed disposition, valid target shape, and d
 
 test('intake disposition fields are forbidden outside terminal Triage', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
-    readFileSync(item, 'utf8').replace('status: draft', 'status: draft\nintake_disposition: rejected')
+    readFileSync(item, 'utf8').replace('ki-status: draft', 'ki-status: draft\nki-intake-disposition: rejected')
   )
 
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'retired: intake_disposition fields; cancel the record with a resolution'
+      msg: 'retired: ki-intake-disposition fields; cancel the record with a ki-resolution'
     })
   )
 
   const openTriageRepository = createFixture()
-  const openTriageItem = join(openTriageRepository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const openTriageItem = join(openTriageRepository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     openTriageItem,
     readFileSync(openTriageItem, 'utf8')
-      .replace('horizon: next', 'horizon: triage')
-      .replace('status: draft', 'status: draft\nintake_disposition: rejected')
+      .replace('ki-horizon: next', 'ki-horizon: triage')
+      .replace('ki-status: draft', 'ki-status: draft\nki-intake-disposition: rejected')
   )
   expect(inspectRoadmap(openTriageRepository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'retired: intake_disposition fields; cancel the record with a resolution'
+      msg: 'retired: ki-intake-disposition fields; cancel the record with a ki-resolution'
     })
   )
 })
 
 test('Future accepts adopted long-term draft work without a candidate marker', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('horizon: next', 'horizon: future'))
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-horizon: next', 'ki-horizon: future'))
 
   expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
 })
 
 test('the retired candidate frontmatter field is unsupported', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('status: draft', 'status: draft\ncandidate: true'))
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-status: draft', 'ki-status: draft\nki-candidate: true'))
 
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-1', msg: 'frontmatter has unexpected field(s): candidate' })
+    expect.objectContaining({ area: 'ITEM-1', msg: 'frontmatter has unexpected field(s): ki-candidate' })
   )
 })
 
 test('invalid lifecycle placement and a missing section fail', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
     readFileSync(item, 'utf8')
-      .replace('horizon: next\nstatus: draft', 'horizon: future\nstatus: in-progress')
+      .replace('ki-horizon: next\nki-status: draft', 'ki-horizon: future\nki-status: in-progress')
       .replace('## Boundary', '## Baseline')
   )
   const failures = inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')
@@ -556,7 +599,7 @@ test('invalid lifecycle placement and a missing section fail', () => {
 
 test('every item ends with Discussion', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(item, readFileSync(item, 'utf8').replace('\n## Discussion\n', '\n## Discussion moved\n'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ area: 'ITEM-3', msg: '## Discussion must be the final top-level section' })
@@ -565,7 +608,7 @@ test('every item ends with Discussion', () => {
 
 test('a record ready to pull carries its Pull section, each field saying something', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const pullFindings = () => inspectRoadmap(repository).filter((finding) => finding.area === 'EXEC-5')
   expect(pullFindings()).toEqual([])
   const original = readFileSync(item, 'utf8')
@@ -588,7 +631,7 @@ test('a record ready to pull carries its Pull section, each field saying somethi
   writeFileSync(
     item,
     original
-      .replace('horizon: next', 'horizon: soon')
+      .replace('ki-horizon: next', 'ki-horizon: soon')
       .replace(/\n## Pull[\s\S]*?\n## Discussion\n/, '\n## Discussion\n')
   )
   expect(pullFindings()).toEqual([])
@@ -597,7 +640,7 @@ test('a record ready to pull carries its Pull section, each field saying somethi
 
 test('a Pull section stands after Boundary', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const text = readFileSync(item, 'utf8')
   const pull = text.slice(text.indexOf('## Pull'), text.indexOf('## Discussion'))
   writeFileSync(item, text.replace(pull, '').replace('## Context', `${pull}## Context`))
@@ -611,7 +654,7 @@ test('a Pull section stands after Boundary', () => {
 
 test('a record carries no plan sections and tracks no progress in its body', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const planFindings = () => inspectRoadmap(repository).filter((finding) => finding.area === 'EXEC-6')
   expect(planFindings()).toEqual([])
   writeFileSync(
@@ -636,7 +679,7 @@ test('a record carries no plan sections and tracks no progress in its body', () 
 
 test('a task list inside fenced code is not progress', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
     readFileSync(item, 'utf8').replace(
@@ -649,7 +692,7 @@ test('a task list inside fenced code is not progress', () => {
 
 test('a Goal is mandatory and non-empty', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(item, readFileSync(item, 'utf8').replace('Give users a working foundation.', ''))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ area: 'ITEM-3', msg: '## Goal must be non-empty' })
@@ -658,7 +701,7 @@ test('a Goal is mandatory and non-empty', () => {
 
 test('a title has at most four words', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
     readFileSync(item, 'utf8').replace('title: Build the foundation', 'title: Build a foundation for every user')
@@ -670,12 +713,12 @@ test('a title has at most four words', () => {
 
 test('awaiting-review carries the ordered review packet', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   writeFileSync(
     item,
     readFileSync(item, 'utf8')
-      .replace('status: draft', 'status: awaiting-review')
-      .replace('baseline_ref: null', 'baseline_ref: 0123456789abcdef0123456789abcdef01234567')
+      .replace('ki-status: draft', 'ki-status: awaiting-review')
+      .replace('ki-baseline-ref: null', 'ki-baseline-ref: 0123456789abcdef0123456789abcdef01234567')
       .replace(
         '## Discussion',
         '## Review\n\n### Delivered\n\nThe first slice is delivered.\n\n### Change Summary\n\nOne change.\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n### Post-change review\n\nReady for the user review.\n\n### Mini recap\n\nNo learning route proposed.\n\n## Discussion'
@@ -717,45 +760,46 @@ test('conform scaffolds a missing issue ledger from the highest retained issue',
   ])
 })
 
-test('a ledger renamed to _index.md is the issue ledger, and conform scaffolds nothing beside it', () => {
+test('a ledger in its old position, _ISSUES.md, warns and is not read, and conform scaffolds nothing beside it', () => {
   const repository = createFixture()
   const roadmap = join(repository, 'docs', 'roadmap')
-  renameSync(join(roadmap, ISSUE_LEDGER), join(roadmap, ISSUE_LEDGER_INDEX))
-  const ledgerFindings = inspectRoadmap(repository).filter((finding) => finding.area === 'ROAD-7')
-  expect(ledgerFindings.filter((finding) => finding.level !== 'PASS')).toEqual([])
-  expect(unretiredFailures(repository)).toEqual([])
-  writeFileSync(join(roadmap, ISSUE_LEDGER_INDEX), issueLedger(0))
-  expect(inspectRoadmap(repository)).toContainEqual(
+  renameSync(join(roadmap, ISSUE_LEDGER), join(roadmap, '_ISSUES.md'))
+  writeFileSync(join(roadmap, '_ISSUES.md'), issueLedger(0))
+  expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ROAD-7')).toEqual([
     expect.objectContaining({
-      area: 'ROAD-7',
-      msg: 'issue ledger last_id 0 is below retained issue 1',
-      file: `docs/roadmap/${ISSUE_LEDGER_INDEX}`
+      level: 'WARN',
+      file: 'docs/roadmap/_ISSUES.md',
+      msg: 'docs/roadmap/_ISSUES.md is the old position of the ledger, which is docs/roadmap/_index.md; the one-time migration moves it, and it is not read'
     })
-  )
-  writeFileSync(join(roadmap, ISSUE_LEDGER_INDEX), issueLedger(1))
-  const session = catalogue.createSession({ mode: 'conform', repository, userHome: '/tmp', configuration: {} })
-  const context = session.subjects[1]?.context() as RoadmapRubricContext
-  const family = catalogue.families.find((candidate) => candidate.code === 'ROAD')
-  const item = family?.items.find((candidate) => candidate.code === 'ROAD-7') as
-    | RubricItem<typeof context.roadmaps>
-    | undefined
-  item?.mechanical?.conform?.run(context.roadmaps)
-  expect(session.proposal().writes).toEqual([])
+  ])
+  expect(conformIssueLedger(repository)).toEqual([])
+  writeFileSync(join(roadmap, ISSUE_LEDGER), issueLedger(1))
+  expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ROAD-7')).toEqual([
+    expect.objectContaining({ level: 'WARN', file: 'docs/roadmap/_ISSUES.md' })
+  ])
 })
 
-test('a roadmap holding both _index.md and _ISSUES.md warns', () => {
+test('a ledger on old field forms warns once and is not read', () => {
   const repository = createFixture()
-  writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER_INDEX), issueLedger(1))
-  expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ level: 'WARN', area: 'ROAD-7', file: `docs/roadmap/${ISSUE_LEDGER}` })
+  const ledger = join(repository, 'docs', 'roadmap', ISSUE_LEDGER)
+  writeFileSync(
+    ledger,
+    issueLedger(0).replace('ki-last-id: 0', 'last_id: 0').replace('\n---\n', '\nwork: ki.sop.tools\n---\n')
   )
+  expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ROAD-7')).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      msg: 'old form: last_id, work are not `ki-` kebab case; the one-time migration renames them, and the ledger is not read until then'
+    })
+  ])
+  expect(conformIssueLedger(repository)).toEqual([])
 })
 
 test('the issue ledger prevents a retained issue from exceeding the allocated range', () => {
   const repository = createFixture()
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(0))
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ROAD-7', msg: 'issue ledger last_id 0 is below retained issue 1' })
+    expect.objectContaining({ area: 'ROAD-7', msg: 'issue ledger ki-last-id 0 is below retained issue 1' })
   )
 })
 
@@ -782,10 +826,10 @@ const useAreaLedger = (repository: string): void => {
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap.areas]\nCORE = "Foundation tooling"\n'
   )
-  const source = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  const target = join(repository, 'docs', 'roadmap', 'TEST-CORE-001-build-the-foundation.md')
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', 'TEST-CORE-001-build-the-foundation.md')
   renameSync(source, target)
-  writeFileSync(target, readFileSync(target, 'utf8').replace('id: TEST-001', 'id: TEST-CORE-001\narea: CORE'))
+  writeFileSync(target, readFileSync(target, 'utf8').replace('ki-id: TEST-001', 'ki-id: TEST-CORE-001\nki-area: CORE'))
 }
 
 for (const mode of ['repository', 'area'] as const) {
@@ -808,8 +852,8 @@ for (const mode of ['repository', 'area'] as const) {
 }
 
 const preOrderingLedgers = {
-  repository: `---\nlast_id: 1\n---\n\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`001\`. Allocate the next work item as one greater than \`last_id\`; never lower this value or reuse an issued number after a record is pruned.\n`,
-  area: `---\nareas: { CORE: 1 }\n---\n\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n- \`CORE\` reserves through \`001\`.\n`
+  repository: `---\nki-last-id: 1\n---\n\n# Roadmap issue ledger\n\nThis ledger reserves every repository-scoped roadmap issue number through \`001\`. Allocate the next work item as one greater than \`ki-last-id\`; never lower this value or reuse an issued number after a record is pruned.\n`,
+  area: `---\nki-areas: { CORE: 1 }\n---\n\n# Roadmap issue ledger\n\nThis ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Areas are not mutable themes or groups.\n\n- \`CORE\` reserves through \`001\`.\n`
 } as const
 
 test('ROAD-7 declares the WARN override its superseded-ledger outcome uses', () => {
@@ -861,7 +905,9 @@ for (const mode of ['repository', 'area'] as const) {
     if (mode === 'area') useAreaLedger(repository)
     const ledger = issueLedger(allocation(), 'ki.sop.tools')
     expect(
-      ledger.startsWith(`---\n${mode === 'area' ? 'areas: { CORE: 1 }' : 'last_id: 1'}\nwork: ki.sop.tools\n---\n`)
+      ledger.startsWith(
+        `---\n${mode === 'area' ? 'ki-areas: { CORE: 1 }' : 'ki-last-id: 1'}\nki-work: ki.sop.tools\n---\n`
+      )
     ).toBe(true)
     writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), ledger)
     expect(hostedOutcomes(repository, 'ROAD-7')).toEqual([
@@ -873,7 +919,7 @@ for (const mode of ['repository', 'area'] as const) {
   test(`a superseded ${mode} ledger keeps its work package when conformed`, () => {
     const repository = createFixture()
     if (mode === 'area') useAreaLedger(repository)
-    const previous = preOrderingLedgers[mode].replace('\n---\n', '\nwork: ki.sop.tools\n---\n')
+    const previous = preOrderingLedgers[mode].replace('\n---\n', '\nki-work: ki.sop.tools\n---\n')
     writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), previous)
     expect(hostedOutcomes(repository, 'ROAD-7')).toEqual([
       expect.objectContaining({ level: 'WARN', message: 'ledger body uses a superseded canonical form; run conform' })
@@ -887,7 +933,7 @@ for (const mode of ['repository', 'area'] as const) {
     test(`a ${mode} ledger with a malformed work package ${JSON.stringify(work)} fails ROAD-7`, () => {
       const repository = createFixture()
       if (mode === 'area') useAreaLedger(repository)
-      const ledger = issueLedger(allocation()).replace('\n---\n', `\nwork: ${work}\n---\n`)
+      const ledger = issueLedger(allocation()).replace('\n---\n', `\nki-work: ${work}\n---\n`)
       writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), ledger)
       expect(hostedOutcomes(repository, 'ROAD-7')).toContainEqual(
         expect.objectContaining({
@@ -901,8 +947,8 @@ for (const mode of ['repository', 'area'] as const) {
 
 test('dependency links must be reciprocal', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('blocks: []', 'blocks: [TEST-002]'))
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-blocks: []', 'ki-blocks: [TEST-002]'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({ area: 'ITEM-5', msg: "dependency 'TEST-002' does not exist" })
   )
@@ -917,43 +963,81 @@ test('every emitted structural failure is visible through its catalogue criterio
   const repository = createFixture()
   rmSync(join(repository, 'docs', 'roadmap'), { recursive: true, force: true })
   expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'ROAD-1', msg: 'non-KB repository requires docs/roadmap/ as a directory' })
+    expect.objectContaining({ area: 'ROAD-1', msg: 'every repository keeps its roadmap in docs/roadmap/, a folder' })
   )
   expect(hostedOutcomes(repository, 'ROAD-1')).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         status: 'VIOLATION',
-        message: 'non-KB repository requires docs/roadmap/ as a directory'
+        message: 'every repository keeps its roadmap in docs/roadmap/, a folder'
       })
     ])
   )
 })
 
-test('KB scope follows the declared repository kind, not a directory shape', () => {
+test('a Knowledge Base keeps its roadmap in docs/roadmap/ under the one record model', () => {
   const repository = createFixture()
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo]\nrepo_code = "TEST"\nrepo_type = "kb"\n\n[skills.ki-work-roadmap]\n'
+    '[skills.ki-repo]\nrepo_code = "TEST"\nrepo_type = "kb"\n\n[skills.ki-work-roadmap]\ncomponents = ["checker"]\n'
   )
-  expect(inspectRoadmap(repository)).toContainEqual(
-    expect.objectContaining({ area: 'SCOPE-1', level: 'FAIL', msg: expect.stringContaining('Streams/Roadmap/') })
-  )
-  writeFileSync(
-    join(repository, '.ki.toml'),
-    '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\ncomponents = ["checker"]\n'
-  )
-  mkdirSync(join(repository, 'Streams', 'Roadmap'), { recursive: true })
+  expect(unretiredFailures(repository)).toEqual([])
   expect(inspectRoadmap(repository).filter((finding) => finding.area === 'SCOPE-1')).toEqual([])
+})
+
+test('the old positions of the roadmap warn and are never read as records', () => {
+  const repository = createFixture()
+  const roadmap = join(repository, 'docs', 'roadmap')
+  mkdirSync(join(repository, 'Streams', 'Roadmap'), { recursive: true })
+  writeFileSync(join(repository, 'Streams', 'Roadmap', 'TEST-009-old-place.md'), '# Not read\n')
+  writeFileSync(join(roadmap, 'TEST-008-old-place.md'), '# Not read\n')
+  writeFileSync(join(roadmap, 'README.md'), '# Roadmap\n')
+  const findings = inspectRoadmap(repository)
+  expect(findings.filter((finding) => finding.level === 'FAIL')).toEqual([])
+  expect(findings).toContainEqual(expect.objectContaining({ level: 'WARN', area: 'SCOPE-1', file: 'Streams/Roadmap' }))
+  expect(findings).toContainEqual(
+    expect.objectContaining({ level: 'WARN', area: 'ROAD-1', file: 'docs/roadmap/TEST-008-old-place.md' })
+  )
+  expect(findings).toContainEqual(
+    expect.objectContaining({ level: 'WARN', area: 'ROAD-1', file: 'docs/roadmap/README.md' })
+  )
+  expect(findings.some((finding) => finding.file?.includes('TEST-009'))).toBe(false)
+  expect(hostedOutcomes(repository, 'SCOPE-1')).toEqual([expect.objectContaining({ level: 'WARN' })])
+})
+
+test('a Knowledge Base still in Streams/Roadmap/ is warned on, not failed for its missing ledger or orientation', () => {
+  const repository = createFixture()
+  rmSync(join(repository, 'docs'), { recursive: true, force: true })
+  rmSync(join(repository, 'ROADMAP.md'))
+  mkdirSync(join(repository, 'Streams', 'Roadmap'), { recursive: true })
+  const findings = inspectRoadmap(repository)
+  expect(findings.filter((finding) => finding.level === 'FAIL')).toEqual([])
+  expect(findings).toContainEqual(expect.objectContaining({ level: 'WARN', area: 'SCOPE-1' }))
+  expect(conformIssueLedger(repository)).toEqual([])
+})
+
+test('items/ holds its records flat and opens on its folder page', () => {
+  const repository = createFixture()
+  const items = join(repository, 'docs', 'roadmap', 'items')
+  mkdirSync(join(items, 'nested'))
+  unlinkSync(join(items, '_index.md'))
+  const findings = inspectRoadmap(repository)
+  expect(findings).toContainEqual(
+    expect.objectContaining({ level: 'FAIL', area: 'ROAD-1', file: 'docs/roadmap/items/nested' })
+  )
+  expect(findings).toContainEqual(
+    expect.objectContaining({ level: 'WARN', area: 'ROAD-1', file: 'docs/roadmap/items/_index.md' })
+  )
 })
 
 test('a theme slug is accepted and a legacy initiative warns', () => {
   const repository = createFixture()
-  const item = join(repository, 'docs', 'roadmap', 'TEST-001-build-the-foundation.md')
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
   const text = readFileSync(item, 'utf8')
-  writeFileSync(item, text.replace('kind: deliver', 'kind: deliver\ntheme: other-theme'))
+  writeFileSync(item, text.replace('ki-kind: deliver', 'ki-kind: deliver\nki-theme: other-theme'))
   expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
-  writeFileSync(item, text.replace('kind: deliver', 'kind: deliver\ninitiative: other-theme'))
+  writeFileSync(item, text.replace('ki-kind: deliver', 'ki-kind: deliver\nki-initiative: other-theme'))
   expect(inspectRoadmap(repository).map((finding) => finding.msg)).toContain(
-    'migration window: initiative is retired; name the theme in theme'
+    'migration window: ki-initiative is retired; name the theme in ki-theme'
   )
 })

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:26:13Z
+ki-revised: 2026-12-02T08:22:38Z
 ki-status: in force
 ---
 
@@ -21,7 +21,7 @@ ki-status: in force
   - [4.5 KB recurring-work profile](#45-kb-recurring-work-profile)
   - [4.6 Optional execution environments](#46-optional-execution-environments)
   - [4.7 Due-run procedure](#47-due-run-procedure)
-  - [4.8 KB adapter](#48-kb-adapter)
+  - [4.8 Runs from a KB Activity](#48-runs-from-a-kb-activity)
   - [4.9 Retention](#49-retention)
 
 ## 1. Introduction
@@ -41,7 +41,7 @@ Durable recurring-work templates and the template side of their runs.
 - A Project template's front matter and body, and the KB recurring-work profile.
 - Optional execution environments.
 - The due-run procedure, by calendar and by change volume, and its schedule evaluator.
-- The KB adapter and retention.
+- Runs from a KB Activity, and retention.
 
 [Back to contents](#contents)
 
@@ -50,7 +50,7 @@ Durable recurring-work templates and the template side of their runs.
 - The shared forward-work lifecycle of a run: `ki-work-roadmap`.
 - Spawning and closing a run: `ki-work next` and `ki-work accept`.
 - An Activity's identity, indexing, realisation and location: `ki-repo-kb`.
-- KB record placement under `Streams/Roadmap/`: `ki-repo-kb`.
+- Where a run's record sits, `docs/roadmap/items/` in both shapes: `ki-work-roadmap`.
 - The repository review's checklist, invocation and evidence: `ki-repo` REVIEW.
 
 [Back to contents](#contents)
@@ -79,9 +79,9 @@ This standard defines durable recurring-work templates. A template is not a road
 
 ### 4.2 Placement and identity
 
-Project repositories use one flat template directory, `docs/housekeeping/`, with filenames `<REPO>-HK-<NNN>-<slug>.md`. Knowledge Bases use one canonical Activity note in the collection owned by `ki-repo-kb` (default `Admin/Operations/Activities/`, or its configured `activities_dir`). There is no second KB template in Streams.
+Project repositories use one flat template directory, `docs/housekeeping/`, with filenames `<REPO>-HK-<NNN>-<slug>.md`. Knowledge Bases use one canonical Activity note in the collection owned by `ki-repo-kb` (default `Admin/Operations/Activities/`, or its configured `activities_dir`). A Knowledge Base keeps no second template beside its Activity.
 
-Every recurring definition has a stable `id` in `<REPO>-HK-<NNN>` form, unique within its collection. Project filenames repeat that identifier followed by a lowercase kebab-case slug. KB filenames follow the Activity note convention; the same note holds both the adopted behaviour and its recurring-work profile.
+Every recurring definition has a stable identity, `ki-id`, in `<REPO>-HK-<NNN>` form, unique within its collection. Project filenames repeat that identifier followed by a lowercase kebab-case slug. KB filenames follow the Activity note convention; the same note holds both the adopted behaviour and its recurring-work profile.
 
 [Back to contents](#contents)
 
@@ -103,24 +103,26 @@ The assessment itself is read-only. Admission and approved evidence return are s
 
 ```yaml
 ---
-id: KI-HARNESS-HK-001
+ki-id: KI-HARNESS-HK-001
 title: Engineering alignment
-status: active
-cadence: P1M
-last-run: null
-commit-threshold: 100
-last-run-ref: null
-grace: P7D
-spawn-policy: when-overdue
-spawn-horizon: now
-active-run: null
-theme: foundations
-component: skills
-purpose: upkeep
+ki-status: active
+ki-cadence: P1M
+ki-last-run: null
+ki-commit-threshold: 100
+ki-last-run-ref: null
+ki-grace: P7D
+ki-spawn-policy: when-overdue
+ki-spawn-horizon: now
+ki-active-run: null
+ki-theme: foundations
+ki-component: skills
+ki-purpose: upkeep
 ---
 ```
 
-`status` is `active` or `paused` for Project templates. Retiring a Project template means explicitly ending its schedule and disposing any active run before deleting the template. KB Activities also permit retained `retired` status with rationale and `housekeeping.active_run: null`; retired Activities never enter schedule evaluation. The other fields follow; the KB profile maps them as described below.
+A Project template's top-level fields are `ki-` and kebab case, `title` keeping its name as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. A template carrying an old form, an unprefixed field such as `cadence` or `last-run`, warns once, naming its old fields, and is not otherwise read; the one-time migration renames them. The rules below name each field by its stem, as `cadence` for the template's `ki-cadence` and the KB profile's nested `cadence`.
+
+`status` is `active` or `paused` for Project templates. Retiring a Project template means explicitly ending its schedule and disposing any active run before deleting the template. KB Activities also permit retained `retired` status in `ki-status`, with rationale and `ki-housekeeping.active_run: null`; retired Activities never enter schedule evaluation. The other fields follow; the KB profile maps them as described below.
 
 `cadence` and `grace` are ISO-8601 calendar durations using one positive unit: `P<n>D`, `P<n>W`, or `P<n>M`. `last-run` is the evidenced ISO date of the last successfully completed review, or `null` for a template without successful-run evidence. A future `last-run` is invalid completion evidence and blocks evaluation; it cannot postpone calendar review or enable volume-triggered work. `active-run` is `null` or the linked run identity. `spawn-policy` is `manual`, `when-due`, or `when-overdue`; `spawn-horizon` is one of `now`, `next`, `soon`, or `future`. The former `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
 
@@ -142,25 +144,25 @@ An opted-in threshold with an absent or null anchor is valid but its volume is u
 
 The body has non-empty `## Goal`, `## Procedure`, `## Successful-run evidence`, and `## Obsolescence` sections. It is a concise source record, not a history log.
 
-AUDIT accepts only safe regular Markdown files below the selected root, without following symbolic links. Project templates admit only the required and optional fields above. A KB Activity keeps its normal Activity and KB metadata; only its nested `housekeeping` mapping has a closed scheduling schema. The audit checks identity, dates, body sections, and linkage. A non-null active-run must resolve to exactly one unfinished roadmap record naming this definition in `housekeeping_template` and carrying a valid `scheduled_for` date. No two definitions may name the same active run.
+AUDIT accepts only safe regular Markdown files below the selected root, without following symbolic links. Project templates admit only the required and optional fields above. A KB Activity keeps its normal Activity and KB metadata; only its nested `ki-housekeeping` mapping has a closed scheduling schema. The audit checks identity, dates, body sections, and linkage. A non-null active-run must resolve to exactly one unfinished roadmap record in `docs/roadmap/items/`, read only in its `ki-` kebab fields, naming this definition in `ki-housekeeping-template` and carrying a valid `ki-scheduled-for` date. No two definitions may name the same active run.
 
 [Back to contents](#contents)
 
 ### 4.5 KB recurring-work profile
 
-An Activity opts into this lifecycle by declaring a `housekeeping` mapping. Declare and activate `ki-work-recurring` alongside `ki-repo-kb`; the latter owns Activity identity, indexing, realization, and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
+An Activity opts into this lifecycle by declaring a `ki-housekeeping` mapping. Declare and activate `ki-work-recurring` alongside `ki-repo-kb`; the latter owns Activity identity, indexing, realization, and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
 
-Keep `id`, `title`, and `status` at the Activity's top level. Use snake_case inside the mapping: required `cadence`, `last_run`, `grace`, `spawn_policy`, `spawn_horizon`, and `active_run`; optional `commit_threshold`, `last_run_ref`, `theme`, `component`, `purpose`, and `kind`, with the former `initiative` accepted with a warning. These map one-to-one to the Project template's hyphenated fields. There is one status, not a second nested lifecycle. All schedule and acceptance rules below apply to those mapped fields.
+Keep `ki-id`, `title`, and `ki-status` at the Activity's top level, where `ki-id` and `ki-status` carry the template's `id` and `status`. The keys nested inside the mapping keep their snake_case names: required `cadence`, `last_run`, `grace`, `spawn_policy`, `spawn_horizon`, and `active_run`; optional `commit_threshold`, `last_run_ref`, `theme`, `component`, `purpose`, and `kind`, with the former `initiative` accepted with a warning. These map one-to-one to the Project template's `ki-` kebab fields, as `last_run` to `ki-last-run`. There is one status, not a second nested lifecycle. All schedule and acceptance rules below apply to those mapped fields.
 
 ```yaml
 ---
-note_type: admin/operations/activity
-id: EXAMPLE-HK-001
+ki-note-type: admin/operations/activity
+ki-id: EXAMPLE-HK-001
 title: Weekly review
-status: active
-realization: manual
-author: Repository owner
-housekeeping:
+ki-status: active
+ki-realization: manual
+ki-author: Repository owner
+ki-housekeeping:
   cadence: P1W
   last_run: null
   last_run_ref: null
@@ -201,22 +203,22 @@ The read-only callable [schedule evaluator](../scripts/rubric/contexts/schedule.
 - **`blocked`**: paused, already reserved by an active run, or invalid schedule input.
 - **`unknown`**: unavailable volume evidence prevents deciding eligibility, with no independently actionable calendar boundary.
 
-After fresh grounding, `ki-work next` consumes this result and rechecks the active reservation before any write. For a calendar-due run, `scheduled_for` is the calendar due date; for volume-only or initial runs it is the evaluation date. A non-null `active-run` prevents another spawn. Spawning atomically creates the linked ordinary `draft` at `spawn-horizon`, with the inherited classification and `kind: audit` unless the template sets another kind, and sets `active-run`, without changing either successful-run field. Manual confirmation authorises only that draft, not implementation or acceptance.
+After fresh grounding, `ki-work next` consumes this result and rechecks the active reservation before any write. For a calendar-due run, the run's `ki-scheduled-for` is the calendar due date; for volume-only or initial runs it is the evaluation date. A non-null `active-run` prevents another spawn. Spawning atomically creates the linked ordinary `draft` at `spawn-horizon`, with the inherited classification and `kind: audit` unless the template sets another kind, and sets `active-run`, without changing either successful-run field. Manual confirmation authorises only that draft, not implementation or acceptance.
 
-Only `ki-work accept`, as part of one coherent approved closure and template-reconciliation commit, changes the run to `done`, records the evidenced actual completion date in `last-run`, records the verified reviewed revision in `last-run-ref`, and clears `active-run`. Do not first commit a `done` run with a stale active reservation; a prior committed `done` state is required only before later pruning. For a commit-triggered template, unavailable reviewed-revision evidence blocks that success reconciliation; never manufacture the anchor. Calendar-only templates may retain a null anchor. The run's original `scheduled_for` remains unchanged and is no longer copied into `last-run`.
+Only `ki-work accept`, as part of one coherent approved closure and template-reconciliation commit, changes the run to `done`, records the evidenced actual completion date in `last-run`, records the verified reviewed revision in `last-run-ref`, and clears `active-run`. Do not first commit a `done` run with a stale active reservation; a prior committed `done` state is required only before later pruning. For a commit-triggered template, unavailable reviewed-revision evidence blocks that success reconciliation; never manufacture the anchor. Calendar-only templates may retain a null anchor. The run's original `ki-scheduled-for` remains unchanged and is no longer copied into `last-run`.
 
 Failed, abandoned, or superseded runs do not advance either successful-run field and retain `active-run` until an explicit disposition or replacement. Disposition clears only the link; replacement atomically substitutes a verified linked identity without changing successful-run evidence. This skill owns the template-side state machine; it performs neither process transition.
 
 [Back to contents](#contents)
 
-### 4.8 KB adapter
+### 4.8 Runs from a KB Activity
 
-The Activity note is the sole standing definition; a due run becomes a linked item in `Streams/Roadmap/`, with its horizon in frontmatter. The base's canonical-change gate applies to adopted behaviour and profile changes. Approval of a run and its closure must explicitly cover the bounded profile reservation and evidence updates; canonical placement is not permission for arbitrary Admin edits. Preserve stable IDs, active-run links, successful dates, reviewed revisions, and rationale when reconciling retained Streams templates into Activities. Conflicting or duplicate definitions block scheduling pending an owner-approved reconciliation; audits and conform do not move or delete them.
+The Activity note is the sole standing definition; a due run becomes a linked record in `docs/roadmap/items/`, with its horizon in frontmatter. The base's canonical-change gate applies to adopted behaviour and profile changes. Approval of a run and its closure must explicitly cover the bounded profile reservation and evidence updates; canonical placement is not permission for arbitrary Admin edits. A `Streams/Housekeeping/` folder is an old position: the audit warns on it and reads nothing in it, since `Streams/` retires. Conflicting or duplicate definitions block scheduling pending an owner-approved reconciliation; audits and conform do not move or delete them.
 
 [Back to contents](#contents)
 
 ### 4.9 Retention
 
-A finished run is an ordinary `done` or `cancelled` record in both adapters, and is pruned like any other: seven days after its terminal state lands, under `ki-work accept`'s [standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune), or sooner by an explicit selection. A template retains date and immutable review evidence, not a dependency on the continued presence of an unpruned run file. Lightweight working-area tidying remains subject to each specialist area's retention policy; recurring review does not confer general deletion authority.
+A finished run is an ordinary `done` or `cancelled` record in both shapes, and is pruned like any other: seven days after its terminal state lands, under `ki-work accept`'s [standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune), or sooner by an explicit selection. A template retains date and immutable review evidence, not a dependency on the continued presence of an unpruned run file. Lightweight working-area tidying remains subject to each specialist area's retention policy; recurring review does not confer general deletion authority.
 
 [Back to contents](#contents)

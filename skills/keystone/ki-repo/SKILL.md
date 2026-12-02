@@ -14,7 +14,7 @@ ki-contributes: ['.ki.toml']
 ki-requires: ['.githooks/pre-commit']
 description: >
   Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`, including
-  setup, GitHub settings, and top-level `+` and `-` working areas. Use for whole-repository review or to find the skill
+  setup, GitHub settings, and the top-level `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to find the skill
   for a kind of repository; specialised `ki-repo-*`, `ki-engineering`, and `ki-work-roadmap` skills own their narrower
   structures.
 argument-hint: 'audit | conform <repo> | educate <repo> | help | refresh | review [scope] | review close <REV-NNN>'
@@ -30,7 +30,7 @@ This file routes; the standards hold the rules, and the generated rubric publish
 
 | For | Read |
 | --- | --- |
-| The three layers: root files and the composed `.gitignore`, `.ki/`, repository kind and shape, write authority, the `+`, `-` and `tmp/` working areas, the commit gate, GitHub settings, deeper GitHub, naming, visibility, maturity, per-repo overrides, the coverage cascade, and applying and verifying it | [The repository standard](references/standard-repository.md) |
+| The three layers: root files and the composed `.gitignore`, `.ki/`, the shared top-level folders and lowercase folder names, repository kind and shape, a principal repository's kind, store roles, write authority, the `+`, `-` and `tmp/` working areas, the commit gate, GitHub settings, deeper GitHub, naming, visibility, maturity, per-repo overrides, the coverage cascade, and applying and verifying it | [The repository standard](references/standard-repository.md) |
 | The `.ki.toml` contract: the compliance marker and its opening header, neighbourhoods, backpacks and the skills namespace, declared identity, territory and Capital, coverage enforcement, repository kind, scaffolding and ownership, activation, and the local registry | [The configuration standard](references/standard-configuration.md) |
 | How durable documentation in a non-Knowledge-Base repository divides into concerns, and who routes between them | [The documentation topology](references/standard-documentation-topology.md) |
 | The review criteria | [The generated rubric](references/rubric.md) |
@@ -45,7 +45,7 @@ This skill leads the Repository guild: the repository contract and each kind of 
 - **`ki-git`** for commits and shared-tree safety, and **`ki-engineering`** for TypeScript and Bun engineering and its toolchain.
 - The general Project baseline is `ki-repo`'s own (`primary_shape = "ki-repo-project"`), with the overlay skills for each kind: `ki-repo-tools` for a CLI and its Homebrew tap, `ki-repo-mcp` for an MCP server, `ki-repo-packages` for vendored packages, `ki-repo-backpack` for a backpack and `ki-repo-dotfiles-chezmoi` for a chezmoi source.
 - **`ki-repo-website`** for a website's generator-neutral seam, with `ki-repo-website-content`, `ki-repo-website-interactive` and `ki-repo-website-cloudflare` for its content, application and hosting.
-- **`ki-repo-kb`** for a knowledge base, its Streams layout, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
+- **`ki-repo-kb`** for a knowledge base, its zones, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
 
 ## Operating modes
 

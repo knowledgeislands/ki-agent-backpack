@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-17T00:55:00Z
+ki-revised: 2026-12-02T08:45:36Z
 ki-status: in force
 ---
 
@@ -35,7 +35,7 @@ The parts every type of document shares.
 ### 2.1 In scope
 
 - Document types and their format standards.
-- The front matter every document carries, the `ki-` prefix on the fields KI defines, and version refs.
+- The front matter every document carries, the `ki-` prefix and kebab case of the fields KI defines, and version refs.
 - The shape every document shares.
 - How documents are named.
 - What each format standard says, and what a validator of any format checks.
@@ -58,7 +58,7 @@ The parts every type of document shares.
 | **Document type** | The kind of a document, such as standard, change or sources: the same word in its `ki-document-type` field and its file name. **Standard:** this one, [4.1](#41-document-types) |
 | **Format standard** | The standard that sets how one type of document looks, named `standard-formats-<type>.md`. **Standard:** this one, [4.1](#41-document-types) |
 | **Front matter** | The YAML block at the top of a document, holding what is about it rather than in it. **Standard:** this one, [4.2](#42-front-matter) |
-| **KI field** | A front matter field KI defines, written with the `ki-` prefix, as against a field meant for another tool, such as `title`. **Standard:** this one, [4.2](#42-front-matter) |
+| **KI field** | A top-level front matter field KI defines, written with the `ki-` prefix and in kebab case after it, as against a field an outside tool defines, such as `title`. **Standard:** this one, [4.2](#42-front-matter) |
 | **Version ref** | What follows an `@`: an ISO 8601 date and time in UTC to the second, such as `2026-11-09T08:12:34Z`, or a Git ref, such as a commit hash. **Standard:** this one, [4.3](#43-version-refs) |
 | **Change of substance** | An edit that alters what a document says, as against a mechanical one such as reformatting or renaming a field. **Standard:** this one, [4.2](#42-front-matter) |
 | **Mechanical commit** | A commit that changes no document's substance, marked with the `Revised-Unchanged: true` trailer. **Standard:** this one, [4.2](#42-front-matter) |
@@ -92,10 +92,10 @@ ki-revised: 2026-11-17T00:55:00Z
 - **`ki-revised`** is the date and time, in UTC to the second, of the document's last change of substance. It must be accurate: it moves with every change of substance, and not with a mechanical edit. A date survives a repository's history being squashed, where a commit would not.
 - **A mechanical commit** says so with a trailer of its own, `Revised-Unchanged: true`, in its message's last paragraph beside any other trailer, such as `Co-Authored-By`. A commit that sweeps a field's name, reformats or regenerates carries it and leaves every `ki-revised` where it was; a commit that changes any document's substance in the same commit does not carry it, so a sweep goes in a commit of its own.
 - **The title** is the document's name alone; when it stands is in `ki-revised`.
-- **Every front matter field KI defines takes the `ki-` prefix,** as `ki-document-type`, `ki-revised`, `ki-status`, `ki-id`, `ki-inputs` and `ki-outputs`, so that no other tool reads or misreads it. Each format standard names its fields with the prefix.
-- **A field meant for another tool keeps its name,** as `title`, which renderers and indexes read, and a skill's `SKILL.md` fields, `name`, `description` and the Agent Skills specification's others. A knowledge graph's card keeps its own `type`, and the `<kind>:` that opens a typed id's value, as in `actor:wayland`, is part of the value, not a field, and is unchanged.
-- **Only top-level fields take it.** The keys nested inside a KI field's value, such as a list item's `id` and `route`, are already inside its namespace and keep their names.
-- **Fields written without it.** Until every file is swept, a reader takes a KI field written without the prefix, as the older `type` and `revised`, under its `ki-` name, and the check warns on it, never failing. The sweep renames the fields in a mechanical commit and leaves `ki-revised` where it was.
+- **Every top-level front matter field KI defines is `ki-` and kebab case,** in every repository, project repositories and Knowledge Bases alike: the `ki-` prefix, then lower-case words joined by hyphens, as `ki-document-type`, `ki-revised`, `ki-status`, `ki-id`, `ki-inputs`, `ki-outputs` and a Knowledge Base note's `ki-reading-until`, so that no other tool reads or misreads it. Each format standard names its fields in this form. A skill document's fields and a Knowledge Base note's stay two vocabularies, a document's `ki-document-type` and `ki-revised` beside a note's `ki-note-type`, `ki-updated` and `ki-reviewed`, since their values differ.
+- **A field an outside tool defines keeps that tool's name,** from one tracked list, the language-neutral data file [`assets/outside-fields.json`](../assets/outside-fields.json), which the shared module [`ki-authoring:outside-fields`](../scripts/shared/outside-fields.ts) restates, a test failing when the two drift: Obsidian's `tags`, `aliases` and `cssclasses`; the Agent Skills specification's `SKILL.md` fields, `name`, `description` and its others, with the agent hosts' `argument-hint`; and `title` and `date`, which a site generator or formatter reads. The checks read that list, and so does the one-time migration script, so no file carries both an outside field and a `ki-` copy of it; a field joins the list in the data file and the module together, never in a check of its own, and a tool outside the backpack reads the data file. A knowledge graph's card keeps its own `type`, and the `<kind>:` that opens a typed id's value, as in `actor:wayland`, is part of the value, not a field, and is unchanged.
+- **Only top-level fields take it.** The keys nested inside a KI field's value, such as a `ki-workers` entry's `id`, `role` and `tier`, a `ki-participants` entry's `id` and `route`, or the `last_run` of a `housekeeping` mapping, are already inside its namespace and keep their names; the checks read only top-level fields.
+- **Old forms warn.** A top-level field written unprefixed and not on the outside list, as `type`, `revised`, `note_type` or `status`, or with the prefix and not in kebab case, as `ki-created_at`, is in an old form: the check warns on it, naming its `ki-` kebab name, and never reads it, so a document whose `ki-document-type` is missing beside an old `type` is warned on and checked no further. The one-time migration script renames the old forms, `type` to `ki-document-type` and every other field to its prefix and kebab case.
 
 [Back to contents](#contents)
 
@@ -133,7 +133,7 @@ A name is in kebab case, such as `formats-change`. A pattern is a default: a pla
 A format standard says, for its type:
 
 1. its type word, and which naming pattern it uses;
-2. its front matter, adding to `ki-document-type` and `ki-revised`, each field it adds taking the `ki-` prefix;
+2. its front matter, adding to `ki-document-type` and `ki-revised`, each field it adds `ki-` and kebab case;
 3. its sections and their order;
 4. anything it adds to or replaces from this standard;
 5. what a validator checks beyond [4.7](#47-validation).
@@ -147,11 +147,11 @@ A format standard is itself a standard, so it follows the standard format as wel
 A validator of any format checks:
 
 1. **Front matter:** `ki-document-type` and `ki-revised` are present, `ki-document-type` names a format standard that exists, and `ki-revised` is no earlier than the file's last Git commit of substance, `git log -1 --invert-grep --grep='^Revised-Unchanged: true$' --format=%cI -- <file>`, by more than a few minutes, since `ki-revised` is often set just before committing. A `ki-revised` behind its commit warns and never fails, since an unmarked mechanical edit rightly leaves it where it is; a file not in Git, in a repository with no commits yet, or with no `ki-revised`, is not compared.
-2. **The prefix:** every top-level field but `title` carries `ki-`; one written without it is read under its `ki-` name and warned on.
+2. **The prefix:** every top-level field is `ki-` and kebab case, or on the outside list; one in an old form is warned on and not read.
 3. **Format version:** the version ref in `ki-document-type` is the current one; if not, the document is reported out of date.
 4. **Name:** the file name follows its format's pattern, or the place says why it differs.
 5. **Shape:** Contents, numbered sections and Back to contents links are present.
 
-These checks, and each format's own, are `ki-authoring`'s rubric items in its FMT family, run by `ki repo audit --skill ki-authoring` over every Markdown document in a repository whose `ki-document-type`, or the older `type`, names a format at a version: the first three mechanically, as warnings, the last commits read with one `git log` for many files, and the name, the shape and each format's own checks by judgement, unless a format in force runs its own checks mechanically, as the record format's FMT-record does, failing. A skill's own files are passed over here: `ki-skills`' SKILL-FMT items check them.
+These checks, and each format's own, are `ki-authoring`'s rubric items in its FMT family, run by `ki repo audit --skill ki-authoring` over every Markdown document in a repository whose `ki-document-type` names a format at a version, a document naming one only in the old `type` being warned on by the prefix check alone: the first three mechanically, as warnings, the last commits read with one `git log` for many files, and the name, the shape and each format's own checks by judgement, unless a format in force runs its own checks mechanically, as the record format's FMT-record does, failing. A skill's own files are passed over here: `ki-skills`' SKILL-FMT items check them.
 
 [Back to contents](#contents)

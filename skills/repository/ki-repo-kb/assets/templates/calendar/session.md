@@ -1,11 +1,11 @@
 ---
-note_type: calendar/session
-created: <YYYY-MM-DDTHH:MM:SSZ>
-updated: <YYYY-MM-DDTHH:MM:SSZ>
-reviewed:
+ki-note-type: calendar/session
+ki-created: <YYYY-MM-DDTHH:MM:SSZ>
+ki-updated: <YYYY-MM-DDTHH:MM:SSZ>
+ki-reviewed:
 tags:
   - topic/<pillar>
-author:
+ki-author:
 ---
 
 # Session — <YYYY-MM-DD>

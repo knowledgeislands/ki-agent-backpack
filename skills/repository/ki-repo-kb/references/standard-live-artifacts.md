@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:07:57Z
 ki-status: in force
 ---
 
@@ -34,7 +34,7 @@ A base's Live Artifacts collection.
 
 - The collection's location and the pairing of each source with its render.
 - A source's required frontmatter.
-- The index note and its descriptions.
+- The collection's folder page and its descriptions.
 - The render freshness threshold.
 - The checker's safe repairs and what it must not do.
 
@@ -55,7 +55,7 @@ A base's Live Artifacts collection.
 | **Live Artifact** | An intentionally mutable operational document held below `Admin/Operations/Live Artifacts/`, with a Markdown source and an HTML render. **Standard:** this one, [4.1](#41-placement-and-pairing) |
 | **Source** | An artifact's authoritative Markdown file. **Standard:** this one, [4.1](#41-placement-and-pairing) |
 | **Render** | An artifact's co-located HTML file with the same stem as its source. **Standard:** this one, [4.1](#41-placement-and-pairing) |
-| **Index** | `Live Artifacts.md`, which lists the sources with a useful one-line description. **Standard:** this one, [4.3](#43-index) |
+| **Index** | The collection's `_index.md` folder page, which lists the sources with a useful one-line description. **Standard:** this one, [4.3](#43-index) |
 
 [Back to contents](#contents)
 
@@ -73,15 +73,15 @@ Each artifact has a Markdown source and a co-located HTML render with the same s
 
 ### 4.2 Frontmatter
 
-The Markdown source is authoritative and carries frontmatter with `status`, `renders`, and `author`.
+The Markdown source is authoritative and carries frontmatter with `ki-status`, `ki-renders`, and `ki-author`.
 
-The status is `active` or `archived`; `renders` includes `html`.
+`ki-status` is `active` or `archived`; `ki-renders` includes `html`. A field in an old form, such as `status` or `renders`, warns once and is not read.
 
 [Back to contents](#contents)
 
 ### 4.3 Index
 
-When artifact sources exist, `Live Artifacts.md` indexes them with a useful one-line description.
+When artifact sources exist, the collection's `_index.md` indexes them with a useful one-line description. A same-name `Live Artifacts.md` is the old form of that page: LA-S-1 warns on it and it is not read as a source.
 
 Index presence is a warning-level mechanical requirement. A source name omitted from an existing index is informational mechanical evidence that may be repaired with a placeholder entry; whether each description is useful remains a judgment check.
 
@@ -95,7 +95,7 @@ The HTML render must not lag its Markdown source by more than the configured thr
 
 ### 4.5 What the checker may change
 
-The checker may propose creating or appending unambiguous index entries and adding a missing `renders: html` value to an existing frontmatter block. The host validates and publishes the resulting shared-session proposal.
+The checker may propose creating or appending unambiguous index entries and adding a missing `ki-renders: html` value to an existing frontmatter block. It creates no `_index.md` beside an old same-name `Live Artifacts.md`. The host validates and publishes the resulting shared-session proposal.
 
 It must not generate renders, delete orphaned files, choose an artifact status, or write judgmental descriptions.
 

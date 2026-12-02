@@ -106,7 +106,7 @@ test('the session keeps one index draft and proposes all missing entries once', 
   const directory = join(repository, 'docs', 'decisions')
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-decision-records]\n')
-  writeFileSync(join(directory, 'README.md'), '# Decisions\n')
+  writeFileSync(join(directory, '_index.md'), '# Decisions\n')
 
   for (const [serial, title] of [
     ['001', 'First decision'],
@@ -117,12 +117,12 @@ test('the session keeps one index draft and proposes all missing entries once', 
     writeFileSync(
       join(directory, `${id}-${slug}.md`),
       `---
-id: ${id}
+ki-id: ${id}
 title: '${title}'
 date: 2026-07-27
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ${id}: ${title}
@@ -158,7 +158,7 @@ The decision is available.
 
   expect(session.proposal().writes).toEqual([
     {
-      path: 'docs/decisions/README.md',
+      path: 'docs/decisions/_index.md',
       content: expect.stringContaining(
         '1. [ADR-EXAMPLE-001](ADR-EXAMPLE-001-first-decision.md) — First decision\n' +
           '2. [ADR-EXAMPLE-002](ADR-EXAMPLE-002-second-decision.md) — Second decision'
@@ -192,18 +192,18 @@ test('a scope may begin with a digit when the segment carries a letter', () => {
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-decision-records]\n')
   writeFileSync(
-    join(directory, 'README.md'),
+    join(directory, '_index.md'),
     '# Decisions\n\n1. [GDR-5GE-P2-001](GDR-5GE-P2-001-adopting-decision-records.md) — Adopting Decision Records\n'
   )
   writeFileSync(
     join(directory, 'GDR-5GE-P2-001-adopting-decision-records.md'),
     `---
-id: GDR-5GE-P2-001
+ki-id: GDR-5GE-P2-001
 title: 'Adopting Decision Records'
 date: 2026-09-25
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_type: governance
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-decision-type: governance
 ---
 
 # GDR-5GE-P2-001: Adopting Decision Records
@@ -265,12 +265,12 @@ test('a declared Decision Record scope is a finding, because the scope is always
 
 test('every record scope equals repo_code or begins with repo_code-, with no exception', () => {
   const recordFor = (id: string, title: string) => `---
-id: ${id}
+ki-id: ${id}
 title: '${title}'
 date: 2026-10-08
-status: current
-decision_type: governance
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-status: current
+ki-decision-type: governance
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
 # ${id}: ${title}
@@ -337,33 +337,51 @@ The decision remains readable.
   ])
 })
 
-// A code repository's decision
-// index is the folder's `_index.md`; an earlier README.md alone warns until renamed, and one beside `_index.md` warns.
-test('the decision index is _index.md, an earlier README.md warning until renamed', () => {
-  const index1 = (pages: readonly string[]) => {
+// The decision index is the folder's `_index.md` in both shapes; a README.md or a same-name Decisions.md warns, alone
+// or beside it, and is never read.
+test('the decision index is _index.md in both shapes, an old-position page warning and never read', () => {
+  const index1 = (pages: readonly string[], kb = false) => {
     const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-landing-'))
     temporaryDirectories.push(repository)
-    const directory = join(repository, 'docs', 'decisions')
+    const directory = join(repository, ...(kb ? ['Admin', 'Governance', 'Decisions'] : ['docs', 'decisions']))
     mkdirSync(directory, { recursive: true })
-    writeFileSync(join(repository, '.ki.toml'), '[skills.ki-decision-records]\n')
-    for (const page of pages) writeFileSync(join(directory, page), '# Decisions\n')
+    writeFileSync(
+      join(repository, '.ki.toml'),
+      kb ? '[skills.ki-repo]\nrepo_type = "kb"\n' : '[skills.ki-decision-records]\n'
+    )
+    for (const page of pages)
+      writeFileSync(join(directory, page), '# Decisions\n\n1. [GDR-EXAMPLE-001](GDR-EXAMPLE-001-x.md) — x.\n')
     const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
     const rootContext = session.subjects[1]?.context() as NonNullable<DecisionRecordsRubricContext>
-    const family = families.find((candidate) => candidate.code === 'INDEX')
-    const item = family?.items.find((candidate) => candidate.code === 'INDEX-1')
-    const filename = families.find((candidate) => candidate.code === 'FILENAME')
-    const unparseable = filename?.items.find((candidate) => candidate.code === 'FILENAME-0')
+    const run = (familyCode: string, code: string) => {
+      const family = families.find((candidate) => candidate.code === familyCode)
+      const item = family?.items.find((candidate) => candidate.code === code)
+      return item?.mechanical?.audit.run(family?.selectContext(rootContext) as never)
+    }
     return {
-      index: item?.mechanical?.audit.run(family?.selectContext(rootContext) as never),
-      records: unparseable?.mechanical?.audit.run(filename?.selectContext(rootContext) as never)
+      context: rootContext,
+      index: run('INDEX', 'INDEX-1'),
+      stale: run('INDEX', 'INDEX-3'),
+      root: run('ROOT', 'ROOT-1'),
+      records: run('FILENAME', 'FILENAME-0')
     }
   }
   // ki takes a WARN outcome only from an item that declares it (`overrideLevels`).
   expect(items.find((candidate) => candidate.code === 'INDEX-1')?.mechanical?.overrideLevels).toContain('WARN')
   expect(index1(['_index.md']).index).toEqual([expect.objectContaining({ status: 'PASS', subject: '_index.md' })])
-  expect(index1(['README.md']).index).toEqual([
-    expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: 'README.md' })
-  ])
+  expect(index1(['_index.md'], true).index).toEqual([expect.objectContaining({ status: 'PASS', subject: '_index.md' })])
+  for (const [pages, kb, page] of [
+    [['README.md'], false, 'README.md'],
+    [['decisions.md'], false, 'decisions.md'],
+    [['Decisions.md'], true, 'Decisions.md']
+  ] as const) {
+    const old = index1(pages, kb)
+    expect(old.index).toEqual([expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: page })])
+    // The old page is not read: its entries are not checked, and the root item waits on the index.
+    expect(old.context.index.indexIds).toEqual([])
+    expect(old.stale).toEqual([expect.objectContaining({ status: 'NOT_APPLICABLE' })])
+    expect(old.root).toEqual([expect.objectContaining({ status: 'NOT_APPLICABLE', subject: page })])
+  }
   const both = index1(['_index.md', 'README.md'])
   expect(both.index).toEqual([expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: 'README.md' })])
   // Neither page is read as a decision record.

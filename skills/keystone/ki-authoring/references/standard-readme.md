@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:06:33Z
+ki-revised: 2026-12-02T07:57:15Z
 ki-status: in force
 ---
 
@@ -19,7 +19,7 @@ ki-status: in force
   - [4.3 Credible examples](#43-credible-examples)
   - [4.4 Ownership boundaries](#44-ownership-boundaries)
   - [4.5 Deliberate exclusions](#45-deliberate-exclusions)
-  - [4.6 Docs folder pages](#46-docs-folder-pages)
+  - [4.6 Folder pages](#46-folder-pages)
 
 ## 1. Introduction
 
@@ -38,7 +38,7 @@ How a README is composed.
 - Generic README composition, readability, proportional navigation, and progressive disclosure.
 - Examples in a README.
 - What is deliberately not adopted from Standard Readme.
-- Which file is a docs folder's page.
+- Which file is a folder's page.
 
 [Back to contents](#contents)
 
@@ -100,10 +100,10 @@ Do not optimize a README for template compliance at the expense of repository pu
 
 [Back to contents](#contents)
 
-### 4.6 Docs folder pages
+### 4.6 Folder pages
 
-`docs/` itself and every folder below it open on `_index.md`, never on a `README.md`, and carries no `README.md` pointer beside it. GitHub then draws no page below the folder's listing, and a reader there opens `_index.md` to read it; the Wayfinder opens a docs folder on its `_index.md`. Not even a one-line `README.md` pointer is added for GitHub's sake.
+Every folder below the repository root opens on `_index.md`, in project repositories and Knowledge Bases alike: `docs/` and each folder below it, each zone, each Pillar and its subfolders, Admin's subdivisions, the roadmap folder and each of its subfolders, and the decisions folder. The page keeps the index note's shape: a prose overview of what the folder is and how its contents fit together, then each child in its own section. No `README.md` pointer sits beside it, not even a one-line one for GitHub's sake: GitHub then draws no page below the folder's listing, and a reader there opens `_index.md` to read it; the Wayfinder opens a folder on its `_index.md`.
 
-The repository root's `README.md`, whose H1 `ki-repo` holds to the declared title, and the working-area READMEs under `+/` and `-/` are not docs folders and keep their own contracts. The docs skills' checks, `ki-guides`, `ki-diagrams` and `ki-decision-records`, read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself. An earlier `README.md` page is renamed to `_index.md` when its folder's keeper next works there, not in a sweep; until then the checks still read it alone, with a warning, never a failure.
+The repository root keeps its `README.md`, whose H1 `ki-repo` holds to the declared title, and the working areas, `+/` and `-/` and everything in them, keep their READMEs, as `-/_DIGESTS/README.md`, under their own contracts. A Knowledge Base's top-level `knowledge/` and `graph/` graph folders are not read. A package's `README.md`, beside its `package.json`, is the package's own page, which its registry shows, not a folder page. Every other `README.md` that serves as a folder's page below the root, and a same-name folder note, `<Folder>/<Folder>.md`, is in an old position: `ki-authoring`'s PAGE-index warns on it, naming the `_index.md` it becomes, and the one-time migration script renames it. The docs skills' checks, `ki-guides`, `ki-diagrams` and `ki-decision-records`, read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself.
 
 [Back to contents](#contents)
