@@ -773,10 +773,33 @@ export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvide
 
 /**
  * The `bunfig.toml` source with `[install] minimumReleaseAge` set to the adoption window, or
- * `undefined` when the source is not valid TOML or already holds it. Other keys, tables and
- * comments are kept; a wrong value is replaced in place and a missing one is added.
+ * `undefined` when the source is not valid TOML, already holds it, or cannot be edited safely.
+ * Other keys, tables and comments are kept; a wrong value is replaced in place and a missing
+ * one is added. The edit works on the `[install]` table header alone, so a source that writes
+ * `install` as a dotted key or an inline table would come out invalid or still wrong; the
+ * result is parsed and checked again, and such a file is left for a manual fix.
  */
 export const withReleaseAge = (source: string): string | undefined => {
+  const result = rewriteReleaseAge(source)
+  if (result === undefined) return undefined
+  try {
+    Bun.TOML.parse(result)
+  } catch {
+    return undefined
+  }
+  return inspectBunfig(result).level === 'PASS' ? result : undefined
+}
+
+/** BUN-3's finding, naming a file CONFORM cannot rewrite safely as one to fix by hand. */
+export const inspectBunfigForRepair = (
+  source: string | undefined
+): Pick<EngineeringEvidenceFinding, 'level' | 'message'> => {
+  const finding = inspectBunfig(source)
+  if (finding.level !== 'WARN' || source === undefined || withReleaseAge(source) !== undefined) return finding
+  return { ...finding, message: `${finding.message}; CONFORM cannot rewrite this file safely, so fix it by hand` }
+}
+
+const rewriteReleaseAge = (source: string): string | undefined => {
   if (inspectBunfig(source).level !== 'WARN') return undefined
   try {
     Bun.TOML.parse(source)
@@ -1596,7 +1619,7 @@ export const collectAuditEvidence = async (
     : add('PASS', 'MISE-3', 'no legacy pin files (.node-version / .nvmrc / .bun-version)', STD)
 
   // ── core: bunfig.toml release age — Bun takes no release inside the adoption window ──
-  const bunfig = inspectBunfig(has('bunfig.toml') ? read('bunfig.toml') : undefined)
+  const bunfig = inspectBunfigForRepair(has('bunfig.toml') ? read('bunfig.toml') : undefined)
   add(bunfig.level, 'BUN-3', bunfig.message, STD, 'bunfig.toml')
 
   // ── core (when the repo has CI): the common CI shape ──────────────────────────

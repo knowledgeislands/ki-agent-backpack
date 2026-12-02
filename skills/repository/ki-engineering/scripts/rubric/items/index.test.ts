@@ -16,6 +16,7 @@ import {
   findRelativeNodeModulesScriptUses,
   gradeDependencyFreshness,
   inspectBunfig,
+  inspectBunfigForRepair,
   inspectCiWorkflow,
   inspectCommitGate,
   inspectDependencyHolds,
@@ -163,6 +164,23 @@ test('BUN-3 conform sets the release age and keeps the rest of bunfig.toml', () 
     expect(inspectBunfig(withReleaseAge(source)).level).toBe('PASS')
 })
 
+test('BUN-3 conform leaves a dotted or inline install for a manual fix', () => {
+  for (const source of [
+    'install.minimumReleaseAge = 86400\n',
+    'install.exact = true\n',
+    'install = { minimumReleaseAge = 86400 }\n',
+    'install = { exact = true }\n'
+  ]) {
+    expect(withReleaseAge(source)).toBeUndefined()
+    expect(inspectBunfigForRepair(source)).toEqual({
+      level: 'WARN',
+      message: expect.stringContaining('CONFORM cannot rewrite this file safely, so fix it by hand')
+    })
+  }
+  expect(inspectBunfigForRepair('[install]\nminimumReleaseAge = 86400\n').message).not.toContain('by hand')
+  expect(inspectBunfigForRepair(BUNFIG_TOML).level).toBe('PASS')
+})
+
 test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', async () => {
   const family = catalogue.families.find((candidate) => candidate.code === 'BUN') as RubricFamily<
     EngineeringRubricContext,
@@ -189,6 +207,8 @@ test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', asyn
     { path: 'bunfig.toml', content: '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n' }
   ])
   expect(await conform(BUNFIG_TOML)).toEqual([])
+  expect(await conform('install.minimumReleaseAge = 86400\n')).toEqual([])
+  expect(await conform('install = { exact = true }\n')).toEqual([])
 })
 
 test('BUN-2 finds tracked mjs files without reporting untracked files', async () => {
