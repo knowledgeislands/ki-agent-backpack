@@ -177,7 +177,7 @@ External reference material. The kinds below are the cross-base **core**; a base
 
 #### 4.4.5 Roadmap notes (`docs/roadmap/`)
 
-The roadmap sits in `docs/roadmap/`, outside the zones. The Project registry's note kinds, such as `streams/project` and `streams/theme`, are defined by `ki-work` for the notes in a Capital's `docs/roadmap/projects/` and `docs/roadmap/themes/`, under its [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md); the records in `docs/roadmap/items/` carry `ki-work-roadmap`'s metadata.
+The roadmap sits in `docs/roadmap/`, outside the zones. The notes in a Capital's `docs/roadmap/projects/` and `docs/roadmap/themes/` are `ki-work`'s, their folder making each a Project or a theme with no note type required, under its [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md); the records in `docs/roadmap/items/` carry `ki-work-roadmap`'s metadata.
 
 [Back to contents](#contents)
 

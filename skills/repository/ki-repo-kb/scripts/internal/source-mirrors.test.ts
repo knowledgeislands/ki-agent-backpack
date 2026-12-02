@@ -104,6 +104,7 @@ test('raw provenance grammar cannot accept last-wins, quoted-key, merge, flow or
     '"ki-mirrors": kit-example-sources/Records/Example.pdf',
     '"ki-mirror\\u0073": kit-example-sources/Records/Example.pdf',
     'base: &base\n  ki-mirrors: kit-example-sources/Records/Example.pdf\n<<: *base',
+    'base: &base\n  mirrors: kit-example-sources/Records/Example.pdf\n<<: *base',
     '{ki-mirrors: kit-example-sources/Records/Example.pdf, ki-mirror-sha256: abc}',
     'ki-mirrors: *approved',
     'ki-mirror-type: >-\n  summarised',
@@ -117,6 +118,13 @@ test('raw provenance grammar cannot accept last-wins, quoted-key, merge, flow or
       `ki-note-type: resource\nki-mirrors: "kit-example-sources/Records/Example.pdf"\nki-mirror-type: summarised\nki-mirror-sha256: '${'a'.repeat(64)}'`
     )
   ).toBe(false)
+})
+
+test('unrelated nested fields, blank lines and comments never invent mirror authority', () => {
+  expect(ambiguousMirrorFrontmatter('\n# comment\nki-note-type: resource\n  nested: ordinary\n')).toBe(false)
+  expect(
+    ambiguousMirrorFrontmatter('ki-note-type: resource\n  ki-mirrors: kit-example-sources/Records/Source.pdf')
+  ).toBe(true)
 })
 
 test('Markdown pointer links do not masquerade as mirror content', () => {

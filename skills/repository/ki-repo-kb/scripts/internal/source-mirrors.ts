@@ -12,6 +12,7 @@ export type SourceMirrorLabel = {
   issues: readonly string[]
 }
 
+/** A source mirror's fields, `ki-` and kebab case (FM-PREFIX, FIELD-CASE a). */
 const MIRROR_KEYS = ['ki-mirrors', 'ki-mirror-type', 'ki-mirror-sha256']
 /** The mirror fields' old forms, warned on and never read; the one-time migration renames them. */
 const OLD_MIRROR_KEYS: Readonly<Record<string, string>> = {
