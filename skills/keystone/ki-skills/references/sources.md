@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T08:37:54Z
+ki-revised: 2026-12-02T09:01:14Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -89,7 +89,7 @@ The Agent Skills [documentation index][agentskills-index] is the inventory autho
 | --- | --- | --- |
 | ki-agent-backpack README — The repo's own `README.md` | Backpack structure | 2026-11-23 |
 | ADR-KI-HARNESS-SKILLS-004 — Local decision record | Standalone skills and variation | 2026-11-23 |
-| ADR-KI-HARNESS-SKILLS-006 — Local decision record | Kind, guild folders, and dependencies | 2026-12-02 |
+| ADR-KI-HARNESS-SKILLS-006 — Local decision record | Kind, taxonomy, and dependencies | 2026-11-23 |
 
 The README is cited only for the backpack's four-part structure. Local decision records, rather than the README, support the semantic house claims.
 
@@ -146,10 +146,11 @@ The OpenAI News page is a discovery source, not a normative standard. On each RE
 
 ## 3. Last review
 
-The latest check, on 2 December 2026, re-read CC, OA and ADR-KI-HARNESS-SKILLS-006 to settle the four items watched since 23 November. CC's substitution table lists `${CLAUDE_PROJECT_DIR}` and the plugin-only `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}`, and its section on frontmatter outside Claude Code says claude.ai uploads, the Skills API and `package_skill.py` allow only the six specification fields and fail with a hard error on any other key, while Claude Code ignores a field it does not recognise; ※3 and the optional-fields rule now say so. OA, with the Codex configuration reference, says the two per cent or 8,000-character budget is the default and that `skills.max_context_tokens` sets another, capped at 10,000 tokens; the Codex skill-list budget now names it. ADR-KI-HARNESS-SKILLS-006 was edited in place to store skills in guild folders, as [the guilds standard](standard-guilds.md) sets, and still backs explicit kind and dependencies, so its row stands. The other sources stand as reviewed on 23 November, when the documentation index still listed the same nine pages and the remaining sources still supported the standards and rubric as written.
+The latest check, on 2 December 2026, re-read CC and OA to settle three of the four items watched since 23 November. CC's substitution table lists `${CLAUDE_PROJECT_DIR}` and the plugin-only `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}`, and its section on frontmatter outside Claude Code says claude.ai uploads, the Skills API and `package_skill.py` allow only the six specification fields and fail with a hard error on any other key, while Claude Code ignores a field it does not recognise; ※3 and the optional-fields rule now say so. OA, with the Codex configuration reference, says the two per cent or 8,000-character budget is the default and that `skills.max_context_tokens` sets another, capped at 10,000 tokens; the Codex skill-list budget now names it. The other sources stand as reviewed on 23 November, when the documentation index still listed the same nine pages and the remaining sources still supported the standards and rubric as written.
 
 **Watching:**
 
+- ADR-KI-HARNESS-SKILLS-006 still describes concern-first folders, which the backpack has since replaced with a folder per guild; proposed on 2026-11-23, and held for the owner's choice of how the record is brought up to date.
 - ADR-KI-HARNESS-SKILLS-006 names only the `governance` and `process` kinds, while [the Knowledge Islands standard](standard-knowledge-islands.md) also allows `ki-kind: knowledge`; no decision record yet backs the third kind.
 
 [Back to contents](#contents)
