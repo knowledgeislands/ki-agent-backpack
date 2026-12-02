@@ -340,11 +340,22 @@ footer() {
       if (one && (h1 || formline || long || (heading && known))) is_thread = 0
       # A state heading opens with its glyph or names a state; a query or finding heading opens with its tag.
       state = $0 ~ /^### .*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished)/
-      if (state || $0 ~ /^### [^ -~]/) { heading = NR; known = state; finished = index($0, "Finished") > 0; counts_seen = 0; counts = 0; odd = 0; road = 0; pack = 0; oldlisten = 0; next }
+      if (state || $0 ~ /^### [^ -~]/) { heading = NR; known = state; finished = index($0, "Finished") > 0; counts_seen = 0; counts = 0; odd = 0; oldcounts = 0; badcounts = 0; nodo = 0; road = 0; pack = 0; oldlisten = 0; next }
       if (heading && !counts_seen) {
         counts_seen = 1
-        if (!is_thread && $0 !~ /^(- |🧵|🗺|📦|🤝|👂|🔇|↪)/) { counts = 1; odd = $0 !~ /^(🤖|👤|⛔|🅿|⏸|💤|📥|🎯|⏳)/ }
+        if (!is_thread && $0 !~ /^(- |🧵|🗺|📦|🤝|👂|🔇|↪)/) {
+          counts = 1
+          odd = $0 !~ /^(🤖|👤|⛔|🅿|⏸|💤|📥|🎯|⏳)/
+          # A live counts line gives each actor its do and defer, then blocked and parked, and 📥 only from 1;
+          # the earlier running, queued and with you form warns on its own.
+          c = $0
+          gsub(vs, "", c)
+          if (c ~ /^🤖 [0-9]+ running · ⏳ [0-9]+ queued · 👤 [0-9]+ with you/) oldcounts = 1
+          else if (c ~ /^(🤖|👤|⏳)/ && c !~ /^🤖 [0-9]+ do · [0-9]+ defer · 👤 [0-9]+ do · [0-9]+ defer · ⛔ [0-9]+ blocked · 🅿 [0-9]+ parked( · 📥 [1-9][0-9]* to accept)?$/) badcounts = 1
+        }
       }
+      # An item of a robot or of the owner reads do or defer straight after its glyph.
+      if (heading && $0 ~ /^- (🤖|👤) / && $0 !~ /^- (🤖|👤) (do|defer) · /) nodo = 1
       if (heading && $0 ~ /^🗺/ && index($0, "roadmap")) road = 1
       if (heading && $0 ~ /^📦/ && index($0, "package")) pack = 1
       # The meeting line names the meetings the session is in and who it works with there, and is left off in
@@ -379,6 +390,9 @@ footer() {
       if (heading && !known) warn[++w] = "a state heading the table of states does not name"
       if (heading && !finished && !counts) warn[++w] = "no counts line beneath the state heading"
       if (heading && counts && odd) warn[++w] = "a counts line opening with none of the counts glyphs"
+      if (heading && oldcounts) warn[++w] = "a counts line in the earlier running, queued and with you form, which do and defer replace: 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked"
+      if (heading && badcounts) warn[++w] = "a counts line not in the form 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked, with · 📥 <n> to accept last only from 1"
+      if (nodo) warn[++w] = "a 🤖 or 👤 item reading neither do nor defer after its glyph, as - 👤 do · <what> · owner · at <time> or - 👤 defer · <what> · owner · <release>"
       if (heading && oldlisten) warn[++w] = "a meeting line in an earlier form, 👂 listening, 🔇 not listening or 👂 in <meeting>, which the current form replaces with 🤝 in <meeting> · with <names>, or no line in no meeting"
       # The whole heading is one link, the package name, to its _index.md in the Cairn store;
       # a run report adds › <run name> after it.

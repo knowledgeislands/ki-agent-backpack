@@ -132,8 +132,15 @@ const itemForm = (line: string): 'agreed' | 'provisional' | 'bracketed' | undefi
 }
 /** The items moved out of the banner and into the report body. */
 const BODY_ITEM = /^- \[(handoff|committed|uncommitted|recovered|unlogged|behind)\]/
-const HOLDER_ITEM =
-  /^- (?:🤖|⏳|👤|⛔) [^·]+ · (owner|agent|run\/[\w-]+|work\/[\w.-]+|person\/[\w-]+|repo\/[\w-]+) · at \d{2}:\d{2}$/u
+const HOLDER = String.raw`(?:owner|run\/[\w-]+|repo\/[\w-]+|\p{Lu}[\p{L}-]*)`
+/**
+ * A live item naming its holder: a robot's or the owner's reads `do` with the time it took its place or `defer` with its
+ * release, `until <date>` or `after <change title> (<n>)`; a stuck or blocked item keeps `· at <time>`.
+ */
+const HOLDER_ITEM = new RegExp(
+  String.raw`^- (?:(?:🤖|👤) do · [^·]+ · ${HOLDER} · at \d{2}:\d{2}|(?:🤖|👤) defer · [^·]+ · ${HOLDER} · (?:until \d{1,2} \p{Lu}\p{Ll}+(?: \d{2}:\d{2})?|after .+ \(\d+\)(?: step \d+)?)|⛔ [^·]+ · ${HOLDER} · at \d{2}:\d{2})$`,
+  'u'
+)
 const PROJECT_THREAD_LINE = '⚒️ 🔑 ki.ways-of-working'
 const TERRITORY_THREAD_LINE = '🧵 ki.sop.main'
 /**
@@ -153,9 +160,9 @@ const THREAD_LINE = new RegExp(
 /** The heading-for line: what the worker is doing, an arrow and the hold or handoff it is heading for. */
 const HEADING_FOR_LINE =
   /^↪️ (?:draining → (?:⏸️ On hold|💤 Snoozing \(on hold\))|(?:draining|finishing) → 👤 Handoff to supervisor|finishing → 🎯 Handoff to [^·*]+)$/u
-/** The counts line of a live state: all five views, zeros written, and the records awaiting acceptance where any are. */
+/** The counts line of a live state: each actor's do and defer, then blocked and parked, zeros written, and the records awaiting acceptance only from 1. */
 const COUNTS_LINE =
-  /^🤖 \d+ running · ⏳ \d+ queued · 👤 \d+ with you · ⛔ \d+ blocked · 🅿️ \d+ parked(?: · 📥 \d+ to accept)?$/u
+  /^🤖 \d+ do · \d+ defer · 👤 \d+ do · \d+ defer · ⛔ \d+ blocked · 🅿️ \d+ parked(?: · 📥 [1-9]\d* to accept)?$/u
 /** A meeting's id in the meeting line: its folder's name. */
 const MEETING_ID = '[a-z0-9-]+(?:\\.[a-z0-9-]+)*'
 /** A participant in the meeting line: its roster name, or its seat's id where it has none. */
@@ -261,15 +268,17 @@ const expectBanner = (lines: string[]): void => {
   const items = lines.slice(first, end - 1)
   expect(items.length).toBeGreaterThan(0)
   for (const item of items) expect([item, itemForm(item)]).toEqual([item, 'agreed'])
-  for (const item of items.filter((line) => /^- (?:🤖|⏳|👤|⛔) /u.test(line))) expect(item).toMatch(HOLDER_ITEM)
+  for (const item of items.filter((line) => /^- (?:🤖|👤|⛔) /u.test(line))) expect(item).toMatch(HOLDER_ITEM)
   for (const item of items) expect(item).not.toMatch(/decision \d|#\d/)
 }
 
 // Glyphs rather than square brackets, never both: each holder line opens with its state's glyph alone.
 test('each holder line opens with its state glyph alone, never a bracketed state word', () => {
   for (const line of [
-    '- 👤 Ten decisions from the window · owner · at 07:47',
-    '- 🤖 work-model · run/work-model · at 23:20',
+    '- 👤 do · Ten decisions from the window · owner · at 07:47',
+    '- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)',
+    '- 🤖 do · work-model · run/work-model · at 23:20',
+    '- 🤖 defer · RIG-RELEASE-GOV · Ferris · until 4 December',
     '- ⛔ work-model stuck · run/work-model · at 23:20',
     '- 🅿️ 2 queries in the change documents',
     '- ⏸️ after the backpack migration lands, or `resume`',
@@ -300,9 +309,7 @@ test('each holder line opens with its state glyph alone, never a bracketed state
 test('one table holds every glyph the coordination surfaces use', () => {
   expect(GLYPH_ROWS.length).toBeGreaterThan(20)
   for (const row of GLYPH_ROWS) expect([row.join(' | '), row.length]).toEqual([row.join(' | '), 3])
-  expect([...ITEM_GLYPHS].sort()).toEqual(
-    ['🤖', '⏳', '👤', '⛔', '🅿️', '⏸️', '💤', '🪟', '⏰', '🏁', '🧹'].map(bare).sort()
-  )
+  expect([...ITEM_GLYPHS].sort()).toEqual(['🤖', '👤', '⛔', '🅿️', '⏸️', '💤', '🪟', '⏰', '🏁', '🧹'].map(bare).sort())
   for (const glyph of ['→', '↪️', '🎯', '📥', '🗺️', '📦', '🤝', '🧵', '🔑', '🌐'].map(bare))
     expect(AGREED).toContain(glyph)
   expect(ROLE_GLYPHS.size).toBeGreaterThan(10)
@@ -418,7 +425,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   const draining = banners(standard).find((lines) => lines.some((line) => HEADING_FOR_LINE.test(line)))
   expect(draining?.[0]).toBe('### 🤖 With worker · at 23:41 BST')
   expect(draining?.slice(-5)).toEqual([
-    '- 👤 WORK-HOME · owner · at 22:58',
+    '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
     '↪️ draining → ⏸️ On hold',
     '',
@@ -427,7 +434,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   expect(standard).toContain('**Heading for a hold or a handoff.**')
   for (const text of [standard, outputStyle]) {
     expect(text).toContain('the target is never a count or an item')
-    expect(text).toMatch(/runs still finishing count and list as `🤖` running/u)
+    expect(text).toMatch(/runs still finishing count and list as `🤖` do/u)
   }
 })
 
@@ -455,9 +462,9 @@ test('the meeting line names the meetings the session is in and who it works wit
   const banner = (closing: string[]): string[] => [
     '### 🤖 With worker · at 09:00 GMT',
     '',
-    '🤖 1 running · ⏳ 0 queued · 👤 0 with you · ⛔ 0 blocked · 🅿️ 0 parked',
+    '🤖 1 do · 0 defer · 👤 0 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
     '',
-    '- 🤖 host pass · run/host-pass · at 08:58',
+    '- 🤖 do · host pass · run/host-pass · at 08:58',
     '',
     ...closing.flatMap((line) => [line, '']),
     '🧵 personal.reg.rig-sol'
@@ -589,8 +596,9 @@ test('the standard carries the With worker, handoff, draining, On hold, Snoozing
   ])
   for (const lines of found) expectBanner(lines)
   const [withWorker, handoff, , hold] = found
-  expect(withWorker?.[2]).toBe('🤖 2 running · ⏳ 0 queued · 👤 1 with you · ⛔ 1 blocked · 🅿️ 0 parked')
-  expect(withWorker).toContain('- 🤖 work-model · run/work-model · at 23:20')
+  expect(withWorker?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
+  expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
+  expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
   expect(handoff).toContain('- 🅿️ 1')
   expect(found.flat().some((line) => BODY_ITEM.test(line))).toBe(false)
   expect(handoff?.some((line) => line.startsWith('- 🤖'))).toBe(false)
@@ -611,7 +619,7 @@ test('reports omit routine push state, and an On hold banner lists nothing waiti
       for (const item of lines.filter((line) => line.startsWith('- '))) expect(item).not.toMatch(/push/i)
       if (!lines[0]?.startsWith('### ⏸️')) continue
       expect(lines[2]).not.toContain('with you')
-      expect(lines.some((line) => /^- (?:👤|🤖|⏳|\[)/u.test(line))).toBe(false)
+      expect(lines.some((line) => /^- (?:👤|🤖|\[)/u.test(line))).toBe(false)
     }
   }
   expect(standard).toContain('**Push state stays out of reports.**')
@@ -859,8 +867,8 @@ test('the Summary runs its summary, the two-column status table, the queries in 
   expect(summary).not.toContain('Waiting on you |')
   for (const glyph of ['👤 the owner', '🤖 a worker or run', '🧵 another session', '🌐 the outside world'])
     expect(summary).toContain(glyph)
-  expect(summary).toContain('⏳ means queued only')
-  expect(summary).not.toContain('⏳ the outside world')
+  expect(summary).toContain('then, for 🤖 and 👤, `do` or `defer`')
+  expect(summary).not.toContain('⏳')
   expect(outputStyle).toContain('🌐 the outside world')
   // The catch-all row is Other live work, glossed like every other row.
   expect(summary).toContain('**Other live work**')
@@ -1208,13 +1216,13 @@ test('the banner lists no `[awaiting ACK]` item', () => {
   const banner = [
     '### 👤 With supervisor · at 23:52 GMT',
     '',
-    '🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
     '',
     '🗺️ roadmap · none',
     '',
     '📦 package · changes 2 · open 1 · held 0 · meetings 0',
     '',
-    '- 👤 WORK-HOME · owner · at 22:58',
+    '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
     '🤝 in cairn.summit.voice · with Kitteth',
     '',
@@ -1246,11 +1254,11 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
     expectBanner([
       '### 👤 With supervisor · at 23:52 GMT',
       '',
-      '🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked',
+      '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
       '',
       '🗺️ roadmap · 1 record · 0 open · 1 done awaiting prune · 0 ideas',
       '',
-      '- 👤 WORK-HOME · owner · at 22:58',
+      '- 👤 do · WORK-HOME · owner · at 22:58',
       '',
       '🤝 in cairn.summit.voice · with Kitteth',
       '',
@@ -1259,11 +1267,11 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   ).toThrow()
   const [withWorker, handoff, draining, hold, finished] = banners(standard)
   expect(withWorker?.slice(2, 7)).toEqual([
-    '🤖 2 running · ⏳ 0 queued · 👤 1 with you · ⛔ 1 blocked · 🅿️ 0 parked',
+    '🤖 2 do · 0 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
     '',
     '🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea',
     '',
-    '📦 package · changes 3 · open 1 · held 0 · meetings 0'
+    '📦 package · changes 3 · open 2 · held 0 · meetings 0'
   ])
   expect(handoff?.[4]).toMatch(ROADMAP_LINE)
   expect(handoff?.[6]).toMatch(PACKAGE_LINE)

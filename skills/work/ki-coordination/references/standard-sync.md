@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T13:56:35Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ Landing is not acceptance: a roadmap record still closes only under `ki-work acc
 Several sessions commit into one checkout, so one session's commits can sit on another's unpushed ones.
 
 - **Commit:** every session, coordinator or background agent, commits its own work by explicit path under the `ki-delegation` [coordination](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#48-coordination) rules. It never commits, reverts or stashes another session's files.
-- **Push:** fetch first. Where local `main` is ahead and fast-forwards its remote, push everything stacked, other sessions' commits included, within the session's authority and the repository's own rules. Never force-push or use `--no-verify`. Where the branches have diverged, stop and send the pull to the conflict run. A push is never put against the owner: it is no `👤` item, "with you" count or query.
+- **Push:** fetch first. Where local `main` is ahead and fast-forwards its remote, push everything stacked, other sessions' commits included, within the session's authority and the repository's own rules. Never force-push or use `--no-verify`. Where the branches have diverged, stop and send the pull to the conflict run. A push is never put against the owner: it is no `👤` item, `👤` count or query.
 - **Conflict run:** a pull that cannot fast-forward goes to a bounded resolve run at push tier in its own worktree.
   - It rebases only this work's unpublished commits onto the remote and verifies them.
   - It stops on another session's content, uncertain ownership or a judgement call. File ownership alone does not prove a file holds no other session's content.

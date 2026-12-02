@@ -50,10 +50,10 @@ const art = [
   '```'
 ].join('\n')
 const heading = '### 🤖 → 👤 Handoff to supervisor · at 21:10 GMT'
-const counts = '🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked'
+const counts = '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked'
 const roadmap = '🗺️ roadmap · 6 records · 3 open · 2 done awaiting prune · 1 idea'
 const pkg = '📦 package · changes 3 · open 2 · held 0 · meetings 1'
-const items = '- 👤 FOOTER-HOOK · owner · at 21:10'
+const items = '- 👤 do · FOOTER-HOOK · owner · at 21:10'
 const listening = '🤝 in cairn.wayfinder.designs · with Quire, Limner'
 const thread = '🧵 ki.prj.demo'
 const summaryBody = [
@@ -234,6 +234,30 @@ test('an odd counts line or an unrecognised state heading passes with a warning'
   expect(run(stop(rebootstrap(unknown, counts, items, listening, thread), plain)).warning).toStartWith(
     "Footer check: this reply's banner has a state heading the table of states does not name. "
   )
+})
+
+// Do and defer for each actor, as the owner set on 2 December 2026: the counts line gives the robots' and the owner's do
+// and defer, then blocked and parked, with 📥 only from 1; the earlier running, queued and with you form warns, and so
+// does a robot's or the owner's item reading neither do nor defer.
+test('the counts line and the items read do and defer, and the earlier forms warn', () => {
+  const banner = (line: string, item = items): string => summary(art, heading, line, roadmap, pkg, item, listening, thread)
+  for (const line of [
+    counts,
+    '🤖 2 do · 1 defer · 👤 3 do · 5 defer · ⛔ 1 blocked · 🅿️ 2 parked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked · 📥 2 to accept'
+  ])
+    expect(run(stop(banner(line), plain))).toEqual(silent)
+  expect(run(stop(banner('🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked'), plain)).warning).toContain(
+    'a counts line in the earlier running, queued and with you form'
+  )
+  for (const line of [
+    '🤖 0 do · 👤 1 do · ⛔ 0 blocked · 🅿️ 0 parked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked · 📥 0 to accept',
+    '👤 1 do · 0 defer · 🤖 0 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked'
+  ])
+    expect(run(stop(banner(line), plain)).warning).toContain('a counts line not in the form')
+  for (const item of ['- 👤 FOOTER-HOOK · owner · at 21:10', '- 🤖 work-model · run/work-model · at 21:00'])
+    expect(run(stop(banner(counts, item), plain)).warning).toContain('a 🤖 or 👤 item reading neither do nor defer')
 })
 
 test('a query or finding heading is no state heading', () => {
@@ -802,7 +826,9 @@ test("the hook's agreed glyphs are the standard's one table of glyphs", () => {
 test('a banner item with an agreed glyph and brackets warns; a provisional glyph or a bracketed word passes', () => {
   const banner = (item: string): string => summary(art, heading, counts, roadmap, pkg, item, listening, thread)
   for (const item of [
-    '- 👤 FOOTER-HOOK · owner · at 21:10',
+    '- 👤 do · FOOTER-HOOK · owner · at 21:10',
+    '- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)',
+    '- 🤖 defer · RIG-RELEASE-GOV · Ferris · until 4 December',
     '- 🌀 [rebasing] ki-agent-backpack · run/rebase · at 21:10',
     '- [rebasing] ki-agent-backpack · run/rebase · at 21:10'
   ])

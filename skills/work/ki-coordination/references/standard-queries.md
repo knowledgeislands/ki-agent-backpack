@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T05:51:46Z
+ki-revised: 2026-12-02T13:56:35Z
 ki-status: in force
 ---
 
@@ -85,7 +85,7 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 A reply puts at most three queries to the owner, so each reply stays short enough to deal with.
 
-- **Which three:** the most critical first: a query whose due date is close, or that blocks other work or another territory. Within the same criticality, the highest confidence first.
+- **Which three:** the most critical first: a query whose due date is close, or that blocks other work or another territory. Within the same criticality, the highest confidence first. The three come from the owner's do queries: a query whose question carries a Defer clause, under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), is deferred, counted and listed in the banner as `👤 defer` with its release, and put in full only once released or when the owner asks for it.
 - **The rest:** where more are open, one line after the last query says how many more there are and where they are held, as in `A further 7 are held in the package's change documents.`
 - **Reply block:** it carries the same three queries and no others.
 - **Where it applies:** to what one reply shows, in `## Queries` and the reply block: the Summary, the Status, the Bootstrap, a run report and every other form that carries queries in full. A Summary or Bootstrap that restates the open queries shows the top three in full and the further-queries line; a Summary under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary) shows only their count until the owner has taken stock.
