@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import type { ConformCommand, ConformWrite } from '../../shared/rubric.ts'
 
-/** A project repository's design folder; a Knowledge Base's home is pending (DESIGN-KB-HOME), so only this is read. */
+/** The design folder, the same in a project repository and a Knowledge Base. */
 export const DESIGN_ROOT = 'docs/design'
 export const SIDECAR = '_index.json'
 export const PAGE = '_index.md'

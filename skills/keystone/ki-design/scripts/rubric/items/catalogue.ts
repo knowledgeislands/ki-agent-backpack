@@ -8,10 +8,12 @@ const REQUIRED = ['kind', 'standing', 'maker', 'benefits'] as const
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
 const QUALIFIED = /^([\w.-]+\/[\w.-]+):(\S+)$/
 const SHOWN = 5
+/** A Knowledge Base's Pillar zone: knowledge in the graph, never design work the sidecar lists. */
+const PILLARS = 'Pillars/'
 
 const notApplicable: AuditOutcome = {
   status: 'NOT_APPLICABLE',
-  message: `no \`${DESIGN_ROOT}/\` folder; a Knowledge Base's design home is pending (DESIGN-KB-HOME)`
+  message: `no \`${DESIGN_ROOT}/\` folder`
 }
 
 /** A short list for a message: the first few, then how many more. */
@@ -65,6 +67,17 @@ const listing = ({ catalogue }: DesignContext): AuditOutcome[] => {
   }
   for (const { path, index } of catalogue.missing)
     outcomes.push({ status: 'VIOLATION', subject: index, message: `lists \`${path}\`, which does not exist` })
+  const pillar = new Map<string, string>()
+  for (const index of catalogue.indexes)
+    for (const { resolved } of index.includes) if (resolved.startsWith(PILLARS)) pillar.set(resolved, index.path)
+  for (const entry of catalogue.entries)
+    for (const path of entry.paths) if (path.startsWith(PILLARS)) pillar.set(path, entry.index)
+  for (const [path, index] of pillar)
+    outcomes.push({
+      status: 'VIOLATION',
+      subject: index,
+      message: `lists \`${path}\`, Pillar material that stays with the knowledge it supports`
+    })
   return passOr(outcomes, 'every design file is listed and every listed path exists')
 }
 
@@ -221,7 +234,7 @@ const DESIGN_7: RubricItem<DesignContext> = {
   code: 'DESIGN-7',
   title: 'each design folder has its page and its `_index.json` sidecar',
   description:
-    "`docs/design/` and each design folder below it, one holding a sidecar or a `design-catalogue` `catalogue.json`, have a readable page, `_index.md` (an earlier `README.md` is still read), and a metadata sidecar beside it, `_index.json`; a legacy `docs/design/index.json` or nested `catalogue.json` is the sidecar under its earlier name. CONFORM renames each to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and adds each missing page; an earlier index beside an existing sidecar is merged by hand. A Knowledge Base's design home is pending (DESIGN-KB-HOME), so only `docs/design/` is read.",
+    '`docs/design/` and each design folder below it, one holding a sidecar or a `design-catalogue` `catalogue.json`, have a readable page, `_index.md` (an earlier `README.md` is still read), and a metadata sidecar beside it, `_index.json`; a legacy `docs/design/index.json` or nested `catalogue.json` is the sidecar under its earlier name. CONFORM renames each to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and adds each missing page; an earlier index beside an existing sidecar is merged by hand. `docs/design/` is read alike in a project repository and a Knowledge Base.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
@@ -235,14 +248,14 @@ const DESIGN_8: RubricItem<DesignContext> = {
   code: 'DESIGN-8',
   title: 'every design file is listed and every listed path exists',
   description:
-    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; and every path an index lists exists in the repository. Prose locations and store pointers are not read as paths; no checksum is compared.",
+    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/`, whose images are knowledge in the graph. Prose locations and store pointers are not read as paths; no checksum is compared.",
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add an entry, or a path on an existing entry, for each unlisted design file, and correct or remove each listed path that does not exist; a file set aside keeps its entry with its standing rather than being deleted.'
+        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each Pillar path from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
     },
     audit: { phase: 'INSPECT', run: listing }
   }

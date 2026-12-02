@@ -65,7 +65,7 @@ test('every catalogue criterion is not applicable without docs/design/', () => {
   for (const item of CATALOGUE_ITEMS) {
     const outcomes = item.mechanical?.audit.run(context(root)) ?? []
     expect(statuses(outcomes)).toEqual(['NOT_APPLICABLE'])
-    expect(outcomes[0]?.message).toContain('DESIGN-KB-HOME')
+    expect(outcomes[0]?.message).toBe('no `docs/design/` folder')
   }
 })
 
@@ -238,5 +238,22 @@ test('DESIGN-11 flags unresolved overlays and relations, and malformed reference
     'docs/design/_index.json#alpha relation `owner/repo:gone` names no entry in this repository',
     'docs/design/_index.json#beta relation `bad:ref:form` is not `<owner>/<repo>:<id>`',
     'docs/design/_index.json#beta benefit `not a repo` is not `<owner>/<repo>`'
+  ])
+})
+
+test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar never lists Pillar material', () => {
+  const root = repository({
+    'Pillars/Robots/Design/robot.png': 'png',
+    'Resources/_index.md': '# Resources\n',
+    'docs/design/_index.md': '# Design\n\nWhat stands: `roadmap-board`.\n',
+    'docs/design/_index.json': catalogue([
+      entry('roadmap-board'),
+      entry('robot', { file: '../../Pillars/Robots/Design/robot.png', standing: 'alternative' })
+    ]),
+    'docs/design/roadmap-board.png': 'png'
+  })
+  expect(statuses(run('DESIGN-7', root))).toEqual(['PASS'])
+  expect(run('DESIGN-8', root).map((outcome) => `${outcome.subject} ${outcome.message}`)).toEqual([
+    'docs/design/_index.json lists `Pillars/Robots/Design/robot.png`, Pillar material that stays with the knowledge it supports'
   ])
 })
