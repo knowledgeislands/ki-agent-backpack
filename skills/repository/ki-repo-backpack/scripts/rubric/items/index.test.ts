@@ -6,6 +6,7 @@ import type { RubricFamily } from '../../shared/rubric.ts'
 import type {
   BackpackCapabilityPublicationContext,
   BackpackConfigContext,
+  BackpackLayoutContext,
   BackpackReviewContext,
   BackpackRootCapabilitySummaryContext,
   BackpackRubricContext,
@@ -27,7 +28,7 @@ const fixture = (): string => {
   temporaryDirectories.push(repository)
   for (const part of ['skills', 'subagents', 'evals', 'hooks']) {
     mkdirSync(join(repository, part))
-    writeFileSync(join(repository, part, 'README.md'), `# ${part}\n`)
+    writeFileSync(join(repository, part, part === 'skills' ? 'README.md' : '_index.md'), `# ${part}\n`)
   }
   writeFileSync(join(repository, 'CLAUDE.md'), '# Backpack\n')
   writeFileSync(join(repository, 'ROADMAP.md'), '# Roadmap\n')
@@ -63,6 +64,13 @@ const configItem = (code = 'CONFIG-1') => {
   if (!family || !item) throw new Error(`${code} is missing`)
   return { family, item }
 }
+
+const layoutItem = (code: string) =>
+  (
+    catalogue.families.find((candidate) => candidate.code === 'LAY') as
+      | RubricFamily<BackpackRubricContext, BackpackLayoutContext>
+      | undefined
+  )?.items.find((candidate) => candidate.code === code)
 
 const capabilityPublicationItem = () => {
   const family = catalogue.families.find((candidate) => candidate.code === 'CAP') as
@@ -392,6 +400,34 @@ test('layout inspection does not traverse a symlinked shelf', () => {
   expect(context.layout.parts.find((part) => part.name === 'hooks')).toEqual({
     name: 'hooks',
     state: 'unsafe',
-    readmeState: 'missing'
+    page: '_index.md',
+    pageState: 'missing',
+    legacyReadmeState: 'missing'
   })
+})
+
+test('a shelf opens on _index.md, skills/ on README.md, and a README.md where _index.md belongs is warned on', () => {
+  const repository = fixture()
+  const lay2 = () => {
+    const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+    const context = session.subjects[0]?.context() as BackpackRubricContext
+    return layoutItem('LAY-2')?.mechanical?.audit.run(context.layout) ?? []
+  }
+  expect(lay2().map(({ status, subject }) => `${status} ${subject}`)).toEqual([
+    'PASS skills/README.md',
+    'PASS subagents/_index.md',
+    'PASS evals/_index.md',
+    'PASS hooks/_index.md'
+  ])
+  rmSync(join(repository, 'hooks', '_index.md'))
+  writeFileSync(join(repository, 'hooks', 'README.md'), '# hooks\n')
+  rmSync(join(repository, 'evals', '_index.md'))
+  rmSync(join(repository, 'skills', 'README.md'))
+  writeFileSync(join(repository, 'skills', '_index.md'), '# skills\n')
+  expect(lay2().map(({ status, message, subject }) => `${status} ${subject} ${message}`)).toEqual([
+    'VIOLATION skills/README.md The shelf page README.md is absent or not a physical regular file.',
+    'PASS subagents/_index.md Required shelf description is present.',
+    'VIOLATION evals/_index.md The shelf page _index.md is absent or not a physical regular file.',
+    "VIOLATION hooks/README.md The shelf opens on README.md: rename it to hooks/_index.md, the folder's own page."
+  ])
 })

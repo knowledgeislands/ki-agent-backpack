@@ -43,33 +43,41 @@ const LAY_1: RubricItem<BackpackLayoutContext> = {
 const LAY_2: RubricItem<BackpackLayoutContext> = {
   code: 'LAY-2',
   title: 'Shelf descriptions',
-  description: 'Each four-part source directory contains a physical README.md declaring its purpose and status.',
+  description:
+    "Each four-part source directory opens on a physical page declaring its purpose and status: `_index.md`, the folder's own page, on subagents/, evals/ and hooks/, and `README.md` on skills/, which carries the capability catalogue. A shelf still opening on README.md where its page is now `_index.md` is warned on until it is renamed.",
   sources: ['standard-compatible-backpack.md#43-source-backpack-layout'],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Add the missing physical shelf README with its purpose and status, then rerun the audit.'
+      guidance:
+        "Add the missing physical shelf page with its purpose and status, or rename a shelf's README.md to _index.md where that is its page, then rerun the audit."
     },
     audit: {
       phase: 'INSPECT',
       run: (context) =>
         rootUnavailable(context) ??
-        context.parts.map(({ name, state, readmeState }) => ({
-          status:
-            state !== 'directory'
-              ? ('NOT_APPLICABLE' as const)
-              : readmeState === 'file'
-                ? ('PASS' as const)
-                : ('VIOLATION' as const),
-          message:
-            state !== 'directory'
-              ? 'The source-backpack shelf is absent or unsafe.'
-              : readmeState === 'file'
-                ? 'Required shelf description is present.'
-                : 'The shelf README is absent or not a physical regular file.',
-          subject: `${name}/README.md`
-        }))
+        context.parts.map(({ name, state, page, pageState, legacyReadmeState }): AuditOutcome => {
+          if (state !== 'directory')
+            return {
+              status: 'NOT_APPLICABLE',
+              message: 'The source-backpack shelf is absent or unsafe.',
+              subject: `${name}/${page}`
+            }
+          if (pageState === 'file')
+            return { status: 'PASS', message: 'Required shelf description is present.', subject: `${name}/${page}` }
+          if (legacyReadmeState === 'file')
+            return {
+              status: 'VIOLATION',
+              message: `The shelf opens on README.md: rename it to ${name}/${page}, the folder's own page.`,
+              subject: `${name}/README.md`
+            }
+          return {
+            status: 'VIOLATION',
+            message: `The shelf page ${page} is absent or not a physical regular file.`,
+            subject: `${name}/${page}`
+          }
+        })
     }
   }
 }

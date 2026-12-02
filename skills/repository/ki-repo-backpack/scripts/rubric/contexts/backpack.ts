@@ -20,6 +20,13 @@ import { readSkillStats } from './skill-stats.ts'
 export const BACKPACK_PARTS = ['skills', 'subagents', 'evals', 'hooks'] as const
 export type BackpackPart = (typeof BACKPACK_PARTS)[number]
 
+/**
+ * A shelf's own page: `_index.md`, as every folder opens on it under cairn.summit's Repository shapes change (11), 4.4,
+ * except `skills/`, whose `README.md` carries the generated capability catalogue.
+ */
+export const shelfPage = (part: BackpackPart): '_index.md' | 'README.md' =>
+  part === 'skills' ? 'README.md' : '_index.md'
+
 type PathState = 'missing' | 'file' | 'directory' | 'unsafe'
 type RepositoryState = 'absent' | 'physical' | 'unsafe'
 
@@ -35,7 +42,11 @@ export type BackpackLayoutContext = {
   parts: readonly {
     name: BackpackPart
     state: PathState
-    readmeState: PathState
+    /** The shelf's own page, `_index.md`, or `README.md` on `skills/`. */
+    page: '_index.md' | 'README.md'
+    pageState: PathState
+    /** A `README.md` on a shelf whose page is now `_index.md`, read in its place until it is renamed. */
+    legacyReadmeState: PathState
   }[]
   rootFiles: Readonly<Record<'CLAUDE.md' | 'ROADMAP.md' | '.ki.toml', PathState>>
 }
@@ -311,10 +322,14 @@ export const createBackpackSession = ({
   const skillDiagramsRequested = new Set<string>()
   const parts = BACKPACK_PARTS.map((name) => {
     const partState = state === 'physical' ? pathState(join(root, name)) : 'missing'
+    const page = shelfPage(name)
     return {
       name,
       state: partState,
-      readmeState: partState === 'directory' ? pathState(join(root, name, 'README.md')) : 'missing'
+      page,
+      pageState: partState === 'directory' ? pathState(join(root, name, page)) : 'missing',
+      legacyReadmeState:
+        partState === 'directory' && page !== 'README.md' ? pathState(join(root, name, 'README.md')) : 'missing'
     }
   })
   const context: BackpackRubricContext = {

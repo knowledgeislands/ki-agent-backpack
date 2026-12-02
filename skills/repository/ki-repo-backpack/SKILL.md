@@ -37,7 +37,7 @@ The universal modes are **AUDIT · CONFORM · EDUCATE · REFRESH**.
 
 1. Run AUDIT first.
 2. Run `ki repo conform --skill ki-repo-backpack --repo <path>`. If a physical readable `.ki.toml` lacks `[skills.ki-repo-backpack]`, the item requests one append. If the generated capability catalogue in `skills/README.md` is missing or stale, the item requests one exact marker-bounded replacement from validated `SKILL.md` frontmatter. If the backpack adopts `ki-diagrams` and a generated skill diagram source, `docs/diagrams/skill-map.architecture.json` or a `docs/diagrams/skill-area-<area>.architecture.json`, is missing or stale, the item requests one rewrite of each derived from the same frontmatter; finalize and re-export their SVGs afterwards as `ki-diagrams` describes. The session coalesces the resulting host proposal.
-3. Missing shelves, shelf READMEs, root files, unsafe paths, identity conflicts, and orientation changes remain report-only because their content or replacement intent cannot be inferred safely.
+3. Missing shelves, shelf pages, root files, unsafe paths, identity conflicts, and orientation changes remain report-only because their content or replacement intent cannot be inferred safely.
 4. Re-run AUDIT and apply the judgment criteria.
 
 ### Mode EDUCATE — explain or design a compatible backpack

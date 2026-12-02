@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T10:51:33Z
 ki-status: in force
 ---
 
@@ -89,7 +89,7 @@ A **compatible installed backpack** is a verified regular-file payload acquired 
 
 The installed payload, not a checkout, runtime projection, cache, or repository-local `.ki/` directory, is the operation source. A nearby checkout never becomes authoritative because a name matches or a symlink points to it.
 
-For hooks, the publishing side's part is to ship each hook as `hooks/<hook>/<hook>.sh` and list it in the `hooks/README.md` payload table; `ki` installs and checks the payload and the user-environment manager registers it from the installed path. The backpack hooks README's [How hooks are expected to work](../../../../hooks/_index.md#how-hooks-are-expected-to-work) sets out all three parts and what `ki` does today; on a chezmoi-managed machine the third part belongs to `ki-env-binding-chezmoi`'s [hook registration standard](../../../environment/ki-env-binding-chezmoi/references/standard-chezmoi-hook-registration.md).
+For hooks, the publishing side's part is to ship each hook as `hooks/<hook>/<hook>.sh` and list it in the payload table on `hooks/_index.md`, the shelf's page; `ki` installs and checks the payload and the user-environment manager registers it from the installed path. The backpack hooks README's [How hooks are expected to work](../../../../hooks/_index.md#how-hooks-are-expected-to-work) sets out all three parts and what `ki` does today; on a chezmoi-managed machine the third part belongs to `ki-env-binding-chezmoi`'s [hook registration standard](../../../environment/ki-env-binding-chezmoi/references/standard-chezmoi-hook-registration.md).
 
 A source-backpack audit proves only physical source layout and source capability identity. It cannot establish a verified installed payload, selected local-development source, runtime activation link, declared-capability resolution, component conformance, or executed runtime capability. Those evidence states are host-owned and must be reported separately as observed or unavailable.
 
@@ -137,16 +137,16 @@ The root `README.md` does not have to repeat a numeric skill summary. When it us
 
 ### 4.3 Source-backpack layout
 
-Every source backpack has all four directories at its physical repository root, each with a physical `README.md` explaining its purpose and status:
+Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn summit's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages); `skills/` keeps `README.md`, because it carries the generated [capability catalogue](#42-capability-publication):
 
 ```text
 skills/       README.md
-subagents/    README.md
-evals/        README.md
-hooks/        README.md
+subagents/    _index.md
+evals/        _index.md
+hooks/        _index.md
 ```
 
-An empty shelf is valid. Its README distinguishes intentional reserved structure from accidental absence. MCP server source does not belong in a backpack shelf; each server remains in its independently governed `mcp-*` repository.
+A shelf still opening on `README.md` where its page is `_index.md` is warned on until it is renamed. An empty shelf is valid. Its page distinguishes intentional reserved structure from accidental absence. MCP server source does not belong in a backpack shelf; each server remains in its independently governed `mcp-*` repository.
 
 The source root also contains physical `CLAUDE.md`, `ROADMAP.md`, and `.ki.toml` files. Symlinked, dangling, directory-valued, device, or unreadable evidence is unsafe and does not satisfy a physical-file or physical-directory requirement.
 
