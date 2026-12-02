@@ -165,8 +165,13 @@ const FORBIDDEN_KEY = /^(?:claude_|codex_)?(?:session|conversation|transcript)(?
 const TRANSCRIPT_LINE = /^(?:user|assistant|human|agent):\s+\S/im
 const SESSION_CONTINUITY =
   /\b(?:resume|reopen|reattach|reconnect|authenticate|connect)\b[^\n.]{0,60}\b(?:conversation|session)\b/i
-const SESSION_LOCATOR =
-  /\b(?:https?:\/\/\S*(?:conversation|session)\S*|(?:claude|codex)[_-]?(?:session|conversation)[_-]?[a-z0-9-]{8,})\b/i
+/** A vendor's chat host, whose addresses reopen a conversation; repository paths and note titles naming a session do not. */
+const VENDOR_CHAT_HOST =
+  '(?:claude\\.ai|claude\\.com|chatgpt\\.com|chat\\.openai\\.com|gemini\\.google\\.com|copilot\\.microsoft\\.com|(?:www\\.)?perplexity\\.ai|grok\\.com|chat\\.mistral\\.ai|poe\\.com)'
+const SESSION_LOCATOR = new RegExp(
+  `https?:\\/\\/${VENDOR_CHAT_HOST}\\/(?:chat|c|share|code|sessions?|conversations?|app|g|search)\\/\\S+|\\b(?:claude|codex)[_-]?(?:session|conversation)[_-]?[a-z0-9-]{8,}\\b`,
+  'i'
+)
 
 type ParsedRecord = {
   readonly path: string
@@ -287,7 +292,7 @@ const nonEmptyLines = (text: string): number => text.split(/\r?\n/).filter((line
 
 /**
  * Session-continuity material a package file must not carry. An entry file's finding fails; a change document's warns,
- * since the heuristic also matches its prose about sessions and links whose path merely names one.
+ * since the heuristic also matches its prose about sessions.
  */
 const boundaryOutcomes = (
   record: ParsedRecord,

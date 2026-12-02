@@ -829,7 +829,7 @@ describe('BOUNDARY', () => {
     write(
       root,
       'work/ki/ki.pilot/10-pilot.change.md',
-      '# Pilot\n\nuser: carry on from here\n\nReopen the conversation session to continue.\n\nSee https://example.com/session/abc.\n'
+      '# Pilot\n\nuser: carry on from here\n\nReopen the conversation session to continue.\n\nSee https://claude.ai/chat/0b1c2d3e-aaaa.\n'
     )
     write(root, 'work/ki/ki.pilot/20-other.change.md', '---\nsession_id: abc\n---\n\n# Other\n')
     const outcomes = run(BOUNDARY, 'BOUNDARY-1', context(root))
@@ -839,6 +839,21 @@ describe('BOUNDARY', () => {
       'work/ki/ki.pilot/10-pilot.change.md',
       'work/ki/ki.pilot/10-pilot.change.md',
       'work/ki/ki.pilot/20-other.change.md'
+    ])
+  })
+
+  test('a repository path or note title naming a session is not a locator', () => {
+    const root = store()
+    write(
+      root,
+      'work/ki/ki.pilot/10-pilot.change.md',
+      '# Pilot\n\nSee [the call notes](https://github.com/example/principal/blob/main/sessions/2026-11-25/actions.md) and [Planning Session](https://github.com/example/principal/blob/main/calendar/Planning%20Session.md).\n'
+    )
+    expect(run(BOUNDARY, 'BOUNDARY-1', context(root))).toEqual([
+      {
+        status: 'PASS',
+        message: 'No mechanically recognisable transcript or session-continuity dependency is present.'
+      }
     ])
   })
 
