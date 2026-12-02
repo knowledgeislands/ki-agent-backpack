@@ -232,7 +232,8 @@ const markerCount = (content: string, marker: string): number => content.split(m
 export const prepareCapabilityPublication = (
   readme: string | undefined,
   sources: readonly CapabilitySource[],
-  prefix = 'ki'
+  prefix = 'ki',
+  page = 'skills/_index.md'
 ): CapabilityPublicationDraft => {
   const parsed = sources.map(parseCapabilitySource)
   const issues = parsed.flatMap((result) => (result.issue ? [result.issue] : []))
@@ -300,10 +301,10 @@ export const prepareCapabilityPublication = (
     return { state: 'missing', issues: [], counts, rendered, merged: `${prefix}\n\n${rendered}` }
   }
   if (startCount !== 1 || endCount !== 1)
-    return { state: 'unsafe', issues: ['skills/README.md has ambiguous capability-catalogue markers'] }
+    return { state: 'unsafe', issues: [`${page} has ambiguous capability-catalogue markers`] }
   const start = readme.indexOf(CAPABILITY_CATALOGUE_START)
   const end = readme.indexOf(CAPABILITY_CATALOGUE_END)
-  if (start > end) return { state: 'unsafe', issues: ['skills/README.md capability-catalogue markers are reversed'] }
+  if (start > end) return { state: 'unsafe', issues: [`${page} capability-catalogue markers are reversed`] }
   const existing = readme.slice(start, end + CAPABILITY_CATALOGUE_END.length + 1)
   const merged = `${readme.slice(0, start)}${rendered}${readme.slice(end + CAPABILITY_CATALOGUE_END.length + (readme[end + CAPABILITY_CATALOGUE_END.length] === '\n' ? 1 : 0))}`
   return { state: existing === rendered ? 'in-sync' : 'stale', issues: [], counts, rendered, merged }

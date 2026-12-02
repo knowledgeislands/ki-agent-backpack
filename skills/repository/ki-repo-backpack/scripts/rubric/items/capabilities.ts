@@ -35,7 +35,7 @@ const CAP_2: RubricItem<CapabilitiesContext> = {
   code: 'CAP-2',
   title: 'Generated capability catalogue is exact',
   description:
-    'A populated skills shelf publishes one marker-bounded catalogue in `skills/README.md`, derived exactly from canonical skill frontmatter and safely replaceable without changing authored surrounding guidance.',
+    "A populated skills shelf publishes one marker-bounded catalogue on `skills/_index.md`, the shelf's own page, derived exactly from canonical skill frontmatter and safely replaceable without changing authored surrounding guidance; a shelf still opening on `skills/README.md` has it read and written there until the page is renamed.",
   sources: STANDARD,
   mechanical: {
     level: 'FAIL',
@@ -43,20 +43,19 @@ const CAP_2: RubricItem<CapabilitiesContext> = {
     audit: {
       phase: 'DERIVED',
       run: ({ publication }) => {
+        const subject = publication.page
         if (publication.state === 'in-sync')
-          return [
-            { status: 'PASS', message: 'The generated capability catalogue is exact.', subject: 'skills/README.md' }
-          ]
+          return [{ status: 'PASS', message: 'The generated capability catalogue is exact.', subject }]
         if (publication.state === 'unsafe')
-          return publication.issues.map((message) => ({ status: 'VIOLATION', message, subject: 'skills/README.md' }))
+          return publication.issues.map((message) => ({ status: 'VIOLATION', message, subject }))
         return [
           {
             status: 'VIOLATION',
             message:
               publication.state === 'missing'
-                ? 'The generated capability catalogue is missing from skills/README.md.'
+                ? `The generated capability catalogue is missing from ${subject}.`
                 : 'The generated capability catalogue differs from canonical SKILL.md frontmatter.',
-            subject: 'skills/README.md'
+            subject
           }
         ]
       }

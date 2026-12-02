@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:08:03Z
+ki-revised: 2026-12-02T11:09:41Z
 ki-status: in force
 ---
 
@@ -79,7 +79,7 @@ A lead discloses its guild as the guilds standard sets out: a line of purpose, a
 
 `ki-keystone` holds the guild map in its SKILL.md, between the `ki-keystone:guild-map` markers: each guild, Keystone first and the rest by name, with its lead and its members, rendered from every skill's `ki-guild` and `ki-leads` and never written by hand. `ki dev skill generate ki-keystone` renders it, and rubric **KEYSTONE-3** checks the committed map against the frontmatter. Each guild's purpose, in a line, is written beside the map in the same SKILL.md, because frontmatter carries no purpose.
 
-The backpack's published catalogue, in its `skills/README.md`, stays with `ki-repo-backpack` and groups every skill by the same declared guild; the guild map is the short form a session reads first.
+The backpack's published catalogue, on its `skills/_index.md`, stays with `ki-repo-backpack` and groups every skill by the same declared guild; the guild map is the short form a session reads first.
 
 [Back to contents](#contents)
 

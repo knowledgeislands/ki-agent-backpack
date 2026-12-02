@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:51:33Z
+ki-revised: 2026-12-02T11:09:41Z
 ki-status: in force
 ---
 
@@ -62,7 +62,7 @@ A Knowledge Islands source backpack, the container its skills, subagents, evals 
 | --- | --- |
 | **Source backpack** | One versioned repository that co-locates the four agentic shelves, `skills/`, `subagents/`, `evals/` and `hooks/`. **Standard:** this one, [4.1](#41-source-and-installed-boundaries) |
 | **Compatible installed backpack** | A verified regular-file payload acquired and registered by the `ki` host, the operation source. **Standard:** this one, [4.1](#41-source-and-installed-boundaries) |
-| **Capability catalogue** | The generated, marker-bounded list of a populated skills shelf in `skills/README.md`, derived from canonical `SKILL.md` frontmatter. **Standard:** this one, [4.2](#42-capability-publication) |
+| **Capability catalogue** | The generated, marker-bounded list of a populated skills shelf on `skills/_index.md`, the shelf's own page, derived from canonical `SKILL.md` frontmatter. **Standard:** this one, [4.2](#42-capability-publication) |
 | **Functional area** | The skills that serve one function, drawn in one generated skill-area diagram. **Standard:** this one, [4.2.1](#421-generated-skill-diagrams) |
 | **Capability prefix** | The stable lowercase alphanumeric prefix a backpack declares in `[skills.ki-repo-backpack]`, which every skill name it publishes begins with. **Standard:** this one, [4.7](#47-backpack-declaration) |
 
@@ -109,11 +109,11 @@ An installed skill's physical source directory and `SKILL.md` frontmatter are au
 
 Runtime activation is a separate managed projection. Only the host creates or verifies activation links to a verified installed source. A source-backpack script must not install a backpack, activate user or repository capabilities, or link runtime discovery directly to its checkout.
 
-A populated skills shelf publishes one generated capability catalogue between the `ki-repo-backpack:capability-catalogue:start` and `ki-repo-backpack:capability-catalogue:end` markers in `skills/README.md`. The private backpack context parses canonical `SKILL.md` YAML frontmatter and derives exact governance, process and knowledge counts, source-domain groups, full descriptions, runtime-neutral argument hints, required dependencies, and runtime bindings. Per-skill dependency lists publish formal `ki-depends-on` facts; the catalogue itself carries no diagram.
+A populated skills shelf publishes one generated capability catalogue between the `ki-repo-backpack:capability-catalogue:start` and `ki-repo-backpack:capability-catalogue:end` markers on `skills/_index.md`, the shelf's own page. A `skills/` shelf still opening on `README.md` has the catalogue read and written there until the page is renamed, as [4.3](#43-source-backpack-layout) warns. The private backpack context parses canonical `SKILL.md` YAML frontmatter and derives exact governance, process and knowledge counts, source-domain groups, full descriptions, runtime-neutral argument hints, required dependencies, and runtime bindings. Per-skill dependency lists publish formal `ki-depends-on` facts; the catalogue itself carries no diagram.
 
 AUDIT compares the marker-bounded bytes with the deterministic rendering. Missing, renamed, removed, or changed skills therefore stale the publication mechanically. CONFORM may add a missing generated section or replace one exact marker-bounded section while preserving authored content around it. It refuses malformed skill frontmatter, unknown dependencies, duplicate capability names, unsafe files, and missing, duplicate, partial, or reversed markers rather than guessing at a repair. `ki-skills` remains the owner of individual skill quality and frontmatter semantics; this standard uses those source facts only to publish the backpack inventory.
 
-That split has a verification consequence worth stating. Editing a `SKILL.md` description is authoring against `ki-skills`, and an author who audits with `ki-skills` alone gets a clean pass over a catalogue their edit has just staled, because no skill-scoped gate but this one reads `skills/README.md`. A frontmatter change is therefore complete only when `ki repo conform --skill ki-repo-backpack` has regenerated the catalogue and, where the skill diagrams apply, their sources, or a whole-repository `ki repo audit` has confirmed CAP-2 and CAP-4 still pass.
+That split has a verification consequence worth stating. Editing a `SKILL.md` description is authoring against `ki-skills`, and an author who audits with `ki-skills` alone gets a clean pass over a catalogue their edit has just staled, because no skill-scoped gate but this one reads `skills/_index.md`. A frontmatter change is therefore complete only when `ki repo conform --skill ki-repo-backpack` has regenerated the catalogue and, where the skill diagrams apply, their sources, or a whole-repository `ki repo audit` has confirmed CAP-2 and CAP-4 still pass.
 
 [Back to contents](#contents)
 
@@ -137,16 +137,16 @@ The root `README.md` does not have to repeat a numeric skill summary. When it us
 
 ### 4.3 Source-backpack layout
 
-Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn summit's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages); `skills/` keeps `README.md`, because it carries the generated [capability catalogue](#42-capability-publication):
+Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn summit's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages). On `skills/` the page also carries the generated [capability catalogue](#42-capability-publication):
 
 ```text
-skills/       README.md
+skills/       _index.md
 subagents/    _index.md
 evals/        _index.md
 hooks/        _index.md
 ```
 
-A shelf still opening on `README.md` where its page is `_index.md` is warned on until it is renamed. An empty shelf is valid. Its page distinguishes intentional reserved structure from accidental absence. MCP server source does not belong in a backpack shelf; each server remains in its independently governed `mcp-*` repository.
+A shelf still opening on `README.md` in place of its `_index.md`, `skills/` included, is warned on until it is renamed. An empty shelf is valid. Its page distinguishes intentional reserved structure from accidental absence. MCP server source does not belong in a backpack shelf; each server remains in its independently governed `mcp-*` repository.
 
 The source root also contains physical `CLAUDE.md`, `ROADMAP.md`, and `.ki.toml` files. Symlinked, dangling, directory-valued, device, or unreadable evidence is unsafe and does not satisfy a physical-file or physical-directory requirement.
 

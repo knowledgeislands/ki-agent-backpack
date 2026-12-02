@@ -34,7 +34,7 @@ Typed compatible-backpack capability inventory and kind-specific boundaries.
   - _Review prompt:_ Review each populated shelf: are its capabilities discoverable through the compatible payload, and are kind-specific semantics delegated to the appropriate standard?
   - _Outcomes:_ conforming; inventory revision; route to owning standard
   - _Conforming guidance:_ Revise the inventory or route the concern to its owning standard; do not alter a capability’s runtime semantics from this container-level review.
-- **CAP-2 [M] — Generated capability catalogue is exact** — A populated skills shelf publishes one marker-bounded catalogue in `skills/README.md`, derived exactly from canonical skill frontmatter and safely replaceable without changing authored surrounding guidance. (standard-compatible-backpack.md#42-capability-publication)
+- **CAP-2 [M] — Generated capability catalogue is exact** — A populated skills shelf publishes one marker-bounded catalogue on `skills/_index.md`, the shelf's own page, derived exactly from canonical skill frontmatter and safely replaceable without changing authored surrounding guidance; a shelf still opening on `skills/README.md` has it read and written there until the page is renamed. (standard-compatible-backpack.md#42-capability-publication)
   - _Remediation:_ automatic
 - **CAP-3 [M] — Authored capability counts are exact** — When root `README.md` carries the recognised numeric Agent Skills summary, its total, governance and process counts, and a knowledge count once a knowledge skill is published, match canonical skill frontmatter; a single complete stale claim is safely repairable without changing surrounding prose. (standard-compatible-backpack.md#42-capability-publication)
   - _Remediation:_ automatic
@@ -58,8 +58,8 @@ The four-part source container and its required physical root files.
 
 - **LAY-1 [M] — Four-part directory layout** — skills/, subagents/, evals/, and hooks/ all exist as physical directories at the source-backpack root. (standard-compatible-backpack.md#43-source-backpack-layout)
   - _Remediation:_ diagnostic — Create or repair the missing physical source-backpack shelf, then rerun the audit.
-- **LAY-2 [M] — Shelf descriptions** — Each four-part source directory opens on a physical page declaring its purpose and status: `_index.md`, the folder's own page, on subagents/, evals/ and hooks/, and `README.md` on skills/, which carries the capability catalogue. A shelf still opening on README.md where its page is now `_index.md` is warned on until it is renamed. (standard-compatible-backpack.md#43-source-backpack-layout)
-  - _Remediation:_ diagnostic — Add the missing physical shelf page with its purpose and status, or rename a shelf's README.md to _index.md where that is its page, then rerun the audit.
+- **LAY-2 [M] — Shelf descriptions** — Each four-part source directory, skills/, subagents/, evals/ and hooks/, opens on a physical `_index.md`, the folder's own page, declaring its purpose and status; on skills/ it also carries the capability catalogue. A shelf still opening on README.md in place of its `_index.md` is warned on until it is renamed. (standard-compatible-backpack.md#43-source-backpack-layout)
+  - _Remediation:_ diagnostic — Add the missing physical shelf page with its purpose and status, or rename a shelf's README.md to its _index.md, then rerun the audit.
 - **LAY-3 [M] — Root Claude orientation** — CLAUDE.md exists as a physical file at the source-backpack root. (standard-compatible-backpack.md#45-root-orientation)
   - _Remediation:_ diagnostic — Create or repair the required physical root file with owner-approved content, then rerun the audit.
 - **LAY-4 [M] — Root roadmap** — ROADMAP.md exists as a physical file at the source-backpack root. (standard-compatible-backpack.md#46-root-roadmap)

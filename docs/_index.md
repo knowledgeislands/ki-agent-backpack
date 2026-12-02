@@ -29,7 +29,7 @@ This is the map of `docs/` and the guiding principles that govern everything in 
 The KI Website is the canonical home for public explanatory guidance:
 
 - [Using KI](https://knowledgeislands.info/guidance/using-ki/) explains installation, onboarding, safe operation, tuning, and planning journeys.
-- [Skills and journeys](https://knowledgeislands.info/guidance/skills/) owns public outcome routing, while the generated [capability catalogue](../skills/README.md#generated-capability-catalogue) remains authoritative for the exact capabilities in this repository.
+- [Skills and journeys](https://knowledgeislands.info/guidance/skills/) owns public outcome routing, while the generated [capability catalogue](../skills/_index.md#generated-capability-catalogue) remains authoritative for the exact capabilities in this repository.
 - [Prompting guides](https://knowledgeislands.info/guidance/prompting/) publish the source-backed, model-specific guidance and current portable type-to-model resolution.
 
 The harness retains the underlying `SKILL.md` files, generated capability catalogue, standards, generated rubric publications, decisions, specifications, and developer procedures. A short pointer may preserve a former local URL, but it must not duplicate the website-owned guide.

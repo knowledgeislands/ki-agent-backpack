@@ -10,7 +10,7 @@ Knowledge Islands Principal's [Engineering Practice](https://github.com/knowledg
 
 A backpack is **four parts** — the things an agent is given to work with:
 
-- **Skills** ([`skills/`](skills)) — 55 reusable [Agent Skills](https://agentskills.io/specification): 50 governance skills that hold standards, 4 process skills that drive workflows and 1 knowledge skill that holds a body of knowledge. Use [choose a skill by outcome](https://knowledgeislands.info/guidance/skills/by-outcome/) to find the right capability or journey; the generated [capability catalogue](skills/README.md#generated-capability-catalogue) is the exact local inventory and publishes declared dependency facts.
+- **Skills** ([`skills/`](skills)) — 55 reusable [Agent Skills](https://agentskills.io/specification): 50 governance skills that hold standards, 4 process skills that drive workflows and 1 knowledge skill that holds a body of knowledge. Use [choose a skill by outcome](https://knowledgeislands.info/guidance/skills/by-outcome/) to find the right capability or journey; the generated [capability catalogue](skills/_index.md#generated-capability-catalogue) is the exact local inventory and publishes declared dependency facts.
 - **Agents** ([`subagents/`](subagents)) — Knowledge Islands [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), one per file. Governance agents live under `subagents/governance/`, governed by the `ki-subagents` skill. See [`subagents/_index.md`](subagents/_index.md).
 - **Evals** ([`evals/`](evals)) — a behavioural test suite that checks a skill actually _changes what the model does_, not just that its `SKILL.md` is well-formed. A rough signal, not a gate. See [`evals/_index.md`](evals/_index.md).
 - **Hooks** ([`hooks/`](hooks)) — durable global agent-runtime hook payloads for the Plan Mode lifecycle, stale Git-lock recovery and the coordinator reminder and footer; a user-environment manager binds them into settings separately. See [`hooks/_index.md`](hooks/_index.md).
@@ -32,7 +32,7 @@ ki bootstrap
 - [Install and get started](https://knowledgeislands.info/guidance/using-ki/getting-started/) — install `ki`, bootstrap the user environment, activate skills, and govern a repository.
 - [Use skills](https://knowledgeislands.info/guidance/using-ki/using-skills/) — how a skill fires from a plain-language request or slash command.
 - [Choose a skill by outcome](https://knowledgeislands.info/guidance/skills/by-outcome/) — route an intended result to the smallest useful skill or delivery journey.
-- [Capability catalogue](skills/README.md#generated-capability-catalogue) — the generated complete inventory, argument hints, runtime bindings, and formal dependencies.
+- [Capability catalogue](skills/_index.md#generated-capability-catalogue) — the generated complete inventory, argument hints, runtime bindings, and formal dependencies.
 - [Onboarding reference](https://knowledgeislands.info/guidance/using-ki/onboarding/) — the detailed installed-backpack, activation, and native-governance boundaries.
 - [Command-line interface](https://knowledgeislands.info/guidance/using-ki/command-line-interface/) — the current end-user `ki` command surface and scope boundaries.
 - [Optional tools](https://knowledgeislands.info/guidance/using-ki/recommended-tools/) — optional user and system tools: chezmoi, headroom-ai, Codex skill discovery, mcporter, and claude.ai connectors.

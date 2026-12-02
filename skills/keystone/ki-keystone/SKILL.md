@@ -72,7 +72,7 @@ A skill joins Keystone only when it leads a guild, or when every guild rests on 
 
 - **`ki-skills`** owns what a guild and a lead are, how skills are named and how membership is declared.
 - **Each lead** owns its own guild: which members it has and when to use each.
-- **`ki-repo-backpack`** owns how a backpack publishes its skills, including the catalogue in its `skills/README.md`, grouped by the same guilds.
+- **`ki-repo-backpack`** owns how a backpack publishes its skills, including the catalogue on its `skills/_index.md`, grouped by the same guilds.
 
 ## Operating modes
 

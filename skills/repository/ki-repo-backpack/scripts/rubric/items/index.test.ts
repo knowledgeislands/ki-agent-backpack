@@ -28,7 +28,7 @@ const fixture = (): string => {
   temporaryDirectories.push(repository)
   for (const part of ['skills', 'subagents', 'evals', 'hooks']) {
     mkdirSync(join(repository, part))
-    writeFileSync(join(repository, part, part === 'skills' ? 'README.md' : '_index.md'), `# ${part}\n`)
+    writeFileSync(join(repository, part, '_index.md'), `# ${part}\n`)
   }
   writeFileSync(join(repository, 'CLAUDE.md'), '# Backpack\n')
   writeFileSync(join(repository, 'ROADMAP.md'), '# Roadmap\n')
@@ -232,12 +232,12 @@ test('a missing catalogue produces an exact finding and one marker-bounded confo
   expect(item.mechanical?.audit.run(capability)).toEqual([
     {
       status: 'VIOLATION',
-      message: 'The generated capability catalogue is missing from skills/README.md.',
-      subject: 'skills/README.md'
+      message: 'The generated capability catalogue is missing from skills/_index.md.',
+      subject: 'skills/_index.md'
     }
   ])
   item.mechanical?.conform?.run(capability)
-  const proposal = session.proposal().writes.find((write) => write.path === 'skills/README.md')
+  const proposal = session.proposal().writes.find((write) => write.path === 'skills/_index.md')
   expect(proposal?.content).toStartWith('# skills\n\n')
   expect(proposal?.content).toContain('<!-- ki-repo-backpack:capability-catalogue:start -->')
   expect(proposal?.content).toContain(
@@ -251,7 +251,7 @@ test('a declared non-KI provider can publish without the KI baseline in its sour
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'skills', 'hnr-backend'), { recursive: true })
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-backpack]\nprefix = "hnr"\n')
-  writeFileSync(join(repository, 'skills', 'README.md'), '# HNR skills\n')
+  writeFileSync(join(repository, 'skills', '_index.md'), '# HNR skills\n')
   writeFileSync(
     join(repository, 'skills', 'hnr-backend', 'SKILL.md'),
     '---\nname: hnr-backend\nki-kind: governance\nki-applicability: declaration-only\nki-depends-on: []\ndescription: Use HNR backend conventions.\n---\n'
@@ -261,9 +261,30 @@ test('a declared non-KI provider can publish without the KI baseline in its sour
   expect(context.capabilityPublication.state).toBe('missing')
   expect(context.capabilityPublication.issues).toEqual([])
   context.capabilityPublication.requestUpdate?.()
-  expect(session.proposal().writes.find((write) => write.path === 'skills/README.md')?.content).toContain(
+  expect(session.proposal().writes.find((write) => write.path === 'skills/_index.md')?.content).toContain(
     'This source backpack publishes 1 skill: 1 governance skill and 0 process skills.'
   )
+})
+
+test('a skills shelf still opening on README.md has its catalogue read and written there until it is renamed', () => {
+  const repository = fixture()
+  rmSync(join(repository, 'skills', '_index.md'))
+  writeFileSync(join(repository, 'skills', 'README.md'), '# skills\n')
+  const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
+  const context = session.subjects[0]?.context() as BackpackRubricContext
+  const { family, item } = capabilityPublicationItem()
+  const capability = family.selectContext(context)
+  expect(item.mechanical?.audit.run(capability)).toEqual([
+    {
+      status: 'VIOLATION',
+      message: 'The generated capability catalogue is missing from skills/README.md.',
+      subject: 'skills/README.md'
+    }
+  ])
+  item.mechanical?.conform?.run(capability)
+  const writes = session.proposal().writes.map((write) => write.path)
+  expect(writes).toContain('skills/README.md')
+  expect(writes).not.toContain('skills/_index.md')
 })
 
 test('an absent root capability summary is not applicable', () => {
@@ -406,7 +427,7 @@ test('layout inspection does not traverse a symlinked shelf', () => {
   })
 })
 
-test('a shelf opens on _index.md, skills/ on README.md, and a README.md where _index.md belongs is warned on', () => {
+test('every shelf, skills/ included, opens on _index.md, and a README.md in its place is warned on', () => {
   const repository = fixture()
   const lay2 = () => {
     const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
@@ -414,7 +435,7 @@ test('a shelf opens on _index.md, skills/ on README.md, and a README.md where _i
     return layoutItem('LAY-2')?.mechanical?.audit.run(context.layout) ?? []
   }
   expect(lay2().map(({ status, subject }) => `${status} ${subject}`)).toEqual([
-    'PASS skills/README.md',
+    'PASS skills/_index.md',
     'PASS subagents/_index.md',
     'PASS evals/_index.md',
     'PASS hooks/_index.md'
@@ -422,10 +443,10 @@ test('a shelf opens on _index.md, skills/ on README.md, and a README.md where _i
   rmSync(join(repository, 'hooks', '_index.md'))
   writeFileSync(join(repository, 'hooks', 'README.md'), '# hooks\n')
   rmSync(join(repository, 'evals', '_index.md'))
-  rmSync(join(repository, 'skills', 'README.md'))
-  writeFileSync(join(repository, 'skills', '_index.md'), '# skills\n')
+  rmSync(join(repository, 'skills', '_index.md'))
+  writeFileSync(join(repository, 'skills', 'README.md'), '# skills\n')
   expect(lay2().map(({ status, message, subject }) => `${status} ${subject} ${message}`)).toEqual([
-    'VIOLATION skills/README.md The shelf page README.md is absent or not a physical regular file.',
+    "VIOLATION skills/README.md The shelf opens on README.md: rename it to skills/_index.md, the folder's own page.",
     'PASS subagents/_index.md Required shelf description is present.',
     'VIOLATION evals/_index.md The shelf page _index.md is absent or not a physical regular file.',
     "VIOLATION hooks/README.md The shelf opens on README.md: rename it to hooks/_index.md, the folder's own page."

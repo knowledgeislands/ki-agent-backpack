@@ -21,11 +21,16 @@ export const BACKPACK_PARTS = ['skills', 'subagents', 'evals', 'hooks'] as const
 export type BackpackPart = (typeof BACKPACK_PARTS)[number]
 
 /**
- * A shelf's own page: `_index.md`, as every folder opens on it under cairn.summit's Repository shapes change (11), 4.4,
- * except `skills/`, whose `README.md` carries the generated capability catalogue.
+ * A shelf's own page, `_index.md`, as every folder opens on it under cairn.summit's Repository shapes change (11), 4.4.
+ * On `skills/` it also carries the generated capability catalogue.
  */
-export const shelfPage = (part: BackpackPart): '_index.md' | 'README.md' =>
-  part === 'skills' ? 'README.md' : '_index.md'
+export const SHELF_PAGE = '_index.md' as const
+
+/** The page carrying the generated capability catalogue: the `skills/` shelf's own page. */
+export const CAPABILITY_CATALOGUE_PAGE = 'skills/_index.md'
+
+/** The page `skills/` opened on before `_index.md`, read and written in its place until it is renamed. */
+const LEGACY_CAPABILITY_CATALOGUE_PAGE = 'skills/README.md'
 
 type PathState = 'missing' | 'file' | 'directory' | 'unsafe'
 type RepositoryState = 'absent' | 'physical' | 'unsafe'
@@ -42,10 +47,10 @@ export type BackpackLayoutContext = {
   parts: readonly {
     name: BackpackPart
     state: PathState
-    /** The shelf's own page, `_index.md`, or `README.md` on `skills/`. */
-    page: '_index.md' | 'README.md'
+    /** The shelf's own page, `_index.md`. */
+    page: typeof SHELF_PAGE
     pageState: PathState
-    /** A `README.md` on a shelf whose page is now `_index.md`, read in its place until it is renamed. */
+    /** A `README.md` the shelf still opens on in place of its `_index.md`, until it is renamed. */
     legacyReadmeState: PathState
   }[]
   rootFiles: Readonly<Record<'CLAUDE.md' | 'ROADMAP.md' | '.ki.toml', PathState>>
@@ -72,6 +77,8 @@ export type BackpackSkillsContext = {
 
 export type BackpackCapabilityPublicationContext = {
   repository: string
+  /** The page read for the catalogue: `skills/_index.md`, or `skills/README.md` while the shelf still opens on it. */
+  page: string
   state: CapabilityPublicationDraft['state']
   issues: readonly string[]
   requestUpdate?: () => void
@@ -264,19 +271,28 @@ export const createBackpackSession = ({
       capabilitySourceIssues.push(`${skill.path}/SKILL.md could not be read`)
     }
   }
-  const skillsReadmePath = join(root, 'skills', 'README.md')
-  const skillsReadmeState = state === 'physical' ? pathState(skillsReadmePath) : 'missing'
-  let skillsReadme: string | undefined
-  if (skillsReadmeState === 'file') {
+  const cataloguePageState = (page: string) => (state === 'physical' ? pathState(join(root, page)) : 'missing')
+  const capabilityCataloguePage =
+    cataloguePageState(CAPABILITY_CATALOGUE_PAGE) === 'missing' &&
+    cataloguePageState(LEGACY_CAPABILITY_CATALOGUE_PAGE) === 'file'
+      ? LEGACY_CAPABILITY_CATALOGUE_PAGE
+      : CAPABILITY_CATALOGUE_PAGE
+  let skillsPage: string | undefined
+  if (cataloguePageState(capabilityCataloguePage) === 'file') {
     try {
-      skillsReadme = readFileSync(skillsReadmePath, 'utf8')
+      skillsPage = readFileSync(join(root, capabilityCataloguePage), 'utf8')
     } catch {
-      capabilitySourceIssues.push('skills/README.md could not be read')
+      capabilitySourceIssues.push(`${capabilityCataloguePage} could not be read`)
     }
   } else {
-    capabilitySourceIssues.push('skills/README.md is missing or is not a physical file')
+    capabilitySourceIssues.push(`${capabilityCataloguePage} is missing or is not a physical file`)
   }
-  const capabilityDraft = prepareCapabilityPublication(skillsReadme, capabilitySources, prefix ?? 'ki')
+  const capabilityDraft = prepareCapabilityPublication(
+    skillsPage,
+    capabilitySources,
+    prefix ?? 'ki',
+    capabilityCataloguePage
+  )
   const capabilityIssues = [...capabilitySourceIssues, ...capabilityDraft.issues].sort()
   let capabilityPublicationRequested = false
   const rootReadmePath = join(root, 'README.md')
@@ -322,20 +338,19 @@ export const createBackpackSession = ({
   const skillDiagramsRequested = new Set<string>()
   const parts = BACKPACK_PARTS.map((name) => {
     const partState = state === 'physical' ? pathState(join(root, name)) : 'missing'
-    const page = shelfPage(name)
     return {
       name,
       state: partState,
-      page,
-      pageState: partState === 'directory' ? pathState(join(root, name, page)) : 'missing',
-      legacyReadmeState:
-        partState === 'directory' && page !== 'README.md' ? pathState(join(root, name, 'README.md')) : 'missing'
+      page: SHELF_PAGE,
+      pageState: partState === 'directory' ? pathState(join(root, name, SHELF_PAGE)) : 'missing',
+      legacyReadmeState: partState === 'directory' ? pathState(join(root, name, 'README.md')) : 'missing'
     }
   })
   const context: BackpackRubricContext = {
     rubric: { publication },
     capabilityPublication: {
       repository: root,
+      page: capabilityCataloguePage,
       state: capabilityIssues.length > 0 ? 'unsafe' : capabilityDraft.state,
       issues: capabilityIssues,
       ...(mode === 'conform' && capabilityIssues.length === 0 && capabilityDraft.state !== 'in-sync'
@@ -440,7 +455,7 @@ export const createBackpackSession = ({
           content: `${configContent.replace(/\n*$/, '\n')}\n[skills.${tableIdentity('ki-repo-backpack')}]\n`
         })
       if (capabilityPublicationRequested && capabilityDraft.merged !== undefined)
-        writes.push({ path: 'skills/README.md', content: capabilityDraft.merged })
+        writes.push({ path: capabilityCataloguePage, content: capabilityDraft.merged })
       if (rootCapabilitySummaryRequested && rootCapabilitySummaryDraft.merged !== undefined)
         writes.push({ path: 'README.md', content: rootCapabilitySummaryDraft.merged })
       SKILL_DIAGRAMS.forEach((diagram, index) => {

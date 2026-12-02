@@ -44,14 +44,14 @@ const LAY_2: RubricItem<BackpackLayoutContext> = {
   code: 'LAY-2',
   title: 'Shelf descriptions',
   description:
-    "Each four-part source directory opens on a physical page declaring its purpose and status: `_index.md`, the folder's own page, on subagents/, evals/ and hooks/, and `README.md` on skills/, which carries the capability catalogue. A shelf still opening on README.md where its page is now `_index.md` is warned on until it is renamed.",
+    "Each four-part source directory, skills/, subagents/, evals/ and hooks/, opens on a physical `_index.md`, the folder's own page, declaring its purpose and status; on skills/ it also carries the capability catalogue. A shelf still opening on README.md in place of its `_index.md` is warned on until it is renamed.",
   sources: ['standard-compatible-backpack.md#43-source-backpack-layout'],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Add the missing physical shelf page with its purpose and status, or rename a shelf's README.md to _index.md where that is its page, then rerun the audit."
+        "Add the missing physical shelf page with its purpose and status, or rename a shelf's README.md to its _index.md, then rerun the audit."
     },
     audit: {
       phase: 'INSPECT',

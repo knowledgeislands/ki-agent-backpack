@@ -18,11 +18,11 @@ _Evidence:_ `ki repo audit --skill ki-repo-backpack --repo .` — LAY-1 checks t
 
 ### HARN-002 — Each part declares its status
 
-Each of the four part-directories MUST contain a `README.md` that declares whether the part is populated or an empty shelf.
+Each of the four part-directories MUST open on an `_index.md`, the folder's own page, that declares whether the part is populated or an empty shelf; on `skills/` it also carries the generated capability catalogue.
 
 _Conformance:_ conforming
 
-_Verify:_ `ki repo audit --skill ki-repo-backpack --repo .` — LAY-2 checks a `README.md` in each of `skills/`, `subagents/`, `evals/`, and `hooks/`.
+_Verify:_ `ki repo audit --skill ki-repo-backpack --repo .` — LAY-2 checks an `_index.md` in each of `skills/`, `subagents/`, `evals/`, and `hooks/`, and warns on a `README.md` still in its place.
 
 _Evidence:_ `ki-repo-backpack` LAY-2 checks all four shelf descriptions.
 
@@ -122,7 +122,7 @@ _Conformance:_ conforming
 
 _Verify:_ `ki-repo-backpack` capability-publication tests exercise valid publication and reject missing classification, invalid baseline membership, kind inconsistency, unknown detector targets, and registry-to-skill drift.
 
-_Evidence:_ `skills/README.md` is generated from the complete canonical skill collection and carries an applicability line for every entry.
+_Evidence:_ `skills/_index.md` is generated from the complete canonical skill collection and carries an applicability line for every entry.
 
 ### HARN-012 — Coordinator reminder hook
 
