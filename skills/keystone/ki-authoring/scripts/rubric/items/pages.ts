@@ -5,7 +5,7 @@ const PAGE_INDEX: RubricItem<FolderPagesRubricContext> = {
   code: 'PAGE-index',
   title: 'every folder below the root opens on `_index.md`',
   description:
-    "A folder's own page is its `_index.md`, in project repositories and Knowledge Bases alike: each `docs/` folder, each zone, each Pillar and its subfolders, Admin's subdivisions, the roadmap folder and each of its subfolders, and the decisions folder. A `README.md` as a folder's page below the repository root, or a same-name folder note, `<Folder>/<Folder>.md`, warns, naming the `_index.md` it becomes. The root's `README.md` and the working areas, `+/` and `-/` and everything in them, keep their READMEs; a Knowledge Base's top-level `knowledge/` and `graph/` are not read; a hidden folder, such as `.github/`, holds no folder page; and a package's `README.md` beside its `package.json` is the package's own.",
+    "A folder's own page is its `_index.md`, in project repositories and Knowledge Bases alike: each `docs/` folder, each zone, each Pillar and its subfolders, Admin's subdivisions, the roadmap folder and each of its subfolders, and the decisions folder. A `README.md` as a folder's page below the repository root, or a same-name folder note, `<Folder>/<Folder>.md`, warns, naming the `_index.md` it becomes. The root's `README.md` and the working areas, `+/` and `-/` and everything in them, keep their READMEs; a Knowledge Base's top-level `knowledge/` and `graph/` are not read; a hidden folder, such as `.github/`, holds no folder page; a skill's shipped `assets/templates/` hold pages for the repositories that adopt them; and a package's `README.md` beside its `package.json` is the package's own.",
   sources: ['standard-readme.md#46-folder-pages'],
   mechanical: {
     level: 'WARN',

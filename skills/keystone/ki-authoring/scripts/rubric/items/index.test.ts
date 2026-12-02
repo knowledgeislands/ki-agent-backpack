@@ -880,7 +880,8 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     'knowledge/maturation/README.md',
     'graph/graph.md',
     '.github/README.md',
-    'packages/tool/README.md'
+    'packages/tool/README.md',
+    'skills/repository/ki-repo-kb/assets/templates/acquired/README.md'
   ]
   for (const path of files) {
     mkdirSync(join(repository, path, '..'), { recursive: true })

@@ -562,11 +562,16 @@ const isKnowledgeBase = (repository: string): boolean => {
   }
 }
 
+// A skill's shipped templates, `skills/<area>/<skill>/assets/templates/`, are pages for the repositories that adopt
+// them, such as a working area's README, not this repository's folder pages.
+const isSkillTemplate = (parts: readonly string[]): boolean =>
+  parts[0] === 'skills' && parts[3] === 'assets' && parts[4] === 'templates'
+
 /**
  * The folder pages in an old position, from the repository's Markdown files: a `README.md` below the root, and a
  * same-name folder note, `<Folder>/<Folder>.md`. The root's `README.md`, the working areas and everything in them, a
- * Knowledge Base's top-level `knowledge/` and `graph/`, hidden folders such as `.github/`, and a package's own
- * `README.md` beside its `package.json` are passed over.
+ * Knowledge Base's top-level `knowledge/` and `graph/`, hidden folders such as `.github/`, a skill's shipped
+ * `assets/templates/`, and a package's own `README.md` beside its `package.json` are passed over.
  */
 export const inspectOldFolderPages = (
   repository: string,
@@ -579,6 +584,7 @@ export const inspectOldFolderPages = (
     const top = parts[0] ?? ''
     if (WORKING_AREAS.has(top) || (knowledgeBase && GRAPH_FOLDERS.has(top))) return []
     if (parts.some((part) => part.startsWith('.'))) return []
+    if (isSkillTemplate(parts)) return []
     const name = parts[parts.length - 1] ?? ''
     const folder = parts[parts.length - 2] ?? ''
     if (name === 'README.md')
