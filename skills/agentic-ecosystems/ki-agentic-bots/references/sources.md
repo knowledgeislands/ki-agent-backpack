@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:52:17Z
+ki-revised: 2026-12-02T08:37:53Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -28,7 +28,7 @@ Orca's own references govern what the standard says about Orca; the first store'
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [Orca][orca] 1.4.269, its bundled bot rules and `orca bot`, `orca orchestration` and `orca automations` command help, read on sol, with its release notes to 1.4.271 | A bot's folder, the files Orca owns, wakes, mail, automations, the quiet ending and items | 2026-11-23 |
+| [Orca][orca] 1.4.284, its bundled bot rules and `orca bot`, `orca orchestration` and `orca automations` command help, read on sol, with its release notes to 1.4.286 | A bot's folder, the files Orca owns, a fresh Home Chat, wakes, mail, automations, group rooms, the quiet ending and items | 2026-12-02 |
 
 [Back to contents](#contents)
 
@@ -43,13 +43,13 @@ Orca's own references govern what the standard says about Orca; the first store'
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read Orca 1.4.269 on sol, its bot rules and its `orca bot`, `orca orchestration send` and `orca automations create` help, and found every fact in [4.11](standard-bots.md#411-on-orca) still holding. It also found that the Cairn store's `BOTS.md` has moved on since the version the standard generalised, adding worktree, paced-check, drafts-only and card-answering rules.
+A fact check on 2 December 2026 read Orca 1.4.284 on sol: its bundled bot rules, its `orca bot new-chat`, `orca orchestration send` and `orca automations create` help, `orca automations trigger-options`, its group-room prompts and the release notes from 1.4.268 to 1.4.284. It brought [4.11](standard-bots.md#411-on-orca) up to that release, adding `orca bot new-chat`, where an automation runs and reports (`--runs-in`, `--results-to`), event-started automations (`--on`, from Slack, GitHub, Linear, Gmail or Calendar), status mail between bots on one computer being recorded on an item, and @Name hand-offs in group rooms; every earlier fact in 4.11 still holds.
+
+The full review, on 23 November 2026, re-read Orca 1.4.269 on sol, its bot rules and its `orca bot`, `orca orchestration send` and `orca automations create` help, and found every fact in [4.11](standard-bots.md#411-on-orca) still holding. It also found that the Cairn store's `BOTS.md` has moved on since the version the standard generalised, adding worktree, paced-check, drafts-only and card-answering rules.
 
 **Watching:**
 
-- Orca's bots are in beta and changed in four releases over two days; [4.11](standard-bots.md#411-on-orca) is re-read against each release the bots run on. Sol runs 1.4.269; 1.4.271 is out.
-- What 1.4.269 added that [4.11](standard-bots.md#411-on-orca) does not yet say: `orca bot new-chat`, run only when the owner asks to start fresh, which reads `SOUL.md` and `MEMORY.md` again; automations that start on Slack, GitHub or Linear events, with `--runs-in` and `--results-to`; and @mention hand-offs in group rooms.
-- A proposal to bring [4.11](standard-bots.md#411-on-orca) up to 1.4.269 is open.
+- Orca's bots are in beta and change from release to release; [4.11](standard-bots.md#411-on-orca) is re-read against each release the bots run on. Sol runs 1.4.284; 1.4.286 is out.
 - Orca 1.4.271's memory journal of closed items, and its note that work state lives in Items and the journal, beside [4.6](standard-bots.md#46-memory-a-working-aid) and [4.7](standard-bots.md#47-the-work-package-counts-as-outstanding), which keep the package as the record.
 - What `BOTS.md` still lists as not known: how long Orca keeps mail between bots, whether automations survive a restart, runs missed while the Mac sleeps, and how a Codex bot reads its files; and how group rooms' @mention hand-offs develop, with no convention adopted.
 
