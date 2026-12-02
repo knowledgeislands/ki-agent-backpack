@@ -712,14 +712,15 @@ describe('RECORD-2 schema', () => {
 
 describe('RECORD-2 pulled records', () => {
   /** A registry naming one checkout, code KI-HARNESS, whose roadmap holds each given record front matter. */
-  const registered = (records: Readonly<Record<string, string>>): void => {
+  const registered = (records: Readonly<Record<string, string>>): string => {
     const state = fixture()
     const checkout = fixture()
     write(checkout, '.ki.toml', '[skills.ki-repo]\nrepo_code = "KI-HARNESS"\n')
     for (const [id, front] of Object.entries(records))
-      write(checkout, `docs/roadmap/${id}-pilot.md`, `---\nki-id: ${id}\n${front}\n---\n\n# ${id}\n`)
+      write(checkout, `docs/roadmap/items/${id}-pilot.md`, `---\nki-id: ${id}\n${front}\n---\n\n# ${id}\n`)
     write(state, 'registry.toml', `[repositories."ki-techne-harness"]\npath = "${checkout}"\n`)
     process.env.KI_STATE_HOME = state
+    return checkout
   }
   const pulled = (records: readonly string[]): readonly AuditOutcome[] =>
     run(RECORD, 'RECORD-2', context(store({ fields: [`records:\n${records.map((id) => `  - ${id}`).join('\n')}`] })))
@@ -734,8 +735,13 @@ describe('RECORD-2 pulled records', () => {
     expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
   })
 
-  test('a named record that is not on its roadmap warns', () => {
-    registered({})
+  test('a named record that is not on its roadmap warns, and one directly under docs/roadmap/ is not read', () => {
+    const checkout = registered({})
+    write(
+      checkout,
+      'docs/roadmap/KI-HARNESS-GOV-152-pilot.md',
+      '---\nki-id: KI-HARNESS-GOV-152\nki-status: ready\n---\n'
+    )
     const outcomes = pulled(['KI-HARNESS-GOV-152'])
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain('not on the roadmap of KI-HARNESS')
