@@ -821,6 +821,36 @@ describe('BOUNDARY', () => {
     const text = messages(run(BOUNDARY, 'BOUNDARY-1', context(root)))
     expect(text).toContain('forbidden session or transcript field')
     expect(text).toContain('claim continuity')
+    expect(run(BOUNDARY, 'BOUNDARY-1', context(root)).every((outcome) => outcome.level === undefined)).toBe(true)
+  })
+
+  test("a change document's session material warns, naming the change document", () => {
+    const root = store()
+    write(
+      root,
+      'work/ki/ki.pilot/10-pilot.change.md',
+      '# Pilot\n\nuser: carry on from here\n\nReopen the conversation session to continue.\n\nSee https://example.com/session/abc.\n'
+    )
+    write(root, 'work/ki/ki.pilot/20-other.change.md', '---\nsession_id: abc\n---\n\n# Other\n')
+    const outcomes = run(BOUNDARY, 'BOUNDARY-1', context(root))
+    for (const outcome of outcomes) expect(outcome).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
+    expect(outcomes.map((outcome) => outcome.subject)).toEqual([
+      'work/ki/ki.pilot/10-pilot.change.md',
+      'work/ki/ki.pilot/10-pilot.change.md',
+      'work/ki/ki.pilot/10-pilot.change.md',
+      'work/ki/ki.pilot/20-other.change.md'
+    ])
+  })
+
+  test('a file that is not a change document is not scanned', () => {
+    const root = store()
+    write(root, 'work/ki/ki.pilot/notes.md', 'Resume the conversation session to continue.\n')
+    expect(run(BOUNDARY, 'BOUNDARY-1', context(root))).toEqual([
+      {
+        status: 'PASS',
+        message: 'No mechanically recognisable transcript or session-continuity dependency is present.'
+      }
+    ])
   })
 })
 

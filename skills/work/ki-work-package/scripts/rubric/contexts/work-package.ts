@@ -3,7 +3,7 @@
  * against the standard's entry file, state, closed list and boundary, and the earlier copies of packages left in the
  * retired working areas. The audit reads; it never authors, moves or deletes a package.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
@@ -15,6 +15,7 @@ import type {
 import { workIdentifier } from '../../shared/work-identifiers.ts'
 import { pulledRecordOutcomes } from './pulled-records.ts'
 import {
+  CHANGE_DOCUMENT,
   EARLIER_AREAS,
   ENTRY_FILE,
   type FolderOutcomes,
@@ -284,36 +285,38 @@ const h2Sections = (body: string): Map<string, string> => {
 
 const nonEmptyLines = (text: string): number => text.split(/\r?\n/).filter((line) => line.trim().length > 0).length
 
-/** Session-continuity material an entry file must not carry. */
-const boundaryOutcomes = (record: ParsedRecord, fields: Readonly<Record<string, unknown>>): AuditOutcome[] => {
+/**
+ * Session-continuity material a package file must not carry. An entry file's finding fails; a change document's warns,
+ * since the heuristic also matches its prose about sessions and links whose path merely names one.
+ */
+const boundaryOutcomes = (
+  record: ParsedRecord,
+  fields: Readonly<Record<string, unknown>>,
+  level?: 'WARN'
+): AuditOutcome[] => {
   const outcomes: AuditOutcome[] = []
+  const flag = (message: string): void => {
+    outcomes.push({ status: 'VIOLATION', ...(level ? { level } : {}), message, subject: record.path })
+  }
   const forbiddenFields = Object.keys(fields).filter((key) => FORBIDDEN_KEY.test(key))
   if (forbiddenFields.length > 0)
-    outcomes.push({
-      status: 'VIOLATION',
-      message: `record carries forbidden session or transcript field(s): ${forbiddenFields.join(', ')}`,
-      subject: record.path
-    })
-  if (TRANSCRIPT_LINE.test(record.body))
-    outcomes.push({
-      status: 'VIOLATION',
-      message: 'record body appears to contain role-by-role transcript content',
-      subject: record.path
-    })
-  if (SESSION_CONTINUITY.test(record.body))
-    outcomes.push({
-      status: 'VIOLATION',
-      message: 'record body appears to claim continuity with the originating session',
-      subject: record.path
-    })
-  if (SESSION_LOCATOR.test(record.body))
-    outcomes.push({
-      status: 'VIOLATION',
-      message: 'record body appears to carry a session or conversation locator',
-      subject: record.path
-    })
+    flag(`record carries forbidden session or transcript field(s): ${forbiddenFields.join(', ')}`)
+  if (TRANSCRIPT_LINE.test(record.body)) flag('record body appears to contain role-by-role transcript content')
+  if (SESSION_CONTINUITY.test(record.body)) flag('record body appears to claim continuity with the originating session')
+  if (SESSION_LOCATOR.test(record.body)) flag('record body appears to carry a session or conversation locator')
   return outcomes
 }
+
+/** The boundary scan of a package's change documents, `NN-<slug>.change.md` beside its entry file, each warning. */
+const changeDocumentBoundary = (folder: PackageFolder, root: string): AuditOutcome[] =>
+  readdirSync(folder.path, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.isSymbolicLink() && CHANGE_DOCUMENT.test(entry.name))
+    .map((entry) => entry.name)
+    .sort()
+    .flatMap((name) => {
+      const record = parseRecord(join(folder.path, name), root)
+      return boundaryOutcomes(record, record.fields ?? {}, 'WARN')
+    })
 
 /**
  * A top-level package's place in the tree: the root, the estate package, carries no parent and stands apart from the
@@ -848,6 +851,7 @@ export const createWorkPackageSession = ({
   for (const item of packages) {
     const parent = item.folder.parent ? byFolder.get(item.folder.parent) : undefined
     packageEvidence(item, parent?.entry.fields, catalogue, evidence)
+    evidence.boundary.push(...changeDocumentBoundary(item.folder, root))
   }
   relationshipEvidence(packages, evidence)
   evidence.schema.push(

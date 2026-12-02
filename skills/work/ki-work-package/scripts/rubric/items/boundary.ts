@@ -7,14 +7,16 @@ const BOUNDARY_1: RubricItem<OutcomeContext> = {
   code: 'BOUNDARY-1',
   title: 'a work package contains current state only',
   description:
-    "A package's `_index.md` has no vendor-session field, conversation locator, role-by-role transcript, or mechanically recognisable claim that a fresh agent can reopen the originating session. It is the work's definition and current state, not session continuity.",
+    "A package's `_index.md` and its change documents have no vendor-session field, conversation locator, role-by-role transcript, or mechanically recognisable claim that a fresh agent can reopen the originating session; they hold the work's definition and current state, not session continuity. A finding in `_index.md` fails; one in a change document warns, since the heuristic also matches prose about sessions and links whose path names one.",
   sources: [`${SOURCE}#416-prohibited-payloads-and-claims`],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     heuristic: true,
     remediation: {
       class: 'guarded',
-      guidance: 'Remove session-continuity material only through an explicit user-authorised update of the entry file.'
+      guidance:
+        'Remove session-continuity material only through an explicit user-authorised update of the entry file or change document.'
     },
     audit: { phase: 'INSPECT', run: ({ outcomes }) => outcomes }
   },
