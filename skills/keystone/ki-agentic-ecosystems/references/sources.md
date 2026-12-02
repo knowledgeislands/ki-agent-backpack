@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T08:37:49Z
+ki-revised: 2026-12-02T09:01:13Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -73,6 +73,7 @@ The vendors' own documentation and the specifications the cards follow, checked 
 | **[G8]** [Google, Agent Skills in Gemini CLI](https://geminicli.com/docs/cli/skills/) | Skill: Gemini CLI's Agent Skills, activated by `activate_skill`, against GEMINI.md | 2026-11-23 |
 | **[G9]** [Google, ADK collaborative workflows](https://adk.dev/workflows/collaboration/) | Cross-session messaging card: "peer agents" in a parallel workflow, used descriptively | 2026-11-23 |
 | **[G10]** [Google, Provide context with GEMINI.md files](https://geminicli.com/docs/cli/gemini-md/) | Instruction file card: Gemini CLI's `GEMINI.md`, its hierarchy and configurable file name | 2026-11-23 |
+| **[G11]** [Google, Gemini API release notes](https://aistudio.google.com/docs/changelog) | Model: when each Gemini model became generally available | 2026-12-02 |
 | **[M1]** [Microsoft, MAI models](https://microsoft.ai/models/) | Model: Microsoft's own models | 2026-11-23 |
 | **[M2]** [GitHub, Copilot supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models) | Model: the models Copilot serves | 2026-11-23 |
 | **[M3]** [VS Code, Build with agents](https://code.visualstudio.com/docs/agents/overview) | Agent harness, agent and session: VS Code's harnesses, agent mode and agent session | 2026-11-23 |
@@ -146,7 +147,7 @@ The vendors' own documentation and the specifications the cards follow, checked 
 
 On 23 November 2026 the monthly refresh re-read every outside source but the legacy terms study [ST], 94 of 95, repointed seven moved pages to the addresses they now redirect to, and added [ACP13] and [S2]. The cards still follow their sources: Anthropic, Google and Microsoft name the layer an agent harness and OpenAI the Codex harness, session is the majority's word, all four vendors say subagent, and all four build their skills on the Agent Skills specification. [OR1] was rechecked on sol at Orca 1.4.269. What has moved is listed under Watching and proposed for the cards, not written.
 
-On 2 December 2026 the cards took the fixes proposed on 23 November, each source re-read that day. OpenAI's models page still leads with GPT-6.2 Astra and GPT-6.2 Sol, added in the Codex CLI 0.171.0 of 20 November, and confirms that GPT-5.5, GPT-5.4 and GPT-5.4 mini left Codex for ChatGPT sign-in while staying in the API ([O1], [O2], [O9]). Google lists Gemini 4 Neon and Hydrogen beside Carbon and Argon, still with no status, and Gemini 3.8 Flash as stable ([G1]). ACP's version 2 is in preview since 20 November ([ACP13]), and its latest release is now that of 23 November: schema v1.35.0, v2.0.0-beta.4 and Rust crate v1.22.0 ([ACP8]). The Agent Skills card names its home in the Agentic AI Foundation ([S2]). The cards' links now use the addresses above, the old ones still redirecting there, and [M7]'s page names the older experience Copilot cloud agent plus Copilot Chat; that the cloud agent was once the Copilot coding agent rests on [M6] alone.
+On 2 December 2026 the cards took the fixes proposed on 23 November, each source re-read that day. OpenAI's models page still leads with GPT-6.2 Astra and GPT-6.2 Sol, added in the Codex CLI 0.171.0 of 20 November, and confirms that GPT-5.5, GPT-5.4 and GPT-5.4 mini left Codex for ChatGPT sign-in while staying in the API ([O1], [O2], [O9]). Google lists Gemini 4 Neon and Hydrogen beside Carbon and Argon, and Gemini 3.8 Flash as stable ([G1]); its release notes record all four Gemini 4 models as generally available, Argon from 13 October and Carbon, Hydrogen and Neon from 10, 12 and 18 November ([G11]). ACP's version 2 is in preview since 20 November ([ACP13]), and its latest release is now that of 23 November: schema v1.35.0, v2.0.0-beta.4 and Rust crate v1.22.0 ([ACP8]). The Agent Skills card names its home in the Agentic AI Foundation ([S2]). The cards' links now use the addresses above, the old ones still redirecting there, and [M7]'s page names the older experience Copilot cloud agent plus Copilot Chat; that the cloud agent was once the Copilot coding agent rests on [M6] alone.
 
 **Watching:**
 

@@ -18,7 +18,8 @@ Google says model in the industry's sense of a [model][industry.model]: "Gemini 
 
 ## Examples
 
-- Gemini 4 Carbon, generally available from 10 November 2026, Gemini 4 Neon, Gemini 4 Hydrogen and Gemini 4 Argon, listed with no status; Gemini 3.8 Flash, stable; and Gemini 3.1 Pro, in preview ([Gemini models][g1]).
+- Gemini 4 Argon, Carbon, Hydrogen and Neon, generally available from 13 October, 10 November, 12 November and 18 November 2026 ([Gemini API release notes][g11]); Gemini 3.8 Flash, stable; and Gemini 3.1 Pro, in preview ([Gemini models][g1]).
 
 [industry.model]: ../../industry/industry.model.md
 [g1]: https://aistudio.google.com/docs/models
+[g11]: https://aistudio.google.com/docs/changelog
