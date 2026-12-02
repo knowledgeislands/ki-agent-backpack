@@ -3,10 +3,10 @@
  *
  * Boundary: runs only where a repository declares `[skills.ki-coordination]` in its `.ki.toml`, the section this skill
  * contributes, and reads the repository's and the user's Claude Code settings, of which it reads only the output style
- * and the hook commands (the reminder hook and the footer hook), and the deployed output style. Reports are no longer read, their checks retired; where
- * territory work sits and the level a work file declares are no longer checked; and the Project registry, theme and
- * active-work cap checks, which read `+/_WORK/`, are retired for now, to return in `ki-work-package`'s check as
- * warnings once a project-level package lands in the Cairn store. It never writes, and it
+ * and the hook commands (the reminder hook and the footer hook), and the deployed output style. Reports are no longer
+ * read, their checks retired; where territory work sits and the level a work file declares are no longer checked; and
+ * the Project registry, theme and active-work cap checks, which read `+/_WORK/`, are retired for now, to return in
+ * `ki-work-package`'s check as warnings once a project-level package lands in the Cairn store. It never writes, and it
  * never judges a transcript: coordinator behaviour is reviewed by the judgment items from evidence the owner selects.
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -64,10 +64,10 @@ const runsHook = (
 }
 
 /**
- * The coordinator binding where `ki-coordination` is declared: the repository's tracked settings select the output style, and
- * the user's Claude Code settings register the reminder hook and the `Stop` footer hook, with the style deployed beside
- * them. The user half is reported as
- * not checked when the user settings are absent, as on a machine with no Claude Code.
+ * The coordinator binding where `ki-coordination` is declared: the repository's tracked settings select the output
+ * style, and the user's Claude Code settings register the reminder hook and the `Stop` footer hook, with the style
+ * deployed beside them. The user half is reported as not checked when the user settings are absent, as on a machine
+ * with no Claude Code.
  */
 export const bindingOutcomes = (root: string, userHome: string): AuditOutcome[] => {
   const outcomes: AuditOutcome[] = []
@@ -86,7 +86,8 @@ export const bindingOutcomes = (root: string, userHome: string): AuditOutcome[] 
   if (user === undefined) {
     outcomes.push({
       status: 'INFO',
-      message: 'No user Claude Code settings are present; the coordinator hook binding is not checked.'
+      message:
+        'No user Claude Code settings are present; the coordinator and footer hook bindings and the deployed output style are not checked.'
     })
     return outcomes
   }
