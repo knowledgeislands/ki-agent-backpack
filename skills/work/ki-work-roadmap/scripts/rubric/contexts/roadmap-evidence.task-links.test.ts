@@ -19,15 +19,15 @@ const findingsFor = (taskLinks: string): string[] => {
   writeFileSync(
     join(repository, 'docs', 'roadmap', 'TEST-001-build-foundation.md'),
     `---
-id: TEST-001
+ki-id: TEST-001
 title: Build foundation
-horizon: next
-status: draft
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-09-13T12:00:00Z
-updated_at: 2026-09-13T12:00:00Z
+ki-horizon: next
+ki-status: draft
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-09-13T12:00:00Z
+ki-updated-at: 2026-09-13T12:00:00Z
 ${taskLinks}
 ---
 
@@ -37,11 +37,11 @@ Build the foundation.
 `
   )
   return inspectRoadmap(repository)
-    .filter((finding) => finding.area === 'ITEM-1' && finding.msg.includes('task_links'))
+    .filter((finding) => finding.area === 'ITEM-1' && finding.msg.includes('ki-task-links'))
     .map((finding) => finding.msg)
 }
 
-const reference = `task_links:
+const reference = `ki-task-links:
   tracker:
     - authority: http://127.0.0.1:3100
       scope: 558dd49e-7615-409f-b7b2-7f19e22171d9
@@ -68,12 +68,12 @@ test('accepts a provider-neutral map with multiple tasks and providers', () => {
   expect(findingsFor(expanded)).toEqual([])
 })
 
-test('rejects an inline YAML provider map and an annotated task_links header', () => {
+test('rejects an inline YAML provider map and an annotated ki-task-links header', () => {
   const inline =
-    'task_links: {tracker: [{authority: "http://127.0.0.1:3100", scope: company, id: task, key: KIS-5, url: "http://127.0.0.1:3100/KIS/issues/KIS-5", relation: implementation}]}'
-  expect(findingsFor(inline)).toContain('task_links must be a nested provider map')
-  expect(findingsFor(reference.replace('task_links:', 'task_links: # delivery tasks'))).toContain(
-    'task_links must be a nested provider map'
+    'ki-task-links: {tracker: [{authority: "http://127.0.0.1:3100", scope: company, id: task, key: KIS-5, url: "http://127.0.0.1:3100/KIS/issues/KIS-5", relation: implementation}]}'
+  expect(findingsFor(inline)).toContain('ki-task-links must be a nested provider map')
+  expect(findingsFor(reference.replace('ki-task-links:', 'ki-task-links: # delivery tasks'))).toContain(
+    'ki-task-links must be a nested provider map'
   )
 })
 
@@ -100,26 +100,26 @@ test('accepts YAML comments without stripping URL fragments or quoted hashes', (
 
 test('rejects malformed provider, empty field, unknown relation, and duplicate task relation', () => {
   expect(findingsFor(reference.replace('tracker:', 'Tracker:'))).toContain(
-    "task_links provider 'Tracker' must be lowercase kebab-case"
+    "ki-task-links provider 'Tracker' must be lowercase kebab-case"
   )
   expect(findingsFor(reference.replace('key: KIS-5', 'key: '))).toContain(
-    'task_links reference fields must be non-empty strings'
+    'ki-task-links reference fields must be non-empty strings'
   )
   expect(findingsFor(reference.replace('relation: implementation', 'relation: active'))).toContain(
-    "task_links relation 'active' is invalid"
+    "ki-task-links relation 'active' is invalid"
   )
   expect(findingsFor(`${reference}\n${reference.slice(reference.indexOf('    - authority:'))}`)).toContain(
-    'task_links repeats a task identity and relation'
+    'ki-task-links repeats a task identity and relation'
   )
 })
 
 test('rejects empty maps, missing and extra reference fields, and duplicate YAML keys', () => {
-  expect(findingsFor('task_links:')).toContain('task_links must be a non-empty provider map')
+  expect(findingsFor('ki-task-links:')).toContain('ki-task-links must be a non-empty provider map')
   expect(findingsFor(reference.replace('      url: http://127.0.0.1:3100/KIS/issues/KIS-5\n', ''))).toContain(
-    'task_links reference must have exactly six required fields'
+    'ki-task-links reference must have exactly six required fields'
   )
   expect(findingsFor(`${reference}\n      note: extra`)).toContain(
-    'task_links reference must have exactly six required fields'
+    'ki-task-links reference must have exactly six required fields'
   )
   expect(
     findingsFor(`${reference}\n      id: duplicate`).some((message) => message.includes('Map keys must be unique'))
@@ -129,6 +129,6 @@ test('rejects empty maps, missing and extra reference fields, and duplicate YAML
 test('normalizes YAML escapes before checking duplicate task identity', () => {
   const duplicates = `${reference}\n${reference
     .slice(reference.indexOf('    - authority:'))
-    .replace('id: b76a4ec9-be48-4a3c-8568-7885b5e6789b', 'id: "b76a4ec9-be48-4a3c-8568-7885b5e6789\\u0062"')}`
-  expect(findingsFor(duplicates)).toContain('task_links repeats a task identity and relation')
+    .replace('ki-id: b76a4ec9-be48-4a3c-8568-7885b5e6789b', 'ki-id: "b76a4ec9-be48-4a3c-8568-7885b5e6789\\u0062"')}`
+  expect(findingsFor(duplicates)).toContain('ki-task-links repeats a task identity and relation')
 })

@@ -60,7 +60,7 @@ const recordsOf = (path: string): readonly string[] => {
   if (!match) return []
   try {
     const fields = table(Bun.YAML.parse(match[1] ?? ''))
-    const records = fields?.['ki-records'] ?? fields?.records
+    const records = fields?.['ki-records']
     return Array.isArray(records) ? records.filter((id): id is string => typeof id === 'string') : []
   } catch {
     return []

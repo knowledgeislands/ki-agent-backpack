@@ -1,11 +1,12 @@
 /**
  * Read-only discovery of the Capital's registry: theme pages under `Streams/Themes/` and flat Project notes under
- * `Streams/Projects/` naming an optional `theme:`, under the work model. For the tolerance window it still reads
+ * `Streams/Projects/` naming an optional `ki-theme:`, under the work model. For the tolerance window it still reads
  * `Streams/Initiatives/`, folder notes and a Project's `initiative:`, flagging each in `legacy`.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { oldFormFields } from './record-fields.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
 
 export type ProjectRegistry = {
@@ -20,6 +21,11 @@ export type ProjectRegistry = {
   readonly legacyInitiativesIndex: boolean
   /** The thread-model shapes the registry still holds, each a short phrase for a tolerance-window warning. */
   readonly legacy: readonly string[]
+  /**
+   * Slugs, from their filenames, of Project notes and theme pages whose front matter is on old forms: not read, so a
+   * record naming one is neither resolved nor failed. `ki-work` PROJ-6 warns on them in the Capital.
+   */
+  readonly unread: ReadonlySet<string>
 }
 export type RegistryLookup = { readonly registry: ProjectRegistry } | { readonly unavailable: string }
 
@@ -115,11 +121,13 @@ const territoryRoot = (territory: string, environment: NodeJS.ProcessEnv): strin
   return { unavailable: `territory '${territory}' is not in the local ki registry` }
 }
 
-const frontmatter = (text: string): Record<string, unknown> | undefined => {
+/** A registry note's top-level fields, or `old` when any is on an old form, whose values are then not read. */
+const frontmatter = (text: string): Record<string, unknown> | 'old' | undefined => {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
   if (!match) return undefined
   try {
-    return table(parseYaml(match[1]))
+    const values = table(parseYaml(match[1]))
+    return values && oldFormFields(Object.keys(values)).length ? 'old' : values
   } catch {
     return undefined
   }
@@ -161,42 +169,52 @@ const readRegistry = (root: string): RegistryLookup => {
   const themes = new Set<string>()
   const initiatives = new Set<string>()
   const legacy = new Set<string>()
+  const unread = new Set<string>()
   let legacyInitiativesIndex = false
   const folderNote = () => legacy.add('a Project folder note; Project notes are flat, `Streams/Projects/<slug>.md`')
   for (const [name, text] of notes(hasProjects ? projectsDirectory : undefined, folderNote)) {
-    const values = frontmatter(text)
+    const read = frontmatter(text)
+    if (read === 'old' && !INDEX_NOTES.has(name)) unread.add(name.slice(0, -3))
+    const values = read === 'old' ? undefined : read
     if (name === 'Initiatives.md') {
       // Retired index: still read, with a warning.
       legacyInitiativesIndex = true
-      const declared = Array.isArray(values?.initiatives) ? values.initiatives : []
+      const declared = Array.isArray(values?.['ki-initiatives']) ? values['ki-initiatives'] : []
       for (const slug of declared) if (typeof slug === 'string' && SLUG_RE.test(slug)) initiatives.add(slug)
       for (const match of text.matchAll(/^Slug `([a-z0-9]+(?:-[a-z0-9]+)*)`\./gm)) initiatives.add(match[1])
       continue
     }
-    if (INDEX_NOTES.has(name) || values?.note_type !== 'streams/project') continue
-    if (typeof values.slug !== 'string' || !SLUG_RE.test(values.slug)) continue
-    const theme = typeof values.theme === 'string' ? values.theme : undefined
-    const initiative = typeof values.initiative === 'string' ? values.initiative : undefined
-    projects.set(values.slug, theme ?? initiative)
+    if (INDEX_NOTES.has(name) || values?.['ki-note-type'] !== 'streams/project') continue
+    const slug = values['ki-slug']
+    if (typeof slug !== 'string' || !SLUG_RE.test(slug)) continue
+    const theme = typeof values['ki-theme'] === 'string' ? values['ki-theme'] : undefined
+    const initiative = typeof values['ki-initiative'] === 'string' ? values['ki-initiative'] : undefined
+    projects.set(slug, theme ?? initiative)
     if (theme) themes.add(theme)
     if (initiative) {
       initiatives.add(initiative)
-      legacy.add("a Project note's `initiative:`; it names an optional `theme:`")
+      legacy.add("a Project note's `ki-initiative:`; it names an optional `ki-theme:`")
     }
   }
   for (const [name, text] of notes(hasThemes ? themesDirectory : undefined)) {
-    const values = frontmatter(text)
+    const read = frontmatter(text)
     if (INDEX_NOTES.has(name)) continue
-    themes.add(typeof values?.slug === 'string' && SLUG_RE.test(values.slug) ? values.slug : name.slice(0, -3))
+    if (read === 'old') {
+      unread.add(name.slice(0, -3))
+      continue
+    }
+    const slug = read?.['ki-slug']
+    themes.add(typeof slug === 'string' && SLUG_RE.test(slug) ? slug : name.slice(0, -3))
   }
   if (hasInitiatives)
     legacy.add('`Streams/Initiatives/`; each Initiative becomes a theme page, `Streams/Themes/<theme>.md`')
   for (const [name, text] of notes(hasInitiatives ? initiativesDirectory : undefined)) {
     const values = frontmatter(text)
-    if (INDEX_NOTES.has(name) || values?.note_type !== 'streams/initiative') continue
-    if (typeof values.slug === 'string' && SLUG_RE.test(values.slug)) initiatives.add(values.slug)
+    if (INDEX_NOTES.has(name) || values === 'old' || values?.['ki-note-type'] !== 'streams/initiative') continue
+    const slug = values['ki-slug']
+    if (typeof slug === 'string' && SLUG_RE.test(slug)) initiatives.add(slug)
   }
-  return { registry: { root, projects, themes, initiatives, legacyInitiativesIndex, legacy: [...legacy] } }
+  return { registry: { root, projects, themes, initiatives, legacyInitiativesIndex, legacy: [...legacy], unread } }
 }
 
 /** Resolves the repository's own Capital registry; any unavailable step is reported once by the caller, never as a failure. */

@@ -8,6 +8,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
+import { oldFormFields, oldFormMessage, RECORD_FIELDS } from './record-fields.ts'
 import type { Finding } from './roadmap-evidence.ts'
 import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
@@ -28,8 +29,8 @@ const regularFile = (path: string): boolean =>
   existsSync(path) && lstatSync(path).isFile() && !lstatSync(path).isSymbolicLink()
 
 // The repository roadmap standard's structural-validity invariant: every direct-child record
-// other than the ledger, the ideas list and the KB index note carries parseable frontmatter whose `id` matches
-// its filename identifier, and no two records share an `id`. One walk feeds both ITEM-1 and ITEM-2, so
+// other than the ledger, the ideas list and the KB index note carries parseable frontmatter whose `ki-id` matches
+// its filename identifier, and no two records share a `ki-id`. One walk feeds both ITEM-1 and ITEM-2, so
 // a record ITEM-1 cannot compare is always reported by ITEM-2.
 /** The ledger, `_index.md` read before `_ISSUES.md` as `ki` reads it, until every roadmap renames it (ki.summit 11, gap 2). */
 const ISSUE_LEDGERS = ['_index.md', '_ISSUES.md'] as const
@@ -41,46 +42,27 @@ export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to i
 // Mirrors the roadmap adapter's filename identifier grammar without its slug grammar.
 const FILENAME_IDENTIFIER = new RegExp(`^(${workIdentifierSource()})-.`)
 const WORK_ITEM_IDENTIFIER = workIdentifier()
-// Mirrors the roadmap adapter's current work-item fields (`RECORD_FIELDS` in ki-work-roadmap, without the retired
-// ones its own checker fails); kb-roadmap.test.ts holds the two lists level. Any other field is unknown here.
-export const RECORD_FIELDS: ReadonlySet<string> = new Set([
-  'id',
-  'area',
-  'title',
-  'kind',
-  'purpose',
-  'project',
-  'theme',
-  'initiative',
-  'component',
-  'priority',
-  'size',
-  'assignee',
-  'horizon',
-  'hold',
-  'target',
-  'status',
-  'resolution',
-  'resolution_target',
-  'blocks',
-  'blocked_by',
-  'task_links',
-  'baseline_ref',
-  'created_at',
-  'updated_at',
-  'transferred_from',
-  'housekeeping_template',
-  'scheduled_for'
-])
+
+// The roadmap adapter's current work-item fields, shared with the project adapter; any other field is unknown here.
+export { RECORD_FIELDS }
 
 // A KB record is also a KB note, so it may carry ki-repo-kb's universal note fields beside the work-item fields.
-const KB_NOTE_FIELDS: ReadonlySet<string> = new Set(['note_type', 'updated', 'reviewed', 'created', 'tags', 'author'])
+const KB_NOTE_FIELDS: ReadonlySet<string> = new Set([
+  'ki-note-type',
+  'ki-updated',
+  'ki-reviewed',
+  'ki-created',
+  'tags',
+  'ki-author'
+])
 
 type RoadmapRecord = {
   path: string
   id?: string
   area?: string
   defect?: string
+  /** Top-level fields on an old form; such a record is not otherwise read. */
+  old?: readonly string[]
   unknown?: readonly string[]
   sizeless?: boolean
   unassigned?: boolean
@@ -88,7 +70,7 @@ type RoadmapRecord = {
   assignee?: string
   projectless?: boolean
   upcomingDraft?: boolean
-  parked?: 'horizon' | 'hold.reason'
+  parked?: 'ki-horizon' | 'ki-hold reason'
   oversized?: boolean
   adoptedOversized?: boolean
 }
@@ -108,43 +90,50 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
   }
   if (!values || typeof values !== 'object' || Array.isArray(values))
     return { path: display, defect: 'has frontmatter that is not a YAML mapping' }
-  const raw = (values as Record<string, unknown>).id
+  // A record on old forms warns once and is not otherwise read, so it is never failed for a missing `ki-` field.
+  const old = oldFormFields(Object.keys(values))
+  if (old.length) return { path: display, old }
   const fields = values as Record<string, unknown>
+  const raw = fields['ki-id']
   const unknownFields = Object.keys(values).filter((key) => !RECORD_FIELDS.has(key) && !KB_NOTE_FIELDS.has(key))
   // An unassigned upcoming draft, a draft at soon or future, is left out of the advisory warnings; its defects still
   // fail, and an assigned one keeps its warnings so that assigned work stays visible.
-  const assigned = typeof fields.assignee === 'string' && fields.assignee.trim() !== ''
-  const upcomingDraft =
-    fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future') && !assigned
-  const hold = fields.hold as Record<string, unknown> | undefined
+  const status = fields['ki-status']
+  const horizon = fields['ki-horizon']
+  const assignee = fields['ki-assignee']
+  const project = fields['ki-project']
+  const size = fields['ki-size']
+  const area = fields['ki-area']
+  const assigned = typeof assignee === 'string' && assignee.trim() !== ''
+  const upcomingDraft = status === 'draft' && (horizon === 'soon' || horizon === 'future') && !assigned
+  const hold = fields['ki-hold'] as Record<string, unknown> | undefined
   // The retired parked hold reason and horizon fail until the record's keeper unparks it.
   const parked =
-    fields.horizon === 'parked'
-      ? ('horizon' as const)
+    horizon === 'parked'
+      ? ('ki-horizon' as const)
       : hold && typeof hold === 'object' && hold.reason === 'parked'
-        ? ('hold.reason' as const)
+        ? ('ki-hold reason' as const)
         : undefined
+  const closed = CLOSED_STATUSES.has(String(status))
   const unknown = {
-    ...(typeof fields.area === 'string' ? { area: fields.area } : {}),
+    ...(typeof area === 'string' ? { area } : {}),
     ...(parked ? { parked } : {}),
-    ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
-      ? {}
-      : { projectless: true }),
-    ...(typeof fields.status === 'string' ? { status: fields.status } : {}),
-    ...(typeof fields.assignee === 'string' ? { assignee: fields.assignee } : {}),
-    ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
+    ...((typeof project === 'string' && project.trim()) || closed ? {} : { projectless: true }),
+    ...(typeof status === 'string' ? { status } : {}),
+    ...(typeof assignee === 'string' ? { assignee } : {}),
+    ...(size === 'xl' && status === 'ready' ? { oversized: true } : {}),
     ...(upcomingDraft
       ? { upcomingDraft: true }
       : {
           ...(unknownFields.length ? { unknown: unknownFields } : {}),
-          ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
-          ...(assigned || CLOSED_STATUSES.has(String(fields.status)) ? {} : { unassigned: true }),
+          ...('ki-size' in fields || closed ? {} : { sizeless: true }),
+          ...(assigned || closed ? {} : { unassigned: true }),
           // XL work is split before adoption: an adopted draft warns until it is split.
-          ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
+          ...(size === 'xl' && status === 'draft' ? { adoptedOversized: true } : {})
         })
   }
   const id = typeof raw === 'string' ? raw.trim() : ''
-  if (!id) return { path: display, defect: 'has no frontmatter id', ...unknown }
+  if (!id) return { path: display, defect: 'has no frontmatter ki-id', ...unknown }
   // A slug may begin with digits, so the identifier grammar alone cannot split every filename;
   // a record conforms when its filename begins with its own well-formed id.
   if (WORK_ITEM_IDENTIFIER.test(id) && name.startsWith(`${id}-`) && name !== `${id}-.md`)
@@ -156,8 +145,8 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
       id,
       ...unknown,
       defect: fileId
-        ? `has id ${id}, which does not match its filename identifier ${fileId}`
-        : `has id ${id}, but its filename is not of the form ${id}-<slug>.md`
+        ? `has ki-id ${id}, which does not match its filename identifier ${fileId}`
+        : `has ki-id ${id}, but its filename is not of the form ${id}-<slug>.md`
     }
   return { path: display, id, ...unknown }
 }
@@ -299,7 +288,9 @@ const roadmapFieldEvidence = (
   const sizeless = records.filter((record) => record.sizeless)
   const unassigned = records.filter((record) => record.unassigned)
   const adoptedOversized = records.filter((record) => record.adoptedOversized)
+  const old = records.filter((record) => record.old?.length)
   if (
+    old.length === 0 &&
     unknown.length === 0 &&
     sizeless.length === 0 &&
     unassigned.length === 0 &&
@@ -311,12 +302,17 @@ const roadmapFieldEvidence = (
       {
         level: 'PASS',
         message:
-          'Every open roadmap record carries a size, an assignee and a project, and only work-item fields the roadmap adapter defines.',
+          'Every open roadmap record carries a ki-size, a ki-assignee and a ki-project, and only work-item fields the roadmap adapter defines.',
         subject: relative(root, roadmapPath)
       }
     ]
   return [
     ...badSwitch,
+    ...old.map((record) => ({
+      level: 'WARN' as const,
+      message: `Roadmap record ${record.path}: ${oldFormMessage(record.old ?? [])}.`,
+      subject: record.path
+    })),
     ...unknown.map((record) => ({
       level: 'WARN' as const,
       message: `Roadmap record ${record.path} has unknown field(s): ${record.unknown?.join(', ')}.`,
@@ -324,19 +320,19 @@ const roadmapFieldEvidence = (
     })),
     ...sizeless.map((record) => ({
       level: 'WARN' as const,
-      message: `Roadmap record ${record.path} has no size; give it s, m, l or xl.`,
+      message: `Roadmap record ${record.path} has no ki-size; give it s, m, l or xl.`,
       subject: record.path
     })),
     ...unassigned.map((record) => ({
       level: 'WARN' as const,
-      message: `Roadmap record ${record.path} has no assignee; name its holder, such as owner or work/<id>.`,
+      message: `Roadmap record ${record.path} has no ki-assignee; name its holder, such as owner or work/<id>.`,
       subject: record.path
     })),
     ...projectless.map((record) => ({
       level: projectRequired ? ('FAIL' as const) : ('WARN' as const),
       message: projectRequired
-        ? `Roadmap record ${record.path} has no project; name it, as project_required is on for this base.`
-        : `Roadmap record ${record.path} has no project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
+        ? `Roadmap record ${record.path} has no ki-project; name it, as project_required is on for this base.`
+        : `Roadmap record ${record.path} has no ki-project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
       subject: record.path
     })),
     ...adoptedOversized.map((record) => ({

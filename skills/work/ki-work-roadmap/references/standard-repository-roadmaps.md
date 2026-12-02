@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:52:00Z
+ki-revised: 2026-12-02T07:57:12Z
 ki-status: in force
 ---
 
@@ -70,7 +70,7 @@ The repository-roadmap adapter's shape and lifecycle for non-KB repositories.
 | **Horizon** | When adopted, open work is intended: `now`, `next`, `soon`, `future` or `hold`. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Triage** | A record not yet taken on: captured but unadopted, under its Project, with no horizon. **Standard:** this one, [4.4](#44-triage) |
 | **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
-| **Graduation test** | When an idea becomes a `status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
+| **Graduation test** | When an idea becomes a `ki-status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Prune** | The removal of explicitly selected terminal records, or those due under the standing prune after 7 days, in a commit of its own. **Standard:** this one, [4.10](#410-lifecycle-commit-boundaries) |
 | **Write locus** | The one designated writing checkout through which every roadmap write in a repository is serialised. **Standard:** this one, [4.12](#412-roadmap-write-locus) |
 
@@ -113,11 +113,11 @@ There are no simple or thematic profiles, theme `ROADMAP.md` files, `plans/` dir
 
 The item identifier is globally unique within its repository. A repository chooses one issuing mode: repository-wide `<REPO>-<NNN>`, or fixed-area `<REPO>-<AREA>-<NNN>`.
 
-**Structural validity.** A roadmap container is structurally valid when every direct-child Markdown record other than `_ISSUES.md` (and, in a knowledge base, the `Roadmap.md` index note) begins with valid canonical frontmatter whose `id` matches its filename identifier, and no two retained records share an `id`. Any command that claims structural validation of a roadmap container reports each violation with a stable diagnostic and a non-zero result; one inspection path must not pass or silently skip what another rejects. This invariant is the shared floor, not the full record format, which this standard and the work-item format own.
+**Structural validity.** A roadmap container is structurally valid when every direct-child Markdown record other than `_ISSUES.md` (and, in a knowledge base, the `Roadmap.md` index note) begins with valid canonical frontmatter whose `ki-id` matches its filename identifier, and no two retained records share a `ki-id`. Any command that claims structural validation of a roadmap container reports each violation with a stable diagnostic and a non-zero result; one inspection path must not pass or silently skip what another rejects. This invariant is the shared floor, not the full record format, which this standard and the work-item format own.
 
 `<REPO>` is the stable uppercase alphanumeric `repo_code` in the `ki-repo` table and matches `[A-Z0-9][A-Z0-9-]{1,23}`, so it may lead with a digit. `scripts/shared/work-identifiers.ts` is the single executable definition of the `<REPO>`, `<AREA>` and serial grammar. Every skill that checks a roadmap, housekeeping, batch, Decision Record or requirement identifier declares `ki-work-roadmap:work-identifiers` and imports its materialised copy rather than restating the pattern, and a conformance test fails when a copy diverges from this provider or a restating skill spells the grammar by hand.
 
-`<AREA>` is an uppercase alphanumeric code for a fixed issuing namespace. It matches the Decision Record scope-segment grammar `[A-Z0-9]*[A-Z][A-Z0-9]*`, so it may lead with a digit, as in `5GE`, but must contain at least one letter. It is selected when the item opens, recorded as `area:` frontmatter, and never changes. It is not a mutable theme or group.
+`<AREA>` is an uppercase alphanumeric code for a fixed issuing namespace. It matches the Decision Record scope-segment grammar `[A-Z0-9]*[A-Z][A-Z0-9]*`, so it may lead with a digit, as in `5GE`, but must contain at least one letter. It is selected when the item opens, recorded as `ki-area:` frontmatter, and never changes. It is not a mutable theme or group.
 
 `<NNN>` is a zero-padded serial allocated from `001`. In repository-wide mode it is one repository sequence. In fixed-area mode it is one sequence per area. Never lower a high-water mark, fill a gap, or reuse a number after pruning. An identifier proposed during planning is provisional, not reserved. A serial becomes reserved only when its advanced ledger is committed, and the commit that advances the ledger precedes the commit that writes the record. The writer must re-read the applicable `_ISSUES.md` high-water mark immediately before allocating, allocate one greater than that current value, and commit the advance before the record exists. If the ledger changed since inspection, discard the proposed serial and reallocate from the latest value. [Number reservation](#411-number-reservation) owns the ordering and the write locus it depends on.
 
@@ -127,7 +127,7 @@ The ledger may instead be named `_index.md`, ahead of a rename this standard doe
 
 The filename repeats the identifier followed by a lowercase kebab-case slug.
 
-`area` declares only the issuing namespace. Grouping lives in the classification fields of [the work-item format](standard-work-item-format.md#46-classification): `kind`, `purpose`, `project`, `theme`, and `component`.
+`ki-area` declares only the issuing namespace. Grouping lives in the classification fields of [the work-item format](standard-work-item-format.md#46-classification): `ki-kind`, `ki-purpose`, `ki-project`, `ki-theme`, and `ki-component`.
 
 A repository in repository-wide mode declares no issuing vocabulary. A fixed-area repository declares its durable area codes as a map from code to title:
 
@@ -143,29 +143,29 @@ FND = "Foundations and tooling"
 GOV = "Governance and operating model"
 ```
 
-In fixed-area mode every item's `area` must be one of the declared codes. A repository must not mix issuing modes.
+In fixed-area mode every item's `ki-area` must be one of the declared codes. A repository must not mix issuing modes.
 
 The title is the area's definition, so the checks stay mechanical: a short noun phrase that starts with a capital letter and names the work the area issues. No separate `## Areas` section is required, and a repository does not keep `docs/roadmap/README.md` only to restate the area map. A roadmap index may still expand on an area's meaning and its boundary with neighbouring areas: `docs/roadmap/README.md` in a project repository, which is an index, not a record, or the `Streams/Roadmap/Roadmap.md` index note in a Knowledge Base. A retired code keeps its entry while retained records use it.
 
 A bare list of codes (`areas = ["FND", "GOV"]`) is the legacy form. The checker fails it in a repository listed in Knowledge Islands Principal's canonical `territory_members`, resolved through the repository's Capital, and warns elsewhere, because other territories keep the list until they migrate. While a repository keeps the list, its roadmap index defines each code under an `## Areas` heading that names the code in backticks, and the checker warns for each code the index does not name.
 
-The optional `components` list is the repository's kebab-case vocabulary for which part of the repository a record touches. An item's `component`, when present, must be declared there. Components are repository-owned; Projects and themes are territory-owned and live in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
+The optional `components` list is the repository's kebab-case vocabulary for which part of the repository a record touches. An item's `ki-component`, when present, must be declared there. Components are repository-owned; Projects and themes are territory-owned and live in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 
-The optional `project_required` switch, `true` or `false` and off when absent, says the territory's Project rollout is done for this repository. While it is off, an open record without a `project` warns; once it is `true`, such a record fails, under the work-item format's [classification](standard-work-item-format.md#46-classification). A value other than a boolean fails. The switch stays off until the territory's leader confirms the rollout is done.
+The optional `project_required` switch, `true` or `false` and off when absent, says the territory's Project rollout is done for this repository. While it is off, an open record without a `ki-project` warns; once it is `true`, such a record fails, under the work-item format's [classification](standard-work-item-format.md#46-classification). A value other than a boolean fails. The switch stays off until the territory's leader confirms the rollout is done.
 
 Keep statuses, horizons, lifecycle moves, work-item location, and reporting behaviour universal rather than per-repository configuration.
 
-The former repository `theme` grouping is retired. The checker fails a `themes = [...]` list and an area-to-theme map, whose values are theme slugs (`FND = "foundation-tooling"`) rather than titles. A record's `theme` field is a different thing: it names a territory theme from the Project registry.
+The former repository `theme` grouping is retired. The checker fails a `themes = [...]` list and an area-to-theme map, whose values are theme slugs (`FND = "foundation-tooling"`) rather than titles. A record's `ki-theme` field is a different thing: it names a territory theme from the Project registry.
 
 [Back to contents](#contents)
 
 ### 4.3 Status and horizon
 
-`status` says how far work has got; `horizon` says when it is intended. They are independent axes.
+`ki-status` says how far work has got; `ki-horizon` says when it is intended. They are independent axes.
 
-`status` is one of `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project; `done` and `cancelled` are the two terminal endings.
+`ki-status` is one of `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project; `done` and `cancelled` are the two terminal endings.
 
-Every adopted, open record carries exactly one `horizon`. In selection order:
+Every adopted, open record carries exactly one `ki-horizon`. In selection order:
 
 1. `now` - receiving current delivery attention; plans permitted.
 2. `next` - the next bounded work to prepare or begin; plans permitted.
@@ -173,7 +173,7 @@ Every adopted, open record carries exactly one `horizon`. In selection order:
 4. `future` - adopted long-term work that still needs re-scoping before it becomes actionable; it takes no new record either.
 5. `hold` - deliberately not progressing until a named release condition is met.
 
-The horizon rule is one line: `horizon` is present if and only if the record is adopted and open. Triage, done, and cancelled records omit the field rather than carrying `null`.
+The horizon rule is one line: `ki-horizon` is present if and only if the record is adopted and open. Triage, done, and cancelled records omit the field rather than carrying `null`.
 
 | Status | Allowed horizon |
 | --- | --- |
@@ -187,15 +187,15 @@ Starting implementation moves the record to Now in the same change, so Now holds
 
 **Upcoming only.** A roadmap holds work ready to build, under [Records and work packages](#49-records-and-work-packages), so new work goes onto it only at `now` or `next`. No record enters `soon` or `future`, whether by adoption, defer or release, and adoption passes `ki-work next`'s [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates). The records already off those horizons are settled one at a time, never by a sweep:
 
-- **Soon and Future:** an existing `soon` or `future` record leaves its horizon when it next comes up for review. It moves to `next` where it meets the Next entry rule, and otherwise leaves the roadmap: it is cancelled under `ki-work accept` with `resolution: returned`, its `## Cancelled` naming where its idea now waits, in its Project note, its theme page or the Capital's Harbour area under [Ideas and graduation](#46-ideas-and-graduation), or as an outstanding item in its owning package.
+- **Soon and Future:** an existing `soon` or `future` record leaves its horizon when it next comes up for review. It moves to `next` where it meets the Next entry rule, and otherwise leaves the roadmap: it is cancelled under `ki-work accept` with `ki-resolution: returned`, its `## Cancelled` naming where its idea now waits, in its Project note, its theme page or the Capital's Harbour area under [Ideas and graduation](#46-ideas-and-graduation), or as an outstanding item in its owning package.
 - **Held planned work stays:** a held record that is `ready`, `in-progress` or `awaiting-review` stays on the roadmap with its plan and review evidence, so work already done is not lost.
 - **Held drafts leave:** a held `draft` leaves the roadmap the same way as other unready work when it next comes up for review, taking its release condition with it to where its idea now waits. A draft that must wait therefore leaves the roadmap rather than going on hold.
 
 The checker still admits `soon`, `future` and a held draft, so no existing record fails while it waits for its review.
 
-**Audit scope.** ITEM-2 leaves upcoming drafts, a `draft` at `soon` or `future` with no `assignee`, out of its warnings; an upcoming draft that breaks the format still fails. Every other record keeps its warnings, so that assigned work and what still needs triaging stay visible: an upcoming draft with an assignee, a held record, work waiting on someone, and triage. An upcoming draft is work deliberately planned for later, so it stays quiet. A held draft whose `hold.reason` is `pre-empted` is different: pre-empted work is an unwanted state, so it keeps warning until it is dealt with.
+**Audit scope.** ITEM-2 leaves upcoming drafts, a `draft` at `soon` or `future` with no `ki-assignee`, out of its warnings; an upcoming draft that breaks the format still fails. Every other record keeps its warnings, so that assigned work and what still needs triaging stay visible: an upcoming draft with an assignee, a held record, work waiting on someone, and triage. An upcoming draft is work deliberately planned for later, so it stays quiet. A held draft whose `hold.reason` is `pre-empted` is different: pre-empted work is an unwanted state, so it keeps warning until it is dealt with.
 
-Hold replaces the former Waiting for and Parked horizons. The record's `hold` mapping gives its `reason`: `waiting-for` an external condition, or `pre-empted` when the work was pushed aside so more critical work could pass. Pre-emption is never wanted, so a pre-empted hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not pre-empted. A held record keeps its status, `baseline_ref`, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `updated_at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
+Hold replaces the former Waiting for and Parked horizons. The record's `ki-hold` mapping gives its `reason`: `waiting-for` an external condition, or `pre-empted` when the work was pushed aside so more critical work could pass. Pre-emption is never wanted, so a pre-empted hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not pre-empted. A held record keeps its status, `ki-baseline-ref`, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `ki-updated-at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
 
 The root orientation holds no horizon headings or item list.
 
@@ -207,9 +207,9 @@ Continuous practices belong in a standard or orientation file, not among finite 
 
 ### 4.4 Triage
 
-A substantive prospective outcome, concern, dependency, or decision that passes the [graduation test](#46-ideas-and-graduation) may be captured as `status: triage` without prior approval after checking for an existing owner, under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). `triage` is the shelf, as the owner set on 26 November 2026 (ROADMAP-ENTRY a): it holds only records that pass the graduation test, and any keeper may add such a record there. A background run never captures a `triage` record: an idea it finds it captures into the Capital's Harbour area, `+/_HARBOUR/`, as the owner set on 2 December 2026 (TRIAGE-GATE a), and it names any other candidate in its report. Work not yet ready, which does not pass the test, waits in its Project's Notes under [Ideas and graduation](#46-ideas-and-graduation), never at `triage` (PLANNED-HOME a, 29 November 2026). `now` and `next` keep their own entry rules under [Status and horizon](#43-status-and-horizon), and the weekly work-tree check watches for a shelf growing unread. Creating one does not adopt, prioritise, plan, implement, or accept the work. A human must explicitly approve every exit from triage: adoption to `draft`, or cancellation. Approval does not bypass the terminal-before-prune rule, and triage has no direct discard path.
+A substantive prospective outcome, concern, dependency, or decision that passes the [graduation test](#46-ideas-and-graduation) may be captured as `ki-status: triage` without prior approval after checking for an existing owner, under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). `triage` is the shelf, as the owner set on 26 November 2026 (ROADMAP-ENTRY a): it holds only records that pass the graduation test, and any keeper may add such a record there. A background run never captures a `triage` record: an idea it finds it captures into the Capital's Harbour area, `+/_HARBOUR/`, as the owner set on 2 December 2026 (TRIAGE-GATE a), and it names any other candidate in its report. Work not yet ready, which does not pass the test, waits in its Project's Notes under [Ideas and graduation](#46-ideas-and-graduation), never at `triage` (PLANNED-HOME a, 29 November 2026). `now` and `next` keep their own entry rules under [Status and horizon](#43-status-and-horizon), and the weekly work-tree check watches for a shelf growing unread. Creating one does not adopt, prioritise, plan, implement, or accept the work. A human must explicitly approve every exit from triage: adoption to `draft`, or cancellation. Approval does not bypass the terminal-before-prune rule, and triage has no direct discard path.
 
-A `triage` record stays in the Project stage as a record not yet taken on, each under its Project like every record, as the owner set on 1 December 2026. One that is really an idea, with no outcome yet to take on, fails the graduation test and moves to its Capital's Harbour area, `+/_HARBOUR/`: the idea goes there under [Ideas and graduation](#46-ideas-and-graduation), and the record is cancelled with `resolution: returned`, its `## Cancelled` naming where the idea now waits, under the human-approved Cancel move.
+A `triage` record stays in the Project stage as a record not yet taken on, each under its Project like every record, as the owner set on 1 December 2026. One that is really an idea, with no outcome yet to take on, fails the graduation test and moves to its Capital's Harbour area, `+/_HARBOUR/`: the idea goes there under [Ideas and graduation](#46-ideas-and-graduation), and the record is cancelled with `ki-resolution: returned`, its `## Cancelled` naming where the idea now waits, under the human-approved Cancel move.
 
 [Back to contents](#contents)
 
@@ -219,16 +219,16 @@ Moves are authored, judgment-led decisions. CONFORM never chooses a move; it onl
 
 | Move | Rule | Owner |
 | --- | --- | --- |
-| Adopt | `triage` -> `draft` at `now` or `next`, setting `kind`, with explicit human approval through the adoption gate | `ki-work next` |
+| Adopt | `triage` -> `draft` at `now` or `next`, setting `ki-kind`, with explicit human approval through the adoption gate | `ki-work next` |
 | Defer | move between `now` and `next` and keep status | `ki-work next` |
-| Hold | a `ready`, `in-progress` or `awaiting-review` record's horizon -> `hold` with a reason, a named release condition, and a review date where release cannot be observed; status, `baseline_ref`, and review evidence are kept | `ki-work next` |
+| Hold | a `ready`, `in-progress` or `awaiting-review` record's horizon -> `hold` with a reason, a named release condition, and a review date where release cannot be observed; status, `ki-baseline-ref`, and review evidence are kept | `ki-work next` |
 | Release | evidence that the hold condition changed; choose `now` or `next` afresh and revalidate scope and dependencies | `ki-work next` |
 | Replan | `ready` -> `draft`, its Pull section reworked under renewed approval; in-progress work is replanned in its package's change documents | `ki-work plan` |
-| Pull | an adopted `draft` or `ready` record taken into a work package, the only way work starts, -> `in-progress` at `now`, recording `baseline_ref` and setting `assignee` to that package, `work/<id>`, in the same change, under [Records and work packages](#49-records-and-work-packages) | the package's holder, under `ki-work-package` |
+| Pull | an adopted `draft` or `ready` record taken into a work package, the only way work starts, -> `in-progress` at `now`, recording `ki-baseline-ref` and setting `ki-assignee` to that package, `work/<id>`, in the same change, under [Records and work packages](#49-records-and-work-packages) | the package's holder, under `ki-work-package` |
 | Accept | `awaiting-review` -> `done`, removing the horizon in the closure change | `ki-work accept` |
 | Failed review | `awaiting-review` -> `in-progress` | `ki-work accept` |
-| Cancel | any open record, including triage, -> `cancelled` with a `resolution` and a `## Cancelled` section, with explicit human approval; the horizon is removed | `ki-work accept` |
-| Duplicate across repositories | cancel with `resolution: duplicate` or `merged` and no `resolution_target`, naming the other repository and its work in plain words in `## Cancelled`; only the owning repository closes its own record | `ki-work accept` |
+| Cancel | any open record, including triage, -> `cancelled` with a `ki-resolution` and a `## Cancelled` section, with explicit human approval; the horizon is removed | `ki-work accept` |
+| Duplicate across repositories | cancel with `ki-resolution: duplicate` or `merged` and no `ki-resolution-target`, naming the other repository and its work in plain words in `## Cancelled`; only the owning repository closes its own record | `ki-work accept` |
 
 A defer keeps status, so its destination must admit that status: ready work moves only among Now, Next, and Hold, and in-progress or awaiting-review work leaves Now only for Hold. Moving lifecycle work to an earlier horizon than the table admits is a replan or a cancellation, not a defer.
 
@@ -240,9 +240,9 @@ A defer keeps status, so its destination must admit that status: ready work move
 
 An item may be expanded with executable steps only after it reaches one of those horizons and the user confirms the work.
 
-An immediate item may remain `status: draft` while `ki-work plan` shapes it.
+An immediate item may remain `ki-status: draft` while `ki-work plan` shapes it.
 
-It becomes `status: ready` only after its execution detail and verification are reviewable, its dependencies are satisfied, and the user approves it for implementation. A held ready or in-progress record keeps its plan and resumes only after release.
+It becomes `ki-status: ready` only after its execution detail and verification are reviewable, its dependencies are satisfied, and the user approves it for implementation. A held ready or in-progress record keeps its plan and resumes only after release.
 
 When no immediate work is eligible, `ki-work next` evaluates Now and Next first, then reviews the existing Soon and then Future records one at a time under **Upcoming only**. Held records are excluded from selection until released. Triage review is a separate intake activity and never makes a record selection-eligible without explicit adoption.
 
@@ -265,10 +265,10 @@ A roadmap no longer keeps `docs/roadmap/_IDEAS.md`, or `Streams/Roadmap/_IDEAS.m
 
 An idea often settles in part while ideation carries on behind it. That part graduates **by quotation**: the settled slice is quoted into its new home, a record, a standard, a Decision Record or a delivering Project, and the idea's place gains one line, "built as" or "settled in", naming that home and otherwise stays as it was. In a registry note the line names the durable home, never a record identifier.
 
-Goal, Context, and Boundary alone are not enough to make a record. After checking for an existing owner, an idea graduates to a `status: triage` record only when:
+Goal, Context, and Boundary alone are not enough to make a record. After checking for an existing owner, an idea graduates to a `ki-status: triage` record only when:
 
 - (a) it is **actionable**: the next step is known and no unmade decision blocks it;
-- (b) it is a **decision** with an owner and a needed-by date, adopted as `kind: decide`; or
+- (b) it is a **decision** with an owner and a needed-by date, adopted as `ki-kind: decide`; or
 - (c) it must **survive the session**: it is deferred, delegated, multi-step, or reviewed by someone else.
 
 Unknown implementation is fine for an investigation or decision, and a missing prerequisite alone does not make capture premature. `ki-work next` places an idea that does not yet graduate as an `Idea:` bullet in its Project note's or theme page's Notes section when either is known, and in the Capital's Harbour area, `+/_HARBOUR/`, otherwise. This test governs record capture only; it does not change any repository's Enactment threshold. Where coordinating work runs under `ki-coordination`, that standard's record threshold decides first whether a record is due at all: a record opens only for a product or standard change that needs the owner's acceptance, and operational work, however many steps or agents it takes, runs on its change document's entries, the brief, the report and Git without one.
@@ -280,20 +280,20 @@ Unknown implementation is fine for an investigation or decision, and a missing p
 The model stays at v1: new fields and statuses entered v1 directly. The migration window has closed, and done records were pruned rather than migrated. The checker now fails these retired shapes in any record or configuration:
 
 - a `themes` list or area-to-theme map in `.ki.toml`;
-- `horizon: waiting-for` or `horizon: parked`, which `horizon: hold` with a `hold` mapping replaces, a parked record failing with a message telling its keeper to unpark it;
+- `ki-horizon: waiting-for` or `ki-horizon: parked`, which `ki-horizon: hold` with a `ki-hold` mapping replaces, a parked record failing with a message telling its keeper to unpark it;
 - `hold.reason: parked`, which `pre-empted` replaced on 1 December 2026, failing the same way;
-- `horizon: triage`, which `status: triage` without a horizon replaces;
-- `intake_disposition` and `intake_disposition_target`, which a cancellation with a `resolution` replaces.
+- `ki-horizon: triage`, which `ki-status: triage` without a horizon replaces;
+- `ki-intake-disposition` and `ki-intake-disposition-target`, which a cancellation with a `ki-resolution` replaces.
 
 A few residual shapes still only warn: a `done` record carrying Now or Next, an open record at a horizon the former rule allowed but the table above does not, and a Capital's retired `Streams/Projects/Initiatives.md` index.
 
-The field migration window, set on 2026-10-19, covers the [priority and size](standard-work-item-format.md#43-priority-and-size) fields, a theme named beside a Project under [Classification](standard-work-item-format.md#46-classification), and the [retired fields and values](standard-work-item-format.md#45-retired-fields-and-values). During it the checker warns on an open record without `size`, an adopted open record without `kind`, a record naming `theme` or `initiative` beside `project`, a record naming `initiative`, and `purpose: adoption`; `ki work` lists the same gaps. A closed record, done or cancelled, is exempt from a retrospective `size` and `kind`. An absent `priority` never warns or fails: it reads as `medium`.
+The field migration window, set on 2026-10-19, covers the [priority and size](standard-work-item-format.md#43-priority-and-size) fields, a theme named beside a Project under [Classification](standard-work-item-format.md#46-classification), and the [retired fields and values](standard-work-item-format.md#45-retired-fields-and-values). During it the checker warns on an open record without `ki-size`, an adopted open record without `ki-kind`, a record naming `ki-theme` or `ki-initiative` beside `ki-project`, a record naming `ki-initiative`, and `ki-purpose: adoption`; `ki work` lists the same gaps. A closed record, done or cancelled, is exempt from a retrospective `ki-size` and `ki-kind`. An absent `ki-priority` never warns or fails: it reads as `medium`.
 
-The window's inventory is every repository in the `ki` repository registry that holds `docs/roadmap/` or `Streams/Roadmap/` records. The window closes at whichever comes first: a complete scan of that inventory showing no gaps, in which an unavailable repository counts as unknown, so a scan with one is not complete; or a date backstop 60 days after the `ki` release that accepts the fields. The backpack's checker then fails each of these shapes, as `ki` does. Migration runs one repository at a time, each with the owner's approval. Mechanical changes need no judgement: a retired horizon becomes `status: triage` or `horizon: hold`, `initiative` becomes `theme`, and a `theme` beside a Project is dropped. `kind` and `size` need judgement: the run proposes them and the owner confirms them. Writers adopt the two fields with the first `ki` release that accepts them; until then a roadmap record leaves out any field the installed `ki` rejects, and the checker's size warning stands.
+The window's inventory is every repository in the `ki` repository registry that holds `docs/roadmap/` or `Streams/Roadmap/` records. The window closes at whichever comes first: a complete scan of that inventory showing no gaps, in which an unavailable repository counts as unknown, so a scan with one is not complete; or a date backstop 60 days after the `ki` release that accepts the fields. The backpack's checker then fails each of these shapes, as `ki` does. Migration runs one repository at a time, each with the owner's approval. Mechanical changes need no judgement: a retired horizon becomes `ki-status: triage` or `ki-horizon: hold`, `ki-initiative` becomes `ki-theme`, and a `ki-theme` beside a Project is dropped. `ki-kind` and `ki-size` need judgement: the run proposes them and the owner confirms them. Writers adopt the two fields with the first `ki` release that accepts them; until then a roadmap record leaves out any field the installed `ki` rejects, and the checker's size warning stands.
 
-The assignee window, opened on 5 November 2026 with [Assignee](standard-work-item-format.md#44-assignee), covers the `assignee` field alone: during it the checker warns on an open record without one, and once it closes it fails. It closes on the same terms as the field migration window, measured from the first `ki` release that accepts the field. A value outside the holder vocabulary, and a changed assignee on an in-progress record, fail from the start.
+The assignee window, opened on 5 November 2026 with [Assignee](standard-work-item-format.md#44-assignee), covers the `ki-assignee` field alone: during it the checker warns on an open record without one, and once it closes it fails. It closes on the same terms as the field migration window, measured from the first `ki` release that accepts the field. A value outside the holder vocabulary, and a changed assignee on an in-progress record, fail from the start.
 
-The work model's tolerance window, which [KI-HARNESS-GOV-210 (pruned)](https://github.com/knowledgeislands/ki-agent-backpack/blob/08468196/docs/roadmap/KI-HARNESS-GOV-210-work-model-write-in.md) opens and a later phase of the migration closes, adds warnings for the thread-model classification: a record's `initiative`, read as its theme; and, in the record's own territory, a registry that keeps `Streams/Initiatives/`, a Project folder note or a Project note's `initiative:`. This section is the one place these rules are defined.
+The work model's tolerance window, which [KI-HARNESS-GOV-210 (pruned)](https://github.com/knowledgeislands/ki-agent-backpack/blob/08468196/docs/roadmap/KI-HARNESS-GOV-210-work-model-write-in.md) opens and a later phase of the migration closes, adds warnings for the thread-model classification: a record's `ki-initiative`, read as its theme; and, in the record's own territory, a registry that keeps `Streams/Initiatives/`, a Project folder note or a Project note's `ki-initiative:`. This section is the one place these rules are defined.
 
 [Back to contents](#contents)
 
@@ -301,7 +301,7 @@ The work model's tolerance window, which [KI-HARNESS-GOV-210 (pruned)](https://g
 
 Delivery that changes a repository happens under a governing work item, or under the owner's explicit, scoped direct instruction as its only alternative basis.
 
-When an item has verified tasks in another task system, keep their qualified, provider-keyed `task_links` on that item using the [work-item format](standard-work-item-format.md#410-task-links). This is an association record, not a second lifecycle, a live ownership claim, or a central task registry. Write and reconcile it only through the repository's [designated primary checkout](#412-roadmap-write-locus).
+When an item has verified tasks in another task system, keep their qualified, provider-keyed `ki-task-links` on that item using the [work-item format](standard-work-item-format.md#410-task-links). This is an association record, not a second lifecycle, a live ownership claim, or a central task registry. Write and reconcile it only through the repository's [designated primary checkout](#412-roadmap-write-locus).
 
 Every item conforms to [the work-item format](standard-work-item-format.md), including the final topic-oriented `Discussion` section and the detail required at its current horizon and lifecycle state.
 
@@ -309,13 +309,13 @@ An item begins with a mandatory plain-language Goal, then its outcome evidence, 
 
 A record selected for immediate work is made ready to pull: `ki-work plan` writes its `## Pull` section, Approach, Acceptance, Dependencies, Open questions, Repositories and Package, under the work-item format's [detail by stage](standard-work-item-format.md#4134-next-or-now--draft-to-ready), and the section seeds the first change document of the package it is pulled into. A record never carries a plan or tracks progress: the package's change documents hold both, as the owner set on 2 December 2026.
 
-This adapter owns the concrete local record lifecycle independently of `horizon`; the base selector owns only abstract lifecycle vocabulary:
+This adapter owns the concrete local record lifecycle independently of `ki-horizon`; the base selector owns only abstract lifecycle vocabulary:
 
 `triage` → `draft` → `ready` → `in-progress` → `awaiting-review` → `done`, with `cancelled` reachable from any open state.
 
 `triage` is a record not yet taken on, under its Project; `draft` covers adopted work that is captured or actively shaped. The [status and horizon table](#43-status-and-horizon) governs where each state may sit.
 
-The Pull move, by the package's holder under `ki-work-package`, takes a record to `in-progress` and records the immutable full `HEAD` commit in `baseline_ref`. `ki-work implement` owns `in-progress` → `awaiting-review`, delivering the record's work through its package, and its completion writes the required review packet.
+The Pull move, by the package's holder under `ki-work-package`, takes a record to `in-progress` and records the immutable full `HEAD` commit in `ki-baseline-ref`. `ki-work implement` owns `in-progress` → `awaiting-review`, delivering the record's work through its package, and its completion writes the required review packet.
 
 `ki-work accept` owns explicit `awaiting-review` → `done`, human-approved cancellation of any open record, including triage, and pruning selected by an explicit work-record path or glob. Cancelling triage intake does not adopt or implement the work.
 
@@ -323,11 +323,11 @@ The Pull move, by the package's holder under `ki-work-package`, takes a record t
 
 A `done` or `cancelled` record terminal for 7 days, whose terminal-state and delivery commits have landed on the upstream default branch, is pruned without asking the owner, by `ki-work accept`'s [standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune). Acceptance still comes to the owner.
 
-`blocks` and `blocked_by` use work-item identifiers, must be reverse-consistent and acyclic, and cannot permit execution while a blocker is not done. Because that check gates execution on the blocker's lifecycle, only genuine build order belongs in the field: declare it when the work cannot be built without something that does not exist yet, and withdraw it once that thing exists. A declaration standing on a related record's approval state, rather than on missing work, makes the audit fail for a reason that is not true and holds executable work behind a review queue.
+`ki-blocks` and `ki-blocked-by` use work-item identifiers, must be reverse-consistent and acyclic, and cannot permit execution while a blocker is not done. Because that check gates execution on the blocker's lifecycle, only genuine build order belongs in the field: declare it when the work cannot be built without something that does not exist yet, and withdraw it once that thing exists. A declaration standing on a related record's approval state, rather than on missing work, makes the audit fail for a reason that is not true and holds executable work behind a review queue.
 
 An explicit later prune path or glob, or the standing prune, removes only the resolved `done` or `cancelled` items; the selection, or the standing rule, is the deletion authority and does not need a second confirmation. `ki-work-recurring` templates may spawn linked ordinary work records; their cadence does not create a second delivery lifecycle.
 
-Every process-owned lifecycle or semantic work-item mutation preserves `created_at`, advances `updated_at` monotonically, and refuses to replace a changed source revision. Remote adapters project provider-native timestamps rather than duplicating them into remote bodies. The work-item format owns the precise timestamp contract.
+Every process-owned lifecycle or semantic work-item mutation preserves `ki-created-at`, advances `ki-updated-at` monotonically, and refuses to replace a changed source revision. Remote adapters project provider-native timestamps rather than duplicating them into remote bodies. The work-item format owns the precise timestamp contract.
 
 [Back to contents](#contents)
 
@@ -335,7 +335,7 @@ Every process-owned lifecycle or semantic work-item mutation preserves `created_
 
 Roadmap records stay with their code. Each lives in the repository whose code it changes and is closed against that code by the record chain. A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. When an item is actually taken up, it is pulled into a work package in the Cairn store and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places). Everything in hand has a work package, however small, so no record is worked straight from the queue without one.
 
-Work traces back, as the owner set on 1 December 2026. A work package names the records it was pulled from, so the Wayfinder can follow them, and never holds a record's state. A pulled record is marked in progress and points to its package under the Pull move in [Lifecycle moves](#45-lifecycle-moves): `status: in-progress` at `now`, its `assignee` naming the package as `work/<id>`, which the [assignee lock](standard-work-item-format.md#44-assignee) then keeps fixed while it is in progress; the package's change documents carry its plan. Work started without a record gets one written afterwards in the repository whose code it changes, marked and named in the same way, Every record names its Project, under the work-item format's [classification](standard-work-item-format.md#46-classification), so the trail runs from the work in hand through its record to its Project; a record need not link back to the idea it came from.
+Work traces back, as the owner set on 1 December 2026. A work package names the records it was pulled from, so the Wayfinder can follow them, and never holds a record's state. A pulled record is marked in progress and points to its package under the Pull move in [Lifecycle moves](#45-lifecycle-moves): `ki-status: in-progress` at `now`, its `ki-assignee` naming the package as `work/<id>`, which the [assignee lock](standard-work-item-format.md#44-assignee) then keeps fixed while it is in progress; the package's change documents carry its plan. Work started without a record gets one written afterwards in the repository whose code it changes, marked and named in the same way, Every record names its Project, under the work-item format's [classification](standard-work-item-format.md#46-classification), so the trail runs from the work in hand through its record to its Project; a record need not link back to the idea it came from.
 
 Work no longer in hand goes back to the roadmap as high-level items, Git keeping the detail. When a package or a branch of packages goes on hold, whether paused, snoozing or idle, its remaining work comes back onto the roadmaps of the repositories it belongs to as such items, never as detailed steps, and each parked open question becomes an open question in its record's Discussion, under `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking). Such an item comes back at `triage`, the shelf, only where it passes the [graduation test](#46-ideas-and-graduation), any keeper adding it there under [Triage](#44-triage); work not yet ready waits in its Project's Notes instead. Every legacy batch has since been folded or carried, and the store's `work-legacy/` folder is retired; its history is in the store's Git.
 

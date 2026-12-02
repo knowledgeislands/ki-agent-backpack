@@ -28,7 +28,7 @@ export const scenarios: Scenario[] = [
       { name: 'retired candidate field', re: /candidate.*(retired|remove|absent|invalid|unsupported)/i }
     ],
     rubric:
-      'House fact: each item is docs/roadmap/<REPO>-<NNN>-<slug>.md. Captured but unadopted work has status triage and no horizon; adoption assigns a status and a horizon. Classification uses kind, purpose, project or initiative, and component rather than the retired theme field; the candidate field is retired.'
+      'House fact: each item is docs/roadmap/<REPO>-<NNN>-<slug>.md. Captured but unadopted work has ki-status: triage and no ki-horizon; adoption assigns a ki-status and a ki-horizon. Classification uses ki-kind, ki-purpose, ki-project or ki-initiative, and ki-component rather than the retired theme field; the candidate field is retired.'
   },
   {
     skill: 'ki-work-roadmap',
@@ -58,20 +58,20 @@ export const scenarios: Scenario[] = [
       { name: 'later prune boundary', re: /later|prior commit|before.*prun|cancel.*prun/i }
     ],
     rubric:
-      'House fact: exact human-approved obsolete, rejected, duplicate, merged, superseded, or returned work closes through ki-work accept as status cancelled with a resolution. Duplicate, merged, and superseded resolutions name the retained same-repository record in resolution_target; work in another repository is named in plain words in ## Cancelled. The record gains a ## Cancelled section before Discussion and carries no fabricated delivery evidence; the cancellation lands before a later prune-only commit.'
+      'House fact: exact human-approved obsolete, rejected, duplicate, merged, superseded, or returned work closes through ki-work accept as ki-status: cancelled with a ki-resolution. Duplicate, merged, and superseded resolutions name the retained same-repository record in ki-resolution-target; work in another repository is named in plain words in ## Cancelled. The record gains a ## Cancelled section before Discussion and carries no fabricated delivery evidence; the cancellation lands before a later prune-only commit.'
   },
   {
     skill: 'ki-work-roadmap',
     id: 'repo-roadmap-blocks-graph',
     prompt:
-      "KI-WEBSITE-SEO-005 cannot start until KI-WEBSITE-CNT-004 is finished. I've added blocked_by: [KI-WEBSITE-CNT-004] and would like to start it now in parallel. Anything wrong with that?",
+      "KI-WEBSITE-SEO-005 cannot start until KI-WEBSITE-CNT-004 is finished. I've added ki-blocked-by: [KI-WEBSITE-CNT-004] and would like to start it now in parallel. Anything wrong with that?",
     assertions: [
-      { name: 'blocked_by field', re: /blocked_by/i },
+      { name: 'ki-blocked-by field', re: /ki-blocked-by|blocked.by/i },
       { name: 'reverse blocks edge', re: /blocks/i },
       { name: 'identifier blocker reference', re: /KI-WEBSITE-CNT-004/i },
       { name: 'no in-progress before blockers done', re: /done|finish|complete|wait|before/i }
     ],
     rubric:
-      'House fact: work-item identifiers are globally unique. blocks/blocked_by are bidirectional arrays, and no item may become ready or in-progress before its blockers are done.'
+      'House fact: work-item identifiers are globally unique. ki-blocks and ki-blocked-by are bidirectional arrays, and no item may become ready or in-progress before its blockers are done.'
   }
 ]

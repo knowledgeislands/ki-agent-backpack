@@ -9,6 +9,7 @@ import {
   loadTerritoryRegistry,
   parseRegistryReference
 } from './project-registry.ts'
+import { oldFormMessage } from './record-fields.ts'
 import { createRoadmapDraft } from './roadmap-drafts.ts'
 import {
   IDEAS_LIST,
@@ -70,7 +71,7 @@ const createRepository = (frontmatter: string, body: string, config = 'component
   )
   writeFileSync(
     join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md'),
-    `---\nid: TEST-001\ntitle: Deliver the slice\n${/^size:/m.test(frontmatter) ? '' : 'size: m\n'}${/^assignee:/m.test(frontmatter) ? '' : 'assignee: owner\n'}${frontmatter}\nblocks: []\nblocked_by: []\ncreated_at: 2026-10-07T12:00:00Z\nupdated_at: 2026-10-07T12:00:00Z\n---\n\n## Goal\n\nDeliver the slice.\n\n## Context\n\nThe slice is needed.\n\n## Boundary\n\nOnly the slice.\n\n${body}## Discussion\n\nNone.\n`
+    `---\nki-id: TEST-001\ntitle: Deliver the slice\n${/^ki-size:/m.test(frontmatter) ? '' : 'ki-size: m\n'}${/^ki-assignee:/m.test(frontmatter) ? '' : 'ki-assignee: owner\n'}${frontmatter}\nki-blocks: []\nki-blocked-by: []\nki-created-at: 2026-10-07T12:00:00Z\nki-updated-at: 2026-10-07T12:00:00Z\n---\n\n## Goal\n\nDeliver the slice.\n\n## Context\n\nThe slice is needed.\n\n## Boundary\n\nOnly the slice.\n\n${body}## Discussion\n\nNone.\n`
   )
   writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(1))
   writeFileSync(join(repository, 'ROADMAP.md'), rootRoadmap())
@@ -85,60 +86,60 @@ const warnings = (repository: string) =>
     .map((finding) => finding.msg)
 
 test('a triage record carries no horizon, baseline or delivery sections', () => {
-  expect(failures(createRepository('status: triage\nbaseline_ref: null', ''))).toEqual([])
-  expect(failures(createRepository('status: triage\nhorizon: next\nbaseline_ref: null', ''))).toContainEqual(
+  expect(failures(createRepository('ki-status: triage\nki-baseline-ref: null', ''))).toEqual([])
+  expect(failures(createRepository('ki-status: triage\nki-horizon: next\nki-baseline-ref: null', ''))).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'a triage record carries no horizon' })
   )
 })
 
 test('the horizon table admits each status only at its horizons', () => {
   const ready = (horizon: string) =>
-    createRepository(`kind: deliver\nhorizon: ${horizon}\nstatus: ready\nbaseline_ref: null`, EXECUTION)
+    createRepository(`ki-kind: deliver\nki-horizon: ${horizon}\nki-status: ready\nki-baseline-ref: null`, EXECUTION)
   expect(failures(ready('next'))).toEqual([])
   expect(failures(ready('soon'))).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'ready record must sit at now, next, hold' })
   )
-  expect(failures(createRepository('kind: deliver\nstatus: draft\nbaseline_ref: null', ''))).toContainEqual(
+  expect(failures(createRepository('ki-kind: deliver\nki-status: draft\nki-baseline-ref: null', ''))).toContainEqual(
     expect.objectContaining({ msg: 'draft record must declare a horizon' })
   )
 })
 
 test('an adopted open record without kind warns during the migration window', () => {
   const repository = createRepository(
-    'horizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'ki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null',
     ''
   )
   expect(failures(repository)).toEqual([])
-  expect(warnings(repository)).toEqual(['migration window: an adopted record should declare kind'])
+  expect(warnings(repository)).toEqual(['migration window: an adopted record should declare ki-kind'])
 })
 
 test('priority and size take their vocabularies; a missing size warns and a missing priority passes', () => {
   const sized = (fields: string) =>
     createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null\n${fields}`,
       ''
     )
-  const clean = sized('priority: high\nsize: l')
+  const clean = sized('ki-priority: high\nki-size: l')
   expect(failures(clean)).toEqual([])
   expect(warnings(clean)).toEqual([])
-  expect(warnings(sized('size: s'))).toEqual([])
-  expect(failures(sized('priority: urgent\nsize: huge'))).toEqual(
+  expect(warnings(sized('ki-size: s'))).toEqual([])
+  expect(failures(sized('ki-priority: urgent\nki-size: huge'))).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ msg: 'priority must be high, medium or low' }),
-      expect.objectContaining({ msg: 'size must be s, m, l or xl' })
+      expect.objectContaining({ msg: 'ki-priority must be high, medium or low' }),
+      expect.objectContaining({ msg: 'ki-size must be s, m, l or xl' })
     ])
   )
-  const sizeless = sized('priority: low')
+  const sizeless = sized('ki-priority: low')
   const item = join(sizeless, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
-  writeFileSync(item, readFileSync(item, 'utf8').replace('size: m\n', ''))
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-size: m\n', ''))
   expect(failures(sizeless)).toEqual([])
-  expect(warnings(sizeless)).toEqual(['migration window: a record should declare size: s, m, l or xl'])
+  expect(warnings(sizeless)).toEqual(['migration window: a record should declare ki-size: s, m, l or xl'])
 })
 
 test('an assignee takes a holder value; an open record without one warns and a closed one needs none', () => {
   const assigned = (fields: string) =>
     createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null\n${fields}`,
       ''
     )
   for (const holder of [
@@ -148,34 +149,36 @@ test('an assignee takes a holder value; an open record without one warns and a c
     'person/krisb',
     'repo/tools-ki'
   ])
-    expect(failures(assigned(`assignee: ${holder}`))).toEqual([])
-  expect(failures(assigned('assignee: Kris'))).toContainEqual(
+    expect(failures(assigned(`ki-assignee: ${holder}`))).toEqual([])
+  expect(failures(assigned('ki-assignee: Kris'))).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+      msg: 'ki-assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
     })
   )
   const unassigned = (frontmatter: string) => {
     const repository = createRepository(frontmatter, '')
     const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
-    writeFileSync(item, readFileSync(item, 'utf8').replace('assignee: owner\n', ''))
+    writeFileSync(item, readFileSync(item, 'utf8').replace('ki-assignee: owner\n', ''))
     return repository
   }
   const open = unassigned(
-    'kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null'
+    'ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null'
   )
   expect(failures(open)).toEqual([])
   expect(warnings(open)).toEqual([
-    'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+    'assignee window: an open record should declare a ki-assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
   ])
-  expect(warnings(unassigned('status: triage\nbaseline_ref: null'))).toHaveLength(1)
-  expect(warnings(unassigned('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null'))).toEqual([])
+  expect(warnings(unassigned('ki-status: triage\nki-baseline-ref: null'))).toHaveLength(1)
+  expect(
+    warnings(unassigned('ki-kind: deliver\nki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null'))
+  ).toEqual([])
 })
 
 test('an open record without a project warns, and fails once project_required is on', () => {
   const rollout = (repository: string) =>
     inspectRoadmap(repository).filter((finding) => finding.msg.includes('name its project'))
-  const open = 'kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null'
+  const open = 'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null'
   expect(rollout(createRepository(open, ''))).toEqual([
     expect.objectContaining({
       level: 'WARN',
@@ -183,11 +186,13 @@ test('an open record without a project warns, and fails once project_required is
       msg: "project rollout: an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
     })
   ])
-  expect(rollout(createRepository(`${open}\ntheme: platform`, ''))).toEqual([
+  expect(rollout(createRepository(`${open}\nki-theme: platform`, ''))).toEqual([
     expect.objectContaining({ level: 'WARN' })
   ])
   expect(
-    rollout(createRepository('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null', ''))
+    rollout(
+      createRepository('ki-kind: deliver\nki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null', '')
+    )
   ).toEqual([])
   const required = 'components = ["checker"]\nproject_required = true\n'
   expect(rollout(createRepository(open, '', required))).toEqual([
@@ -197,7 +202,7 @@ test('an open record without a project warns, and fails once project_required is
       msg: 'an open record must name its project: project_required is on for this repository'
     })
   ])
-  expect(rollout(createRepository('status: triage\nbaseline_ref: null', '', required))).toEqual([
+  expect(rollout(createRepository('ki-status: triage\nki-baseline-ref: null', '', required))).toEqual([
     expect.objectContaining({ level: 'FAIL' })
   ])
   expect(failures(createRepository(open, '', 'project_required = "yes"\n'))).toContainEqual(
@@ -207,27 +212,27 @@ test('an open record without a project warns, and fails once project_required is
 
 test('an unassigned upcoming draft is left out of the warnings and still fails a breach; an assigned one is warned', () => {
   const upcoming = (fields: string) => {
-    const repository = createRepository(`size: xl\n${fields}\nstatus: draft\nbaseline_ref: null`, '')
+    const repository = createRepository(`ki-size: xl\n${fields}\nki-status: draft\nki-baseline-ref: null`, '')
     const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
-    writeFileSync(item, readFileSync(item, 'utf8').replace('assignee: owner\n', ''))
+    writeFileSync(item, readFileSync(item, 'utf8').replace('ki-assignee: owner\n', ''))
     return repository
   }
-  const future = upcoming('horizon: future')
+  const future = upcoming('ki-horizon: future')
   expect(failures(future)).toEqual([])
   expect(warnings(future)).toEqual([])
-  expect(failures(upcoming('horizon: future\npriority: urgent'))).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-2', msg: 'priority must be high, medium or low' })
+  expect(failures(upcoming('ki-horizon: future\nki-priority: urgent'))).toContainEqual(
+    expect.objectContaining({ area: 'ITEM-2', msg: 'ki-priority must be high, medium or low' })
   )
-  const assigned = upcoming('horizon: future\nassignee: person/kris')
+  const assigned = upcoming('ki-horizon: future\nki-assignee: person/kris')
   expect(failures(assigned)).toEqual([])
   expect(warnings(assigned)).toEqual([
     'an adopted record must not be size xl; split it before adoption',
-    'migration window: an adopted record should declare kind'
+    'migration window: an adopted record should declare ki-kind'
   ])
-  const held = upcoming('kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.')
+  const held = upcoming('ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.')
   expect(warnings(held)).toEqual([
     'an adopted record must not be size xl; split it before adoption',
-    'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+    'assignee window: an open record should declare a ki-assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
   ])
 })
 
@@ -237,7 +242,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
       spawnSync('git', ['-C', repository, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args]).status
     ).toBe(0)
   const started = (assignee: string) =>
-    `kind: deliver\nhorizon: now\nstatus: in-progress\nbaseline_ref: ${BASE}\nassignee: ${assignee}`
+    `ki-kind: deliver\nki-horizon: now\nki-status: in-progress\nki-baseline-ref: ${BASE}\nki-assignee: ${assignee}`
   const repository = createRepository(started('run/first'), EXECUTION)
   const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
   const lockFailure = expect.objectContaining({
@@ -250,7 +255,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   expect(failures(repository)).toEqual([])
 
   const reassign = (to: string) =>
-    writeFileSync(item, readFileSync(item, 'utf8').replace(/^assignee: .*$/m, `assignee: ${to}`))
+    writeFileSync(item, readFileSync(item, 'utf8').replace(/^ki-assignee: .*$/m, `ki-assignee: ${to}`))
   reassign('run/second')
   expect(failures(repository)).toContainEqual(lockFailure)
   git(repository, 'commit', '-q', '-am', 'hand over')
@@ -259,7 +264,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   expect(failures(repository)).toEqual([])
 
   const ready = createRepository(
-    'kind: deliver\nhorizon: now\nstatus: ready\nbaseline_ref: null\nassignee: owner',
+    'ki-kind: deliver\nki-horizon: now\nki-status: ready\nki-baseline-ref: null\nki-assignee: owner',
     EXECUTION
   )
   git(ready, 'init', '-q')
@@ -269,9 +274,9 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   writeFileSync(
     readyItem,
     readFileSync(readyItem, 'utf8')
-      .replace('status: ready', 'status: in-progress')
-      .replace('baseline_ref: null', `baseline_ref: ${BASE}`)
-      .replace('assignee: owner', 'assignee: run/first')
+      .replace('ki-status: ready', 'ki-status: in-progress')
+      .replace('ki-baseline-ref: null', `ki-baseline-ref: ${BASE}`)
+      .replace('ki-assignee: owner', 'ki-assignee: run/first')
   )
   expect(failures(ready)).toEqual([])
 })
@@ -280,13 +285,18 @@ test('a closed record needs no size and a ready record must not be xl', () => {
   const unsized = (frontmatter: string) => {
     const repository = createRepository(frontmatter, '')
     const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
-    writeFileSync(item, readFileSync(item, 'utf8').replace('size: m\n', ''))
+    writeFileSync(item, readFileSync(item, 'utf8').replace('ki-size: m\n', ''))
     return repository
   }
-  const cancelled = unsized('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null')
-  expect(warnings(cancelled)).not.toContain('migration window: a record should declare size: s, m, l or xl')
+  const cancelled = unsized('ki-kind: deliver\nki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null')
+  expect(warnings(cancelled)).not.toContain('migration window: a record should declare ki-size: s, m, l or xl')
   expect(
-    failures(createRepository('kind: deliver\nsize: xl\nhorizon: next\nstatus: ready\nbaseline_ref: null', EXECUTION))
+    failures(
+      createRepository(
+        'ki-kind: deliver\nki-size: xl\nki-horizon: next\nki-status: ready\nki-baseline-ref: null',
+        EXECUTION
+      )
+    )
   ).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'a ready record must not be size xl; split it before Ready' })
   )
@@ -294,18 +304,18 @@ test('a closed record needs no size and a ready record must not be xl', () => {
 
 test('an adopted draft record must not be xl and warns until it is split', () => {
   const draft = createRepository(
-    'kind: deliver\nsize: xl\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'ki-kind: deliver\nki-size: xl\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null',
     ''
   )
   expect(warnings(draft)).toContain('an adopted record must not be size xl; split it before adoption')
   expect(failures(draft)).toEqual([])
-  const triage = createRepository('size: xl\nstatus: triage\nbaseline_ref: null', '')
+  const triage = createRepository('ki-size: xl\nki-status: triage\nki-baseline-ref: null', '')
   expect(warnings(triage)).not.toContain('an adopted record must not be size xl; split it before adoption')
 })
 
 test('a theme named beside a project warns during the migration window, registry or not', () => {
   const repository = createRepository(
-    'kind: deliver\nproject: baseline-rollout\ntheme: platform-foundations\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'ki-kind: deliver\nki-project: baseline-rollout\nki-theme: platform-foundations\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null',
     ''
   )
   expect(warnings(repository)).toContain(
@@ -313,55 +323,61 @@ test('a theme named beside a project warns during the migration window, registry
   )
 })
 
-test('purpose adoption is retired and warns during the migration window', () => {
+test('ki-purpose adoption is retired and warns during the migration window', () => {
   const repository = createRepository(
-    'kind: deliver\npurpose: adoption\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    'ki-kind: deliver\nki-purpose: adoption\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null',
     ''
   )
   expect(failures(repository)).toEqual([])
-  expect(warnings(repository)).toEqual(['migration window: purpose adoption is retired; use capability or upkeep'])
+  expect(warnings(repository)).toEqual(['migration window: ki-purpose adoption is retired; use capability or upkeep'])
 })
 
 test('hold requires a valid mapping and is forbidden elsewhere', () => {
   const held = (hold: string, status = 'in-progress', baseline = BASE) =>
-    createRepository(`kind: deliver\nhorizon: hold\n${hold}\nstatus: ${status}\nbaseline_ref: ${baseline}`, EXECUTION)
+    createRepository(
+      `ki-kind: deliver\nki-horizon: hold\n${hold}\nki-status: ${status}\nki-baseline-ref: ${baseline}`,
+      EXECUTION
+    )
   expect(
-    failures(held('hold:\n  reason: waiting-for\n  condition: The upstream release ships.\n  review: 2026-11-01'))
+    failures(held('ki-hold:\n  reason: waiting-for\n  condition: The upstream release ships.\n  review: 2026-11-01'))
   ).toEqual([])
   expect(failures(held(''))).toContainEqual(
-    expect.objectContaining({ msg: 'horizon hold requires a hold mapping with reason and condition' })
+    expect.objectContaining({ msg: 'horizon hold requires a ki-hold mapping with reason and condition' })
   )
-  expect(failures(held('hold:\n  reason: someday\n  condition: ""\n  trades: [TRD-1234abcd]'))).toEqual(
+  expect(failures(held('ki-hold:\n  reason: someday\n  condition: ""\n  trades: [TRD-1234abcd]'))).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ msg: 'hold.reason must be waiting-for or pre-empted' }),
-      expect.objectContaining({ msg: 'hold.condition must name the release condition' }),
-      expect.objectContaining({ msg: 'hold has unexpected field(s): trades' })
+      expect.objectContaining({ msg: 'ki-hold reason must be waiting-for or pre-empted' }),
+      expect.objectContaining({ msg: 'ki-hold condition must name the release condition' }),
+      expect.objectContaining({ msg: 'ki-hold has unexpected field(s): trades' })
     ])
   )
   expect(
     failures(
       createRepository(
-        'kind: deliver\nhorizon: now\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+        'ki-kind: deliver\nki-horizon: now\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null',
         EXECUTION
       )
     )
-  ).toContainEqual(expect.objectContaining({ msg: 'hold is valid only at horizon hold' }))
+  ).toContainEqual(expect.objectContaining({ msg: 'ki-hold is valid only at horizon hold' }))
 })
 
 test('a pre-empted hold is valid, and a parked hold reason or horizon fails until it is unparked', () => {
-  const record = (fields: string) => createRepository(`kind: deliver\n${fields}\nbaseline_ref: ${BASE}`, EXECUTION)
+  const record = (fields: string) =>
+    createRepository(`ki-kind: deliver\n${fields}\nki-baseline-ref: ${BASE}`, EXECUTION)
   expect(
-    failures(record('horizon: hold\nhold:\n  reason: pre-empted\n  condition: The release ships.\nstatus: ready'))
+    failures(
+      record('ki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: The release ships.\nki-status: ready')
+    )
   ).toEqual([])
   expect(
-    failures(record('horizon: hold\nhold:\n  reason: parked\n  condition: The release ships.\nstatus: ready'))
+    failures(record('ki-horizon: hold\nki-hold:\n  reason: parked\n  condition: The release ships.\nki-status: ready'))
   ).toEqual([
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: 'hold.reason parked is retired; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
+      msg: 'ki-hold reason parked is retired; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
     })
   ])
-  expect(failures(record('horizon: parked\nstatus: draft'))).toContainEqual(
+  expect(failures(record('ki-horizon: parked\nki-status: draft'))).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
       msg: 'retired: horizon parked; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
@@ -371,7 +387,7 @@ test('a pre-empted hold is valid, and a parked hold reason or horizon fails unti
 
 test('a stale in-progress hold warns', () => {
   const repository = createRepository(
-    `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Kris resumes it.\nstatus: in-progress\nbaseline_ref: ${BASE}`,
+    `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Kris resumes it.\nki-status: in-progress\nki-baseline-ref: ${BASE}`,
     EXECUTION
   )
   expect(warnings(repository).some((message) => message.startsWith('in-progress hold has not been updated'))).toBe(
@@ -381,49 +397,49 @@ test('a stale in-progress hold warns', () => {
 
 test('a cancelled record needs a resolution, a local target and a terminal Cancelled section', () => {
   const cancelled = (fields: string, body = '## Cancelled\n\nApproved by Kris Brown on 2026-10-07.\n\n') =>
-    createRepository(`status: cancelled\n${fields}\nbaseline_ref: null`, body)
-  expect(failures(cancelled('resolution: obsolete'))).toEqual([])
+    createRepository(`ki-status: cancelled\n${fields}\nki-baseline-ref: null`, body)
+  expect(failures(cancelled('ki-resolution: obsolete'))).toEqual([])
   // Returned work went back to ideas; ## Cancelled names where it waits, and it takes no target.
-  expect(failures(cancelled('resolution: returned'))).toEqual([])
-  expect(failures(cancelled('resolution: returned\nresolution_target: TEST-002'))).toContainEqual(
+  expect(failures(cancelled('ki-resolution: returned'))).toEqual([])
+  expect(failures(cancelled('ki-resolution: returned\nki-resolution-target: TEST-002'))).toContainEqual(
     expect.objectContaining({
-      msg: 'resolution_target is valid only for a duplicate, merged or superseded resolution'
+      msg: 'ki-resolution-target is valid only for a duplicate, merged or superseded resolution'
     })
   )
-  expect(warnings(cancelled('resolution: merged\nresolution_target: TEST-009'))).toContain(
-    "resolution_target 'TEST-009' does not resolve to a retained work item; cite its revision in ## Cancelled"
+  expect(warnings(cancelled('ki-resolution: merged\nki-resolution-target: TEST-009'))).toContain(
+    "ki-resolution-target 'TEST-009' does not resolve to a retained work item; cite its revision in ## Cancelled"
   )
-  expect(failures(cancelled('resolution: duplicate\nresolution_target: KI-OTHER-012'))).toContainEqual(
+  expect(failures(cancelled('ki-resolution: duplicate\nki-resolution-target: KI-OTHER-012'))).toContainEqual(
     expect.objectContaining({
-      msg: "resolution_target 'KI-OTHER-012' must name a record in this repository; name another repository's work in plain words in ## Cancelled"
+      msg: "ki-resolution-target 'KI-OTHER-012' must name a record in this repository; name another repository's work in plain words in ## Cancelled"
     })
   )
-  expect(failures(cancelled('resolution: duplicate\nresolution_target: TESTX-012'))).toContainEqual(
+  expect(failures(cancelled('ki-resolution: duplicate\nki-resolution-target: TESTX-012'))).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: expect.stringContaining('must name a record in this repository') })
   )
   // A replacement in another repository is described in ## Cancelled, so the target is absent.
-  expect(failures(cancelled('resolution: superseded'))).toEqual([])
-  expect(failures(cancelled("resolution: merged\nresolution_target: ''"))).toContainEqual(
-    expect.objectContaining({ msg: 'merged resolution_target must not be empty' })
+  expect(failures(cancelled('ki-resolution: superseded'))).toEqual([])
+  expect(failures(cancelled("ki-resolution: merged\nki-resolution-target: ''"))).toContainEqual(
+    expect.objectContaining({ msg: 'merged ki-resolution-target must not be empty' })
   )
   expect(failures(cancelled(''))).toContainEqual(
-    expect.objectContaining({ msg: 'cancelled record requires a resolution' })
+    expect.objectContaining({ msg: 'cancelled record requires a ki-resolution' })
   )
-  expect(failures(cancelled('resolution: rejected\nresolution_target: TEST-002'))).toContainEqual(
+  expect(failures(cancelled('ki-resolution: rejected\nki-resolution-target: TEST-002'))).toContainEqual(
     expect.objectContaining({
-      msg: 'resolution_target is valid only for a duplicate, merged or superseded resolution'
+      msg: 'ki-resolution-target is valid only for a duplicate, merged or superseded resolution'
     })
   )
-  expect(failures(cancelled('resolution: duplicate\nresolution_target: TEST-001'))).toContainEqual(
-    expect.objectContaining({ msg: 'resolution_target must differ from the cancelled record' })
+  expect(failures(cancelled('ki-resolution: duplicate\nki-resolution-target: TEST-001'))).toContainEqual(
+    expect.objectContaining({ msg: 'ki-resolution-target must differ from the cancelled record' })
   )
-  expect(failures(cancelled('resolution: obsolete', ''))).toContainEqual(
+  expect(failures(cancelled('ki-resolution: obsolete', ''))).toContainEqual(
     expect.objectContaining({ msg: 'body must contain Goal → Context → Boundary → Cancelled → Discussion in order' })
   )
   expect(
     failures(
       cancelled(
-        'resolution: obsolete',
+        'ki-resolution: obsolete',
         `${EXECUTION}## Review\n\nNothing delivered.\n\n## Cancelled\n\nApproved by Kris Brown.\n\n`
       )
     )
@@ -434,29 +450,34 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
   )
   expect(
     failures(
-      createRepository('status: draft\nkind: deliver\nhorizon: future\nresolution: obsolete\nbaseline_ref: null', '')
+      createRepository(
+        'ki-status: draft\nki-kind: deliver\nki-horizon: future\nki-resolution: obsolete\nki-baseline-ref: null',
+        ''
+      )
     )
-  ).toContainEqual(expect.objectContaining({ msg: 'resolution is valid only on a cancelled record' }))
+  ).toContainEqual(expect.objectContaining({ msg: 'ki-resolution is valid only on a cancelled record' }))
 })
 
 test('classification values are validated and components come from configuration', () => {
   const classified = (fields: string, config?: string) =>
-    createRepository(`horizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`, '', config)
-  expect(failures(classified('kind: decide\npurpose: governance\ncomponent: checker'))).toEqual([])
-  expect(failures(classified('kind: build\npurpose: fun\ncomponent: Checker\nproject: Not_A_Slug'))).toEqual(
+    createRepository(`ki-horizon: future\nki-status: draft\nki-baseline-ref: null\n${fields}`, '', config)
+  expect(failures(classified('ki-kind: decide\nki-purpose: governance\nki-component: checker'))).toEqual([])
+  expect(
+    failures(classified('ki-kind: build\nki-purpose: fun\nki-component: Checker\nki-project: Not_A_Slug'))
+  ).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ msg: 'kind must be one canonical value' }),
-      expect.objectContaining({ msg: 'purpose must be one canonical value' }),
-      expect.objectContaining({ msg: 'component must be a lowercase kebab-case slug' }),
+      expect.objectContaining({ msg: 'ki-kind must be one canonical value' }),
+      expect.objectContaining({ msg: 'ki-purpose must be one canonical value' }),
+      expect.objectContaining({ msg: 'ki-component must be a lowercase kebab-case slug' }),
       expect.objectContaining({
-        msg: 'project must be a lowercase kebab-case slug, optionally qualified as <territory>/<slug>'
+        msg: 'ki-project must be a lowercase kebab-case slug, optionally qualified as <territory>/<slug>'
       })
     ])
   )
-  expect(failures(classified('kind: deliver\ncomponent: website'))).toContainEqual(
+  expect(failures(classified('ki-kind: deliver\nki-component: website'))).toContainEqual(
     expect.objectContaining({ msg: "component 'website' must be declared in ki-work-roadmap components" })
   )
-  expect(failures(classified('kind: deliver', 'components = ["Bad"]\n'))).toContainEqual(
+  expect(failures(classified('ki-kind: deliver', 'components = ["Bad"]\n'))).toContainEqual(
     expect.objectContaining({
       area: 'ROAD-6',
       msg: 'ki-work-roadmap components must be a list of lowercase kebab-case names'
@@ -465,7 +486,10 @@ test('classification values are validated and components come from configuration
 })
 
 test('fixed areas map codes to titles; a bare list fails in the Knowledge Islands territory and warns outside it', () => {
-  const repository = createRepository('kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null', '')
+  const repository = createRepository(
+    'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null',
+    ''
+  )
   const configure = (repo: string, roadmap: string) =>
     writeFileSync(
       join(repository, '.ki.toml'),
@@ -556,7 +580,10 @@ test('territorial enforcement uses the canonical Capital roster and warns for un
 })
 
 test('a residual ideas list beside the ledger is not a record, and warns as retired', () => {
-  const repository = createRepository('kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null', '')
+  const repository = createRepository(
+    'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null',
+    ''
+  )
   writeFileSync(join(repository, 'docs', 'roadmap', IDEAS_LIST), '# Ideas\n\n- Try a faster parser.\n')
   expect(failures(repository)).toEqual([])
   expect(
@@ -582,7 +609,7 @@ const createCapital = (): string => {
   mkdirSync(join(capital, 'Streams', 'Initiatives'), { recursive: true })
   writeFileSync(
     join(capital, 'Streams', 'Initiatives', 'Initiatives.md'),
-    '---\nnote_type: streams/initiatives\n---\n\n# Initiatives\n\n- [[platform-foundations]]\n- [[techne]]\n'
+    '---\nki-note-type: streams/initiatives\n---\n\n# Initiatives\n\n- [[platform-foundations]]\n- [[techne]]\n'
   )
   for (const [slug, title] of [
     ['platform-foundations', 'Platform foundations'],
@@ -590,11 +617,11 @@ const createCapital = (): string => {
   ])
     writeFileSync(
       join(capital, 'Streams', 'Initiatives', `${slug}.md`),
-      `---\nnote_type: streams/initiative\nslug: ${slug}\ntitle: ${title}\ndirection: A long-lived direction.\nlifecycle: active\nlead: Kris Brown\n---\n\n# ${title}\n`
+      `---\nki-note-type: streams/initiative\nki-slug: ${slug}\ntitle: ${title}\nki-direction: A long-lived direction.\nki-lifecycle: active\nki-lead: Kris Brown\n---\n\n# ${title}\n`
     )
   writeFileSync(
     join(capital, 'Streams', 'Projects', 'baseline-rollout.md'),
-    '---\nnote_type: streams/project\nslug: baseline-rollout\ntitle: Baseline rollout\ninitiative: platform-foundations\nlifecycle: active\n---\n\n# Baseline rollout\n'
+    '---\nki-note-type: streams/project\nki-slug: baseline-rollout\ntitle: Baseline rollout\nki-initiative: platform-foundations\nki-lifecycle: active\n---\n\n# Baseline rollout\n'
   )
   return capital
 }
@@ -631,10 +658,13 @@ test('a registry note holding a design folder is read as its folder note', () =>
   mkdirSync(join(folder, 'design'), { recursive: true })
   writeFileSync(
     join(folder, 'agent-host.md'),
-    '---\nnote_type: streams/project\nslug: agent-host\ntitle: Agent host\ninitiative: techne\nlifecycle: active\n---\n\n# Agent host\n'
+    '---\nki-note-type: streams/project\nki-slug: agent-host\ntitle: Agent host\nki-initiative: techne\nki-lifecycle: active\n---\n\n# Agent host\n'
   )
   writeFileSync(join(folder, 'design', 'design.md'), '# Design\n')
-  writeFileSync(join(folder, 'design', 'agent-host-brief.md'), '---\nnote_type: streams/project\nslug: stray\n---\n')
+  writeFileSync(
+    join(folder, 'design', 'agent-host-brief.md'),
+    '---\nki-note-type: streams/project\nki-slug: stray\n---\n'
+  )
   const lookup = loadProjectRegistry(capital, {})
   expect('registry' in lookup && [...lookup.registry.projects].sort()).toEqual([
     ['agent-host', 'techne'],
@@ -642,11 +672,49 @@ test('a registry note holding a design folder is read as its folder note', () =>
   ])
 })
 
+test('a registry note on old forms is not read, and a record naming it is neither resolved nor failed', () => {
+  const capital = createCapital()
+  writeFileSync(
+    join(capital, 'Streams', 'Projects', 'old-rollout.md'),
+    '---\nnote_type: streams/project\nslug: old-rollout\ntitle: Old rollout\nlifecycle: active\n---\n\n# Old rollout\n'
+  )
+  const lookup = loadProjectRegistry(capital, {})
+  expect('registry' in lookup && lookup.registry.projects.has('old-rollout')).toBe(false)
+  expect('registry' in lookup && [...lookup.registry.unread]).toEqual(['old-rollout'])
+
+  const repository = createRepository(
+    'ki-kind: deliver\nki-horizon: next\nki-status: draft\nki-baseline-ref: null\nki-project: old-rollout',
+    EXECUTION
+  )
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo]\nrepo_code = "TEST"\nrepository = "https://example.test/own"\ncapital = "https://example.test/own"\n'
+  )
+  cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
+  expect(failures(repository)).toEqual([])
+})
+
+test('a dependency on a record on old forms neither fails as missing nor as unreciprocated', () => {
+  const repository = createRepository(
+    'ki-kind: deliver\nki-horizon: next\nki-status: draft\nki-baseline-ref: null\nki-project: example',
+    EXECUTION
+  )
+  const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+  writeFileSync(item, readFileSync(item, 'utf8').replace('ki-blocked-by: []', 'ki-blocked-by: [TEST-002]'))
+  writeFileSync(
+    join(repository, 'docs', 'roadmap', 'TEST-002-old-record.md'),
+    '---\nid: TEST-002\ntitle: Old record\nstatus: draft\nblocks: []\n---\n\n## Goal\n\nOld.\n'
+  )
+  writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(2))
+  expect(failures(repository)).toEqual([])
+  expect(warnings(repository)).toContain(oldFormMessage(['id', 'status', 'blocks']))
+})
+
 test('Project references must resolve while an unavailable registry remains unknown', () => {
   const capital = createCapital()
   const member = (fields: string, registry = true): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null\n${fields}`,
       ''
     )
     writeFileSync(
@@ -656,32 +724,32 @@ test('Project references must resolve while an unavailable registry remains unkn
     if (registry) cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
     return repository
   }
-  const unavailable = member('project: baseline-rollout', false)
+  const unavailable = member('ki-project: baseline-rollout', false)
   expect(failures(unavailable)).toEqual([])
   expect(warnings(unavailable)).toContain(
     'project registry is unavailable: the capital has no Streams/Themes/, Streams/Projects/ or Streams/Initiatives/ registry'
   )
 
-  expect(failures(member('project: baseline-rollout'))).toEqual([])
-  expect(warnings(member('project: baseline-rollout'))).not.toContain(
-    "project 'baseline-rollout' is not in the project registry"
+  expect(failures(member('ki-project: baseline-rollout'))).toEqual([])
+  expect(warnings(member('ki-project: baseline-rollout'))).not.toContain(
+    "ki-project 'baseline-rollout' is not in the project registry"
   )
-  expect(failures(member('project: unknown-project'))).toContainEqual(
-    expect.objectContaining({ msg: "project 'unknown-project' is not in the project registry" })
+  expect(failures(member('ki-project: unknown-project'))).toContainEqual(
+    expect.objectContaining({ msg: "ki-project 'unknown-project' is not in the project registry" })
   )
-  expect(warnings(member('initiative: unknown-initiative'))).toContain(
-    "initiative 'unknown-initiative' is not in the project registry"
+  expect(warnings(member('ki-initiative: unknown-initiative'))).toContain(
+    "ki-initiative 'unknown-initiative' is not in the project registry"
   )
-  expect(warnings(member('project: baseline-rollout\ninitiative: platform-foundations'))).toContain(
+  expect(warnings(member('ki-project: baseline-rollout\nki-initiative: platform-foundations'))).toContain(
     'migration window: the theme comes from the project; do not name it beside the project'
   )
-  expect(failures(member('project: baseline-rollout\ninitiative: techne'))).toContainEqual(
+  expect(failures(member('ki-project: baseline-rollout\nki-initiative: techne'))).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: "initiative 'techne' contradicts project 'baseline-rollout', which serves 'platform-foundations'"
+      msg: "ki-initiative 'techne' contradicts ki-project 'baseline-rollout', which serves 'platform-foundations'"
     })
   )
-  expect(failures(member('initiative: techne'))).toEqual([])
+  expect(failures(member('ki-initiative: techne'))).toEqual([])
 })
 
 test('a qualified reference parses a territory handle or prefix-less Capital registry key', () => {
@@ -767,7 +835,7 @@ test('qualified membership resolves in the named territory and warns when it can
   )
   const member = (fields: string): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Later.\nki-status: draft\nki-baseline-ref: null\n${fields}`,
       ''
     )
     writeFileSync(
@@ -779,36 +847,36 @@ test('qualified membership resolves in the named territory and warns when it can
   const previous = process.env.KI_STATE_HOME
   process.env.KI_STATE_HOME = state
   try {
-    const resolved = member('project: capital/baseline-rollout')
+    const resolved = member('ki-project: capital/baseline-rollout')
     expect(failures(resolved)).toEqual([])
     expect(warnings(resolved)).toEqual([])
-    expect(failures(member('project: capital/unknown-project'))).toContainEqual(
-      expect.objectContaining({ msg: "project 'capital/unknown-project' is not in the project registry" })
+    expect(failures(member('ki-project: capital/unknown-project'))).toContainEqual(
+      expect.objectContaining({ msg: "ki-project 'capital/unknown-project' is not in the project registry" })
     )
-    expect(warnings(member('initiative: capital/unknown-initiative'))).toContain(
-      "initiative 'capital/unknown-initiative' is not in the project registry"
+    expect(warnings(member('ki-initiative: capital/unknown-initiative'))).toContain(
+      "ki-initiative 'capital/unknown-initiative' is not in the project registry"
     )
-    const absent = member('project: nowhere/agent-host')
+    const absent = member('ki-project: nowhere/agent-host')
     expect(failures(absent)).toEqual([])
     expect(warnings(absent)).toContain(
       "territory 'nowhere' registry is unavailable: territory 'nowhere' is not in the local ki registry"
     )
-    expect(warnings(member('initiative: capital/techne'))).toEqual([
-      'migration window: initiative is retired; name the theme in theme'
+    expect(warnings(member('ki-initiative: capital/techne'))).toEqual([
+      'migration window: ki-initiative is retired; name the theme in ki-theme'
     ])
-    expect(warnings(member('project: capital/baseline-rollout\ninitiative: capital/platform-foundations'))).toContain(
-      'migration window: the theme comes from the project; do not name it beside the project'
-    )
-    expect(failures(member('project: capital/baseline-rollout\ninitiative: capital/techne'))).toContainEqual(
+    expect(
+      warnings(member('ki-project: capital/baseline-rollout\nki-initiative: capital/platform-foundations'))
+    ).toContain('migration window: the theme comes from the project; do not name it beside the project')
+    expect(failures(member('ki-project: capital/baseline-rollout\nki-initiative: capital/techne'))).toContainEqual(
       expect.objectContaining({
-        msg: "initiative 'capital/techne' contradicts project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
+        msg: "ki-initiative 'capital/techne' contradicts ki-project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
       })
     )
-    const local = member('project: capital/baseline-rollout\ninitiative: platform-foundations')
+    const local = member('ki-project: capital/baseline-rollout\nki-initiative: platform-foundations')
     cpSync(join(capital, 'Streams'), join(local, 'Streams'), { recursive: true })
     expect(failures(local)).toContainEqual(
       expect.objectContaining({
-        msg: "initiative 'platform-foundations' contradicts project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
+        msg: "ki-initiative 'platform-foundations' contradicts ki-project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
       })
     )
   } finally {
@@ -822,14 +890,14 @@ test('the retired Initiatives index inside Projects still resolves slugs with a 
   rmSync(join(capital, 'Streams', 'Initiatives'), { recursive: true })
   writeFileSync(
     join(capital, 'Streams', 'Projects', 'Initiatives.md'),
-    '---\nnote_type: streams/initiatives\n---\n\n# Initiatives\n\n## Platform foundations\n\nSlug `platform-foundations`. The shared base.\n\n## Techne\n\nSlug `techne`. Agent work.\n'
+    '---\nki-note-type: streams/initiatives\n---\n\n# Initiatives\n\n## Platform foundations\n\nSlug `platform-foundations`. The shared base.\n\n## Techne\n\nSlug `techne`. Agent work.\n'
   )
   const legacy = loadProjectRegistry(capital, {})
   expect('registry' in legacy && [...legacy.registry.initiatives].sort()).toEqual(['platform-foundations', 'techne'])
   expect('registry' in legacy && legacy.registry.legacyInitiativesIndex).toBe(true)
 
   const repository = createRepository(
-    'kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\ninitiative: techne',
+    'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null\nki-initiative: techne',
     ''
   )
   writeFileSync(
@@ -856,7 +924,7 @@ test('theme pages and flat Project notes naming a theme resolve, and the thread-
   writeFileSync(join(capital, 'Streams', 'Themes', 'foundations.md'), '# Foundations\n')
   writeFileSync(
     join(capital, 'Streams', 'Projects', 'ways-of-working.md'),
-    '---\nnote_type: streams/project\nslug: ways-of-working\ntitle: Ways of working\ntheme: model\nlifecycle: active\n---\n\n# Ways of working\n'
+    '---\nki-note-type: streams/project\nki-slug: ways-of-working\ntitle: Ways of working\nki-theme: model\nki-lifecycle: active\n---\n\n# Ways of working\n'
   )
   const lookup = loadProjectRegistry(capital, {})
   expect('registry' in lookup && [...lookup.registry.projects]).toEqual([['ways-of-working', 'model']])
@@ -865,34 +933,34 @@ test('theme pages and flat Project notes naming a theme resolve, and the thread-
 
   const member = (fields: string): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null\n${fields}`,
       ''
     )
     writeFileSync(join(repository, '.ki.toml'), readFileSync(join(capital, '.ki.toml'), 'utf8'))
     cpSync(join(capital, 'Streams'), join(repository, 'Streams'), { recursive: true })
     return repository
   }
-  expect(failures(member('purpose: upkeep\ntheme: foundations'))).toEqual([])
-  expect(warnings(member('purpose: upkeep\ntheme: foundations'))).toEqual([])
-  expect(warnings(member('theme: nowhere'))).toContain("theme 'nowhere' is not in the project registry")
-  expect(failures(member('project: ways-of-working\ntheme: foundations'))).toContainEqual(
+  expect(failures(member('ki-purpose: upkeep\nki-theme: foundations'))).toEqual([])
+  expect(warnings(member('ki-purpose: upkeep\nki-theme: foundations'))).toEqual([])
+  expect(warnings(member('ki-theme: nowhere'))).toContain("ki-theme 'nowhere' is not in the project registry")
+  expect(failures(member('ki-project: ways-of-working\nki-theme: foundations'))).toContainEqual(
     expect.objectContaining({
-      msg: "theme 'foundations' contradicts project 'ways-of-working', which serves 'model'"
+      msg: "ki-theme 'foundations' contradicts ki-project 'ways-of-working', which serves 'model'"
     })
   )
-  expect(failures(member('theme: model\ninitiative: model'))).toContainEqual(
-    expect.objectContaining({ msg: 'name a theme or a legacy initiative, not both' })
+  expect(failures(member('ki-theme: model\nki-initiative: model'))).toContainEqual(
+    expect.objectContaining({ msg: 'name a ki-theme or a ki-initiative, not both' })
   )
-  expect(failures(member('theme: Model'))).toContainEqual(
+  expect(failures(member('ki-theme: Model'))).toContainEqual(
     expect.objectContaining({
-      msg: 'theme must be a lowercase kebab-case slug, optionally qualified as <territory>/<slug>'
+      msg: 'ki-theme must be a lowercase kebab-case slug, optionally qualified as <territory>/<slug>'
     })
   )
 
   const old = createCapital()
   const legacy = loadProjectRegistry(old, {})
   expect('registry' in legacy && legacy.registry.legacy).toEqual([
-    "a Project note's `initiative:`; it names an optional `theme:`",
+    "a Project note's `ki-initiative:`; it names an optional `ki-theme:`",
     '`Streams/Initiatives/`; each Initiative becomes a theme page, `Streams/Themes/<theme>.md`'
   ])
 })
@@ -918,29 +986,29 @@ test('target dates accept due and milestone outcomes without adopting unattended
     expect(
       failures(
         createRepository(
-          `status: triage\nbaseline_ref: null\ntarget:\n  date: 2026-10-31\n  kind: ${kind}\n  what: Halloween activity planned`,
+          `ki-status: triage\nki-baseline-ref: null\nki-target:\n  date: 2026-10-31\n  kind: ${kind}\n  what: Halloween activity planned`,
           ''
         )
       )
     ).toEqual([])
-  expect(failures(createRepository('status: triage\nbaseline_ref: null\nunattended: eligible', ''))).toContainEqual(
-    expect.objectContaining({ area: 'ITEM-1', msg: expect.stringContaining('unattended') })
-  )
+  expect(
+    failures(createRepository('ki-status: triage\nki-baseline-ref: null\nki-unattended: eligible', ''))
+  ).toContainEqual(expect.objectContaining({ area: 'ITEM-1', msg: expect.stringContaining('unattended') }))
 })
 
 for (const target of [
-  'target: 2026-10-31',
-  'target: []',
-  'target: null',
-  'target:\n  date: 2026-02-30\n  kind: due\n  what: Impossible date',
-  'target:\n  date: 2026-10-31\n  kind: later\n  what: Unknown kind',
-  'target:\n  date: 2026-10-31\n  kind: milestone',
-  'target:\n  date: 2026-10-31\n  kind: due\n  what: ""',
-  'target:\n  date: 2026-10-31\n  kind: due\n  what: Outcome\n  authority: execute',
-  'target:\n  date: 2026-10-31\n  date: 2026-11-01\n  kind: due\n  what: Duplicate date'
+  'ki-target: 2026-10-31',
+  'ki-target: []',
+  'ki-target: null',
+  'ki-target:\n  date: 2026-02-30\n  kind: due\n  what: Impossible date',
+  'ki-target:\n  date: 2026-10-31\n  kind: later\n  what: Unknown kind',
+  'ki-target:\n  date: 2026-10-31\n  kind: milestone',
+  'ki-target:\n  date: 2026-10-31\n  kind: due\n  what: ""',
+  'ki-target:\n  date: 2026-10-31\n  kind: due\n  what: Outcome\n  authority: execute',
+  'ki-target:\n  date: 2026-10-31\n  date: 2026-11-01\n  kind: due\n  what: Duplicate date'
 ])
   test(`target rejects malformed metadata: ${target.replaceAll('\n', ' ')}`, () => {
-    expect(failures(createRepository(`status: triage\nbaseline_ref: null\n${target}`, ''))).toContainEqual(
+    expect(failures(createRepository(`ki-status: triage\nki-baseline-ref: null\n${target}`, ''))).toContainEqual(
       expect.objectContaining({ area: 'ITEM-2', msg: expect.stringContaining('target') })
     )
   })
@@ -962,7 +1030,7 @@ const storeWith = (records: readonly string[], packages = ['ki.pilot']): NodeJS.
 }
 
 const inProgress = (assignee: string) =>
-  `kind: deliver\nhorizon: now\nstatus: in-progress\nbaseline_ref: ${BASE}\nassignee: ${assignee}`
+  `ki-kind: deliver\nki-horizon: now\nki-status: in-progress\nki-baseline-ref: ${BASE}\nki-assignee: ${assignee}`
 
 test('work in hand has a package: an in-progress record is held by a package that stands', () => {
   const environment = storeWith(['TEST-001'])
@@ -986,7 +1054,7 @@ test('work in hand has a package: an in-progress record is held by a package tha
   })
   expect(unread.filter((finding) => finding.msg.includes('names no package'))).toEqual([])
   expect(
-    found(createRepository('kind: deliver\nhorizon: next\nstatus: draft\nbaseline_ref: null', ''), 'ITEM-8')
+    found(createRepository('ki-kind: deliver\nki-horizon: next\nki-status: draft\nki-baseline-ref: null', ''), 'ITEM-8')
   ).toEqual([])
 })
 
@@ -999,8 +1067,8 @@ test('conform holds an unassigned in-progress record in the one package that nam
   }
   const writes = holds(storeWith(['TEST-001']))
   expect(writes.map((write) => write.path)).toEqual(['docs/roadmap/TEST-001-deliver-the-slice.md'])
-  expect(writes[0]?.content).toMatch(/^assignee: work\/ki\.pilot$/m)
-  expect(writes[0]?.content).not.toMatch(/^assignee: null$/m)
+  expect(writes[0]?.content).toMatch(/^ki-assignee: work\/ki\.pilot$/m)
+  expect(writes[0]?.content).not.toMatch(/^ki-assignee: null$/m)
   expect(holds(storeWith(['TEST-001'], ['ki.pilot', 'ki.other']))).toEqual([])
   expect(holds(storeWith(['TEST-002']))).toEqual([])
   expect(holds({ KI_STATE_HOME: temporary('ki-empty-') })).toEqual([])

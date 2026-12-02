@@ -76,10 +76,10 @@ export const createRoadmapDraft = (
       const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
       if (!match) continue
       const front = match[1] ?? ''
-      const line = `assignee: work/${holder}`
-      const next = /^assignee:.*$/m.test(front)
-        ? front.replace(/^assignee:.*$/m, line)
-        : front.replace(/^(status:.*)$/m, `$1\n${line}`)
+      const line = `ki-assignee: work/${holder}`
+      const next = /^ki-assignee:.*$/m.test(front)
+        ? front.replace(/^ki-assignee:.*$/m, line)
+        : front.replace(/^(ki-status:.*)$/m, `$1\n${line}`)
       if (next !== front) addWrite(item.file, text.replace(front, next))
     }
   }

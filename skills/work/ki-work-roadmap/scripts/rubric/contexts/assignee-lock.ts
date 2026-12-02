@@ -1,7 +1,7 @@
 /** Read-only Git evidence for the assignee lock: the assignee an `in-progress` record started with. */
 import { spawnSync } from 'node:child_process'
 
-/** The work model's holder values a record's `assignee` may take. */
+/** The work model's holder values a record's `ki-assignee` may take. */
 export const ASSIGNEE_RE = /^(?:owner|(?:work|run|person|repo)\/[A-Za-z0-9][A-Za-z0-9._-]*)$/
 
 type Version = { readonly status: string | undefined; readonly assignee: string | undefined }
@@ -17,7 +17,7 @@ const version = (text: string): Version | undefined => {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)?.[1]
   return frontmatter === undefined
     ? undefined
-    : { status: field(frontmatter, 'status'), assignee: field(frontmatter, 'assignee') }
+    : { status: field(frontmatter, 'ki-status'), assignee: field(frontmatter, 'ki-assignee') }
 }
 
 const git = (repository: string, args: readonly string[]): string | undefined => {

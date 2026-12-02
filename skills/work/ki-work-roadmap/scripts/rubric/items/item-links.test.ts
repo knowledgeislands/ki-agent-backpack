@@ -13,18 +13,18 @@ afterEach(() => {
 const record = (id: string, slug: string, discussion: string): [string, string] => [
   `${id}-${slug}.md`,
   `---
-id: ${id}
+ki-id: ${id}
 title: Build the foundation
-size: m
-assignee: owner
-kind: deliver
-horizon: next
-status: draft
-blocks: []
-blocked_by: []
-baseline_ref: null
-created_at: 2026-09-13T12:00:00Z
-updated_at: 2026-09-13T12:00:00Z
+ki-size: m
+ki-assignee: owner
+ki-kind: deliver
+ki-horizon: next
+ki-status: draft
+ki-blocks: []
+ki-blocked-by: []
+ki-baseline-ref: null
+ki-created-at: 2026-09-13T12:00:00Z
+ki-updated-at: 2026-09-13T12:00:00Z
 ---
 
 ## Goal
