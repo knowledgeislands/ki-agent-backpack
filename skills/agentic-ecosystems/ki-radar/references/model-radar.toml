@@ -28,7 +28,7 @@ url = "https://benchlm.ai/methodology"
 unit = "bare-model"
 independence = "independent"
 reviewed_on = "2026-12-02"
-notes = "BenchAlign v6.0, method bench-align-v6.0-2026-11-19, replaces v5.8; methodology page updated and benchmark catalogue refreshed 2026-11-27, then covering 1,041 models and 850 benchmarks; Supported and Estimated labels expose evidence completeness."
+notes = "BenchAlign v6.0, method bench-align-v6.0-2026-11-19, replaces v5.8; the page states no publication date, so published_on is inferred from that identifier; methodology page updated and benchmark catalogue refreshed 2026-11-27, then covering 1,041 models and 850 benchmarks; Supported and Estimated labels expose evidence completeness."
 
 [evidence.aa-intelligence-methodology]
 id = "aa-intelligence-methodology"
