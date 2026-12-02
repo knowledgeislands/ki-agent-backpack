@@ -74,7 +74,7 @@ These adjust how a reader takes the banner of a past report under [Banner](stand
 
 ## Rubric tolerance for old work-package shapes
 
-For the tolerance window the `ki-coordination` native rubric reads `+/_CHECKPOINTS/` and `+/_THREADS/` as before and warns on each, naming its new home, and warns on a theme that resolves only in `Streams/Initiatives/` until 7 November 2026 and fails it from that day. This adjusts the checks under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary). Delete it once the tolerance window closes.
+For the tolerance window the `ki-coordination` native rubric reads no old work-package shape, under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary). A `+/_CHECKPOINTS/` or `+/_THREADS/` left in a repository is warned on by `ki-repo`'s COV-1, naming its new home, and its earlier copies are listed for their owner by `ki-work-package`'s STRUCTURE-2. The check on a theme that resolves only in `Streams/Initiatives/` is retired with the Project registry checks. Delete it once the tolerance window closes.
 
 ## Done, Failed and Needs owner report shape
 
@@ -160,7 +160,6 @@ These tolerances keep work that has not yet moved to the work package readable. 
 
 - **Pruning reports:** In the single-file tolerance shape, retain the report until its queries are answered and read back in the log, under `ki-work-package` [Tidying the work package](../../ki-work-package/references/standard-work-package.md#410-the-tidy). Adjusts the Judgement item of [Pruning the work package](standard-mark.md#43-pruning-the-package).
 - **Message queue:** Work still in the single-file shape keeps its `## Messages` section, and an old-shape checkpoint its bold-line messages block, until it moves. Adjusts Place and shape in [Messages between work](standard-messages.md#messages-between-work).
-- **Work status:** `ki work status` reads every single-file work file, as well as every work package, for the tolerance window. Adjusts the Work status row in [Surfaces](standard-messages.md#44-surfaces).
 
 ## Old thread run folders
 

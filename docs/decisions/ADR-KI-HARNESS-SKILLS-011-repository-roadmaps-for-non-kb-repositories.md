@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-SKILLS-011
 title: 'Repository roadmaps for non-KB repositories'
-date: 2026-09-14
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -23,7 +23,7 @@ Each item has a stable `<REPO>-<NNN>` identifier, a human-readable `theme`, hori
 
 Theme remains an explicit grouping for related work, selection, and presentation; it does not create a directory hierarchy.
 
-An item starts concise and is enriched in place with execution steps, verification, delegation, acceptance, and done evidence when needed.
+An item starts concise and is never enriched with a plan or progress. A ready item carries a `## Pull` section (Approach, Acceptance, Dependencies, Open questions, Repositories, Package) that seeds its work package's first change document. The Pull move sets the item `in-progress` at `now` with `assignee: work/<id>`; from then on nothing keeps the item and the package in step.
 
 `ki-plan` drives that lifecycle and never creates a second plan file.
 
@@ -42,7 +42,7 @@ Six horizons hold adopted work; a seventh `triage` horizon holds captured but un
 - Every non-KB work item has one durable file and one stable identifier.
 - Capturing useful work is cheap and durable without silently adopting it into the delivery queue.
 - Intake can be resolved without fake implementation evidence or direct deletion, while preserving the universal done-before-prune history boundary.
-- Planning adds detail rather than a parallel document, making lifecycle state and context easy to read together.
+- Readiness adds one Pull section rather than a parallel plan, so lifecycle state and the agreed approach read together while plans and progress live in the package.
 - Theme retains useful project grouping without tying organisation to the filesystem.
 - The concise root orientation keeps repository entry points clear while CLI reporting presents the live portfolio.
 - Existing non-KB roadmap trees are cut over atomically; Git history remains the recovery mechanism.

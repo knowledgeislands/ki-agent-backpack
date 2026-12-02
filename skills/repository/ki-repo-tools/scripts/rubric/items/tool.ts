@@ -1,5 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
-import type { ToolRepositoryContext, ToolsRubricContext } from '../contexts/tools.ts'
+import type { ToolBinary, ToolRepositoryContext, ToolsRubricContext } from '../contexts/tools.ts'
 
 const STANDARD = 'standard-tool-repositories.md'
 const SOURCE = [STANDARD] as const
@@ -50,10 +50,18 @@ const notApplicable = (context: ToolRepositoryContext): readonly AuditOutcome[] 
           'ki-repo-tools is not applicable: its repository declaration is absent. Detected tool shape is handled by ki-repo coverage.'
       })
 
+/** The executable directories read, `bin/` or a tool family's `packages/<tool>/bin/`, as one subject. */
+const binSubject = (context: ToolRepositoryContext): string =>
+  context.binDirectories.length > 0 ? context.binDirectories.join(', ') : 'bin/'
+
+/** A bin file by name under the root `bin/`, and by path in a tool family. */
+const binLabel = (context: ToolRepositoryContext, bin: ToolBinary): string =>
+  context.binDirectories.every((directory) => directory === 'bin/') ? bin.name : bin.path
+
 const TOOL_BIN = mechanical(
   'TOOL-BIN',
   'Tool executable',
-  '`bin/` exists and holds at least one physical file.',
+  '`bin/`, or in a tool family each `packages/<tool>/bin/`, exists and holds at least one physical file.',
   'FAIL',
   (context) => {
     if (context.rootState === 'absent')
@@ -70,26 +78,28 @@ const TOOL_BIN = mechanical(
       return one({ status: 'VIOLATION', message: 'bin/ is not a physical readable directory.', subject: 'bin/' })
     if (context.binState === 'missing')
       return one({ status: 'VIOLATION', message: 'Tool executable directory is missing.', subject: 'bin/' })
+    const subject = binSubject(context)
     if (context.unsafeBinEntries.length > 0)
       return one({
         status: 'VIOLATION',
-        message: `bin/ contains unsafe entries: ${context.unsafeBinEntries.join(', ')}.`,
-        subject: 'bin/'
+        message: `${subject} contains unsafe entries: ${context.unsafeBinEntries.join(', ')}.`,
+        subject
       })
     return context.bins.length > 0
       ? one({
           status: 'PASS',
-          message: `Contains ${context.bins.length} executable candidate(s): ${context.bins.map((bin) => bin.name).join(', ')}.`,
-          subject: 'bin/'
+          message: `Contains ${context.bins.length} executable candidate(s): ${context.bins.map((bin) => binLabel(context, bin)).join(', ')}.`,
+          subject
         })
-      : one({ status: 'VIOLATION', message: 'No physical executable files were found.', subject: 'bin/' })
+      : one({ status: 'VIOLATION', message: 'No physical executable files were found.', subject })
   }
 )
 
 const TOOL_EXEC: RubricItem<ToolRepositoryContext> = {
   code: 'TOOL-EXEC',
   title: 'Executable bit',
-  description: 'Every physical `bin/<file>` carries the executable bit.',
+  description:
+    "Every physical `bin/<file>`, or a tool family's `packages/<tool>/bin/<file>`, carries the executable bit.",
   sources: SOURCE,
   mechanical: {
     level: 'FAIL',
@@ -105,13 +115,14 @@ const TOOL_EXEC: RubricItem<ToolRepositoryContext> = {
             message: 'No physical bin files are available for executable-bit inspection.'
           })
         const bad = context.bins.filter((bin) => !bin.executable)
+        const subject = binSubject(context)
         return bad.length > 0
           ? one({
               status: 'VIOLATION',
-              message: `Missing executable bit (chmod +x): ${bad.map((bin) => bin.name).join(', ')}.`,
-              subject: 'bin/'
+              message: `Missing executable bit (chmod +x): ${bad.map((bin) => binLabel(context, bin)).join(', ')}.`,
+              subject
             })
-          : one({ status: 'PASS', message: 'Every physical bin/ file is executable.', subject: 'bin/' })
+          : one({ status: 'PASS', message: `Every physical file in ${subject} is executable.`, subject })
       }
     },
     conform: {
@@ -124,7 +135,7 @@ const TOOL_EXEC: RubricItem<ToolRepositoryContext> = {
 const TOOL_SCOPE = judgment(
   'TOOL-SCOPE',
   'One command',
-  'The repository contains genuinely one tool rather than distinct commands.'
+  "The repository contains genuinely one tool rather than distinct commands, or one tool family behind a front command under the standard's 4.1 exception."
 )
 const TOOL_XDG = judgment(
   'TOOL-XDG',
@@ -191,7 +202,7 @@ const TOOL_VERSION = mechanical(
     return one({
       status: 'INFO',
       message: 'Static audit does not execute target binaries; obtain isolated opt-in --version evidence separately.',
-      ...(context.primary ? { subject: `bin/${context.primary}` } : {})
+      ...(context.primary ? { subject: context.primary } : {})
     })
   }
 )

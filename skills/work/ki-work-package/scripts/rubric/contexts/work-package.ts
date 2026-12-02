@@ -13,6 +13,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { workIdentifier } from '../../shared/work-identifiers.ts'
+import { pulledRecordOutcomes } from './pulled-records.ts'
 import {
   EARLIER_AREAS,
   ENTRY_FILE,
@@ -809,7 +810,7 @@ const oneSeatEvidence = (packages: readonly Package[], evidence: Evidence): void
       evidence.schema.push(
         warning(
           item.entry,
-          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its seat vacant, its ki-parent naming the carrier`
+          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its ki-workers empty or its seat vacant, its ki-parent naming the carrier`
         )
       )
   }
@@ -849,6 +850,17 @@ export const createWorkPackageSession = ({
     packageEvidence(item, parent?.entry.fields, catalogue, evidence)
   }
   relationshipEvidence(packages, evidence)
+  evidence.schema.push(
+    ...pulledRecordOutcomes(
+      packages.map((item) => ({
+        id: item.folder.expectedId,
+        path: item.entry.path,
+        records: Array.isArray(item.entry.fields?.records)
+          ? item.entry.fields.records.filter((id): id is string => typeof id === 'string' && RECORD_ID.test(id))
+          : []
+      }))
+    )
+  )
 
   const configOutcomes: AuditOutcome[] = Object.keys(configuration ?? {}).map((key) => ({
     status: 'VIOLATION' as const,

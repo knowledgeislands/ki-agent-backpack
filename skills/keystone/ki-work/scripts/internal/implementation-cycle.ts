@@ -18,6 +18,8 @@ export type ImplementationCycleInput = {
     canonical: boolean
     status: 'draft' | 'ready' | 'in-progress' | 'awaiting-review' | 'done'
     approved: boolean
+    /** Pulled into a standing work package: held by it as `work/<id>` and named in its `ki-records`. */
+    pulled: boolean
     dependenciesSatisfied: boolean
     boundedPlan: boolean
     stepsComplete: boolean
@@ -31,7 +33,6 @@ export type ImplementationCycleInput = {
 }
 
 export type ImplementationCycleOutcome =
-  | { kind: 'start'; transition: 'ready-to-in-progress'; baselineRef: string; writes: false }
   | { kind: 'handoff'; transition: 'in-progress-to-awaiting-review'; reviewHeadings: readonly string[]; writes: false }
   | { kind: 'stop'; reason: string; writes: false }
 
@@ -60,22 +61,27 @@ export const evaluateImplementationCycle = ({
     }
   if (!item.canonical)
     return { kind: 'stop', reason: 'work record is not canonical for the selected adapter', writes: false }
+  if (item.status === 'ready' || item.status === 'draft')
+    return {
+      kind: 'stop',
+      reason: 'work record is not pulled: the pull, under ki-work-package, starts it',
+      writes: false
+    }
+  if (!item.pulled) return { kind: 'stop', reason: 'work record is not held by a standing work package', writes: false }
   if (!item.approved) return { kind: 'stop', reason: 'work record is not approved for implementation', writes: false }
   if (!item.dependenciesSatisfied)
     return { kind: 'stop', reason: 'work record has unsatisfied dependencies', writes: false }
-  if (!item.boundedPlan) return { kind: 'stop', reason: 'work record has no bounded plan', writes: false }
+  if (!item.boundedPlan)
+    return { kind: 'stop', reason: "the package's change document holds no bounded plan for it", writes: false }
   if (!gatesPass) return { kind: 'stop', reason: 'required read-only gate has failed', writes: false }
   if (!item.scopeHeld) return { kind: 'stop', reason: 'execution exceeds the approved scope', writes: false }
   if (item.delegation === 'unauthorised')
     return { kind: 'stop', reason: 'delegated work lacks explicit authority', writes: false }
 
-  if (item.status === 'ready') {
-    if (!commit(baselineRef)) return { kind: 'stop', reason: 'immutable baseline is missing or invalid', writes: false }
-    return { kind: 'start', transition: 'ready-to-in-progress', baselineRef, writes: false }
-  }
   if (item.status === 'in-progress') {
     if (!commit(baselineRef)) return { kind: 'stop', reason: 'immutable baseline is missing or invalid', writes: false }
-    if (!item.stepsComplete) return { kind: 'stop', reason: 'approved plan steps are incomplete', writes: false }
+    if (!item.stepsComplete)
+      return { kind: 'stop', reason: "the change document's steps for it are incomplete", writes: false }
     if (!verificationPasses) return { kind: 'stop', reason: 'required verification has failed', writes: false }
     if (!reviewPacketMatches(reviewHeadings))
       return { kind: 'stop', reason: 'review packet does not match the canonical six-heading schema', writes: false }

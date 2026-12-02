@@ -38,11 +38,11 @@ const SHELL_LINT: RubricItem<ShellToolsContext> = {
             subject: '.github/workflows/'
           })
         return /shellcheck/i.test(context.workflowText)
-          ? one({ status: 'PASS', message: 'A CI workflow references shellcheck.', subject: `bin/${context.primary}` })
+          ? one({ status: 'PASS', message: 'A CI workflow references shellcheck.', subject: context.primary })
           : one({
               status: 'VIOLATION',
               message: 'Shell entrypoint has no CI shellcheck reference.',
-              subject: `bin/${context.primary}`
+              subject: context.primary
             })
       }
     }

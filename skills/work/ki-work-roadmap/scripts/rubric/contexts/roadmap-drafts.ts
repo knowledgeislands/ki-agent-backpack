@@ -1,30 +1,39 @@
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ConformProposal, ConformWrite } from '../../shared/rubric.ts'
+import { ASSIGNEE_RE } from './assignee-lock.ts'
 import {
   type Finding,
+  hasIssueLedger,
   ISSUE_LEDGER,
   issueLedger,
+  issueLedgerName,
   ledgerAllocation,
   rootRoadmap,
   workItemsFor
 } from './roadmap-evidence.ts'
+import { cairnStore, packageEntry, packagesNaming } from './work-packages.ts'
 
 export type RoadmapDraft = {
   normaliseRoot: () => void
   scaffoldIssueLedger: () => void
   repairIssueLedger: () => void
+  holdInPackage: () => void
   proposal: () => ConformProposal
 }
 
 const safeToDraft = (repository: string, findings: readonly Finding[]): boolean => {
-  const ledgerMissing = !existsSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER))
+  const ledgerMissing = !hasIssueLedger(join(repository, 'docs', 'roadmap'))
   return !findings.some(
     (finding) => finding.level === 'FAIL' && finding.area !== 'ROOT-1' && !(finding.area === 'ROAD-7' && ledgerMissing)
   )
 }
 
-export const createRoadmapDraft = (_repository: string, findings: readonly Finding[]): RoadmapDraft | undefined => {
+export const createRoadmapDraft = (
+  _repository: string,
+  findings: readonly Finding[],
+  environment: NodeJS.ProcessEnv = process.env
+): RoadmapDraft | undefined => {
   if (!safeToDraft(_repository, findings)) return undefined
   const writes: ConformWrite[] = []
   const addWrite = (path: string, content: string, create = false): void => {
@@ -32,7 +41,7 @@ export const createRoadmapDraft = (_repository: string, findings: readonly Findi
       writes.push(create ? { path, content, create: true } : { path, content })
   }
   const scaffoldIssueLedger = (): void => {
-    if (existsSync(join(_repository, 'docs', 'roadmap', ISSUE_LEDGER))) return
+    if (hasIssueLedger(join(_repository, 'docs', 'roadmap'))) return
     const items = workItemsFor(_repository)
     const areas = new Map<string, number>()
     for (const item of items) {
@@ -44,13 +53,38 @@ export const createRoadmapDraft = (_repository: string, findings: readonly Findi
   }
   // Rewrites only a ledger whose body exactly matches a superseded canonical form, preserving its allocation and work package.
   const repairIssueLedger = (): void => {
-    const path = join(_repository, 'docs', 'roadmap', ISSUE_LEDGER)
+    const name = issueLedgerName(join(_repository, 'docs', 'roadmap'))
+    const path = join(_repository, 'docs', 'roadmap', name)
     if (!existsSync(path) || !lstatSync(path).isFile()) return
     const ledger = ledgerAllocation(readFileSync(path, 'utf8'))
     if (ledger?.form !== 'superseded') return
-    addWrite(`docs/roadmap/${ISSUE_LEDGER}`, issueLedger(ledger.allocation, ledger.work))
+    addWrite(`docs/roadmap/${name}`, issueLedger(ledger.allocation, ledger.work))
+  }
+  // An in-progress record with no assignee, named in exactly one standing package's ki-records, is held by that
+  // package. The assignee lock lets an absent assignee be filled in once; any other holder is left to its owner.
+  const holdInPackage = (): void => {
+    const unheld = workItemsFor(_repository).filter((item) => item.status === 'in-progress' && !item.assignee)
+    if (unheld.length === 0) return
+    const store = cairnStore(environment)
+    if (!store) return
+    const naming = packagesNaming(store)
+    for (const item of unheld) {
+      const holders = naming.get(item.id) ?? []
+      const holder = holders.length === 1 ? holders[0] : undefined
+      if (!holder || !packageEntry(store, holder) || !ASSIGNEE_RE.test(`work/${holder}`)) continue
+      const text = readFileSync(join(_repository, item.file), 'utf8')
+      const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
+      if (!match) continue
+      const front = match[1] ?? ''
+      const line = `assignee: work/${holder}`
+      const next = /^assignee:.*$/m.test(front)
+        ? front.replace(/^assignee:.*$/m, line)
+        : front.replace(/^(status:.*)$/m, `$1\n${line}`)
+      if (next !== front) addWrite(item.file, text.replace(front, next))
+    }
   }
   return {
+    holdInPackage,
     normaliseRoot: () => {
       addWrite('ROADMAP.md', rootRoadmap())
     },

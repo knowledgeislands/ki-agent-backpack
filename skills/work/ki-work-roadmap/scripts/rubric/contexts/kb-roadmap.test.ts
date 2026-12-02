@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inspectKbRoadmap, RECORD_FIELDS } from './kb-roadmap.ts'
@@ -112,7 +112,10 @@ describe('KB roadmap records', () => {
     const root = kbFixture()
     const roadmap = join(root, 'Streams', 'Roadmap')
     const write = (name: string, content: string) => writeFileSync(join(roadmap, name), content)
-    write('KB-OPS-001-valid.md', '---\nid: KB-OPS-001\ntitle: Valid\nsize: s\nassignee: owner\n---\n\n# Valid\n')
+    write(
+      'KB-OPS-001-valid.md',
+      '---\nid: KB-OPS-001\ntitle: Valid\nsize: s\nassignee: owner\nproject: ops\n---\n\n# Valid\n'
+    )
     write('Roadmap.md', '# Roadmap index note without frontmatter\n')
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
 
@@ -139,7 +142,7 @@ describe('KB roadmap records', () => {
     const roadmap = join(root, 'Streams', 'Roadmap')
     writeFileSync(
       join(roadmap, 'KB-OPS-001-known.md'),
-      '---\nnote_type: stream-roadmap\nid: KB-OPS-001\ntitle: Known\npriority: high\nsize: m\nassignee: owner\nhorizon: next\ntags:\n  - topic/ops\n---\n'
+      '---\nnote_type: stream-roadmap\nid: KB-OPS-001\ntitle: Known\npriority: high\nsize: m\nassignee: owner\nproject: ops\nhorizon: next\ntags:\n  - topic/ops\n---\n'
     )
     expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
 
@@ -163,8 +166,62 @@ describe('KB roadmap records', () => {
         msg: `Roadmap record ${file} has no assignee; name its holder, such as owner or work/<id>.`,
         ref: FORMAT,
         file
+      },
+      {
+        level: 'WARN',
+        area: 'ITEM-2',
+        msg: `Roadmap record ${file} has no project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
+        ref: FORMAT,
+        file
       }
     ])
+  })
+
+  test('fails a parked hold reason or horizon until it is unparked, and passes a pre-empted hold', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    const write = (serial: string, fields: string) =>
+      writeFileSync(
+        join(roadmap, `KB-OPS-${serial}-held.md`),
+        `---\nid: KB-OPS-${serial}\ntitle: Held\nsize: m\nassignee: owner\nproject: ops\nstatus: ready\n${fields}---\n`
+      )
+    write('001', 'horizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\n')
+    expect(of(root, 'ITEM-2').filter((finding) => finding.level === 'FAIL')).toEqual([])
+    write('002', 'horizon: hold\nhold:\n  reason: parked\n  condition: Later.\n')
+    write('003', 'horizon: parked\n')
+    expect(
+      of(root, 'ITEM-2')
+        .filter((finding) => finding.level === 'FAIL')
+        .map((finding) => finding.msg)
+    ).toEqual([
+      `Roadmap record ${subject('KB-OPS-002-held.md')} has hold.reason parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`,
+      `Roadmap record ${subject('KB-OPS-003-held.md')} has horizon parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`
+    ])
+  })
+
+  test('fails an open record without a project once project_required is on, and checks the switch', () => {
+    const record = '---\nid: KB-OPS-001\ntitle: Known\nsize: m\nassignee: owner\ntheme: ops\nhorizon: next\n---\n'
+    const on = kbFixture('project_required = true')
+    writeFileSync(join(on, 'Streams', 'Roadmap', 'KB-OPS-001-known.md'), record)
+    const file = subject('KB-OPS-001-known.md')
+    expect(of(on, 'ITEM-2').filter((finding) => finding.level !== 'PASS')).toEqual([
+      {
+        level: 'FAIL',
+        area: 'ITEM-2',
+        msg: `Roadmap record ${file} has no project; name it, as project_required is on for this base.`,
+        ref: FORMAT,
+        file
+      }
+    ])
+    writeFileSync(
+      join(on, 'Streams', 'Roadmap', 'KB-OPS-002-closed.md'),
+      '---\nid: KB-OPS-002\ntitle: Closed\nstatus: done\n---\n'
+    )
+    expect(of(on, 'ITEM-2').filter((finding) => finding.level === 'FAIL')).toHaveLength(1)
+    const malformed = kbFixture('project_required = "yes"')
+    expect(of(malformed, 'ITEM-2')).toContainEqual(
+      expect.objectContaining({ level: 'FAIL', msg: 'ki-work-roadmap project_required must be true or false.' })
+    )
   })
 
   test('exempts a closed record from size and assignee, and fails a ready record of size xl', () => {
@@ -183,7 +240,7 @@ describe('KB roadmap records', () => {
     const root = kbFixture()
     writeFileSync(
       join(root, 'Streams', 'Roadmap', 'KB-OPS-001-known.md'),
-      '---\nid: KB-OPS-001\ntitle: Known\nsize: xl\nassignee: owner\nhorizon: next\nstatus: draft\n---\n'
+      '---\nid: KB-OPS-001\ntitle: Known\nsize: xl\nassignee: owner\nproject: ops\nhorizon: next\nstatus: draft\n---\n'
     )
     expect(of(root, 'ITEM-2').filter((finding) => finding.level === 'WARN')).toEqual([
       {
@@ -193,6 +250,46 @@ describe('KB roadmap records', () => {
         ref: FORMAT,
         file: subject('KB-OPS-001-known.md')
       }
+    ])
+  })
+
+  test('leaves an unassigned upcoming draft out of the warnings, keeping assigned, held and triage records in', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    for (const [serial, horizon] of [
+      ['001', 'soon'],
+      ['002', 'future']
+    ])
+      writeFileSync(
+        join(roadmap, `KB-OPS-${serial}-upcoming.md`),
+        `---\nid: KB-OPS-${serial}\ntitle: Upcoming\nsize: xl\nowner: Kris\nhorizon: ${horizon}\nstatus: draft\n---\n`
+      )
+    expect(levels(root, 'ITEM-2')).toEqual(['PASS', 'PASS'])
+    const required = kbFixture('project_required = true')
+    writeFileSync(
+      join(required, 'Streams', 'Roadmap', 'KB-OPS-001-upcoming.md'),
+      '---\nid: KB-OPS-001\ntitle: Upcoming\nhorizon: future\nstatus: draft\n---\n'
+    )
+    expect(levels(required, 'ITEM-2').filter((level) => level !== 'PASS')).toEqual(['FAIL'])
+
+    writeFileSync(
+      join(roadmap, 'KB-OPS-003-held.md'),
+      '---\nid: KB-OPS-003\ntitle: Held\nhorizon: hold\nstatus: draft\n---\n'
+    )
+    writeFileSync(join(roadmap, 'KB-OPS-004-triage.md'), '---\nid: KB-OPS-004\ntitle: Triage\nstatus: triage\n---\n')
+    writeFileSync(
+      join(roadmap, 'KB-OPS-005-assigned.md'),
+      '---\nid: KB-OPS-005\ntitle: Assigned\nsize: xl\nassignee: owner\nhorizon: future\nstatus: draft\n---\n'
+    )
+    const warned = new Set(
+      of(root, 'ITEM-2')
+        .filter((finding) => finding.level === 'WARN')
+        .map((finding) => finding.file)
+    )
+    expect([...warned].sort()).toEqual([
+      subject('KB-OPS-003-held.md'),
+      subject('KB-OPS-004-triage.md'),
+      subject('KB-OPS-005-assigned.md')
     ])
   })
 
@@ -266,6 +363,28 @@ describe('the KB issue ledger under ROAD-7', () => {
     expect(levels(root, 'ROAD-7')).toEqual(['FAIL'])
   })
 
+  test('reads a ledger renamed to _index.md as the ledger, not as a record', () => {
+    const root = kbFixture()
+    const roadmap = join(root, 'Streams', 'Roadmap')
+    writeFileSync(
+      join(roadmap, '_ISSUES.md'),
+      `---\nareas: { GOV: 27 }\n---\n\n# Roadmap issue ledger\n\n${header}\n\n- \`GOV\` reserves through \`027\`.\n`
+    )
+    renameSync(join(roadmap, '_ISSUES.md'), join(roadmap, '_index.md'))
+    expect(of(root, 'ROAD-7')).toEqual([
+      {
+        level: 'PASS',
+        area: 'ROAD-7',
+        msg: 'The issue ledger holds only its header and counters.',
+        ref: STANDARD,
+        file: 'Streams/Roadmap/_index.md'
+      }
+    ])
+    expect(
+      inspect(root).filter((finding) => finding.file === subject('_index.md') && finding.area !== 'ROAD-7')
+    ).toEqual([])
+  })
+
   test('reads a digit-leading area counter but fails an all-digit one', () => {
     const root = kbFixture()
     const ledger = join(root, 'Streams', 'Roadmap', '_ISSUES.md')
@@ -295,5 +414,38 @@ describe('the roadmap rubric in a KB', () => {
     rmSync(join(root, 'Streams', 'Roadmap', '_ISSUES.md'))
     const session = createRoadmapSession({ mode: 'conform', repository: root, userHome: root, configuration: {} })
     expect(session.proposal()).toEqual({ writes: [] })
+  })
+})
+
+describe('work in hand in a KB', () => {
+  test('an in-progress record is held by a package that stands in the Cairn store', () => {
+    const store = mkdtempSync(join(tmpdir(), 'ki-store-'))
+    const state = mkdtempSync(join(tmpdir(), 'ki-state-'))
+    roots.push(store, state)
+    writeFileSync(join(store, '.ki.toml'), '[skills.ki-work-package]\n')
+    mkdirSync(join(store, 'work', 'ki', 'ki.pilot'), { recursive: true })
+    writeFileSync(join(store, 'work', 'ki', 'ki.pilot', '_index.md'), '---\nki-id: ki.pilot\n---\n')
+    writeFileSync(join(state, 'registry.toml'), `[repositories."ki-cairn-store"]\npath = "${store}"\n`)
+    const environment = { KI_STATE_HOME: state }
+    const root = kbFixture()
+    const write = (name: string, id: string, assignee: string) =>
+      writeFileSync(
+        join(root, 'Streams', 'Roadmap', name),
+        `---\nid: ${id}\ntitle: Known\nsize: m\nassignee: ${assignee}\nproject: ops\nhorizon: now\nstatus: in-progress\n---\n`
+      )
+    write('KB-OPS-001-held.md', 'KB-OPS-001', 'work/ki.pilot')
+    write('KB-OPS-002-owner.md', 'KB-OPS-002', 'owner')
+    write('KB-OPS-003-gone.md', 'KB-OPS-003', 'work/ki.gone')
+    const pulled = (env: NodeJS.ProcessEnv) =>
+      inspectKbRoadmap(root, STANDARD, FORMAT, env)
+        .filter((finding) => finding.msg.includes('work package') || finding.msg.includes('names no package'))
+        .map((finding) => [finding.area, finding.file])
+    expect(pulled(environment)).toEqual([
+      ['ITEM-8', subject('KB-OPS-002-owner.md')],
+      ['ITEM-2', subject('KB-OPS-003-gone.md')]
+    ])
+    expect(pulled({ KI_STATE_HOME: mkdtempSync(join(tmpdir(), 'ki-empty-')) })).toEqual([
+      ['ITEM-8', subject('KB-OPS-002-owner.md')]
+    ])
   })
 })

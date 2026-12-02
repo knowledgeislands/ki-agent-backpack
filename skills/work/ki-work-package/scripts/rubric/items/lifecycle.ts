@@ -30,12 +30,17 @@ const LIFECYCLE_2: RubricItem<LifecycleContext> = {
   code: 'LIFECYCLE-2',
   title: 'package content is current and durable facts are promoted',
   description:
-    "The entry file's definition is stable, its description routing clearly against its neighbours, and its state is current and agrees with the work's last move, with no moves list. Decisions are applied to their change document's outline or Steps, never logged, and the results of landed changes, accepted work state and reusable knowledge already live with their canonical owners; removal follows the closing mark or explicit direction and does not manufacture completion.",
-  sources: [`${SOURCE}#44-the-entry-file`, `${SOURCE}#46-change-documents`, `${SOURCE}#415-removal-lifecycle`],
+    "The entry file's definition is stable, its description routing clearly against its neighbours, and its state is current and agrees with the work's last move, with no moves list. Decisions are applied to their change document's outline or Steps, never logged, and the results of landed changes, accepted work state and reusable knowledge already live with their canonical owners; a parked package holds nothing live, its remaining work and open questions back on their repositories' roadmaps as high-level items; removal follows the closing mark or explicit direction and does not manufacture completion.",
+  sources: [
+    `${SOURCE}#44-the-entry-file`,
+    `${SOURCE}#46-change-documents`,
+    `${SOURCE}#parking`,
+    `${SOURCE}#415-removal-lifecycle`
+  ],
   judgment: {
     scope: 'Every package, its change documents, its named durable owners, and removal authority.',
     prompt:
-      'Is each package current and concise, its description routing clearly and its state agreeing with its last move, with the results of landed changes carried by their canonical owners and any removal grounded in the closing mark or explicit user direction rather than inferred completion?',
+      'Is each package current and concise, its description routing clearly and its state agreeing with its last move, with the results of landed changes carried by their canonical owners, a parked package holding nothing live, its remaining work and open questions on roadmap records, and any removal grounded in the closing mark or explicit user direction rather than inferred completion?',
     outcomes: ['conforming', 'explicit update required', 'promote durable fact'],
     guidance:
       'Promote facts through their owning lifecycle and update or remove a package only with explicit authority.'
@@ -65,11 +70,27 @@ const LIFECYCLE_3: RubricItem<LifecycleContext> = {
   }
 }
 
+const LIFECYCLE_4: RubricItem<LifecycleContext> = {
+  code: 'LIFECYCLE-4',
+  title: 'a change document carries no step that only waits to check later',
+  description:
+    'No change document carries a step that only waits to check on something later, such as confirming after a week that a change has held. Such a check is a follow-up roadmap record, or a record held `waiting-for` with a `review` date, so the change document can be deleted once the rest of its work has landed.',
+  sources: [`${SOURCE}#no-follow-up-steps`],
+  judgment: {
+    scope: "Every change document's Steps and outline.",
+    prompt:
+      'Does any step only wait to check on something later, rather than doing work, and so would keep the change document open after its work has landed?',
+    outcomes: ['conforming', 'move to a roadmap record', 'escalate to user'],
+    guidance:
+      "Name each such step; at the package's next update its keyholder replaces it with a follow-up roadmap record, or a record held until a review date, and removes it from the change document."
+  }
+}
+
 export const LIFECYCLE: RubricFamily<WorkPackageRubricContext, LifecycleContext> = {
   code: 'LIFECYCLE',
   title: 'Work-package lifecycle',
   description: 'Update, resume, and removal preserve one package per piece of work without inventing lifecycle state.',
   standard: SOURCE,
   selectContext: (context) => context.lifecycle,
-  items: [LIFECYCLE_1, LIFECYCLE_2, LIFECYCLE_3]
+  items: [LIFECYCLE_1, LIFECYCLE_2, LIFECYCLE_3, LIFECYCLE_4]
 }

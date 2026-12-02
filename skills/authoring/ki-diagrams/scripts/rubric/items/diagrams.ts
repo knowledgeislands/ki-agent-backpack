@@ -85,14 +85,14 @@ const DIAG_2: RubricItem<DiagramsRubricContext> = {
   code: 'DIAG-2',
   title: 'no committed diagram file carries private information',
   description:
-    'No committed diagram source, SVG or interactive HTML contains a local absolute path, a `file://` URL or an email address, and none names a private repository or a person. A repository URL appears in a citation only where the remote is public; a private repository cites `path:revision:lines` with no URL, and the audit accepts either form.',
+    'No committed diagram source, SVG or interactive HTML contains a local absolute path or a `file://` URL, and none names a private repository or a person. A repository URL appears in a citation only where the remote is public; a private repository cites `path:revision:lines` with no URL, and the audit accepts either form.',
   sources: [PRIVACY],
   mechanical: {
     level: 'FAIL',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Replace the local path, URL or address in the source with a repository-relative or generic label, rebuild and re-export the SVG, then rerun the audit.'
+        'Replace the local path or file URL in the source with a repository-relative or generic label, rebuild and re-export the SVG, then rerun the audit.'
     },
     audit: {
       phase: 'INSPECT',
@@ -101,12 +101,12 @@ const DIAG_2: RubricItem<DiagramsRubricContext> = {
           ? [
               {
                 status: 'PASS',
-                message: `None of the ${privacy.sourceCount} committed diagram files carries a local path or address.`
+                message: `None of the ${privacy.sourceCount} committed diagram files carries a local path or file URL.`
               }
             ]
           : privacy.findings.map((subject) => ({
               status: 'VIOLATION',
-              message: 'A committed diagram must not carry a local path, file URL or personal address.',
+              message: 'A committed diagram must not carry a local path or file URL.',
               subject
             }))
     }

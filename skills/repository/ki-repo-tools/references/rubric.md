@@ -38,13 +38,13 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 Layout, executable, distribution, versioning, and judgment criteria.
 
-- **TOOL-BIN [M] — Tool executable** — `bin/` exists and holds at least one physical file. (standard-tool-repositories.md)
+- **TOOL-BIN [M] — Tool executable** — `bin/`, or in a tool family each `packages/<tool>/bin/`, exists and holds at least one physical file. (standard-tool-repositories.md)
   - _Remediation:_ diagnostic — Correct the evidenced tool-repository issue through the responsible maintainer; hosted conform does not infer tool, release, or documentation semantics.
-- **TOOL-EXEC [M] — Executable bit** — Every physical `bin/<file>` carries the executable bit. (standard-tool-repositories.md)
+- **TOOL-EXEC [M] — Executable bit** — Every physical `bin/<file>`, or a tool family's `packages/<tool>/bin/<file>`, carries the executable bit. (standard-tool-repositories.md)
   - _Remediation:_ automatic
-- **TOOL-SCOPE [J] — One command** — The repository contains genuinely one tool rather than distinct commands. (standard-tool-repositories.md)
+- **TOOL-SCOPE [J] — One command** — The repository contains genuinely one tool rather than distinct commands, or one tool family behind a front command under the standard's 4.1 exception. (standard-tool-repositories.md)
   - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
-  - _Review prompt:_ The repository contains genuinely one tool rather than distinct commands.
+  - _Review prompt:_ The repository contains genuinely one tool rather than distinct commands, or one tool family behind a front command under the standard's 4.1 exception.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TOOL-XDG [J] — XDG storage** — The tool follows the XDG Base Directory specification for config, state, and cache. (standard-tool-repositories.md)

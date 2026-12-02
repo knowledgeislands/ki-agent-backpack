@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Purpose: Prune a meeting room's messages at an adjournment, at the close, or in a sitting that runs on, and print
- * the transcript lines the minutes carry, each linking a pruned message at its last commit.
+ * the one link the minutes carry: the room's messages folder at the commit that last held them.
  * Run: bun scripts/prune-room.ts --help
  * Boundary: Without `--write` it only reads the room and Git and prints. With `--write` it runs `git rm` on the pruned
  * messages, staging their deletion; it never commits, so the caller commits the deletions with the minutes in one
@@ -19,7 +19,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { decide, githubBase, type Message, type PruneMode, transcriptLine } from './internal/prune.ts'
+import { decide, githubBase, type Message, type PruneMode, roomLink } from './internal/prune.ts'
 
 const USAGE =
   'usage: bun scripts/prune-room.ts <adjourn|close|running> <meeting folder> [--keep <message file>]... [--write]'
@@ -70,27 +70,23 @@ const main = (argv: string[]): void => {
   if (unknown.length > 0) fail(`--keep names no message in the room: ${unknown.join(', ')}`)
 
   const pruned = decisions.filter((decision) => decision.prune)
-  const lines: string[] = []
   const uncommitted: string[] = []
   for (const decision of pruned) {
     const path = relative(root, join(messagesDir, decision.name))
     const commit = git(root, 'log', '-1', '--format=%H', '--', path)
     const dirty = git(root, 'status', '--porcelain', '--', path)
-    if (commit === '' || dirty !== '') {
-      uncommitted.push(decision.name)
-      continue
-    }
-    const link = base ? `${base}/blob/${commit}/${path}` : `${path} at ${commit}`
-    lines.push(transcriptLine(decision, link))
+    if (commit === '' || dirty !== '') uncommitted.push(decision.name)
   }
   if (uncommitted.length > 0) {
     fail(
-      `Commit these messages first, so the transcript can link them:\n${uncommitted.map((n) => `- ${n}`).join('\n')}`
+      `Commit these messages first, so the minutes' link holds them:\n${uncommitted.map((n) => `- ${n}`).join('\n')}`
     )
   }
 
-  console.log(`Transcript (${pruned.length} pruned):`)
-  console.log(lines.length > 0 ? lines.join('\n') : '- none')
+  const folderPath = relative(root, messagesDir)
+  const folderCommit = git(root, 'log', '-1', '--format=%H', '--', folderPath)
+  console.log(`Link for the minutes (${pruned.length} pruned):`)
+  console.log(pruned.length > 0 ? `- ${roomLink(base, folderCommit, folderPath)}` : '- none: nothing pruned')
   const kept = decisions.filter((decision) => !decision.prune)
   if (kept.length > 0) {
     console.log(`\nKept (${kept.length}):`)
@@ -103,7 +99,7 @@ const main = (argv: string[]): void => {
   if (pruned.length > 0) {
     git(root, 'rm', '-q', '--', ...pruned.map((decision) => relative(root, join(messagesDir, decision.name))))
   }
-  console.log(`\nStaged ${pruned.length} deletions. Put the transcript in the minutes and commit both together.`)
+  console.log(`\nStaged ${pruned.length} deletions. Put the link in the minutes and commit both together.`)
 }
 
 main(process.argv.slice(2))

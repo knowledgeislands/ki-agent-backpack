@@ -326,7 +326,7 @@ Required metadata on Markdown artifact sources.
 
 → [standard](standard-principal.md)
 
-A Capital's governance surfaces, acquired-packet scaffold, and authored territorial relationships.
+A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and authored territorial relationships.
 
 - **PRINCIPAL-1 [M] — principal governance surface exists** — A principal base carries the required governance, memory, and Enactment Process entry points. (standard-principal.md)
   - _Remediation:_ diagnostic — Create or restore the missing principal governance entry point through the principal owner.
@@ -342,3 +342,5 @@ A Capital's governance surfaces, acquired-packet scaffold, and authored territor
   - _Conforming guidance:_ Clarify relationship sections or labels and authority references; keep local locations in the registry and adoption decisions with the receiver.
 - **PRINCIPAL-5 [M] — acquired-packet scaffold is exact** — While the base is its territory's Capital, +/_ACQUIRED/README.md matches its owned template byte for byte. Missing or drifted regular scaffolds are restored without touching packets; unsafe ancestors or leaves fail without a write proposal. (standard-principal.md#42-acquired-packet-scaffold)
   - _Remediation:_ automatic
+- **PRINCIPAL-6 [M] — the Harbour area stands at +/_HARBOUR/** — While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before an outline Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on. (standard-principal.md#45-harbour-area)
+  - _Remediation:_ diagnostic — Move the folder's ideas into `+/_HARBOUR/` through the territory's leader, who keeps the area.

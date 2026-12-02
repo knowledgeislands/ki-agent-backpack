@@ -10,5 +10,11 @@ export type { AuditOutcome, RubricContextOptions, RubricFamily, RubricSession, S
 
 export type ChangeManagementRubricContext = {
   selection: { outcomes: readonly AuditOutcome[] }
-  projects: { closeOut: readonly AuditOutcome[]; ideaStage: readonly AuditOutcome[] }
+  projects: {
+    closeOut: readonly AuditOutcome[]
+    ideaStage: readonly AuditOutcome[]
+    outline: readonly AuditOutcome[]
+    /** Conform: moves each outline Project with a record past triage to active. */
+    activate?: () => void
+  }
 }

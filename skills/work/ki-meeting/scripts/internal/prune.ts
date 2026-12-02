@@ -1,6 +1,7 @@
 /**
- * Purpose: Choose which of a meeting room's messages a prune deletes and which it keeps, and write the transcript
- * lines that link each deleted message at its last commit, under the meeting standard's 4.14 and 4.17.
+ * Purpose: Choose which of a meeting room's messages a prune deletes and which it keeps, and write the one link the
+ * minutes carry to the room's messages folder at the commit that last held them, under the meeting standard's 4.14
+ * and 4.17.
  * Boundary: Pure. It reads nothing and writes nothing; `scripts/prune-room.ts` gathers the files and Git facts.
  */
 
@@ -101,8 +102,14 @@ export const decide = (
     })
 }
 
-/** One transcript line for the minutes, linking the message at the commit that last held it (4.17, item 5). */
-export const transcriptLine = (decision: Decision, link: string): string => `- [${decision.subject}](${link})`
+/**
+ * The minutes' one link to the room's `messages/` folder at the commit that last held its messages (4.14, 4.17 item
+ * 5): a GitHub tree link where the remote is on GitHub, otherwise the folder's path and the commit.
+ */
+export const roomLink = (base: string | null, commit: string, folder: string): string =>
+  base
+    ? `[The room's messages at ${commit.slice(0, 7)}](${base}/tree/${commit}/${folder})`
+    : `\`${folder}\` at ${commit}`
 
 /** The GitHub base of a remote URL, as `https://github.com/<owner>/<repo>`, or null for another host. */
 export const githubBase = (remote: string): string | null => {

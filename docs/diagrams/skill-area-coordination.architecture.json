@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "a1cf59dc543969456fc51b22fa60a6d62bc60ec2"
+      "revision": "f5f286fcd6ad45175583e94c7dbe38ac2f4f3d5d"
     },
     "legend": {
       "mode": "auto",
@@ -33,26 +33,6 @@
   },
   "components": [
     {
-      "id": "ki-work",
-      "type": "database",
-      "label": "ki-work",
-      "sublabel": "keystone · opt-in",
-      "sources": [
-        {
-          "path": "skills/keystone/ki-work/SKILL.md"
-        }
-      ],
-      "tag": "R3 · CL · F16",
-      "pos": [
-        32,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
       "id": "ki-agentic-bots",
       "type": "frontend",
       "label": "ki-agentic-bots",
@@ -63,6 +43,26 @@
         }
       ],
       "tag": "R– · C0 · F2",
+      "pos": [
+        32,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
+      "id": "ki-work",
+      "type": "database",
+      "label": "ki-work",
+      "sublabel": "keystone · opt-in",
+      "sources": [
+        {
+          "path": "skills/keystone/ki-work/SKILL.md"
+        }
+      ],
+      "tag": "R6 · CL · F16",
       "pos": [
         352,
         64
@@ -104,8 +104,8 @@
       ],
       "tag": "R6 · CM · F4",
       "pos": [
-        32,
-        392
+        544,
+        268
       ],
       "size": [
         208,
@@ -133,6 +133,26 @@
       ]
     },
     {
+      "id": "ki-work-forge",
+      "type": "frontend",
+      "label": "ki-work-forge",
+      "sublabel": "work · command",
+      "sources": [
+        {
+          "path": "skills/work/ki-work-forge/SKILL.md"
+        }
+      ],
+      "tag": "R– · C0 · F2",
+      "pos": [
+        32,
+        392
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-work-package",
       "type": "backend",
       "label": "ki-work-package",
@@ -142,7 +162,7 @@
           "path": "skills/work/ki-work-package/SKILL.md"
         }
       ],
-      "tag": "R14 · CL · F5",
+      "tag": "R16 · CL · F5",
       "pos": [
         288,
         268
@@ -156,14 +176,6 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Work and delivery · 1 skill",
-      "wraps": [
-        "ki-work"
-      ],
-      "pad": 32
-    },
-    {
-      "kind": "region",
       "label": "Agentic ecosystems · 1 skill",
       "wraps": [
         "ki-agentic-bots"
@@ -172,12 +184,21 @@
     },
     {
       "kind": "region",
-      "label": "Coordination · 4 skills",
+      "label": "Work and delivery · 1 skill",
+      "wraps": [
+        "ki-work"
+      ],
+      "pad": 32
+    },
+    {
+      "kind": "region",
+      "label": "Coordination · 5 skills",
       "wraps": [
         "ki-delegation",
         "ki-work-package",
         "ki-coordination",
-        "ki-meeting"
+        "ki-meeting",
+        "ki-work-forge"
       ],
       "pad": 32
     }
@@ -218,6 +239,18 @@
       "from": "ki-work",
       "to": "ki-delegation",
       "variant": "dashed"
+    },
+    {
+      "id": "ki-work-forge--ki-coordination",
+      "from": "ki-work-forge",
+      "to": "ki-coordination",
+      "variant": "default"
+    },
+    {
+      "id": "ki-work-forge--ki-work-package",
+      "from": "ki-work-forge",
+      "to": "ki-work-package",
+      "variant": "default"
     }
   ],
   "cards": [
@@ -235,7 +268,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 0 outside prerequisites, 2 outside dependents, 5 composition and 1 optional edges, read from SKILL.md frontmatter.",
+        "5 skills, 0 outside prerequisites, 2 outside dependents, 7 composition and 1 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

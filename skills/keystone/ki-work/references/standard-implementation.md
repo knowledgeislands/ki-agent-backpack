@@ -15,7 +15,7 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 Preflight](#41-preflight)
-  - [4.2 Start one delivery](#42-start-one-delivery)
+  - [4.2 One pulled record](#42-one-pulled-record)
   - [4.3 Execute the approved plan](#43-execute-the-approved-plan)
   - [4.4 Verify and prepare review](#44-verify-and-prepare-review)
   - [4.5 Window authority](#45-window-authority)
@@ -23,18 +23,18 @@ ki-status: in force
 
 ## 1. Introduction
 
-This is the on-demand procedure for `ki-work implement`: delivering one approved Ready record to review. The kind, boundary, and relationship map live in [the mode](mode-implement.md). The sources behind these rules are in the [sources file](sources.md).
+This is the on-demand procedure for `ki-work implement`: delivering one pulled record's work, through its work package, to review. A roadmap record carries no plan; the package's change documents carry the plan and its progress, as the owner set on 2 December 2026. The kind, boundary, and relationship map live in [the mode](mode-implement.md). The sources behind these rules are in the [sources file](sources.md).
 
 [Back to contents](#contents)
 
 ## 2. Scope
 
-How one approved record is delivered and brought to review.
+How one pulled record's work is delivered and brought to review.
 
 ### 2.1 In scope
 
 - Preflight before any lifecycle change.
-- Starting one delivery and its immutable baseline.
+- The pulled record and its immutable baseline.
 - Executing the approved plan, delegation included.
 - Verification and the review packet.
 - An unattended window's authority to start delivery.
@@ -46,6 +46,7 @@ How one approved record is delivered and brought to review.
 
 - Selection: [the next-work procedure](standard-next-work.md).
 - Readiness: [the readiness procedure](standard-plan-lifecycle.md).
+- The pull, which starts the work: `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull).
 - Human review, closure and pruning: [the acceptance procedure](standard-acceptance.md).
 - The review packet's schema: `ki-work-roadmap`'s work-item format.
 - Delegation packets and background runs: `ki-delegation`.
@@ -56,7 +57,7 @@ How one approved record is delivered and brought to review.
 
 | Term | Definition |
 | --- | --- |
-| **Baseline** | The full current `HEAD` commit ID recorded when delivery starts, the immutable starting evidence. **Standard:** this one, [4.2](#42-start-one-delivery) |
+| **Baseline** | The full current `HEAD` commit ID the pull records in `baseline_ref`, the immutable starting evidence. **Standard:** this one, [4.2](#42-one-pulled-record) |
 | **Review packet** | The six `###` headings under a roadmap record's `## Review`, in fixed order, that bring delivered work to review. **Standard:** `ki-work-roadmap`'s [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) |
 
 [Back to contents](#contents)
@@ -70,21 +71,21 @@ The steps run in order; 4.5 and 4.6 hold what applies around them.
 1. Resolve the physical git root and the selected adapter through `ki-work`; never infer an adapter from filesystem shape.
 2. Stop before execution if the adapter is unresolved or remote: remote discovery, authentication, stale-read checks, and every write remain unavailable.
 3. Resolve exactly one canonical record through the selected local adapter. For the roadmap adapter, it is one regular work-item file under `docs/roadmap/` or `Streams/Roadmap/`.
-4. Confirm that the item is `ready`, is explicitly approved for implementation, has satisfied dependencies, contains a bounded plan with stated verification, and passes `ki-work next`'s [start gate](standard-next-work.md#444-the-two-gates).
+4. Confirm that the item is `in-progress`, pulled into a standing work package that names it in `ki-records` and holds it as its `assignee`, `work/<id>`; that the package's change document carries an approved, bounded plan for it ending in its acceptance; that its dependencies are satisfied; and that it passed `ki-work next`'s [start gate](standard-next-work.md#444-the-two-gates) at the pull.
 5. Confirm the repository's applicable read-only gates are clean before changing lifecycle state.
 6. Read the item boundary, locked decisions, escalation points, delegation instruction, and stop conditions.
 
 Stop if any precondition is missing or ambiguous.
 
-Do not select another candidate, promote a horizon, invent plan detail, or treat a recap as approval.
+Do not select another candidate, promote a horizon, pull a record, invent plan detail, or treat a recap as approval.
 
 [Back to contents](#contents)
 
-### 4.2 Start one delivery
+### 4.2 One pulled record
 
-1. Record the full current `HEAD` commit ID as the immutable baseline.
-2. Transition only the approved item to `in-progress`, moving it to `horizon: now` in the same change if it was at Next. A held ready or in-progress record resumes only after `ki-work next` releases it.
-3. Begin implementation without requiring a standalone lifecycle-start commit. The `in-progress` update may land with the first coherent implementation change, or the completed delivery may land directly from the previously committed `ready` state to `awaiting-review` when every review gate is satisfied.
+1. The pull starts the work, under `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull): the record is already `in-progress` at `now`, its `baseline_ref` the full `HEAD` commit ID recorded then, and its `assignee` the package. Confirm that baseline; never take a record out of `ready` here. A `ready` record not yet pulled goes to the pull first.
+2. A held in-progress record resumes only after `ki-work next` releases it.
+3. The record's body stays as it was pulled. Nothing keeps it in step with the package: the plan, its steps and their progress live in the change document, and anything useful may be reflected back into the record's `Discussion`, never as a plan or a progress list.
 
 The baseline describes the starting evidence; it is not a substitute for verification.
 
@@ -92,7 +93,7 @@ The baseline describes the starting evidence; it is not a substitute for verific
 
 ### 4.3 Execute the approved plan
 
-Follow the checked plan steps in order and preserve its boundary.
+Follow the steps of the package's change document for this record in order, marking them there, and preserve the record's boundary.
 
 Use runtime subagents only when the plan explicitly calls for delegation, or when an explicit authority record permits it. Delegation never supplies that authority.
 
@@ -112,7 +113,7 @@ For each local lifecycle or semantic record mutation, preserve `created_at` and 
 
 ### 4.4 Verify and prepare review
 
-Run the item's stated verification after integration and inspect its actual results.
+Run the verification the change document's steps name, and check the outcome against the Acceptance in the record's Pull section, after integration; inspect the actual results.
 
 For a roadmap record, insert `## Review` immediately before `## Discussion`, with these exact `###` headings in this order. The roadmap work-item format owns this schema; do not create a parallel version.
 
@@ -123,7 +124,7 @@ For a roadmap record, insert `## Review` immediately before `## Discussion`, wit
 5. `Post-change review` — a fresh assessment of goal, scope, regression risk, and acceptance readiness.
 6. `Mini recap` — item-scoped delivery, verification, concerns, and proposed learning routes without automatic promotion.
 
-Set the record to `awaiting-review` only when all required steps are marked complete, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Add the packet under `## Review` in the canonical roadmap item only when the resolved local adapter uses that record shape.
+Set the record to `awaiting-review` only when the change document's steps for it are done, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Add the packet under `## Review` in the canonical roadmap item only when the resolved local adapter uses that record shape.
 
 Then stop.
 
@@ -141,6 +142,6 @@ It never makes a vague plan executable, and it does not make closure automatic u
 
 ### 4.6 Controlled preflight model
 
-`scripts/internal/implementation-cycle.ts` exposes a pure no-write preflight model. Its focused fixtures cover selected-adapter resolution, the remote stop, one canonical ready record, immutable baseline, the `ready` → `in-progress` → `awaiting-review` transitions, completed steps, scope and gate stops, delegated-work authority, verification, and the exact acceptance handoff headings. It does not resolve a live adapter, edit a record, run a command, or contact a remote system.
+`scripts/internal/implementation-cycle.ts` exposes a pure no-write preflight model. Its focused fixtures cover selected-adapter resolution, the remote stop, one canonical record pulled into its package, its immutable baseline, the `in-progress` → `awaiting-review` transition, the change document's completed steps, scope and gate stops, delegated-work authority, verification, and the exact acceptance handoff headings. It does not resolve a live adapter, edit a record, run a command, or contact a remote system.
 
 [Back to contents](#contents)

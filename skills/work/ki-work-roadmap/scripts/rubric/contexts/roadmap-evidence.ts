@@ -15,6 +15,7 @@ import {
   type RegistryLookup
 } from './project-registry.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
+import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
 type Level = 'FAIL' | 'WARN' | 'POLISH' | 'ADVISORY' | 'INFO' | 'NA' | 'PASS'
 export type Finding = { level: Level; area: string; msg: string; ref?: string; file?: string }
@@ -51,6 +52,8 @@ type RoadmapConfiguration = {
   /** Issuing area codes, each with its title; a legacy bare list leaves the title undefined. */
   readonly areas: ReadonlyMap<string, string | undefined>
   readonly components: ReadonlySet<string>
+  /** Set once the territory's Project rollout is done: an open record without a `project` then fails. */
+  readonly projectRequired: boolean
 }
 
 /** An identifier names a record of this repository: its code and, when configured, one declared area. */
@@ -83,7 +86,9 @@ const HORIZONS_BY_STATUS: Readonly<Record<string, readonly string[]>> = {
   'in-progress': ['now', 'hold'],
   'awaiting-review': ['now', 'hold']
 }
-const HOLD_REASONS = new Set(['waiting-for', 'parked'])
+const HOLD_REASONS = new Set(['waiting-for', 'pre-empted'])
+/** What a record still carrying the retired `parked` hold reason or horizon is told. */
+const UNPARK = 'unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
 const HOLD_FIELDS = new Set(['reason', 'condition', 'review'])
 const HOLD_STALE_DAYS = 31
 const HOLD_PARSE_ERROR = Symbol('hold parse error')
@@ -96,6 +101,12 @@ const SIZES = new Set(['s', 'm', 'l', 'xl'])
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const INTAKE_DISPOSITIONS = new Set(['rejected', 'duplicate', 'merged'])
 const IMMEDIATE = new Set<string>(['now', 'next'])
+/**
+ * The horizons of an upcoming draft, a draft at `soon` or `future`. ITEM-2 leaves an unassigned upcoming draft out of
+ * its advisory findings; a format failure on it still fails, and an assigned one keeps its warnings.
+ */
+const UPCOMING_HORIZONS = new Set<string>(['soon', 'future'])
+const ADVISORY_LEVELS = new Set<Level>(['WARN', 'POLISH', 'ADVISORY', 'INFO'])
 const RECORD_FIELDS = new Set([
   'id',
   'area',
@@ -142,11 +153,27 @@ export const legacyAreaList = (repository: string): { level: 'FAIL' | 'WARN'; ms
     : { level: 'WARN', msg: `outside the Knowledge Islands territory, ${LEGACY_AREA_LIST}` }
 
 export const ISSUE_LEDGER = '_ISSUES.md'
+const ledgerPresent = (path: string): boolean => {
+  try {
+    lstatSync(path)
+    return true
+  } catch {
+    return false
+  }
+}
+/** The ledger's new name (ki.summit 11, gap 2); `ki` reads it before `_ISSUES.md`, which stays valid until renamed. */
+export const ISSUE_LEDGER_INDEX = '_index.md'
+/** The roadmap folder's ledger name: `_index.md` where present, as `ki` reads it, else `_ISSUES.md`. */
+export const issueLedgerName = (roadmap: string): string =>
+  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) ? ISSUE_LEDGER_INDEX : ISSUE_LEDGER
+/** Whether the roadmap folder holds a ledger under either name. */
+export const hasIssueLedger = (roadmap: string): boolean =>
+  ledgerPresent(join(roadmap, ISSUE_LEDGER_INDEX)) || ledgerPresent(join(roadmap, ISSUE_LEDGER))
 /** The retired ideas list: never read as a record, and warned on while it remains. */
 export const IDEAS_LIST = '_IDEAS.md'
 /** Roadmap index holding area definitions; not a record. */
 export const ROADMAP_INDEX = 'README.md'
-const NON_RECORDS = new Set([ISSUE_LEDGER, IDEAS_LIST, ROADMAP_INDEX])
+const NON_RECORDS = new Set([ISSUE_LEDGER, ISSUE_LEDGER_INDEX, IDEAS_LIST, ROADMAP_INDEX])
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 let findings: Finding[] = []
@@ -339,6 +366,10 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       typeof table === 'object' && table !== null && !Array.isArray(table)
         ? (table as Record<string, unknown>)
         : undefined
+    if (values?.project_required !== undefined && typeof values.project_required !== 'boolean') {
+      add('FAIL', 'ROAD-6', 'ki-work-roadmap project_required must be true or false', STANDARD, '.ki.toml')
+      return undefined
+    }
     if (values?.themes !== undefined)
       retire('ki-work-roadmap themes; remove the themes list', '.ki.toml', 'ROAD-6', STANDARD)
     const { areas, legacy, error } = inspectRoadmapAreas(values?.areas)
@@ -372,22 +403,28 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       }
       for (const component of configuredComponents) components.add(component)
     }
-    return { repoCode: code, areas, components }
+    return { repoCode: code, areas, components, projectRequired: values?.project_required === true }
   } catch {
     add('FAIL', 'ROAD-6', 'cannot parse .ki.toml', STANDARD, '.ki.toml')
     return undefined
   }
 }
 
-const EXECUTION_SECTIONS = [
+/** The six fields of a ready record's `## Pull` section, which seeds its package's first change document. */
+const PULL_FIELDS = ['Approach', 'Acceptance', 'Dependencies', 'Open questions', 'Repositories', 'Package'] as const
+/** Plan and progress sections a record no longer carries: its package's change documents hold both. */
+const PLAN_SECTIONS = [
+  'Shaping',
   'Current state',
   'Steps',
   'Files touched',
   'Verify',
   'Dependencies / blocks',
-  'Documentation impact'
+  'Documentation impact',
+  'Delegation',
+  'Status',
+  'Progress'
 ] as const
-const DOCUMENTATION_IMPACT_SECTIONS = ['Decision Records', 'Specifications', 'Guides', 'Roadmap'] as const
 const REVIEW_SECTIONS = [
   'Delivered',
   'Change Summary',
@@ -397,20 +434,19 @@ const REVIEW_SECTIONS = [
   'Mini recap'
 ] as const
 
-const requiredSections = (item: WorkItem): readonly string[] => {
+const requiredSections = (item: WorkItem, present: readonly string[]): readonly string[] => {
   const sections: string[] = ['Goal', 'Context', 'Boundary']
   if (item.terminalTriage) {
     sections.push('Intake disposition', 'Done', 'Discussion')
     return sections
   }
+  // A Pull section, where a record has one, stands after Boundary and before any closing section.
+  if (present.includes('Pull')) sections.push('Pull')
   if (item.status === 'triage' || item.status === 'cancelled') {
     if (item.status === 'cancelled') sections.push('Cancelled')
     sections.push('Discussion')
     return sections
   }
-  if (item.status === 'draft' && item.horizon === 'soon') sections.push('Shaping')
-  if (item.status !== 'draft' || (item.horizon !== null && IMMEDIATE.has(item.horizon)))
-    sections.push(...EXECUTION_SECTIONS)
   if (item.status === 'awaiting-review' || item.status === 'done') sections.push('Review')
   if (item.status === 'done') sections.push('Done')
   sections.push('Discussion')
@@ -446,51 +482,67 @@ const subsectionContent = (content: string, heading: string): string | undefined
     .trim()
 }
 
-const validateSteps = (item: WorkItem): void => {
-  const content = sectionContent(item.body, 'Steps')
-  if (content === undefined) return
-  const steps = content.split(/\r?\n/).filter((line) => line.trim())
-  if (!steps.length || steps.some((step) => !/^- \[(?: |x)\] \S/.test(step))) {
-    add('FAIL', 'ITEM-3', '## Steps must contain only task-list entries using - [ ] or - [x]', FORMAT, item.file)
-    return
-  }
-  const hasUnchecked = steps.some((step) => step.startsWith('- [ ]'))
-  if (['awaiting-review', 'done'].includes(item.status) && hasUnchecked)
-    add('FAIL', 'ITEM-3', 'awaiting-review and done items must mark every Step as - [x]', FORMAT, item.file)
-  if (['draft', 'ready'].includes(item.status) && !hasUnchecked)
-    add('FAIL', 'ITEM-3', 'draft and ready items must retain at least one - [ ] Step', FORMAT, item.file)
-}
+/** The body outside fenced code, where task lists and headings are read. */
+const unfenced = (body: string): string => body.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
 
-const validateDocumentationImpact = (item: WorkItem): void => {
-  const impact = sectionContent(item.body, 'Documentation impact')
-  if (impact === undefined) return
-
-  const sections = subsectionHeadings(impact)
-  if (JSON.stringify(sections) !== JSON.stringify(DOCUMENTATION_IMPACT_SECTIONS)) {
+/**
+ * EXEC-5: a record ready to pull, `ready` or a `draft` at `now` or `next`, carries a `## Pull` section holding its six
+ * fields in order, each saying something, under `ki-work`'s readiness procedure.
+ */
+const validatePull = (item: WorkItem): void => {
+  const due =
+    item.status === 'ready' || (item.status === 'draft' && item.horizon !== null && IMMEDIATE.has(item.horizon))
+  if (!due) return
+  const pull = sectionContent(item.body, 'Pull')
+  const fields = PULL_FIELDS.map((field) => `### ${field}`).join(', ')
+  if (pull === undefined) {
     add(
-      'FAIL',
-      'EXEC-4',
-      `## Documentation impact requires ${DOCUMENTATION_IMPACT_SECTIONS.map((heading) => `### ${heading}`).join(', ')}`,
+      'WARN',
+      'EXEC-5',
+      `a ${item.status} record at ${item.horizon} has no ## Pull section: write ${fields} under the ready-to-pull test`,
       FORMAT,
       item.file
     )
     return
   }
-
-  for (const heading of DOCUMENTATION_IMPACT_SECTIONS) {
-    if (!subsectionContent(impact, heading)) {
-      add('FAIL', 'EXEC-4', `### ${heading} documentation impact is non-empty`, FORMAT, item.file)
-    }
+  if (JSON.stringify(subsectionHeadings(pull)) !== JSON.stringify(PULL_FIELDS)) {
+    add('WARN', 'EXEC-5', `## Pull holds ${fields}, in that order`, FORMAT, item.file)
+    return
   }
+  const empty = PULL_FIELDS.filter((field) => !subsectionContent(pull, field))
+  if (empty.length)
+    add('WARN', 'EXEC-5', `## Pull leaves ${empty.map((field) => `### ${field}`).join(', ')} empty`, FORMAT, item.file)
+}
+
+/**
+ * EXEC-6: a record carries no plan and no progress, which its package's change documents hold: no plan or progress
+ * section, and no task-list item anywhere in its body.
+ */
+const validateNoPlan = (item: WorkItem, present: readonly string[]): void => {
+  const plan = present.filter((heading) => (PLAN_SECTIONS as readonly string[]).includes(heading))
+  if (plan.length)
+    add(
+      'WARN',
+      'EXEC-6',
+      `a record carries no plan or progress: remove ${plan.map((heading) => `## ${heading}`).join(', ')}, which its package's change documents hold`,
+      FORMAT,
+      item.file
+    )
+  if (/^\s*[-*+] \[[ xX]\]/m.test(unfenced(item.body)))
+    add(
+      'WARN',
+      'EXEC-6',
+      "a record tracks no progress in its body: remove its task-list items, which its package's change documents hold",
+      FORMAT,
+      item.file
+    )
 }
 
 const validateBody = (item: WorkItem): void => {
   const present = headings(item.body)
-  const required = requiredSections(item)
+  const required = requiredSections(item, present)
   if (item.terminalTriage || (item.status === 'cancelled' && item.baselineRef === null)) {
-    const deliveryHeadings = present.filter((heading) =>
-      [...EXECUTION_SECTIONS, 'Delegation', 'Review'].includes(heading)
-    )
+    const deliveryHeadings = present.filter((heading) => heading === 'Review')
     if (deliveryHeadings.length && item.terminalTriage)
       tolerate(
         `terminal Triage must not contain delivery sections: ${deliveryHeadings.join(', ')}`,
@@ -520,8 +572,8 @@ const validateBody = (item: WorkItem): void => {
   }
   if (present.at(-1) !== 'Discussion')
     add('FAIL', 'ITEM-3', '## Discussion must be the final top-level section', FORMAT, item.file)
-  if (required.includes('Steps')) validateSteps(item)
-  if (required.includes('Documentation impact')) validateDocumentationImpact(item)
+  validatePull(item)
+  validateNoPlan(item, present)
   if (item.status === 'awaiting-review' || item.status === 'done') {
     const review = sectionContent(item.body, 'Review')
     if (review && JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS))
@@ -537,6 +589,11 @@ const tolerate = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): vo
  * Shapes the field migration window set on 2026-10-19 tolerates: a missing size or kind on an open record, a theme
  * named beside a project, and the retired `initiative` and `purpose: adoption` warn until the window closes, then fail.
  */
+/** Every record names its Project; until the territory's rollout is done an open record without one warns. */
+export const PROJECT_EXPECTED =
+  "an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
+export const PROJECT_REQUIRED = 'an open record must name its project: project_required is on for this repository'
+
 const migrate = (msg: string, file?: string, area = 'ITEM-2'): void =>
   add('WARN', area, `migration window: ${msg}`, STANDARD, file)
 
@@ -576,10 +633,12 @@ const validateHorizon = (
     return
   }
   if (legacy) {
-    retire(
-      `horizon '${horizon}'; use ${horizon === 'triage' ? 'status triage without a horizon' : 'horizon hold with a hold mapping'}`,
-      display
-    )
+    if (horizon === 'parked') retire(`horizon parked; ${UNPARK}`, display)
+    else
+      retire(
+        `horizon '${horizon}'; use ${horizon === 'triage' ? 'status triage without a horizon' : 'horizon hold with a hold mapping'}`,
+        display
+      )
     if (horizon === 'triage' && status !== 'draft' && status !== 'done')
       add('FAIL', 'ITEM-2', 'open Triage item must remain draft until adopted', FORMAT, display)
     else if (horizon !== 'triage' && status !== 'draft')
@@ -628,8 +687,9 @@ const validateHold = (
   const unexpected = Object.keys(fields).filter((key) => !HOLD_FIELDS.has(key))
   if (unexpected.length)
     add('FAIL', 'ITEM-2', `hold has unexpected field(s): ${unexpected.join(', ')}`, FORMAT, display)
-  if (typeof fields.reason !== 'string' || !HOLD_REASONS.has(fields.reason))
-    add('FAIL', 'ITEM-2', 'hold.reason must be waiting-for or parked', FORMAT, display)
+  if (fields.reason === 'parked') add('FAIL', 'ITEM-2', `hold.reason parked is retired; ${UNPARK}`, FORMAT, display)
+  else if (typeof fields.reason !== 'string' || !HOLD_REASONS.has(fields.reason))
+    add('FAIL', 'ITEM-2', 'hold.reason must be waiting-for or pre-empted', FORMAT, display)
   if (typeof fields.condition !== 'string' || !fields.condition.trim())
     add('FAIL', 'ITEM-2', 'hold.condition must name the release condition', FORMAT, display)
   if ('review' in fields && !isoDate(fields.review))
@@ -724,6 +784,27 @@ const validateLegacyIntake = (
     tolerate('intake_disposition_target must differ from the disposed item', display)
 }
 
+/**
+ * Drops the ITEM-2 advisory findings added since `from` for an unassigned upcoming draft, leaving its failures in place.
+ * An assigned upcoming draft keeps its warnings, so assigned work stays visible.
+ */
+const leaveOutUpcomingDraft = (
+  from: number,
+  file: string,
+  status?: string,
+  horizon?: string,
+  assignee?: string
+): void => {
+  if (status !== 'draft' || horizon === undefined || !UPCOMING_HORIZONS.has(horizon)) return
+  if (assignee?.trim()) return
+  findings = [
+    ...findings.slice(0, from),
+    ...findings
+      .slice(from)
+      .filter((finding) => !(finding.area === 'ITEM-2' && finding.file === file && ADVISORY_LEVELS.has(finding.level)))
+  ]
+}
+
 const parseItem = (repository: string, name: string, configuration?: RoadmapConfiguration): WorkItem | undefined => {
   const directory = join(repository, 'docs', 'roadmap')
   const absolute = join(directory, name)
@@ -737,6 +818,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     add('FAIL', 'SAFE-1', 'work item must not be a symlink', STANDARD, display)
     return undefined
   }
+  const from = findings.length
   const parsed = parseFrontmatter(readFileSync(absolute, 'utf8'), display)
   if (!parsed) return undefined
   const value = (key: string): string | undefined =>
@@ -825,6 +907,10 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
       FORMAT,
       display
     )
+  if (project === undefined && (!status || !TERMINAL_STATUSES.has(status))) {
+    if (configuration?.projectRequired) add('FAIL', 'ITEM-2', PROJECT_REQUIRED, FORMAT, display)
+    else add('WARN', 'ITEM-2', `project rollout: ${PROJECT_EXPECTED}`, FORMAT, display)
+  }
   for (const [key, slug] of [
     ['project', project],
     ['theme', theme],
@@ -871,6 +957,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef))
   )
     add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable baseline_ref', FORMAT, display)
+  leaveOutUpcomingDraft(from, display, status, horizon, assignee)
   const serial = Number.parseInt(id?.split('-').at(-1) ?? '', 10)
   if (!id || !title || !status || !blocks || !blockedBy || !Number.isSafeInteger(serial)) return undefined
   const item: WorkItem = {
@@ -1161,7 +1248,10 @@ export const ledgerAllocation = (
   return undefined
 }
 
-export const inspectRoadmap = (repository: string): readonly Finding[] => {
+export const inspectRoadmap = (
+  repository: string,
+  environment: NodeJS.ProcessEnv = process.env
+): readonly Finding[] => {
   findings = []
   const root = resolve(repository)
   const roadmap = join(root, 'docs', 'roadmap')
@@ -1176,7 +1266,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
         STANDARD
       )
     else add('PASS', 'SCOPE-1', 'KB repository keeps its roadmap in Streams/Roadmap/', STANDARD)
-    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT))
+    findings.push(...inspectKbRoadmap(root, STANDARD, FORMAT, environment))
     return findings
   }
   const configuration = roadmapConfiguration(root)
@@ -1209,14 +1299,27 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
   validateAssigneeLock(root, items)
   validateClassification(root, items)
   validatePrunedLinks(root, items)
-  const ledgerPath = join(roadmap, ISSUE_LEDGER)
+  const store = items.some((item) => item.status === 'in-progress') ? cairnStore(environment) : undefined
+  for (const item of items)
+    for (const finding of pulledRecordFindings(item, store))
+      add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
+  const ledgerName = issueLedgerName(roadmap)
+  const ledgerPath = join(roadmap, ledgerName)
+  if (ledgerName === ISSUE_LEDGER_INDEX && ledgerPresent(join(roadmap, ISSUE_LEDGER)))
+    add(
+      'WARN',
+      'ROAD-7',
+      `docs/roadmap holds both ${ISSUE_LEDGER_INDEX} and ${ISSUE_LEDGER}; ${ISSUE_LEDGER_INDEX} is the ledger, so remove ${ISSUE_LEDGER}`,
+      STANDARD,
+      `docs/roadmap/${ISSUE_LEDGER}`
+    )
   if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile())
     add(
       'FAIL',
       'ROAD-7',
-      `docs/roadmap/${ISSUE_LEDGER} must be a regular issue-allocation ledger`,
+      `docs/roadmap/${ledgerName} must be a regular issue-allocation ledger`,
       STANDARD,
-      `docs/roadmap/${ISSUE_LEDGER}`
+      `docs/roadmap/${ledgerName}`
     )
   else {
     const ledger = ledgerAllocation(readFileSync(ledgerPath, 'utf8'))
@@ -1227,15 +1330,15 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
         'ROAD-7',
         'ledger body uses a superseded canonical form; run conform',
         STANDARD,
-        `docs/roadmap/${ISSUE_LEDGER}`
+        `docs/roadmap/${ledgerName}`
       )
     if (allocation === undefined)
       add(
         'FAIL',
         'ROAD-7',
-        `docs/roadmap/${ISSUE_LEDGER} must use the canonical immutable ledger shape`,
+        `docs/roadmap/${ledgerName} must use the canonical immutable ledger shape`,
         STANDARD,
-        `docs/roadmap/${ISSUE_LEDGER}`
+        `docs/roadmap/${ledgerName}`
       )
     else if (configuration?.areas.size) {
       if (
@@ -1248,7 +1351,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
           'ROAD-7',
           'issue ledger areas must exactly match configured issuing areas',
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
       else {
         for (const area of configuration.areas.keys()) {
@@ -1260,7 +1363,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
               'ROAD-7',
               `issue ledger area ${area} high-water ${lastId} is below retained issue ${highest}`,
               STANDARD,
-              `docs/roadmap/${ISSUE_LEDGER}`
+              `docs/roadmap/${ledgerName}`
             )
         }
       }
@@ -1272,7 +1375,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
           'ROAD-7',
           'repository-scoped roadmap ledger must use last_id',
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
       else if (allocation < highest)
         add(
@@ -1280,7 +1383,7 @@ export const inspectRoadmap = (repository: string): readonly Finding[] => {
           'ROAD-7',
           `issue ledger last_id ${allocation} is below retained issue ${highest}`,
           STANDARD,
-          `docs/roadmap/${ISSUE_LEDGER}`
+          `docs/roadmap/${ledgerName}`
         )
     }
   }

@@ -810,10 +810,11 @@ test('a banner item with an agreed glyph and brackets warns; a provisional glyph
   )
 })
 
-// The hook lets a bot end a status-only turn silently. Orca suppresses a reply whose last line is NO_REPLY.
-const orcaMail = (kind: string): string =>
+// The hook lets any turn end silently. Orca tells nobody of a reply whose last line is NO_REPLY,
+// though its chat still shows any text before it.
+const orcaMail = (kind: string, from = 'ORCA_SESSION_ID:ABC (orca_session_id:abc)'): string =>
   [
-    `──── From: ORCA_SESSION_ID:ABC (orca_session_id:abc) (${kind}) ────`,
+    `──── From: ${from} (${kind}) ────`,
     'Subject: A rule landed',
     'Nothing to answer.',
     '────────────────────────────────────────────────────────────'
@@ -833,19 +834,39 @@ test('a last NO_REPLY line after a well-formed footer passes, and the rest is ch
   expect(run(stop(`${rebootstrap(shortBanner)}\n\nNO_REPLY`, plain), {}, '/bin/bash')).toEqual(silent)
 })
 
-test('a reply of NO_REPLY alone passes on a status turn, and is held back on any other in a coordinating session', () => {
-  const quiet = (owner: Turn['owner']): Outcome => run(stop('NO_REPLY', coordinated(owner)))
-  expect(quiet(orcaMail('status'))).toEqual(silent)
-  expect(quiet([{ type: 'text', text: `[Orca: a preamble]\n\n${orcaMail('status')}` }])).toEqual(silent)
-  expect(quiet('<task-notification>\n<task-id>b1</task-id>\n</task-notification>')).toEqual(silent)
-  expect(run(stop('\nNO_REPLY\n', coordinated(orcaMail('status'))), {}, '/bin/bash')).toEqual(silent)
-  for (const owner of ['how is the run doing?', orcaMail('question'), orcaMail('handoff'), 'Subject: (status) ────']) {
-    const outcome = quiet(owner)
-    expect(outcome.reason).toContain("the banner's ### state heading")
-    expect(outcome.reason).toContain('A reply of NO_REPLY alone ends a turn quietly only where the turn takes note of an Orca status message or a task notification')
+test('a reply of NO_REPLY alone passes on any turn, in every session', () => {
+  const image = [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AA==' } }]
+  const owners: readonly Turn['owner'][] = [
+    orcaMail('status'),
+    orcaMail('handoff'),
+    orcaMail('question'),
+    `${orcaMail('status')}\n\n${orcaMail('handoff')}`,
+    '<task-notification>\n<task-id>b1</task-id>\n</task-notification>',
+    'how is the run doing?',
+    image
+  ]
+  for (const owner of owners) {
+    expect(run(stop('NO_REPLY', coordinated(owner)))).toEqual(silent)
+    expect(run(stop('NO_REPLY', coordinated(owner)), {}, '/bin/bash')).toEqual(silent)
   }
-  // A conversational session stays quiet whatever the turn.
+  // A conversational session, a reply read from the transcript alone and a second stop pass it too.
   expect(run(stop('NO_REPLY', transcript([{ owner: 'and now?' }])))).toEqual(silent)
+  expect(run(stop(undefined, transcript([{ owner: 'Open ki.prj.demo', reply: rebootstrap(shortBanner) }, { owner: orcaMail('handoff'), reply: 'NO_REPLY' }])))).toEqual(silent)
+  expect(run(stop('NO_REPLY', coordinated('and now?'), coordinating, { stop_hook_active: true }))).toEqual(silent)
+  // It carries no reply id, so a clock far from any id raises no warning.
+  expect(run(stop('NO_REPLY', coordinated('and now?')), at('14:00'))).toEqual(silent)
+})
+
+test('a bare NO_REPLY is the whole reply, whitespace aside, and nothing else passes as one', () => {
+  const asked = coordinated(orcaMail('handoff'))
+  for (const reply of ['  NO_REPLY', 'NO_REPLY  \n', '\n\t NO_REPLY \n\n']) {
+    expect(run(stop(reply, asked))).toEqual(silent)
+    expect(run(stop(reply, asked), {}, '/bin/bash')).toEqual(silent)
+  }
+  // Any other text, the marker dressed or worded round, a reply id before it included, is checked as a reply and asks for its banner.
+  for (const reply of ['NO_REPLY.', '**NO_REPLY**', 'NO_REPLY, noted', 'Noted. NO_REPLY', 'Noted.\nNO_REPLY', '**Reply 10:51**\n\nNO_REPLY']) {
+    expect(run(stop(reply, asked)).reason).toContain("the banner's ### state heading")
+  }
 })
 
 test('a reply closing its footer before NO_REPLY still makes the session a coordinating one', () => {

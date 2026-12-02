@@ -29,7 +29,7 @@ What the assistant learnt from 1 November 2026 works: material comes in through 
 
 ## What changes, and what does not
 
-Only `Pillars/` changes: it is replaced, over time, by `knowledge/`. `Admin/` (governance, conventions and operations), `Calendar/` (dated records), `Streams/` (roadmap, Projects and Initiatives), `+/` and `-/` (the inbound and outbound working areas and work packages) and `Resources/` (reference material, such as Legal's authorities, which is not a graph) stay as they are, so everything already built keeps working.
+Only `Pillars/` changes: it is replaced, over time, by `knowledge/`. `Admin/` (governance, conventions and operations), `Calendar/` (dated records), `Streams/` (roadmap, Projects and Initiatives), `+/` and `-/` (the inbound and outbound working areas) and `Resources/` (reference material, such as Legal's authorities, which is not a graph) stay as they are, so everything already built keeps working. Work packages sit in none of them: they live in the Cairn store, under `work/<territory>/<id>/`, as `ki-work-package` sets.
 
 ## Naming
 

@@ -104,12 +104,40 @@ const PRINCIPAL_5: RubricItem<PrincipalContext> = {
     }
   }
 }
+const PRINCIPAL_6: RubricItem<PrincipalContext> = {
+  code: 'PRINCIPAL-6',
+  title: 'the Harbour area stands at +/_HARBOUR/',
+  description:
+    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before an outline Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on.",
+  sources: [`${SOURCE}#45-harbour-area`],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance: "Move the folder's ideas into `+/_HARBOUR/` through the territory's leader, who keeps the area."
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ capital, oldHarbour }) =>
+        !capital
+          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+          : oldHarbour.length === 0
+            ? [{ status: 'PASS', message: "No folder stands at the Harbour area's old position." }]
+            : oldHarbour.map((subject) => ({
+                status: 'VIOLATION' as const,
+                message: `${subject} is the Harbour area's old position: the area is +/_HARBOUR/.`,
+                subject
+              }))
+    }
+  }
+}
 // PRINCIPAL-2, the duplicate Enactment anchor, retired for ENACT-1.
 export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = {
   code: 'PRINCIPAL',
   title: 'principal governance',
-  description: "A Capital's governance surfaces, acquired-packet scaffold, and authored territorial relationships.",
+  description:
+    "A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and authored territorial relationships.",
   standard: SOURCE,
   selectContext: (context) => context.principal,
-  items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5]
+  items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6]
 }

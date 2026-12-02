@@ -31,7 +31,7 @@ const RECORD_2: RubricItem<RecordContext> = {
   code: 'RECORD-2',
   title: 'the entry file uses the closed schema',
   description:
-    "A package's `_index.md` declares id, level, description, worker, supervisor and `repositories`, a list that may be empty of repositories, each named `<territory folder>/<repository>`; project at project level and only there; level root on the root, `cairn.summit`, alone; no parent on the root or on a territory's summit, `<territory>.summit`, which stand apart, and a parent on every other package, a node of the same territory, with no parent chain looping, the tree beneath a node being its register; on a sub-package, parent naming its parent package and its parent's level, or level regular beneath the root or a summit; its role, one role from the role standard's catalogue, its absence and the old words assistant, keeper and steward warned on under the role migration file; and at most the optional label, created_at and `records`, a list of full record ids, as `KI-HARNESS-GOV-152`, each a record the package works. Beside them stand the state fields: state and since; target in handoff and only there; hold with its reason, release and optional set_by, owner or worker, the worker setting only more-expected, on hold and only there; at most the optional blocking, received, beat, mark and method_read, each of its stated type, method_read a short backpack revision string or null; raised, on a guardian's package and only there, a non-empty list of entries each holding only a query's tag and its UTC since, absent when nothing is raised; the thread capability fields, listening_enabled and syncing_enabled booleans, listening_status and syncing_status on or off, each status required while its capability is enabled, optional otherwise and on only while it is enabled, as ki-coordination sets them, and syncing_enabled true only where listening_enabled is true; and the optional `workers`, a list of live seats, each its binding: a mapping of `role`, one catalogue role, and `tier`, that role's catalogue tier, and at most `id`, the holding actor's typed id `actor:<id>`, an actor with no name taking its seat's id, `<package>@<role>`, and the earlier `<work id>+<role>` warned on, `since`, a UTC timestamp, and `status`, active, idle or vacant, a vacant seat carrying no id or since, an actor's id standing in one seat across the store's packages, a second warned on, checked against the catalogue table read at audit time, its presence left to the roster, and an entry's focus, uri, designation, listening, name or actor and the old tiers enablers and doers warned on under the role migration file, as is a leftover covers or theme. Nothing else stands in the front matter, and every field named here takes the `ki-` prefix, as `ki-id` and `ki-state`, the keys inside a `workers` entry or a hold keeping their names; a field written without the prefix is read as its `ki-` name and warned on until packages are swept. Its body is the id H1, then Goals, Scope, an optional one-line Values, Now, Held and Changes, each saying something, if only None; a Scope naming no Signposts is warned on.",
+    "A package's `_index.md` declares id, level, description, worker, supervisor and `repositories`, a list that may be empty of repositories, each named `<territory folder>/<repository>`; project at project level and only there; level root on the root, `cairn.summit`, alone; no parent on the root or on a territory's summit, `<territory>.summit`, which stand apart, and a parent on every other package, a node of the same territory, with no parent chain looping, the tree beneath a node being its register; on a sub-package, parent naming its parent package and its parent's level, or level regular beneath the root or a summit; its role, one role from the role standard's catalogue, its absence and the old words assistant, keeper and steward warned on under the role migration file; and at most the optional label, created_at and `records`, a list of full record ids, as `KI-HARNESS-GOV-152`, each a record the package was pulled from, and each standing on its roadmap, in progress or awaiting review, with `work/<package id>` as its assignee, warned on where it does not; the record is read through the local ki registry, by the repository code its id begins with, and nothing is said of a record whose repository the registry cannot reach. Beside them stand the state fields: state and since; target in handoff and only there; hold with its reason, release and optional set_by, owner or worker, the worker setting only more-expected, on hold and only there; at most the optional blocking, received, beat, mark and method_read, each of its stated type, method_read a short backpack revision string or null; raised, on a guardian's package and only there, a non-empty list of entries each holding only a query's tag and its UTC since, absent when nothing is raised; the thread capability fields, listening_enabled and syncing_enabled booleans, listening_status and syncing_status on or off, each status required while its capability is enabled, optional otherwise and on only while it is enabled, as ki-coordination sets them, and syncing_enabled true only where listening_enabled is true; and the optional `workers`, a list of live seats, each its binding: a mapping of `role`, one catalogue role, and `tier`, that role's catalogue tier, and at most `id`, the holding actor's typed id `actor:<id>`, an actor with no name taking its seat's id, `<package>@<role>`, and the earlier `<work id>+<role>` warned on, `since`, a UTC timestamp, and `status`, active, idle or vacant, a vacant seat carrying no id or since, an actor's id standing in one seat across the store's packages, a second warned on, checked against the catalogue table read at audit time, its presence left to the roster, and an entry's focus, uri, designation, listening, name or actor and the old tiers enablers and doers warned on under the role migration file, as is a leftover covers or theme. Nothing else stands in the front matter, and every field named here takes the `ki-` prefix, as `ki-id` and `ki-state`, the keys inside a `workers` entry or a hold keeping their names; a field written without the prefix is read as its `ki-` name and warned on until packages are swept. Its body is the id H1, then Goals, Scope, an optional one-line Values, Now, Held and Changes, each saying something, if only None; a Scope naming no Signposts is warned on.",
   sources: [`${SOURCE}#44-the-entry-file`, `${SOURCE}#45-the-state`, `${SOURCE}#47-sub-packages`],
   mechanical: {
     level: 'FAIL',
@@ -50,11 +50,33 @@ const RECORD_2: RubricItem<RecordContext> = {
   }
 }
 
+const RECORD_3: RubricItem<RecordContext> = {
+  code: 'RECORD-3',
+  title: 'a record is pulled through its four moves',
+  description:
+    "A roadmap record enters a package only by the pull: the keeper asks the owner in Ready's decision shape, with the record's link, the package, the acceptance, any concern and the territory's in-hand count against three; on a yes seeds the package's first change document from the record's Pull section, field by field, citing the record in `ki-inputs` and naming it in `ki-records`; marks the record with the Pull move; and returns work pushed back under parking, each open question back in the record's Discussion. A Project takes no pull of its own; only its records are pulled.",
+  sources: [`${SOURCE}#the-pull`, `${SOURCE}#parking`],
+  judgment: {
+    scope:
+      "Every package's `ki-records`, the change document each record seeded, and each record the package returned to its roadmap.",
+    prompt:
+      "Was each record the package holds pulled on the owner's yes, its first change document seeded field by field from the record's Pull section and citing it in `ki-inputs`, and was any work pushed back returned under parking with its open questions in the record's Discussion?",
+    outcomes: [
+      'conforming',
+      'pulled without the owner',
+      'change document not seeded from the record',
+      'returned work lost'
+    ],
+    guidance:
+      "Put an unasked pull to the owner now; reseed a change document that does not trace to its record's Pull section; return lost work to its record's Discussion. Never edit the record to match the package: nothing keeps the two in step once it is pulled."
+  }
+}
+
 export const RECORD: RubricFamily<WorkPackageRubricContext, RecordContext> = {
   code: 'RECORD',
   title: 'Work-package record',
   description: 'Closed metadata and document shape make one work package portable and deterministically readable.',
   standard: SOURCE,
   selectContext: (context) => context.records,
-  items: [RECORD_1, RECORD_2]
+  items: [RECORD_1, RECORD_2, RECORD_3]
 }

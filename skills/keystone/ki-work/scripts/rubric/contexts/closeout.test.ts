@@ -2,7 +2,8 @@ import { afterEach, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { closeOutEvidence, ideaStageEvidence, isIdeaStage } from './closeout.ts'
+import { createChangeManagementSession } from './change-management.ts'
+import { activated, closeOutEvidence, ideaStageEvidence, isIdeaStage, outlineEvidence } from './closeout.ts'
 
 const roots: string[] = []
 
@@ -139,4 +140,64 @@ test('idea-stage Projects within the caps and without records pass', () => {
   expect(ideaStageEvidence(capital, join(capital, 'Streams'), environment).map((item) => item.level)).toEqual(['PASS'])
   rmSync(join(capital, 'Streams', 'Projects', 'host-network.md'))
   expect(ideaStageEvidence(capital, join(capital, 'Streams'), environment)[0]?.level).toBe('NOT_APPLICABLE')
+})
+
+test('an outline Project with a record past triage is warned to move to active', () => {
+  const { capital, member, outsider, environment } = territory()
+  project(capital, 'taken-on', 'planned')
+  project(capital, 'finished-work', 'planned')
+  project(capital, 'still-outline', 'planned')
+  project(capital, 'cancelled-only', 'planned')
+  project(capital, 'already-active', 'active')
+  idea(capital, 'delta', 'techne')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-001-a.md', 'taken-on', 'ready')
+  record(outsider, join('docs', 'roadmap'), 'EX-OUT-001-a.md', 'ex/finished-work', 'done')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-002-a.md', 'still-outline', 'triage')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-003-a.md', 'cancelled-only', 'cancelled')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-004-a.md', 'already-active', 'in-progress')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-005-a.md', 'delta', 'draft')
+  const evidence = outlineEvidence(capital, join(capital, 'Streams'), environment)
+  expect(levels(evidence)).toEqual({
+    [join('Streams', 'Projects', 'taken-on.md')]: 'WARN',
+    [join('Streams', 'Projects', 'finished-work.md')]: 'WARN'
+  })
+  expect(evidence[0]?.message).toContain('move its lifecycle to active')
+})
+
+test('outline Projects holding only triage records pass, and without the registry other repositories are silent', () => {
+  const { capital, member, environment } = territory()
+  project(capital, 'still-outline', 'planned')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-001-a.md', 'still-outline', 'triage')
+  expect(outlineEvidence(capital, join(capital, 'Streams'), environment).map((item) => item.level)).toEqual(['PASS'])
+  record(member, join('docs', 'roadmap'), 'EX-MEM-002-a.md', 'still-outline', 'ready')
+  expect(
+    outlineEvidence(capital, join(capital, 'Streams'), { KI_STATE_HOME: directory() }).map((item) => item.level)
+  ).toEqual(['PASS'])
+})
+
+test('only the lifecycle line of an outline Project is rewritten', () => {
+  const note = '---\nnote_type: streams/project\nlifecycle: planned\n---\n\nlifecycle: planned stays in the body.\n'
+  expect(activated(note)).toBe(
+    '---\nnote_type: streams/project\nlifecycle: active\n---\n\nlifecycle: planned stays in the body.\n'
+  )
+  expect(activated(note.replace('lifecycle: planned\n---', 'lifecycle: active\n---'))).toBeUndefined()
+})
+
+test('conform moves an outline Project with a record past triage to active', () => {
+  const { capital, member, environment } = territory()
+  writeFileSync(
+    join(capital, '.ki.toml'),
+    `[skills.ki-repo]\nrepo_type = "kb"\nrepository = "${CAPITAL}"\ncapital = "${CAPITAL}"\nterritory_prefix = "ex"\n`
+  )
+  project(capital, 'taken-on', 'planned')
+  project(capital, 'still-outline', 'planned')
+  record(member, join('docs', 'roadmap'), 'EX-MEM-001-a.md', 'taken-on', 'in-progress')
+  const session = createChangeManagementSession(
+    { mode: 'conform', repository: capital, userHome: '/tmp', configuration: {} },
+    environment
+  )
+  session.subjects[0]?.context().projects.activate?.()
+  const writes = session.proposal().writes
+  expect(writes.map((write) => write.path)).toEqual([join('Streams', 'Projects', 'taken-on.md')])
+  expect(writes[0]?.content).toContain('lifecycle: active')
 })

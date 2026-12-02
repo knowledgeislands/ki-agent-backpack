@@ -36,7 +36,7 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
       code: 'ITEM-2',
       title: 'item state and classification',
       description:
-        'Each item has valid status, horizon for its status, a size that is not xl once adopted, an adopted draft at xl warned on and a ready one failed, an assignee from the holder vocabulary that stays fixed once in progress, hold, optional target (date, due or milestone kind, and what), resolution, resolvable Project classification, baseline, dependency, and mandatory timestamp-pair fields.',
+        'Each item has valid status, horizon for its status, a size that is not xl once adopted, an adopted draft at xl warned on and a ready one failed, an assignee from the holder vocabulary that stays fixed once in progress, hold, optional target (date, due or milestone kind, and what), resolution, resolvable Project classification, the `work/<id>` assignee of a pulled record naming a package that stands in the Cairn store (read through the local ki registry, and silent where the store cannot be read), a `project` on every open record, warned on until the repository switch `project_required` is on and failed after, baseline, dependency, and mandatory timestamp-pair fields. An upcoming draft, a draft at soon or future with no assignee, is left out of its warnings and still fails on a format breach; an assigned one keeps its warnings, and so does a held draft whose hold reason is pre-empted, which is never wanted; the retired parked hold reason and horizon fail.',
       sources: [SOURCE],
       mechanical: {
         level: 'FAIL',
@@ -56,15 +56,14 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
       code: 'ITEM-3',
       title: 'item body shape',
       description:
-        'Every item has a non-empty Goal, ends with Discussion, carries the deterministic sections required by its horizon and lifecycle state, and uses task-list Steps.',
+        'Every item has a non-empty Goal, ends with Discussion, and carries the deterministic sections required by its lifecycle state in order, its Pull section, where it has one, after Boundary.',
       sources: [FORMAT],
       mechanical: {
         level: 'FAIL',
         overrideLevels: ['WARN'],
         remediation: {
           class: 'diagnostic',
-          guidance:
-            'Restore the lifecycle-appropriate canonical sections and task-list shape from the work-item format standard.'
+          guidance: 'Restore the lifecycle-appropriate canonical sections from the work-item format standard.'
         },
         audit: {
           phase: 'INSPECT',
@@ -145,6 +144,22 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
           phase: 'INSPECT',
           run: (context) => outcomesFor(context, 'ITEM-7', 'No work record links a pruned record by a relative path.')
         }
+      }
+    },
+    {
+      code: 'ITEM-8',
+      title: 'work in hand has a package',
+      description:
+        'Everything in hand has a work package, so an in-progress record is held by the package it was pulled into, `assignee: work/<id>`. Conform fills an absent assignee where exactly one package standing in the Cairn store, found through the local ki registry, names the record in its `ki-records`; any other holder is left to its owner, as the assignee lock fixes it once the record is in progress. Without a readable registry or store, conform leaves the record as it is.',
+      sources: [`${SOURCE}#49-records-and-work-packages`],
+      mechanical: {
+        level: 'WARN',
+        remediation: { class: 'automatic' },
+        audit: {
+          phase: 'INSPECT',
+          run: (context) => outcomesFor(context, 'ITEM-8', 'Every in-progress record is held by a work package.')
+        },
+        conform: { phase: 'DERIVED', run: (context) => context.holdInPackage?.() }
       }
     }
   ]

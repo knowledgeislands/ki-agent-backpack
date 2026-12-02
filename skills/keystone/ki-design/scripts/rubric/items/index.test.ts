@@ -12,16 +12,23 @@ test('the catalogue exposes the ordered Design criteria', () => {
     'DESIGN-2',
     'DESIGN-3',
     'DESIGN-4',
-    'DESIGN-5'
+    'DESIGN-5',
+    'DESIGN-6',
+    'DESIGN-7',
+    'DESIGN-8',
+    'DESIGN-9',
+    'DESIGN-10',
+    'DESIGN-11'
   ])
 })
 
 test('the catalogue and family modules keep their public surfaces narrow', async () => {
   expect(Object.keys(await import('./index.ts'))).toEqual(['default'])
   expect(Object.keys(await import('./design.ts'))).toEqual(['DESIGN'])
+  expect(Object.keys(await import('./catalogue.ts'))).toEqual(['CATALOGUE_ITEMS'])
 })
 
-test('every Design criterion is judgment, reviewed by a reader rather than a script', async () => {
+test('the shaping criteria are judgment, and the design-folder criteria are mechanical', async () => {
   const session = await definition.createSession({
     mode: 'audit',
     repository: tmpdir(),
@@ -31,8 +38,22 @@ test('every Design criterion is judgment, reviewed by a reader rather than a scr
   })
   expect(session.subjects.map((subject) => subject.families)).toEqual([['RUBRIC'], ['DESIGN']])
   const family = definition.families.find((candidate) => candidate.code === 'DESIGN')
-  for (const item of family?.items ?? []) {
-    expect(item.judgment).toBeDefined()
-    expect('mechanical' in item).toBe(false)
-  }
+  const shape = (family?.items ?? []).map((item) => [
+    item.code,
+    'mechanical' in item && item.mechanical !== undefined,
+    item.judgment !== undefined
+  ])
+  expect(shape).toEqual([
+    ['DESIGN-1', false, true],
+    ['DESIGN-2', false, true],
+    ['DESIGN-3', false, true],
+    ['DESIGN-4', false, true],
+    ['DESIGN-5', false, true],
+    ['DESIGN-6', false, true],
+    ['DESIGN-7', true, false],
+    ['DESIGN-8', true, false],
+    ['DESIGN-9', true, false],
+    ['DESIGN-10', true, true],
+    ['DESIGN-11', true, true]
+  ])
 })

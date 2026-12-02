@@ -21,7 +21,7 @@ This governance skill owns the shared flat forward-work model. A project reposit
 
 Read [the repository-roadmap standard](references/standard-repository-roadmaps.md) before changing a roadmap shape or lifecycle. Read [the generated rubric](references/rubric.md) for the mechanical and judgment criteria. Work-item details live in [the work-item-format standard](references/standard-work-item-format.md). Tracked methodology sources and the REFRESH cadence live in [the source list](references/sources.md).
 
-A `status: triage` record captures substantive prospective work without adopting it; ideas that do not yet pass the graduation test start as `Idea:` bullets in the owning Project note or theme page, or go to the Inbox when neither owns them, since roadmaps no longer keep `_IDEAS.md`. The `ki-work next` process skill owns capture, human-approved adoption, and later selection transitions.
+A `status: triage` record captures substantive prospective work under its Project without taking it on; ideas that do not yet pass the graduation test start as `Idea:` bullets in the owning Project note or theme page, or go to the Capital's Harbour area, `+/_HARBOUR/`, when neither owns them, since roadmaps no longer keep `_IDEAS.md`. The `ki-work next` process skill owns capture, human-approved adoption, and later selection transitions.
 
 Roadmap records stay with their code and hold work ready to build. A work package in the Cairn store names the records it works and runs only residual fallout and its changes; an old package's open work stays in its owning package as outstanding items until it is ready to build. [Records and work packages](references/standard-repository-roadmaps.md#49-records-and-work-packages) sets this out.
 
@@ -59,12 +59,12 @@ On the cadence in [the source list](references/sources.md), compare actual repos
 
 ## Notes
 
-- Not every change needs a plan. A focused single-file or one-step fix can execute directly.
-- Exploration needs no plan; multi-file or multi-step implementation enriches its item before execution.
+- Not every change needs a record. A focused single-file or one-step fix can execute directly.
+- A record carries no plan or progress: it is made ready to pull with a `## Pull` section, and the work package it is pulled into holds the plan.
 - A plan answers “how”; a Decision Record answers “why”. Use `ki-decision-records` for the latter.
 - The `ki-work next` process skill selects and promotes work through the readiness contract defined here.
-- The `ki-work plan` process skill shapes an immediate draft through Ready.
-- `ki-work implement` owns Ready → In progress → Awaiting review; `ki-work accept` owns Awaiting review → Done and pruning by explicit work-record path or glob, or without asking once a record has been terminal for 7 days with its commits landed.
+- The `ki-work plan` process skill makes an immediate draft ready to pull.
+- The Pull move, under `ki-work-package`, takes a ready record to In progress; `ki-work implement` owns In progress → Awaiting review, through the record's package; `ki-work accept` owns Awaiting review → Done and pruning by explicit work-record path or glob, or without asking once a record has been terminal for 7 days with its commits landed.
 - Lifecycle transitions may share a coherent planning, implementation, or closure commit; only pruning requires its own later commit after the `done` record has landed.
 - `ki-work recap` and `ki-work next` may recommend pruning; they never delete canonical work-item records.
 - The local `scripts/shared/rubric.ts` is the materialised compile-time contract from `ki-skills`; generic execution, findings, progress, transaction safety, rollback, and reporting belong to `ki`.

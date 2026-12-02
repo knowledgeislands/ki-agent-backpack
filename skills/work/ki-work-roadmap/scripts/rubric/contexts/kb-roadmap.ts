@@ -8,6 +8,7 @@ import { join, relative } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import type { Finding } from './roadmap-evidence.ts'
+import { cairnStore, pulledRecordFindings } from './work-packages.ts'
 
 type Evidence = {
   level: 'FAIL' | 'WARN' | 'INFO' | 'NOT_APPLICABLE' | 'PASS'
@@ -29,7 +30,9 @@ const regularFile = (path: string): boolean =>
 // other than the ledger, the ideas list and the KB index note carries parseable frontmatter whose `id` matches
 // its filename identifier, and no two records share an `id`. One walk feeds both ITEM-1 and ITEM-2, so
 // a record ITEM-1 cannot compare is always reported by ITEM-2.
-const ROADMAP_NON_RECORDS = new Set(['_ISSUES.md', '_IDEAS.md', 'Roadmap.md'])
+/** The ledger, `_index.md` read before `_ISSUES.md` as `ki` reads it, until every roadmap renames it (ki.summit 11, gap 2). */
+const ISSUE_LEDGERS = ['_index.md', '_ISSUES.md'] as const
+const ROADMAP_NON_RECORDS = new Set([...ISSUE_LEDGERS, '_IDEAS.md', 'Roadmap.md'])
 // Mirrors the roadmap adapter's filename identifier grammar without its slug grammar.
 const FILENAME_IDENTIFIER = new RegExp(`^(${workIdentifierSource()})-.`)
 const WORK_ITEM_IDENTIFIER = workIdentifier()
@@ -76,6 +79,11 @@ type RoadmapRecord = {
   unknown?: readonly string[]
   sizeless?: boolean
   unassigned?: boolean
+  status?: string
+  assignee?: string
+  projectless?: boolean
+  upcomingDraft?: boolean
+  parked?: 'horizon' | 'hold.reason'
   oversized?: boolean
   adoptedOversized?: boolean
 }
@@ -98,16 +106,37 @@ const roadmapRecord = (root: string, path: string, name: string): RoadmapRecord 
   const raw = (values as Record<string, unknown>).id
   const fields = values as Record<string, unknown>
   const unknownFields = Object.keys(values).filter((key) => !RECORD_FIELDS.has(key) && !KB_NOTE_FIELDS.has(key))
+  // An unassigned upcoming draft, a draft at soon or future, is left out of the advisory warnings; its defects still
+  // fail, and an assigned one keeps its warnings so that assigned work stays visible.
+  const assigned = typeof fields.assignee === 'string' && fields.assignee.trim() !== ''
+  const upcomingDraft =
+    fields.status === 'draft' && (fields.horizon === 'soon' || fields.horizon === 'future') && !assigned
+  const hold = fields.hold as Record<string, unknown> | undefined
+  // The retired parked hold reason and horizon fail until the record's keeper unparks it.
+  const parked =
+    fields.horizon === 'parked'
+      ? ('horizon' as const)
+      : hold && typeof hold === 'object' && hold.reason === 'parked'
+        ? ('hold.reason' as const)
+        : undefined
   const unknown = {
     ...(typeof fields.area === 'string' ? { area: fields.area } : {}),
-    ...(unknownFields.length ? { unknown: unknownFields } : {}),
-    ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
-    ...((typeof fields.assignee === 'string' && fields.assignee.trim()) || CLOSED_STATUSES.has(String(fields.status))
+    ...(parked ? { parked } : {}),
+    ...((typeof fields.project === 'string' && fields.project.trim()) || CLOSED_STATUSES.has(String(fields.status))
       ? {}
-      : { unassigned: true }),
+      : { projectless: true }),
+    ...(typeof fields.status === 'string' ? { status: fields.status } : {}),
+    ...(typeof fields.assignee === 'string' ? { assignee: fields.assignee } : {}),
     ...(fields.size === 'xl' && fields.status === 'ready' ? { oversized: true } : {}),
-    // XL work is split before adoption: an adopted draft warns until it is split.
-    ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
+    ...(upcomingDraft
+      ? { upcomingDraft: true }
+      : {
+          ...(unknownFields.length ? { unknown: unknownFields } : {}),
+          ...('size' in values || CLOSED_STATUSES.has(String(fields.status)) ? {} : { sizeless: true }),
+          ...(assigned || CLOSED_STATUSES.has(String(fields.status)) ? {} : { unassigned: true }),
+          // XL work is split before adoption: an adopted draft warns until it is split.
+          ...(fields.size === 'xl' && fields.status === 'draft' ? { adoptedOversized: true } : {})
+        })
   }
   const id = typeof raw === 'string' ? raw.trim() : ''
   if (!id) return { path: display, defect: 'has no frontmatter id', ...unknown }
@@ -213,7 +242,8 @@ const roadmapFrontmatterEvidence = (
   if (records.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
   const defective = records.filter((record) => record.defect)
   const oversized = records.filter((record) => record.oversized)
-  if (defective.length === 0 && oversized.length === 0)
+  const parked = records.filter((record) => record.parked)
+  if (defective.length === 0 && oversized.length === 0 && parked.length === 0)
     return [
       {
         level: 'PASS',
@@ -232,6 +262,11 @@ const roadmapFrontmatterEvidence = (
       level: 'FAIL' as const,
       message: `Roadmap record ${record.path} is ready at size xl; split it before Ready.`,
       subject: record.path
+    })),
+    ...parked.map((record) => ({
+      level: 'FAIL' as const,
+      message: `Roadmap record ${record.path} has ${record.parked} parked, which is retired; unpark it: hold it as waiting-for or pre-empted, or move it to now or next.`,
+      subject: record.path
     }))
   ]
 }
@@ -239,22 +274,44 @@ const roadmapFrontmatterEvidence = (
 // The KB adapter otherwise skips frontmatter it does not read, so an undefined field such as `owner` would pass
 // silently; it warns instead. An open record without the required `size` warns during the roadmap standard's field
 // migration window.
-const roadmapFieldEvidence = (root: string, roadmapPath: string, records: readonly RoadmapRecord[]): Evidence[] => {
-  if (records.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
+const roadmapFieldEvidence = (
+  root: string,
+  roadmapPath: string,
+  records: readonly RoadmapRecord[],
+  configuration: KbRoadmapConfiguration
+): Evidence[] => {
+  const switchValue = configuration.roadmap?.project_required
+  const badSwitch: Evidence[] =
+    switchValue !== undefined && typeof switchValue !== 'boolean'
+      ? [{ level: 'FAIL', message: 'ki-work-roadmap project_required must be true or false.', subject: '.ki.toml' }]
+      : []
+  if (records.length === 0)
+    return [...badSwitch, { level: 'NOT_APPLICABLE', message: 'No roadmap records are present.' }]
+  const projectRequired = switchValue === true
+  // An unassigned upcoming draft is spared the project warning but still fails once project_required is on.
+  const projectless = records.filter((record) => record.projectless && (projectRequired || !record.upcomingDraft))
   const unknown = records.filter((record) => record.unknown?.length)
   const sizeless = records.filter((record) => record.sizeless)
   const unassigned = records.filter((record) => record.unassigned)
   const adoptedOversized = records.filter((record) => record.adoptedOversized)
-  if (unknown.length === 0 && sizeless.length === 0 && unassigned.length === 0 && adoptedOversized.length === 0)
+  if (
+    unknown.length === 0 &&
+    sizeless.length === 0 &&
+    unassigned.length === 0 &&
+    projectless.length === 0 &&
+    adoptedOversized.length === 0
+  )
     return [
+      ...badSwitch,
       {
         level: 'PASS',
         message:
-          'Every open roadmap record carries a size and an assignee, and only work-item fields the roadmap adapter defines.',
+          'Every open roadmap record carries a size, an assignee and a project, and only work-item fields the roadmap adapter defines.',
         subject: relative(root, roadmapPath)
       }
     ]
   return [
+    ...badSwitch,
     ...unknown.map((record) => ({
       level: 'WARN' as const,
       message: `Roadmap record ${record.path} has unknown field(s): ${record.unknown?.join(', ')}.`,
@@ -268,6 +325,13 @@ const roadmapFieldEvidence = (root: string, roadmapPath: string, records: readon
     ...unassigned.map((record) => ({
       level: 'WARN' as const,
       message: `Roadmap record ${record.path} has no assignee; name its holder, such as owner or work/<id>.`,
+      subject: record.path
+    })),
+    ...projectless.map((record) => ({
+      level: projectRequired ? ('FAIL' as const) : ('WARN' as const),
+      message: projectRequired
+        ? `Roadmap record ${record.path} has no project; name it, as project_required is on for this base.`
+        : `Roadmap record ${record.path} has no project; name it, as a theme alone is tolerated only until the territory's Project rollout is done.`,
       subject: record.path
     })),
     ...adoptedOversized.map((record) => ({
@@ -310,7 +374,8 @@ const ledgerAllocation = (text: string): number | ReadonlyMap<string, number> | 
 }
 
 const issueLedgerEvidence = (root: string, roadmapPath: string): Evidence[] => {
-  const path = join(roadmapPath, '_ISSUES.md')
+  const name = ISSUE_LEDGERS.find((candidate) => existsSync(join(roadmapPath, candidate))) ?? '_ISSUES.md'
+  const path = join(roadmapPath, name)
   const subject = relative(root, path)
   if (!existsSync(path)) return [{ level: 'NOT_APPLICABLE', message: 'No issue ledger is present.', subject }]
   if (!regularFile(path)) return [{ level: 'FAIL', message: 'The issue ledger must be a regular file.', subject }]
@@ -342,6 +407,29 @@ const parseConfiguration = (root: string): KbRoadmapConfiguration => {
   }
 }
 
+/** Work in hand has a package, and a pulled record's `work/<id>` names one standing in the Cairn store. */
+const pulledEvidence = (
+  records: readonly RoadmapRecord[],
+  environment: NodeJS.ProcessEnv,
+  standard: string,
+  format: string
+): Finding[] => {
+  const store = records.some((record) => record.status === 'in-progress') ? cairnStore(environment) : undefined
+  return records.flatMap((record) =>
+    record.id
+      ? pulledRecordFindings({ id: record.id, status: record.status, assignee: record.assignee }, store).map(
+          (finding): Finding => ({
+            level: 'WARN',
+            area: finding.area,
+            msg: finding.msg,
+            ref: finding.area === 'ITEM-8' ? standard : format,
+            file: record.path
+          })
+        )
+      : []
+  )
+}
+
 const LEVELS: Readonly<Record<Evidence['level'], Finding['level']>> = {
   FAIL: 'FAIL',
   WARN: 'WARN',
@@ -360,15 +448,22 @@ const findingsFor = (code: string, ref: string, evidence: readonly Evidence[]): 
   }))
 
 /** The Knowledge Base record checks over `Streams/Roadmap/`, reported under the roadmap codes they share. */
-export const inspectKbRoadmap = (root: string, standard: string, format: string): Finding[] => {
+export const inspectKbRoadmap = (
+  root: string,
+  standard: string,
+  format: string,
+  environment: NodeJS.ProcessEnv = process.env
+): Finding[] => {
   const roadmapPath = join(root, 'Streams', 'Roadmap')
   const records = roadmapRecords(root, roadmapPath)
-  const { areaTitles, areaDeclarations } = roadmapAreaEvidence(parseConfiguration(root), records)
+  const configuration = parseConfiguration(root)
+  const { areaTitles, areaDeclarations } = roadmapAreaEvidence(configuration, records)
   return [
     ...findingsFor('ITEM-1', format, roadmapIdentityEvidence(root, roadmapPath, records)),
     ...findingsFor('ITEM-2', format, roadmapFrontmatterEvidence(root, roadmapPath, records)),
-    ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records)),
+    ...findingsFor('ITEM-2', format, roadmapFieldEvidence(root, roadmapPath, records, configuration)),
     ...findingsFor('ROAD-6', standard, [...areaTitles, ...areaDeclarations]),
-    ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath))
+    ...findingsFor('ROAD-7', standard, issueLedgerEvidence(root, roadmapPath)),
+    ...pulledEvidence(records, environment, standard, format)
   ]
 }

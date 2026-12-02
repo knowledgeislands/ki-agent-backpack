@@ -9,6 +9,7 @@ import {
   loadTerritoryRegistry,
   parseRegistryReference
 } from './project-registry.ts'
+import { createRoadmapDraft } from './roadmap-drafts.ts'
 import {
   IDEAS_LIST,
   ISSUE_LEDGER,
@@ -30,43 +31,31 @@ const temporary = (prefix: string): string => {
   return directory
 }
 
-const EXECUTION = `## Current state
+const EXECUTION = `## Pull
 
-Nothing is delivered.
+### Approach
 
-## Steps
+Deliver the slice behind the current interface.
 
-- [ ] Deliver the slice.
+### Acceptance
 
-## Files touched
+\`bun test\` passes.
 
-- \`src/slice.ts\`
-
-## Verify
-
-- \`bun test\`
-
-## Dependencies / blocks
-
-No dependencies.
-
-## Documentation impact
-
-### Decision Records
+### Dependencies
 
 None.
 
-### Specifications
+### Open questions
 
 None.
 
-### Guides
+### Repositories
 
-None.
+This repository.
 
-### Roadmap
+### Package
 
-None.
+\`work/ki/ki.pilot\`.
 
 `
 
@@ -89,9 +78,10 @@ const createRepository = (frontmatter: string, body: string, config = 'component
 }
 
 const failures = (repository: string) => inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')
+// The Project rollout warning has its own test; the others read the remaining warnings.
 const warnings = (repository: string) =>
   inspectRoadmap(repository)
-    .filter((finding) => finding.level === 'WARN')
+    .filter((finding) => finding.level === 'WARN' && !finding.msg.startsWith('project rollout:'))
     .map((finding) => finding.msg)
 
 test('a triage record carries no horizon, baseline or delivery sections', () => {
@@ -114,14 +104,20 @@ test('the horizon table admits each status only at its horizons', () => {
 })
 
 test('an adopted open record without kind warns during the migration window', () => {
-  const repository = createRepository('horizon: future\nstatus: draft\nbaseline_ref: null', '')
+  const repository = createRepository(
+    'horizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    ''
+  )
   expect(failures(repository)).toEqual([])
   expect(warnings(repository)).toEqual(['migration window: an adopted record should declare kind'])
 })
 
 test('priority and size take their vocabularies; a missing size warns and a missing priority passes', () => {
   const sized = (fields: string) =>
-    createRepository(`kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`, '')
+    createRepository(
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      ''
+    )
   const clean = sized('priority: high\nsize: l')
   expect(failures(clean)).toEqual([])
   expect(warnings(clean)).toEqual([])
@@ -141,7 +137,10 @@ test('priority and size take their vocabularies; a missing size warns and a miss
 
 test('an assignee takes a holder value; an open record without one warns and a closed one needs none', () => {
   const assigned = (fields: string) =>
-    createRepository(`kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`, '')
+    createRepository(
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      ''
+    )
   for (const holder of [
     'owner',
     'work/personal.reg.household-terra',
@@ -162,13 +161,74 @@ test('an assignee takes a holder value; an open record without one warns and a c
     writeFileSync(item, readFileSync(item, 'utf8').replace('assignee: owner\n', ''))
     return repository
   }
-  const open = unassigned('kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null')
+  const open = unassigned(
+    'kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null'
+  )
   expect(failures(open)).toEqual([])
   expect(warnings(open)).toEqual([
     'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
   ])
   expect(warnings(unassigned('status: triage\nbaseline_ref: null'))).toHaveLength(1)
   expect(warnings(unassigned('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null'))).toEqual([])
+})
+
+test('an open record without a project warns, and fails once project_required is on', () => {
+  const rollout = (repository: string) =>
+    inspectRoadmap(repository).filter((finding) => finding.msg.includes('name its project'))
+  const open = 'kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null'
+  expect(rollout(createRepository(open, ''))).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      area: 'ITEM-2',
+      msg: "project rollout: an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
+    })
+  ])
+  expect(rollout(createRepository(`${open}\ntheme: platform`, ''))).toEqual([
+    expect.objectContaining({ level: 'WARN' })
+  ])
+  expect(
+    rollout(createRepository('kind: deliver\nstatus: cancelled\nresolution: obsolete\nbaseline_ref: null', ''))
+  ).toEqual([])
+  const required = 'components = ["checker"]\nproject_required = true\n'
+  expect(rollout(createRepository(open, '', required))).toEqual([
+    expect.objectContaining({
+      level: 'FAIL',
+      area: 'ITEM-2',
+      msg: 'an open record must name its project: project_required is on for this repository'
+    })
+  ])
+  expect(rollout(createRepository('status: triage\nbaseline_ref: null', '', required))).toEqual([
+    expect.objectContaining({ level: 'FAIL' })
+  ])
+  expect(failures(createRepository(open, '', 'project_required = "yes"\n'))).toContainEqual(
+    expect.objectContaining({ area: 'ROAD-6', msg: 'ki-work-roadmap project_required must be true or false' })
+  )
+})
+
+test('an unassigned upcoming draft is left out of the warnings and still fails a breach; an assigned one is warned', () => {
+  const upcoming = (fields: string) => {
+    const repository = createRepository(`size: xl\n${fields}\nstatus: draft\nbaseline_ref: null`, '')
+    const item = join(repository, 'docs', 'roadmap', 'TEST-001-deliver-the-slice.md')
+    writeFileSync(item, readFileSync(item, 'utf8').replace('assignee: owner\n', ''))
+    return repository
+  }
+  const future = upcoming('horizon: future')
+  expect(failures(future)).toEqual([])
+  expect(warnings(future)).toEqual([])
+  expect(failures(upcoming('horizon: future\npriority: urgent'))).toContainEqual(
+    expect.objectContaining({ area: 'ITEM-2', msg: 'priority must be high, medium or low' })
+  )
+  const assigned = upcoming('horizon: future\nassignee: person/kris')
+  expect(failures(assigned)).toEqual([])
+  expect(warnings(assigned)).toEqual([
+    'an adopted record must not be size xl; split it before adoption',
+    'migration window: an adopted record should declare kind'
+  ])
+  const held = upcoming('kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.')
+  expect(warnings(held)).toEqual([
+    'an adopted record must not be size xl; split it before adoption',
+    'assignee window: an open record should declare an assignee: owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+  ])
 })
 
 test("an in-progress record's assignee is fixed from the commit that started it", () => {
@@ -233,7 +293,10 @@ test('a closed record needs no size and a ready record must not be xl', () => {
 })
 
 test('an adopted draft record must not be xl and warns until it is split', () => {
-  const draft = createRepository('kind: deliver\nsize: xl\nhorizon: future\nstatus: draft\nbaseline_ref: null', '')
+  const draft = createRepository(
+    'kind: deliver\nsize: xl\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+    ''
+  )
   expect(warnings(draft)).toContain('an adopted record must not be size xl; split it before adoption')
   expect(failures(draft)).toEqual([])
   const triage = createRepository('size: xl\nstatus: triage\nbaseline_ref: null', '')
@@ -242,7 +305,7 @@ test('an adopted draft record must not be xl and warns until it is split', () =>
 
 test('a theme named beside a project warns during the migration window, registry or not', () => {
   const repository = createRepository(
-    'kind: deliver\nproject: baseline-rollout\ntheme: platform-foundations\nhorizon: future\nstatus: draft\nbaseline_ref: null',
+    'kind: deliver\nproject: baseline-rollout\ntheme: platform-foundations\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(warnings(repository)).toContain(
@@ -252,7 +315,7 @@ test('a theme named beside a project warns during the migration window, registry
 
 test('purpose adoption is retired and warns during the migration window', () => {
   const repository = createRepository(
-    'kind: deliver\npurpose: adoption\nhorizon: future\nstatus: draft\nbaseline_ref: null',
+    'kind: deliver\npurpose: adoption\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
     ''
   )
   expect(failures(repository)).toEqual([])
@@ -270,7 +333,7 @@ test('hold requires a valid mapping and is forbidden elsewhere', () => {
   )
   expect(failures(held('hold:\n  reason: someday\n  condition: ""\n  trades: [TRD-1234abcd]'))).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ msg: 'hold.reason must be waiting-for or parked' }),
+      expect.objectContaining({ msg: 'hold.reason must be waiting-for or pre-empted' }),
       expect.objectContaining({ msg: 'hold.condition must name the release condition' }),
       expect.objectContaining({ msg: 'hold has unexpected field(s): trades' })
     ])
@@ -278,16 +341,37 @@ test('hold requires a valid mapping and is forbidden elsewhere', () => {
   expect(
     failures(
       createRepository(
-        'kind: deliver\nhorizon: now\nhold:\n  reason: parked\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
+        'kind: deliver\nhorizon: now\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null',
         EXECUTION
       )
     )
   ).toContainEqual(expect.objectContaining({ msg: 'hold is valid only at horizon hold' }))
 })
 
+test('a pre-empted hold is valid, and a parked hold reason or horizon fails until it is unparked', () => {
+  const record = (fields: string) => createRepository(`kind: deliver\n${fields}\nbaseline_ref: ${BASE}`, EXECUTION)
+  expect(
+    failures(record('horizon: hold\nhold:\n  reason: pre-empted\n  condition: The release ships.\nstatus: ready'))
+  ).toEqual([])
+  expect(
+    failures(record('horizon: hold\nhold:\n  reason: parked\n  condition: The release ships.\nstatus: ready'))
+  ).toEqual([
+    expect.objectContaining({
+      area: 'ITEM-2',
+      msg: 'hold.reason parked is retired; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
+    })
+  ])
+  expect(failures(record('horizon: parked\nstatus: draft'))).toContainEqual(
+    expect.objectContaining({
+      area: 'ITEM-2',
+      msg: 'retired: horizon parked; unpark the record: hold it as waiting-for or pre-empted, or move it to now or next'
+    })
+  )
+})
+
 test('a stale in-progress hold warns', () => {
   const repository = createRepository(
-    `kind: deliver\nhorizon: hold\nhold:\n  reason: parked\n  condition: Kris resumes it.\nstatus: in-progress\nbaseline_ref: ${BASE}`,
+    `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Kris resumes it.\nstatus: in-progress\nbaseline_ref: ${BASE}`,
     EXECUTION
   )
   expect(warnings(repository).some((message) => message.startsWith('in-progress hold has not been updated'))).toBe(
@@ -337,10 +421,15 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
     expect.objectContaining({ msg: 'body must contain Goal → Context → Boundary → Cancelled → Discussion in order' })
   )
   expect(
-    failures(cancelled('resolution: obsolete', `${EXECUTION}## Cancelled\n\nApproved by Kris Brown.\n\n`))
+    failures(
+      cancelled(
+        'resolution: obsolete',
+        `${EXECUTION}## Review\n\nNothing delivered.\n\n## Cancelled\n\nApproved by Kris Brown.\n\n`
+      )
+    )
   ).toContainEqual(
     expect.objectContaining({
-      msg: 'a record cancelled before it started must not contain delivery sections: Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact'
+      msg: 'a record cancelled before it started must not contain delivery sections: Review'
     })
   )
   expect(
@@ -470,7 +559,11 @@ test('a residual ideas list beside the ledger is not a record, and warns as reti
   const repository = createRepository('kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null', '')
   writeFileSync(join(repository, 'docs', 'roadmap', IDEAS_LIST), '# Ideas\n\n- Try a faster parser.\n')
   expect(failures(repository)).toEqual([])
-  expect(inspectRoadmap(repository).filter((finding) => finding.level === 'WARN')).toEqual([
+  expect(
+    inspectRoadmap(repository).filter(
+      (finding) => finding.level === 'WARN' && !finding.msg.startsWith('project rollout:')
+    )
+  ).toEqual([
     expect.objectContaining({
       area: 'ROAD-1',
       file: `docs/roadmap/${IDEAS_LIST}`,
@@ -553,7 +646,7 @@ test('Project references must resolve while an unavailable registry remains unkn
   const capital = createCapital()
   const member = (fields: string, registry = true): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
     writeFileSync(
@@ -674,7 +767,7 @@ test('qualified membership resolves in the named territory and warns when it can
   )
   const member = (fields: string): string => {
     const repository = createRepository(
-      `kind: deliver\nhorizon: future\nstatus: draft\nbaseline_ref: null\n${fields}`,
+      `kind: deliver\nhorizon: hold\nhold:\n  reason: pre-empted\n  condition: Later.\nstatus: draft\nbaseline_ref: null\n${fields}`,
       ''
     )
     writeFileSync(
@@ -851,3 +944,64 @@ for (const target of [
       expect.objectContaining({ area: 'ITEM-2', msg: expect.stringContaining('target') })
     )
   })
+
+/** A Cairn store with one package naming its records, found through a temporary ki registry. */
+const storeWith = (records: readonly string[], packages = ['ki.pilot']): NodeJS.ProcessEnv => {
+  const store = temporary('ki-store-')
+  writeFileSync(join(store, '.ki.toml'), '[skills.ki-work-package]\n')
+  for (const id of packages) {
+    mkdirSync(join(store, 'work', 'ki', id), { recursive: true })
+    writeFileSync(
+      join(store, 'work', 'ki', id, '_index.md'),
+      `---\nki-id: ${id}\nki-records:\n${records.map((record) => `  - ${record}`).join('\n')}\n---\n\n# ${id}\n`
+    )
+  }
+  const state = temporary('ki-state-')
+  writeFileSync(join(state, 'registry.toml'), `[repositories."ki-cairn-store"]\npath = "${store}"\n`)
+  return { KI_STATE_HOME: state }
+}
+
+const inProgress = (assignee: string) =>
+  `kind: deliver\nhorizon: now\nstatus: in-progress\nbaseline_ref: ${BASE}\nassignee: ${assignee}`
+
+test('work in hand has a package: an in-progress record is held by a package that stands', () => {
+  const environment = storeWith(['TEST-001'])
+  const found = (repository: string, area: string) =>
+    inspectRoadmap(repository, environment)
+      .filter((finding) => finding.area === area && finding.level === 'WARN')
+      .map((finding) => finding.msg)
+  expect(found(createRepository(inProgress('work/ki.pilot'), EXECUTION), 'ITEM-8')).toEqual([])
+  expect(found(createRepository(inProgress('work/ki.pilot'), EXECUTION), 'ITEM-2')).not.toContainEqual(
+    expect.stringContaining('names no package')
+  )
+  expect(found(createRepository(inProgress('owner'), EXECUTION), 'ITEM-8')).toEqual([
+    'in-progress record is held by owner, not a work package: everything in hand has a package, so pull it into one and name it as assignee work/<id>'
+  ])
+  expect(found(createRepository(inProgress('work/ki.gone'), EXECUTION), 'ITEM-2')).toContainEqual(
+    expect.stringContaining('assignee work/ki.gone names no package in the Cairn store')
+  )
+  // Without a readable registry the package cannot be checked, so nothing is said of it.
+  const unread = inspectRoadmap(createRepository(inProgress('work/ki.gone'), EXECUTION), {
+    KI_STATE_HOME: temporary('ki-empty-')
+  })
+  expect(unread.filter((finding) => finding.msg.includes('names no package'))).toEqual([])
+  expect(
+    found(createRepository('kind: deliver\nhorizon: next\nstatus: draft\nbaseline_ref: null', ''), 'ITEM-8')
+  ).toEqual([])
+})
+
+test('conform holds an unassigned in-progress record in the one package that names it', () => {
+  const holds = (environment: NodeJS.ProcessEnv) => {
+    const repository = createRepository(inProgress('null'), EXECUTION)
+    const draft = createRoadmapDraft(repository, inspectRoadmap(repository, environment), environment)
+    draft?.holdInPackage()
+    return draft?.proposal().writes ?? []
+  }
+  const writes = holds(storeWith(['TEST-001']))
+  expect(writes.map((write) => write.path)).toEqual(['docs/roadmap/TEST-001-deliver-the-slice.md'])
+  expect(writes[0]?.content).toMatch(/^assignee: work\/ki\.pilot$/m)
+  expect(writes[0]?.content).not.toMatch(/^assignee: null$/m)
+  expect(holds(storeWith(['TEST-001'], ['ki.pilot', 'ki.other']))).toEqual([])
+  expect(holds(storeWith(['TEST-002']))).toEqual([])
+  expect(holds({ KI_STATE_HOME: temporary('ki-empty-') })).toEqual([])
+})

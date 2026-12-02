@@ -518,6 +518,58 @@ test('an unrelated physical repository is not applicable', () => {
   expect(configItem().audit.run(CONFIG.selectContext(context))[0]?.status).toBe('NOT_APPLICABLE')
 })
 
+test('a tool family reads each package bin and takes the front as its primary bin', () => {
+  const { repository } = fixture()
+  rmSync(join(repository, 'bin'), { recursive: true })
+  const front = basename(repository).replace(/^tools-/, '')
+  for (const tool of [front, 'demo-work']) {
+    mkdirSync(join(repository, 'packages', tool, 'bin'), { recursive: true })
+    writeFileSync(join(repository, 'packages', tool, 'bin', tool), '#!/bin/sh\n')
+  }
+  chmodSync(join(repository, 'packages', front, 'bin', front), 0o755)
+  chmodSync(join(repository, 'packages', 'demo-work', 'bin', 'demo-work'), 0o644)
+  mkdirSync(join(repository, 'packages', 'demo-core', 'src'), { recursive: true })
+
+  const session = createToolsSession(options(repository, 'conform'))
+  const context = session.subjects[0]?.context()
+  if (!context) throw new Error('ki-repo-tools session has no repository context')
+
+  expect(context.tool.binDirectories).toEqual([`packages/${front}/bin/`, 'packages/demo-work/bin/'].sort())
+  expect(context.tool.primary).toBe(`packages/${front}/bin/${front}`)
+  expect(context.shell.shell).toBe(true)
+  expect(toolItem('TOOL-BIN').audit.run(TOOL.selectContext(context))[0]).toMatchObject({
+    status: 'PASS',
+    subject: context.tool.binDirectories.join(', ')
+  })
+  expect(toolItem('TOOL-EXEC').audit.run(TOOL.selectContext(context))[0]).toMatchObject({
+    status: 'VIOLATION',
+    message: 'Missing executable bit (chmod +x): packages/demo-work/bin/demo-work.'
+  })
+  toolItem('TOOL-EXEC').conform?.run(TOOL.selectContext(context))
+  expect(session.proposal().commands).toEqual([
+    { program: 'chmod', arguments: ['+x', 'packages/demo-work/bin/demo-work'] }
+  ])
+  expect(toolItem('TOOL-VERSION').audit.run(TOOL.selectContext(context))[0]?.subject).toBe(
+    `packages/${front}/bin/${front}`
+  )
+})
+
+test('a workspace whose packages hold no bin is not a tool family', () => {
+  const { repository } = fixture()
+  rmSync(join(repository, 'bin'), { recursive: true })
+  mkdirSync(join(repository, 'packages', 'demo-core', 'src'), { recursive: true })
+
+  const context = createToolsSession(options(repository, 'audit')).subjects[0]?.context()
+  if (!context) throw new Error('ki-repo-tools session has no repository context')
+
+  expect(context.tool.binState).toBe('missing')
+  expect(context.tool.primary).toBeNull()
+  expect(toolItem('TOOL-BIN').audit.run(TOOL.selectContext(context))[0]).toMatchObject({
+    status: 'VIOLATION',
+    subject: 'bin/'
+  })
+})
+
 test('SHELL-HOOK requires the canonical shell checks, check-only, and no bats suite or audit', () => {
   const { repository } = fixture()
   const primary = join(repository, 'bin', basename(repository).replace(/^tools-/, ''))

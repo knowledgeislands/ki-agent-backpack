@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T22:24:41Z
+ki-revised: 2026-12-02T05:49:10Z
 ki-status: in force
 ---
 
@@ -99,7 +99,7 @@ ki-owner: actor:<id>
 | Status | Meaning |
 | --- | --- |
 | `draft` | Being written; not yet agreed. |
-| `proposed` | Kept in the design book beside the current design and not chosen; only a change document makes it current or drops it to Git history. |
+| `proposed` | Kept in the design book beside the current design and not chosen; only a change document makes it current or sets it aside, and setting it aside changes its standing rather than deleting it. |
 | `agreed` | Agreed by its owner and not yet wholly built; its Built section says what differs. |
 | `current` | Agreed and built: it describes what stands. |
 | `shelved` | Set aside; its Introduction says why, in a line. |
@@ -115,7 +115,7 @@ ki-owner: actor:<id>
 2. **Introduction** holds the brief, in `ki-design`'s words: what the design is for, what it must satisfy and what it leaves out, so that a review can be made against it. A brief written before the design becomes its Introduction when the design is written. A shelved or replaced design opens it with its status line.
 3. **Design** comes first and says the design as it stands now, in the present tense. It runs by its kind's levels, from the coarsest to the finest, as `ki-design` sets them: a visual design's book reads 2.1 Information architecture, 2.2 Wireframes and 2.3 Mock-ups, as [4.5](#45-images-boards-and-diagrams) sets out; a technical design reads by its kind's three levels.
 4. **Built** says what of the design is built and where, and, for an agreed design, what differs from it.
-5. **Options set aside** are short: each option the design did not take, with why, in a line or two. No option is argued again here; one not chosen but still promising is kept as a proposed design of its own and linked from here.
+5. **Options set aside** are short: each option the design did not take, with why, in a line or two. No option is argued again here; each stays listed in the repository's design catalogue with its standing, as `ki-design` sets, and one still promising is kept as a proposed design of its own and linked from here.
 6. **Decisions** lists the choices the design settles, each linking its decision record where the repository keeps them, never restating its reasons.
 7. **Terms and definitions** is a two-column table of the design's own words, each definition ending with a **Standard:** line, as in a standard.
 8. **What a design leaves out:** no history or changelog, which Git and the change documents keep; no slice plan, which belongs to a change document or the roadmap; no risks or open questions, which belong to the change that is moving it; and no guide, such as start-up steps, which belongs under `ki-guides`. A design links its contract's specification, its architecture's diagrams and its decision records rather than restating them.

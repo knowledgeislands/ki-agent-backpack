@@ -18,7 +18,8 @@ ki-status: in force
   - [4.2 Acquired-packet scaffold](#42-acquired-packet-scaffold)
   - [4.3 Territorial declaration](#43-territorial-declaration)
   - [4.4 Known Lands relationships](#44-known-lands-relationships)
-  - [4.5 Boundary](#45-boundary)
+  - [4.5 Harbour area](#45-harbour-area)
+  - [4.6 Boundary](#46-boundary)
 
 ## 1. Introduction
 
@@ -36,6 +37,7 @@ The governance overlay of a territory's principal island.
 
 - The principal's required governance surface and its always-loaded Enactment gate.
 - The acquired-packet scaffold this overlay owns.
+- Where the Capital's Harbour area stands.
 - The territorial declaration in the Charter and Known Lands.
 - How Known Lands keeps internal inventory and external signposting apart.
 
@@ -45,7 +47,8 @@ The governance overlay of a territory's principal island.
 
 - The zone model and Decision Records the overlay composes: `ki-repo-kb` and `ki-decision-records`.
 - Triage of delivered packets: `ki-repo-kb`; their delivery: Acquire.
-- What [4.5](#45-boundary) leaves to local governance.
+- What the Harbour area holds and how ideas leave it: `ki-work`'s Project registry.
+- What [4.6](#46-boundary) leaves to local governance.
 
 [Back to contents](#contents)
 
@@ -55,6 +58,7 @@ The governance overlay of a territory's principal island.
 | --- | --- |
 | **Principal island** | The one Knowledge Base of a territory that holds its Capital role. **Standard:** this one, [4.3](#43-territorial-declaration) |
 | **Acquired-packet scaffold** | The byte-exact `+/_ACQUIRED/README.md` a Capital carries from `ki-repo-kb`'s template. **Standard:** this one, [4.2](#42-acquired-packet-scaffold) |
+| **Harbour area** | The Capital's `+/_HARBOUR/`, where the territory's ideas wait before an outline Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
 | **Known Lands** | The principal's note that distinguishes the territory's governed internal inventory from external lands known to this island. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 | **External signposting** | A description of this island's relationship to another authority, citing it without claiming jurisdiction over it. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 
@@ -104,7 +108,15 @@ Any island may maintain a narrower Known Lands chart for topics, queries, captur
 
 [Back to contents](#contents)
 
-### 4.5 Boundary
+### 4.5 Harbour area
+
+While the base is its territory's Capital, its Harbour area is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders, `+/_ACQUIRED/` among them, as the owner set on 2 December 2026. The territory's ideas wait there before an outline Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
+
+AUDIT warns on a `+/harbour/` folder, in any case, as the area's old position; the territory's leader moves its ideas into `+/_HARBOUR/`. Neither mode reads, moves or writes the area's contents.
+
+[Back to contents](#contents)
+
+### 4.6 Boundary
 
 The contract does not prescribe an island's name, language, integrations, pillar taxonomy, external-source classification, metadata keys, or a machine-readable territorial schema. Actual identities, membership, and authority remain locally governed content. A bootstrap preserves existing material and records a proposal to migrate it; it never silently relocates content into a canonical zone.
 

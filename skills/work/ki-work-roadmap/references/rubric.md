@@ -46,7 +46,7 @@ Canonical generated-index structure, placement, and readiness.
 
 - **ROAD-1 [M] — roadmap structure and root orientation** — The canonical docs/roadmap structure contains only regular work-item files, the issue ledger and an optional README index, and root ROADMAP.md is a concise orientation rather than a duplicate queue. A residual `_IDEAS.md`, retired with the ideas list, warns until its ideas move to their Project note, theme page or the Inbox. (standard-repository-roadmaps.md, standard-repository-roadmaps.md#46-ideas-and-graduation)
   - _Remediation:_ diagnostic — Restore the concise root orientation and canonical roadmap structure without reconstructing or prioritizing the work queue.
-- **ROAD-2 [J] — honest horizon placement** — Triage records are captured, unadopted work without a horizon; adopted records sit in honest horizons for their status; held records name their reason, condition, and review date; cancelled records carry an evidence-backed resolution. (standard-repository-roadmaps.md)
+- **ROAD-2 [J] — honest horizon placement** — Triage records are captured, unadopted work without a horizon, each under its Project; adopted records sit in honest horizons for their status; held records name their reason, condition, and review date; cancelled records carry an evidence-backed resolution. (standard-repository-roadmaps.md)
   - _Evidence scope:_ Every horizon, triage adoption boundary, hold, and cancellation.
   - _Review prompt:_ Review whether triage records remain unadopted and horizon-free, moves out of triage have explicit human adoption, held records name an honest condition, and cancelled records carry an evidence-backed resolution.
   - _Outcomes:_ conforming; gap; exclusion
@@ -65,13 +65,18 @@ Canonical generated-index structure, placement, and readiness.
   - _Conforming guidance:_ Confirm the lifecycle move with its owner, record a gap, or record an explicit exclusion; never choose the move automatically.
 - **ROAD-6 [M] — repository work-item code** — The ki-repo table declares a valid stable repository code; roadmap configuration declares any identifier areas as a map from code to title and any components as a vocabulary; a bare area list fails in the Knowledge Islands territory and warns elsewhere, where each listed code is defined under ## Areas in the roadmap index; retired themes and area-to-theme maps fail. (standard-repository-roadmaps.md)
   - _Remediation:_ diagnostic — Correct the configured repository code, areas, or component vocabulary from authoritative repository configuration.
-- **ROAD-7 [M] — issue-allocation ledger** — docs/roadmap/_ISSUES.md, or Streams/Roadmap/_ISSUES.md in a KB, records repository-wide or fixed-area high-water marks, and may name the work package that does the roadmap's work as `work: <package id>`. A number is reserved by committing the applicable ledger advance on its own before the record is written, in the one designated writing checkout the repository serialises roadmap writes through. The mechanical checks read the ledger alone — its issuing mode, its exact match against the configured areas, and its high-water floor against retained items — and cannot observe the commit ordering or the checkout that made the advance. (standard-repository-roadmaps.md)
+- **ROAD-7 [M] — issue-allocation ledger** — docs/roadmap/_ISSUES.md, or Streams/Roadmap/_ISSUES.md in a KB, records repository-wide or fixed-area high-water marks; `_index.md` in the same folder is accepted as the ledger under its new name and read first, as `ki` reads it. It may name the work package that does the roadmap's work as `work: <package id>`. A number is reserved by committing the applicable ledger advance on its own before the record is written, in the one designated writing checkout the repository serialises roadmap writes through. The mechanical checks read the ledger alone — its issuing mode, its exact match against the configured areas, and its high-water floor against retained items — and cannot observe the commit ordering or the checkout that made the advance. (standard-repository-roadmaps.md)
   - _Remediation:_ automatic
 - **ROAD-8 [J] — lifecycle and pruning commit boundaries** — Lifecycle transitions may share their coherent work commit; a prune-only commit with the standardised message removes one or more eligible records only after each has landed as done. (standard-repository-roadmaps.md)
   - _Evidence scope:_ The Git history and proposed commits that create or transition work records, land accepted done records, or prune selected records.
   - _Review prompt:_ Review whether lifecycle changes are grouped with their coherent work without requiring intermediate-state commits, and whether every prune commit follows a prior committed done state, contains only eligible work-record removals, and carries the standardised `chore(roadmap): prune <N> done work record(s)` subject with one `- <ID>` body line per record.
   - _Outcomes:_ conforming; lifecycle commit over-separated; committed done state missing; prune commit mixed; prune commit message nonstandard
   - _Conforming guidance:_ Combine lifecycle changes with the planning, implementation, review, or closure unit they describe. Before pruning, land each selected record as done; then remove one or more eligible records in a dedicated prune-only commit under the standardised message; `ki repo roadmap prune` makes that commit by default unless run with `--no-commit`. Git history is the archive; pruned records are not restored.
+- **ROAD-9 [J] — triage ideas move to the Harbour area** — A `triage` record is a record not yet taken on under its Project. One that is really an idea, with no outcome yet to take on, moves to its Capital's Harbour area, `+/_HARBOUR/`, and is cancelled as `returned`, its `## Cancelled` naming where the idea now waits. (standard-repository-roadmaps.md#44-triage)
+  - _Evidence scope:_ Every `triage` record in the roadmap, and every record cancelled as `returned`.
+  - _Review prompt:_ Review whether each `triage` record names an outcome that could be taken on under its Project, or is really an idea; and whether each idea found among them has moved to the Capital's Harbour area, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.
+  - _Outcomes:_ conforming; idea kept as a triage record; returned record names no idea home; exclusion
+  - _Conforming guidance:_ Move an idea held as a `triage` record to the Capital's Harbour area, `+/_HARBOUR/`, and cancel the record with `resolution: returned` under the human-approved Cancel move.
 
 ## ITEM — items
 
@@ -81,10 +86,10 @@ Flat work-item identity, grouping, lifecycle, and dependencies.
 
 - **ITEM-1 [M] — flat work-item identity** — Each canonical item lives directly under docs/roadmap, or Streams/Roadmap in a KB, with a unique stable identifier, matching filename, and title of at most four words. (standard-repository-roadmaps.md, standard-work-item-format.md)
   - _Remediation:_ diagnostic — Correct the item filename, frontmatter identity, or title to match the canonical flat work-item contract.
-- **ITEM-2 [M] — item state and classification** — Each item has valid status, horizon for its status, a size that is not xl once adopted, an adopted draft at xl warned on and a ready one failed, an assignee from the holder vocabulary that stays fixed once in progress, hold, optional target (date, due or milestone kind, and what), resolution, resolvable Project classification, baseline, dependency, and mandatory timestamp-pair fields. (standard-repository-roadmaps.md)
+- **ITEM-2 [M] — item state and classification** — Each item has valid status, horizon for its status, a size that is not xl once adopted, an adopted draft at xl warned on and a ready one failed, an assignee from the holder vocabulary that stays fixed once in progress, hold, optional target (date, due or milestone kind, and what), resolution, resolvable Project classification, the `work/<id>` assignee of a pulled record naming a package that stands in the Cairn store (read through the local ki registry, and silent where the store cannot be read), a `project` on every open record, warned on until the repository switch `project_required` is on and failed after, baseline, dependency, and mandatory timestamp-pair fields. An upcoming draft, a draft at soon or future with no assignee, is left out of its warnings and still fails on a format breach; an assigned one keeps its warnings, and so does a held draft whose hold reason is pre-empted, which is never wanted; the retired parked hold reason and horizon fail. (standard-repository-roadmaps.md)
   - _Remediation:_ diagnostic — Correct the item state fields or dependency declarations; do not choose a priority or lifecycle transition automatically.
-- **ITEM-3 [M] — item body shape** — Every item has a non-empty Goal, ends with Discussion, carries the deterministic sections required by its horizon and lifecycle state, and uses task-list Steps. (standard-work-item-format.md)
-  - _Remediation:_ diagnostic — Restore the lifecycle-appropriate canonical sections and task-list shape from the work-item format standard.
+- **ITEM-3 [M] — item body shape** — Every item has a non-empty Goal, ends with Discussion, and carries the deterministic sections required by its lifecycle state in order, its Pull section, where it has one, after Boundary. (standard-work-item-format.md)
+  - _Remediation:_ diagnostic — Restore the lifecycle-appropriate canonical sections from the work-item format standard.
 - **ITEM-4 [J] — plain-language goal** — Each work item states a concise user or system outcome before its technical context. (standard-work-item-format.md)
   - _Evidence scope:_ The Goal and Context sections of every active roadmap item.
   - _Review prompt:_ Review that Goal explains the intended user or system outcome in plain language, while Context holds the supporting evidence and technical rationale.
@@ -103,6 +108,8 @@ Flat work-item identity, grouping, lifecycle, and dependencies.
   - _Conforming guidance:_ Reconcile against repository and task evidence, correct only verified links in the designated primary checkout, or record the unresolved association as a named gap.
 - **ITEM-7 [M] — links to pruned records** — A relative Markdown link in a work record never points at a pruned record; it uses the commit-pinned form, `[<ID> (pruned)](…/blob/<last revision>/…)`, that `ki link <ID>` prints, so it still opens. (standard-repository-roadmaps.md)
   - _Remediation:_ diagnostic — Run `ki link <ID>` for the pruned record and replace the relative link with the pinned form it prints.
+- **ITEM-8 [M] — work in hand has a package** — Everything in hand has a work package, so an in-progress record is held by the package it was pulled into, `assignee: work/<id>`. Conform fills an absent assignee where exactly one package standing in the Cairn store, found through the local ki registry, names the record in its `ki-records`; any other holder is left to its owner, as the assignee lock fixes it once the record is in progress. Without a readable registry or store, conform leaves the record as it is. (standard-repository-roadmaps.md#49-records-and-work-packages)
+  - _Remediation:_ automatic
 
 ## INDEX — root orientation
 
@@ -117,22 +124,29 @@ The exact concise root orientation for flat work items.
 
 → [standard](standard-work-item-format.md)
 
-In-place execution shape and lifecycle integrity.
+Records ready to pull, free of plans and progress, with an honest lifecycle.
 
-- **EXEC-1 [M] — in-place execution record** — A work item entering execution retains its concise issue context and adds the required execution sections in the same file; awaiting-review and delivery-done records carry the ordered review packet, while cancelled records carry a resolution and Cancelled section. (standard-work-item-format.md)
-  - _Remediation:_ diagnostic — Restore the required in-place execution sections without changing the item priority, acceptance, or lifecycle decision.
-- **EXEC-2 [J] — stage-appropriate work-item detail** — Triage and Future items preserve the issue and its discussion; cancelled records add resolution evidence; Soon adds useful shaping; immediate and active items have concrete Steps, checkable Verify, honest Current state, and minimal Files touched. (standard-work-item-format.md)
+- **EXEC-1 [M] — one record through its life** — A work item keeps its concise issue context in the same file from capture to closure; awaiting-review and delivery-done records carry the ordered review packet, while cancelled records carry a resolution and Cancelled section. (standard-work-item-format.md)
+  - _Remediation:_ diagnostic — Restore the required sections without changing the item priority, acceptance, or lifecycle decision.
+- **EXEC-2 [J] — stage-appropriate work-item detail** — Triage and Future items preserve the issue and its discussion; cancelled records add resolution evidence; a record ready to pull carries a Pull section whose fields say something real; and no record tracks plan or progress in its body, in prose or otherwise, beyond its front matter lifecycle fields. (standard-work-item-format.md)
   - _Evidence scope:_ The stage-appropriate detail in every canonical work item.
-  - _Review prompt:_ Review whether each work item has useful detail for its stage, including topic-oriented Discussion and concrete, checkable execution detail when immediate.
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Add or refine only the detail supported by the work; record a gap or explicit exclusion where evidence is insufficient.
-- **EXEC-3 [J] — honest execution status** — Draft awaits readiness approval; ready awaits execution; in-progress reflects live work; awaiting-review carries the required review packet; done is a retained closure record. ready sits at Now, Next, or hold, and active delivery at Now or hold; triage, done, and cancelled records carry no horizon. (standard-work-item-format.md)
+  - _Review prompt:_ Review whether each work item has useful detail for its stage, including topic-oriented Discussion, and whether any part of its body keeps a plan or tracks progress that belongs in its package.
+  - _Outcomes:_ conforming; gap; plan or progress in the record; exclusion
+  - _Conforming guidance:_ Add or refine only the detail supported by the work; carry any plan or progress into the package and take it out of the record; otherwise record a gap or explicit exclusion.
+- **EXEC-3 [J] — honest execution status** — Draft awaits the ready-to-pull approval; ready is ready to pull; in-progress is pulled into a work package that holds it; awaiting-review carries the required review packet; done is a retained closure record. ready sits at Now, Next, or hold, and active delivery at Now or hold; triage, done, and cancelled records carry no horizon. (standard-work-item-format.md)
   - _Evidence scope:_ The declared lifecycle status and retained evidence of every work item.
   - _Review prompt:_ Review whether work-item status honestly reflects its lifecycle gate or retained completion record.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Select or confirm lifecycle transitions with the owning authority; otherwise record a gap or explicit exclusion.
-- **EXEC-4 [M] — documentation impact** — Immediate work records state the impact on Decision Records, Specifications, Guides, and the Roadmap, including justified non-applicability. (standard-work-item-format.md)
-  - _Remediation:_ diagnostic — Restore the required in-place execution sections without changing the item priority, acceptance, or lifecycle decision.
+- **EXEC-5 [M] — ready records carry a Pull section** — A `ready` record, or a `draft` at `now` or `next`, carries a `## Pull` section after Boundary holding Approach, Acceptance, Dependencies, Open questions, Repositories and Package, in that order, each saying something; the section seeds its package's first change document. A missing section or field warns. (standard-work-item-format.md#4134-next-or-now--draft-to-ready)
+  - _Remediation:_ diagnostic — Write the record's Pull section under `ki-work plan`, from what is known of the work; leave a field the keeper cannot yet fill as the reason the record is not yet ready.
+- **EXEC-6 [M] — no plan or progress in a record** — A record carries no plan and no progress, which its package's change documents hold: no Shaping, Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact, Delegation, Status or Progress section, and no task-list item anywhere in its body outside fenced code. Each is warned on. (standard-work-item-format.md#4135-in-progress)
+  - _Remediation:_ diagnostic — Carry any plan or progress still needed into the package's change document, then remove the sections and task lists from the record; Git keeps what was there.
+- **EXEC-7 [J] — ready to pull** — A `ready` record passes the ready-to-pull test `ki-work`'s readiness procedure defines: its keeper could write the package's first change document from the record alone and start the first step this week. (standard-work-item-format.md#4134-next-or-now--draft-to-ready)
+  - _Evidence scope:_ Every `ready` record, and every `draft` at `now` or `next` put forward for the pull.
+  - _Review prompt:_ Could the record's keeper write the package's first change document from this record alone, and start its first step this week? Is the Acceptance checkable, is every Dependency satisfied or named with what releases it, and does no Open question block the first step?
+  - _Outcomes:_ ready to pull; not yet ready; exclusion
+  - _Conforming guidance:_ Return a record that fails the test to `draft` under the replan move, naming what it lacks in its Pull section; never pull it until it passes.
 
 ## SAFE — safe mechanics
 

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,7 +13,20 @@ import { createWorkPackageSession, roleCatalogue, type WorkPackageRubricContext 
 
 const roots: string[] = []
 
+/** The audit reads pulled records through the local ki registry, so every test starts from an empty one. */
+const registryHome = process.env.KI_STATE_HOME
+const emptyRegistry = mkdtempSync(join(tmpdir(), 'ki-registry-'))
+beforeAll(() => {
+  process.env.KI_STATE_HOME = emptyRegistry
+})
+afterAll(() => {
+  if (registryHome === undefined) delete process.env.KI_STATE_HOME
+  else process.env.KI_STATE_HOME = registryHome
+  rmSync(emptyRegistry, { recursive: true, force: true })
+})
+
 afterEach(() => {
+  process.env.KI_STATE_HOME = emptyRegistry
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
@@ -694,6 +707,59 @@ describe('RECORD-2 schema', () => {
     const outcomes = run(RECORD, 'RECORD-2', context(store({ drop: ['role'] })))
     for (const outcome of outcomes)
       if (outcome.status === 'VIOLATION' && outcome.level) expect(levels).toContain(outcome.level)
+  })
+})
+
+describe('RECORD-2 pulled records', () => {
+  /** A registry naming one checkout, code KI-HARNESS, whose roadmap holds each given record front matter. */
+  const registered = (records: Readonly<Record<string, string>>): void => {
+    const state = fixture()
+    const checkout = fixture()
+    write(checkout, '.ki.toml', '[skills.ki-repo]\nrepo_code = "KI-HARNESS"\n')
+    for (const [id, front] of Object.entries(records))
+      write(checkout, `docs/roadmap/${id}-pilot.md`, `---\nid: ${id}\n${front}\n---\n\n# ${id}\n`)
+    write(state, 'registry.toml', `[repositories."ki-techne-harness"]\npath = "${checkout}"\n`)
+    process.env.KI_STATE_HOME = state
+  }
+  const pulled = (records: readonly string[]): readonly AuditOutcome[] =>
+    run(RECORD, 'RECORD-2', context(store({ fields: [`records:\n${records.map((id) => `  - ${id}`).join('\n')}`] })))
+
+  test('a named record in progress and held by the package passes', () => {
+    registered({ 'KI-HARNESS-GOV-152': 'status: in-progress\nassignee: work/ki.pilot' })
+    expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
+  })
+
+  test('a named record awaiting review and held by the package passes', () => {
+    registered({ 'KI-HARNESS-GOV-152': 'status: awaiting-review\nassignee: work/ki.pilot' })
+    expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
+  })
+
+  test('a named record that is not on its roadmap warns', () => {
+    registered({})
+    const outcomes = pulled(['KI-HARNESS-GOV-152'])
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain('not on the roadmap of KI-HARNESS')
+  })
+
+  test('a named record not in progress warns', () => {
+    registered({ 'KI-HARNESS-GOV-152': 'status: ready' })
+    const outcomes = pulled(['KI-HARNESS-GOV-152'])
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain('which is ready, not in progress')
+  })
+
+  test('a named record held by something other than the package warns', () => {
+    registered({ 'KI-HARNESS-GOV-152': 'status: in-progress\nassignee: owner' })
+    const outcomes = pulled(['KI-HARNESS-GOV-152'])
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain('held by owner, not work/ki.pilot')
+  })
+
+  test('a record whose repository the registry cannot reach says nothing', () => {
+    registered({})
+    expect(statuses(pulled(['KI-TOOLS-OPS-107']))).toEqual(['PASS'])
+    process.env.KI_STATE_HOME = join(fixture(), 'missing')
+    expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
   })
 })
 

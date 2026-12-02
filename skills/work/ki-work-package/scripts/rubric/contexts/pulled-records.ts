@@ -1,0 +1,111 @@
+/**
+ * The records a package was pulled from, read in the repositories that keep them. A record id resolves by its
+ * repository code through the local ki registry: each registered checkout's `[skills.ki-repo] repo_code`, the
+ * longest code the id begins with naming its repository, and the record is the `<id>-<slug>.md` file on that
+ * repository's roadmap, `docs/roadmap/` or a Knowledge Base's `Streams/Roadmap/`. Where the registry cannot be read
+ * or no registered repository carries the code, the record cannot be read here and nothing is said of it.
+ */
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import type { AuditOutcome } from '../../shared/rubric.ts'
+
+const ROADMAPS = [join('docs', 'roadmap'), join('Streams', 'Roadmap')] as const
+const IN_HAND = new Set(['in-progress', 'awaiting-review'])
+
+const table = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined
+
+const toml = (path: string): Record<string, unknown> | undefined => {
+  if (!existsSync(path)) return undefined
+  try {
+    return table(Bun.TOML.parse(readFileSync(path, 'utf8')))
+  } catch {
+    return undefined
+  }
+}
+
+/** The local ki registry: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`. */
+const registryPath = (environment: NodeJS.ProcessEnv): string => {
+  if (environment.KI_STATE_HOME) return join(environment.KI_STATE_HOME, 'registry.toml')
+  if (environment.XDG_STATE_HOME) return join(environment.XDG_STATE_HOME, 'ki', 'registry.toml')
+  return join(homedir(), '.local', 'state', 'ki', 'registry.toml')
+}
+
+/** Each registered checkout by its repository code, longest code first. */
+const checkoutsByCode = (environment: NodeJS.ProcessEnv): readonly (readonly [string, string])[] => {
+  const repositories = table(toml(registryPath(environment))?.repositories) ?? {}
+  return Object.values(repositories)
+    .flatMap((entry): [string, string][] => {
+      const path = table(entry)?.path
+      if (typeof path !== 'string') return []
+      const code = table(table(toml(join(path, '.ki.toml'))?.skills)?.['ki-repo'])?.repo_code
+      return typeof code === 'string' ? [[code, path]] : []
+    })
+    .sort(([left], [right]) => right.length - left.length)
+}
+
+type Found = { readonly status: unknown; readonly assignee: unknown } | 'missing'
+
+const readRecord = (checkout: string, id: string): Found => {
+  for (const roadmap of ROADMAPS) {
+    const folder = join(checkout, roadmap)
+    if (!existsSync(folder) || !lstatSync(folder).isDirectory()) continue
+    const name = readdirSync(folder).find((file) => file.startsWith(`${id}-`) && file.endsWith('.md'))
+    if (!name) continue
+    const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(join(folder, name), 'utf8'))
+    try {
+      const fields = table(Bun.YAML.parse(match?.[1] ?? '')) ?? {}
+      return { status: fields.status, assignee: fields.assignee }
+    } catch {
+      return { status: undefined, assignee: undefined }
+    }
+  }
+  return 'missing'
+}
+
+export type PulledPackage = { readonly id: string; readonly path: string; readonly records: readonly string[] }
+
+/**
+ * Each record a package names stands on its roadmap, is in hand, `in-progress` or `awaiting-review`, and names the
+ * package back as its `assignee`, `work/<id>`. Every gap warns.
+ */
+export const pulledRecordOutcomes = (
+  packages: readonly PulledPackage[],
+  environment: NodeJS.ProcessEnv = process.env
+): AuditOutcome[] => {
+  if (!packages.some((item) => item.records.length > 0)) return []
+  const codes = checkoutsByCode(environment)
+  if (codes.length === 0) return []
+  const warn = (item: PulledPackage, message: string): AuditOutcome => ({
+    status: 'VIOLATION',
+    level: 'WARN',
+    message,
+    subject: item.path
+  })
+  return packages.flatMap((item) =>
+    item.records.flatMap((id): AuditOutcome[] => {
+      const owner = codes.find(([code]) => id.startsWith(`${code}-`))
+      if (!owner) return []
+      const found = readRecord(owner[1], id)
+      if (found === 'missing')
+        return [warn(item, `ki-records names ${id}, which is not on the roadmap of ${owner[0]}: drop it, or write it`)]
+      const status = typeof found.status === 'string' ? found.status : 'without a status'
+      if (!IN_HAND.has(status))
+        return [
+          warn(
+            item,
+            `ki-records names ${id}, which is ${status}, not in progress: mark it in progress with assignee work/${item.id}, or drop it`
+          )
+        ]
+      return found.assignee === `work/${item.id}`
+        ? []
+        : [
+            warn(
+              item,
+              `ki-records names ${id}, which is held by ${typeof found.assignee === 'string' ? found.assignee : 'no one'}, not work/${item.id}`
+            )
+          ]
+    })
+  )
+}

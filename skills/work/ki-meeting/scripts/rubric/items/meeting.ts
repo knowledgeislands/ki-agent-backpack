@@ -36,12 +36,12 @@ const MEETING_3: RubricItem<MeetingContext> = {
 
 const MEETING_4: RubricItem<MeetingContext> = {
   code: 'MEETING-4',
-  title: 'each sitting opens with a roll call and ends with its minutes',
+  title: 'each sitting opens with its agenda and a roll call and ends with short minutes',
   description:
-    'Each sitting opens with a roll call in which every participant gives its clock from `date -u`, its role and the goal in its own words; the first sitting proves each route with a join check; each sitting is adjourned with its minutes and a resume note.',
+    'Each sitting opens with its agenda posted in the room and, unless it is asynchronous, a roll call in which every participant gives its clock from `date -u`, its role and the goal in its own words; the first sitting proves each route with a join check; each sitting is adjourned with short minutes of what was agreed and the outcomes, every action with its owner and deadline, each open point carried to the next agenda, and a resume note.',
   sources: ['standard-meeting.md#47-sittings-and-the-roll-call', 'standard-meeting.md#414-minutes'],
   judgment: judgment(
-    'Did each sitting open with a full roll call, and end with minutes and a resume note where it was adjourned?'
+    'Did each sitting open with its agenda and, unless asynchronous, a full roll call, and end with short minutes giving every action an owner and a deadline, and a resume note where it was adjourned?'
   )
 }
 
