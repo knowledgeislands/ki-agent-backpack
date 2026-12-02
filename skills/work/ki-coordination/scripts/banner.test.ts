@@ -933,7 +933,7 @@ test('the run-report and footer-report sources carry the quiet-tools rule and th
 })
 
 test('the run-report and footer-report sources head a run report with the package heading, never the retired forms', () => {
-  const heading = '`# [<Territory> › <rest id>](<package _index.md>) › <run name>`'
+  const heading = '`# [<Territory> › <rest of the id>](<package _index.md>) › <run name>`'
   const run = (name: string): string => {
     const marker = `<!-- ki-coordination:source ${name} -->`
     const at = standard.indexOf(marker)
@@ -947,6 +947,16 @@ test('the run-report and footer-report sources head a run report with the packag
     expect(text).not.toContain('<Theme> ›')
     expect(text).not.toContain('[<Project>]')
     expect(text).not.toContain('[<title>]')
+  }
+})
+
+test('the coordinator reply format and its output style give only the package heading, never the retired forms', () => {
+  for (const text of [core, outputStyle]) {
+    expect(text).toContain('`# [<Territory> › <rest of the id>](<package _index.md>)`')
+    expect(text).not.toContain('<Theme> ›')
+    expect(text).not.toContain('[<Project>]')
+    expect(text).not.toContain('[<title>]')
+    expect(text).not.toContain('[<Territory>](<package _index.md>) › State of play')
   }
 })
 
@@ -1038,7 +1048,7 @@ test('regular coordination is explicit, capability-checked and uses its real wor
   for (const surface of generate(backpackRoot).filter((surface) =>
     /(?:run-prompt|rules-[^/]+)\.md$/.test(surface.path)
   )) {
-    expect(surface.content).toContain('# [<Territory> › <rest id>](<package _index.md>) › <run name>')
+    expect(surface.content).toContain('# [<Territory> › <rest of the id>](<package _index.md>) › <run name>')
     expect(surface.content).toContain('regular and ad hoc work')
     expect(surface.content).toContain('including regular or ad hoc work without coordination')
   }
