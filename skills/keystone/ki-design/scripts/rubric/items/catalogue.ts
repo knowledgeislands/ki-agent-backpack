@@ -1,7 +1,7 @@
 import { posix } from 'node:path'
 import { AUTOMATIC_REMEDIATION, type AuditOutcome, type RubricItem } from '../../shared/rubric.ts'
 import { type CatalogueEvidence, DESIGN_ROOT, isDesignFile, PAGE, SIDECAR, STANDINGS } from '../contexts/catalogue.ts'
-import type { DesignContext } from '../contexts/design.ts'
+import { type DesignContext, STRICT_LINE } from '../contexts/design.ts'
 
 const SOURCE = 'standard-design.md#44-where-a-design-is-written-down'
 const REQUIRED = ['kind', 'standing', 'maker', 'benefits'] as const
@@ -218,17 +218,57 @@ const references = ({ catalogue }: DesignContext): AuditOutcome[] => {
   return passOr(outcomes, 'every overlay and relation resolves, and every cross-repository reference is well formed')
 }
 
+type Check = (context: DesignContext) => AuditOutcome[]
+
+/** Every finding of DESIGN-7 to DESIGN-11 warns until the repository's `strict` switch is on, and fails after. */
+const graded =
+  (check: Check): Check =>
+  (context) => {
+    const outcomes = check(context)
+    return context.strict.on
+      ? outcomes
+      : outcomes.map((outcome) => (outcome.status === 'VIOLATION' ? { ...outcome, level: 'WARN' } : outcome))
+  }
+
+const CHECKS: readonly Check[] = [folderStructure, listing, entryFields, pageAgreement, references]
+
+/** The repository passes DESIGN-7 to DESIGN-11 and its switch is unset, so conform may turn it on. */
+const readyForStrict = (context: DesignContext): boolean =>
+  context.catalogue.exists &&
+  !context.strict.set &&
+  CHECKS.every((check) => check(context).every((outcome) => outcome.status !== 'VIOLATION'))
+
+const structureAndSwitch = (context: DesignContext): AuditOutcome[] => {
+  const outcomes = graded(folderStructure)(context)
+  const problem = context.strict.problem
+  if (problem)
+    return [
+      ...outcomes.filter((outcome) => outcome.status !== 'PASS'),
+      { status: 'VIOLATION', level: 'FAIL', subject: '.ki.toml', message: problem }
+    ]
+  if (readyForStrict(context))
+    return [
+      {
+        status: 'INFO',
+        message: `every design folder passes DESIGN-7 to DESIGN-11; conform sets \`${STRICT_LINE}\` under \`[skills.ki-design]\`, and they fail from then on`
+      }
+    ]
+  return outcomes
+}
+
 const DESIGN_7: RubricItem<DesignContext> = {
   code: 'DESIGN-7',
   title: 'each design folder has its page and its `_index.json` sidecar',
   description:
-    '`docs/design/` and each design folder below it, one holding an `_index.json` sidecar, have a readable page, `_index.md` (an earlier `README.md` is still read, as `ki-authoring` allows), and the metadata sidecar beside it, `_index.json`, the only index name the checks read. CONFORM adds an empty sidecar to a `docs/design/` that has none and adds each missing page; it never moves or renames files. `docs/design/` is read alike in a project repository and a Knowledge Base.',
+    '`docs/design/` and each design folder below it, one holding an `_index.json` sidecar, have a readable page, `_index.md` (an earlier `README.md` is still read, as `ki-authoring` allows), and the metadata sidecar beside it, `_index.json`, the only index name the checks read. CONFORM adds an empty sidecar to a `docs/design/` that has none and adds each missing page; it never moves or renames files. `docs/design/` is read alike in a project repository and a Knowledge Base. DESIGN-7 to DESIGN-11 warn until the `strict` switch under `[skills.ki-design]` is `true` and fail after it; CONFORM sets it once the repository passes all five, and leaves a `strict = false` the owner set alone. A value other than a boolean fails.',
   sources: [SOURCE],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: AUTOMATIC_REMEDIATION,
-    audit: { phase: 'INSPECT', run: folderStructure },
-    conform: { phase: 'PRIMARY', run: (context) => context.conformCatalogue() }
+    audit: { phase: 'INSPECT', run: structureAndSwitch },
+    conform: { phase: 'PRIMARY', run: (context) => context.conformCatalogue(readyForStrict(context)) },
+    conformOn: ['INFO']
   }
 }
 
@@ -239,13 +279,14 @@ const DESIGN_8: RubricItem<DesignContext> = {
     "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/`, whose images are knowledge in the graph. Prose locations and store pointers are not read as paths; no checksum is compared.",
   sources: [SOURCE],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
         'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each Pillar path from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
     },
-    audit: { phase: 'INSPECT', run: listing }
+    audit: { phase: 'INSPECT', run: graded(listing) }
   }
 }
 
@@ -255,13 +296,14 @@ const DESIGN_9: RubricItem<DesignContext> = {
   description: `Every entry, after its include defaults and overlay, has an id unique in the repository (its \`id\`, or its \`file\` without \`.html\`), a kind, a standing, a maker and its benefiting repositories as a \`benefits\` list; each standing is one of ${STANDINGS.map((standing) => `\`${standing}\``).join(', ')}. An entry carrying \`moved_to\` is a stub and needs no other field.`,
   sources: [SOURCE],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
         'Give each entry a unique id, and add its kind, standing, maker and benefits, in the entry or, for an included legacy export, in an overlay in the including sidecar; use only the agreed standing values.'
     },
-    audit: { phase: 'INSPECT', run: entryFields }
+    audit: { phase: 'INSPECT', run: graded(entryFields) }
   }
 }
 
@@ -272,13 +314,14 @@ const DESIGN_10: RubricItem<DesignContext> = {
     'Every current entry a design folder owns is named on its page, by its id or the name of one of its files, and every design file the page links or draws has an entry. The page tells the narrative: what stands, the decisions and what was considered.',
   sources: [SOURCE],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
         'Name each current design on its folder page, and add an entry for each design file the page links or draws, or remove the link.'
     },
-    audit: { phase: 'INSPECT', run: pageAgreement }
+    audit: { phase: 'INSPECT', run: graded(pageAgreement) }
   },
   judgment: {
     scope: 'Each design folder page and its sidecar.',
@@ -296,13 +339,14 @@ const DESIGN_11: RubricItem<DesignContext> = {
     'Every overlay names an entry; every relation is a bare id or `<owner>/<repo>:<id>`, and one in this repository names an entry here; every benefit is `<owner>/<repo>`. Whether a cross-repository reference names a design that exists in that repository is reviewed by judgment, since the audit reads only this repository.',
   sources: [SOURCE],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
         'Correct each overlay key and relation to an existing id, write cross-repository relations as `<owner>/<repo>:<id>` and benefits as `<owner>/<repo>`.'
     },
-    audit: { phase: 'INSPECT', run: references }
+    audit: { phase: 'INSPECT', run: graded(references) }
   },
   judgment: {
     scope: 'Each sidecar entry that names another repository.',

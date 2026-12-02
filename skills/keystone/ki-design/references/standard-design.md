@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T06:22:18Z
+ki-revised: 2026-12-02T06:26:19Z
 ki-status: in force
 ---
 
@@ -125,6 +125,8 @@ This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agr
 **One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index through a `design-catalogue` wrapper, preserving its export, with includes for existing indexes and overlays for catalogue metadata on their entries. Paths are relative to the containing sidecar; ids are stable and unique within the repository, and cross-repository relations use `<owner>/<repo>:<id>`. Each entry names its kind, standing, stage, applicable Alpha/Beta maturity, maker, revision date, benefiting repositories, sources, previews, decisions and privacy. Image dimensions apply to visual files. Privacy defaults to `repo`, including legacy entries; only explicit `estate` entries appear in the Estate catalogue. An index never widens the source's disclosure permissions or authorises publication.
 
 **The rubric checks consistency, never checksums.** Every design file in the folder is listed, every listed path exists and none is Pillar material; ids are unique; every entry has kind, standing, maker and benefiting repositories; every standing value comes from the agreed list, `current`, `alternative`, `superseded`, `discounted` or `obsolete`; every design the page names has an entry and every current entry is named on the page; every cross-repository reference resolves. The checks read a sidecar only as `_index.json`. Conform adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page; it never moves or renames files.
+
+**The checks turn strict once a repository has passed.** The checks of the design folders, DESIGN-7 to DESIGN-11, warn until the repository has passed conform once, and fail from then on. The switch is `strict` under `[skills.ki-design]` in `.ki.toml`, `true` or `false` and off when absent. When every design folder passes all five, conform sets `strict = true`; a run that still has findings leaves it off. An owner who sets `strict = false` holds the checks at warnings, and conform leaves that alone. A value other than a boolean fails.
 
 **Delivery includes placement.** A maker's hand-back names the owning repository, catalogue entry id, previews, editable source or approved store reference, decision and any retained alternative. If placement is guarded or awaiting its owner, report it as pending durable placement with its present location and receiving seat. A local delivery is not a completed migration. The receiving repository owner places its assets; sharing a design uses references to its owning entry rather than new masters. The work package keeps the routing and decision links.
 

@@ -21,15 +21,28 @@ const repository = (files: Record<string, string | object>): string => {
   return root
 }
 
-const session = (root: string, mode: 'audit' | 'conform' = 'audit') =>
-  createDesignSession({ mode, repository: root, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] })
+type Configuration = Record<string, unknown>
+const STRICT: Configuration = { strict: true }
 
-const context = (root: string): DesignContext => session(root).subjects[1]?.context() as DesignContext
+const session = (root: string, mode: 'audit' | 'conform' = 'audit', configuration: Configuration = {}) =>
+  createDesignSession({ mode, repository: root, userHome: tmpdir(), configuration, packageScriptClaims: [] })
 
-const run = (code: string, root: string): AuditOutcome[] => {
+const context = (root: string, configuration: Configuration = {}): DesignContext =>
+  session(root, 'audit', configuration).subjects[1]?.context() as DesignContext
+
+const run = (code: string, root: string, configuration: Configuration = {}): AuditOutcome[] => {
   const item = CATALOGUE_ITEMS.find((candidate) => candidate.code === code)
   if (!item?.mechanical) throw new Error(`${code} is not mechanical`)
-  return [...item.mechanical.audit.run(context(root))]
+  return [...item.mechanical.audit.run(context(root, configuration))]
+}
+
+/** Runs DESIGN-7's conform action and returns the session's proposed writes. */
+const conformWrites = (root: string, configuration: Configuration = {}) => {
+  const designSession = session(root, 'conform', configuration)
+  const conform = CATALOGUE_ITEMS[0]?.mechanical?.conform
+  if (!conform) throw new Error('DESIGN-7 has a conform action')
+  conform.run(designSession.subjects[1]?.context() as DesignContext)
+  return designSession.proposal().writes
 }
 
 const statuses = (outcomes: readonly AuditOutcome[]) => outcomes.map((outcome) => outcome.status)
@@ -72,7 +85,67 @@ test('every catalogue criterion is not applicable without docs/design/', () => {
 test('a conforming design folder passes every catalogue criterion', () => {
   const root = conforming()
   for (const item of CATALOGUE_ITEMS)
-    expect(statuses(item.mechanical?.audit.run(context(root)) ?? [])).toEqual(['PASS'])
+    expect(statuses(item.mechanical?.audit.run(context(root, STRICT)) ?? [])).toEqual(['PASS'])
+})
+
+test('findings warn until the strict switch is on, and fail after it', () => {
+  const root = repository({
+    'docs/design/_index.md': '# Design\n',
+    'docs/design/_index.json': catalogue([]),
+    'docs/design/stray.png': 'png'
+  })
+  for (const item of CATALOGUE_ITEMS) {
+    expect(item.mechanical?.level).toBe('FAIL')
+    expect(item.mechanical?.overrideLevels).toEqual(['WARN'])
+  }
+  expect(run('DESIGN-8', root).map((outcome) => outcome.level)).toEqual(['WARN'])
+  expect(run('DESIGN-8', root, { strict: false }).map((outcome) => outcome.level)).toEqual(['WARN'])
+  expect(run('DESIGN-8', root, STRICT).map((outcome) => [outcome.status, outcome.level])).toEqual([
+    ['VIOLATION', undefined]
+  ])
+})
+
+test('a repository that passes is told conform turns the checks strict, and conform sets the switch', () => {
+  const root = conforming()
+  expect(run('DESIGN-7', root).map((outcome) => [outcome.status, outcome.message])).toEqual([
+    [
+      'INFO',
+      'every design folder passes DESIGN-7 to DESIGN-11; conform sets `strict = true` under `[skills.ki-design]`, and they fail from then on'
+    ]
+  ])
+  expect(CATALOGUE_ITEMS[0]?.mechanical).toMatchObject({ conformOn: ['INFO'] })
+  expect(conformWrites(root)).toEqual([
+    { path: '.ki.toml', content: '[skills.ki-design]\nstrict = true\n', create: true }
+  ])
+
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\nrepo_type = "project"\n')
+  expect(conformWrites(root)).toEqual([
+    { path: '.ki.toml', content: '[skills.ki-repo]\nrepo_type = "project"\n\n[skills.ki-design]\nstrict = true\n' }
+  ])
+
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-design]\n\n[skills.ki-repo]\nrepo_type = "project"\n')
+  expect(conformWrites(root)).toEqual([
+    { path: '.ki.toml', content: '[skills.ki-design]\nstrict = true\n\n[skills.ki-repo]\nrepo_type = "project"\n' }
+  ])
+})
+
+test('conform leaves the switch alone while findings remain or the owner set it', () => {
+  const unlisted = conforming()
+  writeFileSync(join(unlisted, 'docs/design/stray.png'), 'png')
+  expect(statuses(run('DESIGN-7', unlisted))).toEqual(['PASS'])
+  expect(conformWrites(unlisted)).toEqual([])
+
+  const root = conforming()
+  expect(statuses(run('DESIGN-7', root, { strict: false }))).toEqual(['PASS'])
+  expect(conformWrites(root, { strict: false })).toEqual([])
+  expect(statuses(run('DESIGN-7', root, STRICT))).toEqual(['PASS'])
+  expect(conformWrites(root, STRICT)).toEqual([])
+})
+
+test('a strict switch that is not a boolean fails', () => {
+  expect(run('DESIGN-7', conforming(), { strict: 'yes' }).map((outcome) => [outcome.level, outcome.message])).toEqual([
+    ['FAIL', '`strict` under `[skills.ki-design]` must be true or false']
+  ])
 })
 
 test('DESIGN-7 reads only `_index.json`: an index under another name is no sidecar', () => {
@@ -95,21 +168,13 @@ test('DESIGN-7 conform adds missing sidecars and pages and never moves a file', 
     'docs/design/index.json': catalogue([]),
     'docs/design/studies/_index.json': catalogue([])
   })
-  const designSession = session(root, 'conform')
-  const designContext = designSession.subjects[1]?.context() as DesignContext
-  const conform = CATALOGUE_ITEMS[0]?.mechanical?.conform
-  if (!conform) throw new Error('DESIGN-7 has a conform action')
-  conform.run(designContext)
-  const proposal = designSession.proposal()
-  expect(proposal.commands ?? []).toEqual([])
-  expect(proposal.writes.map((write) => [write.path, write.create])).toEqual([
+  const writes = conformWrites(root)
+  expect(writes.map((write) => [write.path, write.create])).toEqual([
     ['docs/design/_index.json', true],
     ['docs/design/_index.md', true],
     ['docs/design/studies/_index.md', true]
   ])
-  expect(proposal.writes.find((write) => write.path === 'docs/design/studies/_index.md')?.content).toStartWith(
-    '# Studies\n'
-  )
+  expect(writes.find((write) => write.path === 'docs/design/studies/_index.md')?.content).toStartWith('# Studies\n')
   expect(readFileSync(join(root, 'docs/design/index.json'), 'utf8')).toContain('design-catalogue')
 })
 
@@ -119,14 +184,10 @@ test('DESIGN-7 conform gives a bare docs/design/ an empty sidecar and its page',
     'has no `_index.json` sidecar; conform adds an empty one',
     'has no page; conform adds `_index.md`'
   ])
-  const designSession = session(root, 'conform')
-  const designContext = designSession.subjects[1]?.context() as DesignContext
-  designContext.conformCatalogue()
-  expect(designSession.proposal().writes.map((write) => [write.path, write.create])).toEqual([
+  expect(conformWrites(root).map((write) => [write.path, write.create])).toEqual([
     ['docs/design/_index.json', true],
     ['docs/design/_index.md', true]
   ])
-  expect(designSession.proposal().commands ?? []).toEqual([])
 })
 
 test('DESIGN-8 flags unlisted design files, missing paths and unreadable indexes', () => {
