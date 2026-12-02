@@ -1,5 +1,5 @@
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, isAbsolute, join, relative, resolve } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type {
   AuditOutcome,
   ConformWrite,
@@ -137,6 +137,39 @@ const indexEntries = (index: string): { files: string[]; malformed: string[] } =
   }
   return { files, malformed }
 }
+
+/**
+ * The path Claude Code keys auto memory by: the Git top level, or the main checkout for a linked worktree, so every
+ * worktree and subdirectory of one repository shares a memory directory; outside Git, the path itself. A `.git` file
+ * that does not lead back through `<common>/worktrees/` is keyed by its own top level, as Claude Code does.
+ */
+export const memoryProjectBase = (path: string): string => {
+  let top: string | undefined
+  for (let current = path; ; current = dirname(current)) {
+    if (existsSync(join(current, '.git'))) {
+      top = current
+      break
+    }
+    if (dirname(current) === current) return path
+  }
+  const dotGit = join(top, '.git')
+  try {
+    if (lstatSync(dotGit).isDirectory()) return top
+    const pointer = readFileSync(dotGit, 'utf8').trim()
+    if (!pointer.startsWith('gitdir:')) return top
+    const gitDir = resolve(top, pointer.slice('gitdir:'.length).trim())
+    const commonDir = resolve(gitDir, readFileSync(join(gitDir, 'commondir'), 'utf8').trim())
+    if (dirname(gitDir) !== join(commonDir, 'worktrees')) return top
+    const backPointer = resolve(gitDir, readFileSync(join(gitDir, 'gitdir'), 'utf8').trim())
+    if (realpathSync(backPointer) !== realpathSync(dotGit)) return top
+    return basename(commonDir) === '.git' ? dirname(commonDir) : commonDir
+  } catch {
+    return top
+  }
+}
+
+/** Claude Code's project directory name: every character other than an ASCII letter or digit becomes `-`. */
+export const projectSlug = (path: string): string => path.replace(/[^a-zA-Z0-9]/g, '-')
 
 const configuredPath = (home: string, raw: string): string =>
   raw.startsWith('~/') ? join(home, raw.slice(2)) : resolve(raw)
@@ -720,7 +753,7 @@ export const createHousekeepingSession = ({
   const home = resolve(userHome)
   const repositoryRoot = resolve(repository)
   const repositoryName = basename(repositoryRoot)
-  const repositorySlug = repositoryRoot.replace(/[/.]/g, '-')
+  const repositorySlug = projectSlug(memoryProjectBase(repositoryRoot))
   const claudeRoot = join(home, '.claude')
   const drafts = new Map<string, MemoryDraft>()
   const selection = selectMemory(home, repositoryRoot, repositorySlug, configuration)

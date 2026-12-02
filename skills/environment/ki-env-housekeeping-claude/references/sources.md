@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-02T08:37:51Z
 ki-refresh: external-spec · 180d
 ---
 
@@ -30,7 +30,7 @@ Claude Code's own documentation governs native memory selection; Headroom and th
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [Claude Code memory][claude-memory] | Native auto-memory, its location and loading | 2026-11-23 |
+| [Claude Code memory][claude-memory] | Native auto-memory, its location and loading | 2026-12-02 |
 | [Claude Code settings][claude-settings] | `autoMemoryEnabled`, `autoMemoryDirectory` and settings precedence | 2026-11-23 |
 | [Claude Code environment variables][claude-env] | The `CLAUDE_CODE_DISABLE_AUTO_MEMORY` override | 2026-11-23 |
 
@@ -59,14 +59,16 @@ Headroom publishes no versioned schema for its rendered output, and the paired s
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-fetched the three Claude Code pages and re-read Headroom and the paired server's README and tool surface. Claude Code still enables auto-memory by default, with `autoMemoryEnabled`, the absolute-or-`~/` `autoMemoryDirectory`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY` and settings precedence as recorded, and `MEMORY.md` now loads up to its first 200 lines or 25KB. Installed Headroom 0.45.0 still writes the recorded markers, heading and dated line into `MEMORY.md`, and its `memory` and `learn` help match [the auto-memory standard](standard-auto-memory.md#44-repairing-a-regenerated-cross-repo-learned-pattern).
+The latest review, on 2 December 2026, re-fetched the Claude Code memory page and read the installed Claude Code 2.1.330 read-only. The page says the `<project>` path comes from the Git repository, so worktrees and subdirectories share one memory directory, and that `CLAUDE_CODE_PROJECT_DIR_NAME` beside `CLAUDE_CONFIG_DIR` names it outright from v2.1.234. No memory directory exists on this machine to confirm it on disk, as auto memory is off here, but the installed program keys memory by the Git top level, or the main checkout for a linked worktree, and builds the slug by replacing every character other than an ASCII letter or digit with `-`, which the existing transcript directories show. [The auto-memory standard](standard-auto-memory.md#41-layout) and its checker now follow both and name the two overrides. The page still says the kind is recorded as a `type` field and that a `modified` timestamp is recorded; no memory file Claude Code wrote exists here to show where they sit, and the installed program's memory template and writer put `type`, `modified`, `originSessionId` and `node_type` under `metadata`, which the checker already accepts, so the frontmatter rule is unchanged.
+
+The review before, on 23 November 2026, re-fetched the three Claude Code pages and re-read Headroom and the paired server's README and tool surface. Claude Code still enables auto-memory by default, with `autoMemoryEnabled`, the absolute-or-`~/` `autoMemoryDirectory`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY` and settings precedence as recorded, and `MEMORY.md` now loads up to its first 200 lines or 25KB. Installed Headroom 0.45.0 still writes the recorded markers, heading and dated line into `MEMORY.md`, and its `memory` and `learn` help match [the auto-memory standard](standard-auto-memory.md#44-repairing-a-regenerated-cross-repo-learned-pattern).
 
 **Watching:**
 
 - The recorded Headroom version drift (tracked 0.31.0 versus installed 0.45.0) means the local format and database-operation wording are not a claim about the installed runtime. REFRESH rechecks the exact version and documented command behavior before changing those claims.
 - Headroom's failure-learning page shows the learned-patterns block without the dated line that 0.45.0 still writes; the standard follows the installed writer until the two agree.
-- The memory directory for a linked worktree: memory is now kept per Git repository and shared by its worktrees, while the checker derives the directory from the path it is given, and `CLAUDE_CODE_PROJECT_DIR_NAME` can name it outright.
-- Whether the frontmatter kind is `type`, as the memory page names it, or `metadata.type`, as the checker requires; to check against a file Claude Code writes now.
+- Whether the frontmatter kind is `type`, as the memory page names it, or `metadata.type`, as the checker requires; to check against a file Claude Code writes now. Claude Code 2.1.330 writes `metadata.type` and records `modified` under `metadata`.
+- A project path whose slug exceeds 200 characters: Claude Code shortens it and adds a hash the checker does not reproduce.
 - The server README and tool surface establish a source payload only. REFRESH must record registration, access exposure, and executed-audit evidence independently if a runtime claim is needed.
 - If Headroom ships a documented, versioned schema for `MEMORY.md` / frontmatter, replace its row with that URL and re-derive [the auto-memory standard](standard-auto-memory.md) and the checker from it directly.
 

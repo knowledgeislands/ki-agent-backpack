@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { FRONTMATTER } from '../items/frontmatter.ts'
 import { INDEX } from '../items/indexing.ts'
-import { createHousekeepingSession } from './housekeeping.ts'
+import { createHousekeepingSession, memoryProjectBase, projectSlug } from './housekeeping.ts'
 
 const roots: string[] = []
 
@@ -42,7 +42,7 @@ metadata:
 Project fact.
 `
 
-const repositorySlug = (home: string): string => join(home, 'repository').replace(/[/.]/g, '-')
+const repositorySlug = (home: string): string => join(home, 'repository').replace(/[^a-zA-Z0-9]/g, '-')
 
 const selectedMemoryDirectory = (home: string): string =>
   join(home, '.claude', 'projects', repositorySlug(home), 'memory')
@@ -217,7 +217,7 @@ describe('ki-env-housekeeping-claude session', () => {
   test('checks foreign learned entries only for the selected repository memory', () => {
     const home = userHome()
     const repository = join(home, 'repository')
-    const slug = repository.replace(/[/.]/g, '-')
+    const slug = repository.replace(/[^a-zA-Z0-9]/g, '-')
     const directory = join(home, '.claude', 'projects', slug, 'memory')
     mkdirSync(directory, { recursive: true })
     settings(home, JSON.stringify({ autoMemoryEnabled: false }))
@@ -444,6 +444,59 @@ describe('ki-env-housekeeping-claude session', () => {
       if (previous === undefined) delete process.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY
       else process.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = previous
     }
+  })
+
+  test('a linked worktree and a subdirectory select the main checkout memory', () => {
+    const home = userHome()
+    const main = join(home, 'repository')
+    const worktree = join(home, 'worktrees', 'repository-feature')
+    const metadata = join(main, '.git', 'worktrees', 'repository-feature')
+    mkdirSync(metadata, { recursive: true })
+    mkdirSync(join(main, 'docs'), { recursive: true })
+    mkdirSync(worktree, { recursive: true })
+    writeFileSync(join(metadata, 'commondir'), '../..\n')
+    writeFileSync(join(metadata, 'gitdir'), `${join(worktree, '.git')}\n`)
+    writeFileSync(join(worktree, '.git'), `gitdir: ${metadata}\n`)
+    expect(memoryProjectBase(worktree)).toBe(main)
+    expect(memoryProjectBase(join(main, 'docs'))).toBe(main)
+    expect(memoryProjectBase(main)).toBe(main)
+
+    settings(home, JSON.stringify({ autoMemoryEnabled: false }))
+    mkdirSync(join(worktree, '.claude'), { recursive: true })
+    writeFileSync(join(worktree, '.claude', 'settings.local.json'), JSON.stringify({ autoMemoryEnabled: true }))
+    mkdirSync(selectedMemoryDirectory(home), { recursive: true })
+    writeFileSync(join(selectedMemoryDirectory(home), 'MEMORY.md'), '')
+    const session = createHousekeepingSession({
+      mode: 'audit',
+      repository: worktree,
+      userHome: home,
+      configuration: { auto_memory: 'enabled' }
+    })
+    expect(session.subjects.find(({ families }) => families.includes('SELECT'))?.subject).toBe(
+      `.claude/projects/${repositorySlug(home)}/memory`
+    )
+    expect(memoryContext(session).index.exists[0]?.status).toBe('PASS')
+  })
+
+  test('a worktree pointer that does not lead back keeps its own top level', () => {
+    const home = userHome()
+    const main = join(home, 'repository')
+    const worktree = join(home, 'stray')
+    const metadata = join(main, '.git', 'worktrees', 'stray')
+    mkdirSync(metadata, { recursive: true })
+    mkdirSync(worktree, { recursive: true })
+    writeFileSync(join(metadata, 'commondir'), '../..\n')
+    writeFileSync(join(metadata, 'gitdir'), `${join(home, 'elsewhere', '.git')}\n`)
+    writeFileSync(join(worktree, '.git'), `gitdir: ${metadata}\n`)
+    expect(memoryProjectBase(worktree)).toBe(worktree)
+  })
+
+  test('a path outside Git keys memory by itself, and every non-alphanumeric character becomes a hyphen', () => {
+    const home = userHome()
+    const outside = join(home, 'plain')
+    mkdirSync(outside)
+    expect(memoryProjectBase(outside)).toBe(outside)
+    expect(projectSlug('/Users/me/.orca/apps-cairn.local/my_repo')).toBe('-Users-me--orca-apps-cairn-local-my-repo')
   })
 
   test('does not inspect a guessed directory under a changed Claude project name', () => {

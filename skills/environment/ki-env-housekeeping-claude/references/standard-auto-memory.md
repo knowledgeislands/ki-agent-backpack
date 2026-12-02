@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-19T07:10:00Z
+ki-revised: 2026-12-02T08:37:51Z
 ki-status: in force
 ---
 
@@ -71,7 +71,9 @@ The rules, part by part.
 └── <topic-b>.md
 ```
 
-`<slug>` is the repo's absolute path with every `/` replaced by `-` (the same convention Claude Code uses for its project transcript directories).
+`<slug>` comes from the Git repository: its top level, or the main checkout for a linked worktree, so all worktrees and subdirectories of one repository share a memory directory; outside Git it comes from the project root ([Claude Code memory](https://code.claude.com/docs/en/memory)). That path becomes the slug with every character other than an ASCII letter or digit, `/` and `.` included, replaced by `-`, the convention Claude Code uses for its project transcript directories. The checker derives `<slug>` the same way from the repository it is given.
+
+Two environment variables override this: `CLAUDE_CONFIG_DIR` moves the whole Claude configuration directory, and `CLAUDE_CODE_PROJECT_DIR_NAME`, set beside it, names the `<project>` directory outright (Claude Code v2.1.234 or later). The checker treats either one, in its own environment or a settings `env`, as making selection unavailable. It cannot see one set only in the environment Claude Code was launched with; check `/memory` in the running session when either may apply.
 
 [Back to contents](#contents)
 
