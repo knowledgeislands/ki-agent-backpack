@@ -140,8 +140,15 @@ test('BUN-2 finds tracked mjs files without reporting untracked files', async ()
   expect(await collectTrackedMjs(repository)).toEqual(['script.mjs'])
 })
 
-test('ENV-5 names real environment files, examples and samples excepted', () => {
-  for (const path of ['.env', '.env.local', '.env.production', 'apps/site/.env.development'])
+test('ENV-5 names real environment files, examples and samples alone excepted', () => {
+  for (const path of [
+    '.env',
+    '.env.local',
+    '.env.production',
+    'apps/site/.env.development',
+    '.env.template',
+    '.env.dist'
+  ])
     expect(isRealEnvironmentFile(path)).toBe(true)
   for (const path of [
     '.env.example',
