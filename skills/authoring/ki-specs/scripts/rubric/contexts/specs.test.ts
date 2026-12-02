@@ -239,7 +239,7 @@ test('an earlier index.md alone still serves as the index and warns until rename
   expect(mechanicalItem(INDEX, 'INDEX-1').audit.run(indexContext as never)[0]).toMatchObject({
     status: 'VIOLATION',
     level: 'WARN',
-    subject: 'docs/specs/index.md',
+    subject: 'index.md',
     message: expect.stringContaining('rename it to _index.md')
   })
   expect(mechanicalItem(INDEX, 'INDEX-2').audit.run(indexContext as never)[0]).toMatchObject({
@@ -258,7 +258,7 @@ test('an index.md beside _index.md warns and is not read as an area file', () =>
   expect(mechanicalItem(INDEX, 'INDEX-1').audit.run(INDEX.selectContext(context) as never)[0]).toMatchObject({
     status: 'VIOLATION',
     level: 'WARN',
-    subject: 'docs/specs/index.md',
+    subject: 'index.md',
     message: expect.stringContaining('beside')
   })
   expect(AREA.selectContext(context).unregisteredFiles).toEqual([])

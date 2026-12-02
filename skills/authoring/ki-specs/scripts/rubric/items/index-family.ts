@@ -31,14 +31,14 @@ const INDEX_1: RubricItem<SpecIndexContext> = {
                   level: 'WARN',
                   message:
                     'The Specifications index is still index.md; rename it to _index.md, the folder page, when its keeper next works there.',
-                  subject: 'docs/specs/index.md'
+                  subject: 'index.md'
                 }
               : context.legacyBeside
                 ? {
                     status: 'VIOLATION',
                     level: 'WARN',
                     message: 'An index.md sits beside docs/specs/_index.md; the corpus has _index.md alone.',
-                    subject: 'docs/specs/index.md'
+                    subject: 'index.md'
                   }
                 : context.exists
                   ? { status: 'PASS', message: 'The Specifications index exists.', subject: '_index.md' }
