@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:17:46Z
+ki-revised: 2026-12-02T08:37:50Z
 ki-status: in force
 ---
 
@@ -75,7 +75,7 @@ Parent, child, missing, null, relative, and symlink-alias working directories do
 
 ### 4.2 Inventory
 
-The adapter initializes app-server with `experimentalApi` because complete impact review uses the experimental `ancestorThreadId` filter. It pages every active and archived result and pages descendants for each candidate.
+The adapter initializes app-server with `experimentalApi` because complete impact review uses the experimental `ancestorThreadId` filter. It pages every active and archived result and pages descendants for each candidate. The root queries pass every `sourceKinds` value the installed protocol schema lists and an empty `modelProviders`: [OpenAI's app-server reference](https://learn.chatgpt.com/docs/app-server) says an omitted `sourceKinds` lists only `cli` and `vscode` threads and an omitted `modelProviders` only the configured provider. Descendant queries leave both out, since a relationship filter already includes every source and provider. The protocol fingerprint records these filters.
 
 The review artifact contains only:
 

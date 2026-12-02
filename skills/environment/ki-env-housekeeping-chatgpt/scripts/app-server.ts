@@ -12,11 +12,31 @@ import { createInterface } from 'node:readline'
 const SCHEMA = 1 as const
 const CONFIRMATION = 'PERMANENTLY_DELETE_SELECTED_CODEX_THREADS'
 const PAGE_LIMIT = 100
+/**
+ * Every `ThreadSourceKind` in the installed app-server schema (codex-cli 0.173.0). Omitted or empty, `thread/list`
+ * returns only the interactive `cli` and `vscode` sources; an empty `modelProviders` includes every provider, where
+ * an omitted one means only the configured provider. Descendant queries keep both omitted: a relationship filter
+ * already includes every source and provider.
+ */
+const ROOT_SOURCE_KINDS = [
+  'cli',
+  'vscode',
+  'exec',
+  'appServer',
+  'subAgent',
+  'subAgentReview',
+  'subAgentCompact',
+  'subAgentThreadSpawn',
+  'subAgentOther',
+  'unknown'
+] as const
+const ROOT_FILTERS = { sourceKinds: ROOT_SOURCE_KINDS, modelProviders: [] as const }
 const PROTOCOL_CONTRACT = {
   experimentalApi: true,
   methods: ['initialize', 'thread/list', 'thread/delete'],
   inventoryFields: ['id', 'cwd', 'createdAt', 'updatedAt', 'status.type'],
-  filters: ['archived', 'cwd', 'ancestorThreadId', 'cursor', 'limit']
+  filters: ['archived', 'cwd', 'ancestorThreadId', 'cursor', 'limit', 'sourceKinds', 'modelProviders'],
+  rootFilters: ROOT_FILTERS
 } as const
 
 export const protocolFingerprint = createHash('sha256').update(JSON.stringify(PROTOCOL_CONTRACT)).digest('hex')
@@ -112,11 +132,11 @@ export const buildInventory = async (
 ): Promise<InventoryArtifact> => {
   const physicalRepository = realpathSync(repository)
   const candidates = [
-    ...(await pageThreads(client, { cwd: physicalRepository, archived: false })).map((thread) => ({
+    ...(await pageThreads(client, { ...ROOT_FILTERS, cwd: physicalRepository, archived: false })).map((thread) => ({
       ...thread,
       archived: false
     })),
-    ...(await pageThreads(client, { cwd: physicalRepository, archived: true })).map((thread) => ({
+    ...(await pageThreads(client, { ...ROOT_FILTERS, cwd: physicalRepository, archived: true })).map((thread) => ({
       ...thread,
       archived: true
     }))

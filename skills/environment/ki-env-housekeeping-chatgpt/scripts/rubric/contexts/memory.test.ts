@@ -29,8 +29,8 @@ const projectConfig = (options: RubricContextOptions, enabled: boolean): void =>
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, 'config.toml'), `[features]\nmemories = ${enabled}\n`)
 }
-const memoryFile = (options: RubricContextOptions): void => {
-  const directory = join(options.userHome, '.codex', 'memories')
+const memoryFile = (options: RubricContextOptions, store = 'memories'): void => {
+  const directory = join(options.userHome, '.codex', store)
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, 'note.md'), 'Existing local memory.\n')
 }
@@ -62,6 +62,32 @@ describe('Codex local-memory policy', () => {
     const context = codexMemoryContext(options)
     expect(context.reconciliation[0]?.status).toBe('VIOLATION')
     expect(context.reconciliation[0]?.message).toContain('reviewed reconciliation')
+  })
+
+  test('fresh-home memories_v2 store is reconciled too', () => {
+    const options = fixture('disabled')
+    memoryFile(options, 'memories_v2')
+    const context = codexMemoryContext(options)
+    expect(context.reconciliation).toHaveLength(1)
+    expect(context.reconciliation[0]?.status).toBe('VIOLATION')
+    expect(context.reconciliation[0]?.subject).toBe(join(options.userHome, '.codex', 'memories_v2'))
+  })
+
+  test('a migrating home reports each store holding files', () => {
+    const options = fixture('disabled')
+    memoryFile(options)
+    memoryFile(options, 'memories_v2')
+    const context = codexMemoryContext(options)
+    expect(context.reconciliation.map(({ status }) => status)).toEqual(['VIOLATION', 'VIOLATION'])
+  })
+
+  test('enabled policy passes with files in both stores', () => {
+    const options = fixture('enabled')
+    memoryFile(options)
+    memoryFile(options, 'memories_v2')
+    const context = codexMemoryContext(options)
+    expect(context.reconciliation).toHaveLength(1)
+    expect(context.reconciliation[0]?.status).toBe('PASS')
   })
 
   test('CODEX_HOME override selects only its own memory directory', () => {
@@ -114,6 +140,16 @@ describe('Codex local-memory policy', () => {
     mkdirSync(home, { recursive: true })
     symlinkSync(join(options.repository, 'missing'), join(home, 'memories'))
     expect(codexMemoryContext(options).reconciliation[0]?.status).toBe('VIOLATION')
+  })
+
+  test('symlinked memories_v2 store fails closed without following it', () => {
+    const options = fixture('disabled')
+    const home = join(options.userHome, '.codex')
+    mkdirSync(home, { recursive: true })
+    symlinkSync(options.repository, join(home, 'memories_v2'))
+    const context = codexMemoryContext(options)
+    expect(context.reconciliation[0]?.status).toBe('VIOLATION')
+    expect(context.reconciliation[0]?.subject).toBe(join(home, 'memories_v2'))
   })
 
   test('symlinked project configuration is not read as opt-in', () => {

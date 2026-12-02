@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-19T07:10:00Z
+ki-revised: 2026-12-02T08:37:50Z
 ki-status: in force
 ---
 
@@ -33,7 +33,7 @@ Codex local memory for one selected repository.
 
 - The repository's declared Codex memory policy.
 - Readable user and project Codex memory settings.
-- Retained files in the selected Codex home's `memories/` directory.
+- Retained files in the selected Codex home's `memories/` and `memories_v2/` directories.
 
 [Back to contents](#contents)
 
@@ -49,7 +49,7 @@ Codex local memory for one selected repository.
 
 | Term | Definition |
 | --- | --- |
-| **Codex local memory** | Generated state Codex keeps under its home's `memories/` directory, not the durable Knowledge Islands record. **Standard:** this one, [4.1](#41-codex-local-memory) |
+| **Codex local memory** | Generated state Codex keeps under its home's `memories/` or `memories_v2/` directory, not the durable Knowledge Islands record. **Standard:** this one, [4.1](#41-codex-local-memory) |
 | **Memory policy** | The repository's `auto_memory` declaration in its `ki-env-housekeeping-chatgpt` table: `disabled`, `transition` or `enabled`. **Standard:** this one, [4.2](#42-repository-policy) |
 | **Selected Codex home** | `$CODEX_HOME`, or `~/.codex` by default, the one store the checker reads. **Standard:** this one, [4.3](#43-runtime-settings) |
 
@@ -87,6 +87,6 @@ An untrusted project skips its project configuration. If trust or an override ca
 
 ### 4.4 Reconciliation
 
-Inspect only the selected Codex home `memories/` directory. The checker counts regular files without reading content or following symlinks. Files under an unset or disabled policy warn for review, and `transition` warns even if the store is empty. Do not create empty memory files, delete existing files, or copy unreviewed memory into Git. The KB's tracked `Admin/MEMORY.md` is repository knowledge, not Codex local memory.
+Inspect only the selected Codex home's `memories/` and `memories_v2/` directories. [OpenAI's memory documentation](https://learn.chatgpt.com/docs/customization/memories) says a fresh home uses `memories_v2/`, an existing `memories/` store stays in use, and during the migration a chat can write to both. The checker counts regular files in each without reading content or following symlinks, and reports each store that holds files. Files under an unset or disabled policy warn for review, and `transition` warns even if the store is empty. Do not create empty memory files, delete existing files, or copy unreviewed memory into Git. The KB's tracked `Admin/MEMORY.md` is repository knowledge, not Codex local memory.
 
 [Back to contents](#contents)

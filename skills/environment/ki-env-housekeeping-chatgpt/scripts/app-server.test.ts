@@ -76,6 +76,35 @@ describe('Codex app-server housekeeping adapter', () => {
     expect(fixture.calls.filter(({ method }) => method === 'thread/list')).toHaveLength(6)
   })
 
+  test('widens root listings to every source kind and provider, leaving descendant queries unfiltered', async () => {
+    const fixture = client([
+      { data: [thread('root')], nextCursor: null },
+      { data: [], nextCursor: null },
+      { data: [], nextCursor: null }
+    ])
+    await buildInventory(fixture.client, repository, version)
+    const [active, archived, descendants] = fixture.calls.map(({ params }) => params)
+    for (const root of [active, archived]) {
+      expect(root?.sourceKinds).toEqual([
+        'cli',
+        'vscode',
+        'exec',
+        'appServer',
+        'subAgent',
+        'subAgentReview',
+        'subAgentCompact',
+        'subAgentThreadSpawn',
+        'subAgentOther',
+        'unknown'
+      ])
+      expect(root?.modelProviders).toEqual([])
+      expect(root?.cwd).toBe(repository)
+    }
+    expect(active?.archived).toBe(false)
+    expect(archived?.archived).toBe(true)
+    expect(descendants).toEqual({ ancestorThreadId: 'root', cursor: null, limit: 100 })
+  })
+
   test('rejects cross-repository results', async () => {
     const fixture = client([
       { data: [thread('foreign', { cwd: `${repository}-other` })], nextCursor: null },

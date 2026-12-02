@@ -10,6 +10,9 @@ export type MemoryContext = {
 
 type MemoryPolicy = 'disabled' | 'transition' | 'enabled'
 
+/** Codex keeps `memories/` in an existing home and `memories_v2/` in a fresh one; a migrating chat can write both. */
+const MEMORY_STORES = ['memories', 'memories_v2'] as const
+
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -78,7 +81,7 @@ export const codexMemoryContext = ({ repository, userHome, configuration }: Rubr
   const policy: MemoryPolicy = valid ? declared : 'disabled'
   const rawHome = process.env.CODEX_HOME ?? join(userHome, '.codex')
   const home = resolve(rawHome)
-  const subject = join(home, 'memories')
+  const subject = home
   const declaration: AuditOutcome = {
     status: valid ? 'PASS' : 'VIOLATION',
     message: valid
@@ -110,23 +113,40 @@ export const codexMemoryContext = ({ repository, userHome, configuration }: Rubr
   const projectOptIn = userConfig.trusted === true && projectConfig.value === true
   const runtimePass =
     policy === 'transition' || (policy === 'disabled' && !enabled) || (policy === 'enabled' && projectOptIn)
-  const inventory = memoryFiles(subject)
-  const reconciliation: AuditOutcome = inventory.error
-    ? { status: 'VIOLATION', message: inventory.error, subject }
-    : policy === 'transition' || (policy !== 'enabled' && inventory.count > 0)
-      ? {
-          status: 'VIOLATION',
-          message:
-            inventory.count > 0
-              ? `${inventory.count} Codex memory file(s) need reviewed reconciliation into repository guidance or KB notes.`
-              : 'Codex memory transition remains open; confirm reconciliation before declaring disabled.',
-          subject
-        }
-      : {
-          status: 'PASS',
-          message: 'No Codex memory files need reconciliation under this policy.',
-          subject
-        }
+  const inventories = MEMORY_STORES.map((name) => {
+    const store = join(home, name)
+    return { store, ...memoryFiles(store) }
+  })
+  const findings: AuditOutcome[] = [
+    ...inventories.flatMap(({ store, error }) =>
+      error ? [{ status: 'VIOLATION' as const, message: error, subject: store }] : []
+    ),
+    ...(policy === 'enabled'
+      ? []
+      : inventories.flatMap(({ store, count, error }) =>
+          !error && count > 0
+            ? [
+                {
+                  status: 'VIOLATION' as const,
+                  message: `${count} Codex memory file(s) need reviewed reconciliation into repository guidance or KB notes.`,
+                  subject: store
+                }
+              ]
+            : []
+        ))
+  ]
+  const reconciliation: AuditOutcome[] =
+    findings.length > 0
+      ? findings
+      : [
+          policy === 'transition'
+            ? {
+                status: 'VIOLATION',
+                message: 'Codex memory transition remains open; confirm reconciliation before declaring disabled.',
+                subject
+              }
+            : { status: 'PASS', message: 'No Codex memory files need reconciliation under this policy.', subject }
+        ]
   return {
     declaration: [declaration],
     runtime: [
@@ -138,6 +158,6 @@ export const codexMemoryContext = ({ repository, userHome, configuration }: Rubr
         subject: repository
       }
     ],
-    reconciliation: [reconciliation]
+    reconciliation
   }
 }
