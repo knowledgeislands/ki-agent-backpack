@@ -53,4 +53,4 @@ On 1 December 2026 the standard was written from change 01's outline as it stood
 [Back to contents](#contents)
 
 [c01]: https://github.com/krisb/ki-cairn-store/blob/7e62169b/work/cairn/cairn.summit/01-forge.change.md
-[roster]: https://github.com/krisb/ki-cairn-store/blob/7e62169b/roster/README.md#statuses
+[roster]: https://github.com/krisb/ki-cairn-store/blob/0fb8804e/roster/_index.md#statuses
