@@ -52,7 +52,7 @@ export type PromotionReview = {
   rationale: string
 }
 
-/** The only six baseline report-only items that passed the deterministic candidate test. */
+/** The six baseline report-only items reviewed for promotion, with each disposition. */
 export const PROMOTION_REVIEW: readonly PromotionReview[] = [
   {
     skill: 'ki-repo',
@@ -71,9 +71,9 @@ export const PROMOTION_REVIEW: readonly PromotionReview[] = [
   {
     skill: 'ki-decision-records',
     criterion: 'FM-3',
-    disposition: 'promoted',
+    disposition: 'boundary',
     rationale:
-      'GOV-040 resolved metadata authority; the canonical frontmatter normaliser now removes retired generic type fields.'
+      'Repository shapes (11): a retired generic type field is an old form that warns; the one-time migration renames it and conform makes no renames.'
   },
   {
     skill: 'ki-decision-records',
