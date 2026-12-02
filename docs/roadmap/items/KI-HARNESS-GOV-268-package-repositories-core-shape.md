@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-268
 ki-area: GOV
-title: Package repositories as a core shape
+title: Package repositories core shape
 ki-component: keystone
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Package repositories as a core shape
+# Package repositories core shape
 
 ## Goal
 

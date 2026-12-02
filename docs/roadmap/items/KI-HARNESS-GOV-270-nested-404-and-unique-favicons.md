@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-270
 ki-area: GOV
-title: Nested 404 links and unique favicons
+title: Nested 404s, unique favicons
 ki-component: repository
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Nested 404 links and unique favicons
+# Nested 404s, unique favicons
 
 ## Goal
 

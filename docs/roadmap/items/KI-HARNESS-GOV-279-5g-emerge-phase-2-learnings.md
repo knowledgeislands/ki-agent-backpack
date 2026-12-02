@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-279
 ki-area: GOV
-title: 5G Emerge Phase 2 learnings
+title: 5G Emerge learnings
 ki-component: repository
 ki-priority: low
 ki-size: m
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# 5G Emerge Phase 2 learnings
+# 5G Emerge learnings
 
 ## Goal
 

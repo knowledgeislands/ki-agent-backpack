@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-265
 ki-area: GOV
-title: Thin CLAUDE.md and memory anchor
+title: Thin CLAUDE.md memory anchor
 ki-component: keystone
 ki-priority: medium
 ki-size: s
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Thin CLAUDE.md and memory anchor
+# Thin CLAUDE.md memory anchor
 
 ## Goal
 

@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-276
 ki-area: GOV
-title: Decision record links to vocabulary
+title: Decision record vocabulary links
 ki-component: authoring
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Decision record links to vocabulary
+# Decision record vocabulary links
 
 ## Goal
 

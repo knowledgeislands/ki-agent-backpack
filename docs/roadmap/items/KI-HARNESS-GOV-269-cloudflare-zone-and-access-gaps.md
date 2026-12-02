@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-269
 ki-area: GOV
-title: Cloudflare zone and Access gaps
+title: Cloudflare zone, Access gaps
 ki-component: repository
 ki-priority: medium
 ki-size: m
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Cloudflare zone and Access gaps
+# Cloudflare zone, Access gaps
 
 ## Goal
 

@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-267
 ki-area: GOV
-title: Repository code limit and renames
+title: Repository code limit, renames
 ki-component: work
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-created-at: 2026-12-02T09:26:00Z
 ki-updated-at: 2026-12-02T09:26:00Z
 ---
 
-# Repository code limit and renames
+# Repository code limit, renames
 
 ## Goal
 
