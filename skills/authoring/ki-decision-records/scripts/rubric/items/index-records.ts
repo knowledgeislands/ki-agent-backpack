@@ -10,45 +10,35 @@ const INDEX_1: RubricItem<IndexRubricContext> = {
   code: 'INDEX-1',
   title: 'Decision index exists',
   description:
-    'The index file exists (`Decisions.md` in a KB, `_index.md` in a code repository, with no `README.md` beside it); an earlier `README.md` alone warns until its keeper next works there and renames it.',
-  sources: [SOURCE],
+    "The index is the decisions folder's page, `_index.md`, in both repository shapes, with no other page beside it. A `README.md` or a same-name `Decisions.md` there is a page in an old position: it warns, naming `_index.md`, and is never read, so a collection whose index stands only there is checked by no other INDEX item.",
+  sources: [SOURCE, '../../../keystone/ki-authoring/references/standard-readme.md#46-folder-pages'],
   mechanical: {
     level: 'FAIL',
     overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
-      guidance: 'Create the canonical decision index for this repository or Knowledge Base.'
+      guidance:
+        'Create the decision index at _index.md; the one-time migration script renames a README.md or Decisions.md index to _index.md.'
     },
     audit: {
       phase: 'PREPARE',
-      run: (context: IndexRubricContext) => {
-        // A docs folder's page is `_index.md` alone.
-        if (context.legacyIndex)
-          return [
-            {
-              status: 'VIOLATION',
-              level: 'WARN',
-              message:
-                'The decision index is still README.md; rename it to _index.md, the folder page, when its keeper next works there.',
-              subject: context.indexFile
-            }
-          ] as const
-        if (context.readmeBeside)
-          return [
-            {
-              status: 'VIOLATION',
-              level: 'WARN',
-              message: 'A README.md sits beside the decision index; a docs folder has _index.md alone.',
-              subject: 'README.md'
-            }
-          ] as const
+      run: (context: IndexRubricContext): AuditOutcome[] => {
+        if (context.oldPages.length > 0)
+          return context.oldPages.map((page) => ({
+            status: 'VIOLATION',
+            level: 'WARN',
+            message: context.indexExists
+              ? `${page} sits beside the decision index; the folder's page is _index.md alone.`
+              : `The decision index is ${page}, an old position, and is not read; the folder's page is _index.md, to which the one-time migration renames it.`,
+            subject: page
+          }))
         return [
           {
             status: context.indexExists ? 'PASS' : 'VIOLATION',
             message: 'Required decision index exists.',
             subject: context.indexFile
           }
-        ] as const
+        ]
       }
     }
   }

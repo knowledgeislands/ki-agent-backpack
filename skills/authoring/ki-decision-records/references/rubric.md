@@ -68,13 +68,13 @@ Required universal decision metadata.
 
 - **FM-0 [M] — Decision-record frontmatter** — YAML frontmatter block is present on every decision record. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Add canonical YAML frontmatter using the record body and filename as evidence.
-- **FM-3 [M] — No generic type metadata** — Generic `type` and `type_url` fields are absent from a decision record. (standard-decision-records.md)
+- **FM-3 [M] — Decision-record field names** — Every top-level front matter field of a decision record is `ki-` and kebab case, as `ki-id`, `ki-status` and `ki-decision-type`, or an outside tool's field from the one tracked list, as `title` and `date`. A field in an old form, unprefixed, as `id`, `status`, `decision_type` or a generic `type` or `type_url`, or `ki-` and not kebab case, warns and is never read; a required field missing beside its old form is left to this warning. (standard-decision-records.md)
+  - _Remediation:_ diagnostic — The one-time migration script renames each old-form field to its `ki-` kebab name; a record written since takes the `ki-` kebab names from the start.
+- **FM-4 [M] — Decision type metadata** — `ki-decision-type` and `ki-decision-type-url` are present; one missing beside its old form is left to FM-3. (standard-decision-records.md)
   - _Remediation:_ automatic
-- **FM-4 [M] — Decision type metadata** — `decision_type` and `decision_type_url` fields are present. (standard-decision-records.md)
-  - _Remediation:_ automatic
-- **FM-5 [M] — Prefix and decision type alignment** — `decision_type` and `decision_type_url` exactly match the canonical values encoded by the filename prefix. This does not prove that the prefix is the right semantic classification. (standard-decision-records.md)
+- **FM-5 [M] — Prefix and decision type alignment** — `ki-decision-type` and `ki-decision-type-url` exactly match the canonical values encoded by the filename prefix. This does not prove that the prefix is the right semantic classification. A record whose field is missing beside its old form is left to FM-3. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Align decision-type metadata with the canonical filename prefix after confirming the record classification.
-- **FM-6 [M] — Core decision metadata** — `id`, `title`, `date`, and `status` are present; ID and title compose the H1 and date uses YYYY-MM-DD. (standard-decision-records.md)
+- **FM-6 [M] — Core decision metadata** — `ki-id`, `title`, `date`, and `ki-status` are present; ID and title compose the H1 and date uses YYYY-MM-DD. A field missing beside its old form is left to FM-3. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Complete the required metadata from the canonical H1, filename, and record type.
 
 ## TYPE-FIT — decision classification
@@ -142,8 +142,8 @@ Present-state decision-record structure and writing quality.
 
 Complete, current, and readable decision-record indexes.
 
-- **INDEX-1 [M] — Decision index exists** — The index file exists (`Decisions.md` in a KB, `_index.md` in a code repository, with no `README.md` beside it); an earlier `README.md` alone warns until its keeper next works there and renames it. (standard-decision-records.md)
-  - _Remediation:_ diagnostic — Create the canonical decision index for this repository or Knowledge Base.
+- **INDEX-1 [M] — Decision index exists** — The index is the decisions folder's page, `_index.md`, in both repository shapes, with no other page beside it. A `README.md` or a same-name `Decisions.md` there is a page in an old position: it warns, naming `_index.md`, and is never read, so a collection whose index stands only there is checked by no other INDEX item. (standard-decision-records.md, ../../../keystone/ki-authoring/references/standard-readme.md#46-folder-pages)
+  - _Remediation:_ diagnostic — Create the decision index at _index.md; the one-time migration script renames a README.md or Decisions.md index to _index.md.
 - **INDEX-2 [M] — Exactly one index entry per record** — Every decision-record file has exactly one entry in the index list, linked by ID. (standard-decision-records.md)
   - _Remediation:_ automatic
 - **INDEX-3 [M] — No stale index entries** — No index entry references a decision-record file that does not exist. (standard-decision-records.md)
@@ -169,9 +169,9 @@ Complete, current, and readable decision-record indexes.
 
 Declared decision dependencies resolve, stay acyclic, precede their dependents, and prose points backward.
 
-- **DEPENDS-1 [M] — Every dependency in a local scope resolves to a record** — Each `decision_depends_on` entry is a canonical `<PREFIX>-<SCOPE>-NNN` code, and each entry whose scope this collection owns names a record the collection holds. Cross-scope (cross-repo) targets are permitted and are not resolved here. (standard-decision-records.md)
+- **DEPENDS-1 [M] — Every dependency in a local scope resolves to a record** — Each `ki-decision-depends-on` entry is a canonical `<PREFIX>-<SCOPE>-NNN` code, and each entry whose scope this collection owns names a record the collection holds. Cross-scope (cross-repo) targets are permitted and are not resolved here. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Correct the dependency to the record it means, or remove it where the target was retired; a renumbered series sweeps this field with every other citation.
-- **DEPENDS-2 [M] — The dependency graph is acyclic** — Taken across every prefix at once, `decision_depends_on` forms a directed acyclic graph: no record depends on itself, directly or through a chain. A cycle asserts that each record in it must be read before the others, which no reading order satisfies. (standard-decision-records.md)
+- **DEPENDS-2 [M] — The dependency graph is acyclic** — Taken across every prefix at once, `ki-decision-depends-on` forms a directed acyclic graph: no record depends on itself, directly or through a chain. A cycle asserts that each record in it must be read before the others, which no reading order satisfies. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Drop the edge that is a cross-reference rather than a dependency, or merge records that genuinely cannot be reconsidered independently into the one that owns the concern.
 - **DEPENDS-3 [M] — A dependency precedes its dependent in the index** — Where both records appear in the index's ordered list, a declared dependency appears before the record that depends on it, so reading top to bottom never asks for a decision on trust. Ascending serials give this within one prefix; a cross-prefix edge is constrained by nothing else. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Move the dependent later in the reveal order, or correct the field where the edge itself is the error rather than the placement.

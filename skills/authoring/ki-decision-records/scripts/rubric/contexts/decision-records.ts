@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   ConformWrite,
   RubricContextOptions,
@@ -72,6 +73,8 @@ export type DecisionRecord = {
   content: string
   body: string
   frontmatter?: string
+  /** The top-level front matter fields in an old form, warned on and never read. */
+  oldFields: readonly string[]
   frontmatterId?: string
   title?: string
   date?: string
@@ -113,6 +116,8 @@ export type RecordsRubricContext = {
 }
 
 export type RootRubricContext = {
+  /** The index in an old position, when the collection has no `_index.md`: never read. */
+  oldIndex?: string
   /** Set when `.ki.toml` still declares the retired `[skills.ki-decision-records].scope`. */
   declaredScope?: string
   /** The repository's `[skills.ki-repo].repo_code`, when declared. */
@@ -125,10 +130,11 @@ export type RootRubricContext = {
 export type IndexRubricContext = {
   indexFile: string
   indexExists: boolean
-  /** A code repository's index still at the earlier `README.md`, with no `_index.md`. */
-  legacyIndex?: boolean
-  /** A `README.md` beside a code repository's `_index.md`, which the docs-folder rule leaves out. */
-  readmeBeside?: boolean
+  /**
+   * The folder pages in an old position, a `README.md` or the same-name `Decisions.md`, warned on and never read; with
+   * no `_index.md`, the first is where the index once stood.
+   */
+  oldPages: readonly string[]
   indexIds: readonly string[]
   indexCounts: ReadonlyMap<string, number>
   indexLinks: readonly { id: string; target: string }[]
@@ -210,6 +216,12 @@ const resolveDirectory = (target: string, kbMode: boolean): string => {
   return join(absolute, kbMode ? KB_DIR : CODE_DIR)
 }
 
+/** The top-level fields in an old form: neither an outside tool's nor `ki-` and kebab case. */
+const oldFormFields = (frontmatter: string | undefined): readonly string[] =>
+  [...(frontmatter ?? '').matchAll(/^([A-Za-z_][\w.-]*):/gm)]
+    .map((match) => match[1] ?? '')
+    .filter((field) => fieldShape(field) === 'old')
+
 const frontmatterValue = (frontmatter: string | undefined, key: string): string | undefined => {
   const value = frontmatter?.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]?.trim()
   if (!value) return undefined
@@ -254,9 +266,10 @@ const bodyLinks = (body: string): string[] => {
 const bodyHeadings = (body: string): string[] =>
   [...stripCode(body).matchAll(/^#{2,6}\s+(.+?)\s*#*\s*$/gm)].map((match) => match[1] as string)
 
-/** A code repository's decision index, the folder's page, and the earlier name it replaces. */
-const CODE_INDEX = '_index.md'
-const LEGACY_INDEX = 'README.md'
+/** The decision index, the folder's page, in both repository shapes. */
+const INDEX = '_index.md'
+/** The folder pages in an old position: a `README.md`, and the same-name folder note, as `Decisions.md`. */
+const oldPageNames = (directory: string): readonly string[] => ['README.md', `${basename(directory)}.md`]
 
 const strayCollectionEntries = (directory: string, entries: readonly string[]): string[] =>
   entries.filter((entry) => !entry.startsWith('.') && (!entry.endsWith('.md') || isDirectory(join(directory, entry))))
@@ -288,17 +301,18 @@ const readRecords = (directory: string, entries: readonly string[], pages: reado
       content,
       body,
       ...(frontmatter ? { frontmatter } : {}),
-      ...(frontmatterValue(frontmatter, 'id') ? { frontmatterId: frontmatterValue(frontmatter, 'id') } : {}),
+      oldFields: oldFormFields(frontmatter),
+      ...(frontmatterValue(frontmatter, 'ki-id') ? { frontmatterId: frontmatterValue(frontmatter, 'ki-id') } : {}),
       ...(frontmatterValue(frontmatter, 'title') ? { title: frontmatterValue(frontmatter, 'title') } : {}),
       ...(frontmatterValue(frontmatter, 'date') ? { date: frontmatterValue(frontmatter, 'date') } : {}),
-      ...(frontmatterValue(frontmatter, 'status') ? { status: frontmatterValue(frontmatter, 'status') } : {}),
-      ...(frontmatterValue(frontmatter, 'decision_type_url')
-        ? { decisionTypeUrl: frontmatterValue(frontmatter, 'decision_type_url') }
+      ...(frontmatterValue(frontmatter, 'ki-status') ? { status: frontmatterValue(frontmatter, 'ki-status') } : {}),
+      ...(frontmatterValue(frontmatter, 'ki-decision-type-url')
+        ? { decisionTypeUrl: frontmatterValue(frontmatter, 'ki-decision-type-url') }
         : {}),
-      ...(frontmatterValue(frontmatter, 'decision_type')
-        ? { decisionType: frontmatterValue(frontmatter, 'decision_type') }
+      ...(frontmatterValue(frontmatter, 'ki-decision-type')
+        ? { decisionType: frontmatterValue(frontmatter, 'ki-decision-type') }
         : {}),
-      dependsOn: frontmatterList(frontmatter, 'decision_depends_on'),
+      dependsOn: frontmatterList(frontmatter, 'ki-decision-depends-on'),
       headingId: id,
       headingTitle,
       missingSections: ['## Context', '## Decision', '## Consequences'].filter((section) => !body.includes(section)),
@@ -472,58 +486,30 @@ const createIndexDraft = (repository: string, path: string, original: string): I
   }
 }
 
-type ScalarField = { line: number; value: string }
-
+/**
+ * The one repair CONFORM makes to a record's front matter: adding a missing `ki-decision-type` or
+ * `ki-decision-type-url`, derived from the canonical filename's prefix. It refuses a record carrying any old-form
+ * field, which the one-time migration renames, and a malformed, conflicting or non-canonical source.
+ */
 const automaticFrontmatterRepair = (record: DecisionRecord): string | undefined => {
-  if (!record.automaticConformEligible || !record.frontmatter) return undefined
-  let parsed: Record<string, unknown>
+  if (!record.automaticConformEligible || !record.frontmatter || record.oldFields.length > 0) return undefined
   try {
     const value = Bun.YAML.parse(record.frontmatter)
     if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
-    parsed = value as Record<string, unknown>
   } catch {
     return undefined
   }
-
-  const lines = record.frontmatter.split(/\r?\n/)
-  const newline = record.frontmatter.includes('\r\n') ? '\r\n' : '\n'
-  const fields = new Map<string, ScalarField>()
-  for (const key of ['type', 'type_url', 'decision_type', 'decision_type_url']) {
-    const matches = lines.flatMap((line, index) => {
-      const match = line.match(new RegExp(`^${key}:[ \\t]+(.+)$`))
-      return match ? [{ line: index, value: match[1] as string }] : []
-    })
-    if (matches.length > 1 || (Object.hasOwn(parsed, key) && matches.length !== 1)) return undefined
-    if (matches.length === 1) {
-      if (typeof parsed[key] !== 'string') return undefined
-      fields.set(key, matches[0] as ScalarField)
-    }
-  }
-
-  const legacyTypeUrl = fields.get('type_url')
   if (record.decisionType && record.decisionType !== record.expectedDecisionType) return undefined
   if (record.decisionTypeUrl && record.decisionTypeUrl !== record.expectedDecisionTypeUrl) return undefined
-  if (legacyTypeUrl && parsed.type_url !== record.expectedDecisionTypeUrl) return undefined
-
-  const remove = new Set<number>()
-  const replace = new Map<number, string>()
-  const additions: string[] = []
-  const legacyType = fields.get('type')
-  if (legacyType) remove.add(legacyType.line)
-  if (legacyTypeUrl) {
-    if (record.decisionTypeUrl) remove.add(legacyTypeUrl.line)
-    else replace.set(legacyTypeUrl.line, lines[legacyTypeUrl.line]?.replace(/^type_url:/, 'decision_type_url:') ?? '')
-  } else if (!record.decisionTypeUrl) {
-    additions.push(`decision_type_url: ${record.expectedDecisionTypeUrl}`)
-  }
-  if (!record.decisionType) additions.push(`decision_type: ${record.expectedDecisionType}`)
-
-  if (remove.size === 0 && replace.size === 0 && additions.length === 0) return undefined
-  const repaired = [
-    ...lines.flatMap((line, index) => (remove.has(index) ? [] : [replace.get(index) ?? line])),
-    ...additions
-  ].join(newline)
-  return `${repaired}${record.frontmatter.endsWith(newline) ? newline : ''}`
+  const newline = record.frontmatter.includes('\r\n') ? '\r\n' : '\n'
+  const additions = [
+    ...(record.decisionType ? [] : [`ki-decision-type: ${record.expectedDecisionType}`]),
+    ...(record.decisionTypeUrl ? [] : [`ki-decision-type-url: ${record.expectedDecisionTypeUrl}`])
+  ]
+  if (additions.length === 0) return undefined
+  const trailing = record.frontmatter.endsWith(newline)
+  const body = trailing ? record.frontmatter.slice(0, -newline.length) : record.frontmatter
+  return `${[body, ...additions].join(newline)}${trailing ? newline : ''}`
 }
 
 const replaceFrontmatter = (content: string, frontmatter: string): string | undefined => {
@@ -543,12 +529,12 @@ export const createDecisionRecordsSession = ({
   const directory = resolveDirectory(repository, kbMode)
   const exists = isDirectory(directory)
   const entries = exists ? readdirSync(directory).sort() : []
-  // A code repository's folder page is `_index.md` alone; an earlier `README.md` is read until renamed.
-  const legacyIndex = !kbMode && !entries.includes(CODE_INDEX) && entries.includes(LEGACY_INDEX)
-  const readmeBeside = !kbMode && entries.includes(CODE_INDEX) && entries.includes(LEGACY_INDEX)
-  const indexFile = kbMode ? 'Decisions.md' : legacyIndex ? LEGACY_INDEX : CODE_INDEX
+  // The folder's page is `_index.md` in both shapes; a page in an old position is warned on and never read.
+  const oldPages = oldPageNames(directory).filter((page) => entries.includes(page))
+  const indexFile = INDEX
   const indexExists = entries.includes(indexFile)
-  const pages = kbMode ? [indexFile] : [CODE_INDEX, LEGACY_INDEX]
+  const oldIndex = indexExists ? undefined : oldPages[0]
+  const pages = [INDEX, ...oldPageNames(directory)]
   const indexPath = join(directory, indexFile)
   const indexContent = indexExists ? readFileSync(indexPath, 'utf8') : ''
   const indexLinks = indexContent
@@ -583,6 +569,7 @@ export const createDecisionRecordsSession = ({
     },
     root: {
       indexFile,
+      ...(oldIndex ? { oldIndex } : {}),
       indexIds,
       records,
       ...('scope' in configuration ? { declaredScope: String(configuration.scope) } : {}),
@@ -613,8 +600,7 @@ export const createDecisionRecordsSession = ({
     index: {
       indexFile,
       indexExists,
-      ...(legacyIndex ? { legacyIndex } : {}),
-      ...(readmeBeside ? { readmeBeside } : {}),
+      oldPages,
       indexIds,
       indexCounts,
       indexLinks,

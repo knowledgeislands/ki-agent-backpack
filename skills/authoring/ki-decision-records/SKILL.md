@@ -5,7 +5,7 @@ ki-kind: governance
 ki-applicability: detected
 ki-guild: authoring
 ki-depends-on: []
-ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers]
+ki-shared-dependencies: [ki-authoring:outside-fields, ki-skills:rubric, ki-work-roadmap:work-identifiers]
 description: >
   Create or audit typed KI Decision Records for durable rationale and authority. Use `ki-specs` for accepted
   behaviour, `ki-guides` for procedures, and `ki-work-roadmap` for future delivery.
@@ -14,14 +14,14 @@ argument-hint: 'audit [dir] | conform [dir] | consolidate [dir] | educate [dir] 
 
 # Knowledge Islands Decision Records standard
 
-This skill governs typed Decision Records, the single instrument for a significant standalone decision in any Knowledge Islands repository, code or KB: each `decision_type` has its own prefix, so the kind of decision reads from the filename. A record is a concise, self-contained **living present-state record**, edited in place. The rules live in [the Decision Records standard](references/standard-decision-records.md), the checkable criteria in [the generated rubric](references/rubric.md), worked examples in [the exemplars](references/exemplars.md), and the sources in [the source list](references/sources.md).
+This skill governs typed Decision Records, the single instrument for a significant standalone decision in any Knowledge Islands repository, code or KB: each `ki-decision-type` has its own prefix, so the kind of decision reads from the filename. A record is a concise, self-contained **living present-state record**, edited in place. The rules live in [the Decision Records standard](references/standard-decision-records.md), the checkable criteria in [the generated rubric](references/rubric.md), worked examples in [the exemplars](references/exemplars.md), and the sources in [the source list](references/sources.md).
 
 ## Where the rules live
 
 Read the standard before writing, renaming or auditing a record. Its parts:
 
 - **Naming, scope and serials,** `<ID>-<title-slug>.md`, the scope from `[skills.ki-repo].repo_code`, serials per prefix within the scope: [4.1](references/standard-decision-records.md#41-naming-convention).
-- **The nine prefixes** and their `decision_type`: [4.2](references/standard-decision-records.md#42-prefix-table).
+- **The nine prefixes** and their `ki-decision-type`: [4.2](references/standard-decision-records.md#42-prefix-table).
 - **Placement,** `docs/decisions/` or, in a KB, `Admin/Governance/Decisions/`: [4.3](references/standard-decision-records.md#43-placement); the collection holds only records and their index: [4.4](references/standard-decision-records.md#44-self-contained-collection).
 - **Front matter, sections and template:** [4.5](references/standard-decision-records.md#45-frontmatter) to [4.7](references/standard-decision-records.md#47-templates).
 - **The collection root,** `GDR-<SCOPE>-001: Adopting Decision Records`, **the index** and **the dependency graph:** [4.8](references/standard-decision-records.md#48-collection-root) to [4.10](references/standard-decision-records.md#410-dependency-graph).
@@ -47,7 +47,7 @@ Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH**, plus **CONSOLI
 
 ### Mode EDUCATE
 
-Run `ki repo educate --skill ki-decision-records --repo <repo>` to render the catalogue's concern and families. To establish the collection itself, scaffold the decisions directory per the placement rule (`docs/decisions/` for code repos, `Admin/Governance/Decisions/` for KB repos) with its index (`Decisions.md`, or `_index.md` in code repos); **NEW** then authors individual DRs into it.
+Run `ki repo educate --skill ki-decision-records --repo <repo>` to render the catalogue's concern and families. To establish the collection itself, scaffold the decisions directory per the placement rule (`docs/decisions/` for code repos, `Admin/Governance/Decisions/` for KB repos) with its index, the folder's page `_index.md` in both; **NEW** then authors individual DRs into it.
 
 ### Mode NEW
 

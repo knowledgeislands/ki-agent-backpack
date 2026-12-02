@@ -10,7 +10,7 @@ const DEPENDS_1: RubricItem<DependsRubricContext> = {
   code: 'DEPENDS-1',
   title: 'Every dependency in a local scope resolves to a record',
   description:
-    'Each `decision_depends_on` entry is a canonical `<PREFIX>-<SCOPE>-NNN` code, and each entry whose scope this collection owns names a record the collection holds. Cross-scope (cross-repo) targets are permitted and are not resolved here.',
+    'Each `ki-decision-depends-on` entry is a canonical `<PREFIX>-<SCOPE>-NNN` code, and each entry whose scope this collection owns names a record the collection holds. Cross-scope (cross-repo) targets are permitted and are not resolved here.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -49,7 +49,7 @@ const DEPENDS_2: RubricItem<DependsRubricContext> = {
   code: 'DEPENDS-2',
   title: 'The dependency graph is acyclic',
   description:
-    'Taken across every prefix at once, `decision_depends_on` forms a directed acyclic graph: no record depends on itself, directly or through a chain. A cycle asserts that each record in it must be read before the others, which no reading order satisfies.',
+    'Taken across every prefix at once, `ki-decision-depends-on` forms a directed acyclic graph: no record depends on itself, directly or through a chain. A cycle asserts that each record in it must be read before the others, which no reading order satisfies.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

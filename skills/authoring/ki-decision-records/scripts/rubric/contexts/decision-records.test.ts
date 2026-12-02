@@ -33,12 +33,12 @@ afterEach(() => {
 const record = ({ metadata = '', legacyDate = '' }: { metadata?: string; legacyDate?: string }) => `---
 ${
   metadata ||
-  `id: ADR-EXAMPLE-001
+  `ki-id: ADR-EXAMPLE-001
 title: 'Decide the record shape'
 date: 2026-07-21
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture`
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture`
 }
 ---
 
@@ -69,7 +69,7 @@ const fixture = (
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, filename), record(options))
   for (const extra of options.extra ?? []) writeFileSync(join(directory, extra.file), extra.content)
-  writeFileSync(join(directory, 'README.md'), `# Decisions\n\n1. [ADR-EXAMPLE-001](${filename}) — record shape.\n`)
+  writeFileSync(join(directory, '_index.md'), `# Decisions\n\n1. [ADR-EXAMPLE-001](${filename}) — record shape.\n`)
   return createDecisionRecordsSession({
     mode: 'audit',
     repository: root,
@@ -82,12 +82,12 @@ const rootRecord = ({ id, title }: { id: string; title: string }) => {
   const prefix = id.slice(0, 3)
   const decisionType = prefix === 'GDR' ? 'governance' : 'architecture'
   return `---
-id: ${id}
+ki-id: ${id}
 title: '${title}'
 date: 2026-07-22
-status: current
-decision_type: ${decisionType}
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/${prefix.toLowerCase()}
+ki-status: current
+ki-decision-type: ${decisionType}
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/${prefix.toLowerCase()}
 ---
 
 # ${id}: ${title}
@@ -125,7 +125,7 @@ const rootFixture = ({
       return `${index + 1}. [${id}](${file?.file ?? `${id}.md`}) — ${file?.title ?? 'unknown'}.`
     })
     .join('\n')
-  writeFileSync(join(directory, 'README.md'), `# Decisions\n\n${entries}\n`)
+  writeFileSync(join(directory, '_index.md'), `# Decisions\n\n${entries}\n`)
   return createDecisionRecordsSession({
     mode: 'audit',
     repository: root,
@@ -145,32 +145,60 @@ describe('decision-record metadata contract', () => {
 
   test('rejects a shortened filename, missing metadata, and a legacy date line', () => {
     const context = fixture('ADR-EXAMPLE-001-short.md', {
-      metadata: `id: ADR-EXAMPLE-001
+      metadata: `ki-id: ADR-EXAMPLE-001
 title: 'Decide the record shape'
 date: 2026-07-21
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture`,
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture`,
       legacyDate: '**Date:** 2026-07-21\n'
     })
 
     expect(audit('FILENAME-1', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('VIOLATION')
-    expect(audit('FM-6', context as DecisionRecordsRubricContext)?.[0]?.message).toBe('`status` is absent.')
+    expect(audit('FM-6', context as DecisionRecordsRubricContext)?.[0]?.message).toBe('`ki-status` is absent.')
     expect(audit('BODY-3', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('VIOLATION')
   })
 
-  test('rejects generic type metadata', () => {
-    const context = fixture('ADR-EXAMPLE-001-decide-the-record-shape.md', {
+  test('warns on old-form fields, generic type metadata among them, and never reads them', () => {
+    const generic = fixture('ADR-EXAMPLE-001-decide-the-record-shape.md', {
+      metadata: `ki-id: ADR-EXAMPLE-001
+title: 'Decide the record shape'
+date: 2026-07-21
+ki-status: current
+type: Architecture Decision Record
+type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr`
+    }) as DecisionRecordsRubricContext
+
+    expect(item('FM-3').mechanical?.level).toBe('WARN')
+    expect(audit('FM-3', generic)).toEqual([
+      {
+        status: 'VIOLATION',
+        message:
+          'Old-form fields, not read; the one-time migration brings them to their `ki-` kebab names: type, type_url.',
+        subject: 'ADR-EXAMPLE-001-decide-the-record-shape.md'
+      }
+    ])
+
+    const old = fixture('ADR-EXAMPLE-001-decide-the-record-shape.md', {
       metadata: `id: ADR-EXAMPLE-001
 title: 'Decide the record shape'
 date: 2026-07-21
 status: current
-type: Architecture Decision Record
-type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr`
-    })
+decision_type: governance
+ki-decision-type_url: https://knowledgeislands.info/specifications/decision-records/adr`
+    }) as DecisionRecordsRubricContext
 
-    expect(audit('FM-3', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('VIOLATION')
+    expect(old.frontmatter.records[0]).toMatchObject({
+      oldFields: ['id', 'status', 'decision_type', 'ki-decision-type_url']
+    })
+    expect(old.frontmatter.records[0]?.decisionType).toBeUndefined()
+    expect(audit('FM-3', old)?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+    // The missing `ki-` fields are left to FM-3's warning, and the old `decision_type` value is never compared.
+    for (const code of ['FM-4', 'FM-5', 'FM-6']) expect(audit(code, old)?.[0]?.status).toBe('PASS')
+    expect(
+      audit('FM-3', fixture('ADR-EXAMPLE-001-decide-the-record-shape.md') as DecisionRecordsRubricContext)
+    ).toEqual([expect.objectContaining({ status: 'PASS' })])
   })
 
   test('reports unparseable Markdown files in the selected decisions directory', () => {
@@ -184,19 +212,24 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
     })
   })
 
-  test('conforms only canonical scalar legacy metadata and preserves the record body', () => {
+  test('adds only missing decision-type fields to a record with no old-form field, preserving the body', () => {
     const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-conform-'))
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     const file = 'ADR-EXAMPLE-001-decide-the-record-shape.md'
+    const old = 'ADR-EXAMPLE-002-old-form-record.md'
     const body = `# ADR-EXAMPLE-001: Decide the record shape\n\n## Context\n\nThe record needs a stable shape.\n\n## Decision\n\nThe repository records the decision.\n\n## Consequences\n\nReaders can identify the decision.\n`
     mkdirSync(directory, { recursive: true })
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
     writeFileSync(
       join(directory, file),
-      `---\nid: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nstatus: current\ntype: Architecture Decision Record\ntype_url: https://knowledgeislands.info/specifications/decision-records/adr\n---\n\n${body}`
+      `---\nki-id: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nki-status: current\n---\n\n${body}`
     )
-    writeFileSync(join(directory, 'README.md'), '# Decisions\n')
+    const oldContent = `---\nid: ADR-EXAMPLE-002\ntitle: 'Old form record'\ndate: 2026-07-21\nstatus: current\n---\n\n${body
+      .replaceAll('ADR-EXAMPLE-001', 'ADR-EXAMPLE-002')
+      .replace('Decide the record shape', 'Old form record')}`
+    writeFileSync(join(directory, old), oldContent)
+    writeFileSync(join(directory, '_index.md'), '# Decisions\n')
 
     const session = createDecisionRecordsSession({
       mode: 'conform',
@@ -205,21 +238,19 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
       configuration: {}
     })
     const context = session.subjects[1]?.context() as DecisionRecordsRubricContext
-    conform('FM-3', context)
+    expect(item('FM-3').mechanical?.conform).toBeUndefined()
     conform('FM-4', context)
-    const write = session.proposal().writes.find((candidate) => candidate.path.endsWith(file))
-
+    const writes = session.proposal().writes
+    // The old-form record is left to the one-time migration.
+    expect(writes.map((write) => write.path)).toEqual([`docs/decisions/${file}`])
+    const write = writes[0]
     if (!write) throw new Error('Expected a frontmatter conform proposal.')
 
-    expect(write.content).toContain('decision_type: architecture')
     expect(write.content).toContain(
-      'decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr'
+      'ki-status: current\nki-decision-type: architecture\nki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr\n---'
     )
-    expect(write.content).not.toContain('\ntype:')
-    expect(write.content).not.toContain('\ntype_url:')
     expect(write.content).toEndWith(body)
 
-    conform('FM-3', context)
     conform('FM-4', context)
     expect(session.proposal().writes).toEqual([write])
   })
@@ -230,7 +261,7 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
-    writeFileSync(join(directory, 'README.md'), '# Decisions\n')
+    writeFileSync(join(directory, '_index.md'), '# Decisions\n')
     writeFileSync(join(directory, 'ADR-EXAMPLE-001-decide-the-record-shape.md'), record({}))
 
     const session = createDecisionRecordsSession({
@@ -240,7 +271,6 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
       configuration: {}
     })
     const context = session.subjects[1]?.context() as DecisionRecordsRubricContext
-    conform('FM-3', context)
     conform('FM-4', context)
     expect(session.proposal().writes).toEqual([])
   })
@@ -251,20 +281,20 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
-    writeFileSync(join(directory, 'README.md'), '# Decisions\n')
+    writeFileSync(join(directory, '_index.md'), '# Decisions\n')
     const malformed = 'ADR-EXAMPLE-001-decide-the-record-shape.md'
     const conflicting = 'ADR-EXAMPLE-002-conflicting-decision.md'
     const linked = 'ADR-EXAMPLE-003-linked-decision.md'
     writeFileSync(
       join(directory, malformed),
       record({
-        metadata: `id: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nstatus: current\ntype: [unclosed`
+        metadata: `ki-id: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nki-status: current\ntype: [unclosed`
       })
     )
     writeFileSync(
       join(directory, conflicting),
       record({
-        metadata: `id: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nstatus: current\ntype: Architecture Decision Record\ndecision_type: governance\ndecision_type_url: https://knowledgeislands.info/specifications/decision-records/adr`
+        metadata: `ki-id: ADR-EXAMPLE-001\ntitle: 'Decide the record shape'\ndate: 2026-07-21\nki-status: current\ntype: Architecture Decision Record\nki-decision-type: governance\nki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr`
       })
         .replaceAll('ADR-EXAMPLE-001', 'ADR-EXAMPLE-002')
         .replaceAll('Decide the record shape', 'Conflicting decision')
@@ -278,7 +308,6 @@ decision_type_url: https://knowledgeislands.info/specifications/decision-records
       configuration: {}
     })
     const context = session.subjects[1]?.context() as DecisionRecordsRubricContext
-    conform('FM-3', context)
     conform('FM-4', context)
     expect(session.proposal().writes).toEqual([])
     expect(readFileSync(join(directory, malformed), 'utf8')).toContain('type: [unclosed')
@@ -376,7 +405,7 @@ describe('decision-record index links', () => {
     const file = 'ADR-EXAMPLE-001-first-decision.md'
     writeFileSync(join(directory, file), rootRecord({ id, title: 'First decision' }))
     writeFileSync(
-      join(directory, 'README.md'),
+      join(directory, '_index.md'),
       `# Decisions\n\n- [${id}](wrong.md) — First decision.\n1. [${id}](wrong.md) — First decision.\n`
     )
     const context = createDecisionRecordsSession({
@@ -416,7 +445,7 @@ describe('decision-record index links', () => {
       '2. [ADR-EXAMPLE-002](wrong-too.md) — Second decision.\n' +
       '- [ADR-EXAMPLE-001](unordered-wrong.md) — a non-index reference.\n' +
       'See [ADR-EXAMPLE-001](prose-wrong.md) for context.\n'
-    writeFileSync(join(directory, 'README.md'), original)
+    writeFileSync(join(directory, '_index.md'), original)
 
     const session = createDecisionRecordsSession({
       mode: 'conform',
@@ -431,7 +460,7 @@ describe('decision-record index links', () => {
 
     expect(session.proposal().writes).toEqual([
       {
-        path: 'docs/decisions/README.md',
+        path: 'docs/decisions/_index.md',
         content:
           '# Decisions\n\n' +
           'Introductory prose stays untouched.\n\n' +
@@ -456,12 +485,12 @@ describe('decision dependency graph', () => {
     dependsOn: string
     note?: string
   }) => `---
-id: ${id}
+ki-id: ${id}
 title: '${title}'
 date: 2026-07-22
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ${dependsOn}---
 
 # ${id}: ${title}
@@ -495,7 +524,7 @@ The decision remains readable. ${note}
         return `${index + 1}. [${id}](${file?.file ?? `${id}.md`}) — ${file?.title ?? 'unknown'}.`
       })
       .join('\n')
-    writeFileSync(join(directory, 'README.md'), `# Decisions\n\n${entries}\n`)
+    writeFileSync(join(directory, '_index.md'), `# Decisions\n\n${entries}\n`)
     return createDecisionRecordsSession({
       mode: 'audit',
       repository: root,
@@ -512,13 +541,13 @@ The decision remains readable. ${note}
           file: 'GDR-EXAMPLE-001-second-decision.md',
           id: 'GDR-EXAMPLE-001',
           title: 'Second decision',
-          dependsOn: 'decision_depends_on: [ADR-EXAMPLE-001]\n'
+          dependsOn: 'ki-decision-depends-on: [ADR-EXAMPLE-001]\n'
         },
         {
           file: 'ADR-EXAMPLE-002-third-decision.md',
           id: 'ADR-EXAMPLE-002',
           title: 'Third decision',
-          dependsOn: 'decision_depends_on:\n  - ADR-EXAMPLE-001\n  - GDR-EXAMPLE-001\n  - SDR-ELSEWHERE-004\n'
+          dependsOn: 'ki-decision-depends-on:\n  - ADR-EXAMPLE-001\n  - GDR-EXAMPLE-001\n  - SDR-ELSEWHERE-004\n'
         }
       ],
       ['ADR-EXAMPLE-001', 'GDR-EXAMPLE-001', 'ADR-EXAMPLE-002']
@@ -541,13 +570,13 @@ The decision remains readable. ${note}
           file: 'ADR-EXAMPLE-001-first-decision.md',
           id: 'ADR-EXAMPLE-001',
           title: 'First decision',
-          dependsOn: 'decision_depends_on: [ADR-EXAMPLE-002, ADR-EXAMPLE-009, adopting-decision-records]\n'
+          dependsOn: 'ki-decision-depends-on: [ADR-EXAMPLE-002, ADR-EXAMPLE-009, adopting-decision-records]\n'
         },
         {
           file: 'ADR-EXAMPLE-002-second-decision.md',
           id: 'ADR-EXAMPLE-002',
           title: 'Second decision',
-          dependsOn: 'decision_depends_on: [ADR-EXAMPLE-001]\n'
+          dependsOn: 'ki-decision-depends-on: [ADR-EXAMPLE-001]\n'
         }
       ],
       ['ADR-EXAMPLE-001', 'ADR-EXAMPLE-002']
@@ -578,7 +607,7 @@ The decision remains readable. ${note}
           file: 'ADR-EXAMPLE-002-second-decision.md',
           id: 'ADR-EXAMPLE-002',
           title: 'Second decision',
-          dependsOn: 'decision_depends_on: [ADR-EXAMPLE-001]\n',
+          dependsOn: 'ki-decision-depends-on: [ADR-EXAMPLE-001]\n',
           note: 'ADR-EXAMPLE-001 is the record this one builds on.'
         },
         { file: 'GDR-EXAMPLE-001-third-decision.md', id: 'GDR-EXAMPLE-001', title: 'Third decision', dependsOn: '' }
@@ -598,7 +627,7 @@ The decision remains readable. ${note}
           file: 'ADR-EXAMPLE-001-first-decision.md',
           id: 'ADR-EXAMPLE-001',
           title: 'First decision',
-          dependsOn: 'decision_depends_on: [ADR-EXAMPLE-001]\n'
+          dependsOn: 'ki-decision-depends-on: [ADR-EXAMPLE-001]\n'
         }
       ],
       ['ADR-EXAMPLE-001']
@@ -628,7 +657,7 @@ describe('self-contained collection', () => {
     writeFileSync(join(directory, 'references', 'brief.md'), '# Brief\n')
     writeFileSync(join(directory, file), record({}))
     writeFileSync(join(directory, '.DS_Store'), '')
-    writeFileSync(join(directory, 'README.md'), `# Decisions\n\n1. [ADR-EXAMPLE-001](${file}) — record shape.\n`)
+    writeFileSync(join(directory, '_index.md'), `# Decisions\n\n1. [ADR-EXAMPLE-001](${file}) — record shape.\n`)
     const withReferences = createDecisionRecordsSession({
       mode: 'audit',
       repository: nested,

@@ -28,17 +28,17 @@ Curated illustrations of well-formed Decision Records. Use these when authoring 
 
 ### Well-formed KB-repo GDR (Governance Decision Record)
 
-`GDR-KI-PRINCIPAL-001-adopting-decision-records.md` is the reference implementation of the KB-repo shape and the root of a newly created collection. Note: frontmatter `id` and title compose the H1; `decision_type` and `decision_type_url` match the `GDR-` prefix; `status` tracks maintenance state (freshness), not a decision lifecycle — DRs have none; `decision_depends_on` is a YAML list of full DR codes; the body sections appear in canonical order; voice is active present tense; the References section uses relative Markdown links only.
+`GDR-KI-PRINCIPAL-001-adopting-decision-records.md` is the reference implementation of the KB-repo shape and the root of a newly created collection. Note: frontmatter `ki-id` and title compose the H1; `ki-decision-type` and `ki-decision-type-url` match the `GDR-` prefix; `ki-status` tracks maintenance state (freshness), not a decision lifecycle — DRs have none; `ki-decision-depends-on` is a YAML list of full DR codes; the body sections appear in canonical order; voice is active present tense; the References section uses relative Markdown links only.
 
 ```markdown
 ---
-id: GDR-KI-PRINCIPAL-001
+ki-id: GDR-KI-PRINCIPAL-001
 title: 'Adopting Decision Records'
 date: 2026-06-25
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_type: governance
-decision_depends_on: ['SDR-KI-PRINCIPAL-001']
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-decision-type: governance
+ki-decision-depends-on: ['SDR-KI-PRINCIPAL-001']
 ---
 
 # GDR-KI-PRINCIPAL-001: Adopting Decision Records
@@ -51,13 +51,13 @@ Two legacy skills existed to partially address this: `ki-adrs`, governing Archit
 
 ## Decision
 
-Knowledge Islands adopts **Decision Records (DRs)** as the standard instrument for recording significant standalone decisions. The unified `ki-decision-records` skill governs the format across all repo types. DRs use the Nygard five-section format with a `decision_type` field drawn from a nine-value taxonomy.
+Knowledge Islands adopts **Decision Records (DRs)** as the standard instrument for recording significant standalone decisions. The unified `ki-decision-records` skill governs the format across all repo types. DRs use the Nygard five-section format with a `ki-decision-type` field drawn from a nine-value taxonomy.
 
 ## Consequences
 
 - `Admin/Governance/Decisions/` is the canonical decision store for Knowledge Islands KB repos.
 - Significant Enactment Process proposals may produce a DR as a named `Decision` output.
-- The nine-value `decision_type` taxonomy covers the full decision surface of a knowledge island.
+- The nine-value `ki-decision-type` taxonomy covers the full decision surface of a knowledge island.
 
 ## References
 
@@ -66,16 +66,16 @@ Knowledge Islands adopts **Decision Records (DRs)** as the standard instrument f
 
 ### Well-formed KB-repo SDR (Strategy Decision Record)
 
-`SDR-KI-PRINCIPAL-001-knowledge-islands-the-strategy.md` shows the `strategy` type. The frontmatter has no `decision_depends_on` (it is a root decision, so the field is omitted rather than set to `[]`). The Context section is value-neutral — it states structural forces, not advocacy. The Decision section uses active voice and includes a table where a compact tabular form aids comprehension; such tables are permitted within body sections and must follow the standard table conventions (relative links in cells, skimmable rows). The Consequences section seeds the context for successor DRs.
+`SDR-KI-PRINCIPAL-001-knowledge-islands-the-strategy.md` shows the `strategy` type. The frontmatter has no `ki-decision-depends-on` (it is a root decision, so the field is omitted rather than set to `[]`). The Context section is value-neutral — it states structural forces, not advocacy. The Decision section uses active voice and includes a table where a compact tabular form aids comprehension; such tables are permitted within body sections and must follow the standard table conventions (relative links in cells, skimmable rows). The Consequences section seeds the context for successor DRs.
 
 ```markdown
 ---
-id: SDR-KI-PRINCIPAL-001
+ki-id: SDR-KI-PRINCIPAL-001
 title: 'Knowledge Islands — The Strategy'
 date: 2026-06-25
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/sdr
-decision_type: strategy
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/sdr
+ki-decision-type: strategy
 ---
 
 # SDR-KI-PRINCIPAL-001: Knowledge Islands — The Strategy
@@ -104,7 +104,7 @@ Each island is introduced independently when its time comes.
 
 ### Decisions index list
 
-The index — `Decisions.md` in a KB, `_index.md` in a code repo — is an **ordered list**, one item per DR, each linking the record by its ID and glossing what it decides, in **reveal order** (a from-scratch build narrative: roots first, then dependents, weaving the sub-scopes in). It is a list, not a table: an index is a single ordered sequence, not tabular or comparison data, so a list carries it with less markup. Per-record dates live in frontmatter, not the index; there is no decision lifecycle marker — records are living and present-state.
+The index — `_index.md`, the decisions folder's page in a KB and a code repo alike — is an **ordered list**, one item per DR, each linking the record by its ID and glossing what it decides, in **reveal order** (a from-scratch build narrative: roots first, then dependents, weaving the sub-scopes in). It is a list, not a table: an index is a single ordered sequence, not tabular or comparison data, so a list carries it with less markup. Per-record dates live in frontmatter, not the index; there is no decision lifecycle marker — records are living and present-state.
 
 ```markdown
 1. [GDR-KI-PRINCIPAL-001](GDR-KI-PRINCIPAL-001-adopting-decision-records.md) — adopting Decision Records (the format these records follow).
@@ -117,12 +117,12 @@ Code repos use the same required frontmatter as KB repos. The `ADR-` prefix alig
 
 ```markdown
 ---
-id: ADR-HARNESS-001
+ki-id: ADR-HARNESS-001
 title: 'Adopting Bun as the Package Manager'
 date: 2026-01-15
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-HARNESS-001: Adopting Bun as the Package Manager
