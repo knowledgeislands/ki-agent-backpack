@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-// The README's payload table is what a user-environment manager registers from
+// The hooks page's payload table is what a user-environment manager registers from
 // the installed harness, so it must name exactly the hooks `ki` ships. Each hook
 // lives in its own folder with its test; `git-hooks/` holds the tests of the
 // repository's own `.githooks/` and ships no runtime hook.
-const readme = readFileSync(join(import.meta.dir, 'README.md'), 'utf8')
+const readme = readFileSync(join(import.meta.dir, '_index.md'), 'utf8')
 const table = readme.split('<!-- hooks:payload:start -->')[1]?.split('<!-- hooks:payload:end -->')[0] ?? ''
 const listed = [...table.matchAll(/^\| `([^`]+\.sh)` \|/gm)].map((match) => match[1] as string)
 const folders = readdirSync(import.meta.dir, { withFileTypes: true })
