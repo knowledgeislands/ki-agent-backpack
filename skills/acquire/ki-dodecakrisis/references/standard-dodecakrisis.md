@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:02:03Z
+ki-revised: 2026-12-02T08:37:54Z
 ki-status: in force
 ---
 
@@ -178,7 +178,7 @@ id = "inbox-capture"
 mailbox = "gmail"
 folder = "Inbox Capture"
 form = "capture"
-destination = "knowledge/captured"
+destination = "knowledge/intake/captured"
 owner = "inbox"
 
 [[rule]]

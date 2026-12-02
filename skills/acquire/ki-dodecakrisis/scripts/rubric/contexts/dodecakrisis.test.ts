@@ -63,7 +63,7 @@ id = "inbox-capture"
 mailbox = "gmail"
 folder = "Inbox Capture"
 form = "capture"
-destination = "knowledge/captured"
+destination = "knowledge/intake/captured"
 owner = "inbox"
 
 [[rule]]
