@@ -12,7 +12,7 @@ decision_depends_on: [ADR-KI-HARNESS-002, ADR-KI-HARNESS-006]
 
 ## Context
 
-[ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-harness-as-source-vs-plugin-as-projection.md) treats a Claude plugin marketplace as a lossy, per-surface projection of this harness. The Harness realised that model as `knowledgeislands/ki-plugins`: a generated marketplace built by `ki-env-binding-claude`'s `build-plugin.ts`, carrying the portable skills and five governance agents onto Claude Cowork, audited by `ki-repo-plugins`, and registered in Cowork settings through `ki-env-binding-claude`.
+[ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-backpack-as-source-vs-plugin-as-projection.md) treats a Claude plugin marketplace as a lossy, per-surface projection of this harness. The Harness realised that model as `knowledgeislands/ki-plugins`: a generated marketplace built by `ki-env-binding-claude`'s `build-plugin.ts`, carrying the portable skills and five governance agents onto Claude Cowork, audited by `ki-repo-plugins`, and registered in Cowork settings through `ki-env-binding-claude`.
 
 The projection had no drift check, so every skill change left it stale, and keeping it current meant a second generated repository, a generator, a shape skill, a Cowork enablement path, and an open question about how Cowork reaches host-local MCP servers. Meanwhile the `ki` CLI installs the harness for every supported runtime ([ADR-KI-HARNESS-006](ADR-KI-HARNESS-006-user-installation-repository-bootstrap-and-self-sufficiency.md)), and the general-purpose `skills` CLI can add individual harness skills to an agent without any Knowledge Islands setup. The owner judged the plugin route one more thing to think about for no current benefit.
 
@@ -24,7 +24,7 @@ Knowledge Islands does not maintain a Claude plugin marketplace projection of th
 - **`npx skills add knowledgeislands/ki-agentic-harness -s <skill> -a <agent>` is the quick skills-only route** for people outside a Knowledge Islands setup. It installs skill copies only; repository governance still comes from the `ki` CLI.
 - **`ki-plugins` is retired and archived read-only.** The harness carries no plugin generator, no `ki-repo-plugins` shape skill and no `ki-env-binding-claude` Cowork plugin registration or rebuild path.
 
-The harness-as-source principle of ADR-KI-HARNESS-002 stands: any future surface packaging remains a projection of this source, never a fork. Reinstating a plugin projection is a new decision that must name its drift check and its consumers.
+The backpack-as-source principle of ADR-KI-HARNESS-002 stands: any future surface packaging remains a projection of this source, never a fork. Reinstating a plugin projection is a new decision that must name its drift check and its consumers.
 
 ## Consequences
 
@@ -36,5 +36,5 @@ The harness-as-source principle of ADR-KI-HARNESS-002 stands: any future surface
 
 ## References
 
-- [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-harness-as-source-vs-plugin-as-projection.md) — harness as source and any surface packaging as a projection.
+- [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-backpack-as-source-vs-plugin-as-projection.md) — the backpack as source and any surface packaging as a projection.
 - [ADR-KI-HARNESS-006](ADR-KI-HARNESS-006-user-installation-repository-bootstrap-and-self-sufficiency.md) — the `ki` CLI user installation and repository bootstrap that replace the plugin route.

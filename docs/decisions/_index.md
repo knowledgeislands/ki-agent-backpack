@@ -30,7 +30,7 @@ The records are living, compact, and independent. The order below is a **curated
 1. [GDR-KI-HARNESS-001](GDR-KI-HARNESS-001-adopting-decision-records.md) — adopting Decision Records (the format these records themselves follow).
 2. [SDR-KI-HARNESS-001](SDR-KI-HARNESS-001-purpose-and-scope-of-the-agentic-harness.md) — the purpose and scope of the harness (what it is for, and not for).
 3. [ADR-KI-HARNESS-001](ADR-KI-HARNESS-001-repository-structure-the-five-part-bundle.md) — the repository structure (the five-part bundle layout).
-4. [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-harness-as-source-vs-plugin-as-projection.md) — the `ki-` naming model and harness-as-source vs plugin-as-projection.
+4. [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-backpack-as-source-vs-plugin-as-projection.md) — the `ki-` naming model and backpack-as-source vs plugin-as-projection.
 5. [ADR-KI-HARNESS-SKILLS-001](ADR-KI-HARNESS-SKILLS-001-audit-conform-educate-refresh-canonical-modes-help.md) — the universal EDUCATE / AUDIT / CONFORM / REFRESH modes.
 6. [ADR-KI-HARNESS-003](ADR-KI-HARNESS-003-mechanical-first-agent-judgment-progressively-enhances.md) — mechanical-first; agent judgment progressively enhances.
 7. [SDR-KI-HARNESS-002](SDR-KI-HARNESS-002-runtime-portable-contracts-and-executor-positioning.md) — runtime-portable contracts, executor positioning (Claude Code now, Hermes next, Pi as conformance test), and the best-tool-for-the-job tenet.

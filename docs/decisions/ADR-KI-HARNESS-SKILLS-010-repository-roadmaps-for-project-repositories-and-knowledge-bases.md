@@ -17,9 +17,9 @@ Every repository, project repository and Knowledge Base alike, needs one durable
 
 `ki-work-roadmap` governs one shape for every repository, project repository and Knowledge Base alike: flat canonical work items directly below `docs/roadmap/items/` and a concise root `ROADMAP.md` orientation.
 
-Each item has a stable `<REPO>-<NNN>` or fixed-area `<REPO>-<AREA>-<NNN>` identifier, a human-readable `theme`, horizon, lifecycle status, and dependency fields.
+Each item has a stable `<REPO>-<NNN>` or fixed-area `<REPO>-<AREA>-<NNN>` identifier, a lifecycle status, a horizon while it is adopted and open, dependency fields, and the Project it serves in `ki-project`.
 
-Theme remains an explicit grouping for related work, selection, and presentation; it does not create a directory hierarchy.
+Theme is the territory's label from the Project registry, not a repository grouping: a record takes its theme from its Project, and only a projectless record, such as upkeep, names a `ki-theme` directly. A theme holds no work and creates no directory hierarchy.
 
 An item starts concise and is never enriched with a plan or progress. A ready item carries a `## Pull` section (Approach, Acceptance, Dependencies, Open questions, Repositories, Package) that seeds its work package's first change document. The Pull move sets the item `in-progress` at `now` with `assignee: work/<id>`; from then on nothing keeps the item and the package in step.
 
@@ -33,15 +33,15 @@ There is no simple-profile exception, thematic profile, `plans/` directory, item
 
 A Knowledge Base keeps its roadmap in this shape through the same `roadmap` adapter as a project repository; a `Streams/Roadmap/` tree is an old position that the one-time migration moves to `docs/roadmap/items/`.
 
-Six horizons hold adopted work; a seventh `triage` horizon holds captured but unadopted work. Substantive prospective work may be deduplicated and captured into Triage without prior approval, but adoption requires explicit human approval. Rejected, duplicate, or merged intake requires an exact human-approved disposition and closes through `ki-work`'s `accept` mode as retained Triage / done before any later prune; duplicate and merged records name their retained canonical target. `draft` remains delivery maturity, not adoption state. Future means adopted long-term work, and the former `candidate` marker is retired. Triage is metadata, never a directory.
+Status and horizon are independent. `triage` is a status, not a horizon: a record captured but not yet taken on, under its Project, with no horizon. Every adopted, open record carries exactly one of five horizons, `now`, `next`, `soon`, `future` or `hold`. New work enters only at `now` or `next`: no record enters `soon` or `future`, by adoption, defer or release, and an existing `soon` or `future` record leaves its horizon at its next review, moving to `next` or leaving the roadmap. Prospective work that passes the graduation test may be captured as `triage` without prior approval after checking for an existing owner, though never by a background run. Every exit from triage needs explicit human approval: adoption to `draft` through `ki-work`'s adoption gate, or cancellation through its `accept` mode with a `ki-resolution`, a duplicate, merged or superseded one naming its replacement. Triage has no direct discard path. `draft` is delivery maturity, not adoption state. Triage is a status, never a directory.
 
 ## Consequences
 
 - Every work item, in a project repository or a Knowledge Base, has one durable file and one stable identifier.
 - Capturing useful work is cheap and durable without silently adopting it into the delivery queue.
-- Intake can be resolved without fake implementation evidence or direct deletion, while preserving the universal done-before-prune history boundary.
+- Intake can be resolved without fake implementation evidence or direct deletion, while preserving the universal terminal-before-prune history boundary.
 - Readiness adds one Pull section rather than a parallel plan, so lifecycle state and the agreed approach read together while plans and progress live in the package.
-- Theme retains useful project grouping without tying organisation to the filesystem.
+- Work reads at Project level, and theme stays a territory label looked up in the Project registry, never tied to the filesystem.
 - The concise root orientation keeps repository entry points clear while CLI reporting presents the live portfolio.
 - Existing roadmap trees, a Knowledge Base's `Streams/Roadmap/` among them, are cut over atomically; Git history remains the recovery mechanism.
 
