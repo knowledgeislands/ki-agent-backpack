@@ -95,8 +95,8 @@ ${banner('Foundation')}[repo]
 [skills.ki-engineering.settings]
 enabled = true
 
-${banner('Relationships')}[skills.ki-trades.territory.subtypes]
-shared-maintenance = "Example subtype."
+${banner('Change management')}[skills.ki-work-roadmap.areas]
+GOV = "Governance"
 `)
 
     expect(result.issues).toEqual(
@@ -106,7 +106,7 @@ shared-maintenance = "Example subtype."
         'line 11: [skills.ki-authoring] must follow [skills.ki-repo]',
         'line 13: Foundation banner is out of canonical order',
         '[skills.ki-engineering] is split across neighbourhood banners',
-        'line 24: [skills.ki-trades] must be declared before its child tables'
+        'line 24: [skills.ki-work-roadmap] must be declared before its child tables'
       ])
     )
   })
@@ -140,10 +140,10 @@ backpacks = [
 # Owner comment
 [skills.ki-repo]
 
-${banner('Relationships')}
+${banner('Governance and runtime')}
 [skills.ki-env-binding]
 
-[skills.ki-trades]
+[skills.ki-work]
 `)
     ).toEqual([])
   })
@@ -157,8 +157,8 @@ list = [
   "c"]
 
 
-${banner('Relationships')}
-[skills.ki-trades]
+${banner('Governance and runtime')}
+[skills.ki-work]
 
 [skills.ki-env-binding]
 `)
@@ -167,8 +167,7 @@ ${banner('Relationships')}
       'line 12: neighbourhood banner must follow exactly one blank line',
       'line 5: arrays must be multiline, one element per line with a trailing comma',
       'line 8: write each array element on its own line with a trailing comma',
-      'line 9: the closing bracket of the array opened on line 7 needs its own line',
-      'line 18: [skills.ki-trades] must be the last table in the file'
+      'line 9: the closing bracket of the array opened on line 7 needs its own line'
     ])
   })
 
@@ -223,7 +222,7 @@ artifact = "bin/demo"
     ])
   })
 
-  test('reserves skill subtables for data maps and leaves only the trade-policy territory alone', () => {
+  test("reserves skill subtables for data maps and leaves a retired skill's tables to STRUCT-2", () => {
     const issues = inspectConfigurationLayout(`${header}[repo]
 
 [skills.ki-repo]

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T23:30:16Z
+ki-revised: 2026-12-02T08:23:20Z
 ki-status: in force
 ---
 
@@ -59,7 +59,6 @@ The meaning of `.ki.toml` and the protocol between the skills that read it.
 
 - The TOML formatting style: `ki-authoring`'s [TOML formatting standard](../../ki-authoring/references/standard-toml.md).
 - The schema of any other skill's table: the skill that owns it.
-- The territory's trade policy and the routes it grants: `ki-trades`.
 - The rest of the repository standard: [the repository standard](standard-repository.md).
 
 [Back to contents](#contents)
@@ -113,7 +112,7 @@ A compact `.ki.toml` with at most two declared skill roots beyond the required `
 - **Repository shape** — the primary repository kind and its structural adapters.
 - **Governance and runtime** — general governance capabilities, bindings, runtime-specific adapters, and their owner configuration.
 - **Change management** — the work selector, selected adapter, housekeeping, and related delivery capabilities.
-- **Relationships** — adopted relationship capabilities, with `[skills.ki-trades]` always the last table in the file.
+- **Relationships** — adopted relationship capabilities.
 
 Use only the neighbourhoods the repository needs. Foundation stays first: `[repo]` remains the first table, `[skills.ki-repo]` the first skill root, and `[skills.ki-authoring]` follows the repository contract it presents. After that, owner affinity takes precedence over a global alphabetic sort. Within a neighbourhood, keep a skill's explicit root and all of its subordinate configuration contiguous, with the root before any child table or dotted child assignment. Otherwise retain a stable local order; alphabetic order is useful only where it does not separate an owner from its adapters or configuration.
 
@@ -125,12 +124,11 @@ Each used banner MUST use the exact three-line comment form, appear at most once
 
 #### 4.2.2 Layout rules
 
-Every `.ki.toml` follows the six `ki-authoring` TOML layout rules. `ki-repo` checks four of them mechanically as `FILES-10`, on the source text rather than the parsed data:
+Every `.ki.toml` follows the `ki-authoring` TOML layout rules. `ki-repo` checks three of them mechanically as `FILES-10`, on the source text rather than the parsed data:
 
 - Exactly one blank line precedes every table heading and every neighbourhood banner. A comment attached directly above a heading belongs to it, so the blank line comes before the comment.
 - Every array is multiline: the opening bracket ends its line, each element sits on its own line with a trailing comma, and the closing bracket has a line of its own.
-- `[skills.ki-trades]` and its child tables are the last tables in the file.
-- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, client names, check names, zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. `[skills.ki-trades.territory]` is exempt while its trade-policy model is under separate review; the retired `[skills.ki-repo.territory]` is not.
+- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, client names, check names, zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. A retired skill's leftover tables, such as `[skills.ki-trades]`, are `STRUCT-2`'s to report, so this rule does not read them; the retired `[skills.ki-repo.territory]` is not exempt.
 
 `FILES-10` fails in the Knowledge Islands territory and warns elsewhere, as the roadmap's bare-area-list check does. Its enforcing Capital is the canonical identity `https://github.com/knowledgeislands/ki-principal`, resolved through the local registry as [Territory and Capital](#48-territory-and-capital) describes. Only repositories listed in that Capital's `territory_members`, including the Capital itself, receive strict enforcement. Short territory or backpack prefixes do not determine this policy. An unavailable or ambiguous Capital reads as outside the enforcing territory, so the check warns rather than fails.
 
@@ -197,7 +195,7 @@ A bare name binds to exactly one provider, resolved against the declared `backpa
 - No declared backpack provides it → an error naming the skill and the declared list.
 - More than one provides it → an error requiring explicit qualification.
 
-Declaring a skill is separate from configuring it. `[skills.ki-trades]` with no keys is a marker; a skill is never declared as a side effect of one of its sub-tables. State the root table explicitly even where TOML would create it implicitly, so a declaration never depends on whether the skill happens to carry configuration.
+Declaring a skill is separate from configuring it. `[skills.ki-guides]` with no keys is a marker; a skill is never declared as a side effect of one of its sub-tables. State the root table explicitly even where TOML would create it implicitly, so a declaration never depends on whether the skill happens to carry configuration.
 
 [Back to contents](#contents)
 
@@ -309,13 +307,11 @@ Agreement between a declaration and its Capital is checked only through the loca
 
 The `TERR` rubric family carries these rules: `TERR-1` (capital declared), `TERR-2` (territory declaration shape) and `TERR-3` (registry-backed agreement). CONFORM inserts `capital` directly after the `title` line of `[skills.ki-repo]`, or after `repository` when there is no title, but only when the value is inferable: a repository declaring a territory is its own Capital, and otherwise exactly one registered Capital must list the repository. Any other case is left for the owner to declare.
 
-The Capital also owns the territory's trade policy under `[skills.ki-trades.territory]`; `ki-trades` governs its schema and the routes it grants.
-
 [Back to contents](#contents)
 
 ### 4.9 Territory selection
 
-The accepted [territory-selection decision](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/ADR-KI-PRINCIPAL-002-territory-derived-repository-selection.md) derives working-set selection from the Capital's authoritative `territory_members`. This selection grants no jurisdiction, cross-repository write permission, trade route or acceptance authority.
+The accepted [territory-selection decision](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/ADR-KI-PRINCIPAL-002-territory-derived-repository-selection.md) derives working-set selection from the Capital's authoritative `territory_members`. This selection grants no jurisdiction, cross-repository write permission or acceptance authority.
 
 A territory's handle is its Capital's explicit `territory_prefix`, or its Capital's local registry key when the prefix is absent. An explicit prefix selects the Capital itself, never repositories whose names begin with that prefix. A prefixed Capital's registry key remains local identity metadata and is not a second territory alias. Resolve handles across registered Capitals, reject malformed naming metadata and duplicate handles, and reject a registry-key fallback that collides with another Capital's explicit prefix. Canonical repository URLs identify membership; the registry resolves their local checkout paths. Knowledge Islands Principal's chosen handle is `ki`.
 
@@ -364,15 +360,13 @@ For the work model's tolerance window the old `+/_CHECKPOINTS/` subarea still sa
 
 This is the **one place** `ki-repo` reads across skill tables. It normally reads only table **presence**; app discovery also consumes the core-owned `site-root` solely to locate the selected Vite config and package manifest. The website core still owns and validates that value, preserving _validate down, ignore across_ for its contents. It is an **audit-time enforcement** run by `repo`'s auditor, not behaviour baked into the regular use of each skill. A repo opts out of a single signal with a `coverage-<skill> = false` entry under `[skills.ki-repo.checks]`; the auditor emits an informational note so that deliberate non-activation remains explicit. Website keys are independent: `coverage-website`, `coverage-website-content`, `coverage-website-app`, and `coverage-website-cloudflare` do not disable one another.
 
-Trade coverage is the one signal read from outside the repository. When the repository's Capital resolves through the local registry (`TERR-3` passes) and its `[skills.ki-trades.territory]` channels name the repository as a source or receiver, a missing `[skills.ki-trades]` FAILs `COV-1`. A Capital policy that is not available here skips the signal, because `TERR-3` already reports the unavailable policy. A Capital never raises it: its channels live in its own `[skills.ki-trades]` table. The signal has no `coverage-` override: a named island must declare the skill or be removed from the Capital's channels.
-
-No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-streams`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills`, `ki-subagents`, and its runtime adapters are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check.
+No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills`, `ki-subagents`, and its runtime adapters are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check.
 
 [Back to contents](#contents)
 
 ### 4.11 Repository kind
 
-`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `sources` and `legacy`. These are role names, not paths or local-machine bindings. Projects do not declare `store_roles`.
+`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `sources` and `legacy`. A Project may write `store_roles = ["sources"]`, the `sources` role only. These are role names, not paths or local-machine bindings. A principal repository, one whose `capital` names itself or whose name ends `-principal`, is a Knowledge Base, under [the repository standard's 4.2.1](standard-repository.md#421-kind-and-stores).
 
 Both fields must be present even when the repository has only one possible shape. The [Project shape rules](standard-repository.md#422-project-shapes) define supported core shapes and adapters. A missing, unsupported, undeclared, or kind-incompatible shape is invalid. Neither kind nor primary shape is accepted in another skill's table.
 

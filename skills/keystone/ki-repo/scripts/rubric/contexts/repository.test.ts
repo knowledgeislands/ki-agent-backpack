@@ -18,8 +18,12 @@ import {
 } from './audit.ts'
 import {
   createRepoSession,
+  declaredWorkspaceRoots,
   docsPageOutcomes,
   type FilesRubricContext,
+  folderNameOutcomes,
+  trackedFolders,
+  tradesAreaOutcomes,
   type WorkingAreasRubricContext
 } from './repository.ts'
 
@@ -428,7 +432,6 @@ It is not a canonical roadmap, plan, decision record, or knowledge-base destinat
     expect(write?.content).toContain('[the matching outbound working area](../-/README.md)')
     expect(write?.content).toContain('inputs to further repository work')
     expect(write?.content).toContain('whether received from elsewhere or created locally')
-    expect(write?.content).not.toContain('_TRADES')
   })
 
   test('does not write a working-area scaffold through an unsafe directory', async () => {
@@ -1019,16 +1022,55 @@ describe('repository kind and Knowledge Base stores', () => {
     }
   }, 10_000)
 
-  test('requires KB notes stores and prohibits Project store roles', () => {
+  test('requires KB notes stores and allows a Project the sources role alone', () => {
     expect(parseRepositoryConfiguration(kb).issue).toBeUndefined()
+    expect(
+      parseRepositoryConfiguration(kb.replace('["notes"]', '["notes", "sources", "legacy"]')).issue
+    ).toBeUndefined()
     expect(parseRepositoryConfiguration(kb.replace('store_roles = ["notes"]\n', '')).issue).toContain(
       'requires store_roles'
     )
     expect(parseRepositoryConfiguration(kb.replace('["notes"]', '["sources"]')).issue).toContain('must include notes')
+    const projectRoles = (roles: string) =>
+      parseRepositoryConfiguration(
+        project.replace('repo_type = "project"', `repo_type = "project"\nstore_roles = ${roles}`)
+      )
+    expect(projectRoles('["sources"]')).toMatchObject({ storeRoles: ['sources'], primaryShape: 'ki-repo-project' })
+    expect(projectRoles('["sources"]').issue).toBeUndefined()
+    for (const roles of ['[]', '["notes"]', '["legacy"]', '["sources", "legacy"]', '["notes", "sources"]'])
+      expect(projectRoles(roles).issue).toContain('only store_roles = ["sources"]')
+    expect(projectRoles('["sources", "sources"]').issue).toContain('must not repeat')
+  })
+
+  test('warns on a principal repository that is not declared a Knowledge Base', async () => {
+    const root = repository()
+    const identity = (name: string, capital: string) =>
+      `repository = "https://github.com/owner/${name}"\ncapital = "https://github.com/owner/${capital}"\n`
+    const cases = [
+      { configuration: project.replace('\n', `\n${identity('family-principal', 'ki-principal')}`), fails: true },
+      { configuration: project.replace('\n', `\n${identity('capital-repo', 'capital-repo')}`), fails: true },
+      { configuration: project.replace('\n', `\n${identity('tools-example', 'ki-principal')}`), fails: false },
+      { configuration: kb.replace('\n', `\n${identity('family-principal', 'family-principal')}`), fails: false }
+    ]
+    for (const fixture of cases) {
+      writeFileSync(join(root, '.ki.toml'), fixture.configuration)
+      const findings = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'KIND-3')
+      expect(findings).toEqual(
+        fixture.fails
+          ? [expect.objectContaining({ level: 'WARN', message: expect.stringContaining('is a Knowledge Base') })]
+          : []
+      )
+    }
+  }, 10_000)
+
+  test('warns on a leftover ki-trades table as retired', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-trades]\n\n[skills.ki-trades.territory]\nmode = "x"\n`)
     expect(
-      parseRepositoryConfiguration(project.replace('repo_type = "project"', 'repo_type = "project"\nstore_roles = []'))
-        .issue
-    ).toContain('only valid')
+      (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-2')
+    ).toContainEqual(
+      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('no repository keeps a trades area') })
+    )
   })
 
   test('rejects declarations outside the owning table', () => {
@@ -1439,5 +1481,104 @@ describe('docs/ folder page', () => {
         subject: 'docs/_index.md'
       }
     ])
+  })
+})
+
+describe('trades area', () => {
+  test('warns on a _TRADES/ or trades/ folder directly in +/ or -/', () => {
+    const root = repository()
+    for (const folder of ['+/_TRADES', '-/trades', '-/_DIGESTS', '+/_TRADES_OLD'])
+      mkdirSync(join(root, folder), { recursive: true })
+    expect(tradesAreaOutcomes(root).map(({ status, subject }) => `${status} ${subject}`)).toEqual([
+      'VIOLATION +/_TRADES',
+      'VIOLATION -/trades'
+    ])
+    expect(tradesAreaOutcomes(repository()).map(({ status }) => status)).toEqual(['PASS'])
+  })
+})
+
+describe('folder names', () => {
+  const kb = parseRepositoryConfiguration(
+    '[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\nstore_roles = ["notes"]\n[skills.ki-repo-kb]\n'
+  )
+  const project = parseRepositoryConfiguration(
+    '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-project"\n'
+  )
+  const flagged = (folders: readonly string[], configuration = project) =>
+    folderNameOutcomes(folders, configuration)
+      .filter(({ status }) => status === 'VIOLATION')
+      .map(({ subject }) => subject)
+
+  test('reads only tracked folders from Git, and nothing without a checkout', () => {
+    const root = repository()
+    mkdirSync(join(root, 'Docs', 'Notes'), { recursive: true })
+    mkdirSync(join(root, 'Untracked'), { recursive: true })
+    writeFileSync(join(root, 'Docs', 'Notes', 'a.md'), '# A\n')
+    writeFileSync(join(root, 'Untracked', 'b.md'), '# B\n')
+    execFileSync('git', ['-C', root, 'add', 'Docs'])
+    expect(trackedFolders(root)).toEqual(['Docs', 'Docs/Notes'])
+    const plain = mkdtempSync(join(tmpdir(), 'ki-repo-no-git-'))
+    roots.push(plain)
+    expect(trackedFolders(plain)).toBeUndefined()
+    expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
+  })
+
+  test('warns on each uppercase folder outside the exceptions', () => {
+    expect(flagged(['docs', 'docs/roadmap', 'site', 'site/Components', 'Templates'])).toEqual([
+      'site/Components',
+      'Templates'
+    ])
+    expect(folderNameOutcomes(['docs'], project).map(({ status }) => status)).toEqual(['PASS'])
+  })
+
+  test("keeps a base's zones and graph folders, and the managed working-area folders, in their case", () => {
+    const folders = [
+      'Pillars',
+      'Pillars/Travel',
+      'Admin/Governance/Decisions',
+      'knowledge/Ideas',
+      'graph/People',
+      'Streams',
+      'Streams/Roadmap'
+    ]
+    expect(flagged(folders, kb)).toEqual(['Streams', 'Streams/Roadmap'])
+    expect(flagged(['Pillars', 'knowledge/Ideas'], project)).toEqual(['Pillars', 'knowledge/Ideas'])
+    expect(
+      flagged(['+/_HARBOUR', '-/_DIGESTS', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_HARBOUR/Inbox'])
+    ).toEqual(['+/_Legacy', '-/TMX-CO-003', '+/_HARBOUR/Inbox'])
+  })
+
+  test('leaves folders an outside tool names alone', () => {
+    expect(flagged(['.obsidian/themes/Minimal', '.github/ISSUE_TEMPLATE', 'Formula', 'Casks', 'lib/Formula'])).toEqual([
+      'lib/Formula'
+    ])
+    const chezmoi = { ...project, primaryShape: 'ki-repo-dotfiles-chezmoi' as const }
+    expect(flagged(['Library/Application Support'], chezmoi)).toEqual([])
+  })
+
+  test('skips code source trees and declared workspaces', () => {
+    const folders = ['apps/web/Components', 'packages/ui/Button', 'src/Models', 'tools/cli/Commands', 'lib/Models']
+    expect(flagged(folders)).toEqual(['tools/cli/Commands', 'lib/Models'])
+    expect(
+      folderNameOutcomes(folders, project, ['tools'])
+        .filter(({ status }) => status === 'VIOLATION')
+        .map(({ subject }) => subject)
+    ).toEqual(['lib/Models'])
+    const root = repository()
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: ['tools/*', './extensions/**', 'site'] }))
+    expect(declaredWorkspaceRoots(root)).toEqual(['tools', 'extensions', 'site'])
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: { packages: ['modules/*'] } }))
+    expect(declaredWorkspaceRoots(root)).toEqual(['modules'])
+    writeFileSync(join(root, 'package.json'), '{')
+    expect(declaredWorkspaceRoots(root)).toEqual([])
+  })
+
+  test('names at most twenty folders and counts the rest', () => {
+    const outcomes = folderNameOutcomes(
+      Array.from({ length: 25 }, (_, index) => `Folder${index}`),
+      project
+    )
+    expect(outcomes).toHaveLength(21)
+    expect(outcomes.at(-1)?.message).toContain('5 more tracked folder(s)')
   })
 })

@@ -349,6 +349,10 @@ const KI_DEFAULT = `${KI_CONFIGURATION_HEADER}${KI_REPO_DEFAULT}\n${KI_AUTHORING
 type KiConfig = {
   repository?: string
   title?: string
+  capital?: string
+  /** The declared kind and shape as written, for KIND-3; KIND-1 judges their validity. */
+  repoType?: unknown
+  primaryShape?: unknown
   description?: string
   repoCode?: string
   visibility?: string
@@ -396,6 +400,8 @@ export type RepositoryConfiguration = {
   issue?: string
 }
 const KB_STORE_ROLES = ['notes', 'sources', 'legacy'] as const
+/** A Project may keep a sources store, and no other: its own files are its notes. */
+const PROJECT_STORE_ROLES = ['sources'] as const
 const GITHUB_REPOSITORY =
   /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)\/([a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)$/
 const CHECKS_SECTION = `${KI_SECTION}.checks`
@@ -416,6 +422,9 @@ function parseKiConfig(text: string): KiConfig | null {
   }
   if (typeof table.repository === 'string') out.repository = table.repository
   if (typeof table.title === 'string') out.title = table.title
+  if (typeof table.capital === 'string') out.capital = table.capital
+  out.repoType = table.repo_type
+  out.primaryShape = table.primary_shape
   if (typeof table.description === 'string') out.description = table.description
   if (typeof table.repo_code === 'string') out.repoCode = table.repo_code
   if (typeof table.visibility === 'string') out.visibility = table.visibility
@@ -432,8 +441,8 @@ function parseKiConfig(text: string): KiConfig | null {
 /**
  * Parse the portable repository-kind contract owned by ki-repo.  A repository
  * explicitly declares `repo_type` and `primary_shape`. Store roles are identities, not
- * paths: `notes` names the KB repository itself and external bindings stay in
- * user-local tooling.
+ * paths: `notes` names the KB repository itself, a Project may name only `sources`, and
+ * external bindings stay in user-local tooling.
  */
 export function parseRepositoryConfiguration(text: string): RepositoryConfiguration {
   let document: Record<string, unknown>
@@ -481,13 +490,21 @@ export function parseRepositoryConfiguration(text: string): RepositoryConfigurat
       return { repositoryType, storeRoles: [], rootTables, issue: 'KB repo_type requires store_roles including notes' }
     return { repositoryType, storeRoles: [], rootTables, ...shape }
   }
-  if (repositoryType !== 'kb')
-    return { repositoryType, storeRoles: [], rootTables, issue: 'store_roles is only valid when repo_type is kb' }
   if (!Array.isArray(rawRoles) || rawRoles.some((role) => typeof role !== 'string'))
     return { repositoryType, storeRoles: [], rootTables, issue: 'store_roles must be an array of role names' }
   const storeRoles = rawRoles as string[]
   if (new Set(storeRoles).size !== storeRoles.length)
     return { repositoryType, storeRoles, rootTables, issue: 'store_roles must not repeat a role' }
+  if (repositoryType === 'project') {
+    if (storeRoles.length !== 1 || storeRoles[0] !== PROJECT_STORE_ROLES[0])
+      return {
+        repositoryType,
+        storeRoles,
+        rootTables,
+        issue: 'a Project may declare only store_roles = ["sources"]; notes and legacy are a Knowledge Base\'s'
+      }
+    return { repositoryType, storeRoles, rootTables, ...shape }
+  }
   const unknown = storeRoles.filter((role) => !(KB_STORE_ROLES as readonly string[]).includes(role))
   if (unknown.length)
     return {
@@ -496,7 +513,7 @@ export function parseRepositoryConfiguration(text: string): RepositoryConfigurat
       rootTables,
       issue: `store_roles names unknown role(s): ${unknown.join(', ')} (known: ${KB_STORE_ROLES.join(', ')})`
     }
-  if (repositoryType === 'kb' && !storeRoles.includes('notes'))
+  if (!storeRoles.includes('notes'))
     return { repositoryType, storeRoles, rootTables, issue: 'KB store_roles must include notes' }
   return { repositoryType, storeRoles, rootTables, ...shape }
 }
@@ -788,6 +805,8 @@ const RETIRED_SHAPE_TABLES = [
 ]
 // Knowledge Base satellites folded into ki-repo-kb, or split from it, on 22 November 2026.
 // Their keys now sit under [skills.ki-repo-kb]; a leftover table is stale.
+// No repository keeps a trades area; ki-trades left the collection and its table is stale.
+const RETIRED_TRADES_TABLE = skillTable('ki-trades')
 const RETIRED_KB_TABLES = [
   skillTable('ki-repo-kb-activities'),
   skillTable('ki-repo-kb-live-artifacts'),
@@ -1001,6 +1020,19 @@ async function auditRepo(
         fail('KIND-2', 'repo_type = "kb" requires the [skills.ki-repo-kb] structure declaration', KI_CONFIG)
     } else if (declaresRootTable(kiText, skillTable('ki-repo-kb')))
       fail('KIND-2', '[skills.ki-repo-kb] requires repo_type = "kb"', KI_CONFIG)
+  }
+
+  // ── a principal repository is a Knowledge Base ── KIND-3
+  // A Capital names itself; a principal repository is one, or is named `*-principal`.
+  if (ki) {
+    const name = (ki.repository ?? r.nameWithOwner).split('/').pop() ?? ''
+    const capital = ki.capital !== undefined && ki.capital === ki.repository
+    if ((capital || name.endsWith('-principal')) && (ki.repoType !== 'kb' || ki.primaryShape !== 'ki-repo-kb'))
+      warn(
+        'KIND-3',
+        `${capital ? 'a Capital' : `${name}, a principal repository,`} is a Knowledge Base: declare repo_type = "kb" and primary_shape = "ki-repo-kb"`,
+        KI_CONFIG
+      )
   }
 
   // ── island maturity ── MATURITY-1
@@ -1238,6 +1270,11 @@ async function auditRepo(
       warn(
         'STRUCT-2',
         `declares the retired ${retiredKb.map((t) => `[skills.${t}]`).join(', ')}, folded into ki-repo-kb — remove it, moving any process_note, activities_dir, backpack, artifacts_dir or sync_threshold_hours under [skills.ki-repo-kb]`
+      )
+    if (declaresTable(text, RETIRED_TRADES_TABLE) && enforced('structure'))
+      warn(
+        'STRUCT-2',
+        `declares the retired [skills.${RETIRED_TRADES_TABLE}] — remove it and its child tables; no repository keeps a trades area`
       )
 
     // ── website implementation cardinality ── STRUCT-3/4
@@ -1807,6 +1844,7 @@ const CONTENT_AREAS = new Set([
   'FILES-10',
   'KIND-1',
   'KIND-2',
+  'KIND-3',
   'MATURITY-1',
   'GH-2',
   'GH-3',

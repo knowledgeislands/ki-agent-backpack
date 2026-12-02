@@ -208,8 +208,8 @@ const DATA_MAPS = new Set([
   'ki-work-roadmap.areas'
 ])
 
-/** The trade-policy territory table stays outside the subtable rule while its model is under separate review. */
-const EXEMPT_SUBTABLES = new Set(['ki-trades.territory'])
+/** A retired skill's leftover tables are STRUCT-2's to report, so the layout rule does not read them. */
+const RETIRED_OWNERS = new Set(['ki-trades'])
 
 const KEY = String.raw`(?:"([^"\\]+)"|'([^']+)'|([A-Za-z0-9_-]+))`
 // Array-of-tables headings declare records, not fixed-field grouping subtables.
@@ -221,14 +221,14 @@ const subtableIssue = ({ code, line }: SourceLine): string | undefined => {
   const owner = match[1] ?? match[2] ?? match[3]
   const key = match[4] ?? match[5] ?? match[6]
   const path = `${owner}.${key}`
-  if (DATA_MAPS.has(path) || DATA_MAPS.has(`${owner}.*`) || EXEMPT_SUBTABLES.has(path)) return undefined
+  if (DATA_MAPS.has(path) || DATA_MAPS.has(`${owner}.*`) || RETIRED_OWNERS.has(owner ?? '')) return undefined
   return `line ${line}: [skills.${path}] groups fields in a subtable; use a subtable only for a data map, and put fixed keys in [skills.${owner}]`
 }
 
 /**
  * Mechanical layout rules every `.ki.toml` shares: exactly one blank line before each table heading
- * and banner, arrays written one element per line with a trailing comma, and `[skills.ki-trades]` last
- * and ordinary skill subtables reserved for data maps; arrays of record tables remain valid.
+ * and banner, arrays written one element per line with a trailing comma, and ordinary skill subtables
+ * reserved for data maps; arrays of record tables remain valid.
  */
 export const inspectConfigurationLayout = (text: string): readonly string[] => {
   const lines = sourceLines(text)
@@ -265,18 +265,6 @@ export const inspectConfigurationLayout = (text: string): readonly string[] => {
     } else if (!entry.code.endsWith(',') || arrayElements(entry.code) > 1)
       issues.push(`line ${entry.line}: write each array element on its own line with a trailing comma`)
   }
-
-  const tables = skillTables(lines)
-  const firstTrades = tables.find((table) => table.owner === 'ki-trades')
-  const afterTrades = firstTrades
-    ? lines.find(
-        ({ code, line }) =>
-          line > firstTrades.line &&
-          isHeading(code) &&
-          skillTables([{ line, raw: code, code }])[0]?.owner !== 'ki-trades'
-      )
-    : undefined
-  if (afterTrades) issues.push(`line ${afterTrades.line}: [skills.ki-trades] must be the last table in the file`)
 
   for (const entry of lines) {
     const issue = isHeading(entry.code) ? subtableIssue(entry) : undefined

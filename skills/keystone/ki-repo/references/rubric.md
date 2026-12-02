@@ -37,6 +37,7 @@ Line-by-line criteria for auditing ki-repo. Classifications are derived from ite
 - [OVR — Override rationale](#ovr--override-rationale)
 - [SYNC — Standard synchronisation](#sync--standard-synchronisation)
 - [WORK — Working areas](#work--working-areas)
+- [FOLDER — Folder names](#folder--folder-names)
 - [HOOK — Commit gate](#hook--commit-gate)
 
 ## RUBRIC — Generated rubric publication
@@ -72,8 +73,8 @@ Required repository files and document quality, using a local checkout when avai
   - _Remediation:_ automatic
 - **FILES-9 [M] — Configuration presentation structure** — Substantial .ki.toml files use exact ordered neighbourhood banners, open with the foundation block, and keep each explicit skill owner with its child tables. (standard-configuration.md)
   - _Remediation:_ diagnostic — Reorder source without changing parsed TOML: retain the exact header first, add only needed recognised banners, and keep each owner block contiguous.
-- **FILES-10 [M] — Configuration layout** — Every .ki.toml places exactly one blank line before each table heading and banner, writes arrays one element per line with a trailing comma, ends with [skills.ki-trades], and reserves ordinary skill subtables for data maps, allowing arrays of tables for schema-defined record arrays. Fails in Knowledge Islands territory repositories and warns elsewhere. (standard-configuration.md)
-  - _Remediation:_ diagnostic — Reformat the source without changing parsed TOML: one blank line before each heading and banner, multiline arrays, and ki-trades last. Moving fixed fields out of a non-map subtable changes parsed TOML, so the reader in the owning skill must accept the new shape first.
+- **FILES-10 [M] — Configuration layout** — Every .ki.toml places exactly one blank line before each table heading and banner, writes arrays one element per line with a trailing comma, and reserves ordinary skill subtables for data maps, allowing arrays of tables for schema-defined record arrays. Fails in Knowledge Islands territory repositories and warns elsewhere. (standard-configuration.md)
+  - _Remediation:_ diagnostic — Reformat the source without changing parsed TOML: one blank line before each heading and banner, and multiline arrays. Moving fixed fields out of a non-map subtable changes parsed TOML, so the reader in the owning skill must accept the new shape first.
 - **FILES-J1 [J] — Repository document content** — README and license content is accurate and current. (standard-repository.md)
   - _Evidence scope:_ The repository README and license.
   - _Review prompt:_ Read the README and license and assess whether they accurately describe and license this repository.
@@ -196,7 +197,7 @@ Per-repository override schema and the closed key set of the owned table.
 
 Detected and declared governance coverage.
 
-- **COV-1 [M] — Governance coverage cascade** — Detected governance applicability and declared opt-in tables agree, subject to explicit coverage overrides; an island named in its Capital trade policy declares ki-trades. (standard-configuration.md)
+- **COV-1 [M] — Governance coverage cascade** — Detected governance applicability and declared opt-in tables agree, subject to explicit coverage overrides. (standard-configuration.md)
   - _Remediation:_ diagnostic — Align the declared coverage table with detected applicability or record an explicit override, then rerun the audit.
 
 ## TERR — Territory
@@ -220,7 +221,7 @@ Primary repository structure, with composable specialisations.
 
 - **STRUCT-1 [M] — Single primary repository structure** — A Project declares no Knowledge Base structure: Project and Knowledge Base are mutually exclusive primaries. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
-- **STRUCT-2 [M] — No retired shape table** — `primary_shape` alone selects the structure: no retired `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]` table remains, nor a `[skills.ki-repo-kb-activities]`, `-live-artifacts`, `-principal` or `-streams` table folded into `[skills.ki-repo-kb]`. (standard-repository.md)
+- **STRUCT-2 [M] — No retired shape table** — `primary_shape` alone selects the structure: no retired `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]` table remains, nor a `[skills.ki-repo-kb-activities]`, `-live-artifacts`, `-principal` or `-streams` table folded into `[skills.ki-repo-kb]`, nor a `[skills.ki-trades]` table, since no repository keeps a trades area. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
 - **STRUCT-3 [M] — Single website implementation** — A website declares at most one mutually exclusive content or app implementation. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
@@ -240,12 +241,14 @@ GitHub reachability and archive state.
 
 → [standard](standard-repository.md)
 
-The repository kind, primary Project shape, and named Knowledge Base store roles.
+The repository kind, primary shape, named store roles, and the kind of a principal repository.
 
-- **KIND-1 [M] — Repository kind, primary shape, and store roles** — ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named KB stores. (standard-repository.md)
+- **KIND-1 [M] — Repository kind, primary shape, and store roles** — ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named store roles: a Knowledge Base declares notes, with sources and legacy optional, and a Project may declare sources alone. (standard-repository.md)
   - _Remediation:_ diagnostic — Resolve Project or Knowledge Base, compatible store roles, and an unambiguous declared primary shape, then rerun the audit.
 - **KIND-2 [M] — Kind and structure compatibility** — A KB kind declares KB structure. A non-KB does not declare KB structure. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository kind with its declared structure and planning model, then rerun the audit.
+- **KIND-3 [M] — A principal repository is a Knowledge Base** — A repository whose capital names itself, or whose name ends -principal, declares repo_type = "kb" with primary_shape = "ki-repo-kb". (standard-repository.md)
+  - _Remediation:_ diagnostic — Change the repository to a Knowledge Base under the Project to Knowledge Base migration: decide the tracker, migrate the records, change the configuration at once, and check the new structure before the old declaration goes.
 
 ## MATURITY — Island maturity
 
@@ -305,8 +308,8 @@ Repository-level ownership of durable documentation concerns.
   - _Review prompt:_ Does each durable documentation concern have the right owner, with decisions explaining choices, Specifications defining behaviour, Guides helping people operate or contribute, and roadmap records tracking planned change?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Route the material to its owning concern, record a named gap where the required contract is absent, or record an explicit repository-level exclusion.
-- **DOC-2 [M] — docs/ opens on its folder page** — `docs/` opens on `_index.md` like every folder below it; a `README.md` page there is renamed, and a missing page added, when its keeper next works in the folder. (standard-repository.md)
-  - _Remediation:_ diagnostic — Rename docs/README.md to docs/_index.md, or add docs/_index.md, when next working in docs/.
+- **DOC-2 [M] — docs/ opens on its folder page** — `docs/` opens on `_index.md` in a project repository and a Knowledge Base alike, like every folder below it; a `docs/README.md` page is in an old position and warns, as does a `docs/` with no page. (standard-repository.md)
+  - _Remediation:_ diagnostic — Add docs/_index.md where docs/ has no page; the one-time migration renames docs/README.md to docs/_index.md.
 
 ## OVR — Override rationale
 
@@ -336,15 +339,26 @@ Alignment across the knowledge chain.
 
 → [standard](standard-repository.md)
 
-Required generic inbound and outbound working-area scaffold and direction.
+Required generic inbound and outbound working-area scaffold and direction, with no trades area.
 
 - **WORK-1 [M] — Working-area scaffold** — Every KI repository has the canonical generic inbound and outbound working areas and README orientation. (standard-repository.md)
   - _Remediation:_ automatic
+- **WORK-2 [M] — No trades area** — No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked in the estate Harbour. (standard-repository.md)
+  - _Remediation:_ diagnostic — Leave the folder to the one-time migration, which parks its material with the trades idea in ki-cairn-harbour, at knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md.
 - **WORK-J1 [J] — working-area direction and lifecycle** — The required +/ and -/ working areas distinguish temporary inbound from outbound material without becoming a shadow canonical store. (standard-repository.md)
   - _Evidence scope:_ The repository +/ and -/ working areas and their README orientation.
   - _Review prompt:_ Review that +/ and -/ remain temporary directional material rather than a shadow canonical store or archive.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Move material to its canonical store, record a named gap, or record an explicit repository-level exclusion.
+
+## FOLDER — Folder names
+
+→ [standard](standard-repository.md)
+
+The case of tracked folder names, read from a local Git checkout.
+
+- **FOLDER-1 [M] — Lowercase folder names** — Every tracked folder name is lowercase, except a Knowledge Base’s zones `Pillars/`, `Resources/`, `Calendar/` and `Admin/` with everything beneath them, anything inside its `knowledge/` or `graph/` graph folder, and a folder directly in `+/` or `-/` named in underscore capitals, as `+/_HARBOUR/`. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. (standard-repository.md)
+  - _Remediation:_ diagnostic — Name new folders in lowercase; the one-time migration renames those that exist, a case-only rename going through a temporary name.
 
 ## HOOK — Commit gate
 

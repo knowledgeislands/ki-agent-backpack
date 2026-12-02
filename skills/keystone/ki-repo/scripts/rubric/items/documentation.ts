@@ -21,13 +21,14 @@ const DOC_2: RubricItem<DocumentationRubricContext> = {
   code: 'DOC-2',
   title: 'docs/ opens on its folder page',
   description:
-    '`docs/` opens on `_index.md` like every folder below it; a `README.md` page there is renamed, and a missing page added, when its keeper next works in the folder.',
+    '`docs/` opens on `_index.md` in a project repository and a Knowledge Base alike, like every folder below it; a `docs/README.md` page is in an old position and warns, as does a `docs/` with no page.',
   sources: ['standard-repository.md'],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Rename docs/README.md to docs/_index.md, or add docs/_index.md, when next working in docs/.'
+      guidance:
+        'Add docs/_index.md where docs/ has no page; the one-time migration renames docs/README.md to docs/_index.md.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.docsPage }
   }
