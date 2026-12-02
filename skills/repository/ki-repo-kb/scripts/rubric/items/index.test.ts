@@ -997,9 +997,10 @@ test('LINK-1 strict resolution is a typed repository opt-in and reaches hosted o
   const finding = () => collectKbAuditEvidence(repository).find((entry) => entry.code === 'LINK-1')
   const hosted = async () => {
     const session = await catalogue.createSession({ repository, mode: 'audit', userHome: tmpdir(), configuration: {} })
-    const subject = session.subjects.find((entry) => entry.families.includes('LINK'))!
-    const context = await subject.context()
-    return items.find((entry) => entry.code === 'LINK-1')!.mechanical!.audit!.run((context as KbRubricContext).links)
+    const context = (await session.subjects
+      .find((entry) => entry.families.includes('LINK'))
+      ?.context()) as KbRubricContext
+    return items.find((entry) => entry.code === 'LINK-1')?.mechanical?.audit.run(context.links)
   }
   expect(finding()?.level).toBe('WARN')
   expect(await hosted()).toEqual([expect.objectContaining({ status: 'VIOLATION', level: 'WARN' })])
@@ -1014,9 +1015,9 @@ test('LINK-1 strict resolution is a typed repository opt-in and reaches hosted o
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nstrict_link_resolution = "true"\n')
   expect(collectKbAuditEvidence(repository).find((entry) => entry.code === 'CONFIG-1')?.level).toBe('FAIL')
   const session = await catalogue.createSession({ repository, mode: 'audit', userHome: tmpdir(), configuration: {} })
-  const context = session.subjects[1]!.context() as KbRubricContext
-  const item = items.find((entry) => entry.code === 'CONFIG-1')!
-  expect(item.mechanical!.audit.run(context.config)).toEqual([
+  const context = session.subjects[1]?.context() as KbRubricContext
+  const item = items.find((entry) => entry.code === 'CONFIG-1')
+  expect(item?.mechanical?.audit.run(context.config)).toEqual([
     expect.objectContaining({ status: 'VIOLATION', level: 'FAIL' })
   ])
 })

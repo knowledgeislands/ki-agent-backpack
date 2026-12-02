@@ -112,7 +112,7 @@ test('assembly passes arguments literally, clears hook Git redirects and removes
   const literal = `$(touch ${sentinel})`
   writeFileSync(
     program,
-    '#!/bin/sh\n[ -z "${GIT_INDEX_FILE:-}" ] || exit 1\n[ "$2" = "$3" ] || exit 1\nprintf "%s" "$PWD" > "$1"\n'
+    `#!/bin/sh\n[ -z "\${GIT_INDEX_FILE:-}" ] || exit 1\n[ "$2" = "$3" ] || exit 1\nprintf "%s" "$PWD" > "$1"\n`
   )
   declaration(['scripts/check', observed, literal, literal])
   git('add', '--', '.ki.toml', 'scripts/check')

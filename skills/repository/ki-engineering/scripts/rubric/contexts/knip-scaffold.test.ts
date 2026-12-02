@@ -28,8 +28,8 @@ test('a newly scaffolded Knip configuration reads both committed hooks immediate
     const context = session.subjects[1]?.context() as EngineeringRubricContext
     context.knip.scaffold?.()
     const write = session.proposal().writes.find((candidate) => candidate.path === 'knip.json')
-    expect(write).toBeDefined()
-    writeFileSync(join(repository, 'knip.json'), write!.content)
+    if (!write) throw new Error('the scaffold proposes no knip.json')
+    writeFileSync(join(repository, 'knip.json'), write.content)
     expect(JSON.parse(readFileSync(join(repository, 'knip.json'), 'utf8')).husky).toEqual({
       config: ['.githooks/pre-commit', '.githooks/commit-msg']
     })

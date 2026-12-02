@@ -977,7 +977,7 @@ describe('repository kind and Knowledge Base stores', () => {
       '[skills.ki-repo-website-interactive]\n[skills.ki-repo-website-cloudflare]\n'
     expect(parseRepositoryConfiguration(website).primaryShape).toBe('ki-repo-website')
     expect(parseRepositoryConfiguration(website).issue).toBeUndefined()
-    expect(parseRepositoryConfiguration(project + '[skills.ki-repo-tools]\n').primaryShape).toBe('ki-repo-project')
+    expect(parseRepositoryConfiguration(`${project}[skills.ki-repo-tools]\n`).primaryShape).toBe('ki-repo-project')
   })
 
   test('rejects undeclared and kind-incompatible shapes', () => {
@@ -1075,7 +1075,7 @@ describe('repository kind and Knowledge Base stores', () => {
 
   test('rejects declarations outside the owning table', () => {
     for (const field of ['repo_type = "kb"', 'primary_shape = "ki-repo-tools"'])
-      expect(parseRepositoryConfiguration(project + `[skills.ki-decision-records]\n${field}\n`).issue).toContain(
+      expect(parseRepositoryConfiguration(`${project}[skills.ki-decision-records]\n${field}\n`).issue).toContain(
         'belong only in [skills.ki-repo]'
       )
   })
@@ -1086,11 +1086,11 @@ describe('repository kind and Knowledge Base stores', () => {
     expect((await collectAuditFindings([root])).findings).toContainEqual(
       expect.objectContaining({ code: 'KIND-1', message: expect.stringContaining('repo_type is required') })
     )
-    writeFileSync(join(root, '.ki.toml'), kb + '[skills.ki-repo-project]\n')
+    writeFileSync(join(root, '.ki.toml'), `${kb}[skills.ki-repo-project]\n`)
     expect((await collectAuditFindings([root])).findings).toContainEqual(
       expect.objectContaining({ code: 'STRUCT-1', level: 'FAIL' })
     )
-    writeFileSync(join(root, '.ki.toml'), project + '[skills.ki-repo-kb]\n')
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-repo-kb]\n`)
     expect((await collectAuditFindings([root])).findings).toContainEqual(
       expect.objectContaining({ code: 'KIND-2', message: expect.stringContaining('requires repo_type = "kb"') })
     )
@@ -1127,10 +1127,10 @@ describe('repository kind and Knowledge Base stores', () => {
     const root = repository()
     writeFileSync(
       join(root, '.ki.toml'),
-      project.replace(
+      `${project.replace(
         '[skills.ki-repo]\n',
         '[skills.ki-repo]\nvisiblity = "private"\nhomepage = "https://example.test"\nkeywords = ["x"]\nmaturity = "settled"\n'
-      ) + '\n[skills.ki-repo.territory]\nname = "Old"\n\n[skills.ki-repo.checks]\nwiki = false\n'
+      )}\n[skills.ki-repo.territory]\nname = "Old"\n\n[skills.ki-repo.checks]\nwiki = false\n`
     )
     const findings = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'CHECKS-2')
     expect(findings).toEqual([

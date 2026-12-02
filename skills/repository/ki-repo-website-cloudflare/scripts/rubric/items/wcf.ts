@@ -842,7 +842,7 @@ const WCF_28: RubricItem<WebsiteCloudflareContext> = {
     }
   },
   judgment: judgment(
-    'For each custom domain, confirm www answers with a 301 to the apex through a dynamic redirect rule matching http.host eq "www.<zone>", with the wildcard_replace target to https://<zone>/${2}, status 301 and preserve_query_string false, recorded in the Cloudflare guide, and that the www DNS record is a proxied AAAA to 100::.'
+    `For each custom domain, confirm www answers with a 301 to the apex through a dynamic redirect rule matching http.host eq "www.<zone>", with the wildcard_replace target to https://<zone>/\${2}, status 301 and preserve_query_string false, recorded in the Cloudflare guide, and that the www DNS record is a proxied AAAA to 100::.`
   )
 }
 

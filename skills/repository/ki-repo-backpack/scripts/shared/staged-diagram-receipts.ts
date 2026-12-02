@@ -38,10 +38,10 @@ export const inspectStagedDiagramReceipts = (root: string): StagedReceipts => {
       .filter(Boolean)) {
       const match = /^(\d+) ([0-9a-f]+) (\d)\t(.+)$/.exec(record)
       if (!match) throw new Error('Cannot parse staged diagram index entry')
-      const [, mode, oid, stage, file] = match
+      const [, mode = '', oid = '', stage, file = ''] = match
       if (stage !== '0') throw new Error(`Unmerged staged snapshot: ${file}`)
       if (mode !== '100644' && mode !== '100755') throw new Error(`Staged snapshot requires regular files: ${file}`)
-      blobs.set(file!, oid!)
+      blobs.set(file, oid)
     }
     const readPath = (file: string): Buffer | undefined => {
       const oid = blobs.get(file)

@@ -4,10 +4,13 @@ import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:p
 const prose = (text: string): string =>
   text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '').replace(/`[^`\n]*`|<!--[\s\S]*?-->/g, '')
 
+/** The text before the first separator; `split` always yields at least one part. */
+const first = (text: string, separator: RegExp): string => text.split(separator, 1)[0] ?? ''
+
 // Decode spaces only: reserved URI escapes and literal percent signs remain intact.
 const localTarget = (target: string): string | null => {
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) return null
-  return target.split(/[?#]/, 1)[0]!.replace(/%20/gi, ' ')
+  return first(target, /[?#]/).replace(/%20/gi, ' ')
 }
 
 const destinations = (text: string): string[] => [
@@ -75,7 +78,7 @@ export const unresolvedInternalLinks = (root: string, notes: readonly string[]):
       if (!paths.has(path)) failures.push(`${note}: ${raw} (missing or wrong case)`)
     }
     for (const match of text.matchAll(/!?\[\[([^\]\n]+)\]\]/g)) {
-      const raw = match[1]!.split(/\\?\|/, 1)[0]!.split(/[#^]/, 1)[0]!.trim()
+      const raw = first(first(match[1] ?? '', /\\?\|/), /[#^]/).trim()
       const target = localTarget(raw)
       if (target === null || !target) continue
       const name = rootRelative(target).replace(/^\//, '').replace(/\.md$/i, '')
@@ -92,10 +95,11 @@ export const unresolvedInternalLinks = (root: string, notes: readonly string[]):
         expected = candidates[0]?.name.slice(0, -name.length) + name
       }
       const extension = target.match(/\.md$/i)?.[0]
+      const [candidate] = candidates
       if (
         candidates.length !== 1 ||
-        candidates[0]!.name !== expected ||
-        (extension !== undefined && !candidates[0]!.path.endsWith(extension))
+        candidate?.name !== expected ||
+        (extension !== undefined && !candidate.path.endsWith(extension))
       )
         failures.push(`${note}: [[${raw}]] (${candidates.length > 1 ? 'ambiguous' : 'missing or wrong case'})`)
     }
