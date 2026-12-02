@@ -17,7 +17,7 @@ Knowledge Bases already use their own Streams, Focus, proposals, and Checklist m
 
 ## Decision
 
-`ki-change-management-roadmap` governs one non-KB shape: flat canonical work items directly below `docs/roadmap/` and a concise root `ROADMAP.md` orientation.
+`ki-work-roadmap` governs one non-KB shape: flat canonical work items directly below `docs/roadmap/` and a concise root `ROADMAP.md` orientation.
 
 Each item has a stable `<REPO>-<NNN>` identifier, a human-readable `theme`, horizon, lifecycle status, and dependency fields.
 

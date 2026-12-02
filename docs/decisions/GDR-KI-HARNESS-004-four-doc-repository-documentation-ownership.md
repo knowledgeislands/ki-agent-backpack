@@ -1,7 +1,7 @@
 ---
 id: GDR-KI-HARNESS-004
 title: 'Four-doc repository documentation ownership'
-date: 2026-08-02
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
 decision_type: governance
@@ -17,7 +17,7 @@ Knowledge Islands repositories had clear owners for Decision Records, Specificat
 
 Knowledge Islands adopts four durable documentation concerns for non-Knowledge-Base repositories: Decision Records answer why, Specifications answer what, Guides answer how, and roadmap items answer when.
 
-- `ki-decision-records`, `ki-specs`, and `ki-change-management-roadmap` retain their existing owned roots.
+- `ki-decision-records`, `ki-specs`, and `ki-work-roadmap` retain their existing owned roots.
 - `ki-guides` owns `docs/guides/` and its `_index.md` collection entry point, with a native structured rubric. Content under the root mechanically requires the skill declaration unless the repository records an explicit coverage opt-out.
 - `docs/spec/`, `docs/developer/`, and generic durable `docs/logs/` are retired as parallel roots. Their durable material is reclassified to its actual owner; ephemeral logs do not become a repository documentation system.
 

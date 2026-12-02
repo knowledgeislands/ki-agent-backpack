@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-SKILLS-005
 title: 'Delegation and trades are distinct capabilities'
-date: 2026-08-10
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -20,7 +20,7 @@ The harness keeps these concerns separate. `ki-delegation` governs the run contr
 ## Consequences
 
 - Delegation packets remain optional and contextual rather than becoming a required repository-wide declaration.
-- A coordinating thread is governed by `ki-coordination`, which depends on `ki-delegation` for the runs it launches and on `ki-work-folder` for the checkpoint it resumes; the run contract itself carries no thread rules.
+- A coordinating thread is governed by `ki-coordination`, which depends on `ki-delegation` for the runs it launches and on `ki-work-package` for the checkpoint it resumes; the run contract itself carries no thread rules.
 - Cross-repository submissions remain reviewable and directional, with receiver-owned disposition and no automatic adoption.
 - The capability names describe their distinct operations, avoiding an overloaded handoff concept.
 

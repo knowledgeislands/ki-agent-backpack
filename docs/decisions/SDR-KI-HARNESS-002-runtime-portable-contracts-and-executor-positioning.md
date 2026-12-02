@@ -1,7 +1,7 @@
 ---
 id: SDR-KI-HARNESS-002
 title: 'Runtime-portable contracts and executor positioning'
-date: 2026-07-11
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/sdr
 decision_type: strategy
@@ -24,7 +24,7 @@ Knowledge Islands capabilities are expressed through portable contracts — skil
 
 ## Consequences
 
-Skills, checkers, and configuration must avoid runtime-specific assumptions where avoiding them is cheap, and any that remain are deliberate and known. Adopting a second runtime becomes a conformance exercise against existing contracts rather than a rewrite, and implementing one narrow skill on a minimal runtime is the test that the standards are genuinely portable rather than one runtime's configuration under a Knowledge Islands label. The propose-versus-promote boundary extends governance from knowledge-base content to harness-side learning, which existing mechanisms do not yet gate uniformly. The best-tool-for-the-job tenet gives the mechanical/judgment split, `ki-tokenomics` model selection, and runtime subagent delegation a single articulated rationale.
+Skills, checkers, and configuration must avoid runtime-specific assumptions where avoiding them is cheap, and any that remain are deliberate and known. Adopting a second runtime becomes a conformance exercise against existing contracts rather than a rewrite, and implementing one narrow skill on a minimal runtime is the test that the standards are genuinely portable rather than one runtime's configuration under a Knowledge Islands label. The propose-versus-promote boundary extends governance from knowledge-base content to harness-side learning, which existing mechanisms do not yet gate uniformly. The best-tool-for-the-job tenet gives the mechanical/judgment split, `ki-env-tokenomics` model selection, and runtime subagent delegation a single articulated rationale.
 
 A portability probe against the Codex CLI — verified against Codex's primary documentation on 2026-07-13 — bears out the layered reading for `skills/` and MCP while narrowing, rather than closing, the questions elsewhere. Confirmed: Codex scans a `SKILL.md`-shaped skills primitive from `.agents/skills` (repo → user → admin → system), with Codex-specific extras in a sibling `openai.yaml` rather than `SKILL.md` frontmatter; it merges instructions from `AGENTS.md` across scopes (global `~/.codex` plus a project git-root-down walk, concatenated root-first so closer files override) in place of `CLAUDE.md`; and it has native MCP support configured in TOML (`[mcp_servers.<name>]`) rather than JSON — the same protocol under a different serialization. Codex also documents standalone subagents as TOML files under `~/.codex/agents` (global) or `.codex/agents` (project) — though codex-cli 0.145.0 creates neither directory — with fields `name`, `description`, `developer_instructions` (the system-prompt analog) plus optional `model`, `sandbox_mode`, and `mcp_servers`; and it ships its own hooks system (events `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `PreCompact`, `PostCompact`, `SubagentStart`, `SubagentStop`, `Stop`).
 

@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-008
 title: 'Vendored cross-skill tools for harness-shaped targets'
-date: 2026-07-13
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -17,7 +17,7 @@ That tree needs two additional harness operations: one to validate and render th
 
 ## Decision
 
-When a resolved repository carries `ki-repo-harness`, the verified base harness provides exactly two native cross-skill operations:
+When a resolved repository carries `ki-repo-backpack`, the verified base harness provides exactly two native cross-skill operations:
 
 - `skill-graph.ts` validates and renders the implication graph across the harness's `SKILL.md` files.
 - `skill-help.ts` renders a skill's HELP block and checks the generated skill index.

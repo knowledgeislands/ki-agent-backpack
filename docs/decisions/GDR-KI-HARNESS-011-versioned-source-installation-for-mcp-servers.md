@@ -1,7 +1,7 @@
 ---
 id: GDR-KI-HARNESS-011
 title: Versioned source installation for MCP servers
-date: 2026-09-24
+date: 2026-12-02
 status: current
 decision_type: governance
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
@@ -22,7 +22,7 @@ Knowledge Islands MCP servers use governed, versioned source installation as the
 - The server repository owner chooses versions, creates tags, and designates stable releases.
 - `ki-repo-mcp` governs release-readiness evidence but never performs a release.
 - `tools-ki` owns source resolution, locked build, versioned staging, provenance receipts, activation, update, rollback, and uninstall.
-- `ki-binding` owns client registration. Website and registry surfaces own discovery only and cannot become required installation transports.
+- `ki-env-binding` owns client registration. Website and registry surfaces own discovery only and cannot become required installation transports.
 - npm publication, official MCP Registry metadata, MCPB bundles, compiled artifacts, and Homebrew distribution remain optional.
 
 ## Consequences

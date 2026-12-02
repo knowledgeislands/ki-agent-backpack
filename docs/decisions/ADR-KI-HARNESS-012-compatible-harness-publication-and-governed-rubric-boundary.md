@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-012
 title: 'Compatible harness publication and governed-rubric boundary'
-date: 2026-07-24
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -38,7 +38,7 @@ Repositories remain declarative through `.ki.toml`, but a clean clone requires t
 
 Skills retain ownership of their standards, rubrics, evidence, and declared mechanical repairs, while `tools-ki` owns the generic checker, reporter, mode, ordering, and transaction runtime. The former bootstrap aggregate, generated `.ki/bin` wrappers, repository manifest, and package-script aliases to them are retired without a compatibility path. Existing user and repository ownership protections remain part of activation and migration rather than reasons to retain the executor.
 
-The `ki-repo-harness` compatible harness standard carries the checkable source and payload detail. `tools-ki` records its host-specific installation, command, repository, and delivery decisions separately.
+The `ki-repo-backpack` compatible harness standard carries the checkable source and payload detail. `tools-ki` records its host-specific installation, command, repository, and delivery decisions separately.
 
 ## References
 

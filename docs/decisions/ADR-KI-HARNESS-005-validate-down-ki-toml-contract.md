@@ -1,7 +1,7 @@
 ---
 id: ADR-KI-HARNESS-005
 title: 'Validate-down .ki.toml contract'
-date: 2026-06-23
+date: 2026-12-02
 status: current
 decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
 decision_type: architecture
@@ -15,9 +15,9 @@ Each governance skill needed to know whether it applied to a given repo, and wha
 
 ## Decision
 
-`.ki.toml` is the compliance marker and the per-skill configuration carrier. Its presence signals that the repo is a Knowledge Islands repo and all applicable governance standards apply. Each governance skill reads its own `[ki-<skill>]` table; the repo standard verifies that detected standards (Eleventy config → `["knowledgeislands/ki-agentic-harness:ki-repo-website"]`, Streams zone → `["knowledgeislands/ki-agentic-harness:ki-repo-kb-streams"]`, etc.) have a declared table. This direction — each skill reads its own table and verifies downward from the standard, rather than the repo pushing configuration up into the skills — is the **validate-down contract**. A detected-but-undeclared standard and a missing `.ki.toml` are both failures. A repository may decline one mechanically detected standard only through an explicit `coverage-<skill> = false` check override, which remains visible as an audit note. Per-repo overrides live in the skill's own sub-table, not in a forked skill.
+`.ki.toml` is the compliance marker and the per-skill configuration carrier. Its presence signals that the repo is a Knowledge Islands repo and all applicable governance standards apply. Each governance skill reads its own `[skills.ki-<skill>]` table; the repo standard verifies that detected standards (Eleventy config → `[skills.ki-repo-website]`, Streams zone → `[skills.ki-repo-kb-streams]`, etc.) have a declared table. This direction — each skill reads its own table and verifies downward from the standard, rather than the repo pushing configuration up into the skills — is the **validate-down contract**. A detected-but-undeclared standard and a missing `.ki.toml` are both failures. A repository may decline one mechanically detected standard only through an explicit `coverage-<skill> = false` check override, which remains visible as an audit note. Per-repo overrides live in the skill's own sub-table, not in a forked skill.
 
-The **repository baseline** is exactly `ki-repo` + `ki-authoring`, and both are declared explicitly. Separately, every repository declares portable `ki-tokenomics` plus the environment adapters for each value in `["knowledgeislands/ki-agentic-harness:ki-repo"].supported_runtimes`: `ki-housekeeping-claude` and `ki-tokenomics-claude` for `claude-code`, and `ki-tokenomics-codex` for `codex`. This runtime-coverage floor makes the surrounding agent environment explicit without pretending it is part of the repository-shape baseline. Other environment capabilities, including MCP binding and renderer choices, remain selected only where their standard applies.
+The **repository baseline** is exactly `ki-repo` + `ki-authoring`, and both are declared explicitly. Separately, every repository declares portable `ki-env-tokenomics` plus the environment adapters for each value in `[skills.ki-repo].supported_runtimes`: `ki-env-housekeeping-claude` and `ki-env-tokenomics-claude` for `claude-code`, and `ki-env-tokenomics-chatgpt` for `codex`. This runtime-coverage floor makes the surrounding agent environment explicit without pretending it is part of the repository-shape baseline. Other environment capabilities, including MCP binding and renderer choices, remain selected only where their standard applies.
 
 ## Consequences
 
