@@ -717,7 +717,7 @@ describe('RECORD-2 pulled records', () => {
     const checkout = fixture()
     write(checkout, '.ki.toml', '[skills.ki-repo]\nrepo_code = "KI-HARNESS"\n')
     for (const [id, front] of Object.entries(records))
-      write(checkout, `docs/roadmap/${id}-pilot.md`, `---\nid: ${id}\n${front}\n---\n\n# ${id}\n`)
+      write(checkout, `docs/roadmap/${id}-pilot.md`, `---\nki-id: ${id}\n${front}\n---\n\n# ${id}\n`)
     write(state, 'registry.toml', `[repositories."ki-techne-harness"]\npath = "${checkout}"\n`)
     process.env.KI_STATE_HOME = state
   }
@@ -725,12 +725,12 @@ describe('RECORD-2 pulled records', () => {
     run(RECORD, 'RECORD-2', context(store({ fields: [`records:\n${records.map((id) => `  - ${id}`).join('\n')}`] })))
 
   test('a named record in progress and held by the package passes', () => {
-    registered({ 'KI-HARNESS-GOV-152': 'status: in-progress\nassignee: work/ki.pilot' })
+    registered({ 'KI-HARNESS-GOV-152': 'ki-status: in-progress\nki-assignee: work/ki.pilot' })
     expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
   })
 
   test('a named record awaiting review and held by the package passes', () => {
-    registered({ 'KI-HARNESS-GOV-152': 'status: awaiting-review\nassignee: work/ki.pilot' })
+    registered({ 'KI-HARNESS-GOV-152': 'ki-status: awaiting-review\nki-assignee: work/ki.pilot' })
     expect(statuses(pulled(['KI-HARNESS-GOV-152']))).toEqual(['PASS'])
   })
 
@@ -742,17 +742,27 @@ describe('RECORD-2 pulled records', () => {
   })
 
   test('a named record not in progress warns', () => {
-    registered({ 'KI-HARNESS-GOV-152': 'status: ready' })
+    registered({ 'KI-HARNESS-GOV-152': 'ki-status: ready' })
     const outcomes = pulled(['KI-HARNESS-GOV-152'])
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain('which is ready, not in progress')
   })
 
   test('a named record held by something other than the package warns', () => {
-    registered({ 'KI-HARNESS-GOV-152': 'status: in-progress\nassignee: owner' })
+    registered({ 'KI-HARNESS-GOV-152': 'ki-status: in-progress\nki-assignee: owner' })
     const outcomes = pulled(['KI-HARNESS-GOV-152'])
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain('held by owner, not work/ki.pilot')
+  })
+
+  test('a named record on old forms warns once and is not read', () => {
+    registered({ 'KI-HARNESS-GOV-152': 'status: ready\nassignee: owner' })
+    const outcomes = pulled(['KI-HARNESS-GOV-152'])
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain(
+      'ki-records names KI-HARNESS-GOV-152, whose front matter is on old forms (status, assignee): the one-time migration renames them'
+    )
+    expect(messages(outcomes)).not.toContain('not in progress')
   })
 
   test('a record whose repository the registry cannot reach says nothing', () => {
