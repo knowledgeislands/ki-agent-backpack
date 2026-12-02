@@ -4,7 +4,8 @@ import { auditEvidence, type BunRubricContext, type EngineeringRubricContext } f
 export const BUN: RubricFamily<EngineeringRubricContext, BunRubricContext> = {
   code: 'BUN',
   title: 'Bun and Node runtime boundary',
-  description: 'Environment loading remains equivalent when built output runs under Node.',
+  description:
+    'Environment loading remains equivalent when built output runs under Node, authored code is TypeScript, and Bun holds the release age.',
   standard: 'standard-engineering.md',
   selectContext: (context) => context.bun,
   items: [
@@ -38,6 +39,22 @@ export const BUN: RubricFamily<EngineeringRubricContext, BunRubricContext> = {
           guidance:
             'Rename each tracked `.mjs` source or configuration file to `.ts`, update its callers to use Bun, and verify the consuming tool supports TypeScript.'
         }
+      }
+    },
+    {
+      code: 'BUN-3',
+      title: 'Bun release age holds the adoption window',
+      description:
+        'The root `bunfig.toml` sets `minimumReleaseAge = 1209600` (14 days, in seconds) under `[install]`, so Bun takes no release inside the adoption window.',
+      sources: ['standard-engineering.md'],
+      mechanical: {
+        level: 'WARN',
+        audit: {
+          phase: 'INSPECT',
+          run: (context) => auditEvidence(context.bun3, 'WARN')
+        },
+        remediation: { class: 'automatic' },
+        conform: { phase: 'PREPARE', run: (context) => context.holdReleaseAge?.() }
       }
     }
   ]

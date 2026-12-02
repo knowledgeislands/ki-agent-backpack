@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import type { RubricEmitter, RubricFamily } from '../../shared/rubric.ts'
 import {
   BUN_RUNTIME,
+  BUNFIG_TOML,
   classifyBunRuntime,
   collectPackageScriptSources,
   collectTrackedEnvironment,
@@ -14,6 +15,7 @@ import {
   dependencyFreshnessFindings,
   findRelativeNodeModulesScriptUses,
   gradeDependencyFreshness,
+  inspectBunfig,
   inspectCiWorkflow,
   inspectCommitGate,
   inspectDependencyHolds,
@@ -30,9 +32,11 @@ import {
   newestReleasePastWindow,
   nextVersionAfter,
   pinnedBunRuntime,
-  uncoveredEnvironmentProbes
+  uncoveredEnvironmentProbes,
+  withReleaseAge
 } from '../contexts/audit-evidence.ts'
 import {
+  type BunRubricContext,
   createEngineeringSession,
   type EngineeringEvidenceInspector,
   type EngineeringRubricContext,
@@ -90,7 +94,7 @@ test('the structured catalogue preserves the engineering criteria', async () => 
   const codes = catalogue.families
     .filter((family) => family.code !== 'RUBRIC')
     .flatMap((family) => family.items.map((item) => item.code))
-  expect(codes).toHaveLength(63)
+  expect(codes).toHaveLength(64)
   expect(new Set(codes).size).toBe(codes.length)
   expect(codes[0]).toBe('PKG-1')
   expect(codes).toContain('TEST-7')
@@ -108,6 +112,7 @@ test('the structured catalogue preserves the engineering criteria', async () => 
   expect(codes).toContain('SCR-10')
   expect(codes).toContain('SCR-11')
   expect(codes).toContain('BUN-2')
+  expect(codes).toContain('BUN-3')
   expect(codes).toContain('ENV-5')
   expect(codes.at(-1)).toBe('TOML-3')
 
@@ -127,6 +132,63 @@ test('the structured catalogue preserves the engineering criteria', async () => 
     'consistent',
     'follow-up:<canonical-work-item-id>'
   ])
+})
+
+test('BUN-3 holds bunfig.toml at the 14-day release age', () => {
+  expect(inspectBunfig(BUNFIG_TOML)).toEqual({
+    level: 'PASS',
+    message: 'bunfig.toml sets install.minimumReleaseAge = 1209600'
+  })
+  expect(inspectBunfig(undefined).level).toBe('WARN')
+  expect(inspectBunfig('[install]\nminimumReleaseAge = 86400\n').message).toContain('got 86400')
+  expect(inspectBunfig('[install]\nminimumReleaseAge = "1209600"\n').message).toContain('got "1209600"')
+  expect(inspectBunfig('minimumReleaseAge = 1209600\n').message).toContain('got none')
+  expect(inspectBunfig('[install\n').message).toBe('bunfig.toml is not valid TOML')
+})
+
+test('BUN-3 conform sets the release age and keeps the rest of bunfig.toml', () => {
+  expect(withReleaseAge(BUNFIG_TOML)).toBeUndefined()
+  expect(withReleaseAge('[install\n')).toBeUndefined()
+  expect(withReleaseAge('')).toBe('[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n')
+  expect(withReleaseAge('[test]\ncoverage = true\n')).toBe(
+    '[test]\ncoverage = true\n\n[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n'
+  )
+  expect(withReleaseAge('# keep\n[install]\nexact = true\n\n[test]\ncoverage = true\n')).toBe(
+    '# keep\n[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\nexact = true\n\n[test]\ncoverage = true\n'
+  )
+  expect(withReleaseAge('[install]\nminimumReleaseAge = 86400\nexact = true\n')).toBe(
+    '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\nexact = true\n'
+  )
+  for (const source of ['', '[test]\ncoverage = true\n', '[install]\nminimumReleaseAge = 86400\n'])
+    expect(inspectBunfig(withReleaseAge(source)).level).toBe('PASS')
+})
+
+test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', async () => {
+  const family = catalogue.families.find((candidate) => candidate.code === 'BUN') as RubricFamily<
+    EngineeringRubricContext,
+    BunRubricContext
+  >
+  const item = family.items.find((candidate) => candidate.code === 'BUN-3')
+  expect(item?.mechanical?.remediation.class).toBe('automatic')
+  const conform = async (bunfig?: string) => {
+    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    temporaryDirectories.push(repository)
+    writeFileSync(join(repository, 'package.json'), '{"name":"example"}\n')
+    if (bunfig !== undefined) writeFileSync(join(repository, 'bunfig.toml'), bunfig)
+    const session = await createEngineeringSession(
+      { mode: 'conform', repository, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] },
+      () => [{ level: 'WARN', code: 'BUN-3', message: 'bunfig.toml missing', subject: 'bunfig.toml' }]
+    )
+    const context = family.selectContext(session.subjects[1]?.context() as EngineeringRubricContext)
+    expect(item?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
+    item?.mechanical?.conform?.run(context)
+    return session.proposal().writes.filter((write) => write.path === 'bunfig.toml')
+  }
+  expect(await conform()).toEqual([{ path: 'bunfig.toml', content: BUNFIG_TOML, create: true }])
+  expect(await conform('[install]\nminimumReleaseAge = 86400\n')).toEqual([
+    { path: 'bunfig.toml', content: '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n' }
+  ])
+  expect(await conform(BUNFIG_TOML)).toEqual([])
 })
 
 test('BUN-2 finds tracked mjs files without reporting untracked files', async () => {

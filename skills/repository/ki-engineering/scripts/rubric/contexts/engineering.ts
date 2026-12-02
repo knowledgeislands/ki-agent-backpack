@@ -10,7 +10,7 @@ import type {
   RubricSession,
   ViolationLevel
 } from '../../shared/rubric.ts'
-import { collectAuditEvidence, type EngineeringEvidenceFinding } from './audit-evidence.ts'
+import { BUNFIG_TOML, collectAuditEvidence, type EngineeringEvidenceFinding, withReleaseAge } from './audit-evidence.ts'
 import {
   acceptedPrepare,
   COMMIT_MSG_HOOK,
@@ -61,6 +61,9 @@ export type ScriptsRubricContext = {
 }
 export type BunRubricContext = {
   bun2: EngineeringEvidence
+  bun3: EngineeringEvidence
+  /** Writes `bunfig.toml` with the release age, or sets the value in the file that is there. */
+  holdReleaseAge?: () => void
 }
 export type TypescriptRubricContext = {
   tsc1: EngineeringEvidence
@@ -356,6 +359,7 @@ export const createEngineeringSession = async (
   let synchroniseHooks = false
   const scaffold = new Set<keyof typeof defaults>()
   let declareEngineering = false
+  let holdReleaseAge = false
   const requestedCommands = new Map<string, ConformCommand>()
 
   const requestCommands = (commands: readonly ConformCommand[]): void => {
@@ -419,7 +423,9 @@ export const createEngineeringSession = async (
       ...synchronisePackageCapability
     },
     bun: {
-      bun2: evidence('BUN-2')
+      bun2: evidence('BUN-2'),
+      bun3: evidence('BUN-3'),
+      ...(mutable ? { holdReleaseAge: () => (holdReleaseAge = true) } : {})
     },
     typescript: {
       tsc1: evidence('TSC-1'),
@@ -541,6 +547,14 @@ export const createEngineeringSession = async (
         }
       }
       for (const name of scaffold) writes.push({ path: name, content: defaults[name], create: true })
+      if (holdReleaseAge) {
+        const path = join(target, 'bunfig.toml')
+        if (!existsSync(path)) writes.push({ path: 'bunfig.toml', content: BUNFIG_TOML, create: true })
+        else if (isSafeRegularFile(path)) {
+          const content = withReleaseAge(readFileSync(path, 'utf8'))
+          if (content !== undefined) writes.push({ path: 'bunfig.toml', content })
+        }
+      }
       if (declareEngineering) {
         const path = join(target, '.ki.toml')
         if (!existsSync(path))

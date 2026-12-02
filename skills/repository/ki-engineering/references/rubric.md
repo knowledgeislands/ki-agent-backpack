@@ -125,7 +125,7 @@ The direct CLI boundary, lifecycle idioms, and clean cutover discipline.
 
 → [standard](standard-engineering.md)
 
-Environment loading remains equivalent when built output runs under Node.
+Environment loading remains equivalent when built output runs under Node, authored code is TypeScript, and Bun holds the release age.
 
 - **BUN-1 [J] — Node environment-loading parity** — Where the repo loads `.env`, `loadConfig` (or equivalent) calls `process.loadEnvFile()` in a try/catch for Node parity. (standard-engineering.md)
   - _Evidence scope:_ Every repository configuration loader that reads `.env` files.
@@ -134,6 +134,8 @@ Environment loading remains equivalent when built output runs under Node.
   - _Conforming guidance:_ Add the guarded Node parity call, record a named Gap, or record an explicit capability exclusion.
 - **BUN-2 [M] — Authored scripts and configuration are TypeScript-first** — Tracked repository scripts and tool configuration avoid `.mjs`; Bun executes authored TypeScript directly while Node remains the compiled consumer runtime. (standard-engineering.md)
   - _Remediation:_ diagnostic — Rename each tracked `.mjs` source or configuration file to `.ts`, update its callers to use Bun, and verify the consuming tool supports TypeScript.
+- **BUN-3 [M] — Bun release age holds the adoption window** — The root `bunfig.toml` sets `minimumReleaseAge = 1209600` (14 days, in seconds) under `[install]`, so Bun takes no release inside the adoption window. (standard-engineering.md)
+  - _Remediation:_ automatic
 
 ## TSC — TypeScript
 

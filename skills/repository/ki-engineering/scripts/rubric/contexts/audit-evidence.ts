@@ -591,6 +591,7 @@ const mechanicalEngineeringCheckIds = new Set([
   'SCR-10',
   'SCR-11',
   'BUN-2',
+  'BUN-3',
   'TSC-1',
   'TSC-2',
   'BIO-1',
@@ -734,6 +735,67 @@ export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 14
 
 /** `install.minimumReleaseAge` in `bunfig.toml`: the adoption window in seconds. */
 export const MINIMUM_RELEASE_AGE_SECONDS = DEPENDENCY_ADOPTION_WINDOW_DAYS * 86_400
+
+// ── BUN-3: bunfig.toml holds the release age ──────────────────────────────────
+// Bun takes no release younger than the adoption window only while `bunfig.toml`
+// says so, so the file and its one value are part of the toolchain the audit holds.
+
+/** The `bunfig.toml` a repository without one is given: the release age alone. */
+export const BUNFIG_TOML = `# Bun configuration for this repo. The release age is the ki-engineering
+# adoption window: Bun takes no release younger than 14 days.
+[install]
+minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} # 14 days, in seconds
+`
+
+/** BUN-3's finding for the repository's `bunfig.toml` source, `undefined` when the file is absent. */
+export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvidenceFinding, 'level' | 'message'> => {
+  if (source === undefined)
+    return {
+      level: 'WARN',
+      message: `bunfig.toml missing: set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (14 days, in seconds)`
+    }
+  let parsed: unknown
+  try {
+    parsed = Bun.TOML.parse(source)
+  } catch {
+    return { level: 'WARN', message: 'bunfig.toml is not valid TOML' }
+  }
+  const install = (parsed as { install?: unknown }).install
+  const age =
+    install && typeof install === 'object' ? (install as { minimumReleaseAge?: unknown }).minimumReleaseAge : undefined
+  return age === MINIMUM_RELEASE_AGE_SECONDS
+    ? { level: 'PASS', message: `bunfig.toml sets install.minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS}` }
+    : {
+        level: 'WARN',
+        message: `bunfig.toml must set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (14 days, in seconds), got ${age === undefined ? 'none' : JSON.stringify(age)}`
+      }
+}
+
+/**
+ * The `bunfig.toml` source with `[install] minimumReleaseAge` set to the adoption window, or
+ * `undefined` when the source is not valid TOML or already holds it. Other keys, tables and
+ * comments are kept; a wrong value is replaced in place and a missing one is added.
+ */
+export const withReleaseAge = (source: string): string | undefined => {
+  if (inspectBunfig(source).level !== 'WARN') return undefined
+  try {
+    Bun.TOML.parse(source)
+  } catch {
+    return undefined
+  }
+  const line = `minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} # 14 days, in seconds`
+  const lines = source.replace(/\n*$/, '').split('\n')
+  const header = lines.findIndex((text) => /^\s*\[install\]\s*(?:#.*)?$/.test(text))
+  if (header === -1) return `${lines.join('\n')}${lines.join('').trim() ? '\n\n' : ''}[install]\n${line}\n`
+  const next = lines.findIndex((text, index) => index > header && /^\s*\[/.test(text))
+  const end = next === -1 ? lines.length : next
+  const existing = lines.findIndex(
+    (text, index) => index > header && index < end && /^\s*minimumReleaseAge\s*=/.test(text)
+  )
+  if (existing !== -1) lines[existing] = line
+  else lines.splice(header + 1, 0, line)
+  return `${lines.join('\n')}\n`
+}
 
 export type OutdatedPackage = { name: string; current: string }
 
@@ -1532,6 +1594,10 @@ export const collectAuditEvidence = async (
         STD
       )
     : add('PASS', 'MISE-3', 'no legacy pin files (.node-version / .nvmrc / .bun-version)', STD)
+
+  // ── core: bunfig.toml release age — Bun takes no release inside the adoption window ──
+  const bunfig = inspectBunfig(has('bunfig.toml') ? read('bunfig.toml') : undefined)
+  add(bunfig.level, 'BUN-3', bunfig.message, STD, 'bunfig.toml')
 
   // ── core (when the repo has CI): the common CI shape ──────────────────────────
   if (has('.github', 'workflows', 'ci.yml')) {
