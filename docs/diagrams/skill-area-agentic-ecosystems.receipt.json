@@ -4,16 +4,16 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-agentic-ecosystems.architecture.json",
-    "sha256": "1891083eafb97746472eb32ec40b868d4bd9780e5ec68894a018265a91c73039",
+    "sha256": "4251731848de34493c6414267271e03adab3807e2a689af5084592c46ec395a2",
     "bytes": 6847
   },
   "html": {
     "file": "skill-area-agentic-ecosystems.html",
-    "sha256": "636e03643c19c388f2187795b9f07e57046c8b621bbaf304c3c72af92734c045",
-    "bytes": 944712
+    "sha256": "8ffb987868ffe59589b1cb9655566101ae66e45737712932bad70c9f8774bf3c",
+    "bytes": 950386
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.1"
+    "version": "3.3.4"
   }
 }
