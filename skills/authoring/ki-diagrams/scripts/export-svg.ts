@@ -263,9 +263,12 @@ const flattenSvg = async (chrome: Chrome, file: string, form: KiForm): Promise<s
   return acceptFlattened(svg, form)
 }
 
+/** How long Archify's `export-svg` may run before the exporter stops it: two minutes, in milliseconds. */
+export const ARCHIFY_EXPORT_TIMEOUT_MS = 120_000
+
 /**
  * Run Archify's own `export-svg` on `source` for `form`, writing into the fresh folder `staging`, since the command
- * refuses an existing output, and return the exported file's text.
+ * refuses an existing output, and return the exported file's text. A run past the timeout is stopped and refused.
  */
 const exportThroughArchify = async (
   command: string,
@@ -274,7 +277,16 @@ const exportThroughArchify = async (
   staging: string
 ): Promise<string> => {
   const output = join(staging, `${form}.svg`)
-  const result = spawnSync('node', [command, source, output, ARCHIFY_THEMES[form]], { encoding: 'utf8', shell: false })
+  const result = spawnSync('node', [command, source, output, ARCHIFY_THEMES[form]], {
+    encoding: 'utf8',
+    shell: false,
+    timeout: ARCHIFY_EXPORT_TIMEOUT_MS,
+    killSignal: 'SIGKILL'
+  })
+  if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT')
+    throw new Refusal(
+      `Archify's export-svg did not finish exporting ${source} within ${ARCHIFY_EXPORT_TIMEOUT_MS / 1000} seconds and was stopped; check that Chrome or Chromium starts headless, or set ARCHIFY_CHROME`
+    )
   if (result.error || result.status !== 0) {
     const reason = (result.stderr ?? '').trim().split('\n').at(-1) || result.error?.message || 'it failed'
     throw new Refusal(`Archify's export-svg could not export ${source}: ${reason}`)
