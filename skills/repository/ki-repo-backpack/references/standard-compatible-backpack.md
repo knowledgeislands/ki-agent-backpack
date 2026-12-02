@@ -137,7 +137,7 @@ The root `README.md` does not have to repeat a numeric skill summary. When it us
 
 ### 4.3 Source-backpack layout
 
-Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn summit's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages). On `skills/` the page also carries the generated [capability catalogue](#42-capability-publication):
+Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn summit's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/34689edd16c13b6138681f5ca7ea4d8e6f864bbd/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages). On `skills/` the page also carries the generated [capability catalogue](#42-capability-publication):
 
 ```text
 skills/       _index.md
