@@ -1,5 +1,4 @@
 import type {
-  ConformCommand,
   ConformWrite,
   RubricContextOptions,
   RubricPublicationContext,
@@ -14,7 +13,7 @@ import { type CatalogueEvidence, inspectCatalogue, planCatalogueConform } from '
 export type DesignContext = {
   readonly rubric: RubricPublicationContext
   readonly catalogue: CatalogueEvidence
-  /** Requests the structural repair of the design folders: renames, sidecar and pages. */
+  /** Requests the structural repair of the design folders: a missing sidecar or page. */
   readonly conformCatalogue: () => void
 }
 
@@ -23,12 +22,12 @@ export const createDesignSession = ({
   repository
 }: RubricContextOptions): RubricSession<DesignContext> => {
   const catalogue = inspectCatalogue(repository)
-  let planned: { writes: readonly ConformWrite[]; commands: readonly ConformCommand[] } = { writes: [], commands: [] }
+  let planned: readonly ConformWrite[] = []
   const context: DesignContext = {
     rubric: { publication },
     catalogue,
     conformCatalogue: () => {
-      planned = planCatalogueConform(repository, catalogue)
+      planned = planCatalogueConform(catalogue)
     }
   }
   return {
@@ -36,6 +35,6 @@ export const createDesignSession = ({
       { families: ['RUBRIC'], context: () => context },
       { families: ['DESIGN'], context: () => context }
     ],
-    proposal: () => ({ writes: planned.writes, commands: planned.commands })
+    proposal: () => ({ writes: planned })
   }
 }

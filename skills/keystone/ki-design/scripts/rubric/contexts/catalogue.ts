@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import type { ConformCommand, ConformWrite } from '../../shared/rubric.ts'
+import type { ConformWrite } from '../../shared/rubric.ts'
 
 /** The design folder, the same in a project repository and a Knowledge Base. */
 export const DESIGN_ROOT = 'docs/design'
@@ -8,9 +8,6 @@ export const SIDECAR = '_index.json'
 export const PAGE = '_index.md'
 /** An earlier folder page, read until its keeper renames it, as `ki-authoring`'s docs folder pages allow. */
 const EARLIER_PAGE = 'README.md'
-/** The root index's earlier name, and a nested design folder's earlier index name. */
-const LEGACY_ROOT_INDEX = 'index.json'
-const LEGACY_NESTED_INDEX = 'catalogue.json'
 const CATALOGUE_TYPE = 'design-catalogue'
 
 /** The agreed standing values, from `standard-design.md` 4.4. */
@@ -56,12 +53,8 @@ const pathLike = (value: unknown): value is string =>
 export type DesignFolder = {
   /** Repository-relative folder path. */
   readonly path: string
-  /** The index the folder is read through: its sidecar, or an earlier index waiting to be renamed. */
+  /** The folder's `_index.json` sidecar, when it has one. */
   readonly index?: string
-  /** The earlier index to rename to `_index.json`, when the folder has no sidecar yet. */
-  readonly legacy?: string
-  /** An earlier index left beside an existing sidecar, which conform cannot rename over it. */
-  readonly conflict?: string
   readonly page?: string
   /** Design files whose nearest design folder is this one. */
   readonly files: readonly string[]
@@ -127,11 +120,6 @@ const readJson = (path: string): { value?: unknown; problem?: string } => {
   }
 }
 
-const isCatalogue = (repository: string, path: string): boolean => {
-  const { value } = readJson(join(repository, path))
-  return isRecord(value) && value['ki-document-type'] === CATALOGUE_TYPE
-}
-
 /** Every file and directory under `docs/design/`, without following links or entering skipped folders. */
 const walk = (repository: string): { files: string[]; directories: string[] } => {
   const files: string[] = []
@@ -152,20 +140,15 @@ const walk = (repository: string): { files: string[]; directories: string[] } =>
 const findFolders = (repository: string, directories: readonly string[]) =>
   directories.flatMap((directory) => {
     const sidecar = posix.join(directory, SIDECAR)
-    const legacyName = directory === DESIGN_ROOT ? LEGACY_ROOT_INDEX : LEGACY_NESTED_INDEX
-    const legacyPath = posix.join(directory, legacyName)
     const hasSidecar = isFile(join(repository, sidecar))
-    const hasLegacy =
-      isFile(join(repository, legacyPath)) && (directory === DESIGN_ROOT || isCatalogue(repository, legacyPath))
-    if (directory !== DESIGN_ROOT && !hasSidecar && !hasLegacy) return []
+    if (directory !== DESIGN_ROOT && !hasSidecar) return []
     const page = [PAGE, EARLIER_PAGE]
       .map((name) => posix.join(directory, name))
       .find((p) => isFile(join(repository, p)))
     return [
       {
         path: directory,
-        ...(hasSidecar ? { index: sidecar } : hasLegacy ? { index: legacyPath, legacy: legacyPath } : {}),
-        ...(hasSidecar && hasLegacy ? { conflict: legacyPath } : {}),
+        ...(hasSidecar ? { index: sidecar } : {}),
         ...(page ? { page } : {})
       }
     ]
@@ -317,41 +300,18 @@ export const pageSkeleton = (folder: string): string =>
 /** A new, empty sidecar for a design folder that has none. */
 export const SIDECAR_SKELETON = `{\n  "ki-document-type": "${CATALOGUE_TYPE}",\n  "pages": []\n}\n`
 
-export type CatalogueProposal = {
-  readonly writes: readonly ConformWrite[]
-  readonly commands: readonly ConformCommand[]
-}
-
 /**
- * The structural repair: rename each earlier index to `_index.json`, rewriting the includes that name it, give
- * `docs/design/` a sidecar when it has none, and give each design folder its page. Writes land before commands run,
- * so an including index is rewritten in place and then renamed with the rest.
+ * The structural repair, which holds the rule going forward: give `docs/design/` a sidecar when it has none, and
+ * give each design folder its page. Conform never moves or renames files; a one-time move is a pass of its own.
  */
-export const planCatalogueConform = (repository: string, evidence: CatalogueEvidence): CatalogueProposal => {
-  if (!evidence.exists) return { writes: [], commands: [] }
-  const renames = new Map<string, string>()
-  for (const folder of evidence.folders)
-    if (folder.legacy && !folder.conflict) renames.set(folder.legacy, posix.join(folder.path, SIDECAR))
-
+export const planCatalogueConform = (evidence: CatalogueEvidence): readonly ConformWrite[] => {
+  if (!evidence.exists) return []
   const writes: ConformWrite[] = []
-  for (const index of evidence.indexes) {
-    const changed = index.includes.filter(({ resolved }) => renames.has(resolved))
-    if (!changed.length || !isFile(join(repository, index.path))) continue
-    let content = readFileSync(join(repository, index.path), 'utf8')
-    for (const { written } of changed) {
-      const renamed = posix.join(posix.dirname(written), SIDECAR)
-      content = content.split(JSON.stringify(written)).join(JSON.stringify(renamed))
-    }
-    writes.push({ path: index.path, content })
-  }
-
   const root = evidence.folders.find((folder) => folder.path === DESIGN_ROOT)
   if (root && !root.index)
     writes.push({ path: posix.join(DESIGN_ROOT, SIDECAR), content: SIDECAR_SKELETON, create: true })
   for (const folder of evidence.folders)
     if (!folder.page)
       writes.push({ path: posix.join(folder.path, PAGE), content: pageSkeleton(folder.path), create: true })
-
-  const commands = [...renames].map(([from, to]) => ({ program: 'mv', arguments: [from, to] }))
-  return { writes, commands }
+  return writes
 }

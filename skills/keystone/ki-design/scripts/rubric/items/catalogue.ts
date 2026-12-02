@@ -28,19 +28,7 @@ const folderStructure = ({ catalogue }: DesignContext): AuditOutcome[] => {
   const outcomes: AuditOutcome[] = []
   for (const folder of catalogue.folders) {
     const subject = `${folder.path}/`
-    if (folder.conflict)
-      outcomes.push({
-        status: 'VIOLATION',
-        subject,
-        message: `keeps \`${posix.basename(folder.conflict)}\` beside its \`${SIDECAR}\`; merge it into the sidecar by hand`
-      })
-    else if (folder.legacy)
-      outcomes.push({
-        status: 'VIOLATION',
-        subject,
-        message: `its index is \`${posix.basename(folder.legacy)}\`, the earlier name; conform renames it to \`${SIDECAR}\``
-      })
-    else if (!folder.index)
+    if (!folder.index)
       outcomes.push({
         status: 'VIOLATION',
         subject,
@@ -234,7 +222,7 @@ const DESIGN_7: RubricItem<DesignContext> = {
   code: 'DESIGN-7',
   title: 'each design folder has its page and its `_index.json` sidecar',
   description:
-    '`docs/design/` and each design folder below it, one holding a sidecar or a `design-catalogue` `catalogue.json`, have a readable page, `_index.md` (an earlier `README.md` is still read), and a metadata sidecar beside it, `_index.json`; a legacy `docs/design/index.json` or nested `catalogue.json` is the sidecar under its earlier name. CONFORM renames each to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and adds each missing page; an earlier index beside an existing sidecar is merged by hand. `docs/design/` is read alike in a project repository and a Knowledge Base.',
+    '`docs/design/` and each design folder below it, one holding an `_index.json` sidecar, have a readable page, `_index.md` (an earlier `README.md` is still read, as `ki-authoring` allows), and the metadata sidecar beside it, `_index.json`, the only index name the checks read. CONFORM adds an empty sidecar to a `docs/design/` that has none and adds each missing page; it never moves or renames files. `docs/design/` is read alike in a project repository and a Knowledge Base.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

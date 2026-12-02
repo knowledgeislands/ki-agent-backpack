@@ -75,30 +75,25 @@ test('a conforming design folder passes every catalogue criterion', () => {
     expect(statuses(item.mechanical?.audit.run(context(root)) ?? [])).toEqual(['PASS'])
 })
 
-test('DESIGN-7 flags an earlier index name, a missing page and an earlier index beside a sidecar', () => {
+test('DESIGN-7 reads only `_index.json`: an index under another name is no sidecar', () => {
   const root = repository({
     'docs/design/index.json': catalogue([]),
-    'docs/design/studies/catalogue.json': catalogue([]),
-    'docs/design/studies/_index.md': '# Studies\n',
-    'docs/design/both/_index.json': catalogue([]),
-    'docs/design/both/catalogue.json': catalogue([]),
-    'docs/design/both/README.md': '# Both\n',
-    'docs/design/plain/catalogue.json': '{"not": "a catalogue"}'
+    'docs/design/studies/_index.json': catalogue([]),
+    'docs/design/older/catalogue.json': catalogue([]),
+    'docs/design/older/_index.md': '# Older\n'
   })
   const messages = run('DESIGN-7', root).map((outcome) => `${outcome.subject} ${outcome.message}`)
   expect(messages).toEqual([
-    'docs/design/ its index is `index.json`, the earlier name; conform renames it to `_index.json`',
+    'docs/design/ has no `_index.json` sidecar; conform adds an empty one',
     'docs/design/ has no page; conform adds `_index.md`',
-    'docs/design/both/ keeps `catalogue.json` beside its `_index.json`; merge it into the sidecar by hand',
-    'docs/design/studies/ its index is `catalogue.json`, the earlier name; conform renames it to `_index.json`'
+    'docs/design/studies/ has no page; conform adds `_index.md`'
   ])
 })
 
-test('DESIGN-7 conform renames earlier indexes, rewrites their includes and adds pages', () => {
+test('DESIGN-7 conform adds missing sidecars and pages and never moves a file', () => {
   const root = repository({
-    'docs/design/index.json': catalogue([], { includes: ['studies/catalogue.json', { path: 'boards/index.json' }] }),
-    'docs/design/studies/catalogue.json': catalogue([]),
-    'docs/design/boards/index.json': { pages: [] }
+    'docs/design/index.json': catalogue([]),
+    'docs/design/studies/_index.json': catalogue([])
   })
   const designSession = session(root, 'conform')
   const designContext = designSession.subjects[1]?.context() as DesignContext
@@ -106,23 +101,16 @@ test('DESIGN-7 conform renames earlier indexes, rewrites their includes and adds
   if (!conform) throw new Error('DESIGN-7 has a conform action')
   conform.run(designContext)
   const proposal = designSession.proposal()
-  expect(proposal.commands).toEqual([
-    { program: 'mv', arguments: ['docs/design/index.json', 'docs/design/_index.json'] },
-    { program: 'mv', arguments: ['docs/design/studies/catalogue.json', 'docs/design/studies/_index.json'] }
-  ])
-  const rewritten = proposal.writes.find((write) => write.path === 'docs/design/index.json')
-  expect(JSON.parse(rewritten?.content ?? '{}').includes).toEqual([
-    'studies/_index.json',
-    { path: 'boards/index.json' }
-  ])
-  expect(proposal.writes.filter((write) => write.create).map((write) => write.path)).toEqual([
-    'docs/design/_index.md',
-    'docs/design/studies/_index.md'
+  expect(proposal.commands ?? []).toEqual([])
+  expect(proposal.writes.map((write) => [write.path, write.create])).toEqual([
+    ['docs/design/_index.json', true],
+    ['docs/design/_index.md', true],
+    ['docs/design/studies/_index.md', true]
   ])
   expect(proposal.writes.find((write) => write.path === 'docs/design/studies/_index.md')?.content).toStartWith(
     '# Studies\n'
   )
-  expect(readFileSync(join(root, 'docs/design/index.json'), 'utf8')).toContain('studies/catalogue.json')
+  expect(readFileSync(join(root, 'docs/design/index.json'), 'utf8')).toContain('design-catalogue')
 })
 
 test('DESIGN-7 conform gives a bare docs/design/ an empty sidecar and its page', () => {
@@ -138,7 +126,7 @@ test('DESIGN-7 conform gives a bare docs/design/ an empty sidecar and its page',
     ['docs/design/_index.json', true],
     ['docs/design/_index.md', true]
   ])
-  expect(designSession.proposal().commands).toEqual([])
+  expect(designSession.proposal().commands ?? []).toEqual([])
 })
 
 test('DESIGN-8 flags unlisted design files, missing paths and unreadable indexes', () => {

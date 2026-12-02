@@ -44,7 +44,7 @@ Run `ki repo audit --skill ki-design --repo <repo>`; the host checks the rubric 
 
 ### Mode CONFORM
 
-Run AUDIT, then `ki repo conform --skill ki-design --repo <repo> --dry-run`. The host may regenerate the rubric publication, and conform repairs each design folder's structure: it renames a legacy `docs/design/index.json`, or a nested `catalogue.json` that is a design folder's index, to `_index.json`, rewriting the includes that name it, adds an empty sidecar to a `docs/design/` that has none, and gives each design folder its page. Nothing else is changed automatically, because a design's shape and its catalogue entries are decided, not repaired.
+Run AUDIT, then `ki repo conform --skill ki-design --repo <repo> --dry-run`. The host may regenerate the rubric publication, and conform holds each design folder's structure: it adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page. It never moves or renames files, and the checks read a sidecar only as `_index.json`. Nothing else is changed automatically, because a design's shape and its catalogue entries are decided, not repaired.
 
 ### Mode EDUCATE
 
