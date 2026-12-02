@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-017
+ki-id: ADR-KI-HARNESS-SKILLS-017
 title: 'Decision-record serials are gap-free and records are living'
 date: 2026-10-09
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
 # ADR-KI-HARNESS-SKILLS-017: Decision-record serials are gap-free and records are living

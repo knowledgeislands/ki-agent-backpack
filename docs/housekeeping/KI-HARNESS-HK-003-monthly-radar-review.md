@@ -1,16 +1,16 @@
 ---
-id: KI-HARNESS-HK-003
+ki-id: KI-HARNESS-HK-003
 title: Monthly radar review
-status: paused
-cadence: P1M
-last-run: 2026-09-18
-grace: P4D
-spawn-policy: when-due
-spawn-horizon: now
-active-run: null
-theme: foundations
-component: governance
-purpose: upkeep
+ki-status: paused
+ki-cadence: P1M
+ki-last-run: 2026-09-18
+ki-grace: P4D
+ki-spawn-policy: when-due
+ki-spawn-horizon: now
+ki-active-run: null
+ki-theme: foundations
+ki-component: governance
+ki-purpose: upkeep
 ---
 
 # Monthly radar review

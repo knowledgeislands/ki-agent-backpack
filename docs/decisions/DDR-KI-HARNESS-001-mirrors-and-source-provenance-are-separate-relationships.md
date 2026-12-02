@@ -1,10 +1,10 @@
 ---
-id: DDR-KI-HARNESS-001
+ki-id: DDR-KI-HARNESS-001
 title: Mirrors and source provenance are separate relationships
 date: 2026-10-05
-status: current
-decision_type: data
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/ddr
+ki-status: current
+ki-decision-type: data
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/ddr
 ---
 
 # DDR-KI-HARNESS-001: Mirrors and source provenance are separate relationships

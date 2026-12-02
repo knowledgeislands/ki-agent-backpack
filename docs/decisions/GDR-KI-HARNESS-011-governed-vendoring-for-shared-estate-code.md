@@ -1,10 +1,10 @@
 ---
-id: GDR-KI-HARNESS-011
+ki-id: GDR-KI-HARNESS-011
 title: Governed vendoring for shared estate code
 date: 2026-09-24
-status: current
-decision_type: governance
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-status: current
+ki-decision-type: governance
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
 # GDR-KI-HARNESS-011: Governed vendoring for shared estate code

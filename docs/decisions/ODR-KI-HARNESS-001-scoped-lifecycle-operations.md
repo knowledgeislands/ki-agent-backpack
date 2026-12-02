@@ -1,10 +1,10 @@
 ---
-id: ODR-KI-HARNESS-001
+ki-id: ODR-KI-HARNESS-001
 title: 'Scoped lifecycle operations'
 date: 2026-07-20
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/odr
-decision_type: operations
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/odr
+ki-decision-type: operations
 ---
 
 # ODR-KI-HARNESS-001: Scoped lifecycle operations

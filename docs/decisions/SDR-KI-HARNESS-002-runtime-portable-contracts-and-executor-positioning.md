@@ -1,10 +1,10 @@
 ---
-id: SDR-KI-HARNESS-002
+ki-id: SDR-KI-HARNESS-002
 title: 'Runtime-portable contracts and executor positioning'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/sdr
-decision_type: strategy
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/sdr
+ki-decision-type: strategy
 ---
 
 # SDR-KI-HARNESS-002: Runtime-portable contracts and executor positioning

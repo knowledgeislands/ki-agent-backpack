@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-015
+ki-id: ADR-KI-HARNESS-SKILLS-015
 title: 'Every guide lives in an audience folder'
 date: 2026-10-06
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
 # ADR-KI-HARNESS-SKILLS-015: Every guide lives in an audience folder

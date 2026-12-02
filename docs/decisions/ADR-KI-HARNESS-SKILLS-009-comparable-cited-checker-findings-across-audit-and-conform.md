@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-009
+ki-id: ADR-KI-HARNESS-SKILLS-009
 title: 'Comparable, cited checker findings across audit and conform'
 date: 2026-07-12
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-SKILLS-009: Comparable, cited checker findings across audit and conform

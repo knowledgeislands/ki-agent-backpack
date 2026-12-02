@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-002
+ki-id: ADR-KI-HARNESS-SKILLS-002
 title: 'Mechanical and judgment checker split'
 date: 2026-06-23
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-SKILLS-002: Mechanical and judgment checker split

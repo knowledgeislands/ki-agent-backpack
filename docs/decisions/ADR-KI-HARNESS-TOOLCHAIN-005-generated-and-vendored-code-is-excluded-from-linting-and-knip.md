@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-005
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-005
 title: 'Generated and vendored code is excluded from linting and knip'
 date: 2026-07-11
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-005: Generated and vendored code is excluded from linting and knip

@@ -12,8 +12,8 @@ A backpack is **four parts** — the things an agent is given to work with:
 
 - **Skills** ([`skills/`](skills)) — 55 reusable [Agent Skills](https://agentskills.io/specification): 50 governance skills that hold standards, 4 process skills that drive workflows and 1 knowledge skill that holds a body of knowledge. Use [choose a skill by outcome](https://knowledgeislands.info/guidance/skills/by-outcome/) to find the right capability or journey; the generated [capability catalogue](skills/README.md#generated-capability-catalogue) is the exact local inventory and publishes declared dependency facts.
 - **Agents** ([`subagents/`](subagents)) — Knowledge Islands [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), one per file. Governance agents live under `subagents/governance/`, governed by the `ki-subagents` skill. See [`subagents/README.md`](subagents/README.md).
-- **Evals** ([`evals/`](evals)) — a behavioural test suite that checks a skill actually _changes what the model does_, not just that its `SKILL.md` is well-formed. A rough signal, not a gate. See [`evals/README.md`](evals/README.md).
-- **Hooks** ([`hooks/`](hooks)) — durable global agent-runtime hook payloads for the Plan Mode lifecycle, stale Git-lock recovery and the coordinator reminder and footer; a user-environment manager binds them into settings separately. See [`hooks/README.md`](hooks/README.md).
+- **Evals** ([`evals/`](evals)) — a behavioural test suite that checks a skill actually _changes what the model does_, not just that its `SKILL.md` is well-formed. A rough signal, not a gate. See [`evals/README.md`](evals/_index.md).
+- **Hooks** ([`hooks/`](hooks)) — durable global agent-runtime hook payloads for the Plan Mode lifecycle, stale Git-lock recovery and the coordinator reminder and footer; a user-environment manager binds them into settings separately. See [`hooks/README.md`](hooks/_index.md).
 
 All four parts are first-class; skills are simply the most built-out. A skill does not have to be wedded to Knowledge Islands — the repository layout and delivery conventions apply to every kind equally.
 
@@ -39,7 +39,7 @@ ki bootstrap
 - [Local backpack development](docs/guides/developer/local-backpack-development.md) — use a local checkout as the active canonical backpack.
 - [Prompting guides](https://knowledgeislands.info/guidance/prompting/) — how to prompt the models we run, with one source-backed guide per model.
 
-The public website guidance is self-contained. For how it relates to the decisions, specifications, roadmap items, and skill code underneath it — and to the Knowledge Islands concept — see [docs/docs.md](docs/docs.md).
+The public website guidance is self-contained. For how it relates to the decisions, specifications, roadmap items, and skill code underneath it — and to the Knowledge Islands concept — see [docs/docs.md](docs/_index.md).
 
 ## Roadmap
 

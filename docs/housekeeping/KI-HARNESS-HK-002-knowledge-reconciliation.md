@@ -1,17 +1,17 @@
 ---
-id: KI-HARNESS-HK-002
+ki-id: KI-HARNESS-HK-002
 title: Knowledge reconciliation
-status: paused
-cadence: P1M
-last-run: 2026-09-18
-commit-threshold: 100
-last-run-ref: fa37a31b58e535fcf96415422da7fb608575365d
-grace: P7D
-spawn-policy: when-due
-spawn-horizon: now
-active-run: null
-theme: foundations
-purpose: upkeep
+ki-status: paused
+ki-cadence: P1M
+ki-last-run: 2026-09-18
+ki-commit-threshold: 100
+ki-last-run-ref: fa37a31b58e535fcf96415422da7fb608575365d
+ki-grace: P7D
+ki-spawn-policy: when-due
+ki-spawn-horizon: now
+ki-active-run: null
+ki-theme: foundations
+ki-purpose: upkeep
 ---
 
 # Knowledge reconciliation

@@ -33,7 +33,7 @@ Every source the standard follows is in-house.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| DOCS-MAP — [`ki-agent-backpack` documentation map](../../../../docs/docs.md) | The repository's documentation map, and where practical guides sit in it | 2026-08-02 |
+| DOCS-MAP — [`ki-agent-backpack` documentation map](../../../../docs/_index.md) | The repository's documentation map, and where practical guides sit in it | 2026-08-02 |
 | GDR-004 — [GDR-KI-HARNESS-004, four-doc repository documentation ownership](../../../../docs/decisions/GDR-KI-HARNESS-004-four-doc-repository-documentation-ownership.md) | The four durable documentation concerns and their owners, [4.1](standard-guides.md#41-the-four-doc-split) | 2026-08-02 |
 
 [Back to contents](#contents)

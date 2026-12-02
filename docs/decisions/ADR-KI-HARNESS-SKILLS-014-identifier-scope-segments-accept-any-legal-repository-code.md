@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-014
+ki-id: ADR-KI-HARNESS-SKILLS-014
 title: 'Identifier scope segments accept any legal repository code'
 date: 2026-12-02
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
 # ADR-KI-HARNESS-SKILLS-014: Identifier scope segments accept any legal repository code

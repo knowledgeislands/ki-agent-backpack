@@ -1,10 +1,10 @@
 ---
-id: GDR-KI-HARNESS-004
+ki-id: GDR-KI-HARNESS-004
 title: 'Four-doc repository documentation ownership'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_type: governance
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-decision-type: governance
 ---
 
 # GDR-KI-HARNESS-004: Four-doc repository documentation ownership

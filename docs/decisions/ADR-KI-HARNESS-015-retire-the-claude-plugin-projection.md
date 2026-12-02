@@ -1,11 +1,11 @@
 ---
-id: ADR-KI-HARNESS-015
+ki-id: ADR-KI-HARNESS-015
 title: 'Retire the Claude plugin projection'
 date: 2026-12-02
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_depends_on: [ADR-KI-HARNESS-002, ADR-KI-HARNESS-006]
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-depends-on: [ADR-KI-HARNESS-002, ADR-KI-HARNESS-006]
 ---
 
 # ADR-KI-HARNESS-015: Retire the Claude plugin projection

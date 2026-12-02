@@ -1,17 +1,17 @@
 ---
-id: KI-HARNESS-HK-001
+ki-id: KI-HARNESS-HK-001
 title: Engineering alignment review
-status: paused
-cadence: P1M
-last-run: 2026-09-18
-commit-threshold: 100
-last-run-ref: 216523fde3d5353aaa13a1379de460af53dc491a
-grace: P7D
-spawn-policy: when-due
-spawn-horizon: now
-active-run: null
-theme: foundations
-purpose: upkeep
+ki-status: paused
+ki-cadence: P1M
+ki-last-run: 2026-09-18
+ki-commit-threshold: 100
+ki-last-run-ref: 216523fde3d5353aaa13a1379de460af53dc491a
+ki-grace: P7D
+ki-spawn-policy: when-due
+ki-spawn-horizon: now
+ki-active-run: null
+ki-theme: foundations
+ki-purpose: upkeep
 ---
 
 # Engineering alignment review

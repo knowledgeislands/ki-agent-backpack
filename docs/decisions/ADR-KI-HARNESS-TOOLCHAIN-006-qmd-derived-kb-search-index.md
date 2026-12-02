@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-006
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-006
 title: qmd derived KB search index
 date: 2026-10-05
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-006: qmd derived KB search index

@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-013
+ki-id: ADR-KI-HARNESS-SKILLS-013
 title: 'Explicit skill applicability'
 date: 2026-09-16
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ---
 
 # ADR-KI-HARNESS-SKILLS-013: Explicit skill applicability

@@ -1,10 +1,10 @@
 ---
-id: SDR-KI-HARNESS-001
+ki-id: SDR-KI-HARNESS-001
 title: 'Purpose and scope of the agentic harness'
 date: 2026-06-23
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/sdr
-decision_type: strategy
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/sdr
+ki-decision-type: strategy
 ---
 
 # SDR-KI-HARNESS-001: Purpose and scope of the agentic harness
