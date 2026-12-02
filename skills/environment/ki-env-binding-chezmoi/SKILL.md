@@ -18,7 +18,7 @@ argument-hint: 'audit <target> | conform <target> | help | educate <target> | re
 
 You are governing **one render path**: how the canonical MCP single source becomes the file-editable surfaces that run the servers, through chezmoi. This governance skill's own part is the render contract — the `mcp-servers-json` template, its source-data wiring, and the `chezmoi apply` that generates the surfaces `ki-env-binding` audits — which belongs to neither sibling it composes, as [Composition](#composition) sets out. The full model is in [the standard](references/standard-chezmoi-mcp-rendering.md); the checkable criteria are in [the generated rubric](references/rubric.md); provenance is in [the sources list](references/sources.md).
 
-It is also the one owner of **hook registration**: how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings, through the `.chezmoitemplates/*-hook-registrations-json` partials, from the `ki`-installed path. The backpack keeps the payloads, under `ki-repo-backpack`'s three-part hook model. The rules are in [the hook registration standard](references/standard-chezmoi-hook-registration.md); the rubric does not yet check them, so AUDIT reads them by hand.
+It is also the one owner of **hook registration**: how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings, through the `.chezmoitemplates/*-hook-registrations-json` partials, from the `ki`-installed path, and the outside hooks those partials also carry, such as the Cairn presence hook and Headroom's. The backpack keeps its payloads, under `ki-repo-backpack`'s three-part hook model. The rules are in [the hook registration standard](references/standard-chezmoi-hook-registration.md); the rubric does not yet check them, so AUDIT reads them by hand.
 
 ## Operating modes
 
@@ -36,7 +36,7 @@ The AUDIT is a **composition**, declared here and run in sequence — it does no
 2. Run `ki repo audit --repo <chezmoi-repo> --skill ki-env-binding` for the canonical source and mcporter evidence.
 3. Run `ki repo audit --repo <chezmoi-repo> --skill ki-env-binding-chezmoi` for this skill's delta: the target is safely inspectable (`BINDCHEZ-1`), source structure is distinguished from rendered and applied state (`BINDCHEZ-2`), valid MCP render data exists (`BINDCHEZ-3`), the exact `mcp-servers-json` partial exists (`BINDCHEZ-4`), and at least one target template uses it (`BINDCHEZ-5`).
 4. Judge the [J] criteria by reading: does separately authorised, secret-safe evidence establish render parity (`BINDCHEZ-6`), and do the standard, rubric, provenance, and sibling boundaries remain coherent (`BINDCHEZ-7`)?
-5. Read the hook registrations against [the hook registration standard](references/standard-chezmoi-hook-registration.md): one partial for each hook or hook group, registered from the installed path, a Codex hook trusted by hash where Claude Code needs none, a disabled hook removed.
+5. Read the hook registrations against [the hook registration standard](references/standard-chezmoi-hook-registration.md): one partial for each hook or hook group, a backpack hook registered from its installed path, a Codex hook trusted by hash where Claude Code needs none, a disabled hook removed.
 6. Report sibling findings under their owning skill and BINDCHEZ findings under this one. Its mechanical violations are WARN-level because the external render choice requires an operator decision.
 
 ### Mode CONFORM — bring the render path into step
