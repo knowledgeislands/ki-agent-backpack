@@ -237,28 +237,11 @@ const TAP_7: RubricItem<TapContext> = {
   code: 'TAP-7',
   title: 'Homebrew audit',
   description:
-    'Homebrew style and strict audit are explicit external diagnostics; this static audit never executes Homebrew.',
+    "Each formula passes Homebrew's style and strict audit, an isolated opt-in diagnostic; this static audit never executes Homebrew.",
   sources: SOURCE,
-  mechanical: {
-    level: 'WARN',
-    remediation: DIAGNOSTIC,
-    audit: {
-      phase: 'DERIVED',
-      run: (context) => {
-        if (!context.applicable) return [{ status: 'NOT_APPLICABLE', message: NOT_A_TAP }]
-        if (context.formulae.length === 0)
-          return [{ status: 'NOT_APPLICABLE', message: 'No formulae are available for Homebrew checks.' }]
-        return [
-          {
-            status: 'INFO',
-            message:
-              'Static audit does not execute Homebrew; obtain isolated opt-in brew style/audit evidence separately.',
-            subject: 'Formula/'
-          }
-        ]
-      }
-    }
-  }
+  judgment: judgment(
+    "Does each formula pass Homebrew's style and strict audit, checked by an isolated opt-in `brew style` and `brew audit --strict` run outside this static audit?"
+  )
 }
 
 const TAP_HOOK: RubricItem<TapContext> = {

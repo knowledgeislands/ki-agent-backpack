@@ -371,11 +371,10 @@ test('static audit never invokes the executable and accepts a physical src/tests
   if (!context) throw new Error('ki-repo-tools session has no repository context')
 
   expect(context.tool.testDirectories).toEqual(['src/tests/'])
-  expect(toolItem('TOOL-VERSION').audit.run(TOOL.selectContext(context))[0]?.status).toBe('INFO')
   expect(toolItem('TOOL-TESTS').audit.run(TOOL.selectContext(context))[0]?.status).toBe('PASS')
 })
 
-test('static version evidence remains unavailable even for a rejecting executable', () => {
+test('the version flag is judged, never executed by the static audit, even for a rejecting executable', () => {
   const { repository, executable } = fixture()
   writeFileSync(executable, '#!/bin/sh\nexit 1\n')
   chmodSync(executable, 0o755)
@@ -384,7 +383,10 @@ test('static version evidence remains unavailable even for a rejecting executabl
   const context = session.subjects[0]?.context()
   if (!context) throw new Error('ki-repo-tools session has no repository context')
 
-  expect(toolItem('TOOL-VERSION').audit.run(TOOL.selectContext(context))[0]?.status).toBe('INFO')
+  const version = TOOL.items.find((entry) => entry.code === 'TOOL-VERSION')
+  expect(version?.mechanical).toBeUndefined()
+  expect(version?.judgment?.prompt).toContain('isolated opt-in run')
+  expect(TOOL.selectContext(context).applicable).toBe(true)
 })
 
 test('release-marker alignment starts at package version 1.0.0', () => {
@@ -549,9 +551,6 @@ test('a tool family reads each package bin and takes the front as its primary bi
   expect(session.proposal().commands).toEqual([
     { program: 'chmod', arguments: ['+x', 'packages/demo-work/bin/demo-work'] }
   ])
-  expect(toolItem('TOOL-VERSION').audit.run(TOOL.selectContext(context))[0]?.subject).toBe(
-    `packages/${front}/bin/${front}`
-  )
 })
 
 test('a workspace whose packages hold no bin is not a tool family', () => {

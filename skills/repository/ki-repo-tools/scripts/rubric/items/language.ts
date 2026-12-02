@@ -5,8 +5,9 @@ const STANDARD = 'standard-tool-repositories.md'
 
 const LANG_DEFER: RubricItem<LanguageToolsContext> = {
   code: 'LANG-DEFER',
-  title: 'JavaScript toolchain deferral',
-  description: 'A package.json-bearing tool defers lint and test to ki-engineering.',
+  title: 'package.json is a regular file; its toolchain defers',
+  description:
+    'A `package.json`, where present, is a physical regular file; lint and test for it defer to ki-engineering, so this item reports its presence and decides only its safety.',
   sources: [STANDARD],
   mechanical: {
     level: 'WARN',

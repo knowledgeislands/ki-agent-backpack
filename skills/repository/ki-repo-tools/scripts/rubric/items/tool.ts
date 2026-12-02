@@ -191,20 +191,10 @@ const TOOL_INSTALL_QUALITY = judgment(
   'The installer is POSIX-ish, honours overrides, verifies downloads, and is idempotent.'
 )
 
-const TOOL_VERSION = mechanical(
+const TOOL_VERSION = judgment(
   'TOOL-VERSION',
   'Version flag',
-  'Runtime `--version` execution is an explicit, isolated diagnostic outside this static audit.',
-  'WARN',
-  (context) => {
-    const skipped = notApplicable(context)
-    if (skipped) return skipped
-    return one({
-      status: 'INFO',
-      message: 'Static audit does not execute target binaries; obtain isolated opt-in --version evidence separately.',
-      ...(context.primary ? { subject: context.primary } : {})
-    })
-  }
+  "The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool."
 )
 
 const TOOL_VERSION_SOURCE = judgment(

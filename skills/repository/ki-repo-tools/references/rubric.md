@@ -64,8 +64,11 @@ Layout, executable, distribution, versioning, and judgment criteria.
   - _Review prompt:_ The installer is POSIX-ish, honours overrides, verifies downloads, and is idempotent.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
-- **TOOL-VERSION [M] — Version flag** — Runtime `--version` execution is an explicit, isolated diagnostic outside this static audit. (standard-tool-repositories.md)
-  - _Remediation:_ diagnostic — Correct the evidenced tool-repository issue through the responsible maintainer; hosted conform does not infer tool, release, or documentation semantics.
+- **TOOL-VERSION [J] — Version flag** — The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool. (standard-tool-repositories.md)
+  - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
+  - _Review prompt:_ The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool.
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TOOL-VERSION-SOURCE [J] — Version source** — The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too. (standard-tool-repositories.md)
   - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
   - _Review prompt:_ The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.
@@ -138,7 +141,7 @@ Shell-specific CI and test requirements.
 
 Language toolchain deferral.
 
-- **LANG-DEFER [M] — JavaScript toolchain deferral** — A package.json-bearing tool defers lint and test to ki-engineering. (standard-tool-repositories.md)
+- **LANG-DEFER [M] — package.json is a regular file; its toolchain defers** — A `package.json`, where present, is a physical regular file; lint and test for it defer to ki-engineering, so this item reports its presence and decides only its safety. (standard-tool-repositories.md)
   - _Remediation:_ diagnostic — Route package toolchain concerns to ki-engineering; this tool rubric does not infer language-specific lint or test changes.
 
 ## COMP — completion capabilities
@@ -238,8 +241,11 @@ A Homebrew tap’s formula layout, commit gate, static source evidence, and judg
   - _Remediation:_ diagnostic — Correct the tap formula or release evidence through the responsible maintainer; hosted conform does not infer release or package semantics.
 - **TAP-6 [M] — formula discoverability** — README.md lists every formula by name. (standard-homebrew-tap.md)
   - _Remediation:_ diagnostic — Correct the tap formula or release evidence through the responsible maintainer; hosted conform does not infer release or package semantics.
-- **TAP-7 [M] — Homebrew audit** — Homebrew style and strict audit are explicit external diagnostics; this static audit never executes Homebrew. (standard-homebrew-tap.md)
-  - _Remediation:_ diagnostic — Correct the tap formula or release evidence through the responsible maintainer; hosted conform does not infer release or package semantics.
+- **TAP-7 [J] — Homebrew audit** — Each formula passes Homebrew's style and strict audit, an isolated opt-in diagnostic; this static audit never executes Homebrew. (standard-homebrew-tap.md)
+  - _Evidence scope:_ The Homebrew tap, its formulae, release evidence, and CI configuration.
+  - _Review prompt:_ Does each formula pass Homebrew's style and strict audit, checked by an isolated opt-in `brew style` and `brew audit --strict` run outside this static audit?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Revise the tap through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TAP-HOOK [M] — check-only tap commit gate** — Where a committed `.githooks/pre-commit` exists, it runs `ruby -wc` over the staged Ruby files and otherwise only fast check-only staged lints: no `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`. The full `ki repo audit` runs in CI. `ki-repo` HOOK-1 owns whether the hook exists and HOOK-4 its canonical text. (standard-homebrew-tap.md)
   - _Remediation:_ diagnostic — Copy the canonical pre-commit from `assets/githooks/ki-repo-homebrew-tap/`, then rerun the audit.
 - **TAP-J1 [J] — tap naming** — The repository name follows Homebrew tap naming conventions. (standard-homebrew-tap.md)

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:52Z
+ki-revised: 2026-12-02T10:07:48Z
 ki-status: in force
 ---
 
@@ -161,7 +161,7 @@ The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo
 
 ### 4.10 What `brew` checks that this skill does not
 
-`TAP-7` never runs `brew style` or `brew audit` from hosted audit. Those package-manager commands own the deep formula rules—dependency correctness, `bin`/`libexec` conventions, deprecated DSL, mirror/livecheck hygiene, and RuboCop style—and require separately authorized isolated diagnostics against the intended tap. Static audit reports only parsed source shape: that the tap has a `Formula/` directory, that a versioned tarball rather than HEAD is used, that the README lists the formula, and that the `[skills.ki-repo-tools]` table is present. Missing package-manager evidence is unavailable evidence, not a structural PASS.
+`TAP-7` is judged, not checked: hosted audit never runs `brew style` or `brew audit`. Those package-manager commands own the deep formula rules—dependency correctness, `bin`/`libexec` conventions, deprecated DSL, mirror/livecheck hygiene, and RuboCop style—and require separately authorized isolated diagnostics against the intended tap. Static audit reports only parsed source shape: that the tap has a `Formula/` directory, that a versioned tarball rather than HEAD is used, that the README lists the formula, and that the `[skills.ki-repo-tools]` table is present. Missing package-manager evidence is unavailable evidence, not a structural PASS.
 
 [cookbook]: https://docs.brew.sh/Formula-Cookbook
 [standardreadme]: https://github.com/RichardLitt/standard-readme

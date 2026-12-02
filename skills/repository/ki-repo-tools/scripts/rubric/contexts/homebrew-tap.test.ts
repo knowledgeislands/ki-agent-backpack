@@ -86,13 +86,7 @@ test('a tap routes to TAP and CONFIG only, and its audit is read-only and never 
   expect(subject.context()).toBe(subject.context())
   expect(tapItem('TAP-1').audit.run(TAP.selectContext(context))[0]?.status).toBe('PASS')
   expect(configItem().audit.run(CONFIG.selectContext(context))[0]?.status).toBe('PASS')
-  expect(tapItem('TAP-7').audit.run(TAP.selectContext(context))).toEqual([
-    {
-      status: 'INFO',
-      message: 'Static audit does not execute Homebrew; obtain isolated opt-in brew style/audit evidence separately.',
-      subject: 'Formula/'
-    }
-  ])
+  expect(TAP.items.find((item) => item.code === 'TAP-7')?.mechanical).toBeUndefined()
   expect(created.proposal()).toEqual({ writes: [] })
   expect(readFileSync(config, 'utf8')).toBe(original)
 })
@@ -115,7 +109,6 @@ test('a command-line tool repository is not a tap', () => {
   expect(subject.families).toContain('TOOL')
   expect(subject.families).not.toContain('TAP')
   expect(tapItem('TAP-1').audit.run(TAP.selectContext(context))[0]?.status).toBe('NOT_APPLICABLE')
-  expect(tapItem('TAP-7').audit.run(TAP.selectContext(context))[0]?.status).toBe('NOT_APPLICABLE')
   expect(tapItem('TAP-HOOK').audit.run(TAP.selectContext(context))[0]?.status).toBe('NOT_APPLICABLE')
 })
 

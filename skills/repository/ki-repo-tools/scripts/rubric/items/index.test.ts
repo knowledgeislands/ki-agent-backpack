@@ -87,7 +87,6 @@ test('the catalogue preserves every ordered ki-repo-tools criterion', () => {
     'TOOL-BIN': 'FAIL',
     'TOOL-EXEC': 'FAIL',
     'TOOL-INSTALL': 'WARN',
-    'TOOL-VERSION': 'WARN',
     'TOOL-RELEASE-MARKERS': 'WARN',
     'TOOL-CHANGELOG': 'WARN',
     'TOOL-DEVELOPER-GUIDES': 'FAIL',
@@ -109,10 +108,9 @@ test('the catalogue preserves every ordered ki-repo-tools criterion', () => {
     'TAP-4': 'WARN',
     'TAP-5': 'WARN',
     'TAP-6': 'WARN',
-    'TAP-7': 'WARN',
     'TAP-HOOK': 'FAIL'
   })
-  expect(items.filter((item) => item.judgment)).toHaveLength(25)
+  expect(items.filter((item) => item.judgment)).toHaveLength(27)
   for (const item of items) {
     if (item.mechanical) {
       expect(item.mechanical.remediation?.class).toBeDefined()
