@@ -25,5 +25,5 @@ Microsoft says agent harness in the industry's sense of an [agent harness][indus
 [anthropic.claude-code]: ../anthropic/anthropic.claude-code.md
 [openai.codex]: ../openai/openai.codex.md
 [m4]: https://code.visualstudio.com/docs/agents/concepts/agent-harnesses
-[m3]: https://code.visualstudio.com/docs/copilot/agents/overview
+[m3]: https://code.visualstudio.com/docs/agents/overview
 [m5]: https://learn.microsoft.com/en-us/agent-framework/overview/

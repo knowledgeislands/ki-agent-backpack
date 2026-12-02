@@ -19,5 +19,5 @@ In VS Code's [agent session][microsoft.agent-session], and in the Agent Host Pro
 [microsoft.agent-session]: ./microsoft.agent-session.md
 [industry.session]: ../../industry/industry.session.md
 [openai.chat]: ../openai/openai.chat.md
-[m3]: https://code.visualstudio.com/docs/copilot/agents/overview
+[m3]: https://code.visualstudio.com/docs/agents/overview
 [m8]: https://microsoft.github.io/agent-host-protocol/guide/what-is-ahp.html

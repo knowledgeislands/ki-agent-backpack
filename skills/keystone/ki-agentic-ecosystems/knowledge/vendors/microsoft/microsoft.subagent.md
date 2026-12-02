@@ -21,4 +21,4 @@ VS Code says subagent in the industry's sense of a [subagent][industry.subagent]
 - VS Code's subagents, started by `runSubagent` or by the Copilot harness's own task tool, nesting up to five deep when enabled ([Subagents][m9]).
 
 [industry.subagent]: ../../industry/industry.subagent.md
-[m9]: https://code.visualstudio.com/docs/agents/subagents
+[m9]: https://code.visualstudio.com/docs/agents/run/subagents

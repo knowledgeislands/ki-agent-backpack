@@ -18,7 +18,7 @@ links:
 
 Microsoft uses Copilot as a name in more than one sense, so each sense is its own link:
 
-- **GitHub's family of agents:** GitHub Copilot, which are [agents][industry.agent] ([About Copilot in the cloud][m7]).
+- **GitHub's family of agents:** GitHub Copilot, which are [agents][industry.agent] ([Copilot on GitHub.com and GitHub Mobile][m7]).
 - **A VS Code harness:** Copilot, one of VS Code's [agent harnesses][industry.agent-harness] ([Build with agents][m3]).
 
 Copilot also names the Copilot SDK, Copilot Studio and Microsoft's unrelated assistant products. It is not a [model][microsoft.model].
@@ -26,5 +26,5 @@ Copilot also names the Copilot SDK, Copilot Studio and Microsoft's unrelated ass
 [industry.agent]: ../../industry/industry.agent.md
 [industry.agent-harness]: ../../industry/industry.agent-harness.md
 [microsoft.model]: ./microsoft.model.md
-[m7]: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent
-[m3]: https://code.visualstudio.com/docs/copilot/agents/overview
+[m7]: https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github
+[m3]: https://code.visualstudio.com/docs/agents/overview

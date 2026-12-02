@@ -22,4 +22,4 @@ Anthropic says model in the industry's sense of a [model][industry.model]: Claud
 - Model ids such as `claude-opus-5-5`.
 
 [industry.model]: ../../industry/industry.model.md
-[a1]: https://platform.claude.com/docs/en/about-claude/models/overview
+[a1]: https://platform.claude.com/docs/en/models/overview

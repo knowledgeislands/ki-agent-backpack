@@ -14,15 +14,15 @@ links:
 
 # Agent (Microsoft)
 
-GitHub says agent in the industry's sense of an [agent][industry.agent] ([About Copilot in the cloud][m7]), while VS Code calls the same products [harnesses][microsoft.agent-harness].
+GitHub says agent in the industry's sense of an [agent][industry.agent] ([Copilot on GitHub.com and GitHub Mobile][m7]), while VS Code calls the same products [harnesses][microsoft.agent-harness].
 
 ## Examples
 
 - GitHub Copilot in VS Code's agent mode ([Build with agents][m3]), and Copilot CLI.
-- Copilot in the cloud, so named from 28 October 2026 and formerly the Copilot coding agent ([About Copilot in the cloud][m7], [Copilot coding agent in Slack][m6]).
+- Copilot in the cloud, the newer experience from 28 October 2026, beside the older Copilot cloud agent plus Copilot Chat experience ([Copilot on GitHub.com and GitHub Mobile][m7]); the cloud agent was earlier the Copilot coding agent ([Copilot coding agent in Slack][m6]).
 
 [industry.agent]: ../../industry/industry.agent.md
 [microsoft.agent-harness]: ./microsoft.agent-harness.md
-[m7]: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent
-[m3]: https://code.visualstudio.com/docs/copilot/agents/overview
+[m7]: https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github
+[m3]: https://code.visualstudio.com/docs/agents/overview
 [m6]: https://github.blog/changelog/2025-10-28-work-with-copilot-coding-agent-in-slack/

@@ -30,5 +30,5 @@ Claude also names a way to start work in Slack. VS Code calls Claude one of its 
 [industry.agent]: ../../industry/industry.agent.md
 [industry.agent-host]: ../../industry/industry.agent-host.md
 [microsoft.agent-harness]: ../microsoft/microsoft.agent-harness.md
-[a1]: https://platform.claude.com/docs/en/about-claude/models/overview
+[a1]: https://platform.claude.com/docs/en/models/overview
 [a4]: https://code.claude.com/docs/en/agent-sdk/overview

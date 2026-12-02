@@ -61,7 +61,7 @@ Copilot's cloud agent lets Copilot "answer questions about your repositories, pl
 
 | Id | Source | Read |
 | --- | --- | --- |
-| [S1] | GitHub Docs, About Copilot cloud agent | 2026-11-22 |
+| [S1] | GitHub Docs, GitHub Copilot on GitHub.com and GitHub Mobile | 2026-11-22 |
 | [S2] | GitHub changelog, Work from anywhere with a new, connected Copilot cloud experience | 2026-11-22 |
 | [S3] | GitHub Docs, Support for different types of custom instructions | 2026-11-22 |
 | [S4] | GitHub Docs, Third-party coding agents | 2026-11-22 |
@@ -93,7 +93,7 @@ Copilot's cloud agent lets Copilot "answer questions about your repositories, pl
 [industry.agent]: ../industry/industry.agent.md
 [spec.agent-skills]: ../specs/agent-skills/spec.agent-skills.md
 [microsoft.copilot]: ../vendors/microsoft/microsoft.copilot.md
-[S1]: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent
+[S1]: https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github
 [S2]: https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/
 [S3]: https://docs.github.com/en/copilot/reference/custom-instructions-support
 [S4]: https://docs.github.com/en/copilot/concepts/agents/about-third-party-coding-agents

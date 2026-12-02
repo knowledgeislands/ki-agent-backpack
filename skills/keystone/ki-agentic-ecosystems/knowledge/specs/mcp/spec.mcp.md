@@ -44,6 +44,6 @@ MCP sits in the Linux Foundation's Agentic AI Foundation (AAIF), to which Anthro
 [industry.tool]: ../../industry/industry.tool.md
 [spec.acp]: ../acp/spec.acp.md
 [MCP1]: https://modelcontextprotocol.io/specification/2026-07-28
-[MCP7]: https://modelcontextprotocol.io/specification/versioning
+[MCP7]: https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning
 [MCP8]: https://modelcontextprotocol.io/specification/2026-07-28/changelog
 [MCP11]: https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/

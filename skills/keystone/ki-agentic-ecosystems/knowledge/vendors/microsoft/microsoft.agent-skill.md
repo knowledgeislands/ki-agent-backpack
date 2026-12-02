@@ -21,4 +21,4 @@ VS Code's Agent Skills are the industry's [skills][industry.skill]: "folders of 
 - Agent Skills, portable across Copilot in VS Code, Copilot CLI, the Copilot app and Codex ([Use Agent Skills in VS Code][m10]).
 
 [industry.skill]: ../../industry/industry.skill.md
-[m10]: https://code.visualstudio.com/docs/copilot/customization/agent-skills
+[m10]: https://code.visualstudio.com/docs/agent-customization/agent-skills
