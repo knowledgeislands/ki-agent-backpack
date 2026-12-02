@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T08:37:51Z
+ki-revised: 2026-12-02T09:01:13Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -73,7 +73,7 @@ These sources were added on 2026-10-31 for the [tool preference order](standard-
 
 ## 3. Last review
 
-A fact check on 2 December 2026 brought the standard's text up to that review. Archify is 3.3.4, still under Apache-2.0: the standard now gives that licence, drops the tree-layout and command-line SVG limits, notes that Archify 3.3 lays out Architecture and Lifecycle diagrams itself, notes that Code Analysis reads import graphs into its own workbench rather than a diagram source, and dates the `tree` type to 3.1. Stately Sketch reads XState code, JSON, YAML and Mermaid; LikeC4 models define their own element kinds; `stan-smith/FossFLOW` still returns 404, leaving `markmanx/isoflow` and unofficial forks. The rows checked that day carry its date.
+A fact check on 2 December 2026 brought the standard's text up to that review. Archify is 3.3.4, still under Apache-2.0: the standard now gives that licence, drops the tree-layout and command-line SVG limits, notes that Archify 3.3.4 lays out Lifecycle diagrams from their structure and lets an Architecture diagram opt into automatic placement, notes that Code Analysis reads import graphs into its own workbench rather than a diagram source, and dates the `tree` type to 3.1. Stately Sketch reads XState code, JSON, YAML and Mermaid; LikeC4 models define their own element kinds; `stan-smith/FossFLOW` still returns 404, leaving `markmanx/isoflow` and unofficial forks. The rows checked that day carry its date.
 
 The full review, on 23 November 2026, reviewed every source, the [2.2.2](#222-added-for-the-tool-preference-order) rows for the first time, and left the standard's text alone. Archify is 3.3.0 under Apache-2.0, with ten diagram types, one-page explainers, command-line SVG export and a Code Analysis module; D2 is now a non-profit project at `d2lang/d2`, and D2 0.9.0 bundles TALA as open source. Stately's visualiser is deprecated in favour of Sketch, FossFLOW's repository is gone in favour of the Isoflow it came from, LikeC4 now allows element kinds beyond C4, and Mermaid 12.3 draws state diagrams with its `neo` look and ELK layout by default; the paid and SaaS tools are unchanged in kind.
 
