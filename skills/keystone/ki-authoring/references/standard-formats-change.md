@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T13:56:35Z
+ki-revised: 2026-12-02T14:21:11Z
 ki-status: in force
 ---
 
@@ -72,7 +72,7 @@ The rules, part by part.
 ```yaml
 ---
 ki-document-type: change@<version ref of standard-formats-change.md>
-ki-revised: 2026-11-09T21:36:32Z
+ki-revised: 2026-12-02T14:21:11Z
 ki-status: <one of the values below>
 ki-inputs:
   - <organisation>/<repository>@<version ref>

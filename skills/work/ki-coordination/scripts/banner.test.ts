@@ -140,7 +140,7 @@ const HOLDER = String.raw`(?:run\/[\w-]+|repo\/[\w-]+|\p{Lu}[\p{L}-]*|[a-z][a-z0
  * holders; a stuck or blocked item keeps `· at <time>`.
  */
 const HOLDER_ITEM = new RegExp(
-  String.raw`^- (?:(?:🤖|👤) \d+ more in the change documents · ${HOLDER}(?:, ${HOLDER})*|(?:🤖|👤) do · [^·]+ · ${HOLDER} · at \d{2}:\d{2}|(?:🤖|👤) defer · [^·]+ · ${HOLDER} · (?:until \d{1,2} \p{Lu}\p{Ll}+(?: \d{2}:\d{2})?|after .+ \(\d+\)(?: step \d+)?)|⛔ [^·]+ · ${HOLDER} · at \d{2}:\d{2})$`,
+  String.raw`^- (?:(?:🤖|👤) \d+ more in the change documents(?: · ${HOLDER}(?:, ${HOLDER})*)?|(?:🤖|👤) do · [^·]+ · ${HOLDER} · at \d{2}:\d{2}|(?:🤖|👤) defer · [^·]+ · ${HOLDER} · (?:until \d{1,2} \p{Lu}\p{Ll}+(?: \d{2}:\d{2})?|after .+ \(\d+\)(?: step \d+)?)|⛔ [^·]+ · ${HOLDER} · at \d{2}:\d{2})$`,
   'u'
 )
 const PROJECT_THREAD_LINE = '⚒️ 🔑 ki.ways-of-working'
@@ -438,7 +438,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   expect(standard).toContain('**Heading for a hold or a handoff.**')
   for (const text of [standard, outputStyle]) {
     expect(text).toContain('the target is never a count or an item')
-    expect(text).toMatch(/runs still finishing count and list as `🤖` do/u)
+    expect(text).toContain('runs still finishing are listed as `🤖 do` items and never counted')
   }
 })
 
@@ -1373,12 +1373,14 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
 })
 
 // The robot's do pile, as agreed with tools-ki on 2 December 2026: steps are counted from the files, runs listed ahead
-// of them uncounted, each pile shows three and a rest line, and the banner call passes runs with --do.
-test('the robot do count reads the steps, and the banner call passes runs with --do and --defer', () => {
+// of them uncounted, each pile shows three and a rest line, and the banner call passes runs, deferred items and tags.
+test('the robot do count reads the steps, and the banner call passes --do, --defer and --ask', () => {
   for (const text of [standard, outputStyle]) {
     expect(text).toContain('a running run is listed ahead of the steps, never counted')
     expect(text).toContain('`- 🤖 15 more in the change documents · <holder>`')
     expect(text).toContain('`--do "<what> · run/<name> · at <time>"`')
-    expect(text).toContain('`--defer <n>`')
+    expect(text).toContain('`--defer "<what> · <holder> · <release>"`')
+    expect(text).toContain('`--ask <TAG>`')
+    expect(text).not.toContain('`--defer <n>`')
   }
 })
