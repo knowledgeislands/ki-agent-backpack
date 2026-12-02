@@ -23,7 +23,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <work-item> | help | ref
 
 [The generated rubric](references/rubric.md) carries the mechanical and judgment criteria, and [the sources](references/sources.md) the refresh review.
 
-It does not select work, authorise execution, accept results, or transfer work between repositories. It sets a run's model by its kind of work and leaves the model-purpose taxonomy to `ki-env-tokenomics`. Each agent host keeps its own runtime mechanics; this skill names none.
+It does not select work, authorise execution, accept results, or transfer work between repositories. It sets a run's model by its kind of work and leaves the model-purpose taxonomy to `ki-env-tokenomics`. Each agent host keeps its own runtime mechanics; this skill names one only as a labelled runtime-specific example, such as Claude Code's `/rename` or its Agent tool's `model` values.
 
 Use a packet only when an approved delegated change has enough mutation risk, cross-agent handoff, or later audit need that its fixed decisions and authority boundaries must be durable. Every background run, with or without a packet, follows the background-run standard.
 

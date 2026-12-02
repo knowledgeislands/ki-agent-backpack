@@ -2,7 +2,7 @@
 
 <Owner> decided this on <date>: <the decision, as applied in the change document>. It is applied in `work/<territory>/<id>/<NN-slug>.change.md` in the Cairn store.
 
-<What is ruled out, and the files, records by full identifier and decisions to read, by path or link, never pasted; you read them yourself. The brief's own text stays within about 400 words.>
+<What is ruled out, any context the agent cannot discover, and the files, records by full identifier and decisions to read, by path or link, never pasted; you read them yourself. The brief's own text stays within about 400 words.>
 
 1. <Step.>
 2. <Step.>
