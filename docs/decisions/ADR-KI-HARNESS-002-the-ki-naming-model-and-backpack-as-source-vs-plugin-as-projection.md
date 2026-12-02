@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-002
+ki-id: ADR-KI-HARNESS-002
 title: 'The ki- naming model and backpack-as-source vs plugin-as-projection'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-002: The ki- naming model and backpack-as-source vs plugin-as-projection

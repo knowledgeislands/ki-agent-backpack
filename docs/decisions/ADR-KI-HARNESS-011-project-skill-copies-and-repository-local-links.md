@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-011
+ki-id: ADR-KI-HARNESS-011
 title: 'Project skill copies and repository-local links'
 date: 2026-07-16
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-011: Project skill copies and repository-local links

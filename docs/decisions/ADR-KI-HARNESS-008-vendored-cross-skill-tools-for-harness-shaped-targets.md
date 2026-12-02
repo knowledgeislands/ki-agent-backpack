@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-008
+ki-id: ADR-KI-HARNESS-008
 title: 'Vendored cross-skill tools for harness-shaped targets'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-008: Vendored cross-skill tools for harness-shaped targets

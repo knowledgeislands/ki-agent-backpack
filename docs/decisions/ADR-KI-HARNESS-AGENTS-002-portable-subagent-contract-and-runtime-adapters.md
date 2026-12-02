@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-AGENTS-002
+ki-id: ADR-KI-HARNESS-AGENTS-002
 title: 'Portable subagent contract and runtime adapters'
 date: 2026-08-12
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-AGENTS-002: Portable subagent contract and runtime adapters

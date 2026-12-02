@@ -1,10 +1,10 @@
 ---
-id: XDR-KI-HARNESS-001
+ki-id: XDR-KI-HARNESS-001
 title: Dependabot security updates without auto-merge
 date: 2026-10-05
-status: current
-decision_type: security
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/xdr
+ki-status: current
+ki-decision-type: security
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/xdr
 ---
 
 # XDR-KI-HARNESS-001: Dependabot security updates without auto-merge

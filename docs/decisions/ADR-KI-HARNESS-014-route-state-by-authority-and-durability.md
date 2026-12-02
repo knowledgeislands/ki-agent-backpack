@@ -1,11 +1,11 @@
 ---
-id: ADR-KI-HARNESS-014
+ki-id: ADR-KI-HARNESS-014
 title: 'Route state by authority and durability'
 date: 2026-09-16
-status: current
-decision_type: architecture
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_depends_on: [SDR-KI-HARNESS-002, ADR-KI-HARNESS-006, ADR-KI-HARNESS-010, GDR-KI-HARNESS-004]
+ki-status: current
+ki-decision-type: architecture
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-depends-on: [SDR-KI-HARNESS-002, ADR-KI-HARNESS-006, ADR-KI-HARNESS-010, GDR-KI-HARNESS-004]
 ---
 
 # ADR-KI-HARNESS-014: Route state by authority and durability

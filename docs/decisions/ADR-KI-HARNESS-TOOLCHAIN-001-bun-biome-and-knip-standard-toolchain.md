@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-001
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-001
 title: 'Bun, Biome, and knip standard toolchain'
 date: 2026-09-07
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-001: Bun, Biome, and knip standard toolchain

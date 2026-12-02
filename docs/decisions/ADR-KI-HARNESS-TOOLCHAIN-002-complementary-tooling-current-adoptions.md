@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-002
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-002
 title: 'Complementary tooling — current adoptions'
 date: 2026-06-29
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-002: Complementary tooling — current adoptions

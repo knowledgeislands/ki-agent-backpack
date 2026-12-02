@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-AGENTS-001
+ki-id: ADR-KI-HARNESS-AGENTS-001
 title: 'Subagent isolation for multi-skill invocation'
 date: 2026-06-23
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-AGENTS-001: Subagent isolation for multi-skill invocation

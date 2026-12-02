@@ -1,11 +1,11 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-004
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-004
 title: 'Checker remediation metadata and learn-block context check'
 date: 2026-07-10
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
-decision_depends_on: [ADR-KI-HARNESS-007]
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
+ki-decision-depends-on: [ADR-KI-HARNESS-007]
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-004: Checker remediation metadata and learn-block context check

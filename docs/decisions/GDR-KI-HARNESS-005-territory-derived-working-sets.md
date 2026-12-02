@@ -1,11 +1,11 @@
 ---
-id: GDR-KI-HARNESS-005
+ki-id: GDR-KI-HARNESS-005
 title: "Territory-derived working sets"
 date: 2026-10-11
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_type: governance
-decision_depends_on: ["GDR-KI-ARCADIA-006", "ADR-KI-ARCADIA-002"]
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-decision-type: governance
+ki-decision-depends-on: ["GDR-KI-ARCADIA-006", "ADR-KI-ARCADIA-002"]
 ---
 
 # GDR-KI-HARNESS-005: Territory-derived working sets

@@ -1,10 +1,10 @@
 ---
-id: GDR-KI-HARNESS-003
+ki-id: GDR-KI-HARNESS-003
 title: 'Portable Git governance ownership'
 date: 2026-07-27
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/gdr
-decision_type: governance
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+ki-decision-type: governance
 ---
 
 # GDR-KI-HARNESS-003: Portable Git governance ownership

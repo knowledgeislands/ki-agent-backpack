@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-006
+ki-id: ADR-KI-HARNESS-SKILLS-006
 title: 'Provider-neutral AI session acquisition and adapter pairing'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-SKILLS-006: Provider-neutral AI session acquisition and adapter pairing

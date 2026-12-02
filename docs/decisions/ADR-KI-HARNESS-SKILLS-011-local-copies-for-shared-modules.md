@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-SKILLS-011
+ki-id: ADR-KI-HARNESS-SKILLS-011
 title: 'Local copies for shared modules'
 date: 2026-07-17
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-SKILLS-011: Local copies for shared modules

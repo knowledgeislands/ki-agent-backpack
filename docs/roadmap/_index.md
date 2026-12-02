@@ -1,6 +1,6 @@
 ---
-areas: { FND: 28, GOV: 285, OPS: 11, REV: 12, RTP: 19 }
-work: ki.guilds
+ki-areas: { FND: 28, GOV: 285, OPS: 11, REV: 12, RTP: 19 }
+ki-work: ki.guilds
 ---
 
 # Roadmap issue ledger

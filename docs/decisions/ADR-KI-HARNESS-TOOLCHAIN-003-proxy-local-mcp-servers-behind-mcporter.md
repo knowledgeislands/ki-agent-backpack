@@ -1,10 +1,10 @@
 ---
-id: ADR-KI-HARNESS-TOOLCHAIN-003
+ki-id: ADR-KI-HARNESS-TOOLCHAIN-003
 title: 'Proxy local MCP servers behind mcporter'
 date: 2026-12-02
-status: current
-decision_type_url: https://knowledgeislands.info/specifications/decision-records/adr
-decision_type: architecture
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture
 ---
 
 # ADR-KI-HARNESS-TOOLCHAIN-003: Proxy local MCP servers behind mcporter
