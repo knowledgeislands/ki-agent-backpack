@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:25:30Z
+ki-revised: 2026-12-02T10:35:18Z
 ki-status: in force
 ---
 
@@ -149,12 +149,12 @@ Which parts each reply structure carries, one column per structure with its layo
 | **F5** · Package line | ● | ● |  |  |  |  |  |  |
 | **F6** · Item list | ● | ● | ● | ● | ● | ● | ○ | ○ |
 | **F7** · Heading-for line | ○ | ○ | ○ |  | ○ | ○ | ○ | ○ |
-| **F8** · Meeting line | ○ | ○ | ○ |  | ○ | ○ | ○ | ○ |
+| **F8** · Mode lines | ○ | ○ | ○ |  | ○ | ○ | ○ | ○ |
 | **F9** · Thread line | ● | ● | ● | ● | ● | ● | ● | ● |
 
 ● required · ○ optional, on its condition under [Part content](#414-part-content) · empty: not used.
 
-F3 and F4 show always or never by reply structure, never by judgement of whether they apply; F3 leaves Stop only when the work is Finished. F8 shows exactly while the session is in a meeting, whatever the structure. Every structure closes with its thread line, and the footer hook enforces it. The Update and the Answer close with the **one-line footer**, F2's glyph state and F9 on one line, and give the short banner, F2, F3, F6 to F9, only where the state, the counts or the items have changed since the session's previous reply; every other structure closes with its banner.
+F3 and F4 show always or never by reply structure, never by judgement of whether they apply; F3 leaves Stop only when the work is Finished. F8's meeting line shows exactly while the session is in a meeting, and its reading line exactly while the owner reads anywhere but the session's rig, whatever the structure. Every structure closes with its thread line, and the footer hook enforces it. The Update and the Answer close with the **one-line footer**, F2's glyph state and F9 on one line, with the reading line between them while it shows, and give the short banner, F2, F3, F6 to F9, only where the state, the counts or the items have changed since the session's previous reply; every other structure closes with its banner.
 
 #### 4.1.4 Part content
 
@@ -185,8 +185,8 @@ Each part: what it carries, when it appears and how the structure, the state and
 - **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, under the same.
 - **F6 Item list:** one line per live item, `- <glyph> <what> · <holder> · at <time>`, with one `👤` line per query B5 shows and one line for the rest of those with the owner, as `- 👤 7 more held in the change documents · owner`, opening with its state's agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. On hold it lists only `🅿️` parked and the release under the hold's own glyph, `⏸️` or `💤`; Finished lists `🏁`.
 - **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a hold or a handoff, under **Heading for a hold or a handoff** in [the core](standard-coordination.md#46-banner).
-- **F8 Meeting line:** `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). In no meeting the line is left off and nothing shows in its place; the [inbox watcher](standard-listening.md#41-inbox-watch) has no line.
-- **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Kitteth (🪨 🔑 cairn.summit)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `.
+- **F8 Mode lines:** the meeting line, then the reading line, each only on its condition and each after a blank line. The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). In no meeting the line is left off and nothing shows in its place; the [inbox watcher](standard-listening.md#41-inbox-watch) has no line. The reading line is `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); at the default nothing shows.
+- **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Kitteth (🪨 🔑 cairn.summit)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `, and after `📍 reading on <where>` and its own ` · ` while the reading line shows.
 
 #### 4.1.5 Templates
 
@@ -256,6 +256,8 @@ b) <the alternative>
 ↪️ <draining or finishing> → <target>                                        F7
 
 <🤝 in <meeting> · with <names>; only while in a meeting>                     F8
+
+<📍 reading on <where>; only while the owner reads off the session's rig>
 
 <thread line>                                                                F9
 ````
@@ -389,6 +391,8 @@ No outstanding queries
 
 <🤝 in <meeting> · with <names>; only while in a meeting>
 
+<📍 reading on <where>; only while the owner reads off the session's rig>
+
 <thread line>
 ```
 
@@ -402,7 +406,7 @@ Findings open: <n>, <TAG>, <TAG>.   (only while a finding is open)
 <glyph state> · <thread line>
 ```
 
-As `🤖 With worker · Kitteth (🪨 🔑 cairn.summit)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)`, or `💤 Snoozing (on hold) · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it.
+As `🤖 With worker · Kitteth (🪨 🔑 cairn.summit)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)`, or `💤 Snoozing (on hold) · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it. While the owner reads anywhere but the session's rig, `📍 reading on <where>` stands between the two, as `👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`.
 
 #### 4.1.6 Verbs
 
@@ -512,13 +516,16 @@ A summit opening a Bootstrap whose last mark was the day before:
 - **Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, from the package: changes counts its change documents, its sub-packages' included, open the open queries across their Open sections, held the items under `_index.md`'s `## Held`, and meetings the open meetings in the Cairn store's `meetings/` that the work sits in.
 - Both are counted afresh for each Full reply and write their zeros; they are counts, never items. Medium and Short replies carry neither.
 
-**Mode lines.** The meeting line, F8, sits below the list and any heading-for line and above the thread line, a blank line before it, in any reply that closes with the banner while the session is in a meeting, and nowhere else.
+**Mode lines.** The mode lines, F8, sit below the list and any heading-for line and above the thread line, each with a blank line before it: the meeting line, in any reply that closes with the banner while the session is in a meeting, and nowhere else, then the reading line, while the owner reads anywhere but the session's rig.
 
 - `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name and, after `· with`, the other participants it works with there by their roster names, or a seat's id where it has none, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`, two or more meetings joined by `, `, each with its own list; the owner is not named, and with no other participant the `· with <names>` part is left off. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). It is a meeting line, not a listening line. In no meeting the line is left off and nothing stands in its place. The [inbox watcher](standard-listening.md#41-inbox-watch) has no line; the earlier `👂 listening`, `🔇 not listening` and `👂 in <meeting>` are gone, and the `ki-listening_enabled` and `ki-listening_status` fields still record the watcher.
-- There is no sync line. A host sync thread on sol, whose seat Hob Sol holds, sitting in one meeting closes:
+- `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); its links follow that place. At the default, the owner on the session's rig, it is left off and nothing stands in its place.
+- There is no sync line. A host sync thread on sol, whose seat Hob Sol holds, sitting in one meeting while the owner reads on the phone closes:
 
 ```text
 🤝 in cairn.summit.voice · with Kitteth
+
+📍 reading on phone
 
 Hob Sol (🏠 🔑 personal.rig.sol)
 ```

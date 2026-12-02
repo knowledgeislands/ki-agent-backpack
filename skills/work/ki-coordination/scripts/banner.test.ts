@@ -164,6 +164,8 @@ const PARTICIPANT = '(?:\\p{Lu}[\\p{L}-]*(?: \\p{Lu}[\\p{L}-]*)*|[a-z0-9-]+(?:\\
 const ONE_MEETING = `${MEETING_ID}(?: · with ${PARTICIPANT}(?:, ${PARTICIPANT})*)?`
 /** The meeting line: each meeting the session is in, with its own list, joined by `, `. */
 const MEETING_LINE = new RegExp(`^🤝 in ${ONE_MEETING}(?:, ${ONE_MEETING})*$`, 'u')
+/** The reading line: where the owner reads while it is not the session's rig, from the Cairn store's `roster/reading.md`. */
+const READING_LINE = /^📍 reading on (?:phone|sol|terra)$/u
 /** The listening line naming meetings, before the meeting line replaced it, read only in past reports. */
 const LISTEN_MEETING_LINE = /^👂 in [a-z0-9-]+(?:\.[a-z0-9-]+)*(?:, [a-z0-9-]+(?:\.[a-z0-9-]+)*)*$/u
 /** The listening line while the inbox watcher was armed, before the listening line named meetings, read only in past reports. */
@@ -218,7 +220,7 @@ const expectReportHeading = (lines: string[] | undefined): void => {
  * A banner, top to bottom: the heading, a blank line, a counts line where live, a blank line, then in a Full reply's
  * footer the roadmap line and the package line, each followed by a blank line, the items, then each closing line after a
  * blank line: the heading-for line where one stands, the meeting line while the session is in a meeting and never at
- * Finished, and the thread line last.
+ * Finished, the reading line while the owner reads anywhere but the session's rig, and the thread line last.
  */
 const expectBanner = (lines: string[]): void => {
   expect(lines[0]).toMatch(BANNER_HEADING)
@@ -237,6 +239,7 @@ const expectBanner = (lines: string[]): void => {
   if (HEADING_FOR_LINE.test(closing[at] ?? '')) at += 1
   const listening = MEETING_LINE.test(closing[at] ?? '')
   if (listening) at += 1
+  if (READING_LINE.test(closing[at] ?? '')) at += 1
   expect(at).toBe(closing.length)
   if (finished) expect(listening).toBe(false)
   let first = 2
@@ -462,6 +465,8 @@ test('the meeting line names the meetings the session is in and who it works wit
   expectBanner(banner([]))
   expectBanner(banner(['↪️ draining → ⏸️ On hold']))
   expectBanner(banner(['🤝 in cairn.summit.voice · with Kitteth']))
+  expectBanner(banner(['📍 reading on phone']))
+  expectBanner(banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.summit.voice · with Kitteth', '📍 reading on terra']))
   expectBanner(
     banner([
       '↪️ draining → ⏸️ On hold',
@@ -472,7 +477,9 @@ test('the meeting line names the meetings the session is in and who it works wit
     ['👂 listening'],
     ['🔇 not listening'],
     ['👂 in cairn.summit.voice'],
-    ['🤝 in cairn.summit.voice · with Kitteth', '🔄 syncing for sol']
+    ['🤝 in cairn.summit.voice · with Kitteth', '🔄 syncing for sol'],
+    ['📍 reading on phone', '🤝 in cairn.summit.voice · with Kitteth'],
+    ['📍 reading on rig']
   ])
     expect(() => expectBanner(banner(closing))).toThrow()
   expect(() =>
@@ -515,8 +522,24 @@ test('the meeting line names the meetings the session is in and who it works wit
   expect(outputStyle).not.toContain('`🔇 not listening`')
   for (const text of [standard, outputStyle])
     expect(text).toContain(
-      'after a blank line following its meeting line, or its list or heading-for line where it has none, with exactly one plain Markdown thread line'
+      'after a blank line following its reading line or meeting line, or its list or heading-for line where it has neither, with exactly one plain Markdown thread line'
     )
+})
+
+// While the owner reads anywhere but the session's rig, every banner carries the reading line, the last mode line above
+// the thread line, and every one-line footer carries it between the glyph state and the thread line; at the default
+// nothing shows. The field it reads lapses to the rig after 12 hours unless its until-time holds it.
+test("the reading line shows where the owner reads, only while it is not the session's rig", () => {
+  expect(standard).toContain("| `📍` | Where the owner is reading, while it is not the session's rig |")
+  expect(standard).toContain('**Where the owner is reading.**')
+  expect(standard).toContain('`👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`')
+  for (const text of [standard, outputStyle]) {
+    expect(text).toContain('`📍 reading on <where>`')
+    expect(text).toContain('`roster/reading.md`')
+    expect(text).toContain('`ki-reading_until`')
+    expect(text).toContain('12 hours')
+  }
+  expect(outputStyle).toContain("A run report's banner has no heading-for, meeting or reading line.")
 })
 
 // Any coordinating thread may listen, but only when expressly asked. Listening is opt-in, recorded in its change document's Steps; the Rig host sync threads listen

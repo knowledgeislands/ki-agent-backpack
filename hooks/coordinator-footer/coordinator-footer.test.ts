@@ -311,6 +311,15 @@ test('the meeting line is optional, and an earlier listening form warns', () => 
     )
 })
 
+// While the owner reads anywhere but the session's rig, the reading line stands last of the mode lines, above the thread
+// line, and between the glyph state and the thread line of a one-line footer; either passes quietly.
+test('the reading line passes in a banner and in a one-line footer', () => {
+  expect(run(stop(rebootstrap(heading, counts, items, '📍 reading on phone', thread), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, '🤝 in cairn.summit.voice · with Kitteth', '📍 reading on terra', thread), plain))).toEqual(silent)
+  for (const footer of ['👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)', '🤖 With worker · 📍 reading on sol · 🧵 ki.prj.demo'])
+    expect(run(stop(`The run is still going.\n\n${footer}`, coordinated('how is the run doing?')))).toEqual(silent)
+})
+
 test('a reply that opens a banner but leaves it unfinished is held back', () => {
   expect(run(stop(`Launched the run.\n\n${heading}\n\n${counts}`, plain)).reason).toStartWith("This reply's banner lacks the thread line, <role glyph> 🔑 <work-id> or 🧵 <work-id>, last, ")
   expect(run(stop(`Launched the run.\n\n${thread}`, plain)).reason).toContain("the banner's ### state heading")
