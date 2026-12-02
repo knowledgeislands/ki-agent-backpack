@@ -22,9 +22,9 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 
 ## The reboot
 
-1. **The owner's word.** The guardian runs a reboot only on the owner's word. Nothing is wiped: it is a stop and a return, not a reset. → [The reboot](references/standard-forge.md#42-the-reboot)
-2. **Shutdown.** Every actor but the guardian stops and waits: at once in a hard shutdown, or after reconciling its packages in a soft one. The guardian stops the automations, keeping only the machines' sync jobs. → [Shutdown](references/standard-forge.md#43-shutdown)
-3. **Startup, down the tree.** The guardian, then the housekeepers, levelling every machine, then the estate's own actors. → [Startup](references/standard-forge.md#44-startup)
+1. **The owner's word.** The guardian runs a reboot or a drill only on the owner's word, the owner choosing hard or soft; a guardian proposing one recommends which, with its reason. Nothing is wiped: it is a stop and a return, not a reset. → [The reboot](references/standard-forge.md#42-the-reboot)
+2. **Shutdown.** Every actor but the guardian sets its stand-down mark, stops and waits: at once in a hard shutdown, or after reconciling its packages in a soft one. The guardian stops the automations, keeping only the machines' sync jobs. → [Shutdown](references/standard-forge.md#43-shutdown)
+3. **Startup, down the tree.** The guardian, then the housekeepers, levelling every machine, then the estate's own actors, each clearing its stand-down mark first. → [Startup](references/standard-forge.md#44-startup)
 4. **Ready.** The guardian checks the four readiness checks and tells the owner. → [Ready for the territories](references/standard-forge.md#444-ready-for-the-territories)
 5. **Territories, one at a time,** each on the owner's word: governor first, then down its tree, each leader or manager putting its work in flight on hold and reconciling its packages before anything else. → [The territories](references/standard-forge.md#445-the-territories-one-at-a-time) and [Reconcile each package](references/standard-forge.md#45-reconcile-each-package)
 6. **Back online** once the readiness checks hold; the territories are not a condition of it. → [Back online](references/standard-forge.md#46-back-online)
@@ -47,10 +47,6 @@ A returning leader or manager, woken under a startup, puts its work in flight on
 
 ## Open points
 
-Where change 01's outline leaves a question open, this skill decides nothing; each waits on the owner in that change's Open section, 7.1.
+Where change 01's outline leaves a question open, this skill decides nothing; it waits on the owner in that change's Open section, 7.1.
 
 - **ESCALATIONS-DETAIL:** what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.
-- **FORGE-SKILL-KIND:** whether this stays a process skill carrying a standard file, as drafted.
-- **STAND-DOWN-MARK:** whether a stood-down actor also sets the roster's stand-down mark in a reboot.
-- **REBOOT-CHOOSER:** who chooses a hard or a soft shutdown.
-- **DRILL-CADENCE:** how often a drill runs, and what it covers.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-01T20:30:00Z
+ki-revised: 2026-12-02T09:00:00Z
 ki-status: in force
 ---
 
@@ -56,11 +56,13 @@ The forge, its parts, and its reboot from the first stop to the forge back onlin
 | --- | --- |
 | **Forge** | The Knowledge Islands name for an agentic factory: everything that does the work together, the actors, whether bots or agents, with the runs they start; the work packages and the Cairn store they work from; the machines they run on; and the automations between them. It makes far more than software: knowledge, mail, sites, documents and plans as well as code. **Standard:** this one, [4.1](#41-the-forge) |
 | **Forge reboot** | A shutdown of every actor but the guardian, then a startup, until the forge runs on its own. **Standard:** this one, [4.2](#42-the-reboot) |
+| **Stand-down mark** | The roster's `ki-presence: stood-down`, which every stood-down actor sets and clears as its first step on return, so that it shows Paused meanwhile. **Standard:** `ki-coordination`, [Standing a seat down](../../ki-coordination/references/standard-holds.md#42-standing-a-seat-down) |
 | **Hard shutdown** | Immediate: every actor stops where it stands, its work left as it was. **Standard:** this one, [4.3.1](#431-hard-shutdown) |
 | **Soft shutdown** | Orderly: every actor first goes through what it has in flight and reconciles its packages, then stops. **Standard:** this one, [4.3.2](#432-soft-shutdown) |
+| **Drill** | A reboot run to check that the forge comes back as expected: a soft shutdown followed by a full startup, only on the owner's word. **Standard:** this one, [4.2](#42-the-reboot) |
 | **Startup** | The guardian, then the housekeepers, then the estate's own actors, then each territory in turn, its governor first and then down its tree; the same after either shutdown. **Standard:** this one, [4.4](#44-startup) |
-| **Bot** | An actor with a persistent session. Between wakes it sleeps; on its return it wakes and takes stock of its packages. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/e562b17f/roster/README.md#statuses), and `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
-| **Agent** | An actor with an on-demand session. Between sessions it is paused, never sleeping, and it comes back when a seat starts it. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/e562b17f/roster/README.md#statuses) |
+| **Bot** | An actor with a persistent session. Between wakes it sleeps; on its return it wakes and takes stock of its packages. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/7e62169b/roster/README.md#statuses), and `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
+| **Agent** | An actor with an on-demand session. Between sessions it is paused, never sleeping, and it comes back when a seat starts it. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/7e62169b/roster/README.md#statuses) |
 | **Responsible actor** | For a package: its keyholder, the actor seated in it or, where none is, the first actor seated in a package above it, under `ki-work-package`'s cascade rule. **Standard:** `ki-work-package`, [cascade down](../../ki-work-package/references/standard-work-package.md#cascade-down) |
 | **In flight** | Whatever an actor had started and not finished when it stopped: a change in hand, a run, a question waiting on the owner. **Standard:** this one, [4.3](#43-shutdown) |
 | **Reinstatement policy** | Who brings an actor back, and what it does first. **Standard:** this one, [4.4](#44-startup) |
@@ -90,8 +92,10 @@ The work the forge carries, from ideas to the work packages in hand, is read in 
 A forge reboot brings the forge back online as if after a power cut: its bots and agents, their work packages, and the machines working together on code, knowledge, mail and everything else. It has two phases, shutdown and startup, run in turn.
 
 - **Who runs it:** the guardian, on the owner's word. It always brings everything back; hard and soft describe only the shutdown, and the startup is the same after either.
+- **Hard or soft:** the owner chooses as part of the word to reboot. When the guardian proposes a reboot, it recommends one and gives its reason.
 - **Not a reset:** nothing is wiped. A hard shutdown is quick and safe when the picture is already lost; a soft one costs more before the stop and gives a cleaner startup.
-- **When:** when too much is in flight to see what is blocking what, and the packages, the escalations and the host's items no longer give a clear picture. The owner also runs one from time to time as a drill, to check the forge comes back as expected.
+- **When:** when too much is in flight to see what is blocking what, and the packages, the escalations and the host's items no longer give a clear picture.
+- **A drill:** a reboot run to check that the forge comes back as expected, a soft shutdown followed by a full startup. It runs only on the owner's word. The guardian suggests one in the weekly estate audit once three months pass without a reboot.
 - **Its run:** each reboot is written up as it goes in a change document, whose Steps, the run's plan, name the actors; this standard names only roles.
 
 [Back to contents](#contents)
@@ -106,6 +110,7 @@ The guardian asks every other actor to stand down at once:
 
 - Stop at the next safe point. Commit and push what is done, by explicit path.
 - Put every change in hand on hold as it stands, and set each package's state to on hold, under `ki-coordination`'s [Putting work on hold](../../ki-coordination/references/standard-holds.md#41-putting-work-on-hold), so the Roster shows it.
+- Set the stand-down mark, `ki-presence: stood-down`, in its roster entry, under `ki-coordination`'s [Standing a seat down](../../ki-coordination/references/standard-holds.md#42-standing-a-seat-down).
 - Start nothing, and send the owner no questions or messages.
 - Wait until expressly told to continue.
 
@@ -145,7 +150,7 @@ Next come the actors seated in the estate package's tree, beneath the guardian: 
 
 - **A bot** wakes from sleep and takes stock of its packages.
 - **An agent** is paused between sessions, and comes back when a seat starts it.
-- **No status of its own:** a reboot adds none. A stood-down bot shows Sleeping and a stood-down agent Paused, as the Cairn store's roster defines them.
+- **No status of its own:** a reboot adds none. Every stood-down actor, bot or agent, carries the roster's stand-down mark, `ki-presence: stood-down`, and shows Paused, as the Cairn store's roster defines it. It clears the mark as its first step on return, so the Roster shows which actors are still out.
 
 #### 4.4.4 Ready for the territories
 
@@ -160,7 +165,7 @@ Territories come back as the owner needs them, not all at once, so the work can 
 
 The guardian brings each territory back on the owner's word, one at a time, `startup <territory>`, dated work first, then the work that unblocks the most: its governor first, then down its tree, its councillors, then its managers, then the makers seated in it.
 
-As each leader or manager comes back, before anything else, it puts all its work in flight on hold, setting each package's state to on hold as in [4.3.1](#431-hard-shutdown), then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), taking work back off hold one piece at a time as it carries each on.
+As each leader or manager comes back, it first clears its stand-down mark, then, before anything else, puts all its work in flight on hold, setting each package's state to on hold as in [4.3.1](#431-hard-shutdown), then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), taking work back off hold one piece at a time as it carries each on.
 
 [Back to contents](#contents)
 
