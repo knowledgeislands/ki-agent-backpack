@@ -66,7 +66,8 @@ const DEFINITION_FIELDS: readonly string[] = [
   'parent',
   'role',
   'created-at',
-  'records'
+  'records',
+  'territory-mode'
 ]
 /** The thread capability fields. */
 const CAPABILITIES = ['listening', 'syncing'] as const
@@ -92,6 +93,11 @@ const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STAT
  * The raised-interrupt field, `raised`: a list of entries, each only a query's tag and the UTC time it was raised, carried
  * by a guardian's package alone for now and absent when nothing is raised.
  */
+/**
+ * The territory's mode, `territory-mode`, on its summit alone: `rollout-only` where the summit takes only ways-of-working
+ * rollouts, its own work on its roadmap items; absent where the territory moves its own work. It is never on hold.
+ */
+const TERRITORY_MODES: readonly unknown[] = ['rollout-only']
 const RAISED_KEYS: readonly string[] = ['tag', 'since']
 const RAISED_ROLE = 'guardian'
 const QUERY_TAG = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/
@@ -190,7 +196,11 @@ type Package = { readonly folder: PackageFolder; readonly entry: ParsedRecord }
 
 export type OutcomeContext = { readonly outcomes: readonly AuditOutcome[] }
 export type StructureContext = OutcomeContext & { readonly earlier: readonly AuditOutcome[] }
-export type RecordContext = { readonly identity: readonly AuditOutcome[]; readonly schema: readonly AuditOutcome[] }
+export type RecordContext = {
+  readonly identity: readonly AuditOutcome[]
+  readonly schema: readonly AuditOutcome[]
+  readonly mode: readonly AuditOutcome[]
+}
 export type LifecycleContext = { readonly mechanical: readonly AuditOutcome[]; readonly size: readonly AuditOutcome[] }
 
 export type WorkPackageRubricContext = {
@@ -206,6 +216,7 @@ export type WorkPackageRubricContext = {
 type Evidence = {
   identity: AuditOutcome[]
   schema: AuditOutcome[]
+  mode: AuditOutcome[]
   lifecycle: AuditOutcome[]
   size: AuditOutcome[]
   boundary: AuditOutcome[]
@@ -518,6 +529,25 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
+ * The territory's mode: `rollout-only`, on a territory's summit alone, `<territory>.summit` at the top of the tree, and
+ * never beside `on-hold`, each departure warned on.
+ */
+const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
+  if (!('territory-mode' in fields)) return
+  const warn = (message: string): void => {
+    evidence.mode.push({ status: 'VIOLATION', level: 'WARN', message, subject: item.entry.path })
+  }
+  const segments = item.folder.expectedId.split('.')
+  const summit =
+    !item.folder.parent && item.folder.expectedId !== ROOT_ID && segments.length === 2 && segments[1] === SUMMIT_SEGMENT
+  if (!TERRITORY_MODES.includes(fields['territory-mode']))
+    warn('territory-mode is rollout-only, or absent where the territory moves its own work')
+  if (!summit) warn(`territory-mode stands only on a territory's summit, <territory>.${SUMMIT_SEGMENT}`)
+  if (fields.state === 'on-hold')
+    warn('territory-mode rollout-only never stands with state on-hold: a rollout-only territory is not on hold')
+}
+
+/**
  * The thread capability fields, whose meaning `ki-coordination` owns: each `-enabled` a boolean, absent reading false;
  * each `-status` `on` or `off`, required while its capability is enabled, optional otherwise and `on` only while it is
  * enabled; and a syncing thread is always a listening thread.
@@ -749,6 +779,7 @@ const packageEvidence = (
     if (outcome) evidence.schema.push(outcome)
   }
   stateChecks(entry, fields, evidence)
+  territoryModeChecks(item, fields, evidence)
   capabilityChecks(entry, fields, evidence)
   workersChecks(entry, fields, evidence, catalogue)
   if (
@@ -860,7 +891,7 @@ export const createWorkPackageSession = ({
   }))
   const byFolder = new Map(packages.map((item) => [item.folder, item]))
   const catalogue = roleCatalogue()
-  const evidence: Evidence = { identity: [], schema: [], lifecycle: [], size: [], boundary: [] }
+  const evidence: Evidence = { identity: [], schema: [], mode: [], lifecycle: [], size: [], boundary: [] }
   for (const item of packages) {
     const parent = item.folder.parent ? byFolder.get(item.folder.parent) : undefined
     packageEvidence(item, parent?.entry.fields, catalogue, evidence)
@@ -910,7 +941,12 @@ export const createWorkPackageSession = ({
     },
     records: {
       identity: one(evidence.identity, 'Every package and sub-package has one consistent identity.', absent),
-      schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent)
+      schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
+      mode: one(
+        evidence.mode,
+        'Every territory mode is rollout-only, on a summit and never on hold, or is absent.',
+        absent
+      )
     },
     lifecycle: {
       mechanical: one(evidence.lifecycle, 'Every package keeps its timestamps in order.', absent),

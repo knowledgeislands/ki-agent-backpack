@@ -165,7 +165,7 @@ describe('a store in the standard shape', () => {
     for (const [family, codes] of [
       [CONFIG, ['CONFIG-1']],
       [STRUCTURE, ['STRUCTURE-1', 'STRUCTURE-2']],
-      [RECORD, ['RECORD-1', 'RECORD-2']],
+      [RECORD, ['RECORD-1', 'RECORD-2', 'RECORD-4']],
       [LIFECYCLE, ['LIFECYCLE-1', 'LIFECYCLE-3']],
       [FOLDER, ['FOLDER-1', 'FOLDER-4', 'FOLDER-8']],
       [BOUNDARY, ['BOUNDARY-1']]
@@ -732,6 +732,74 @@ describe('RECORD-2 schema', () => {
     const outcomes = run(RECORD, 'RECORD-2', context(store({ drop: ['role'] })))
     for (const outcome of outcomes)
       if (outcome.status === 'VIOLATION' && outcome.level) expect(levels).toContain(outcome.level)
+  })
+})
+
+describe('RECORD-4 territory mode', () => {
+  const ROLLOUT_ONLY = MAIN.replace('level: territory', 'level: territory\nki-territory-mode: rollout-only')
+
+  test('a rollout-only summit passes both RECORD-2 and RECORD-4', () => {
+    const root = store()
+    write(root, 'work/ki/ki.summit/_index.md', ROLLOUT_ONLY)
+    const found = context(root)
+    expect(statuses(run(RECORD, 'RECORD-2', found))).toEqual(['PASS'])
+    expect(statuses(run(RECORD, 'RECORD-4', found))).toEqual(['PASS'])
+  })
+
+  const departures: readonly [string, (root: string) => void, string][] = [
+    [
+      'a value other than rollout-only',
+      (root) => write(root, 'work/ki/ki.summit/_index.md', ROLLOUT_ONLY.replace('mode: rollout-only', 'mode: quiet')),
+      'territory-mode is rollout-only, or absent where the territory moves its own work'
+    ],
+    [
+      'the field on a package that is not a summit',
+      (root) =>
+        write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: rollout-only'] })),
+      "territory-mode stands only on a territory's summit, <territory>.summit"
+    ],
+    [
+      'the field on the root',
+      (root) =>
+        write(
+          root,
+          'work/cairn/cairn.summit/_index.md',
+          entry({ id: 'cairn.summit', drop: ['parent'], changes: [], fields: ['territory-mode: rollout-only'] })
+            .replace('level: regular', 'level: root')
+            .replace('role: warden', 'role: guardian')
+        ),
+      "territory-mode stands only on a territory's summit, <territory>.summit"
+    ],
+    [
+      'the field beside on-hold',
+      (root) =>
+        write(
+          root,
+          'work/ki/ki.summit/_index.md',
+          ROLLOUT_ONLY.replace(
+            'state: with-worker',
+            'state: on-hold\nki-hold:\n  reason: paused\n  release: when Kris opens it'
+          )
+        ),
+      'territory-mode rollout-only never stands with state on-hold'
+    ]
+  ]
+  for (const [name, change, expected] of departures)
+    test(`${name} warns, never fails`, () => {
+      const root = store()
+      change(root)
+      const found = context(root)
+      const outcomes = run(RECORD, 'RECORD-4', found)
+      expect(statuses(outcomes)).toEqual(['WARN'])
+      expect(messages(outcomes)).toContain(expected)
+      expect(messages(run(RECORD, 'RECORD-2', found))).not.toContain('territory-mode')
+    })
+
+  test('RECORD-4 is a warning item naming its anchors', () => {
+    const item = RECORD.items.find(({ code }) => code === 'RECORD-4')
+    expect(item?.mechanical?.level).toBe('WARN')
+    expect(item?.sources).toContain('standard-work-package.md#44-the-entry-file')
+    expect(item?.sources).toContain('../../ki-coordination/references/standard-territory.md#rollout-only')
   })
 })
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-03T00:40:34Z
 ki-status: in force
 ---
 
@@ -61,6 +61,7 @@ Coordinating a territory's work: Project work, the State of play and its seconda
 | **Secondary State of play** | A node beneath its territory's summit, `ki-level: regular`, that splits off part of the summit's authority and works under the summit's rules. **Standard:** this one, [4.1.3](#413-secondary-states-of-play) |
 | **Acting for idle work** | The State of play taking what reaches a seated package whose session is not listening; it launches no run, changes none of the package's state and transfers nothing. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the summit, a package waiting on the owner counting as active; On hold and Finished do not count, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
+| **Rollout-only territory** | An active territory, not on hold, whose summit package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its summit's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
 | **Long-standing request** | A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, which the keyholder flags up the tree towards the guardian. **Standard:** this one, [4.3](#43-long-standing-requests) |
 
 [Back to contents](#contents)
@@ -90,6 +91,14 @@ Each territory has one main State of play, its summit, `<territory>.summit`, at 
 - Each does project management and may coordinate explicitly assigned Project packages. Delivery stays in those packages and their product repositories, never in the State of play's own package.
 - Only a Capital holds a State of play. The summit is never Finished while the territory is open.
 - "The State of play" unqualified means the summit; a node beneath it takes only the duties the summit splits off to it, under [Secondary States of play](#413-secondary-states-of-play).
+
+<a id="rollout-only"></a>
+
+**Rollout-only territories.** Beside on hold, a territory may be rollout-only, as the owner set on 3 December 2026 (ROLLOUT-ONLY): active, its summit seated and taking steer, but not moving its own work through the Cairn store. Its summit package takes only ways-of-working rollouts, each a change document landing a method change in the territory, while the territory's own work, and every question about it, lives on the roadmap items it concerns, under `ki-work`, never in a change document.
+
+- **Record:** the summit's `_index.md` carries `ki-territory-mode: rollout-only`, under `ki-work-package`'s [entry file](../../ki-work-package/references/standard-work-package.md#44-the-entry-file); absent, the territory is moving its own work. The field stands on a territory's summit alone and never beside `ki-state: on-hold`, and the `ki-work-package` rubric's RECORD-4 warns otherwise. The summit's keyholder sets and clears it on the owner's word.
+- **Escalations:** in a rollout-only summit every change document counts as a rollout, so its open questions are the only escalations the summit raises, the open questions waiting on the owner that a reader of the files, such as the Wayfinder, counts; a question about the territory's own work lives on its roadmap item and is no escalation. Questions in the territory's other packages, beneath or beside the summit, still count as escalations; but a rollout-only territory's own work belongs on its roadmap items, so a package holding it is drift, whose keeper returns its work and questions to their roadmap items as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) does.
+- **Not on hold:** a rollout-only territory is never on hold. Its summit keeps its ordinary states and takes each rollout as it comes; putting it on hold is a separate move, under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), and the field leaves the summit when it does.
 
 Its duties:
 

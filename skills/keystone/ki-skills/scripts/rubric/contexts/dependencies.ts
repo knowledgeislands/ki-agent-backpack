@@ -147,6 +147,7 @@ export const KI_FRONT_MATTER_FIELDS: ReadonlySet<string> = new Set([
   'ki-syncing-enabled',
   'ki-syncing-status',
   'ki-target',
+  'ki-territory-mode',
   'ki-theme',
   'ki-thread',
   'ki-to',
