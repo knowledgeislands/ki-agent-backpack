@@ -2,17 +2,20 @@
 ki-id: KI-HARNESS-GOV-244
 ki-area: GOV
 title: Sub-package ids accepted
+ki-kind: deliver
+ki-purpose: corrective
 ki-theme: foundations
 ki-component: work
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-horizon: next
+ki-status: draft
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:13:00Z
 ---
 
 # Sub-package ids accepted
@@ -29,7 +32,37 @@ The work-package standard gives a sub-package an id of its parent's id, `+`, and
 
 The id pattern that `ki-work-roadmap`'s `work:` line and the `assignee` vocabulary accept, their checks and tests, and any matching wording in `ki-work-package`. It does not change how sub-packages are formed or named, or reassign any record.
 
+## Pull
+
+### Approach
+
+Option a. The `work/` holder in `ASSIGNEE_RE` (`assignee-lock.ts`) takes `+`, as the package-holder pattern in `work-packages.ts` already does, and the ledger's `ki-work:` id (`LEDGER_WORK_ID`) takes the work-naming grammar, dotted kebab segments with at most one `+<slug>` strand. The roadmap and work-item format standards, ROAD-7's rubric wording and the checker's messages say the same, with tests for both patterns.
+
+### Acceptance
+
+A record whose `ki-assignee` is `work/ki.tools+stoa`, and a ledger whose `ki-work:` is `ki.tools+stoa`, pass ITEM-2 and ROAD-7; malformed ids still fail; every standard and rubric line stating either form agrees; `bun run test` and `ki repo audit` pass with no failures.
+
+### Dependencies
+
+None.
+
+### Open questions
+
+None.
+
+### Repositories
+
+`ki-agent-backpack`.
+
+### Package
+
+`work/ki.guilds`, its keeper ki.guilds.
+
 ## Discussion
+
+### Adoption
+
+Adopted overnight, 3 December 2026, under Kris's overnight grant (ki.guilds Overnight decisions (70) row 12).
 
 ### Options
 
