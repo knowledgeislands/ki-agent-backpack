@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:00:00Z
+ki-revised: 2026-12-03T19:15:00Z
 ki-status: in force
 ---
 
@@ -26,7 +26,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, says how its own logs supply the figures. The sources behind it are in [the sources file](sources.md).
+A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, says how its own logs supply the figures. A collector, such as the planned `ki tokens` command, applies the method: it implements these definitions, records the weights and the format version, and writes no findings; reading the figures into findings and routing them stays with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -98,11 +98,11 @@ These weights were set on 3 December 2026 from one provider's published relative
 - **Model call:** each billed call counted once, however many log entries repeat it; the adapter says how it deduplicates.
 - **Context of a call:** fresh input plus cache write plus cache read.
 - **Main chat and subagent:** a session's own chat is its main chat; the work it hands to subagents or runs is counted apart, and is not attributed back to the wake that started it.
-- **Wake:** a prompt that is not a tool result, arriving after the agent has answered, starts a wake; prompts with no answer between them are one wake. A wake's cost is every main-chat call until the next wake. Wakes are counted under the kinds of wake [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake) sets, by [4.7](#47-data-format)'s keys, and only where the host runs bots; elsewhere a snapshot reports by session. A merged wake takes the first of owner, mail, notification, automation and other that it holds.
+- **Wake:** a prompt that is not a tool result, arriving after the agent has answered, starts a wake; prompts with no answer between them are one wake. A wake's cost is every main-chat call until the next wake. Wakes are counted under the kinds of wake [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake) sets, by [4.7](#47-data-format)'s keys, and only where the host runs bots; elsewhere a snapshot reports by session. A merged wake takes the first of `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other` that it holds.
 - **Fixed reload:** the first call of each wake. Its share of all wake cost shows how much the estate pays before any work.
 - **First-turn context:** the context of the first call of a session that started inside the window.
 - **Cold wake:** a wake whose first call wrote more than half its context to the cache.
-- **NO_REPLY wake:** a wake whose last answer is exactly the host's quiet ending, `NO_REPLY` on Orca, under [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake).
+- **NO_REPLY wake:** a wake whose last answer is exactly the host's quiet ending, `NO_REPLY` on Orca, under [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#412-on-orca).
 - **Compaction:** a compaction boundary the runtime records in the window, counted per session.
 
 [Back to contents](#contents)
@@ -134,7 +134,7 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 
 ### 4.7 Data format
 
-**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens.
+**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens. A wake's `tok` and a session's `t` carry no `w`, since their weighted figure sits beside them.
 
 | Field | Holds |
 | --- | --- |
@@ -147,13 +147,13 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 | `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |
 | `machines.<machine>` | `{files, api_calls, sessions}` scanned on that machine. |
 | `bots.<slug>` | One agent: `machine`, `account`, `total` and the token blocks by `models.<model>` and by `kinds.main` and `kinds.sub`; `wakes.<kind>` as `{n, w, tok, noreply, noreply_w}`; `first_call` as `{n, cold, cache_write_tokens, ctx_median, weighted}`; `ctx_median`, `ctx_median_main`, `ctx_median_sub`, `ctx_p90`, `first_turn_ctx_median` and `first_turn_ctx_n`; `daily`, weighted tokens per UTC day; and, optionally, `memory_lines`, the lines in its memory index at collection. `account` is the seat, by account alias, it was on at collection. |
-| `top_sessions` | The ten heaviest sessions: `session` (a short prefix), `bot`, `machine`, `kind` (`main` or `sub`), a token block, `compactions`, `first` and `last` call, and calls by `models`. |
-| `codex.<machine>` | Codex totals: `files`, token blocks by `by_model.<model>`, and its `sessions`. Unlike Claude, Codex records no cache write, so `cc` is 0 and cached input is `cr`. |
+| `top_sessions` | The ten heaviest sessions: `session` (a short prefix), `bot`, `machine`, `kind` (`main` or `sub`), `project_class` (`home` for an agent's own folder, otherwise the class of folder), `t` and `w`, `compactions`, `first` and `last` call, and calls by `models`. |
+| `codex.<machine>` | Codex totals: `files`, token blocks by `by_model.<model>`, and its `sessions`, each `{session, model, t, w}`. Unlike Claude, Codex records no cache write, so `cc` is 0 and cached input is `cr`. |
 | `changes` | What landed since `previous`, one `{at, what, ref}` each: the date, one line, and a reference in the store. |
 | `accounts.<alias>` | `{total, bots}`: the window's tokens for each account as a token block, attributed by the seat each session ran on, and the slugs of every agent that drew on it. The account totals add up to the estate's total. |
 
 - **Wake kinds** are `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other`: the owner in a chat; mail or a message from another actor; a task or run finishing; a scheduled or event run or the host's own injection; a hook's feedback; the host's chat-title request; and anything else. A new kind may be added, and a reader counts a kind it does not know under `other`.
-- **Seats:** each session's seat is read from the runtime's seat-launch records, then the account-switching record for which account the machine was on at the time, otherwise the machine's live login at collection. A reader treats `account` and `accounts` as optional, since a baseline may have neither.
+- **Seats:** each session's seat is read from the estate's seat-launch records and seat history, then the account-switching record for which account the machine was on at the time, otherwise the machine's live login at collection. A reader treats `account` and `accounts` as optional, since a baseline may have neither.
 - **Derived, never stored:** estate totals, the subagent share, the reload per wake, the cold-wake share and the change since `previous` are worked out by the reader, so the file carries each number once.
 - **No content:** the file holds no message text, no paths from the machine and no secrets.
 - **A new version** of the format changes `schema`; a reader that meets a version it does not know stops rather than guessing.
