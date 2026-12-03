@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T09:01:15Z
+ki-revised: 2026-12-03T07:18:00Z
 ki-refresh: canonical · on-change
 ---
 
@@ -31,7 +31,7 @@ The note that owns the method, its design note, and the work and renderers aroun
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | Kris's note "Knowledge Islands - Exchange Dynamics Analysis (EDA)" of 4 November 2026, captured privately in Harbour (krisb/ki-cairn-harbour, the Inbox's successor) as `knowledge/intake/captured/knowledge-islands/intake/2026-11-04-exchange-dynamics-analysis/` | The method: the three dimensions, sentiment kept apart from tension, the phase vocabulary, the three-column visual specification and colour system, the schema's parts, the four layers and the ten mandatory principles, the package layout and the future interactive view. Its governing principle, "Analyse once, render many ways", is his. The capture is lineage only: its reference infographic and the conversation it analyses name real private individuals and are not copied, quoted or described here | 2026-11-23 |
-| The design note `eda.design.md` in ki.sop.main's `_emerging` focus, at [ki-principal revision f562bf6e](https://github.com/knowledgeislands/ki-principal/blob/f562bf6e41d08c50f659191ec455ec4a99efed46/%2B/_WORK/ki.sop.main/_emerging/eda.design.md) | The skill's design: the candidate homes, the units of comprehension, the layout, the methodology, schema, visual specification and workflow outlines, and the invented allotment exchange | 2026-11-23 |
+| The private design note `eda.design.md` in ki.sop.main's `_emerging` focus, November 2026 | The skill's design: the candidate homes, the units of comprehension, the layout, the methodology, schema, visual specification and workflow outlines, and the invented allotment exchange | 2026-11-23 |
 
 [Back to contents](#contents)
 
@@ -52,6 +52,5 @@ The latest review, on 23 November 2026, found the method note unchanged since th
 
 - `dataviz` wants a single-hue sequential scale and keeps green to red for status, while the method note sets a green, yellow, amber and red tension scale; the note governs, and the validator's verdict on that scale is untested.
 - The first rendering of the invented example through `archify`, as the migration overlay records.
-- Whether the skill keeps "legal" as a trigger for its stronger tier is still open in ki.summit's change 23 (EXCHANGE-LEGAL).
 
 [Back to contents](#contents)

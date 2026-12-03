@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T07:18:00Z
 ki-status: in force
 ---
 
@@ -68,7 +68,7 @@ Release timing and the notice, then the checklist's five steps in order, then ow
 
 ### 4.1 Release on demand
 
-This is the one release-timing policy for every Knowledge Islands tooling project that publishes releases: the `tools-*` command-line tools, the `mcp-*` servers under `ki-repo-mcp` source distribution, and any other repository that cuts versioned releases. Each repository's releasing guide points here and keeps only its mechanical steps. Knowledge Islands Principal's [Release Cascade](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Operations/Processes/Release%20Cascade.md) process note is the owner's overview of how a release then reaches the tap, the website, each repository's `ki` pin and the owner's machines; this policy stays normative.
+This is the one release-timing policy for every Knowledge Islands tooling project that publishes releases: the `tools-*` command-line tools, the `mcp-*` servers under `ki-repo-mcp` source distribution, and any other repository that cuts versioned releases. Each repository's releasing guide points here and keeps only its mechanical steps. How a release then reaches the tap, the website, each repository's `ki` pin and the owner's machines is the owner's own process and lies outside this policy.
 
 - **Hold releases by default.** Do not release after each change or each delivered work record. Release only when at least one of these holds:
   1. something else needs the new capability, such as CI enforcement in another repository, or another person or machine that installs the released tool;

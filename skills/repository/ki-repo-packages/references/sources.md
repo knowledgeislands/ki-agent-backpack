@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T07:18:00Z
 ki-refresh: canonical · on-change
 ---
 
@@ -35,8 +35,8 @@ The reference repositories and the reports drawn from them.
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | [`packages-stoa`](https://github.com/knowledgeislands/packages-stoa) at `5da3fb0` | Its `AGENTS.md` above all is the reference repository: its layout, core rules, release rule, sync paragraph and vendoring tools (`packages/stoa/tooling/stoa.js` and `lock.js`). It is the only package repository so far, so every rule here is drawn from one case (n=1). | 2026-11-07 |
-| STOA-SHAPE — the finding of the Stoa Project, `ki.prj.stoa`, in [its ki-repo-0-32-0 report](https://github.com/knowledgeislands/ki-principal/blob/34b5faeb/+/_WORK/ki.prj.stoa/reports/ki-repo-0-32-0.report.md#stoa-shape---how-a-package-repository-differs-from-the-tools-shape) | Compared `packages-stoa` at `119d6ad` with `ki-repo-tools` and named what a package-repository skill would own: the vendoring contract, consumers and deferral, release and notice, the version locations, the sync paragraph and workbench story coverage | 2026-11-07 |
-| STOA-TOOLCHAIN — the finding in [the Stoa Project's stoa-toolchain report](https://github.com/knowledgeislands/ki-principal/blob/152fa806/+/_WORK/ki.prj.stoa/reports/stoa-toolchain.report.md#stoa-toolchain---how-the-house-engineering-convention-fits-a-plain-javascript-package-repository), against `packages-stoa` at `5da3fb0` | The source of each place [Code form and the engineering standard](standard-package-repositories.md#412-code-form-and-the-engineering-standard) applies `ki-engineering`'s intent to plain JavaScript checked by JSDoc | 2026-11-07 |
+| STOA-SHAPE — the finding of the Stoa Project, `ki.prj.stoa`, in its private ki-repo-0-32-0 report, November 2026 | Compared `packages-stoa` at `119d6ad` with `ki-repo-tools` and named what a package-repository skill would own: the vendoring contract, consumers and deferral, release and notice, the version locations, the sync paragraph and workbench story coverage | 2026-11-07 |
+| STOA-TOOLCHAIN — the finding of the Stoa Project's private toolchain review, November 2026, against `packages-stoa` at `5da3fb0` | The source of each place [Code form and the engineering standard](standard-package-repositories.md#412-code-form-and-the-engineering-standard) applies `ki-engineering`'s intent to plain JavaScript checked by JSDoc | 2026-11-07 |
 | `packages-stoa`'s [ADR-STOA-057](https://github.com/knowledgeislands/packages-stoa/blob/main/docs/decisions/ADR-STOA-057-stoa-keeps-no-register-of-its-consuming-sites.md) of 10 November 2026 | Removed the release notice because the register fell behind the sites' lock files and the notices needed a messaging route outside the repository | 2026-11-17 |
 | `packages-tessera`'s `AGENTS.md` | Says the same as ADR-STOA-057: a release sends no notice | 2026-11-17 |
 
