@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:28:40Z
+ki-revised: 2026-12-03T07:13:54Z
 ki-status: in force
 ---
 
@@ -104,6 +104,8 @@ It complements the [delegation-packet standard](standard-delegation-packets.md):
 Process skills still select, authorise, plan and accept work. Subagent role definitions follow `ki-subagents`.
 
 **Direct or run.** Quick, simple work is done directly; longer work is handed to a run. When a request does not say which, the session says which it is doing in one line, "doing this directly" or "handing this to a run", and goes ahead unless redirected; it asks outright only when the choice is costly to undo. A coordinator keeps to `ki-coordination`'s responsive-coordinator rule, which delegates all but quick checks and bookkeeping.
+
+**Main chats dispatch only.** A bot's main chat takes its owner's messages and its mail, decides, and answers. It hands every piece of substantive work to a background run on its own agent host, so that no message waits on a bot that is busy working. Substantive work means anything beyond reading what it needs to answer, a short reply, one routed send, or one small package or state commit. This holds for every bot, coordinating or not, and in a bot's main chat it takes the place of Direct or run; the Cairn summit's [Escalations (01)](https://github.com/krisb/ki-cairn-store/blob/e6677a92ff7d0a6bd5be0e1b8f83f12bf0f55918/work/cairn/cairn.summit/01-escalations.change.md) holds its background (MAIN-THREAD a, 3 December 2026).
 
 [Back to contents](#contents)
 

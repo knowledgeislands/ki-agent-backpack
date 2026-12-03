@@ -89,6 +89,22 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         guidance:
           "Add the missing mark from the run's brief or the session that wrote the file, take a mark out of any committed receipt or report, and ask the owner before moving or deleting an unmarked file whose writer is unknown."
       }
+    },
+    {
+      code: 'RUN-6',
+      title: "a bot's main chat dispatches and does no substantive work itself",
+      description:
+        "A bot's main chat takes its owner's messages and its mail, decides and answers, and hands every piece of substantive work to a background run on its own agent host, so that no message waits on a bot that is busy working; substantive work is anything beyond reading what it needs to answer, a short reply, one routed send, or one small package or state commit. This holds for every bot, coordinating or not. No audit reads session transcripts yet, so the item is reviewed from transcripts the owner selects, with a heuristic to guide the review: a main-chat turn with many edit, write or build tool calls and no background run launched. A finding is a warning while the heuristic settles, never a failure.",
+      sources: ['standard-background-runs.md#41-background-runs'],
+      judgment: {
+        scope:
+          "Bots' main-chat session transcripts the owner selects for review, such as a bot's recent turns in its agent host.",
+        prompt:
+          'In each selected main-chat turn, did the bot only take its messages and mail, decide and answer, or did it do substantive work itself: more than reading what it needed to answer, a short reply, one routed send, or one small package or state commit? Flag a turn with many edit, write or build tool calls, such as several file edits, a test or build run or a long chain of commands, where no background run was launched, and check whether a message waited on the bot while it worked.',
+        outcomes: ['conforming', 'warn the bot', 'escalate to owner'],
+        guidance:
+          "Report each flagged turn as a warning naming the bot, the turn and the work it did itself, and point the bot to the Main chats dispatch only rule; a borderline turn, such as one small commit with its reads, is conforming. Change no bot's soul or configuration from the audit; escalate to the owner where a host's defaults keep the main chat working."
+      }
     }
   ]
 }

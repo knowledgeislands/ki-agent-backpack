@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T14:21:11Z
+ki-revised: 2026-12-03T07:13:54Z
 ki-status: in force
 ---
 
@@ -123,6 +123,7 @@ None of these ends a unit, and each gets a conversational reply: answering a que
 A conversational session does bounded work directly, without delegating, opening a run or becoming a coordinator. Work is bounded when it serves the matter the owner raised in the session, stays within the authority given there and each repository's own rules, and can finish with the owner in the session.
 
 - The session may delegate when it chooses.
+- **A bot's main chat dispatches only.** Wherever a bot's chat is its main thread, conversational sessions included, it does no substantive work itself and hands it to a background run, under `ki-delegation`'s [Main chats dispatch only](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#41-background-runs).
 - It becomes a coordinator only when the owner opens or re-bootstraps it with a coordinating [opener](standard-opening.md#43-opening-work), never on its own.
 - When the work outgrows the bound, because it needs a Project's decisions, more than one run at once, or would keep the owner waiting across sessions, the session says so in one line and proposes the Project's work, or new Project work through the State of play.
 
