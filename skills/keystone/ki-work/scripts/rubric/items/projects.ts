@@ -70,7 +70,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
           "Review whether each `planned` Project was created by the territory's governor from an idea that had left Ideation, or stepped back from `active` or `paused`, and whether its note starts as a high-level outline, or keeps one line on what it delivered, rather than a roadmap.",
         outcomes: ['conforming', 'created by another seat', 'no idea behind it', 'exclusion'],
         guidance:
-          "Ask the territory's governor to confirm or take over a `planned` Project created by another seat; send a Project with no idea behind it back to the territory's ideation as an idea, naming the Project it would serve where one fits."
+          "Ask the territory's governor to confirm or take over a `planned` Project created by another seat; send a Project with no idea behind it back to the territory's ideation as an idea, naming the Project or theme it would serve where one fits."
       }
     },
     {
@@ -116,7 +116,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
         remediation: {
           class: 'diagnostic',
           guidance:
-            "Remove record lists, record links and status narrative from the note, keeping context in ## Notes and moving any idea to the territory's ideation, naming the Project it would serve. Records carry their own Project or theme, and ki views list them."
+            "Remove record lists, record links and status narrative from the note, keeping context in ## Notes and moving any idea to the territory's ideation, naming the Project or theme it would serve. Records carry their own Project or theme, and ki views list them."
         },
         audit: { phase: 'INSPECT', run: (context) => context.upward }
       }

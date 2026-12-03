@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:52:44Z
+ki-revised: 2026-12-03T07:59:41Z
 ki-status: in force
 ---
 
@@ -174,7 +174,7 @@ As each leader or manager comes back, it first clears its stand-down mark, then,
 Each returning leader or manager brings every package it is responsible for into order: its own, and each beneath it with no actor of its own. The guardian goes first, with its own package. It reconciles each package with the roadmaps of the repositories that package names, under `ki-work-package`'s [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset), deciding each piece of what was in flight, with the owner where a call is the owner's:
 
 - **Carry on:** still wanted and still right; it comes off hold and stays in its package as a change in hand.
-- **Set aside:** wanted, but not now; it is parked, as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) sets: onto the roadmap of the repository it belongs to as a high-level item, its open questions with it, or, where none fits, at `triage` on the roadmap of the territory's principal repository, where it passes the roadmap standard's graduation test; work not yet ready waits in the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project it would serve. Nothing is kept in the package's Held. Every hold parks a package's work this way, paused, snoozing or idle alike, since none of them is work in hand, as `ki-work-package`'s parking rule sets; the package itself keeps only its state, `ki-state: on-hold`, a flag the Wayfinder's default views and its Escalations count leave out.
+- **Set aside:** wanted, but not now; it is parked, as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) sets: onto the roadmap of the repository it belongs to as a high-level item, its open questions with it, or, where none fits, at `triage` on the roadmap of the territory's principal repository, where it passes the roadmap standard's graduation test; work not yet ready waits in the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project or theme it would serve. Nothing is kept in the package's Held. Every hold parks a package's work this way, paused, snoozing or idle alike, since none of them is work in hand, as `ki-work-package`'s parking rule sets; the package itself keeps only its state, `ki-state: on-hold`, a flag the Wayfinder's default views and its Escalations count leave out.
 - **Close:** overtaken or no longer wanted; it is removed, Git keeping it.
 
 After a soft shutdown this was done before the stop, and the returning actor only checks that nothing has changed.

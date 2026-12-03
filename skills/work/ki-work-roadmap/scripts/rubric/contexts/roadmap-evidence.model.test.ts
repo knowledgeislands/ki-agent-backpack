@@ -191,6 +191,8 @@ test('an open record naming neither project nor theme warns, and fails once proj
   ])
   // A theme alone serves upkeep and other work with no Project (PROJECT-RULE a).
   expect(rollout(createRepository(`${open}\nki-theme: platform`, ''))).toEqual([])
+  // A legacy ki-initiative reads as the theme, under its own migration warning.
+  expect(rollout(createRepository(`${open}\nki-initiative: platform`, ''))).toEqual([])
   expect(
     rollout(
       createRepository('ki-kind: deliver\nki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null', '')

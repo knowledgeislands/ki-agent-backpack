@@ -150,7 +150,7 @@ const PRINCIPAL_7: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-7',
   title: 'Harbour ideas name their Project in ki-project',
   description:
-    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_HARBOUR/`, that names the Project it would serve does so in `ki-project`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
+    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_HARBOUR/`, that names the Project or theme it would serve does so in `ki-project` or `ki-theme`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
