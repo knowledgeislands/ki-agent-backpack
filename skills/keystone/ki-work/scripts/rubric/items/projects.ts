@@ -17,7 +17,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-1',
       title: 'Project step-back or close-out',
       description:
-        "A Capital's active Project with no open record in any locally registered checkout steps back to planned, its ## Notes keeping one line on what it has delivered, unless it is closing; a closing Project, and every completed or cancelled one, carries a ### Close-out assessment in its ## Notes before its lead closes it. A paused Project waits on its release line.",
+        "A Capital's active or paused Project with no open record in any locally registered checkout steps back to planned, its ## Notes keeping one line on what it has delivered, unless it is closing; a closing Project, and every completed or cancelled one, carries a ### Close-out assessment in its ## Notes before its lead closes it.",
       sources: [`${SOURCE}#45-close-out-assessment`, `${SOURCE}#48-rooting`],
       mechanical: {
         level: 'WARN',

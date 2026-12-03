@@ -72,7 +72,7 @@ const territory = () => {
 const levels = (evidence: ReturnType<typeof closeOutEvidence>) =>
   Object.fromEntries(evidence.filter((item) => item.subject).map((item) => [item.subject, item.level]))
 
-test('an active Project with no open record anywhere is asked to step back or close', () => {
+test('an active or paused Project with no open record anywhere is asked to step back or close', () => {
   const { capital, member, outsider, environment } = territory()
   project(capital, 'served-by-member', 'active')
   project(capital, 'served-from-outside', 'active')
@@ -80,6 +80,7 @@ test('an active Project with no open record anywhere is asked to step back or cl
   project(capital, 'finished', 'active')
   project(capital, 'assessed', 'active', '### Close-out assessment\n\nDelivered.\n')
   project(capital, 'paused-empty', 'paused', 'Waits on the remedy; review 2027-01-31.\n')
+  project(capital, 'paused-assessed', 'paused', '### Close-out assessment\n\nClosing.\n')
   project(capital, 'not-started', 'planned')
   project(capital, 'closed-unassessed', 'completed')
   project(capital, 'closed-assessed', 'cancelled', '### Close-out assessment\n\nNothing left.\n')
@@ -92,12 +93,18 @@ test('an active Project with no open record anywhere is asked to step back or cl
   expect(levels(evidence)).toEqual({
     [join(REGISTRY, 'projects', 'finished.md')]: 'WARN',
     [join(REGISTRY, 'projects', 'assessed.md')]: 'INFO',
+    [join(REGISTRY, 'projects', 'paused-empty.md')]: 'WARN',
+    [join(REGISTRY, 'projects', 'paused-assessed.md')]: 'INFO',
     [join(REGISTRY, 'projects', 'closed-unassessed.md')]: 'WARN'
   })
   const finished = evidence.find((item) => item.subject === join(REGISTRY, 'projects', 'finished.md'))
   expect(finished?.message).toContain('step it back to planned')
   expect(finished?.message).toContain('if it is closing, write its close-out assessment')
-  expect(evidence.find((item) => item.subject?.endsWith('assessed.md'))?.message).toContain('close decision')
+  const message = (slug: string) =>
+    evidence.find((item) => item.subject === join(REGISTRY, 'projects', `${slug}.md`))?.message
+  expect(message('paused-empty')).toContain('is paused with no open records: step it back to planned')
+  expect(message('assessed')).toContain('close decision')
+  expect(message('paused-assessed')).toContain('close decision')
 })
 
 test('without the local registry a finished-looking Project is only noted', () => {

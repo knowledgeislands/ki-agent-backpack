@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:21:52Z
+ki-revised: 2026-12-03T02:48:28Z
 ki-status: in force
 ---
 
@@ -296,7 +296,7 @@ ki-raised:
 ```
 
 - **Now** - at most five lines: what is running, what lies with whom, since when. It holds the present only.
-- **Held** - work waiting on a named decision or event, one line each with its release condition. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), and ideas go to the Project note's Notes, to the Inbox, or to a record through `ki-work next`; neither stays here.
+- **Held** - work waiting on a named decision or event, one line each with its release condition. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), and ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`; neither stays here.
 - **Workers** - the live seats, one entry each; a seat that has ended leaves the list.
 
 **Pitfall: an `_index.md` summary goes stale fast** (Bastion's lesson, `ki.cairn`'s Overnight UI (52), steps 53 to 55). A Now line or a Changes summary written at one move is wrong by the next, so the session that makes a move rewrites every line it touched in the same commit, and a reader checks the change document before acting on a summary.

@@ -1,6 +1,6 @@
 /**
- * Close-out and idea-stage evidence for the Capital's Project registry: an `active` Project whose records have all
- * finished steps back to `planned` or, if it is closing, gets its close-out assessment before its lead closes it, and an
+ * Close-out and idea-stage evidence for the Capital's Project registry: an `active` or `paused` Project whose records
+ * have all finished steps back to `planned` or, if it is closing, gets its close-out assessment before its lead closes it, and an
  * idea-stage Project holds no records and stays within its caps. Open records are counted read-only across every locally registered checkout, so a Project served
  * from another repository is not mistaken for a finished one. Moved here from `ki-repo-kb-streams` on
  * 22 November 2026, when a Project's close-out passed to `ki-work`. The registry sits in the Capital's
@@ -19,8 +19,8 @@ export type ProjectEvidence = {
 }
 
 const TERMINAL_STATUSES = new Set(['done', 'cancelled'])
-/** PROJ-1 asks only an `active` Project with no open record to step back; a `paused` one waits on its release line. */
-const STEP_BACK_LIFECYCLES = new Set(['active'])
+/** PROJ-1 asks an `active` or `paused` Project with no open record to step back to `planned`, unless it is closing. */
+const STEP_BACK_LIFECYCLES = new Set(['active', 'paused'])
 const CLOSED_LIFECYCLES = new Set(['completed', 'cancelled'])
 /** Every repository's records, flat in `docs/roadmap/items/`; its `_index.md` folder page is not a record. */
 const RECORDS = join('docs', 'roadmap', 'items')
@@ -232,7 +232,7 @@ export const closeOutEvidence = (
       : [
           {
             level: due,
-            message: `Project '${project.slug}' is active with no open records: step it back to planned with one line in ## Notes on what it has delivered, or, if it is closing, write its close-out assessment.`,
+            message: `Project '${project.slug}' is ${project.lifecycle} with no open records: step it back to planned with one line in ## Notes on what it has delivered, or, if it is closing, write its close-out assessment.`,
             subject: project.subject
           }
         ]
@@ -252,7 +252,7 @@ export const closeOutEvidence = (
       : [
           {
             level: 'PASS' as const,
-            message: 'Every active Project has open records or a close-out assessment for its closing.'
+            message: 'Every active or paused Project has open records or a close-out assessment for its closing.'
           }
         ])
   ]

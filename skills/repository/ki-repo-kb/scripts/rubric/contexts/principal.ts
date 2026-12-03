@@ -48,6 +48,8 @@ export type PrincipalContext = {
   readonly empty: readonly string[]
   /** Folders at the Harbour area's old position, `+/harbour/`. */
   readonly oldHarbour: readonly string[]
+  /** Idea notes in `+/_HARBOUR/` naming their Project in a plain `project:` field and no `ki-project`. */
+  readonly plainProject: readonly string[]
   readonly acquired: {
     readonly state: ScaffoldState
     readonly synchronise?: () => void
@@ -61,6 +63,34 @@ const oldHarbour = (root: string): string[] => {
   return readdirSync(inbound, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name.toLowerCase() === 'harbour')
     .map((entry) => `+/${entry.name}/`)
+}
+
+/** The Harbour area's idea notes: flat Markdown files in `+/_HARBOUR/`, never its README or folder page. */
+const HARBOUR = join('+', '_HARBOUR')
+const HARBOUR_PAGES = new Set(['README.md', FOLDER_PAGE])
+
+/**
+ * Idea notes in the Harbour area whose front matter names a Project in a plain `project:` field and carries no
+ * `ki-project`. Only each note's front matter is read; nothing in the area is moved or written.
+ */
+const plainProject = (root: string): string[] => {
+  const area = join(root, HARBOUR)
+  if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
+  return readdirSync(area, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !HARBOUR_PAGES.has(entry.name))
+    .flatMap((entry) => {
+      const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(join(area, entry.name), 'utf8'))
+      if (!match) return []
+      let values: unknown
+      try {
+        values = Bun.YAML.parse(match[1] ?? '')
+      } catch {
+        return []
+      }
+      if (typeof values !== 'object' || values === null || Array.isArray(values)) return []
+      return 'project' in values && !('ki-project' in values) ? [`+/_HARBOUR/${entry.name}`] : []
+    })
+    .sort()
 }
 
 const regular = (path: string): boolean =>
@@ -105,6 +135,7 @@ export const createPrincipalSession = ({
     oldPages,
     empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
+    plainProject: capital ? plainProject(root) : [],
     acquired: {
       state,
       ...(mode === 'conform' && capital && state !== 'unsafe'

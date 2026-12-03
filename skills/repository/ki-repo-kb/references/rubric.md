@@ -320,3 +320,5 @@ A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and aut
   - _Remediation:_ automatic
 - **PRINCIPAL-6 [M] — the Harbour area stands at +/_HARBOUR/** — While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on. (standard-principal.md#45-harbour-area)
   - _Remediation:_ diagnostic — Move the folder's ideas into `+/_HARBOUR/` through the territory's leader, who keeps the area.
+- **PRINCIPAL-7 [M] — Harbour ideas name their Project in ki-project** — While the base is its territory's Capital, each idea note in its Harbour area, `+/_HARBOUR/`, that names the Project it would serve does so in `ki-project`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read. (standard-principal.md#45-harbour-area)
+  - _Remediation:_ diagnostic — Rename the note's `project:` field to `ki-project:` through the territory's leader, who keeps the area.

@@ -127,7 +127,8 @@ test('the structured catalogue preserves every KB criterion', () => {
     'PRINCIPAL-3',
     'PRINCIPAL-4',
     'PRINCIPAL-5',
-    'PRINCIPAL-6'
+    'PRINCIPAL-6',
+    'PRINCIPAL-7'
   ])
   expect(items.filter((item) => item.judgment)).toHaveLength(20)
   expect(items.find((item) => item.code === 'LINK-1')?.mechanical?.level).toBe('FAIL')

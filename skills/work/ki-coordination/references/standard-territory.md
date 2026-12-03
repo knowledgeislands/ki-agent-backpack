@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:15:00Z
+ki-revised: 2026-12-03T02:48:28Z
 ki-status: in force
 ---
 
@@ -123,7 +123,7 @@ The leader works six steps, the same for both kinds but the first, **Clear** for
    - Duplicate and overlapping items are merged, across repositories too, each found as [review relevance](../../../keystone/ki-work/references/standard-next-work.md#431-review-relevance) finds duplicates and cancelled as `duplicate` or `merged` under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
    - Small items serving one outcome are folded into one record, as the burn-down focus of [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) prefers merging to opening.
    - Done and already-cancelled items are pruned under [the standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune); a new cancellation goes into the batch query of step 5.
-   - Waiting drafts are returned to ideas, in Ideation in the Capital's Harbour area, `+/_HARBOUR/`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), each naming the Project it would serve.
+   - Waiting drafts are returned to ideas in the territory's ideation, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting): the Capital's Harbour area, `+/_HARBOUR/`, or, while it has none, the estate Harbour's ideas area under the territory, each naming the Project it would serve. A Project left with only Harbour ideas and no open record steps back to `planned` under the registry's [Close-out assessment](../../../keystone/ki-work/references/standard-project-registry.md#45-close-out-assessment), unless its lead is closing it.
    - Every open item has a Project and a priority, under the [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates). `now` or `next` goes only on work ready for it, a horizon moving under [Defer a record](../../../keystone/ki-work/references/standard-next-work.md#451-defer-a-record), and a `triage` item keeps no horizon, as [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) leaves it.
 4. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
 5. **Ask once:** every merge, closure, cancellation, adoption, horizon move and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.

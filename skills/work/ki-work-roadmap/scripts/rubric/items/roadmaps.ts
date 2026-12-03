@@ -7,7 +7,7 @@ const ROAD_1: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-1',
   title: 'roadmap structure and root orientation',
   description:
-    'The canonical docs/roadmap/ folder holds its `_index.md` page and ledger, `items/` with the records flat inside it and its own `_index.md` page, and in a Capital `projects/` and `themes/`; root ROADMAP.md is a concise orientation rather than a duplicate queue. Old positions warn and are never read, the one-time migration moving them: a record directly under docs/roadmap/, and a `docs/roadmap/README.md` folder page. A missing `items/_index.md` page warns. A residual `_IDEAS.md`, retired with the ideas list, warns until its ideas move to their Project note, theme page or the Capital’s Harbour area.',
+    'The canonical docs/roadmap/ folder holds its `_index.md` page and ledger, `items/` with the records flat inside it and its own `_index.md` page, and in a Capital `projects/` and `themes/`; root ROADMAP.md is a concise orientation rather than a duplicate queue. Old positions warn and are never read, the one-time migration moving them: a record directly under docs/roadmap/, and a `docs/roadmap/README.md` folder page. A missing `items/_index.md` page warns. A residual `_IDEAS.md`, retired with the ideas list, warns: move each idea to the territory’s ideation, naming the Project it would serve, then delete the file.',
   sources: [SOURCE, `${SOURCE}#46-ideas-and-graduation`],
   mechanical: {
     level: 'FAIL',
@@ -163,17 +163,17 @@ const ROAD_8: RubricItem<RoadmapAuditContext> = {
 
 const ROAD_9: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-9',
-  title: 'triage ideas move to the Harbour area',
+  title: "triage ideas move to the territory's ideation",
   description:
-    "A `triage` record is a record not yet taken on under its Project. One that is really an idea, with no outcome yet to take on, moves to its Capital's Harbour area, `+/_HARBOUR/`, and is cancelled as `returned`, its `## Cancelled` naming where the idea now waits.",
+    "A `triage` record is a record not yet taken on under its Project. One that is really an idea, with no outcome yet to take on, moves to the territory's ideation, naming the Project it would serve, and is cancelled as `returned`, its `## Cancelled` naming where the idea now waits.",
   sources: [`${SOURCE}#44-triage`],
   judgment: {
     scope: 'Every `triage` record in the roadmap, and every record cancelled as `returned`.',
     prompt:
-      "Review whether each `triage` record names an outcome that could be taken on under its Project, or is really an idea; and whether each idea found among them has moved to the Capital's Harbour area, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.",
+      "Review whether each `triage` record names an outcome that could be taken on under its Project, or is really an idea; and whether each idea found among them has moved to the territory's ideation, naming the Project it would serve, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.",
     outcomes: ['conforming', 'idea kept as a triage record', 'returned record names no idea home', 'exclusion'],
     guidance:
-      "Move an idea held as a `triage` record to the Capital's Harbour area, `+/_HARBOUR/`, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move."
+      "Move an idea held as a `triage` record to the territory's ideation, the Capital's Harbour area, `+/_HARBOUR/`, or, while it has none, the estate Harbour's ideas area, naming the Project it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move."
   }
 }
 

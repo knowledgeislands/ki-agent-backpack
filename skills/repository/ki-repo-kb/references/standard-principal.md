@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:28:40Z
+ki-revised: 2026-12-03T02:48:28Z
 ki-status: in force
 ---
 
@@ -110,9 +110,9 @@ Any island may maintain a narrower Known Lands chart for topics, queries, captur
 
 ### 4.5 Harbour area
 
-While the base is its territory's Capital, its Harbour area is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders, `+/_ACQUIRED/` among them, as the owner set on 2 December 2026. The territory's ideas wait there before an outline Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
+While the base is its territory's Capital, its Harbour area is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders, `+/_ACQUIRED/` among them, as the owner set on 2 December 2026. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
 
-AUDIT warns on a `+/harbour/` folder, in any case, as the area's old position; the territory's leader moves its ideas into `+/_HARBOUR/`. Neither mode reads, moves or writes the area's contents.
+AUDIT warns on a `+/harbour/` folder, in any case, as the area's old position; the territory's leader moves its ideas into `+/_HARBOUR/`. Each idea names the Project it would serve in `ki-project`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
 
 [Back to contents](#contents)
 

@@ -161,7 +161,7 @@ export const hasIssueLedger = (roadmap: string): boolean => ledgerPresent(join(r
 /** The retired ideas list: never read as a record, and warned on while it remains. */
 export const IDEAS_LIST = '_IDEAS.md'
 /** ROAD-1's warning on a residual ideas list in `docs/roadmap/`. */
-export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to its owning Project note, its theme page or the Capital's Harbour area, then delete the file`
+export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to the territory's ideation, naming the Project it would serve, then delete the file`
 /** The old position of a Knowledge Base's records, warned on and never read. */
 export const OLD_KB_ROADMAP = join('Streams', 'Roadmap')
 /** The one-time migration's phrase, named in every old-position warning. */

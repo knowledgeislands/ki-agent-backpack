@@ -146,6 +146,34 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
     }
   }
 }
+const PRINCIPAL_7: RubricItem<PrincipalContext> = {
+  code: 'PRINCIPAL-7',
+  title: 'Harbour ideas name their Project in ki-project',
+  description:
+    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_HARBOUR/`, that names the Project it would serve does so in `ki-project`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
+  sources: [`${SOURCE}#45-harbour-area`],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Rename the note's `project:` field to `ki-project:` through the territory's leader, who keeps the area."
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ capital, plainProject }) =>
+        !capital
+          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+          : plainProject.length === 0
+            ? [{ status: 'PASS', message: 'No Harbour idea names its Project in a plain `project:` field.' }]
+            : plainProject.map((subject) => ({
+                status: 'VIOLATION' as const,
+                message: `${subject} names its Project in a plain \`project:\` field: name it in \`ki-project\`.`,
+                subject
+              }))
+    }
+  }
+}
 // PRINCIPAL-2, the duplicate Enactment anchor, retired for ENACT-1.
 export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = {
   code: 'PRINCIPAL',
@@ -154,5 +182,5 @@ export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = {
     "A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and authored territorial relationships.",
   standard: SOURCE,
   selectContext: (context) => context.principal,
-  items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6]
+  items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6, PRINCIPAL_7]
 }

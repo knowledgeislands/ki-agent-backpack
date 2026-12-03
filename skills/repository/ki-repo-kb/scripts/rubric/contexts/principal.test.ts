@@ -31,7 +31,8 @@ test('the principal family keeps its codes without the retired Enactment anchor'
     'PRINCIPAL-3',
     'PRINCIPAL-4',
     'PRINCIPAL-5',
-    'PRINCIPAL-6'
+    'PRINCIPAL-6',
+    'PRINCIPAL-7'
   ])
   for (const item of PRINCIPAL.items.slice(1, 3)) {
     expect(item.mechanical).toBeUndefined()
@@ -116,6 +117,37 @@ test("a Capital's Harbour area at its old position, +/harbour/, is warned on", (
   const member = capital('ki-repo-kb-principal-harbour-member-', false)
   mkdirSync(join(member, '+', 'harbour'), { recursive: true })
   expect(harbourAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
+})
+
+const plainProjectItem = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-7')
+const plainProjectAudit = (repository: string) =>
+  plainProjectItem?.mechanical?.audit.run(
+    createPrincipalSession({
+      mode: 'audit',
+      repository,
+      userHome: tmpdir(),
+      configuration: {}
+    }).subjects[1]?.context() as never
+  )
+
+test('a Harbour idea naming its Project in a plain project: field warns, ki-project passing', () => {
+  const repository = capital('ki-repo-kb-principal-harbour-project-')
+  const area = join(repository, '+', '_HARBOUR')
+  mkdirSync(area, { recursive: true })
+  writeFileSync(join(area, 'README.md'), '---\nproject: none\n---\n')
+  writeFileSync(join(area, 'named.md'), '---\nki-project: territory-setup\n---\n\n# Named\n')
+  writeFileSync(join(area, 'free.md'), '# No front matter\n')
+  expect(plainProjectAudit(repository)).toMatchObject([{ status: 'PASS' }])
+  writeFileSync(join(area, 'plain.md'), '---\nproject: company-close\n---\n\n# Plain\n')
+  writeFileSync(join(area, 'both.md'), '---\nproject: company-close\nki-project: company-close\n---\n')
+  expect(plainProjectItem?.mechanical?.level).toBe('WARN')
+  expect(plainProjectAudit(repository)).toEqual([
+    expect.objectContaining({ status: 'VIOLATION', subject: '+/_HARBOUR/plain.md' })
+  ])
+  const member = capital('ki-repo-kb-principal-harbour-project-member-', false)
+  mkdirSync(join(member, '+', '_HARBOUR'), { recursive: true })
+  writeFileSync(join(member, '+', '_HARBOUR', 'plain.md'), '---\nproject: x\n---\n')
+  expect(plainProjectAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
 })
 
 const scaffoldPath = '+/_ACQUIRED/README.md'
