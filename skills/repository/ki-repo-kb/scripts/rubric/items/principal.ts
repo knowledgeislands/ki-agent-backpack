@@ -123,7 +123,7 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-6',
   title: 'the Harbour area stands at +/_HARBOUR/',
   description:
-    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before an outline Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on.",
+    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',

@@ -1,7 +1,7 @@
 /**
- * Close-out and idea-stage evidence for the Capital's Project registry: a Project whose records have all finished is
- * due for a close-out assessment before its lead may close it, and an idea-stage Project holds no records and stays
- * within its caps. Open records are counted read-only across every locally registered checkout, so a Project served
+ * Close-out and idea-stage evidence for the Capital's Project registry: an `active` Project whose records have all
+ * finished steps back to `planned` or, if it is closing, gets its close-out assessment before its lead closes it, and an
+ * idea-stage Project holds no records and stays within its caps. Open records are counted read-only across every locally registered checkout, so a Project served
  * from another repository is not mistaken for a finished one. Moved here from `ki-repo-kb-streams` on
  * 22 November 2026, when a Project's close-out passed to `ki-work`. The registry sits in the Capital's
  * `docs/roadmap/projects/` and `docs/roadmap/themes/`, each folder opening on `_index.md`, and records in every
@@ -19,7 +19,8 @@ export type ProjectEvidence = {
 }
 
 const TERMINAL_STATUSES = new Set(['done', 'cancelled'])
-const OPEN_LIFECYCLES = new Set(['active', 'paused'])
+/** PROJ-1 asks only an `active` Project with no open record to step back; a `paused` one waits on its release line. */
+const STEP_BACK_LIFECYCLES = new Set(['active'])
 const CLOSED_LIFECYCLES = new Set(['completed', 'cancelled'])
 /** Every repository's records, flat in `docs/roadmap/items/`; its `_index.md` folder page is not a record. */
 const RECORDS = join('docs', 'roadmap', 'items')
@@ -128,15 +129,15 @@ const projectNotes = (root: string, projectsPath: string): ProjectNote[] =>
     ]
   })
 
-type RecordCounts = { open: Map<string, number>; past: Map<string, number> }
+type RecordCounts = { open: Map<string, number>; adopted: Map<string, number> }
 
 /**
  * Records per Project slug: bare slugs from the Capital's members, and `<handle>/<slug>` from anywhere, where a
  * handle is the Capital's territory prefix or its registry key. `open` counts those not yet done or cancelled, and
- * `past` those past `triage` and not cancelled, so taken on.
+ * `adopted` the open ones past `triage`: draft, ready, in progress or awaiting review.
  */
 const recordCounts = (checkouts: Iterable<string>, capital: string, handles: readonly string[]): RecordCounts => {
-  const counts: RecordCounts = { open: new Map(), past: new Map() }
+  const counts: RecordCounts = { open: new Map(), adopted: new Map() }
   const add = (map: Map<string, number>, slug: string): void => {
     map.set(slug, (map.get(slug) ?? 0) + 1)
   }
@@ -150,8 +151,9 @@ const recordCounts = (checkouts: Iterable<string>, capital: string, handles: rea
       const handle = handles.find((candidate) => project.startsWith(`${candidate}/`))
       const slug = handle ? project.slice(handle.length + 1) : member && !project.includes('/') ? project : undefined
       if (!slug) continue
-      if (!status || !TERMINAL_STATUSES.has(status)) add(counts.open, slug)
-      if (status && status !== 'triage' && status !== 'cancelled') add(counts.past, slug)
+      if (status && TERMINAL_STATUSES.has(status)) continue
+      add(counts.open, slug)
+      if (status && status !== 'triage') add(counts.adopted, slug)
     }
   }
   return counts
@@ -160,7 +162,7 @@ const recordCounts = (checkouts: Iterable<string>, capital: string, handles: rea
 type RegistryScan = {
   projects: ProjectNote[]
   counts: Map<string, number>
-  past: Map<string, number>
+  adopted: Map<string, number>
   registered: boolean
 }
 
@@ -183,8 +185,8 @@ const registryScan = (
   const registered = registeredCheckouts(environment)
   const ownKey = [...(registered ?? [])].find(([, path]) => path === resolve(root))?.[0]
   const handles = [own?.territory_prefix, ownKey].filter((handle): handle is string => typeof handle === 'string')
-  const { open, past } = recordCounts([resolve(root), ...(registered?.values() ?? [])], capital, handles)
-  return { projects, counts: open, past, registered: registered !== undefined }
+  const { open, adopted } = recordCounts([resolve(root), ...(registered?.values() ?? [])], capital, handles)
+  return { projects, counts: open, adopted, registered: registered !== undefined }
 }
 
 /**
@@ -206,6 +208,7 @@ export const closeOutEvidence = (
   if (Array.isArray(scan)) return scan
   const { projects, counts, registered } = scan
   // Without the registry, records outside the Capital are invisible, so a finished-looking Project is only noted.
+  // A close-out assessment is written only for closing, so an assessed Project awaits its lead's close decision.
   const due = registered ? ('WARN' as const) : ('INFO' as const)
   const findings = projects.flatMap((project): ProjectEvidence[] => {
     const open = counts.get(project.slug) ?? 0
@@ -217,7 +220,7 @@ export const closeOutEvidence = (
           subject: project.subject
         }
       ]
-    if (!OPEN_LIFECYCLES.has(project.lifecycle) || open > 0) return []
+    if (!STEP_BACK_LIFECYCLES.has(project.lifecycle) || open > 0) return []
     return project.assessed
       ? [
           {
@@ -229,7 +232,7 @@ export const closeOutEvidence = (
       : [
           {
             level: due,
-            message: `Project '${project.slug}' has no open records: write its close-out assessment in ## Notes, capturing any follow-up as records, or capture its next work.`,
+            message: `Project '${project.slug}' is active with no open records: step it back to planned with one line in ## Notes on what it has delivered, or, if it is closing, write its close-out assessment.`,
             subject: project.subject
           }
         ]
@@ -246,7 +249,12 @@ export const closeOutEvidence = (
         ]),
     ...(findings.length
       ? []
-      : [{ level: 'PASS' as const, message: 'Every open Project has open records or a close-out assessment.' }])
+      : [
+          {
+            level: 'PASS' as const,
+            message: 'Every active Project has open records or a close-out assessment for its closing.'
+          }
+        ])
   ]
 }
 
@@ -306,26 +314,28 @@ export const ideaStageEvidence = (
 }
 
 /**
- * An outline Project, `planned` with a delivery outcome, becomes a full Project, `active`, once a record under it is
- * past `triage`. Records are counted in the Capital and, through the local ki registry, every registered checkout;
+ * A `planned` Project with a delivery outcome becomes `active` once an open record under it is adopted: draft, ready,
+ * in progress or awaiting review. A done record does not count, so a Project stepped back to `planned` stays there
+ * until new work is adopted. Records are counted in the Capital and, through the local ki registry, every registered checkout;
  * where the registry cannot be read only the Capital's own are counted, so nothing is said of the rest.
  */
-export const outlineEvidence = (
+export const plannedEvidence = (
   root: string,
   roadmapPath: string,
   environment: NodeJS.ProcessEnv = process.env
 ): ProjectEvidence[] => {
   const scan = registryScan(root, roadmapPath, environment)
   if (Array.isArray(scan)) return scan
-  const outlines = scan.projects.filter((project) => project.lifecycle === 'planned' && !isIdeaStage(project))
-  if (outlines.length === 0) return [{ level: 'NOT_APPLICABLE', message: 'No outline Projects are present.' }]
-  const findings = outlines.flatMap((project): ProjectEvidence[] => {
-    const past = scan.past.get(project.slug) ?? 0
-    return past
+  const planned = scan.projects.filter((project) => project.lifecycle === 'planned' && !isIdeaStage(project))
+  if (planned.length === 0)
+    return [{ level: 'NOT_APPLICABLE', message: 'No planned Projects with a delivery outcome are present.' }]
+  const findings = planned.flatMap((project): ProjectEvidence[] => {
+    const adopted = scan.adopted.get(project.slug) ?? 0
+    return adopted
       ? [
           {
             level: 'WARN',
-            message: `Outline Project '${project.slug}' is planned while ${past} record(s) under it are past triage: it is a full Project now, so move its lifecycle to active.`,
+            message: `Project '${project.slug}' is planned while ${adopted} open record(s) under it are adopted: move its lifecycle to active.`,
             subject: project.subject
           }
         ]
@@ -336,7 +346,7 @@ export const outlineEvidence = (
     : [
         {
           level: 'PASS',
-          message: `${outlines.length} outline Project(s) hold no record past triage: ${outlines.map((project) => project.slug).join(', ')}.`
+          message: `${planned.length} planned Project(s) hold no open adopted record: ${planned.map((project) => project.slug).join(', ')}.`
         }
       ]
 }

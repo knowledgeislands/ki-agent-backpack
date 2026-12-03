@@ -7,7 +7,7 @@ import { SELECT } from './selection.ts'
 export default {
   contract: 1,
   name: 'ki-work',
-  concern: 'change-management adapter selection and Project registry close-out',
+  concern: 'change-management adapter selection and Project registry step-back and close-out',
   createSession: createChangeManagementSession,
   families: [SELECT, PROJ]
 } satisfies SkillRubricDefinition<ChangeManagementRubricContext>

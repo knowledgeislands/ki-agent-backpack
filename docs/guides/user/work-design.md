@@ -1,6 +1,6 @@
 # Run a work design loop
 
-Use the `ki-work design` skill to shape a Project, an Initiative or a cross-cutting model before any work record exists. The skill's standard, `references/standard-work-design.md`, owns the stage contracts; this guide explains when and how to start it.
+Use the `ki-work design` skill to shape a Project or a cross-cutting model before any work record exists. The skill's standard, `references/standard-work-design.md`, owns the stage contracts; this guide explains when and how to start it.
 
 The loop was the `ki-design-loop` skill until 14 October 2026 and the `ki-work-design` skill until 14 November 2026; `/ki-work design` is the current command.
 
@@ -8,7 +8,7 @@ The loop was the `ki-design-loop` skill until 14 October 2026 and the `ki-work-d
 
 Start a design loop when you have a proposal whose shape is still open and a wrong choice would be costly to unwind:
 
-- a new Project or Initiative, such as Techné;
+- a new Project, such as Techné;
 - a model several skills or repositories must share, such as the roadmap model of 7 October 2026;
 - a migration across the estate.
 
@@ -34,11 +34,11 @@ The agent asks for anything missing - the owning repository and your proposal - 
 
 ## Where the artefacts go
 
-Everything lives in the repository that owns the subject: the territory Capital for a Project or Initiative, or the owning repository for a local design.
+The design is a change document in its work's package, `work/<territory>/<id>/` in the Cairn store, under the skill's standard. No `design/` folder sits beside a Project note or in `docs/roadmap/`.
 
-- The brief, reviews, report and decisions go verbatim in a `design/` folder beside the subject, sharing one slug prefix such as `techne-brief.md`. In a Capital that is `Streams/Projects/<slug>/design/`, or `Streams/Initiatives/<slug>/design/` for a subject not yet registered as a Project. The Project note becomes its folder's note, `Streams/Projects/<slug>/<slug>.md`, and `design/` carries a short `design.md` index. A repository without `Streams/` uses `docs/design/<slug>/`.
-- Each artefact is committed as it is produced.
-- The artefacts are temporary. Once the outcome is consolidated, the design folder is deleted.
+- The merged report and your decisions go into the change document; the brief and reviews stay in the run packet until the report takes them in.
+- Each stage is committed as it is produced.
+- The change document is temporary. Once its work has landed, it is deleted.
 - A Decision Record follows only when a decision changes, and an existing record that owns the concern is refined in place. It states the decision as it now stands and cites none of the artefacts.
 
 Local state keeps only runtime material such as agent prompts and status files.

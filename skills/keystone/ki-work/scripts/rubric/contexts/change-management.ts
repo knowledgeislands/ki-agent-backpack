@@ -7,8 +7,8 @@ import {
   closeOutEvidence,
   ideaStageEvidence,
   noteFieldEvidence,
-  outlineEvidence,
   type ProjectEvidence,
+  plannedEvidence,
   registryFolderEvidence,
   upwardEvidence
 } from './closeout.ts'
@@ -132,11 +132,11 @@ export const createChangeManagementSession = (
 
   // A Capital's Project registry, in docs/roadmap/projects/ and themes/, gets its registry checks here.
   const roadmap = join(root, 'docs', 'roadmap')
-  const outline = outlineEvidence(root, roadmap, environment)
+  const planned = plannedEvidence(root, roadmap, environment)
   const writes: { path: string; content: string }[] = []
-  // Each outline Project with a record past triage is moved to active, its note's lifecycle line alone rewritten.
+  // Each `planned` Project named by an open adopted record is moved to active, its note's lifecycle line alone rewritten.
   const activate = (): void => {
-    for (const { level, subject } of outline) {
+    for (const { level, subject } of planned) {
       if (level !== 'WARN' || !subject || writes.some((write) => write.path === subject)) continue
       const content = activated(readFileSync(join(root, subject), 'utf8'))
       if (content) writes.push({ path: subject, content })
@@ -147,7 +147,7 @@ export const createChangeManagementSession = (
     projects: {
       closeOut: auditOutcomes(closeOutEvidence(root, roadmap, environment)),
       ideaStage: auditOutcomes(ideaStageEvidence(root, roadmap, environment)),
-      outline: auditOutcomes(outline),
+      planned: auditOutcomes(planned),
       noteFields: auditOutcomes(noteFieldEvidence(root, roadmap)),
       upward: auditOutcomes(upwardEvidence(root, roadmap)),
       folders: auditOutcomes(registryFolderEvidence(root, roadmap)),

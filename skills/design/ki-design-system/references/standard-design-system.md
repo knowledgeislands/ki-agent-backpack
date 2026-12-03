@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T05:49:10Z
+ki-revised: 2026-12-03T02:28:40Z
 ki-status: in force
 ---
 
@@ -51,7 +51,7 @@ How a Knowledge Islands repository keeps the knowledge behind its user interface
 ### 2.2 Out of scope
 
 - Visual references and inspiration for a new direction: `ki-design-inspiration`.
-- The shape of a new Project, Initiative or cross-cutting model: `ki-work design`.
+- The shape of a new Project or cross-cutting model: `ki-work design`.
 - How tokens are built into an Eleventy and Tailwind site: `ki-repo-website-content`.
 - How a component library is packaged, shown and shared: `ki-repo-packages`.
 - The format of a guide, Specification, Decision Record or record: `ki-guides`, `ki-specs`, `ki-decision-records`, `ki-work-roadmap`.

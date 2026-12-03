@@ -13,13 +13,14 @@ export type ChangeManagementRubricContext = {
   projects: {
     closeOut: readonly AuditOutcome[]
     ideaStage: readonly AuditOutcome[]
-    outline: readonly AuditOutcome[]
+    /** PROJ-3: a `planned` Project named by an open adopted record is under way. */
+    planned: readonly AuditOutcome[]
     noteFields: readonly AuditOutcome[]
     /** PROJ-7: registry notes link upwards only. */
     upward: readonly AuditOutcome[]
     /** PROJ-8: the registry folders open on `_index.md` and hold flat notes; old positions warn. */
     folders: readonly AuditOutcome[]
-    /** Conform: moves each outline Project with a record past triage to active. */
+    /** Conform: moves each `planned` Project named by an open adopted record to active. */
     activate?: () => void
   }
 }

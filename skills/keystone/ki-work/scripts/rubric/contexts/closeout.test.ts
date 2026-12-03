@@ -9,7 +9,7 @@ import {
   ideaStageEvidence,
   isIdeaStage,
   noteFieldEvidence,
-  outlineEvidence,
+  plannedEvidence,
   registryFolderEvidence,
   upwardEvidence
 } from './closeout.ts'
@@ -72,13 +72,14 @@ const territory = () => {
 const levels = (evidence: ReturnType<typeof closeOutEvidence>) =>
   Object.fromEntries(evidence.filter((item) => item.subject).map((item) => [item.subject, item.level]))
 
-test('a Project with no open record anywhere is due for its close-out assessment', () => {
+test('an active Project with no open record anywhere is asked to step back or close', () => {
   const { capital, member, outsider, environment } = territory()
   project(capital, 'served-by-member', 'active')
   project(capital, 'served-from-outside', 'active')
   project(capital, 'served-by-registry-key', 'active')
   project(capital, 'finished', 'active')
-  project(capital, 'assessed', 'paused', '### Close-out assessment\n\nDelivered.\n')
+  project(capital, 'assessed', 'active', '### Close-out assessment\n\nDelivered.\n')
+  project(capital, 'paused-empty', 'paused', 'Waits on the remedy; review 2027-01-31.\n')
   project(capital, 'not-started', 'planned')
   project(capital, 'closed-unassessed', 'completed')
   project(capital, 'closed-assessed', 'cancelled', '### Close-out assessment\n\nNothing left.\n')
@@ -93,6 +94,10 @@ test('a Project with no open record anywhere is due for its close-out assessment
     [join(REGISTRY, 'projects', 'assessed.md')]: 'INFO',
     [join(REGISTRY, 'projects', 'closed-unassessed.md')]: 'WARN'
   })
+  const finished = evidence.find((item) => item.subject === join(REGISTRY, 'projects', 'finished.md'))
+  expect(finished?.message).toContain('step it back to planned')
+  expect(finished?.message).toContain('if it is closing, write its close-out assessment')
+  expect(evidence.find((item) => item.subject?.endsWith('assessed.md'))?.message).toContain('close decision')
 })
 
 test('without the local registry a finished-looking Project is only noted', () => {
@@ -157,40 +162,42 @@ test('idea-stage Projects within the caps and without records pass', () => {
   expect(ideaStageEvidence(capital, join(capital, REGISTRY), environment)[0]?.level).toBe('NOT_APPLICABLE')
 })
 
-test('an outline Project with a record past triage is warned to move to active', () => {
+test('a planned Project named by an open adopted record is warned to move to active', () => {
   const { capital, member, outsider, environment } = territory()
   project(capital, 'taken-on', 'planned')
   project(capital, 'finished-work', 'planned')
-  project(capital, 'still-outline', 'planned')
+  project(capital, 'still-planned', 'planned')
   project(capital, 'cancelled-only', 'planned')
   project(capital, 'already-active', 'active')
   idea(capital, 'delta', 'techne')
   record(member, ITEMS, 'EX-MEM-001-a.md', 'taken-on', 'ready')
   record(outsider, ITEMS, 'EX-OUT-001-a.md', 'ex/finished-work', 'done')
-  record(member, ITEMS, 'EX-MEM-002-a.md', 'still-outline', 'triage')
+  record(member, ITEMS, 'EX-MEM-002-a.md', 'still-planned', 'triage')
   record(member, ITEMS, 'EX-MEM-003-a.md', 'cancelled-only', 'cancelled')
   record(member, ITEMS, 'EX-MEM-004-a.md', 'already-active', 'in-progress')
   record(member, ITEMS, 'EX-MEM-005-a.md', 'delta', 'draft')
-  const evidence = outlineEvidence(capital, join(capital, REGISTRY), environment)
+  const evidence = plannedEvidence(capital, join(capital, REGISTRY), environment)
+  // A done record is not adopted work in hand: a Project stepped back with only done records stays planned.
   expect(levels(evidence)).toEqual({
-    [join(REGISTRY, 'projects', 'taken-on.md')]: 'WARN',
-    [join(REGISTRY, 'projects', 'finished-work.md')]: 'WARN'
+    [join(REGISTRY, 'projects', 'taken-on.md')]: 'WARN'
   })
   expect(evidence[0]?.message).toContain('move its lifecycle to active')
 })
 
-test('outline Projects holding only triage records pass, and without the registry other repositories are silent', () => {
+test('planned Projects holding only triage or done records pass, and without the registry other repositories are silent', () => {
   const { capital, member, environment } = territory()
-  project(capital, 'still-outline', 'planned')
-  record(member, ITEMS, 'EX-MEM-001-a.md', 'still-outline', 'triage')
-  expect(outlineEvidence(capital, join(capital, REGISTRY), environment).map((item) => item.level)).toEqual(['PASS'])
-  record(member, ITEMS, 'EX-MEM-002-a.md', 'still-outline', 'ready')
+  project(capital, 'still-planned', 'planned')
+  project(capital, 'stepped-back', 'planned', 'Delivered the audits and the theme registry.\n')
+  record(member, ITEMS, 'EX-MEM-001-a.md', 'still-planned', 'triage')
+  record(member, ITEMS, 'EX-MEM-003-a.md', 'stepped-back', 'done')
+  expect(plannedEvidence(capital, join(capital, REGISTRY), environment).map((item) => item.level)).toEqual(['PASS'])
+  record(member, ITEMS, 'EX-MEM-002-a.md', 'still-planned', 'ready')
   expect(
-    outlineEvidence(capital, join(capital, REGISTRY), { KI_STATE_HOME: directory() }).map((item) => item.level)
+    plannedEvidence(capital, join(capital, REGISTRY), { KI_STATE_HOME: directory() }).map((item) => item.level)
   ).toEqual(['PASS'])
 })
 
-test('only the lifecycle line of an outline Project is rewritten', () => {
+test('only the lifecycle line of a planned Project is rewritten', () => {
   const note =
     '---\nki-note-type: streams/project\nki-lifecycle: planned\n---\n\nki-lifecycle: planned stays in the body.\n'
   expect(activated(note)).toBe(
@@ -200,15 +207,18 @@ test('only the lifecycle line of an outline Project is rewritten', () => {
   expect(activated('---\nnote_type: streams/project\nlifecycle: planned\n---\n')).toBeUndefined()
 })
 
-test('conform moves an outline Project with a record past triage to active', () => {
+test('conform moves a planned Project named by an open adopted record to active, and leaves a stepped-back one planned', () => {
   const { capital, member, environment } = territory()
   writeFileSync(
     join(capital, '.ki.toml'),
     `[skills.ki-repo]\nrepo_type = "kb"\nrepository = "${CAPITAL}"\ncapital = "${CAPITAL}"\nterritory_prefix = "ex"\n`
   )
   project(capital, 'taken-on', 'planned')
-  project(capital, 'still-outline', 'planned')
+  project(capital, 'still-planned', 'planned')
+  project(capital, 'stepped-back', 'planned', 'Delivered the audits.\n')
   record(member, ITEMS, 'EX-MEM-001-a.md', 'taken-on', 'in-progress')
+  record(member, ITEMS, 'EX-MEM-002-a.md', 'stepped-back', 'done')
+  record(capital, ITEMS, 'EX-CAP-001-a.md', 'stepped-back', 'done')
   const session = createChangeManagementSession(
     { mode: 'conform', repository: capital, userHome: '/tmp', configuration: {} },
     environment

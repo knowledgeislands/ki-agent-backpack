@@ -68,7 +68,7 @@ Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH** modes and the s
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-work --repo <repo>`. It verifies that the local table selects one supported, declared, applicable adapter mapping, and on a Capital checks its Project registry's close-out and idea-stage Projects (PROJ). Then run the resolved adapter's own audit; this selector neither interprets nor repairs adapter-specific configuration, and resolution alone is not an adapter audit.
+Run `ki repo audit --skill ki-work --repo <repo>`. It verifies that the local table selects one supported, declared, applicable adapter mapping, and on a Capital checks its Project registry's step-back, close-out and idea-stage Projects (PROJ). Then run the resolved adapter's own audit; this selector neither interprets nor repairs adapter-specific configuration, and resolution alone is not an adapter audit.
 
 ### Mode CONFORM
 

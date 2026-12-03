@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:07:57Z
+ki-revised: 2026-12-03T02:28:40Z
 ki-status: in force
 ---
 
@@ -58,7 +58,7 @@ The governance overlay of a territory's principal island.
 | --- | --- |
 | **Principal island** | The one Knowledge Base of a territory that holds its Capital role. **Standard:** this one, [4.3](#43-territorial-declaration) |
 | **Acquired-packet scaffold** | The byte-exact `+/_ACQUIRED/README.md` a Capital carries from `ki-repo-kb`'s template. **Standard:** this one, [4.2](#42-acquired-packet-scaffold) |
-| **Harbour area** | The Capital's `+/_HARBOUR/`, where the territory's ideas wait before an outline Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
+| **Harbour area** | The Capital's `+/_HARBOUR/`, where the territory's ideas wait before they become a Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
 | **Known Lands** | The principal's note that distinguishes the territory's governed internal inventory from external lands known to this island. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 | **External signposting** | A description of this island's relationship to another authority, citing it without claiming jurisdiction over it. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 
