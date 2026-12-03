@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T01:08:26Z
+ki-revised: 2026-12-03T01:26:23Z
 ki-status: in force
 ---
 
@@ -355,7 +355,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 
 - Nothing in the banner cites a decision number.
 
-- **The banner call:** `ki work banner` takes each running run as `--do "<what> · run/<name> · at <time>"` and each deferred item the session holds as `--defer "<what> · <holder> · <release>"`, listed and not counted, and each query tag the reply shows as `--ask <TAG>`, leading the `👤 do` list in that order. Each flag repeats, and both counts come only from the files, never from the retired `--running` and `--queued`.
+- **The banner call:** `ki work banner` takes each running run as `--do "<what> · run/<name> · at <time>"` and each deferred item the session holds as `--defer "<what> · <holder> · <release>"`, listed and not counted, and each query tag the reply shows as `--ask <TAG>`, leading the `👤 do` list in that order. Each stuck item the session sees goes as `--stuck "<what> stuck · <holder> · at <time>"`, listed under `⛔` and not counted. Each flag repeats, and every count comes only from the files, `⛔` from Blocked clauses, never from the retired `--running`, `--queued` and `--blocked`.
 
 **Push state stays out of reports.** Reports, run reports and banners omit routine push state and other sessions' stacked commits. A push of stacked commits is never a `👤` item, a `👤` count or a query. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
 
@@ -520,7 +520,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 5. **Mode lines,** only while each holds: `↪️ draining → ⏸️ On hold` or another heading-for line; `🤝 in <meeting> · with <names>`; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
-`ki work banner` renders it, taking each running run as `--do "<what> · run/<name> · at <time>"`, each deferred item the session holds as `--defer "<what> · <holder> · <release>"` and each query tag shown as `--ask <TAG>`; both counts come only from the files. States, glyphs and detail: [Banner](../skills/work/ki-coordination/references/standard-coordination.md#46-banner) and [Banner detail](../skills/work/ki-coordination/references/standard-report-forms.md#42-banner-detail).
+`ki work banner` renders it, taking each running run as `--do "<what> · run/<name> · at <time>"`, each deferred item the session holds as `--defer "<what> · <holder> · <release>"`, each stuck item as `--stuck "<what> stuck · <holder> · at <time>"` and each query tag shown as `--ask <TAG>`; every count comes only from the files. States, glyphs and detail: [Banner](../skills/work/ki-coordination/references/standard-coordination.md#46-banner) and [Banner detail](../skills/work/ki-coordination/references/standard-report-forms.md#42-banner-detail).
 
 {{with-worker-banner}}
 

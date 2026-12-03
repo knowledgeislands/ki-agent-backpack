@@ -56,7 +56,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 5. **Mode lines,** only while each holds: `↪️ draining → ⏸️ On hold` or another heading-for line; `🤝 in <meeting> · with <names>`; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
-`ki work banner` renders it, taking each running run as `--do "<what> · run/<name> · at <time>"`, each deferred item the session holds as `--defer "<what> · <holder> · <release>"` and each query tag shown as `--ask <TAG>`; both counts come only from the files. States, glyphs and detail: [Banner](../skills/work/ki-coordination/references/standard-coordination.md#46-banner) and [Banner detail](../skills/work/ki-coordination/references/standard-report-forms.md#42-banner-detail).
+`ki work banner` renders it, taking each running run as `--do "<what> · run/<name> · at <time>"`, each deferred item the session holds as `--defer "<what> · <holder> · <release>"`, each stuck item as `--stuck "<what> stuck · <holder> · at <time>"` and each query tag shown as `--ask <TAG>`; every count comes only from the files. States, glyphs and detail: [Banner](../skills/work/ki-coordination/references/standard-coordination.md#46-banner) and [Banner detail](../skills/work/ki-coordination/references/standard-report-forms.md#42-banner-detail).
 
 ```markdown
 ### 🤖 With worker · at 23:41 BST
