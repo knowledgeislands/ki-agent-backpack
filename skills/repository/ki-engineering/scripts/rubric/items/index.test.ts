@@ -224,7 +224,31 @@ test('BUN-2 finds tracked mjs files without reporting untracked files', async ()
   writeFileSync(join(repository, 'untracked.mjs'), 'export default {}\n')
   execFileSync('git', ['-C', repository, 'add', '--', 'script.mjs'])
 
-  expect(await collectTrackedMjs(repository)).toEqual(['script.mjs'])
+  expect(await collectTrackedMjs(repository)).toEqual({ authored: ['script.mjs'], vendored: [] })
+})
+
+test('BUN-2 sets apart tracked mjs files inside a vendored copy its root lock declares', async () => {
+  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  temporaryDirectories.push(repository)
+  execFileSync('git', ['init', '--quiet', repository])
+  for (const path of ['packages/demo/tooling', 'packages/demo-extra', 'packages/local', 'nested', 'packages/package'])
+    mkdirSync(join(repository, path), { recursive: true })
+  const files = {
+    'demo-lock.json': '{}\n',
+    'nested/local-lock.json': '{}\n',
+    'package-lock.json': '{}\n',
+    'packages/demo/tooling/sync.mjs': 'export default {}\n',
+    'packages/demo-extra/tool.mjs': 'export default {}\n',
+    'packages/local/tool.mjs': 'export default {}\n',
+    'packages/package/tool.mjs': 'export default {}\n'
+  }
+  for (const [path, content] of Object.entries(files)) writeFileSync(join(repository, path), content)
+  execFileSync('git', ['-C', repository, 'add', '--', ...Object.keys(files)])
+
+  expect(await collectTrackedMjs(repository)).toEqual({
+    authored: ['packages/demo-extra/tool.mjs', 'packages/local/tool.mjs', 'packages/package/tool.mjs'],
+    vendored: ['packages/demo/tooling/sync.mjs']
+  })
 })
 
 test('ENV-5 names real environment files, examples and samples alone excepted', () => {

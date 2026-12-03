@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:23:33Z
+ki-revised: 2026-12-03T09:24:43Z
 ki-status: in force
 ---
 
@@ -325,7 +325,7 @@ When `workspaces` is present, the checker expands any `/*` glob entry to the dir
 
 Install and dev use **Bun (≥ 1.3)**; the compiled `dist/` runs under **Node (≥ 22)** — that is what a consumer launches. Two standing traps:
 
-Repository-authored executable scripts and tool configuration use TypeScript when the consuming tool supports it, and Bun runs source scripts directly (`bun path/to/script.ts`). Do not add tracked `.mjs` files: they create a second authored JavaScript format without adding a capability TypeScript and Bun do not already provide. A third-party command or consumer may still launch compiled JavaScript from `dist/` under Node; that runtime boundary does not justify authoring source or configuration as `.mjs`. Where an external tool genuinely cannot consume TypeScript, use its required format and record the constraint in the owning capability standard rather than treating `.mjs` as the repository default.
+Repository-authored executable scripts and tool configuration use TypeScript when the consuming tool supports it, and Bun runs source scripts directly (`bun path/to/script.ts`). Do not add tracked `.mjs` files: they create a second authored JavaScript format without adding a capability TypeScript and Bun do not already provide. A third-party command or consumer may still launch compiled JavaScript from `dist/` under Node; that runtime boundary does not justify authoring source or configuration as `.mjs`. Where an external tool genuinely cannot consume TypeScript, use its required format and record the constraint in the owning capability standard rather than treating `.mjs` as the repository default. A vendored copy is not repository-authored: `BUN-2` passes over a copy declared under `ki-repo-packages`' vendoring contract, `packages/<package>/` locked by a tracked `<package>-lock.json` at the repository root, because its files change only upstream, and the `.mjs` rule falls on its source repository instead.
 
 Author application and repository configuration as TypeScript `as const satisfies` literals rather than Python or JSON, with identifiers typed against unions derived from the owning model. Keep runtime validation only for what the types cannot express. A published artefact, such as an OpenAPI pack, stays in its published format.
 

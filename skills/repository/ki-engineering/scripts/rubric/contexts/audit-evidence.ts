@@ -1238,11 +1238,9 @@ export const inspectGovernedScriptSurface = (
 /** Inspect the repository once and return the complete engineering evidence set. */
 const run = promisify(execFile)
 
-export const collectTrackedMjs = async (repository: string): Promise<readonly string[]> => {
+const trackedFiles = async (repository: string, pathspec: string): Promise<readonly string[]> => {
   try {
-    const result = await run('git', ['-C', repository, 'ls-files', '-z', '--', '*.mjs'], {
-      encoding: 'utf8'
-    })
+    const result = await run('git', ['-C', repository, 'ls-files', '-z', '--', pathspec], { encoding: 'utf8' })
     return result.stdout
       .split('\0')
       .filter(Boolean)
@@ -1250,6 +1248,27 @@ export const collectTrackedMjs = async (repository: string): Promise<readonly st
   } catch {
     return []
   }
+}
+
+/**
+ * The vendored copies a repository declares under `ki-repo-packages`' vendoring contract: each tracked root
+ * `<package>-lock.json` locks the copy at `packages/<package>/`, which changes only upstream. npm's own
+ * `package-lock.json` declares no copy.
+ */
+const collectVendoredCopies = async (repository: string): Promise<readonly string[]> =>
+  (await trackedFiles(repository, ':(glob)*-lock.json'))
+    .filter((lock) => lock !== 'package-lock.json')
+    .map((lock) => `packages/${lock.slice(0, -'-lock.json'.length)}/`)
+    .filter((copy) => existsSync(join(repository, copy)))
+
+/** Tracked `.mjs` files, those inside a declared vendored copy set apart: they can change only upstream. */
+export const collectTrackedMjs = async (
+  repository: string
+): Promise<{ readonly authored: readonly string[]; readonly vendored: readonly string[] }> => {
+  const copies = await collectVendoredCopies(repository)
+  const files = await trackedFiles(repository, '*.mjs')
+  const inCopy = (path: string) => copies.some((copy) => path.startsWith(copy))
+  return { authored: files.filter((path) => !inCopy(path)), vendored: files.filter(inCopy) }
 }
 
 /** A real environment file, `.env` or `.env.<name>` at any depth, which is not an example or sample template. */
@@ -1828,15 +1847,18 @@ export const collectAuditEvidence = async (
 
   // ── core: script ownership — bare lifecycle, ki: capability, or self: repository ──
   const trackedMjs = await collectTrackedMjs(repo)
-  trackedMjs.length
+  const vendoredMjs = trackedMjs.vendored.length
+    ? `; ${trackedMjs.vendored.length} in declared vendored copies change upstream`
+    : ''
+  trackedMjs.authored.length
     ? add(
         'FAIL',
         'BUN-2',
-        `tracked .mjs files must migrate to TypeScript and run with Bun: ${trackedMjs.join(', ')}`,
+        `tracked .mjs files must migrate to TypeScript and run with Bun: ${trackedMjs.authored.join(', ')}${vendoredMjs}`,
         STD,
-        trackedMjs[0]
+        trackedMjs.authored[0]
       )
-    : add('PASS', 'BUN-2', 'no tracked .mjs files', STD)
+    : add('PASS', 'BUN-2', `no authored tracked .mjs files${vendoredMjs}`, STD)
 
   // engineering-standard §4.6: ki:* scripts are claimed by resolved capabilities,
   // self:* scripts name repository ownership directly, and only the six universal
