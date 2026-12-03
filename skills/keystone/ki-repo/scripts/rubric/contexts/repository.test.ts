@@ -1480,8 +1480,23 @@ coverage-guides = false
         .filter((finding) => finding.code === 'COV-1')
         .map(({ level, message }) => `${level} ${message}`)
     ).toEqual([
-      'WARN declares [skills.ki-work-package] but no old +/_CHECKPOINTS/ subarea or AGENTS.md orientation naming the Cairn store work package it serves found — stale opt-in?'
+      'WARN declares [skills.ki-work-package] but its AGENTS.md has no orientation section naming the Cairn store work package it serves — add the AGENTS.md orientation section (ki-work-package 4.18), or remove the opt-in'
     ])
+  })
+
+  test('reads the store package sentence only within the AGENTS.md orientation section', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-work-package]\n')
+    writeFileSync(
+      join(root, 'AGENTS.md'),
+      '# Example\n\n## Orientation\n\nRepository rules only.\n\n## History\n\nIt once served the work package `tc.summit` in the Cairn store; it serves the work package `tc.summit` in the Cairn store no more.\n'
+    )
+
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('[skills.ki-work-package]')
+      )
+    ).toHaveLength(1)
   })
 
   test('a store package orientation alone does not require a work-package declaration', async () => {

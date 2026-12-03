@@ -681,9 +681,24 @@ const isSubagentRole = (path: string): boolean =>
   /^subagents\/.+\.md$/.test(path) && !/(^|\/)(README|_index)\.md$/i.test(path)
 // The orientation section every repository's AGENTS.md carries names the Cairn store work package the
 // repository serves (ki-work-package's standard, 4.18): "It serves the work package `<id>` in the Cairn store".
+// Only the `Orientation` section is read, up to the next heading at its level or above.
 const SERVES_STORE_PACKAGE = /\bserves\s+the\s+work\s+package\s+`[^`\s]+`\s+in\s+the\s+Cairn\s+store\b/iu
-export const servesStorePackage = (agents: string | null): boolean =>
-  agents !== null && SERVES_STORE_PACKAGE.test(agents)
+const orientationSection = (agents: string): string | null => {
+  const lines = agents.split(/\r?\n/u)
+  const start = lines.findIndex((line) => /^#{1,6}\s+Orientation\s*$/iu.test(line))
+  if (start < 0) return null
+  const level = (lines[start] ?? '').match(/^#+/u)?.[0].length ?? 2
+  const rest = lines.slice(start + 1)
+  const end = rest.findIndex((line) => {
+    const heading = line.match(/^(#{1,6})\s/u)
+    return heading !== null && (heading[1] ?? '').length <= level
+  })
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n')
+}
+export const servesStorePackage = (agents: string | null): boolean => {
+  const section = agents === null ? null : orientationSection(agents)
+  return section !== null && SERVES_STORE_PACKAGE.test(section)
+}
 // `detect` is the signal that requires the table; `backs`, where present, is further evidence that keeps a
 // declared table from reading as a stale opt-in without itself requiring the table.
 type CoverageEntry = {
@@ -691,8 +706,9 @@ type CoverageEntry = {
   table: string
   artifact: string
   detect: (s: Signals) => boolean
-  backing?: string
   backs?: (s: Signals) => boolean
+  // The remedy a declared but unbacked table's warning names, in place of asking whether it is stale.
+  unbacked?: string
 }
 const COVERAGE: CoverageEntry[] = [
   {
@@ -802,8 +818,8 @@ const COVERAGE: CoverageEntry[] = [
     artifact: 'old +/_CHECKPOINTS/ subarea',
     detect: (s) => [...s.tree].some((p) => p.startsWith('+/_CHECKPOINTS/')),
     // A repository whose packages live in the Cairn store names the one it serves in its AGENTS.md orientation.
-    backing: 'AGENTS.md orientation naming the Cairn store work package it serves',
-    backs: (s) => servesStorePackage(s.agents)
+    backs: (s) => servesStorePackage(s.agents),
+    unbacked: 'add the AGENTS.md orientation section (ki-work-package 4.18), or remove the opt-in'
   }
 ]
 // The declared skills whose `ki-depends-on` closure requires each coverage table. A required
@@ -1262,7 +1278,9 @@ async function auditRepo(
       else if (declared && !backed && !requiredByDeclared(text, c.table))
         warn(
           'COV-1',
-          `declares [skills.${c.table}] but no ${c.backing ? `${c.artifact} or ${c.backing}` : c.artifact} found — stale opt-in?`
+          c.unbacked
+            ? `declares [skills.${c.table}] but its AGENTS.md has no orientation section naming the Cairn store work package it serves — ${c.unbacked}`
+            : `declares [skills.${c.table}] but no ${c.artifact} found — stale opt-in?`
         )
     }
     for (const area of LEGACY_WORKING_AREAS)
