@@ -10,12 +10,12 @@ ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
 ki-horizon: now
-ki-status: in-progress
+ki-status: awaiting-review
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: 78d7ed9a8f949c36347db2fb92d006ebe48efec7
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T07:13:30Z
+ki-updated-at: 2026-12-03T07:18:12Z
 ---
 
 # Sub-package ids accepted
@@ -57,6 +57,36 @@ None.
 ### Package
 
 `work/ki.guilds`, its keeper ki.guilds.
+
+## Review
+
+### Delivered
+
+The approved boundary, option a: the `work/` assignee and the ledger's `ki-work:` id accept a sub-package's `<parent id>+<slug>`, with their tests and the standards that state either form. Excluded, as the Boundary sets: how sub-packages are formed or named, and any reassignment. Baseline `78d7ed9a8f949c36347db2fb92d006ebe48efec7`; result `d882f7655`.
+
+### Change Summary
+
+- `skills/work/ki-work-roadmap/scripts/rubric/contexts/assignee-lock.ts`: `ASSIGNEE_RE`'s `work/` holder takes `+`, as the package-holder pattern `HOLDER` in `work-packages.ts` does; `run/`, `person/` and `repo/` are unchanged.
+- `scripts/rubric/contexts/roadmap-evidence.ts`: `LEDGER_WORK_ID` takes dotted kebab segments with at most one `+<slug>`, the work-naming grammar, since a sub-package has no sub-package.
+- Tests: ITEM-2 accepts `work/ki.tools+stoa` and still fails `run/a+b` and `work/+stoa`; ROAD-7 passes a ledger naming `ki.tools+stoa` and fails `ki.tools+`, `+stoa`, `ki.tools+stoa+web` and `ki.tools+stoa.web`.
+- `references/standard-repository-roadmaps.md` (the ledger's `ki-work:` line) and `references/standard-work-item-format.md` (4.4) name the sub-package form, with `ki-revised` bumped. No rubric item states the grammar, so no rubric page was regenerated; `ki-work-package`'s wording already agrees.
+
+### Verification
+
+In a clean detached worktree of `d882f7655`: `bun run test` passed 1754, failed 4; `ki repo audit` PASS=30 WARN=4 FAIL=1, findings FAIL=3. All four test failures and the three findings are `ki-repo-backpack` CAP-4's generated skill diagrams and `ki-skills`' remediation inventory, and the same four tests fail at `b71f25282`, before this record's commits: they come from other runs' SKILL.md edits, not this change. `ki-work-roadmap` audits FAIL=0.
+
+### Outstanding concerns
+
+- The pre-existing diagram and remediation-inventory failures need regenerating by the runs that changed those SKILL.md descriptions before the tree is clean.
+- The package's change document was not written for this overnight run; the plan lived in this record's Pull section.
+
+### Post-change review
+
+The goal holds: a sub-package can hold a record and name a roadmap's work. Scope stayed within the two patterns, their tests and two standard lines. Regression risk is low: both patterns only widen, and malformed ids still fail.
+
+### Mini recap
+
+Sub-package ids such as `ki.tools+stoa` are now valid `work/` assignees and ledger work ids. Learning route: none beyond the standards changed.
 
 ## Discussion
 
