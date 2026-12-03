@@ -10,12 +10,12 @@ ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
 ki-horizon: now
-ki-status: draft
+ki-status: ready
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T11:07:18Z
+ki-updated-at: 2026-12-03T12:26:00Z
 ---
 
 # Calendars skill
@@ -50,24 +50,24 @@ The rollout has seven steps. Step 1, the skill, is this record's. Step 5, the ad
 
 ### Approach
 
-Write the skill as the design's step 1 narrowed to the boundary above, its guild set from `ki-keystone`'s guild map when it is built: a SKILL.md, a standard for dated sources, the manifest and the privacy rules, rubric items with fixture-backed checks, and source readers in the skill's `scripts/` that turn a declared registry or dated frontmatter into the hand-off set and refuse a private set on a public target. The design moves into the skill's `references/` with its Stoa-owned sections cut. The readers' output contract and how the audit validates it wait on open questions 1 and 2.
+Write the skill as the design's step 1 narrowed to the boundary above, its guild set from `ki-keystone`'s guild map: a SKILL.md; a standard for dated sources, the source declaration and the privacy rules; rubric items with synthetic fixtures; and pure readers in the skill's `scripts/` that turn a declared registry or dated frontmatter into plain `StoaCalendarSet` data, refuse a private set on a public target, keep a private set out of every output, and produce nothing on a failed or partial read. The design's surviving parts move into the skill's `references/`; its Stoa-owned sections are cut. The skill copies no Stoa contract and does not run `validateSet`: each consuming site checks the hand-off with its own copy of Stoa.
 
 ### Acceptance
 
-The skill exists with its standard, rubric and generated pages; every check has a synthetic fixture that passes offline, including a failed read yielding no output, a private set refused on a public target and an allowlist breach; nothing in it duplicates a Stoa check, feed rule or view; `bun run test`, `bunx tsc --noEmit` and `ki repo audit` pass with no failures.
+The skill exists with its standard, rubric and generated pages; every check has a synthetic fixture that passes offline, including a failed read yielding no output, a private set refused on a public target and an allowlist breach; nothing in it duplicates a Stoa check, feed rule or view, and it adds no span rule; `bun run test`, `bunx tsc --noEmit` and `ki repo audit` pass with no failures.
 
 ### Dependencies
 
-Open questions 1 and 2, which Gilder settles with Ferris for Stoa. Nothing else: Stoa's Calendar is released, and the connector work is not needed for version 1.
+None outstanding. Stoa's Calendar is released and reads `StoaCalendarSet`; the connector work is not needed for version 1.
 
 ### Open questions
 
-These block the first step and are for Gilder to settle with Ferris.
+None. The four planning questions were settled by Gilder with Ferris, Stoa's keeper, on 3 December 2026:
 
-1. **STOA-HANDOFF: which Stoa shape do the readers emit?** Stoa's Calendar reads the released `StoaCalendarSet` and is to read ADR-STOA-062 item sets only after its convergence release. a) The `StoaCalendarSet` now, moving with Stoa when the Calendar converges; b) the item set, waiting for the convergence release; c) no Stoa shape: the skill governs sources and privacy only, and each site's own Calendar Adapter keeps mapping them.
-2. **STOA-VALIDATE: how does the skill check its output against Stoa?** Stoa is vendored whole by each site and published nowhere else (ADR-STOA-001), and its Calendar has no standalone schema. a) Vendor Stoa's calendar contract into the skill's `scripts/` with a drift check; b) the skill emits plain data and the consuming site validates with its own vendored `validateSet`; c) Stoa publishes a schema for the Calendar set, as ADR-STOA-062 does for the item set.
-3. **STOA-RULES: does Stoa take the design's feed rules it does not apply today?** None blocks the first step, but each is Stoa's to take or drop, never the skill's: a UID domain fixed per base rather than taken from the site's address; a busy timed item needing a real end; a span type never busy and kept off feeds; a local time that does not exist, or is ambiguous without an offset, rejected. Unknown status and cancelled entries are already STOA-CAL-002's.
-4. **BASE-VIEW: where does a base without a site show its private set in version 1?** The design said the base's generated view; Stoa's units are for sites. Not blocking the first step: a) Stoa's Calendar vendored into the base's live artifact, under `ki-repo-kb-live-artifacts`; b) the skill hands data only, and the view is the live-artifact skill's.
+1. **STOA-HANDOFF:** the readers emit `StoaCalendarSet` as it stands. When Stoa's Calendar reads the ADR-STOA-062 item format, the skill's writer moves in the same release window, which Ferris announces.
+2. **STOA-VALIDATE:** plain data, checked by each site with its own copy of Stoa through `validateSet`; Stoa stays the only owner of the contract and the skill copies none of it. A published Calendar schema is the fallback if drift becomes a problem, not in version 1.
+3. **STOA-RULES:** Stoa takes three of the design's rules as its own roadmap records, outside 0.44.0: a UID domain fixed per knowledge base (an optional configured domain falling back to the site's address), a real end for a busy timed item, and rejection of a local time that does not exist or is ambiguous at a clock change. Keeping spans off feeds is dropped, and the skill must not add it. The skill may declare the per-base UID domain in its source declaration for Stoa to read, but enforces none of the three itself.
+4. **BASE-VIEW:** Gilder's decision for version 1: a knowledge base with no website keeps its private set in its own files only, and version 1 gives it no view.
 
 ### Repositories
 
@@ -79,4 +79,4 @@ These block the first step and are for Gilder to settle with Ferris.
 
 ## Discussion
 
-Adopted at `now` on 3 December 2026 on Kris's OVERNIGHT-CONFIRM a, in the Cairn store's ki.guilds Overnight decisions (70), row 11, and ki.summit's Sign-off route (36). Size narrowed from `l` to `m`: Stoa's Calendar now carries the model, checks, feeds and views the design sized the skill for. The record stays `draft` until open questions 1 and 2 are settled; it is not ready to pull before then.
+Adopted at `now` on 3 December 2026 on Kris's OVERNIGHT-CONFIRM a, in the Cairn store's ki.guilds Overnight decisions (70), row 11, and ki.summit's Sign-off route (36). Size narrowed from `l` to `m`: Stoa's Calendar now carries the model, checks, feeds and views the design sized the skill for. Marked `ready` on 3 December 2026 once Gilder settled the four planning questions with Ferris.
