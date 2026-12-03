@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:17:28Z
+ki-revised: 2026-12-03T07:58:33Z
 ki-status: in force
 ---
 
@@ -147,7 +147,7 @@ ki-updated-at: 2026-08-12T09:30:00Z
 
 `ki-candidate` is retired and must be absent.
 
-`ki-status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project.
+`ki-status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project or theme.
 
 `ki-horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Triage, done, and cancelled records omit it.
 
@@ -225,15 +225,15 @@ Classification fields say what sort of work a record is and what it serves. Each
 | --- | --- | --- | --- |
 | `ki-kind` | this standard | `deliver`, `decide`, `investigate`, `audit` | once adopted |
 | `ki-purpose` | this standard | `capability`, `corrective`, `debt`, `governance`, `learning`, `upkeep` | optional |
-| `ki-project` | territory | a Project registry slug, optionally territory-qualified | every record |
-| `ki-theme` | territory | a theme registry slug, optionally territory-qualified | projectless records only |
+| `ki-project` | territory | a Project registry slug, optionally territory-qualified | every open record serving a Project |
+| `ki-theme` | territory | a theme registry slug, optionally territory-qualified | projectless records only, and every open one |
 | `ki-component` | repository | a `components` entry in `.ki.toml` | optional |
 
 `ki-kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs. Kind-specific plan and review sections are a later change; today every kind carries the sections below.
 
 `ki-purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
 
-`ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every record names its Project, as the owner set on 1 December 2026, so work reads at Project level; it need not link back to the idea it came from. Until a territory's Project rollout is done, a record without one, such as upkeep, may name its `ki-theme` directly instead, and the roadmap check warns on each open record without `ki-project`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it. A record with a Project takes its theme from it and does not name `ki-theme` beside it: naming both warns during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes, and a contradiction with the registry fails at once. Under the [work model](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) a theme is a label only: it owns no work, and the work a record serves is the territory's regular work or a Project. A record still naming the [retired](#45-retired-fields-and-values) `ki-initiative` reads it as its theme with a warning; naming both `ki-theme` and `ki-initiative` fails. Project and theme slugs are territory-scoped kebab-case. A bare slug names an entry in the repository's own Capital territory; a record serving another territory's Project or theme qualifies it as `<territory>/<slug>`, such as `ki-principal/agent-host`, under the [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md#411-cross-territory-references). A record whose `ki-project` does not resolve in an available registry fails the roadmap check. An unavailable registry remains an explicit warning, not a successful resolution; unknown theme slugs retain their existing warning. Tagging another repository's record with a Project is classification, not authority: the owning repository keeps its plan, priority, and acceptance.
+`ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every open record names a Project or a theme, as the owner set on 3 December 2026 (PROJECT-RULE a): its Project where it serves one, as the owner set on 1 December 2026, so work reads at Project level, and otherwise its `ki-theme` directly, as upkeep and other work that never finishes does under the Project registry's [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). It need not link back to the idea it came from. Until a territory's Project rollout is done, the roadmap check warns on each open record naming neither `ki-project` nor `ki-theme`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it. A record with a Project takes its theme from it and does not name `ki-theme` beside it: naming both warns during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes, and a contradiction with the registry fails at once. Under the [work model](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) a theme is a label only: it owns no work, and the work a record serves is the territory's regular work or a Project. A record still naming the [retired](#45-retired-fields-and-values) `ki-initiative` reads it as its theme with a warning; naming both `ki-theme` and `ki-initiative` fails. Project and theme slugs are territory-scoped kebab-case. A bare slug names an entry in the repository's own Capital territory; a record serving another territory's Project or theme qualifies it as `<territory>/<slug>`, such as `ki-principal/agent-host`, under the [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md#411-cross-territory-references). A record whose `ki-project` does not resolve in an available registry fails the roadmap check. An unavailable registry remains an explicit warning, not a successful resolution; unknown theme slugs retain their existing warning. Tagging another repository's record with a Project is classification, not authority: the owning repository keeps its plan, priority, and acceptance.
 
 `ki-component` names the part of the repository the record touches, from the repository's declared vocabulary.
 
@@ -384,7 +384,7 @@ What a record holds at each stage, from triage to done.
 
 `Goal`, `Context`, `Boundary`, and final `Discussion` are sufficient.
 
-They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `ki-status: triage` means the item is captured but not yet taken on, under its Project; Future means it has been adopted as long-term work.
+They preserve the intended outcome, why the item exists, its deliberate exclusion, and the reasoning needed to shape it later without pretending that it is planned. `ki-status: triage` means the item is captured but not yet taken on, under its Project or theme; Future means it has been adopted as long-term work.
 
 [Back to contents](#contents)
 

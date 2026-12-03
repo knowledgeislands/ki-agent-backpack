@@ -178,7 +178,7 @@ test('an assignee takes a holder value; an open record without one warns and a c
   ).toEqual([])
 })
 
-test('an open record without a project warns, and fails once project_required is on', () => {
+test('an open record naming neither project nor theme warns, and fails once project_required is on', () => {
   const rollout = (repository: string) =>
     inspectRoadmap(repository).filter((finding) => finding.msg.includes('name its project'))
   const open = 'ki-kind: deliver\nki-horizon: future\nki-status: draft\nki-baseline-ref: null'
@@ -186,12 +186,11 @@ test('an open record without a project warns, and fails once project_required is
     expect.objectContaining({
       level: 'WARN',
       area: 'ITEM-2',
-      msg: "project rollout: an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
+      msg: 'project rollout: an open record should name its project, or its theme where it serves no project'
     })
   ])
-  expect(rollout(createRepository(`${open}\nki-theme: platform`, ''))).toEqual([
-    expect.objectContaining({ level: 'WARN' })
-  ])
+  // A theme alone serves upkeep and other work with no Project (PROJECT-RULE a).
+  expect(rollout(createRepository(`${open}\nki-theme: platform`, ''))).toEqual([])
   expect(
     rollout(
       createRepository('ki-kind: deliver\nki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null', '')
@@ -202,12 +201,17 @@ test('an open record without a project warns, and fails once project_required is
     expect.objectContaining({
       level: 'FAIL',
       area: 'ITEM-2',
-      msg: 'an open record must name its project: project_required is on for this repository'
+      msg: 'an open record must name its project, or its theme where it serves no project: project_required is on for this repository'
     })
   ])
   expect(rollout(createRepository('ki-status: triage\nki-baseline-ref: null', '', required))).toEqual([
     expect.objectContaining({ level: 'FAIL' })
   ])
+  expect(
+    rollout(
+      createRepository('ki-purpose: upkeep\nki-theme: platform\nki-status: triage\nki-baseline-ref: null', '', required)
+    )
+  ).toEqual([])
   expect(failures(createRepository(open, '', 'project_required = "yes"\n'))).toContainEqual(
     expect.objectContaining({ area: 'ROAD-6', msg: 'ki-work-roadmap project_required must be true or false' })
   )

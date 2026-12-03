@@ -52,7 +52,7 @@ type RoadmapConfiguration = {
   /** Issuing area codes, each with its title; a legacy bare list leaves the title undefined. */
   readonly areas: ReadonlyMap<string, string | undefined>
   readonly components: ReadonlySet<string>
-  /** Set once the territory's Project rollout is done: an open record without a `project` then fails. */
+  /** Set once the territory's Project rollout is done: an open record naming neither Project nor theme then fails. */
   readonly projectRequired: boolean
 }
 
@@ -161,7 +161,7 @@ export const hasIssueLedger = (roadmap: string): boolean => ledgerPresent(join(r
 /** The retired ideas list: never read as a record, and warned on while it remains. */
 export const IDEAS_LIST = '_IDEAS.md'
 /** ROAD-1's warning on a residual ideas list in `docs/roadmap/`. */
-export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to the territory's ideation, naming the Project it would serve, then delete the file`
+export const RETIRED_IDEAS_LIST = `${IDEAS_LIST} is retired: move each idea to the territory's ideation, naming the Project or theme it would serve, then delete the file`
 /** The old position of a Knowledge Base's records, warned on and never read. */
 export const OLD_KB_ROADMAP = join('Streams', 'Roadmap')
 /** The one-time migration's phrase, named in every old-position warning. */
@@ -573,10 +573,13 @@ const tolerate = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): vo
  * Shapes the field migration window set on 2026-10-19 tolerates: a missing size or kind on an open record, a theme
  * named beside a project, and the retired `initiative` and `purpose: adoption` warn until the window closes, then fail.
  */
-/** Every record names its Project; until the territory's rollout is done an open record without one warns. */
-export const PROJECT_EXPECTED =
-  "an open record should name its project; a theme alone is tolerated until the territory's Project rollout is done"
-export const PROJECT_REQUIRED = 'an open record must name its project: project_required is on for this repository'
+/**
+ * Every open record names a Project or a theme (PROJECT-RULE a): a theme alone serves upkeep and other work with no
+ * Project. Until the territory's rollout is done an open record naming neither warns.
+ */
+export const PROJECT_EXPECTED = 'an open record should name its project, or its theme where it serves no project'
+export const PROJECT_REQUIRED =
+  'an open record must name its project, or its theme where it serves no project: project_required is on for this repository'
 
 const migrate = (msg: string, file?: string, area = 'ITEM-2'): void =>
   add('WARN', area, `migration window: ${msg}`, STANDARD, file)
@@ -909,7 +912,9 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
       FORMAT,
       display
     )
-  if (project === undefined && (!status || !TERMINAL_STATUSES.has(status))) {
+  // A legacy `ki-initiative` reads as the theme, under its own warning.
+  const named = project !== undefined || theme !== undefined || initiative !== undefined
+  if (!named && (!status || !TERMINAL_STATUSES.has(status))) {
     if (configuration?.projectRequired) add('FAIL', 'ITEM-2', PROJECT_REQUIRED, FORMAT, display)
     else add('WARN', 'ITEM-2', `project rollout: ${PROJECT_EXPECTED}`, FORMAT, display)
   }
