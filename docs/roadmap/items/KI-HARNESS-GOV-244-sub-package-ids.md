@@ -9,13 +9,13 @@ ki-component: work
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-horizon: next
-ki-status: draft
+ki-horizon: now
+ki-status: in-progress
 ki-blocks: []
 ki-blocked-by: []
-ki-baseline-ref: null
+ki-baseline-ref: 78d7ed9a8f949c36347db2fb92d006ebe48efec7
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T07:13:00Z
+ki-updated-at: 2026-12-03T07:13:30Z
 ---
 
 # Sub-package ids accepted
