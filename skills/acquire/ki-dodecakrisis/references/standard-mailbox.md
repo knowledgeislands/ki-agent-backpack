@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:40:00Z
+ki-revised: 2026-12-03T03:50:00Z
 ki-status: in force
 ---
 
@@ -71,7 +71,7 @@ The rules, part by part.
 ### 4.1 Queues and tags
 
 - **One label or folder per outcome, numbered by its D, under one root.** With the root `D12`: `D12/03 Determine`, `D12/04 Decide`, `D12/05 Discuss`, `D12/06 Delegate`, `D12/07 Defer`, `D12/08 Dormant`, `D12/09 Digest`, `D12/10 Deposit` and `D12/11 Delete`. The numbers keep the provider's name order in D12's order. Deliveries is the inbox itself and Do is the rules, so neither has a label.
-- **Determine and Decide stay in the inbox**; every other outcome takes the item out of it, once forwarded for Delegate.
+- **In Microsoft 365 every outcome takes the item out of the inbox** into its folder, once forwarded for Delegate. **In Gmail, Determine and Decide stay in the inbox** under their labels, and every other outcome takes the item out of it (Kris, 3 December 2026, through Wicket).
 - **Defer carries its date** in a tag such as `Defer/2026-11-20`, and the Defer sweep returns it on that date.
 - **Deposit carries its retention** in a tag such as `Keep/12 months`, `Keep/7 years` or `Keep/Owner`.
 - **Provenance.** Every item a rule places also gets `<root>/Rules/<id>`, such as `D12/Rules/R07`. That label is how the learning loop notices a correction.
