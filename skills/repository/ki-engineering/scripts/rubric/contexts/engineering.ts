@@ -206,7 +206,7 @@ const lintStaged = {
   '*.md': ['rumdl check']
 }
 /** The house Bun pin, written only where neither half of the MISE-2 pair names one. */
-const HOUSE_BUN = '1.4.4'
+const HOUSE_BUN = '1.4.5'
 
 /** The `mise.toml` scaffold, pinning the Bun release `packageManager` already names. */
 const miseScaffold = (bun: string): string => `[tools]\nnode = "22"\nbun = "${bun}"\n`
