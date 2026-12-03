@@ -2,17 +2,20 @@
 ki-id: KI-HARNESS-GOV-245
 ki-area: GOV
 title: Granola onto search_meetings
+ki-kind: deliver
+ki-purpose: corrective
 ki-theme: model
 ki-component: acquire
 ki-priority: high
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-horizon: next
+ki-status: draft
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T03:24:30Z
 ---
 
 # Granola onto search_meetings
@@ -29,7 +32,37 @@ The standard's [complete identity enumeration](../../../skills/acquire/ki-acquir
 
 The skill's standard, its section 4.2 above all, and `references/sources.md`, rewritten for `search_meetings`, with folder routing (4.3) naming `fol_` folder IDs beside legacy UUIDs. The executor side is `ki-muninn`'s, coordinated with Wicket; this record changes only the backpack's skill.
 
+## Pull
+
+### Approach
+
+Rewrite the standard's source boundary (4.1) and complete identity enumeration (4.2) for `search_meetings` browsing without a query: owned notes only, explicit date windows bounded at today, cursor paging to the end, and an incomplete completion status treated as saturation that splits the window and fails closed on a single date. Folder routing (4.3) names folders by their `fol_` IDs beside legacy UUIDs. The rubric items, `references/sources.md` and the skill's description follow.
+
+### Acceptance
+
+No backpack skill, reference, script, test or rubric tells an agent to call `list_meetings`; the standard, rubric and sources describe equivalent complete enumeration through `search_meetings`; `bun run test` and `ki repo audit` pass with no failures.
+
+### Dependencies
+
+None. The executor side, `ki-muninn`, follows separately with Wicket.
+
+### Open questions
+
+None blocks the first step; the completeness question under Discussion is answered from the live tool schema.
+
+### Repositories
+
+`ki-agent-backpack`.
+
+### Package
+
+`work/ki.guilds`, its keeper ki.guilds.
+
 ## Discussion
+
+### Adoption
+
+Adopted overnight, 3 December 2026, under Kris's overnight grant.
 
 ### Dependencies
 
