@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T19:00:00Z
 ki-status: in force
 ---
 
@@ -26,7 +26,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A knowledge graph is cards about things, joined by typed links, kept in a repository. It serves any use: a skill's body of knowledge, an island's settled knowledge, or material being curated from captures. Curation is one use, and the relationships geared to it are some of the graph's, not its limit. This standard sets what every graph shares: its root definition, its cards and links, its subgraphs and how graphs layer; it then sets how a graph built from captures is staged, and how every graph is tended. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
+A knowledge graph is cards about things, joined by typed links, kept in a repository. It serves any use: a skill's body of knowledge, an island's settled knowledge, or material being curated from captures. Curation is one use, and the relationships geared to it are some of the graph's, not its limit. This standard sets what every graph shares: its root definition, its cards and links, and its subgraphs, while [the layered-graphs standard](standard-layered-graphs.md) sets how graphs layer; it then sets how a graph built from captures is staged, and how every graph is tended. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
 
 The standard holds the method, and a graph keeps the things that are. The concepts the standard relies on, such as Semantic Markdown, layered graphs and progressive disclosure, are cards in the skill's own graph, which [its root definition](../knowledge/_graph.md) opens; the standard follows those cards rather than restating them. The sources behind these rules are in [the sources file](sources.md).
 
@@ -40,7 +40,6 @@ What every knowledge graph shares, and the staging and tending of graphs.
 
 - A graph's root folder, its root definition, and the identity and naming of its cards.
 - Cards, typed and navigational links, and subgraphs.
-- Layered graphs, attachment points and the shadow node life cycle.
 - The staging graph, what a curated card keeps, and tending.
 
 [Back to contents](#contents)
@@ -51,6 +50,7 @@ What every knowledge graph shares, and the staging and tending of graphs.
 - Curating captures into cards, its pace, and dispatch: Harbour (cairn.harbour).
 - Faithful capture, coverage, originals, provider rules and the capture package: the `ki-acquire` skill and its provider skills.
 - Folders, zones and zone aliases of any knowledge base, the staging base's included: the `ki-repo-kb` skill.
+- Layered graphs, their layers, cross-layer links and anchors, attachment points and the shadow-node life cycle: the [layered-graphs standard](standard-layered-graphs.md) in this skill.
 - How a skill holds a graph, and the knowledge kind of skill: the `ki-skills` skill.
 - Prose style of a card: the `ki-authoring` skill.
 - A receiving island's disposition of what it was sent: the `ki-work next` skill.
@@ -69,8 +69,9 @@ What every knowledge graph shares, and the staging and tending of graphs.
 | **Typed link** | A front-matter `links` entry pairing a reference label with a predicate from a vocabulary the root definition declares, where an explicit semantic assertion is meant. **Standard:** this one, [4.4](#44-links) |
 | **Navigational link** | A link without a `links` entry, never given an invented predicate. **Standard:** this one, [4.4](#44-links) |
 | **Subgraph** | A part of a graph with its own subject, declared in the root definition, whose cards' ids carry its prefix. **Standard:** this one, [4.5](#45-subgraphs) |
-| **Attachment point** | A card a graph declares fully confident will not move, which other graphs may pin to. **Standard:** this one, [4.6](#46-layered-graphs-and-shadow-nodes) |
-| **Shadow node** | A read-only pointer in a lower graph to an attachment point above, recording the card it shadows, where that card lives and when it was last checked. **Standard:** this one, [4.6](#46-layered-graphs-and-shadow-nodes) |
+| **Layered graph** | A knowledge graph seen as a space holding several graphs, its layers, joined by the links that run between them. **Standard:** [layered graphs](standard-layered-graphs.md#41-the-space-and-its-layers) |
+| **Attachment point** | A card a graph declares fully confident will not move, which other graphs may pin to. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
+| **Shadow node** | A read-only pointer in a lower graph to an attachment point above, recording the card it shadows, where that card lives and when it was last checked. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
 | **Curation** | The use of a graph that turns deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
 | **Staging graph** | The graph where curated knowledge is staged before it is settled, mirroring each receiving island. **Standard:** this one, [4.7.1](#471-the-staging-graph) |
 | **Dispatch** | A Git move of a package of settled cards from the staging graph into the receiving island's `+/_ACQUIRED/`. **Owner:** Harbour (cairn.harbour) |
@@ -152,19 +153,7 @@ A subgraph is a part of a graph with its own subject, declared in the root defin
 
 ### 4.6 Layered graphs and shadow nodes
 
-Each repository keeps its own knowledge graph, and graphs join in layers rather than by copying. The canonical graph sits above; a graph still forming sits below, holding what is still being captured and curated and pointing up for what is settled. Each island keeps authority over its own cards.
-
-- **Attachment point.** A graph declares the cards it is fully confident will not move, which other graphs may pin to. Declaring one promises a stable id, with a deprecation pointer rather than removal if it ever has to change.
-- **Shadow node.** A lower graph brings an attachment point in as a shadow node: a read-only pointer that records the card it shadows, where that card lives, and when it was last checked. The lower graph hangs its own cards off the shadow, and nobody edits the shadow's subject through it.
-- **Promotion.** When a lower graph's card settles, it is promoted to the graph above, by dispatch, and its place below becomes a shadow node.
-
-Shadow nodes have a life cycle:
-
-1. **Lift.** When a card is promoted, its shadow stays behind, so links into the lower graph still resolve.
-2. **Prune.** After a few rounds of use, shadows in areas no longer tended are pruned. Nothing is lost, because the real card lives above.
-3. **Touch point.** Each area keeps one shadow node at its peripheral point, where the lower layer touches the layer above, and that shadow is never pruned while the area exists.
-4. **Look up before you grow.** Before growing a new card, check the layer above for a suitable one; if there is one, bring it down as a shadow and grow off it rather than build a duplicate.
-5. **Regrow.** A pruned shadow can always be grown back.
+A graph may be seen as a space of layers, and graphs kept by different islands join as layers of one space, through attachment points and shadow nodes, rather than by copying. The [layered-graphs standard](standard-layered-graphs.md) sets both: when layering is worth it, where a layer's membership comes from, how cross-layer links and anchors are read, and the shadow-node life cycle that tending follows.
 
 [Back to contents](#contents)
 
@@ -188,6 +177,6 @@ Routing cards that say where material belongs may link into captures and staged 
 
 #### 4.7.2 Tending
 
-Tending checks over time that a graph stays coherent, meaningfully connected, free of duplicates, qualified where it should be, and reachable through progressive disclosure: a reader or agent meets a coherent summary before deeper detail. Tending merges duplicate definitions, splits cards that hold more than one thing or are linked to in part, renames while ids can still change, finds cards no link reaches, and prunes untended shadow nodes under the life cycle above. Git history is the record of that restructuring. Measures of a graph's reach, duplication and comprehension are future work for the tools that would compute them, not part of this standard.
+Tending checks over time that a graph stays coherent, meaningfully connected, free of duplicates, qualified where it should be, and reachable through progressive disclosure: a reader or agent meets a coherent summary before deeper detail. Tending merges duplicate definitions, splits cards that hold more than one thing or are linked to in part, renames while ids can still change, finds cards no link reaches, and prunes untended shadow nodes under the [shadow-node life cycle](standard-layered-graphs.md#45-layers-kept-by-different-graphs). Git history is the record of that restructuring. Measures of a graph's reach, duplication and comprehension are future work for the tools that would compute them, not part of this standard.
 
 [Back to contents](#contents)

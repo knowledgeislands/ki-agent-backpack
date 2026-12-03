@@ -87,17 +87,17 @@ A graph’s root definition, subgraphs, staging and layers are judged on supplie
   - _Review prompt:_ Does any capture link into a routing card?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-2 [J] — shadow nodes are read-only pointers that record their check** — Each shadow node records the card it shadows, where that card lives and when it was last checked, and carries no knowledge of its own. (standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes)
+- **GRAPH-2 [J] — shadow nodes are read-only pointers that record their check** — Each shadow node records the card it shadows, where that card lives and when it was last checked, and carries no knowledge of its own. (standard-layered-graphs.md#45-layers-kept-by-different-graphs)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does every shadow node name its subject, where it lives and its last check, and hold no content that should be edited through it?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-3 [J] — the layer above is consulted before a card is grown** — A new card is grown only after checking the layer above; a suitable card there is brought down as a shadow and grown off, never duplicated. (standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes)
+- **GRAPH-3 [J] — the layer above is consulted before a card is grown** — A new card is grown only after checking the layer above; a suitable card there is brought down as a shadow and grown off, never duplicated. (standard-layered-graphs.md#45-layers-kept-by-different-graphs)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ For each new card, was the layer above checked first, and does no new card duplicate an attachment point or settled card above?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-4 [J] — pruning keeps each area’s touch point** — Shadow nodes are pruned only in untended areas after a few rounds of use, and every live area keeps its one shadow at its touch point. (standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes, standard-knowledge-graph.md#472-tending)
+- **GRAPH-4 [J] — pruning keeps each area’s touch point** — Shadow nodes are pruned only in untended areas after a few rounds of use, and every live area keeps its one shadow at its touch point. (standard-layered-graphs.md#45-layers-kept-by-different-graphs, standard-knowledge-graph.md#472-tending)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Were pruned shadows in untended areas only, and does every live area keep one shadow node where it touches the layer above?
   - _Outcomes:_ conforming; gap; exclusion

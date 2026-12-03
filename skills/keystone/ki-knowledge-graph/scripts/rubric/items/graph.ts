@@ -22,7 +22,7 @@ export const GRAPH = {
       title: 'shadow nodes are read-only pointers that record their check',
       description:
         'Each shadow node records the card it shadows, where that card lives and when it was last checked, and carries no knowledge of its own.',
-      sources: ['standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes'],
+      sources: ['standard-layered-graphs.md#45-layers-kept-by-different-graphs'],
       judgment: judgment(
         'Does every shadow node name its subject, where it lives and its last check, and hold no content that should be edited through it?'
       )
@@ -32,7 +32,7 @@ export const GRAPH = {
       title: 'the layer above is consulted before a card is grown',
       description:
         'A new card is grown only after checking the layer above; a suitable card there is brought down as a shadow and grown off, never duplicated.',
-      sources: ['standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes'],
+      sources: ['standard-layered-graphs.md#45-layers-kept-by-different-graphs'],
       judgment: judgment(
         'For each new card, was the layer above checked first, and does no new card duplicate an attachment point or settled card above?'
       )
@@ -43,7 +43,7 @@ export const GRAPH = {
       description:
         'Shadow nodes are pruned only in untended areas after a few rounds of use, and every live area keeps its one shadow at its touch point.',
       sources: [
-        'standard-knowledge-graph.md#46-layered-graphs-and-shadow-nodes',
+        'standard-layered-graphs.md#45-layers-kept-by-different-graphs',
         'standard-knowledge-graph.md#472-tending'
       ],
       judgment: judgment(
