@@ -130,12 +130,8 @@ const CODE = /```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`/g
  * resolves a link first beside the linking note, then as a full path, and otherwise matches it
  * case-insensitively against the end of every note path, so a second note with the same leaf
  * name silently makes each existing bare link that falls through to that match ambiguous.
+ * Each is returned with the lower-case, extensionless note paths it could resolve to.
  */
-export const ambiguousWikilinks = (root: string, notes: readonly string[]): string[] => [
-  ...new Set(ambiguousWikilinkTargets(root, notes).map(({ note, name }) => `${note}: [[${name}]]`))
-]
-
-/** Each ambiguous wikilink with the lower-case, extensionless note paths it could resolve to. */
 export const ambiguousWikilinkTargets = (
   root: string,
   notes: readonly string[]
