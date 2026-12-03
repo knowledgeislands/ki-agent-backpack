@@ -15,6 +15,8 @@ import {
   collectAuditEvidence,
   DEPS_UPDATE_SCRIPT,
   type EngineeringEvidenceFinding,
+  miseBunVersion,
+  pinnedBunRuntime,
   withReleaseAge
 } from './audit-evidence.ts'
 import {
@@ -203,8 +205,14 @@ const lintStaged = {
   '*.{ts,tsx,js,jsx,json,jsonc}': ['biome check --no-errors-on-unmatched'],
   '*.md': ['rumdl check']
 }
+/** The house Bun pin, written only where neither half of the MISE-2 pair names one. */
+const HOUSE_BUN = '1.4.4'
+
+/** The `mise.toml` scaffold, pinning the Bun release `packageManager` already names. */
+const miseScaffold = (bun: string): string => `[tools]\nnode = "22"\nbun = "${bun}"\n`
+
 const defaults = {
-  'mise.toml': `[tools]\nnode = "22"\nbun = "1.4.4"\n`,
+  'mise.toml': miseScaffold(HOUSE_BUN),
   'tsconfig.json': `{
   "compilerOptions": {
     "target": "es2024",
@@ -296,7 +304,12 @@ const isSafeRegularFile = (path: string): boolean => {
   return metadata.isFile() && !metadata.isSymbolicLink()
 }
 
-const packageContent = (source: string, boundaryInstallRoot: boolean, hooksCommitted: boolean): string | undefined => {
+const packageContent = (
+  source: string,
+  boundaryInstallRoot: boolean,
+  hooksCommitted: boolean,
+  miseBun: string | undefined
+): string | undefined => {
   let value: Record<string, unknown>
   try {
     value = JSON.parse(source) as Record<string, unknown>
@@ -306,7 +319,10 @@ const packageContent = (source: string, boundaryInstallRoot: boolean, hooksCommi
   const packageJson = structuredClone(value)
   packageJson.type = 'module'
   // An existing Bun pin is kept: it moves by hand with its `mise.toml` pair (MISE-2, DEPS-1).
-  if (!String(packageJson.packageManager ?? '').startsWith('bun@')) packageJson.packageManager = 'bun@1.4.4'
+  // A missing one takes the `mise.toml` pin, so the pair never splits, and the house pin only
+  // where `mise.toml` names none.
+  if (!String(packageJson.packageManager ?? '').startsWith('bun@'))
+    packageJson.packageManager = `bun@${miseBun ?? HOUSE_BUN}`
   packageJson.engines = { ...((packageJson.engines as Record<string, string> | undefined) ?? {}), node: '>=22' }
   const devDependencies = { ...((packageJson.devDependencies as Record<string, string> | undefined) ?? {}) }
   for (const dependency of requiredDev) devDependencies[dependency] ??= versions[dependency] as string
@@ -364,6 +380,14 @@ export const createEngineeringSession = async (
   const packageSource = isSafeRegularFile(packagePath) ? readFileSync(packagePath, 'utf8') : undefined
   let synchronisePackage = false
   let synchroniseHooks = false
+  // The exact Bun release package.json pins, for a `mise.toml` scaffold that must match it.
+  const packagedBun = (): string | undefined => {
+    try {
+      return pinnedBunRuntime((JSON.parse(packageSource ?? '{}') as { packageManager?: unknown }).packageManager)
+    } catch {
+      return undefined
+    }
+  }
   const scaffold = new Set<keyof typeof defaults>()
   let declareEngineering = false
   let holdReleaseAge = false
@@ -526,7 +550,10 @@ export const createEngineeringSession = async (
         const content = packageContent(
           packageSource,
           existsSync(join(target, 'tooling', 'depcruise', 'package.json')),
-          HOOKS.every((hook) => isSafeRegularFile(join(target, hook)))
+          HOOKS.every((hook) => isSafeRegularFile(join(target, hook))),
+          isSafeRegularFile(join(target, 'mise.toml'))
+            ? miseBunVersion(readFileSync(join(target, 'mise.toml'), 'utf8'))
+            : undefined
         )
         if (content !== undefined && content !== packageSource) writes.push({ path: 'package.json', content })
       }
@@ -553,7 +580,12 @@ export const createEngineeringSession = async (
             writes.push({ path: 'commitlint.config.ts', content: COMMITLINT_CONFIGURATION })
         }
       }
-      for (const name of scaffold) writes.push({ path: name, content: defaults[name], create: true })
+      for (const name of scaffold)
+        writes.push({
+          path: name,
+          content: name === 'mise.toml' ? miseScaffold(packagedBun() ?? HOUSE_BUN) : defaults[name],
+          create: true
+        })
       if (holdReleaseAge) {
         const path = join(target, 'bunfig.toml')
         if (!existsSync(path)) writes.push({ path: 'bunfig.toml', content: BUNFIG_TOML, create: true })

@@ -990,6 +990,32 @@ export const BUN_RUNTIME = 'bun'
 export const bunRuntimeMove = (target: string): string =>
   `ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@${target}" and mise.toml [tools] bun = "${target}" together, then run \`mise install\``
 
+/** The `bun = "<version>"` pin in a `mise.toml` source, the other half of the MISE-2 pair. */
+export const miseBunVersion = (source: string): string | undefined =>
+  source.match(/^\s*bun\s*=\s*["']([^"']+)["']/m)?.[1]
+
+/**
+ * SCR-3's one finding: claim problems fail, and carry the `ki:deps:update` warning so a
+ * failing surface does not hide it; otherwise the update script warns or the surface passes.
+ */
+export const scriptSurfaceFinding = (
+  claimProblems: readonly string[],
+  depsUpdateScript: string | undefined
+): Pick<EngineeringEvidenceFinding, 'level' | 'message'> => {
+  const depsUpdate = inspectDepsUpdateScript(depsUpdateScript)
+  if (claimProblems.length)
+    return {
+      level: 'FAIL',
+      message: `${claimProblems.join('; ')} — every ki: script must be owned by a declared capability${depsUpdate ? `; also ${depsUpdate.message}` : ''}`
+    }
+  return (
+    depsUpdate ?? {
+      level: 'PASS',
+      message: `every ki: script has a declared owner and ki:deps:update is ${JSON.stringify(DEPS_UPDATE_SCRIPT)}`
+    }
+  )
+}
+
 /** The exact Bun release `packageManager` pins (`bun@X.Y.Z`, optionally `+<hash>`); `MISE-2` holds `mise.toml` to it. */
 export const pinnedBunRuntime = (packageManager: unknown): string | undefined =>
   /^bun@(\d+\.\d+\.\d+)(?:\+\S+)?$/.exec(String(packageManager ?? '').trim())?.[1]
@@ -1648,7 +1674,7 @@ export const collectAuditEvidence = async (
   if (!mise) add('FAIL', 'MISE-1', 'mise.toml missing (root toolchain pin: [tools] node + bun)', STD, 'mise.toml')
   else {
     const miseNode = mise.match(/^\s*node\s*=\s*["']([^"']+)["']/m)?.[1]
-    const miseBun = mise.match(/^\s*bun\s*=\s*["']([^"']+)["']/m)?.[1]
+    const miseBun = miseBunVersion(mise)
     miseNode
       ? add('PASS', 'MISE-1', `mise.toml pins node = ${miseNode}`, STD, 'mise.toml')
       : add('FAIL', 'MISE-1', 'mise.toml must pin node under [tools]', STD, 'mise.toml')
@@ -1770,24 +1796,8 @@ export const collectAuditEvidence = async (
   const kiConfiguration = read('.ki.toml')
   const scriptSurface = inspectGovernedScriptSurface(kiConfiguration, scripts, packageScriptClaims)
   const scriptProblems = scriptSurface.claimProblems
-  const depsUpdate = inspectDepsUpdateScript(scripts['ki:deps:update'])
-  if (scriptProblems.length)
-    add(
-      'FAIL',
-      'SCR-3',
-      `${scriptProblems.join('; ')} — every ki: script must be owned by a declared capability`,
-      STD,
-      'package.json'
-    )
-  else if (depsUpdate) add(depsUpdate.level, 'SCR-3', depsUpdate.message, STD, 'package.json')
-  else
-    add(
-      'PASS',
-      'SCR-3',
-      `every ki: script has a declared owner and ki:deps:update is ${JSON.stringify(DEPS_UPDATE_SCRIPT)}`,
-      STD,
-      'package.json'
-    )
+  const scr3 = scriptSurfaceFinding(scriptProblems, scripts['ki:deps:update'])
+  add(scr3.level, 'SCR-3', scr3.message, STD, 'package.json')
 
   // ── core: per-skill wrapper aliases are retired ──────────────────────────────
   const skillModeAliases = Object.keys(scripts).filter((key) => /^ki:[a-z-]+:(audit|conform|educate|help)$/.test(key))

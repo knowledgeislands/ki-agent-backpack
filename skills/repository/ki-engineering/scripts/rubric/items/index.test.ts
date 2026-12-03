@@ -36,6 +36,7 @@ import {
   nextVersionAfter,
   parseBunOutdated,
   pinnedBunRuntime,
+  scriptSurfaceFinding,
   uncoveredEnvironmentProbes,
   withReleaseAge
 } from '../contexts/audit-evidence.ts'
@@ -886,6 +887,50 @@ test('SCR-3 conform writes the recursive update and keeps an existing Bun pin fo
   expect(pinned.packageManager).toBe('bun@1.4.2')
   expect((await conformed({ packageManager: 'npm@10.0.0' })).packageManager).toBe('bun@1.4.4')
   expect((await conformed({})).packageManager).toBe('bun@1.4.4')
+})
+
+test('conform keeps the MISE-2 pair together whichever half already names the Bun pin', async () => {
+  const proposal = async (files: Record<string, string>, code: string, family: string) => {
+    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    temporaryDirectories.push(repository)
+    for (const [name, content] of Object.entries(files)) writeFileSync(join(repository, name), content)
+    const session = await createEngineeringSession(
+      { mode: 'conform', repository, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] },
+      () => [{ level: 'FAIL', code, message: 'drift', subject: 'package.json' }]
+    )
+    const root = session.subjects[1]?.context() as EngineeringRubricContext
+    const selected = catalogue.families.find((candidate) => candidate.code === family) as RubricFamily<
+      EngineeringRubricContext,
+      unknown
+    >
+    selected.items.find((candidate) => candidate.code === code)?.mechanical?.conform?.run(selected.selectContext(root))
+    return session.proposal().writes
+  }
+  // package.json pins 1.4.3 and mise.toml is missing: the scaffold pins the same release.
+  const scaffolded = await proposal({ 'package.json': '{"packageManager":"bun@1.4.3"}\n' }, 'MISE-1', 'MISE')
+  expect(scaffolded.find((write) => write.path === 'mise.toml')?.content).toBe('[tools]\nnode = "22"\nbun = "1.4.3"\n')
+  // Neither half names a pin: the scaffold takes the house pin.
+  expect((await proposal({ 'package.json': '{}\n' }, 'MISE-1', 'MISE'))[0]?.content).toContain('bun = "1.4.4"')
+  // mise.toml pins 1.4.3 and packageManager is missing: package.json takes the same release.
+  const packaged = await proposal(
+    { 'package.json': '{}\n', 'mise.toml': '[tools]\nnode = "22"\nbun = "1.4.3"\n' },
+    'SCR-3',
+    'SCR'
+  )
+  expect(JSON.parse(packaged.find((write) => write.path === 'package.json')?.content ?? '{}').packageManager).toBe(
+    'bun@1.4.3'
+  )
+})
+
+test('a failing SCR-3 carries the ki:deps:update warning instead of dropping it', () => {
+  expect(scriptSurfaceFinding(['unsupported or unclaimed script key(s): ki:x'], 'bun update --latest')).toEqual({
+    level: 'FAIL',
+    message:
+      'unsupported or unclaimed script key(s): ki:x — every ki: script must be owned by a declared capability; also ki:deps:update should be "bun update --latest --recursive": "bun update --latest" updates the root package.json only and leaves workspace packages behind'
+  })
+  expect(scriptSurfaceFinding(['missing required ki:deps:update'], undefined).message).not.toContain('also')
+  expect(scriptSurfaceFinding([], 'bun update --latest').level).toBe('WARN')
+  expect(scriptSurfaceFinding([], DEPS_UPDATE_SCRIPT).level).toBe('PASS')
 })
 
 // The refusal frame every committed hook opens with; content follows the PATH step.
