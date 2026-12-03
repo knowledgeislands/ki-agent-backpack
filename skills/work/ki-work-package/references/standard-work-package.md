@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:48:28Z
+ki-revised: 2026-12-03T02:52:44Z
 ki-status: in force
 ---
 
@@ -80,7 +80,7 @@ What a work package holds, where it lives, and how it is kept.
 | **The tidy** | The pass that brings a package to the shape and keeps only what is current. **Standard:** this one, [4.10](#410-the-tidy) |
 | **Signposts** | The last part of a package's Scope: the triggers that send a matter beyond the node, each saying what comes up, to whom and how, on top of the defaults every package inherits. **Standard:** this one, [4.4](#signposts) |
 | **Holder** | Who the work lies with: `owner`, `agent`, `run/<name>`, `work/<id>`, `person/<handle>` or `repo/<name>`. **Standard:** this one, [4.5](#45-the-state) |
-| **Keyholder** | The session holding a package's keys, the seat that may write its package. **Standard:** [the role standard](standard-roles.md#44-marks) |
+| **Keyholder** | The session holding a package's keys, the seat that may write its package, or the actor its vacant seat's `carried_by` names. **Standard:** [the role standard](standard-roles.md#44-marks) |
 
 [Back to contents](#contents)
 
@@ -383,7 +383,7 @@ Every writer is named, and every other party only reads. This standing contract 
 | The package's keyholder† | `_index.md`, its change documents with their draft files, and sub-packages, and tidy deletions | Another package |
 | A background run, design runs and `ki-work design` included | A change document in the package its brief names, and that change document's draft file | Any other kind, its report included |
 
-† The keyholder is the actor seated at the package, as its `ki-workers` name it. A package with no seat, or only a vacant one, is held by its parent node's keyholder, a summit's by the guardian since it has no parent, under the rule that [work cascades down](#cascade-down), who writes in it as its keyholder until a seat is taken. Where its vacant seat names a carrier in `carried_by`, that actor holds it instead, and writes in it as its keyholder on the same terms. Every other party writes nothing in a package: it asks the keyholder in a meeting or a conversation.
+† The keyholder is the actor seated at the package, as its `ki-workers` name it. A package with no seat, or only a vacant one, is held by its parent node's keyholder, a summit's by the guardian since it has no parent, under the rule that [work cascades down](#cascade-down), who writes in it as its keyholder until a seat is taken. Where its vacant seat names a carrier in `carried_by`, that actor holds it instead and writes everything in it but the seat entry and `carried_by`: the parent node's keyholder keeps those, setting, changing and removing them, and seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. Every other party writes nothing in a package: it asks the keyholder in a meeting or a conversation.
 
 A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, which holds the new package's keys while it seeds it: it writes `_index.md` on hold, with the package's first step as the top line of its Now, and a first change document only if there is a change to carry. Whatever must be done first on pick-up stays the top line of Now.
 

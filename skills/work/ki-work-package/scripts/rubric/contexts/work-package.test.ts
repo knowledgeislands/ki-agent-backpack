@@ -741,6 +741,21 @@ describe('RECORD-2 schema', () => {
     expect(statuses(run(RECORD, 'RECORD-2', context(store({ fields: [unstated] }))))).toEqual(['WARN'])
   })
 
+  test('in the store, carried_by naming an actor the roster does not know warns', () => {
+    const vacant = (carrier: string) =>
+      `workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: ${carrier}`
+    const known = store({ fields: [vacant('actor:lupin')] })
+    mkdirSync(join(known, 'roster', 'actors', 'lupin'), { recursive: true })
+    expect(statuses(run(RECORD, 'RECORD-2', context(known)))).toEqual(['PASS'])
+    const unknown = store({ fields: [vacant('actor:nobody')] })
+    mkdirSync(join(unknown, 'roster', 'actors', 'lupin'), { recursive: true })
+    const outcomes = run(RECORD, 'RECORD-2', context(unknown))
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain('actor:nobody, an actor the roster does not know')
+    // Without a roster, as outside the store, the carrier is not checked against one.
+    expect(statuses(run(RECORD, 'RECORD-2', context(store({ fields: [vacant('actor:nobody')] }))))).toEqual(['PASS'])
+  })
+
   test('carried_by that is not a typed actor id warns', () => {
     for (const value of ['lupin', 'Wayland', '42']) {
       const binding = `workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: ${value}`

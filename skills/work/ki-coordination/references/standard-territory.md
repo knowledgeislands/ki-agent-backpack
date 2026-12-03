@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:48:28Z
+ki-revised: 2026-12-03T02:52:44Z
 ki-status: in force
 ---
 
@@ -200,7 +200,7 @@ The cascade here is `ki-work-package`'s [cascade rule](../../ki-work-package/ref
 - The Capital's prose home reference is discovery, never a second package, state or inbox.
 - Reader compatibility is a prerequisite to automated member-home discovery; the local advisory hook neither scans the estate nor guarantees runtime injection.
 
-**Stewardship.** A package's steward is its keyholder, the actor seated at it as its `ki-workers` name it, under the `ki-work-package` [writers rule](../../ki-work-package/references/standard-work-package.md#49-writers). A package with no seat is held by its parent node's keyholder under the cascade rule, who writes in it as its keyholder until a seat is taken.
+**Stewardship.** A package's steward is its keyholder, the actor seated at it as its `ki-workers` name it, under the `ki-work-package` [writers rule](../../ki-work-package/references/standard-work-package.md#49-writers). A package with no seat is held by its parent node's keyholder under the cascade rule, who writes in it as its keyholder until a seat is taken; where its vacant seat names a carrier in `carried_by`, that actor is its steward instead.
 
 - A seat changes hands only by acknowledged handover: the old seat stops launches and reconciles runs in flight, queued launches and pending writes, and commits the change to `ki-workers` in one write; the new seat acknowledges and takes their supervision before acting.
 - No absent session, missing binding, quiet session or timeout transfers a seat. A handover never changes the holder, which `ki-worker` names, or releases On hold work.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:21:52Z
+ki-revised: 2026-12-03T02:52:44Z
 ki-status: in force
 ---
 
@@ -143,7 +143,7 @@ Two marks stand in the thread line beside the role glyph. They are not roles and
 
 | Mark | Name | Meaning |
 | --- | --- | --- |
-| 🔑 | keyholder | The session holding the package's keys: the seat that may write its package and speak for it. A seat without the keys carries no mark and closes with its seat's id instead |
+| 🔑 | keyholder | The session holding the package's keys: the seat that may write its package and speak for it, or the actor its vacant seat's `carried_by` names. A seat without the keys carries no mark and closes with its seat's id instead |
 | 🧵 | thread | A session with no role yet, and every background run, which takes no seat and reports to the work it serves |
 
 [Back to contents](#contents)
@@ -168,7 +168,7 @@ A package records its role and its live seats in its entry file, `_index.md`, wi
 
 An entry is the seat's binding and carries nothing else. It points at its actor by typed id and never copies the actor's name or anything else of it. Presence, where and how the actor runs, its host, rig and last seen, is the actor's roster file's in the Cairn store, never the entry's, and a reader takes each from its home.
 
-A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down), unless the seat names its carrier in `carried_by`, as when the owner asks an actor seated elsewhere to carry it; then that actor holds the work and is the package's keyholder. `carried_by` is acting, not a seat, so it never counts against the carrier's one seat. Seating it adds `id`, `since` and an `active` status and drops `carried_by`.
+A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down), unless the seat names its carrier in `carried_by`, as when the owner asks an actor seated elsewhere to carry it; then that actor holds the work and is the package's keyholder, writing everything in it but the seat entry and `carried_by`. The parent node's keyholder keeps those: it sets, changes and removes them, and it seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. `carried_by` is acting, not a seat, so it never counts against the carrier's one seat. Seating it adds `id`, `since` and an `active` status and drops `carried_by`.
 
 An actor holds exactly one seat, and so one title. It may act for packages down the work tree from its seat, as the next paragraph sets, but acting gives it no further title. Its `actor:<id>` stands in one `ki-workers` entry across the store's packages, and the `ki-work-package` rubric's RECORD-2 warns on an actor named in more than one.
 
@@ -238,7 +238,7 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 2. Cairn members put being available for messages before doing work themselves, and hand work down to makers or their own pack.
 3. Admission goes one tier up within scope: a maker asks its package's managers, a manager its territory's leaders. Quorum is no objection and at least 75% of that tier's live members voting; one live member is a quorum alone; a vote short of quorum after about two hours goes to Kris.
 4. Authority follows the [tiers](#42-tiers).
-5. A package's keyholder creates the seats it needs and ends them when they are no longer needed, even mid-work.
+5. A package's keyholder creates the seats it needs and ends them when they are no longer needed, even mid-work. A carrier named in `carried_by` does not: the parent node's keyholder keeps the seat entry and `carried_by`, and seats the role.
 6. Naming migrates incrementally: a seat corrects its name the next time it takes up its role, and each governor brings its territory's packages into line, under [the role migration file](migration-roles.md).
 7. In web addresses, package and seat are separate query parameters, as in `package=ki.summit&seat=governor`.
 8. One ratification round for today's seats: each declares its tier and role, and the tier above confirms, cascading through each territory's governor.

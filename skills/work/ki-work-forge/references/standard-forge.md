@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:28:40Z
+ki-revised: 2026-12-03T02:52:44Z
 ki-status: in force
 ---
 
@@ -63,7 +63,7 @@ The forge, its parts, and its reboot from the first stop to the forge back onlin
 | **Startup** | The guardian, then the housekeepers, then the estate's own actors, then each territory in turn, its governor first and then down its tree; the same after either shutdown. **Standard:** this one, [4.4](#44-startup) |
 | **Bot** | An actor with a persistent session. Between wakes it sleeps; on its return it wakes and takes stock of its packages. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/0fb8804e/roster/_index.md#statuses), and `ki-agentic-ecosystems`' [bot card](../../../keystone/ki-agentic-ecosystems/knowledge/system/system.bot.md) |
 | **Agent** | An actor with an on-demand session. Between sessions it is paused, never sleeping, and it comes back when a seat starts it. **Standard:** the Cairn store's roster, [Statuses](https://github.com/krisb/ki-cairn-store/blob/0fb8804e/roster/_index.md#statuses) |
-| **Responsible actor** | For a package: its keyholder, the actor seated in it or, where none is, the first actor seated in a package above it, under `ki-work-package`'s cascade rule. **Standard:** `ki-work-package`, [cascade down](../../ki-work-package/references/standard-work-package.md#cascade-down) |
+| **Responsible actor** | For a package: its keyholder, the actor seated in it or, where none is, the first actor seated in a package above it, under `ki-work-package`'s cascade rule, unless its vacant seat names a carrier in `carried_by`, who is then responsible. **Standard:** `ki-work-package`, [cascade down](../../ki-work-package/references/standard-work-package.md#cascade-down) |
 | **In flight** | Whatever an actor had started and not finished when it stopped: a change in hand, a run, a question waiting on the owner. **Standard:** this one, [4.3](#43-shutdown) |
 | **Reinstatement policy** | Who brings an actor back, and what it does first. **Standard:** this one, [4.4](#44-startup) |
 

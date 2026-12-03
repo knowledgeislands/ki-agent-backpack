@@ -3,7 +3,7 @@
  * against the standard's entry file, state, closed list and boundary, and the earlier copies of packages left in the
  * retired working areas. The audit reads; it never authors, moves or deletes a package.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
@@ -644,7 +644,8 @@ const workersChecks = (
   record: ParsedRecord,
   fields: Readonly<Record<string, unknown>>,
   evidence: Evidence,
-  catalogue: ReadonlyMap<string, CatalogueRole>
+  catalogue: ReadonlyMap<string, CatalogueRole>,
+  actors: ReadonlySet<string> | undefined
 ): void => {
   const fail = (message: string): void => {
     evidence.schema.push({ status: 'VIOLATION', message, subject: record.path })
@@ -695,6 +696,8 @@ const workersChecks = (
         carrier(`${at} carries carried_by, which only a vacant seat may carry; a filled seat's id names its actor`)
       if (typeof entry.carried_by !== 'string' || !ACTOR_ID.test(entry.carried_by))
         carrier(`${at} carried_by must be the carrying actor's typed id, actor:<id>`)
+      else if (actors && !actors.has(entry.carried_by.slice('actor:'.length)))
+        carrier(`${at} carried_by names ${entry.carried_by}, an actor the roster does not know, roster/actors/<id>/`)
     }
   })
 }
@@ -718,7 +721,8 @@ const packageEvidence = (
   item: Package,
   parentFields: Readonly<Record<string, unknown>> | null | undefined,
   catalogue: ReadonlyMap<string, CatalogueRole>,
-  evidence: Evidence
+  evidence: Evidence,
+  actors: ReadonlySet<string> | undefined
 ): void => {
   const { folder, entry } = item
   const fields = entry.fields
@@ -794,7 +798,7 @@ const packageEvidence = (
   stateChecks(entry, fields, evidence)
   territoryModeChecks(item, fields, evidence)
   capabilityChecks(entry, fields, evidence)
-  workersChecks(entry, fields, evidence, catalogue)
+  workersChecks(entry, fields, evidence, catalogue, actors)
   if (
     validTimestamp(fields['created-at']) &&
     validTimestamp(fields.since) &&
@@ -870,10 +874,24 @@ const oneSeatEvidence = (packages: readonly Package[], evidence: Evidence): void
       evidence.schema.push(
         warning(
           item.entry,
-          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its ki-workers empty or its seat vacant, its ki-parent naming the carrier`
+          `${actor} holds ${held.length} seats, at ${where}; an actor holds one seat, and a package another node carries keeps its ki-workers empty or its seat vacant, its ki-parent naming the carrier, or its vacant seat's carried_by naming the carrier where it is not the nearest filled seat above`
         )
       )
   }
+}
+
+/**
+ * The actors the roster knows, by the folder names under `roster/actors/`, read only where the audit runs in the Cairn
+ * store, which keeps the roster; elsewhere undefined, and no carrier is checked against it.
+ */
+const rosterActors = (root: string): ReadonlySet<string> | undefined => {
+  const path = join(root, 'roster', 'actors')
+  if (!existsSync(path) || !lstatSync(path).isDirectory()) return undefined
+  return new Set(
+    readdirSync(path, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name)
+  )
 }
 
 /** Each earlier copy of packages left in a retired working area, listed for its owner and never deleted by the audit. */
@@ -904,10 +922,11 @@ export const createWorkPackageSession = ({
   }))
   const byFolder = new Map(packages.map((item) => [item.folder, item]))
   const catalogue = roleCatalogue()
+  const actors = declared ? rosterActors(root) : undefined
   const evidence: Evidence = { identity: [], schema: [], mode: [], lifecycle: [], size: [], boundary: [] }
   for (const item of packages) {
     const parent = item.folder.parent ? byFolder.get(item.folder.parent) : undefined
-    packageEvidence(item, parent?.entry.fields, catalogue, evidence)
+    packageEvidence(item, parent?.entry.fields, catalogue, evidence, actors)
     evidence.boundary.push(...changeDocumentBoundary(item.folder, root))
   }
   relationshipEvidence(packages, evidence)
