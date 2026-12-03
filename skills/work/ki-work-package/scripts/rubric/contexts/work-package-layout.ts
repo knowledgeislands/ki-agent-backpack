@@ -69,7 +69,7 @@ export type FolderOutcomes = {
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
-  readonly defer: readonly AuditOutcome[]
+  readonly clauses: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -475,6 +475,14 @@ export const changeTidy = (file: string): { readonly words: number; readonly dec
 export const DEFER_CLAUSE =
   /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?)\s*$/
 
+/**
+ * A Blocked clause in its machine form: its holder as a Defer clause's, then `since` an ISO date with an optional UTC
+ * time, then `on` what blocks it, plain text or a link to the change document it waits on with an optional step. It ends
+ * its item. The groups are the date, the hour, the minute and the `on` text.
+ */
+export const BLOCKED_CLAUSE =
+  /^\*\*Blocked:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · since (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)? · on (\S.*?)\s*$/
+
 /** A line opening a list item, with its indentation. */
 const LIST_ITEM = /^([ \t]*)(?:[-*+]|\d+[.)])[ \t]/
 
@@ -519,36 +527,68 @@ const realMoment = (date: string, hour?: string, minute?: string): boolean => {
   return calendar && (hour === undefined || (Number(hour) <= 23 && Number(minute) <= 59))
 }
 
+/** A Blocked clause's `on`, where it is a link: the change document it waits on, an optional step after it. */
+const BLOCKED_LINK = /^\[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?$/
+/** A Markdown link anywhere in a Blocked clause's `on`, which then must be {@link BLOCKED_LINK} whole. */
+const MARKDOWN_LINK = /\[[^\]]*\]\([^)]*\)/
+
+/** What is wrong with a clause's link to the change document it waits on: not a relative path, or reaching none. */
+const linkFinding = (file: string, clause: string, target: string): readonly string[] => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/'))
+    return [`a ${clause} link is not a relative path to a change document: "${target}"`]
+  const path = join(file, '..', target)
+  return physicalFile(path) && CHANGE_DOCUMENT.test(basename(path))
+    ? []
+    : [`a ${clause} link reaches no change document: "${target}"`]
+}
+
+/** What is wrong with one item's Defer clause, read from it to the item's end. */
+const deferClauseFindings = (file: string, clause: string): readonly string[] => {
+  const match = DEFER_CLAUSE.exec(clause)
+  if (!match) return [`a Defer clause not in its machine form, ending its item: "${clause}"`]
+  const [, date, hour, minute, target] = match
+  if (date !== undefined)
+    return realMoment(date, hour, minute) ? [] : [`a Defer clause whose date names no real moment: "${clause}"`]
+  return target === undefined ? [] : linkFinding(file, 'Defer clause whose `after`', target)
+}
+
+/** What is wrong with one item's Blocked clause, read from it to the item's end. */
+const blockedClauseFindings = (file: string, clause: string): readonly string[] => {
+  const match = BLOCKED_CLAUSE.exec(clause)
+  const on = match?.[4]
+  const link = on === undefined ? null : BLOCKED_LINK.exec(on)
+  if (!match || on === undefined || (!link && MARKDOWN_LINK.test(on)))
+    return [`a Blocked clause not in its machine form, ending its item: "${clause}"`]
+  const [, date = '', hour, minute] = match
+  if (!realMoment(date, hour, minute)) return [`a Blocked clause whose date names no real moment: "${clause}"`]
+  return link?.[1] === undefined ? [] : linkFinding(file, 'Blocked clause whose `on`', link[1])
+}
+
 /**
- * What is wrong with each Defer clause of a change document, each item read whole: more than one on an item, one not in
- * its machine form or not at its item's end, a date that names no real moment, or an `after` link that is not a
- * relative path to an existing change document.
+ * What is wrong with each Defer or Blocked clause of a change document, each item read whole: both on one item, more
+ * than one of either, one not in its machine form or not at its item's end, a date that names no real moment, or a
+ * link that is not a relative path to an existing change document.
  */
-export const deferFindings = (file: string): readonly string[] =>
+export const clauseFindings = (file: string): readonly string[] =>
   proseItems(proseLines(readFileSync(file, 'utf8'))).flatMap((text) => {
-    const count = text.split('**Defer:**').length - 1
-    if (count === 0) return []
-    const clause = text.slice(text.indexOf('**Defer:**')).trim()
-    if (count > 1) return [`more than one Defer clause on one item: "${clause}"`]
-    const match = DEFER_CLAUSE.exec(clause)
-    if (!match) return [`a Defer clause not in its machine form, ending its item: "${clause}"`]
-    const [, date, hour, minute, target] = match
-    if (date !== undefined)
-      return realMoment(date, hour, minute) ? [] : [`a Defer clause whose date names no real moment: "${clause}"`]
-    if (target === undefined) return []
-    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/'))
-      return [`a Defer clause whose \`after\` link is not a relative path to a change document: "${target}"`]
-    const path = join(file, '..', target)
-    return physicalFile(path) && CHANGE_DOCUMENT.test(basename(path))
-      ? []
-      : [`a Defer clause whose \`after\` link reaches no change document: "${target}"`]
+    const defers = text.split('**Defer:**').length - 1
+    const blocks = text.split('**Blocked:**').length - 1
+    if (defers === 0 && blocks === 0) return []
+    const kind = defers > 0 ? 'Defer' : 'Blocked'
+    const at = Math.min(
+      ...['**Defer:**', '**Blocked:**'].map((mark) => text.indexOf(mark)).filter((index) => index >= 0)
+    )
+    const clause = text.slice(at).trim()
+    if (defers > 0 && blocks > 0) return [`both a Defer and a Blocked clause on one item: "${clause}"`]
+    if (defers > 1 || blocks > 1) return [`more than one ${kind} clause on one item: "${clause}"`]
+    return kind === 'Defer' ? deferClauseFindings(file, clause) : blockedClauseFindings(file, clause)
   })
 
-const deferOutcomes = (folder: PackageFolder): AuditOutcome[] =>
+const clauseOutcomes = (folder: PackageFolder): AuditOutcome[] =>
   changeDocuments(folder.path).flatMap((name) =>
-    deferFindings(join(folder.path, name)).map((finding) => ({
+    clauseFindings(join(folder.path, name)).map((finding) => ({
       status: 'VIOLATION' as const,
-      message: `this change document holds ${finding}; write it \`**Defer:** <holder> · until <YYYY-MM-DD>[ <HH:MM> UTC]\` or \`**Defer:** <holder> · after [<change title> (<n>)](<path>.change.md)[ step <k>]\`, at the end of its question or step`,
+      message: `this change document holds ${finding}; write \`**Defer:** <holder> · until <YYYY-MM-DD>[ <HH:MM> UTC]\`, \`**Defer:** <holder> · after [<change title> (<n>)](<path>.change.md)[ step <k>]\` or \`**Blocked:** <holder> · since <YYYY-MM-DD>[ <HH:MM> UTC] · on <what blocks it>\`, one only, at the end of its question or step`,
       subject: join(folder.subject, name)
     }))
   )
@@ -581,10 +621,10 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const finished: AuditOutcome[] = []
   const changes: AuditOutcome[] = []
   const tidy: AuditOutcome[] = []
-  const defer: AuditOutcome[] = []
+  const clauses: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
-    defer.push(...deferOutcomes(folder))
+    clauses.push(...clauseOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -624,9 +664,9 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
       `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no Decided section.`,
       absent
     ),
-    defer: one(
-      defer,
-      'Every Defer clause is in its machine form, and every `after` link reaches a change document.',
+    clauses: one(
+      clauses,
+      'Every Defer and Blocked clause is in its machine form, one at most to an item, and every link in one reaches a change document.',
       absent
     )
   }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T18:12:34Z
+ki-revised: 2026-12-03T00:40:34Z
 ki-status: in force
 ---
 
@@ -294,8 +294,8 @@ The line stands in the banner only; the banner heading shows the state alone, `�
 
 | State | Glyph | Banner heading | Counts line | Allowed items | Meeting line | Reply structure |
 | --- | --- | --- | --- | --- | --- | --- |
-| With worker | 🤖 | `### 🤖 With worker · at <time>`, with a `↪️ <draining or finishing> → <target>` line below the list while heading for a hold or a handoff | `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked` | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` stuck or blocked, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
-| Handoff to supervisor | 🤖 → 👤 | `### 🤖 → 👤 Handoff to supervisor · at <time>`, or `### 🤖 → 👤 Handoff to supervisor · blocked · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send, or a run report |
+| With worker | 🤖 | `### 🤖 With worker · at <time>`, with a `↪️ <draining or finishing> → <target>` line below the list while heading for a hold or a handoff | `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked` | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, or stuck, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
+| Handoff to supervisor | 🤖 → 👤 | `### 🤖 → 👤 Handoff to supervisor · at <time>`, or `### 🤖 → 👤 Handoff to supervisor · blocked · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send, or a run report |
 | With supervisor | 👤 | `### 👤 With supervisor · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
 | Handoff to worker | 👤 → 🤖 | `### 👤 → 🤖 Handoff to worker · at <time>` | the six counts | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Position |
 | Handoff to `<target>` | → 🎯 | `### → 🎯 Handoff to <target> · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send |
@@ -324,8 +324,9 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 - **Heading:** the glyph state alone, never a target in brackets, and `· at <local time>`. It is the only place the work's state appears.
 
 - **Counts:** one line of six counts, each actor's glyph once before its do count and its defer count after it, joined by ` · `, every count written even when zero: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`. For a robot, do replaces running; for the owner, do replaces with you; queued is no longer a view.
-  - `🤖` counts the robots' items, read from the package's change documents: do, each unticked step with no Defer clause, the worker's; defer, each unticked step carrying one. Both counts come only from the files: a running run, or a deferred item the session holds, does not add to them and is listed ahead of the steps.
-  - `👤` counts every open query with the owner, not only those the reply shows: do, each the owner can take now; defer, each whose question carries a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause).
+  - `🤖` counts the robots' items, read from the package's change documents: do, each unticked step with no Defer or Blocked clause, the worker's; defer, each unticked step carrying a Defer clause. Both counts come only from the files: a running run, or a deferred item the session holds, does not add to them and is listed ahead of the steps.
+  - `👤` counts every open query with the owner, not only those the reply shows: do, each the owner can take now, carrying no Defer or Blocked clause; defer, each whose question carries a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause).
+  - `⛔` counts the blocked items, read from the package's change documents: each open question and unticked step carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), whoever holds it, none of them counted do or defer. Like the other counts it comes only from the files: stuck work the session sees, such as a run that has stopped answering, is listed and not counted.
   - In Project work with records awaiting the owner's acceptance, `· 📥 <n> to accept` comes last, only when `<n>` is 1 or more, under the [owner queue](standard-territory.md#42-owner-queue) cap.
   - On hold the hold line stands in its place; a Finished banner has none.
 
@@ -338,7 +339,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
   - each of the four piles, `🤖 do`, `🤖 defer`, `👤 do` and `👤 defer`, lists at most three items, the session's own first and then the oldest from the files, then one rest line counting the others and naming their holders, `- <glyph> <n> more in the change documents · <holder>`, as `- 🤖 15 more in the change documents · Kitteth` and `- 👤 7 more in the change documents · owner`; the counts stay full;
   - `🤖 do` lists each run first, the holder `run/<name>`, never one item for several agents because they share a run, then the oldest steps, as `- 🤖 do · Bump rumdl to 0.3.5 · Kitteth · at 09:10`; `🤖 defer` the deferred items the session holds, then the oldest deferred steps;
   - `👤 do` the tags the reply shows, in its order, then the oldest queries; `👤 defer` the oldest deferred queries;
-  - `⛔` stuck or blocked with their holder, a stuck item's what saying it is stuck, as in `- ⛔ work-model stuck · run/work-model · at 23:20`;
+  - `⛔` each blocked item, read from its Blocked clause, its holder the clause's and its time the clause's `since`, written for reading in local time, as `- ⛔ Bump rumdl to 0.3.5 · Gilder · at 2 December 16:30`, then stuck work with its holder, a stuck item's what saying it is stuck, as in `- ⛔ work-model stuck · run/work-model · at 23:20`;
   - `🅿️` parked for side topics parked as change documents and for the queries a hold parks;
   - on hold, the release under the hold's own glyph, `⏸️` on a paused hold and `💤` while Snoozing;
   - `🪟` for an [unattended window](standard-unattended.md#42-unattended-windows) and `⏰` for a [scheduled wake](standard-unattended.md#41-away-grants-and-scheduled-wakes);
@@ -348,9 +349,9 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 
 - The counts and the list say do and defer, because they are piles by holder; the heading gives the state in role words.
 
-- A deferred item is neither blocked nor parked: it stays with its holder and names its release. `⛔` blocked and `🅿️` parked keep their meanings.
+- A deferred item is neither blocked nor parked: it stays with its holder and names its release. `⛔` blocked and `🅿️` parked keep their meanings, and an item carries a Defer or a Blocked clause, never both.
 
-- A step with no Defer clause is do whatever its **Waits on** says; `⛔` stays for stuck or blocked work.
+- A step with no Defer or Blocked clause is do whatever its **Waits on** says; `⛔` counts only an item carrying a Blocked clause, which leaves the item once its block clears, and lists stuck work besides.
 
 - Nothing in the banner cites a decision number.
 
@@ -395,7 +396,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 | `🏁` | Finished: nobody's move | F2, `🏁 Finished`; F6, a finished item |
 | `→` | A handoff, or the state a heading-for line is heading for | F2, in a handoff state only; F7, between what the worker is doing and the target state |
 | `↪️` | Heading for a hold or a handoff | F7, the heading-for line, while the work is With worker |
-| `⛔` | Blocked, or stuck | F3, `⛔ <n> blocked`; F6, a blocked or stuck item, a stuck item's what saying it is stuck |
+| `⛔` | Blocked, or stuck | F3, `⛔ <n> blocked`, the items carrying a Blocked clause; F6, a blocked item at its clause's `since`, or a stuck item, a stuck item's what saying it is stuck |
 | `🅿️` | Parked: a side topic parked as a change document, or what a hold parks | F3, `🅿️ <n> parked`, and on hold `🅿️ <n> queries parked`; F6, parked side topics or queries |
 | `📥` | Records awaiting the owner's acceptance | F3, last, in Project work, `📥 <n> to accept` |
 | `🪟` | An unattended window | F6, `- 🪟 until <end> · stop the wake`, under [Unattended windows](standard-unattended.md#42-unattended-windows) |
@@ -513,9 +514,9 @@ A turn makes at most five tool calls within the package, the agent host's view o
 A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · Kitteth (🪨 🔑 cairn.summit)`, or the short banner where the state, counts or items changed since your previous reply. The banner, each part after a blank line:
 
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, `⏸️ On hold`, `💤 Snoozing (on hold)` or `🏁 Finished`.
-2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, adding `· 📥 <n> to accept` in Project work while records await acceptance. On hold, `⏸️ drained · 🅿️ <n> queries parked`, or `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing; Finished has none.
+2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, `⛔` the items carrying a Blocked clause, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. On hold, `⏸️ drained · 🅿️ <n> queries parked`, or `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing; Finished has none.
 3. **Full reply only:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, then `📦 package · changes <n> · open <n> · held <n> · meetings <n>`.
-4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🅿️`, `⏸️`, `💤`, `🪟`, `⏰`, `🏁` and `🧹`, a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
+4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🅿️`, `⏸️`, `💤`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
 5. **Mode lines,** only while each holds: `↪️ draining → ⏸️ On hold` or another heading-for line; `🤝 in <meeting> · with <names>`; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
