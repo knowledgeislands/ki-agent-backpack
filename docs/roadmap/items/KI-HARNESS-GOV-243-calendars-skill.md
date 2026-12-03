@@ -10,12 +10,12 @@ ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
 ki-horizon: now
-ki-status: ready
+ki-status: in-progress
 ki-blocks: []
 ki-blocked-by: []
-ki-baseline-ref: null
+ki-baseline-ref: 9d213cbda27238b0dca8ba3c0fefb89827deba37
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T12:26:00Z
+ki-updated-at: 2026-12-03T12:27:00Z
 ---
 
 # Calendars skill
