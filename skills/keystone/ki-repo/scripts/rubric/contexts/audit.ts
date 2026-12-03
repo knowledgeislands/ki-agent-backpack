@@ -399,7 +399,8 @@ export type RepositoryConfiguration = {
   primaryShape?: RepositoryShape
   issue?: string
 }
-const KB_STORE_ROLES = ['notes', 'sources', 'legacy'] as const
+/** `shared` names a partial knowledge base the host links in: a role, never a path, read only by its audit. */
+const KB_STORE_ROLES = ['notes', 'shared', 'sources', 'legacy'] as const
 /** A Project may keep a sources store, and no other: its own files are its notes. */
 const PROJECT_STORE_ROLES = ['sources'] as const
 const GITHUB_REPOSITORY =
@@ -501,7 +502,7 @@ export function parseRepositoryConfiguration(text: string): RepositoryConfigurat
         repositoryType,
         storeRoles,
         rootTables,
-        issue: 'a Project may declare only store_roles = ["sources"]; notes and legacy are a Knowledge Base\'s'
+        issue: 'a Project may declare only store_roles = ["sources"]; notes, shared and legacy are a Knowledge Base\'s'
       }
     return { repositoryType, storeRoles, rootTables, ...shape }
   }

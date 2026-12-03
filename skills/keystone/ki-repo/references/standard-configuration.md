@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T01:05:00Z
+ki-revised: 2026-12-03T07:27:00Z
 ki-status: in force
 ---
 
@@ -366,7 +366,7 @@ No marker table is decorative — each is read by code. Most are read by their *
 
 ### 4.11 Repository kind
 
-`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `sources` and `legacy`. A Project may write `store_roles = ["sources"]`, the `sources` role only. These are role names, not paths or local-machine bindings. A principal repository, one whose `capital` names itself or whose name ends `-principal`, is a Knowledge Base, under [the repository standard's 4.2.1](standard-repository.md#421-kind-and-stores).
+`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `shared`, `sources` and `legacy`. `shared` names the partial knowledge base a host links into its zones, its [shared store](standard-repository.md#421-kind-and-stores), declared only in the host. A Project may write `store_roles = ["sources"]`, the `sources` role only. These are role names, not paths or local-machine bindings: `KIND-1` fails any other value, a path included. A principal repository, one whose `capital` names itself or whose name ends `-principal`, is a Knowledge Base, under [the repository standard's 4.2.1](standard-repository.md#421-kind-and-stores).
 
 Both fields must be present even when the repository has only one possible shape. The [Project shape rules](standard-repository.md#422-project-shapes) define supported core shapes and adapters. A missing, unsupported, undeclared, or kind-incompatible shape is invalid. Neither kind nor primary shape is accepted in another skill's table.
 

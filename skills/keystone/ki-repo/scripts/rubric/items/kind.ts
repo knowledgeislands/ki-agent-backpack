@@ -7,7 +7,7 @@ const KIND_1: RubricItem<KindRubricContext> = {
   code: 'KIND-1',
   title: 'Repository kind, primary shape, and store roles',
   description:
-    'ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named store roles: a Knowledge Base declares notes, with sources and legacy optional, and a Project may declare sources alone.',
+    'ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named store roles: a Knowledge Base declares notes, with shared, sources and legacy optional, and a Project may declare sources alone.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

@@ -1027,6 +1027,13 @@ describe('repository kind and Knowledge Base stores', () => {
     expect(
       parseRepositoryConfiguration(kb.replace('["notes"]', '["notes", "sources", "legacy"]')).issue
     ).toBeUndefined()
+    // A host Knowledge Base names its partial knowledge base by the shared role, never by a path.
+    expect(
+      parseRepositoryConfiguration(kb.replace('["notes"]', '["notes", "shared", "sources"]')).issue
+    ).toBeUndefined()
+    expect(parseRepositoryConfiguration(kb.replace('["notes"]', '["notes", "../team-shared"]')).issue).toContain(
+      'unknown role(s): ../team-shared (known: notes, shared, sources, legacy)'
+    )
     expect(parseRepositoryConfiguration(kb.replace('store_roles = ["notes"]\n', '')).issue).toContain(
       'requires store_roles'
     )
@@ -1037,7 +1044,14 @@ describe('repository kind and Knowledge Base stores', () => {
       )
     expect(projectRoles('["sources"]')).toMatchObject({ storeRoles: ['sources'], primaryShape: 'ki-repo-project' })
     expect(projectRoles('["sources"]').issue).toBeUndefined()
-    for (const roles of ['[]', '["notes"]', '["legacy"]', '["sources", "legacy"]', '["notes", "sources"]'])
+    for (const roles of [
+      '[]',
+      '["notes"]',
+      '["legacy"]',
+      '["shared"]',
+      '["sources", "legacy"]',
+      '["notes", "sources"]'
+    ])
       expect(projectRoles(roles).issue).toContain('only store_roles = ["sources"]')
     expect(projectRoles('["sources", "sources"]').issue).toContain('must not repeat')
   })

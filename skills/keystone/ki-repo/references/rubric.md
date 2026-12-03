@@ -243,7 +243,7 @@ GitHub reachability and archive state.
 
 The repository kind, primary shape, named store roles, and the kind of a principal repository.
 
-- **KIND-1 [M] — Repository kind, primary shape, and store roles** — ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named store roles: a Knowledge Base declares notes, with sources and legacy optional, and a Project may declare sources alone. (standard-repository.md)
+- **KIND-1 [M] — Repository kind, primary shape, and store roles** — ki-repo requires explicit Project or Knowledge Base kind and a compatible declared primary shape, and validates named store roles: a Knowledge Base declares notes, with shared, sources and legacy optional, and a Project may declare sources alone. (standard-repository.md)
   - _Remediation:_ diagnostic — Resolve Project or Knowledge Base, compatible store roles, and an unambiguous declared primary shape, then rerun the audit.
 - **KIND-2 [M] — Kind and structure compatibility** — A KB kind declares KB structure. A non-KB does not declare KB structure. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository kind with its declared structure and planning model, then rerun the audit.
