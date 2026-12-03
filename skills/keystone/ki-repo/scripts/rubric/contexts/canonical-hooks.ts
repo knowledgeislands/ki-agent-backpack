@@ -8,10 +8,14 @@
  * `ki repo audit`, conform, repair or fix, no `--fix` or `--write`, no test suite, whole-project type check, build or
  * network fetch. The full `ki repo audit` runs in CI. There is no
  * extension point; a repository-specific check that is fast and check-only becomes a line of its shape's block here.
+ *
+ * Every shape's `pre-commit` ends, and its `pre-push` consists of, the placement check: where the repository's
+ * `.ki.toml` declares `visibility = "public"`, it refuses a report, an earlier copy of a work package and a name from
+ * another territory's private list, which it reads only from the Cairn store that Cairn's own `config.toml` names.
  */
 import type { RepositoryShape } from './shapes.ts'
 
-export type HookName = 'pre-commit' | 'commit-msg'
+export type HookName = 'pre-commit' | 'commit-msg' | 'pre-push'
 export type HookVariant = 'package' | 'no-package'
 export type CanonicalHooks = Readonly<Record<HookName, string>>
 
@@ -108,6 +112,83 @@ const refusal = (hook: HookName, tools: readonly string[], packaged: boolean): s
   ]
 }
 
+// `ki-repo` HOOK-7: private material never lands in a public repository. The check reads the declared visibility
+// from `.ki.toml` at the revision being committed or pushed, offline, and does nothing unless it is `public`. The
+// private names come only from the Cairn store Cairn's `config.toml` names, never from the repository itself. Its case
+// patterns open with `(`, since macOS's Bash 3.2, which is its `/bin/sh`, misreads a bare `)` inside `$(...)`.
+// biome-ignore-start lint/suspicious/noTemplateCurlyInString: these are the hook's shell parameter expansions.
+const PLACEMENT_FUNCTIONS = [
+  '# Private material never lands in a public repository (ki-repo HOOK-7). Where .ki.toml declares visibility = "public",',
+  "# refuse a report, an earlier copy of a work package and a name from another territory's private list. Only the Cairn",
+  "# store that Cairn's config.toml names holds the lists, as roster/territories/<code>/private-names.txt, never this repository.",
+  'placement_key() {',
+  '  git show "$1.ki.toml" 2>/dev/null | awk -v key="$2" \'/^[[:space:]]*\\[/ { table = $1 } table == "[skills.ki-repo]" && $1 == key && $2 == "=" { value = $3; gsub(/"/, "", value); print value; exit }\'',
+  '}',
+  'placement_names() {',
+  '  conf=${XDG_CONFIG_HOME:-}',
+  '  case $conf in /*) ;; *) conf=${HOME:-}/.config ;; esac',
+  '  [ -f "$conf/cairn/config.toml" ] || return 0',
+  '  store=$(sed -n \'/^\\[store\\]/,/^\\[/s/^path[[:space:]]*=[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$conf/cairn/config.toml" | head -n 1)',
+  '  case $store in \\~/*) store=${HOME:-}/${store#\\~/} ;; esac',
+  '  if [ ! -d "$store/roster/territories" ]; then',
+  '    echo "$hook: Cairn names no readable store roster, so the names on other territories\' private lists go unchecked" >&2',
+  '    return 0',
+  '  fi',
+  "  own=$(placement_key \"$1\" capital | sed -e 's|^https://github.com/||' -e 's|\\.git$||' -e 's|/$||')",
+  '  for index in "$store"/roster/territories/*/_index.md; do',
+  '    list="${index%/_index.md}/private-names.txt"',
+  '    capital=$(sed -n \'s/^ki-capital:[[:space:]]*//p\' "$index" 2>/dev/null | head -n 1 | tr -d "\\"\' ")',
+  '    if [ -f "$list" ] && [ "$capital" != "$own" ]; then',
+  "      tr -d '\\r' <\"$list\" | sed -e '/^[[:space:]]*#/d' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d'",
+  '    fi',
+  '  done',
+  '}',
+  '# Called with the hook, the revision prefix whose .ki.toml rules (":" for the index) and the Git command naming the change.',
+  'placement_check() {',
+  '  hook=$1 rev=$2',
+  '  shift 2',
+  '  [ "$(placement_key "$rev" visibility)" = public ] || return 0',
+  '  names=$(placement_names "$rev")',
+  '  refused=$({',
+  '    git -c core.quotePath=false "$@" --name-only --diff-filter=ACMR | while IFS= read -r path; do',
+  '      case $path in',
+  '        (*.report.md) echo "$path: a report, *.report.md" ;;',
+  '        (+/_WORK/*) echo "$path: an earlier copy of a work package, under +/_WORK/" ;;',
+  '      esac',
+  '    done',
+  '    if [ -n "$names" ]; then',
+  '      {',
+  '        git -c core.quotePath=false "$@" --name-only --diff-filter=ACMR',
+  '        git -c core.quotePath=false "$@" -p -U0 --no-color --no-ext-diff --diff-filter=ACMR | awk \'/^\\+\\+\\+ / { file = substr($0, 5); sub(/^b\\//, "", file); next } /^\\+/ { print file "\\t" substr($0, 2) }\'',
+  '      } | grep -iwF -e "$names" | cut -f 1 | while IFS= read -r path; do echo "$path: a name from another territory\'s private list"; done',
+  '    fi',
+  '  } | sort -u)',
+  '  [ -n "$refused" ] || return 0',
+  '  echo "$hook: refused, since .ki.toml declares visibility = \\"public\\" and private material never lands in a public repository:" >&2',
+  '  printf \'%s\\n\' "$refused" | sed "s/^/$hook:   /" >&2',
+  '  echo "$hook: keep it in a private repository or the Cairn store; do not bypass with --no-verify." >&2',
+  '  return 1',
+  '}'
+]
+// biome-ignore-end lint/suspicious/noTemplateCurlyInString: these are the hook's shell parameter expansions.
+
+const PRE_COMMIT_PLACEMENT = [...PLACEMENT_FUNCTIONS, 'placement_check pre-commit : diff --cached || exit 1']
+
+const PRE_PUSH_PLACEMENT = [
+  ...PLACEMENT_FUNCTIONS,
+  '# Each pushed ref: every commit the remote lacks, since a public repository keeps its whole history.',
+  'status=0',
+  'while read -r _ local_sha _ remote_sha; do',
+  '  case $local_sha in *[!0]*) ;; *) continue ;; esac',
+  '  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then',
+  '    placement_check pre-push "$local_sha:" log --format= "$remote_sha..$local_sha" || status=1',
+  '  else',
+  '    placement_check pre-push "$local_sha:" log --format= "$local_sha" --not --remotes="$1" || status=1',
+  '  fi',
+  'done',
+  'exit "$status"'
+]
+
 const header = (hook: HookName, shape: RepositoryShape, variant: HookVariant): string[] => [
   '#!/bin/sh',
   `# Canonical ${hook} for a ${shape} repository ${variant === 'package' ? 'with' : 'without'} a package.json, composed by ki-repo.`,
@@ -128,9 +209,13 @@ const preCommit = (shape: RepositoryShape, variant: HookVariant, block: ShapeBlo
     lines.push(...refusal('pre-commit', PACKAGE_TOOLS, true))
     lines.push(...refusal('pre-commit', block.tools, false), ...PATH_LINES)
   } else lines.push(...refusal('pre-commit', ['rumdl', ...block.tools], false))
-  lines.push(...(packaged ? PACKAGE_LINES : MARKDOWN_LINES), ...block.lines)
+  lines.push(...(packaged ? PACKAGE_LINES : MARKDOWN_LINES), ...block.lines, ...PRE_COMMIT_PLACEMENT)
   return `${lines.join('\n')}\n`
 }
+
+// The placement check alone, at push time: it calls only Git and POSIX utilities, so it needs no refusal frame.
+const prePush = (shape: RepositoryShape, variant: HookVariant): string =>
+  `${[...header('pre-push', shape, variant), ...PRE_PUSH_PLACEMENT].join('\n')}\n`
 
 // `ki-engineering` SCR-11 where a package exists; `ki-git` `ki git check-message` where none does.
 const commitMsg = (shape: RepositoryShape, variant: HookVariant): string => {
@@ -148,13 +233,19 @@ const commitMsg = (shape: RepositoryShape, variant: HookVariant): string => {
 export const canonicalHooks = (shape: RepositoryShape, variant: HookVariant): CanonicalHooks | null => {
   const hooks = SHAPE_HOOKS[shape]
   if (!hooks) return null
-  return { 'pre-commit': preCommit(shape, variant, hooks[variant]), 'commit-msg': commitMsg(shape, variant) }
+  return {
+    'pre-commit': preCommit(shape, variant, hooks[variant]),
+    'commit-msg': commitMsg(shape, variant),
+    'pre-push': prePush(shape, variant)
+  }
 }
 
 /** The skill whose `assets/githooks/` publishes a shape's worked example. */
 export const hookOwner = (shape: RepositoryShape): string | null => SHAPE_HOOKS[shape]?.owner ?? null
 
 export const HOOK_VARIANTS: readonly HookVariant[] = ['package', 'no-package']
+
+export const HOOK_NAMES: readonly HookName[] = ['pre-commit', 'commit-msg', 'pre-push']
 
 /**
  * Where a shape's owner publishes one canonical hook, relative to the backpack root. A shape whose skill

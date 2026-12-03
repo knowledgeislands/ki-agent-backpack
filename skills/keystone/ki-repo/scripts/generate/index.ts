@@ -9,8 +9,8 @@
  */
 import {
   canonicalHooks,
+  HOOK_NAMES,
   HOOK_VARIANTS,
-  type HookName,
   hookAsset,
   hookOwner,
   SHAPE_HOOKS
@@ -24,8 +24,6 @@ export type SkillGeneration = {
   readonly name: string
   readonly generate: (backpackRoot: string) => readonly GeneratedSurface[]
 }
-
-const HOOK_NAMES: readonly HookName[] = ['pre-commit', 'commit-msg']
 
 export const generate = (_backpackRoot: string): readonly GeneratedSurface[] =>
   (Object.keys(SHAPE_HOOKS) as RepositoryShape[]).flatMap((shape) => {

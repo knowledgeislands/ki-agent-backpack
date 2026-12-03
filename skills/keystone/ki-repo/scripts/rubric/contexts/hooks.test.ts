@@ -118,6 +118,21 @@ test('HOOK-3 requires a commit-msg hook wherever a gate is, package or not', () 
   expect(hookEvidence(packaged, undefined, local).hook3[0]?.status).toBe('PASS')
 })
 
+test('HOOK-7 requires a tracked, executable pre-push wherever a gate is, and HOOK-4 compares it', () => {
+  const root = repository()
+  expect(hookEvidence(root, 'ki-repo-kb', local).hook7[0]?.message).toContain('no committed .githooks/pre-push')
+  const hooks = canonicalHooks('ki-repo-kb', 'no-package')
+  if (!hooks) throw new Error('ki-repo-kb declares canonical hooks')
+  addHook(root, 0o644, 'pre-push', hooks['pre-push'])
+  expect(hookEvidence(root, 'ki-repo-kb', local).hook7[0]?.message).toContain('without executable mode')
+  addHook(root, 0o755, 'pre-push', hooks['pre-push'])
+  git(root, 'update-index', '--chmod=+x', '.githooks/pre-push')
+  const evidence = hookEvidence(root, 'ki-repo-kb', local)
+  expect(evidence.hook7[0]?.status).toBe('PASS')
+  expect(evidence.hook4.map((outcome) => [outcome.subject, outcome.status])).toEqual([['.githooks/pre-push', 'PASS']])
+  expect(hookEvidence(root, 'ki-repo-dotfiles-chezmoi', local).hook7[0]?.status).toBe('NOT_APPLICABLE')
+})
+
 test('a shape that declares no hook leaves HOOK-1 to HOOK-4 not applicable', () => {
   const root = repository()
   const evidence = hookEvidence(root, 'ki-repo-dotfiles-chezmoi', local)

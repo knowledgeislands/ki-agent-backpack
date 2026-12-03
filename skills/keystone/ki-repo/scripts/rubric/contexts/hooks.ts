@@ -2,14 +2,22 @@ import { execFileSync } from 'node:child_process'
 import { lstatSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
-import { canonicalHooks, type HookVariant, hookAsset, hookOwner, SHAPE_HOOKS } from './canonical-hooks.ts'
+import {
+  canonicalHooks,
+  type HookName,
+  type HookVariant,
+  hookAsset,
+  hookOwner,
+  SHAPE_HOOKS
+} from './canonical-hooks.ts'
 import type { RepositoryShape } from './shapes.ts'
 
 export const HOOK_DIRECTORY = '.githooks'
 export const PRE_COMMIT_HOOK = '.githooks/pre-commit'
 export const COMMIT_MSG_HOOK = '.githooks/commit-msg'
+export const PRE_PUSH_HOOK = '.githooks/pre-push'
 export const HOOK_BINDING = `git config core.hooksPath ${HOOK_DIRECTORY}`
-const HOOKS = [PRE_COMMIT_HOOK, COMMIT_MSG_HOOK] as const
+const HOOKS = [PRE_COMMIT_HOOK, COMMIT_MSG_HOOK, PRE_PUSH_HOOK] as const
 const HUSKY_BINDING = '.husky/_'
 
 export type HooksRubricContext = {
@@ -19,6 +27,7 @@ export type HooksRubricContext = {
   hook4: readonly AuditOutcome[]
   hook5: readonly AuditOutcome[]
   hook6: readonly AuditOutcome[]
+  hook7: readonly AuditOutcome[]
 }
 
 const git = (target: string, args: readonly string[]): string | undefined => {
@@ -80,6 +89,15 @@ const messageHook = (target: string): readonly AuditOutcome[] =>
     subject: COMMIT_MSG_HOOK
   })
 
+// Every committed gate also carries the placement check at push time, so a repository that turns public is guarded
+// from its first push; the hook does nothing while `.ki.toml` declares the repository private.
+const pushHook = (target: string): readonly AuditOutcome[] =>
+  trackedExecutable(target, PRE_PUSH_HOOK, {
+    status: 'VIOLATION',
+    message: `no committed ${PRE_PUSH_HOOK}; a public repository refuses private material at push time there`,
+    subject: PRE_PUSH_HOOK
+  })
+
 // The binding lives in each clone's Git configuration, so CI without one has nothing to bind.
 // `git config --get` run in the audited working tree also sees a worktree-scoped override.
 const binding = (
@@ -122,6 +140,9 @@ export const inspectFrame = (hook: string, source: string): AuditOutcome => {
   const content = lines.findIndex((line, index) => index > 0 && !FRAME_LINE.test(line))
   const frame = content < 0 ? lines : lines.slice(0, content)
   const test = frame.findIndex((line) => TOOL_TEST.test(line))
+  // A hook that calls only Git and the POSIX utilities, as the placement pre-push does, has nothing to refuse on.
+  if (test < 0 && calledTools(lines).length === 0)
+    return { status: 'PASS', message: `${hook} calls only Git and POSIX utilities, so needs no refusal`, subject: hook }
   if (test < 0 || !frame.slice(test + 1).some((line) => /^exit\s+[1-9]/.test(line)))
     return {
       status: 'VIOLATION',
@@ -145,8 +166,10 @@ const ALWAYS_PRESENT = new Set([
   '.',
   ':',
   '[',
+  'break',
   'cd',
   'command',
+  'continue',
   'echo',
   'eval',
   'exec',
@@ -254,7 +277,7 @@ const canonical = (target: string, shape: RepositoryShape | undefined): readonly
   const owner = hookOwner(shape)
   if (!expected || !owner) return one({ status: 'NOT_APPLICABLE', message: `${shape} declares no hook` })
   return present.map((hook) => {
-    const name = hook === PRE_COMMIT_HOOK ? 'pre-commit' : 'commit-msg'
+    const name = hook.slice(HOOK_DIRECTORY.length + 1) as HookName
     const text = read(hook)
     const want = expected[name]
     if (text === want)
@@ -365,7 +388,15 @@ export const hookEvidence = (
   // A shape that declares no hook leaves existence, binding, message and content to its own standard.
   if (shape && SHAPE_HOOKS[shape] === null) {
     const none = one({ status: 'NOT_APPLICABLE', message: `${shape} declares no hook; its standard owns the gate` })
-    return { hook1: none, hook2: none, hook3: none, hook4: none, hook5: husky(target, environment), hook6: none }
+    return {
+      hook1: none,
+      hook2: none,
+      hook3: none,
+      hook4: none,
+      hook5: husky(target, environment),
+      hook6: none,
+      hook7: none
+    }
   }
   const hook1 = existence(target)
   return {
@@ -374,6 +405,7 @@ export const hookEvidence = (
     hook3: messageHook(target),
     hook4: canonical(target, shape),
     hook5: husky(target, environment),
-    hook6: projectGate(target, shape)
+    hook6: projectGate(target, shape),
+    hook7: pushHook(target)
   }
 }

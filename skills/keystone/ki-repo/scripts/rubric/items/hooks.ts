@@ -1,5 +1,11 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import { COMMIT_MSG_HOOK, HOOK_BINDING, type HooksRubricContext, PRE_COMMIT_HOOK } from '../contexts/hooks.ts'
+import {
+  COMMIT_MSG_HOOK,
+  HOOK_BINDING,
+  type HooksRubricContext,
+  PRE_COMMIT_HOOK,
+  PRE_PUSH_HOOK
+} from '../contexts/hooks.ts'
 import type { RepoRubricContext } from '../contexts/repository.ts'
 
 const SOURCE = 'standard-repository.md'
@@ -96,6 +102,21 @@ const HOOK_6: RubricItem<HooksRubricContext> = {
   }
 }
 
+const HOOK_7: RubricItem<HooksRubricContext> = {
+  code: 'HOOK-7',
+  title: 'Committed placement gate',
+  description: `A tracked, executable \`${PRE_PUSH_HOOK}\` exists wherever a commit gate is. With the placement check that ends the pre-commit, it refuses private material in a repository whose \`.ki.toml\` declares \`visibility = "public"\`: a \`*.report.md\`, anything under \`+/_WORK/\` and a name from another territory's private list, read only from the Cairn store. Present in a private repository too, it guards one that turns public from its first push.`,
+  sources: ['standard-repository.md#49-visibility'],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance: `Copy the shape's canonical \`pre-push\` from its \`assets/githooks/\`, mark it executable and commit it, with the canonical \`pre-commit\` that carries the same check, then rerun the audit.`
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.hook7 }
+  }
+}
+
 const HOOK_J1: RubricItem<HooksRubricContext> = {
   code: 'HOOK-J1',
   title: 'Stated gate matches the hook',
@@ -113,8 +134,9 @@ const HOOK_J1: RubricItem<HooksRubricContext> = {
 export const HOOK: RubricFamily<RepoRubricContext, HooksRubricContext> = {
   code: 'HOOK',
   title: 'Commit gate',
-  description: 'Existence, binding and canonical text of the committed hooks, composed from the shape skills’ blocks.',
+  description:
+    'Existence, binding and canonical text of the committed hooks, composed from the shape skills’ blocks, and the placement gate that keeps private material out of a public repository.',
   standard: SOURCE,
   selectContext: (context) => context.hooks,
-  items: [HOOK_1, HOOK_2, HOOK_3, HOOK_4, HOOK_5, HOOK_6, HOOK_J1]
+  items: [HOOK_1, HOOK_2, HOOK_3, HOOK_4, HOOK_5, HOOK_6, HOOK_7, HOOK_J1]
 }

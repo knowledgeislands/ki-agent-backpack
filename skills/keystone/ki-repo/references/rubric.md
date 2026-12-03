@@ -364,7 +364,7 @@ The case of tracked folder names, read from a local Git checkout.
 
 → [standard](standard-repository.md)
 
-Existence, binding and canonical text of the committed hooks, composed from the shape skills’ blocks.
+Existence, binding and canonical text of the committed hooks, composed from the shape skills’ blocks, and the placement gate that keeps private material out of a public repository.
 
 - **HOOK-1 [M] — Committed commit gate** — A tracked, executable `.githooks/pre-commit` exists, unless the repository's primary shape declares no hook. (standard-repository.md)
   - _Remediation:_ diagnostic — Copy the shape's canonical `pre-commit` from its `assets/githooks/`, mark it executable, commit it, then bind it with `git config core.hooksPath .githooks`.
@@ -378,6 +378,8 @@ Existence, binding and canonical text of the committed hooks, composed from the 
   - _Remediation:_ diagnostic — Move the hook content into `.githooks/`, set `prepare` to `git config core.hooksPath .githooks`, remove `husky` and `.husky/`, rebind the clone and remove `.husky/_`.
 - **HOOK-6 [M] — Check-only general Project gate** — Where the general Project, `ki-repo-project`, is the primary shape and a committed pre-commit exists, it runs only fast check-only staged lints: no `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`. The full `ki repo audit` runs in CI. (standard-repository.md#45-commit-gate)
   - _Remediation:_ diagnostic — Copy the canonical Project pre-commit for this package variant, then rerun the audit.
+- **HOOK-7 [M] — Committed placement gate** — A tracked, executable `.githooks/pre-push` exists wherever a commit gate is. With the placement check that ends the pre-commit, it refuses private material in a repository whose `.ki.toml` declares `visibility = "public"`: a `*.report.md`, anything under `+/_WORK/` and a name from another territory's private list, read only from the Cairn store. Present in a private repository too, it guards one that turns public from its first push. (standard-repository.md#49-visibility)
+  - _Remediation:_ diagnostic — Copy the shape's canonical `pre-push` from its `assets/githooks/`, mark it executable and commit it, with the canonical `pre-commit` that carries the same check, then rerun the audit.
 - **HOOK-J1 [J] — Stated gate matches the hook** — The gate root orientation tells a writer to run matches what the committed pre-commit hook runs. (standard-repository.md)
   - _Evidence scope:_ Root orientation (`AGENTS.md`, `README.md`) and `.githooks/pre-commit`.
   - _Review prompt:_ Compare the checks root orientation says run before a commit with the commands the committed hook runs, including any hook it delegates to.
