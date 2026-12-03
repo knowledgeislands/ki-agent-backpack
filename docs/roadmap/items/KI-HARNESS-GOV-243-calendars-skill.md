@@ -102,7 +102,7 @@ In a clean detached worktree of `23e467696`: `bun install`; `bun run test` passe
 
 ### Outstanding concerns
 
-- **The name and the guild's prefix.** The Repository guild's standard gives new members the `ki-repo-` prefix; `ki-calendars` keeps Kris's confirmed name, and no check enforces the prefix. A rename to `ki-repo-calendars`, or a stated exception in the guild standard, is Kris's call.
+- **The name and the guild's prefix.** The guilds standard gives new Repository members the `ki-repo-` prefix; `ki-calendars` keeps Kris's confirmed name, now as a named exception in `ki-skills`' guilds standard, 4.3, added at review.
 - **No package change document.** The plan lived in this record's Pull section, as KI-HARNESS-GOV-245's did; `work/ki.guilds` holds no change document for this build.
 - **The Timelines rollout.** Its 5G Emerge steps need rethinking now that 5G uses Stoa's Calendar directly, and the rollout change in ki.tools' Stoa sub-package still names the design's nine points; step 1 is now this skill.
 - **Waiting on Stoa.** The writer moves to the ADR-STOA-062 item format when Ferris announces the release window, and the UID domain reaches feeds only once Stoa's own record takes it.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T13:08:44Z
 ki-status: in force
 ---
 
@@ -101,7 +101,7 @@ The guilds' names and prefixes are settled:
 | Design | `ki-design` | `ki-design-` |
 | Authoring | `ki-authoring` | `ki-authoring-` |
 
-A member named before its guild was settled keeps its name until its guild is reviewed, as `ki-git`, `ki-engineering`, `ki-coordination` and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
+A member named before its guild was settled keeps its name until its guild is reviewed, as `ki-git`, `ki-engineering`, `ki-coordination` and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** `ki-calendars`, a Repository member, keeps the name the owner confirmed on 3 December 2026 rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
 
 [Back to contents](#contents)
 
