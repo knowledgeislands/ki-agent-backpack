@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T08:40:00Z
+ki-revised: 2026-12-03T09:15:00Z
 ki-status: in force
 ---
 
@@ -364,7 +364,7 @@ The engineering coverage manifest assigns the `package.json` **identity & metada
 | Secret-scanning push protection     | On    | Public repos                                                   |
 | Actions `allowed_actions`           | `all` | All repos (CI pulls marketplace actions like setup-bun)        |
 
-Dependabot is a security signal, not an update channel. Every repository, knowledge bases included, keeps alerts and security updates on. Routine version updates come from the repository's `bun run ki:deps:update` run, which a human reviews like any other change, so a repository carries no Dependabot version-update configuration (`.github/dependabot.yml`). No repository carries a workflow that auto-merges dependency pull requests: an unreviewed merge would carry a compromised upstream release straight to `main`. DEP-1 fails a workflow named for Dependabot auto-merge and warns on a Dependabot configuration file, which may legitimately tune security updates only.
+Dependabot is a security signal, not an update channel. Every repository, knowledge bases included, keeps alerts and security updates on. Routine version updates come from the repository's `bun run ki:deps:update` run, which a human reviews like any other change, so a repository carries no Dependabot version-update configuration (`.github/dependabot.yml`). No repository carries a workflow that auto-merges dependency pull requests: an unreviewed merge would carry a compromised upstream release straight to `main`. The one exception, under XDR-KI-HARNESS-001, is `ki-engineering`'s released `ki` pin receiver, which auto-merges a pin-only bump only in a `knowledgeislands` repository whose `main` ruleset the release App cannot bypass. DEP-1 fails a workflow named for Dependabot auto-merge and warns on a Dependabot configuration file, which may legitimately tune security updates only.
 
 [Back to contents](#contents)
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:19:00Z
+ki-revised: 2026-12-03T09:15:00Z
 ki-status: in force
 ---
 
@@ -77,7 +77,7 @@ This is the one release-timing policy for every Knowledge Islands tooling projec
 - **Consolidate.** Releases due only because changes have accumulated wait for a set point in the day and ship together, rather than one release per change.
 - **Delivered work closes without a release.** A work record's delivery, review and acceptance never wait for a release, and an agent never releases as part of delivery. The one point where the two meet is the pre-tag check of the records a release ships, in [Establish the candidate](#43-establish-the-candidate); acceptance and release stay independent everywhere else. A release is a separate, explicitly authorised action. A follow-up release is no exception: follow-up releases stop and ask first, so an agent asks before each one even when an earlier release of the same work was authorised.
 - **The owner rebuilds locally.** The owner uses new capability before a release by rebuilding the tool from `main` through the repository's documented local rebuild, not by cutting a release.
-- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under `ki-engineering`, moves only when that repository needs the new version. A repository without the `ki-engineering` pin receiver moves its pin by a reviewed change when it needs the new version, and an older pin is not a failure. Adopting the receiver is that repository's opt-in to track every release: under XDR-KI-HARNESS-001 it auto-merges a pin-only bump behind required checks, in the `knowledgeislands` organisation only.
+- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under `ki-engineering`, moves only when that repository needs the new version. A repository without the `ki-engineering` pin receiver moves its pin by a reviewed change when it needs the new version, and an older pin is not a failure. Adopting the receiver is that repository's opt-in to track every release: under XDR-KI-HARNESS-001 it auto-merges a pin-only bump behind required checks, in a `knowledgeislands` repository whose `main` ruleset the App cannot bypass; a private repository on the free plan keeps reviewed pin bumps.
 - **Fewer releases cost less downstream.** Consolidated releases keep the tap, website and pin proposals that each release triggers infrequent; the release automation removes the per-release handling cost, not the reason to hold.
 
 [Back to contents](#contents)
