@@ -27,7 +27,7 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
       code: 'DESIGN-2',
       title: 'Module boundaries are stated and enforced',
       description:
-        'Boundaries the repository relies on — layer direction, logic-free artifact shells, and the seam its tests exercise — are declared as dependency-cruiser rules, cruised over a graph proved to resolve, and covered by a test that proves the checker can still fail.',
+        'Boundaries the repository relies on — layer direction, logic-free artifact shells, and the seam its tests exercise — are declared as dependency-cruiser rules, cruised over a graph proved to resolve, and covered by a test, run under Vitest or `bun test`, that proves the checker can still fail.',
       sources: ['standard-engineering.md#44-repo-shapes--flat-vs-monorepo-core'],
       mechanical: {
         level: 'FAIL',
@@ -35,7 +35,7 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
         remediation: {
           class: 'diagnostic',
           guidance:
-            'Restore the contained ruleset and isolated checker, fix graph resolution, or wire a native deliberate-crossing proof through the bare test entrypoint. Unsupported runner or workspace execution needs a bounded proof adapter; choosing or rewriting architecture is not an automatic repair.'
+            'Restore the contained ruleset and isolated checker, fix graph resolution, or wire a native deliberate-crossing proof through the bare `vitest run` or `bun test` entrypoint. Unsupported runner or workspace execution needs a bounded proof adapter; choosing or rewriting architecture is not an automatic repair.'
         },
         audit: { phase: 'INSPECT', run: (context) => auditEvidence(context.design2, 'FAIL') }
       },

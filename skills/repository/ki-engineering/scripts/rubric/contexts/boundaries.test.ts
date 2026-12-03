@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { inspectBoundaries, provesBoundaryFailure } from './boundaries.ts'
+import { inspectBoundaries, junitReport, provesBoundaryFailure } from './boundaries.ts'
 
 const temporary: string[] = []
 const required = <T>(value: T | undefined): T => {
@@ -84,6 +84,28 @@ const report = (failed = false, failure = 'AssertionError: expected [] to contai
     }
   ]
 })
+const escaped = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+/** The report as Bun's JUnit reporter writes it, so the Bun adapter reads the same outcomes. */
+const junit = (value: ReturnType<typeof report>) => {
+  const file = 'src/tests/boundaries.test.ts'
+  const cases = value.testResults
+    .flatMap((suite) => suite.assertionResults)
+    .map((assertion) => {
+      const open = `<testcase name="${escaped(assertion.fullName)}" classname="boundaries" file="${file}"`
+      if (assertion.status === 'passed') return `${open} />`
+      const body =
+        assertion.status === 'failed'
+          ? `<failure type="AssertionError" message="failed">${escaped(assertion.failureMessages.join('\n'))}</failure>`
+          : '<skipped />'
+      return `${open}>${body}</testcase>`
+    })
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="${value.numTotalTests}" failures="${value.numFailedTests}">
+  <testsuite name="${file}" file="${file}">${cases.join('')}</testsuite>
+</testsuites>
+`
+}
 type Result = { status: number; stdout: string; stderr: string }
 const result = (value: unknown, status = 0): Result => ({ status, stdout: JSON.stringify(value), stderr: '' })
 const runner = (
@@ -107,8 +129,11 @@ const runner = (
     tests += 1
     const response =
       tests === 1 ? (overrides.clean ?? result(report())) : (overrides.mutated ?? result(report(true), 1))
-    const output = required(args[args.indexOf('--outputFile') + 1])
-    writeFileSync(output, response.stdout)
+    const bun = args[0] === 'test'
+    const output = bun
+      ? required(args.find((arg) => arg.startsWith('--reporter-outfile='))).slice('--reporter-outfile='.length)
+      : required(args[args.indexOf('--outputFile') + 1])
+    writeFileSync(output, bun ? junit(JSON.parse(response.stdout)) : response.stdout)
     if (tests === 1 && overrides.observed !== false)
       writeFileSync(join(dirname(output), 'native-cruises.jsonl'), `${JSON.stringify(nativeCruise())}\n`)
     return response
@@ -287,7 +312,10 @@ test('missing native proof and unsupported execution shapes are diagnostic failu
   rmSync(join(root, 'src/tests/boundaries.test.ts'))
   expect((await inspectBoundaries(root, undefined, runner()))[0]?.level).toBe('FAIL')
   for (const pkg of [
-    { devDependencies: { 'dependency-cruiser': '^18' }, scripts: { test: 'bun test' } },
+    {
+      devDependencies: { 'dependency-cruiser': '^18' },
+      scripts: { prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise', test: 'jest' }
+    },
     { devDependencies: { 'dependency-cruiser': '^18' }, workspaces: ['packages/*'] }
   ]) {
     const workspace = fixture()
@@ -431,11 +459,11 @@ test('workspace links in the private snapshot resolve to the copy, installed pac
   expect(findings[0]?.level).toBe('PASS')
 })
 
-test('workspace members without a Vitest proof, unsupported patterns or partial graphs cannot pass', async () => {
-  expect(
-    (await inspectBoundaries(workspaceFixture('bun test scripts'), undefined, runner({ graph: workspaceGraph() })))[0]
-      ?.level
-  ).toBe('FAIL')
+test('workspace members without a supported proof runner, unsupported patterns or partial graphs cannot pass', async () => {
+  for (const memberTest of ['jest', 'bun test --coverage', 'bun test ./src'])
+    expect(
+      (await inspectBoundaries(workspaceFixture(memberTest), undefined, runner({ graph: workspaceGraph() })))[0]?.level
+    ).toBe('FAIL')
   const partial = workspaceGraph()
   partial.modules.shift()
   expect((await inspectBoundaries(workspaceFixture(), undefined, runner({ graph: partial })))[0]?.level).toBe('FAIL')
@@ -460,4 +488,68 @@ test('a graph without relative type-only imports does not need a type-only edge'
   const untyped = graph()
   required(required(untyped.modules[0]).dependencies[0]).dependencyTypes = ['local', 'import']
   expect((await inspectBoundaries(root, undefined, runner({ graph: untyped })))[0]?.level).toBe('PASS')
+})
+
+test("a bare bun test entrypoint proves boundaries through Bun's JUnit report", async () => {
+  const root = fixture()
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ ...pkg, scripts: { ...pkg.scripts, test: 'bun test' } }))
+  const calls: { args: readonly string[]; cwd: string }[] = []
+  expect((await inspectBoundaries(root, undefined, runner({ calls })))[0]?.level).toBe('PASS')
+  const proofs = calls.filter((call) => call.args[0] === 'test')
+  expect(proofs).toHaveLength(2)
+  for (const proof of proofs) {
+    expect(proof.args.slice(0, 3)).toEqual(['test', './src/tests/boundaries.test.ts', '--reporter=junit'])
+    expect(proof.args[3]).toMatch(/^--reporter-outfile=.*boundaries\.xml$/)
+  }
+  for (const mutated of [result(report()), result(report(true, 'AssertionError: expected 2 to equal 3'), 1)])
+    expect((await inspectBoundaries(root, undefined, runner({ mutated })))[0]?.level).toBe('FAIL')
+})
+
+test('a workspace member proves under its own bun test entrypoint when its path filters select the test', async () => {
+  for (const memberTest of ['bun test', 'bun test scripts', 'bun test ./scripts/ ./src']) {
+    const calls: { args: readonly string[]; cwd: string }[] = []
+    const findings = await inspectBoundaries(
+      workspaceFixture(memberTest),
+      undefined,
+      runner({ graph: workspaceGraph(), calls })
+    )
+    expect(findings[0]?.level).toBe('PASS')
+    const proofs = calls.filter((call) => call.args[0] === 'test')
+    expect(proofs).toHaveLength(2)
+    for (const proof of proofs) {
+      expect(proof.cwd.endsWith('apps/site')).toBe(true)
+      expect(proof.args[1]).toBe('./scripts/boundaries.test.ts')
+    }
+  }
+})
+
+test('Bun JUnit reports keep executed, skipped and failed assertions and fail closed on runtime errors', () => {
+  const parsed = junitReport(`<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="3" assertions="2" failures="1" skipped="1">
+  <testsuite name="src/boundaries.test.ts" file="src/boundaries.test.ts" tests="3">
+    <testsuite name="boundaries" file="src/boundaries.test.ts" line="2" tests="3">
+      <testcase name="resolves the graph" classname="boundaries" file="src/boundaries.test.ts" line="3" assertions="1" />
+      <testcase name="rejects a crossing" classname="boundaries" file="src/boundaries.test.ts" line="4" assertions="1">
+        <failure type="AssertionError" message="expect(received).toContain(expected)">AssertionError: expect(received).toContain(expected)&#10;&#10;Expected to contain: &quot;core-not-cli&quot;&#10;</failure>
+      </testcase>
+      <testcase name="later" classname="boundaries" file="src/boundaries.test.ts" line="5" assertions="0">
+        <skipped />
+      </testcase>
+    </testsuite>
+  </testsuite>
+</testsuites>
+`)
+  expect(parsed).toMatchObject({ success: false, numTotalTests: 3, numPassedTests: 1, numFailedTests: 1 })
+  const assertions = required(parsed.testResults[0]).assertionResults
+  expect(assertions.map((assertion) => assertion.status)).toEqual(['passed', 'failed', 'skipped'])
+  expect(assertions[1]?.fullName).toBe('src/boundaries.test.ts > boundaries > rejects a crossing')
+  expect(assertions[1]?.failureMessages?.[0]).toContain('AssertionError: expect(received)')
+  expect(assertions[1]?.failureMessages?.[0]).toContain('"core-not-cli"')
+  const errored = junitReport(
+    '<testsuites tests="1" failures="0"><testsuite file="a.test.ts"><testcase name="a" file="a.test.ts"><error message="boom" /></testcase></testsuite></testsuites>'
+  )
+  expect(errored).toMatchObject({ success: false, numFailedTests: 1, numRuntimeErrorTestSuites: 1 })
+  expect(errored.testResults[0]?.assertionResults[0]?.failureMessages).toEqual(['boom'])
+  expect(() => junitReport('not a report')).toThrow('no testsuites element')
 })

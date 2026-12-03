@@ -58,6 +58,78 @@ type TestReport = {
   testResults: { status?: string; message?: string; assertionResults: Assertion[] }[]
 }
 
+type ProofRunner = 'vitest' | 'bun'
+
+/** The native runner behind a bare `test` entrypoint: `vitest run`, or `bun test` narrowed only by path filters. */
+const proofRunner = (script: unknown): ProofRunner | undefined => {
+  if (script === 'vitest run') return 'vitest'
+  return typeof script === 'string' && /^bun test(?: +[^\s/-]\S*)*$/.test(script) ? 'bun' : undefined
+}
+
+/** Whether the entrypoint's own suite contains the test, read the way Bun reads its path filters. */
+const selects = (script: unknown, path: string): boolean => {
+  const runner = proofRunner(script)
+  if (runner !== 'bun') return runner === 'vitest'
+  const filters = (script as string).split(/ +/).slice(2)
+  return (
+    !filters.length ||
+    filters.some((filter) => {
+      if (!filter.startsWith('./')) return path.includes(filter) // a bare filter matches any part of the path
+      const prefix = filter.slice(2).replace(/\/+$/, '')
+      return prefix === '' || path === prefix || path.startsWith(`${prefix}/`)
+    })
+  )
+}
+
+const entities: Record<string, string> = { amp: '&', apos: "'", gt: '>', lt: '<', quot: '"' }
+const unescapeXml = (text: string): string =>
+  text.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (match, hex?: string, decimal?: string, name?: string) => {
+    if (hex) return String.fromCodePoint(Number.parseInt(hex, 16))
+    if (decimal) return String.fromCodePoint(Number(decimal))
+    return entities[name ?? ''] ?? match
+  })
+const attributes = (source: string): Record<string, string> =>
+  Object.fromEntries(
+    [...source.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, unescapeXml(value ?? '')])
+  )
+const element = (name: string, body: string) =>
+  new RegExp(`<${name}\\b((?:\\s+[\\w:-]+="[^"]*")*)\\s*(?:/>|>(${body})</${name}>)`, 'g')
+
+/** Bun's JUnit report read into the executed-assertion shape the proof judges, one suite per test file. */
+export const junitReport = (xml: string): TestReport => {
+  const root = element('testsuites', '[\\s\\S]*').exec(xml)
+  if (!root) throw new Error('The Bun test report has no testsuites element.')
+  const files = new Map<string, Assertion[]>()
+  let runtimeErrors = 0
+  for (const [, tag = '', body = ''] of xml.matchAll(element('testcase', '[\\s\\S]*?'))) {
+    const { file = '', classname, name = '' } = attributes(tag)
+    const failures = [...body.matchAll(/<(failure|error)\b((?:\s+[\w:-]+="[^"]*")*)\s*(?:\/>|>([\s\S]*?)<\/\1>)/g)]
+    runtimeErrors += failures.filter(([, kind]) => kind === 'error').length
+    const assertion: Assertion = {
+      fullName: [file, classname, name].filter(Boolean).join(' > '),
+      status: failures.length ? 'failed' : /<skipped\b/.test(body) ? 'skipped' : 'passed',
+      failureMessages: failures.map(
+        ([, , tags = '', text = '']) => unescapeXml(text) || (attributes(tags).message ?? '')
+      )
+    }
+    files.set(file, [...(files.get(file) ?? []), assertion])
+  }
+  const assertions = [...files.values()].flat()
+  const failed = assertions.filter((assertion) => assertion.status === 'failed').length
+  const summary = attributes(root[1] ?? '')
+  return {
+    success: !failed && !runtimeErrors && !Number(summary.failures ?? 0) && !Number(summary.errors ?? 0),
+    numTotalTests: assertions.length,
+    numPassedTests: assertions.filter((assertion) => assertion.status === 'passed').length,
+    numFailedTests: failed,
+    numRuntimeErrorTestSuites: runtimeErrors,
+    testResults: [...files.values()].map((assertionResults) => ({
+      status: assertionResults.some((assertion) => assertion.status === 'failed') ? 'failed' : 'passed',
+      assertionResults
+    }))
+  }
+}
+
 /** Structural JSON alone is not proof: both runs must contain actual executed assertions. */
 export const provesBoundaryFailure = (
   clean: TestReport,
@@ -376,20 +448,26 @@ export const inspectBoundaries = async (
         )
       ]
     const tests = sources.filter((path) => /(?:^|[./-])boundar(?:y|ies)\.test\.[cm]?[jt]sx?$/.test(path))
-    // A boundary test runs under its own member's bare Vitest entrypoint, else under the root's; one runner per proof.
+    // A boundary test runs under its own member's bare Vitest or Bun entrypoint, else under the root's, and that
+    // entrypoint's own suite must contain it; one entrypoint per proof.
+    const rootScripts = pkg.scripts as Record<string, unknown> | undefined
     const runners = new Set(
       tests.map((path) => {
         const owner = members.find((member) => path.startsWith(`${member.path}${sep}`))
-        if (owner?.scripts?.test === 'vitest run') return owner.path
-        return (pkg.scripts as Record<string, unknown> | undefined)?.test === 'vitest run' ? '.' : undefined
+        const own = owner && proofRunner(owner.scripts?.test) ? owner : undefined
+        const dir = own?.path ?? '.'
+        return selects((own ? own.scripts : rootScripts)?.test, relative(dir, path)) ? dir : undefined
       })
     )
     const runner = runners.size === 1 ? [...runners][0] : undefined
-    if (runner === undefined)
+    const kind = proofRunner(
+      (runner === '.' ? rootScripts : members.find((member) => member.path === runner)?.scripts)?.test
+    )
+    if (runner === undefined || kind === undefined)
       return [
         finding(
           'FAIL',
-          'Native failure proof could not be verified: provide boundary tests selected by one bare Vitest test entrypoint (root or owning workspace member), or implement a runner-appropriate proof adapter.'
+          'Native failure proof could not be verified: provide boundary tests selected by one bare `vitest run` or `bun test` entrypoint (root or owning workspace member), or implement a runner-appropriate proof adapter.'
         )
       ]
     emit?.({ kind: 'step', label: 'resolved boundary source graph', code: 'DESIGN-2' })
@@ -457,7 +535,7 @@ export const inspectBoundaries = async (
       if (entry === '.bin') continue
       await symlink(join(root, tooling, 'node_modules', entry), join(checkerModules, entry))
     }
-    const reportPath = join(snapshot, 'reports/boundaries.json')
+    const reportPath = join(snapshot, `reports/boundaries.${kind === 'vitest' ? 'json' : 'xml'}`)
     await mkdir(join(snapshot, 'reports'), { recursive: true })
     const cruiseLog = join(snapshot, 'reports/native-cruises.jsonl')
     const checker = join(checkerModules, '.bin/depcruise')
@@ -476,18 +554,21 @@ process.stdout.write(output); process.exitCode = status;
 `
     )
     await chmod(checker, 0o755)
-    const args = [
-      'run',
-      'test',
-      ...tests.map((path) => relative(runner, path)),
-      '--reporter=json',
-      '--outputFile',
-      reportPath
-    ]
+    const files = tests.map((path) => relative(runner, path))
+    // Vitest runs through the entrypoint itself. Bun's runner takes the boundary tests directly, from the directory
+    // that owns the entrypoint, so the script's own path filters cannot widen the proof beyond them.
+    const args =
+      kind === 'vitest'
+        ? ['run', 'test', ...files, '--reporter=json', '--outputFile', reportPath]
+        : ['test', ...files.map((path) => `./${path}`), '--reporter=junit', `--reporter-outfile=${reportPath}`]
+    const readReport = async (): Promise<TestReport> => {
+      const text = await readFile(reportPath, 'utf8')
+      return kind === 'vitest' ? (JSON.parse(text) as TestReport) : junitReport(text)
+    }
     const cwd = join(snapshot, runner)
     emit?.({ kind: 'step', label: 'native boundary proof (private snapshot)', code: 'DESIGN-2' })
     const cleanResult = await run('bun', args, cwd)
-    const clean = JSON.parse(await readFile(reportPath, 'utf8')) as TestReport
+    const clean = await readReport()
     if (
       cleanResult.status ||
       !clean.success ||
@@ -513,7 +594,7 @@ process.stdout.write(output); process.exitCode = status;
     await rm(reportPath)
     emit?.({ kind: 'step', label: 'native proof rejects disabled boundaries', code: 'DESIGN-2' })
     const mutatedResult = await run('bun', args, cwd)
-    const mutated = JSON.parse(await readFile(reportPath, 'utf8')) as TestReport
+    const mutated = await readReport()
     const removedRules = config.forbidden.filter((rule) => !baselineRules.includes(rule.name)).map((rule) => rule.name)
     if (
       !mutatedResult.status ||
