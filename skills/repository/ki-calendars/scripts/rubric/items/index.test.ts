@@ -201,6 +201,8 @@ test('the hand-off is plain Stoa calendar data, projected to the target’s fiel
     }
   ])
   expect(JSON.stringify(set)).not.toContain('Items/')
+  // The private set shares the public set's registry, and none of its entries reach the hand-off.
+  expect(JSON.stringify(set)).not.toContain('renewal')
 })
 
 test('a missing or stale hand-off fails CAL-3 and conform proposes its regeneration', () => {
@@ -236,6 +238,7 @@ test('a failed or partial read builds nothing, so no empty calendar is ever writ
       (r) => writeFileSync(join(r, 'Items', 'Home', 'Flat lease.md'), NOTE.replace('item_id: lease\n', ''))
     ],
     ['broken frontmatter', (r) => writeFileSync(join(r, 'Items', 'Broken.md'), '---\ndue_on: [unclosed\n---\n')],
+    ['unclosed frontmatter', (r) => writeFileSync(join(r, 'Items', 'Open.md'), "---\ndue_on: '2027-01-01'\n")],
     [
       'unquoted date',
       (r) => writeFileSync(join(r, 'Items', 'Home', 'Flat lease.md'), NOTE.replace("'2027-04-30'", '20270430'))
@@ -342,6 +345,13 @@ test('the declaration is checked for its own shape only', () => {
   expect(broken((c) => (sets(c)[1] = { ...sets(c)[1], source: 'notes' }))).toEqual([
     'source `notes`: a frontmatter source serves one set, so each date has one home'
   ])
+  // A folder inside another's would hand a private set's notes to a public one.
+  expect(
+    broken((c) => {
+      sources(c).push({ ...sources(c)[1], id: 'inner', path: './Items/Home' })
+      sets(c)[1] = { ...sets(c)[1], source: 'inner' }
+    })
+  ).toEqual(['sources `notes` and `inner`: frontmatter folders overlap, so a note would have two homes'])
   expect(broken((c) => (targets(c)[0] = { ...targets(c)[0], output: 'site/calendars.ics' }))).toEqual([
     'targets[0]: `output` must be a `.json` file'
   ])

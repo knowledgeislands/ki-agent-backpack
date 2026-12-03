@@ -73,11 +73,19 @@ const notesUnder = (folder: string): string[] => {
   return found
 }
 
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/
+const OPENING = /^---\r?\n/
+const FRONTMATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/
 const TIMED = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/
 
-/** Split a frontmatter block from a note, or `null` when the note has none. */
-export const frontmatterOf = (text: string): string | null => FRONTMATTER.exec(text)?.[1] ?? null
+/**
+ * Split a frontmatter block from a note: `null` when the note has none, `undefined` when it opens one and never
+ * closes it, so a broken block fails the read rather than dropping the note's dates.
+ */
+export const frontmatterOf = (text: string): string | null | undefined => {
+  const match = FRONTMATTER.exec(text)
+  if (match) return match[1] ?? ''
+  return OPENING.test(text) ? undefined : null
+}
 
 /**
  * Dated frontmatter: each declared field on each note becomes one entry, its id the note's item id and the field's
@@ -95,7 +103,9 @@ const readFrontmatter = (
   for (const path of notesUnder(folder)) {
     const relative = path.slice(repository.length + 1)
     const block = frontmatterOf(readFileSync(path, 'utf8'))
-    if (block === null) continue
+    if (block === undefined)
+      return { id: source.id, ok: false, problem: `\`${relative}\`: frontmatter is opened but never closed` }
+    if (block === null || block.trim() === '') continue
     let data: unknown
     try {
       data = Bun.YAML.parse(block)

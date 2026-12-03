@@ -4,6 +4,8 @@
  * here; every rule about a dated entry itself is Stoa's, applied by the consuming site's `validateSet`.
  */
 
+import { posix } from 'node:path'
+
 export type Audience = 'public' | 'private'
 export type Visibility = 'public' | 'private'
 export type Availability = 'busy' | 'free'
@@ -132,6 +134,19 @@ export const insidePath = (value: unknown): value is string =>
   !value.includes('\\') &&
   !/^[A-Za-z]:/.test(value) &&
   value.split('/').every((part) => part !== '..' && part !== '')
+
+/** Whether two repository-relative folders are the same folder or one lies inside the other. */
+export const overlaps = (first: string, second: string): boolean => {
+  const parts = (path: string) =>
+    posix
+      .normalize(path)
+      .split('/')
+      .filter((part) => part !== '' && part !== '.')
+  const [a, b] = [parts(first), parts(second)]
+  const shorter = a.length <= b.length ? a : b
+  const longer = shorter === a ? b : a
+  return shorter.every((part, index) => part === longer[index])
+}
 
 class Reader {
   readonly problems: string[] = []
@@ -323,6 +338,14 @@ export const readDeclaration = (configuration: Table): DeclarationResult => {
   for (const source of sources)
     if (source?.shape === 'frontmatter' && sets.filter((set) => set?.source === source.id).length > 1)
       reader.problems.push(`source \`${source.id}\`: a frontmatter source serves one set, so each date has one home`)
+  // A folder inside another's would hand the same notes to two sets, and a private set's notes to a public one.
+  const folders = sources.filter((source): source is FrontmatterSource => source?.shape === 'frontmatter')
+  for (const [at, outer] of folders.entries())
+    for (const inner of folders.slice(at + 1))
+      if (overlaps(outer.path, inner.path))
+        reader.problems.push(
+          `sources \`${outer.id}\` and \`${inner.id}\`: frontmatter folders overlap, so a note would have two homes`
+        )
   for (const target of targets)
     for (const id of target?.sets ?? [])
       if (!setIds.has(id)) reader.problems.push(`target \`${target?.id}\`: set \`${id}\` is not declared`)

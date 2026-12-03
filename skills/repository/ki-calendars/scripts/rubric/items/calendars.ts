@@ -8,7 +8,7 @@ const CAL_1: RubricItem<CalendarsContext> = {
   code: 'CAL-1',
   title: 'every declared source reads whole',
   description:
-    'Each source reads completely: a registry file parses and holds a list for every set it serves, and every dated note in a frontmatter folder parses, names its item id and writes each mapped date as a string. A source that fails to read stops every target from being built, so a failed read never yields an empty calendar.',
+    'Each source reads completely: a registry file parses and holds a list for every set it serves, and every dated note in a frontmatter folder parses with its frontmatter closed, names its item id and writes each mapped date as a string. A source that fails to read stops every target from being built, so a failed read never yields an empty calendar.',
   sources: [`${STANDARD}#44-sources`, `${STANDARD}#48-failed-reads`],
   mechanical: {
     level: 'FAIL',

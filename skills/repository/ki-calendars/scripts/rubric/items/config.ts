@@ -7,7 +7,7 @@ const CONFIG_1: RubricItem<CalendarsContext> = {
   code: 'CONFIG-1',
   title: 'the declaration is well formed',
   description:
-    '`[skills.ki-calendars]` names its time zone and its sets, sources and targets, each with its required keys and no unknown one; every set names a declared source, every target only declared sets and a `.json` output inside the repository, a frontmatter source serves one set, and no id or output is used twice. Only the declaration is checked: an entry’s own rules are Stoa’s.',
+    '`[skills.ki-calendars]` names its time zone and its sets, sources and targets, each with its required keys and no unknown one; every set names a declared source, every target only declared sets and a `.json` output inside the repository, a frontmatter source serves one set and no frontmatter folder lies inside another, and no id or output is used twice. Only the declaration is checked: an entry’s own rules are Stoa’s.',
   sources: [`${STANDARD}#43-the-declaration`],
   mechanical: {
     level: 'FAIL',
