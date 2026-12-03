@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T23:30:16Z
+ki-revised: 2026-12-03T07:19:00Z
 ki-status: in force
 ---
 
@@ -155,7 +155,7 @@ Worktree runs were adopted on 22 November 2026. They lift the pause of 7 Novembe
 
 Do not invent a branch, pull-request, or worktree requirement merely because several interactive actors may modify one working copy. Use worktrees when concurrent deliveries require separate branches or isolated working files, or when an unattended coordinator must not mutate a human's checkout; do not keep independent branch work in one working copy merely because separate indexes are possible.
 
-A repository whose skills, hooks or rubrics run in other repositories' gates, such as the KI Agent Backpack, or whose committed code every session runs, such as `tools-ki`, which builds the `ki` command, takes every edit off its shared primary checkout: in a linked worktree on its own branch, integrated into `main` by fast-forward only once its tests and audit pass, so that the `main` other repositories and sessions load stays green and a half-made edit never breaks `ki` for everyone. The `ki-delegation` [green baseline](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#48-coordination) rule stops the line when that `main` is red.
+A repository whose skills, hooks or rubrics run in other repositories' gates, such as the KI Agent Backpack, or whose committed code every session runs, such as `tools-ki`, which builds the `ki` command, takes every change that other repositories load off its shared primary checkout, its skill code and text, hooks, rubrics and `ki` source alike: in a linked worktree on its own branch, integrated into `main` by fast-forward only once its tests and audit pass, so that the `main` other repositories and sessions load stays green and a half-made edit never breaks `ki` for everyone. The repository's own docs, which nothing else loads, go on `main` in the primary checkout. Moving, renaming or deleting a decision record that a skill cites still takes a worktree, since agents elsewhere follow those links. The `ki-delegation` [green baseline](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#48-coordination) rule stops the line when that `main` is red.
 
 [Back to contents](#contents)
 
