@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T07:20:54Z
 ki-status: in force
 ---
 
@@ -112,7 +112,9 @@ Ten mandatory principles hold for every analysis:
 9. Name incomplete transcripts and missing context.
 10. Make every significant conclusion traceable to its evidence.
 
-**Sensitive contexts.** Where an exchange is legal, about employment, or otherwise sensitive between people, the analysis is marked `sensitive` or `legal` and takes the stronger tier: every event cites the messages it rests on, every participant reading carries an alternative or says why there is none, no inference appears in a rendering meant for anyone outside the exchange, and the analysis is never rendered for sharing without the owner's word.
+**Sensitive contexts.** Where an exchange is about employment or otherwise sensitive between people, the analysis is marked `sensitive` and takes the stronger tier: every event cites the messages it rests on, every participant reading carries an alternative or says why there is none, and no inference appears in a rendering meant for anyone outside the exchange. Being legal does not by itself make an exchange sensitive: one that is legal and nothing more is marked `legal` and keeps the ordinary tier.
+
+**Publishing care.** An analysis marked `sensitive` or `legal` is never rendered for sharing without the owner's word.
 
 [Back to contents](#contents)
 

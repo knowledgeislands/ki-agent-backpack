@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { ambiguousWikilinks, unresolvedInternalLinks } from '../../internal/internal-links.ts'
+import { ambiguousWikilinkTargets, unresolvedInternalLinks } from '../../internal/internal-links.ts'
 import { classifySourceMirror } from '../../internal/source-mirrors.ts'
 import type {
   AuditOutcome,
@@ -154,15 +154,18 @@ const sameNameFolderNote = (path: string): boolean => {
 const sample = (values: readonly string[], maximum = 10): string =>
   `${values.slice(0, maximum).join('; ')}${values.length > maximum ? `; …+${values.length - maximum} more` : ''}`
 
-const parseConfig = (text: string): { value: KiKbConfig | null; malformed: boolean; sourcesDeclared?: boolean } => {
+const parseConfig = (
+  text: string
+): { value: KiKbConfig | null; malformed: boolean; sourcesDeclared?: boolean; sharedDeclared?: boolean } => {
   try {
     const document = (Bun.TOML.parse(text) ?? {}) as Record<string, unknown>
     const storeRoles = (document.skills as Record<string, Record<string, unknown>> | undefined)?.['ki-repo']
       ?.store_roles
     const sourcesDeclared = Array.isArray(storeRoles) && storeRoles.includes('sources')
+    const sharedDeclared = Array.isArray(storeRoles) && storeRoles.includes('shared')
     const table = (document.skills as Record<string, unknown> | undefined)?.[CONFIG_TABLE]
     if (!table || typeof table !== 'object' || Array.isArray(table))
-      return { value: null, malformed: false, sourcesDeclared }
+      return { value: null, malformed: false, sourcesDeclared, sharedDeclared }
     const record = table as Record<string, unknown>
     const zones =
       record.zones && typeof record.zones === 'object' && !Array.isArray(record.zones)
@@ -213,7 +216,8 @@ const parseConfig = (text: string): { value: KiKbConfig | null; malformed: boole
           : []
       },
       malformed: false,
-      sourcesDeclared
+      sourcesDeclared,
+      sharedDeclared
     }
   } catch {
     return { value: null, malformed: true }
@@ -234,18 +238,53 @@ const containedRegularFile = (root: string, path: string): boolean => {
 }
 
 /**
- * The base's Markdown files, passing over a `knowledge/` or `graph/` graph folder at its top level, which no check
- * reads, and an old `Streams/`, on which ZONE-1 alone warns.
+ * Where a host declares the `shared` store role, the base-relative zone folders under which a link out of the base
+ * leads into its shared store, and the links found there, which the walk follows, read only.
  */
-const markdownFiles = (directory: string, files: string[] = [], top = true): string[] => {
+type SharedWalk = { readonly root: string; readonly zones: readonly string[]; readonly links: string[] }
+
+/** A folder at or beneath a zone whose symbolic link resolves to a directory outside the base. */
+const sharedLink = (walk: SharedWalk, path: string): boolean => {
+  const output = relative(walk.root, path).split(/[\\/]/).join('/')
+  if (!walk.zones.some((zone) => output === zone || output.startsWith(`${zone}/`))) return false
+  try {
+    const target = relative(realpathSync(walk.root), realpathSync(path))
+    return (isAbsolute(target) || target === '..' || target.startsWith('../')) && statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The base's Markdown files, passing over a `knowledge/` or `graph/` graph folder at its top level, which no check
+ * reads, and an old `Streams/`, on which ZONE-1 alone warns. Symbolic links are passed over, except a declared shared
+ * store's links in the zones, which are recorded and walked; nothing beneath them is followed further.
+ */
+const markdownFiles = (directory: string, files: string[] = [], top = true, shared?: SharedWalk): string[] => {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (top && (GRAPH_FOLDERS.has(entry.name) || entry.name === OLD_STREAMS)) continue
     const path = join(directory, entry.name)
-    if (entry.isDirectory()) markdownFiles(path, files, false)
+    if (entry.isDirectory()) markdownFiles(path, files, false, shared)
     else if (entry.name.endsWith('.md') && entry.isFile()) files.push(path)
+    else if (shared && entry.isSymbolicLink() && sharedLink(shared, path)) {
+      shared.links.push(relative(shared.root, path).split(/[\\/]/).join('/'))
+      markdownFiles(path, files, false)
+    }
   }
   return files
+}
+
+/** One warning per rule for the findings in a shared store: its count, then each note on a line beneath. */
+const sharedSummary = (lead: string, entries: readonly string[]): string => {
+  const notes = new Map<string, string[]>()
+  for (const entry of entries) {
+    const [note = entry, detail] = entry.split(/: (.*)/s)
+    notes.set(note, [...(notes.get(note) ?? []), ...(detail ? [detail] : [])])
+  }
+  return `In the shared store, read only, ${lead}: ${notes.size}.\n${[...notes]
+    .map(([note, details]) => `${note}${details.length ? `: ${details.join('; ')}` : ''}`)
+    .join('\n')}`
 }
 
 /**
@@ -634,12 +673,38 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const outboundZone = zoneOf('-')
   const outbound = `${outboundZone}/`
   let mirrorWarnings = 0
-  const notes = markdownFiles(root)
+  // A declared shared store is read through its links in the zones, its findings each counted under one warning.
+  const shared: SharedWalk | undefined = parsed.sharedDeclared
+    ? { root, zones: ZONES.map(zoneOf), links: [] }
+    : undefined
+  const notes = markdownFiles(root, [], true, shared)
+  const sharedLinks = shared?.links ?? []
+  const inShared = (path: string): boolean => sharedLinks.some((link) => path.startsWith(`${link}/`))
+  const sharedFindings = new Map<string, string[]>()
+  const addShared = (code: string, entry: string): void =>
+    void sharedFindings.set(code, [...(sharedFindings.get(code) ?? []), entry])
   for (const path of notes) {
     const text = readFileSync(path, 'utf8')
     const value = frontmatter(text)
     if (!value) continue
     const relative = path.slice(root.length + 1)
+    if (inShared(relative)) {
+      // Read only and capped at WARN; the note type is the team's, so NOTE-1c is not read here.
+      if (!value.terminated || !value.valid) {
+        addShared('NOTE-1a', relative)
+        continue
+      }
+      if (parsed.sourcesDeclared) {
+        const label = classifySourceMirror({ fields: value.fields ?? null, body: value.body ?? '', frontmatter: value.raw })
+        if (label.issues.length) addShared('NOTE-4', `${relative}: ${label.issues.join('; ')}`)
+      }
+      const old = value.keys.filter(isOldField)
+      if (old.length) addShared('NOTE-1b', `${relative}: ${old.join(', ')}`)
+      const absent = required.filter((key) => !value.keys.includes(key))
+      if (absent.length) addShared('NOTE-1', `${relative}: ${absent.join(', ')}`)
+      if (value.noteType === 'session-digest') addShared('ZONE-5', relative)
+      continue
+    }
     if (!value.terminated || !value.valid) {
       malformedFrontmatter.push(relative)
       if (parsed.sourcesDeclared) {
@@ -764,28 +829,52 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         !ownedFolders.has(dirname(path)) &&
         zoneFolders.some((folder) => path.startsWith(`${folder}/`) && dirname(path) !== folder)
     )
-  if (folderNotes.length)
+  for (const path of folderNotes.filter(inShared)) addShared('ZONE-2', path)
+  const hostFolderNotes = folderNotes.filter((path) => !inShared(path))
+  if (hostFolderNotes.length)
     add(
       'WARN',
       'ZONE-2',
-      `Same-name folder notes are the old form of each folder's ${FOLDER_PAGE}; the one-time migration renames them: ${sample(folderNotes)}.`
+      `Same-name folder notes are the old form of each folder's ${FOLDER_PAGE}; the one-time migration renames them: ${sample(hostFolderNotes)}.`
     )
   const workingAreas = WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`)
   const linked = notes
     .map((path) => path.slice(root.length + 1))
     .filter((path) => !workingAreas.some((folder) => path.startsWith(folder)))
-  const ambiguous = ambiguousWikilinks(root, linked)
-  const unresolved = unresolvedInternalLinks(root, linked)
+  const sharedKeys = sharedLinks.map((link) => `${link.toLowerCase()}/`)
+  const ambiguous: string[] = []
+  const ambiguousIntoShared: string[] = []
+  for (const { note, name, candidates } of ambiguousWikilinkTargets(root, linked)) {
+    const entry = `${note}: [[${name}]]`
+    if (inShared(note)) addShared('LINK-1', entry)
+    else if (candidates.some((path) => sharedKeys.some((link) => path.startsWith(link))))
+      ambiguousIntoShared.push(entry)
+    else ambiguous.push(entry)
+  }
+  const unresolved: string[] = []
+  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks))
+    if (inShared(entry)) addShared('LINK-1', entry)
+    else unresolved.push(entry)
   const strict = config?.strictLinkResolution === true
   if (ambiguous.length)
-    add('FAIL', 'LINK-1', `Wikilinks resolve to more than one note; qualify a unique path: ${sample(ambiguous)}.`)
+    add(
+      'FAIL',
+      'LINK-1',
+      `Wikilinks resolve to more than one note; qualify a unique path: ${sample([...new Set(ambiguous)])}.`
+    )
+  if (ambiguousIntoShared.length)
+    add(
+      'WARN',
+      'LINK-1',
+      `Wikilinks in the host's notes could resolve to a note in the shared store, counted apart and warned only (${new Set(ambiguousIntoShared).size}); qualify a unique path: ${sample([...new Set(ambiguousIntoShared)])}.`
+    )
   if (unresolved.length)
     add(
       strict ? 'FAIL' : 'WARN',
       'LINK-1',
       `Internal links do not resolve in exact case (${strict ? 'strict resolution enabled' : 'warning until strict_link_resolution = true'}): ${sample(unresolved)}.`
     )
-  if (!ambiguous.length && !unresolved.length)
+  if (!ambiguous.length && !ambiguousIntoShared.length && !unresolved.length)
     add('PASS', 'LINK-1', `Every internal link outside ${workingAreas.join(' and ')} resolves in exact case.`)
   add(
     misplacedOutputs.length ? 'FAIL' : 'PASS',
@@ -794,11 +883,27 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       ? `Produced outputs outside ${outbound}: ${sample(misplacedOutputs)}.`
       : 'Produced outputs are routed to the outbound working area.'
   )
+  for (const [code, lead] of SHARED_RULES) {
+    const entries = sharedFindings.get(code)
+    if (entries?.length) add('WARN', code, sharedSummary(lead, [...new Set(entries)]))
+  }
   return findings
 }
 
+/** The rules read in a shared store, in report order, each with the lead of its one counted warning. */
+const SHARED_RULES: readonly (readonly [string, string])[] = [
+  ['ZONE-2', 'same-name folder notes, the old form of a folder page'],
+  ['ZONE-5', 'session digests outside the outbound working area'],
+  ['NOTE-1', 'notes lacking declared required frontmatter'],
+  ['NOTE-1a', 'notes with malformed or unterminated frontmatter'],
+  ['NOTE-1b', 'notes with frontmatter fields not in `ki-` kebab case'],
+  ['NOTE-4', 'source mirrors with incomplete provenance'],
+  ['LINK-1', 'notes with ambiguous, missing or wrong-case internal links']
+]
+
 // The items whose findings carry their own level beside the item's default.
-const LEVELLED: ReadonlySet<string> = new Set(['ZONE-1', 'LINK-1', 'CONFIG-1', 'NOTE-1', 'NOTE-1c'])
+// NOTE-1a and ZONE-5 carry WARN only for a shared store's counted findings.
+const LEVELLED: ReadonlySet<string> = new Set(['ZONE-1', 'ZONE-5', 'LINK-1', 'CONFIG-1', 'NOTE-1', 'NOTE-1a', 'NOTE-1c'])
 
 const auditOutcome = (finding: KbEvidenceFinding): AuditOutcome => {
   const evidence = { message: finding.message, ...(finding.subject ? { subject: finding.subject } : {}) }

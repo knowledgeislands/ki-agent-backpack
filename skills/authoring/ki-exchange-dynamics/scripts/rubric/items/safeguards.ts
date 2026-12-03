@@ -33,10 +33,10 @@ export const SAFE = {
       code: 'SAFE-3',
       title: 'sensitive exchanges take the stronger tier',
       description:
-        'A legal, employment or otherwise sensitive exchange is marked so and meets the stronger tier: cited messages for every event, alternatives for every participant, no inference in a shared rendering, and no sharing without the owner’s word.',
+        'An employment or otherwise sensitive exchange is marked so and meets the stronger tier: cited messages for every event, alternatives for every participant and no inference in a shared rendering; being legal alone does not trigger the tier, and a sensitive or legal analysis is never shared without the owner’s word.',
       sources: ['standard-exchange-dynamics.md#43-safeguards'],
       judgment: judgment(
-        'Is the sensitivity marked correctly, and where it is sensitive or legal, does the analysis meet every requirement of the stronger tier?'
+        'Is the sensitivity marked correctly, where it is sensitive does the analysis meet every requirement of the stronger tier, and is a sensitive or legal analysis kept from sharing without the owner’s word?'
       )
     },
     {

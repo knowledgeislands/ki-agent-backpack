@@ -72,9 +72,9 @@ The ten mandatory principles, the sensitive tier and the privacy rules are judge
   - _Review prompt:_ Are the stated completeness and missing context honest, and are supported alternative readings kept rather than resolved away?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **SAFE-3 [J] — sensitive exchanges take the stronger tier** — A legal, employment or otherwise sensitive exchange is marked so and meets the stronger tier: cited messages for every event, alternatives for every participant, no inference in a shared rendering, and no sharing without the owner’s word. (standard-exchange-dynamics.md#43-safeguards)
+- **SAFE-3 [J] — sensitive exchanges take the stronger tier** — An employment or otherwise sensitive exchange is marked so and meets the stronger tier: cited messages for every event, alternatives for every participant and no inference in a shared rendering; being legal alone does not trigger the tier, and a sensitive or legal analysis is never shared without the owner’s word. (standard-exchange-dynamics.md#43-safeguards)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Is the sensitivity marked correctly, and where it is sensitive or legal, does the analysis meet every requirement of the stronger tier?
+  - _Review prompt:_ Is the sensitivity marked correctly, where it is sensitive does the analysis meet every requirement of the stronger tier, and is a sensitive or legal analysis kept from sharing without the owner’s word?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **SAFE-4 [J] — the analysis keeps its source’s privacy** — The analysis is kept where its source is kept; a rendering for anyone outside the exchange names no real person without consent; published examples are wholly invented. (standard-exchange-dynamics.md#46-privacy)
