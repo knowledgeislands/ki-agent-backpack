@@ -1,8 +1,12 @@
 /** Read-only Git evidence for the assignee lock: the assignee an `in-progress` record started with. */
 import { spawnSync } from 'node:child_process'
 
-/** The work model's holder values a record's `ki-assignee` may take. */
-export const ASSIGNEE_RE = /^(?:owner|(?:work|run|person|repo)\/[A-Za-z0-9][A-Za-z0-9._-]*)$/
+/**
+ * The work model's holder values a record's `ki-assignee` may take. A `work/` holder takes `+` as the package-holder
+ * pattern does, so a sub-package, `<parent id>+<slug>`, can hold a record.
+ */
+export const ASSIGNEE_RE =
+  /^(?:owner|work\/[A-Za-z0-9][A-Za-z0-9._+-]*|(?:run|person|repo)\/[A-Za-z0-9][A-Za-z0-9._-]*)$/
 
 type Version = { readonly status: string | undefined; readonly assignee: string | undefined }
 

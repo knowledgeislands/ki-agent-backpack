@@ -941,6 +941,16 @@ for (const mode of ['repository', 'area'] as const) {
     expect(conformIssueLedger(repository)).toEqual([])
   })
 
+  test(`a ${mode} ledger naming a sub-package passes ROAD-7`, () => {
+    const repository = createFixture()
+    if (mode === 'area') useAreaLedger(repository)
+    writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(allocation(), 'ki.tools+stoa'))
+    expect(hostedOutcomes(repository, 'ROAD-7')).toEqual([
+      { status: 'PASS', message: 'The issue-allocation ledger reserves every issued repository or area number.' }
+    ])
+    expect(conformIssueLedger(repository)).toEqual([])
+  })
+
   test(`a superseded ${mode} ledger keeps its work package when conformed`, () => {
     const repository = createFixture()
     if (mode === 'area') useAreaLedger(repository)
@@ -954,7 +964,7 @@ for (const mode of ['repository', 'area'] as const) {
     ])
   })
 
-  for (const work of ['', 'Not An Id', 'ki..tools'])
+  for (const work of ['', 'Not An Id', 'ki..tools', 'ki.tools+', '+stoa', 'ki.tools+stoa+web', 'ki.tools+stoa.web'])
     test(`a ${mode} ledger with a malformed work package ${JSON.stringify(work)} fails ROAD-7`, () => {
       const repository = createFixture()
       if (mode === 'area') useAreaLedger(repository)

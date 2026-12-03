@@ -146,17 +146,19 @@ test('an assignee takes a holder value; an open record without one warns and a c
   for (const holder of [
     'owner',
     'work/personal.reg.household-terra',
+    'work/ki.tools+stoa',
     'run/roadmap-assignee',
     'person/krisb',
     'repo/tools-ki'
   ])
     expect(failures(assigned(`ki-assignee: ${holder}`))).toEqual([])
-  expect(failures(assigned('ki-assignee: Kris'))).toContainEqual(
-    expect.objectContaining({
-      area: 'ITEM-2',
-      msg: 'ki-assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
-    })
-  )
+  for (const holder of ['Kris', 'run/a+b', 'work/+stoa'])
+    expect(failures(assigned(`ki-assignee: ${holder}`))).toContainEqual(
+      expect.objectContaining({
+        area: 'ITEM-2',
+        msg: 'ki-assignee must be owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+      })
+    )
   const unassigned = (frontmatter: string) => {
     const repository = createRepository(frontmatter, '')
     const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')

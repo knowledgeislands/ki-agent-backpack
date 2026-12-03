@@ -1179,8 +1179,9 @@ const LEDGER_KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /**
  * The work package that does the roadmap's work, `ki-work: <package id>`, checked under ROAD-7:
  * packages live in the Cairn store, and the ledger names its package beside the allocation. Optional; a ledger without it is still canonical.
+ * The id is a dotted work id, with at most one `+<slug>` for a sub-package, as `ki.tools+stoa`.
  */
-const LEDGER_WORK_ID = new RegExp(`^${LEDGER_KEBAB}(?:\\.${LEDGER_KEBAB})*$`)
+const LEDGER_WORK_ID = new RegExp(`^${LEDGER_KEBAB}(?:\\.${LEDGER_KEBAB})*(?:\\+${LEDGER_KEBAB})?$`)
 
 const ledgerFrontMatter = (allocationLine: string, work: string | undefined): string =>
   `---\n${allocationLine}\n${work === undefined ? '' : `ki-work: ${work}\n`}---\n`

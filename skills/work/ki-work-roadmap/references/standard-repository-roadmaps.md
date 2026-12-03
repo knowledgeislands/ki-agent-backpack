@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:48:28Z
+ki-revised: 2026-12-03T07:17:28Z
 ki-status: in force
 ---
 
@@ -130,7 +130,7 @@ The item identifier is globally unique within its repository. A repository choos
 
 `<NNN>` is a zero-padded serial allocated from `001`. In repository-wide mode it is one repository sequence. In fixed-area mode it is one sequence per area. Never lower a high-water mark, fill a gap, or reuse a number after pruning. An identifier proposed during planning is provisional, not reserved. A serial becomes reserved only when its advanced ledger is committed, and the commit that advances the ledger precedes the commit that writes the record. The writer must re-read the applicable ledger high-water mark immediately before allocating, allocate one greater than that current value, and commit the advance before the record exists. If the ledger changed since inspection, discard the proposed serial and reallocate from the latest value. [Number reservation](#411-number-reservation) owns the ordering and the write locus it depends on.
 
-`docs/roadmap/_index.md` is the roadmap folder's page and the canonical durable allocation ledger, the only one. Repository-wide mode uses `ki-last-id`; fixed-area mode uses a code-sorted `ki-areas: { AREA: N }` map. Its front matter may also carry `ki-work: <package id>` on the line after the allocation, naming the work package in the Cairn store that does the roadmap's work, since work packages moved to the store; the checker accepts it under ROAD-7, requires only that it is a work id, lower-case kebab-case segments joined by dots, and CONFORM keeps it. The checker verifies that the ledger matches the configured issuing mode and no retained item exceeds its applicable high-water mark. A ledger whose front matter still uses `last_id`, `areas` or `work` is in an old form: ROAD-7 warns once, the one-time migration renames the fields, and the ledger is not read until then. CONFORM scaffolds `_index.md` only when it is absent and no old position of the roadmap or its ledger stands.
+`docs/roadmap/_index.md` is the roadmap folder's page and the canonical durable allocation ledger, the only one. Repository-wide mode uses `ki-last-id`; fixed-area mode uses a code-sorted `ki-areas: { AREA: N }` map. Its front matter may also carry `ki-work: <package id>` on the line after the allocation, naming the work package in the Cairn store that does the roadmap's work, since work packages moved to the store; the checker accepts it under ROAD-7, requires only that it is a work id, lower-case kebab-case segments joined by dots, or a sub-package's `<parent id>+<slug>`, as `ki.tools+stoa`, and CONFORM keeps it. The checker verifies that the ledger matches the configured issuing mode and no retained item exceeds its applicable high-water mark. A ledger whose front matter still uses `last_id`, `areas` or `work` is in an old form: ROAD-7 warns once, the one-time migration renames the fields, and the ledger is not read until then. CONFORM scaffolds `_index.md` only when it is absent and no old position of the roadmap or its ledger stands.
 
 The filename repeats the identifier followed by a lowercase kebab-case slug.
 
