@@ -1455,6 +1455,50 @@ coverage-guides = false
     ])
   })
 
+  test('accepts a work-package declaration backed by an AGENTS.md orientation naming its store package', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-work-package]\n')
+    writeFileSync(
+      join(root, 'AGENTS.md'),
+      '# Example\n\n## Orientation\n\nThis repository is part of Knowledge Islands and is worked under the Cairn work model. It serves\nthe work package `tc.summit` in the Cairn store, `~/kis/cairn/ki-cairn-store/work/tc/tc.summit/`, which holds its direction.\n'
+    )
+
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('[skills.ki-work-package]')
+      )
+    ).toEqual([])
+  })
+
+  test('still warns on a work-package declaration with neither checkpoints nor a store package orientation', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-work-package]\n')
+    writeFileSync(join(root, 'AGENTS.md'), '# Example\n\nRepository rules only.\n')
+
+    expect(
+      (await collectAuditFindings([root])).findings
+        .filter((finding) => finding.code === 'COV-1')
+        .map(({ level, message }) => `${level} ${message}`)
+    ).toEqual([
+      'WARN declares [skills.ki-work-package] but no old +/_CHECKPOINTS/ subarea or AGENTS.md orientation naming the Cairn store work package it serves found — stale opt-in?'
+    ])
+  })
+
+  test('a store package orientation alone does not require a work-package declaration', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+    writeFileSync(
+      join(root, 'AGENTS.md'),
+      '# Example\n\n## Orientation\n\nIt serves the work package `tc.summit` in the Cairn store.\n'
+    )
+
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-work-package')
+      )
+    ).toEqual([])
+  })
+
   test('fails a selected local target rather than falling back to GitHub content', async () => {
     const root = mkdtempSync(join(tmpdir(), 'ki-repo-broken-local-'))
     roots.push(root)

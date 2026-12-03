@@ -557,6 +557,8 @@ type Signals = {
   pkg: Pkg | null
   siteRoot: WebsiteRoot
   sitePkg: Pkg | null
+  // The root AGENTS.md, read for its orientation section (ki-work-package's standard, 4.18).
+  agents: string | null
 }
 
 const safeSiteRoot = (value: unknown): value is string =>
@@ -628,7 +630,14 @@ function localContentEvidence(dir: string): ContentEvidence {
     ki: kiText == null ? null : parseKiConfig(kiText),
     readme: files.has('README.md') ? localRaw(dir, 'README.md') : null,
     gitignore: files.has('.gitignore') ? localRaw(dir, '.gitignore') : null,
-    signals: { root: files, tree, pkg, siteRoot, sitePkg },
+    signals: {
+      root: files,
+      tree,
+      pkg,
+      siteRoot,
+      sitePkg,
+      agents: files.has('AGENTS.md') ? localRaw(dir, 'AGENTS.md') : null
+    },
     source: 'local checkout'
   }
 }
@@ -639,9 +648,10 @@ async function remoteContentEvidence(nwo: string, branch: string): Promise<Conte
   const siteRoot = websiteRoot(kiText)
   // Independent round trips, so they overlap rather than queue: the content reads do not
   // depend on one another, and the tree call is the slowest of them.
-  const [readme, gitignore, tree, pkg] = await Promise.all([
+  const [readme, gitignore, agents, tree, pkg] = await Promise.all([
     files.has('README.md') ? ghRaw(nwo, 'README.md') : null,
     files.has('.gitignore') ? ghRaw(nwo, '.gitignore') : null,
+    files.has('AGENTS.md') ? ghRaw(nwo, 'AGENTS.md') : null,
     treePaths(nwo, branch),
     readRemotePkg(nwo, files)
   ])
@@ -660,7 +670,7 @@ async function remoteContentEvidence(nwo: string, branch: string): Promise<Conte
     ki: kiText == null ? null : parseKiConfig(kiText),
     readme,
     gitignore,
-    signals: { root: files, tree, pkg, siteRoot, sitePkg },
+    signals: { root: files, tree, pkg, siteRoot, sitePkg, agents },
     source: 'GitHub default branch'
   }
 }
@@ -669,7 +679,22 @@ async function remoteContentEvidence(nwo: string, branch: string): Promise<Conte
 // `README.md` it opened on before, which describe the shelf rather than declare a role.
 const isSubagentRole = (path: string): boolean =>
   /^subagents\/.+\.md$/.test(path) && !/(^|\/)(README|_index)\.md$/i.test(path)
-const COVERAGE: { skill: string; table: string; artifact: string; detect: (s: Signals) => boolean }[] = [
+// The orientation section every repository's AGENTS.md carries names the Cairn store work package the
+// repository serves (ki-work-package's standard, 4.18): "It serves the work package `<id>` in the Cairn store".
+const SERVES_STORE_PACKAGE = /\bserves\s+the\s+work\s+package\s+`[^`\s]+`\s+in\s+the\s+Cairn\s+store\b/iu
+export const servesStorePackage = (agents: string | null): boolean =>
+  agents !== null && SERVES_STORE_PACKAGE.test(agents)
+// `detect` is the signal that requires the table; `backs`, where present, is further evidence that keeps a
+// declared table from reading as a stale opt-in without itself requiring the table.
+type CoverageEntry = {
+  skill: string
+  table: string
+  artifact: string
+  detect: (s: Signals) => boolean
+  backing?: string
+  backs?: (s: Signals) => boolean
+}
+const COVERAGE: CoverageEntry[] = [
   {
     skill: 'decision-records',
     table: skillTable('ki-decision-records'),
@@ -775,7 +800,10 @@ const COVERAGE: { skill: string; table: string; artifact: string; detect: (s: Si
     skill: 'work-package',
     table: skillTable('ki-work-package'),
     artifact: 'old +/_CHECKPOINTS/ subarea',
-    detect: (s) => [...s.tree].some((p) => p.startsWith('+/_CHECKPOINTS/'))
+    detect: (s) => [...s.tree].some((p) => p.startsWith('+/_CHECKPOINTS/')),
+    // A repository whose packages live in the Cairn store names the one it serves in its AGENTS.md orientation.
+    backing: 'AGENTS.md orientation naming the Cairn store work package it serves',
+    backs: (s) => servesStorePackage(s.agents)
   }
 ]
 // The declared skills whose `ki-depends-on` closure requires each coverage table. A required
@@ -1225,13 +1253,17 @@ async function auditRepo(
       if (!enforced(`coverage-${c.skill}`)) continue
       const declared = declaresTable(text, c.table)
       const detected = c.detect(signals)
+      const backed = detected || (c.backs?.(signals) ?? false)
       if (detected && !declared)
         fail(
           'COV-1',
           `looks governed by ki-${c.skill} (${c.artifact}) but declares no [skills.${c.table}] — opt in, or set coverage-${c.skill} = false`
         )
-      else if (declared && !detected && !requiredByDeclared(text, c.table))
-        warn('COV-1', `declares [skills.${c.table}] but no ${c.artifact} found — stale opt-in?`)
+      else if (declared && !backed && !requiredByDeclared(text, c.table))
+        warn(
+          'COV-1',
+          `declares [skills.${c.table}] but no ${c.backing ? `${c.artifact} or ${c.backing}` : c.artifact} found — stale opt-in?`
+        )
     }
     for (const area of LEGACY_WORKING_AREAS)
       if ([...signals.tree].some((p) => p.startsWith(area)))
