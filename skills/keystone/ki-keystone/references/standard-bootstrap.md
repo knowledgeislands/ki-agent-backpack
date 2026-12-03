@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T07:27:00Z
 ki-status: in force
 ---
 
@@ -151,7 +151,7 @@ The host never executes `scripts/govern.ts`, `.ki/bin` wrappers, copied checkers
 
 Repeated bootstrap is idempotent over correctly managed state. `ki bootstrap --refresh` redetects runtimes and rebuilds the recorded installed-backpack and managed user-skill inventory from current state.
 
-Bootstrap does not declare governance in any repository and does not activate every skill in the canonical backpack.
+Bootstrap does not declare governance in any repository and does not activate every skill in the canonical backpack. A host's shared store, a partial knowledge base under `ki-repo`'s [kind and stores](../../ki-repo/references/standard-repository.md#421-kind-and-stores), is given no `.ki.toml`, skill links or registry entry: its host declares it, and its links stay its only binding.
 
 [Back to contents](#contents)
 

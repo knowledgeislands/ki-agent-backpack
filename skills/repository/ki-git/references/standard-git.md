@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:19:00Z
+ki-revised: 2026-12-03T07:27:00Z
 ki-status: in force
 ---
 
@@ -88,6 +88,8 @@ The backpack owns hook payload sources under `hooks/`; registering a hook in run
 
 Neither owner transfers Git policy or hook-install authority to `ki-git`.
 
+In a host's shared store, a partial knowledge base under `ki-repo`'s [kind and stores](../../../keystone/ki-repo/references/standard-repository.md#421-kind-and-stores), `ki-git` governs only the owner's own commits, and those by judgement, since the part has no gate: colleagues' commits and messages are never judged.
+
 [Back to contents](#contents)
 
 ### 4.2 Commit messages
@@ -121,6 +123,8 @@ Other skills MAY define a narrowly-scoped trailer block as durable evidence for 
 ### 4.3 Commit, publication, and integration authority
 
 A local commit preserves one verified unit of authorised repository work. Ordinary interactive work should commit that unit in the primary checkout once it is verified, rather than leaving it dirty for a later instruction. A repository may withhold that default in its own instructions, but silence is not a withholding: an actor that has finished and verified a unit of requested work already holds the authority to commit it locally, and a repository that wants commits gated says so. A branch or linked-worktree delivery may commit only to its own branch unless separate integration authority has been granted.
+
+In a host's shared store, branches, pushes and integration follow the part's team process, such as committing straight to `main` with no pull request, rather than this standard's branch and worktree choices; a host session commits there with `git -C <part>`, and the owner's agents still push only on the owner's word.
 
 A request to change, finish, or commit work does not imply authority to push. Pushing publishes the current ref and can carry commits made by other writers, trigger CI, or deploy. It requires explicit current-user instruction or a standing repository workflow that names the actor and scope.
 
