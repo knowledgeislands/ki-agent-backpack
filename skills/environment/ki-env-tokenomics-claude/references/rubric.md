@@ -32,7 +32,7 @@ Bounded Claude Code context evidence.
 Session facts not inferred from local filesystem observations.
 
 - **CLAUDE-RUN-1 [M] — Effective session state is unavailable** — Effective model, loaded context, active tools, approvals, trust, memory use, and metrics are unavailable without authorised session evidence. (standard-claude-tokenomics.md)
-  - _Remediation:_ diagnostic — Use an explicitly authorised session-evidence owner; do not infer session state from filesystem sources.
+  - _Remediation:_ diagnostic — For observed usage, take a token snapshot the owner has asked for under the ki-env-tokenomics snapshot standard; do not infer session state from filesystem sources.
 
 ## RUBRIC — Generated rubric publication
 

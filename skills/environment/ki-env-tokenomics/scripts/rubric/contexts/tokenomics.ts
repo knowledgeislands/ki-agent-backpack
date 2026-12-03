@@ -84,7 +84,7 @@ export const createTokenomicsSession = ({
   return {
     subjects: [
       {
-        families: ['CFG', 'POL'],
+        families: ['CFG', 'POL', 'SNAP'],
         subject: '[skills.ki-env-tokenomics]',
         context: () => context
       },

@@ -14,6 +14,7 @@ Line-by-line criteria for auditing ki-env-tokenomics. Classifications are derive
 
 - [CFG — Portable configuration](#cfg--portable-configuration)
 - [POL — Portable policy and attribution](#pol--portable-policy-and-attribution)
+- [SNAP — Token snapshot](#snap--token-snapshot)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## CFG — Portable configuration
@@ -37,6 +38,33 @@ Budget semantics, purpose taxonomy, and owner routing.
   - _Remediation:_ diagnostic — Use a declared portable model purpose rather than a provider-specific model choice, then rerun the audit.
 - **POL-3 [M] — Declared standing-surface ownership** — The declared policy routes standing-surface findings to artifact owners or runtime adapters; attribution requires adapter observation. (standard-tokenomics.md)
   - _Remediation:_ diagnostic — Route the standing-surface finding to its owning artifact or runtime adapter, then rerun the audit.
+
+## SNAP — Token snapshot
+
+→ [standard](standard-snapshot.md)
+
+A snapshot entry’s authority, privacy, coverage, format and routing.
+
+- **SNAP-1 [J] — Snapshot is authorised and holds totals only** — The snapshot was asked for by the owner or taken on a cadence the owner set, read the logs read-only on each machine, and holds no message text, paths from the machine or secrets. (standard-snapshot.md#41-authority-and-privacy)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Was the snapshot authorised by the owner, collected read-only on each machine, and does it hold totals only, with no message text, machine paths or secrets?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **SNAP-2 [J] — Window, coverage and weights are stated** — The window is seven days to a stated UTC end matching the stem, every machine running agents is collected or its absence stated, and the weights are recorded. (standard-snapshot.md#48-a-good-snapshot)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does the snapshot state its seven-day window and UTC end, cover every machine running agents or state the gap, and record its cost weights?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **SNAP-3 [J] — Data file follows the format and reconciles** — The data file carries the format’s schema, kind, taken, method, previous and weights fields, stores no derived totals, and its per-agent figures reconcile. (standard-snapshot.md#47-data-format-version-1)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does the data file follow the declared format version, store each figure once with derived totals left to the reader, and reconcile per agent?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **SNAP-4 [J] — Report shows change and routes each finding** — The report opens with the change since the previous snapshot, states its gaps, and sends each finding to the owner of its lever with an estimate labelled ~ and a confidence. (standard-snapshot.md#49-findings-and-their-owners)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does the report open with the change since the previous snapshot, state its gaps, and route each finding to its lever’s owner with a labelled estimate and confidence?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 
 ## RUBRIC — Generated rubric publication
 

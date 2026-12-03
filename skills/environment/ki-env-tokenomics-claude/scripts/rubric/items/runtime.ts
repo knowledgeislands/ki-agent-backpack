@@ -13,7 +13,7 @@ const RUN_1: RubricItem<ClaudeContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Use an explicitly authorised session-evidence owner; do not infer session state from filesystem sources.'
+        'For observed usage, take a token snapshot the owner has asked for under the ki-env-tokenomics snapshot standard; do not infer session state from filesystem sources.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.unavailable }
   }

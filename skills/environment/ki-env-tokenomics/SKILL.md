@@ -7,9 +7,10 @@ ki-guild: environment
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Govern portable agent-context budgets, standing-surface attribution, and model-purpose policy. Use runtime
-  adapters for observed Claude or Codex evidence and `ki-skills` for description quality.
-argument-hint: 'audit | conform | help | educate | refresh'
+  Govern portable agent-context budgets, standing-surface attribution, model-purpose policy and the token snapshot:
+  a week's observed token use, where the tokens go, each wake's fixed reload, and findings routed to their owners. Use
+  runtime adapters for Claude or Codex evidence and `ki-skills` for description quality.
+argument-hint: 'audit | conform | educate | snapshot | refresh | help'
 ---
 
 # Knowledge Islands tokenomics
@@ -19,6 +20,8 @@ argument-hint: 'audit | conform | help | educate | refresh'
 The standing surface is the selected repository's instructions, memory, installed-skill descriptions, MCP tool definitions, and settings or output configuration. An audit attributes each measured cost to its repository or runtime-user layer and routes an artifact fix to its owner: `ki-repo-mcp` for an MCP server, `ki-skills` for a skill description, and the relevant runtime adapter for runtime configuration.
 
 Budgets are guide-rails, not gates: every measured budget overage is a **WARN**, never a FAIL. FAIL is reserved for a malformed selected-repository `[skills.ki-env-tokenomics]` table or an explicitly required runtime integration that is missing. Estimates are labelled `~`; they are not billing or provider token counts.
+
+A token snapshot measures what the estate actually spent over one week, read from each runtime's session logs as totals only, and only when the owner asks or on a cadence the owner has set. Read [the snapshot standard](references/standard-snapshot.md) for its window, cost weights, measures, breakdowns, folder layout and data format, what makes one good, and where each finding goes.
 
 ## Portable configuration
 
@@ -45,7 +48,7 @@ Model types express purpose, not a provider product: `fast` for mechanical or bu
 
 ## Operating modes
 
-Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH**. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
+Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH**; this one adds **SNAPSHOT**. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
 
 ### Mode AUDIT
 
@@ -59,6 +62,10 @@ Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE 
 
 → Read [references/mode-educate.md](references/mode-educate.md)
 
+### Mode SNAPSHOT
+
+→ Read [references/mode-snapshot.md](references/mode-snapshot.md)
+
 ### Mode REFRESH
 
 → Read [references/mode-refresh.md](references/mode-refresh.md)
@@ -67,9 +74,10 @@ Refresh only in `ki-agent-backpack`; from an installed copy, stop and redirect t
 
 ## Composition
 
-- `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt` compose this policy with their own documented runtime evidence. They do not share fallback paths or inspect the other runtime.
+- `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt` compose this policy with their own documented runtime evidence, and each says how a snapshot reads its own session logs. They do not share fallback paths or inspect the other runtime.
+- `ki-agentic-bots` owns the kinds of wake a snapshot counts; `ki-delegation` and `ki-radar` own model choice; the snapshot only measures and routes.
 - `ki-repo-mcp` owns MCP-server design; `ki-skills` owns skill descriptions; a runtime adapter owns its instruction, memory, and settings evidence.
 
 ## Notes
 
-- CONFORM is report-only. This skill and its runtime adapters publish no configuration writes or commands.
+- CONFORM is report-only. This skill and its runtime adapters publish no configuration writes or commands; SNAPSHOT writes only its own two files to the store.

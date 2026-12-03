@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-23T02:10:23Z
+ki-revised: 2026-12-03T19:00:00Z
 ki-status: in force
 ---
 
@@ -17,6 +17,7 @@ ki-status: in force
   - [4.1 Repository evidence](#41-repository-evidence)
   - [4.2 The resolver](#42-the-resolver)
   - [4.3 Unavailable state](#43-unavailable-state)
+  - [4.4 Session logs for a snapshot](#44-session-logs-for-a-snapshot)
 
 ## 1. Introduction
 
@@ -33,6 +34,7 @@ Claude Code tokenomics evidence bounded to the selected repository.
 - The physical repository Claude surfaces the audit reads.
 - How the resolver counts instruction text and follows `@` imports.
 - The effective-session facts it reports as unavailable.
+- How a token snapshot reads Claude Code's session logs.
 
 [Back to contents](#contents)
 
@@ -40,7 +42,8 @@ Claude Code tokenomics evidence bounded to the selected repository.
 
 - The portable policy, budgets and model purposes: `ki-env-tokenomics`.
 - Dated Claude model-tier evidence: `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md).
-- User-home state, another repository and live session data.
+- User-home state, another repository and live session data, except the session logs a token snapshot reads ([4.4](#44-session-logs-for-a-snapshot)).
+- The snapshot's method: `ki-env-tokenomics`' [snapshot standard](../../ki-env-tokenomics/references/standard-snapshot.md).
 
 [Back to contents](#contents)
 
@@ -49,6 +52,7 @@ Claude Code tokenomics evidence bounded to the selected repository.
 | Term | Definition |
 | --- | --- |
 | **Repository Claude evidence** | Physical repository `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/`, `.claude/settings.json` and `.mcp.json` surfaces. **Standard:** this one, [4.1](#41-repository-evidence) |
+| **Session log** | A Claude Code transcript, one JSON entry per line, for a main chat or a subagent. **Standard:** this one, [4.4](#44-session-logs-for-a-snapshot) |
 | **Resolver** | The audit's counter of directly observed instruction source text, following `@` imports within bounds. **Standard:** this one, [4.2](#42-the-resolver) |
 
 [Back to contents](#contents)
@@ -71,6 +75,19 @@ The resolver counts only directly observed instruction source text and resolves 
 
 ### 4.3 Unavailable state
 
-Effective model, loaded context hierarchy, active MCP tools, approvals, trust, memory use, Headroom execution, billing, tool-schema weights, transcript, and compaction totals are not inferred from filesystem evidence. They remain unavailable absent separately authorised session evidence.
+Effective model, loaded context hierarchy, active MCP tools, approvals, trust, memory use, Headroom execution, billing, tool-schema weights, transcript, and compaction totals are not inferred from filesystem evidence. They remain unavailable to the filesystem audit. The one separately authorised session evidence is a token snapshot the owner has asked for, which reads the session logs for totals only ([4.4](#44-session-logs-for-a-snapshot)).
+
+[Back to contents](#contents)
+
+### 4.4 Session logs for a snapshot
+
+A token snapshot, asked for by the owner or on a cadence the owner has set, reads Claude Code's session logs read-only on the machine that holds them, under `ki-env-tokenomics`' [snapshot standard](../../ki-env-tokenomics/references/standard-snapshot.md). It keeps totals only.
+
+- **Files:** main chats are `~/.claude/projects/<project>/<session>.jsonl`, and subagents and runs are the `.jsonl` files under `<project>/<session>/subagents/`. The project folder encodes the session's working directory; the host's own convention for it names the agent.
+- **Usage:** each assistant entry's `message.usage` gives `input_tokens` as fresh input, `cache_creation_input_tokens` as cache write, `cache_read_input_tokens` as cache read and `output_tokens` as output, with `message.model` and the entry's `timestamp`. One-hour and five-minute cache writes are weighted alike, which understates the one-hour ones.
+- **Deduplication:** streaming repeats a call's `message.id` across entries; take the largest value of each field per id within a file, and count each id once across all of a machine's files. Drop `<synthetic>` model entries and entries with no usage.
+- **Wakes:** a user entry that is not only tool results starts or joins a wake; compaction summaries and the reminders that follow them are not wakes. A wake's kind is read from the opening of its prompt, and its NO_REPLY from its last assistant text; neither text is kept.
+- **Compactions:** `system` entries with subtype `compact_boundary` inside the window.
+- **Not used:** the cumulative cost totals some entries carry, since they run per session rather than per call.
 
 [Back to contents](#contents)

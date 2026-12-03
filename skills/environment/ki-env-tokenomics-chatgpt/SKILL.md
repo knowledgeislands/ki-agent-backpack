@@ -25,6 +25,10 @@ Dated Codex model-tier evidence, the role resolver and the evaluation protocol l
 
 CONFORM is report-only and emits no writes or commands.
 
+## Session logs for a snapshot
+
+A token snapshot under `ki-env-tokenomics`' [snapshot standard](../ki-env-tokenomics/references/standard-snapshot.md) is the one authorised path to Codex's session logs: the owner has asked for it, or set its cadence, which is the separately authorised session-evidence contract the [unavailable-state rule](references/standard-codex-tokenomics.md#42-unavailable-state) waits for. It reads, read-only and on the machine itself, the `token_count` events in `~/.codex/sessions/`, and keeps totals only. [Session logs for a snapshot](references/standard-codex-tokenomics.md#45-session-logs-for-a-snapshot) says which events and fields count. The filesystem audit still reads none of this, and session housekeeping stays with `ki-env-housekeeping-chatgpt`.
+
 ## Composition
 
 Run `ki-env-tokenomics` for portable configuration, budget semantics, and model purpose. Route MCP-server design to `ki-repo-mcp` and skill-description quality to `ki-skills`.

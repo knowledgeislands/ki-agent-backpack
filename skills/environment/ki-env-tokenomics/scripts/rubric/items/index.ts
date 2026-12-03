@@ -3,11 +3,12 @@ import { createTokenomicsSession, type TokenomicsRubricContext } from '../contex
 import { CFG } from './config.ts'
 import { POL } from './policy.ts'
 import { RUBRIC } from './publication.ts'
+import { SNAP } from './snapshot.ts'
 
 export default {
   contract: 1,
   name: 'ki-env-tokenomics',
   concern: 'Portable agent-context tokenomics policy',
   createSession: createTokenomicsSession,
-  families: [CFG, POL, RUBRIC]
+  families: [CFG, POL, SNAP, RUBRIC]
 } satisfies SkillRubricDefinition<TokenomicsRubricContext>

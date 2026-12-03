@@ -25,6 +25,10 @@ Dated, advisory Claude model-tier evidence lives in `ki-radar`'s [model-tier sta
 
 CONFORM is report-only unless a future item proves an existing safe, item-owned write. It currently emits no writes or commands.
 
+## Session logs for a snapshot
+
+A token snapshot under `ki-env-tokenomics`' [snapshot standard](../ki-env-tokenomics/references/standard-snapshot.md) is the one authorised path to Claude Code's session logs: the owner has asked for it, or set its cadence, which is the separately authorised session evidence the [unavailable-state rule](references/standard-claude-tokenomics.md#43-unavailable-state) requires. It reads, read-only and on the machine itself, the main-chat transcripts in `~/.claude/projects/<project>/<session>.jsonl` and the subagent transcripts under `<project>/<session>/subagents/`, and keeps totals only. [Session logs for a snapshot](references/standard-claude-tokenomics.md#44-session-logs-for-a-snapshot) says which entries and fields count and how calls are deduplicated. The filesystem audit still reads none of this.
+
 ## Composition
 
 Run `ki-env-tokenomics` for portable configuration, budgets, and model purpose. Route MCP-server design to `ki-repo-mcp` and skill-description quality to `ki-skills`.

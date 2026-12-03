@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-23T02:10:23Z
+ki-revised: 2026-12-03T19:00:00Z
 ki-status: in force
 ---
 
@@ -20,6 +20,7 @@ ki-status: in force
   - [4.4 Model purpose](#44-model-purpose)
   - [4.5 Retrieval](#45-retrieval)
   - [4.6 Ownership](#46-ownership)
+  - [4.7 Observed usage](#47-observed-usage)
 
 ## 1. Introduction
 
@@ -38,12 +39,13 @@ The declared, portable policy for what an agent's context costs.
 - The selected repository's `[skills.ki-env-tokenomics]` configuration.
 - Model purposes, including coordination.
 - Retrieval and the ownership of findings.
+- Observed usage, measured by the token snapshot.
 
 [Back to contents](#contents)
 
 ### 2.2 Out of scope
 
-- Observed runtime evidence and effective state: the runtime adapters; dated model-tier evidence: `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md).
+- Each runtime's observed evidence and effective state: the runtime adapters; dated model-tier evidence: `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md).
 - MCP-server and search-surface design: `ki-repo-mcp` and `ki-repo-kb`.
 - Installed-skill description quality: `ki-skills`.
 
@@ -56,6 +58,7 @@ The declared, portable policy for what an agent's context costs.
 | **Standing surface** | The selected repository's instructions, durable memory, installed-skill descriptions, MCP definitions, and settings or output configuration that a runtime may load before or during work. **Standard:** this one, [4.1](#41-standing-surfaces) |
 | **Budget** | A declared guide-rail for a component or the total; an overage warns and never fails. **Standard:** this one, [4.2](#42-budget-policy) |
 | **Model purpose** | One of `frontier`, `reasoning`, `standard` and `fast`: a purpose, not a provider name. **Standard:** this one, [4.4](#44-model-purpose) |
+| **Token snapshot** | One dated, read-only measurement of an estate's observed token use over a week. **Standard:** [the snapshot standard](standard-snapshot.md) |
 
 [Back to contents](#contents)
 
@@ -65,7 +68,7 @@ The rules, part by part.
 
 ### 4.1 Standing surfaces
 
-A standing surface is the selected repository's instructions, durable memory, installed-skill descriptions, MCP definitions, and settings or output configuration that a runtime may load before or during work. Runtime adapters may report only documented, directly observed surfaces and their bounded layer. Attribution, measurement, and effective runtime state require separately authorised adapter evidence.
+A standing surface is the selected repository's instructions, durable memory, installed-skill descriptions, MCP definitions, and settings or output configuration that a runtime may load before or during work. Runtime adapters may report only documented, directly observed surfaces and their bounded layer. Attribution, measurement, and effective runtime state require separately authorised adapter evidence; a token snapshot the owner has asked for is that authorisation for observed usage ([4.7](#47-observed-usage)).
 
 [Back to contents](#contents)
 
@@ -100,5 +103,11 @@ Prefer bounded snippets and targeted line-range reads before whole-file reads, w
 ### 4.6 Ownership
 
 The tokenomics report names cost and attribution; it does not silently edit another owner’s artifact. Route MCP-server design to `ki-repo-mcp`, installed-skill description quality to `ki-skills`, and runtime instruction, settings, memory, compaction, or tool evidence to the matching runtime adapter. Runtime adapters are separate capabilities, not compatibility fallbacks.
+
+[Back to contents](#contents)
+
+### 4.7 Observed usage
+
+What an estate actually spends is measured by the token snapshot, under [the snapshot standard](standard-snapshot.md): a week's model calls read from each runtime's session logs as totals only, taken only when the owner asks or on a cadence the owner has set. A snapshot reports observed use; it does not revise a declared budget or model purpose, and its findings go to their owners under that standard's [findings rule](standard-snapshot.md#49-findings-and-their-owners).
 
 [Back to contents](#contents)

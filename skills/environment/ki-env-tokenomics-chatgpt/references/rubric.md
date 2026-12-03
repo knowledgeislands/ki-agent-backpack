@@ -32,7 +32,7 @@ Bounded documented Codex evidence.
 Session facts not inferred from filesystem observations.
 
 - **CODEX-NA-1 [M] — Effective session state is unavailable** — Effective model, instructions, active MCP, trust, memory use, transcript, compaction, billing, and tool-schema metrics are unavailable without authorised session evidence. (standard-codex-tokenomics.md)
-  - _Remediation:_ diagnostic — Use an explicitly authorised session-evidence owner; do not infer session state from filesystem sources.
+  - _Remediation:_ diagnostic — For observed usage, take a token snapshot the owner has asked for under the ki-env-tokenomics snapshot standard; do not infer session state from filesystem sources.
 
 ## RUBRIC — Generated rubric publication
 
