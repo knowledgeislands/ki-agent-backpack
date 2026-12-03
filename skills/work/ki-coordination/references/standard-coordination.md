@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T00:40:34Z
+ki-revised: 2026-12-03T01:08:26Z
 ki-status: in force
 ---
 
@@ -296,9 +296,9 @@ The line stands in the banner only; the banner heading shows the state alone, `�
 | --- | --- | --- | --- | --- | --- | --- |
 | With worker | 🤖 | `### 🤖 With worker · at <time>`, with a `↪️ <draining or finishing> → <target>` line below the list while heading for a hold or a handoff | `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked` | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, or stuck, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
 | Handoff to supervisor | 🤖 → 👤 | `### 🤖 → 👤 Handoff to supervisor · at <time>`, or `### 🤖 → 👤 Handoff to supervisor · blocked · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send, or a run report |
-| With supervisor | 👤 | `### 👤 With supervisor · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
-| Handoff to worker | 👤 → 🤖 | `### 👤 → 🤖 Handoff to worker · at <time>` | the six counts | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Position |
-| Handoff to `<target>` | → 🎯 | `### → 🎯 Handoff to <target> · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send |
+| With supervisor | 👤 | `### 👤 With supervisor · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
+| Handoff to worker | 👤 → 🤖 | `### 👤 → 🤖 Handoff to worker · at <time>` | the six counts | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Position |
+| Handoff to `<target>` | → 🎯 | `### → 🎯 Handoff to <target> · at <time>` | the six counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, `🅿️` parked | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send |
 | On hold, paused | ⏸️ | `### ⏸️ On hold · paused until <release> · at <time>` | `⏸️ drained · 🅿️ <n> queries parked` | `🅿️` parked, ``⏸️ <release>, or `resume` `` | `🤝 in <meeting> · with <names>` while in a meeting | Stop |
 | Snoozing (on hold) | 💤 | `### 💤 Snoozing (on hold) · at <time>`, or `### 💤 Snoozing (on hold) · idle · at <time>` for the worker's own idle hold | `💤 waiting for a message · 🅿️ <n> queries parked` | `🅿️` parked, ``💤 a message arrives, or `resume` `` | `🤝 in <meeting> · with <names>` while in a meeting | Stop |
 | Finished | 🏁 | `### 🏁 Finished · <work label> closed at <time>` | none | `🏁` finished | none | Stop |

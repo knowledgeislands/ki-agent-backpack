@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-03T01:08:26Z
 ki-status: in force
 ---
 
@@ -100,7 +100,7 @@ On hold is the Work Process note's state, with its two reasons: paused, and more
 
 - **Cannot drain:** work with unpushable changes, or a run that must not be stopped, stays With worker, blocked. Its report says in one line what is blocking and ends with its thread line.
 - **Drain without hold:** `drain` alone stops launching while the work stays With worker. When everything has finished, the report's `## Done` carries `DRAINED`, or `NOT DRAINED` with what remains. Any explicit drain check, such as "are we drained?", puts its result in `## Done` the same way. The thread line stays last.
-- **Territory hold:** the owner issues it through the State of play. Every piece of Project work goes on hold first and the State of play last. The State of play's Now and Held name the work that restarts when the hold lifts and the work that stays on hold.
+- **Territory hold:** the owner issues it through the State of play. Every piece of Project work goes on hold first and the State of play last. The State of play's Now and Held name the work that restarts when the hold lifts and the work that stays on hold. A territory that is active but takes only ways-of-working rollouts is not on hold but [rollout-only](standard-territory.md#rollout-only), and its summit never carries both.
 - **Snoozing:** a hold that waits for more to come, `💤 Snoozing (on hold)`. It replaces the more-expected hold and the listening hold.
   - The owner asks in words such as `snooze`, "hold on snooze waiting for a message" or "done for now, more to come". Regular work rests Snoozing between occurrences, and a Project may rest Snoozing between waves; either way its work is parked on the roadmaps meanwhile, and only the watcher stays.
   - Log the request in the change document it belongs to and drain as above. Once the snooze lands, re-arm the one watcher and set `ki-listening-status: on`, and `ki-listening-enabled: true` where the owner asked it to wait for a message.

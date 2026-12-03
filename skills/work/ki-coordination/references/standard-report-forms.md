@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T00:40:34Z
+ki-revised: 2026-12-03T01:08:26Z
 ki-status: in force
 ---
 
@@ -552,7 +552,7 @@ With worker, closing a Summary while runs are out:
 - 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · until 4 December
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
-- ⛔ package commit · repo/ki-cairn-store · at 22:40
+- ⛔ Name the store's owner · Kitteth · at 22:40
 
 ⚒️ 🔑 ki.ways-of-working
 ```

@@ -74,7 +74,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 - 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · until 4 December
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
-- ⛔ package commit · repo/ki-cairn-store · at 22:40
+- ⛔ Name the store's owner · Kitteth · at 22:40
 
 ⚒️ 🔑 ki.ways-of-working
 ```
