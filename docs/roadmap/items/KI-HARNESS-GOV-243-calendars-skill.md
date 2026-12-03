@@ -10,12 +10,12 @@ ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
 ki-horizon: now
-ki-status: in-progress
+ki-status: awaiting-review
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: 9d213cbda27238b0dca8ba3c0fefb89827deba37
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T12:27:00Z
+ki-updated-at: 2026-12-03T13:15:00Z
 ---
 
 # Calendars skill
@@ -77,6 +77,45 @@ None. The four planning questions were settled by Gilder with Ferris, Stoa's kee
 
 `work/ki.guilds`, its keeper ki.guilds.
 
+## Review
+
+### Delivered
+
+The approved boundary: the `ki-calendars` skill in the Repository guild, at `skills/repository/ki-calendars/`, owning the dated sources, the declaration, the readers, the privacy rules Stoa leaves to its consumer and the committed hand-off, and nothing Stoa owns. Excluded, as the Boundary sets: any provider call or account sync, Stoa's code, the territories' rollout records and recurrence. Baseline `9d213cbda27238b0dca8ba3c0fefb89827deba37`; result `23e467696`.
+
+### Change Summary
+
+- `skills/repository/ki-calendars/`: `SKILL.md`; `references/standard-calendars.md` (the boundary with Stoa, one home per date, the declaration, the registry and dated-frontmatter sources, audience, targets and the hand-off, privacy, failed reads, the checks, moving with Stoa, later adapters); `references/sources.md`; the generated `references/rubric.md`; the readers in `scripts/calendars/` (`declaration.ts`, `handoff.ts`); and the rubric in `scripts/rubric/` with CONFIG-1, CAL-1 to CAL-5, the judgment items CAL-J1 and CAL-J2, and the publication family. The skill has no generated surfaces.
+- `scripts/rubric/items/index.test.ts`: nine tests on synthetic temporary-folder fixtures, run offline: conforming passes, the hand-off's shape and field projection, a missing or stale hand-off, eight failed reads each building nothing, a private set refused on a public and on a private target, an allowlist breach, the contact backstop, and the declaration's shape.
+- Registries: `ki-repo`'s member list, `ki-keystone`'s guild map, the capability catalogue and README counts, the repository types area (a new Dated items group) and the skill map, their viewers and SVGs republished with Archify 3.2.0, and `ki-skills`' remediation inventory counts.
+
+Decisions:
+
+- The declaration lives in the repository's `.ki.toml`, as `[skills.ki-calendars]`, rather than a separate manifest file, so activation and declaration are one table.
+- The hand-off is a committed `.json` file the site's Calendar Adapter reads, so no site vendors the skill's code, and CAL-3 compares it with its regeneration rather than trusting a stamp.
+- Guild: Repository, since the skill governs a repository's own dated files for a knowledge base or a site alike.
+- A private set reaches no target, public or private, in version 1; the declared `uid_domain` is recorded for Stoa and neither written nor enforced.
+
+### Verification
+
+In a clean detached worktree of `23e467696`: `bun install`; `bun run test` passed 1791, failed 0; `bunx tsc --noEmit` clean; `ki repo audit` PASS=31 WARN=4 FAIL=0, findings FAIL=0 WARN=50, none on the skill but the standing diagram-freshness warnings (DIAG-4) every area diagram carries. Outside the tests, `ki repo audit --skill ki-calendars` on a synthetic scratch repository reported the missing hand-off as CAL-3 and nothing else. No provider was called.
+
+### Outstanding concerns
+
+- **The name and the guild's prefix.** The Repository guild's standard gives new members the `ki-repo-` prefix; `ki-calendars` keeps Kris's confirmed name, and no check enforces the prefix. A rename to `ki-repo-calendars`, or a stated exception in the guild standard, is Kris's call.
+- **No package change document.** The plan lived in this record's Pull section, as KI-HARNESS-GOV-245's did; `work/ki.guilds` holds no change document for this build.
+- **The Timelines rollout.** Its 5G Emerge steps need rethinking now that 5G uses Stoa's Calendar directly, and the rollout change in ki.tools' Stoa sub-package still names the design's nine points; step 1 is now this skill.
+- **Waiting on Stoa.** The writer moves to the ADR-STOA-062 item format when Ferris announces the release window, and the UID domain reaches feeds only once Stoa's own record takes it.
+- The test run once registered the scratch repository in the machine's KI registry through `ki repo conform`; it was removed straight away with `ki registry remove`.
+
+### Post-change review
+
+The goal holds: the skill governs one home per date and hands plain `StoaCalendarSet` data to Stoa, with private sets unpublished. Scope stayed inside the boundary; nothing restates a Stoa check, feed rule or view, and no span rule was added. Regression risk is low: a new declaration-only skill no repository yet declares, with the registries regenerated. Ready for acceptance; the first knowledge base or site to declare it is the rollout's next step.
+
+### Mini recap
+
+`ki-calendars` now exists in the Repository guild: a standard, a rubric with offline fixtures, and readers that build each target's hand-off for Stoa's Calendar from a registry or dated frontmatter, failing closed and keeping private sets unpublished. Tests, types and audit pass. Learning route: the watch in `references/sources.md` covers Stoa's convergence release and its three records.
+
 ## Discussion
 
-Adopted at `now` on 3 December 2026 on Kris's OVERNIGHT-CONFIRM a, in the Cairn store's ki.guilds Overnight decisions (70), row 11, and ki.summit's Sign-off route (36). Size narrowed from `l` to `m`: Stoa's Calendar now carries the model, checks, feeds and views the design sized the skill for. Marked `ready` on 3 December 2026 once Gilder settled the four planning questions with Ferris.
+Adopted at `now` on 3 December 2026 on Kris's OVERNIGHT-CONFIRM a, in the Cairn store's ki.guilds Overnight decisions (70), row 11, and ki.summit's Sign-off route (36). Size narrowed from `l` to `m`: Stoa's Calendar now carries the model, checks, feeds and views the design sized the skill for. Marked `ready` on 3 December 2026 once Gilder settled the four planning questions with Ferris. Delivered to review on 3 December 2026 at `23e467696`.
