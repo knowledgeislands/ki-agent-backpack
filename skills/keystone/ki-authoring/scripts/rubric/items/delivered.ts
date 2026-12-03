@@ -8,8 +8,7 @@ const CURRENT: RubricItem<AuthoringRubricContext> = {
     'A delivered document carries no process text, such as generated-from footers or build stamps, and no narrative of how a point was decided or changed.',
   sources: ['standard-delivered-documents.md#41-current-understanding-only'],
   judgment: {
-    scope:
-      'Documents an agent or its runs produce for people; working records that keep history by design are excluded.',
+    scope: 'Externally facing documents an agent or its runs produce; internal and historic records are excluded.',
     prompt:
       'Does the document state only what is now understood, with no process text and no account of how a point was decided or changed?',
     outcomes: ['conforming', 'revision required', 'not applicable'],
@@ -67,7 +66,7 @@ const CHECK: RubricItem<AuthoringRubricContext> = {
 export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricContext> = {
   code: 'DLV',
   title: 'Delivered documents',
-  description: 'Judgment for documents an agent produces for people, not working records.',
+  description: 'Judgment for externally facing documents an agent produces, not internal or historic records.',
   standard: 'standard-delivered-documents.md',
   selectContext: (context) => context,
   items: [CURRENT, SOURCES, AUTHORSHIP, CHECK]

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T16:37:27Z
+ki-revised: 2026-12-03T16:47:37Z
 ki-status: in force
 ---
 
@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-Use this standard whenever an agent produces a document for people to read, such as a Word file, a generated outline or proposal, a draft or an export. A delivered document speaks for the organisation that owns the work, so it says what is now understood and nothing about how it came to be: process text goes stale, history confuses the reader about what holds, and a tool's name misstates who stands behind the document. The sources behind these rules are in [the sources file](sources.md).
+Use this standard whenever an agent produces an externally facing document, one that goes to people outside the work, such as a Word file, a generated outline or proposal, or a draft or export sent out. A delivered document speaks for the organisation that owns the work, so it says what is now understood and nothing about how it came to be: process text goes stale, history confuses the reader about what holds, and a tool's name misstates who stands behind the document. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -31,7 +31,7 @@ What a delivered document may carry, and how a run that produces one is briefed 
 
 ### 2.1 In scope
 
-- Every document an agent or its runs produce for people: office files, generated outlines and proposals, drafts, exports, decks and PDFs.
+- Every externally facing document an agent or its runs produce, one that goes to people outside the work: office files, generated outlines and proposals, and drafts, exports, decks and PDFs sent out.
 - Its body, headers, footers, comments, tracked changes and document properties.
 - The documents it may draw on.
 - The brief that produces it, and the check before it is passed on.
@@ -40,7 +40,7 @@ What a delivered document may carry, and how a run that produces one is briefed 
 
 ### 2.2 Out of scope
 
-- Working records that keep history by design, such as change documents, records and work packages: their own format standards.
+- Internal and historic records, which keep history by design, such as repository design records, change documents, roadmap and other records, work packages, journals and meeting minutes: their own format standards.
 - Markdown syntax and formatting: the [Markdown authoring standard](standard-markdown.md).
 - A white paper's argument and evidence: the [white-paper standard](standard-whitepapers.md).
 
@@ -50,7 +50,7 @@ What a delivered document may carry, and how a run that produces one is briefed 
 
 | Term | Definition |
 | --- | --- |
-| **Delivered document** | A document an agent or its runs produce for people to read, in any file format, as against a working record. **Standard:** this one, [2.1](#21-in-scope) |
+| **Delivered document** | An externally facing document an agent or its runs produce, one that goes to people outside the work, in any file format, as against an internal or historic record. **Standard:** this one, [2.1](#21-in-scope) |
 | **Superseded document** | A document an archive or a later document has replaced, which no longer states where things stand. **Standard:** this one, [4.2](#42-archived-and-superseded-documents) |
 | **Process text** | Text about how a document was made rather than what it says, such as a "generated from the website" footer, a build stamp or a note on the method. **Standard:** this one, [4.1](#41-current-understanding-only) |
 

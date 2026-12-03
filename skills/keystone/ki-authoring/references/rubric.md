@@ -157,10 +157,10 @@ Judgment for industry white-paper tasks only, not general Markdown authoring.
 
 → [standard](standard-delivered-documents.md)
 
-Judgment for documents an agent produces for people, not working records.
+Judgment for externally facing documents an agent produces, not internal or historic records.
 
 - **DLV-current [J] — delivered documents state only the current understanding** — A delivered document carries no process text, such as generated-from footers or build stamps, and no narrative of how a point was decided or changed. (standard-delivered-documents.md#41-current-understanding-only)
-  - _Evidence scope:_ Documents an agent or its runs produce for people; working records that keep history by design are excluded.
+  - _Evidence scope:_ Externally facing documents an agent or its runs produce; internal and historic records are excluded.
   - _Review prompt:_ Does the document state only what is now understood, with no process text and no account of how a point was decided or changed?
   - _Outcomes:_ conforming; revision required; not applicable
   - _Conforming guidance:_ Remove process text and history; state each point as it now stands and leave its history to the working records and Git.

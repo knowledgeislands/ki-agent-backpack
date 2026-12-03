@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-03T16:37:27Z
+ki-revised: 2026-12-03T16:47:37Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -20,7 +20,7 @@ The sources behind [the enforcement standard](standard-authoring.md), [the Markd
 
 [Industry white-paper authoring](standard-whitepapers.md) is an owner-directed synthesis of editorial practice: reader-led argument, calibrated claims, practical implications and substantive review. It is an internal authoring convention, not an external specification or a prescribed chapter model. Private production evidence and the promotion receipt remain with the originating repository; this public standard carries only the generalised rules.
 
-[Delivered documents](standard-delivered-documents.md) is an owner-directed rule for every document an agent produces for people: only the current understanding drawn from the latest documents, no process text, history, archived sources, agent comments or tool names. It is an internal authoring convention, not an external specification.
+[Delivered documents](standard-delivered-documents.md) is an owner-directed rule for every externally facing document an agent produces: only the current understanding drawn from the latest documents, no process text, history, archived sources, agent comments or tool names. It is an internal authoring convention, not an external specification.
 
 [Back to contents](#contents)
 
