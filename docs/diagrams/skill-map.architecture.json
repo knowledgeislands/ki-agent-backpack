@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "9c98329620b0993d76113913977f096e5e9ea1d6"
+      "revision": "0c660dce3bc22827e373368f5fd41fbecd5c1c00"
     },
     "legend": {
       "mode": "auto",
@@ -375,6 +375,25 @@
       ]
     },
     {
+      "id": "ki-calendars",
+      "type": "database",
+      "label": "ki-calendars",
+      "sublabel": "repo types · opt-in",
+      "sources": [
+        {
+          "path": "skills/repository/ki-calendars/SKILL.md"
+        }
+      ],
+      "pos": [
+        712,
+        848
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
       "id": "ki-repo-mcp",
       "type": "backend",
       "label": "ki-repo-mcp",
@@ -386,7 +405,7 @@
       ],
       "pos": [
         712,
-        848
+        988
       ],
       "size": [
         200,
@@ -405,7 +424,7 @@
       ],
       "pos": [
         920,
-        848
+        988
       ],
       "size": [
         200,
@@ -424,7 +443,7 @@
       ],
       "pos": [
         1128,
-        848
+        988
       ],
       "size": [
         200,
@@ -443,7 +462,7 @@
       ],
       "pos": [
         712,
-        932
+        1072
       ],
       "size": [
         200,
@@ -595,7 +614,7 @@
       ],
       "pos": [
         712,
-        1104
+        1244
       ],
       "size": [
         200,
@@ -614,7 +633,7 @@
       ],
       "pos": [
         712,
-        1244
+        1384
       ],
       "size": [
         200,
@@ -633,7 +652,7 @@
       ],
       "pos": [
         920,
-        1244
+        1384
       ],
       "size": [
         200,
@@ -652,7 +671,7 @@
       ],
       "pos": [
         1128,
-        1244
+        1384
       ],
       "size": [
         200,
@@ -671,7 +690,7 @@
       ],
       "pos": [
         712,
-        1328
+        1468
       ],
       "size": [
         200,
@@ -690,7 +709,7 @@
       ],
       "pos": [
         712,
-        1468
+        1608
       ],
       "size": [
         200,
@@ -956,7 +975,7 @@
       ],
       "pos": [
         712,
-        1640
+        1780
       ],
       "size": [
         200,
@@ -975,7 +994,7 @@
       ],
       "pos": [
         920,
-        1640
+        1780
       ],
       "size": [
         200,
@@ -994,7 +1013,7 @@
       ],
       "pos": [
         712,
-        1812
+        1952
       ],
       "size": [
         200,
@@ -1013,7 +1032,7 @@
       ],
       "pos": [
         712,
-        1952
+        2092
       ],
       "size": [
         200,
@@ -1032,7 +1051,7 @@
       ],
       "pos": [
         920,
-        1952
+        2092
       ],
       "size": [
         200,
@@ -1051,7 +1070,7 @@
       ],
       "pos": [
         1128,
-        1952
+        2092
       ],
       "size": [
         200,
@@ -1070,7 +1089,7 @@
       ],
       "pos": [
         712,
-        2092
+        2232
       ],
       "size": [
         200,
@@ -1193,6 +1212,14 @@
     },
     {
       "kind": "region",
+      "label": "Repository types · Dated items",
+      "wraps": [
+        "ki-calendars"
+      ],
+      "pad": 10
+    },
+    {
+      "kind": "region",
       "label": "Repository types · Single-type repositories",
       "wraps": [
         "ki-repo-mcp",
@@ -1204,7 +1231,7 @@
     },
     {
       "kind": "region",
-      "label": "Repository · 12 skills",
+      "label": "Repository · 13 skills",
       "wraps": [
         "ki-git",
         "ki-repo-backpack",
@@ -1214,6 +1241,7 @@
         "ki-repo-website-content",
         "ki-repo-website-interactive",
         "ki-repo-kb",
+        "ki-calendars",
         "ki-repo-mcp",
         "ki-repo-tools",
         "ki-repo-dotfiles-chezmoi",
@@ -1418,7 +1446,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "55 skills in 8 concerns and 10 functional areas: 3 always on, 17 automatic, 30 opt-in, 5 commands.",
+        "56 skills in 8 concerns and 10 functional areas: 3 always on, 17 automatic, 31 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

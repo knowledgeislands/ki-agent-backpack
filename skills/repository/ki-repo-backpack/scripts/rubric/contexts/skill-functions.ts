@@ -90,6 +90,10 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
         skills: ['ki-repo-kb']
       },
       {
+        title: 'Dated items',
+        skills: ['ki-calendars']
+      },
+      {
         title: 'Single-type repositories',
         skills: ['ki-repo-mcp', 'ki-repo-backpack', 'ki-repo-tools', 'ki-repo-packages', 'ki-repo-dotfiles-chezmoi']
       }

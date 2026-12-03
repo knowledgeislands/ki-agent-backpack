@@ -46,6 +46,7 @@ This skill leads the Repository guild: the repository contract and each kind of 
 - The general Project baseline is `ki-repo`'s own (`primary_shape = "ki-repo-project"`), with the overlay skills for each kind: `ki-repo-tools` for a CLI and its Homebrew tap, `ki-repo-mcp` for an MCP server, `ki-repo-packages` for vendored packages, `ki-repo-backpack` for a backpack and `ki-repo-dotfiles-chezmoi` for a chezmoi source.
 - **`ki-repo-website`** for a website's generator-neutral seam, with `ki-repo-website-content`, `ki-repo-website-interactive` and `ki-repo-website-cloudflare` for its content, application and hosting.
 - **`ki-repo-kb`** for a knowledge base, its zones, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
+- **`ki-calendars`** for a repository's dated items, a knowledge base's or a site's, kept in one home each and handed to Stoa's Calendar as subscribable calendar sets.
 
 ## Operating modes
 

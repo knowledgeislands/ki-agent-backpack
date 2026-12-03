@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "659781fbb90fbecd9bbbe508210483490bbebf99"
+      "revision": "0c660dce3bc22827e373368f5fd41fbecd5c1c00"
     },
     "legend": {
       "mode": "auto",
@@ -53,6 +53,26 @@
       ]
     },
     {
+      "id": "ki-calendars",
+      "type": "database",
+      "label": "ki-calendars",
+      "sublabel": "repository · opt-in",
+      "sources": [
+        {
+          "path": "skills/repository/ki-calendars/SKILL.md"
+        }
+      ],
+      "tag": "R7 · CM · F3",
+      "pos": [
+        588,
+        268
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-repo-backpack",
       "type": "database",
       "label": "ki-repo-backpack",
@@ -64,8 +84,8 @@
       ],
       "tag": "R27 · CL · F4",
       "pos": [
-        620,
-        392
+        588,
+        704
       ],
       "size": [
         208,
@@ -84,8 +104,8 @@
       ],
       "tag": "R9 · CM · F3",
       "pos": [
-        876,
-        268
+        844,
+        580
       ],
       "size": [
         208,
@@ -104,8 +124,8 @@
       ],
       "tag": "R64 · CL · F22",
       "pos": [
-        332,
-        268
+        44,
+        580
       ],
       "size": [
         208,
@@ -124,8 +144,8 @@
       ],
       "tag": "R14 · CL · F11",
       "pos": [
-        620,
-        640
+        332,
+        704
       ],
       "size": [
         208,
@@ -144,8 +164,8 @@
       ],
       "tag": "R10 · CM · F4",
       "pos": [
-        620,
-        516
+        588,
+        580
       ],
       "size": [
         208,
@@ -164,8 +184,8 @@
       ],
       "tag": "R11 · CL · F12",
       "pos": [
-        620,
-        268
+        332,
+        580
       ],
       "size": [
         208,
@@ -224,8 +244,8 @@
       ],
       "tag": "R42 · CM · F8",
       "pos": [
-        44,
-        516
+        300,
+        392
       ],
       "size": [
         208,
@@ -244,8 +264,8 @@
       ],
       "tag": "R12 · CM · F7",
       "pos": [
-        44,
-        640
+        300,
+        268
       ],
       "size": [
         208,
@@ -265,7 +285,7 @@
       "tag": "R37 · CL · F9",
       "pos": [
         44,
-        844
+        908
       ],
       "size": [
         208,
@@ -285,7 +305,7 @@
       "tag": "R2 · CM · F3",
       "pos": [
         364,
-        844
+        908
       ],
       "size": [
         208,
@@ -305,7 +325,7 @@
       "tag": "R65 · CL · F4",
       "pos": [
         684,
-        844
+        908
       ],
       "size": [
         208,
@@ -325,7 +345,7 @@
       "tag": "R4 · CL · F17",
       "pos": [
         1004,
-        844
+        908
       ],
       "size": [
         208,
@@ -395,6 +415,14 @@
     },
     {
       "kind": "region",
+      "label": "Dated items",
+      "wraps": [
+        "ki-calendars"
+      ],
+      "pad": 28
+    },
+    {
+      "kind": "region",
       "label": "Single-type repositories",
       "wraps": [
         "ki-repo-mcp",
@@ -407,13 +435,14 @@
     },
     {
       "kind": "region",
-      "label": "Repository types · 10 skills",
+      "label": "Repository types · 11 skills",
       "wraps": [
         "ki-repo-website",
         "ki-repo-website-content",
         "ki-repo-website-interactive",
         "ki-repo-website-cloudflare",
         "ki-repo-kb",
+        "ki-calendars",
         "ki-repo-mcp",
         "ki-repo-backpack",
         "ki-repo-tools",
@@ -488,7 +517,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "10 skills, 4 outside prerequisites, 1 outside dependent, 6 composition and 2 optional edges, read from SKILL.md frontmatter.",
+        "11 skills, 4 outside prerequisites, 1 outside dependent, 6 composition and 2 optional edges, read from SKILL.md frontmatter.",
         "Home in another area: ki-repo-backpack; only edges within this area are drawn for them here, and their home area's diagram draws the rest.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]

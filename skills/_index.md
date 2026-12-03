@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 55 skills: 50 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 56 skills: 51 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -403,6 +403,16 @@ Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to
 - **Runtime:** Portable
 
 ### Repository
+
+#### `ki-calendars`
+
+Govern a repository's dated items, its key dates, due dates and milestones: one editable home per date, declared registry or frontmatter sources, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders and publishes, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `Calendar/` period notes, and booking meetings is the provider's.
+
+- **Kind:** Governance
+- **Applicability:** Declaration Only
+- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
+- **Dependencies:** None
+- **Runtime:** Portable
 
 #### `ki-engineering`
 
