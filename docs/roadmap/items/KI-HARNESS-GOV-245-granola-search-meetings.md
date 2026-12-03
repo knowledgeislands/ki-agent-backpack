@@ -9,13 +9,13 @@ ki-component: acquire
 ki-priority: high
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-horizon: next
-ki-status: draft
+ki-horizon: now
+ki-status: in-progress
 ki-blocks: []
 ki-blocked-by: []
-ki-baseline-ref: null
+ki-baseline-ref: 33c55bf1fd276762f6e097ff3275e378ec35fa08
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T03:24:30Z
+ki-updated-at: 2026-12-03T03:25:10Z
 ---
 
 # Granola onto search_meetings
