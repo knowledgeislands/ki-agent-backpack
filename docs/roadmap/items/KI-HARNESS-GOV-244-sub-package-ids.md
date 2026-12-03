@@ -9,13 +9,12 @@ ki-component: work
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-horizon: now
-ki-status: awaiting-review
+ki-status: done
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: 78d7ed9a8f949c36347db2fb92d006ebe48efec7
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T07:18:12Z
+ki-updated-at: 2026-12-03T09:16:00Z
 ---
 
 # Sub-package ids accepted
@@ -87,6 +86,10 @@ The goal holds: a sub-package can hold a record and name a roadmap's work. Scope
 ### Mini recap
 
 Sub-package ids such as `ki.tools+stoa` are now valid `work/` assignees and ledger work ids. Learning route: none beyond the standards changed.
+
+## Done
+
+Accepted 3 December 2026 by Kris, 09:15 GMT (ACCEPT-244 a, voice room sitting H), on the review packet above.
 
 ## Discussion
 
