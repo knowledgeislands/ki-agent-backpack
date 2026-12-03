@@ -2,7 +2,7 @@
 ki-id: KI-HARNESS-GOV-239
 ki-area: GOV
 title: Codex's workstation notes
-ki-theme: rig
+ki-project: rig-hardening
 ki-component: environment
 ki-priority: low
 ki-size: s
@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:17:00Z
 ---
 
 # Codex's workstation notes
@@ -35,6 +35,10 @@ The change closed on 19 November 2026 with this carried here; its text at its la
 The two notes' home and their removal from Codex's file in chezmoi. It does not decide what a Rig skill covers beyond them, nor move anything else out of the user-level files.
 
 ## Discussion
+
+### Project
+
+Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `rig-hardening`, as workstation upkeep that keeps Rig's guidance where every agent host loads it, the Rig batch Project for December 2026 upkeep.
 
 ### Options
 

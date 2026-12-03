@@ -3,7 +3,7 @@ ki-id: KI-HARNESS-GOV-238
 ki-area: GOV
 title: Vendored copies tracked
 ki-kind: deliver
-ki-theme: foundations
+ki-project: baseline-rollout
 ki-component: repository
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:17:00Z
 ---
 
 # Vendored copies tracked
@@ -82,6 +82,10 @@ None expected: the change is to the standards and the audit, and any guide found
 This record only.
 
 ## Discussion
+
+### Project
+
+Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `baseline-rollout`, as a finite fix to `ki-repo`'s audit so a repository's vendored copies meet the baseline, not open-ended skills upkeep.
 
 ### Options
 

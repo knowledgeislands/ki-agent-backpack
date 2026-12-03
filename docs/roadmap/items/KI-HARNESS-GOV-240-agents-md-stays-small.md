@@ -3,7 +3,7 @@ ki-id: KI-HARNESS-GOV-240
 ki-area: GOV
 title: AGENTS.md stays small
 ki-kind: deliver
-ki-theme: foundations
+ki-project: baseline-rollout
 ki-component: repository
 ki-priority: low
 ki-size: s
@@ -14,7 +14,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:17:00Z
 ---
 
 # AGENTS.md stays small
@@ -75,6 +75,10 @@ None: the placement ladder in `ki-authoring` already says what belongs at each l
 This record only.
 
 ## Discussion
+
+### Project
+
+Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `baseline-rollout`, as one `ki-repo` rubric item run with audit and conform on the core repositories, part of the solid baseline.
 
 ### Options
 

@@ -2,7 +2,7 @@
 ki-id: KI-HARNESS-GOV-242
 ki-area: GOV
 title: Graphs inside knowledge bases
-ki-theme: model
+ki-project: portable-specifications
 ki-component: repository
 ki-priority: medium
 ki-size: m
@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-22T04:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:17:00Z
 ---
 
 # Graphs inside knowledge bases
@@ -33,4 +33,6 @@ Captures the gap only. It does not choose the owning skill, change either standa
 
 ## Discussion
 
-Not yet discussed.
+### Project
+
+Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `portable-specifications`, as its `knowledge` specification is where the shape of a knowledge base, a graph inside it included, is set; its return to ideas awaits Kris's approval.
