@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:10:00Z
+ki-revised: 2026-12-03T02:15:00Z
 ki-status: in force
 ---
 
@@ -104,10 +104,10 @@ Each territory has one main State of play, its summit, `<territory>.summit`, at 
 
 <a id="regroup"></a>
 
-**Regroup.** Beside rollout-only and on hold, the owner may have a territory regrouped, as set on 3 December 2026: a skill request in which the owner says one of two phrases to the territory's leader, the summit's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions.
+**Regroup.** Unlike rollout-only and on hold, a regroup is a one-off skill request, as the owner set on 3 December 2026: the owner says one of two phrases to the territory's leader, the summit's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions. A regroup sets no mode and moves no state: `ki-territory-mode` and holds change only on their own words.
 
 - **For rollouts:** "regroup your territory for rollouts". The summit package keeps only ways-of-working rollouts, as a [rollout-only territory's](#rollout-only) does.
-- **For delivery:** "regroup your territory for delivery". The summit package keeps only work genuinely moving now.
+- **For delivery:** "regroup your territory for delivery". The summit package keeps only change documents for work genuinely moving now.
 - **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for rollouts or for delivery?
 
 The leader works six steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
@@ -118,15 +118,15 @@ The leader works six steps, the same for both kinds but the first, **Clear** for
    - A change document holding no rollout is closed. An unfinished rollout is carried forward, never closed to clear the deck.
    - A finished change document is closed once anything left over sits on a record.
    - The leader proposes closing any sub-package with no rollout in it.
-2. **Held:** each line of the summit's Held goes onto its roadmap item, becomes a deferred step whose Defer clause names what it waits for, or is dropped if stale. Held stays empty unless the owner paused something.
+2. **Held:** each line of the summit's Held goes onto its roadmap item, becomes a deferred step, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document, or is dropped if stale; a release that cannot be written so goes into the batch query of step 5. Held stays empty unless the owner paused something.
 3. **Consolidate:** the roadmap is consolidated under `ki-work`'s rules for its records.
    - Duplicate and overlapping items are merged, across repositories too, each found as [review relevance](../../../keystone/ki-work/references/standard-next-work.md#431-review-relevance) finds duplicates and cancelled as `duplicate` or `merged` under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
    - Small items serving one outcome are folded into one record, as the burn-down focus of [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) prefers merging to opening.
    - Done and already-cancelled items are pruned under [the standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune); a new cancellation goes into the batch query of step 5.
-   - Waiting drafts are returned to ideas.
+   - Waiting drafts are returned to ideas, in Ideation in the Capital's Harbour area, `+/_HARBOUR/`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), each naming the Project it would serve.
    - Every open item has a Project and a priority, under the [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates). `now` or `next` goes only on work ready for it, a horizon moving under [Defer a record](../../../keystone/ki-work/references/standard-next-work.md#451-defer-a-record), and a `triage` item keeps no horizon, as [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) leaves it.
 4. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
-5. **Ask once:** every merge, closure, cancellation and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.
+5. **Ask once:** every merge, closure, cancellation, adoption, horizon move and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.
 6. **Commit and push,** except in a repository whose pushes need the owner's word each time, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
 
 For delivery, step 1 is **Trim** in its place:
@@ -135,7 +135,7 @@ For delivery, step 1 is **Trim** in its place:
 - Everything not for now moves to the roadmap, onto the item it concerns.
 - A part-done change document is carried forward.
 - A finished change document is closed once anything left over sits on a record.
-- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming what it waits for.
+- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document; a release that cannot be written so goes into the batch query of step 5.
 - The package keeps within its work-in-progress guidance, the territory's **Cap** below and one unit in flight under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - The leader proposes closing any sub-package with no work in hand.
 
