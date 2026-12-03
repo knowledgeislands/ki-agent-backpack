@@ -52,9 +52,9 @@ The rules file holds guards, Deposit routes and rules; only rules send items out
 
 Judged on read-only evidence from each declared mailbox’s server and on run reports; the repository audit cannot see a mailbox.
 
-- **MAILBOX-1 [J] — queues sit under one root and context is shown by tags** — The outcome labels or folders are exactly the numbered queues and exits under the root, with provenance labels beside them; context is shown by tags, never folders, and nothing is archived in the mailbox. (standard-mailbox.md#41-queues-and-tags)
+- **MAILBOX-1 [J] — queues and their topics sit under one root in the provider’s own form** — The outcome labels or folders are exactly the numbered queues and exits under the root, with provenance labels beside them; topics sit under their outcome as folders in Microsoft 365 and labels in Gmail, with no Topic level between, topic tags keep their Capital prefix, and nothing is archived in the mailbox. (standard-mailbox.md#41-queues-and-tags)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the server’s label or folder list show exactly the numbered outcomes and `Rules/<id>` provenance labels under the root, with context carried by tags and no archive folder used as Deposit?
+  - _Review prompt:_ Does the server’s label or folder list show exactly the numbered outcomes and `Rules/<id>` provenance labels under the root, each topic under its outcome with no Topic level between, each Microsoft 365 message carrying its `D12/<box>` status category, and no archive folder used as Deposit?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **MAILBOX-2 [J] — protected labels are read from the server and never touched** — The server reports its protected list and protection switched on; no rule, sweep or Deposit route targets a protected label; and every refusal stopped its run and was reported rather than worked around. (standard-mailbox.md#42-protected-labels, standard-dodecakrisis.md#44-writes-and-approvals)

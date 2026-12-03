@@ -11,12 +11,12 @@ export const MAILBOX = {
   items: [
     {
       code: 'MAILBOX-1',
-      title: 'queues sit under one root and context is shown by tags',
+      title: 'queues and their topics sit under one root in the provider’s own form',
       description:
-        'The outcome labels or folders are exactly the numbered queues and exits under the root, with provenance labels beside them; context is shown by tags, never folders, and nothing is archived in the mailbox.',
+        'The outcome labels or folders are exactly the numbered queues and exits under the root, with provenance labels beside them; topics sit under their outcome as folders in Microsoft 365 and labels in Gmail, with no Topic level between, topic tags keep their Capital prefix, and nothing is archived in the mailbox.',
       sources: ['standard-mailbox.md#41-queues-and-tags'],
       judgment: judgment(
-        'Does the server’s label or folder list show exactly the numbered outcomes and `Rules/<id>` provenance labels under the root, with context carried by tags and no archive folder used as Deposit?'
+        'Does the server’s label or folder list show exactly the numbered outcomes and `Rules/<id>` provenance labels under the root, each topic under its outcome with no Topic level between, each Microsoft 365 message carrying its `D12/<box>` status category, and no archive folder used as Deposit?'
       )
     },
     {
