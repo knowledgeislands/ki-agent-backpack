@@ -451,7 +451,7 @@ describe('RECORD-2 schema', () => {
       {
         fields: ['workers:\n  - role: warden\n    tier: managers\n    host: orca']
       },
-      'outside id, role, tier, since and status'
+      'outside id, role, tier, since, status and carried_by'
     ],
     [
       'a parent outside the territory',
@@ -717,6 +717,37 @@ describe('RECORD-2 schema', () => {
       MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:lupin\n    role: governor\n    tier: leaders\nki-state:')
     )
     expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
+  })
+
+  test("a vacant seat naming its carrier passes, and the carrier's own seat elsewhere is not a second", () => {
+    const vacant = 'workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: actor:lupin'
+    const root = store({ fields: [vacant] })
+    write(
+      root,
+      'work/ki/ki.summit/_index.md',
+      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:lupin\n    role: governor\n    tier: leaders\nki-state:')
+    )
+    expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
+  })
+
+  test('carried_by on a seat that is not vacant warns', () => {
+    for (const status of ['status: active', 'status: idle']) {
+      const binding = `workers:\n  - id: actor:wayland\n    role: warden\n    tier: managers\n    ${status}\n    carried_by: actor:lupin`
+      const outcomes = run(RECORD, 'RECORD-2', context(store({ fields: [binding] })))
+      expect(statuses(outcomes)).toEqual(['WARN'])
+      expect(messages(outcomes)).toContain('only a vacant seat may carry')
+    }
+    const unstated = 'workers:\n  - role: warden\n    tier: managers\n    carried_by: actor:lupin'
+    expect(statuses(run(RECORD, 'RECORD-2', context(store({ fields: [unstated] }))))).toEqual(['WARN'])
+  })
+
+  test('carried_by that is not a typed actor id warns', () => {
+    for (const value of ['lupin', 'Wayland', '42']) {
+      const binding = `workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: ${value}`
+      const outcomes = run(RECORD, 'RECORD-2', context(store({ fields: [binding] })))
+      expect(statuses(outcomes)).toEqual(['WARN'])
+      expect(messages(outcomes)).toContain("carried_by must be the carrying actor's typed id")
+    }
   })
 
   test('a worker id that is not a typed actor id fails', () => {

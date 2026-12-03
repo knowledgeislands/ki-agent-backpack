@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-03T02:21:52Z
 ki-status: in force
 ---
 
@@ -164,10 +164,11 @@ A package records its role and its live seats in its entry file, `_index.md`, wi
 | `id` | optional | The typed id of the actor holding the seat, `actor:<id>`, naming its roster file, as `actor:wayland`, or `actor:<package>@<role>` for an actor with no name; absent while no actor holds it |
 | `since` | optional | UTC time the seat took the package up; absent on a vacant seat |
 | `status` | optional | `active`, `idle` or `vacant` |
+| `carried_by` | optional, on a vacant seat only | The typed id of the actor who carries the vacant seat, `actor:<id>`, where that is not the nearest filled seat above; absent, the nearest filled seat above carries it |
 
 An entry is the seat's binding and carries nothing else. It points at its actor by typed id and never copies the actor's name or anything else of it. Presence, where and how the actor runs, its host, rig and last seen, is the actor's roster file's in the Cairn store, never the entry's, and a reader takes each from its home.
 
-A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down). Seating it adds `id`, `since` and an `active` status.
+A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down), unless the seat names its carrier in `carried_by`, as when the owner asks an actor seated elsewhere to carry it; then that actor holds the work and is the package's keyholder. `carried_by` is acting, not a seat, so it never counts against the carrier's one seat. Seating it adds `id`, `since` and an `active` status and drops `carried_by`.
 
 An actor holds exactly one seat, and so one title. It may act for packages down the work tree from its seat, as the next paragraph sets, but acting gives it no further title. Its `actor:<id>` stands in one `ki-workers` entry across the store's packages, and the `ki-work-package` rubric's RECORD-2 warns on an actor named in more than one.
 

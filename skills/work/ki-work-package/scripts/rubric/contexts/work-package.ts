@@ -124,9 +124,10 @@ const TIERS: readonly string[] = ['leaders', 'managers', 'makers']
 /**
  * The closed keys of a `workers` entry, its binding under the role standard, and the keys the role migration file
  * tolerates; presence, host, rig and last seen, is the roster's, and listening is read from meetings alone. The entry
- * points at its actor by typed id, never a copy of its name, so a leftover `name` or `actor` warns.
+ * points at its actor by typed id, never a copy of its name, so a leftover `name` or `actor` warns. A vacant seat may
+ * name its carrier in `carried_by`, which is acting, not a seat.
  */
-const WORKER_FIELDS: ReadonlySet<string> = new Set(['id', 'role', 'tier', 'since', 'status'])
+const WORKER_FIELDS: ReadonlySet<string> = new Set(['id', 'role', 'tier', 'since', 'status', 'carried_by'])
 const WORKER_RETIRED_FIELDS: ReadonlySet<string> = new Set([
   'uri',
   'designation',
@@ -636,7 +637,8 @@ const roleOutcome = (
 
 /**
  * `workers` under the role standard: a list of live seats, each one catalogue role with its catalogue tier and at most
- * the actor's id, since and status. The retired entry keys, focus, listening and name among them, warn.
+ * the actor's id, since and status, and on a vacant seat its carrier's typed id in `carried_by`, warned on elsewhere or
+ * when it is not `actor:<id>`. The retired entry keys, focus, listening and name among them, warn.
  */
 const workersChecks = (
   record: ParsedRecord,
@@ -664,7 +666,7 @@ const workersChecks = (
     }
     const unknown = Object.keys(entry).filter((key) => !WORKER_FIELDS.has(key) && !WORKER_RETIRED_FIELDS.has(key))
     if (unknown.length > 0)
-      fail(`${at} carries field(s) outside id, role, tier, since and status: ${unknown.join(', ')}`)
+      fail(`${at} carries field(s) outside id, role, tier, since, status and carried_by: ${unknown.join(', ')}`)
     const retired = Object.keys(entry).filter((key) => WORKER_RETIRED_FIELDS.has(key))
     if (retired.length > 0) warn(`${at} carries ${retired.join(', ')}, which the role standard drops`)
     const roleResult = roleOutcome(record, entry.role, at, catalogue)
@@ -685,6 +687,15 @@ const workersChecks = (
       warn(`${at} id ${entry.id} is a seat's id in the earlier <work id>+<role> form, read as <package>@<role>`)
     else if ('id' in entry && (typeof entry.id !== 'string' || !ACTOR_ID.test(entry.id)))
       fail(`${at} id must be the actor's typed id, actor:<id>`)
+    if ('carried_by' in entry) {
+      const carrier = (message: string): void => {
+        evidence.schema.push({ status: 'VIOLATION', level: 'WARN', message, subject: record.path })
+      }
+      if (entry.status !== 'vacant')
+        carrier(`${at} carries carried_by, which only a vacant seat may carry; a filled seat's id names its actor`)
+      if (typeof entry.carried_by !== 'string' || !ACTOR_ID.test(entry.carried_by))
+        carrier(`${at} carried_by must be the carrying actor's typed id, actor:<id>`)
+    }
   })
 }
 
