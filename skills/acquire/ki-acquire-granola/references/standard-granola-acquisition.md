@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:29:51Z
+ki-revised: 2026-12-03T03:27:00Z
 ki-status: in force
 ---
 
@@ -79,7 +79,7 @@ The rules, part by part.
 
 Acquisition covers the connected principal's own meeting notes. Notes owned by someone else and shared with the principal are out of scope: exclude them without reading content or seeking another access path. If ownership cannot be established, exclude the note.
 
-The official remote MCP is the source. Acquisition allowlists its read tools: account, folders, owned-note date-window listing, meeting details in batches of at most ten, paged transcripts, and screenshots in batches of at most five. Natural-language query is exploratory, never an acquisition record. Stop when a required read changes shape. Import never changes provider state; unrelated advertised mutation tools grant no authority. Credentials stay in the client credential store.
+The official remote MCP is the source. Acquisition allowlists its read tools: account, folders, owned-note date-window browsing through `search_meetings`, meeting details in batches of at most ten, paged transcripts, and screenshots in batches of at most five. Enumeration calls `search_meetings` without `query` or `keywords`, so it browses newest first rather than ranking by relevance; a natural-language query or keyword search is exploratory, never an acquisition record. `list_meetings`, which Granola is withdrawing, is no longer an acquisition read. Stop when a required read changes shape. Import never changes provider state; unrelated advertised mutation tools grant no authority. Credentials stay in the client credential store.
 
 `CLIENT_HTTP_NOT_IMPLEMENTED` is a transport failure, not an empty account: restart the `mcporter` daemon once and retry the same read, then stop if it still fails. Accept an empty source only when a successful listing reports zero meetings.
 
@@ -87,13 +87,17 @@ The official remote MCP is the source. Acquisition allowlists its read tools: ac
 
 ### 4.2 Complete identity enumeration
 
-Complete history is a reconciled set, not one response. List the global population over custom ISO-date windows filtered to `involvement.captured_by_me`; treat exactly 100 results as saturated and split the window until every leaf returns fewer, failing closed if a single date saturates. Repeat for every live folder, overlap boundaries by one date, and deduplicate by UUID. Do not claim completeness while any leaf is missing, saturated or failed.
+Complete history is a reconciled set, not one response. Browse the global population with `search_meetings` over explicit ISO-date windows, giving both `from_date` and `to_date`, with `captured_by_me_only` set and `limit` at its cap of 100. Follow `next_cursor` with the same filters until no cursor remains; a short or empty page ends nothing while a cursor is present. A window whose `completion_status` is `incomplete` is saturated: split it and browse each half afresh until every leaf completes, failing closed if a single date stays incomplete. A cursor that expires, after 15 minutes, fails its leaf, which is browsed again from its first page. Repeat for every live folder through `folder_id`, overlap boundaries by one date, and deduplicate by UUID. Do not claim completeness while any leaf is missing, saturated or failed.
+
+Windows end no later than today, and an `upcoming_meetings` block, with its `evt_` calendar IDs, is never part of the set. Granola groups the captures of one event under one result: a UUID named only in its `duplicate_recordings.other_ids` joins the set once the principal's ownership of it is established, and is otherwise excluded under [4.1](#41-owned-notes-and-source-boundary) and reported. Keep to at most two concurrent `search_meetings` calls across the account, and retry only a failed call, one at a time, as its rate-limit error directs.
 
 [Back to contents](#contents)
 
 ### 4.3 Folder routing
 
-The global UUID set is the coverage authority; complete folder-scoped sets supply routing evidence. A UUID absent from every complete folder set is unfoldered. Folder IDs, not names, are selectors.
+The global UUID set is the coverage authority; complete folder-scoped sets supply routing evidence. A UUID absent from every complete folder set is unfoldered. Folder IDs, not names, are selectors. A `folder_id` browse takes in the folder's nested folders, so a folder-scoped set includes its descendants' meetings; each meeting's returned folders, read with the folder listing's `parent_folder_id`, say which folder holds it.
+
+Granola names folders by `fol_` IDs, and settings, routing evidence and capture front matter name each folder by its `fol_` ID, with its legacy UUID beside it where one is known. A selector given as a legacy UUID is accepted only while Granola still resolves it to a live folder, and counts as the same folder as its `fol_` ID, never as a second one. A selector that resolves to no live folder fails closed.
 
 A receiver's importer settings declare `folder_ids` and its `unfoldered` and `residual` policies. Each accepts `true`, `false` or `"flag"`; a flag reports UUID, title, date and folder evidence without reading details or transcripts, and is never counted as acquired. Conflicting receiver claims fail closed for human selection; no lexical order, folder name or repository priority decides. Duplication across receivers needs explicit `duplicate_folder_ids` in each.
 

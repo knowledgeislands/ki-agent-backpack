@@ -12,10 +12,10 @@ export const ACQUIRE = {
       code: 'ACQUIRE-1',
       title: 'complete identity enumeration',
       description:
-        'Global and every folder history use saturation-aware date-window splitting, UUID deduplication, and fail-closed completeness.',
+        'Global and every folder history are browsed through search_meetings without a query, owned notes only, paged to the end, with incomplete windows split, UUID deduplication, and fail-closed completeness.',
       sources: ['standard-granola-acquisition.md#42-complete-identity-enumeration'],
       judgment: judgment(
-        'Does the evidence prove every global and folder window complete, unsaturated and deduplicated?'
+        'Does the evidence prove every global and folder window paged to the end, complete rather than incomplete, and deduplicated, with no list_meetings call?'
       )
     },
     {

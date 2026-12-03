@@ -23,9 +23,9 @@ Line-by-line criteria for auditing ki-acquire-granola. Classifications are deriv
 
 Complete enumeration, faithful source projections, the capture as the only record.
 
-- **ACQUIRE-1 [J] — complete identity enumeration** — Global and every folder history use saturation-aware date-window splitting, UUID deduplication, and fail-closed completeness. (standard-granola-acquisition.md#42-complete-identity-enumeration)
+- **ACQUIRE-1 [J] — complete identity enumeration** — Global and every folder history are browsed through search_meetings without a query, owned notes only, paged to the end, with incomplete windows split, UUID deduplication, and fail-closed completeness. (standard-granola-acquisition.md#42-complete-identity-enumeration)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the evidence prove every global and folder window complete, unsaturated and deduplicated?
+  - _Review prompt:_ Does the evidence prove every global and folder window paged to the end, complete rather than incomplete, and deduplicated, with no list_meetings call?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **ACQUIRE-2 [J] — faithful read** — Details, complete transcripts, and MCP screenshot bytes are preserved with identities, hashes, and explicit omissions. (standard-granola-acquisition.md#46-acquisition-fidelity)
@@ -55,7 +55,7 @@ Complete enumeration, faithful source projections, the capture as the only recor
 
 Folder evidence, explicit flag policies, central packages, visible receiver conflicts.
 
-- **ROUTING-1 [J] — folder evidence reconciled** — Folder membership comes from complete query context and unfoldered identity is inferred only from the complete global-minus-folder union. (standard-granola-acquisition.md#43-folder-routing)
+- **ROUTING-1 [J] — folder evidence reconciled** — Folder membership comes from complete query context, folders are named by fol_ ID beside any legacy UUID, and unfoldered identity is inferred only from the complete global-minus-folder union. (standard-granola-acquisition.md#43-folder-routing)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the routing evidence distinguish provider fields from query-derived folder and unfoldered inference?
   - _Outcomes:_ conforming; gap; exclusion

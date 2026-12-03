@@ -12,7 +12,7 @@ export const ROUTING = {
       code: 'ROUTING-1',
       title: 'folder evidence reconciled',
       description:
-        'Folder membership comes from complete query context and unfoldered identity is inferred only from the complete global-minus-folder union.',
+        'Folder membership comes from complete query context, folders are named by fol_ ID beside any legacy UUID, and unfoldered identity is inferred only from the complete global-minus-folder union.',
       sources: ['standard-granola-acquisition.md#43-folder-routing'],
       judgment: judgment(
         'Does the routing evidence distinguish provider fields from query-derived folder and unfoldered inference?'
