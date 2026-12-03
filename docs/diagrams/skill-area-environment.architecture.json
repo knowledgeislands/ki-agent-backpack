@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "e9292c27758ab9ce566165eff5acbe4b26581b82"
+      "revision": "8be7591acc45cbabd48862ae208e3d37df377d80"
     },
     "legend": {
       "mode": "auto",
@@ -182,7 +182,7 @@
           "path": "skills/environment/ki-env-tokenomics/SKILL.md"
         }
       ],
-      "tag": "R5 · CM · F8",
+      "tag": "R9 · CM · F10",
       "pos": [
         588,
         64

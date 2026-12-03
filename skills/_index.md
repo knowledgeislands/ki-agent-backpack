@@ -263,11 +263,11 @@ Audit Claude Desktop, Cowork, Claude Code and VSCode state: memory, storage hygi
 
 #### `ki-env-tokenomics`
 
-Govern portable agent-context budgets, standing-surface attribution, and model-purpose policy. Use runtime adapters for observed Claude or Codex evidence and `ki-skills` for description quality.
+Govern portable agent-context budgets, standing-surface attribution, model-purpose policy and the token snapshot: a week's observed token use, where the tokens go, each wake's fixed reload, and findings routed to their owners. Use runtime adapters for Claude or Codex evidence and `ki-skills` for description quality.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
-- **Arguments:** `audit | conform | help | educate | refresh`
+- **Arguments:** `audit | conform | educate | snapshot | refresh | help`
 - **Dependencies:** None
 - **Runtime:** Portable
 

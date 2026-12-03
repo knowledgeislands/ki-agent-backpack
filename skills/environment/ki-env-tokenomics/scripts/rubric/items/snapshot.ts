@@ -27,7 +27,7 @@ const SNAP_3: RubricItem<TokenomicsRubricContext> = {
   title: 'Data file follows the format and reconciles',
   description:
     'The data file carries the format’s schema, kind, taken, method, previous and weights fields, stores no derived totals, and its per-agent figures reconcile.',
-  sources: [`${SOURCE}#47-data-format-version-1`],
+  sources: [`${SOURCE}#47-data-format`],
   judgment: judgment(
     'Does the data file follow the declared format version, store each figure once with derived totals left to the reader, and reconcile per agent?'
   )

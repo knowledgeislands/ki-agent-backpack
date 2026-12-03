@@ -22,23 +22,27 @@ A baseline snapshot of one estate, taken on 2 December 2026 under [the snapshot 
 
 ### The data file
 
-The top of a version 1 data file, with a generic role for the bot's slug:
+The top of a data file in the proposed format, with generic names for the bot, machine and seat:
 
 ```json
 {
   "schema": "token-economics/1",
   "kind": "baseline",
   "taken": "2026-12-02T17:50:00Z",
-  "method": { "collector": "collect.py", "version": "2026-12-02" },
+  "method": "collect.py 2026-12-02",
   "previous": null,
   "window": { "start": "2026-11-25T17:50:00Z", "end": "2026-12-02T17:50:00Z" },
   "weights": { "i": 1, "cc": 1.25, "cr": 0.1, "o": 5 },
   "bots": {
-    "guardian": {
+    "bot-a": {
       "machine": "machine-a",
+      "account": "seat-1",
       "total": { "i": 0, "cc": 0, "cr": 0, "o": 0, "calls": 0, "w": 0 },
       "wakes": { "mail": { "n": 0, "w": 0, "tok": {}, "noreply": 0, "noreply_w": 0 } }
     }
+  },
+  "accounts": {
+    "seat-1": { "total": { "i": 0, "cc": 0, "cr": 0, "o": 0, "calls": 0, "w": 0 }, "bots": ["bot-a"] }
   }
 }
 ```

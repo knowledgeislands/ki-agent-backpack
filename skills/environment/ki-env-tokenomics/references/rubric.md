@@ -55,7 +55,7 @@ A snapshot entry’s authority, privacy, coverage, format and routing.
   - _Review prompt:_ Does the snapshot state its seven-day window and UTC end, cover every machine running agents or state the gap, and record its cost weights?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **SNAP-3 [J] — Data file follows the format and reconciles** — The data file carries the format’s schema, kind, taken, method, previous and weights fields, stores no derived totals, and its per-agent figures reconcile. (standard-snapshot.md#47-data-format-version-1)
+- **SNAP-3 [J] — Data file follows the format and reconciles** — The data file carries the format’s schema, kind, taken, method, previous and weights fields, stores no derived totals, and its per-agent figures reconcile. (standard-snapshot.md#47-data-format)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the data file follow the declared format version, store each figure once with derived totals left to the reader, and reconcile per agent?
   - _Outcomes:_ conforming; gap; exclusion
