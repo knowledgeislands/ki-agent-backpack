@@ -781,7 +781,7 @@ describe('RECORD-4 territory mode', () => {
             'state: on-hold\nki-hold:\n  reason: paused\n  release: when Kris opens it'
           )
         ),
-      'territory-mode rollout-only never stands with state on-hold'
+      'territory-mode "rollout-only" never stands with state on-hold'
     ]
   ]
   for (const [name, change, expected] of departures)

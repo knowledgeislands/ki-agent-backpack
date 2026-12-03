@@ -483,15 +483,20 @@ export const DEFER_CLAUSE =
 export const BLOCKED_CLAUSE =
   /^\*\*Blocked:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · since (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)? · on (\S.*?)\s*$/
 
+/** An inline code span's placeholder in a prose item, its index in the item's file's spans between two private-use marks. */
+const CODE_SPAN = /\uE000(\d+)\uE001/g
+
 /** A line opening a list item, with its indentation. */
 const LIST_ITEM = /^([ \t]*)(?:[-*+]|\d+[.)])[ \t]/
 
 /**
  * The items of a change document's prose, each read whole: a list item with its continuation lines, lazy or indented,
  * up to the next list item, heading or blank line, and past a blank line only into lines indented beyond its marker;
- * a paragraph outside a list likewise runs to its blank line. Inline code is left out.
+ * a paragraph outside a list likewise runs to its blank line. Each inline code span stands as a {@link CODE_SPAN}
+ * placeholder holding its index in `spans`, so a clause inside one is an example and is not read, while one inside a
+ * clause's plain text keeps its place and is quoted back as written.
  */
-const proseItems = (lines: readonly string[]): string[] => {
+const proseItems = (lines: readonly string[], spans: string[]): string[] => {
   const items: string[] = []
   let current: { indent: number; parts: string[] } | undefined
   let blank = false
@@ -500,7 +505,7 @@ const proseItems = (lines: readonly string[]): string[] => {
     current = undefined
   }
   for (const raw of lines) {
-    const line = raw.replace(/`[^`]*`/g, '')
+    const line = raw.replace(/`[^`]*`/g, (span) => `\uE000${spans.push(span) - 1}\uE001`)
     if (!line.trim()) {
       blank = true
       continue
@@ -569,8 +574,11 @@ const blockedClauseFindings = (file: string, clause: string): readonly string[] 
  * than one of either, one not in its machine form or not at its item's end, a date that names no real moment, or a
  * link that is not a relative path to an existing change document.
  */
-export const clauseFindings = (file: string): readonly string[] =>
-  proseItems(proseLines(readFileSync(file, 'utf8'))).flatMap((text) => {
+export const clauseFindings = (file: string): readonly string[] => {
+  const spans: string[] = []
+  const written = (finding: string): string =>
+    finding.replace(CODE_SPAN, (_, index: string) => spans[Number(index)] ?? '')
+  return proseItems(proseLines(readFileSync(file, 'utf8')), spans).flatMap((text) => {
     const defers = text.split('**Defer:**').length - 1
     const blocks = text.split('**Blocked:**').length - 1
     if (defers === 0 && blocks === 0) return []
@@ -579,10 +587,11 @@ export const clauseFindings = (file: string): readonly string[] =>
       ...['**Defer:**', '**Blocked:**'].map((mark) => text.indexOf(mark)).filter((index) => index >= 0)
     )
     const clause = text.slice(at).trim()
-    if (defers > 0 && blocks > 0) return [`both a Defer and a Blocked clause on one item: "${clause}"`]
-    if (defers > 1 || blocks > 1) return [`more than one ${kind} clause on one item: "${clause}"`]
-    return kind === 'Defer' ? deferClauseFindings(file, clause) : blockedClauseFindings(file, clause)
+    if (defers > 0 && blocks > 0) return [written(`both a Defer and a Blocked clause on one item: "${clause}"`)]
+    if (defers > 1 || blocks > 1) return [written(`more than one ${kind} clause on one item: "${clause}"`)]
+    return (kind === 'Defer' ? deferClauseFindings(file, clause) : blockedClauseFindings(file, clause)).map(written)
   })
+}
 
 const clauseOutcomes = (folder: PackageFolder): AuditOutcome[] =>
   changeDocuments(folder.path).flatMap((name) =>

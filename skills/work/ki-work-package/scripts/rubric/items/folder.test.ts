@@ -241,6 +241,21 @@ describe('FOLDER-10 Blocked clauses', () => {
     expect(found[7]).toStartWith('both a Defer and a Blocked clause on one item: "**Blocked:**')
   })
 
+  test('reads inline code in a plain-text on as part of it, and quotes it back as written', () => {
+    expect(
+      findings(
+        [
+          '1. [ ] **A.** **Blocked:** Gilder · since 2026-12-02 · on `rumdl` 0.3.5',
+          '2. [ ] **B.** **Blocked:** owner · since 2026-12-03 · on `ki-territory-mode`',
+          '3. [ ] **C.** **Blocked:** owner · since 2026-12-03 · on <https://example.com/release> and https://example.com/notes'
+        ].join('\n')
+      )
+    ).toEqual([])
+    expect(findings('1. [ ] **A.** **Blocked:** Gilder · since 2026-12-32 · on `rumdl` 0.3.5')).toEqual([
+      'a Blocked clause whose date names no real moment: "**Blocked:** Gilder · since 2026-12-32 · on `rumdl` 0.3.5"'
+    ])
+  })
+
   test('reads an item whole, its continuation lines included', () => {
     const passing = [
       '1. **CAPITAL-INOUT - what goes in and out?**',

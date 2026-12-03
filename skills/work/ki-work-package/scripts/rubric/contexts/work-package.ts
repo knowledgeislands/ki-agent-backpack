@@ -90,14 +90,14 @@ const STATE_FIELDS: readonly string[] = [
 ]
 const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STATE_FIELDS])
 /**
- * The raised-interrupt field, `raised`: a list of entries, each only a query's tag and the UTC time it was raised, carried
- * by a guardian's package alone for now and absent when nothing is raised.
- */
-/**
  * The territory's mode, `territory-mode`, on its summit alone: `rollout-only` where the summit takes only ways-of-working
  * rollouts, its own work on its roadmap items; absent where the territory moves its own work. It is never on hold.
  */
 const TERRITORY_MODES: readonly unknown[] = ['rollout-only']
+/**
+ * The raised-interrupt field, `raised`: a list of entries, each only a query's tag and the UTC time it was raised, carried
+ * by a guardian's package alone for now and absent when nothing is raised.
+ */
 const RAISED_KEYS: readonly string[] = ['tag', 'since']
 const RAISED_ROLE = 'guardian'
 const QUERY_TAG = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/
@@ -544,7 +544,9 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
     warn('territory-mode is rollout-only, or absent where the territory moves its own work')
   if (!summit) warn(`territory-mode stands only on a territory's summit, <territory>.${SUMMIT_SEGMENT}`)
   if (fields.state === 'on-hold')
-    warn('territory-mode rollout-only never stands with state on-hold: a rollout-only territory is not on hold')
+    warn(
+      `territory-mode ${JSON.stringify(fields['territory-mode'])} never stands with state on-hold: a rollout-only territory is not on hold`
+    )
 }
 
 /**
