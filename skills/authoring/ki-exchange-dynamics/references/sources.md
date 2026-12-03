@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-03T07:18:00Z
+ki-revised: 2026-12-03T07:19:00Z
 ki-refresh: canonical · on-change
 ---
 
@@ -46,7 +46,7 @@ The note that owns the method, its design note, and the work and renderers aroun
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, found the method note unchanged since the skill was written, its capture moved only by path into Harbour's `knowledge/intake/captured/`, the pinned design note still served, and the legacy guild package repointed to the Cairn store's `work-legacy/`. `archify` still offers the explainer page with native charts and HTML, SVG and image export, and `dataviz` still carries its form heuristic, mark specs, reference palette and a runnable light and dark validator. On 2 December 2026 the migration overlay's line keeping the skill in the `acquire` group was deleted, the skill now sitting in the `authoring` guild. The installed `archify` is now v3.3.4, upstream's latest of 1 December 2026; a rendering still records which version it used in its `design-decisions.md`.
+The latest review, on 23 November 2026, found the method note unchanged since the skill was written, its capture moved only by path into Harbour's `knowledge/intake/captured/`, the pinned design note still served, and the legacy guild package repointed to the Cairn store's `work-legacy/`. `archify` still offers the explainer page with native charts and HTML, SVG and image export, and `dataviz` still carries its form heuristic, mark specs, reference palette and a runnable light and dark validator. On 2 December 2026 the migration overlay's line keeping the skill in the `acquire` group was deleted, the skill now sitting in the `authoring` guild. The installed `archify` is now v3.3.4, upstream's latest of 1 December 2026; a rendering still records which version it used in its `design-decisions.md`. On 3 December 2026 ki.summit's change 23 settled EXCHANGE-LEGAL: SAFE-3 no longer takes "legal" as a trigger for the stronger tier, and the no-sharing clause stays as publishing care.
 
 **Watching**
 
