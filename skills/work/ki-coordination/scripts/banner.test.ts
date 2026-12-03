@@ -599,7 +599,7 @@ test('the standard carries the With worker, handoff, draining, On hold, Snoozing
   ])
   for (const lines of found) expectBanner(lines)
   const [withWorker, handoff, , hold] = found
-  expect(withWorker?.[2]).toBe('🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
+  expect(withWorker?.[2]).toBe('🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
   expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
   expect(withWorker).toContain('- 🤖 4 more in the change documents · Kitteth')
   expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
@@ -1316,7 +1316,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   ).toThrow()
   const [withWorker, handoff, draining, hold, finished] = banners(standard)
   expect(withWorker?.slice(2, 7)).toEqual([
-    '🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
+    '🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
     '',
     '🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea',
     '',
@@ -1416,11 +1416,16 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
   expect(standard).not.toContain('- **Listening hold:**')
 })
 
-// The robot's do pile, as agreed with tools-ki on 2 December 2026: steps are counted from the files, runs listed ahead
-// of them uncounted, each pile shows three and a rest line, and the banner call passes runs, deferred items and tags.
-test('the robot do count reads the steps, and the banner call passes --do, --defer and --ask', () => {
+// The robot's do pile, as agreed with tools-ki on 2 December 2026: steps are read from the files and runs listed ahead
+// of them, each pile shows three and a rest line, and the banner call passes runs, deferred items and tags. Since
+// COUNT-MISMATCH (3 December 2026) every count covers every line listed under it, passed lines included.
+test('each count covers its listed lines, and the banner call passes --do, --defer and --ask', () => {
   for (const text of [standard]) {
-    expect(text).toContain('does not add to them and is listed ahead of the steps')
+    expect(text).toContain('Each count covers every line listed under it')
+    expect(text).toContain('A count and its list never disagree.')
+    expect(text).not.toContain('listed and not counted')
+    expect(text).not.toContain('listed but not counted')
+    expect(text).not.toContain('does not add to them and is listed ahead of the steps')
     expect(text).toContain('`- 🤖 15 more in the change documents · Kitteth`')
     expect(text).toContain('`--do "<what> · run/<name> · at <time>"`')
     expect(text).toContain('`--defer "<what> · <holder> · <release>"`')

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:10:00Z
+ki-revised: 2026-12-03T03:17:00Z
 ki-status: in force
 ---
 
@@ -180,7 +180,7 @@ Each part: what it carries, when it appears and how the structure, the state and
 
 - **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `SOL  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
 - **F2 Banner heading:** `### <glyph state> · at <time the work entered this state>`, from the [one table of states](standard-coordination.md#46-banner). It is the only place the work's state appears, with the one-line footer, which carries its glyph state without the time.
-- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer or Blocked clause, read from the change documents, a running run listed but not counted, and `<n> defer` the unticked steps carrying a Defer clause, both counts from the files only; `⛔ <n> blocked` counts the open questions and unticked steps carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), none of them counted do or defer, likewise from the files only, stuck work listed but not counted, under **Glyph banner** in [the core](standard-coordination.md#46-banner). The state sets its content on hold: `⏸️ drained · 🅿️ <n> queries parked` on a paused hold, `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing. Left out only when the work is Finished.
+- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer or Blocked clause, read from the change documents, and each running run the coordinator passes in, and `<n> defer` the unticked steps carrying a Defer clause and each deferred item the session holds; `⛔ <n> blocked` counts the open questions and unticked steps carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), none of them counted do or defer, and each stuck item the coordinator passes in. Each count covers every line listed under it, from the files or passed in, a passed line that repeats a file item counted once, so a count and its list never disagree, under **Glyph banner** in [the core](standard-coordination.md#46-banner). The state sets its content on hold: `⏸️ drained · 🅿️ <n> queries parked` on a paused hold, `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing. Left out only when the work is Finished.
 - **F4 Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, or `🗺️ roadmap · none` where the package's repository has no roadmap, under **Roadmap and package lines** in [Banner detail](#42-banner-detail).
 - **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, under the same.
 - **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, a blocked item's holder and time read from its Blocked clause, its time the clause's `since`, each of the four piles listing at most three items, runs and then the oldest steps for `🤖 do` and the queries B5 shows for `👤 do`, then one rest line counting the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full, and each deferred item naming its release, `until <date>` or `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. On hold it lists only `🅿️` parked and the release under the hold's own glyph, `⏸️` or `💤`; Finished lists `🏁`.
@@ -539,7 +539,7 @@ With worker, closing a Summary while runs are out:
 ```markdown
 ### 🤖 With worker · at 23:41 BST
 
-🤖 5 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked
+🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked
 
 🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea
 
@@ -586,7 +586,7 @@ With worker, a Position while draining towards a hold after `pause`, with one ru
 ```markdown
 ### 🤖 With worker · at 23:41 BST
 
-🤖 1 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked
+🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked
 
 - 🤖 do · work-model · run/work-model · at 23:20
 - 🤖 do · work-model step 3 · Kitteth · at 22:10
