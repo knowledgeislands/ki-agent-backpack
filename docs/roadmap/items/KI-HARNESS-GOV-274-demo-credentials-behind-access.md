@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-274
 ki-area: GOV
 title: Demo credentials behind Access
+ki-theme: foundations
 ki-component: repository
 ki-priority: medium
 ki-size: s
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Demo credentials behind Access

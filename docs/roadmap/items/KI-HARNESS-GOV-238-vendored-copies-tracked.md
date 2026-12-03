@@ -3,6 +3,7 @@ ki-id: KI-HARNESS-GOV-238
 ki-area: GOV
 title: Vendored copies tracked
 ki-kind: deliver
+ki-theme: foundations
 ki-component: repository
 ki-priority: low
 ki-size: s
@@ -13,7 +14,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-11-24T10:01:46Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Vendored copies tracked

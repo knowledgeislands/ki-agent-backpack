@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-235
 ki-area: GOV
 title: Last naming pass
+ki-theme: model
 ki-component: keystone
 ki-priority: medium
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T06:04:00Z
-ki-updated-at: 2026-11-19T06:20:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Last naming pass

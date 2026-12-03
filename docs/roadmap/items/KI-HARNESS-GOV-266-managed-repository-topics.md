@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-266
 ki-area: GOV
 title: Managed repository topics
+ki-theme: foundations
 ki-component: keystone
 ki-priority: low
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Managed repository topics

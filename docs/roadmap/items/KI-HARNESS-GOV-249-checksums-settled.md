@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-249
 ki-area: GOV
 title: Checksums settled
+ki-theme: model
 ki-component: keystone
 ki-priority: low
 ki-size: s
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-02T08:11:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Checksums settled

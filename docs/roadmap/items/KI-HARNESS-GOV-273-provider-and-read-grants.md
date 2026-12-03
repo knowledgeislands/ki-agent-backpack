@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-273
 ki-area: GOV
 title: Provider and read-only grants
+ki-theme: foundations
 ki-component: agentic-ecosystems
 ki-priority: medium
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Provider and read-only grants

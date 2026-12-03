@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-259
 ki-area: GOV
 title: Portable specifications
+ki-project: portable-specifications
 ki-component: keystone
 ki-priority: low
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-02T08:11:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Portable specifications

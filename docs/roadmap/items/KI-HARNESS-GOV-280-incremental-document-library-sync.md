@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-280
 ki-area: GOV
 title: Incremental document-library sync
+ki-theme: model
 ki-component: acquire
 ki-priority: low
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Incremental document-library sync

@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-277
 ki-area: GOV
 title: Dry-run default scope
+ki-theme: foundations
 ki-component: repository
 ki-priority: low
 ki-size: s
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Dry-run default scope

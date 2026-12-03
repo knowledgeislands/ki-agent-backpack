@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-241
 ki-area: GOV
 title: Records' project sweep
+ki-project: roadmap-model
 ki-component: work
 ki-priority: low
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-11-19T07:01:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Records' project sweep

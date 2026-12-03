@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-282
 ki-area: GOV
 title: Motion and scale
+ki-theme: foundations
 ki-component: design
 ki-priority: low
 ki-size: s
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-02T09:26:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Motion and scale

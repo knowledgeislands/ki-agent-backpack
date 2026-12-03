@@ -2,6 +2,7 @@
 ki-id: KI-HARNESS-GOV-245
 ki-area: GOV
 title: Granola onto search_meetings
+ki-theme: model
 ki-component: acquire
 ki-priority: high
 ki-size: m
@@ -11,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-02T08:11:00Z
+ki-updated-at: 2026-12-03T02:58:24Z
 ---
 
 # Granola onto search_meetings
