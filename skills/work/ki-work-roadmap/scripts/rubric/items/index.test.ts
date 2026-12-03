@@ -398,6 +398,31 @@ test('fixed areas reject an unknown namespace and a ledger below its retained se
   )
 })
 
+test('a configuration ROAD-6 fails is reported once, not again on each record and the ledger', () => {
+  const repository = createFixture()
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo]\nrepo_code = "TEST"\n\n[skills.ki-work-roadmap]\ncomponents = ["checker"]\nareas.CORE = "foundation-tooling"\n'
+  )
+  const source = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  const target = join(repository, 'docs', 'roadmap', 'items', 'TEST-CORE-001-build-the-foundation.md')
+  renameSync(source, target)
+  writeFileSync(
+    target,
+    readFileSync(target, 'utf8').replace(
+      'ki-id: TEST-001',
+      'ki-id: TEST-CORE-001\nki-area: CORE\nki-component: checker'
+    )
+  )
+  writeFileSync(join(repository, 'docs', 'roadmap', ISSUE_LEDGER), issueLedger(new Map([['CORE', 1]])))
+  expect(inspectRoadmap(repository).filter((finding) => finding.level === 'FAIL')).toEqual([
+    expect.objectContaining({
+      area: 'ROAD-6',
+      msg: "area CORE maps to theme 'foundation-tooling'; the area-to-theme map is retired, so map the code to its title"
+    })
+  ])
+})
+
 test('the retired triage horizon fails, and an adopted lifecycle state there still fails', () => {
   const repository = createFixture()
   const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')

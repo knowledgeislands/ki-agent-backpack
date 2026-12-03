@@ -860,7 +860,8 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   if (!title?.trim()) add('FAIL', 'ITEM-1', 'title must be non-empty', FORMAT, display)
   else if (title.trim().split(/\s+/).length > MAX_TITLE_WORDS)
     add('FAIL', 'ITEM-1', `title must contain at most ${MAX_TITLE_WORDS} words`, FORMAT, display)
-  if (!matchesRoadmapArea(id, area, configuration))
+  // Without a readable configuration ROAD-6 has already failed; the identity is not failed against it as well.
+  if (configuration && !matchesRoadmapArea(id, area, configuration))
     add(
       'FAIL',
       'ITEM-1',
@@ -931,7 +932,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
         FORMAT,
         display
       )
-  if (component && SLUG_RE.test(component) && !configuration?.components.has(component))
+  if (component && SLUG_RE.test(component) && configuration && !configuration.components.has(component))
     add('FAIL', 'ITEM-2', `component '${component}' must be declared in ki-work-roadmap components`, STANDARD, display)
   if (kind === undefined && status && OPEN_STATUSES.has(status) && !legacyHorizon)
     migrate('an adopted record should declare ki-kind', display)
@@ -1405,7 +1406,9 @@ export const inspectRoadmap = (
       // Not read: its allocation is neither checked nor failed.
     } else if (allocation === undefined)
       add('FAIL', 'ROAD-7', `${ledgerDisplay} must use the canonical immutable ledger shape`, STANDARD, ledgerDisplay)
-    else if (configuration?.areas.size) {
+    else if (!configuration) {
+      // ROAD-6 has failed the configuration; the issuing mode and floor cannot be judged without it.
+    } else if (configuration.areas.size) {
       if (
         typeof allocation === 'number' ||
         [...configuration.areas.keys()].some((area) => !allocation.has(area)) ||
