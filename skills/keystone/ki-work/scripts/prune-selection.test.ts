@@ -94,6 +94,13 @@ test('stops without writes for an invalid root, traversal, incomplete resolution
     reason: 'KI-HARNESS-001-complete.md has uncertain committed done evidence',
     writes: false
   })
+  expect(
+    evaluatePruneSelection(input({ candidates: [{ ...input().candidates[0], reopenWindowOpen: true }] }))
+  ).toMatchObject({
+    kind: 'stop',
+    reason: 'KI-HARNESS-001-complete.md is within its quick-lane reopen window',
+    writes: false
+  })
 })
 
 test('the standardised prune commit message counts records and lists identifiers in order', () => {

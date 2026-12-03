@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:13:39Z
+ki-revised: 2026-12-03T09:50:00Z
 ki-status: in force
 ---
 
@@ -99,7 +99,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
   - The grant in its change document is the window's one authority record; no batch record is written.
   - Each wave covers one repository and is frozen before delivery starts: its exact records and order go into the change document's Steps, and nothing joins or leaves it while it runs. A finding raised during a wave is a candidate for a later wave.
   - Dependencies and the [owner queue](standard-coordination.md#44-coordinating-practices) cap hold. A wave ends no later than the window and cannot widen the grant.
-  - Adoption, discretionary promotion, acceptance and pruning stay with the owner, except that a grant naming delivery closure for a frozen wave lets `ki-work accept` close that wave's records under its [recorded-grant rule](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
+  - Adoption, discretionary promotion, acceptance and pruning stay with the owner, except that a grant naming delivery closure for a frozen wave lets `ki-work accept` close that wave's records under its [recorded-grant rule](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), and the owner's [quick lane](../../../keystone/ki-work/references/standard-acceptance.md#421-the-quick-lane) lets the territory's governor accept the deliveries it covers.
   - Autonomous delivery of several records happens only inside a window; work outside a coordinating package that needs it opens a package and a window first.
   - New findings return as queries or, where the owner asked for findings, in the run packet's `findings/`, homed at receive in the change document they bear on. The receiving coordinator applies `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) at return. The window's progress rule does not authorise a background run to create new records.
 

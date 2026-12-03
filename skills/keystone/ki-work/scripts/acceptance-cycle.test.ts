@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import {
   type AcceptanceCycleInput,
   evaluateAcceptanceCycle,
+  type QuickLaneConditions,
   REVIEW_PACKET_HEADINGS
 } from './internal/acceptance-cycle.ts'
 
@@ -334,7 +335,7 @@ test('stops without writes for unsupported adapters, invalid evidence, and unapp
     expect(evaluateAcceptanceCycle(input({ item }))).toMatchObject({ kind: 'stop', writes: false })
   expect(evaluateAcceptanceCycle(input({ authority: { kind: 'human', explicitApproval: false } }))).toMatchObject({
     kind: 'stop',
-    reason: 'explicit human approval or a recorded grant naming this closure is required',
+    reason: 'explicit human approval, a recorded grant naming this closure or the quick lane is required',
     writes: false
   })
   expect(
@@ -350,6 +351,51 @@ test('stops without writes for unsupported adapters, invalid evidence, and unapp
       })
     )
   ).toMatchObject({ kind: 'stop', writes: false })
+})
+
+const allConditions: QuickLaneConditions = {
+  evidence: true,
+  checksPass: true,
+  independentReview: true,
+  gitReversible: true,
+  pathTest: true,
+  noRiskFlag: true,
+  notDeliveredByGovernor: true
+}
+const quickLane = (overrides: Partial<Extract<AcceptanceCycleInput['authority'], { kind: 'quick-lane' }>> = {}) => ({
+  kind: 'quick-lane' as const,
+  boundaryRecorded: true,
+  paused: false,
+  conditions: allConditions,
+  ...overrides
+})
+
+test('the quick lane accepts a delivery for the owner only when all seven conditions hold', () => {
+  expect(evaluateAcceptanceCycle(input({ authority: quickLane() }))).toEqual({
+    kind: 'accept',
+    transition: 'awaiting-review-to-done',
+    templateUpdate: null,
+    writes: false
+  })
+  for (const condition of Object.keys(allConditions) as (keyof QuickLaneConditions)[])
+    expect(
+      evaluateAcceptanceCycle(input({ authority: quickLane({ conditions: { ...allConditions, [condition]: false } }) }))
+    ).toMatchObject({ kind: 'stop', writes: false })
+})
+
+test('the quick lane stops when unrecorded or paused, and never cancels', () => {
+  expect(evaluateAcceptanceCycle(input({ authority: quickLane({ boundaryRecorded: false }) }))).toMatchObject({
+    kind: 'stop',
+    writes: false
+  })
+  expect(evaluateAcceptanceCycle(input({ authority: quickLane({ paused: true }) }))).toMatchObject({
+    kind: 'stop',
+    writes: false
+  })
+  expect(evaluateAcceptanceCycle(input({ item: cancelItem(), authority: quickLane() }))).toMatchObject({
+    kind: 'stop',
+    reason: 'exact explicit human approval is required for cancellation'
+  })
 })
 
 test('advances last-run only for accepted completion and requires an explicit recovery action for a non-successful run', () => {

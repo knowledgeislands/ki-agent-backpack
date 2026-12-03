@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T14:21:11Z
+ki-revised: 2026-12-03T09:50:00Z
 ki-status: in force
 ---
 
@@ -63,7 +63,7 @@ How queries reach the owner, and how many one reply puts to them.
 | **Quick round** | The interactive pass's faster form, taken on the owner's word: the owner answers several queries at once, and the coordinator reads every answer back, then acts on them together. **Standard:** this one, [4.3.1](#431-quick-round) |
 | **Discussion options** | The two options closing every query in a pass, Talk it through now and Come back at the end, so the owner can defer without typing. **Standard:** this one, [4.3](#43-interactive-pass) |
 | **Query review** | One masked, blind review run a query goes to before it reaches the owner when it is medium or low confidence, or high with a destructive recommended course. **Standard:** this one, [4.5](#45-query-review) |
-| **Acceptance bundle** | One `ACCEPT` query per work listing its records awaiting acceptance, oldest first, which the State of play brings before any other query. **Standard:** this one, [4.8](#48-acceptance-bundles) |
+| **Acceptance bundle** | One `ACCEPT` query per work listing its records awaiting acceptance, oldest first, each with its recommendation, confidence and risk, brought by the territory's governor and by the State of play before any other query. **Standard:** this one, [4.8](#48-acceptance-bundles) |
 
 [Back to contents](#contents)
 
@@ -249,8 +249,11 @@ A choice the owner objects to becomes its own tagged query. A decision that is n
 Records awaiting acceptance reach the owner as one bundle per work, and the State of play brings them first.
 
 - **When:** at bootstrap and resume, the State of play's first call on the owner, before any other query, is the territory's `awaiting-review` records. Project work brings its own at each handoff to the owner.
-- **Shape:** one `ACCEPT` query per work, tagged with the work's name, listing each record oldest first, linked under [Linking records](standard-reporting.md#44-linking-records), with its outcome and any concern in one line. The owner answers `ACCEPT`, or `ACCEPT` with the exceptions named.
+- **Through the governor:** a territory's delivery sign-offs reach the owner bundled by its governor, never directly from the seat that keeps the record. That seat brings its `awaiting-review` records to the governor, who puts them in the territory's bundle, and only the owning repository then writes `done` or `cancelled`, on the recorded sign-off.
+- **Shape:** one `ACCEPT` query per work, tagged with the work's name, listing each record oldest first, linked under [Linking records](standard-reporting.md#44-linking-records), with its outcome, its recommendation, its confidence and its risk in one line: what could go wrong, how far it reaches and whether Git can undo it, and any concern. The owner answers `ACCEPT`, or `ACCEPT` with the exceptions named.
+- **Fast lane:** while the owner's quick lane is not in force or is paused, the lines that would qualify for it lead the bundle as a fast lane, which the owner may clear with one word.
 - **Grant:** the coordinator records the answer in the change document it belongs to by its scope, its date and where it was given, such as the reply id or message, with no quoted words, and lists the exact records it covers. That is the standing human grant the `ki-work accept` [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority) recognises. A named exception stays `awaiting-review` and keeps its own query.
-- **Closure:** one `ki-work accept` run per repository closes the accepted records against that recorded scope and prunes them in the next prune-only commit. The coordinator never accepts a record in its own turn.
+- **Quick lane:** where the owner has recorded a [quick lane](../../../keystone/ki-work/references/standard-acceptance.md#421-the-quick-lane) for the territory, its governor accepts for the owner, without a bundle line, each delivered record meeting all seven of its conditions, and lists each in one daily sign-off digest to the owner, each with its identifier, outcome and path-test result. The owner may reopen any within 7 days of the digest that lists it, and any reopen pauses the lane until the owner says it resumes. Everything outside the lane stays in the bundle, cancellations above all, which always need the owner's exact approval.
+- **Closure:** one `ki-work accept` run per repository closes the accepted records against that recorded scope or the lane, and prunes them in the next prune-only commit, save that a quick-lane record waits until its reopen window has closed. The coordinator never accepts a record in its own turn, save as the territory's governor within the owner's quick lane.
 
 [Back to contents](#contents)

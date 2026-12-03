@@ -8,6 +8,8 @@ export type PruneCandidate = {
   status: 'triage' | 'draft' | 'ready' | 'in-progress' | 'awaiting-review' | 'done' | 'cancelled'
   /** The record has landed in its terminal state, `done` or `cancelled`, in an earlier commit. */
   committedDone: boolean | 'unknown'
+  /** Accepted in the quick lane, with its reopen window still open or not yet started by a sign-off digest. */
+  reopenWindowOpen?: boolean
 }
 
 export type PruneSelectionInput = {
@@ -67,6 +69,8 @@ export const evaluatePruneSelection = ({
       return { kind: 'stop', reason: `${candidate.path} has not landed as done`, writes: false }
     if (candidate.committedDone === 'unknown')
       return { kind: 'stop', reason: `${candidate.path} has uncertain committed done evidence`, writes: false }
+    if (candidate.reopenWindowOpen)
+      return { kind: 'stop', reason: `${candidate.path} is within its quick-lane reopen window`, writes: false }
   }
   return {
     kind: 'selected',
@@ -80,6 +84,9 @@ export const evaluatePruneSelection = ({
 /** A terminal record is due for the standing prune this many days after its terminal state landed. */
 export const STANDING_PRUNE_DAYS = 7
 
+/** The owner may reopen a quick-lane acceptance for this many days from the sign-off digest that listed it. */
+export const QUICK_LANE_REOPEN_DAYS = 7
+
 export type StandingPruneInput = {
   status: PruneCandidate['status']
   /** When the commit that first recorded the terminal state was made, or null where none is found. */
@@ -87,6 +94,8 @@ export type StandingPruneInput = {
   /** That commit, and the delivery commits the record names, are on the upstream default branch. */
   landed: boolean | 'unknown'
   now: Date
+  /** For a record accepted in the quick lane: when the sign-off digest listing it went out, or null before one has. */
+  quickLane?: { listedInDigestAt: Date | null }
 }
 
 export type StandingPruneOutcome = { due: true } | { due: false; reason: string }
@@ -94,18 +103,26 @@ export type StandingPruneOutcome = { due: true } | { due: false; reason: string 
 /**
  * Whether a record may be pruned without asking the owner: `done` or `cancelled` for at least seven days, with its
  * commits landed. Being due is the deletion authority for that record alone; the selection, preflight and prune-only
- * commit rules still apply, and closure or cancellation still needs the owner's approval.
+ * commit rules still apply, and closure or cancellation still needs the owner's approval. A quick-lane record also
+ * waits out its reopen window, so it is due at whichever of the two closes later.
  */
 export const evaluateStandingPrune = ({
   status,
   terminalCommittedAt,
   landed,
-  now
+  now,
+  quickLane
 }: StandingPruneInput): StandingPruneOutcome => {
   if (status !== 'done' && status !== 'cancelled') return { due: false, reason: 'not done or cancelled' }
   if (terminalCommittedAt === null) return { due: false, reason: 'its terminal state has not landed in a commit' }
   if (landed !== true) return { due: false, reason: 'its commits are not yet landed upstream' }
   const days = (now.getTime() - terminalCommittedAt.getTime()) / 86_400_000
   if (days < STANDING_PRUNE_DAYS) return { due: false, reason: `terminal for under ${STANDING_PRUNE_DAYS} days` }
+  if (quickLane) {
+    if (quickLane.listedInDigestAt === null)
+      return { due: false, reason: 'its quick-lane acceptance is not yet listed in a sign-off digest' }
+    const windowDays = (now.getTime() - quickLane.listedInDigestAt.getTime()) / 86_400_000
+    if (windowDays < QUICK_LANE_REOPEN_DAYS) return { due: false, reason: 'its quick-lane reopen window is still open' }
+  }
   return { due: true }
 }

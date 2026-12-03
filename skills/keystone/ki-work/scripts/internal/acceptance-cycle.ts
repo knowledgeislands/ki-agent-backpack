@@ -27,6 +27,26 @@ export type ClosureAuthority =
       waveUnchanged: boolean
       waveItemIds: readonly string[]
     }
+  | {
+      /** The owner's recorded quick lane, in which the territory's governor accepts a delivered record for the owner. */
+      kind: 'quick-lane'
+      /** The lane is recorded by its scope, its date and where it was given, and its rule text is in place. */
+      boundaryRecorded: boolean
+      /** A reopen has paused the lane and the owner has not yet said it resumes. */
+      paused: boolean
+      conditions: QuickLaneConditions
+    }
+
+/** The seven conditions the quick lane requires, every one checked afresh against the record. */
+export type QuickLaneConditions = {
+  evidence: boolean
+  checksPass: boolean
+  independentReview: boolean
+  gitReversible: boolean
+  pathTest: boolean
+  noRiskFlag: boolean
+  notDeliveredByGovernor: boolean
+}
 
 export type HousekeepingCompletion =
   | { kind: 'none' }
@@ -122,10 +142,14 @@ const matchesReviewPacket = (headings: readonly string[]): boolean =>
   headings.length === REVIEW_PACKET_HEADINGS.length &&
   headings.every((heading, index) => heading === REVIEW_PACKET_HEADINGS[index])
 
-const closureAuthorised = (authority: ClosureAuthority, itemId: string): boolean =>
-  authority.kind === 'human'
-    ? authority.explicitApproval
-    : authority.recorded && authority.namesClosure && authority.waveUnchanged && authority.waveItemIds.includes(itemId)
+const closureAuthorised = (authority: ClosureAuthority, itemId: string): boolean => {
+  if (authority.kind === 'human') return authority.explicitApproval
+  if (authority.kind === 'quick-lane')
+    return authority.boundaryRecorded && !authority.paused && Object.values(authority.conditions).every(Boolean)
+  return (
+    authority.recorded && authority.namesClosure && authority.waveUnchanged && authority.waveItemIds.includes(itemId)
+  )
+}
 
 /** An identifier names a record of this repository: its code and, when areas are declared, one declared area. */
 const isLocalIdentifier = (id: string, repository: { code: string; areas: readonly string[] }): boolean => {
@@ -253,7 +277,7 @@ export const evaluateAcceptanceCycle = ({
   if (!closureAuthorised(authority, item.id))
     return {
       kind: 'stop',
-      reason: 'explicit human approval or a recorded grant naming this closure is required',
+      reason: 'explicit human approval, a recorded grant naming this closure or the quick lane is required',
       writes: false
     }
 

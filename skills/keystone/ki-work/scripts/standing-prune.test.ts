@@ -29,6 +29,30 @@ describe('the standing prune', () => {
     expect(evaluateStandingPrune(record({ terminalCommittedAt: null })).due).toBe(false)
   })
 
+  test('a quick-lane record also waits out its reopen window from the digest that listed it', () => {
+    expect(evaluateStandingPrune(record({ quickLane: { listedInDigestAt: null } }))).toEqual({
+      due: false,
+      reason: 'its quick-lane acceptance is not yet listed in a sign-off digest'
+    })
+    expect(
+      evaluateStandingPrune(record({ quickLane: { listedInDigestAt: new Date('2026-11-16T09:00:00Z') } }))
+    ).toEqual({
+      due: false,
+      reason: 'its quick-lane reopen window is still open'
+    })
+    expect(
+      evaluateStandingPrune(record({ quickLane: { listedInDigestAt: new Date('2026-11-15T21:00:00Z') } }))
+    ).toEqual({
+      due: false,
+      reason: 'its quick-lane reopen window is still open'
+    })
+    expect(
+      evaluateStandingPrune(record({ quickLane: { listedInDigestAt: new Date('2026-11-15T20:00:00Z') } }))
+    ).toEqual({
+      due: true
+    })
+  })
+
   test('never applies to open work', () => {
     expect(evaluateStandingPrune(record({ status: 'awaiting-review' }))).toEqual({
       due: false,
