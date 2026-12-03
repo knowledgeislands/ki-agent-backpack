@@ -428,6 +428,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   expect('(draining → ⏸️ On hold)').not.toMatch(HEADING_FOR_LINE)
   const draining = banners(standard).find((lines) => lines.some((line) => HEADING_FOR_LINE.test(line)))
   expect(draining?.[0]).toBe('### 🤖 With worker · at 23:41 BST')
+  expect(draining?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked')
   expect(draining?.slice(-5)).toEqual([
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
