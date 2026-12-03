@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:28:40Z
+ki-revised: 2026-12-03T02:29:50Z
 ki-status: in force
 ---
 
@@ -262,7 +262,7 @@ Every confirmed move is re-evaluated at its destination.
 An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and its route. An idea, and work not yet ready, waits outside the record queue only in ideation, as the owner set on 3 December 2026 (IDEAS-HOME a):
 
 - in the estate Harbour, or in the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting): the Capital's Harbour area, `+/_HARBOUR/`, or, while the Capital has none, the estate Harbour's ideas area under the territory, where it goes through capture, intake and maturation until it becomes a Project or is ready to become a record;
-- naming the Project it would serve, or the theme where no Project fits, a link upwards, so a Project's waiting ideas are read from ideation and never listed in its note;
+- naming the Project it would serve as `ki-project: <slug>`, in the form a record uses, or a `ki-theme` where no Project fits, never a plain `project:` field, a link upwards, so a Project's waiting ideas are read from ideation and never listed in its note;
 - never in a Project note or theme page, whose `## Notes` keep context, boundaries and links only; and
 - in an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project) when a decision must be taken before any delivery, the Project keeping its own rule.
 
