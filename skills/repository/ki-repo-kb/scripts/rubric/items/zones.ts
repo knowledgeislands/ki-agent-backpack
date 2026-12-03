@@ -8,7 +8,8 @@ const mechanical = (
   title: string,
   description: string,
   level: 'FAIL' | 'WARN',
-  evidence: (context: KbZoneContext) => KbZoneContext['requiredLayout']
+  evidence: (context: KbZoneContext) => KbZoneContext['requiredLayout'],
+  overrideLevels?: readonly ('FAIL' | 'WARN')[]
 ): RubricItem<KbZoneContext> => ({
   code,
   title,
@@ -16,6 +17,7 @@ const mechanical = (
   sources: [SOURCE],
   mechanical: {
     level,
+    ...(overrideLevels ? { overrideLevels } : {}),
     remediation: {
       class: 'diagnostic',
       guidance: 'Correct the required zone layout or placement, then rerun the audit.'
@@ -80,9 +82,10 @@ const ZONE_4 = mechanical(
 const ZONE_5 = mechanical(
   'ZONE-5',
   'produced outputs use the outbound working area',
-  'Notes with ki-note-type session-digest reside under the resolved -/ working area.',
+  'Notes with ki-note-type session-digest reside under the resolved -/ working area; in a declared shared store a misplaced digest warns, counted apart.',
   'FAIL',
-  (context) => context.outboundPlacement
+  (context) => context.outboundPlacement,
+  ['WARN']
 )
 
 const ZONE_6: RubricItem<KbZoneContext> = {

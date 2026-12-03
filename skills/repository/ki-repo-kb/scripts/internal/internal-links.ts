@@ -22,27 +22,41 @@ const destinations = (text: string): string[] => [
   ...[...text.matchAll(/^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|([^\s]+))/gm)].map((match) => match[1] ?? match[2] ?? '')
 ]
 
-/** Resolve file paths only; fragment navigation is verified by the converter's client pilot. */
-export const unresolvedInternalLinks = (root: string, notes: readonly string[]): string[] => {
+/**
+ * Resolve file paths only; fragment navigation is verified by the converter's client pilot. `shared` names the
+ * base-relative links into a declared shared store, the only aliases out of the base that are walked, read only.
+ */
+export const unresolvedInternalLinks = (
+  root: string,
+  notes: readonly string[],
+  shared: readonly string[] = []
+): string[] => {
   const paths = new Set<string>(['.'])
   const files: string[] = []
   const canonicalRoot = realpathSync(root)
+  const sharedLinks = new Set(shared)
   const contained = (base: string, target: string): boolean => {
     const path = relative(base, target)
     return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
   }
-  const walk = (folder: string, ancestors: ReadonlySet<string>): void => {
+  // `store` is the canonical folder of the shared link being walked, beyond which nothing is followed.
+  const walk = (folder: string, ancestors: ReadonlySet<string>, store?: string): void => {
     const directory = realpathSync(join(root, folder))
-    if (!contained(canonicalRoot, directory) || ancestors.has(directory)) return
+    if (!contained(store ?? canonicalRoot, directory) || ancestors.has(directory)) return
     const visited = new Set([...ancestors, directory])
     for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
       if (entry.name === '.git' || entry.name === 'node_modules') continue
       const path = posix.join(folder, entry.name)
       let kind: { isDirectory(): boolean; isFile(): boolean } = entry
+      let next = store
       if (entry.isSymbolicLink()) {
         try {
-          // Inspect identity only, never traverse an alias into another audit root.
-          if (!contained(canonicalRoot, realpathSync(join(root, path)))) continue
+          // Inspect identity only, never traverse an alias into another audit root, except a declared shared link.
+          const target = realpathSync(join(root, path))
+          if (!contained(store ?? canonicalRoot, target)) {
+            if (store !== undefined || !sharedLinks.has(path)) continue
+            next = target
+          }
           kind = statSync(join(root, path))
         } catch (error) {
           if (['ENOENT', 'ELOOP'].includes((error as NodeJS.ErrnoException).code ?? '')) continue
@@ -51,7 +65,7 @@ export const unresolvedInternalLinks = (root: string, notes: readonly string[]):
       }
       if (kind.isDirectory()) {
         paths.add(path)
-        walk(path, visited)
+        walk(path, visited, next)
       } else if (kind.isFile()) {
         paths.add(path)
         files.push(path)
@@ -117,14 +131,22 @@ const CODE = /```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`/g
  * case-insensitively against the end of every note path, so a second note with the same leaf
  * name silently makes each existing bare link that falls through to that match ambiguous.
  */
-export const ambiguousWikilinks = (root: string, notes: readonly string[]): string[] => {
+export const ambiguousWikilinks = (root: string, notes: readonly string[]): string[] => [
+  ...new Set(ambiguousWikilinkTargets(root, notes).map(({ note, name }) => `${note}: [[${name}]]`))
+]
+
+/** Each ambiguous wikilink with the lower-case, extensionless note paths it could resolve to. */
+export const ambiguousWikilinkTargets = (
+  root: string,
+  notes: readonly string[]
+): { note: string; name: string; candidates: string[] }[] => {
   const byLeaf = new Map<string, string[]>()
   for (const note of notes) {
     const key = note.slice(0, -'.md'.length).toLowerCase()
     const leaf = key.slice(key.lastIndexOf('/') + 1)
     byLeaf.set(leaf, [...(byLeaf.get(leaf) ?? []), key])
   }
-  const ambiguous: string[] = []
+  const ambiguous: { note: string; name: string; candidates: string[] }[] = []
   for (const note of notes) {
     const text = readFileSync(join(root, note), 'utf8')
     const folder = note.includes('/') ? `${note.slice(0, note.lastIndexOf('/')).toLowerCase()}/` : ''
@@ -135,8 +157,8 @@ export const ambiguousWikilinks = (root: string, notes: readonly string[]): stri
       const candidates = byLeaf.get(target.slice(target.lastIndexOf('/') + 1)) ?? []
       if (candidates.some((path) => path === target || path === `${folder}${target}`)) continue
       const matches = candidates.filter((path) => path.endsWith(`/${target}`))
-      if (matches.length > 1) ambiguous.push(`${note}: [[${name}]]`)
+      if (matches.length > 1) ambiguous.push({ note, name, candidates: matches })
     }
   }
-  return [...new Set(ambiguous)]
+  return ambiguous
 }

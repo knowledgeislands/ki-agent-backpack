@@ -50,7 +50,7 @@ Required zones, indexes, working areas, output placement, and retained digest sc
   - _Remediation:_ automatic
 - **ZONE-4 [M] — working areas are not zones** — +/ and -/ are reported as working areas only and keep their README pages rather than folder pages. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
-- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with ki-note-type session-digest reside under the resolved -/ working area. (standard-knowledge-base.md)
+- **ZONE-5 [M] — produced outputs use the outbound working area** — Notes with ki-note-type session-digest reside under the resolved -/ working area; in a declared shared store a misplaced digest warns, counted apart. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
 - **ZONE-6 [M] — session-digest scaffold is canonical** — A declared ki-repo-kb capability retains the exact -/_DIGESTS/README.md scaffold after digest records are removed. (standard-knowledge-base.md)
   - _Remediation:_ automatic
@@ -113,11 +113,11 @@ Frontmatter mechanics and note-authoring judgment.
   - _Review prompt:_ When no required_frontmatter list is declared, are the required keys appropriate to this base and its host guidance?
   - _Outcomes:_ conforming; convention revision; not applicable
   - _Conforming guidance:_ Set required keys through the base owner’s convention; do not infer them from a mechanical finding.
-- **NOTE-1a [M] — well-formed frontmatter fences** — Every opening frontmatter fence closes. (standard-frontmatter.md)
+- **NOTE-1a [M] — well-formed frontmatter fences** — Every opening frontmatter fence closes; in a declared shared store it warns, counted apart. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Close the affected frontmatter fence, then rerun the audit.
 - **NOTE-1b [M] — `ki-` kebab frontmatter fields** — Every top-level frontmatter field is `ki-` then kebab case, or a field an outside tool defines from the one tracked list; an unprefixed or prefix-then-snake field is an old form and warns. Nested keys keep their names. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Leave the old-form fields to the one-time migration, which renames them to their `ki-` kebab form; write new fields in that form.
-- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills. (standard-frontmatter.md)
+- **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills; a declared shared store's notes are not read for it. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Reclassify or remove a retired handoff record through the base owner rather than relabelling it; preserve adapter and protocol metadata.
 - **NOTE-2 [J] — note naming convention** — Calendar notes are dated and other note names follow the base convention. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes and the base naming convention.
@@ -156,7 +156,7 @@ Memory-index accuracy and its always-loaded anchor.
 
 Mechanical internal-link resolution in exact case and judgment review of the preferred GFM form.
 
-- **LINK-1 [M + J] — Internal links resolve in exact case** — Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; GFM is preferred. (standard-knowledge-base.md)
+- **LINK-1 [M + J] — Internal links resolve in exact case** — Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is preferred. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Repair missing or wrong-case destinations and qualify ambiguous wikilinks, then rerun the audit; supported link syntax alone is never a defect.
   - _Evidence scope:_ Sampled base notes and the prescribed linking convention.
   - _Review prompt:_ Do sampled notes prefer descriptive note-relative GFM links in angle brackets, while retaining readable supported wikilinks and preserving meaning during conversion?

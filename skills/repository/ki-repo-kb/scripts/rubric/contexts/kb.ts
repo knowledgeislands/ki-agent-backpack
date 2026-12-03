@@ -1,5 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import {
+  accessSync,
+  constants,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync
+} from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { ambiguousWikilinkTargets, unresolvedInternalLinks } from '../../internal/internal-links.ts'
 import { classifySourceMirror } from '../../internal/source-mirrors.ts'
@@ -695,7 +704,11 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         continue
       }
       if (parsed.sourcesDeclared) {
-        const label = classifySourceMirror({ fields: value.fields ?? null, body: value.body ?? '', frontmatter: value.raw })
+        const label = classifySourceMirror({
+          fields: value.fields ?? null,
+          body: value.body ?? '',
+          frontmatter: value.raw
+        })
         if (label.issues.length) addShared('NOTE-4', `${relative}: ${label.issues.join('; ')}`)
       }
       const old = value.keys.filter(isOldField)
@@ -851,10 +864,14 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       ambiguousIntoShared.push(entry)
     else ambiguous.push(entry)
   }
+  // An ambiguity already counted for the part, or apart, is not repeated as an unresolved link.
+  const counted = new Set([...(sharedFindings.get('LINK-1') ?? []), ...ambiguousIntoShared])
   const unresolved: string[] = []
-  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks))
+  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks)) {
+    if (counted.has(entry.replace(/ \(ambiguous\)$/, ''))) continue
     if (inShared(entry)) addShared('LINK-1', entry)
     else unresolved.push(entry)
+  }
   const strict = config?.strictLinkResolution === true
   if (ambiguous.length)
     add(
@@ -903,7 +920,15 @@ const SHARED_RULES: readonly (readonly [string, string])[] = [
 
 // The items whose findings carry their own level beside the item's default.
 // NOTE-1a and ZONE-5 carry WARN only for a shared store's counted findings.
-const LEVELLED: ReadonlySet<string> = new Set(['ZONE-1', 'ZONE-5', 'LINK-1', 'CONFIG-1', 'NOTE-1', 'NOTE-1a', 'NOTE-1c'])
+const LEVELLED: ReadonlySet<string> = new Set([
+  'ZONE-1',
+  'ZONE-5',
+  'LINK-1',
+  'CONFIG-1',
+  'NOTE-1',
+  'NOTE-1a',
+  'NOTE-1c'
+])
 
 const auditOutcome = (finding: KbEvidenceFinding): AuditOutcome => {
   const evidence = { message: finding.message, ...(finding.subject ? { subject: finding.subject } : {}) }

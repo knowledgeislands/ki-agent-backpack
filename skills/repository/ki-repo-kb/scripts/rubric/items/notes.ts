@@ -32,10 +32,11 @@ const NOTE_1: RubricItem<KbNoteContext> = {
 const NOTE_1A: RubricItem<KbNoteContext> = {
   code: 'NOTE-1a',
   title: 'well-formed frontmatter fences',
-  description: 'Every opening frontmatter fence closes.',
+  description: 'Every opening frontmatter fence closes; in a declared shared store it warns, counted apart.',
   sources: [FRONTMATTER],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: { class: 'diagnostic', guidance: 'Close the affected frontmatter fence, then rerun the audit.' },
     audit: { phase: 'INSPECT', run: (context) => context.frontmatterFences }
   }
@@ -62,7 +63,7 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
   code: 'NOTE-1c',
   title: 'explicit note type metadata',
   description:
-    'Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills.',
+    "Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and acquisition-adapter and protocol records, remain with their owning skills; a declared shared store's notes are not read for it.",
   sources: [FRONTMATTER],
   mechanical: {
     level: 'FAIL',

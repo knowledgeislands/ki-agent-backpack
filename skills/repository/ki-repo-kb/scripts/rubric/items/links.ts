@@ -7,7 +7,7 @@ const LINK_1: RubricItem<KbLinkContext> = {
   code: 'LINK-1',
   title: 'Internal links resolve in exact case',
   description:
-    'Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; GFM is preferred.',
+    'Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is preferred.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
