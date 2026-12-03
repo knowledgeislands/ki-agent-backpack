@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-03T07:39:00Z
+ki-revised: 2026-12-03T08:40:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -30,7 +30,7 @@ The GitHub and licensing specifications the standards follow.
 | --- | --- | --- |
 | [REST: repository settings][repo-settings] | merge methods, auto-delete-branch, features, description, visibility, and repository-administration permission | 2026-11-23 |
 | [REST: branch protection][branch-protection] | the optional `branch-protection` body (PR, `build` check, linear) | 2026-11-23 |
-| [Repository rulesets][rulesets] | the modern alternative to classic protection (private-repo path), and the placement push ruleset, whose push rulesets GitHub offers only to private and internal repositories | 2026-12-03 |
+| [Repository rulesets][rulesets] | the modern alternative to classic protection (private-repo path) | 2026-12-03 |
 | [REST: Dependabot alerts / fixes][dependabot] | `vulnerability-alerts`, `automated-security-fixes` endpoints | 2026-11-23 |
 | [Secret scanning detection scope][secret-scanning] | public automatic scanning and private/internal GitHub Secret Protection boundary | 2026-11-23 |
 | [REST: Actions permissions for a repository][actions] | `allowed_actions` policy | 2026-11-23 |

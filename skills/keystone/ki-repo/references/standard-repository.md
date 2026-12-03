@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:39:00Z
+ki-revised: 2026-12-03T08:40:00Z
 ki-status: in force
 ---
 
@@ -428,7 +428,7 @@ branch-protection = true   # default off — protect `main` on this repo
 - **Paths:** a staged or pushed path ending `.report.md`, at any depth, and any path under `+/_WORK/`. At push time every commit the remote lacks is checked, including a file added and then removed, since a public repository keeps its whole history.
 - **Names:** each territory keeps its private names in the Cairn store, one per line in `roster/territories/<code>/private-names.txt` beside the territory's `_index.md`, with `#` opening a comment line. The hook finds the store as the backpack's `coordinator-footer` hook does, from `[store] path` in Cairn's own `config.toml` under `$XDG_CONFIG_HOME/cairn/` or `~/.config/cairn/`. It reads every territory's list except the one whose `ki-capital` is the repository's own `capital`, matches each name as a whole word, ignoring case, in every path and added line, and names only the path in its refusal, never the name. The list is never committed to a public repository, and the hook never reads one from the repository it checks. A clone with no Cairn configuration, such as an outside contributor's, has the paths checked alone; a clone whose configuration names no readable roster warns that the names go unchecked, and passes.
 
-A repository that goes public, or returns to it, first has all three cleaned from its history, and goes public only once this check is live in it. GitHub's push rulesets restrict paths on the server only in private and internal repositories, so they cannot hold a public repository to this rule; [4.13](#413-applying-it) gives the ruleset for the repositories where they apply. Anyone who can read a repository can read its rulesets, so a ruleset never carries the private names.
+A repository that goes public, or returns to it, first has all three cleaned from its history, and goes public only once this check is live in it. The hooks are the whole guard: no GitHub push ruleset backs them, as [4.13](#413-applying-it) records.
 
 [Back to contents](#contents)
 
@@ -554,17 +554,6 @@ read -r -d '' body <<'JSON'
 JSON
 printf '%s' "$body" | gh api -X PUT "repos/knowledgeislands/<opted-in-repo>/branches/main/protection" --input -
 
-# Layer 2 — the placement push ruleset (4.9): paths only, never the private names, since readers see rulesets.
-# GitHub offers push rulesets only to private and internal repositories, and a private one needs a paid plan,
-# so apply it only where the API accepts it; a repository that already has it is updated with
-# PUT repos/knowledgeislands/<name>/rulesets/<id>, the id from GET repos/knowledgeislands/<name>/rulesets.
-read -r -d '' ruleset <<'JSON'
-{ "name": "placement", "target": "push", "enforcement": "active", "bypass_actors": [],
-  "rules": [{ "type": "file_path_restriction",
-              "parameters": { "restricted_file_paths": ["*.report.md", "**/*.report.md", "+/_WORK/**"] } }] }
-JSON
-printf '%s' "$ruleset" | gh api -X POST "repos/knowledgeislands/<name>/rulesets" --input -
-
 # Layer 3 — Dependabot (all) + always-suggest-updating-PR-branches (all) + secret scanning (public)
 for r in $all; do gh api -X PUT "repos/knowledgeislands/$r/vulnerability-alerts"; gh api -X PUT "repos/knowledgeislands/$r/automated-security-fixes"; done
 for r in $all; do gh api -X PATCH "repos/knowledgeislands/$r" -F allow_update_branch=true >/dev/null; done
@@ -573,6 +562,8 @@ for r in $public; do
     | gh api -X PATCH "repos/knowledgeislands/$r" --input -
 done
 ```
+
+**No push rulesets.** The placement rule of [4.9](#49-visibility) uses no GitHub push ruleset, as the owner decided on 3 December 2026 (PUB-RULESETS a). GitHub offers push rulesets only on private and internal repositories, so none can hold a public repository, and the `knowledgeislands` organisation stays on the free plan, which allows none on private ones. The placement check that ends `pre-commit` and makes up `pre-push`, `HOOK-7`, is the whole guard.
 
 Booleans in `gh api` need `-F`, not `-f`. `-f has_projects=false` sends the string `"false"`, which the API accepts and ignores: the call succeeds, the response still reports `true`, and the setting is silently unchanged. The `-F allow_update_branch=true` above is the correct form, and the difference is invisible unless the response is read back.
 
