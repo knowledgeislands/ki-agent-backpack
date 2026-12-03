@@ -10,7 +10,13 @@ import type {
   RubricSession,
   ViolationLevel
 } from '../../shared/rubric.ts'
-import { BUNFIG_TOML, collectAuditEvidence, type EngineeringEvidenceFinding, withReleaseAge } from './audit-evidence.ts'
+import {
+  BUNFIG_TOML,
+  collectAuditEvidence,
+  DEPS_UPDATE_SCRIPT,
+  type EngineeringEvidenceFinding,
+  withReleaseAge
+} from './audit-evidence.ts'
 import {
   acceptedPrepare,
   COMMIT_MSG_HOOK,
@@ -299,7 +305,8 @@ const packageContent = (source: string, boundaryInstallRoot: boolean, hooksCommi
   }
   const packageJson = structuredClone(value)
   packageJson.type = 'module'
-  packageJson.packageManager = 'bun@1.4.4'
+  // An existing Bun pin is kept: it moves by hand with its `mise.toml` pair (MISE-2, DEPS-1).
+  if (!String(packageJson.packageManager ?? '').startsWith('bun@')) packageJson.packageManager = 'bun@1.4.4'
   packageJson.engines = { ...((packageJson.engines as Record<string, string> | undefined) ?? {}), node: '>=22' }
   const devDependencies = { ...((packageJson.devDependencies as Record<string, string> | undefined) ?? {}) }
   for (const dependency of requiredDev) devDependencies[dependency] ??= versions[dependency] as string
@@ -316,7 +323,7 @@ const packageContent = (source: string, boundaryInstallRoot: boolean, hooksCommi
     )
       delete scripts[key]
   }
-  scripts['ki:deps:update'] = 'bun update --latest'
+  scripts['ki:deps:update'] = DEPS_UPDATE_SCRIPT
   scripts.clean = scripts.clean?.includes('node_modules') ? scripts.clean : 'rm -rf dist node_modules'
   // Keep a Husky form until both committed hooks exist, so CONFORM never unbinds `.husky/` content.
   scripts.prepare =

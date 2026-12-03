@@ -733,6 +733,32 @@ export const inspectScriptExclusions = (
 // target the newest release past the window, the one a plain update then takes.
 export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 14
 
+// ── ki:deps:update: one command for every package in the install ──────────────
+// `bun update --latest` alone updates the root package.json; in a Bun workspace the
+// workspace packages need `--recursive`. Outside a workspace `--recursive` is harmless,
+// so one form serves both shapes. DEPS-1 reads `bun outdated --recursive` to match it.
+
+/** The standard `ki:deps:update` command: every workspace package, past its ranges. */
+export const DEPS_UPDATE_SCRIPT = 'bun update --latest --recursive'
+
+/** The superseded form, which leaves workspace packages behind. */
+const ROOT_ONLY_DEPS_UPDATE_SCRIPT = 'bun update --latest'
+
+/** SCR-3's finding on the `ki:deps:update` command, `undefined` when the script is absent. */
+export const inspectDepsUpdateScript = (
+  value: string | undefined
+): Pick<EngineeringEvidenceFinding, 'level' | 'message'> | undefined => {
+  if (value === undefined) return undefined
+  if (value.trim() === DEPS_UPDATE_SCRIPT) return undefined
+  return {
+    level: 'WARN',
+    message:
+      value.trim() === ROOT_ONLY_DEPS_UPDATE_SCRIPT
+        ? `ki:deps:update should be ${JSON.stringify(DEPS_UPDATE_SCRIPT)}: ${JSON.stringify(value)} updates the root package.json only and leaves workspace packages behind`
+        : `ki:deps:update should be ${JSON.stringify(DEPS_UPDATE_SCRIPT)}, got ${JSON.stringify(value)}`
+  }
+}
+
 /** `install.minimumReleaseAge` in `bunfig.toml`: the adoption window in seconds. */
 export const MINIMUM_RELEASE_AGE_SECONDS = DEPENDENCY_ADOPTION_WINDOW_DAYS * 86_400
 
@@ -821,6 +847,27 @@ const rewriteReleaseAge = (source: string): string | undefined => {
 }
 
 export type OutdatedPackage = { name: string; current: string }
+
+/**
+ * Package rows from `bun outdated` output, with or without the `--recursive` Workspace
+ * column. A package several workspaces share at one version is one row; at different
+ * versions, one row per version, so each installed version is graded.
+ */
+export const parseBunOutdated = (output: string): OutdatedPackage[] => {
+  const rows = new Map<string, OutdatedPackage>()
+  // bun draws the table with U+2502 on a TTY but plain ASCII pipes when piped.
+  for (const line of output.trim().split('\n')) {
+    if (!/[│|]/.test(line) || line.includes('Package') || line.includes('Current')) continue
+    const cells = line
+      .split(/[│|]/)
+      .map((cell) => cell.trim())
+      .filter(Boolean)
+    const name = cells[0]?.replace(/\s*\((?:dev|peer|optional)\)$/, '')
+    const current = cells[1]
+    if (name && current && /^\d/.test(current)) rows.set(`${name}@${current}`, { name, current })
+  }
+  return [...rows.values()]
+}
 
 export type DependencyHoldInspection = {
   holds: ReadonlyMap<string, string>
@@ -936,6 +983,13 @@ export const gradeDependencyFreshness = (
 // npm `bun` package publishes every runtime release, dated in the same registry.
 export const BUN_RUNTIME = 'bun'
 
+/**
+ * Where a stale Bun runtime moves, by hand: `ki:deps:update` runs under the pinned Bun and
+ * `bun update` never touches `packageManager`, so the pin pair moves together outside it.
+ */
+export const bunRuntimeMove = (target: string): string =>
+  `ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@${target}" and mise.toml [tools] bun = "${target}" together, then run \`mise install\``
+
 /** The exact Bun release `packageManager` pins (`bun@X.Y.Z`, optionally `+<hash>`); `MISE-2` holds `mise.toml` to it. */
 export const pinnedBunRuntime = (packageManager: unknown): string | undefined =>
   /^bun@(\d+\.\d+\.\d+)(?:\+\S+)?$/.exec(String(packageManager ?? '').trim())?.[1]
@@ -994,6 +1048,11 @@ export const dependencyFreshnessFindings = ({
     ? [...packages, { name: BUN_RUNTIME, current: runtime }]
     : packages
   const label = (name: string) => (runtimeBehind && name === BUN_RUNTIME ? 'bun (runtime)' : name)
+  // `ki:deps:update` moves packages only; the runtime pin is a drift pair (MISE-2) moved by hand.
+  const runtimeMove = (stale: readonly Extract<DependencyFreshness, { state: 'stale' }>[]): string => {
+    const target = runtimeBehind ? stale.find((g) => g.name === BUN_RUNTIME)?.target : undefined
+    return target ? `; ${bunRuntimeMove(target)}` : ''
+  }
 
   // Holds are inspected on every path, so a hold that outlives its update is flagged as
   // stale. A Bun pin whose freshness is not established may still be behind, so its hold
@@ -1024,7 +1083,7 @@ export const dependencyFreshnessFindings = ({
             (g) =>
               `${label(g.name)} ${g.current} → ${g.target} (${g.target === g.next ? '' : `newest past the window; next ${g.next} `}available ${g.ageDays} days)`
           )
-          .join(', ')} — adopt the update or record a dependency hold`
+          .join(', ')} — adopt the update or record a dependency hold${runtimeMove(stale)}`
       )
     if (fresh.length)
       add(
@@ -1711,15 +1770,24 @@ export const collectAuditEvidence = async (
   const kiConfiguration = read('.ki.toml')
   const scriptSurface = inspectGovernedScriptSurface(kiConfiguration, scripts, packageScriptClaims)
   const scriptProblems = scriptSurface.claimProblems
-  scriptProblems.length
-    ? add(
-        'FAIL',
-        'SCR-3',
-        `${scriptProblems.join('; ')} — every ki: script must be owned by a declared capability`,
-        STD,
-        'package.json'
-      )
-    : add('PASS', 'SCR-3', 'every ki: script has a declared owner and ki:deps:update is present', STD, 'package.json')
+  const depsUpdate = inspectDepsUpdateScript(scripts['ki:deps:update'])
+  if (scriptProblems.length)
+    add(
+      'FAIL',
+      'SCR-3',
+      `${scriptProblems.join('; ')} — every ki: script must be owned by a declared capability`,
+      STD,
+      'package.json'
+    )
+  else if (depsUpdate) add(depsUpdate.level, 'SCR-3', depsUpdate.message, STD, 'package.json')
+  else
+    add(
+      'PASS',
+      'SCR-3',
+      `every ki: script has a declared owner and ki:deps:update is ${JSON.stringify(DEPS_UPDATE_SCRIPT)}`,
+      STD,
+      'package.json'
+    )
 
   // ── core: per-skill wrapper aliases are retired ──────────────────────────────
   const skillModeAliases = Object.keys(scripts).filter((key) => /^ki:[a-z-]+:(audit|conform|educate|help)$/.test(key))
@@ -1788,17 +1856,9 @@ export const collectAuditEvidence = async (
   {
     let outdated: OutdatedPackage[] | undefined
     try {
-      const out = (await run('/bin/sh', ['-c', 'bun outdated'], { cwd: repo, encoding: 'utf8' })).stdout.trim()
-      // bun draws the table with U+2502 on a TTY but plain ASCII pipes when piped.
-      const pkgRows = out.split('\n').filter((l) => /[│|]/.test(l) && !l.includes('Package') && !l.includes('Current'))
-      outdated = pkgRows.flatMap((row) => {
-        const cells = row
-          .split(/[│|]/)
-          .map((cell) => cell.trim())
-          .filter(Boolean)
-        const name = cells[0]?.replace(/\s*\((?:dev|peer|optional)\)$/, '')
-        return name && cells[1] && /^\d/.test(cells[1]) ? [{ name, current: cells[1] }] : []
-      })
+      // `--recursive` reads every workspace package, as `ki:deps:update` updates them.
+      const out = (await run('/bin/sh', ['-c', 'bun outdated --recursive'], { cwd: repo, encoding: 'utf8' })).stdout
+      outdated = parseBunOutdated(out)
     } catch {
       outdated = undefined
     }

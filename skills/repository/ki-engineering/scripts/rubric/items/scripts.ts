@@ -84,10 +84,10 @@ export const SCRIPTS: RubricFamily<EngineeringRubricContext, ScriptsRubricContex
     mechanical(
       'SCR-3',
       'Exact script claims cover the governed surface',
-      'Every `ki:` script is claimed by exactly one resolved capability, every `self:` script names repository ownership directly, and exact exclusions cover only externally constrained bare names; `ki:deps:update` is present; retired tool families and aggregate governance aliases are absent.',
+      'Every `ki:` script is claimed by exactly one resolved capability, every `self:` script names repository ownership directly, and exact exclusions cover only externally constrained bare names; `ki:deps:update` is present as `bun update --latest --recursive`; retired tool families and aggregate governance aliases are absent. Any other `ki:deps:update` command, including the root-only `bun update --latest`, warns.',
       'FAIL',
       (context) => context.scr3,
-      { conform: true }
+      { overrideLevels: ['WARN'], conform: true }
     ),
     mechanical(
       'SCR-4',

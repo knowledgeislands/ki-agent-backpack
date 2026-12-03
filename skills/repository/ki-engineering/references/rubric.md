@@ -96,7 +96,7 @@ The direct CLI boundary, lifecycle idioms, and clean cutover discipline.
   - _Remediation:_ diagnostic — Revise the package scripts to meet the governed script surface, then rerun the audit.
 - **SCR-2 [M] — Repository maintenance stays CLI-owned** — Package scripts do not invoke `ki repo audit`, `ki repo conform`, or `ki repo educate`, whether for the whole repository or a focused skill; repositories invoke the installed CLI directly. (standard-engineering.md)
   - _Remediation:_ automatic
-- **SCR-3 [M] — Exact script claims cover the governed surface** — Every `ki:` script is claimed by exactly one resolved capability, every `self:` script names repository ownership directly, and exact exclusions cover only externally constrained bare names; `ki:deps:update` is present; retired tool families and aggregate governance aliases are absent. (standard-engineering.md)
+- **SCR-3 [M] — Exact script claims cover the governed surface** — Every `ki:` script is claimed by exactly one resolved capability, every `self:` script names repository ownership directly, and exact exclusions cover only externally constrained bare names; `ki:deps:update` is present as `bun update --latest --recursive`; retired tool families and aggregate governance aliases are absent. Any other `ki:deps:update` command, including the root-only `bun update --latest`, warns. (standard-engineering.md)
   - _Remediation:_ automatic
 - **SCR-4 [M] — Per-skill wrapper aliases absent** — Package scripts contain no derived `ki:<skill>:<mode>` aliases and no command that invokes `.ki`, `govern.ts`, `educate.ts`, an adapter, or a vendored runtime. (standard-engineering.md)
   - _Remediation:_ automatic
@@ -205,7 +205,7 @@ Declared dependency ranges are canonically ordered and aligned.
 
 Available dependency updates are surfaced and deliberately applied.
 
-- **DEPS-1 [M + J] — Dependencies are current** — `bun outdated` reports no available updates and the `packageManager` Bun runtime is the latest release; a newer release opens a 14-day adoption window, the same 14 days `bunfig.toml` sets as `install.minimumReleaseAge` — informational while open, failing once the next unadopted release is two weeks old and naming the newest release past the window as the target — with deliberate holds recorded as `dependency_holds` in `.ki.toml` (the runtime as `bun`). (standard-engineering.md)
+- **DEPS-1 [M + J] — Dependencies are current** — `bun outdated --recursive` reports no available updates in the root or any workspace package and the `packageManager` Bun runtime is the latest release; a newer release opens a 14-day adoption window, the same 14 days `bunfig.toml` sets as `install.minimumReleaseAge` — informational while open, failing once the next unadopted release is two weeks old and naming the newest release past the window as the target — with deliberate holds recorded as `dependency_holds` in `.ki.toml` (the runtime as `bun`). The finding for a stale runtime names the target and the hand move: `packageManager` and the `mise.toml` `bun` pin together, which `ki:deps:update` does not do. (standard-engineering.md)
   - _Remediation:_ guarded — Review each available dependency or Bun runtime update and apply the selected versions deliberately, then rerun the audit.
   - _Evidence scope:_ Every available dependency or Bun runtime update and its release notes, compatibility impact, and lockfile change.
   - _Review prompt:_ Should each available update be adopted now without violating repository compatibility or release commitments?

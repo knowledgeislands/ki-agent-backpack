@@ -12,6 +12,7 @@ import {
   collectTrackedEnvironment,
   collectTrackedEnvironmentFiles,
   collectTrackedMjs,
+  DEPS_UPDATE_SCRIPT,
   dependencyFreshnessFindings,
   findRelativeNodeModulesScriptUses,
   gradeDependencyFreshness,
@@ -20,6 +21,7 @@ import {
   inspectCiWorkflow,
   inspectCommitGate,
   inspectDependencyHolds,
+  inspectDepsUpdateScript,
   inspectEngineeringCheckRecords,
   inspectGovernedScriptSurface,
   inspectKiPin,
@@ -32,6 +34,7 @@ import {
   MINIMUM_RELEASE_AGE_SECONDS,
   newestReleasePastWindow,
   nextVersionAfter,
+  parseBunOutdated,
   pinnedBunRuntime,
   uncoveredEnvironmentProbes,
   withReleaseAge
@@ -55,6 +58,7 @@ import {
   normalisePreCommit
 } from '../contexts/git-hooks.ts'
 import catalogue from './index.ts'
+import { SCRIPTS } from './scripts.ts'
 
 const temporaryDirectories: string[] = []
 const engineeringClaim = [{ script: 'ki:deps:update', skill: 'example/harness:ki-engineering' }] as const
@@ -656,7 +660,7 @@ test('GEN-1 explains Knip configuration hints and reports tool-specific exclusio
 })
 
 test('exact external script exclusions satisfy the naming and claim boundaries', () => {
-  const scripts = { 'ki:deps:update': 'bun update --latest', 'vendor:generate': 'vendor generate' }
+  const scripts = { 'ki:deps:update': 'bun update --latest --recursive', 'vendor:generate': 'vendor generate' }
   for (const configuration of [
     '[skills.ki-engineering]\nscript_exclusions = ["vendor:generate"]\n',
     '[skills."example/harness:ki-engineering"]\nscript_exclusions = ["vendor:generate"]\n'
@@ -676,7 +680,7 @@ test('repository-owned self scripts and the closed bare lifecycle set need no ex
     'test:coverage': 'bun test --coverage',
     'test:watch': 'bun test --watch',
     clean: 'rm -rf node_modules',
-    'ki:deps:update': 'bun update --latest',
+    'ki:deps:update': 'bun update --latest --recursive',
     'self:cf:build': 'build for cloudflare',
     'self:typecheck': 'tsc --noEmit'
   }
@@ -691,7 +695,7 @@ test('self ownership requires a non-empty suffix and cannot be redundantly exclu
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\n',
-      { 'ki:deps:update': 'bun update --latest', 'self:': 'invalid' },
+      { 'ki:deps:update': 'bun update --latest --recursive', 'self:': 'invalid' },
       engineeringClaim
     )
   ).toEqual({
@@ -702,7 +706,7 @@ test('self ownership requires a non-empty suffix and cannot be redundantly exclu
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = ["self:vendor:clone"]\n',
-      { 'ki:deps:update': 'bun update --latest', 'self:vendor:clone': 'vendor clone' },
+      { 'ki:deps:update': 'bun update --latest --recursive', 'self:vendor:clone': 'vendor clone' },
       engineeringClaim
     )
   ).toEqual({
@@ -715,7 +719,7 @@ test('unclaimed ki scripts cannot use exclusions as a capability claim', () => {
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = ["ki:local:run"]\n',
-      { 'ki:deps:update': 'bun update --latest', 'ki:local:run': 'run local task' },
+      { 'ki:deps:update': 'bun update --latest --recursive', 'ki:local:run': 'run local task' },
       engineeringClaim
     )
   ).toEqual({
@@ -726,7 +730,7 @@ test('unclaimed ki scripts cannot use exclusions as a capability claim', () => {
 
 test('script exclusions reject invalid, stale, duplicate, patterned, and owned entries', () => {
   const scripts = {
-    'ki:deps:update': 'bun update --latest',
+    'ki:deps:update': 'bun update --latest --recursive',
     'ki:harness:eval': 'bun evals/harness.ts',
     'vendor:generate': 'vendor generate'
   }
@@ -758,7 +762,7 @@ test('script_exclusions must be an array and cannot hide an ordinary unexcluded 
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = "vendor:generate"\n',
       {
-        'ki:deps:update': 'bun update --latest',
+        'ki:deps:update': 'bun update --latest --recursive',
         'vendor:generate': 'vendor generate'
       },
       engineeringClaim
@@ -774,7 +778,7 @@ test('script_exclusions must be an array and cannot hide an ordinary unexcluded 
 
 test('package script claims authorize exact identities without prefix inference', () => {
   const scripts = {
-    'ki:deps:update': 'bun update --latest',
+    'ki:deps:update': 'bun update --latest --recursive',
     'ki:custom:run': 'bun run custom'
   }
   expect(
@@ -838,7 +842,7 @@ test('SCR-2 proposes removal for any whole-repository or focused native governan
   temporaryDirectories.push(repository)
   writeFileSync(
     join(repository, 'package.json'),
-    '{"scripts":{"ki:all":"ki repo audit","ki:engineering:check":"ki repo audit --skill ki-engineering","ki:authoring:fix":"ki repo conform --skill ki-authoring","ki:harness:eval":"bun evals/harness.ts"}}\n'
+    '{"scripts":{"ki:all":"ki repo audit","ki:deps:update":"bun update --latest","ki:engineering:check":"ki repo audit --skill ki-engineering","ki:authoring:fix":"ki repo conform --skill ki-authoring","ki:harness:eval":"bun evals/harness.ts"}}\n'
   )
   const session = await createEngineeringSession(
     { mode: 'conform', repository, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] },
@@ -853,11 +857,35 @@ test('SCR-2 proposes removal for any whole-repository or focused native governan
 
   const scripts = JSON.parse(session.proposal().writes[0]?.content ?? '{}').scripts
   expect(scripts).toEqual({
-    'ki:deps:update': 'bun update --latest',
+    'ki:deps:update': 'bun update --latest --recursive',
     'ki:harness:eval': 'bun evals/harness.ts',
     clean: 'rm -rf dist node_modules',
     prepare: 'git config core.hooksPath .githooks'
   })
+})
+
+test('SCR-3 conform writes the recursive update and keeps an existing Bun pin for its mise.toml pair', async () => {
+  const conformed = async (packageJson: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    temporaryDirectories.push(repository)
+    writeFileSync(join(repository, 'package.json'), `${JSON.stringify(packageJson)}\n`)
+    const session = await createEngineeringSession(
+      { mode: 'conform', repository, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] },
+      () => [{ level: 'WARN', code: 'SCR-3', message: 'root-only ki:deps:update', subject: 'package.json' }]
+    )
+    const root = session.subjects[1]?.context() as EngineeringRubricContext
+    const family = catalogue.families.find((candidate) => candidate.code === 'SCR') as RubricFamily<
+      EngineeringRubricContext,
+      ScriptsRubricContext
+    >
+    family.items.find((candidate) => candidate.code === 'SCR-3')?.mechanical?.conform?.run(family.selectContext(root))
+    return JSON.parse(session.proposal().writes[0]?.content ?? '{}')
+  }
+  const pinned = await conformed({ packageManager: 'bun@1.4.2', scripts: { 'ki:deps:update': 'bun update --latest' } })
+  expect((pinned.scripts as Record<string, string>)['ki:deps:update']).toBe(DEPS_UPDATE_SCRIPT)
+  expect(pinned.packageManager).toBe('bun@1.4.2')
+  expect((await conformed({ packageManager: 'npm@10.0.0' })).packageManager).toBe('bun@1.4.4')
+  expect((await conformed({})).packageManager).toBe('bun@1.4.4')
 })
 
 // The refusal frame every committed hook opens with; content follows the PATH step.
@@ -1269,7 +1297,55 @@ test('a recording emitter changes no outcome and still observes the evidence sta
   ])
 })
 
+test('SCR-3 accepts the recursive ki:deps:update and warns on the root-only and other forms', () => {
+  expect(DEPS_UPDATE_SCRIPT).toBe('bun update --latest --recursive')
+  expect(inspectDepsUpdateScript('bun update --latest --recursive')).toBeUndefined()
+  expect(inspectDepsUpdateScript(undefined)).toBeUndefined()
+  const rootOnly = inspectDepsUpdateScript('bun update --latest')
+  expect(rootOnly?.level).toBe('WARN')
+  expect(rootOnly?.message).toContain('leaves workspace packages behind')
+  const other = inspectDepsUpdateScript('bun update')
+  expect(other?.level).toBe('WARN')
+  expect(other?.message).toBe('ki:deps:update should be "bun update --latest --recursive", got "bun update"')
+  const scr3 = SCRIPTS.items.find((item) => item.code === 'SCR-3')
+  expect(scr3?.mechanical?.overrideLevels).toEqual(['WARN'])
+})
+
 // ── DEPS-1: leading-edge dependency freshness ─────────────────────────────────
+
+test('DEPS-1 reads bun outdated rows from the root and every workspace package', () => {
+  const recursive = `bun outdated v1.4.4 (38afee6c8)
+|------------------------------------------------------------------------|
+| Package              | Current | Update   | Latest   | Workspace       |
+|----------------------|---------|----------|----------|-----------------|
+| knip (dev)           | 6.46.1  | 6.46.1 * | 6.48.0   | example         |
+|----------------------|---------|----------|----------|-----------------|
+| wrangler (dev)       | 4.152.0 | 4.165.0  | 4.170.0  | @example/site   |
+|----------------------|---------|----------|----------|-----------------|
+| vitest (dev)         | 5.0.5   | 5.1.1    | 5.1.1    | @example/site   |
+|----------------------|---------|----------|----------|-----------------|
+| vitest (dev)         | 5.0.5   | 5.1.1    | 5.1.1    | @example/lib    |
+|----------------------|---------|----------|----------|-----------------|
+| vitest (dev)         | 5.1.0   | 5.1.1    | 5.1.1    | @example/other  |
+|------------------------------------------------------------------------|
+Note: The * indicates that version isn't true latest due to minimum release age
+`
+  expect(parseBunOutdated(recursive)).toEqual([
+    { name: 'knip', current: '6.46.1' },
+    { name: 'wrangler', current: '4.152.0' },
+    { name: 'vitest', current: '5.0.5' },
+    { name: 'vitest', current: '5.1.0' }
+  ])
+  const flat = `│ Package      │ Current │ Update │ Latest │
+│ zod          │ 4.6.0   │ 4.6.7  │ 4.6.7  │
+│ typescript (peer) │ 6.0.3 │ 6.0.3 │ 7.0.2 │
+`
+  expect(parseBunOutdated(flat)).toEqual([
+    { name: 'zod', current: '4.6.0' },
+    { name: 'typescript', current: '6.0.3' }
+  ])
+  expect(parseBunOutdated('')).toEqual([])
+})
 
 test('dependency holds parse "<name> — <reason>" entries and flag malformed, duplicate, and stale holds', () => {
   const configuration = [
@@ -1418,12 +1494,12 @@ test('DEPS-1 findings grade the runtime on every audit path', () => {
     'INFO: Bun runtime 1.4.1 freshness unknown (registry unreachable) — rerun the audit with network access'
   ])
   expect(findings(behind)).toEqual([
-    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold'
+    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // A failing `bun outdated` no longer hides the runtime.
   expect(findings({ ...behind, outdated: undefined })).toEqual([
     'NOT_APPLICABLE: bun outdated unavailable — upgrade Bun to check package dependency freshness',
-    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold'
+    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // An npm `bun` package row never duplicates the runtime entry.
   expect(findings({ ...behind, outdated: [{ name: 'bun', current: '1.4.1' }] })).toHaveLength(1)

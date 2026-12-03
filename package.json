@@ -46,7 +46,7 @@
   },
   "scripts": {
     "clean": "rm -rf node_modules",
-    "ki:deps:update": "bun update --latest",
+    "ki:deps:update": "bun update --latest --recursive",
     "ki:harness:eval": "bun evals/harness.ts",
     "prepare": "git config core.hooksPath .githooks",
     "self:diagrams:html": "bun skills/authoring/ki-diagrams/scripts/build-html.ts",

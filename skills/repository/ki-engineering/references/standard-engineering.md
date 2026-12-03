@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:45:18Z
+ki-revised: 2026-12-03T03:04:22Z
 ki-status: in force
 ---
 
@@ -188,7 +188,7 @@ The shape signal is `workspaces` in `package.json` — a standard tooling conven
 In package.json:
 
 - `"type": "module"`.
-- `"packageManager": "bun@1.4.x"` (pinned patch; bump in one place on the house Bun upgrade).
+- `"packageManager": "bun@1.4.x"` (pinned patch; it moves with its `mise.toml` pair, below, when DEPS-1 grades the runtime stale). CONFORM writes the house pin only where no Bun pin exists, and keeps an existing one.
 - `"engines": { "node": ">=22.0.0" }` — `dist/` runs under Node ≥ 22 even though install/dev use Bun.
 
 Repos that publish a compiled library/server add `"main"`, `"files": ["dist"]`, `"bin"`, and `"exports"` — but the _shape_ of those is artifact-specific (§4.11 covers only the build mechanics).
@@ -256,13 +256,15 @@ Git history recovers a repository, not a connection: a Headroom proxy rollout th
 
 #### 4.5.6 Dependency freshness — leading edge (core)
 
-KI repositories run at the leading edge: when a dependency publishes a newer release, the default is to adopt it, not to defer. A newer release opens a **14-day adoption window**, and the clock is set by the **next version after the one installed** — the first release the repository has not adopted — never by the latest, so a fast-shipping upstream cannot reset it by publishing again. Within the window an available update is informational; beyond it the repository is behind the standard and the audit fails, naming as the target the newest release older than the window. Updates are applied deliberately — reviewed through `ki repo conform`, or `ki:deps:update` for the blanket `bun update --latest` — and proven by the usual gates rather than assumed safe.
+KI repositories run at the leading edge: when a dependency publishes a newer release, the default is to adopt it, not to defer. A newer release opens a **14-day adoption window**, and the clock is set by the **next version after the one installed** — the first release the repository has not adopted — never by the latest, so a fast-shipping upstream cannot reset it by publishing again. Within the window an available update is informational; beyond it the repository is behind the standard and the audit fails, naming as the target the newest release older than the window. Updates are applied deliberately — reviewed through `ki repo conform`, or `ki:deps:update` for the blanket `bun update --latest --recursive` — and proven by the usual gates rather than assumed safe.
 
 The window is also Bun's release age, so one 14-day clock governs both what may be installed and what must be adopted. Each repository's `bunfig.toml` sets `minimumReleaseAge = 1209600` (14 days, in seconds) under `[install]`: Bun waits 14 days before taking a new release, so a plain install or update takes the newest release at least 14 days old that the range allows, never one published since. A release therefore becomes installable on the day DEPS-1 starts to expect it, and the target DEPS-1 names is the release `ki:deps:update` then takes. BUN-3 holds the value: the audit warns when `bunfig.toml` is missing or sets another release age, and `ki repo conform` writes the file, or sets the value in the file already there and keeps its other settings.
 
-The Bun runtime is a dependency too. The exact release `packageManager` pins is dated against the registry's `bun` package, the same source as every other release date, and graded under the same window and clock, so a repository whose runtime lags is behind the standard in exactly the way a lagging package is. Adopting it means moving `packageManager` and the `mise.toml` `bun` pin together, which `MISE-2` already holds equal. Prerelease canary builds never open the window. The runtime is graded even when `bun outdated` cannot run, and its full release history is fetched only when the registry's `latest` tag is newer than the pin.
+The Bun runtime is a dependency too. The exact release `packageManager` pins is dated against the registry's `bun` package, the same source as every other release date, and graded under the same window and clock, so a repository whose runtime lags is behind the standard in exactly the way a lagging package is. Adopting it means moving `packageManager` and the `mise.toml` `bun` pin together, which `MISE-2` already holds equal. That move is made by hand: `ki:deps:update` runs under the pinned Bun, and `bun update` never touches `packageManager`, so no package script can move the pair safely. A stale runtime's DEPS-1 finding names the target and both places: set `packageManager` to `bun@<target>` and `mise.toml` `[tools]` `bun = "<target>"` in the same change, then run `mise install`. Prerelease canary builds never open the window. The runtime is graded even when `bun outdated` cannot run, and its full release history is fetched only when the registry's `latest` tag is newer than the pin.
 
 A deliberate hold is recorded, never silent: `dependency_holds` under `[skills.ki-engineering]` (§4.13) lists each held package as `"<name> — <reason>"`, with the runtime held as `bun`. A held package reports as informational for as long as the hold stands, and a hold whose package has no available update is stale and flagged for removal. When the registry cannot be reached to date a release, freshness is reported as unknown rather than guessed.
+
+Freshness covers every package the repository's own install resolves: the root `package.json` and every declared workspace package (§4.4). DEPS-1 reads `bun outdated --recursive`, and `ki:deps:update` is exactly `bun update --latest --recursive`, because `bun update --latest` alone rewrites only the root `package.json` and leaves workspace packages behind; outside a workspace `--recursive` changes nothing, so one form serves both shapes. SCR-3 warns on any other form, the root-only one included, and `ki repo conform` writes the standard one. A nested `package.json` outside the declared workspaces, with its own lockfile, is a separate install root and outside both. The boundary checker's `tooling/depcruise` root (§4.4) is held to a TypeScript that dependency-cruiser supports on purpose, so a blanket update would break it. A nested project that should stay current becomes a declared workspace.
 
 [Back to contents](#contents)
 
@@ -307,7 +309,7 @@ The code toolchain is implementation detail inside the registered native `ki-eng
 - For a flat repo, engineering invokes `tsc --noEmit` at the root. For a monorepo, it derives one `tsc --noEmit -p <workspace>/tsconfig.json` invocation for every declared workspace.
 - A root `knip.json` (§4.9) supplies entry points and intentional ignores; knip covers both dependency and dead-code hygiene.
 
-The former per-tool families and unified verify key are explicitly **retired** by ADR-KI-HARNESS-TOOLCHAIN-001. `ki:deps:update` is the one exception: it performs the explicit dependency-maintenance action `bun update --latest`. Any other `ki:lint:*`, `ki:deps:*`, `ki:knip`, `ki:verify`, `ki:audit`, `ki:conform`, or derived scoped key is drift: those operations belong in native rubrics resolved by `ki repo audit`/`conform`.
+The former per-tool families and unified verify key are explicitly **retired** by ADR-KI-HARNESS-TOOLCHAIN-001. `ki:deps:update` is the one exception: it performs the explicit dependency-maintenance action `bun update --latest --recursive`. Any other `ki:lint:*`, `ki:deps:*`, `ki:knip`, `ki:verify`, `ki:audit`, `ki:conform`, or derived scoped key is drift: those operations belong in native rubrics resolved by `ki repo audit`/`conform`.
 
 **Monorepo type-checking (shape-driven).** A monorepo (§4.4) — e.g. a website with `apps/site` plus a Cloudflare Worker at `apps/ingress`, and reusable libraries under `packages/*` — has per-workspace `tsconfig.json`s whose `types`/`lib` may be mutually incompatible, so one root `tsc --noEmit` cannot type-check them all. Such a repo declares its packages with the applicable ownership globs in the standard Bun `workspaces` array:
 
