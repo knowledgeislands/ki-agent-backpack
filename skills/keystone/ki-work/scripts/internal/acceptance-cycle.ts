@@ -35,6 +35,10 @@ export type ClosureAuthority =
       /** A reopen has paused the lane and the owner has not yet said it resumes. */
       paused: boolean
       conditions: QuickLaneConditions
+      /** Every repository path the delivery touches, which the path test's mechanical part checks. */
+      touchedPaths: readonly string[]
+      /** The repository's skill folders, each a directory holding a `SKILL.md`, relative to the repository root. */
+      skillDirectories: readonly string[]
     }
 
 /** The seven conditions the quick lane requires, every one checked afresh against the record. */
@@ -142,10 +146,34 @@ const matchesReviewPacket = (headings: readonly string[]): boolean =>
   headings.length === REVIEW_PACKET_HEADINGS.length &&
   headings.every((heading, index) => heading === REVIEW_PACKET_HEADINGS[index])
 
+/** A skill's text, beside its `SKILL.md`: its references, its templates and other assets, and its knowledge graph. */
+const SKILL_TEXT_FOLDERS = ['references', 'assets', 'templates', 'knowledge'] as const
+
+/** Agent instruction files, which carry rules wherever they sit. */
+const AGENT_INSTRUCTION_FILES = new Set(['SKILL.md', 'AGENTS.md', 'CLAUDE.md'])
+
+/**
+ * The path test's mechanical part: a path fails it when it is a `SKILL.md`, an `AGENTS.md` or a `CLAUDE.md`, or lies
+ * under a skill's `references/`, `assets/`, `templates/` or `knowledge/`, so that no skill text enters the quick lane.
+ * The test's other exclusions, such as rosters, Decision Records and publishing setup, stay with the governor's check.
+ */
+export const failsPathTest = (path: string, skillDirectories: readonly string[]): boolean => {
+  if (AGENT_INSTRUCTION_FILES.has(path.split('/').pop() ?? '')) return true
+  return skillDirectories.some((directory) => {
+    const root = directory.replace(/^\.(?:\/|$)|\/+$/g, '')
+    return SKILL_TEXT_FOLDERS.some((folder) => path.startsWith(root ? `${root}/${folder}/` : `${folder}/`))
+  })
+}
+
 const closureAuthorised = (authority: ClosureAuthority, itemId: string): boolean => {
   if (authority.kind === 'human') return authority.explicitApproval
   if (authority.kind === 'quick-lane')
-    return authority.boundaryRecorded && !authority.paused && Object.values(authority.conditions).every(Boolean)
+    return (
+      authority.boundaryRecorded &&
+      !authority.paused &&
+      Object.values(authority.conditions).every(Boolean) &&
+      !authority.touchedPaths.some((path) => failsPathTest(path, authority.skillDirectories))
+    )
   return (
     authority.recorded && authority.namesClosure && authority.waveUnchanged && authority.waveItemIds.includes(itemId)
   )

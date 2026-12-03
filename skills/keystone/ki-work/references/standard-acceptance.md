@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:50:00Z
+ki-revised: 2026-12-03T09:37:29Z
 ki-status: in force
 ---
 
@@ -113,7 +113,7 @@ The owner may record a quick lane for a territory: a decision on a stated scope,
    2. **Checks:** every governing check and audit passes.
    3. **Independent review:** a review by an agent that did not deliver it agreed, with no open finding.
    4. **Git can undo it:** nothing was published, released, sent or deleted outside Git.
-   5. **The path test:** it touches no `SKILL.md`, nothing under a skill's `references/` or `templates/`, no `AGENTS.md`, `CLAUDE.md` or other agent instructions, no agent roster or authority file, no Charter, governance note or Decision Record, no CI, release or site-publishing setup, and no check change that fails work which passed before; so it is tooling, checks, tests, plain documentation or record housekeeping, and never skill or standard text.
+   5. **The path test:** it touches no `SKILL.md`, nothing under a skill's `references/`, `assets/`, `templates/` or `knowledge/`, no `AGENTS.md`, `CLAUDE.md` or other agent instructions, no agent roster or authority file, no Charter, governance note or Decision Record, no CI, release or site-publishing setup, and no check change that fails work which passed before; so it is tooling, checks, tests, plain documentation or record housekeeping, and never skill or standard text.
    6. **No risk flag:** nothing public-facing beyond documentation, no security, secrets or credentials, no money, accounts, legal matter or outside party, nothing crossing territories, and no other seat's open objection.
    7. **Not the governor's own:** the governor did not deliver it.
 2. **What still goes to the owner,** bundled under `ki-coordination`'s [acceptance bundles](../../../work/ki-coordination/references/standard-queries.md#48-acceptance-bundles), each line with its recommendation, confidence and risk: cancellations and returns to ideas, adoptions and horizon moves, designs, deliveries that change a skill, a standard or any rule text, Project completions, anything the governor holds at medium or low confidence, and anything carrying a risk flag. The lane never cancels, adopts, moves a horizon or prunes.
@@ -193,6 +193,6 @@ A `done` or `cancelled` record is due for pruning, without asking the owner, onc
 
 ### 4.5 Controlled acceptance models
 
-`scripts/internal/acceptance-cycle.ts` and `scripts/internal/prune-selection.ts` expose pure no-write models. Their focused fixtures cover adapter resolution, remote refusal, canonical-root lifecycle evidence, exact review headings, a recorded grant naming a frozen wave's closure, a quick-lane acceptance with its seven conditions, its recorded boundary and its pause, cancellation resolution evidence and human-only authority, a same-repository target or a cross-repository replacement named in plain words with no identifier or link, housekeeping success and non-success dispositions, traversal, symlink, incomplete-set, non-terminal, prior committed-`done`, an open quick-lane reopen window, and eligible selected-prune paths with a prune-only commit boundary and its standardised commit message. The models do not read a live adapter, alter lifecycle state, update a template, delete a file, run a command, or contact an external system.
+`scripts/internal/acceptance-cycle.ts` and `scripts/internal/prune-selection.ts` expose pure no-write models. Their focused fixtures cover adapter resolution, remote refusal, canonical-root lifecycle evidence, exact review headings, a recorded grant naming a frozen wave's closure, a quick-lane acceptance with its seven conditions, its recorded boundary, its pause and the path test's mechanical part, `failsPathTest`, which refuses any `SKILL.md`, `AGENTS.md` or `CLAUDE.md` and anything under a skill's text folders, cancellation resolution evidence and human-only authority, a same-repository target or a cross-repository replacement named in plain words with no identifier or link, housekeeping success and non-success dispositions, traversal, symlink, incomplete-set, non-terminal, prior committed-`done`, an open quick-lane reopen window, and eligible selected-prune paths with a prune-only commit boundary and its standardised commit message. The models do not read a live adapter, alter lifecycle state, update a template, delete a file, run a command, or contact an external system.
 
 [Back to contents](#contents)

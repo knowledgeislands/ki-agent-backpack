@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import {
   type AcceptanceCycleInput,
   evaluateAcceptanceCycle,
+  failsPathTest,
   type QuickLaneConditions,
   REVIEW_PACKET_HEADINGS
 } from './internal/acceptance-cycle.ts'
@@ -367,6 +368,11 @@ const quickLane = (overrides: Partial<Extract<AcceptanceCycleInput['authority'],
   boundaryRecorded: true,
   paused: false,
   conditions: allConditions,
+  touchedPaths: [
+    'skills/keystone/ki-work/scripts/internal/acceptance-cycle.ts',
+    'docs/roadmap/items/KI-HARNESS-001.md'
+  ],
+  skillDirectories: ['skills/keystone/ki-work'],
   ...overrides
 })
 
@@ -381,6 +387,35 @@ test('the quick lane accepts a delivery for the owner only when all seven condit
     expect(
       evaluateAcceptanceCycle(input({ authority: quickLane({ conditions: { ...allConditions, [condition]: false } }) }))
     ).toMatchObject({ kind: 'stop', writes: false })
+})
+
+test('the path test keeps every piece of skill text and agent instruction out of the quick lane', () => {
+  const skills = ['skills/keystone/ki-work', './.claude/skills/local/']
+  for (const path of [
+    'skills/keystone/ki-work/SKILL.md',
+    'skills/keystone/ki-work/references/standard-acceptance.md',
+    'skills/keystone/ki-work/assets/design/model.md',
+    'skills/keystone/ki-work/templates/record.md',
+    'skills/keystone/ki-work/knowledge/_graph.md',
+    '.claude/skills/local/assets/template.md',
+    'AGENTS.md',
+    'packages/demo/CLAUDE.md'
+  ])
+    expect(failsPathTest(path, skills)).toBe(true)
+  for (const path of [
+    'skills/keystone/ki-work/scripts/internal/acceptance-cycle.ts',
+    'skills/keystone/ki-work-extra/assets/model.md',
+    'claude/skills/local/assets/template.md',
+    'docs/assets/diagram.svg',
+    'README.md'
+  ])
+    expect(failsPathTest(path, skills)).toBe(false)
+  expect(failsPathTest('references/standard.md', ['.'])).toBe(true)
+  expect(
+    evaluateAcceptanceCycle(
+      input({ authority: quickLane({ touchedPaths: ['skills/keystone/ki-work/assets/design/model.md'] }) })
+    )
+  ).toMatchObject({ kind: 'stop', writes: false })
 })
 
 test('the quick lane stops when unrecorded or paused, and never cancels', () => {
