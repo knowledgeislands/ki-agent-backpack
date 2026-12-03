@@ -18,12 +18,28 @@ const CURRENT: RubricItem<AuthoringRubricContext> = {
   }
 }
 
+const SOURCES: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-sources',
+  title: 'delivered documents draw only on the latest documents',
+  description:
+    'Nothing in a delivered document refers to or draws on an archived or superseded document; the latest documents decide where things stand, and a change is flagged to the owner rather than left in the document.',
+  sources: ['standard-delivered-documents.md#42-archived-and-superseded-documents'],
+  judgment: {
+    scope: 'The content of a delivered document and the documents it was drawn from.',
+    prompt:
+      'Does the document draw only on the latest documents, with no reference to or placeholder from an archived or superseded one, and were any changes flagged to the owner instead of written in?',
+    outcomes: ['conforming', 'revision required', 'evidence unavailable', 'not applicable'],
+    guidance:
+      'Remove anything taken from an archived or superseded document, restate the point from the latest documents, and raise any change or gap with the owner.'
+  }
+}
+
 const AUTHORSHIP: RubricItem<AuthoringRubricContext> = {
   code: 'DLV-authorship',
   title: 'delivered documents carry only people’s comments and name no tool',
   description:
     'No agent comments remain; no agent, model or tool is named in body, headers, footers, comments, tracked-change authors or properties; the author is the owning organisation.',
-  sources: ['standard-delivered-documents.md#42-comments-and-authorship'],
+  sources: ['standard-delivered-documents.md#43-comments-and-authorship'],
   judgment: {
     scope: 'The body, comments, tracked changes and properties of a delivered document.',
     prompt:
@@ -39,7 +55,7 @@ const CHECK: RubricItem<AuthoringRubricContext> = {
   title: 'document briefs carry the rules and results are checked',
   description:
     'Every brief that produces a document carries these rules, and the producer checks the result, properties and comments included, before passing it on.',
-  sources: ['standard-delivered-documents.md#43-briefs-and-the-check'],
+  sources: ['standard-delivered-documents.md#44-briefs-and-the-check'],
   judgment: {
     scope: 'Run briefs that produce delivered documents, and the evidence of the check before delivery.',
     prompt: 'Did the brief carry these rules, and was the result checked against them before it was passed on?',
@@ -54,5 +70,5 @@ export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricCont
   description: 'Judgment for documents an agent produces for people, not working records.',
   standard: 'standard-delivered-documents.md',
   selectContext: (context) => context,
-  items: [CURRENT, AUTHORSHIP, CHECK]
+  items: [CURRENT, SOURCES, AUTHORSHIP, CHECK]
 }

@@ -84,6 +84,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'WP-evidence',
     'WP-review',
     'DLV-current',
+    'DLV-sources',
     'DLV-authorship',
     'DLV-check',
     'SYNC-1'

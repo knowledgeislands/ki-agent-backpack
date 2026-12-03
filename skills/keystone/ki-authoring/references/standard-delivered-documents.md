@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T16:16:32Z
+ki-revised: 2026-12-03T16:37:27Z
 ki-status: in force
 ---
 
@@ -15,8 +15,9 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 Current understanding only](#41-current-understanding-only)
-  - [4.2 Comments and authorship](#42-comments-and-authorship)
-  - [4.3 Briefs and the check](#43-briefs-and-the-check)
+  - [4.2 Archived and superseded documents](#42-archived-and-superseded-documents)
+  - [4.3 Comments and authorship](#43-comments-and-authorship)
+  - [4.4 Briefs and the check](#44-briefs-and-the-check)
 
 ## 1. Introduction
 
@@ -32,6 +33,7 @@ What a delivered document may carry, and how a run that produces one is briefed 
 
 - Every document an agent or its runs produce for people: office files, generated outlines and proposals, drafts, exports, decks and PDFs.
 - Its body, headers, footers, comments, tracked changes and document properties.
+- The documents it may draw on.
 - The brief that produces it, and the check before it is passed on.
 
 [Back to contents](#contents)
@@ -49,6 +51,7 @@ What a delivered document may carry, and how a run that produces one is briefed 
 | Term | Definition |
 | --- | --- |
 | **Delivered document** | A document an agent or its runs produce for people to read, in any file format, as against a working record. **Standard:** this one, [2.1](#21-in-scope) |
+| **Superseded document** | A document an archive or a later document has replaced, which no longer states where things stand. **Standard:** this one, [4.2](#42-archived-and-superseded-documents) |
 | **Process text** | Text about how a document was made rather than what it says, such as a "generated from the website" footer, a build stamp or a note on the method. **Standard:** this one, [4.1](#41-current-understanding-only) |
 
 [Back to contents](#contents)
@@ -65,7 +68,15 @@ The rules, part by part.
 
 [Back to contents](#contents)
 
-### 4.2 Comments and authorship
+### 4.2 Archived and superseded documents
+
+- **Archived and superseded documents have no bearing.** Nothing in a delivered document refers to them or draws on them, such as a "[from archived document]" placeholder: what they said may no longer hold, and the reader cannot tell which parts still do.
+- **The latest documents decide where things stand.** A delivered document draws only on the current documents for its subject.
+- **A change is flagged to the owner, never left in the document.** Where the latest documents differ from an earlier one, or a gap would otherwise be filled from an archived source, the producer raises it with the owner of the work and leaves the document stating only what the current documents support.
+
+[Back to contents](#contents)
+
+### 4.3 Comments and authorship
 
 - **Only people's comments stay.** An agent or its runs add no comments to a delivered document; comments written by people are kept as they are.
 - **No agent, model or tool is named anywhere** in the document: body, headers, footers, comments, tracked-change authors or document properties.
@@ -73,7 +84,7 @@ The rules, part by part.
 
 [Back to contents](#contents)
 
-### 4.3 Briefs and the check
+### 4.4 Briefs and the check
 
 - **Every brief that produces a document carries these rules,** so that a run never has to infer them.
 - **The producer checks the result before passing it on,** body, comments, tracked-change authors and properties included, and corrects any breach first. A document that fails the check is not delivered.
