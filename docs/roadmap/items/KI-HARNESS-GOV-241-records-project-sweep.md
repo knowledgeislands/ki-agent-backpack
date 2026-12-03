@@ -7,12 +7,13 @@ ki-component: work
 ki-priority: low
 ki-size: m
 ki-assignee: work/cairn.summit
-ki-status: triage
+ki-status: cancelled
+ki-resolution: obsolete
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Records' project sweep
@@ -30,6 +31,10 @@ The change closed on 19 November 2026 with this carried here; its text at its la
 ## Boundary
 
 The `project:` value on open records in each territory's roadmaps, one territory at a time, after its register is confirmed. It does not change the work-item format, any register, or a record's other fields, and it closes or prunes nothing.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as obsolete. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 8. The delivery regroup's step 3 named a Project or theme on every open record on 3 December 2026, and `ki-work-roadmap`'s ITEM-2 check now requires a resolvable `ki-project` on every open record, so no separate sweep is needed. Nothing is left outstanding.
 
 ## Discussion
 

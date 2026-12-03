@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: obsolete
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Checksums settled
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 CHECKSUMS for intake captures only; checksums for required original files and every other route stay as they are.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as obsolete. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 6. `ki-acquire`'s acquisition standard now settles checksums itself: a capture is kept lean, one that travels outside Git carries a `SHA256SUMS` file, and material committed straight to Git needs none. Nothing is left outstanding.
 
 ## Discussion
 

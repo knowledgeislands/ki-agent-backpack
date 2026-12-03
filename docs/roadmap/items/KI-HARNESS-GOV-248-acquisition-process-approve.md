@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: superseded
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Acquisition Process note
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 Kris's approval of the note's revision and its enactment in ki-principal. The backpack's skills are not changed by it.
+
+## Cancelled
+
+Cancelled in this repository on 3 December 2026 as superseded by work in ki-principal. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 7. The note belongs to ki-principal, not the backpack: the revision of its canonical Acquisition Process note to describe curation, the staging graph and the two ways out, enacted under its Enactment Process with Kris's approval, is handed to ki.summit, Knowledge Islands' summit, to carry in ki-principal. Nothing is left outstanding here.
 
 ## Discussion
 

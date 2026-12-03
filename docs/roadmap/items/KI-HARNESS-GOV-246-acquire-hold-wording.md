@@ -7,12 +7,14 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-250
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Acquire hold wording
@@ -30,6 +32,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The wording of when held cards leave, in whichever text now owns intake: Acquire intake became Harbour, so the check starts there. It does not change the staging rules themselves.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as merged into KI-HARNESS-GOV-250. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 6. Acquire intake has become Harbour, so what is left of the hold wording is which text owns when held cards leave, the curation question KI-HARNESS-GOV-250 already asks. Nothing else is left outstanding.
 
 ## Discussion
 

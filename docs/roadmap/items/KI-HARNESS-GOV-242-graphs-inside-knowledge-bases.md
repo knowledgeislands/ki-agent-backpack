@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.summit
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-22T04:26:00Z
-ki-updated-at: 2026-12-03T07:17:00Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Graphs inside knowledge bases
@@ -30,6 +31,10 @@ The likely owners are `ki-repo-kb`, for the base's structure, and `ki-knowledge-
 ## Boundary
 
 Captures the gap only. It does not choose the owning skill, change either standard, or move any existing graph.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as returned to ideas. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 3. It records a gap only, with no owner and no graph yet in any knowledge base. Its idea now waits in Knowledge Islands' Harbour area, ki-principal's `+/_HARBOUR/graphs-inside-knowledge-bases.md`, naming the portable-specifications Project. Nothing else is left outstanding.
 
 ## Discussion
 

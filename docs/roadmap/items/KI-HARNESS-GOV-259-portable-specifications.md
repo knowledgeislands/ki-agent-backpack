@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Portable specifications
@@ -30,6 +31,10 @@ After a blind review, Loreward parked SPECS-RESUME on 26 November 2026, not resu
 ## Boundary
 
 The specifications' homing and their records' return. It does not open `ki-specifications` v1 or change any skill until Kris takes the open points.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as returned to ideas. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 13. `ki-specifications` is on hold until Kris restarts it, and the homing plan names old skill paths. Its idea, with the open points and options below, now waits in Knowledge Islands' Harbour area, ki-principal's `+/_HARBOUR/portable-specifications-homing.md`, naming the portable-specifications Project. Stepping that Project back to planned is ki-principal's change, not this repository's. Nothing else is left outstanding here.
 
 ## Discussion
 

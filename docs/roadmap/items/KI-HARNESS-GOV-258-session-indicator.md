@@ -7,12 +7,13 @@ ki-component: work
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Session freshness indicator
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The thread line's optional freshness display. It adds no persistent telemetry store and keeps the current footer until adoption and reader migration.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as returned to ideas. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 2. It does not pass the graduation test and waits on the restart-rule reconciliation in KI-HARNESS-GOV-256. Its idea now waits in Knowledge Islands' Harbour area, ki-principal's `+/_HARBOUR/session-freshness-indicator.md`, naming the foundations theme. Nothing else is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,14 @@ ki-component: work
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-256
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-03T07:43:20Z
 ---
 
 # Restart reminder thresholds
@@ -30,6 +32,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The design only: no implementation, pilot or study follows from it. RESTART-POLICY reconciles it with the rule in force.
+
+## Cancelled
+
+Cancelled on 3 December 2026 as merged into KI-HARNESS-GOV-256. Approved by Kris, 3 December 2026 (ROADMAP-CANCELS a, ki.summit change 35), on ki.guilds' Overnight decisions (70), §4 row 1. The reminder thresholds are one strand of a single restart-rule reconciliation, which KI-HARNESS-GOV-256 now carries: RESTART's options below, a four-hour or 100-message reminder (medium confidence, values unvalidated), truthful signals without numbers, or other provisional values, are reconciled there before any numbers are adopted. Nothing else is left outstanding.
 
 ## Discussion
 
