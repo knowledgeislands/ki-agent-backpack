@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T01:26:23Z
+ki-revised: 2026-12-03T02:10:00Z
 ki-status: in force
 ---
 
@@ -159,7 +159,7 @@ The backpack's `ki-coordinator` output style is a short core, loaded on every tu
 | [Holds](standard-holds.md) | draining, the paused hold, Snoozing and release |
 | [Unattended windows](standard-unattended.md) | away grants, unattended windows, scheduled wakes and headless passes |
 | [Listening and host sync](standard-listening.md) | the inbox watch, the two session capabilities and host sync |
-| [Territory work](standard-territory.md) | States of play, Project work under them, assigned packages, the owner queue and the worktree sweep |
+| [Territory work](standard-territory.md) | States of play, Project work under them, the regroup, assigned packages, the owner queue and the worktree sweep |
 | [Opening and naming](standard-opening.md) | the levels and forms, work naming and the openers |
 | [Bootstrap and re-anchoring](standard-bootstrap.md) | bootstrap, resolving the opener, re-anchoring after compaction, picking work up, red-x recovery and targeted refresh |
 | [Messages and surfaces](standard-messages.md) | work between packages, along the tree, and the surfaces a coordinator reads |
@@ -259,6 +259,8 @@ The Work Process note's The seven states and Roles sections own the states, the 
   Only the owner's receive and the hold are set, besides the worker's own idle hold under [Putting work on hold](standard-holds.md#41-putting-work-on-hold); every other state follows from where the items lie. Authorised work waiting for worker capacity stays with the worker; send to the supervisor only for an actual decision or review.
 
 - **Receiving:** the owner receives with `with me`, `ack`, `got it` or `seen`, and agrees a hold with `pause` or `done for now`; `resume` and `finish` move work off hold and to Finished. `hold` is not a receive word. A coordinator's own receive is committed with its next send.
+
+- **Regrouping:** the owner's `regroup your territory for rollouts` or `regroup your territory for delivery`, said to a territory's leader, is a skill request, not a move: the leader works the steps of [Regroup](standard-territory.md#regroup) and summarises in its five parts. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the leader asks the owner one question, for rollouts or for delivery.
 
 - **Deferring:** the owner's `defer <thing> until <time or work>` moves that item, a query or a step, from do to defer with that release: the coordinator writes the item's Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), holder and release included, and reads it back in its next reply, as `Deferred CAPITAL-INOUT, yours, after Repository shapes (11).` A release the coordinator cannot write as a date or a change document is asked about, not guessed. The item comes back to do when its release lands, the clause then removed. It is not a move: the work's state is unchanged. Eisenhower's other two piles need no word: delegate is a handoff and delete a cancel.
 
@@ -554,7 +556,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 | `mark`, tidying, closing | [The mark](../skills/work/ki-coordination/references/standard-mark.md#41-the-mark) |
 | `defer`, receive words | [States and moves](../skills/work/ki-coordination/references/standard-coordination.md#45-states-and-moves) |
 | Bootstrap, openers | [Bootstrap](../skills/work/ki-coordination/references/standard-bootstrap.md#41-bootstrap) |
-| States of play | [Territory work](../skills/work/ki-coordination/references/standard-territory.md#411-territory-work) |
+| States of play, `regroup` | [Territory work](../skills/work/ki-coordination/references/standard-territory.md#411-territory-work) |
 | Change documents | [Change documents](../skills/work/ki-coordination/references/standard-decisions.md#414-change-documents) |
 | Work arriving along the tree | [Work between packages](../skills/work/ki-coordination/references/standard-messages.md#43-work-between-packages) |
 | Pushing, landing | [Sync](../skills/work/ki-coordination/references/standard-sync.md#42-pushing-beneath-other-sessions) |

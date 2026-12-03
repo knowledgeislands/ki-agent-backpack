@@ -13,8 +13,9 @@ description: >
   Summary with its status table and footer, the reply format, the closing glyph banner and thread line, On hold with its
   Stop, the work package, route receipt along the tree and the inbox watch, re-anchoring after compaction, decision
   classes and their life cycle, change documents, Finished, the working rules, and the three reply forms every session uses. Use while coordinating
-  any explicitly opened work package to give a summary or banner or strike the mark, or to decide how any
-  session replies; `ki-delegation` owns the background runs the coordinator launches.
+  any explicitly opened work package to give a summary or banner or strike the mark, to decide how any session replies,
+  or when a territory leader is told "regroup", "regroup your territory for rollouts" or "regroup your territory for delivery";
+  `ki-delegation` owns the background runs the coordinator launches.
 argument-hint: 'audit <repo> | conform <repo> | drain | educate <repo> | help | hold | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]'
 ---
 

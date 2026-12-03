@@ -109,7 +109,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 | `mark`, tidying, closing | [The mark](../skills/work/ki-coordination/references/standard-mark.md#41-the-mark) |
 | `defer`, receive words | [States and moves](../skills/work/ki-coordination/references/standard-coordination.md#45-states-and-moves) |
 | Bootstrap, openers | [Bootstrap](../skills/work/ki-coordination/references/standard-bootstrap.md#41-bootstrap) |
-| States of play | [Territory work](../skills/work/ki-coordination/references/standard-territory.md#411-territory-work) |
+| States of play, `regroup` | [Territory work](../skills/work/ki-coordination/references/standard-territory.md#411-territory-work) |
 | Change documents | [Change documents](../skills/work/ki-coordination/references/standard-decisions.md#414-change-documents) |
 | Work arriving along the tree | [Work between packages](../skills/work/ki-coordination/references/standard-messages.md#43-work-between-packages) |
 | Pushing, landing | [Sync](../skills/work/ki-coordination/references/standard-sync.md#42-pushing-beneath-other-sessions) |

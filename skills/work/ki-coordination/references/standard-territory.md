@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T01:08:26Z
+ki-revised: 2026-12-03T02:10:00Z
 ki-status: in force
 ---
 
@@ -24,18 +24,19 @@ ki-status: in force
 
 ## 1. Introduction
 
-This file holds States of play, Project work under them, assigned packages, the owner queue and the worktree sweep. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+This file holds States of play, Project work under them, the regroup, assigned packages, the owner queue and the worktree sweep. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
 ## 2. Scope
 
-Coordinating a territory's work: Project work, the State of play and its secondaries, assigned packages, the owner queue, long-standing requests and the worktree sweep.
+Coordinating a territory's work: Project work, the State of play and its secondaries, the regroup, assigned packages, the owner queue, long-standing requests and the worktree sweep.
 
 ### 2.1 In scope
 
 - Project work and what it coordinates.
 - The main State of play, its duties, dispatch and stewardship of continual improvement.
+- The regroup, the owner's skill request that clears a summit package and consolidates the territory's roadmap.
 - Coordinating assigned packages: tending, stewardship, one Summary across packages, records, runs and hosts.
 - Secondary States of play, the nodes beneath the summit.
 - The owner queue's caps.
@@ -62,6 +63,7 @@ Coordinating a territory's work: Project work, the State of play and its seconda
 | **Acting for idle work** | The State of play taking what reaches a seated package whose session is not listening; it launches no run, changes none of the package's state and transfers nothing. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the summit, a package waiting on the owner counting as active; On hold and Finished do not count, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Rollout-only territory** | An active territory, not on hold, whose summit package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its summit's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
+| **Regroup** | A skill request: the owner tells a territory's leader "regroup your territory for rollouts" or "regroup your territory for delivery", a bare "regroup" drawing one question on which, and the leader clears the summit package down to rollouts, or to work moving now, consolidates the roadmap, asks the owner once and summarises in five parts. **Standard:** this one, [4.1.1](#regroup) |
 | **Long-standing request** | A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, which the keyholder flags up the tree towards the guardian. **Standard:** this one, [4.3](#43-long-standing-requests) |
 
 [Back to contents](#contents)
@@ -100,7 +102,52 @@ Each territory has one main State of play, its summit, `<territory>.summit`, at 
 - **Escalations:** in a rollout-only summit every change document counts as a rollout, so its open questions are the only escalations the summit raises, the open questions waiting on the owner that a reader of the files, such as the Wayfinder, counts; a question about the territory's own work lives on its roadmap item and is no escalation. Questions in the territory's other packages, beneath or beside the summit, still count as escalations; but a rollout-only territory's own work belongs on its roadmap items, so a package holding it is drift, whose keeper returns its work and questions to their roadmap items as `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking) does.
 - **Not on hold:** a rollout-only territory is never on hold. Its summit keeps its ordinary states and takes each rollout as it comes; putting it on hold is a separate move, under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), and the field leaves the summit when it does.
 
-Its duties:
+<a id="regroup"></a>
+
+**Regroup.** Beside rollout-only and on hold, the owner may have a territory regrouped, as set on 3 December 2026: a skill request in which the owner says one of two phrases to the territory's leader, the summit's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions.
+
+- **For rollouts:** "regroup your territory for rollouts". The summit package keeps only ways-of-working rollouts, as a [rollout-only territory's](#rollout-only) does.
+- **For delivery:** "regroup your territory for delivery". The summit package keeps only work genuinely moving now.
+- **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for rollouts or for delivery?
+
+The leader works six steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
+
+1. **Clear,** for rollouts: everything else in the summit package moves to the roadmap.
+   - Each piece of the territory's own work, and each question about it, goes onto the roadmap item it concerns, under its Project.
+   - A change document mixing a rollout with the territory's own questions is split.
+   - A change document holding no rollout is closed. An unfinished rollout is carried forward, never closed to clear the deck.
+   - A finished change document is closed once anything left over sits on a record.
+   - The leader proposes closing any sub-package with no rollout in it.
+2. **Held:** each line of the summit's Held goes onto its roadmap item, becomes a deferred step whose Defer clause names what it waits for, or is dropped if stale. Held stays empty unless the owner paused something.
+3. **Consolidate:** the roadmap is consolidated under `ki-work`'s rules for its records.
+   - Duplicate and overlapping items are merged, across repositories too, each found as [review relevance](../../../keystone/ki-work/references/standard-next-work.md#431-review-relevance) finds duplicates and cancelled as `duplicate` or `merged` under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
+   - Small items serving one outcome are folded into one record, as the burn-down focus of [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) prefers merging to opening.
+   - Done and already-cancelled items are pruned under [the standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune); a new cancellation goes into the batch query of step 5.
+   - Waiting drafts are returned to ideas.
+   - Every open item has a Project and a priority, under the [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates). `now` or `next` goes only on work ready for it, a horizon moving under [Defer a record](../../../keystone/ki-work/references/standard-next-work.md#451-defer-a-record), and a `triage` item keeps no horizon, as [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) leaves it.
+4. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
+5. **Ask once:** every merge, closure, cancellation and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.
+6. **Commit and push,** except in a repository whose pushes need the owner's word each time, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
+
+For delivery, step 1 is **Trim** in its place:
+
+- Each live change document has a next step, a holder and nothing stale.
+- Everything not for now moves to the roadmap, onto the item it concerns.
+- A part-done change document is carried forward.
+- A finished change document is closed once anything left over sits on a record.
+- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming what it waits for.
+- The package keeps within its work-in-progress guidance, the territory's **Cap** below and one unit in flight under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
+- The leader proposes closing any sub-package with no work in hand.
+
+The leader then summarises in five parts:
+
+1. **In progress:** for rollouts, each rollout in one line, with what it rolls out, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
+2. **Planned:** the roadmap by Project, with counts for `now`, `next`, in triage and returned to ideas, and the top two or three items by name.
+3. **Paused:** anything held on the owner's word, and what would restart it.
+4. **Questions for the owner:** for rollouts, rollout questions blocking work in hand; for delivery, questions blocking work this week; then the batch query, each with a recommendation.
+5. **What changed:** escalations, open items and change documents, before and after the regroup.
+
+The State of play's duties:
 
 - **Registry:** the themes and Projects it manages are defined in the Capital's `Streams/` registry under the `ki-work` Project registry standard; their records live in the roadmaps of the territory's repositories.
 - **Owns:** cross-Project priorities; releases; decisions touching more than one Project; [steer](standard-messages.md#messages-between-work) to Project work, recorded in their packages and Project notes; the Project-work queue; and a territory hold with the list of work to restart from it.
