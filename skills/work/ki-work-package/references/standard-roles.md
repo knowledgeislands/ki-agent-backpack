@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:52:44Z
+ki-revised: 2026-12-03T03:10:00Z
 ki-status: in force
 ---
 
@@ -55,7 +55,7 @@ The roles seats take within work, and how a package and a session record them.
 | --- | --- |
 | **Territory** | An island's domain, such as KI, HNR or Personal. **Standard:** `ki-coordination` |
 | **Package** | The work itself, named by its work id, such as `ki.cairn`; messages route to packages. **Standard:** [the work-package standard](standard-work-package.md) |
-| **Seat** | One role taking part in a package; a session holding a package's keys is its seat. **Standard:** this one, [4.4](#44-marks) |
+| **Seat** | One role taking part in a package; a session holding a package's keys is its seat, save an actor carrying a vacant seat under `carried_by`, which holds the keys without being a seat. **Standard:** this one, [4.4](#44-marks) |
 | **Tier** | A level of authority: leaders, managers or makers. **Standard:** this one, [4.2](#42-tiers) |
 | **Default role** | A tier's general role, which a seat takes unless the work calls for one of the tier's specialisations. **Standard:** this one, [4.2](#42-tiers) |
 | **Rank** | A role's place within its tier, 1 the highest, set in the catalogue and never by a UI; the default role ranks lowest. **Standard:** this one, [4.3](#43-role-catalogue) |

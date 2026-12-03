@@ -62,12 +62,12 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-4',
       title: "the territory's governor creates planned Projects",
       description:
-        "Each `planned` Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`, or was stepped back from `active` with one line on what it has delivered.",
+        "Each `planned` Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`, or was stepped back from `active` or `paused` with one line on what it has delivered.",
       sources: [`${SOURCE}#48-rooting`],
       judgment: {
         scope: "Every `planned` Project in the Capital's `docs/roadmap/projects/`, and the commits that created them.",
         prompt:
-          "Review whether each `planned` Project was created by the territory's governor from an idea that had left Ideation, or stepped back from `active`, and whether its note starts as a high-level outline, or keeps one line on what it delivered, rather than a roadmap.",
+          "Review whether each `planned` Project was created by the territory's governor from an idea that had left Ideation, or stepped back from `active` or `paused`, and whether its note starts as a high-level outline, or keeps one line on what it delivered, rather than a roadmap.",
         outcomes: ['conforming', 'created by another seat', 'no idea behind it', 'exclusion'],
         guidance:
           "Ask the territory's governor to confirm or take over a `planned` Project created by another seat; send a Project with no idea behind it back to the territory's ideation as an idea, naming the Project it would serve where one fits."
