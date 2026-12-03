@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:27:03Z
+ki-revised: 2026-12-03T07:13:39Z
 ki-status: in force
 ---
 
@@ -17,16 +17,17 @@ ki-status: in force
   - [4.1 Away grants and scheduled wakes](#41-away-grants-and-scheduled-wakes)
   - [4.2 Unattended windows](#42-unattended-windows)
   - [4.3 Headless passes](#43-headless-passes)
+  - [4.4 Usage-limit stops](#44-usage-limit-stops)
 
 ## 1. Introduction
 
-This file holds away grants, unattended windows, scheduled wakes and headless passes. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+This file holds away grants, unattended windows, scheduled wakes, headless passes and usage-limit stops. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
 ## 2. Scope
 
-Work that goes on without the owner: away grants, scheduled wakes, unattended windows and headless passes.
+Work that goes on without the owner: away grants, scheduled wakes, unattended windows, headless passes and usage-limit stops.
 
 ### 2.1 In scope
 
@@ -34,6 +35,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 - Scheduled wakes and their banner item.
 - An unattended window from entry to return: clock, grant, keeping awake, progress, sync, questions, expiry and the return report.
 - Headless passes: trigger, eligible work, what a pass may do, its authority, model budget, overlaps, unavailable capacity, record and stopping.
+- A bot or run stopped by a usage limit: who resumes it, and how it is reported until then.
 
 [Back to contents](#contents)
 
@@ -151,7 +153,7 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - Passes for different works run together only in different repositories; passes writing one repository are serialised under the `ki-git` write window.
   - Before writing, a pass re-reads any package file whose last commit is newer than its read, under the stale-edit rule, and keeps the other writer's change.
 
-- **Unavailable capacity:** when the model cannot be reached, through a usage limit, a provider outage or failed authentication, the pass exits without acting, writes the reason to the job's log and leaves its stamp unchanged, so the same trigger fires the next pass. It retries only at the next scheduled firing and never backs off further. When its agent host has no worker capacity, the pass leaves the unit for its next pass under the `ki-delegation` [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rules and does not wait. Each stop is a miss the next attended report lists; a trigger is not processed work.
+- **Unavailable capacity:** when the model cannot be reached, through a usage limit, a provider outage or failed authentication, the pass exits without acting, writes the reason to the job's log and leaves its stamp unchanged, so the same trigger fires the next pass. It retries only at the next scheduled firing and never backs off further. A usage limit is no exception to [Usage-limit stops](#44-usage-limit-stops): the next firing is the job's ordinary schedule, not a retry built for the limit, and nothing adds or brings forward a firing to wait the limit out. When its agent host has no worker capacity, the pass leaves the unit for its next pass under the `ki-delegation` [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rules and does not wait. Each stop is a miss the next attended report lists; a trigger is not processed work.
 
 - **Report:** a pass sends nothing to the owner and writes no report.
   - Its record is the change document whose grant or decision names the passes: one dated entry per pass that moved anything, naming the lines acted on, runs received and units launched, in the commit that carries them. A pass that found nothing writes nothing.
@@ -159,5 +161,11 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - While the job watches a work, the banner carries it as a `⏰` scheduled item under **Scheduled wakes**, naming the launchd job, its observed next firing, its durable lifetime, its expiry and "stop the wake".
 
 - **Stopping:** "stop the wake" stops the job starting passes for that work, recorded in the Steps of the change document that named the passes and dropped from the banner. A hold drains it under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), and Finished removes it. A pass stops a run only when the owner has named it and said stop.
+
+[Back to contents](#contents)
+
+### 4.4 Usage-limit stops
+
+A bot or run stopped by a usage limit is not restarted by the bot itself, and no bot builds its own retry loop for one. Resuming it belongs to account switching, under the Cairn summit's [Account switching (02)](https://github.com/krisb/ki-cairn-store/blob/e6677a92ff7d0a6bd5be0e1b8f83f12bf0f55918/work/cairn/cairn.summit/02-account-switching.change.md) (LIMIT-RETRY a, 3 December 2026). Until that resumes it, the stopped work is reported as stopped at the limit, naming what remains; in a [window](#42-unattended-windows) or a [headless pass](#43-headless-passes) it is one of the misses the next report lists.
 
 [Back to contents](#contents)
