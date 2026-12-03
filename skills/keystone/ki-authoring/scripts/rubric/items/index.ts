@@ -1,5 +1,6 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
 import { type AuthoringRubricContext, createAuthoringSession } from '../contexts/authoring.ts'
+import { DELIVERED } from './delivered.ts'
 import { FORMATS } from './formats.ts'
 import { MARKDOWN } from './markdown.ts'
 import { OWNED } from './owned.ts'
@@ -14,5 +15,5 @@ export default {
   name: 'ki-authoring',
   concern: 'Knowledge Islands authoring conventions',
   createSession: createAuthoringSession,
-  families: [RUBRIC, FORMATS, FOLDER_PAGES, MARKDOWN, OWNED, TOML, WHITEPAPERS, SYNCHRONISATION]
+  families: [RUBRIC, FORMATS, FOLDER_PAGES, MARKDOWN, OWNED, TOML, WHITEPAPERS, DELIVERED, SYNCHRONISATION]
 } satisfies SkillRubricDefinition<AuthoringRubricContext>

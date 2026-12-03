@@ -19,6 +19,7 @@ Line-by-line criteria for auditing ki-authoring. Classifications are derived fro
 - [OWN — Owned authoring configuration](#own--owned-authoring-configuration)
 - [TOML — TOML formatting](#toml--toml-formatting)
 - [WP — Industry white papers](#wp--industry-white-papers)
+- [DLV — Delivered documents](#dlv--delivered-documents)
 - [SYNC — Convention synchronisation](#sync--convention-synchronisation)
 
 ## RUBRIC — Generated rubric publication
@@ -151,6 +152,28 @@ Judgment for industry white-paper tasks only, not general Markdown authoring.
   - _Review prompt:_ Are conclusions and summaries grounded in the body, restructuring checked for coverage and meaning, and expert review and citation checks evidenced without editorial bookkeeping in deliverable prose?
   - _Outcomes:_ conforming; review required; evidence unavailable; not applicable
   - _Conforming guidance:_ Record missing review evidence as unknown; assess substantive coverage and changed claims regardless of tool origin, without imposing review counts or page targets.
+
+## DLV — Delivered documents
+
+→ [standard](standard-delivered-documents.md)
+
+Judgment for documents an agent produces for people, not working records.
+
+- **DLV-current [J] — delivered documents state only the current understanding** — A delivered document carries no process text, such as generated-from footers or build stamps, and no narrative of how a point was decided or changed. (standard-delivered-documents.md#41-current-understanding-only)
+  - _Evidence scope:_ Documents an agent or its runs produce for people; working records that keep history by design are excluded.
+  - _Review prompt:_ Does the document state only what is now understood, with no process text and no account of how a point was decided or changed?
+  - _Outcomes:_ conforming; revision required; not applicable
+  - _Conforming guidance:_ Remove process text and history; state each point as it now stands and leave its history to the working records and Git.
+- **DLV-authorship [J] — delivered documents carry only people’s comments and name no tool** — No agent comments remain; no agent, model or tool is named in body, headers, footers, comments, tracked-change authors or properties; the author is the owning organisation. (standard-delivered-documents.md#42-comments-and-authorship)
+  - _Evidence scope:_ The body, comments, tracked changes and properties of a delivered document.
+  - _Review prompt:_ Are the only comments those written by people, is no agent, model or tool named anywhere, and is the author the owning organisation?
+  - _Outcomes:_ conforming; revision required; not applicable
+  - _Conforming guidance:_ Delete agent comments, rename tracked-change authors and properties to the owning organisation, and move any required production attribution to the supporting record.
+- **DLV-check [J] — document briefs carry the rules and results are checked** — Every brief that produces a document carries these rules, and the producer checks the result, properties and comments included, before passing it on. (standard-delivered-documents.md#43-briefs-and-the-check)
+  - _Evidence scope:_ Run briefs that produce delivered documents, and the evidence of the check before delivery.
+  - _Review prompt:_ Did the brief carry these rules, and was the result checked against them before it was passed on?
+  - _Outcomes:_ conforming; check required; evidence unavailable; not applicable
+  - _Conforming guidance:_ Add the rules to the brief and check the result before delivery; record a missing check as unknown.
 
 ## SYNC — Convention synchronisation
 

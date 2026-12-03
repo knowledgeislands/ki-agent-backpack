@@ -1,0 +1,81 @@
+---
+ki-document-type: standard@2026-11-24T04:26:02Z
+ki-revised: 2026-12-03T16:16:32Z
+ki-status: in force
+---
+
+# Delivered documents
+
+## Contents
+
+- [1. Introduction](#1-introduction)
+- [2. Scope](#2-scope)
+  - [2.1 In scope](#21-in-scope)
+  - [2.2 Out of scope](#22-out-of-scope)
+- [3. Terms and definitions](#3-terms-and-definitions)
+- [4. Rules](#4-rules)
+  - [4.1 Current understanding only](#41-current-understanding-only)
+  - [4.2 Comments and authorship](#42-comments-and-authorship)
+  - [4.3 Briefs and the check](#43-briefs-and-the-check)
+
+## 1. Introduction
+
+Use this standard whenever an agent produces a document for people to read, such as a Word file, a generated outline or proposal, a draft or an export. A delivered document speaks for the organisation that owns the work, so it says what is now understood and nothing about how it came to be: process text goes stale, history confuses the reader about what holds, and a tool's name misstates who stands behind the document. The sources behind these rules are in [the sources file](sources.md).
+
+[Back to contents](#contents)
+
+## 2. Scope
+
+What a delivered document may carry, and how a run that produces one is briefed and checked.
+
+### 2.1 In scope
+
+- Every document an agent or its runs produce for people: office files, generated outlines and proposals, drafts, exports, decks and PDFs.
+- Its body, headers, footers, comments, tracked changes and document properties.
+- The brief that produces it, and the check before it is passed on.
+
+[Back to contents](#contents)
+
+### 2.2 Out of scope
+
+- Working records that keep history by design, such as change documents, records and work packages: their own format standards.
+- Markdown syntax and formatting: the [Markdown authoring standard](standard-markdown.md).
+- A white paper's argument and evidence: the [white-paper standard](standard-whitepapers.md).
+
+[Back to contents](#contents)
+
+## 3. Terms and definitions
+
+| Term | Definition |
+| --- | --- |
+| **Delivered document** | A document an agent or its runs produce for people to read, in any file format, as against a working record. **Standard:** this one, [2.1](#21-in-scope) |
+| **Process text** | Text about how a document was made rather than what it says, such as a "generated from the website" footer, a build stamp or a note on the method. **Standard:** this one, [4.1](#41-current-understanding-only) |
+
+[Back to contents](#contents)
+
+## 4. Rules
+
+The rules, part by part.
+
+### 4.1 Current understanding only
+
+- **A delivered document states only the current understanding.** The reader needs what holds now; anything else must be read past and soon misleads.
+- **No process text:** no "generated from" footers, build stamps or notes on how the document was made.
+- **No narrative or history** of how a point was decided or changed, such as "as decided on…", "changed since v0.4" or "this draft…". That history belongs in the working records and in Git.
+
+[Back to contents](#contents)
+
+### 4.2 Comments and authorship
+
+- **Only people's comments stay.** An agent or its runs add no comments to a delivered document; comments written by people are kept as they are.
+- **No agent, model or tool is named anywhere** in the document: body, headers, footers, comments, tracked-change authors or document properties.
+- **The author is the organisation that owns the work,** in the properties and wherever an author is shown. Where a policy requires production attribution, it goes in the supporting record, never in the document.
+
+[Back to contents](#contents)
+
+### 4.3 Briefs and the check
+
+- **Every brief that produces a document carries these rules,** so that a run never has to infer them.
+- **The producer checks the result before passing it on,** body, comments, tracked-change authors and properties included, and corrects any breach first. A document that fails the check is not delivered.
+
+[Back to contents](#contents)

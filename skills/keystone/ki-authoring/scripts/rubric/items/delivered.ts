@@ -1,0 +1,58 @@
+import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import type { AuthoringRubricContext } from '../contexts/authoring.ts'
+
+const CURRENT: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-current',
+  title: 'delivered documents state only the current understanding',
+  description:
+    'A delivered document carries no process text, such as generated-from footers or build stamps, and no narrative of how a point was decided or changed.',
+  sources: ['standard-delivered-documents.md#41-current-understanding-only'],
+  judgment: {
+    scope:
+      'Documents an agent or its runs produce for people; working records that keep history by design are excluded.',
+    prompt:
+      'Does the document state only what is now understood, with no process text and no account of how a point was decided or changed?',
+    outcomes: ['conforming', 'revision required', 'not applicable'],
+    guidance:
+      'Remove process text and history; state each point as it now stands and leave its history to the working records and Git.'
+  }
+}
+
+const AUTHORSHIP: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-authorship',
+  title: 'delivered documents carry only people’s comments and name no tool',
+  description:
+    'No agent comments remain; no agent, model or tool is named in body, headers, footers, comments, tracked-change authors or properties; the author is the owning organisation.',
+  sources: ['standard-delivered-documents.md#42-comments-and-authorship'],
+  judgment: {
+    scope: 'The body, comments, tracked changes and properties of a delivered document.',
+    prompt:
+      'Are the only comments those written by people, is no agent, model or tool named anywhere, and is the author the owning organisation?',
+    outcomes: ['conforming', 'revision required', 'not applicable'],
+    guidance:
+      'Delete agent comments, rename tracked-change authors and properties to the owning organisation, and move any required production attribution to the supporting record.'
+  }
+}
+
+const CHECK: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-check',
+  title: 'document briefs carry the rules and results are checked',
+  description:
+    'Every brief that produces a document carries these rules, and the producer checks the result, properties and comments included, before passing it on.',
+  sources: ['standard-delivered-documents.md#43-briefs-and-the-check'],
+  judgment: {
+    scope: 'Run briefs that produce delivered documents, and the evidence of the check before delivery.',
+    prompt: 'Did the brief carry these rules, and was the result checked against them before it was passed on?',
+    outcomes: ['conforming', 'check required', 'evidence unavailable', 'not applicable'],
+    guidance: 'Add the rules to the brief and check the result before delivery; record a missing check as unknown.'
+  }
+}
+
+export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricContext> = {
+  code: 'DLV',
+  title: 'Delivered documents',
+  description: 'Judgment for documents an agent produces for people, not working records.',
+  standard: 'standard-delivered-documents.md',
+  selectContext: (context) => context,
+  items: [CURRENT, AUTHORSHIP, CHECK]
+}

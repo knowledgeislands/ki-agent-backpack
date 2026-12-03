@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT } from '../contexts/authoring.ts'
+import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
 import * as markdownModule from './markdown.ts'
@@ -42,6 +43,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
   expect(Object.keys(pagesModule)).toEqual(['FOLDER_PAGES'])
   expect(Object.keys(tomlModule)).toEqual(['TOML'])
   expect(Object.keys(whitepapersModule)).toEqual(['WHITEPAPERS'])
+  expect(Object.keys(deliveredModule)).toEqual(['DELIVERED'])
   expect(Object.keys(synchronisationModule)).toEqual(['SYNCHRONISATION'])
   expect(catalogue.families.map((family) => family.code)).toEqual([
     'RUBRIC',
@@ -51,6 +53,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'OWN',
     'TOML',
     'WP',
+    'DLV',
     'SYNC'
   ])
   expect(
@@ -80,6 +83,9 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'WP-argument',
     'WP-evidence',
     'WP-review',
+    'DLV-current',
+    'DLV-authorship',
+    'DLV-check',
     'SYNC-1'
   ])
 })
