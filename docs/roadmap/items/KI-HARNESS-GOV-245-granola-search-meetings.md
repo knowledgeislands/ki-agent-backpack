@@ -9,13 +9,12 @@ ki-component: acquire
 ki-priority: high
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-horizon: now
-ki-status: awaiting-review
+ki-status: done
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: 33c55bf1fd276762f6e097ff3275e378ec35fa08
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T03:29:30Z
+ki-updated-at: 2026-12-03T09:13:00Z
 ---
 
 # Granola onto search_meetings
@@ -89,6 +88,10 @@ The goal holds: the standard describes complete enumeration through `search_meet
 ### Mini recap
 
 Granola acquisition now enumerates through `search_meetings`, saturation read from `completion_status`, folders named by `fol_` ID. Tests and audit pass. Learning route: the REFRESH watch in `sources.md` covers the browse shape; Wicket should be told the skill is ready to vendor.
+
+## Done
+
+Accepted 3 December 2026 by Kris, 09:10 GMT (ACCEPT-245 a, voice room sitting H), on the review packet above.
 
 ## Discussion
 
