@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:37:29Z
+ki-revised: 2026-12-03T09:40:54Z
 ki-status: in force
 ---
 
@@ -150,6 +150,8 @@ The owner overturns a quick-lane acceptance by saying "reopen" with the record's
 1. **The owning repository reopens it.** The record returns from `done` to `in-progress`, with a horizon and a holder as an open record needs under the selected adapter, its `## Done` removed and the owner's reason recorded in `Discussion`; it goes back to implementation from there.
 2. **The lane pauses,** under the [trip-wire](#421-the-quick-lane), until the owner says it resumes.
 3. **No prune removes a quick-lane record within its window,** neither the [standing prune](#443-the-standing-prune) nor an explicit selection, and a record accepted in the lane but not yet listed in a digest has not started its window.
+
+After the window has closed, or once the record has been pruned, the closed record is not reopened: a fix or a revert goes the ordinary way, as a new record accepted like any other delivery.
 
 [Back to contents](#contents)
 
