@@ -117,6 +117,7 @@ components = [
   "repository",
   "work",
 ]
+project_required = true
 
 [skills.ki-work-roadmap.areas]
 FND = "Foundation tooling"
