@@ -15,6 +15,17 @@ import type {
 import { workIdentifier } from '../../shared/work-identifiers.ts'
 import { pulledRecordOutcomes } from './pulled-records.ts'
 import {
+  isRoot,
+  isSummit,
+  otherTopForm,
+  ROOT_FORMS,
+  ROOT_IDS,
+  SUMMIT_FORMS,
+  SUMMIT_SEGMENTS,
+  sameWorkId,
+  TOP_FORM
+} from './top-forms.ts'
+import {
   CHANGE_DOCUMENT,
   EARLIER_AREAS,
   ENTRY_FILE,
@@ -39,10 +50,6 @@ const HOLD_REASONS: readonly unknown[] = ['paused', 'more-expected']
 /** Who set a hold: the owner, or the worker itself for the idle hold. */
 const HOLD_SETTERS: readonly unknown[] = ['owner', 'worker']
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
-/** The reserved second id segment of a territory's top, its summit, `<territory>.summit`. */
-const SUMMIT_SEGMENT = 'summit'
-/** The root of the one work tree, the only package with no parent. */
-const ROOT_ID = 'cairn.summit'
 /**
  * The kind words an id's second segment carried before ids dropped their kind, read under the role migration file and
  * warned on: a node is `<territory>.<slug>`, its kind its `level`.
@@ -351,21 +358,20 @@ const changeDocumentBoundary = (folder: PackageFolder, root: string): AuditOutco
 const placementFailures = (id: string, fields: Readonly<Record<string, unknown>>): readonly string[] => {
   const segments = id.split('.')
   const territory = segments[0] ?? ''
-  const root = id === ROOT_ID
-  const summit = !root && segments.length === 2 && segments[1] === SUMMIT_SEGMENT
+  const root = isRoot(id)
+  const summit = isSummit(id)
   const failures: string[] = []
   if (root ? fields.level !== 'root' : fields.level === 'root')
-    failures.push(`level root belongs to the root, ${ROOT_ID}, and only to it`)
-  if (fields.level === 'territory' && !summit)
-    failures.push(`territory work id must be its summit, <territory>.${SUMMIT_SEGMENT}`)
+    failures.push(`level root belongs to the root, ${ROOT_FORMS}, and only to it`)
+  if (fields.level === 'territory' && !summit) failures.push(`territory work id must be its summit, ${SUMMIT_FORMS}`)
   if (summit && fields.level !== 'territory')
-    failures.push(`a <territory>.${SUMMIT_SEGMENT} id is its territory's top, level territory`)
+    failures.push(`a ${SUMMIT_FORMS} id is its territory's top, level territory`)
   const parent = fields.parent
   if (root) {
-    if ('parent' in fields) failures.push(`the root, ${ROOT_ID}, carries no parent`)
+    if ('parent' in fields) failures.push(`the root, ${ROOT_FORMS}, carries no parent`)
   } else if (summit) {
     if ('parent' in fields)
-      failures.push(`a territory's summit carries no parent, standing apart from the root, ${ROOT_ID}`)
+      failures.push(`a territory's summit carries no parent, standing apart from the root, ${ROOT_FORMS}`)
   } else if (typeof parent !== 'string' || !WORK_ID.test(parent) || parent.split('.')[0] !== territory || parent === id)
     failures.push('parent must name a different node of the same territory')
   return failures
@@ -389,7 +395,9 @@ const subPackageFailures = (
 ): readonly string[] => {
   const failures: string[] = []
   const parentId = folder.parent?.expectedId
-  if (fields.parent !== parentId && (typeof parentFields?.id !== 'string' || fields.parent !== parentFields.id))
+  const named = typeof fields.parent === 'string' ? fields.parent : undefined
+  const names = (id: unknown): boolean => typeof id === 'string' && named !== undefined && sameWorkId(named, id)
+  if (!names(parentId) && !names(parentFields?.id))
     failures.push(`parent must name the sub-package's parent package, ${parentId}`)
   if (parentFields && SUMMIT_LEVELS.includes(parentFields.level)) {
     if (fields.level !== 'regular')
@@ -538,12 +546,10 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
   const warn = (message: string): void => {
     evidence.mode.push({ status: 'VIOLATION', level: 'WARN', message, subject: item.entry.path })
   }
-  const segments = item.folder.expectedId.split('.')
-  const summit =
-    !item.folder.parent && item.folder.expectedId !== ROOT_ID && segments.length === 2 && segments[1] === SUMMIT_SEGMENT
+  const summit = !item.folder.parent && isSummit(item.folder.expectedId)
   if (!TERRITORY_MODES.includes(fields['territory-mode']))
     warn('territory-mode is rollout-only, or absent where the territory moves its own work')
-  if (!summit) warn(`territory-mode stands only on a territory's summit, <territory>.${SUMMIT_SEGMENT}`)
+  if (!summit) warn(`territory-mode stands only on a territory's summit, ${SUMMIT_FORMS}`)
   if (fields.state === 'on-hold')
     warn(
       `territory-mode ${JSON.stringify(fields['territory-mode'])} never stands with state on-hold: a rollout-only territory is not on hold`
@@ -825,17 +831,29 @@ const relationshipEvidence = (packages: readonly Package[], evidence: Evidence):
     if (existing) fail(item, `ambiguous work home ${id(item)}: ${id(existing)} and ${id(item)}`)
     else byId.set(id(item), item)
   }
+  // One top in both forms, `<x>.summit` beside `<x>.apex`, is one work home written twice: the store keeps one, and
+  // the summit form is named, as the one a session on an old path would have written.
+  for (const item of top) {
+    const twin = otherTopForm(id(item))
+    if (twin && TOP_FORM.exec(id(item))?.[2] === 'summit' && byId.has(twin))
+      fail(item, `ambiguous work home ${id(item)}: ${id(item)} and ${twin}, one top in both forms`)
+  }
+  /** A package by its id, or by the id's other top form, `<x>.summit` for `<x>.apex` and back. */
+  const lookup = (key: string): Package | undefined => {
+    const twin = otherTopForm(key)
+    return byId.get(key) ?? (twin ? byId.get(twin) : undefined)
+  }
   const parentOf = (item: Package): Package | undefined => {
     const parent = item.entry.fields?.parent
-    return typeof parent === 'string' ? byId.get(parent) : undefined
+    return typeof parent === 'string' ? lookup(parent) : undefined
   }
   for (const item of top) {
     const fields = item.entry.fields
     if (!fields) continue
     const territory = id(item).split('.')[0] ?? ''
-    const summit = byId.get(`${territory}.${SUMMIT_SEGMENT}`)
+    const summit = SUMMIT_SEGMENTS.map((segment) => byId.get(`${territory}.${segment}`)).find(Boolean)
     const parent = parentOf(item)
-    const anchor = fields.level === 'territory' ? byId.get(ROOT_ID) : summit
+    const anchor = fields.level === 'territory' ? ROOT_IDS.map((root) => byId.get(root)).find(Boolean) : summit
     if (anchor && typeof fields.parent === 'string' && !parent)
       fail(item, 'parent does not resolve to a package in the store')
     const seen = new Set<Package>([item])

@@ -553,7 +553,7 @@ describe('RECORD-2 schema', () => {
       'level root away from the root',
       'ki.summit',
       MAIN.replace('level: territory', 'level: root'),
-      'level root belongs to the root, cairn.summit, and only to it'
+      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
     ]
   ]
   for (const [name, id, text, expected] of misplaced)
@@ -849,6 +849,169 @@ describe('RECORD-4 territory mode', () => {
   })
 })
 
+describe('the apex beside the summit, under Summit to Apex (20)', () => {
+  /** The root's entry file in a given form, `cairn.summit` or `cairn.apex`. */
+  const rootEntry = (id: string, fields: readonly string[] = []): string =>
+    entry({ id, drop: ['parent'], changes: [], fields })
+      .replace('level: regular', 'level: root')
+      .replace('role: warden', 'role: guardian')
+  /** A territory's top in a given form, `<territory>.summit` or `<territory>.apex`, carrying the `website` sub-package. */
+  const topEntry = (id: string, fields: readonly string[] = []): string =>
+    entry({ id, drop: ['parent'], changes: ['website/'], fields }).replace('level: regular', 'level: territory')
+  /**
+   * A territory written in one form: its top, a regular package naming the top as its parent in `parentForm`, and a
+   * sub-package of the top naming its parent in `parentForm` too.
+   */
+  const territory = (root: string, code: string, form: string, parentForm = form): void => {
+    const top = `${code}.${form}`
+    write(root, `work/${code}/${top}/_index.md`, topEntry(top))
+    write(
+      root,
+      `work/${code}/${top}/website/_index.md`,
+      entry({ id: `${top}+website`, drop: ['parent'], fields: [`parent: ${code}.${parentForm}`] })
+    )
+    write(root, `work/${code}/${top}/website/10-pilot.change.md`, '# Website\n')
+    write(
+      root,
+      `work/${code}/${code}.pilot/_index.md`,
+      entry({ id: `${code}.pilot`, drop: ['parent'], fields: [`parent: ${code}.${parentForm}`] })
+    )
+    write(root, `work/${code}/${code}.pilot/10-pilot.change.md`, '# Pilot\n')
+  }
+  const MECHANICAL = [
+    [CONFIG, ['CONFIG-1']],
+    [STRUCTURE, ['STRUCTURE-1', 'STRUCTURE-2']],
+    [RECORD, ['RECORD-1', 'RECORD-2', 'RECORD-4']],
+    [LIFECYCLE, ['LIFECYCLE-1', 'LIFECYCLE-3']],
+    [FOLDER, ['FOLDER-1', 'FOLDER-4', 'FOLDER-8']],
+    [BOUNDARY, ['BOUNDARY-1']]
+  ] as const
+  const passesEveryItem = (root: string): void => {
+    const found = context(root)
+    for (const [family, codes] of MECHANICAL)
+      for (const code of codes)
+        expect({ code, outcomes: statuses(run(family as never, code, found)) }).toEqual({ code, outcomes: ['PASS'] })
+  }
+
+  for (const form of ['summit', 'apex'])
+    test(`a store wholly in the ${form} form passes every mechanical item`, () => {
+      const root = fixture()
+      write(root, `work/cairn/cairn.${form}/_index.md`, rootEntry(`cairn.${form}`))
+      territory(root, 'ki', form)
+      passesEveryItem(root)
+    })
+
+  test('a store with both forms side by side passes, a parent in either form resolving to its top', () => {
+    const root = fixture()
+    write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex'))
+    territory(root, 'ki', 'summit')
+    territory(root, 'hnr', 'apex')
+    territory(root, 'fam', 'summit', 'apex')
+    territory(root, 'tn', 'apex', 'summit')
+    passesEveryItem(root)
+  })
+
+  test('the summit root beside apex tops passes', () => {
+    const root = fixture()
+    write(root, 'work/cairn/cairn.summit/_index.md', rootEntry('cairn.summit'))
+    territory(root, 'ki', 'apex')
+    passesEveryItem(root)
+  })
+
+  test('a rollout-only apex passes RECORD-4, and the field on the apex root warns', () => {
+    const root = fixture()
+    write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex'))
+    territory(root, 'ki', 'apex')
+    write(root, 'work/ki/ki.apex/_index.md', topEntry('ki.apex', ['territory-mode: rollout-only']))
+    expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
+    expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
+    write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex', ['territory-mode: rollout-only']))
+    const outcomes = run(RECORD, 'RECORD-4', context(root))
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toContain(
+      "territory-mode stands only on a territory's summit, <territory>.summit or <territory>.apex"
+    )
+  })
+
+  const misplaced: readonly [string, string, string, string][] = [
+    [
+      'an apex at level regular',
+      'ki.apex',
+      topEntry('ki.apex').replace('level: territory', 'level: regular'),
+      "a <territory>.summit or <territory>.apex id is its territory's top, level territory"
+    ],
+    [
+      'an apex naming the root as parent',
+      'ki.apex',
+      topEntry('ki.apex', ['parent: cairn.apex']),
+      "a territory's summit carries no parent, standing apart from the root, cairn.summit or cairn.apex"
+    ],
+    [
+      'level root on an apex',
+      'ki.apex',
+      topEntry('ki.apex').replace('level: territory', 'level: root'),
+      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
+    ],
+    [
+      'the apex root at another level',
+      'cairn.apex',
+      rootEntry('cairn.apex').replace('level: root', 'level: territory'),
+      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
+    ],
+    [
+      'the apex root with a parent',
+      'cairn.apex',
+      rootEntry('cairn.apex', ['parent: ki.apex']),
+      'the root, cairn.summit or cairn.apex, carries no parent'
+    ],
+    [
+      'a territory-level package that is not a top',
+      'ki.apexes',
+      topEntry('ki.apexes'),
+      'territory work id must be its summit, <territory>.summit or <territory>.apex'
+    ]
+  ]
+  for (const [name, id, text, expected] of misplaced)
+    test(`${name} fails`, () => {
+      const root = fixture()
+      territory(root, 'ki', 'apex')
+      write(root, `work/${id.split('.')[0]}/${id}/_index.md`, text)
+      expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(expected)
+    })
+
+  test('one top in both forms is an ambiguous work home, named at its summit form', () => {
+    const root = fixture()
+    territory(root, 'ki', 'apex')
+    write(root, 'work/ki/ki.summit/_index.md', topEntry('ki.summit').replace('website/', 'None'))
+    const outcomes = run(RECORD, 'RECORD-2', context(root))
+    expect(messages(outcomes)).toContain('ambiguous work home ki.summit: ki.summit and ki.apex, one top in both forms')
+    expect(outcomes.filter((outcome) => outcome.message.startsWith('ambiguous')).map((o) => o.subject)).toEqual([
+      'work/ki/ki.summit/_index.md'
+    ])
+  })
+
+  test('a parent in the other form still fails outside its territory and when it names nothing', () => {
+    const root = fixture()
+    territory(root, 'ki', 'apex')
+    write(
+      root,
+      'work/ki/ki.pilot/_index.md',
+      entry({ id: 'ki.pilot', drop: ['parent'], fields: ['parent: hnr.summit'] })
+    )
+    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
+      'parent must name a different node of the same territory'
+    )
+    write(
+      root,
+      'work/ki/ki.apex/website/_index.md',
+      entry({ id: 'ki.apex+website', drop: ['parent'], fields: ['parent: ki.pilot'] })
+    )
+    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
+      "parent must name the sub-package's parent package, ki.apex"
+    )
+  })
+})
+
 describe('RECORD-2 pulled records', () => {
   /** A registry naming one checkout, code KI-HARNESS, whose roadmap holds each given record front matter. */
   const registered = (records: Readonly<Record<string, string>>): string => {
@@ -891,6 +1054,27 @@ describe('RECORD-2 pulled records', () => {
     const outcomes = pulled(['KI-HARNESS-GOV-152'])
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain('which is ready, not in progress')
+  })
+
+  test("a top's record held in its other form, summit or apex, passes, and another territory's top warns", () => {
+    const withRecord = (id: string): string =>
+      MAIN.replaceAll('ki.summit', id).replace('ki-state:', 'ki-records:\n  - KI-HARNESS-GOV-152\nki-state:')
+    for (const [id, holder, expected] of [
+      ['ki.summit', 'work/ki.apex', ['PASS']],
+      ['ki.apex', 'work/ki.summit', ['PASS']],
+      ['ki.apex', 'work/ki.apex', ['PASS']],
+      ['ki.apex', 'work/hnr.summit', ['WARN']]
+    ] as const) {
+      registered({ 'KI-HARNESS-GOV-152': `ki-status: in-progress\nki-assignee: ${holder}` })
+      const root = store()
+      rmSync(join(root, 'work/ki/ki.summit'), { recursive: true })
+      write(root, `work/ki/${id}/_index.md`, withRecord(id))
+      expect({ id, holder, outcomes: statuses(run(RECORD, 'RECORD-2', context(root))) }).toEqual({
+        id,
+        holder,
+        outcomes: [...expected]
+      })
+    }
   })
 
   test('a named record held by something other than the package warns', () => {

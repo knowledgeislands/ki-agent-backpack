@@ -9,6 +9,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
+import { sameWorkId } from './top-forms.ts'
 
 /** Every repository's records, flat in `docs/roadmap/items/`. */
 const RECORDS = join('docs', 'roadmap', 'items')
@@ -73,7 +74,7 @@ export type PulledPackage = { readonly id: string; readonly path: string; readon
 
 /**
  * Each record a package names stands on its roadmap, is in hand, `ki-status` `in-progress` or `awaiting-review`, and
- * names the package back as its `ki-assignee`, `work/<id>`. Every gap warns, as does a record still on the old
+ * names the package back as its `ki-assignee`, `work/<id>`, its top in either form, summit or apex. Every gap warns, as does a record still on the old
  * `status` or `assignee` form, which is not read.
  */
 export const pulledRecordOutcomes = (
@@ -112,7 +113,9 @@ export const pulledRecordOutcomes = (
             `ki-records names ${id}, which is ${status}, not in progress: mark it in progress with ki-assignee work/${item.id}, or drop it`
           )
         ]
-      return found.assignee === `work/${item.id}`
+      // A holder written in either top form, `work/<x>.summit` or `work/<x>.apex`, is the package's.
+      const holder = typeof found.assignee === 'string' && found.assignee.startsWith('work/') ? found.assignee : ''
+      return holder && sameWorkId(holder.slice('work/'.length), item.id)
         ? []
         : [
             warn(
