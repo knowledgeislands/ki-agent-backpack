@@ -41,17 +41,17 @@ The model replaced the thread model of 13 to 17 October. Kris agreed it on 18 Oc
 
 | Thread model | Work model |
 | --- | --- |
-| state-of-play thread, `_state-of-play.md`, id `<territory>.sop` | territory work, `+/_WORK/<territory>/_index.md`, id `<territory>` |
-| coordination thread, `<initiative>.<project>.md`, id `<territory>.<initiative>.<project>` | Project work, `+/_WORK/<territory>.<project>/_index.md`, id `<territory>.<project>` |
-| conversational thread with a checkpoint | ad hoc work, `+/_WORK/<territory>.regular.<slug>/`, under regular work |
+| state-of-play thread, `_state-of-play.md`, id `<territory>.sop` | territory work, `work/<territory>/<territory>/_index.md` in the Cairn store, id `<territory>` |
+| coordination thread, `<initiative>.<project>.md`, id `<territory>.<initiative>.<project>` | Project work, `work/<territory>/<territory>.<project>/_index.md` in the Cairn store, id `<territory>.<project>` |
+| conversational thread with a checkpoint | ad hoc work, `work/<territory>/<territory>.regular.<slug>/` in the Cairn store, under regular work |
 | recurring work homed in an Initiative | regular work, `<territory>.regular`, self-coordinating |
 | Initiative, `Streams/Initiatives/`, `initiative:` | theme, `Streams/Themes/<theme>.md`, an optional `theme:` |
-| thread folder `+/_THREADS/<run>/` | the work package `+/_WORK/<id>/` |
+| thread folder `+/_THREADS/<run>/` | the work package `work/<territory>/<id>/` in the Cairn store |
 | checkpoint, pick-up block, moves | the work package: `_index.md` for the definition, `state.md` for the state; Git as the logbook |
 | REST, BUSY, HOLD and DONE frames; resume line | the glyph banner and its closing thread line |
 | the copyable stacked reply block | none; the owner answers in speech |
 | hold | On hold, paused or snoozing |
-| `+/_DESIGN/<subject>/`, `Streams/**/design/` | `+/_WORK/<id>/design/` |
+| `+/_DESIGN/<subject>/`, `Streams/**/design/` | `work/<territory>/<id>/design/` in the Cairn store |
 
 **The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue, as Kris chose THEME-CLOSE's dated cutover on 25 October 2026; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
 

@@ -204,7 +204,7 @@ test('conform retains drafts, coalesces writes, and leaves publication to the ho
 test('working-area records are normalized like any other authored Markdown', () => {
   const repository = temporaryRepository()
   const inbound = join(repository, '+', '_BATCHES', 'batch-1')
-  const outbound = join(repository, '-', '_DIGESTS')
+  const outbound = join(repository, '-', '_digests')
   mkdirSync(inbound, { recursive: true })
   mkdirSync(outbound, { recursive: true })
   writeFileSync(join(inbound, 'note.md'), '---\nid: "batch-note"\n---\n\n# Batch note\n')
@@ -220,7 +220,7 @@ test('working-area records are normalized like any other authored Markdown', () 
   expect(context?.markdown.frontmatter.files.map((file) => file.path)).toEqual([
     '+/_BATCHES/README.md',
     '+/_BATCHES/batch-1/note.md',
-    '-/_DIGESTS/digest.md'
+    '-/_digests/digest.md'
   ])
 })
 
@@ -969,14 +969,14 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     'Pillars/Robots/notes.md',
     'Admin/Governance/Governance.md',
     '+/README.md',
-    '+/_HARBOUR/README.md',
-    '-/_DIGESTS/README.md',
-    '-/_DIGESTS/_DIGESTS.md',
+    '+/_harbour/README.md',
+    '-/_digests/README.md',
+    '-/_digests/_digests.md',
     'knowledge/maturation/README.md',
     'graph/graph.md',
     '.github/README.md',
     'packages/tool/README.md',
-    'skills/repository/ki-repo-kb/assets/templates/acquired/README.md'
+    'skills/repository/ki-repo-kb/assets/templates/admin/README.md'
   ]
   for (const path of files) {
     mkdirSync(join(repository, path, '..'), { recursive: true })
@@ -1018,7 +1018,7 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
   const repository = temporaryRepository()
-  for (const path of ['README.md', 'docs/_index.md', 'docs/roadmap/_index.md', '-/_DIGESTS/README.md']) {
+  for (const path of ['README.md', 'docs/_index.md', 'docs/roadmap/_index.md', '-/_digests/README.md']) {
     mkdirSync(join(repository, path, '..'), { recursive: true })
     writeFileSync(join(repository, path), '# T\n')
   }

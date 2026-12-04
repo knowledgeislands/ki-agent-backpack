@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T07:57:15Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -104,6 +104,6 @@ Do not optimize a README for template compliance at the expense of repository pu
 
 Every folder below the repository root opens on `_index.md`, in project repositories and Knowledge Bases alike: `docs/` and each folder below it, each zone, each Pillar and its subfolders, Admin's subdivisions, the roadmap folder and each of its subfolders, and the decisions folder. The page keeps the index note's shape: a prose overview of what the folder is and how its contents fit together, then each child in its own section. No `README.md` pointer sits beside it, not even a one-line one for GitHub's sake: GitHub then draws no page below the folder's listing, and a reader there opens `_index.md` to read it; the Wayfinder opens a folder on its `_index.md`.
 
-The repository root keeps its `README.md`, whose H1 `ki-repo` holds to the declared title, and the working areas, `+/` and `-/` and everything in them, keep their READMEs, as `-/_DIGESTS/README.md`, under their own contracts. A Knowledge Base's top-level `knowledge/` and `graph/` graph folders are not read. A package's `README.md`, beside its `package.json`, is the package's own page, which its registry shows, not a folder page. Every other `README.md` that serves as a folder's page below the root, and a same-name folder note, `<Folder>/<Folder>.md`, is in an old position: `ki-authoring`'s PAGE-index warns on it, naming the `_index.md` it becomes, and the one-time migration script renames it. The docs skills' checks, `ki-guides`, `ki-diagrams` and `ki-decision-records`, read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself.
+The repository root keeps its `README.md`, whose H1 `ki-repo` holds to the declared title, and the working areas, `+/` and `-/` and everything in them, keep their READMEs, as `-/_digests/README.md`, under their own contracts. A Knowledge Base's top-level `knowledge/` and `graph/` graph folders are not read. A package's `README.md`, beside its `package.json`, is the package's own page, which its registry shows, not a folder page. Every other `README.md` that serves as a folder's page below the root, and a same-name folder note, `<Folder>/<Folder>.md`, is in an old position: `ki-authoring`'s PAGE-index warns on it, naming the `_index.md` it becomes, and the one-time migration script renames it. The docs skills' checks, `ki-guides`, `ki-diagrams` and `ki-decision-records`, read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself.
 
 [Back to contents](#contents)

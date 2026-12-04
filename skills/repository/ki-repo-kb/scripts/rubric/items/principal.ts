@@ -87,49 +87,43 @@ const PRINCIPAL_4: RubricItem<PrincipalContext> = {
 }
 const PRINCIPAL_5: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-5',
-  title: 'acquired-packet scaffold is exact',
+  title: 'only the managed working-area folders stand in +/ and -/',
   description:
-    "While the base is its territory's Capital, +/_ACQUIRED/README.md matches its owned template byte for byte. Missing or drifted regular scaffolds are restored without touching packets; unsafe ancestors or leaves fail without a write proposal.",
-  sources: [`${SOURCE}#42-acquired-packet-scaffold`],
+    "While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/` and `-/_digests/`. A folder named for a retired area, `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, in any case, directly in `+/` or `-/` warns, naming the folder and saying it is retired. Nothing in the folder is read, moved or written.",
+  sources: [`${SOURCE}#42-managed-working-area-folders`],
   mechanical: {
-    level: 'FAIL',
-    remediation: { class: 'automatic' },
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Move what the retired folder holds to its owner, such as the Harbour area or the Cairn store, through the territory's leader, then remove the folder."
+    },
     audit: {
       phase: 'INSPECT',
-      run: ({ capital, acquired }) => [
+      run: ({ capital, retired }) =>
         !capital
-          ? { status: 'NOT_APPLICABLE', message: NOT_CAPITAL }
-          : {
-              status: acquired.state === 'canonical' ? 'PASS' : 'VIOLATION',
-              message:
-                acquired.state === 'canonical'
-                  ? 'The acquired-packet scaffold matches its owned template.'
-                  : acquired.state === 'unsafe'
-                    ? 'The acquired scaffold has an unsafe path; resolve it through the principal owner before conforming.'
-                    : 'Create or restore the acquired-packet scaffold from its owned template.',
-              subject: '+/_ACQUIRED/README.md'
-            }
-      ]
-    },
-    conform: {
-      phase: 'PRIMARY',
-      run: ({ acquired }) => {
-        acquired.synchronise?.()
-      }
+          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+          : retired.length === 0
+            ? [{ status: 'PASS', message: 'No retired working-area folder stands in +/ or -/.' }]
+            : retired.map((subject) => ({
+                status: 'VIOLATION' as const,
+                message: `${subject} is a retired working-area folder: a Capital manages only +/_harbour/ and -/_digests/.`,
+                subject
+              }))
     }
   }
 }
 const PRINCIPAL_6: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-6',
-  title: 'the Harbour area stands at +/_HARBOUR/',
+  title: 'the Harbour area stands at +/_harbour/',
   description:
-    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders; a `+/harbour/` folder stands at the old position and is warned on.",
+    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: "Move the folder's ideas into `+/_HARBOUR/` through the territory's leader, who keeps the area."
+      guidance: "Move the folder's ideas into `+/_harbour/` through the territory's leader, who keeps the area."
     },
     audit: {
       phase: 'INSPECT',
@@ -140,7 +134,7 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
             ? [{ status: 'PASS', message: "No folder stands at the Harbour area's old position." }]
             : oldHarbour.map((subject) => ({
                 status: 'VIOLATION' as const,
-                message: `${subject} is the Harbour area's old position: the area is +/_HARBOUR/.`,
+                message: `${subject} is the Harbour area's old position: the area is +/_harbour/.`,
                 subject
               }))
     }
@@ -150,7 +144,7 @@ const PRINCIPAL_7: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-7',
   title: 'Harbour ideas name their Project in ki-project',
   description:
-    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_HARBOUR/`, that names the Project or theme it would serve does so in `ki-project` or `ki-theme`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
+    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_harbour/`, that names the Project or theme it would serve does so in `ki-project` or `ki-theme`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
@@ -179,7 +173,7 @@ export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = {
   code: 'PRINCIPAL',
   title: 'principal governance',
   description:
-    "A Capital's governance surfaces, acquired-packet scaffold, Harbour area, and authored territorial relationships.",
+    "A Capital's governance surfaces, managed working-area folders, Harbour area, and authored territorial relationships.",
   standard: SOURCE,
   selectContext: (context) => context.principal,
   items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6, PRINCIPAL_7]

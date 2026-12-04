@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-How a Knowledge Base receives a packet the acquire port delivers into a territory principal's `+/_ACQUIRED/`: what the delivery holds, how the receiver handles it, and what the receiver may and may not do with it. The sources behind these rules are in [the sources file](sources.md).
+How a Knowledge Base receives a packet the acquire port delivers to a territory principal: what the delivery holds, how the receiver handles it, and what the receiver may and may not do with it. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -30,7 +30,7 @@ The receiver's handling of delivered acquired packets.
 
 ### 2.1 In scope
 
-- What a delivery into `+/_ACQUIRED/` holds and when it is accepted.
+- What a delivery holds and when it is accepted.
 - The receiver's intake handling: filing, turning into work or parking.
 - What the receiver writes, records and leaves alone.
 
@@ -39,7 +39,7 @@ The receiver's handling of delivered acquired packets.
 ### 2.2 Out of scope
 
 - The knowledge dispositions of each AI session: the [common acquisition receiver-local triage rule](../../../keystone/ki-acquire/references/standard-acquisition.md#48-receiver-local-triage) in `ki-acquire`.
-- The exact scaffold README of `+/_ACQUIRED/`: the [principal standard](standard-principal.md#42-acquired-packet-scaffold), while the base is its territory's Capital.
+- The working-area folders a Capital manages: the [principal standard](standard-principal.md#42-managed-working-area-folders).
 
 [Back to contents](#contents)
 
@@ -47,7 +47,7 @@ The receiver's handling of delivered acquired packets.
 
 | Term | Definition |
 | --- | --- |
-| **Delivery** | A folder in `+/_ACQUIRED/` holding one whole capture package or a roll-up of whole packages. **Standard:** this one, [4.1](#41-delivery) |
+| **Delivery** | A folder holding one whole capture package or a roll-up of whole packages, delivered to a territory principal. **Standard:** this one, [4.1](#41-delivery) |
 | **Intake handling** | The receiver's choice of where a packet goes or what work follows: file it, turn it into work, or park it. **Standard:** this one, [4.2](#42-intake-handling) |
 | **Knowledge disposition** | What happened to the knowledge in each AI session. **Standard:** [common acquisition standard](../../../keystone/ki-acquire/references/standard-acquisition.md#48-receiver-local-triage) |
 
@@ -59,7 +59,7 @@ The rules, part by part.
 
 ### 4.1 Delivery
 
-A delivery into a territory principal's `+/_ACQUIRED/` is accepted on delivery. Each delivery folder contains one whole capture package or a roll-up of whole packages, preserving original names and bytes without an extra manifest, dispatch ID or ledger. The acquire port alone delivers packets; the receiver owns what happens to their local copies afterwards. [The principal standard](standard-principal.md#42-acquired-packet-scaffold) owns the exact scaffold README while the base is its territory's Capital.
+A delivery to a territory principal is accepted on delivery. Each delivery folder contains one whole capture package or a roll-up of whole packages, preserving original names and bytes without an extra manifest, dispatch ID or ledger. The acquire port alone delivers packets; the receiver owns what happens to their local copies afterwards.
 
 [Back to contents](#contents)
 
@@ -69,7 +69,7 @@ Choose the packet’s intake handling under the receiver’s local governance. T
 
 - **File the packet:** preserve the original package and its provenance when filing it in the appropriate local knowledge area. Any derived canonical knowledge follows the base's normal adoption and Enactment rules; delivery alone does not make it canonical.
 - **Turn it into work:** use the receiver's selected work adapter and normal capture, selection and approval rules. Keep a source link to the packet; delivery does not automatically adopt work, make it Ready or authorise implementation.
-- **Park it:** retain the packet locally in `+/_ACQUIRED/` until the receiver can triage it. Parking needs no invented manifest, dispatch ledger or receipt written into the packet.
+- **Park it:** retain the packet where it was delivered until the receiver can triage it. Parking needs no invented manifest, dispatch ledger or receipt written into the packet.
 
 [Back to contents](#contents)
 

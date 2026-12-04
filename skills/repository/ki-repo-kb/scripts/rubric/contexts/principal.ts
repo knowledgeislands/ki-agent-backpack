@@ -1,34 +1,19 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import type {
-  ConformWrite,
-  RubricContextOptions,
-  RubricPublicationContext,
-  RubricSession
-} from '../../shared/rubric.ts'
+import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
 
-const ACQUIRED_PATH = '+/_ACQUIRED/README.md'
-const ACQUIRED_TEMPLATE = readFileSync(new URL('../../../assets/templates/acquired/README.md', import.meta.url), 'utf8')
-type ScaffoldState = 'missing' | 'canonical' | 'drifted' | 'unsafe'
-
-const scaffoldState = (root: string): ScaffoldState => {
-  const parts = ['+', '_ACQUIRED', 'README.md']
-  for (let index = 0; index < parts.length; index++) {
-    const path = join(root, ...parts.slice(0, index + 1))
-    let metadata: ReturnType<typeof lstatSync>
-    try {
-      metadata = lstatSync(path)
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'missing'
-      throw error
-    }
-    const leaf = index === parts.length - 1
-    if (metadata.isSymbolicLink() || (leaf ? !metadata.isFile() : !metadata.isDirectory())) return 'unsafe'
-    if (leaf) return readFileSync(path).equals(Buffer.from(ACQUIRED_TEMPLATE)) ? 'canonical' : 'drifted'
-  }
-  return 'missing'
-}
+/** Working-area folder names a Capital no longer keeps, matched in any case directly in `+/` and `-/`. */
+export const RETIRED_FOLDERS = [
+  '_acquired',
+  '_acquire',
+  '_context',
+  '_batches',
+  '_migration',
+  '_trades',
+  '_logs',
+  '_work'
+] as const
 
 const REQUIRED = [
   'Admin/MEMORY.md',
@@ -46,27 +31,43 @@ export type PrincipalContext = {
   /** Required folder pages standing in their old form, a same-name folder note. */
   readonly oldPages: readonly { readonly old: string; readonly page: string }[]
   readonly empty: readonly string[]
-  /** Folders at the Harbour area's old position, `+/harbour/`. */
+  /** Folders at the Harbour area's old position: `+/harbour/` or a spelling of `+/_harbour/` that is not lowercase. */
   readonly oldHarbour: readonly string[]
-  /** Idea notes in `+/_HARBOUR/` naming their Project in a plain `project:` field and no `ki-project`. */
+  /** Idea notes in `+/_harbour/` naming their Project in a plain `project:` field and no `ki-project`. */
   readonly plainProject: readonly string[]
-  readonly acquired: {
-    readonly state: ScaffoldState
-    readonly synchronise?: () => void
-  }
+  /** Retired working-area folders standing directly in `+/` or `-/`, as `+/_ACQUIRED/`. */
+  readonly retired: readonly string[]
 }
 
-/** Folders in `+/` standing where the Harbour area stood before it became `+/_HARBOUR/`. */
+/** Folders in `+/` standing where the Harbour area stood before it became `+/_harbour/`, or spelt otherwise. */
 const oldHarbour = (root: string): string[] => {
   const inbound = join(root, '+')
   if (!existsSync(inbound) || !lstatSync(inbound).isDirectory()) return []
   return readdirSync(inbound, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name.toLowerCase() === 'harbour')
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        (entry.name.toLowerCase() === 'harbour' ||
+          (entry.name.toLowerCase() === '_harbour' && entry.name !== '_harbour'))
+    )
     .map((entry) => `+/${entry.name}/`)
 }
 
-/** The Harbour area's idea notes: flat Markdown files in `+/_HARBOUR/`, never its README or folder page. */
-const HARBOUR = join('+', '_HARBOUR')
+/** Retired working-area folders directly in `+/` and `-/`, matched in any case. */
+const retiredFolders = (root: string): string[] =>
+  ['+', '-'].flatMap((direction) => {
+    const area = join(root, direction)
+    if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
+    return readdirSync(area, { withFileTypes: true })
+      .filter(
+        (entry) => entry.isDirectory() && (RETIRED_FOLDERS as readonly string[]).includes(entry.name.toLowerCase())
+      )
+      .map((entry) => `${direction}/${entry.name}/`)
+      .sort()
+  })
+
+/** The Harbour area's idea notes: flat Markdown files in `+/_harbour/`, never its README or folder page. */
+const HARBOUR = join('+', '_harbour')
 const HARBOUR_PAGES = new Set(['README.md', FOLDER_PAGE])
 
 /**
@@ -88,7 +89,7 @@ const plainProject = (root: string): string[] => {
         return []
       }
       if (typeof values !== 'object' || values === null || Array.isArray(values)) return []
-      return 'project' in values && !('ki-project' in values) ? [`+/_HARBOUR/${entry.name}`] : []
+      return 'project' in values && !('ki-project' in values) ? [`+/_harbour/${entry.name}`] : []
     })
     .sort()
 }
@@ -110,13 +111,10 @@ const isCapital = (root: string): boolean => {
 }
 
 export const createPrincipalSession = ({
-  mode,
   repository,
   publication
 }: RubricContextOptions): RubricSession<PrincipalContext> => {
   const root = resolve(repository)
-  const state = scaffoldState(root)
-  let requested = false
   const capital = isCapital(root)
   const absent = REQUIRED.filter((path) => !regular(join(root, path)))
   const oldPage = (page: string): string | undefined => {
@@ -136,28 +134,13 @@ export const createPrincipalSession = ({
     empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
     plainProject: capital ? plainProject(root) : [],
-    acquired: {
-      state,
-      ...(mode === 'conform' && capital && state !== 'unsafe'
-        ? {
-            synchronise: () => {
-              requested = true
-            }
-          }
-        : {})
-    }
+    retired: capital ? retiredFolders(root) : []
   }
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => context },
       { families: ['PRINCIPAL'], context: () => context }
     ],
-    proposal: () => {
-      const writes: ConformWrite[] =
-        requested && state !== 'canonical'
-          ? [{ path: ACQUIRED_PATH, content: ACQUIRED_TEMPLATE, ...(state === 'missing' ? { create: true } : {}) }]
-          : []
-      return { writes }
-    }
+    proposal: () => ({ writes: [] })
   }
 }

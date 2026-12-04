@@ -92,7 +92,7 @@ const ZONE_6: RubricItem<KbZoneContext> = {
   code: 'ZONE-6',
   title: 'session-digest scaffold is canonical',
   description:
-    'A declared ki-repo-kb capability retains the exact -/_DIGESTS/README.md scaffold after digest records are removed.',
+    'A declared ki-repo-kb capability retains the exact -/_digests/README.md scaffold after digest records are removed.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

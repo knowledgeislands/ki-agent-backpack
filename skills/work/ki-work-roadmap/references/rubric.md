@@ -76,7 +76,7 @@ Canonical generated-index structure, placement, and readiness.
   - _Evidence scope:_ Every `triage` record in the roadmap, and every record cancelled as `returned`.
   - _Review prompt:_ Review whether each `triage` record names an outcome that could be taken on under its Project or theme, or is really an idea; and whether each idea found among them has moved to the territory's ideation, naming the Project or theme it would serve, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.
   - _Outcomes:_ conforming; idea kept as a triage record; returned record names no idea home; exclusion
-  - _Conforming guidance:_ Move an idea held as a `triage` record to the territory's ideation, the Capital's Harbour area, `+/_HARBOUR/`, or, while it has none, the estate Harbour's ideas area, naming the Project or theme it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move.
+  - _Conforming guidance:_ Move an idea held as a `triage` record to the territory's ideation, the Capital's Harbour area, `+/_harbour/`, or, while it has none, the estate Harbour's ideas area, naming the Project or theme it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move.
 
 ## ITEM — items
 

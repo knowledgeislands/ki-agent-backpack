@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:59:41Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -15,7 +15,7 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 Required principal surface](#41-required-principal-surface)
-  - [4.2 Acquired-packet scaffold](#42-acquired-packet-scaffold)
+  - [4.2 Managed working-area folders](#42-managed-working-area-folders)
   - [4.3 Territorial declaration](#43-territorial-declaration)
   - [4.4 Known Lands relationships](#44-known-lands-relationships)
   - [4.5 Harbour area](#45-harbour-area)
@@ -25,7 +25,7 @@ ki-status: in force
 
 This overlay provides a visible governance system for a Knowledge Base that is its territory's principal island, holding the Capital role. It applies whenever the base is its territory's Capital, which `ki-repo-kb` works out from `.ki.toml` when `[skills.ki-repo].capital` names the repository itself; no declaration selects it, and a base that is not its Capital skips it. It composes the normal Knowledge Islands zone model and Decision Records, and reviews the territorial declaration. Adoption of the overlay or a passing audit does not appoint a principal or grant jurisdiction.
 
-The sources behind it, and the acquired-scaffold rollout evidence, are in [the sources file](sources.md).
+The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -36,7 +36,7 @@ The governance overlay of a territory's principal island.
 ### 2.1 In scope
 
 - The principal's required governance surface and its always-loaded Enactment gate.
-- The acquired-packet scaffold this overlay owns.
+- The managed working-area folders of a Capital, and the retired names it warns on.
 - Where the Capital's Harbour area stands.
 - The territorial declaration in the Charter and Known Lands.
 - How Known Lands keeps internal inventory and external signposting apart.
@@ -57,8 +57,8 @@ The governance overlay of a territory's principal island.
 | Term | Definition |
 | --- | --- |
 | **Principal island** | The one Knowledge Base of a territory that holds its Capital role. **Standard:** this one, [4.3](#43-territorial-declaration) |
-| **Acquired-packet scaffold** | The byte-exact `+/_ACQUIRED/README.md` a Capital carries from `ki-repo-kb`'s template. **Standard:** this one, [4.2](#42-acquired-packet-scaffold) |
-| **Harbour area** | The Capital's `+/_HARBOUR/`, where the territory's ideas wait before they become a Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
+| **Managed working-area folder** | One of the two folders a Capital manages directly in `+/` and `-/`: `+/_harbour/` and `-/_digests/`. **Standard:** this one, [4.2](#42-managed-working-area-folders) |
+| **Harbour area** | The Capital's `+/_harbour/`, where the territory's ideas wait before they become a Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
 | **Known Lands** | The principal's note that distinguishes the territory's governed internal inventory from external lands known to this island. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 | **External signposting** | A description of this island's relationship to another authority, citing it without claiming jurisdiction over it. **Standard:** this one, [4.4](#44-known-lands-relationships) |
 
@@ -66,7 +66,7 @@ The governance overlay of a territory's principal island.
 
 ## 4. Rules
 
-The required surface, the acquired-packet scaffold, the territorial declaration, Known Lands relationships and the overlay's boundary.
+The required surface, the managed working-area folders, the territorial declaration, Known Lands relationships and the overlay's boundary.
 
 ### 4.1 Required principal surface
 
@@ -80,15 +80,11 @@ The Enactment gate itself, and its one check, belong to the [KB change-managemen
 
 [Back to contents](#contents)
 
-### 4.2 Acquired-packet scaffold
+### 4.2 Managed working-area folders
 
-While the base is its territory's Capital, it must carry the byte-exact `+/_ACQUIRED/README.md` from `ki-repo-kb`'s `assets/templates/acquired/README.md`. This overlay owns that scaffold; it is not required of a base that is not its Capital. The literal path is independent of any base zone alias. A base that stops being its Capital ends this overlay's requirement without authorising removal of the README or packets.
+While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each written with a leading underscore and in lower case. The literal paths are independent of any base zone alias.
 
-AUDIT fails when the README is missing, differs from the template, or has an unsafe path. CONFORM proposes only that README: it creates a missing scaffold or restores a drifted regular file. Every existing ancestor must be a real directory and the leaf must be a regular file; symlinks, dangling symlinks and other file types fail without a repair proposal. Publication and concurrent-change protection belong to the host. Neither mode reads or changes packet contents, invents a dispatch record, or grants dispatch authority.
-
-Acquire alone delivers packets: each delivery is a folder holding one whole capture package or a roll-up of whole packages, preserving original names and bytes without a manifest, dispatch ID or ledger. Delivery is acceptance. The receiver triages their local packets under `ki-repo-kb`; the scaffold does not authorise canonical adoption or change selection. There is no return route or return marker, and the receiver writes nothing into the port.
-
-Publishing this overlay does not conform its receivers. The [rollout evidence](sources.md#3-last-review) distinguishes accepted reusable delivery from receiver-owned applications; audit each Capital under its own authority before claiming it conformed. The scaffold is not a dispatch precondition.
+AUDIT warns, under PRINCIPAL-5, on a folder directly in `+/` or `-/` named for a retired area: `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case. The warning names the folder and says it is retired. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode reads, moves or writes a retired folder's contents, and CONFORM creates none of them.
 
 [Back to contents](#contents)
 
@@ -110,9 +106,9 @@ Any island may maintain a narrower Known Lands chart for topics, queries, captur
 
 ### 4.5 Harbour area
 
-While the base is its territory's Capital, its Harbour area is `+/_HARBOUR/`, written with an underscore and capitals like the other managed working-area folders, `+/_ACQUIRED/` among them, as the owner set on 2 December 2026. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
+While the base is its territory's Capital, its Harbour area is `+/_harbour/`, written with a leading underscore and in lower case, like the other managed working-area folder. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
 
-AUDIT warns on a `+/harbour/` folder, in any case, as the area's old position; the territory's leader moves its ideas into `+/_HARBOUR/`. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
+AUDIT warns on a `+/harbour/` folder, in any case, or a `+/_harbour/` spelt in another case, as the area's old position; the territory's leader moves its ideas into `+/_harbour/`. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
 
 [Back to contents](#contents)
 

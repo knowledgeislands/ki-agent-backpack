@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:27:00Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -73,7 +73,7 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 | **Graph folder** | A `knowledge/` or `graph/` folder at a base's top level holding a knowledge graph, accepted beside the zones and read by no check. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Zone alias** | A declared local folder name for a canonical zone or working area. **Standard:** this one, [4.7](#47-zone-aliases-and-the-skillski-repo-kb-config-table) |
 | **Shared store** | A partial knowledge base a host base links into its zones and declares as the `shared` store role, read through the links with warnings only. **Standard:** this one, [4.7.1](#471-a-shared-store-in-the-zones) |
-| **Session digest** | A temporary output note under `-/_DIGESTS/` recording a session's context, decisions and facts. **Standard:** this one, [4.8](#48-session-digest-structure) |
+| **Session digest** | A temporary output note under `-/_digests/` recording a session's context, decisions and facts. **Standard:** this one, [4.8](#48-session-digest-structure) |
 
 [Back to contents](#contents)
 
@@ -126,7 +126,7 @@ GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flav
 
 Every folder's own page is `_index.md`: each zone, each Pillar and its subfolders, and Admin's subdivisions. A folder page contextualises and points rather than duplicating content. Its `ki-note-type` follows the index taxonomy. The body opens with a prose `## Overview` of the folder's purpose and how its contents fit together, then gives each direct child its own H2 section of two to four substantive sentences: what it covers, why it exists and what a reader will find. A `## Contents` list is a last resort for children that cannot be contextualised in prose; a bare list of child names with one-line descriptions is a navigation menu that adds nothing to the folder tree.
 
-A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder page: ZONE-2 warns on it, naming the `_index.md` that replaces it, and CONFORM creates no `_index.md` beside it. The repository root keeps its `README.md`, and the `+/` and `-/` working areas and everything in them keep theirs, such as `-/_DIGESTS/README.md`; they take no `_index.md`. Staging is a state, not a place: material brought into a repository lands in the `+` working area and is staged there until it is accepted or routed. `+/` is an inbox, not an asset store: an image or diagram belongs in the folder of the note it supports.
+A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder page: ZONE-2 warns on it, naming the `_index.md` that replaces it, and CONFORM creates no `_index.md` beside it. The repository root keeps its `README.md`, and the `+/` and `-/` working areas and everything in them keep theirs, such as `-/_digests/README.md`; they take no `_index.md`. Staging is a state, not a place: material brought into a repository lands in the `+` working area and is staged there until it is accepted or routed. `+/` is an inbox, not an asset store: an image or diagram belongs in the folder of the note it supports.
 
 [Back to contents](#contents)
 
@@ -193,9 +193,9 @@ A link elsewhere in the base, in `+/`, `-/`, `docs/` or at the top level beside 
 
 ### 4.8 Session digest structure
 
-Declaring `[skills.ki-repo-kb]` requires the exact retained `-/_DIGESTS/README.md` scaffold. It remains as the visible capability boundary after the last digest is deleted; digest records themselves remain temporary outputs.
+Declaring `[skills.ki-repo-kb]` requires the exact retained `-/_digests/README.md` scaffold. It remains as the visible capability boundary after the last digest is deleted; digest records themselves remain temporary outputs.
 
-Destination `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case), beside the retained `README.md` scaffold. Frontmatter is `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days from the write date). Body sections are:
+Destination `-/_digests/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case), beside the retained `README.md` scaffold. Frontmatter is `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days from the write date). Body sections are:
 
 - **Context** - what the session was about.
 - **Decisions** - choices made and their rationale.
@@ -245,7 +245,7 @@ Three satellite skills were folded into this one and a fourth was split on 22 No
 | [Enactment gate](standard-enactment-process.md) | The one gate on canonical change, pointing to `ki-work` | ENACT | `process_note` |
 | [Activities](standard-activities.md) | Activity notes in `Admin/Operations/Activities/` | ACT | `activities_dir`, `backpack` |
 | [Live Artifacts](standard-live-artifacts.md) | Markdown and HTML pairs in `Admin/Operations/Live Artifacts/` | LA, LA-F | `artifacts_dir`, `sync_threshold_hours` |
-| [Principal](standard-principal.md) | A Capital's governance surface, acquired-packet scaffold and territorial declarations | PRINCIPAL | none |
+| [Principal](standard-principal.md) | A Capital's governance surface, managed working-area folders and territorial declarations | PRINCIPAL | none |
 
 The principal standard applies whenever the base is its territory's Capital, worked out from `[skills.ki-repo].capital` naming the repository itself; a base that is not its Capital reports those checks as not applicable. The retired `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` and `[skills.ki-repo-kb-streams]` tables are no longer read; `ki-repo` warns on each until it is removed. The roadmap record checks run under `ki-work-roadmap`, and the Project registry's checks under `ki-work`.
 

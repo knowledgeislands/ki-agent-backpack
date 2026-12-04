@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:59:41Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -261,7 +261,7 @@ Every confirmed move is re-evaluated at its destination.
 
 An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and its route. An idea, and work not yet ready, waits outside the record queue only in ideation, as the owner set on 3 December 2026 (IDEAS-HOME a), with one exception while ki.summit Ideas and Initiatives (34) gap 1 settles:
 
-- **Where it waits:** in the estate Harbour or the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), the Capital's Harbour area, `+/_HARBOUR/`, or, while the Capital has none, the estate Harbour's ideas area under the territory, going through capture, intake and maturation until it becomes a Project or is ready to become a record.
+- **Where it waits:** in the estate Harbour or the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), the Capital's Harbour area, `+/_harbour/`, or, while the Capital has none, the estate Harbour's ideas area under the territory, going through capture, intake and maturation until it becomes a Project or is ready to become a record.
 - **What it names:** the Project where one exists, as `ki-project: <slug>` in the form a record uses, otherwise the theme where one fits, as `ki-theme`, never a plain `project:` field; an idea that would become a Project of its own names neither. The link points upwards, so a Project's waiting ideas are read from ideation and never listed in its note.
 - **Where it never waits:** in a Project note or theme page, whose `## Notes` keep context, boundaries and links only.
 - **The exception:** an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project), when a decision must be taken before any delivery, keeps the ideas bearing on that decision in its `## Notes` until gap 1 settles; an idea already in ideation is never pulled back into it.

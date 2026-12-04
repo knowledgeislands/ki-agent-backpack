@@ -1574,7 +1574,7 @@ describe('docs/ folder page', () => {
 describe('trades area', () => {
   test('warns on a _TRADES/ or trades/ folder directly in +/ or -/', () => {
     const root = repository()
-    for (const folder of ['+/_TRADES', '-/trades', '-/_DIGESTS', '+/_TRADES_OLD'])
+    for (const folder of ['+/_TRADES', '-/trades', '-/_digests', '+/_TRADES_OLD'])
       mkdirSync(join(root, folder), { recursive: true })
     expect(tradesAreaOutcomes(root).map(({ status, subject }) => `${status} ${subject}`)).toEqual([
       'VIOLATION +/_TRADES',
@@ -1618,7 +1618,7 @@ describe('folder names', () => {
     expect(folderNameOutcomes(['docs'], project).map(({ status }) => status)).toEqual(['PASS'])
   })
 
-  test("keeps a base's zones and graph folders, and the managed working-area folders, in their case", () => {
+  test("keeps a base's zones and graph folders in their case, and flags a working-area folder in capitals", () => {
     const folders = [
       'Pillars',
       'Pillars/Travel',
@@ -1631,8 +1631,8 @@ describe('folder names', () => {
     expect(flagged(folders, kb)).toEqual(['Streams', 'Streams/Roadmap'])
     expect(flagged(['Pillars', 'knowledge/Ideas'], project)).toEqual(['Pillars', 'knowledge/Ideas'])
     expect(
-      flagged(['+/_HARBOUR', '-/_DIGESTS', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_HARBOUR/Inbox'])
-    ).toEqual(['+/_Legacy', '-/TMX-CO-003', '+/_HARBOUR/Inbox'])
+      flagged(['+/_harbour', '-/_digests', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])
+    ).toEqual(['+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])
   })
 
   test('leaves folders an outside tool names alone', () => {

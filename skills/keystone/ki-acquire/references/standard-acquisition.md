@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:24:16Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -64,7 +64,7 @@ The source-independent contract for capture.
 | **Port** | A capture point, which may also be a knowledge-capture staging area. **Standard:** this one, [4.6](#46-staging-and-curation) |
 | **Staging area** | A port's area where captured meaning is curated into knowledge cards before it is reconciled into the owning repositories' canonical graphs. **Standard:** this one, [4.6](#46-staging-and-curation) |
 | **Holding area** | A port declared to keep what it stages for now, dispatching nothing while the declaration stands. **Standard:** this one, [4.6](#46-staging-and-curation) |
-| **Dispatch** | Moving a package from the capture area into the receiving island's `+/_ACQUIRED/`; delivery is acceptance. **Owner:** Harbour (cairn.harbour) |
+| **Dispatch** | Moving a package from the capture area into the receiving island; delivery is acceptance. **Owner:** Harbour (cairn.harbour) |
 | **Disposition** | The receiver's evidenced verdict on a received session: harvested, retained as source evidence, routed onward, or no residual knowledge. **Standard:** this one, [4.8](#48-receiver-local-triage) |
 
 [Back to contents](#contents)

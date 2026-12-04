@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T08:48:00Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -165,10 +165,9 @@ Every repository, project or Knowledge Base, shares three top-level folders:
 
 Beside them, each repository adds the folders its primary responsibility expects. A project repository adds its workspaces, `package.json` and the like. A Knowledge Base adds its four knowledge zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, under `ki-repo-kb`, and may keep a `knowledge/` or `graph/` graph folder at its top level beside them: no check reads inside either, and no rule here applies within them. A Knowledge Base keeps its decision records in `Admin/Governance/Decisions/`, and nothing in `Pillars/` moves under `docs/`. The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
 
-Folder names are lowercase in every repository, as in `docs/roadmap/items/`, with two exceptions:
+Folder names are lowercase in every repository, as in `docs/roadmap/items/`, except a Knowledge Base's zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, and everything beneath them, which keep their case.
 
-- A Knowledge Base's zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, and everything beneath them keep their case.
-- A folder the system manages directly in `+/` or `-/` takes underscore capitals, a leading underscore and the name in capitals, as `+/_HARBOUR/`, `+/_ACQUIRED/`, `-/_DIGESTS/` and `-/_CONTEXT/`.
+A folder the system manages directly in `+/` or `-/` keeps a leading underscore and is lowercase. A Capital manages only two, `+/_harbour/` and `-/_digests/`, under `ki-repo-kb`.
 
 Folders whose names an outside tool fixes are not read: a hidden folder such as `.github/` and everything in it, a Homebrew tap's root `Formula/` and `Casks/`, and a chezmoi source tree, whose folder names are its targets'. Code source trees are skipped too, because the case of their folders is a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. The one-time migration leaves them alone. `FOLDER-1` reads the tracked folders of a local Git checkout and warns on each other folder whose name has an uppercase letter, naming at most twenty and counting the rest; a remote-only run has no checkout to read, so it is not applicable there. The one-time migration renames the folders that exist, a case-only rename going through a temporary name.
 
@@ -242,7 +241,7 @@ Every KI repository carries this fixed working-area scaffold:
 └── README.md
 ```
 
-`+/` holds temporary inputs to further repository work, whether received from elsewhere or created locally; checkpoints, batch records, and acquired source material fit this direction. `-/` holds temporary produced outputs awaiting use or delivery. Keep either only while useful. Canonical roadmap items, plans, decisions, and knowledge belong in their owning collections; working areas are not an automatic transfer channel. Specialist owners define record shape and retention, including any explicit release or active-work guard. The two generic README files are canonical direction-and-boundary orientation owned by `ki-repo`; AUDIT checks them and CONFORM creates or restores the exact text. The generic directories and README files remain present whether or not another capability defines a subarea.
+`+/` holds temporary inputs to further repository work, whether received from elsewhere or created locally. `-/` holds temporary produced outputs awaiting use or delivery. Keep either only while useful. Canonical roadmap items, plans, decisions, and knowledge belong in their owning collections; working areas are not an automatic transfer channel. Specialist owners define record shape and retention, including any explicit release or active-work guard. The two generic README files are canonical direction-and-boundary orientation owned by `ki-repo`; AUDIT checks them and CONFORM creates or restores the exact text. The generic directories and README files remain present whether or not another capability defines a subarea.
 
 During the tools-ki v0.4.0 release bridge, `WORK-1` audit also accepts the exact predecessor README text published with v0.3.6. This bounded acceptance exists only so the released and candidate executables can both govern one bridge checkout; current text remains the sole canonical template, arbitrary drift remains a failure, and predecessor acceptance is removed through separately reviewed work after the released-tool CI cutover.
 
@@ -253,7 +252,7 @@ No repository keeps a trades area: information passes between territories throug
 A declared capability with a stable specialist working-area subarea owns an exact README scaffold, requires it while declared, retains it when no records remain, and safely restores it through its own CONFORM. The scaffold is the visible capability boundary; records inside retain their shorter owner-defined lifecycle. Before removing the declaration, resolve or remove owned records and then remove the now-undeclared scaffold. `ki-repo` owns only the generic working-area scaffold and neither creates, interprets, nor retains specialist subareas.
 
 - `ki-work-package` owns no working area: a work package lives in the Cairn store, at `work/<territory>/<id>/`, and a `+/_WORK/` left in a repository holds only earlier copies of packages, out of place: `ki-repo`'s audit warns on it under COV-1, naming the Cairn store, and `ki-work-package`'s audit lists its packages for their owner.
-- `ki-repo-kb` owns `-/_DIGESTS/README.md` and session digests in a Knowledge Base.
+- `ki-repo-kb` owns `-/_digests/README.md` and session digests in a Knowledge Base.
 
 For the work model's tolerance window, which phase 5 of the migration closes, the thread-model areas stay accepted until each territory's migration moves them, each with a COV-1 warning naming its new home: `ki-work-package`'s `+/_CHECKPOINTS/README.md` and its old checkpoints, and `ki-delegation`'s `+/_THREADS/<run>/` thread folders, a coordinating thread's decisions log and its background agents' reports.
 

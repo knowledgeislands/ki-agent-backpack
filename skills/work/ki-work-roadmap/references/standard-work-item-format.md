@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:58:33Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -283,7 +283,7 @@ A held record keeps its status, `ki-baseline-ref`, and review evidence. Release 
 - `duplicate` - another record already owns the same work;
 - `merged` - the work was folded into another record;
 - `superseded` - a later record replaces it;
-- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area, `+/_HARBOUR/`, under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
+- `returned` - the work went back to ideas, which is not the same as being declined: `## Cancelled` names where its idea now waits. A `soon` or `future` record, or a held draft, that leaves the roadmap under [Upcoming only](standard-repository-roadmaps.md#43-status-and-horizon) takes it, as does a `triage` record that is really an idea, moved to its Capital's Harbour area, `+/_harbour/`, under the roadmap standard's [Triage](standard-repository-roadmaps.md#44-triage).
 
 `ki-resolution-target` names the replacing record for `duplicate`, `merged`, and `superseded` when it lives in the same repository, and is forbidden otherwise. It is a canonical work-item identifier of this repository, different from the record, and should resolve in the roadmap; a target with another repository's code fails, because records are pruned and cross-repository identifiers and links break. Where the replacing work lives in another repository, the record keeps its resolution with no `ki-resolution-target`, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Only the owning repository closes its own record: closing a duplicate here never closes or edits the target.
 

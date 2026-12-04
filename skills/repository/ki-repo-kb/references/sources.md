@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T08:27:33Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-refresh: canonical · on-change
 ---
 
@@ -54,9 +54,9 @@ The canonical in-house structure definition.
 | `ki-repo-backpack` SKILL.md | The backpack layout; the `skills/<name>/SKILL.md` path an Activity's `skill` resolves against | 2026-08-12 |
 | ki-principal `Admin/Operations/Live Artifacts/` | Live Artifact placement evidence; no source and render pair yet | 2026-08-12 |
 | `ki-authoring` SKILL.md | Markdown style for Live Artifact sources | 2026-08-12 |
-| [Principal standard](standard-principal.md) | A Capital's governance surface, scaffold ownership and receiver authority | On change |
-| [Acquired-packet intake contract](standard-principal.md#42-acquired-packet-scaffold) | The durable scaffold and receiver conformance boundary; the [21 October 2026 accepted delivery](https://github.com/knowledgeislands/ki-agent-backpack/commit/52779419) remains historical evidence | On change |
-| [Principal audit and conform fixtures](../scripts/rubric/contexts/principal.test.ts) | Exact-scaffold, unsafe-path, packet-preservation and not-a-Capital evidence | On change |
+| [Principal standard](standard-principal.md) | A Capital's governance surface, managed working-area folders and Harbour area | On change |
+| [Acquired-packet intake contract](standard-acquired-triage.md) | The receiver conformance boundary; the [21 October 2026 accepted delivery](https://github.com/knowledgeislands/ki-agent-backpack/commit/52779419) remains historical evidence | On change |
+| [Principal audit and conform fixtures](../scripts/rubric/contexts/principal.test.ts) | Retired-folder warning, Harbour area and not-a-Capital evidence | On change |
 
 [Back to contents](#contents)
 

@@ -7,7 +7,7 @@ ki-guild: repository
 ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields]
 ki-depends-on: []
 ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
-ki-owns: ['-/_DIGESTS/README.md', '+/_ACQUIRED/README.md']
+ki-owns: ['-/_digests/README.md']
 ki-contributes: ['.githooks/pre-commit']
 description: >
   Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources and Admin zones
@@ -32,8 +32,8 @@ Read the standard for the concern in hand before acting. All of them are checked
 | The one gate on canonical change | [Enactment gate](references/standard-enactment-process.md) | ENACT |
 | Activity notes in `Admin/Operations/Activities/` | [Activity standard](references/standard-activities.md) | ACT |
 | Markdown and HTML pairs in `Admin/Operations/Live Artifacts/` | [Live Artifact standard](references/standard-live-artifacts.md) | LA, LA-F |
-| A Capital's Charter, Known Lands and acquired-packet scaffold | [Principal standard](references/standard-principal.md) | PRINCIPAL |
-| Packets arriving in `+/_ACQUIRED/` | [Receiver triage](references/standard-acquired-triage.md) | none |
+| A Capital's Charter, Known Lands, managed working-area folders and Harbour area | [Principal standard](references/standard-principal.md) | PRINCIPAL |
+| Packets the acquire port delivers to a Capital | [Receiver triage](references/standard-acquired-triage.md) | none |
 | Sources stores, wherever `sources` is declared | [Source mirror standard](references/standard-source-mirrors.md) | NOTE |
 | Optional bounded retrieval for QUERY | [Derived search contract](references/standard-search.md) | none |
 

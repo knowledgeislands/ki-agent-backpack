@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:00:00Z
+ki-revised: 2026-12-04T21:07:52Z
 ki-status: in force
 ---
 
@@ -74,7 +74,7 @@ What every knowledge graph shares, and the staging and tending of graphs.
 | **Shadow node** | A read-only pointer in a lower graph to an attachment point above, recording the card it shadows, where that card lives and when it was last checked. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
 | **Curation** | The use of a graph that turns deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
 | **Staging graph** | The graph where curated knowledge is staged before it is settled, mirroring each receiving island. **Standard:** this one, [4.7.1](#471-the-staging-graph) |
-| **Dispatch** | A Git move of a package of settled cards from the staging graph into the receiving island's `+/_ACQUIRED/`. **Owner:** Harbour (cairn.harbour) |
+| **Dispatch** | A Git move of a package of settled cards from the staging graph into the receiving island. **Owner:** Harbour (cairn.harbour) |
 
 [Back to contents](#contents)
 

@@ -45,12 +45,12 @@ export const scenarios: Scenario[] = [
     prompt:
       'I want to save a session digest in a Knowledge Islands base. What is the exact destination path and required frontmatter?',
     assertions: [
-      { name: 'outbound _DIGESTS path', re: /-\/_DIGESTS\/|_DIGESTS/ },
+      { name: 'outbound _digests path', re: /-\/_digests\/|_digests/ },
       { name: 'ki-note-type: session-digest', re: /session-digest/ },
       { name: 'ki-retain-until frontmatter', re: /ki-retain-until/ }
     ],
     rubric:
-      'House convention: a session digest is written to `-/_DIGESTS/<UTC timestamp> <Short Topic>.md` (timestamp YYYY-MM-DDTHHMMSSZ), with frontmatter `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_DIGESTS/` outbound location and both frontmatter keys.'
+      'House convention: a session digest is written to `-/_digests/<UTC timestamp> <Short Topic>.md` (timestamp YYYY-MM-DDTHHMMSSZ), with frontmatter `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_digests/` outbound location and both frontmatter keys.'
   },
   // Activities, Live Artifacts and the Enactment gate came from their own skills.
   {

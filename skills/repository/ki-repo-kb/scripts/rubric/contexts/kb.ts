@@ -51,7 +51,7 @@ const WORK_PACKAGE_FILES: ReadonlySet<string> = new Set([
   'decisions.md'
 ])
 export const digestReadme = {
-  path: '-/_DIGESTS/README.md',
+  path: '-/_digests/README.md',
   content:
     '# Session digests\n\nThis directory holds temporary session digests while `ki-repo-kb` is declared. Digests are produced outputs awaiting extraction or routing; delete a digest after its useful content reaches the proper owner. This README remains as the capability boundary.\n'
 } as const
@@ -60,31 +60,16 @@ export const digestReadme = {
 const heavy = (line: string): boolean =>
   /\bki repo (?:audit|conform|repair)\b|(?:^|\s)--(?:fix|write)(?=\s|$)|\bquiet_audit\b/.test(line)
 
-/** The old trades area's names directly in `+/` or `-/`. */
-const TRADES_AREAS = new Set(['_TRADES', 'trades'])
-
-const delegatedNoteTypeRecord = (relativePath: string, inbound: string, outbound: string): boolean => {
+const delegatedNoteTypeRecord = (relativePath: string, inbound: string): boolean => {
   // The roadmap's records and a Capital's Project registry are `ki-work-roadmap`'s and `ki-work`'s.
   if (relativePath.startsWith(`${DOCS}/roadmap/`)) return true
 
   const segments = relativePath.split('/')
-  // A leftover trades area is an old position that `ki-repo`'s WORK-2 warns on; its records are not read.
-  if ((segments[0] === inbound || segments[0] === outbound) && TRADES_AREAS.has(segments[1] ?? '')) return true
-  if (segments[0] === inbound && segments[1] === '_BATCHES' && segments.length === 3 && segments[2]?.endsWith('.md'))
-    return true
-  if (
+  return (
     segments[0] === inbound &&
     segments[1] === '_CHECKPOINTS' &&
     segments.length === 3 &&
-    segments[2]?.endsWith('.md')
-  )
-    return true
-  return (
-    segments[0] === inbound &&
-    segments[1] === '_ACQUIRE' &&
-    Boolean(segments[2]) &&
-    segments.length === 4 &&
-    Boolean(segments[3]?.endsWith('.md'))
+    Boolean(segments[2]?.endsWith('.md'))
   )
 }
 
@@ -608,8 +593,8 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${folder}/`
     )
   }
-  const digestDirectory = join(root, zoneOf('-'), '_DIGESTS')
-  const digestPath = join(root, zoneOf('-'), '_DIGESTS', 'README.md')
+  const digestDirectory = join(root, zoneOf('-'), '_digests')
+  const digestPath = join(root, zoneOf('-'), '_digests', 'README.md')
   if (!config) add('NOT_APPLICABLE', 'ZONE-6', 'ki-repo-kb is not declared; no digest scaffold is required.')
   else if (!isDirectory(digestDirectory))
     add('FAIL', 'ZONE-6', 'The session-digest directory is absent or unsafe.', digestReadme.path)
@@ -750,7 +735,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       else missingRequired.push(`${relative} (${key})`)
     }
     if (earlierPackageFile(relative, inboundZone)) earlierPackages.push(relative)
-    else if (!delegatedNoteTypeRecord(relative, inboundZone, outboundZone)) {
+    else if (!delegatedNoteTypeRecord(relative, inboundZone)) {
       const old = oldFormsOf('ki-note-type').filter((key) => value.keys.includes(key))
       if (old.length) oldNoteType.push(`${relative} (${old.join(', ')})`)
       else if (!value.noteType) missingNoteType.push(relative)
@@ -1004,7 +989,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     scaffoldDigestArea: () => {
       if (!parsed.value) return
       const outbound = resolve(root, zoneOf('-'))
-      const directory = join(outbound, '_DIGESTS')
+      const directory = join(outbound, '_digests')
       const path = join(directory, 'README.md')
       if (!contained(outbound) || !safeDirectory(outbound)) return
       if (existsSync(directory) && !isDirectory(directory)) return

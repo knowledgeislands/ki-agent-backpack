@@ -36,7 +36,7 @@ const createBase = (): string => {
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n')
   writeFileSync(join(repository, 'AGENTS.md'), '# Base guidance\n\nLoad Admin/MEMORY.md before work.\n')
   for (const zone of ZONES) mkdirSync(join(repository, zone), { recursive: true })
-  mkdirSync(join(repository, '-', '_DIGESTS'), { recursive: true })
+  mkdirSync(join(repository, '-', '_digests'), { recursive: true })
   writeFileSync(join(repository, digestReadme.path), digestReadme.content)
   return repository
 }
@@ -343,7 +343,7 @@ test('a symlinked output is never proposed or followed', () => {
 
 test('a declared KB can restore the retained session-digest scaffold', () => {
   const repository = createBase()
-  rmSync(join(repository, '-', '_DIGESTS'), { recursive: true })
+  rmSync(join(repository, '-', '_digests'), { recursive: true })
   const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
   const context = session.subjects[1]?.context() as KbRubricContext
   const zone = families.find((family) => family.code === 'ZONE')
@@ -444,17 +444,6 @@ test('governed note frontmatter requires ki-note-type and warns on its old forms
       }
     ])
   }
-})
-
-test('a leftover trades area is not read for note types', () => {
-  const repository = createBase()
-  for (const area of ['+/_TRADES/ki/TRD-0000000a.md', '-/trades/out.md']) {
-    mkdirSync(dirname(join(repository, area)), { recursive: true })
-    writeFileSync(join(repository, area), '---\ntype: trade\n---\n\n# Trade\n')
-  }
-  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
-    { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }
-  ])
 })
 
 test('NOTE-1b warns on old-form top-level fields only, passing ki- kebab, outside and nested keys', () => {
@@ -603,23 +592,17 @@ test('ZONE-5 reads ki-note-type and leaves an old-form session digest unread', (
   expect(placement()).toBe('FAIL')
 })
 
-test('adapter and protocol records delegate note-type metadata to their owning skills', () => {
+test('roadmap records and active checkpoints delegate note-type metadata to their owning skills', () => {
   const repository = createBase()
   const records = [
     'docs/roadmap/items/KI-EXAMPLE-OPS-001-item.md',
     'docs/roadmap/projects/example.md',
-    '+/_BATCHES/KI-EXAMPLE-BATCH-001.md',
-    '+/_CHECKPOINTS/active-thread.md',
-    '+/_ACQUIRE/granola/2026-07-28--example.md'
+    '+/_CHECKPOINTS/active-thread.md'
   ]
   for (const relativePath of records) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
-    const classification = relativePath.includes('/_CHECKPOINTS/')
-      ? 'type: ki-checkpoint\n'
-      : relativePath.includes('/_ACQUIRE/')
-        ? 'type: granola-meeting\n'
-        : ''
+    const classification = relativePath.includes('/_CHECKPOINTS/') ? 'type: ki-checkpoint\n' : ''
     writeFileSync(path, `---\n${classification}ki-status: active\n---\n\n# Delegated record\n`)
   }
 
@@ -792,7 +775,7 @@ test('ENACT-1 reads the roadmap records in docs/roadmap/items/', () => {
 
 test('direct KB digests and other outbound files require ki-note-type', () => {
   const repository = createBase()
-  const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
+  const digest = join(repository, '-', '_digests', 'Digest.md')
   const handoff = join(repository, '-', 'Handoff.md')
   mkdirSync(dirname(digest), { recursive: true })
   mkdirSync(dirname(handoff), { recursive: true })
@@ -805,7 +788,7 @@ test('direct KB digests and other outbound files require ki-note-type', () => {
       level: 'WARN',
       code: 'NOTE-1c',
       message:
-        'The note type stands in an old form, which the one-time migration renames to ki-note-type: -/_DIGESTS/Digest.md (type).'
+        'The note type stands in an old form, which the one-time migration renames to ki-note-type: -/_digests/Digest.md (type).'
     },
     {
       level: 'FAIL',
@@ -817,7 +800,7 @@ test('direct KB digests and other outbound files require ki-note-type', () => {
 
 test('retired handoff classification fails anywhere while local digests remain valid', () => {
   const repository = createBase()
-  const digest = join(repository, '-', '_DIGESTS', 'Digest.md')
+  const digest = join(repository, '-', '_digests', 'Digest.md')
   mkdirSync(dirname(digest), { recursive: true })
   writeFileSync(digest, '---\nki-note-type: session-digest\nki-retain-until: 2026-10-14\n---\n\n# Digest\n')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')?.level).toBe('PASS')
@@ -837,17 +820,13 @@ test('retired handoff classification fails anywhere while local digests remain v
   for (const relativePath of records) expect(finding?.message).toContain(relativePath)
 })
 
-test('acquisition and active checkpoint delegation preserve YAML and configured field validation', () => {
+test('active checkpoint delegation preserves YAML and configured field validation', () => {
   const repository = createBase()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-author"]\n')
   const active = join(repository, '+', '_CHECKPOINTS', 'Active.md')
   mkdirSync(dirname(active), { recursive: true })
   writeFileSync(active, '---\ntype: ki-checkpoint\ninvalidKey: value\n---\n\n# Active\n')
   writeFileSync(join(dirname(active), 'Malformed.md'), '---\ntype: [\n---\n\n# Malformed\n')
-  const acquired = join(repository, '+', '_ACQUIRE', 'granola', '2026-07-28--example.md')
-  mkdirSync(dirname(acquired), { recursive: true })
-  writeFileSync(acquired, '---\ntype: granola-meeting\ninvalidKey: value\n---\n\n# Acquired\n')
-  writeFileSync(join(dirname(acquired), 'Malformed.md'), '---\ntype: [\n---\n\n# Malformed\n')
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-1c')?.level).toBe('PASS')
   expect(findings.find((finding) => finding.code === 'NOTE-1a')?.level).toBe('FAIL')
@@ -855,16 +834,17 @@ test('acquisition and active checkpoint delegation preserve YAML and configured 
   expect(findings.find((finding) => finding.code === 'NOTE-1b')?.level).toBe('WARN')
 })
 
-test('delegation does not cover obsolete batch paths or noncanonical checkpoint nesting', () => {
+test('delegation does not cover retired folders or noncanonical checkpoint nesting', () => {
   const repository = createBase()
   const records = [
     '+/_AUTHORISATIONS/KI-EXAMPLE-BATCH-001.md',
+    '+/_BATCHES/KI-EXAMPLE-BATCH-001.md',
     '+/_BATCHES/nested/KI-EXAMPLE-BATCH-002.md',
     '+/_CHECKPOINTS/nested/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/nested/Thread.md',
     '+/_ACQUIRE/Meeting.md',
-    '+/_ACQUIRE/granola/nested/Meeting.md',
+    '+/_ACQUIRE/granola/2026-07-28--example.md',
     '-/_ACQUIRE/granola/Meeting.md',
     '-/_CHECKPOINTS/Thread.md'
   ]

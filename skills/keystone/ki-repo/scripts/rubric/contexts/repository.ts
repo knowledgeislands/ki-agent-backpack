@@ -387,8 +387,6 @@ export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
 const KNOWLEDGE_BASE_ZONES = new Set(['Pillars', 'Resources', 'Calendar', 'Admin'])
 /** A Knowledge Base's top-level graph folders, whose contents no check reads. */
 const KNOWLEDGE_BASE_GRAPHS = new Set(['knowledge', 'graph'])
-/** A folder the system manages directly in `+/` or `-/`, in underscore capitals, as `+/_HARBOUR/`. */
-const MANAGED_WORKING_FOLDER = /^_[A-Z0-9]+(?:_[A-Z0-9]+)*$/u
 /** Folders whose names an outside tool fixes: Homebrew reads a tap's root `Formula/` and `Casks/`. */
 const OUTSIDE_TOOL_FOLDERS = new Set(['Formula', 'Casks'])
 /** Code source trees, whose folder case is a code convention: `apps/`, `packages/` and `src/` at the root. */
@@ -458,13 +456,11 @@ const exemptFolder = (
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
   if (configuration?.repositoryType === 'kb' && (KNOWLEDGE_BASE_ZONES.has(top) || KNOWLEDGE_BASE_GRAPHS.has(top)))
     return true
-  if (segments.length === 2 && (top === '+' || top === '-') && MANAGED_WORKING_FOLDER.test(segments[1] ?? ''))
-    return true
   return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
 /**
- * Folder names are lowercase, bar a base's zones and graph folders and the managed working-area folders.
+ * Folder names are lowercase, bar a base's zones and graph folders.
  * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone.
  */
 export const folderNameOutcomes = (

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PRINCIPAL } from '../items/principal.ts'
@@ -107,13 +107,16 @@ const harbourAudit = (repository: string) =>
 test("a Capital's Harbour area at its old position, +/harbour/, is warned on", () => {
   const repository = capital('ki-repo-kb-principal-harbour-')
   expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
-  mkdirSync(join(repository, '+', '_HARBOUR'), { recursive: true })
+  mkdirSync(join(repository, '+', '_harbour'), { recursive: true })
   expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
   mkdirSync(join(repository, '+', 'harbour'))
   expect(harbour?.mechanical?.level).toBe('WARN')
   expect(harbourAudit(repository)).toMatchObject([
-    { status: 'VIOLATION', subject: '+/harbour/', message: expect.stringContaining('+/_HARBOUR/') }
+    { status: 'VIOLATION', subject: '+/harbour/', message: expect.stringContaining('+/_harbour/') }
   ])
+  const upper = capital('ki-repo-kb-principal-harbour-case-')
+  mkdirSync(join(upper, '+', '_HARBOUR'), { recursive: true })
+  expect(harbourAudit(upper)).toMatchObject([{ status: 'VIOLATION', subject: '+/_HARBOUR/' }])
   const member = capital('ki-repo-kb-principal-harbour-member-', false)
   mkdirSync(join(member, '+', 'harbour'), { recursive: true })
   expect(harbourAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
@@ -132,7 +135,7 @@ const plainProjectAudit = (repository: string) =>
 
 test('a Harbour idea naming its Project in a plain project: field warns, ki-project passing', () => {
   const repository = capital('ki-repo-kb-principal-harbour-project-')
-  const area = join(repository, '+', '_HARBOUR')
+  const area = join(repository, '+', '_harbour')
   mkdirSync(area, { recursive: true })
   writeFileSync(join(area, 'README.md'), '---\nproject: none\n---\n')
   writeFileSync(join(area, 'named.md'), '---\nki-project: territory-setup\n---\n\n# Named\n')
@@ -142,101 +145,69 @@ test('a Harbour idea naming its Project in a plain project: field warns, ki-proj
   writeFileSync(join(area, 'both.md'), '---\nproject: company-close\nki-project: company-close\n---\n')
   expect(plainProjectItem?.mechanical?.level).toBe('WARN')
   expect(plainProjectAudit(repository)).toEqual([
-    expect.objectContaining({ status: 'VIOLATION', subject: '+/_HARBOUR/plain.md' })
+    expect.objectContaining({ status: 'VIOLATION', subject: '+/_harbour/plain.md' })
   ])
   const member = capital('ki-repo-kb-principal-harbour-project-member-', false)
-  mkdirSync(join(member, '+', '_HARBOUR'), { recursive: true })
-  writeFileSync(join(member, '+', '_HARBOUR', 'plain.md'), '---\nproject: x\n---\n')
+  mkdirSync(join(member, '+', '_harbour'), { recursive: true })
+  writeFileSync(join(member, '+', '_harbour', 'plain.md'), '---\nproject: x\n---\n')
   expect(plainProjectAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
 })
 
-const scaffoldPath = '+/_ACQUIRED/README.md'
-const scaffoldTemplate = readFileSync(new URL('../../../assets/templates/acquired/README.md', import.meta.url), 'utf8')
-const scaffoldCriterion = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-5')
-const principalSession = (repository: string, mode: 'audit' | 'conform') =>
-  createPrincipalSession({ repository, mode, userHome: tmpdir(), configuration: {} })
-const principalContext = (session: ReturnType<typeof principalSession>) => {
-  const subject = session.subjects[1]
-  if (!subject) throw new Error('Missing principal subject')
-  return subject.context()
+const retiredItem = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-5')
+const retiredAudit = (repository: string, mode: 'audit' | 'conform' = 'audit') => {
+  const session = createPrincipalSession({ repository, mode, userHome: tmpdir(), configuration: {} })
+  const context = session.subjects[1]?.context() as never
+  return { outcomes: retiredItem?.mechanical?.audit.run(context), session }
 }
-const auditScaffold = (session: ReturnType<typeof principalSession>) =>
-  scaffoldCriterion?.mechanical?.audit.run(principalContext(session))
-const conformScaffold = (session: ReturnType<typeof principalSession>) =>
-  scaffoldCriterion?.mechanical?.conform?.run(principalContext(session))
 
-test('missing scaffold audit is read-only and conform proposes only its exact README', () => {
-  const repository = capital('principal-scaffold-missing-')
-  const audit = principalSession(repository, 'audit')
-  expect(principalContext(audit).acquired.state).toBe('missing')
-  expect(auditScaffold(audit)).toMatchObject([{ status: 'VIOLATION', subject: scaffoldPath }])
-  conformScaffold(audit)
-  expect(audit.proposal()).toEqual({ writes: [] })
-  const conform = principalSession(repository, 'conform')
-  expect(conform.proposal()).toEqual({ writes: [] })
-  conformScaffold(conform)
-  conformScaffold(conform)
-  expect(conform.proposal()).toEqual({ writes: [{ path: scaffoldPath, content: scaffoldTemplate, create: true }] })
+test('a retired working-area folder in +/ or -/ is a warning that names it, in any case', () => {
+  const repository = capital('ki-repo-kb-principal-retired-')
+  expect(retiredItem?.mechanical?.level).toBe('WARN')
+  expect(retiredItem?.mechanical?.conform).toBeUndefined()
+  expect(retiredAudit(repository).outcomes).toMatchObject([{ status: 'PASS' }])
+  for (const folder of ['+/_harbour', '-/_digests', '+/_harbour_notes', '+/other'])
+    mkdirSync(join(repository, folder), { recursive: true })
+  expect(retiredAudit(repository).outcomes).toMatchObject([{ status: 'PASS' }])
+  const retired = [
+    '+/_ACQUIRED',
+    '+/_acquire',
+    '+/_Context',
+    '+/_BATCHES',
+    '+/_migration',
+    '-/_TRADES',
+    '-/_logs',
+    '+/_WORK',
+    '-/_ACQUIRE'
+  ]
+  for (const folder of retired) mkdirSync(join(repository, folder), { recursive: true })
+  const { outcomes } = retiredAudit(repository)
+  expect(outcomes?.map((outcome) => outcome.subject)).toEqual([
+    '+/_ACQUIRED/',
+    '+/_BATCHES/',
+    '+/_Context/',
+    '+/_WORK/',
+    '+/_acquire/',
+    '+/_migration/',
+    '-/_ACQUIRE/',
+    '-/_TRADES/',
+    '-/_logs/'
+  ])
+  for (const outcome of outcomes ?? []) {
+    expect(outcome.status).toBe('VIOLATION')
+    expect(outcome.message).toContain('retired')
+    expect(outcome.message).toContain(outcome.subject as string)
+  }
+})
+
+test('conform restores no retired folder and writes nothing', () => {
+  const repository = capital('ki-repo-kb-principal-retired-conform-')
+  const { session } = retiredAudit(repository, 'conform')
+  expect(session.proposal()).toEqual({ writes: [] })
   expect(existsSync(join(repository, '+'))).toBe(false)
 })
 
-test('canonical scaffold passes and conform stays idempotent', () => {
-  const repository = capital('principal-scaffold-canonical-')
-  mkdirSync(join(repository, '+/_ACQUIRED'), { recursive: true })
-  writeFileSync(join(repository, scaffoldPath), scaffoldTemplate)
-  const session = principalSession(repository, 'conform')
-  expect(principalContext(session).acquired.state).toBe('canonical')
-  expect(auditScaffold(session)).toMatchObject([{ status: 'PASS' }])
-  conformScaffold(session)
-  expect(session.proposal()).toEqual({ writes: [] })
-})
-
-test.each(['', '# Local replacement\n', scaffoldTemplate.replaceAll('\n', '\r\n'), `${scaffoldTemplate}\0`])(
-  'drifted scaffold is restored byte exactly without reading or changing packets (%#)',
-  (content) => {
-    const repository = capital('principal-scaffold-drift-')
-    const delivery = join(repository, '+/_ACQUIRED/delivery/package')
-    mkdirSync(delivery, { recursive: true })
-    const original = Buffer.from([0, 255, 13, 10, 42])
-    writeFileSync(join(delivery, 'original.bin'), original)
-    // A packet symlink is deliberately not traversed by the scaffold checker.
-    symlinkSync(join(repository, 'absent-packet-target'), join(delivery, 'unread-link'))
-    writeFileSync(join(repository, scaffoldPath), content)
-    const session = principalSession(repository, 'conform')
-    expect(principalContext(session).acquired.state).toBe('drifted')
-    expect(auditScaffold(session)).toMatchObject([{ status: 'VIOLATION' }])
-    conformScaffold(session)
-    expect(session.proposal()).toEqual({ writes: [{ path: scaffoldPath, content: scaffoldTemplate }] })
-    expect(readFileSync(join(repository, scaffoldPath), 'utf8')).toBe(content)
-    expect(readFileSync(join(delivery, 'original.bin'))).toEqual(original)
-    // Simulate host publication in this disposable fixture only.
-    for (const write of session.proposal().writes) writeFileSync(join(repository, write.path), write.content)
-    expect(auditScaffold(principalSession(repository, 'audit'))).toMatchObject([{ status: 'PASS' }])
-    expect(readFileSync(join(delivery, 'original.bin'))).toEqual(original)
-  }
-)
-
-test.each(['+', '+/_ACQUIRED', scaffoldPath])('unsafe path %s is never proposed for repair', (unsafePath) => {
-  for (const kind of ['symlink', 'dangling', 'wrong-type']) {
-    const repository = capital('principal-scaffold-unsafe-')
-    const path = join(repository, unsafePath)
-    mkdirSync(join(path, '..'), { recursive: true })
-    const external = mkdtempSync(join(tmpdir(), 'principal-scaffold-external-'))
-    const sentinel = join(external, 'sentinel')
-    writeFileSync(sentinel, 'untouched')
-    if (kind === 'wrong-type') {
-      if (unsafePath === scaffoldPath) mkdirSync(path)
-      else writeFileSync(path, 'not a directory')
-    } else
-      symlinkSync(
-        kind === 'dangling' ? join(external, 'absent') : unsafePath === scaffoldPath ? sentinel : external,
-        path
-      )
-    const session = principalSession(repository, 'conform')
-    expect(principalContext(session).acquired.state).toBe('unsafe')
-    expect(auditScaffold(session)).toMatchObject([{ status: 'VIOLATION' }])
-    conformScaffold(session)
-    expect(session.proposal()).toEqual({ writes: [] })
-    expect(readFileSync(sentinel, 'utf8')).toBe('untouched')
-  }
+test('a retired folder is not applicable outside a Capital', () => {
+  const member = capital('ki-repo-kb-principal-retired-member-', false)
+  mkdirSync(join(member, '+', '_ACQUIRED'), { recursive: true })
+  expect(retiredAudit(member).outcomes).toMatchObject([{ status: 'NOT_APPLICABLE' }])
 })
