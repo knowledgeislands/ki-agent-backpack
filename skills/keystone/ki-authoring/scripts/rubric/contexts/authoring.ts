@@ -200,6 +200,8 @@ export type FormatsRubricContext = {
   documents: readonly TypedDocumentEvidence[]
   standards: readonly FormatStandardEvidence[]
   records?: readonly RecordEvidence[]
+  /** Whether the repository is a themed store: its contract, a `STORE.md` at its root, lists its themes. */
+  themed?: boolean
   oldFormDocuments?: readonly OldFormDocumentEvidence[]
 }
 /**
@@ -530,6 +532,15 @@ const inspectRecords = (repository: string, paths: readonly string[]): readonly 
     ]
   })
 
+// A store's contract lists its themes in a Markdown table whose first column is Theme.
+const THEMES_TABLE = /^\|[ \t]*Theme[ \t]*\|.*\n\|[ \t:-]+\|/m
+
+// Whether the repository is a themed store, its root `STORE.md` listing its themes.
+const inspectThemed = (repository: string): boolean => {
+  const path = join(repository, 'STORE.md')
+  return existsSync(path) && lstatSync(path).isFile() && THEMES_TABLE.test(readFileSync(path, 'utf8'))
+}
+
 // A format named in the old-form `type`: a word and a version ref, or `record`, the older records' kind.
 const OLD_TYPED = /^(?:[a-z][a-z0-9-]*@\S+|record)$/
 
@@ -785,6 +796,7 @@ export const createAuthoringSession = (
       documents: targetExists ? inspectTypedDocuments(target, typedPaths) : [],
       standards: inspectFormatStandards(formatStandards),
       records: targetExists ? inspectRecords(target, typedPaths) : [],
+      themed: targetExists && inspectThemed(target),
       oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : []
     },
     folderPages: { exists: targetExists, pages: targetExists ? inspectOldFolderPages(target, typedPaths) : [] },

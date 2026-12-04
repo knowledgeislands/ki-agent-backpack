@@ -769,12 +769,12 @@ test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, nev
   ).toEqual(['PASS'])
 })
 
-test('FMT-record fails a record that breaks the record format, lets ki-revised follow ki-at, checks living records and reads an older record as written', () => {
+test('FMT-record fails a record that breaks the record format, lets ki-revised follow ki-at, checks theme records and reads an older record as written', () => {
   const repository = temporaryRepository()
   mkdirSync(join(repository, 'record'))
   const front = (name: string, extra = '') =>
     `---\nki-id: record:${name}\nki-document-type: record@2026-11-16T23:15:00Z\nki-revised: 2026-11-16T23:15:00Z\nki-at: 2026-11-16T23:15:00Z\ntitle: T\nki-theme: store\nki-packages:\n  - cairn.summit\nki-review: awaiting\n${extra}---\n\n# T\n\n`
-  const living = (name: string, theme: string, sections: string) =>
+  const themed = (name: string, theme: string, sections: string) =>
     `---\nki-id: record:${name}\nki-document-type: record@2026-11-17T02:23:23Z\nki-revised: 2026-11-17T02:23:23Z\ntitle: T\n${theme}ki-packages:\n  - cairn.summit\nki-review: approved\n---\n\n# T\n\nWhat the theme covers.\n\n${sections}`
   const lessons = (name: string) =>
     front(name)
@@ -796,9 +796,10 @@ test('FMT-record fails a record that breaks the record format, lets ki-revised f
     '20261122T1740Z-with-lessons': `${lessons('20261122T1740Z-with-lessons')}## Purpose\n\n## Goals\n\n## What changed\n\n## Lessons\n`,
     '20261122T1740Z-no-lessons': `${lessons('20261122T1740Z-no-lessons')}## Purpose\n\n## Goals\n\n## What changed\n`,
     '20261116T2315Z-early-lessons': `${front('20261116T2315Z-early-lessons')}Lead.\n\n## Purpose\n\n## Goals\n\n## What changed\n\n## Lessons\n`,
-    store: living('store', 'ki-theme: store\n', '## What stands today\n\n## Left open\n\n## History\n'),
-    skills: living('skills', 'ki-theme: estate\n', '## What stands today\n\n## Left open\n'),
-    legal: living('legal', '', '## What stands today\n\n## Left open\n\n## History\n'),
+    // A theme record following a version before New since may leave it out.
+    store: themed('store', 'ki-theme: store\n', '## What stands today\n\n## Left open\n\n## History\n'),
+    skills: themed('skills', 'ki-theme: estate\n', '## What stands today\n\n## Left open\n'),
+    legal: themed('legal', '', '## What stands today\n\n## Left open\n\n## History\n'),
     '20261114T0339Z-an-older-record-with-a-long-slug':
       '---\nki-document-type: record\nki-at: 2026-11-14T03:39:00Z\ntitle: T\nki-packages:\n  - cairn.summit\nki-review: approved\n---\n\n# T\n\nLead.\n\n## What stands today\n\n## Replaced since\n\n## Detail\n\n## Left open\n',
     '20261114T0400Z-older-and-wrong':
@@ -841,12 +842,89 @@ test('FMT-record fails a record that breaks the record format, lets ki-revised f
       "a batch record has Purpose, Goals, What changed and Lessons, or the review's What stands today and Left open, and no other section"
     ],
     ['record/legal.md', '`ki-theme` is missing or not a lower-case word'],
-    ['record/skills.md', "a living record's `ki-theme` is not skills"],
-    ['record/skills.md', 'a living record has What stands today, Left open and History, and no other section']
+    ['record/skills.md', "a theme record's `ki-theme` is not skills"],
+    [
+      'record/skills.md',
+      'a theme record has What stands today, New since <owner> last approved, Left open and History, and no other section'
+    ]
   ])
   expect(
     record?.mechanical?.audit.run({ documents: [], standards: [], records: [] }).map(({ status }) => status)
   ).toEqual(['NOT_APPLICABLE'])
+})
+
+test('FMT-record takes a theme record with New since and a History with no list, and warns on a dated record in a themed store', () => {
+  const repository = temporaryRepository()
+  mkdirSync(join(repository, 'record'))
+  const theme = (name: string, version: string, sections: string) =>
+    `---\nki-id: record:${name}\nki-document-type: record@${version}\nki-revised: ${version}\ntitle: T\nki-theme: ${name}\nki-packages:\n  - cairn.summit\nki-review: awaiting\n---\n\n# T\n\nWhat the theme covers.\n\n${sections}`
+  const current = '2026-12-04T10:05:00Z'
+  const history =
+    "## History\n\nGit keeps the history: [this record's commits](https://github.com/o/r/commits/main/record/x.md).\n"
+  const records: Record<string, string> = {
+    // New since names the owner by role, whatever the store calls them, and History is a pointer with no list.
+    wayfinder: theme(
+      'wayfinder',
+      current,
+      `## What stands today\n\nToday.\n\n## New since the owner last approved\n\n- **A topic.** What landed.\n\n## Left open\n\n${history}`
+    ),
+    estate: theme(
+      'estate',
+      current,
+      `## What stands today\n\n## New since the steward last approved\n\nNothing yet.\n\n## Left open\n\n${history}`
+    ),
+    // From the version that added New since, a theme record needs it.
+    store: theme('store', current, `## What stands today\n\n## Left open\n\n${history}`),
+    // New since in the wrong place, or under another name, is no theme record's section.
+    skills: theme(
+      'skills',
+      current,
+      `## What stands today\n\n## Left open\n\n## New since the owner last approved\n\n${history}`
+    ),
+    legal: theme('legal', current, `## What stands today\n\n## New since last time\n\n## Left open\n\n${history}`),
+    '20261204T1000Z-a-batch': `---\nki-id: record:20261204T1000Z-a-batch\nki-document-type: record@${current}\nki-revised: 2026-12-04T10:00:00Z\nki-at: 2026-12-04T10:00:00Z\ntitle: T\nki-theme: store\nki-packages:\n  - cairn.summit\nki-review: awaiting\n---\n\n# T\n\nLead.\n\n## Purpose\n\n## Goals\n\n## What changed\n\n## Lessons\n`
+  }
+  for (const [name, content] of Object.entries(records))
+    writeFileSync(join(repository, 'record', `${name}.md`), content)
+  const context = () => {
+    const session = createAuthoringSession(
+      { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
+      () => ({
+        clean: true
+      })
+    )
+    return session.subjects[1]?.context()?.formats as NonNullable<
+      ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
+    >['formats']
+  }
+  const record = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-record')
+  const sections =
+    'a theme record has What stands today, New since <owner> last approved, Left open and History, and no other section'
+  const failures = [
+    ['record/legal.md', sections, undefined],
+    ['record/skills.md', sections, undefined],
+    ['record/store.md', sections, undefined]
+  ]
+  // With no STORE.md listing themes, a dated record is a store's own business.
+  expect(context().themed).toBe(false)
+  expect(
+    record?.mechanical?.audit.run(context()).map(({ subject, message, level }) => [subject, message, level])
+  ).toEqual(failures)
+  writeFileSync(
+    join(repository, 'STORE.md'),
+    '# Store\n\n## Records\n\n| Theme | Title | Covers |\n| --- | --- | --- |\n| `store` | The store | This store |\n'
+  )
+  expect(context().themed).toBe(true)
+  expect(
+    record?.mechanical?.audit.run(context()).map(({ subject, message, level }) => [subject, message, level])
+  ).toEqual([
+    [
+      'record/20261204T1000Z-a-batch.md',
+      "a dated record in a themed store: its work belongs in its theme record's New since",
+      'WARN'
+    ],
+    ...failures
+  ])
 })
 
 test('FMT reads the real format standards beside the rubric', () => {

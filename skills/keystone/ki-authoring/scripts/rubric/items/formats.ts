@@ -200,12 +200,25 @@ const BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed', 'Lessons']
 const LESSONS_FROM = '2026-11-22T17:40:00Z'
 const EARLIER_BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed']
 const REVIEW_SECTIONS = ['What stands today', 'Left open']
-const LIVING_SECTIONS = ['What stands today', 'Left open', 'History']
+// A theme record's sections; New since names the owner by role, as the store names them, so it is matched by its shape.
+const NEW_SINCE = /^New since .+ last approved$/
+// The record format's version that added New since: a theme record following an earlier one passes without it.
+const NEW_SINCE_FROM = '2026-12-04T10:05:00Z'
 const RECORD_FILE = /(?:^|\/)\d{8}T\d{4}Z-[^/#]+\.md(?:#.*)?$/
 const PINNED = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{7,40}\//
 
 const inOrder = (headings: readonly string[], sections: readonly string[]) =>
   headings.length === sections.length && headings.every((heading, index) => heading === sections[index])
+
+// Whether a theme record has What stands today, New since, Left open and History, in order and nothing else; one
+// following a version of the format before New since may leave it out.
+const themeSections = (record: RecordEvidence): boolean => {
+  const [first, second, ...rest] = record.headings
+  const earlier = record.version !== undefined && record.version < NEW_SINCE_FROM
+  return first === 'What stands today' && second !== undefined && NEW_SINCE.test(second)
+    ? inOrder(rest, ['Left open', 'History'])
+    : earlier && inOrder(record.headings, ['What stands today', 'Left open', 'History'])
+}
 
 // What a dated record's sections break: a consolidated review's three parts and pinned originals, or a batch record's.
 const datedProblems = (record: RecordEvidence, slug: string): readonly string[] => {
@@ -243,16 +256,16 @@ const revisedBeforeAt = (record: RecordEvidence): boolean => {
 
 // What one record breaks of the record format's 4.8; a record with no version is an older record, read as written,
 // with only its `ki-at`, `ki-review` and any `ki-id` checked. A field is read under its `ki-` kebab name alone, and a
-// required field missing beside its old form is left to FMT-prefix's warning. A living record is named by its theme
+// required field missing beside its old form is left to FMT-prefix's warning. A theme record is named by its theme
 // and carries no `ki-at`.
 const recordProblems = (record: RecordEvidence): readonly string[] => {
   const name = basename(record.path, '.md')
   const named = RECORD_NAME.exec(name)
-  const living = record.versioned && !named && THEME.test(name)
+  const theme = record.versioned && !named && THEME.test(name)
   const time = named ? `${named[1]}-${named[2]}-${named[3]}T${named[4]}:${named[5]}` : undefined
   const missing = (field: string, present: unknown) => !present && !hasOldForm(record, field)
   const problems = [
-    ...(!living && (missing('ki-at', record.at) || (record.at && time && !record.at.startsWith(time)))
+    ...(!theme && (missing('ki-at', record.at) || (record.at && time && !record.at.startsWith(time)))
       ? ["`ki-at` is missing or differs from the file name's time"]
       : []),
     ...((record.review ? !REVIEW_VALUES.has(record.review) : missing('ki-review', record.review))
@@ -263,7 +276,7 @@ const recordProblems = (record: RecordEvidence): readonly string[] => {
   if (!record.versioned) return problems
   return [
     ...problems,
-    ...(named || living ? [] : ['the file name is not <YYYYMMDD>T<HHMM>Z-<slug> or a theme']),
+    ...(named || theme ? [] : ['the file name is not <YYYYMMDD>T<HHMM>Z-<slug> or a theme']),
     ...(missing('ki-id', record.id) ? ['no `ki-id`'] : []),
     ...(missing('ki-revised', record.revised) ? ['no `ki-revised`'] : []),
     ...(revisedBeforeAt(record) ? ['`ki-revised` is earlier than `ki-at`'] : []),
@@ -271,12 +284,14 @@ const recordProblems = (record: RecordEvidence): readonly string[] => {
       ? []
       : ['`ki-theme` is missing or not a lower-case word']),
     ...(record.packagesList || hasOldForm(record, 'ki-packages') ? [] : ['`ki-packages` is not a list']),
-    ...(living
+    ...(theme
       ? [
-          ...(record.theme && record.theme !== name ? [`a living record's \`ki-theme\` is not ${name}`] : []),
-          ...(inOrder(record.headings, LIVING_SECTIONS)
+          ...(record.theme && record.theme !== name ? [`a theme record's \`ki-theme\` is not ${name}`] : []),
+          ...(themeSections(record)
             ? []
-            : ['a living record has What stands today, Left open and History, and no other section'])
+            : [
+                'a theme record has What stands today, New since <owner> last approved, Left open and History, and no other section'
+              ])
         ]
       : datedProblems(record, named?.[6] ?? ''))
   ]
@@ -286,7 +301,7 @@ const FMT_RECORD: RubricItem<FormatsRubricContext> = {
   code: 'FMT-record',
   title: 'a record follows the record format',
   description:
-    "A record, a document whose `ki-document-type` is `record@<version>`, passes the record format's Validation: `ki-id` is `record:` and its file name, `ki-revised` is present, `ki-theme` a lower-case word, `ki-packages` a list and `ki-review` `awaiting` or `approved`; a dated record's `ki-at` matches the name's time and its `ki-revised`, when it was last written, is at or after its `ki-at`, and its name is a time and a slug, whose length in words is left to review, since a hyphen may join one word or separate two; a batch record has Purpose, Goals, What changed and Lessons, or a review's sections, one following a version of the format before Lessons passing without it; a consolidated review, named `review-…`, has What stands today and Left open, and its opening line links the records it replaces, each pinned at a commit; and a living record, named by its theme, carries that theme in `ki-theme`, needs no `ki-at`, and has What stands today, Left open and History. An older record, `record` with no version, is read as written: only its `ki-at`, `ki-review` and any `ki-id` are checked. Each field is read under its `ki-` kebab name alone; one in an old form is not read, and a required field missing beside its old form is left to FMT-prefix, which warns.",
+    "A record, a document whose `ki-document-type` is `record@<version>`, passes the record format's Validation: `ki-id` is `record:` and its file name, `ki-revised` is present, `ki-theme` a lower-case word, `ki-packages` a list and `ki-review` `awaiting` or `approved`; a dated record's `ki-at` matches the name's time and its `ki-revised`, when it was last written, is at or after its `ki-at`, and its name is a time and a slug, whose length in words is left to review, since a hyphen may join one word or separate two; a batch record has Purpose, Goals, What changed and Lessons, or a review's sections, one following a version of the format before Lessons passing without it; a consolidated review, named `review-…`, has What stands today and Left open, and its opening line links the records it replaces, each pinned at a commit; and a theme record, named by its theme, carries that theme in `ki-theme`, needs no `ki-at`, and has What stands today, New since `<owner>` last approved, under any name for the owner, Left open and History, one following a version of the format before New since passing without it, its History needing no list. In a themed store, whose root `STORE.md` lists its themes in a table whose first column is Theme, each dated record warns, so that none creeps back. An older record, `record` with no version, is read as written: only its `ki-at`, `ki-review` and any `ki-id` are checked. Each field is read under its `ki-` kebab name alone; one in an old form is not read, and a required field missing beside its old form is left to FMT-prefix, which warns.",
   sources: ['standard-formats-record.md#48-validation'],
   mechanical: {
     level: 'FAIL',
@@ -296,9 +311,20 @@ const FMT_RECORD: RubricItem<FormatsRubricContext> = {
       run: (context) => {
         const records = context.records ?? []
         if (records.length === 0) return [{ status: 'NOT_APPLICABLE', message: 'no records' }]
-        const findings = records.flatMap((record) =>
-          recordProblems(record).map((message) => ({ status: 'VIOLATION' as const, message, subject: record.path }))
-        )
+        const findings = records.flatMap((record) => [
+          ...recordProblems(record).map((message) => ({ status: 'VIOLATION' as const, message, subject: record.path })),
+          // A themed store writes no dated records: each is warned on, so that none creeps back.
+          ...(context.themed && RECORD_NAME.test(basename(record.path, '.md'))
+            ? [
+                {
+                  status: 'VIOLATION' as const,
+                  level: 'WARN' as const,
+                  message: "a dated record in a themed store: its work belongs in its theme record's New since",
+                  subject: record.path
+                }
+              ]
+            : [])
+        ])
         if (findings.length > 0) return findings
         const older = records.filter((record) => !record.versioned).length
         return [
