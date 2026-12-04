@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T09:00:00Z
+ki-revised: 2026-12-04T09:10:00Z
 ki-status: draft
 ---
 
@@ -22,7 +22,7 @@ ki-status: draft
 
 ## 1. Introduction
 
-The ecosystem map's knowledge base is one card per product in this skill's knowledge graph, beside the term cards, and the matrix, the crosswalk and the agenticecosystems.info site are generated from it. A product card says what one agentic product is and who makes it, what it can do against the graph's terms, how things stand with it on a given date, and where each fact came from, in a shape fixed enough for a generator to read. This standard sets that shape. It is a draft, written with the first product cards on 22 November 2026, for the owner's review in ki.summit's change 21. The sources behind it are in [the sources](sources.md).
+The ecosystem map's knowledge base is one card per product in this skill's knowledge graph, beside the term cards, and the matrix, the crosswalk and the agenticecosystems.info site are generated from it. A product card says what one agentic product is and who makes it, what it can do against the graph's terms, how things stand with it on a given date, and where each fact came from, in a shape fixed enough for a generator to read. This standard sets that shape. It is a draft, written with the first product cards on 22 November 2026, for the owner's review with the cards before the site drops its draft marking. The sources behind it are in [the sources](sources.md).
 
 [Back to contents](#contents)
 
