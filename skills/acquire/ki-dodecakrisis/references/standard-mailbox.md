@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:50:00Z
+ki-revised: 2026-12-04T09:04:00Z
 ki-status: in force
 ---
 
@@ -85,7 +85,7 @@ Nothing else lives under the root but the outcome labels, their topics and the p
 
 ### 4.2 Protected labels
 
-Some labels, folders and categories must never be changed or touched, such as Gmail's `Z_ARCHIVE/` and `Z_ARCHIVE/Legal Matters`. These rules protect them:
+Some labels, folders and categories must never be changed or touched, such as an archive label like Gmail's `Z_ARCHIVE/`. These rules protect them:
 
 - **The server holds the list.** Each mail server's per-account configuration declares the protected labels, folders and categories; chezmoi manages that configuration. An entry covers its sub-labels and is held by id, so renaming a label does not lift its protection.
 - **The server refuses every change** to a protected label or the messages it holds, whoever calls: no label added, removed, renamed, created under or deleted; no message moved, archived, trashed, categorised, or marked read or unread; no filter or rule created that acts on one.
