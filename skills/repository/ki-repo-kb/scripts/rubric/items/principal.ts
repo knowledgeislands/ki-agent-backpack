@@ -115,28 +115,42 @@ const PRINCIPAL_5: RubricItem<PrincipalContext> = {
 }
 const PRINCIPAL_6: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-6',
-  title: 'the Harbour area stands at +/_harbour/',
+  title: 'the Harbour area stands at +/_harbour/ and holds dated delivery folders',
   description:
-    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on.",
+    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on. A delivery folder directly in it is named `<YYYY-MM-DD>-<slug>` in lower case and holds no subfolder; a folder that is not, or that does, is warned on.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: "Move the folder's ideas into `+/_harbour/` through the territory's leader, who keeps the area."
+      guidance:
+        "Move the folder's ideas into `+/_harbour/` through the territory's leader, who keeps the area; rename a delivery folder to `<YYYY-MM-DD>-<slug>` in lower case and flatten its subfolders."
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ capital, oldHarbour }) =>
-        !capital
-          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
-          : oldHarbour.length === 0
-            ? [{ status: 'PASS', message: "No folder stands at the Harbour area's old position." }]
-            : oldHarbour.map((subject) => ({
-                status: 'VIOLATION' as const,
-                message: `${subject} is the Harbour area's old position: the area is +/_harbour/.`,
-                subject
-              }))
+      run: ({ capital, oldHarbour, badDeliveries }) => {
+        if (!capital) return [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+        const found = [
+          ...oldHarbour.map((subject) => ({
+            status: 'VIOLATION' as const,
+            message: `${subject} is the Harbour area's old position: the area is +/_harbour/.`,
+            subject
+          })),
+          ...badDeliveries.map((subject) => ({
+            status: 'VIOLATION' as const,
+            message: `${subject} is not a lower-case <YYYY-MM-DD>-<slug> delivery folder without subfolders.`,
+            subject
+          }))
+        ]
+        return found.length === 0
+          ? [
+              {
+                status: 'PASS' as const,
+                message: 'The Harbour area stands at +/_harbour/ and holds only dated delivery folders.'
+              }
+            ]
+          : found
+      }
     }
   }
 }

@@ -122,6 +122,24 @@ test("a Capital's Harbour area at its old position, +/harbour/, is warned on", (
   expect(harbourAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
 })
 
+test('a Harbour delivery folder not named <YYYY-MM-DD>-<slug> in lower case, or holding a subfolder, is warned on', () => {
+  const repository = capital('ki-repo-kb-principal-harbour-delivery-')
+  const area = join(repository, '+', '_harbour')
+  mkdirSync(join(area, '2026-12-04-board-meeting'), { recursive: true })
+  expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
+  mkdirSync(join(area, '2026-12-04-Board'))
+  mkdirSync(join(area, 'board-meeting'))
+  mkdirSync(join(area, '2026-12-05-pack', 'nested'), { recursive: true })
+  expect(harbourAudit(repository)).toMatchObject([
+    { status: 'VIOLATION', subject: '+/_harbour/2026-12-04-Board/' },
+    { status: 'VIOLATION', subject: '+/_harbour/2026-12-05-pack/nested/' },
+    { status: 'VIOLATION', subject: '+/_harbour/board-meeting/' }
+  ])
+  const member = capital('ki-repo-kb-principal-harbour-delivery-member-', false)
+  mkdirSync(join(member, '+', '_harbour', 'Loose'), { recursive: true })
+  expect(harbourAudit(member)).toMatchObject([{ status: 'NOT_APPLICABLE' }])
+})
+
 const plainProjectItem = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-7')
 const plainProjectAudit = (repository: string) =>
   plainProjectItem?.mechanical?.audit.run(

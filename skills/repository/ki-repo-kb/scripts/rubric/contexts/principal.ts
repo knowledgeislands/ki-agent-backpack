@@ -33,6 +33,8 @@ export type PrincipalContext = {
   readonly empty: readonly string[]
   /** Folders at the Harbour area's old position: `+/harbour/` or a spelling of `+/_harbour/` that is not lowercase. */
   readonly oldHarbour: readonly string[]
+  /** Folders in `+/_harbour/` that are not a lower-case `<YYYY-MM-DD>-<slug>` delivery folder, or that hold a subfolder. */
+  readonly badDeliveries: readonly string[]
   /** Idea notes in `+/_harbour/` naming their Project in a plain `project:` field and no `ki-project`. */
   readonly plainProject: readonly string[]
   /** Retired working-area folders standing directly in `+/` or `-/`, as `+/_ACQUIRED/`. */
@@ -51,6 +53,23 @@ const oldHarbour = (root: string): string[] => {
           (entry.name.toLowerCase() === '_harbour' && entry.name !== '_harbour'))
     )
     .map((entry) => `+/${entry.name}/`)
+}
+
+const DELIVERY = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** Delivery folders in `+/_harbour/` misnamed, or holding a subfolder. Only folder names are read. */
+const badDeliveries = (root: string): string[] => {
+  const area = join(root, '+', '_harbour')
+  if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
+  return readdirSync(area, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => {
+      if (!DELIVERY.test(entry.name)) return [`+/_harbour/${entry.name}/`]
+      return readdirSync(join(area, entry.name), { withFileTypes: true })
+        .filter((child) => child.isDirectory())
+        .map((child) => `+/_harbour/${entry.name}/${child.name}/`)
+    })
+    .sort()
 }
 
 /** Retired working-area folders directly in `+/` and `-/`, matched in any case. */
@@ -133,6 +152,7 @@ export const createPrincipalSession = ({
     oldPages,
     empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
+    badDeliveries: capital ? badDeliveries(root) : [],
     plainProject: capital ? plainProject(root) : [],
     retired: capital ? retiredFolders(root) : []
   }

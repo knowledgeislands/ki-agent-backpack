@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:22:00Z
+ki-revised: 2026-12-04T21:23:31Z
 ki-status: in force
 ---
 
@@ -106,9 +106,9 @@ Any island may maintain a narrower Known Lands chart for topics, queries, captur
 
 ### 4.5 Harbour area
 
-While the base is its territory's Capital, its Harbour area is `+/_harbour/`, written with a leading underscore and in lower case, like the other managed working-area folder. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
+While the base is its territory's Capital, its Harbour area is `+/_harbour/`, written with a leading underscore and in lower case, like the other managed working-area folder. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The area also receives deliveries, one lower-case `<YYYY-MM-DD>-<slug>` folder each with no subfolder, which the [receiver-triage standard](standard-acquired-triage.md#41-delivery) sets. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
 
-AUDIT warns on a `+/harbour/` folder, in any case, or a `+/_harbour/` spelt in another case, as the area's old position; the territory's leader moves its ideas into `+/_harbour/`. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
+AUDIT warns on a `+/harbour/` folder, in any case, or a `+/_harbour/` spelt in another case, as the area's old position; the territory's leader moves its ideas into `+/_harbour/`. AUDIT also warns, under PRINCIPAL-6, on a folder in `+/_harbour/` that is not a `<YYYY-MM-DD>-<slug>` delivery folder in lower case or that holds a subfolder. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
 
 [Back to contents](#contents)
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-04T21:23:31Z
 ki-status: in force
 ---
 
@@ -59,7 +59,9 @@ The rules, part by part.
 
 ### 4.1 Delivery
 
-A delivery to a territory principal is accepted on delivery. Each delivery folder contains one whole capture package or a roll-up of whole packages, preserving original names and bytes without an extra manifest, dispatch ID or ledger. The acquire port alone delivers packets; the receiver owns what happens to their local copies afterwards.
+A delivery to a territory principal is accepted on delivery. The acquire port delivers straight into the Capital's Harbour area, `+/_harbour/`, as one folder per delivery named `<YYYY-MM-DD>-<slug>`: the date of delivery, then a kebab-case slug, all in lower case, as `+/_harbour/2026-12-04-board-meeting/`. The folder is the whole delivery and holds no subfolder: it contains one whole capture package or a roll-up of whole packages, preserving original names and bytes without an extra manifest, dispatch ID or ledger. Nothing is delivered to a Capital until that Capital's lower-case `+/_harbour/` is in place. The acquire port alone delivers packets; the receiver starts triage from that folder and owns what happens to their local copies afterwards.
+
+AUDIT warns, under PRINCIPAL-6, on a folder directly in `+/_harbour/` not named `<YYYY-MM-DD>-<slug>` in lower case, and on a delivery folder that holds a subfolder; it reads only folder names and moves nothing.
 
 [Back to contents](#contents)
 
@@ -69,7 +71,7 @@ Choose the packet’s intake handling under the receiver’s local governance. T
 
 - **File the packet:** preserve the original package and its provenance when filing it in the appropriate local knowledge area. Any derived canonical knowledge follows the base's normal adoption and Enactment rules; delivery alone does not make it canonical.
 - **Turn it into work:** use the receiver's selected work adapter and normal capture, selection and approval rules. Keep a source link to the packet; delivery does not automatically adopt work, make it Ready or authorise implementation.
-- **Park it:** retain the packet where it was delivered until the receiver can triage it. Parking needs no invented manifest, dispatch ledger or receipt written into the packet.
+- **Park it:** retain the packet in its delivery folder until the receiver can triage it. Parking needs no invented manifest, dispatch ledger or receipt written into the packet.
 
 [Back to contents](#contents)
 
