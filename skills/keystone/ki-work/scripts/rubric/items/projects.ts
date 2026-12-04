@@ -33,14 +33,14 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-2',
       title: 'idea-stage Projects',
       description:
-        "A Capital's idea-stage Project, planned with a decision as its outcome, is named by no open record, and there is at most one per theme and three across the territory.",
+        "A Capital's idea-stage Project, planned with a decision as its outcome, is the one Project whose ## Notes keep ideas, those bearing on its decision, while it stays at that stage; it is named by no open record, and there is at most one per theme and three across the territory.",
       sources: [`${SOURCE}#43-idea-stage-project`],
       mechanical: {
         level: 'WARN',
         remediation: {
           class: 'diagnostic',
           guidance:
-            'Graduate an idea-stage Project to active with a delivery Outcome before records name it; over a cap, graduate or fold an idea-stage Project, or have its lead lift the cap.'
+            "Graduate an idea-stage Project to active with a delivery Outcome before records name it, moving any idea left in its ## Notes to the territory's ideation; over a cap, graduate or fold an idea-stage Project, or have its lead lift the cap."
         },
         audit: { phase: 'INSPECT', run: (context) => context.ideaStage }
       }
@@ -116,7 +116,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
         remediation: {
           class: 'diagnostic',
           guidance:
-            "Remove record lists, record links and status narrative from the note, keeping context in ## Notes and moving any idea to the territory's ideation, naming the Project or theme it would serve. Records carry their own Project or theme, and ki views list them."
+            "Remove record lists, record links and status narrative from the note, keeping context in ## Notes and moving any idea to the territory's ideation, naming the Project or theme it would serve; only an idea-stage Project keeps the ideas bearing on its decision. Records carry their own Project or theme, and ki views list them."
         },
         audit: { phase: 'INSPECT', run: (context) => context.upward }
       }
