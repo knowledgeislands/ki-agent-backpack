@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:52:17Z
+ki-revised: 2026-12-04T09:00:00Z
 ki-status: draft
 ---
 
@@ -43,7 +43,7 @@ The shape of a product card.
 - The card format every card shares, which `ki-knowledge-graph` owns, and the graph's card types and link vocabulary, which [the root definition](../knowledge/_graph.md) declares.
 - A vendor's own words for a term, which stay on its vendor cards.
 - Maturity, adoption and the house stance on a product, which `ki-radar` owns.
-- The word for the parts a product plays and whether orchestration is one, open in change 21 as PRODUCT-ROLES, and how cards are kept current, open there as ECOSYSTEM-UPKEEP.
+- The word for the parts a product plays and whether orchestration is one, PRODUCT-ROLES, which the crosswalk terms carry, and how cards are kept current, ECOSYSTEM-UPKEEP, under the standing upkeep record, KI-HARNESS-GOV-287 in the backpack's roadmap.
 - The generator, the matrix, the crosswalk and the site.
 
 [Back to contents](#contents)
