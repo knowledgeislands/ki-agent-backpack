@@ -532,13 +532,21 @@ const inspectRecords = (repository: string, paths: readonly string[]): readonly 
     ]
   })
 
-// A store's contract lists its themes in a Markdown table whose first column is Theme.
-const THEMES_TABLE = /^\|[ \t]*Theme[ \t]*\|.*\n\|[ \t:-]+\|/m
+// A store's contract lists its themes in a Markdown table whose first column is Theme, plain or bold, its header
+// row followed by the delimiter row; either line may be indented up to three spaces or end in a carriage return.
+const THEMES_TABLE = /^ {0,3}\|[ \t]*(?:\*\*)?Theme(?:\*\*)?[ \t]*\|[^\n]*\n {0,3}\|[ \t]*:?-+/m
 
-// Whether the repository is a themed store, its root `STORE.md` listing its themes.
+// A fenced code block, whose table is an example rather than the store's list.
+const FENCED_BLOCK = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm
+
+// Whether the repository is a themed store, its root `STORE.md` listing its themes outside any code block.
 const inspectThemed = (repository: string): boolean => {
   const path = join(repository, 'STORE.md')
-  return existsSync(path) && lstatSync(path).isFile() && THEMES_TABLE.test(readFileSync(path, 'utf8'))
+  return (
+    existsSync(path) &&
+    lstatSync(path).isFile() &&
+    THEMES_TABLE.test(readFileSync(path, 'utf8').replace(FENCED_BLOCK, ''))
+  )
 }
 
 // A format named in the old-form `type`: a word and a version ref, or `record`, the older records' kind.

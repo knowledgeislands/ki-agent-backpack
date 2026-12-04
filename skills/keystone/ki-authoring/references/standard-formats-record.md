@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T10:05:00Z
+ki-revised: 2026-12-04T10:06:00Z
 ki-status: in force
 ---
 
@@ -146,7 +146,7 @@ A themed store, one that lists its themes, as its contract does, keeps one theme
 
 1. **Four sections.** An opening line under the H1 says what the theme covers. Then, in this order:
    - **What stands today:** the theme's current understanding, short and in plain language, by area and in no time order, as [4.4](#44-a-consolidated-review) sets it out.
-   - **New since `<owner>` last approved:** everything landed since the owner's last approval, grouped by topic rather than by batch, a few lines each, said from the owner's side and linking to the change document or commit for depth. The heading names the owner by role, as the store names them, as in New since the owner last approved. When nothing has landed since, it says so in one line.
+   - **New since `<owner>` last approved:** everything landed since the owner's last approval, grouped by topic rather than by batch, a few lines each, said from the owner's side and linking to the change document or commit for depth. The heading names the owner as the store names them, by name or by role, as in New since the owner last approved. When nothing has landed since, it says so in one line.
    - **Left open:** what is still to settle on the theme.
    - **History:** a pointer to Git, not a list: this file's commits and, where dated records were folded in, the record folder pinned at the commit before they were removed.
 2. **Written with the work.** A session whose work lands on a theme adds it to that theme's New since in the same commit as the work, brings Left open into step, and sets the record to `ki-review: awaiting`. No dated record is written.

@@ -200,7 +200,7 @@ const BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed', 'Lessons']
 const LESSONS_FROM = '2026-11-22T17:40:00Z'
 const EARLIER_BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed']
 const REVIEW_SECTIONS = ['What stands today', 'Left open']
-// A theme record's sections; New since names the owner by role, as the store names them, so it is matched by its shape.
+// A theme record's sections; New since names the owner as the store names them, so it is matched by its shape.
 const NEW_SINCE = /^New since .+ last approved$/
 // The record format's version that added New since: a theme record following an earlier one passes without it.
 const NEW_SINCE_FROM = '2026-12-04T10:05:00Z'

@@ -910,6 +910,18 @@ test('FMT-record takes a theme record with New since and a History with no list,
   expect(
     record?.mechanical?.audit.run(context()).map(({ subject, message, level }) => [subject, message, level])
   ).toEqual(failures)
+  // A table shown in a code block is an example, not the store's list of themes.
+  writeFileSync(
+    join(repository, 'STORE.md'),
+    '# Store\n\n```markdown\n| Theme | Title |\n| --- | --- |\n| `store` | The store |\n```\n'
+  )
+  expect(context().themed).toBe(false)
+  // A bold header and Windows line endings still list the themes.
+  writeFileSync(
+    join(repository, 'STORE.md'),
+    '# Store\r\n\r\n| **Theme** | Title |\r\n| :-- | --- |\r\n| `store` | The store |\r\n'
+  )
+  expect(context().themed).toBe(true)
   writeFileSync(
     join(repository, 'STORE.md'),
     '# Store\n\n## Records\n\n| Theme | Title | Covers |\n| --- | --- | --- |\n| `store` | The store | This store |\n'
