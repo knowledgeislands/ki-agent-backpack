@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T09:55:00Z
+ki-revised: 2026-12-04T20:45:00Z
 ki-status: in force
 ---
 
@@ -145,7 +145,7 @@ Everything else a run produces has a home outside the package, and a run writes 
 
 This replaces the earlier temporary home, `<primary checkout>/tmp/<run>/<name>/` in the repository the agent worked in: screenshots and other scratch output go in the system temporary folder, never in a package or a repository.
 
-An agent is finished when its agent host reports that it has ended with its report written or returned. An agent that ends without a report has failed and is never counted as finished. A milestone, a block or a failure the session should hear about before the end goes in the agent's progress in the forms `milestone: <text>`, `blocked: <text>` and `failed: <text>`, where its agent host shows progress, and otherwise in its report.
+An agent is finished when its agent host reports that it has ended with its report written or returned. An agent that ends without a report has failed and is never counted as finished; one that ends at its run cap with its state file and report is not failed, and the session starts the next run from it under **Run length** in [Prompt shape](#45-prompt-shape). A milestone, a block or a failure the session should hear about before the end goes in the agent's progress in the forms `milestone: <text>`, `blocked: <text>` and `failed: <text>`, where its agent host shows progress, and otherwise in its report.
 
 An agent's name is unique within its run. Anything a session relays from a run carries summaries, identifiers and paths, never file contents, secrets or the owner's addresses.
 
@@ -172,14 +172,16 @@ A run prompt is cold-agent ready. It contains, in order:
 3. a verification step, sized to the change under **Check tiers** below;
 4. a landing step: how the work lands under its footer, and who records the batch, under [Landing, then review](#462-landing-then-review);
 5. the report path in the run packet, outside every repository, or that the report is the agent's final message; the session that started the run homes its outcomes under the [run packet](#44-run-packet);
-6. the instructions "Do not use background subagents." and "Never end your session while waiting.", and the skeleton's **Independence** line, kept in every run prompt because it binds only a review run;
+6. the instructions "Do not use background subagents." and "Never end your session while waiting.", the run cap and its state file path under **Run length** below, and the skeleton's **Independence** line, kept in every run prompt because it binds only a review run;
 7. one authority footer, appended last, followed only by any [grant](#463-grants) sections the task needs.
 
 Before starting the agent, verify the complete current brief contains the concrete authorised task and no unresolved template, and start it only once that check has passed. This is a preparation check, not a claim of perfect semantic validation.
 
 **Lean brief.** A run starts from a lean brief, not from a long or forked context unless the task needs it: in the token-economics baseline of 2 December 2026, subagents and runs carried 70% of the estate's cost-weighted tokens, at a median context of 85,000 to 145,000 tokens each. The brief carries the goal, what is ruled out, the files, records and decisions to read, named by path or link rather than pasted, and the checks; the run reads what it needs itself. The brief's own text stays within about 400 words; the skeleton's fixed lines, the authority footer and any grants do not count towards it. A task that seems to need more is split into runs, or its detail is written to a file the brief names. Start a fresh run rather than a fork of the starting session's context unless the task needs that context, and then say in the brief why it does; on an agent host where a fork also keeps the starting session's model, only a fresh run can take a cheaper one.
 
-**Model.** A run's model follows its kind of work, as Kris set on 2 December 2026, under the `ki-env-tokenomics` [model purposes](../../../environment/ki-env-tokenomics/references/standard-tokenomics.md#44-model-purpose). Mail handling, housekeeping and mechanical runs, such as formatting, version bumps, sweeps and routine fixes with a clear spec, go to a cheaper model: `standard`, or `fast` for the simplest. `reasoning`, at high effort, is kept for blind reviews, design and judgement that needs it. The starting session sets the model with its agent host's own model switch as it starts the run (runtime-specific: the Agent tool's `model` parameter in Claude Code, as `sonnet`, or `haiku` for the simplest), and a run whose cheaper model proves too weak is started again one step up rather than left to struggle.
+**Model.** Sonnet is the default model for a background run. A brief names Opus only for design, judgement or hard code work, and gives its reason in one line; the `reasoning` purpose, at high effort, is kept for blind reviews and the same kind of work. A brief names its model in the agent host's own model setting for the run, as the Agent tool's `model` parameter in Claude Code (`sonnet`, or `opus` where the brief says why), and, where the host has no such setting, in a `Model:` line in the brief's header, so that no run starts without one named. A run whose model proves too weak is started again one step up rather than left to struggle. The `ki-env-tokenomics` [model purposes](../../../environment/ki-env-tokenomics/references/standard-tokenomics.md#44-model-purpose) own the purpose taxonomy; a run that names no model and so inherits its starting session's is a brief that fails its check.
+
+**Run length.** A run is capped at about 100 tool calls or one context compaction, whichever comes first. At the cap it writes its state to a state file and ends: what is done, what is left, the files and commits involved, and the next step. The state file is `<name>.state.md` in the run's packet, under the session's scratchpad, or, for durable work that must outlast the session, the draft file of a change document in the work package that the brief names. The report names the state file and says the run ended at its cap. A run that ends at its cap with its state file is not a failure under [Monitoring](#410-monitoring). The coordinator starts the next run from that file: a fresh run, never a fork, on the same model, whose brief restates the task and tells the run to read the state file first and carry on from its next step, and which has the same cap. The brief tells each run the cap and the state file's path. The session removes a state file with the run's packet once the work's outcomes are homed.
 
 When writing the steps and rules:
 

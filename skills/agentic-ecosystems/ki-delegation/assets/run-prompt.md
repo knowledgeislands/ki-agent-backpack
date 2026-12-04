@@ -1,5 +1,7 @@
 # Task: <one-line outcome>
 
+Model: <sonnet by default; opus only for design, judgement or hard code work, with the reason in one line. Also set as the agent host's model setting for the run.>
+
 <Owner> decided this on <date>: <the decision, as applied in the change document>. It is applied in `work/<territory>/<id>/<NN-slug>.change.md` in the Cairn store.
 
 <What is ruled out, any context the agent cannot discover, and the files, records by full identifier and decisions to read, by path or link, never pasted; you read them yourself. The brief's own text stays within about 400 words.>
@@ -14,5 +16,7 @@
 Temporary output goes in <temporary>/, outside every repository; never remove it yourself, the session that started you removes it once your report's outcomes are homed, so home what must survive first. Write nothing into the work package in the Cairn store beyond a change document this brief names.
 
 Do not use background subagents. Never end your session while waiting.
+
+**Run cap:** stop at about 100 tool calls or at your first context compaction, whichever comes first. Then write your state to `<state file path>`: what is done, what is left, the files and commits involved, and the next step; name that file in your report and end. A fresh run carries on from it.
 
 **Independence**, in a review run: form your own view from the evidence before you weigh anything the brief says was decided. Earlier decisions are dated facts, not premises, and you may challenge any of them: where the evidence suggests one was wrong, name it by what it decided and its date and give your reason, as well as answering what was asked. A challenge goes to the owner and is never acted on without them.

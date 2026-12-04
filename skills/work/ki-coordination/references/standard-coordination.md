@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:17:00Z
+ki-revised: 2026-12-04T20:45:00Z
 ki-status: in force
 ---
 
@@ -173,7 +173,7 @@ The backpack's `ki-coordinator` output style is a short core, loaded on every tu
 
 ### 4.3 Coordinator responsiveness
 
-A coordinator dispatches work, decides with the owner and reports; it hands substantive reasoning, analysis and drafting to background agents rather than doing them in-session. Because the reasoning happens in those agents, a coordinator runs on the lighter model purpose `ki-env-tokenomics` recommends for coordination, and heavier models are kept for the background agents.
+A coordinator dispatches work, decides with the owner and reports; it hands substantive reasoning, analysis and drafting to background agents rather than doing them in-session. Because the reasoning happens in those agents, a coordinator runs on the lighter model purpose `ki-env-tokenomics` recommends for coordination, and its background agents default to the standard model under the `ki-delegation` run-model rule, a heavier model named in a brief only for design, judgement or hard code work.
 
 The coordinator stays responsive, so the owner never has to remind it to delegate. These rules are hard and checkable from its transcript:
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:00:00Z
+ki-revised: 2026-12-04T20:45:00Z
 ki-status: in force
 ---
 
@@ -90,7 +90,7 @@ Only `[skills.ki-env-tokenomics]` is read, validate-down. Recognised scalar keys
 
 `fast` is for mechanical or bulk work, `standard` for well-scoped default work, `reasoning` for hard judgement, and `frontier` for long-horizon autonomous work. These are purposes, not provider names. A runtime's concrete effective or default model is evidence owned by its adapter and cannot revise the repository's declared purpose. The dated candidates for each purpose, and the rule for moving a default, live in `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md).
 
-Coordination is a purpose of its own. A coordinating thread, as defined in [the `ki-coordination` coordinating-thread standard](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness), dispatches, decides with the owner and reports under its counted turn budget, so it should run on `fast`, or `standard` where `fast` is too weak to follow that contract reliably, at low reasoning effort. When the budget cannot be kept on the chosen model, escalate the model one step rather than letting the thread do the work itself. Reserve `reasoning` and `frontier` for the background agents that do the substantive reasoning, analysis and drafting. This is a recommendation for choosing a session's model; it adds no `preferred_model_type` value.
+Coordination is a purpose of its own. A coordinating thread, as defined in [the `ki-coordination` coordinating-thread standard](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness), dispatches, decides with the owner and reports under its counted turn budget, so it should run on `fast`, or `standard` where `fast` is too weak to follow that contract reliably, at low reasoning effort. When the budget cannot be kept on the chosen model, escalate the model one step rather than letting the thread do the work itself. Background agents default to `standard`, at the model the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape) names, and a brief takes `reasoning` or `frontier` only for design, judgement or hard code work. This is a recommendation for choosing a session's model; it adds no `preferred_model_type` value.
 
 [Back to contents](#contents)
 

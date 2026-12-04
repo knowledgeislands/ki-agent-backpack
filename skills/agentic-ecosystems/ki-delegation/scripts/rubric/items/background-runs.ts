@@ -28,12 +28,12 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
       code: 'RUN-2',
       title: 'run prompts are cold-agent ready and authority-bounded',
       description:
-        'A background-run prompt cites the owner decision that authorises it by what it decided and its date, has numbered steps, a verification step, a landing step and a report path, forbids background subagents and ending while waiting, and ends with the lowest sufficient authority footer; it is a lean brief whose own text stays within about 400 words, that names what to read by path or link rather than pasting it, starts a fresh run rather than a fork unless the task needs that context, and runs on a model that fits its kind of work.',
+        'A background-run prompt cites the owner decision that authorises it by what it decided and its date, has numbered steps, a verification step, a landing step and a report path, forbids background subagents and ending while waiting, and ends with the lowest sufficient authority footer; it is a lean brief whose own text stays within about 400 words, that names what to read by path or link rather than pasting it, starts a fresh run rather than a fork unless the task needs that context, and names its model.',
       sources: ['standard-background-runs.md'],
       judgment: {
         scope: 'Background-run prompts, change documents and run reports the delegating owner selects for review.',
         prompt:
-          'Does each prompt cite a real owner decision by what it decided and its date, name every remote call it relies on, use the lowest sufficient authority tier, and give a detached agent with no hidden context enough to finish, verify and report? Was the complete current concrete brief written and checked for unresolved templates before the agent started? Is the brief lean, pointing to files rather than pasting them, and was the run started fresh rather than forked unless it needed that context, on a cheaper model for mail, housekeeping or mechanical work and `reasoning` only for blind reviews, design and judgement that needs it?',
+          'Does each prompt cite a real owner decision by what it decided and its date, name every remote call it relies on, use the lowest sufficient authority tier, and give a detached agent with no hidden context enough to finish, verify and report? Was the complete current concrete brief written and checked for unresolved templates before the agent started? Is the brief lean, pointing to files rather than pasting them, and was the run started fresh rather than forked unless it needed that context, with its model named?',
         outcomes: ['conforming', 'revise prompt', 'escalate to owner'],
         guidance:
           'Revise a prompt only within the authority its cited decision grants, the push tier resting on the remit Kris gave on the change documents the task cites, for high-confidence or reversible work; escalate to the owner when the work needs the prune or release tier, cannot be undone by more work, or needs a decision that does not exist yet.'
@@ -88,6 +88,42 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'add the mark', 'remove a committed mark', 'escalate to owner'],
         guidance:
           "Add the missing mark from the run's brief or the session that wrote the file, take a mark out of any committed receipt or report, and ask the owner before moving or deleting an unmarked file whose writer is unknown."
+      }
+    },
+    {
+      code: 'RUN-7',
+      title: 'a run names its model and defaults to Sonnet',
+      description:
+        "Every background-run brief names its run's model, in the agent host's model setting for the run or in a `Model:` line in its header, and the model is Sonnet unless the brief names Opus, with its reason in one line, for design, judgement or hard code work.",
+      sources: ['standard-background-runs.md#45-prompt-shape'],
+      judgment: {
+        scope: 'Background-run briefs and the launch records of runs the owner selects for review.',
+        prompt:
+          "Does each brief name a model, and is it Sonnet unless the work is design, judgement or hard code work with the reason for Opus given? Did the run start on the named model rather than inheriting its starting session's?",
+        outcomes: ['conforming', 'name the model', 'restart on the named model', 'escalate to owner'],
+        guidance:
+          'Add the model to the brief and start the run again on it; Opus without a stated reason is revised to Sonnet; escalate where a run is too weak on Sonnet and the brief gives no reason to go one step up.'
+      }
+    },
+    {
+      code: 'RUN-8',
+      title: 'a run ends at its cap and hands its state to a fresh run',
+      description:
+        'A run is capped at about 100 tool calls or one context compaction, whichever comes first; at the cap it writes its state (what is done, what is left, the files and commits involved, the next step) to the state file its brief names, under the session scratchpad or in the work package for durable work, and ends, and the coordinator starts a fresh run from that file rather than a fork or a longer run.',
+      sources: ['standard-background-runs.md#45-prompt-shape'],
+      judgment: {
+        scope:
+          "Background-run briefs, reports and session logs of the past week the owner selects, or the weekly estate audit's run-length check.",
+        prompt:
+          'Does each brief name the cap and its state file path? Did any run exceed about 100 tool calls or span more than one compaction without ending at its cap with a state file, and was the next run started fresh from that file?',
+        outcomes: [
+          'conforming',
+          'add the cap to the brief',
+          'start a fresh run from the state file',
+          'escalate to owner'
+        ],
+        guidance:
+          'Add the cap and state path to the brief, name each over-long run with its call count, and continue its work from its state file in a fresh run; escalate where a run needs more than the cap for a reason the brief should have split.'
       }
     },
     {

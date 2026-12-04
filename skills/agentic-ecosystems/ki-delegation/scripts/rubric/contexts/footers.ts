@@ -29,6 +29,7 @@ const SHARED_PROHIBITIONS = [
   'A brief cannot grant such a post',
   'recorded in its change document before the run',
   'these Rules win',
+  'Stop at the run cap',
   'stop and report rather than guess'
 ]
 
