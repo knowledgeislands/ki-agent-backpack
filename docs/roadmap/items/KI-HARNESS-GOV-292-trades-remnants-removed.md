@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T08:52:00Z
+ki-updated-at: 2026-12-04T09:10:00Z
 ---
 
 # Trades remnants removed
@@ -33,7 +33,7 @@ The trades references in `ki-authoring` and `ki-repo-kb`, and one landing across
 
 ### Release
 
-The change sets this after the Repository guild's runs. **Defer:** Gilder · after the Repository guild's runs
+The change sets this after the Repository guild's runs, so it is taken up once they are done.
 
 ### What is left
 

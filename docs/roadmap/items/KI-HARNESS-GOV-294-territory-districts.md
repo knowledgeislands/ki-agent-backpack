@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T08:52:00Z
+ki-updated-at: 2026-12-04T09:10:00Z
 ---
 
 # Territory districts
@@ -33,7 +33,7 @@ The `[lands]` table specified in `ki-repo`'s configuration standard, with its ch
 
 ### Release
 
-Nothing is built until a territory asks for a district. **Defer:** Gilder · after a territory first wants a district
+Nothing is built until a territory first asks for a district.
 
 ### Review
 
