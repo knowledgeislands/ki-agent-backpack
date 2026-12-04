@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:59:41Z
+ki-revised: 2026-12-04T09:55:00Z
 ki-status: in force
 ---
 
@@ -170,7 +170,7 @@ A run prompt is cold-agent ready. It contains, in order:
 1. the task, citing the owner decision that authorises it as applied in its change document, by what it decided and its date;
 2. numbered steps;
 3. a verification step, sized to the change under **Check tiers** below;
-4. a landing step: how the work lands under its footer, and who writes the batch's record, under [Landing, then review](#462-landing-then-review);
+4. a landing step: how the work lands under its footer, and who records the batch, under [Landing, then review](#462-landing-then-review);
 5. the report path in the run packet, outside every repository, or that the report is the agent's final message; the session that started the run homes its outcomes under the [run packet](#44-run-packet);
 6. the instructions "Do not use background subagents." and "Never end your session while waiting.", and the skeleton's **Independence** line, kept in every run prompt because it binds only a review run;
 7. one authority footer, appended last, followed only by any [grant](#463-grants) sections the task needs.
@@ -251,8 +251,8 @@ Review comes after landing, so that Kris is never the blocker: work starts from 
 - **Land, then review:** within that remit, work that is high-confidence, or reversible through more work, lands on `main` without waiting for Kris. A run commits by explicit path and pushes under the push footer and the [Pushing](#48-coordination) rule, and Kris reviews the work afterwards.
 - **Pull requests only when something major is at stake:** an experiment or a risky change goes on a branch with a pull request instead of landing on `main`, where the task names the branch and the pull request; otherwise the run commits locally and reports. Routine work opens no pull request.
 - **Destructive work waits:** anything more work cannot undo needs real care and Kris's word first, cited by the task. Force-pushing, `--no-verify` and rewriting history stay banned at every tier.
-- **The record:** the session that did the work writes its record as it lands, one for each unattended run or batch that lands real work and none for a session spent deciding, in the Cairn store's `record/`. Its shape is `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), and this standard does not restate it. A record holds nothing for Kris to do, and its links go only to what has landed. A run writes the batch's record where its brief names one; otherwise the session that started it writes it when it homes the report.
-- **Review:** Kris reviews a whole record, marking its `review:` field `approved` or naming what to undo, which is then done as more work. An approved record stays a week, then the Cairn summit's guardian removes it at the next review; any other removal is Kris's choice.
+- **The record:** the session that did the work records it as it lands, in the same commit, in its theme's record in the Cairn store's `record/`, under `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), which this standard does not restate: the store lists its themes, so the work goes into that record's New since section and no dated record is written, and a session spent deciding records nothing. A record holds nothing for Kris to do, and its links go only to what has landed. A run records the batch where its brief says; otherwise the session that started it records it when it homes the report.
+- **Review:** Kris reviews a whole record, marking its `ki-review` field `approved` or naming what to undo, which is then done as more work. A theme record is never pruned: once it is approved, its next writer folds New since into What stands today, and Git keeps the rest.
 
 Landing is not acceptance: a roadmap record still closes only under `ki-work accept`, and no footer supplies that approval.
 

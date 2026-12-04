@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T14:21:11Z
+ki-revised: 2026-12-04T09:55:00Z
 ki-status: in force
 ---
 
@@ -52,7 +52,7 @@ How work lands and is reviewed, how sessions push beneath one another, and how t
 | Term | Definition |
 | --- | --- |
 | **Remit** | What the owner gives a session to act on once a change document has settled it; work inside it lands without waiting for the owner. **Standard:** this one, [4.1](#41-landing-then-review) |
-| **Record** | The record of what one unattended run or batch landed, written in the Cairn store's `record/` as the work lands, and reviewed by the owner afterwards. **Standard:** this one, [4.1](#41-landing-then-review) |
+| **Record** | The account of work that has landed, in the Cairn store's `record/`: its theme record's New since section, written in the same commit as the work and reviewed by the owner afterwards. **Standard:** this one, [4.1](#41-landing-then-review) |
 | **Conflict run** | A bounded resolve run at push tier, in its own worktree, for a pull that cannot fast-forward; it rebases only this work's unpublished commits. **Standard:** this one, [4.2](#42-pushing-beneath-other-sessions) |
 | **Level** | A repository neither ahead of nor behind its remote, proved by a fresh check; a failed check is unknown, never level. **Standard:** this one, [4.3](#43-repository-level-check) |
 
@@ -70,8 +70,8 @@ Work starts from change documents the owner and the session work through togethe
 - **Land:** within that remit, work that is high-confidence, or reversible through more work, lands on `main` without waiting for the owner, committed by explicit path and pushed under [Pushing beneath other sessions](#42-pushing-beneath-other-sessions). It is not held back as a query; the owner reviews it afterwards.
 - **Pull requests:** only when something major is at stake, such as an experiment or a risky change. That work goes on a branch with a pull request, within the session's authority, and waits for the owner. Routine work opens none.
 - **Destructive work:** anything more work cannot undo needs real care and the owner's word first, applied to the change document it belongs to. Force-pushing and rewriting history stay banned.
-- **Record:** the session that did the work writes its record as it lands, one for each unattended run or batch that lands real work and none for a session spent deciding, in the Cairn store's `record/`. Its shape is `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), which this standard does not restate. A record holds nothing for the owner to do, and its links go only to what has landed. For a background run, the `ki-delegation` [landing rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#462-landing-then-review) says who writes it.
-- **Review:** the owner reviews a whole record in the Wayfinder, which is the review, with no walk through the records at the start of a session, marking its `review:` field `approved` or naming what to undo, which is then done as more work. An approved record stays a week, then the Cairn summit's guardian removes it at the next review; any other removal is the owner's choice.
+- **Record:** the session that did the work records it as it lands, in the same commit, in its theme's record in the Cairn store's `record/`, under `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), which this standard does not restate: the store lists its themes, so the work goes into that record's New since section and no dated record is written, and a session spent deciding records nothing. A record holds nothing for the owner to do, and its links go only to what has landed. For a background run, the `ki-delegation` [landing rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#462-landing-then-review) says who writes it.
+- **Review:** the owner reviews a whole record in the Wayfinder, which is the review, with no walk through the records at the start of a session, marking its `ki-review` field `approved` or naming what to undo, which is then done as more work. A theme record is never pruned: once it is approved, its next writer folds New since into What stands today, and Git keeps the rest.
 
 Landing is not acceptance: a roadmap record still closes only under `ki-work accept`.
 
