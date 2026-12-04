@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-04T08:48:00Z
 ki-status: in force
 ---
 
@@ -57,7 +57,7 @@ How a session works alone, how work reaches other work along the tree now the me
 | Term | Definition |
 | --- | --- |
 | **Orca mail** | Orca's mail between agent sessions, `orca orchestration send`, `reply`, `check` and `inbox`: the channel between every session running in Orca, running or idle, on the same Mac or across the bridge between paired Orca hosts. **Standard:** this one, [4.2](#42-orca-mail-and-the-cairn-beacon) |
-| **Cairn Beacon** | What is to call and manage meetings once the Cairn MCP holds them. **Standard:** this one, [4.2](#42-orca-mail-and-the-cairn-beacon) |
+| **Cairn Beacon** | The Cairn app's menu-bar item on each rig, which reads the meetings in the Cairn store without writing them and tells the other rigs when one has news. **Standard:** this one, [4.2](#42-orca-mail-and-the-cairn-beacon) |
 | **Along the tree** | The one way work reaches another package: up as feedback to the nearest node above both, and down from it as steer. **Standard:** this one, [4.3](#43-work-between-packages) |
 | **Urgent work** | A unit with a stated deadline, or one rolling out a process change other work must follow; it never waits in a package. **Standard:** this one, [4.3](#43-work-between-packages) |
 | **Live** | A worker whose `ki-workers` entry says `status: active`, that is listening, and whose package or Cairn shows activity within the last 30 minutes. **Standard:** this one, [4.3](#43-work-between-packages) |
@@ -90,7 +90,7 @@ Orca mail is the channel between sessions in Orca. Every session running in Orca
 
 A message by any route carries conversation, not work, under [Surfaces](#44-surfaces); work goes along the tree.
 
-Messages in the Cairn store are gone: the store keeps no `messages/`, and the Cairn MCP is being reworked to hold meetings, which the Beacon is to call and manage. The [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), AHP, may later carry what polling carries now, for an agent host the `ki-radar` radar shows supports it. The rest of Orca's orchestration, its worker dispatch, ask and decision gates, stays watched in the radar.
+The Cairn store holds no messages addressed between sessions: a message in the store sits only in a meeting's folder, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), and the Beacon reads the store's meetings without writing them. The [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), AHP, may later carry what polling carries now, for an agent host the `ki-radar` radar shows supports it. The rest of Orca's orchestration, its worker dispatch, ask and decision gates, stays watched in the radar.
 
 Sources: AHP in [the outside sources](sources.md#2-outside-sources).
 

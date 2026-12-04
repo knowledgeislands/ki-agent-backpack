@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:17:00Z
+ki-revised: 2026-12-04T08:48:00Z
 ki-status: in force
 ---
 
@@ -473,7 +473,7 @@ The **Summary** is the coordinator's one summary form, a Full reply. It runs fro
 
 **Report heading.** The heading block: one `#` heading, one bold form line, an optional opening note and one horizontal rule, then the body. It is plain Markdown, not a fenced block, so the heading can carry links.
 
-- **Heading:** the package's name, linked whole: the territory's display name under [Work naming](standard-opening.md#42-work-naming), then the rest of the work id's dot-separated parts as they stand, joined by ` › `, the whole text one link to the package's entry file in the Cairn store by absolute local path, `<store>/work/<territory>/<id>/_index.md`. So `cairn.summit` is `# [Cairn › summit](/Users/krisbrown/kis/cairn/ki-cairn-store/work/cairn/cairn.summit/_index.md)` and `personal.tower` is `# [Personal › tower](<store>/work/personal/personal.tower/_index.md)`. `<store>` is where the rig keeps its clone of the store, as its configuration sets it, the Cairn MCP's `MCP_CAIRN_STORE`, as in `/Users/krisbrown/kis/cairn/ki-cairn-store` on the owner's rigs. The package is the work a session is in, and the heading names no State of play; it replaces the earlier forms, territory work's `› State of play`, Project work's `<Theme> › [<Project>]` and regular work's `[<title>]`.
+- **Heading:** the package's name, linked whole: the territory's display name under [Work naming](standard-opening.md#42-work-naming), then the rest of the work id's dot-separated parts as they stand, joined by ` › `, the whole text one link to the package's entry file in the Cairn store by absolute local path, `<store>/work/<territory>/<id>/_index.md`. So `cairn.summit` is `# [Cairn › summit](<store>/work/cairn/cairn.summit/_index.md)` and `personal.tower` is `# [Personal › tower](<store>/work/personal/personal.tower/_index.md)`, each with `<store>` written out. `<store>` is the absolute path of the rig's clone of the store. The `ki` CLI finds it from `--store`, then the `MCP_CAIRN_STORE` environment variable, then `[store] path` in the rig's Cairn configuration, `$XDG_CONFIG_HOME/cairn/config.toml` (`~/.config/cairn/config.toml` by default); the Cairn app reads the same file's `[repositories.store]` path, or the older `[store] path`. The package is the work a session is in, and the heading names no State of play; it replaces the earlier forms, territory work's `› State of play`, Project work's `<Theme> › [<Project>]` and regular work's `[<title>]`.
   - **One link, the whole heading.** Nothing stands outside the link, and the link is the package's `_index.md`; it never links a repository, a README, a folder, a theme page or a Project note.
   - **Every level alike.** A summit, a node, a Project and regular or ad hoc work take the same form; the heading adds no theme, title or `State of play`, and never mixes ` > ` with ` › `.
   - No rule stands before the heading, so it is the first line and H1 of every saved report.

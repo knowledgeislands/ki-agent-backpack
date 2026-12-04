@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T08:51:50Z
+ki-revised: 2026-12-04T08:48:00Z
 ki-status: in force
 ---
 
@@ -513,7 +513,7 @@ Website composition has its own narrower cardinality. A repository declaring `[s
 ```zsh
 all=(
   apps-cairn.local apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal
-  ki-specifications ki-techne-harness mcp-acquire-whatsapp mcp-cairn mcp-git-audit mcp-gsuite
+  ki-specifications ki-techne-harness mcp-acquire-whatsapp mcp-git-audit mcp-gsuite
   mcp-housekeeping-chatgpt mcp-housekeeping-claude mcp-ki-kb-fs mcp-m365 packages-stoa
   packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig tools-techne
 )

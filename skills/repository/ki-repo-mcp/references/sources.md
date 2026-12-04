@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T11:34:09Z
+ki-revised: 2026-12-04T08:48:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -102,8 +102,7 @@ The latest review, on 23 November 2026, re-fetched or re-read every listed sourc
 **Watching:**
 
 - Assess the 2026-07-28 error-code range and cacheable-result fields for the modern profile; deterministic ordering is already codified.
-- Migration of the two v1 repositories, and `mcp-cairn`'s SDK pin and profile when a checkout is available.
-- The majority basis counts seven declaring servers and has not been recounted since `mcp-cairn` joined the server lists.
+- Migration of the two v1 repositories.
 - Skills over MCP (SEP-2640): an extension the SDK now ships; watch whether it touches server shape.
 - Rate limiting for any future remote server, and the open annotation vocabulary proposals.
 
