@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:33:46Z
+ki-revised: 2026-12-04T20:50:00Z
 ki-status: in force
 ---
 
@@ -146,7 +146,7 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - The confidential and connection-critical rules hold unchanged.
   - A pass that finds its grant expired does only the receive bookkeeping, copying queries and recording finished runs, and launches nothing.
 
-- **Model budget:** a pass runs on the coordination-purpose model `ki-env-tokenomics` recommends, `fast` or `standard` at low reasoning effort; heavier models are for the runs it launches. It spends model time only when the trigger found something new, keeps to the five-tool-call turn, and stops when the queue is acted on, at the job's wall-clock limit or at ten turns, whichever is first. What it has not reached waits for the next firing; it never retries within a firing.
+- **Model budget:** a pass runs on the coordination-purpose model `ki-env-tokenomics` recommends, `fast` or `standard` at low reasoning effort; the runs it launches take theirs under the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), Sonnet by default. It spends model time only when the trigger found something new, keeps to the five-tool-call turn, and stops when the queue is acted on, at the job's wall-clock limit or at ten turns, whichever is first. What it has not reached waits for the next firing; it never retries within a firing.
 
 - **Overlapping passes:** at most one pass per work at a time; the job holds a lock per work and stamps and skips a firing while that work's pass runs.
   - A pass never runs for work whose coordinator session is live. Until the job's liveness test is designed, a live coordinator stops the job for its work with "stop the wake".
