@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T08:48:00Z
+ki-revised: 2026-12-04T09:10:00Z
 ki-status: in force
 ---
 
@@ -489,7 +489,7 @@ Opening a Summary:
 <!-- ki-coordination:block heading-example -->
 
 ```markdown
-# [KI › ways-of-working](/Users/krisbrown/kis/cairn/ki-cairn-store/work/ki/ki.ways-of-working/_index.md)
+# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md)
 
 **Summary at 23:52 BST · last mark 22:34 BST**
 
@@ -664,7 +664,7 @@ Finished, closing the Stop at [Finishing Project work](standard-mark.md#45-finis
 **In an agent's report.** A background agent's run report takes the same heading block and banner, under the [owner report](standard-reporting.md#42-owner-report): the heading of the work it reports to with `› <run name>` added after the link and the structure `Run report`, so its form line reads `**Run report at <local time> · last mark <local time>**`, the mark being that work's. Its banner gives the run's state and items, `### 🤖 → 👤 Handoff to supervisor · at <time>`, or `### 🤖 → 👤 Handoff to supervisor · blocked · at <time>` where it sends back with a blocking query, closing with the thread line of the work it reports to. Opening a run report:
 
 ```markdown
-# [KI › ways-of-working](/Users/krisbrown/kis/cairn/ki-cairn-store/work/ki/ki.ways-of-working/_index.md) › migrate-phase1
+# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md) › migrate-phase1
 
 **Run report at 20:40 BST · last mark 14:54 BST**
 

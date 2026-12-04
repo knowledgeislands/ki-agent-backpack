@@ -30,7 +30,7 @@ A turn makes at most five tool calls within the package, the agent host's view o
 **Heading block,** in a Full or Medium reply after its reply id: `# [<Territory> › <rest of the id>](<package _index.md>)`, the whole text one link to the package's `_index.md` by absolute path; the form line, `**<Structure> at <local time> · last mark <local time>**`, with no state, or `**Stop at <local time> · mark <local time>**` for a hold; then `---`:
 
 ```markdown
-# [KI › ways-of-working](/Users/krisbrown/kis/cairn/ki-cairn-store/work/ki/ki.ways-of-working/_index.md)
+# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md)
 
 **Summary at 23:52 BST · last mark 22:34 BST**
 

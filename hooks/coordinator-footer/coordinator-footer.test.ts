@@ -608,14 +608,14 @@ test('an unnamed seat, an unresolvable seat and an unconfigured store pass a bar
 test('a report heading that is not one link to its package entry file passes with a warning', () => {
   const headed = (h1: string): string => rebootstrap(heading, counts, items, listening, keyThread).replace(/^# .*$/m, h1)
   for (const good of [
-    '# [Cairn › summit](/Users/krisbrown/kis/cairn/ki-cairn-store/work/cairn/cairn.summit/_index.md)',
-    '# [KI › ways-of-working](/Users/krisbrown/kis/cairn/ki-cairn-store/work/ki/ki.ways-of-working/_index.md)',
+    '# [Cairn › summit](/Users/me/cairn-store/work/cairn/cairn.summit/_index.md)',
+    '# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md)',
     '# [Personal › rig › sol](/s/work/personal/personal.rig.sol/_index.md)',
     '# [Personal › inbox](/s/work/personal/personal.inbox/_index.md) › migrate-phase1'
   ])
     expect(run(stop(headed(good), plain))).toEqual(silent)
   for (const [bad, warning] of [
-    ['# [Personal › tower](/Users/krisbrown/kis/personal/apps-ninja.midnight.tower/README.md)', 'whose link is not its package'],
+    ['# [Personal › tower](/Users/me/personal-tower/README.md)', 'whose link is not its package'],
     ['# [Personal](/s/work/personal/personal.summit/_index.md) › State of play', 'not one link covering its whole text'],
     ['# Model › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)', 'not one link covering its whole text'],
     ['# [Inbox](/s/work/personal/personal.inbox/_index.md)', 'not one link covering its whole text'],

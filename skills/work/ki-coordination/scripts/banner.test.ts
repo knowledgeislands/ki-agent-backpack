@@ -36,7 +36,7 @@ const hook = readFileSync(resolve(backpackRoot, 'hooks', 'coordinator-reminder',
  * The package's entry file in the Cairn store, the one link a report heading carries: never a repository, README or
  * theme page. The whole heading, the package's name, links to it.
  */
-const PACKAGE_INDEX = '/Users/krisbrown/kis/cairn/ki-cairn-store/work/ki/ki.ways-of-working/_index.md'
+const PACKAGE_INDEX = '/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md'
 /** The report heading opening a Summary, as the standard and the output style draw it. */
 const HEADING_EXAMPLE = [
   `# [KI › ways-of-working](${PACKAGE_INDEX})`,
@@ -395,7 +395,7 @@ test('the form line names the reply structure, the local time and the last mark,
   expect('# [Inbox](/s/work/personal/personal.inbox/_index.md)').not.toMatch(HEADING_LINE)
   expect('# Model › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)').not.toMatch(HEADING_LINE)
   expect('# [Cairn](/s/work/cairn/cairn.summit/_index.md) › State of play').not.toMatch(HEADING_LINE)
-  expect('# [ki-agent-backpack](/Users/krisbrown/kis/ki/ki-agent-backpack)').not.toMatch(HEADING_LINE)
+  expect('# [ki-agent-backpack](/Users/me/ki-agent-backpack)').not.toMatch(HEADING_LINE)
   expect('# [KI › tools](/a/README.md)').not.toMatch(HEADING_LINE)
 })
 
