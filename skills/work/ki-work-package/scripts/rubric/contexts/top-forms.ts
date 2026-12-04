@@ -12,12 +12,16 @@ export const SUMMIT_FORMS = '<territory>.summit or <territory>.apex'
 export const ROOT_IDS: readonly string[] = ['cairn.summit', 'cairn.apex']
 /** The root in both forms, as checker messages name it. */
 export const ROOT_FORMS = 'cairn.summit or cairn.apex'
-/** A top id at the head of an id, before its end, a `+` or a `.`, its territory and its segment captured. */
-export const TOP_FORM = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.(summit|apex)(?=$|[+.])/
+/**
+ * The first `summit` or `apex` segment of an id, before its end, a `+` or a `.`, the head before it and the segment
+ * captured: a top, `ki.summit`, and a node named for its own summit, `personal.rig.summit`, which the move renames by
+ * the same rule, `<x>.summit` to `<x>.apex`.
+ */
+export const TOP_FORM = /^([a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*?)\.(summit|apex)(?=$|[+.])/
 
 /**
- * An id in its other top form, `<x>.summit` read as `<x>.apex` and back, `ki.summit+website` as `ki.apex+website`;
- * undefined for an id that does not start at a top.
+ * An id in its other top form, `<x>.summit` read as `<x>.apex` and back, `ki.summit+website` as `ki.apex+website` and
+ * `personal.rig.summit` as `personal.rig.apex`; undefined for an id with no summit or apex segment.
  */
 export const otherTopForm = (id: string): string | undefined => {
   const match = TOP_FORM.exec(id)

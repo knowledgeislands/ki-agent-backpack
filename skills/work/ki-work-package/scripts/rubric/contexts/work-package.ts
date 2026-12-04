@@ -831,12 +831,16 @@ const relationshipEvidence = (packages: readonly Package[], evidence: Evidence):
     if (existing) fail(item, `ambiguous work home ${id(item)}: ${id(existing)} and ${id(item)}`)
     else byId.set(id(item), item)
   }
-  // One top in both forms, `<x>.summit` beside `<x>.apex`, is one work home written twice: the store keeps one, and
-  // the summit form is named, as the one a session on an old path would have written.
+  // One package in both forms, `<x>.summit` beside `<x>.apex`, is one work home written twice: the store keeps one, and
+  // the summit form is named, as the one a session on an old path would have written. A territory's top or the root in
+  // both forms fails, as its apex form already failed before apex was read; a deeper id, as `personal.rig.summit`
+  // beside `personal.rig.apex`, passed before, so it warns.
   for (const item of top) {
     const twin = otherTopForm(id(item))
-    if (twin && TOP_FORM.exec(id(item))?.[2] === 'summit' && byId.has(twin))
-      fail(item, `ambiguous work home ${id(item)}: ${id(item)} and ${twin}, one top in both forms`)
+    if (!twin || TOP_FORM.exec(id(item))?.[2] !== 'summit' || !byId.has(twin)) continue
+    const message = `ambiguous work home ${id(item)}: ${id(item)} and ${twin}, one package in both forms`
+    if (isRoot(id(item)) || isSummit(id(item))) fail(item, message)
+    else evidence.schema.push({ status: 'VIOLATION', level: 'WARN', message, subject: item.entry.path })
   }
   /** A package by its id, or by the id's other top form, `<x>.summit` for `<x>.apex` and back. */
   const lookup = (key: string): Package | undefined => {

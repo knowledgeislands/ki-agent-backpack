@@ -979,15 +979,65 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
       expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(expected)
     })
 
-  test('one top in both forms is an ambiguous work home, named at its summit form', () => {
+  test('one top in both forms is an ambiguous work home, failed at its summit form', () => {
     const root = fixture()
     territory(root, 'ki', 'apex')
     write(root, 'work/ki/ki.summit/_index.md', topEntry('ki.summit').replace('website/', 'None'))
     const outcomes = run(RECORD, 'RECORD-2', context(root))
-    expect(messages(outcomes)).toContain('ambiguous work home ki.summit: ki.summit and ki.apex, one top in both forms')
-    expect(outcomes.filter((outcome) => outcome.message.startsWith('ambiguous')).map((o) => o.subject)).toEqual([
-      'work/ki/ki.summit/_index.md'
-    ])
+    expect(messages(outcomes)).toContain(
+      'ambiguous work home ki.summit: ki.summit and ki.apex, one package in both forms'
+    )
+    expect(
+      outcomes
+        .filter((outcome) => outcome.message.startsWith('ambiguous'))
+        .map((outcome) => [outcome.subject, statuses([outcome])[0]])
+    ).toEqual([['work/ki/ki.summit/_index.md', 'VIOLATION']])
+  })
+
+  /** A node named for its own summit, `ki.rig.<form>`, and a child naming it as parent in `parentForm`. */
+  const rig = (root: string, form: string, parentForm = form): void => {
+    write(
+      root,
+      `work/ki/ki.rig.${form}/_index.md`,
+      entry({ id: `ki.rig.${form}`, drop: ['parent'], fields: ['parent: ki.apex'] })
+    )
+    write(root, `work/ki/ki.rig.${form}/10-pilot.change.md`, '# Rig\n')
+    write(
+      root,
+      'work/ki/ki.rig.sol/_index.md',
+      entry({ id: 'ki.rig.sol', drop: ['parent'], fields: [`parent: ki.rig.${parentForm}`] })
+    )
+    write(root, 'work/ki/ki.rig.sol/10-pilot.change.md', '# Sol\n')
+  }
+
+  test('a node named for its own summit resolves as its parent in either form', () => {
+    for (const [form, parentForm] of [
+      ['apex', 'summit'],
+      ['summit', 'apex']
+    ] as const) {
+      const root = fixture()
+      write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex'))
+      territory(root, 'ki', 'apex')
+      rig(root, form, parentForm)
+      passesEveryItem(root)
+    }
+  })
+
+  test('a node named for its own summit in both forms warns, never fails', () => {
+    const root = fixture()
+    territory(root, 'ki', 'apex')
+    rig(root, 'apex')
+    write(
+      root,
+      'work/ki/ki.rig.summit/_index.md',
+      entry({ id: 'ki.rig.summit', drop: ['parent'], fields: ['parent: ki.apex'] })
+    )
+    write(root, 'work/ki/ki.rig.summit/10-pilot.change.md', '# Rig\n')
+    const outcomes = run(RECORD, 'RECORD-2', context(root))
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(messages(outcomes)).toBe(
+      'ambiguous work home ki.rig.summit: ki.rig.summit and ki.rig.apex, one package in both forms'
+    )
   })
 
   test('a parent in the other form still fails outside its territory and when it names nothing', () => {
