@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-04T08:52:00Z
 ---
 
 # Thin CLAUDE.md memory anchor
@@ -31,9 +31,17 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 
 The two rules' wording and checkers. Where the memory anchor text lives in each knowledge base is owner work in that repository.
 
+MEM-2-IMPORT settles it, in ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026, ready for a run beside FORMAT-SWEEP-CHECKED (KI-HARNESS-GOV-290). Its outline, section 4.1, sets it: "`ki-repo-kb`'s MEM-2 checker reads AGENTS.md when CLAUDE.md is only an `@AGENTS.md` import, so a repository that anchors the memory cascade in AGENTS.md passes; the rule is unchanged." Its change row reads: before, "Reads the first of CLAUDE.md or AGENTS.md"; after, "Follows a thin CLAUDE.md's `@AGENTS.md` import". This record carries that build rather than a second record.
+
 ## Discussion
 
+### Review
+
+Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for the change's builds.
+
 ### J1-MEM2: How do the thin import and the memory anchor fit together?
+
+Answered as a) by MEM-2-IMPORT: the checker follows the import and the rule is unchanged, so RUNTIMES-J1's wording needs no exception.
 
 - a) MEM-2 accepts the anchor in `AGENTS.md` reached through `CLAUDE.md`'s import, and both rules say so; first check whether today's checker already does, and close this if it does. Recommended, medium confidence: it keeps one orientation home, which is the point of RUNTIMES-J1, and the rule text already names `AGENTS.md`.
 - b) Name a knowledge base's memory anchor as a justified RUNTIMES-J1 exception, so `CLAUDE.md` keeps it.
