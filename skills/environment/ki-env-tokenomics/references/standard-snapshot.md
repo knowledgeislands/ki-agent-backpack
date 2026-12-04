@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:15:00Z
+ki-revised: 2026-12-04T21:10:00Z
 ki-status: in force
 ---
 
@@ -26,7 +26,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, says how its own logs supply the figures. A collector, such as the planned `ki tokens` command, applies the method: it implements these definitions, records the weights and the format version, and writes no findings; reading the figures into findings and routing them stays with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
+A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, says how its own logs supply the figures. The `ki tokens` command applies the method: it implements these definitions, records the weights and the format version, and writes no findings; reading the figures into findings and routing them stays with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -73,7 +73,7 @@ The rules, part by part.
 A snapshot is taken only when the owner asks for one, or on a standing cadence the owner has set, such as a weekly audit. That request is the separately authorised session evidence each runtime adapter's standard requires before it reads session state; nothing else authorises reading the logs.
 
 - **Read-only:** the collection opens session logs for reading and changes nothing on the machine.
-- **Totals only:** a snapshot holds counts, token totals, medians and call times. It never holds message text, prompts, tool input or output, file paths from the machine, or secrets. A collector may read a message's opening to classify its wake, or an answer to compare it with the quiet ending, and keeps only the result.
+- **Totals only:** a snapshot holds counts, token totals, medians and call times. It never holds message text, prompts, tool input or output, file paths from the machine, or secrets. The command may read a message's opening to classify its wake, or an answer to compare it with the quiet ending, and keeps only the result.
 - **Each machine collects its own:** the collection runs on the machine whose logs it reads, and only its totals file leaves that machine.
 - **Short identifiers:** a session appears only by a short prefix of its identifier, an agent by its slug, and a machine and an account by the names the estate already uses for them.
 
@@ -128,7 +128,7 @@ Snapshots live in one folder of the estate's store set aside for token-economics
 - `<stem>.json`: the data file, [4.7](#47-data-format)'s format, and the only file a reader such as a dashboard reads.
 - `<stem>.md`: the report for people, in this order: Since the last snapshot, Headline findings, Tables, Recommendations, Method.
 
-A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.md`; a reader takes `<stem>/data.json` as its data file. Collection scripts are not copied into a snapshot; the data file names the method that made it.
+A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.md`; a reader takes `<stem>/data.json` as its data file. The data file names the method that made it.
 
 [Back to contents](#contents)
 
@@ -141,7 +141,7 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 | `schema` | `"token-economics/1"`, the format and its version. |
 | `kind` | `weekly`, `asked` or `baseline`. |
 | `taken` | When it was collected, in UTC. |
-| `method` | One string naming the collector and its version, such as `"<collector> 0.1.0"`. |
+| `method` | One string naming the command and its version, as `"ki tokens 0.19.0"`. |
 | `previous` | The stem of the snapshot it compares with, or `null` for the first. |
 | `window` | `{start, end}` in UTC. |
 | `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |

@@ -1,6 +1,7 @@
 ---
 name: ki-env-tokenomics
 ki-document-type: skill@2026-11-17T00:55:00Z
+ki-revised: 2026-12-04T21:10:00Z
 ki-kind: governance
 ki-applicability: declaration-only
 ki-guild: environment
@@ -21,7 +22,7 @@ The standing surface is the selected repository's instructions, memory, installe
 
 Budgets are guide-rails, not gates: every measured budget overage is a **WARN**, never a FAIL. FAIL is reserved for a malformed selected-repository `[skills.ki-env-tokenomics]` table or an explicitly required runtime integration that is missing. Estimates are labelled `~`; they are not billing or provider token counts.
 
-A token snapshot measures what the estate actually spent over one week, read from each runtime's session logs as totals only, and only when the owner asks or on a cadence the owner has set. Read [the snapshot standard](references/standard-snapshot.md) for its window, cost weights, measures, breakdowns, folder layout and data format, what makes one good, and where each finding goes.
+A token snapshot measures what the estate actually spent over one week, read from each runtime's session logs as totals only, and only when the owner asks or on a cadence the owner has set. Read [the snapshot standard](references/standard-snapshot.md) for its window, cost weights, measures, breakdowns, folder layout and data format, what makes one good, and where each finding goes. `ki tokens` (ki 0.19.0 or later) collects, merges and reports it under that standard.
 
 ## Portable configuration
 
@@ -80,4 +81,4 @@ Refresh only in `ki-agent-backpack`; from an installed copy, stop and redirect t
 
 ## Notes
 
-- CONFORM is report-only. This skill and its runtime adapters publish no configuration writes or commands; SNAPSHOT writes only its own two files to the store.
+- CONFORM is report-only. This skill and its runtime adapters publish no configuration writes or commands; SNAPSHOT writes only its own two files to the store's working tree, uncommitted.

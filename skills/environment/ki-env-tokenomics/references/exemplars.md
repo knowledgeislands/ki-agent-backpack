@@ -1,5 +1,6 @@
 ---
 ki-document-type: exemplars@2026-11-17T00:55:00Z
+ki-revised: 2026-12-04T21:10:00Z
 ---
 
 # Tokenomics exemplars
@@ -29,7 +30,7 @@ The top of a data file in the proposed format, with generic names for the bot, m
   "schema": "token-economics/1",
   "kind": "baseline",
   "taken": "2026-12-02T17:50:00Z",
-  "method": "collect.py 2026-12-02",
+  "method": "ki tokens 0.19.0",
   "previous": null,
   "window": { "start": "2026-11-25T17:50:00Z", "end": "2026-12-02T17:50:00Z" },
   "weights": { "i": 1, "cc": 1.25, "cr": 0.1, "o": 5 },
