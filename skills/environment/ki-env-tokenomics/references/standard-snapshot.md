@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:10:00Z
+ki-revised: 2026-12-04T21:22:00Z
 ki-status: in force
 ---
 
@@ -141,7 +141,7 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 | `schema` | `"token-economics/1"`, the format and its version. |
 | `kind` | `weekly`, `asked` or `baseline`. |
 | `taken` | When it was collected, in UTC. |
-| `method` | One string naming the command and its version, as `"ki tokens 0.19.0"`. |
+| `method` | One string naming the command and its version, `"ki tokens <version>"`, as `"ki tokens 0.19.0"`. |
 | `previous` | The stem of the snapshot it compares with, or `null` for the first. |
 | `window` | `{start, end}` in UTC. |
 | `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |
