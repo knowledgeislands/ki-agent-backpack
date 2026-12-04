@@ -1676,6 +1676,44 @@ const vendoredSkillFindings = (dir: string, text: string, runtimes: readonly str
   return f
 }
 
+// RUNTIMES-8: a repository-local skill link that does not resolve is a leftover of a skill the
+// backpack has since retired, renamed or moved. The links are machine-local, so the check reads
+// the checkout in front of it; the host's `ki repo repair` re-points or removes them.
+const skillLinkFindings = (dir: string, text: string): Finding[] => {
+  const { f, warn } = mk()
+  let vendored = new Set<string>()
+  try {
+    vendored = new Set(
+      Object.entries(declaredSkills(TOML.parse(text) as Record<string, unknown>))
+        .filter(([, table]) => (table as { mode?: unknown } | null)?.mode === 'vendored')
+        .map(([name]) => name)
+    )
+  } catch {
+    // parseSupportedRuntimes has already reported unparseable TOML.
+  }
+  for (const root of [VENDORED_SKILL_ROOT, CLAUDE_SKILL_ROOT]) {
+    let names: string[]
+    try {
+      names = readdirSync(join(dir, root)).sort()
+    } catch {
+      continue
+    }
+    for (const name of names) {
+      // ki-self is RUNTIMES-3's and a vendored copy RUNTIMES-6's.
+      if (name === 'ki-self' || vendored.has(name)) continue
+      const path = join(dir, root, name)
+      if (!localState(path)?.isSymbolicLink() || existsSync(path)) continue
+      warn(
+        'RUNTIMES-8',
+        `${root}/${name} is a link to ${readlinkSync(path)}, which does not exist: its skill was retired, renamed or moved in the backpack; run \`ki repo repair\` to re-point or remove it`,
+        `${root}/${name}`,
+        'references/standard-repository.md'
+      )
+    }
+  }
+  return f
+}
+
 const HEADROOM_LEARN_START = '<!-- headroom:learn:start -->'
 const HEADROOM_LEARN_END = '<!-- headroom:learn:end -->'
 
@@ -1815,6 +1853,7 @@ function localConfigFindings(dir: string): Finding[] {
     )
   f.push(...localKiSelfFindings(dir, parsed.runtimes))
   f.push(...vendoredSkillFindings(dir, readFileSync(cfgPath, 'utf8'), parsed.runtimes))
+  f.push(...skillLinkFindings(dir, readFileSync(cfgPath, 'utf8')))
   f.push(...localRuntimeOrientationFindings(dir, parsed.runtimes))
   return f
 }

@@ -149,6 +149,7 @@ export type RuntimesRubricContext = {
   runtimes5: readonly RepoEvidenceFinding[]
   runtimes6: readonly RepoEvidenceFinding[]
   runtimes7: readonly RepoEvidenceFinding[]
+  runtimes8: readonly RepoEvidenceFinding[]
   requestRuntimeSkills?: () => void
 }
 
@@ -751,6 +752,7 @@ export const createRepoSession = async (
       runtimes5: evidence('RUNTIMES-5'),
       runtimes6: evidence('RUNTIMES-6'),
       runtimes7: evidence('RUNTIMES-7'),
+      runtimes8: evidence('RUNTIMES-8'),
       ...(mutable && repositorySkills && runtimeActivation.requestable
         ? {
             requestRuntimeSkills: () => repositorySkills.propose(runtimeActivation.missing)

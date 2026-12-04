@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-04T22:30:00Z
 ki-status: in force
 ---
 
@@ -123,6 +123,8 @@ Every repo carries these at the root. A local audit reads the selected checkout'
 **Root orientation for a multi-runtime repo.** When a repo's declared [`supported_runtimes`](standard-configuration.md#43-backpacks-and-the-skills-namespace) includes a runtime other than `claude-code` (e.g. `chatgpt-codex`), the repo's orientation should live in a literal physical root `AGENTS.md` — not an `@`-import index or a redirect to `CLAUDE.md`, since a non-Claude-Code runtime can't resolve that syntax — with any root `CLAUDE.md` containing a bare `@AGENTS.md` import line and staying a thin, Claude-only appendix. `RUNTIMES-4` reports violations as WARN while the existing estate is conformed; promotion to FAIL requires a separately reviewed conformance boundary. The check is root-only and does not infer a violation from nested orientation files. A repo whose `supported_runtimes` is `["claude-code"]` only has no reason to split: `CLAUDE.md` alone, with its own topic-file imports, is sufficient.
 
 **Claude orientation location.** `.claude/CLAUDE.md` is not an orientation location, at repository root or within a nested package. `RUNTIMES-5` fails on each such repository file independently of the declared runtimes. Move shared guidance into root `AGENTS.md` and Claude-only details into root `CLAUDE.md` after reviewing their scope; the audit does not move or delete either file.
+
+**Repository skill links.** The `ki-` links in `.agents/skills/` and `.claude/skills/` are machine-local projections of the installed backpack, ignored by Git, so a backpack that retires, renames or moves a skill leaves them dangling. `RUNTIMES-8` warns on each link that does not resolve, naming its target, except `ki-self` (`RUNTIMES-3`) and a vendored copy (`RUNTIMES-6`), which have their own checks. It warns rather than fails because conform's initial audit must pass before it writes, and `ki repo repair` is what re-points or removes the link; the audit changes nothing.
 
 **Orientation records local facts and points at the skill.** A root `AGENTS.md` (or `CLAUDE.md` where it is the only orientation file) carries what is true of this repository and nothing a declared skill already owns: its subject, its paths, its published surface, its own scripts, and the working rules that are genuinely local. A restated skill rule is a second copy of a governed contract in a file nothing checks, so it goes stale silently and then contradicts the skill it was copied from — and because orientation is always in context, the stale copy is the one an agent acts on. Where orientation needs to invoke a governed rule, name the skill or the Decision Record and stop there rather than summarising its content. The one shared block is the orientation section `ki-work-package` sets for every `AGENTS.md`, naming the work package the repository serves, under [a repository stands on its own](../../../work/ki-work-package/references/standard-work-package.md#418-a-repository-stands-on-its-own). `ki-repo` reviews this as a governance lens rather than a mechanical check: judging whether a sentence restates a contract needs the skill's text, not a pattern match.
 

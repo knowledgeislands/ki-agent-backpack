@@ -1669,3 +1669,47 @@ describe('folder names', () => {
     expect(outcomes.at(-1)?.message).toContain('5 more tracked folder(s)')
   })
 })
+
+describe('repository skill links', () => {
+  const links = async (
+    layout: (root: string) => void,
+    config = '[skills.ki-repo]\nsupported_runtimes = ["claude-code"]\n'
+  ) => {
+    const root = repository()
+    mkdirSync(join(root, '.agents', 'skills'), { recursive: true })
+    mkdirSync(join(root, '.claude', 'skills'), { recursive: true })
+    layout(root)
+    writeFileSync(join(root, '.ki.toml'), config)
+    return (await collectAuditFindings([root])).findings
+      .filter(({ code }) => code === 'RUNTIMES-8')
+      .map(({ level, message }) => `${level} ${message.split(' is a link')[0]}`)
+  }
+
+  test('warns on a dangling link in either folder and names its path', async () => {
+    expect(
+      await links((root) => {
+        symlinkSync('/nowhere/skills/repository/ki-repo-project', join(root, '.claude', 'skills', 'ki-repo-project'))
+        symlinkSync('/nowhere/skills/work/ki-trades', join(root, '.agents', 'skills', 'ki-trades'))
+      })
+    ).toEqual(['WARN .agents/skills/ki-trades', 'WARN .claude/skills/ki-repo-project'])
+  })
+
+  test('accepts a link that resolves and a folder with no links', async () => {
+    expect(await links(() => {})).toEqual([])
+    expect(
+      await links((root) => {
+        mkdirSync(join(root, 'real'))
+        symlinkSync(join(root, 'real'), join(root, '.claude', 'skills', 'ki-git'))
+      })
+    ).toEqual([])
+  })
+
+  test('leaves ki-self and a vendored copy to their own checks', async () => {
+    expect(
+      await links((root) => {
+        symlinkSync('../../.agents/skills/ki-self', join(root, '.claude', 'skills', 'ki-self'))
+        symlinkSync('../../.agents/skills/ki-meeting', join(root, '.claude', 'skills', 'ki-meeting'))
+      }, '[skills.ki-repo]\nsupported_runtimes = ["claude-code"]\n\n[skills.ki-meeting]\nmode = "vendored"\n')
+    ).toEqual([])
+  })
+})

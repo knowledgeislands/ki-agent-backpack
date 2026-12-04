@@ -114,6 +114,23 @@ const RUNTIMES_7: RubricItem<RuntimesRubricContext> = {
   }
 }
 
+const RUNTIMES_8: RubricItem<RuntimesRubricContext> = {
+  code: 'RUNTIMES-8',
+  title: 'Repository skill links resolve',
+  description:
+    'Every link in .agents/skills and .claude/skills resolves; a link to a skill the backpack has retired, renamed or moved warns.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Run `ki repo repair` in the repository to re-point a moved skill link and remove a retired one, then rerun the audit.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => auditEvidence(context.runtimes8, 'WARN') }
+  }
+}
+
 const RUNTIMES_J1: RubricItem<RuntimesRubricContext> = {
   code: 'RUNTIMES-J1',
   title: 'Runtime orientation split',
@@ -135,5 +152,5 @@ export const RUNTIMES: RubricFamily<RepoRubricContext, RuntimesRubricContext> = 
   description: 'Declared agent-runtime support and orientation.',
   standard: SOURCE,
   selectContext: (context) => context.runtimes,
-  items: [RUNTIMES_1, RUNTIMES_2, RUNTIMES_3, RUNTIMES_4, RUNTIMES_5, RUNTIMES_6, RUNTIMES_7, RUNTIMES_J1]
+  items: [RUNTIMES_1, RUNTIMES_2, RUNTIMES_3, RUNTIMES_4, RUNTIMES_5, RUNTIMES_6, RUNTIMES_7, RUNTIMES_8, RUNTIMES_J1]
 }
