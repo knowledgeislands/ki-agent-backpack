@@ -150,7 +150,7 @@ A themed store, one that lists its themes, as its contract does, keeps one theme
    - **Left open:** what is still to settle on the theme.
    - **History:** a pointer to Git, not a list: this file's commits and, where dated records were folded in, the record folder pinned at the commit before they were removed.
 2. **Written with the work.** A session whose work lands on a theme adds it to that theme's New since in the same commit as the work, brings Left open into step, and sets the record to `ki-review: awaiting`. No dated record is written.
-3. **Folded in on approval.** The record stays `awaiting` while New since holds anything the owner has not approved. Once the owner approves it, as it stands or with changes, the next writer folds New since into What stands today, saying what is now so rather than what changed, and starts New since afresh.
+3. **Folded in on approval.** The record stays `awaiting` while New since holds anything the owner has not approved. Once the owner approves it, as it stands or with changes, the next writer folds New since into What stands today, saying what is now so rather than what changed, and starts New since afresh. The fold is part of the approval, so the record stays `approved` until new work sets it back to `awaiting`.
 4. **Never replaced:** a theme record is not consolidated or pruned, and Git keeps its earlier versions.
 
 [Back to contents](#contents)
