@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T09:10:00Z
+ki-updated-at: 2026-12-04T09:15:00Z
 ---
 
 # Glyphs from Tessera
@@ -29,11 +29,11 @@ ki.summit's change Skills learning (23), step 1, "Land the answered builds", han
 
 `ki-diagrams`' glyphs, vendored from the released packages with a drift check, and the skill's tests. It does not publish or change Tessera's packages, which packages-tessera owns.
 
-## Dependencies / blocks
+## Discussion
+
+### Release
 
 packages-tessera must first release its icon and symbol packages: the skill cannot vendor them before they exist.
-
-## Discussion
 
 ### Review
 
