@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-04T21:22:00Z
 ki-status: in force
 ---
 
@@ -48,7 +48,8 @@ The frontmatter of every note in a Knowledge Islands base.
 ### 2.2 Out of scope
 
 - The fields of an instrument-specific note type, defined by the skill that introduces it.
-- Records delegated to their owning skills under NOTE-1c, such as roadmap records, the Project registry, checkpoints and acquisition records.
+- Records delegated to their owning skills under NOTE-1c, such as roadmap records, the Project registry and checkpoints.
+- What a retired working-area folder holds: [the principal standard](standard-principal.md#42-managed-working-area-folders) warns on the folder, and no note check reads its contents.
 - The zone model and routing: [the knowledge-base standard](standard-knowledge-base.md).
 
 [Back to contents](#contents)
@@ -88,7 +89,7 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 | `tags` | Optional | Topical / temporal / source labels (`topic/*`, `date/*`, `source/*`) — retained, but never the **kind** classifier |
 | `ki-author` | Recommended | On an ordinary note, how it was written: `AI-assisted` / `Manual` / `Mixed`. On an [Activity](standard-activities.md#42-frontmatter) or a [Live Artifact](standard-live-artifacts.md#42-frontmatter), the person who authored, adopted or owns it, as their standards set |
 
-† NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are `ki-work-roadmap`'s and `ki-work`'s, and old `+/_CHECKPOINTS/<thread>.md` checkpoints to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint paths, including `_RETIRED`, are not delegated. Local session digests under `-/_digests/` remain governed here. A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
+† NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are `ki-work-roadmap`'s and `ki-work`'s, and old `+/_CHECKPOINTS/<thread>.md` checkpoints to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint paths, including `_RETIRED`, are not delegated. No note check reads a file inside a retired working-area folder directly in `+/` or `-/`, such as `+/_acquired/` in any case, or the old `trades/` area; the folder's own warning covers it. Local session digests under `-/_digests/` remain governed here. A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
 
 ‡ Component-specific status values remain under their component owners while KB-wide metadata reconciliation is pending.
 

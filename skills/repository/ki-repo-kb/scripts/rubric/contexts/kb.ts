@@ -24,7 +24,7 @@ import { type ActivitiesContext, createActivitiesSession } from './activities.ts
 import { type EnactmentRubricContext, enactmentEvidence } from './enactment.ts'
 import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } from './fields.ts'
 import { createLiveArtifactsSession, type LiveArtifactsRubricContext } from './live-artifacts.ts'
-import { createPrincipalSession, type PrincipalContext } from './principal.ts'
+import { createPrincipalSession, type PrincipalContext, RETIRED_FOLDERS } from './principal.ts'
 import { parseStrictYaml } from './strict-yaml.ts'
 
 export const ZONES = ['Calendar', 'Pillars', 'Resources', 'Admin'] as const
@@ -56,9 +56,37 @@ export const digestReadme = {
     '# Session digests\n\nThis directory holds temporary session digests while `ki-repo-kb` is declared. Digests are produced outputs awaiting extraction or routing; delete a digest after its useful content reaches the proper owner. This README remains as the capability boundary.\n'
 } as const
 
+/**
+ * The session-digest folder's name in the outbound zone: `_digests`, or the spelling a base not yet renamed keeps, as
+ * `_DIGESTS`, so a case-sensitive file system reads the same folder a case-insensitive one does. `ki-repo`'s FOLDER-1
+ * warns on that spelling; conform renames nothing.
+ */
+const digestFolderName = (outbound: string): string => {
+  let names: string[]
+  try {
+    names = readdirSync(outbound)
+  } catch {
+    return '_digests'
+  }
+  if (names.includes('_digests')) return '_digests'
+  return names.find((name) => name.toLowerCase() === '_digests') ?? '_digests'
+}
+
 /** A line that audits, conforms, repairs or rewrites: none belongs at commit time; the full audit runs in CI. */
 const heavy = (line: string): boolean =>
   /\bki repo (?:audit|conform|repair)\b|(?:^|\s)--(?:fix|write)(?=\s|$)|\bquiet_audit\b/.test(line)
+
+/**
+ * A file inside a retired working-area folder directly in `+/` or `-/`, in any case, or in the old `trades/` area:
+ * PRINCIPAL-5, or `ki-repo`'s WORK-2, warns on the folder, and no note check reads what it holds. `+/_WORK/` stays
+ * read, since NOTE-1c reports its earlier work-package copies as out of place.
+ */
+const retiredAreaFile = (relativePath: string, inbound: string, outbound: string): boolean => {
+  const [zone, folder, ...rest] = relativePath.split('/')
+  if ((zone !== inbound && zone !== outbound) || !folder || rest.length === 0) return false
+  const name = folder.toLowerCase()
+  return name === 'trades' || (name !== '_work' && (RETIRED_FOLDERS as readonly string[]).includes(name))
+}
 
 const delegatedNoteTypeRecord = (relativePath: string, inbound: string): boolean => {
   // The roadmap's records and a Capital's Project registry are `ki-work-roadmap`'s and `ki-work`'s.
@@ -593,8 +621,8 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${folder}/`
     )
   }
-  const digestDirectory = join(root, zoneOf('-'), '_digests')
-  const digestPath = join(root, zoneOf('-'), '_digests', 'README.md')
+  const digestDirectory = join(root, zoneOf('-'), digestFolderName(join(root, zoneOf('-'))))
+  const digestPath = join(digestDirectory, 'README.md')
   if (!config) add('NOT_APPLICABLE', 'ZONE-6', 'ki-repo-kb is not declared; no digest scaffold is required.')
   else if (!isDirectory(digestDirectory))
     add('FAIL', 'ZONE-6', 'The session-digest directory is absent or unsafe.', digestReadme.path)
@@ -682,6 +710,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     const value = frontmatter(text)
     if (!value) continue
     const relative = path.slice(root.length + 1)
+    if (retiredAreaFile(relative, inboundZone, outboundZone)) continue
     if (inShared(relative)) {
       // Read only and capped at WARN; the note type is the team's, so NOTE-1c is not read here.
       if (!value.terminated || !value.valid) {
@@ -989,7 +1018,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     scaffoldDigestArea: () => {
       if (!parsed.value) return
       const outbound = resolve(root, zoneOf('-'))
-      const directory = join(outbound, '_digests')
+      const directory = join(outbound, digestFolderName(outbound))
       const path = join(directory, 'README.md')
       if (!contained(outbound) || !safeDirectory(outbound)) return
       if (existsSync(directory) && !isDirectory(directory)) return

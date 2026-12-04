@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-04T21:22:00Z
 ki-status: in force
 ---
 
@@ -193,7 +193,7 @@ A link elsewhere in the base, in `+/`, `-/`, `docs/` or at the top level beside 
 
 ### 4.8 Session digest structure
 
-Declaring `[skills.ki-repo-kb]` requires the exact retained `-/_digests/README.md` scaffold. It remains as the visible capability boundary after the last digest is deleted; digest records themselves remain temporary outputs.
+Declaring `[skills.ki-repo-kb]` requires the exact retained `-/_digests/README.md` scaffold. It remains as the visible capability boundary after the last digest is deleted; digest records themselves remain temporary outputs. While a base still spells the folder otherwise, as `-/_DIGESTS/`, ZONE-6 reads the scaffold there and CONFORM restores it there rather than adding a second folder, and `ki-repo`'s FOLDER-1 warns on the spelling.
 
 Destination `-/_digests/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DDTHHMMSSZ`; topic in Title Case), beside the retained `README.md` scaffold. Frontmatter is `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days from the write date). Body sections are:
 

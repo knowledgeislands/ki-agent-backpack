@@ -341,6 +341,19 @@ test('a symlinked output is never proposed or followed', () => {
   expect(readFileSync(outside, 'utf8')).toBe('outside\n')
 })
 
+test('a base still keeping -/_DIGESTS/ reads its scaffold there and is given no second digest folder', () => {
+  const repository = createBase()
+  rmSync(join(repository, '-', '_digests'), { recursive: true })
+  mkdirSync(join(repository, '-', '_DIGESTS'))
+  writeFileSync(join(repository, '-', '_DIGESTS', 'README.md'), digestReadme.content)
+  expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-6')?.level).toBe('PASS')
+  const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
+  const context = session.subjects[1]?.context() as KbRubricContext
+  const zone = families.find((family) => family.code === 'ZONE')
+  zone?.items.find((candidate) => candidate.code === 'ZONE-6')?.mechanical?.conform?.run(zone.selectContext(context))
+  expect(session.proposal().writes).toEqual([])
+})
+
 test('a declared KB can restore the retained session-digest scaffold', () => {
   const repository = createBase()
   rmSync(join(repository, '-', '_digests'), { recursive: true })
@@ -834,18 +847,38 @@ test('active checkpoint delegation preserves YAML and configured field validatio
   expect(findings.find((finding) => finding.code === 'NOTE-1b')?.level).toBe('WARN')
 })
 
-test('delegation does not cover retired folders or noncanonical checkpoint nesting', () => {
+test("a retired working-area folder's contents are left to its folder warning, never read as notes", () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-author"]\n')
+  const records = [
+    '+/_ACQUIRE/x.md',
+    '+/_ACQUIRE/granola/2026-07-28--example.md',
+    '+/_acquired/packet/README.md',
+    '+/_BATCHES/nested/KI-EXAMPLE-BATCH-002.md',
+    '+/_TRADES/ki/TRD-0000000a.md',
+    '-/trades/out.md',
+    '-/_Context/chatgpt/README.md',
+    '-/_LOGS/2026-09-15.md',
+    '+/_MIGRATION/receipt.md'
+  ]
+  for (const relativePath of records) {
+    const path = join(repository, relativePath)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, '---\ntype: granola-meeting\ninvalidKey: value\n---\n\n# Record\n')
+  }
+  writeFileSync(join(repository, '+', '_ACQUIRE', 'Malformed.md'), '---\ntype: [\n---\n\n# Malformed\n')
+  const findings = collectKbAuditEvidence(repository)
+  for (const code of ['NOTE-1', 'NOTE-1a', 'NOTE-1b', 'NOTE-1c'])
+    expect(findings.filter((finding) => finding.code === code).map(({ level }) => level)).toEqual(['PASS'])
+})
+
+test('delegation does not cover other underscore folders or noncanonical checkpoint nesting', () => {
   const repository = createBase()
   const records = [
     '+/_AUTHORISATIONS/KI-EXAMPLE-BATCH-001.md',
-    '+/_BATCHES/KI-EXAMPLE-BATCH-001.md',
-    '+/_BATCHES/nested/KI-EXAMPLE-BATCH-002.md',
     '+/_CHECKPOINTS/nested/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/nested/Thread.md',
-    '+/_ACQUIRE/Meeting.md',
-    '+/_ACQUIRE/granola/2026-07-28--example.md',
-    '-/_ACQUIRE/granola/Meeting.md',
     '-/_CHECKPOINTS/Thread.md'
   ]
   for (const relativePath of records) {

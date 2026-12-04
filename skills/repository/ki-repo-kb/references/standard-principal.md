@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-04T21:22:00Z
 ki-status: in force
 ---
 
@@ -84,7 +84,7 @@ The Enactment gate itself, and its one check, belong to the [KB change-managemen
 
 While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each written with a leading underscore and in lower case. The literal paths are independent of any base zone alias.
 
-AUDIT warns, under PRINCIPAL-5, on a folder directly in `+/` or `-/` named for a retired area: `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case. The warning names the folder and says it is retired. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode reads, moves or writes a retired folder's contents, and CONFORM creates none of them.
+AUDIT warns, under PRINCIPAL-5, on a folder directly in `+/` or `-/` named for a retired area: `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case. The warning names the folder and says it is retired. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode moves or writes a retired folder's contents, no note check reads them, and CONFORM creates none of them. `+/_WORK/` alone stays read, so that NOTE-1c can report an earlier work-package copy left there as out of place.
 
 [Back to contents](#contents)
 
