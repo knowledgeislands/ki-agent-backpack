@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:22:00Z
+ki-revised: 2026-12-05T12:08:00Z
 ki-status: in force
 ---
 
@@ -41,7 +41,7 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 
 ### 2.1 In scope
 
-- The shared top-level folders, the four zones, a graph folder beside them, Pillars and settling.
+- The shared top-level folders, the four zones, a graph folder wherever it sits, Pillars and settling.
 - Identity, provenance and adoption of knowledge items.
 - Linking, folder pages and source mirrors within a base.
 - Onboarding, zone aliases and the `[skills.ki-repo-kb]` config table.
@@ -58,7 +58,7 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 - The detail of source mirrors and their labels: [the source mirror standard](standard-source-mirrors.md).
 - The roadmap in `docs/roadmap/`: `ki-work-roadmap`'s records in `items/`, and a Capital's Project registry in `projects/` and `themes/`, which `ki-work` keeps.
 - What a design folder in `docs/design/` holds: `ki-design`.
-- What sits inside a `knowledge/` or `graph/` graph folder.
+- What sits inside a graph folder, and the rules of a graph: `ki-knowledge-graph`.
 - The shared `.ki.toml` contract and whether a commit hook exists: `ki-repo`.
 
 [Back to contents](#contents)
@@ -70,7 +70,7 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 | **Island** | A whole knowledge base. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Pillar** | A major strand of a base's subject matter, such as a case, a client, a domain or a theme. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Working area** | The inbound `+/` or outbound `-/` folder every repository shares, which is not a canonical knowledge zone. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
-| **Graph folder** | A `knowledge/` or `graph/` folder at a base's top level holding a knowledge graph, accepted beside the zones and read by no check. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Graph folder** | Any folder, or part of a hierarchy, carrying a `_graph.md` root definition beside its `_index.md`, wherever it sits and whatever it is called. It is checked as a graph under `ki-knowledge-graph`; a folder without `_graph.md` is plain Markdown. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Zone alias** | A declared local folder name for a canonical zone or working area. **Standard:** this one, [4.7](#47-zone-aliases-and-the-skillski-repo-kb-config-table) |
 | **Shared store** | A partial knowledge base a host base links into its zones and declares as the `shared` store role, read through the links with warnings only. **Standard:** this one, [4.7.1](#471-a-shared-store-in-the-zones) |
 | **Session digest** | A temporary output note under `-/_digests/` recording a session's context, decisions and facts. **Standard:** this one, [4.8](#48-session-digest-structure) |
@@ -89,13 +89,15 @@ A Knowledge Islands base keeps the three top-level folders every repository shar
 - **`-/`** for outbound material: produced outputs awaiting use or delivery.
 - **`docs/`** for management functions: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it, and nothing else. It holds only what tools read or produce, so it never becomes another zone.
 - **The zones** `Calendar/`, `Pillars/`, `Resources/` and `Admin/`, which hold the base's knowledge and its governance.
-- **A graph folder**, where the base has one: a `knowledge/` or `graph/` folder at its top level, beside the zones, left untouched. The checks accept it there and read nothing inside it, and no other rule here applies within it.
+- **A graph folder**, where the base has one: a knowledge graph imposes no folder structure. Any folder, or part of a hierarchy, becomes a graph by carrying a `_graph.md` beside its `_index.md`, the graph's root definition as `ki-knowledge-graph` sets it, and plain Markdown stays valid and is progressively enhanced. A graph sits wherever its owner puts it, at the top level beside the zones or inside a zone, under any name: no zone or folder is renamed to `knowledge/` or `graph/`, and the zone names stay. The checks here accept a graph wherever it sits and read nothing inside it; `ki-knowledge-graph`'s rules govern its cards, links and vocabulary. A folder without `_graph.md` is plain Markdown and is checked as such, including a folder that happens to be called `knowledge/` or `graph/`.
 
 The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, and an untracked `tmp/` may sit beside them. `+/` and `-/` are working areas, not canonical knowledge zones. The roadmap sits in `docs/roadmap/`: `ki-work-roadmap` owns its records in `docs/roadmap/items/`, and a Capital's Project registry sits in `docs/roadmap/projects/` and `docs/roadmap/themes/` under `ki-work`. A design folder sits in `docs/design/` under `ki-design`, holding the designs the base's work needs; a diagram or design that is part of a Pillar's knowledge stays beside the note it supports, and nothing in `Pillars/` moves under `docs/`. A territory's deck, which `ki-authoring`'s [presentation format](../../../keystone/ki-authoring/references/standard-formats-presentation.md#46-naming-and-place) places in the territory's principal repository, is kept in a Knowledge Base principal inside its own structure, in `Pillars/` beside the note the deck presents, with its folder of images; a base has no `docs/presentations/`, since its `docs/` holds the five folders above and nothing else. Decision records stay in `Admin/Governance/Decisions/` under `ki-decision-records`. Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`, and a `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
 
 A host base may hold some of its zones, or Pillars within them, in a partial knowledge base that other people also commit to, linked in where those zones sit and declared as its [shared store](#471-a-shared-store-in-the-zones). The part's folders count as the host's zones; its files, hooks, branches and process stay its team's.
 
-ZONE-1 checks the top level: a `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Dot-folders, such as `.github` and `.claude`, and untracked or ignored folders, such as `tmp/`, are passed over.
+ZONE-1 checks the top level: a `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Any top-level folder carrying `_graph.md` is a graph folder and is accepted, whatever its name; a `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`. Dot-folders, such as `.github` and `.claude`, and untracked or ignored folders, such as `tmp/`, are passed over.
+
+ZONE-7 finds every graph folder, at any depth, and warns when its `_graph.md` is not a root definition of card type `graph`, naming the front matter it needs; it reads no card, so each graph's cards, links and root-definition sections are judged under `ki-knowledge-graph`. ZONE-8 is the judgment that each graph folder is so checked and that no plain folder is held to a graph rule, such as card ids or typed links, or required to gain a `_graph.md`: adding one is its owner's choice.
 
 The standard applies when a base either declares `[skills.ki-repo-kb]` / `[skills.ki-repo-kb.zones]` in `.ki.toml` or carries at least one canonical zone directory. With neither, the checker reports one `NA` and stops. Either signal activates the complete audit: a declared but structurally incomplete base still fails its missing zones, and a zone-bearing base without a declaration is audited with canonical zone names.
 
@@ -118,7 +120,7 @@ The receiver chooses whether external knowledge becomes canonical local knowledg
 
 GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
 
-`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The four zones Calendar, Pillars, Resources and Admin each open on their `_index.md` folder page; the working areas keep their `README.md` pages. `LINK-1` reads no note inside a `knowledge/` or `graph/` graph folder. In a host that declares a [shared store](#471-a-shared-store-in-the-zones), the host's links into it resolve, and a host wikilink that a note in the part makes ambiguous warns, counted apart, rather than failing.
+`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The four zones Calendar, Pillars, Resources and Admin each open on their `_index.md` folder page; the working areas keep their `README.md` pages. `LINK-1` reads no note inside a graph folder, a folder carrying `_graph.md`. In a host that declares a [shared store](#471-a-shared-store-in-the-zones), the host's links into it resolve, and a host wikilink that a note in the part makes ambiguous warns, counted apart, rather than failing.
 
 [Back to contents](#contents)
 

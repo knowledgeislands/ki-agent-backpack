@@ -32,8 +32,11 @@ export const WORKING_AREAS = ['+', '-'] as const
 /** The management folder every repository shares, and the only folders it holds. */
 const DOCS = 'docs'
 const DOCS_FOLDERS: ReadonlySet<string> = new Set(['design', 'diagrams', 'guides', 'specs', 'roadmap'])
-/** A base's graph folders: accepted at its top level and read by no check. */
-const GRAPH_FOLDERS: ReadonlySet<string> = new Set(['knowledge', 'graph'])
+/**
+ * A folder is a knowledge graph when it carries this root definition beside its `_index.md`, wherever it sits and
+ * whatever it is called; the graph is checked under `ki-knowledge-graph`, and no other check here reads inside it.
+ */
+const GRAPH_ROOT = '_graph.md'
 /** The retired `Streams/` zone, warned on where it stands. */
 const OLD_STREAMS = 'Streams'
 const CONFIG = '.ki.toml'
@@ -145,6 +148,20 @@ const isReadableDirectory = (path: string): boolean => {
 }
 const isFile = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
+const isGraphFolder = (path: string): boolean => isFile(join(path, GRAPH_ROOT))
+/** The base's graph folders, as paths relative to it; a graph's own subfolders belong to it and are not listed. */
+const graphFolders = (root: string, folder = ''): string[] => {
+  const found: string[] = []
+  const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
+    if (!folder && (entry.name === OLD_STREAMS || entry.name === 'tmp')) continue
+    const path = folder ? `${folder}/${entry.name}` : entry.name
+    if (isGraphFolder(join(root, path))) found.push(path)
+    else found.push(...graphFolders(root, path))
+  }
+  return found
+}
 const isPresent = (path: string): boolean => {
   try {
     lstatSync(path)
@@ -278,15 +295,16 @@ const sharedLink = (walk: SharedWalk, path: string): boolean => {
 }
 
 /**
- * The base's Markdown files, passing over a `knowledge/` or `graph/` graph folder at its top level, which no check
- * reads, and an old `Streams/`, on which ZONE-1 alone warns. Symbolic links are passed over, except a declared shared
+ * The base's Markdown files, passing over every graph folder, a folder carrying `_graph.md` at any depth, which no
+ * check here reads, and an old `Streams/`, on which ZONE-1 alone warns. Symbolic links are passed over, except a declared shared
  * store's links in the zones, which are recorded and walked; nothing beneath them is followed further.
  */
 const markdownFiles = (directory: string, files: string[] = [], top = true, shared?: SharedWalk): string[] => {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
-    if (top && (GRAPH_FOLDERS.has(entry.name) || entry.name === OLD_STREAMS)) continue
+    if (top && entry.name === OLD_STREAMS) continue
     const path = join(directory, entry.name)
+    if (entry.isDirectory() && isGraphFolder(path)) continue
     if (entry.isDirectory()) markdownFiles(path, files, false, shared)
     else if (entry.name.endsWith('.md') && entry.isFile()) files.push(path)
     else if (shared && entry.isSymbolicLink() && sharedLink(shared, path)) {
@@ -393,6 +411,7 @@ export type KbZoneContext = {
   readonly workingAreas: KbCheck
   readonly outboundPlacement: KbCheck
   readonly digestScaffold: KbCheck
+  readonly graphFolders: KbCheck
   readonly scaffoldZoneIndexes?: () => void
   readonly scaffoldMemoryIndex?: () => void
   readonly scaffoldDigestArea?: () => void
@@ -546,16 +565,15 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     const page = folderPage(root, folder, 'The zone')
     add(page.level, 'ZONE-2', page.message, page.subject)
   }
-  // The top level holds the shared folders, the zones and a graph folder; `docs/` holds only its fixed folders.
+  // The top level holds the shared folders, the zones and any graph folder, whatever its name; `docs/` holds only its fixed folders.
   const tree = gitTree(root)
   const topLevel = new Set<string>([
     DOCS,
-    ...GRAPH_FOLDERS,
     ...[...ZONES, ...WORKING_AREAS].map((zone) => zoneOf(zone).split('/')[0] ?? zone)
   ])
   for (const child of childrenOf(root, tree, '')) {
     if (!child.folder || child.name.startsWith('.') || child.name === 'tmp' || child.name === 'node_modules') continue
-    if (topLevel.has(child.name)) continue
+    if (topLevel.has(child.name) || isGraphFolder(join(root, child.name))) continue
     if (child.name === OLD_STREAMS)
       add(
         'WARN',
@@ -567,7 +585,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       add(
         'WARN',
         'ZONE-1',
-        `${child.name}/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a knowledge/ or graph/ graph folder.`,
+        `${child.name}/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a graph folder carrying _graph.md.`,
         `${child.name}/`
       )
   }
@@ -580,6 +598,26 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${DOCS}/${child.name} is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.`,
       `${DOCS}/${child.name}${child.folder ? '/' : ''}`
     )
+  }
+  const graphs = graphFolders(root)
+  if (!graphs.length) add('NOT_APPLICABLE', 'ZONE-7', 'The base holds no folder carrying _graph.md.')
+  for (const graph of graphs) {
+    const text = readFileSync(join(root, graph, GRAPH_ROOT), 'utf8')
+    const fields = frontmatter(text)?.fields
+    if (fields?.type === 'graph')
+      add(
+        'PASS',
+        'ZONE-7',
+        'The folder is a graph: its _graph.md is a root definition of card type graph.',
+        `${graph}/`
+      )
+    else
+      add(
+        'WARN',
+        'ZONE-7',
+        'The _graph.md is not a root definition: it needs front matter with type: graph, as ki-knowledge-graph sets.',
+        `${graph}/${GRAPH_ROOT}`
+      )
   }
   const admin = zoneOf('Admin')
   if (isDirectory(join(root, admin))) {
@@ -1065,6 +1103,7 @@ export const createKbSession = (options: RubricContextOptions): RubricSession<Kb
       workingAreas: check('ZONE-4'),
       outboundPlacement: check('ZONE-5'),
       digestScaffold: check('ZONE-6'),
+      graphFolders: check('ZONE-7'),
       ...(draft
         ? {
             scaffoldZoneIndexes: draft.scaffoldZoneIndexes,

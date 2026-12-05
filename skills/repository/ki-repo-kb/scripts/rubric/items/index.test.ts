@@ -69,6 +69,8 @@ test('the structured catalogue preserves every KB criterion', () => {
     'ZONE-4',
     'ZONE-5',
     'ZONE-6',
+    'ZONE-7',
+    'ZONE-8',
     'CONFIG-0',
     'CONFIG-1',
     'CONFIG-2',
@@ -130,7 +132,7 @@ test('the structured catalogue preserves every KB criterion', () => {
     'PRINCIPAL-6',
     'PRINCIPAL-7'
   ])
-  expect(items.filter((item) => item.judgment)).toHaveLength(20)
+  expect(items.filter((item) => item.judgment)).toHaveLength(21)
   expect(items.find((item) => item.code === 'LINK-1')?.mechanical?.level).toBe('FAIL')
   expect(items.filter((item) => item.judgment).every((item) => Boolean(item.judgment?.prompt.trim()))).toBe(true)
 })
@@ -680,7 +682,7 @@ test('an old Streams/ warns once under ZONE-1, and nothing inside it is read', (
     expect(findings.find((finding) => finding.code === code)?.level, code).toBe('PASS')
 })
 
-test('ZONE-1 accepts the shared folders, the zones and a graph folder, and warns on any other folder', () => {
+test('ZONE-1 accepts the shared folders, the zones and any graph folder, and warns on any other folder', () => {
   const repository = createBase()
   const zoneOne = () =>
     collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-1' && finding.level !== 'PASS')
@@ -691,7 +693,7 @@ test('ZONE-1 accepts the shared folders, the zones and a graph folder, and warns
     'docs/guides',
     'docs/specs',
     'docs/roadmap/items',
-    'knowledge/cards',
+    'research/cards',
     'graph/evidence',
     '.github',
     '.claude',
@@ -699,8 +701,12 @@ test('ZONE-1 accepts the shared folders, the zones and a graph folder, and warns
   ])
     mkdirSync(join(repository, folder), { recursive: true })
   writeFileSync(join(repository, 'docs', '_index.md'), '# Docs\n')
+  for (const graph of ['research', 'graph'])
+    writeFileSync(join(repository, graph, '_graph.md'), '---\nid: g\ntype: graph\n---\n\n# Graph\n')
   expect(zoneOne()).toEqual([])
 
+  // A folder named knowledge/ without _graph.md is plain Markdown, not an accepted graph folder.
+  mkdirSync(join(repository, 'knowledge'))
   mkdirSync(join(repository, 'scripts'))
   mkdirSync(join(repository, 'docs', 'decisions'))
   writeFileSync(join(repository, 'docs', 'notes.md'), '# Notes\n')
@@ -709,7 +715,14 @@ test('ZONE-1 accepts the shared folders, the zones and a graph folder, and warns
       level: 'WARN',
       code: 'ZONE-1',
       message:
-        'scripts/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a knowledge/ or graph/ graph folder.',
+        'knowledge/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a graph folder carrying _graph.md.',
+      subject: 'knowledge/'
+    },
+    {
+      level: 'WARN',
+      code: 'ZONE-1',
+      message:
+        'scripts/ is not a folder a Knowledge Base keeps at its top level: +/, -/, docs/, the four zones, and a graph folder carrying _graph.md.',
       subject: 'scripts/'
     },
     {
@@ -743,15 +756,47 @@ test('ZONE-1 reads the top level from Git, passing over ignored folders', () => 
   ).toEqual(['scratch/'])
 })
 
-test('nothing inside a knowledge/ or graph/ graph folder is read by any check', () => {
+test('nothing inside a graph folder is read by the plain-Markdown checks, wherever the graph sits', () => {
   const repository = createBase()
-  for (const path of ['knowledge/cards/term.md', 'graph/evidence/claim.md']) {
+  for (const path of ['research/cards/term.md', 'Pillars/topic/cards/claim.md']) {
     mkdirSync(dirname(join(repository, path)), { recursive: true })
     writeFileSync(join(repository, path), '---\ntype: term\nbroken: [\n---\n\n# Card\n\n[[Missing]]\n')
   }
+  for (const graph of ['research', 'Pillars/topic'])
+    writeFileSync(join(repository, graph, '_graph.md'), '---\nid: g\ntype: graph\n---\n\n# Graph\n')
   const findings = collectKbAuditEvidence(repository)
   for (const code of ['NOTE-1a', 'NOTE-1b', 'NOTE-1c', 'LINK-1'])
     expect(findings.find((finding) => finding.code === code)?.level, code).toBe('PASS')
+  expect(
+    findings.filter((finding) => finding.code === 'ZONE-7').map((finding) => [finding.level, finding.subject])
+  ).toEqual([
+    ['PASS', 'Pillars/topic/'],
+    ['PASS', 'research/']
+  ])
+})
+
+test('a folder without _graph.md is plain Markdown and its notes are read, even named knowledge/', () => {
+  const repository = createBase()
+  mkdirSync(join(repository, 'Pillars', 'knowledge'), { recursive: true })
+  writeFileSync(join(repository, 'Pillars', 'knowledge', 'term.md'), '---\ntype: term\nbroken: [\n---\n\n# Card\n')
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.find((finding) => finding.code === 'NOTE-1a')?.level).toBe('FAIL')
+  expect(findings.find((finding) => finding.code === 'ZONE-7')?.level).toBe('NOT_APPLICABLE')
+})
+
+test('ZONE-7 warns on a _graph.md that is not a root definition of card type graph', () => {
+  const repository = createBase()
+  mkdirSync(join(repository, 'research'))
+  writeFileSync(join(repository, 'research', '_graph.md'), '---\ntype: note\n---\n\n# Not a graph\n')
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-7')).toEqual([
+    {
+      level: 'WARN',
+      code: 'ZONE-7',
+      message:
+        'The _graph.md is not a root definition: it needs front matter with type: graph, as ki-knowledge-graph sets.',
+      subject: 'research/_graph.md'
+    }
+  ])
 })
 
 test('CONFIG-3 warns on a Streams zone alias as an old form', () => {

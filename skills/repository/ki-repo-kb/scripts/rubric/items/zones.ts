@@ -30,7 +30,7 @@ const ZONE_1: RubricItem<KbZoneContext> = {
   code: 'ZONE-1',
   title: 'required zone layout and top-level folders',
   description:
-    'Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a knowledge/ or graph/ graph folder, whose contents no check reads; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over.',
+    'Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a graph folder, any folder carrying `_graph.md` whatever its name; a graph is accepted wherever it sits, and a `knowledge/` or `graph/` folder without `_graph.md` is a plain folder and warns; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -102,11 +102,35 @@ const ZONE_6: RubricItem<KbZoneContext> = {
   }
 }
 
+const ZONE_7 = mechanical(
+  'ZONE-7',
+  'a folder with _graph.md is a graph',
+  'A folder carrying `_graph.md` beside its `_index.md`, at any depth and under any name, is a knowledge graph: its `_graph.md` is a root definition of card type graph, and its cards are checked against ki-knowledge-graph’s rules, no other check here reading inside it. A folder without `_graph.md` is plain Markdown, checked as such.',
+  'WARN',
+  (context) => context.graphFolders
+)
+
+const ZONE_8: RubricItem<KbZoneContext> = {
+  code: 'ZONE-8',
+  title: 'a graph is judged as a graph and plain Markdown as plain',
+  description:
+    'The cards of a folder carrying `_graph.md` follow ki-knowledge-graph’s rules; a folder without it is held to no graph rule, such as card ids or typed links, and is never required to gain structure.',
+  sources: [SOURCE],
+  judgment: {
+    scope: 'Each folder carrying `_graph.md`, and the plain Markdown folders beside it.',
+    prompt:
+      'Is each folder with `_graph.md` checked under ki-knowledge-graph, and is no plain Markdown folder held to graph rules?',
+    outcomes: ['conforming', 'graph review required', 'plain folder wrongly held to graph rules'],
+    guidance:
+      'Run ki-knowledge-graph over each graph folder; leave a plain Markdown folder as it is, adding `_graph.md` only when its owner chooses to make it a graph.'
+  }
+}
+
 export const ZONE: RubricFamily<KbRubricContext, KbZoneContext> = {
   code: 'ZONE',
   title: 'zone layout',
-  description: 'Required zones, indexes, working areas, output placement, and retained digest scaffold.',
+  description: 'Required zones, indexes, working areas, output placement, retained digest scaffold, and graph folders.',
   standard: SOURCE,
   selectContext: (context) => context.zones,
-  items: [ZONE_1, ZONE_2, ZONE_3, ZONE_4, ZONE_5, ZONE_6]
+  items: [ZONE_1, ZONE_2, ZONE_3, ZONE_4, ZONE_5, ZONE_6, ZONE_7, ZONE_8]
 }

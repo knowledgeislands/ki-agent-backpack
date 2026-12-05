@@ -40,9 +40,9 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 → [standard](standard-knowledge-base.md)
 
-Required zones, indexes, working areas, output placement, and retained digest scaffold.
+Required zones, indexes, working areas, output placement, retained digest scaffold, and graph folders.
 
-- **ZONE-1 [M] — required zone layout and top-level folders** — Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a knowledge/ or graph/ graph folder, whose contents no check reads; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over. (standard-knowledge-base.md)
+- **ZONE-1 [M] — required zone layout and top-level folders** — Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a graph folder, any folder carrying `_graph.md` whatever its name; a graph is accepted wherever it sits, and a `knowledge/` or `graph/` folder without `_graph.md` is a plain folder and warns; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout; move an unknown top-level folder into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ to the one-time migration.
 - **ZONE-2 [M] — folder pages** — Each present zone opens on its `_index.md` folder page; a same-name `<Folder>.md` folder note anywhere in the zones is the old form and warns. CONFORM creates a missing zone page, never beside its old same-name note. (standard-knowledge-base.md)
   - _Remediation:_ automatic
@@ -54,6 +54,13 @@ Required zones, indexes, working areas, output placement, and retained digest sc
   - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
 - **ZONE-6 [M] — session-digest scaffold is canonical** — A declared ki-repo-kb capability retains the exact -/_digests/README.md scaffold after digest records are removed. (standard-knowledge-base.md)
   - _Remediation:_ automatic
+- **ZONE-7 [M] — a folder with _graph.md is a graph** — A folder carrying `_graph.md` beside its `_index.md`, at any depth and under any name, is a knowledge graph: its `_graph.md` is a root definition of card type graph, and its cards are checked against ki-knowledge-graph’s rules, no other check here reading inside it. A folder without `_graph.md` is plain Markdown, checked as such. (standard-knowledge-base.md)
+  - _Remediation:_ diagnostic — Correct the required zone layout or placement, then rerun the audit.
+- **ZONE-8 [J] — a graph is judged as a graph and plain Markdown as plain** — The cards of a folder carrying `_graph.md` follow ki-knowledge-graph’s rules; a folder without it is held to no graph rule, such as card ids or typed links, and is never required to gain structure. (standard-knowledge-base.md)
+  - _Evidence scope:_ Each folder carrying `_graph.md`, and the plain Markdown folders beside it.
+  - _Review prompt:_ Is each folder with `_graph.md` checked under ki-knowledge-graph, and is no plain Markdown folder held to graph rules?
+  - _Outcomes:_ conforming; graph review required; plain folder wrongly held to graph rules
+  - _Conforming guidance:_ Run ki-knowledge-graph over each graph folder; leave a plain Markdown folder as it is, adding `_graph.md` only when its owner chooses to make it a graph.
 
 ## CONFIG — KB configuration
 

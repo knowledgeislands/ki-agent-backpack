@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-05T12:08:00Z
 ki-refresh: canonical · on-change
 ---
 
@@ -43,7 +43,7 @@ The canonical in-house structure definition.
 | [Knowledge Islands knowledge-base standard][kb-standard] | † The zone model, conventions, routing, and per-base configuration | 2026-08-12 |
 | [Knowledge Islands frontmatter standard][frontmatter] | Universal note metadata, note-type taxonomy, location constraints, and dependent fields | 2026-08-16 |
 
-† The authoritative structure: the inbound `+`, outbound `-` and `docs` folders every repository shares, with four zones (Calendar / Pillars / Resources / Admin) beside them and, where a base has one, a `knowledge` or `graph` graph folder. This in-house Reference is the canonical definition — the skill follows no external spec.
+† The authoritative structure: the inbound `+`, outbound `-` and `docs` folders every repository shares, with four zones (Calendar / Pillars / Resources / Admin) beside them and, where a base has one, a graph folder: any folder carrying `_graph.md`, wherever it sits. This in-house Reference is the canonical definition — the skill follows no external spec.
 
 #### 2.1.2 The folded standards
 

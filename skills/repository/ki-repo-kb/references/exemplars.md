@@ -98,7 +98,7 @@ ki-principal/
 └── ROADMAP.md           ← orientation at the root
 ```
 
-The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. A `knowledge/` or `graph/` graph folder, where a base has one, sits at the top level beside the zones and no check reads inside it. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
+The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. A graph folder, any folder carrying a `_graph.md`, may sit wherever its owner puts it, at the top level beside the zones or inside a zone, under any name, and no check here reads inside it. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
 
 ### Internal vs external link style
 
