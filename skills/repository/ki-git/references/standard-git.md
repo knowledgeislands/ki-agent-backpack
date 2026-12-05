@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T15:25:54Z
+ki-revised: 2026-12-05T19:33:15Z
 ki-status: in force
 ---
 
@@ -127,11 +127,11 @@ A local commit preserves one verified unit of authorised repository work. Ordina
 
 In a host's shared store, branches, pushes and integration follow the part's team process, such as committing straight to `main` with no pull request, rather than this standard's branch and worktree choices; a host session commits there with `git -C <part>`, and its pushes follow [the estate push rule](#431-the-estate-push-rule) like any other repository's.
 
-A request to change, finish, or commit work does not imply authority to push. Pushing publishes the current ref and can carry commits made by other writers, trigger CI, or deploy. It requires explicit current-user instruction or a standing repository workflow that names the actor and scope.
+Pushing publishes the current ref and can carry commits made by other writers, trigger CI, or deploy, so a unit is pushed only once it is finished and verified, and under [the estate push rule](#431-the-estate-push-rule) that is all it needs: a request to change, finish, or commit work already covers pushing it to `main`, unless the repository records a push exception.
 
-Merging or fast-forwarding a delivery into the primary branch is a separate integration decision. A worker may prepare and commit a reviewable branch without receiving authority to merge it. Autonomy, assignment, task completion, or ownership of a worktree does not grant push or integration authority; the one standing exception is a background run's [fast-forward of its own worktree branch](#442-worktree-run-self-integration). Owner reports, run reports and banners omit routine push state under `ki-coordination`; if a run's own unit could not be published because its push failed, the report names the affected unit and reason.
+Merging or fast-forwarding a delivery into the primary branch is a separate integration decision. A worker may prepare and commit a reviewable branch without receiving authority to merge it. Autonomy, assignment, task completion, or ownership of a worktree does not grant integration authority, which push to `main` under the estate rule does not need; the one standing exception is a background run's [fast-forward of its own worktree branch](#442-worktree-run-self-integration). Owner reports, run reports and banners omit routine push state under `ki-coordination`; if a run's own unit could not be published because its push failed, the report names the affected unit and reason.
 
-An unattended task-branch workflow may grant commit, non-force push of only the recorded task branch, and creation or update of its draft pull request as one bounded standing authority. That grant does not cover the primary branch, tags, releases, deployment, or remote-branch deletion.
+An unattended task-branch workflow may grant commit, non-force push of only the recorded task branch, and creation or update of its draft pull request as one bounded standing authority. That grant on its own does not cover tags, releases, or remote-branch deletion; pushes of finished, verified work to `main` follow the estate push rule.
 
 Pull-request review, approval, merge, and auto-merge are separate capabilities. A repository may delegate any combination to a stable named agent through explicit current-user instruction or durable repository-owned policy. The grant names the agent identity, repository and target refs, permitted actions, eligible work domain, required checks or reviews, allowed merge method, and expiry or revocation condition. An agent name, role, task assignment, broad autonomy, or access credential is not itself a grant. Approval never implies merge; merge never implies approval. An agent never approves its own delivery; a repository that permits one agent to both approve and merge still requires authorship separation and hosting protection.
 
@@ -139,9 +139,9 @@ An authorised integration agent may merge only an eligible delivery within its g
 
 #### 4.3.1 The estate push rule
 
-Every repository follows one push rule. Push follows the session's authority as the owner grants it, and it is the same in every repository: a repository's own agent instructions neither add push conditions, such as requiring a named person's word or approval for every push, nor remove them, such as forbidding every push. Where authority is absent, the rest of [4.3](#43-commit-publication-and-integration-authority) applies.
+Every repository follows one push rule, the same everywhere: finished, verified work, its gates passed, is pushed to `main` without asking, live and deploying sites included. A recorded exception is the only gate on that push; no asking, instruction or standing authority is needed beyond it. A team process such as pull requests is a process, not a push gate, and stays in force: where a repository's process routes delivery through a branch and pull request, the push follows that process. A repository's own agent instructions neither add push conditions, such as requiring a named person's word or approval for every push, nor remove them, such as forbidding every push. The rest of [4.3](#43-commit-publication-and-integration-authority) still governs what is not a push to `main`: integration, review, approval and merge. Force-pushes and rewrites of published history stay banned, and hooks are never bypassed.
 
-A root `AGENTS.md` or `CLAUDE.md` that sets a different push rule is a finding of the push-rule item (`HYGIENE-4`). The owner may grant a deliberate exception, and a tracked `.ki.toml` records it under `[skills.ki-git]` as `push-exception = { reason = "<why>", granted = "<YYYY-MM-DD>" }`: `reason` is a non-empty sentence and `granted` the date the owner granted it. The audit then reports the recorded exception as context and no finding; a malformed entry records nothing and is itself a finding.
+A root `AGENTS.md` or `CLAUDE.md` that sets a different push rule is a finding of the push-rule item (`HYGIENE-4`). The owner may grant a deliberate exception, and a tracked `.ki.toml` records it under `[skills.ki-git]` as `push-exception = { reason = "<why>", granted = "<YYYY-MM-DD>" }`: `reason` is a non-empty sentence and `granted` the date the owner granted it. An exception may be partial: its `reason` says which pushes it covers, such as mechanical changes like dependency bumps pushing as usual while changes to the repository's substance need the owner's authorisation for that push. The audit then reports the recorded exception as context and no finding; a malformed entry records nothing and is itself a finding.
 
 [Back to contents](#contents)
 
@@ -191,7 +191,7 @@ A background run that works in a linked worktree holds standing authority to fas
 3. **Land in the primary:** take the [write boundary](#441-local-integration-write-boundary) so that one writer at a time advances the shared checkout, bring its `main` level with `origin/main`, `git merge --ff-only <branch>` there, confirm the commits are reachable from `main`, and push under the push authority the actor holds. A refused fast-forward goes back to the worktree to rebase again, never to a merge in the primary.
 4. **Remove in the same pass:** the creator proves the tip is in `origin/main`, or in local `main` where it holds no push authority, and that nothing is uncommitted, then removes the worktree by its literal absolute path and deletes the branch with `git branch -d`. A worktree whose removal a permission prompt blocks is removed at its owner's next turn, or goes to Kris by name after about a day.
 
-The grant is fast-forward only and local only. It carries no push, no merge commit, no conflict resolution in the primary checkout and no acceptance: independent review of the delivered commits still comes before any work record is accepted. A run that cannot fast-forward cleanly, because of a conflict, a red gate or a write window another writer holds, keeps its worktree and branch and reports it stranded, with the reason, as a blocking query, never as a quiet finish.
+The grant is fast-forward only and local only. It carries no push of its own (the estate push rule governs that), no merge commit, no conflict resolution in the primary checkout and no acceptance: independent review of the delivered commits still comes before any work record is accepted. A run that cannot fast-forward cleanly, because of a conflict, a red gate or a write window another writer holds, keeps its worktree and branch and reports it stranded, with the reason, as a blocking query, never as a quiet finish.
 
 [Back to contents](#contents)
 

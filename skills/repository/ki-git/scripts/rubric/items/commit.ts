@@ -27,7 +27,7 @@ const COMMIT_2: RubricItem<GitRubricContext> = {
     scope:
       'The requested change, repository instructions, stable actor identity, selected branch or worktree, proposed commit, push target, pull-request action, integration target, required gates, and any explicit or standing authority.',
     prompt:
-      'Does the actor have independently evidenced authority for each push, review, approval, merge, or auto-merge action, scoped to the named repository, refs, work domain, gates, and lifetime, without inferring it from assignment, autonomy, credentials, or task completion? A local commit of a verified unit on the authorised branch is the ordinary default and needs no separate grant; withholding it requires a repository instruction that says so.',
+      'Does the actor have independently evidenced authority for each review, approval, merge, or auto-merge action, and for any push beyond the estate push rule’s finished, verified work to `main` or a recorded exception, scoped to the named repository, refs, work domain, gates, and lifetime, without inferring it from assignment, autonomy, credentials, or task completion? A local commit of a verified unit on the authorised branch is the ordinary default and needs no separate grant; withholding it requires a repository instruction that says so.',
     outcomes: [
       'conforming',
       'commit authority required',

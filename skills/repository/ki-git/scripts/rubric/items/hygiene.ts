@@ -74,7 +74,7 @@ const HYGIENE_4: RubricItem<GitRubricContext> = {
   code: 'HYGIENE-4',
   title: 'the repository keeps the estate push rule',
   description:
-    'A root `AGENTS.md` or `CLAUDE.md` sets no push rule of its own: push follows the session’s authority as the owner grants it, the same in every repository. The audit warns on a sentence that makes pushing conditional on a named approval, bans it, or says to ask first, unless a tracked `.ki.toml` records an owner-granted `push-exception` under `[skills.ki-git]`; a malformed exception is a warning too.',
+    'A root `AGENTS.md` or `CLAUDE.md` sets no push rule of its own: finished, verified work is pushed to `main` without asking, live and deploying sites included, the same in every repository, and only a recorded exception gates it. The audit warns on a sentence that makes pushing conditional on a named approval, bans it, or says to ask first, unless a tracked `.ki.toml` records an owner-granted `push-exception` under `[skills.ki-git]`, which may be partial; a malformed exception is a warning too.',
   sources: ['standard-git.md#431-the-estate-push-rule'],
   mechanical: {
     level: 'WARN',

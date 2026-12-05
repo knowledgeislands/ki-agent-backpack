@@ -2,8 +2,8 @@
  * Read-only discovery of a repository-specific push rule.
  *
  * Boundary: reads the root `AGENTS.md` and `CLAUDE.md` and the `[skills.ki-git]` table of the tracked `.ki.toml`
- * directly, never running Git. The estate rule, in the standard's push-rule section, is that push follows the
- * session's authority as the owner grants it, the same in every repository; a sentence that adds or removes a push
+ * directly, never running Git. The estate rule, in the standard's push-rule section, is that finished, verified
+ * work pushes to `main` without asking, the same in every repository, gated only by a recorded exception; a sentence that adds or removes a push
  * condition is a finding unless the tracked `.ki.toml` records an owner-granted `push-exception`.
  */
 import { readFileSync } from 'node:fs'
