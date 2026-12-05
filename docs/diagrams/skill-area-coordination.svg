@@ -1100,8 +1100,8 @@ opened. The complete license is preserved in
         <text x="648" y="336" class="t-database" font-size="7" text-anchor="middle">R9 · CM · F4</text>
         </g>
 
-        <g id="node-ki-meeting" data-node-id="ki-meeting" data-node-label="ki-meeting" tabindex="0" role="button" aria-label="Focus ki-meeting, work · command, Coordination · 5 skills" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="work · command" data-node-tag="R10 · CM · F7" data-node-context="Coordination · 5 skills">
-          <title>ki-meeting · work · command · Coordination · 5 skills · R10 · CM · F7</title>
+        <g id="node-ki-meeting" data-node-id="ki-meeting" data-node-label="ki-meeting" tabindex="0" role="button" aria-label="Focus ki-meeting, work · command, Coordination · 5 skills" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="work · command" data-node-tag="R11 · CM · F7" data-node-context="Coordination · 5 skills">
+          <title>ki-meeting · work · command · Coordination · 5 skills · R11 · CM · F7</title>
           <rect x="288" y="392" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="288" y="392" width="208" height="76" rx="8" class="c-frontend" data-animate="node" style="--step: 4;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(294 398) scale(0.6875)">
@@ -1112,7 +1112,7 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="392" y="428" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ki-meeting</text>
         <text x="392" y="444" class="t-muted" font-size="10.5" text-anchor="middle">work · command</text>
-        <text x="392" y="460" class="t-frontend" font-size="7" text-anchor="middle">R10 · CM · F7</text>
+        <text x="392" y="460" class="t-frontend" font-size="7" text-anchor="middle">R11 · CM · F7</text>
         </g>
 
         <g id="node-ki-work-forge" data-node-id="ki-work-forge" data-node-label="ki-work-forge" tabindex="0" role="button" aria-label="Focus ki-work-forge, work · command, Coordination · 5 skills" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="work · command" data-node-tag="R– · C0 · F2" data-node-context="Coordination · 5 skills">
