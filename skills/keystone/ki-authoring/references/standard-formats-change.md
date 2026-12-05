@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T14:21:11Z
+ki-revised: 2026-12-05T12:40:08Z
 ki-status: in force
 ---
 
@@ -83,7 +83,7 @@ ki-outputs:
 ---
 ```
 
-`ki-status` takes one of these values:
+`ki-status` takes one of these values. A change is only ever open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`; none is paused or set aside, and a change waiting on something stays open and says what it waits on:
 
 | Status | Meaning |
 | --- | --- |
@@ -91,9 +91,8 @@ ki-outputs:
 | `review` | Ready for its owner to go through, section by section. |
 | `agreed` | Accepted by its owner; nothing is acted on until rollout starts. |
 | `rolling out` | Its steps are being carried out. |
-| `on hold` | Paused, with the reason given in the Introduction. |
 | `done` | Its steps are carried out and its changes landed. |
-| `replaced` | Overtaken by another change, linked from the first line of its Introduction. |
+| `cancelled` | Closed without its work landing: no longer wanted, or overtaken by another change. A closing note under its Introduction names what replaced it, if anything, linked, and its open questions are withdrawn with it. `replaced`, the earlier spelling, is read as `cancelled` and warned on. |
 
 A short status line may open the Introduction where it helps a reader, but the front matter is the record.
 
@@ -151,7 +150,7 @@ A change document uses the suffix pattern, `[<name>.]change.md`. Where several a
 
 Beyond the format format's checks, a validator checks:
 
-1. **Front matter:** every field is present, and `ki-status` is one of the seven values.
+1. **Front matter:** every field is present, and `ki-status` is one of the six values; `replaced` is warned on and any other value, `on hold` included, fails.
 2. **Open against status:** an `agreed` change has no questions left; a `done` change has Gaps and Consequences of None. A question struck through as withdrawn, or marked `_Answered <letter>_`, counts as closed while it stands in a change still in `draft` or `review`, and a marker is named for the next tidy.
 3. **Inputs:** an input that has moved past its version ref is reported, asking for each Before to be checked against the new version; it does not block.
 4. **Shape:** the seven sections and Deltas call-outs are present, and links run both ways.
