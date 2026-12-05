@@ -542,7 +542,7 @@ Govern coordinating work under the Knowledge Islands work model: the responsive 
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | drain | educate <repo> | help | hold | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]`
+- **Arguments:** `audit <repo> | conform <repo> | drain | educate <repo> | help | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]`
 - **Dependencies:** `ki-delegation`, `ki-work-package`
 - **Runtime:** Portable
 
