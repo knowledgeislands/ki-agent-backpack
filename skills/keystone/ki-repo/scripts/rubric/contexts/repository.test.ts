@@ -1679,6 +1679,16 @@ describe('folder names', () => {
     expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
 
+  test('a zone linked in from a shared store is a file in Git and leaves no folder to read', () => {
+    const root = repository()
+    mkdirSync(join(root, 'target', 'Travel'), { recursive: true })
+    writeFileSync(join(root, 'target', 'Travel', 'a.md'), '# A\n')
+    symlinkSync(join(root, 'target'), join(root, 'resources'))
+    execFileSync('git', ['-C', root, 'add', 'resources'])
+    expect(trackedFolders(root)).toEqual([])
+    expect(folderNameOutcomes(trackedFolders(root), project).map(({ status }) => status)).toEqual(['PASS'])
+  })
+
   test('warns on each uppercase folder outside the exceptions', () => {
     expect(flagged(['docs', 'docs/roadmap', 'site', 'site/Components', 'Templates'])).toEqual([
       'site/Components',
@@ -1708,7 +1718,15 @@ describe('folder names', () => {
     // Only a `_graph.md` makes a graph, in any repository and at any depth; without one the folder is read.
     expect(flaggedWith(folders, [], kb)).toEqual(['knowledge/Ideas', 'graph/People', 'Streams', 'Streams/Roadmap'])
     expect(flaggedWith(['lib/Cards/Topic', 'lib/Models'], ['lib/Cards'])).toEqual(['lib/Models'])
-    expect(flagged(['Pillars', 'knowledge/Ideas'], project)).toEqual(['Pillars', 'knowledge/Ideas'])
+    // A zone is read in any repository, declared kb or not, so a shared repository holding only `resources/` keeps its subjects.
+    expect(flagged(['resources', 'resources/Travel/Notes', 'knowledge/Ideas'], project)).toEqual(['knowledge/Ideas'])
+    expect(flagged(['Pillars', 'Pillars/Travel', 'Calendar/2026'], project)).toEqual([])
+    // A non-KB repository with no zone is unaffected.
+    expect(flagged(['site/Components', 'Templates', 'notes/Resources'], project)).toEqual([
+      'site/Components',
+      'Templates',
+      'notes/Resources'
+    ])
     expect(
       flagged(['+/_harbour', '-/_digests', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])
     ).toEqual(['+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])

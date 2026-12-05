@@ -385,9 +385,11 @@ export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
 }
 
 /**
- * A Knowledge Base's subject folders beneath its zones keep their case: the lowercase zones, and their old capitalised
- * names (`Calendar/` for `journal/`) in a base the one-time migration has not yet reached, whose zone names `ki-repo-kb`
- * warns on.
+ * The subject folders beneath a knowledge zone keep their case, in any repository: a repository holding only a zone,
+ * or a zone linked in from a shared store, is a partial knowledge base, declared kb or not. The lowercase zones, and
+ * their old capitalised names (`Calendar/` for `journal/`) as a fallback in a base the one-time migration has not yet
+ * reached, whose zone names `ki-repo-kb` warns on. A zone linked in is a symbolic link, which Git records as a file, so
+ * it holds no tracked folder to read.
  */
 const KNOWLEDGE_BASE_ZONES = new Set([
   'admin',
@@ -496,7 +498,8 @@ const exemptFolder = (
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
   if (graphs.some((root) => insideGraph(path, root))) return true
-  if (configuration?.repositoryType === 'kb' && KNOWLEDGE_BASE_ZONES.has(top)) return true
+  // A zone is read in any repository, declared kb or not: a partial knowledge base, such as a shared store, holds only some.
+  if (KNOWLEDGE_BASE_ZONES.has(top)) return true
   return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
