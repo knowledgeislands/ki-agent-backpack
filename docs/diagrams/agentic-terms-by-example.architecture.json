@@ -67,9 +67,9 @@
       ]
     },
     {
-      "id": "sess-summit",
+      "id": "sess-apex",
       "type": "messagebus",
-      "label": "Session cairn.summit",
+      "label": "Session cairn.apex",
       "sublabel": "primary thread",
       "pos": [
         760,
@@ -271,7 +271,7 @@
         "orca-app",
         "orca-host",
         "cc-agent",
-        "sess-summit",
+        "sess-apex",
         "subagents",
         "cc-agent2",
         "sess-ki",
@@ -316,13 +316,13 @@
     {
       "id": "agent-runs-session",
       "from": "cc-agent",
-      "to": "sess-summit",
+      "to": "sess-apex",
       "label": "runs",
       "variant": "emphasis"
     },
     {
       "id": "session-spawns",
-      "from": "sess-summit",
+      "from": "sess-apex",
       "to": "subagents",
       "label": "spawns"
     },
@@ -340,7 +340,7 @@
     },
     {
       "id": "peer-messages",
-      "from": "sess-summit",
+      "from": "sess-apex",
       "to": "sess-ki",
       "label": "cross-session message",
       "variant": "dashed"
