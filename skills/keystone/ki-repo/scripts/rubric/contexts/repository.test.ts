@@ -1721,6 +1721,11 @@ describe('folder names', () => {
     // A zone is read in any repository, declared kb or not, so a shared repository holding only `resources/` keeps its subjects.
     expect(flagged(['resources', 'resources/Travel/Notes', 'knowledge/Ideas'], project)).toEqual(['knowledge/Ideas'])
     expect(flagged(['Pillars', 'Pillars/Travel', 'Calendar/2026'], project)).toEqual([])
+    // Only a top-level zone is read: a nested `resources/` folder, as in code, keeps the lowercase rule.
+    expect(flagged(['app/resources', 'app/resources/Icons', 'app/main/resources/Assets'], project)).toEqual([
+      'app/resources/Icons',
+      'app/main/resources/Assets'
+    ])
     // A non-KB repository with no zone is unaffected.
     expect(flagged(['site/Components', 'Templates', 'notes/Resources'], project)).toEqual([
       'site/Components',
