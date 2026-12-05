@@ -118,7 +118,7 @@ const RUNTIMES_8: RubricItem<RuntimesRubricContext> = {
   code: 'RUNTIMES-8',
   title: 'Repository skill links resolve',
   description:
-    'Every link in .agents/skills and .claude/skills resolves; a link to a skill the backpack has retired, renamed or moved warns.',
+    "Every `ki-` link in .agents/skills and .claude/skills resolves, ki-self and a vendored copy aside; a link to a skill the backpack has retired, renamed or moved warns, and another tool's link is left to its owner.",
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

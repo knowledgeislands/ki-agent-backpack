@@ -279,7 +279,7 @@ Declared agent-runtime support and orientation.
   - _Remediation:_ diagnostic — Restore the committed copy and its Claude link, or correct the declared mode or commit, then rerun the audit.
 - **RUNTIMES-7 [M] — Every runtime declared** — The repository declares every recognised runtime, or records a narrower list as the evidenced exception all-runtimes = false. (standard-configuration.md#431-declaring-backpacks-and-skills)
   - _Remediation:_ diagnostic — Add the missing runtimes with their folders, ignores and environment tables, or record the evidenced exception as all-runtimes = false in [skills.ki-repo.checks] with a comment saying why.
-- **RUNTIMES-8 [M] — Repository skill links resolve** — Every link in .agents/skills and .claude/skills resolves; a link to a skill the backpack has retired, renamed or moved warns. (standard-repository.md)
+- **RUNTIMES-8 [M] — Repository skill links resolve** — Every `ki-` link in .agents/skills and .claude/skills resolves, ki-self and a vendored copy aside; a link to a skill the backpack has retired, renamed or moved warns, and another tool's link is left to its owner. (standard-repository.md)
   - _Remediation:_ diagnostic — Run `ki repo repair` in the repository to re-point a moved skill link and remove a retired one, then rerun the audit.
 - **RUNTIMES-J1 [J] — Runtime orientation split** — Multi-runtime repositories use a shared AGENTS.md orientation with a thin Claude import unless a justified exception applies. (standard-repository.md)
   - _Evidence scope:_ The shared AGENTS.md and runtime-specific orientation files for every declared runtime.
