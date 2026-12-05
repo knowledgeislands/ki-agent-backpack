@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-05T13:15:09Z
 ki-status: in force
 ---
 
@@ -63,7 +63,7 @@ Coordinating a territory's work: Project work, the State of play and its seconda
 | **Acting for idle work** | The State of play taking what reaches a seated package whose session is not listening; it launches no run, changes none of the package's state and transfers nothing. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the apex, a package waiting on the owner counting as active; Finished does not count, nor does a seeded package whose first change still waits on the owner opening it, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Rollout-only territory** | An active territory whose apex package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its apex's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
-| **Regroup** | A skill request: the owner tells a territory's leader "regroup your territory for rollouts" or "regroup your territory for delivery", a bare "regroup" drawing one question on which, and the leader clears the apex package down to rollouts, or to work moving now, consolidates the roadmap, asks the owner once and summarises in five parts. **Standard:** this one, [4.1.1](#regroup) |
+| **Regroup** | A skill request: the owner tells a territory's leader "regroup your territory for rollouts" or "regroup your territory for delivery", a bare "regroup" drawing one question on which, and the leader clears the apex package down to rollouts, or to work moving now, consolidates the roadmap, asks the owner once and summarises in four parts. **Standard:** this one, [4.1.1](#regroup) |
 | **Long-standing request** | A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, which the keyholder flags up the tree towards the guardian. **Standard:** this one, [4.3](#43-long-standing-requests) |
 
 [Back to contents](#contents)

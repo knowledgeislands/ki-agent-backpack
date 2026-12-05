@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T13:15:09Z
 ki-status: in force
 ---
 
@@ -154,7 +154,7 @@ A card is for a question that is due soon, blocks work, or comes up in the chang
 ### 4.9 Wakes and automations
 
 - **Routine wakes are the bot's own.** Listening, mail and runs finishing for its own duties are switched on freely; a new kind of automation outside those duties gets a one-line mention to the owner first.
-- **Automations, never a held watcher.** A package's listening and held nudges run as the host's scheduled runs, with a cheap check first where the host offers one, never as a watcher held in a session; the package's entry stays the record of each, so another host can take it up.
+- **Automations, never a held watcher.** A package's listening and waiting nudges run as the host's scheduled runs, with a cheap check first where the host offers one, never as a watcher held in a session; the package's entry stays the record of each, so another host can take it up.
 - **End quietly.** A run with nothing to report ends with the host's quiet ending.
 
 [Back to contents](#contents)
