@@ -142,7 +142,7 @@ const FOLDER_13: RubricItem<FolderOutcomes> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Capture the dated work as a roadmap checkpoint dated for its release, under `ki-work next`'s capture rule, and remove the item and its clause from the change; then close the change, or keep in it only work that can move now. Fix only your own work's package; tell other work by a message."
+        "Write the dated work as a dated roadmap checkpoint, a held roadmap record whose review is its date, under `ki-work-roadmap`'s dated roadmap checkpoint, and remove the item and its clause from the change; then close the change, or keep in it only work that can move now. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ dated }) => dated }
   },

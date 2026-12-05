@@ -536,7 +536,7 @@ describe('FOLDER-13 no open change waits on a date', () => {
       '1. [ ] **Run the trial.** **Defer:** owner · until 2026-12-18',
       '2. [ ] **Review.** Waits on: 18 December 2026.',
       '3. [ ] **Ship.** **Waits on:** until 2026-12-20',
-      '3b. [ ] **Prose.** Waits on: Summit, which closes on 20 December 2026.',
+      '- [ ] **Prose.** Waits on: Summit, which closes on 20 December 2026.',
       '4. [x] **Done.** **Defer:** owner · until 2026-12-01',
       '5. [ ] **After work.** **Defer:** owner · after [Other (11)](11-other.change.md)',
       '6. [ ] **Plain.** Waits on: the keeper.',
@@ -555,6 +555,10 @@ describe('FOLDER-13 no open change waits on a date', () => {
       '2. [ ] **Review.** W',
       '3. [ ] **Ship.** **W',
       '1. **Q.** Context. *'
+    ])
+    const long = `1. [ ] **Long.** ${'Words of context. '.repeat(8)}**Defer:** owner · until 2026-12-18`
+    expect(datedWaitFindings(`## Steps\n\n${long}\n`)).toEqual([
+      `${long.slice(0, 60)} … **Defer:** owner · until 2026-12-18`
     ])
   })
 

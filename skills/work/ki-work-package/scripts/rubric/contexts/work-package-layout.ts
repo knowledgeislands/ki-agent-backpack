@@ -628,6 +628,7 @@ const WAITS_ON_DATE = new RegExp(
 /**
  * The unticked items in the Steps and Open sections of a change document that wait on a date: a Defer clause `until`
  * an ISO date, or a `Waits on:` note that opens with a date. Fenced code, ticked steps and inline code are not read.
+ * A long item is quoted by its opening and the dated clause, so the finding shows the date it waits on.
  */
 export const datedWaitFindings = (text: string): readonly string[] => {
   const spans: string[] = []
@@ -637,8 +638,10 @@ export const datedWaitFindings = (text: string): readonly string[] => {
   const flush = () => {
     for (const item of proseItems(lines, spans)) {
       if (/^\[[xX]\]/.test(item.replace(/^(?:[-*+]|\d+[.)])\s+/, '').trim())) continue
-      if (DEFER_UNTIL.test(item) || WAITS_ON_DATE.test(item))
-        found.push(item.replace(CODE_SPAN, (_, index: string) => spans[Number(index)] ?? '').slice(0, 100))
+      const wait = DEFER_UNTIL.exec(item) ?? WAITS_ON_DATE.exec(item)
+      if (!wait) continue
+      const whole = item.replace(CODE_SPAN, (_, index: string) => spans[Number(index)] ?? '')
+      found.push(whole.length <= 100 ? whole : `${whole.slice(0, 60)} … ${wait[0]}`)
     }
     lines = []
   }
