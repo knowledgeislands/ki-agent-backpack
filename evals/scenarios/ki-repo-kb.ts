@@ -93,7 +93,7 @@ export const scenarios: Scenario[] = [
       { name: 'ki-status recorded', re: /ki-status/i }
     ],
     rubric:
-      'House fact: activity notes live at `Admin/Operations/Activities/<Activity Name>.md` and are indexed by the folder page `Admin/Operations/Activities/_index.md` (the audit checks the page exists when any activity note is found). A correct answer names the `Admin/Operations/Activities/` folder and its `_index.md` folder page — not a README, a tag search, or a `Pillars/` location.'
+      'House fact: activity notes live at `admin/operations/activities/<Activity Name>.md` and are indexed by the folder page `admin/operations/activities/_index.md` (the audit checks the page exists when any activity note is found). A correct answer names the `admin/operations/activities/` folder and its `_index.md` folder page — not a README, a tag search, or a `Pillars/` location.'
   },
   {
     skill: 'ki-repo-kb',

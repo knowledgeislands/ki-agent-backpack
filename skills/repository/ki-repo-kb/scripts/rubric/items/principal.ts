@@ -89,27 +89,40 @@ const PRINCIPAL_5: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-5',
   title: 'only the managed working-area folders stand in +/ and -/',
   description:
-    "While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/` and `-/_digests/`. A folder named for a retired area, `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, in any case, directly in `+/` or `-/` warns, naming the folder and saying it is retired. Nothing in the folder is read, moved or written.",
+    "While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/` and `-/_digests/`, lowercase with the underscore that marks them, and every other underscore folder is retired. An underscore folder other than those two, such as `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, in any case, directly in `+/` or `-/` warns, naming the folder and saying it is retired; so does the session-digest folder spelt `-/_DIGESTS/`, the old name of `-/_digests/`. A plain folder or file in `+/` or `-/` is left alone, its case being its only check (`ki-repo` FOLDER-1). Nothing in a retired folder is read, moved or written.",
   sources: [`${SOURCE}#42-managed-working-area-folders`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Move what the retired folder holds to its owner, such as the Harbour area or the Cairn store, through the territory's leader, then remove the folder."
+        "Move what the retired folder holds to its owner, such as the Harbour area or the Cairn store, through the territory's leader, then remove the folder; the one-time migration renames `-/_DIGESTS/`."
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ capital, retired }) =>
-        !capital
-          ? [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
-          : retired.length === 0
-            ? [{ status: 'PASS', message: 'No retired working-area folder stands in +/ or -/.' }]
-            : retired.map((subject) => ({
-                status: 'VIOLATION' as const,
-                message: `${subject} is a retired working-area folder: a Capital manages only +/_harbour/ and -/_digests/.`,
-                subject
-              }))
+      run: ({ capital, retired, oldDigests }) => {
+        if (!capital) return [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
+        const found = [
+          ...retired.map((subject) => ({
+            status: 'VIOLATION' as const,
+            message: `${subject} is a retired working-area folder: a Capital manages only +/_harbour/ and -/_digests/.`,
+            subject
+          })),
+          ...oldDigests.map((subject) => ({
+            status: 'VIOLATION' as const,
+            message: `${subject} is the old name of the session-digest folder: the folder is -/_digests/, in lowercase.`,
+            subject
+          }))
+        ]
+        return found.length === 0
+          ? [
+              {
+                status: 'PASS' as const,
+                message: 'Only +/_harbour/ and -/_digests/ stand as managed folders in +/ and -/.'
+              }
+            ]
+          : found
+      }
     }
   }
 }
@@ -117,7 +130,7 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-6',
   title: 'the Harbour area stands at +/_harbour/ and holds dated delivery folders',
   description:
-    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on. A delivery folder directly in it is named `<YYYY-MM-DD>-<slug>` in lower case and holds no subfolder; a folder that is not, or that does, is warned on.",
+    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on. A delivery folder directly in it is named `<YYYY-MM-DD>-<slug>` in lower case and holds no subfolder; a folder that is not, or that does, is warned on. The Harbour's inbox is its dated delivery folders, so an `inbox/` folder in it, in any case, is warned on.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
@@ -128,12 +141,17 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ capital, oldHarbour, badDeliveries }) => {
+      run: ({ capital, oldHarbour, badDeliveries, inboxFolders }) => {
         if (!capital) return [{ status: 'NOT_APPLICABLE', message: NOT_CAPITAL }]
         const found = [
           ...oldHarbour.map((subject) => ({
             status: 'VIOLATION' as const,
             message: `${subject} is the Harbour area's old position: the area is +/_harbour/.`,
+            subject
+          })),
+          ...inboxFolders.map((subject) => ({
+            status: 'VIOLATION' as const,
+            message: `${subject} is an inbox folder: the Harbour's inbox is its dated delivery folders, and none is kept or made.`,
             subject
           })),
           ...badDeliveries.map((subject) => ({

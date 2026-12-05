@@ -1019,8 +1019,8 @@ opened. The complete license is preserved in
         </g>
 
         <!-- Components -->
-        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repository · automatic, Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repository · automatic" data-node-tag="R66 · CL · F22" data-node-context="Repository types · Knowledge bases">
-          <title>ki-repo-kb · repository · automatic · Repository types · Knowledge bases · R66 · CL · F22</title>
+        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repository · automatic, Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repository · automatic" data-node-tag="R68 · CL · F22" data-node-context="Repository types · Knowledge bases">
+          <title>ki-repo-kb · repository · automatic · Repository types · Knowledge bases · R68 · CL · F22</title>
           <rect x="32" y="64" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="32" y="64" width="208" height="76" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(38 70) scale(0.6875)">
@@ -1028,7 +1028,7 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="136" y="100" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ki-repo-kb</text>
         <text x="136" y="116" class="t-muted" font-size="10.5" text-anchor="middle">repository · automatic</text>
-        <text x="136" y="132" class="t-backend" font-size="7" text-anchor="middle">R66 · CL · F22</text>
+        <text x="136" y="132" class="t-backend" font-size="7" text-anchor="middle">R68 · CL · F22</text>
         </g>
 
         <g id="node-ki-repo-backpack" data-node-id="ki-repo-backpack" data-node-label="ki-repo-backpack" tabindex="0" role="button" aria-label="Focus ki-repo-backpack, repository · opt-in, Fundamentals · Skills and backpack" aria-pressed="false" data-node-kind="database" data-node-sublabel="repository · opt-in" data-node-tag="R27 · CL · F4" data-node-context="Fundamentals · Skills and backpack">

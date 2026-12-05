@@ -2,25 +2,25 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
+import { oldPageName, spelledPath } from './layout.ts'
 
-/** Working-area folder names a Capital no longer keeps, matched in any case directly in `+/` and `-/`. */
-export const RETIRED_FOLDERS = [
-  '_acquired',
-  '_acquire',
-  '_context',
-  '_batches',
-  '_migration',
-  '_trades',
-  '_logs',
-  '_work'
-] as const
+/**
+ * A folder directly in `+/` or `-/` a Capital no longer keeps: any underscore folder other than the two managed ones,
+ * `_harbour` and `_digests` in any spelling of their case, which PRINCIPAL-5 and PRINCIPAL-6 read by case, and
+ * `_work` and `_checkpoints`, whose earlier copies NOTE-1c reports; and the old `trades/` area.
+ */
+export const retiredAreaFolder = (name: string): boolean => {
+  const lower = name.toLowerCase()
+  if (lower === 'trades') return true
+  return name.startsWith('_') && !['_harbour', '_digests'].includes(lower)
+}
 
 const REQUIRED = [
-  'Admin/MEMORY.md',
-  'Admin/Governance/Charter.md',
-  'Admin/Governance/Known Lands.md',
-  `Admin/Governance/Conventions/${FOLDER_PAGE}`,
-  'Admin/Operations/Processes/Enactment Process.md'
+  'admin/MEMORY.md',
+  'admin/governance/Charter.md',
+  'admin/governance/Known Lands.md',
+  `admin/governance/conventions/${FOLDER_PAGE}`,
+  'admin/operations/processes/Enactment Process.md'
 ] as const
 
 export type PrincipalContext = {
@@ -37,8 +37,12 @@ export type PrincipalContext = {
   readonly badDeliveries: readonly string[]
   /** Idea notes in `+/_harbour/` naming their Project in a plain `project:` field and no `ki-project`. */
   readonly plainProject: readonly string[]
-  /** Retired working-area folders standing directly in `+/` or `-/`, as `+/_ACQUIRED/`. */
+  /** Retired working-area folders standing directly in `+/` or `-/`, as `+/_acquired/`. */
   readonly retired: readonly string[]
+  /** The session-digest folder spelt other than `-/_digests/`, as `-/_DIGESTS/`. */
+  readonly oldDigests: readonly string[]
+  /** An `inbox/` folder in `+/_harbour/`, in any case: the Harbour's inbox is its dated delivery folders. */
+  readonly inboxFolders: readonly string[]
 }
 
 /** Folders in `+/` standing where the Harbour area stood before it became `+/_harbour/`, or spelt otherwise. */
@@ -64,6 +68,7 @@ const badDeliveries = (root: string): string[] => {
   return readdirSync(area, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((entry) => {
+      if (entry.name.toLowerCase() === 'inbox') return []
       if (!DELIVERY.test(entry.name)) return [`+/_harbour/${entry.name}/`]
       return readdirSync(join(area, entry.name), { withFileTypes: true })
         .filter((child) => child.isDirectory())
@@ -72,18 +77,32 @@ const badDeliveries = (root: string): string[] => {
     .sort()
 }
 
-/** Retired working-area folders directly in `+/` and `-/`, matched in any case. */
-const retiredFolders = (root: string): string[] =>
-  ['+', '-'].flatMap((direction) => {
-    const area = join(root, direction)
-    if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
-    return readdirSync(area, { withFileTypes: true })
-      .filter(
-        (entry) => entry.isDirectory() && (RETIRED_FOLDERS as readonly string[]).includes(entry.name.toLowerCase())
-      )
-      .map((entry) => `${direction}/${entry.name}/`)
-      .sort()
-  })
+/** The folders directly in `+/` or `-/` that satisfy a test, as `+/name/`, sorted. */
+const areaFolders = (root: string, direction: '+' | '-', test: (name: string) => boolean): string[] => {
+  const area = join(root, direction)
+  if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
+  return readdirSync(area, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && test(entry.name))
+    .map((entry) => `${direction}/${entry.name}/`)
+    .sort()
+}
+
+/** Retired working-area folders directly in `+/` and `-/`: any other underscore folder, in any case. */
+const retiredFolders = (root: string): string[] => [
+  // Each managed folder belongs to one direction: `_digests` in `+/` and `_harbour` in `-/` stand in the wrong one.
+  ...areaFolders(root, '+', (name) => retiredAreaFolder(name) || name.toLowerCase() === '_digests'),
+  ...areaFolders(root, '-', (name) => retiredAreaFolder(name) || name.toLowerCase() === '_harbour')
+]
+
+/** `inbox/` folders in the Harbour area, in any case. */
+const inboxFolders = (root: string): string[] => {
+  const area = join(root, '+', '_harbour')
+  if (!existsSync(area) || !lstatSync(area).isDirectory()) return []
+  return readdirSync(area, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.toLowerCase() === 'inbox')
+    .map((entry) => `+/_harbour/${entry.name}/`)
+    .sort()
+}
 
 /** The Harbour area's idea notes: flat Markdown files in `+/_harbour/`, never its README or folder page. */
 const HARBOUR = join('+', '_harbour')
@@ -135,11 +154,14 @@ export const createPrincipalSession = ({
 }: RubricContextOptions): RubricSession<PrincipalContext> => {
   const root = resolve(repository)
   const capital = isCapital(root)
-  const absent = REQUIRED.filter((path) => !regular(join(root, path)))
+  // Each entry point is read where it stands: a base not yet migrated keeps `Admin/Governance/`, on which ZONE-1,
+  // ADMIN-1 and ADMIN-4 warn, and the entry point is no less present for it.
+  const stands = REQUIRED.map((path) => spelledPath(root, path.split('/')))
+  const absent = stands.filter((path) => !regular(join(root, path)))
   const oldPage = (page: string): string | undefined => {
     if (basename(page) !== FOLDER_PAGE) return undefined
-    const old = join(dirname(page), `${basename(dirname(page))}.md`)
-    return regular(join(root, old)) ? old : undefined
+    const note = oldPageName(join(root, dirname(page)))
+    return note && regular(join(root, dirname(page), note)) ? join(dirname(page), note) : undefined
   }
   const oldPages = absent.flatMap((page) => {
     const old = oldPage(page)
@@ -150,11 +172,15 @@ export const createPrincipalSession = ({
     capital,
     missing: absent.filter((path) => !oldPage(path)),
     oldPages,
-    empty: REQUIRED.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
+    empty: stands.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
     badDeliveries: capital ? badDeliveries(root) : [],
     plainProject: capital ? plainProject(root) : [],
-    retired: capital ? retiredFolders(root) : []
+    retired: capital ? retiredFolders(root) : [],
+    oldDigests: capital
+      ? areaFolders(root, '-', (name) => name.toLowerCase() === '_digests' && name !== '_digests')
+      : [],
+    inboxFolders: capital ? inboxFolders(root) : []
   }
   return {
     subjects: [

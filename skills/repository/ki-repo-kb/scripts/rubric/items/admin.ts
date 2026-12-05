@@ -25,28 +25,40 @@ const mechanical = (
 
 const ADMIN_1 = mechanical(
   'ADMIN-1',
-  'optional Admin subdivisions',
-  'When Governance/ or Operations/ is active, it opens on its `_index.md` folder page, a same-name note being the old form; absent subdivisions warn only.',
+  'Admin subdivisions',
+  'admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent subdivision warns, since a base may not yet need it, and so does one spelt in the old capitals, as `Governance/`, the one-time migration renaming it.',
   (context) => context.subdivisions
 )
 const ADMIN_2 = mechanical(
   'ADMIN-2',
   'governance charter',
-  'An active Admin/Governance/ directory carries Charter.md.',
+  'An active admin/governance/ directory carries Charter.md.',
   (context) => context.charter
 )
 const ADMIN_3 = mechanical(
   'ADMIN-3',
   'governance conformance record',
-  'An active Admin/Governance/ directory carries Conformance.md.',
+  'An active admin/governance/ directory carries Conformance.md.',
   (context) => context.conformance
+)
+const ADMIN_4 = mechanical(
+  'ADMIN-4',
+  'the fixed Admin folders are lowercase',
+  'The fixed folders directly beneath admin/governance/ and admin/operations/, `decisions/`, `conventions/` and `policies/`, and `processes/`, `activities/` and `live-artifacts/`, are lowercase, a space in an old name standing for the hyphen, as in `Live Artifacts/`; one spelt in the old capitals warns, the one-time migration renaming it. Any other folder beneath them is a subject folder and keeps its case; `MEMORY.md` stays as it is.',
+  (context) => context.fixedFolders
+)
+const ADMIN_5 = mechanical(
+  'ADMIN-5',
+  'every templates folder lives at admin/templates/',
+  "Every folder named `templates`, in any case, a Pillar's own included, lives at admin/templates/; one anywhere else in the base warns, naming it, the one-time migration moving it. The working areas, docs/, hidden folders and graph folders are not read.",
+  (context) => context.templates
 )
 
 export const ADMIN: RubricFamily<KbRubricContext, KbAdminContext> = {
   code: 'ADMIN',
   title: 'Admin zone',
-  description: 'Optional Admin subdivisions and their governance baseline.',
+  description: 'Admin subdivisions, their lowercase fixed folders, the templates home and the governance baseline.',
   standard: SOURCE,
   selectContext: (context) => context.admin,
-  items: [ADMIN_1, ADMIN_2, ADMIN_3]
+  items: [ADMIN_1, ADMIN_2, ADMIN_3, ADMIN_4, ADMIN_5]
 }

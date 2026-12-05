@@ -456,7 +456,7 @@ Audit or conform KI chezmoi source repositories: source-versus-target editing, a
 
 #### `ki-repo-kb`
 
-Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources and Admin zones beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
+Create, query, update, distil, or audit a KI knowledge base: the lowercase admin, journal, pillars and resources zones beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
 
 - **Kind:** Governance
 - **Applicability:** Detected

@@ -24,7 +24,7 @@ Curated patterns showing what well-formed Knowledge Islands KB notes, folder str
 
 ### Correct note frontmatter
 
-Every KB note carries `ki-note-type`; the current exemplar also uses `ki-status`, `tags`, and `ki-author`. The `ki-note-type` field drives routing; `ki-status` carries a note-type-specific state where one exists; `tags` carry the topic context; `ki-author` records provenance for curation. Every field KI defines is `ki-` kebab case, while `tags`, an outside tool's field, keeps its name. The following is the canonical shape for `Admin/_index.md`, the zone's folder page:
+Every KB note carries `ki-note-type`; the current exemplar also uses `ki-status`, `tags`, and `ki-author`. The `ki-note-type` field drives routing; `ki-status` carries a note-type-specific state where one exists; `tags` carry the topic context; `ki-author` records provenance for curation. Every field KI defines is `ki-` kebab case, while `tags`, an outside tool's field, keeps its name. The following is the canonical shape for `admin/_index.md`, the zone's folder page:
 
 ```yaml
 ---
@@ -41,7 +41,7 @@ Key points: `ki-note-type` is the sole note-kind classifier and is constrained b
 
 ### Folder-page structure (zone root)
 
-Each zone opens on its `_index.md` folder page. The page body lists sub-areas as relative markdown links. From `Admin/_index.md`:
+Each zone opens on its `_index.md` folder page. The page body lists sub-areas as relative markdown links. From `admin/_index.md`:
 
 ```markdown
 # Admin
@@ -59,11 +59,11 @@ Each zone opens on its `_index.md` folder page. The page body lists sub-areas as
 
 ## Contents
 
-- [[Admin/MEMORY|MEMORY]] — root memory index: the island's active Admin content.
-- [[Admin/Governance/Charter|Charter]] — island identity and adoption position.
-- [[Admin/Governance/_index|Governance]] — governance arm index.
-- [[Admin/Operations/_index|Operations]] — operations arm index.
-- [[Admin/Governance/Decisions/_index|Decisions]] — the island's Decision Records.
+- [[admin/MEMORY|MEMORY]] — root memory index: the island's active Admin content.
+- [[admin/governance/Charter|Charter]] — island identity and adoption position.
+- [[admin/governance/_index|Governance]] — governance arm index.
+- [[admin/operations/_index|Operations]] — operations arm index.
+- [[admin/governance/decisions/_index|Decisions]] — the island's Decision Records.
 ```
 
 The folder page's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`Governance/`, `Operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
@@ -76,18 +76,18 @@ The folder page's `## Contents` list uses full-path Obsidian wikilinks with read
 ki-principal/
 ├── +/                   ← inbound working area (unsettled, not yet routed)
 ├── -/                   ← outbound working area (leaving the base)
-├── Admin/               ← governance and operations (gated by Enactment Process)
+├── admin/               ← governance and operations (gated by Enactment Process)
 │   ├── _index.md        ← zone folder page
 │   ├── Governance/
 │   └── Operations/
 │       └── Activities/  ← adopted behaviours, including recurring obligations
-├── Calendar/            ← time-bound records (sessions, reviews)
-├── Pillars/             ← stable internal knowledge
+├── journal/            ← time-bound records (sessions, reviews)
+├── pillars/             ← stable internal knowledge
 │   ├── _index.md        ← zone folder page
 │   ├── Aesthetics/
 │   ├── Philosophy/
 │   └── Technē/
-├── Resources/           ← reference material with external origin
+├── resources/           ← reference material with external origin
 ├── docs/                ← management, never another zone
 │   ├── design/          ← designs the base's work needs (ki-design)
 │   └── roadmap/
@@ -98,7 +98,7 @@ ki-principal/
 └── ROADMAP.md           ← orientation at the root
 ```
 
-The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. A graph folder, any folder carrying a `_graph.md`, may sit wherever its owner puts it, at the top level beside the zones or inside a zone, under any name, and no check here reads inside it. Pillar folders inside `Pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
+The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.md`. A graph folder, any folder carrying a `_graph.md`, may sit wherever its owner puts it, at the top level beside the zones or inside a zone, under any name, and no check here reads inside it. Pillar folders inside `pillars/` match the island's topic arms — they are not fixed by the standard; what is fixed is that each opens on its own `_index.md` folder page.
 
 ### Internal vs external link style
 
@@ -107,7 +107,7 @@ Internal links use the shortest unique Obsidian wikilink path, while contents li
 ```markdown
 <!-- Internal — shortest unique wikilink or full path with an alias -->
 
-See [[Charter]] for the island identity. See [[Pillars/Philosophy/Knowledge Islands|Knowledge Islands]] for the portable model.
+See [[Charter]] for the island identity. See [[pillars/Philosophy/Knowledge Islands|Knowledge Islands]] for the portable model.
 
 <!-- External — descriptive anchor text -->
 
@@ -160,7 +160,7 @@ ki-author: AI-assisted
 ```markdown
 # Morning Briefing
 
-Runs each working day at 06:00. Reads the calendar, open roadmap records, and any outstanding items, then produces a briefing note in Calendar/.
+Runs each working day at 06:00. Reads the calendar, open roadmap records, and any outstanding items, then produces a briefing note in journal/.
 
 Verify registration in the selected scheduling runtime. The base's Charter records the adoption position.
 ```
@@ -185,7 +185,7 @@ A recurring conversation with the island custodian each Friday to review the wee
 
 #### Minimal active artifact
 
-`Admin/Operations/Live Artifacts/Status Board.md`:
+`admin/operations/live-artifacts/Status Board.md`:
 
 ```yaml
 ---
@@ -208,7 +208,7 @@ The paired `Status Board.html` is generated from this source and lives in the sa
 
 #### Index entry
 
-`Admin/Operations/Live Artifacts/_index.md` entry:
+`admin/operations/live-artifacts/_index.md` entry:
 
 ```markdown
 | Status Board | active | Current open roadmap records and inbox count. |
@@ -237,7 +237,7 @@ docs/
     items/
       KB-OPS-001-establish-the-roadmap.md
       KB-GOV-002-record-local-authority.md
-Admin/
+admin/
   Operations/
     Activities/
       _index.md

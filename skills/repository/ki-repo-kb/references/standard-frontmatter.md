@@ -123,17 +123,17 @@ The branches follow, zone by zone.
 
 | Note type                     | Path context                                              | Defined by            |
 | ----------------------------- | --------------------------------------------------------- | --------------------- |
-| `admin/zone`                  | `Admin/_index.md` (zone folder page)                      | `ki-repo-kb`               |
-| `admin/index`                 | Area folder pages (`Admin/Governance/_index.md`, etc.)    | `ki-repo-kb`               |
-| `admin/governance/decision`   | `Admin/Governance/Decisions/*.md`                         | `ki-decision-records` |
-| `admin/governance/convention` | `Admin/Governance/Conventions/**/*`                       | TBD                   |
-| `admin/governance/policy`     | `Admin/Governance/Policies/**/*`                          | TBD                   |
-| `admin/governance/template`   | `Admin/Governance/Templates/**/*`                         | TBD                   |
-| `admin/operations/process`    | `Admin/Operations/Processes/**/*`                         | TBD                   |
-| `admin/operations/activity`   | `Admin/Operations/Activities/**/*`                        | `ki-repo-kb`               |
-| `admin/operations/skill`      | `Admin/Operations/Skills/**/*`                            | TBD                   |
+| `admin/zone`                  | `admin/_index.md` (zone folder page)                      | `ki-repo-kb`               |
+| `admin/index`                 | Area folder pages (`admin/governance/_index.md`, etc.)    | `ki-repo-kb`               |
+| `admin/governance/decision`   | `admin/governance/decisions/*.md`                         | `ki-decision-records` |
+| `admin/governance/convention` | `admin/governance/conventions/**/*`                       | TBD                   |
+| `admin/governance/policy`     | `admin/governance/policies/**/*`                          | TBD                   |
+| `admin/governance/template`   | `admin/governance/Templates/**/*`                         | TBD                   |
+| `admin/operations/process`    | `admin/operations/processes/**/*`                         | TBD                   |
+| `admin/operations/activity`   | `admin/operations/activities/**/*`                        | `ki-repo-kb`               |
+| `admin/operations/skill`      | `admin/operations/Skills/**/*`                            | TBD                   |
 
-`Admin/Operations/Activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by `ki-work-recurring`. They are canonical notes, not delegated roadmap records. `Admin/Operations/Live Artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
+`admin/operations/activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by `ki-work-recurring`. They are canonical notes, not delegated roadmap records. `admin/operations/live-artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
 
 [Back to contents](#contents)
 
@@ -153,8 +153,8 @@ Time-stamped records; the kind is the temporal grain. Governed by `ki-repo-kb`.
 
 | Note type          | Path context                                          | Defined by |
 | ------------------ | ----------------------------------------------------- | ---------- |
-| `calendar/index`   | Year / month folder pages (`Calendar/<YYYY>/_index.md`, …) | `ki-repo-kb`    |
-| `calendar/daily`   | A day note (`Calendar/<YYYY>/<month>/<YYYY-MM-DD> …`) | `ki-repo-kb`    |
+| `calendar/index`   | Year / month folder pages (`journal/<YYYY>/_index.md`, …) | `ki-repo-kb`    |
+| `calendar/daily`   | A day note (`journal/<YYYY>/<month>/<YYYY-MM-DD> …`) | `ki-repo-kb`    |
 | `calendar/weekly`  | A weekly review                                       | `ki-repo-kb`    |
 | `calendar/monthly` | A monthly summary                                     | `ki-repo-kb`    |
 | `calendar/meeting` | A meeting note                                        | `ki-repo-kb`    |
@@ -168,7 +168,7 @@ External reference material. The kinds below are the cross-base **core**; a base
 
 | Note type           | Path context                          | Defined by |
 | ------------------- | ------------------------------------- | ---------- |
-| `resources/index`   | Area folder pages (`Resources/…/_index.md`) | `ki-repo-kb`    |
+| `resources/index`   | Area folder pages (`resources/…/_index.md`) | `ki-repo-kb`    |
 | `resources/note`    | A general reference note              | `ki-repo-kb`    |
 | `resources/person`  | A person reference                    | `ki-repo-kb`    |
 | `resources/org`     | An organisation reference             | `ki-repo-kb`    |

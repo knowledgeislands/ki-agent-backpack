@@ -37,6 +37,7 @@ The governance overlay of a territory's principal island.
 
 - The principal's required governance surface and its always-loaded Enactment gate.
 - The managed working-area folders of a Capital, and the retired names it warns on.
+- A Capital's whole layout, which the [knowledge-base standard](standard-knowledge-base.md#414-a-capitals-layout) sets.
 - Where the Capital's Harbour area stands.
 - The territorial declaration in the Charter and Known Lands.
 - How Known Lands keeps internal inventory and external signposting apart.
@@ -70,11 +71,11 @@ The required surface, the managed working-area folders, the territorial declarat
 
 ### 4.1 Required principal surface
 
-- `Admin/MEMORY.md` is the root memory anchor.
-- `Admin/Governance/Charter.md` states the base's scope, stewardship, territory, Capital, and authority boundary.
-- `Admin/Governance/Known Lands.md` distinguishes the territory's governed internal inventory from external lands known to this island.
-- `Admin/Governance/Conventions/_index.md` points to the local authoring and classification conventions. A same-name `Conventions/Conventions.md` is the old form of that folder page and warns.
-- `Admin/Operations/Processes/Enactment Process.md` defines the route from approved forward work to canonical content.
+- `admin/MEMORY.md` is the root memory anchor.
+- `admin/governance/Charter.md` states the base's scope, stewardship, territory, Capital, and authority boundary.
+- `admin/governance/Known Lands.md` distinguishes the territory's governed internal inventory from external lands known to this island.
+- `admin/governance/conventions/_index.md` points to the local authoring and classification conventions. A same-name `Conventions/Conventions.md` is the old form of that folder page and warns.
+- `admin/operations/processes/Enactment Process.md` defines the route from approved forward work to canonical content.
 
 The Enactment gate itself, and its one check, belong to the [KB change-management routing standard](standard-enactment-process.md#42-canonical-change-gate).
 
@@ -84,7 +85,7 @@ The Enactment gate itself, and its one check, belong to the [KB change-managemen
 
 While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each written with a leading underscore and in lower case. The literal paths are independent of any base zone alias.
 
-AUDIT warns, under PRINCIPAL-5, on a folder directly in `+/` or `-/` named for a retired area: `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case. The warning names the folder and says it is retired. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode moves or writes a retired folder's contents, no note check reads them, and CONFORM creates none of them. `+/_WORK/` alone stays read, so that NOTE-1c can report an earlier work-package copy left there as out of place.
+Every other underscore folder is retired. AUDIT warns, under PRINCIPAL-5, on an underscore folder directly in `+/` or `-/` other than those two, such as `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case, `_digests` in `+/` and `_harbour` in `-/` being in the wrong place among them, and on the session-digest folder spelt `-/_DIGESTS/`, the old name of `-/_digests/`. The warning names the folder and says it is retired or old. A plain folder or file in `+/` or `-/` is left alone: its only check is its case, which `ki-repo`'s FOLDER-1 reads. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode moves or writes a retired folder's contents, no note check reads them, and CONFORM creates none of them. `+/_work/` and `+/_checkpoints/` alone stay read, so that NOTE-1c can report an earlier work-package copy left there as out of place.
 
 [Back to contents](#contents)
 
@@ -106,9 +107,9 @@ Any island may maintain a narrower Known Lands chart for topics, queries, captur
 
 ### 4.5 Harbour area
 
-While the base is its territory's Capital, its Harbour area is `+/_harbour/`, written with a leading underscore and in lower case, like the other managed working-area folder. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The area also receives deliveries, one lower-case `<YYYY-MM-DD>-<slug>` folder each with no subfolder, which the [receiver-triage standard](standard-acquired-triage.md#41-delivery) sets. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
+While the base is its territory's Capital, its Harbour area is `+/_harbour/`, written with a leading underscore and in lower case, like the other managed working-area folder. The territory's ideas wait there before they become a Project, and a background run that finds an idea captures it there, never as a `triage` record. The Harbour's inbox is its dated delivery folders, so it has no `inbox/` folder and none is made. The area also receives deliveries, one lower-case `<YYYY-MM-DD>-<slug>` folder each with no subfolder, which the [receiver-triage standard](standard-acquired-triage.md#41-delivery) sets. The territory's leader keeps the area; what it holds and how an idea leaves it are `ki-work`'s.
 
-AUDIT warns on a `+/harbour/` folder, in any case, or a `+/_harbour/` spelt in another case, as the area's old position; the territory's leader moves its ideas into `+/_harbour/`. AUDIT also warns, under PRINCIPAL-6, on a folder in `+/_harbour/` that is not a `<YYYY-MM-DD>-<slug>` delivery folder in lower case or that holds a subfolder. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
+AUDIT warns on a `+/harbour/` folder, in any case, or a `+/_harbour/` spelt in another case, as the area's old position; the territory's leader moves its ideas into `+/_harbour/`. AUDIT also warns, under PRINCIPAL-6, on an `inbox/` folder in `+/_harbour/`, in any case, and on a folder there that is not a `<YYYY-MM-DD>-<slug>` delivery folder in lower case or that holds a subfolder. Each idea names the Project it would serve in `ki-project` or, where none exists, the theme where one fits in `ki-theme`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), and AUDIT warns under PRINCIPAL-7 on an idea note with a plain `project:` field and no `ki-project`, reading only each note's front matter. Neither mode moves or writes the area's contents, and nothing else in it is read.
 
 [Back to contents](#contents)
 

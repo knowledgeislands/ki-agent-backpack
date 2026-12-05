@@ -30,7 +30,7 @@ const ZONE_1: RubricItem<KbZoneContext> = {
   code: 'ZONE-1',
   title: 'required zone layout and top-level folders',
   description:
-    'Calendar/, Pillars/, Resources/ and Admin/ resolve through any declared zone alias to readable directories, including directory symlinks. Beside them the top level holds only +/, -/, docs/ and a graph folder, any folder carrying `_graph.md` whatever its name; a graph is accepted wherever it sits, and a `knowledge/` or `graph/` folder without `_graph.md` is a plain folder and warns; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder at the top level or in docs/ warns. Dot-folders and an untracked or ignored folder are passed over.',
+    'admin/, journal/, pillars/ and resources/, lowercase and at the top level, never inside a wrapper folder, resolve through any declared zone alias to readable directories, including directory symlinks; a zone still under its old capitalised name, as `Calendar/` for `journal/`, is read where it stands and warns, the one-time migration renaming it. Beside them the top level holds only +/, -/, docs/ and a graph folder, any folder carrying `_graph.md` whatever its name, and the root files: README.md, AGENTS.md, CLAUDE.md, ROADMAP.md, LICENSE, any hidden file, and an engineering toolchain only where the base declares ki-engineering. A graph is accepted wherever it sits, and a `knowledge/` or `graph/` folder without `_graph.md` is a plain folder and warns; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder or file at the top level or in docs/ warns, as does a folder wrapping a zone. Hidden files and folders and an untracked or ignored folder are passed over.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -38,7 +38,7 @@ const ZONE_1: RubricItem<KbZoneContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Correct the required zone layout; move an unknown top-level folder into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ to the one-time migration.'
+        'Correct the required zone layout; move an unknown top-level folder or file into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ and the old capitalised zone names to the one-time migration.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.requiredLayout }
   }
@@ -61,7 +61,7 @@ const ZONE_2: RubricItem<KbZoneContext> = {
 const ZONE_3: RubricItem<KbZoneContext> = {
   code: 'ZONE-3',
   title: 'root memory index',
-  description: 'The resolved Admin zone carries MEMORY.md.',
+  description: 'The resolved admin zone carries MEMORY.md.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

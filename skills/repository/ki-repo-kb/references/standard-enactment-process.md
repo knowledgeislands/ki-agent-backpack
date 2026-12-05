@@ -49,7 +49,7 @@ How a Knowledge Base routes change to the shared change-management skills.
 
 | Term | Definition |
 | --- | --- |
-| **Canonical change gate** | The rule that substantive changes to `Admin/`, `Pillars/`, or `Resources/` require explicitly approved forward work. **Standard:** this one, [4.2](#42-canonical-change-gate) |
+| **Canonical change gate** | The rule that substantive changes to `admin/`, `pillars/`, or `resources/` require explicitly approved forward work. **Standard:** this one, [4.2](#42-canonical-change-gate) |
 
 [Back to contents](#contents)
 
@@ -64,7 +64,7 @@ Routing, the canonical change gate and the base's own migration.
 | Finite forward work | `docs/roadmap/items/` | `ki-work-roadmap` plus `ki-work next`, `ki-work plan`, `ki-work implement`, and `ki-work accept` |
 | Recurring obligation | Configured Activity collection † | the [Activity standard](standard-activities.md) and `ki-work-recurring` |
 
-† Default `Admin/Operations/Activities/`; the base may bind a different `activities_dir` under `[skills.ki-repo-kb]`.
+† Default `admin/operations/activities/`; the base may bind a different `activities_dir` under `[skills.ki-repo-kb]`.
 
 The roadmap record carries the shared `draft` → `ready` → `in-progress` → `awaiting-review` → `done` lifecycle. Its horizon is metadata, not a folder. A recurring Activity is the source for due runs, not a delivery-state record.
 
@@ -72,11 +72,11 @@ The roadmap record carries the shared `draft` → `ready` → `in-progress` → 
 
 ### 4.2 Canonical change gate
 
-Substantive changes to `Admin/`, `Pillars/`, or `Resources/` require explicitly approved forward work. Time-bound `Calendar/` entries, inbound `+/` triage and trivial typo or formatting fixes are exempt; when in doubt, prefer a lightweight record. `ki-work` owns the lifecycle that approves and delivers the work: capture through `ki-work next`, shaping through `ki-work plan`, delivery through `ki-work implement`, and review and closure through `ki-work accept`.
+Substantive changes to `admin/`, `pillars/`, or `resources/` require explicitly approved forward work. Time-bound `journal/` entries, inbound `+/` triage and trivial typo or formatting fixes are exempt; when in doubt, prefer a lightweight record. `ki-work` owns the lifecycle that approves and delivers the work: capture through `ki-work next`, shaping through `ki-work plan`, delivery through `ki-work implement`, and review and closure through `ki-work accept`.
 
 This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `docs/roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic record. ENACT-1 checks the anchor once the base holds roadmap records; ENACT-2 reviews whether canonical changes follow it.
 
-A base whose Enactment Process note sits elsewhere than `Admin/Operations/Processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; CONFIG-6 checks that the binding stays inside the base.
+A base whose Enactment Process note sits elsewhere than `admin/operations/processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; CONFIG-6 checks that the binding stays inside the base.
 
 [Back to contents](#contents)
 

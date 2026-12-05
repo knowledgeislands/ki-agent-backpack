@@ -23,11 +23,21 @@ import type {
 import { type ActivitiesContext, createActivitiesSession } from './activities.ts'
 import { type EnactmentRubricContext, enactmentEvidence } from './enactment.ts'
 import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } from './fields.ts'
+import {
+  ADMIN_FIXED,
+  ADMIN_FOLDERS,
+  OLD_ZONE_NAMES,
+  oldPageName,
+  sameFolder,
+  spelledChild,
+  spelledPath,
+  ZONES
+} from './layout.ts'
 import { createLiveArtifactsSession, type LiveArtifactsRubricContext } from './live-artifacts.ts'
-import { createPrincipalSession, type PrincipalContext, RETIRED_FOLDERS } from './principal.ts'
+import { createPrincipalSession, type PrincipalContext, retiredAreaFolder } from './principal.ts'
 import { parseStrictYaml } from './strict-yaml.ts'
 
-export const ZONES = ['Calendar', 'Pillars', 'Resources', 'Admin'] as const
+export { ZONES }
 export const WORKING_AREAS = ['+', '-'] as const
 /** The management folder every repository shares, and the only folders it holds. */
 const DOCS = 'docs'
@@ -37,6 +47,18 @@ const DOCS_FOLDERS: ReadonlySet<string> = new Set(['design', 'diagrams', 'guides
  * whatever it is called; the graph is checked under `ki-knowledge-graph`, and no other check here reads inside it.
  */
 const GRAPH_ROOT = '_graph.md'
+/** The standard files a Knowledge Base keeps at its root, beside every hidden file, which a tool reads from there. */
+const ROOT_FILES: ReadonlySet<string> = new Set([
+  'README.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'ROADMAP.md',
+  'LICENSE',
+  'LICENSE.md'
+])
+/** The engineering toolchain's root files, allowed only where the base declares `ki-engineering`. */
+const TOOLCHAIN_FILES =
+  /^(?:package\.json|bun\.lockb?|bunfig\.toml|biome\.jsonc?|tsconfig(?:\.[\w-]+)?\.json|tsconfig\.tsbuildinfo|knip\.(?:ts|json)|mise\.toml|commitlint\.config\.ts)$/
 /** The retired `Streams/` zone, warned on where it stands. */
 const OLD_STREAMS = 'Streams'
 const CONFIG = '.ki.toml'
@@ -88,7 +110,7 @@ const retiredAreaFile = (relativePath: string, inbound: string, outbound: string
   const [zone, folder, ...rest] = relativePath.split('/')
   if ((zone !== inbound && zone !== outbound) || !folder || rest.length === 0) return false
   const name = folder.toLowerCase()
-  return name === 'trades' || (name !== '_work' && (RETIRED_FOLDERS as readonly string[]).includes(name))
+  return name === 'trades' || (name !== '_work' && name !== '_checkpoints' && retiredAreaFolder(folder))
 }
 
 const delegatedNoteTypeRecord = (relativePath: string, inbound: string): boolean => {
@@ -185,8 +207,9 @@ const folderPage = (
 ): { level: 'PASS' | 'WARN'; message: string; subject: string } => {
   const page = `${folder}/${FOLDER_PAGE}`
   if (isFile(join(root, page))) return { level: 'PASS', message: `${label} folder page is present.`, subject: page }
-  const old = `${folder}/${basename(folder)}.md`
-  return isFile(join(root, old))
+  const note = oldPageName(join(root, folder))
+  const old = `${folder}/${note ?? `${basename(folder)}.md`}`
+  return note && isFile(join(root, old))
     ? { level: 'WARN', message: `${oldFolderPageMessage(old, page)}.`, subject: old }
     : { level: 'WARN', message: `${label} folder page is missing.`, subject: page }
 }
@@ -194,7 +217,7 @@ const folderPage = (
 /** A same-name folder note, `<Folder>/<Folder>.md`, the old form of the folder's `_index.md`. */
 const sameNameFolderNote = (path: string): boolean => {
   const parent = basename(dirname(path))
-  return parent !== '.' && basename(path) === `${parent}.md`
+  return parent !== '.' && basename(path).toLowerCase().replaceAll(' ', '-') === `${parent.toLowerCase()}.md`
 }
 
 const sample = (values: readonly string[], maximum = 10): string =>
@@ -202,16 +225,23 @@ const sample = (values: readonly string[], maximum = 10): string =>
 
 const parseConfig = (
   text: string
-): { value: KiKbConfig | null; malformed: boolean; sourcesDeclared?: boolean; sharedDeclared?: boolean } => {
+): {
+  value: KiKbConfig | null
+  malformed: boolean
+  sourcesDeclared?: boolean
+  sharedDeclared?: boolean
+  engineeringDeclared?: boolean
+} => {
   try {
     const document = (Bun.TOML.parse(text) ?? {}) as Record<string, unknown>
     const storeRoles = (document.skills as Record<string, Record<string, unknown>> | undefined)?.['ki-repo']
       ?.store_roles
     const sourcesDeclared = Array.isArray(storeRoles) && storeRoles.includes('sources')
     const sharedDeclared = Array.isArray(storeRoles) && storeRoles.includes('shared')
+    const engineeringDeclared = Boolean((document.skills as Record<string, unknown> | undefined)?.['ki-engineering'])
     const table = (document.skills as Record<string, unknown> | undefined)?.[CONFIG_TABLE]
     if (!table || typeof table !== 'object' || Array.isArray(table))
-      return { value: null, malformed: false, sourcesDeclared, sharedDeclared }
+      return { value: null, malformed: false, sourcesDeclared, sharedDeclared, engineeringDeclared }
     const record = table as Record<string, unknown>
     const zones =
       record.zones && typeof record.zones === 'object' && !Array.isArray(record.zones)
@@ -263,7 +293,8 @@ const parseConfig = (
       },
       malformed: false,
       sourcesDeclared,
-      sharedDeclared
+      sharedDeclared,
+      engineeringDeclared
     }
   } catch {
     return { value: null, malformed: true }
@@ -409,6 +440,42 @@ const frontmatter = (
   }
 }
 
+/**
+ * Every folder named `templates`, in any case, outside the working areas, `docs/`, hidden folders and graph folders, as
+ * base-relative paths: read from Git's tree where there is one, otherwise from the disk.
+ */
+const templateFolders = (root: string, tree: readonly string[] | undefined, graphs: readonly string[]): string[] => {
+  const folders = new Set<string>()
+  const consider = (segments: readonly string[]): void => {
+    for (let depth = 1; depth <= segments.length; depth += 1) {
+      const path = segments.slice(0, depth).join('/')
+      if (segments[depth - 1]?.toLowerCase() === 'templates') folders.add(path)
+    }
+  }
+  const outside = (segments: readonly string[]): boolean =>
+    !['+', '-', DOCS, 'node_modules'].includes(segments[0] ?? '') && !segments.some((name) => name.startsWith('.'))
+  if (tree) {
+    for (const path of tree) {
+      const segments = path.split('/').slice(0, -1)
+      if (outside(segments)) consider(segments)
+    }
+  } else {
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.isSymbolicLink()) continue
+        const segments = [...(folder ? folder.split('/') : []), entry.name]
+        if (!outside(segments)) continue
+        if (entry.name.toLowerCase() === 'templates') folders.add(segments.join('/'))
+        walk(segments.join('/'))
+      }
+    }
+    walk('')
+  }
+  return [...folders]
+    .filter((path) => !graphs.some((graph) => graph === '' || path === graph || path.startsWith(`${graph}/`)))
+    .sort()
+}
+
 type KbCheck = RubricOutcomes<AuditOutcome>
 
 export type KbZoneContext = {
@@ -438,6 +505,8 @@ export type KbAdminContext = {
   readonly subdivisions: KbCheck
   readonly charter: KbCheck
   readonly conformance: KbCheck
+  readonly fixedFolders: KbCheck
+  readonly templates: KbCheck
 }
 
 export type KbRoutingContext = Record<never, never>
@@ -489,7 +558,10 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   }
   const configPath = join(root, CONFIG)
   const parsed = isFile(configPath) ? parseConfig(readFileSync(configPath, 'utf8')) : { value: null, malformed: false }
-  const hasCanonicalZone = ZONES.some((zone) => isReadableDirectory(join(root, zone)))
+  const hasCanonicalZone = ZONES.some((zone) => {
+    const stands = spelledChild(root, zone)
+    return stands !== undefined && isReadableDirectory(join(root, stands))
+  })
   if (!parsed.value && !parsed.malformed && !hasCanonicalZone) {
     add(
       'NOT_APPLICABLE',
@@ -500,7 +572,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   }
   const config = parsed.value
   const rootGraph = isGraphFolder(root)
-  const zoneOf = (zone: string): string => config?.zones[zone] ?? zone
+  // A zone is read where it stands, so a base not yet migrated is audited under its old names, which warn.
+  const zoneOf = (zone: string): string => {
+    const known = (ZONES as readonly string[]).includes(zone) ? (zone as (typeof ZONES)[number]) : undefined
+    return known
+      ? (config?.zones[zone] ?? config?.zones[OLD_ZONE_NAMES[known]] ?? spelledChild(root, zone) ?? zone)
+      : (config?.zones[zone] ?? zone)
+  }
   if (!config) {
     add(
       parsed.malformed ? 'FAIL' : 'NOT_APPLICABLE',
@@ -523,9 +601,17 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       add('WARN', 'CONFIG-1', `Unrecognised scalar [skills.ki-repo-kb] key: ${key}.`, CONFIG)
     if (Object.keys(config.keys).length === 0 && !config.invalidStrictLinkResolution)
       add('PASS', 'CONFIG-1', 'No unrecognised scalar [skills.ki-repo-kb] keys.', CONFIG)
+    const oldZoneKeys = new Map<string, string>(ZONES.map((zone) => [OLD_ZONE_NAMES[zone], zone]))
     const aliasable = new Set<string>([...ZONES, ...WORKING_AREAS])
     for (const [zone, folder] of Object.entries(config.zones)) {
-      if (zone === OLD_STREAMS)
+      if (oldZoneKeys.has(zone))
+        add(
+          'WARN',
+          'CONFIG-3',
+          `Zone alias ${zone} uses the zone's old capitalised name; the key is ${oldZoneKeys.get(zone)}.`,
+          CONFIG
+        )
+      else if (zone === OLD_STREAMS)
         add(
           'WARN',
           'CONFIG-3',
@@ -569,12 +655,21 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       add('FAIL', 'ZONE-1', `Required zone ${zone} is missing.`, `${folder}/`)
       continue
     }
-    add('PASS', 'ZONE-1', `Required zone ${zone} is present.`, `${folder}/`)
+    if (folder !== zone && !config?.zones[zone] && !config?.zones[OLD_ZONE_NAMES[zone]])
+      add(
+        'WARN',
+        'ZONE-1',
+        `Zone ${zone} stands under its old name ${folder}/: the four zones are lowercase and at the top level; the one-time migration renames it, a case-only rename going through a temporary name.`,
+        `${folder}/`
+      )
+    else add('PASS', 'ZONE-1', `Required zone ${zone} is present.`, `${folder}/`)
     const page = folderPage(root, folder, 'The zone')
     add(page.level, 'ZONE-2', page.message, page.subject)
   }
   // The top level holds the shared folders, the zones and any graph folder, whatever its name; `docs/` holds only its fixed folders.
   const tree = gitTree(root)
+  // A root graph holds every folder beneath it, so only its own root definition is read.
+  const graphs = rootGraph ? [''] : graphFolders(root)
   const topLevel = new Set<string>([
     DOCS,
     ...[...ZONES, ...WORKING_AREAS].map((zone) => zoneOf(zone).split('/')[0] ?? zone)
@@ -582,7 +677,17 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   for (const child of childrenOf(root, tree, '')) {
     if (!child.folder || child.name.startsWith('.') || child.name === 'tmp' || child.name === 'node_modules') continue
     if (topLevel.has(child.name) || isGraphFolder(join(root, child.name))) continue
-    if (child.name === OLD_STREAMS)
+    const wrapped = childrenOf(root, tree, child.name).filter(
+      (inner) => inner.folder && ZONES.some((zone) => sameFolder(inner.name, zone))
+    )
+    if (wrapped.length)
+      add(
+        'WARN',
+        'ZONE-1',
+        `${child.name}/ wraps the zone ${wrapped.map((inner) => `${inner.name}/`).join(', ')}: the four zones stand at the top level and never inside a wrapper folder, so that a zone can be split across repositories.`,
+        `${child.name}/`
+      )
+    else if (child.name === OLD_STREAMS)
       add(
         'WARN',
         'ZONE-1',
@@ -597,6 +702,17 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         `${child.name}/`
       )
   }
+  // The root files are the standard ones, any hidden file, and a toolchain only where the base declares ki-engineering.
+  for (const child of childrenOf(root, tree, '')) {
+    if (child.folder || child.name.startsWith('.') || ROOT_FILES.has(child.name)) continue
+    if (parsed.engineeringDeclared && TOOLCHAIN_FILES.test(child.name)) continue
+    add(
+      'WARN',
+      'ZONE-1',
+      `${child.name} is not a standard root file: README.md, AGENTS.md, CLAUDE.md, ROADMAP.md, LICENSE and the hidden files${parsed.engineeringDeclared ? ' and the engineering toolchain' : ''}; it belongs in a zone or docs/.`,
+      child.name
+    )
+  }
   for (const child of childrenOf(root, tree, DOCS)) {
     if (child.name.startsWith('.') || (child.folder ? DOCS_FOLDERS.has(child.name) : child.name === FOLDER_PAGE))
       continue
@@ -608,8 +724,6 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${DOCS}/${child.name}${child.folder ? '/' : ''}`
     )
   }
-  // A root graph holds every folder beneath it, so only its own root definition is read.
-  const graphs = rootGraph ? [''] : graphFolders(root)
   if (!graphs.length) add('NOT_APPLICABLE', 'ZONE-7', 'The base holds no folder carrying _graph.md.')
   for (const graph of graphs) {
     const text = readFileSync(join(root, graph, GRAPH_ROOT), 'utf8')
@@ -625,7 +739,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         `${where === './' ? '' : where}${GRAPH_ROOT}`
       )
   }
-  const admin = zoneOf('Admin')
+  const admin = zoneOf('admin')
   if (isDirectory(join(root, admin))) {
     const memory = join(root, admin, 'MEMORY.md')
     add(
@@ -634,15 +748,61 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       isFile(memory) ? 'Root memory index is present.' : 'Root memory index is missing.',
       `${admin}/MEMORY.md`
     )
-    for (const subdivision of ['Governance', 'Operations']) {
-      if (!isDirectory(join(root, admin, subdivision)))
+    // `admin/` always holds governance/, operations/ and templates/, lowercase, whether or not anything is in them.
+    const stands = new Map<string, string>()
+    for (const subdivision of ADMIN_FOLDERS) {
+      const entry = spelledChild(join(root, admin), subdivision)
+      if (!entry || !isDirectory(join(root, admin, entry)))
         add('WARN', 'ADMIN-1', 'Admin subdivision is absent.', `${admin}/${subdivision}/`)
       else {
-        const page = folderPage(root, `${admin}/${subdivision}`, 'The Admin subdivision')
-        add(page.level, 'ADMIN-1', page.message, page.subject)
+        stands.set(subdivision, entry)
+        if (entry !== subdivision)
+          add(
+            'WARN',
+            'ADMIN-1',
+            `Admin subdivision ${entry}/ stands under its old name: the fixed folders of admin/ are lowercase, ${subdivision}/; the one-time migration renames it.`,
+            `${admin}/${entry}/`
+          )
+        else if (subdivision !== 'templates') {
+          const page = folderPage(root, `${admin}/${entry}`, 'The Admin subdivision')
+          add(page.level, 'ADMIN-1', page.message, page.subject)
+        } else add('PASS', 'ADMIN-1', 'The Admin templates folder is present.', `${admin}/${entry}/`)
       }
     }
-    const governance = join(root, admin, 'Governance')
+    // The fixed folders beneath governance/ and operations/ are lowercase too; any other folder there is a subject
+    // folder and keeps its case.
+    let misspelt = 0
+    for (const [subdivision, fixed] of Object.entries(ADMIN_FIXED)) {
+      const entry = stands.get(subdivision)
+      if (!entry) continue
+      for (const child of childrenOf(root, tree, `${admin}/${entry}`)) {
+        const name = fixed.find((candidate) => sameFolder(child.name, candidate))
+        if (!child.folder || !name || child.name === name) continue
+        misspelt += 1
+        add(
+          'WARN',
+          'ADMIN-4',
+          `${child.name}/ stands under its old name: the fixed folders of ${subdivision}/ are lowercase, ${name}/; the one-time migration renames it.`,
+          `${admin}/${entry}/${child.name}/`
+        )
+      }
+    }
+    if (!misspelt) add('PASS', 'ADMIN-4', 'The fixed Admin folders are lowercase.')
+    // Every templates folder, a Pillar's own included, lives at admin/templates/.
+    const home = stands.get('templates') ?? 'templates'
+    const strayTemplates = templateFolders(root, tree, graphs).filter(
+      (path) => path !== `${admin}/${home}` && !path.startsWith(`${admin}/${home}/`)
+    )
+    for (const path of strayTemplates)
+      add(
+        'WARN',
+        'ADMIN-5',
+        `${path}/ is a templates folder outside ${admin}/templates/: every templates folder, a Pillar's own included, lives there; the one-time migration moves it.`,
+        `${path}/`
+      )
+    if (!strayTemplates.length) add('PASS', 'ADMIN-5', `Every templates folder lives at ${admin}/templates/.`)
+    const governanceName = stands.get('governance') ?? 'governance'
+    const governance = join(root, admin, governanceName)
     for (const [code, name, message] of [
       ['ADMIN-2', 'Charter.md', 'Governance charter is present.'],
       ['ADMIN-3', 'Conformance.md', 'Governance conformance record is present.']
@@ -652,10 +812,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         !isDirectory(governance) ? 'NOT_APPLICABLE' : isFile(path) ? 'PASS' : 'WARN',
         code,
         isFile(path) ? message : `${name} is absent.`,
-        `${admin}/Governance/${name}`
+        `${admin}/${governanceName}/${name}`
       )
     }
-  } else add('NOT_APPLICABLE', 'ZONE-3', 'Admin zone is absent.')
+  } else {
+    add('NOT_APPLICABLE', 'ZONE-3', 'Admin zone is absent.')
+    for (const code of ['ADMIN-4', 'ADMIN-5']) add('NOT_APPLICABLE', code, 'Admin zone is absent.')
+  }
   for (const area of WORKING_AREAS) {
     const folder = zoneOf(area)
     add(
@@ -896,13 +1059,12 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const zoneFolders = ZONES.map(zoneOf)
   // Folders whose own check already warns on an old folder page: Admin's subdivisions (ADMIN-1), the Activity and
   // Live Artifact collections (ACT-S-1, LA) and the principal Conventions page, so one old file earns one warning.
-  const adminFolder = zoneOf('Admin')
+  const adminFolder = zoneOf('admin')
   const ownedFolders = new Set([
-    `${adminFolder}/Governance`,
-    `${adminFolder}/Operations`,
-    `${adminFolder}/Governance/Conventions`,
-    config?.activitiesDir ?? 'Admin/Operations/Activities',
-    config?.artifactsDir ?? 'Admin/Operations/Live Artifacts'
+    ...['governance', 'operations'].map((name) => spelledPath(root, [adminFolder, name])),
+    spelledPath(root, [adminFolder, 'governance', 'conventions']),
+    config?.activitiesDir ?? spelledPath(root, ['admin', 'operations', 'activities']),
+    config?.artifactsDir ?? spelledPath(root, ['admin', 'operations', 'live-artifacts'])
   ])
   const folderNotes = notes
     .map((path) => path.slice(root.length + 1))
@@ -1062,12 +1224,15 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
         const directory = resolve(root, folder)
         if (!contained(directory) || !safeDirectory(directory)) continue
         // A folder page is never created beside its old same-name note: the one-time migration renames that.
-        if (existsSync(join(directory, `${basename(folder)}.md`))) continue
-        stageCreate(join(directory, FOLDER_PAGE), `# ${basename(folder)}\n`)
+        if (oldPageName(directory)) continue
+        stageCreate(
+          join(directory, FOLDER_PAGE),
+          `# ${basename(folder).replace(/^./, (letter) => letter.toUpperCase())}\n`
+        )
       }
     },
     scaffoldMemoryIndex: () => {
-      const admin = resolve(root, zoneOf('Admin'))
+      const admin = resolve(root, zoneOf('admin'))
       if (!contained(admin) || !safeDirectory(admin)) return
       stageCreate(join(admin, 'MEMORY.md'), '# MEMORY\n\n## Active Pillars\n\n<!-- list active Pillars here -->\n')
     },
@@ -1142,7 +1307,9 @@ export const createKbSession = (options: RubricContextOptions): RubricSession<Kb
     admin: {
       subdivisions: check('ADMIN-1'),
       charter: check('ADMIN-2'),
-      conformance: check('ADMIN-3')
+      conformance: check('ADMIN-3'),
+      fixedFolders: check('ADMIN-4'),
+      templates: check('ADMIN-5')
     },
     routing: {},
     notes: {

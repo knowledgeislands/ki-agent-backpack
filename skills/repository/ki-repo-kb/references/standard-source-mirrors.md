@@ -87,7 +87,7 @@ Only `ki-mirrors`, `ki-mirror-type` and `ki-mirror-sha256` make a note a mirror.
 
 A mirror keeps its zone's appropriate `ki-note-type`. Its frontmatter carries:
 
-- `ki-mirrors` — one file, written as the store alias followed by the store-relative POSIX path, such as `kit-legal-sources/Pillars/Matter/Correspondence/2026-01-05 Letter.pdf`. The alias is the first segment and ends in `-sources`. The path has no absolute root, empty segment, `.` or `..` segment, backslash, colon or control character, and it never names a directory or a list of files. A note with several files to cover is several mirrors, or one mirror with the others named in its body.
+- `ki-mirrors` — one file, written as the store alias followed by the store-relative POSIX path, such as `kit-legal-sources/pillars/Matter/Correspondence/2026-01-05 Letter.pdf`. The alias is the first segment and ends in `-sources`. The path has no absolute root, empty segment, `.` or `..` segment, backslash, colon or control character, and it never names a directory or a list of files. A note with several files to cover is several mirrors, or one mirror with the others named in its body.
 - `ki-mirror-type` — one of `verbatim` (faithful transcription), `annotated` (source content followed by author additions under a horizontal rule and a single `## Notes` heading), `summarised` (a digest of the key facts) or `indexed` (verified provenance and classification only; contents remain unanalysed).
 - `ki-mirror-sha256` — exactly 64 hexadecimal characters identifying the file's content when the mirror was written. Quote numeric-looking hashes to preserve their string type.
 

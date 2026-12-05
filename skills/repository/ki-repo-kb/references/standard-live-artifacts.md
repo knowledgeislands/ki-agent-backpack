@@ -42,7 +42,7 @@ A base's Live Artifacts collection.
 
 ### 2.2 Out of scope
 
-- The `Admin/Operations/` zone that hosts the collection: the [knowledge-base standard](standard-knowledge-base.md).
+- The `admin/operations/` zone that hosts the collection: the [knowledge-base standard](standard-knowledge-base.md).
 - The Markdown style of a source: `ki-authoring`.
 - Generating renders.
 
@@ -52,7 +52,7 @@ A base's Live Artifacts collection.
 
 | Term | Definition |
 | --- | --- |
-| **Live Artifact** | An intentionally mutable operational document held below `Admin/Operations/Live Artifacts/`, with a Markdown source and an HTML render. **Standard:** this one, [4.1](#41-placement-and-pairing) |
+| **Live Artifact** | An intentionally mutable operational document held below `admin/operations/live-artifacts/`, with a Markdown source and an HTML render. **Standard:** this one, [4.1](#41-placement-and-pairing) |
 | **Source** | An artifact's authoritative Markdown file. **Standard:** this one, [4.1](#41-placement-and-pairing) |
 | **Render** | An artifact's co-located HTML file with the same stem as its source. **Standard:** this one, [4.1](#41-placement-and-pairing) |
 | **Index** | The collection's `_index.md` folder page, which lists the sources with a useful one-line description. **Standard:** this one, [4.3](#43-index) |
@@ -65,7 +65,7 @@ Placement, frontmatter, the index, render freshness and the checker's repairs.
 
 ### 4.1 Placement and pairing
 
-Live Artifacts are intentionally mutable operational documents held below `Admin/Operations/Live Artifacts/` in a Knowledge Islands base. A base may declare a different relative folder with `artifacts_dir` under `[skills.ki-repo-kb]`; the retired `[skills.ki-repo-kb-live-artifacts]` table is no longer read.
+Live Artifacts are intentionally mutable operational documents held below `admin/operations/live-artifacts/` in a Knowledge Islands base. A base may declare a different relative folder with `artifacts_dir` under `[skills.ki-repo-kb]`; the retired `[skills.ki-repo-kb-live-artifacts]` table is no longer read.
 
 Each artifact has a Markdown source and a co-located HTML render with the same stem.
 

@@ -34,7 +34,7 @@ const createBase = (): string => {
   const repository = mkdtempSync(join(tmpdir(), 'ki-repo-kb-session-'))
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n')
-  writeFileSync(join(repository, 'AGENTS.md'), '# Base guidance\n\nLoad Admin/MEMORY.md before work.\n')
+  writeFileSync(join(repository, 'AGENTS.md'), '# Base guidance\n\nLoad admin/MEMORY.md before work.\n')
   for (const zone of ZONES) mkdirSync(join(repository, zone), { recursive: true })
   mkdirSync(join(repository, '-', '_digests'), { recursive: true })
   writeFileSync(join(repository, digestReadme.path), digestReadme.content)
@@ -81,6 +81,8 @@ test('the structured catalogue preserves every KB criterion', () => {
     'ADMIN-1',
     'ADMIN-2',
     'ADMIN-3',
+    'ADMIN-4',
+    'ADMIN-5',
     'ROUTE-1',
     'NOTE-1',
     'NOTE-1a',
@@ -160,13 +162,13 @@ test('audit is read-only and returns one stable focused context', () => {
   }
 
   expect(session.proposal()).toEqual({ writes: [] })
-  expect(existsSync(join(repository, 'Admin', '_index.md'))).toBe(false)
-  expect(existsSync(join(repository, 'Admin', 'MEMORY.md'))).toBe(false)
+  expect(existsSync(join(repository, 'admin', '_index.md'))).toBe(false)
+  expect(existsSync(join(repository, 'admin', 'MEMORY.md'))).toBe(false)
 })
 
 test('source mirror diagnostics bind only to a declared sources role', () => {
   const repository = createBase()
-  const note = join(repository, 'Resources', 'Mirror.md')
+  const note = join(repository, 'resources', 'Mirror.md')
   writeFileSync(
     note,
     '---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\n---\n\n# Mirror\n\nSee source.\n'
@@ -179,7 +181,7 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
   const before = readFileSync(note, 'utf8')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
-    subject: 'Resources/Mirror.md',
+    subject: 'resources/Mirror.md',
     message: expect.stringContaining('ki-mirror-sha256')
   })
   expect(readFileSync(note, 'utf8')).toBe(before)
@@ -189,7 +191,7 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
-    subject: 'Resources/Mirror.md',
+    subject: 'resources/Mirror.md',
     message: expect.stringContaining('no content')
   })
   writeFileSync(
@@ -202,12 +204,12 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
     `---\nki-note-type: resource\nki-mirrors: kit-example-sources/Records/Example.xlsx\nki-mirror-type: indexed\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n# Mirror\n\nTimesheet for April.\n`
   )
   writeFileSync(
-    join(repository, 'Resources', 'Derived.md'),
+    join(repository, 'resources', 'Derived.md'),
     `---\nki-note-type: resource\nki-source-path: kit-example-sources/Records/Export.txt\nki-source-sha256: ${'b'.repeat(64)}\n---\n\n# Derived\n\nOne day.\n`
   )
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('PASS')
   writeFileSync(
-    join(repository, 'Resources', 'Old.md'),
+    join(repository, 'resources', 'Old.md'),
     `---\nki-note-type: resource\nmirrors: kit-example-sources/Records/Old.pdf\nmirror_type: summarised\nmirror_sha256: ${'c'.repeat(64)}\n---\n\n# Old\n\nA durable fact.\n`
   )
   expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-4')).toEqual([
@@ -216,7 +218,7 @@ test('source mirror diagnostics bind only to a declared sources role', () => {
       code: 'NOTE-4',
       message:
         'Source mirror: `mirrors` is the old form of `ki-mirrors`; the one-time migration renames it; `mirror_type` is the old form of `ki-mirror-type`; the one-time migration renames it; `mirror_sha256` is the old form of `ki-mirror-sha256`; the one-time migration renames it.',
-      subject: 'Resources/Old.md'
+      subject: 'resources/Old.md'
     }
   ])
 })
@@ -228,17 +230,17 @@ test('wikilink resolution honours local precedence and rejects ambiguous targets
     writeFileSync(join(repository, path), text)
   }
   const link = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'LINK-1')
-  write('Pillars/Process/Process.md', '# Process\n\nSee [[Activities]] and [[Glossary|terms]].\n')
-  write('Admin/Activities/Activities.md', '# Activities\n')
-  write('Resources/Glossary.md', '# Glossary\n')
+  write('pillars/Process/Process.md', '# Process\n\nSee [[Activities]] and [[Glossary|terms]].\n')
+  write('admin/Activities/Activities.md', '# Activities\n')
+  write('resources/Glossary.md', '# Glossary\n')
   expect(link()).toEqual([expect.objectContaining({ level: 'PASS', message: expect.stringContaining('+/ and -/') })])
 
-  write('Pillars/Activities/Activities.md', '# Activities\n\nSee [[Pillars/Activities/Activities]] here.\n')
+  write('pillars/Activities/Activities.md', '# Activities\n\nSee [[pillars/Activities/Activities]] here.\n')
   write('+/Glossary.md', '# Staged glossary\n\nSee [[Activities]].\n')
   expect(link()).toEqual([
     expect.objectContaining({
       level: 'FAIL',
-      message: expect.stringContaining('Pillars/Process/Process.md: [[Activities]]')
+      message: expect.stringContaining('pillars/Process/Process.md: [[Activities]]')
     }),
     expect.objectContaining({ level: 'WARN', message: expect.stringContaining('[[Glossary]]') })
   ])
@@ -246,16 +248,16 @@ test('wikilink resolution honours local precedence and rejects ambiguous targets
   expect(link()[0]?.message.split(' Resolution findings:')[0]).not.toContain('[[Glossary]]')
   expect(link()[0]?.message).not.toContain('+/')
 
-  write('Pillars/Process/diagram.svg', '<svg/>')
+  write('pillars/Process/diagram.svg', '<svg/>')
   write(
-    'Pillars/Process/Process.md',
-    '# Process\n\nSee [[Admin/Activities/Activities|Activities]], ![[diagram.svg]] and `[[Activities]]`.\n\n```\n[[activities]]\n```\n'
+    'pillars/Process/Process.md',
+    '# Process\n\nSee [[admin/Activities/Activities|Activities]], ![[diagram.svg]] and `[[Activities]]`.\n\n```\n[[activities]]\n```\n'
   )
-  write('Pillars/Activities/Notes.md', '# Notes\n\nSee [[Activities#Scope]] beside this note.\n')
+  write('pillars/Activities/Notes.md', '# Notes\n\nSee [[Activities#Scope]] beside this note.\n')
   expect(link()[0]?.level).toBe('PASS')
 
-  write('Calendar/Day.md', '# Day\n\nSee [[ACTIVITIES\\|table alias]].\n')
-  expect(link()[0]?.message).toContain('Calendar/Day.md: [[ACTIVITIES]]')
+  write('journal/Day.md', '# Day\n\nSee [[ACTIVITIES\\|table alias]].\n')
+  expect(link()[0]?.message).toContain('journal/Day.md: [[ACTIVITIES]]')
 })
 
 test('source mirror auditing skips external symlinked Markdown without following sources', () => {
@@ -267,18 +269,18 @@ test('source mirror auditing skips external symlinked Markdown without following
   const outside = mkdtempSync(join(tmpdir(), 'ki-mirror-outside-'))
   temporaryDirectories.push(outside)
   writeFileSync(join(outside, 'Private.md'), '---\nki-mirrors: ../secret.pdf\n---\n')
-  symlinkSync(join(outside, 'Private.md'), join(repository, 'Resources', 'Linked.md'))
+  symlinkSync(join(outside, 'Private.md'), join(repository, 'resources', 'Linked.md'))
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-4')?.level).toBe('PASS')
 })
 
 test('unassessable provenance warns and sources-role binding survives an absent KB table', () => {
   const repository = createBase()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nstore_roles = ["notes", "sources"]\n')
-  writeFileSync(join(repository, 'Resources', 'Unknown.md'), '---\nki-mirrors: [\n---\n\n# Unknown\n')
+  writeFileSync(join(repository, 'resources', 'Unknown.md'), '---\nki-mirrors: [\n---\n\n# Unknown\n')
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
-    subject: 'Resources/Unknown.md',
+    subject: 'resources/Unknown.md',
     message: expect.stringContaining('unknown')
   })
   expect(findings.some((finding) => finding.code === 'NOTE-4' && finding.level === 'PASS')).toBe(false)
@@ -292,14 +294,14 @@ test('duplicate provenance keys are unassessable rather than accepting the last 
     '[skills.ki-repo]\nstore_roles = ["notes", "sources"]\n\n[skills.ki-repo-kb]\n'
   )
   writeFileSync(
-    join(repository, 'Resources', 'Duplicate.md'),
+    join(repository, 'resources', 'Duplicate.md'),
     `---\nki-note-type: resource\nki-mirrors: ../Outside.pdf\nki-mirrors: kit-example-sources/Records/Example.pdf\nki-mirror-type: summarised\nki-mirror-sha256: ${'a'.repeat(64)}\n---\n\n${'A durable fact about the synthetic source record. '.repeat(8)}`
   )
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-1a')?.level).toBe('FAIL')
   expect(findings.find((finding) => finding.code === 'NOTE-4')).toMatchObject({
     level: 'WARN',
-    subject: 'Resources/Duplicate.md',
+    subject: 'resources/Duplicate.md',
     message: expect.stringContaining('unknown')
   })
   expect(findings.some((finding) => finding.code === 'NOTE-4' && finding.level === 'PASS')).toBe(false)
@@ -315,31 +317,31 @@ test('index and MEMORY actions aggregate safe creates behind one session proposa
     zone?.items.find((item) => item.code === code)?.mechanical?.conform?.run(zoneContext)
 
   expect(session.proposal().writes).toEqual([
-    { path: 'Admin/_index.md', content: '# Admin\n', create: true },
+    { path: 'admin/_index.md', content: '# Admin\n', create: true },
     {
-      path: 'Admin/MEMORY.md',
+      path: 'admin/MEMORY.md',
       content: '# MEMORY\n\n## Active Pillars\n\n<!-- list active Pillars here -->\n',
       create: true
     },
-    { path: 'Calendar/_index.md', content: '# Calendar\n', create: true },
-    { path: 'Pillars/_index.md', content: '# Pillars\n', create: true },
-    { path: 'Resources/_index.md', content: '# Resources\n', create: true }
+    { path: 'journal/_index.md', content: '# Journal\n', create: true },
+    { path: 'pillars/_index.md', content: '# Pillars\n', create: true },
+    { path: 'resources/_index.md', content: '# Resources\n', create: true }
   ])
-  expect(existsSync(join(repository, 'Admin', '_index.md'))).toBe(false)
-  expect(existsSync(join(repository, 'Admin', 'MEMORY.md'))).toBe(false)
+  expect(existsSync(join(repository, 'admin', '_index.md'))).toBe(false)
+  expect(existsSync(join(repository, 'admin', 'MEMORY.md'))).toBe(false)
 })
 
 test('a symlinked output is never proposed or followed', () => {
   const repository = createBase()
   const outside = join(repository, 'outside.md')
   writeFileSync(outside, 'outside\n')
-  symlinkSync(outside, join(repository, 'Admin', '_index.md'))
+  symlinkSync(outside, join(repository, 'admin', '_index.md'))
   const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
   const context = session.subjects[1]?.context() as KbRubricContext
   const zone = families.find((family) => family.code === 'ZONE')
   zone?.items.find((item) => item.code === 'ZONE-2')?.mechanical?.conform?.run(zone.selectContext(context))
 
-  expect(session.proposal().writes.some((write) => write.path === 'Admin/_index.md')).toBe(false)
+  expect(session.proposal().writes.some((write) => write.path === 'admin/_index.md')).toBe(false)
   expect(readFileSync(outside, 'utf8')).toBe('outside\n')
 })
 
@@ -378,7 +380,7 @@ test('a zone alias through an intermediate symlink produces no unsafe proposal',
   const repository = createBase()
   const outside = mkdtempSync(join(tmpdir(), 'ki-repo-kb-outside-'))
   temporaryDirectories.push(outside)
-  mkdirSync(join(outside, 'Resources', 'linked'), { recursive: true })
+  mkdirSync(join(outside, 'resources', 'linked'), { recursive: true })
   symlinkSync(outside, join(repository, 'linked'))
   writeFileSync(
     join(repository, '.ki.toml'),
@@ -390,26 +392,26 @@ test('a zone alias through an intermediate symlink produces no unsafe proposal',
   zone?.items.find((item) => item.code === 'ZONE-2')?.mechanical?.conform?.run(zone.selectContext(context))
 
   expect(session.proposal().writes.some((write) => write.path.startsWith('linked/'))).toBe(false)
-  expect(existsSync(join(outside, 'Resources', '_index.md'))).toBe(false)
+  expect(existsSync(join(outside, 'resources', '_index.md'))).toBe(false)
 })
 
 test('ZONE-1 accepts a readable zone symlink resolving to a directory', () => {
   const repository = createBase()
   const outside = mkdtempSync(join(tmpdir(), 'ki-repo-kb-resources-'))
   temporaryDirectories.push(outside)
-  rmSync(join(repository, 'Resources'), { recursive: true })
-  symlinkSync(outside, join(repository, 'Resources'))
+  rmSync(join(repository, 'resources'), { recursive: true })
+  symlinkSync(outside, join(repository, 'resources'))
 
   expect(
     collectKbAuditEvidence(repository).filter(
-      (finding) => finding.code === 'ZONE-1' && finding.subject === 'Resources/'
+      (finding) => finding.code === 'ZONE-1' && finding.subject === 'resources/'
     )
   ).toEqual([
     {
       level: 'PASS',
       code: 'ZONE-1',
-      message: 'Required zone Resources is present.',
-      subject: 'Resources/'
+      message: 'Required zone resources is present.',
+      subject: 'resources/'
     }
   ])
 })
@@ -419,19 +421,19 @@ test('ZONE-1 rejects dangling and file-valued zone symlinks', () => {
     const repository = createBase()
     const destination = join(repository, `${target}-target`)
     if (target === 'file') writeFileSync(destination, 'not a directory\n')
-    rmSync(join(repository, 'Resources'), { recursive: true })
-    symlinkSync(destination, join(repository, 'Resources'))
+    rmSync(join(repository, 'resources'), { recursive: true })
+    symlinkSync(destination, join(repository, 'resources'))
 
     expect(
       collectKbAuditEvidence(repository).filter(
-        (finding) => finding.code === 'ZONE-1' && finding.subject === 'Resources/'
+        (finding) => finding.code === 'ZONE-1' && finding.subject === 'resources/'
       )
     ).toEqual([
       {
         level: 'FAIL',
         code: 'ZONE-1',
-        message: 'Required zone Resources is missing.',
-        subject: 'Resources/'
+        message: 'Required zone resources is missing.',
+        subject: 'resources/'
       }
     ])
   }
@@ -439,14 +441,14 @@ test('ZONE-1 rejects dangling and file-valued zone symlinks', () => {
 
 test('governed note frontmatter requires ki-note-type and warns on its old forms without reading them', () => {
   const repository = createBase()
-  const note = join(repository, 'Pillars', 'Note.md')
+  const note = join(repository, 'pillars', 'Note.md')
   const noteType = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')
   writeFileSync(note, '---\nki-note-type: pillars/note\n---\n\n# Note\n')
   expect(noteType()).toEqual([{ level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }])
 
   writeFileSync(note, '---\nki-updated: 2026-12-02T00:00:00Z\n---\n\n# Note\n')
   expect(noteType()).toEqual([
-    { level: 'FAIL', code: 'NOTE-1c', message: 'Invalid note-type metadata: missing ki-note-type: Pillars/Note.md.' }
+    { level: 'FAIL', code: 'NOTE-1c', message: 'Invalid note-type metadata: missing ki-note-type: pillars/Note.md.' }
   ])
 
   for (const old of ['note_type: pillars/note', 'type: pillars/note', 'note_type: handoff']) {
@@ -455,7 +457,7 @@ test('governed note frontmatter requires ki-note-type and warns on its old forms
       {
         level: 'WARN',
         code: 'NOTE-1c',
-        message: `The note type stands in an old form, which the one-time migration renames to ki-note-type: Pillars/Note.md (${old.split(':')[0]}).`
+        message: `The note type stands in an old form, which the one-time migration renames to ki-note-type: pillars/Note.md (${old.split(':')[0]}).`
       }
     ])
   }
@@ -463,7 +465,7 @@ test('governed note frontmatter requires ki-note-type and warns on its old forms
 
 test('NOTE-1b warns on old-form top-level fields only, passing ki- kebab, outside and nested keys', () => {
   const repository = createBase()
-  const note = join(repository, 'Pillars', 'Note.md')
+  const note = join(repository, 'pillars', 'Note.md')
   const keys = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1b')
   writeFileSync(
     note,
@@ -485,14 +487,14 @@ test('NOTE-1b warns on old-form top-level fields only, passing ki- kebab, outsid
       level: 'WARN',
       code: 'NOTE-1b',
       message:
-        'Old-form frontmatter fields, which the one-time migration renames to `ki-` kebab case: Pillars/Note.md: updated; Pillars/Note.md: ki-created_at.'
+        'Old-form frontmatter fields, which the one-time migration renames to `ki-` kebab case: pillars/Note.md: updated; pillars/Note.md: ki-created_at.'
     }
   ])
 })
 
 test('NOTE-1 checks declared fields as written and warns, never fails, on an old form', () => {
   const repository = createBase()
-  const note = join(repository, 'Pillars', 'Note.md')
+  const note = join(repository, 'pillars', 'Note.md')
   const required = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-status"]\n')
   writeFileSync(note, '---\nki-note-type: pillars/note\nki-status: active\n---\n\n# Note\n')
@@ -503,12 +505,12 @@ test('NOTE-1 checks declared fields as written and warns, never fails, on an old
       level: 'WARN',
       code: 'NOTE-1',
       message:
-        'Required frontmatter stands in an old form, which the one-time migration renames: Pillars/Note.md (status for ki-status).'
+        'Required frontmatter stands in an old form, which the one-time migration renames: pillars/Note.md (status for ki-status).'
     }
   ])
   writeFileSync(note, '---\nki-note-type: pillars/note\n---\n\n# Note\n')
   expect(required()).toEqual([
-    { level: 'FAIL', code: 'NOTE-1', message: 'Required frontmatter is missing: Pillars/Note.md (ki-status).' }
+    { level: 'FAIL', code: 'NOTE-1', message: 'Required frontmatter is missing: pillars/Note.md (ki-status).' }
   ])
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["status"]\n')
   writeFileSync(note, '---\nki-note-type: pillars/note\nstatus: active\n---\n\n# Note\n')
@@ -528,24 +530,24 @@ test('ZONE-2 reads each zone and folder page as _index.md and warns on a same-na
   for (const zone of ZONES) writeFileSync(join(repository, zone, '_index.md'), `# ${zone}\n`)
   expect(pages().every((finding) => finding.level === 'PASS')).toBe(true)
 
-  rmSync(join(repository, 'Pillars', '_index.md'))
-  writeFileSync(join(repository, 'Pillars', 'Pillars.md'), '# Pillars\n')
-  mkdirSync(join(repository, 'Pillars', 'Law', 'Cases'), { recursive: true })
-  writeFileSync(join(repository, 'Pillars', 'Law', 'Law.md'), '# Law\n')
-  writeFileSync(join(repository, 'Pillars', 'Law', 'Cases', '_index.md'), '# Cases\n')
+  rmSync(join(repository, 'pillars', '_index.md'))
+  writeFileSync(join(repository, 'pillars', 'Pillars.md'), '# Pillars\n')
+  mkdirSync(join(repository, 'pillars', 'Law', 'Cases'), { recursive: true })
+  writeFileSync(join(repository, 'pillars', 'Law', 'Law.md'), '# Law\n')
+  writeFileSync(join(repository, 'pillars', 'Law', 'Cases', '_index.md'), '# Cases\n')
   expect(pages().filter((finding) => finding.level === 'WARN')).toEqual([
     {
       level: 'WARN',
       code: 'ZONE-2',
       message:
-        'Pillars/Pillars.md is the old form of the folder page Pillars/_index.md; the one-time migration renames it.',
-      subject: 'Pillars/Pillars.md'
+        'pillars/Pillars.md is the old form of the folder page pillars/_index.md; the one-time migration renames it.',
+      subject: 'pillars/Pillars.md'
     },
     {
       level: 'WARN',
       code: 'ZONE-2',
       message:
-        "Same-name folder notes are the old form of each folder's _index.md; the one-time migration renames them: Pillars/Law/Law.md."
+        "Same-name folder notes are the old form of each folder's _index.md; the one-time migration renames them: pillars/Law/Law.md."
     }
   ])
 
@@ -554,21 +556,21 @@ test('ZONE-2 reads each zone and folder page as _index.md and warns on a same-na
   zone?.items
     .find((item) => item.code === 'ZONE-2')
     ?.mechanical?.conform?.run(zone.selectContext(session.subjects[1]?.context() as KbRubricContext))
-  expect(session.proposal().writes.some((write) => write.path.startsWith('Pillars/'))).toBe(false)
+  expect(session.proposal().writes.some((write) => write.path.startsWith('pillars/'))).toBe(false)
 })
 
 test('ZONE-2 leaves the folder pages other checks warn on to those checks, so one old file earns one warning', () => {
   const repository = createBase()
   for (const zone of ZONES) writeFileSync(join(repository, zone, '_index.md'), `# ${zone}\n`)
   for (const folder of [
-    'Governance',
-    'Operations',
+    'governance',
+    'operations',
     'Governance/Conventions',
     'Operations/Activities',
     'Operations/Live Artifacts'
   ]) {
-    mkdirSync(join(repository, 'Admin', folder), { recursive: true })
-    writeFileSync(join(repository, 'Admin', folder, `${folder.split('/').at(-1)}.md`), '# Old page\n')
+    mkdirSync(join(repository, 'admin', folder), { recursive: true })
+    writeFileSync(join(repository, 'admin', folder, `${folder.split('/').at(-1)}.md`), '# Old page\n')
   }
   expect(
     collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-2' && finding.level === 'WARN')
@@ -577,33 +579,34 @@ test('ZONE-2 leaves the folder pages other checks warn on to those checks, so on
 
 test('ADMIN-1 reads each subdivision page as _index.md and warns on its same-name note', () => {
   const repository = createBase()
-  mkdirSync(join(repository, 'Admin', 'Governance'))
-  mkdirSync(join(repository, 'Admin', 'Operations'))
-  writeFileSync(join(repository, 'Admin', 'Governance', '_index.md'), '# Governance\n')
-  writeFileSync(join(repository, 'Admin', 'Operations', 'Operations.md'), '# Operations\n')
+  mkdirSync(join(repository, 'admin', 'governance'))
+  mkdirSync(join(repository, 'admin', 'operations'))
+  writeFileSync(join(repository, 'admin', 'governance', '_index.md'), '# Governance\n')
+  writeFileSync(join(repository, 'admin', 'operations', 'Operations.md'), '# Operations\n')
   expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ADMIN-1')).toEqual([
     {
       level: 'PASS',
       code: 'ADMIN-1',
       message: 'The Admin subdivision folder page is present.',
-      subject: 'Admin/Governance/_index.md'
+      subject: 'admin/governance/_index.md'
     },
     {
       level: 'WARN',
       code: 'ADMIN-1',
       message:
-        'Admin/Operations/Operations.md is the old form of the folder page Admin/Operations/_index.md; the one-time migration renames it.',
-      subject: 'Admin/Operations/Operations.md'
-    }
+        'admin/operations/Operations.md is the old form of the folder page admin/operations/_index.md; the one-time migration renames it.',
+      subject: 'admin/operations/Operations.md'
+    },
+    { level: 'WARN', code: 'ADMIN-1', message: 'Admin subdivision is absent.', subject: 'admin/templates/' }
   ])
 })
 
 test('ZONE-5 reads ki-note-type and leaves an old-form session digest unread', () => {
   const repository = createBase()
   const placement = () => collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-5')?.level
-  writeFileSync(join(repository, 'Pillars', 'Digest.md'), '---\nnote_type: session-digest\n---\n\n# Digest\n')
+  writeFileSync(join(repository, 'pillars', 'Digest.md'), '---\nnote_type: session-digest\n---\n\n# Digest\n')
   expect(placement()).toBe('PASS')
-  writeFileSync(join(repository, 'Pillars', 'Digest.md'), '---\nki-note-type: session-digest\n---\n\n# Digest\n')
+  writeFileSync(join(repository, 'pillars', 'Digest.md'), '---\nki-note-type: session-digest\n---\n\n# Digest\n')
   expect(placement()).toBe('FAIL')
 })
 
@@ -762,11 +765,11 @@ test('ZONE-1 reads the top level from Git, passing over ignored folders', () => 
 
 test('nothing inside a graph folder is read by the plain-Markdown checks, wherever the graph sits', () => {
   const repository = createBase()
-  for (const path of ['research/cards/term.md', 'Pillars/topic/cards/claim.md']) {
+  for (const path of ['research/cards/term.md', 'pillars/topic/cards/claim.md']) {
     mkdirSync(dirname(join(repository, path)), { recursive: true })
     writeFileSync(join(repository, path), '---\ntype: term\nbroken: [\n---\n\n# Card\n\n[[Missing]]\n')
   }
-  for (const graph of ['research', 'Pillars/topic'])
+  for (const graph of ['research', 'pillars/topic'])
     writeFileSync(join(repository, graph, '_graph.md'), '---\nid: g\ntype: graph\n---\n\n# Graph\n')
   const findings = collectKbAuditEvidence(repository)
   for (const code of ['NOTE-1a', 'NOTE-1b', 'NOTE-1c', 'LINK-1'])
@@ -774,15 +777,15 @@ test('nothing inside a graph folder is read by the plain-Markdown checks, wherev
   expect(
     findings.filter((finding) => finding.code === 'ZONE-7').map((finding) => [finding.level, finding.subject])
   ).toEqual([
-    ['PASS', 'Pillars/topic/'],
+    ['PASS', 'pillars/topic/'],
     ['PASS', 'research/']
   ])
 })
 
 test('a folder without _graph.md is plain Markdown and its notes are read, even named knowledge/', () => {
   const repository = createBase()
-  mkdirSync(join(repository, 'Pillars', 'knowledge'), { recursive: true })
-  writeFileSync(join(repository, 'Pillars', 'knowledge', 'term.md'), '---\ntype: term\nbroken: [\n---\n\n# Card\n')
+  mkdirSync(join(repository, 'pillars', 'knowledge'), { recursive: true })
+  writeFileSync(join(repository, 'pillars', 'knowledge', 'term.md'), '---\ntype: term\nbroken: [\n---\n\n# Card\n')
   const findings = collectKbAuditEvidence(repository)
   expect(findings.find((finding) => finding.code === 'NOTE-1a')?.level).toBe('FAIL')
   expect(findings.find((finding) => finding.code === 'ZONE-7')?.level).toBe('NOT_APPLICABLE')
@@ -794,8 +797,8 @@ test('a _graph.md at the root makes the base a graph: card checks stand down, st
   const broken = '---\ntype: term\nbroken: [\n---\n\n# Card\n\n[[Missing]]\n'
   const digest = '---\nki-note-type: session-digest\n---\n\n# Digest\n'
   for (const [path, text] of [
-    ['Pillars/topic/card.md', broken],
-    ['Pillars/topic/misplaced-digest.md', digest],
+    ['pillars/topic/card.md', broken],
+    ['pillars/topic/misplaced-digest.md', digest],
     ['+/inbound.md', broken],
     ['docs/guides/guide.md', broken]
   ] as const) {
@@ -808,17 +811,17 @@ test('a _graph.md at the root makes the base a graph: card checks stand down, st
   const malformed = findings.filter((finding) => finding.code === 'NOTE-1a' && finding.level === 'FAIL')
   expect(malformed.map((finding) => finding.message).join('\n')).toContain('+/inbound.md')
   expect(malformed.map((finding) => finding.message).join('\n')).toContain('docs/guides/guide.md')
-  expect(malformed.map((finding) => finding.message).join('\n')).not.toContain('Pillars/')
+  expect(malformed.map((finding) => finding.message).join('\n')).not.toContain('pillars/')
   // LINK-1 likewise reads the broken link in docs/ and none in the zone.
   const links = findings.filter((finding) => finding.code === 'LINK-1' && finding.level !== 'PASS')
   expect(links.map((finding) => `${finding.subject} ${finding.message}`).join('\n')).toContain('docs/guides/guide.md')
-  expect(links.map((finding) => `${finding.subject} ${finding.message}`).join('\n')).not.toContain('Pillars/')
+  expect(links.map((finding) => `${finding.subject} ${finding.message}`).join('\n')).not.toContain('pillars/')
   // Where a note lives is structural: a digest outside the outbound area still fails, and a missing zone too.
   expect(findings.find((finding) => finding.code === 'ZONE-5')?.level).toBe('FAIL')
   expect(
     findings.filter((finding) => finding.code === 'ZONE-7').map((finding) => [finding.level, finding.subject])
   ).toEqual([['PASS', './']])
-  rmSync(join(repository, 'Resources'), { recursive: true })
+  rmSync(join(repository, 'resources'), { recursive: true })
   expect(
     collectKbAuditEvidence(repository).some((finding) => finding.code === 'ZONE-1' && finding.level === 'FAIL')
   ).toBe(true)
@@ -866,7 +869,7 @@ test('ENACT-1 reads the roadmap records in docs/roadmap/items/', () => {
   expect(anchor()).toBe('WARN')
   writeFileSync(
     join(repository, 'AGENTS.md'),
-    '# Base\n\nRoute every canonical change through docs/roadmap/ before editing Pillars/.\n'
+    '# Base\n\nRoute every canonical change through docs/roadmap/ before editing pillars/.\n'
   )
   expect(anchor()).toBe('PASS')
 })
@@ -903,7 +906,7 @@ test('retired handoff classification fails anywhere while local digests remain v
   writeFileSync(digest, '---\nki-note-type: session-digest\nki-retain-until: 2026-10-14\n---\n\n# Digest\n')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')?.level).toBe('PASS')
   expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'ZONE-5')?.level).toBe('PASS')
-  const records = ['-/2026-09-14T143000Z Recipient.md', 'Pillars/Legacy.md']
+  const records = ['-/2026-09-14T143000Z Recipient.md', 'pillars/Legacy.md']
   for (const relativePath of records) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
@@ -957,22 +960,23 @@ test("a retired working-area folder's contents are left to its folder warning, n
     expect(findings.filter((finding) => finding.code === code).map(({ level }) => level)).toEqual(['PASS'])
 })
 
-test('delegation does not cover other underscore folders or noncanonical checkpoint nesting', () => {
+test('delegation does not cover noncanonical checkpoint nesting, and a retired underscore folder is not read', () => {
   const repository = createBase()
+  const retired = '+/_AUTHORISATIONS/KI-EXAMPLE-BATCH-001.md'
   const records = [
-    '+/_AUTHORISATIONS/KI-EXAMPLE-BATCH-001.md',
     '+/_CHECKPOINTS/nested/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/Thread.md',
     '+/_CHECKPOINTS/_RETIRED/nested/Thread.md',
     '-/_CHECKPOINTS/Thread.md'
   ]
-  for (const relativePath of records) {
+  for (const relativePath of [retired, ...records]) {
     const path = join(repository, relativePath)
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, '---\nki-status: active\n---\n\n# Record\n')
   }
   const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
   expect(finding?.level).toBe('FAIL')
+  expect(finding?.message).not.toContain(retired)
   for (const relativePath of records) expect(finding?.message).toContain(relativePath)
 })
 
@@ -1013,25 +1017,25 @@ test('LINK-1 resolves both link forms in exact case without global percent-decod
     mkdirSync(dirname(join(repository, path)), { recursive: true })
     writeFileSync(join(repository, path), text)
   }
-  write('Resources/Some Note.md', '# Some Note')
-  write('Resources/Literal%23.md', '# Literal escape')
-  write('Resources/100%.md', '# Literal percent')
+  write('resources/Some Note.md', '# Some Note')
+  write('resources/Literal%23.md', '# Literal escape')
+  write('resources/100%.md', '# Literal percent')
   write('.ki-link-fixture', 'configuration')
-  write('Resources/picture.png', 'image')
+  write('resources/picture.png', 'image')
   const audit = (body: string) => {
-    write('Pillars/Source.md', `# Source\n\n${body}\n`)
+    write('pillars/Source.md', `# Source\n\n${body}\n`)
     return collectKbAuditEvidence(repository).find((finding) => finding.code === 'LINK-1')
   }
   for (const body of [
-    '[space](<../Resources/Some Note.md>)',
-    '[encoded](../Resources/Some%20Note.md)',
-    '[reference][note]\n\n[note]: <../Resources/Some Note.md> "Title"',
-    '[reference][note]\n\n[note]: ../Resources/Some%20Note.md',
+    '[space](<../resources/Some Note.md>)',
+    '[encoded](../resources/Some%20Note.md)',
+    '[reference][note]\n\n[note]: <../resources/Some Note.md> "Title"',
+    '[reference][note]\n\n[note]: ../resources/Some%20Note.md',
     '| Link |\n| --- |\n| [[Some Note\\|table alias]] |',
     '[[Some Note#Some Note]] and [[#Source]]',
     '[config](../.ki-link-fixture) and [[Some Note.md]]',
-    '![picture](../Resources/picture.png)',
-    '[reserved](../Resources/Literal%23.md) and [percent](../Resources/100%.md)',
+    '![picture](../resources/picture.png)',
+    '[reserved](../resources/Literal%23.md) and [percent](../resources/100%.md)',
     '[self](#source) and [web](https://example.com/missing) and [mail](mailto:owner@example.com)',
     '`[code](missing.md)`\n\n```md\n[[Missing]]\n```\n<!-- [comment](missing.md) -->'
   ])
@@ -1040,10 +1044,10 @@ test('LINK-1 resolves both link forms in exact case without global percent-decod
     '[[Missing]]',
     '[[some note]]',
     '[[Some Note.MD]]',
-    '[missing](../Resources/Missing.md)',
-    '[case](<../resources/Some Note.md>)',
-    '[case](../Resources/some%20Note.md)',
-    '[reference][note]\n\n[note]: <../Resources/Missing Note.md>',
+    '[missing](../resources/Missing.md)',
+    '[case](<../Resources/Some Note.md>)',
+    '[case](../resources/some%20Note.md)',
+    '[reference][note]\n\n[note]: <../resources/Missing Note.md>',
     '| Link |\n| --- |\n| [[Missing\\|table alias]] |',
     '![[missing.png]]'
   ])
@@ -1052,47 +1056,47 @@ test('LINK-1 resolves both link forms in exact case without global percent-decod
 
 test('LINK-1 resolves contained absolute targets and aliases without losing exact case or cycle protection', () => {
   const repository = createBase()
-  mkdirSync(join(repository, 'Resources', 'Folder'))
+  mkdirSync(join(repository, 'resources', 'Folder'))
   for (const name of ['Some Note.md', 'Literal%23.md', '100%.md'])
-    writeFileSync(join(repository, 'Resources', 'Folder', name), '# Note\n')
-  symlinkSync('Folder', join(repository, 'Resources', 'Alias'))
-  symlinkSync('Folder/Some Note.md', join(repository, 'Resources', 'Linked.md'))
-  symlinkSync('..', join(repository, 'Resources', 'Folder', 'Cycle'))
-  symlinkSync('Missing.md', join(repository, 'Resources', 'Dangling.md'))
-  symlinkSync('Self.md', join(repository, 'Resources', 'Self.md'))
+    writeFileSync(join(repository, 'resources', 'Folder', name), '# Note\n')
+  symlinkSync('Folder', join(repository, 'resources', 'Alias'))
+  symlinkSync('Folder/Some Note.md', join(repository, 'resources', 'Linked.md'))
+  symlinkSync('..', join(repository, 'resources', 'Folder', 'Cycle'))
+  symlinkSync('Missing.md', join(repository, 'resources', 'Dangling.md'))
+  symlinkSync('Self.md', join(repository, 'resources', 'Self.md'))
   const audit = (body: string) => {
-    writeFileSync(join(repository, 'Pillars', 'Source.md'), `# Source\n\n${body}\n`)
+    writeFileSync(join(repository, 'pillars', 'Source.md'), `# Source\n\n${body}\n`)
     return collectKbAuditEvidence(repository).find((finding) => finding.code === 'LINK-1')
   }
   for (const body of [
-    `[absolute](<${repository}/Resources/Folder/Some Note.md>)`,
-    `![[${repository}/Resources/Alias/Some Note]]`,
-    `[absolute](<${realpathSync(repository)}/Resources/Folder/Some Note.md>)`,
-    `[reference][note]\n\n[note]: ${repository}/Resources/Folder/Some%20Note.md`,
-    `![embed](<${repository}/Resources/Alias/Some Note.md>)`,
-    `[reserved](${repository}/Resources/Folder/Literal%23.md) and [percent](${repository}/Resources/Folder/100%.md)`,
-    '[vault](</Resources/Folder/Some Note.md>)',
-    '[alias](<../Resources/Alias/Some Note.md>) and [[Resources/Linked]]',
-    '[[Resources/Alias/Some Note]] and ![[Resources/Folder/100%]]',
-    '[cycle directory](../Resources/Folder/Cycle)'
+    `[absolute](<${repository}/resources/Folder/Some Note.md>)`,
+    `![[${repository}/resources/Alias/Some Note]]`,
+    `[absolute](<${realpathSync(repository)}/resources/Folder/Some Note.md>)`,
+    `[reference][note]\n\n[note]: ${repository}/resources/Folder/Some%20Note.md`,
+    `![embed](<${repository}/resources/Alias/Some Note.md>)`,
+    `[reserved](${repository}/resources/Folder/Literal%23.md) and [percent](${repository}/resources/Folder/100%.md)`,
+    '[vault](</resources/Folder/Some Note.md>)',
+    '[alias](<../resources/Alias/Some Note.md>) and [[resources/Linked]]',
+    '[[resources/Alias/Some Note]] and ![[resources/Folder/100%]]',
+    '[cycle directory](../resources/Folder/Cycle)'
   ])
     expect(audit(body), body).toMatchObject({ level: 'PASS' })
   for (const body of [
-    `[case](<${repository}/resources/Folder/Some Note.md>)`,
-    `[[${repository}/Resources/alias/Some Note]]`,
-    `[reference][note]\n\n[note]: ${repository}/Resources/Folder/some%20Note.md`,
-    `![embed](<${repository}/Resources/alias/Some Note.md>)`,
-    '[case](<../Resources/Alias/some Note.md>)',
-    '[[Resources/alias/Some Note]]',
-    '[dangling](../Resources/Dangling.md) and [self](../Resources/Self.md)',
-    '[missing through cycle](../Resources/Folder/Cycle/Resources/Missing.md)'
+    `[case](<${repository}/Resources/Folder/Some Note.md>)`,
+    `[[${repository}/resources/alias/Some Note]]`,
+    `[reference][note]\n\n[note]: ${repository}/resources/Folder/some%20Note.md`,
+    `![embed](<${repository}/resources/alias/Some Note.md>)`,
+    '[case](<../resources/Alias/some Note.md>)',
+    '[[resources/alias/Some Note]]',
+    '[dangling](../resources/Dangling.md) and [self](../resources/Self.md)',
+    '[missing through cycle](../resources/Folder/Cycle/resources/Missing.md)'
   ])
     expect(audit(body), body).toMatchObject({ level: 'WARN' })
 })
 
 test('LINK-1 strict resolution is a typed repository opt-in and reaches hosted outcomes', async () => {
   const repository = createBase()
-  writeFileSync(join(repository, 'Pillars', 'Source.md'), '# Source\n\n[missing](missing.md) and [[Missing]].\n')
+  writeFileSync(join(repository, 'pillars', 'Source.md'), '# Source\n\n[missing](missing.md) and [[Missing]].\n')
   const finding = () => collectKbAuditEvidence(repository).find((entry) => entry.code === 'LINK-1')
   const hosted = async () => {
     const session = await catalogue.createSession({ repository, mode: 'audit', userHome: tmpdir(), configuration: {} })
@@ -1123,8 +1127,8 @@ test('LINK-1 strict resolution is a typed repository opt-in and reaches hosted o
 
 test('LINK-1 retains legacy ambiguity failures regardless of strict resolution', () => {
   const repository = createBase()
-  for (const note of ['Resources/Topic.md', 'Admin/Topic.md']) writeFileSync(join(repository, note), '# Topic\n')
-  writeFileSync(join(repository, 'Pillars', 'Source.md'), '# Source\n\n[[Topic]]\n')
+  for (const note of ['resources/Topic.md', 'admin/Topic.md']) writeFileSync(join(repository, note), '# Topic\n')
+  writeFileSync(join(repository, 'pillars', 'Source.md'), '# Source\n\n[[Topic]]\n')
   for (const setting of ['', '\nstrict_link_resolution = false', '\nstrict_link_resolution = true']) {
     writeFileSync(join(repository, '.ki.toml'), `[skills.ki-repo-kb]${setting}\n`)
     expect(collectKbAuditEvidence(repository).find((entry) => entry.code === 'LINK-1')).toMatchObject({
@@ -1132,4 +1136,109 @@ test('LINK-1 retains legacy ambiguity failures regardless of strict resolution',
       message: expect.stringContaining('[[Topic]]')
     })
   }
+})
+
+const write = (repository: string, path: string, text = '# Page\n'): void => {
+  mkdirSync(dirname(join(repository, path)), { recursive: true })
+  writeFileSync(join(repository, path), text)
+}
+const findingsFor = (repository: string, code: string) =>
+  collectKbAuditEvidence(repository).filter((finding) => finding.code === code)
+const warnings = (repository: string, code: string): string[] =>
+  findingsFor(repository, code)
+    .filter((finding) => finding.level === 'WARN')
+    .map((finding) => finding.subject ?? finding.message)
+
+/** A Capital's settled layout, every zone with its page, admin/ with its folders and the memory index. */
+const settledLayout = (): string => {
+  const repository = createBase()
+  for (const zone of ZONES) write(repository, `${zone}/_index.md`)
+  write(repository, 'admin/MEMORY.md', '# MEMORY\n')
+  write(repository, 'admin/governance/_index.md')
+  write(repository, 'admin/operations/_index.md')
+  mkdirSync(join(repository, 'admin', 'templates'), { recursive: true })
+  return repository
+}
+
+test('the settled layout passes ZONE-1, ADMIN-1, ADMIN-4 and ADMIN-5 without a warning', () => {
+  const repository = settledLayout()
+  write(repository, 'admin/governance/decisions/_index.md')
+  write(repository, 'admin/operations/live-artifacts/_index.md')
+  write(repository, 'admin/operations/Scripts/check.sh', '#!/bin/sh\n')
+  write(repository, 'pillars/Law/_index.md')
+  for (const code of ['ZONE-1', 'ADMIN-1', 'ADMIN-4', 'ADMIN-5']) expect(warnings(repository, code)).toEqual([])
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
+})
+
+test('an unmigrated Capital warns on its old names and never fails on them', () => {
+  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-kb-old-layout-'))
+  temporaryDirectories.push(repository)
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n')
+  for (const zone of ['Admin', 'Calendar', 'Pillars', 'Resources']) write(repository, `${zone}/_index.md`)
+  write(repository, 'Admin/MEMORY.md', '# MEMORY\n')
+  write(repository, 'Admin/Governance/_index.md')
+  write(repository, 'Admin/Operations/_index.md')
+  write(repository, 'Admin/Operations/Activities/_index.md')
+  write(repository, 'Admin/Templates/Note.md')
+  write(repository, 'Pillars/Productivity/Templates/Daily.md')
+  write(repository, '-/_digests/README.md', digestReadme.content)
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.filter((finding) => finding.level === 'FAIL')).toEqual([])
+  expect(warnings(repository, 'ZONE-1').sort()).toEqual(['Admin/', 'Calendar/', 'Pillars/', 'Resources/'])
+  expect(warnings(repository, 'ADMIN-1')).toEqual(
+    expect.arrayContaining(['Admin/Governance/', 'Admin/Operations/', 'Admin/Templates/'])
+  )
+  expect(warnings(repository, 'ADMIN-4')).toEqual(['Admin/Operations/Activities/'])
+  expect(warnings(repository, 'ADMIN-5')).toEqual(['Admin/Pillars/Productivity/Templates/'.replace('Admin/', '')])
+})
+
+test('ZONE-1 keeps the four zones at the top level and the root to its fixed list', () => {
+  const repository = settledLayout()
+  write(repository, 'base/pillars/_index.md')
+  write(repository, 'HOMEPAGE.md')
+  write(repository, 'package.json', '{}\n')
+  write(repository, '.mgit.toml', '')
+  write(repository, '.meta/tool.ts', '')
+  write(repository, 'LICENSE', 'MIT\n')
+  const zone1 = warnings(repository, 'ZONE-1')
+  expect(zone1.sort()).toEqual(['HOMEPAGE.md', 'base/', 'package.json'])
+  expect(findingsFor(repository, 'ZONE-1').find((finding) => finding.subject === 'base/')?.message).toContain(
+    'wraps the zone'
+  )
+  // An engineering toolchain is allowed only where the base declares ki-engineering.
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n\n[skills.ki-engineering]\n')
+  expect(warnings(repository, 'ZONE-1').sort()).toEqual(['HOMEPAGE.md', 'base/'])
+})
+
+test('ADMIN-1 wants templates/ beside governance/ and operations/, present even when empty', () => {
+  const repository = settledLayout()
+  rmSync(join(repository, 'admin', 'templates'), { recursive: true })
+  expect(warnings(repository, 'ADMIN-1')).toEqual(['admin/templates/'])
+  mkdirSync(join(repository, 'admin', 'templates'))
+  expect(warnings(repository, 'ADMIN-1')).toEqual([])
+})
+
+test('ADMIN-5 finds a templates folder anywhere but admin/templates/, a Pillar own included', () => {
+  const repository = settledLayout()
+  write(repository, 'admin/templates/Note.md')
+  write(repository, 'pillars/Finance/TEMPLATES/Invoice.md')
+  write(repository, 'pillars/Productivity/Templates/Daily.md')
+  write(repository, '+/templates/Inbound.md')
+  write(repository, 'docs/design/templates/Design.md')
+  expect(warnings(repository, 'ADMIN-5').sort()).toEqual([
+    'pillars/Finance/TEMPLATES/',
+    'pillars/Productivity/Templates/'
+  ])
+})
+
+test('ADMIN-4 warns on an old-capital fixed folder beneath admin/, leaving subject folders their case', () => {
+  const repository = settledLayout()
+  write(repository, 'admin/governance/Decisions/_index.md')
+  write(repository, 'admin/governance/Note Formats/_index.md')
+  write(repository, 'admin/operations/Live Artifacts/_index.md')
+  write(repository, 'admin/operations/Knowledge Management/_index.md')
+  expect(warnings(repository, 'ADMIN-4').sort()).toEqual([
+    'admin/governance/Decisions/',
+    'admin/operations/Live Artifacts/'
+  ])
 })

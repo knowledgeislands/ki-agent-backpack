@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import catalogue from '../items/index.ts'
-import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext, ZONES } from './kb.ts'
+import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext } from './kb.ts'
 
 const temporaryDirectories: string[] = []
 
@@ -43,27 +43,28 @@ const fixture = (roles: readonly string[]): { host: string; store: string } => {
   const host = temporary('ki-repo-kb-host-')
   const store = temporary('ki-repo-kb-shared-')
   writeFileSync(join(host, '.ki.toml'), CONFIG(roles))
-  writeFileSync(join(host, 'AGENTS.md'), '# Base guidance\n\nLoad Admin/MEMORY.md before work.\n')
-  for (const zone of ZONES) if (zone !== 'Resources') mkdirSync(join(host, zone), { recursive: true })
+  writeFileSync(join(host, 'AGENTS.md'), '# Base guidance\n\nLoad admin/MEMORY.md before work.\n')
+  for (const zone of ['journal', 'pillars', 'resources', 'admin'])
+    if (zone !== 'resources') mkdirSync(join(host, zone), { recursive: true })
   write(host, digestReadme.path, digestReadme.content)
-  write(host, 'Admin/MEMORY.md', '# MEMORY\n')
-  write(host, 'Pillars/Own/_index.md', '---\nki-note-type: index\n---\n\n# Own\n')
+  write(host, 'admin/MEMORY.md', '# MEMORY\n')
+  write(host, 'pillars/Own/_index.md', '---\nki-note-type: index\n---\n\n# Own\n')
   // The host's own notes: one links into the shared Pillar, one is ambiguous with a shared note, one only with its own.
-  write(host, 'Admin/Linking.md', '---\nki-note-type: note\n---\n\n[[Pillars/Team/Plan]] and [[Topic]].\n')
-  write(host, 'Pillars/Own/Topic.md', '---\nki-note-type: note\n---\n\n# Topic\n')
-  write(host, 'Admin/Local.md', '---\nki-note-type: note\n---\n\n# Local\n')
-  write(host, 'Calendar/Duplicate.md', '---\nki-note-type: note\n---\n\n# Duplicate\n')
-  write(host, 'Admin/Duplicate.md', '---\nki-note-type: note\n---\n\n# Duplicate\n')
-  write(host, 'Pillars/Day.md', '---\nki-note-type: note\n---\n\n[[Duplicate]]\n')
+  write(host, 'admin/Linking.md', '---\nki-note-type: note\n---\n\n[[pillars/Team/Plan]] and [[Topic]].\n')
+  write(host, 'pillars/Own/Topic.md', '---\nki-note-type: note\n---\n\n# Topic\n')
+  write(host, 'admin/Local.md', '---\nki-note-type: note\n---\n\n# Local\n')
+  write(host, 'journal/Duplicate.md', '---\nki-note-type: note\n---\n\n# Duplicate\n')
+  write(host, 'admin/Duplicate.md', '---\nki-note-type: note\n---\n\n# Duplicate\n')
+  write(host, 'pillars/Day.md', '---\nki-note-type: note\n---\n\n[[Duplicate]]\n')
   // The shared store's notes, the team's: no note type, old fields, broken fences, links and a misplaced digest.
-  write(store, 'Pillars/Team/Plan.md', '---\ntype: plan\nstatus: open\n---\n\n[[Missing]] and [[Duplicate]].\n')
-  write(store, 'Pillars/Team/Topic.md', '# Topic\n')
-  write(store, 'Pillars/Team/Team.md', '---\nauthor: A Colleague\n---\n\n# Team\n')
-  write(store, 'Pillars/Team/Broken.md', '---\ntitle: broken\n')
-  write(store, 'Pillars/Team/Digest.md', '---\nki-note-type: session-digest\n---\n\n# Digest\n')
-  write(store, 'Resources/Source.md', '---\nki-mirrors: ../secret.pdf\n---\n')
-  symlinkSync(join(store, 'Pillars', 'Team'), join(host, 'Pillars', 'Team'))
-  symlinkSync(join(store, 'Resources'), join(host, 'Resources'))
+  write(store, 'pillars/Team/Plan.md', '---\ntype: plan\nstatus: open\n---\n\n[[Missing]] and [[Duplicate]].\n')
+  write(store, 'pillars/Team/Topic.md', '# Topic\n')
+  write(store, 'pillars/Team/Team.md', '---\nauthor: A Colleague\n---\n\n# Team\n')
+  write(store, 'pillars/Team/Broken.md', '---\ntitle: broken\n')
+  write(store, 'pillars/Team/Digest.md', '---\nki-note-type: session-digest\n---\n\n# Digest\n')
+  write(store, 'resources/Source.md', '---\nki-mirrors: ../secret.pdf\n---\n')
+  symlinkSync(join(store, 'pillars', 'Team'), join(host, 'pillars', 'Team'))
+  symlinkSync(join(store, 'resources'), join(host, 'resources'))
   return { host, store }
 }
 
@@ -92,23 +93,23 @@ test('without the shared role, links out of the base stay unfollowed, exactly as
 
     expect(messages).not.toContain('In the shared store')
     // Nothing inside the linked Pillar is read: no note-type, field, fence or folder-note finding names it.
-    expect(messages).not.toContain('Pillars/Team/Plan.md')
-    expect(messages).not.toContain('Pillars/Team/Broken.md')
+    expect(messages).not.toContain('pillars/Team/Plan.md')
+    expect(messages).not.toContain('pillars/Team/Broken.md')
     expect(byCode(findings, 'NOTE-1c')).toEqual([])
     expect(byCode(findings, 'NOTE-1a')).toEqual([])
     expect(byCode(findings, 'ZONE-5')).toEqual([])
     // The host's link into the shared Pillar does not resolve, warning as before, and its own ambiguity fails.
     const link = byCode(findings, 'LINK-1')
     expect(link).toEqual([
-      expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('Pillars/Day.md: [[Duplicate]]') }),
+      expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('pillars/Day.md: [[Duplicate]]') }),
       expect.objectContaining({
         level: 'WARN',
-        message: expect.stringContaining('Admin/Linking.md: [[Pillars/Team/Plan]] (missing or wrong case)')
+        message: expect.stringContaining('admin/Linking.md: [[pillars/Team/Plan]] (missing or wrong case)')
       })
     ])
     expect(link[0]?.message).not.toContain('[[Topic]]')
     // The linked zone still counts as present.
-    expect(findings).toContainEqual(expect.objectContaining({ level: 'PASS', code: 'ZONE-1', subject: 'Resources/' }))
+    expect(findings).toContainEqual(expect.objectContaining({ level: 'PASS', code: 'ZONE-1', subject: 'resources/' }))
   }
 })
 
@@ -122,22 +123,22 @@ test('a declared shared store is read through its links, each rule counted under
   expect(shared.map((finding) => finding.code)).toEqual(['ZONE-2', 'ZONE-5', 'NOTE-1a', 'NOTE-1b', 'NOTE-4', 'LINK-1'])
   const message = (code: string): string => shared.find((finding) => finding.code === code)?.message ?? ''
   expect(message('NOTE-1b')).toBe(
-    'In the shared store, read only, notes with frontmatter fields not in `ki-` kebab case: 2.\nPillars/Team/Plan.md: type, status\nPillars/Team/Team.md: author'
+    'In the shared store, read only, notes with frontmatter fields not in `ki-` kebab case: 2.\npillars/Team/Plan.md: type, status\npillars/Team/Team.md: author'
   )
   expect(message('NOTE-1a')).toBe(
-    'In the shared store, read only, notes with malformed or unterminated frontmatter: 1.\nPillars/Team/Broken.md'
+    'In the shared store, read only, notes with malformed or unterminated frontmatter: 1.\npillars/Team/Broken.md'
   )
-  expect(message('ZONE-2')).toContain(': 1.\nPillars/Team/Team.md')
-  expect(message('ZONE-5')).toContain(': 1.\nPillars/Team/Digest.md')
-  expect(message('NOTE-4')).toContain(': 1.\nResources/Source.md: ')
+  expect(message('ZONE-2')).toContain(': 1.\npillars/Team/Team.md')
+  expect(message('ZONE-5')).toContain(': 1.\npillars/Team/Digest.md')
+  expect(message('NOTE-4')).toContain(': 1.\nresources/Source.md: ')
   expect(message('LINK-1')).toBe(
-    'In the shared store, read only, notes with ambiguous, missing or wrong-case internal links: 1.\nPillars/Team/Plan.md: [[Duplicate]]; [[Missing]] (missing or wrong case)'
+    'In the shared store, read only, notes with ambiguous, missing or wrong-case internal links: 1.\npillars/Team/Plan.md: [[Duplicate]]; [[Missing]] (missing or wrong case)'
   )
   // The note type is the team's, so NOTE-1c reads none of the part.
   expect(byCode(findings, 'NOTE-1c')).toEqual([])
   // The only failure is the host's own ambiguous link; nothing in the part fails.
   expect(findings.filter((finding) => finding.level === 'FAIL')).toEqual([
-    expect.objectContaining({ code: 'LINK-1', message: expect.stringContaining('Pillars/Day.md: [[Duplicate]].') })
+    expect.objectContaining({ code: 'LINK-1', message: expect.stringContaining('pillars/Day.md: [[Duplicate]].') })
   ])
 })
 
@@ -146,25 +147,25 @@ test('host links into a shared store resolve, and host ambiguity it causes warns
   const link = byCode(collectKbAuditEvidence(host), 'LINK-1')
 
   expect(link).toEqual([
-    expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('Pillars/Day.md: [[Duplicate]]') }),
+    expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('pillars/Day.md: [[Duplicate]]') }),
     expect.objectContaining({
       level: 'WARN',
       message: expect.stringContaining(
-        'counted apart and warned only (1); qualify a unique path: Admin/Linking.md: [[Topic]]'
+        'counted apart and warned only (1); qualify a unique path: admin/Linking.md: [[Topic]]'
       )
     }),
     expect.objectContaining({
       level: 'WARN',
-      message: expect.stringContaining(': Pillars/Day.md: [[Duplicate]] (ambiguous).')
+      message: expect.stringContaining(': pillars/Day.md: [[Duplicate]] (ambiguous).')
     }),
     expect.objectContaining({ level: 'WARN', message: expect.stringMatching(/^In the shared store/) })
   ])
-  expect(link.map((finding) => finding.message).join('\n')).not.toContain('[[Pillars/Team/Plan]]')
+  expect(link.map((finding) => finding.message).join('\n')).not.toContain('[[pillars/Team/Plan]]')
 })
 
 test('a shared store is never written, and its counted warnings stay warnings in the hosted rubric', () => {
   const { host, store } = fixture(['notes', 'shared', 'sources'])
-  rmSync(join(store, 'Resources', 'Source.md'))
+  rmSync(join(store, 'resources', 'Source.md'))
   const before = fingerprint(store)
   for (const mode of ['audit', 'conform'] as const) {
     const session = catalogue.createSession({ mode, repository: host, userHome: tmpdir(), configuration: {} })
@@ -187,10 +188,10 @@ test('a shared store is never written, and its counted warnings stay warnings in
     }
     // CONFORM proposes nothing through a link, not even the linked Resources zone's missing folder page.
     expect(session.proposal().writes.map((write) => write.path)).not.toContainEqual(
-      expect.stringMatching(/^Resources\//)
+      expect.stringMatching(/^resources\//)
     )
     expect(session.proposal().writes.map((write) => write.path)).not.toContainEqual(
-      expect.stringMatching(/^Pillars\/Team\//)
+      expect.stringMatching(/^pillars\/Team\//)
     )
   }
   expect(fingerprint(store)).toBe(before)
@@ -203,11 +204,11 @@ test('only links in the zones lead into a shared store; a link elsewhere stays u
   mkdirSync(join(host, '+'), { recursive: true })
   symlinkSync(elsewhere, join(host, '+', 'Stray'))
   symlinkSync(elsewhere, join(host, 'Elsewhere'))
-  symlinkSync(join(host, 'Admin'), join(host, 'Pillars', 'Inside'))
+  symlinkSync(join(host, 'admin'), join(host, 'pillars', 'Inside'))
 
   const messages = collectKbAuditEvidence(host)
     .map((finding) => finding.message)
     .join('\n')
   expect(messages).not.toContain('Stray.md')
-  expect(messages).not.toContain('Pillars/Inside/')
+  expect(messages).not.toContain('pillars/Inside/')
 })

@@ -34,7 +34,7 @@ const rootContext = (session: ReturnType<typeof createLiveArtifactsSession>) => 
 
 const fixture = (): { root: string; directory: string; source: string } => {
   const root = repository()
-  const directory = join(root, 'Admin', 'Operations', 'Live Artifacts')
+  const directory = join(root, 'admin', 'operations', 'live-artifacts')
   mkdirSync(directory, { recursive: true })
   const source = join(directory, 'Status Board.md')
   writeFileSync(
@@ -61,8 +61,8 @@ describe('ki-repo-kb-live-artifacts session', () => {
 
     const proposal = session.proposal()
     expect(proposal.writes.map((write) => write.path)).toEqual([
-      'Admin/Operations/Live Artifacts/_index.md',
-      'Admin/Operations/Live Artifacts/Status Board.md'
+      'admin/operations/live-artifacts/_index.md',
+      'admin/operations/live-artifacts/Status Board.md'
     ])
     expect(proposal.writes[0]?.create).toBe(true)
     expect(proposal.writes[0]?.content).toContain('[Status Board](Status Board.md)')
@@ -70,6 +70,26 @@ describe('ki-repo-kb-live-artifacts session', () => {
     expect(readFileSync(source, 'utf8')).toBe(original)
     expect(proposal.writes.some((write) => write.path.endsWith('.html'))).toBe(false)
     expect(session.proposal()).toEqual(proposal)
+  })
+
+  test('the default folder is admin/operations/live-artifacts/, and an unmigrated Live Artifacts folder is read where it stands', () => {
+    const root = repository()
+    const old = join(root, 'Admin', 'Operations', 'Live Artifacts')
+    mkdirSync(old, { recursive: true })
+    writeFileSync(join(old, 'Status Board.md'), '---\nki-status: active\nki-author: Operations\n---\n# Status Board\n')
+    const session = createLiveArtifactsSession(options(root, 'conform'))
+    const context = rootContext(session)
+    LA_STRUCTURE.items.find((item) => item.code === 'LA-S-1')?.mechanical?.conform?.run(context.structure)
+    expect(session.proposal().writes.map((write) => write.path)).toEqual(['Admin/Operations/Live Artifacts/_index.md'])
+    const fresh = repository()
+    mkdirSync(join(fresh, 'admin', 'operations', 'live-artifacts'), { recursive: true })
+    writeFileSync(
+      join(fresh, 'admin', 'operations', 'live-artifacts', 'Board.md'),
+      '---\nki-status: active\nki-author: Operations\n---\n# Board\n'
+    )
+    const next = createLiveArtifactsSession(options(fresh, 'conform'))
+    LA_STRUCTURE.items.find((item) => item.code === 'LA-S-1')?.mechanical?.conform?.run(rootContext(next).structure)
+    expect(next.proposal().writes.map((write) => write.path)).toEqual(['admin/operations/live-artifacts/_index.md'])
   })
 
   test('audit is read-only and exposes no draft capabilities', () => {
@@ -92,7 +112,7 @@ describe('ki-repo-kb-live-artifacts session', () => {
     context.structure.ensureIndex?.()
     expect(session.proposal().writes).toEqual([
       {
-        path: 'Admin/Operations/Live Artifacts/_index.md',
+        path: 'admin/operations/live-artifacts/_index.md',
         content: '# Live Artifacts\n- [Status Board](Status Board.md) — _(description — see manual TODO)_\n'
       }
     ])
@@ -141,14 +161,14 @@ describe('ki-repo-kb-live-artifacts session', () => {
     writeFileSync(source, '---\nstatus: active\nrenders: html\nki-author: Operations\n---\n# Status Board\n')
     const session = createLiveArtifactsSession(options(root, 'conform'))
     const context = rootContext(session)
-    const subject = 'Admin/Operations/Live Artifacts/Status Board.md'
+    const subject = 'admin/operations/live-artifacts/Status Board.md'
 
     expect(context.structure.index).toEqual([
       {
         status: 'VIOLATION',
         message:
-          'Admin/Operations/Live Artifacts/Live Artifacts.md is the old form of the folder page Admin/Operations/Live Artifacts/_index.md; the one-time migration renames it',
-        subject: 'Admin/Operations/Live Artifacts/Live Artifacts.md'
+          'admin/operations/live-artifacts/Live Artifacts.md is the old form of the folder page admin/operations/live-artifacts/_index.md; the one-time migration renames it',
+        subject: 'admin/operations/live-artifacts/Live Artifacts.md'
       }
     ])
     expect(context.frontmatter.status).toEqual([

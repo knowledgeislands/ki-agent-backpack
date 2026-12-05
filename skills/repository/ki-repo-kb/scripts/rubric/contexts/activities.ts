@@ -7,8 +7,9 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
+import { spelledPath } from './layout.ts'
 
-const DEFAULT_ACTIVITIES_DIRECTORY = 'Admin/Operations/Activities'
+const DEFAULT_ACTIVITIES_DIRECTORY = 'admin/operations/activities'
 const ACTIVITIES_INDEX = FOLDER_PAGE
 /** The collection's same-name index note, the old form of its `_index.md`. */
 const OLD_ACTIVITIES_INDEX = 'Activities.md'
@@ -193,7 +194,9 @@ export const createActivitiesSession = ({
 }: RubricContextOptions): RubricSession<ActivitiesRubricContext> => {
   const root = resolve(repository)
   const repositoryAvailable = isDirectory(root)
-  const activitiesDirectory = configuredString(configuration, 'activities_dir') ?? DEFAULT_ACTIVITIES_DIRECTORY
+  // The default folder is read where it stands: a base not yet migrated keeps `Admin/Operations/Activities/`.
+  const activitiesDirectory =
+    configuredString(configuration, 'activities_dir') ?? spelledPath(root, DEFAULT_ACTIVITIES_DIRECTORY.split('/'))
   const activitiesPath = resolve(root, activitiesDirectory)
   const activitiesRelative = containedPath(root, activitiesPath)
   const pathSafe = Boolean(activitiesRelative)

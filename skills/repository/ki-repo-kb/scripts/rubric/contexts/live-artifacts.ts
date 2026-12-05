@@ -8,11 +8,12 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE, oldFolderPageMessage, oldFormMessage, oldFormOf } from './fields.ts'
+import { spelledPath } from './layout.ts'
 
 const INDEX_NOTE = FOLDER_PAGE
 /** The collection's same-name index note, the old form of its `_index.md`. */
 const OLD_INDEX_NOTE = 'Live Artifacts.md'
-const DEFAULT_ARTIFACTS_DIRECTORY = 'Admin/Operations/Live Artifacts'
+const DEFAULT_ARTIFACTS_DIRECTORY = 'admin/operations/live-artifacts'
 const DEFAULT_THRESHOLD_HOURS = 24
 // The bindings sit in ki-repo-kb's own table since ki-repo-kb-live-artifacts folded in.
 const CONFIG_TABLE = 'ki-repo-kb'
@@ -157,6 +158,10 @@ export const createLiveArtifactsSession = ({
 }: RubricContextOptions): RubricSession<LiveArtifactsRubricContext> => {
   const root = resolve(repository)
   const configuration = parseConfiguration(root)
+  // The default folder is read where it stands: a base not yet migrated keeps `Admin/Operations/Live Artifacts/`,
+  // on which ADMIN-1, ADMIN-4 and ZONE-1 warn.
+  if (configuration.artifactsDirectory === DEFAULT_ARTIFACTS_DIRECTORY)
+    configuration.artifactsDirectory = spelledPath(root, DEFAULT_ARTIFACTS_DIRECTORY.split('/'))
   const artifactsDirectory = join(root, configuration.artifactsDirectory)
   const directoryExists = safeDirectory(root, artifactsDirectory)
   const indexPath = join(artifactsDirectory, INDEX_NOTE)

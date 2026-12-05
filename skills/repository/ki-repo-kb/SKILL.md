@@ -10,7 +10,7 @@ ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
 ki-owns: ['-/_digests/README.md']
 ki-contributes: ['.githooks/pre-commit']
 description: >
-  Create, query, update, distil, or audit a KI knowledge base: the Calendar, Pillars, Resources and Admin zones
+  Create, query, update, distil, or audit a KI knowledge base: the lowercase admin, journal, pillars and resources zones
   beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact
   pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance;
   `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
@@ -27,11 +27,11 @@ Read the standard for the concern in hand before acting. All of them are checked
 
 | Concern | Standard | Families |
 | --- | --- | --- |
-| Top-level folders, zones, working areas, linking, indexes, configuration, digests, commit gate, `Admin/` subdivisions, templates | [Knowledge-base standard](references/standard-knowledge-base.md) | ZONE, CONFIG, ADMIN, ROUTE, MEM, LINK, GATE |
+| Top-level folders, zones, working areas, linking, indexes, configuration, digests, commit gate, `admin/` subdivisions, templates | [Knowledge-base standard](references/standard-knowledge-base.md) | ZONE, CONFIG, ADMIN, ROUTE, MEM, LINK, GATE |
 | Note metadata and the `ki-note-type` taxonomy | [Frontmatter standard](references/standard-frontmatter.md) | NOTE |
 | The one gate on canonical change | [Enactment gate](references/standard-enactment-process.md) | ENACT |
-| Activity notes in `Admin/Operations/Activities/` | [Activity standard](references/standard-activities.md) | ACT |
-| Markdown and HTML pairs in `Admin/Operations/Live Artifacts/` | [Live Artifact standard](references/standard-live-artifacts.md) | LA, LA-F |
+| Activity notes in `admin/operations/activities/` | [Activity standard](references/standard-activities.md) | ACT |
+| Markdown and HTML pairs in `admin/operations/live-artifacts/` | [Live Artifact standard](references/standard-live-artifacts.md) | LA, LA-F |
 | A Capital's Charter, Known Lands, managed working-area folders and Harbour area | [Principal standard](references/standard-principal.md) | PRINCIPAL |
 | Packets the acquire port delivers to a Capital | [Receiver triage](references/standard-acquired-triage.md) | none |
 | Sources stores, wherever `sources` is declared | [Source mirror standard](references/standard-source-mirrors.md) | NOTE |
@@ -41,19 +41,19 @@ The principal standard applies whenever the base is its territory's Capital, whi
 
 ## The Knowledge Islands structure
 
-A base keeps the three top-level folders every repository shares, `+/` (inbound), `-/` (outbound) and `docs/` (management: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it), and adds four zones beside them — `Calendar/`, `Pillars/`, `Resources/`, `Admin/` — each opening on an `_index.md` folder page, as does every folder beneath them. `+/` and `-/` are working areas, not zones, and keep their `README.md` pages. A knowledge graph imposes no folder structure: any folder carrying a `_graph.md` beside its `_index.md` is a graph, wherever it sits and whatever it is called, and the checks accept it and read nothing inside it, leaving its cards to `ki-knowledge-graph`. A `_graph.md` at the root makes the whole base a graph: the zone, memory and digest-placement checks stay, and the card-level note and link checks stand down in the zones, while the working areas and `docs/` stay plain. A folder without `_graph.md` is plain Markdown. A `Streams/` folder is the old position of the roadmap and warns.
+A base keeps the three top-level folders every repository shares, `+/` (inbound), `-/` (outbound) and `docs/` (management: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it), and adds four zones beside them — `admin/`, `journal/`, `pillars/`, `resources/`, lowercase, at the top level and never in a wrapper folder — each opening on an `_index.md` folder page, as does every folder beneath them. `+/` and `-/` are working areas, not zones, and keep their `README.md` pages. A knowledge graph imposes no folder structure: any folder carrying a `_graph.md` beside its `_index.md` is a graph, wherever it sits and whatever it is called, and the checks accept it and read nothing inside it, leaving its cards to `ki-knowledge-graph`. A `_graph.md` at the root makes the whole base a graph: the zone, memory and digest-placement checks stay, and the card-level note and link checks stand down in the zones, while the working areas and `docs/` stay plain. A folder without `_graph.md` is plain Markdown. A `Streams/` folder is the old position of the roadmap and warns.
 
 | Folder       | Holds                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | `+/`         | Inbound working area - inputs to further local work.† Exempt from most conventions. Not a zone. |
-| `Calendar/`  | Time-stamped records: daily, meeting, session, weekly, monthly notes.                           |
-| `Pillars/`   | Internal canonical knowledge - the base's primary subject matter. One folder per pillar.        |
-| `Resources/` | External reference material that exists independently of this base.                             |
+| `journal/`   | Time-stamped records: daily, meeting, session, weekly, monthly notes.                           |
+| `pillars/`   | Internal canonical knowledge - the base's primary subject matter. One folder per pillar.        |
+| `resources/` | External reference material that exists independently of this base.                             |
 | `docs/`      | Management: the roadmap, designs, diagrams, guides and specifications. Never another zone.     |
 | `-/`         | Outbound working area - produced artefacts (session digests, compiled outputs).‡ Not a zone.   |
-| `Admin/`     | Base-agnostic governance and operations, in `Governance/` and `Operations/` subdivisions.       |
+| `admin/`     | Base-agnostic governance and operations, in `governance/`, `operations/`, `templates/`.     |
 
-A zone may sit under a different local folder name, declared as a **zone alias** in `.ki.toml`, not treated as a different zone. Each whole base is an "island"; a **Pillar** is a major strand of its subject matter (a case, a client, a domain, a theme).
+A Capital's layout, its managed working-area folders, root, templates home and lowercase names, is set in [the knowledge-base standard](references/standard-knowledge-base.md#414-a-capitals-layout); the checks warn, never fail, on the old capitalised names. A zone may sit under a different local folder name, declared as a **zone alias** in `.ki.toml`, not treated as a different zone. Each whole base is an "island"; a **Pillar** is a major strand of its subject matter (a case, a client, a domain, a theme).
 
 † `+/` holds inputs to further local work, including locally created records.
 
@@ -67,20 +67,20 @@ Produced outputs (session digests, compiled artefacts) **bypass this test** — 
 
 For all other notes, most-specific match wins:
 
-1. Time-bound record -> `Calendar/`.
-2. Canonical internal knowledge -> `Pillars/<Pillar>/`.
-3. External reference (would exist without this base) -> `Resources/`.
+1. Time-bound record -> `journal/`.
+2. Canonical internal knowledge -> `pillars/<Pillar>/`.
+3. External reference (would exist without this base) -> `resources/`.
 4. Unsure -> `+/<Title>.md` at the most specific applicable level.
 
-Work is not a note: forward work is a roadmap record in `docs/roadmap/items/` under `ki-work-roadmap`, a recurring obligation an Activity note, and work in hand its work package in the Cairn store under `ki-work-package`. Nothing in `Pillars/` moves under `docs/`.
+Work is not a note: forward work is a roadmap record in `docs/roadmap/items/` under `ki-work-roadmap`, a recurring obligation an Activity note, and work in hand its work package in the Cairn store under `ki-work-package`. Nothing in `pillars/` moves under `docs/`.
 
 ### Memory cascade
 
-Root index `Admin/MEMORY.md` lists the active Pillars. Where the base is Pillar-scoped, scope a session to one Pillar and load `Pillars/<Pillar>/MEMORY.md` (and any per-Pillar profile index) before substantive work. Treat other Pillars as off-limits unless the user switches.
+Root index `admin/MEMORY.md` lists the active Pillars. Where the base is Pillar-scoped, scope a session to one Pillar and load `pillars/<Pillar>/MEMORY.md` (and any per-Pillar profile index) before substantive work. Treat other Pillars as off-limits unless the user switches.
 
 ### Enactment gate
 
-Substantive changes to `Admin/`, `Pillars/` or `Resources/` need approved forward work, captured and delivered through `ki-work`. Time-bound `Calendar/` entries, `+/` triage and trivial fixes are exempt. The base's root `AGENTS.md` anchors the gate; [the Enactment gate standard](references/standard-enactment-process.md) holds its one statement and check.
+Substantive changes to `admin/`, `pillars/` or `resources/` need approved forward work, captured and delivered through `ki-work`. Time-bound `journal/` entries, `+/` triage and trivial fixes are exempt. The base's root `AGENTS.md` anchors the gate; [the Enactment gate standard](references/standard-enactment-process.md) holds its one statement and check.
 
 ## Project bindings
 
@@ -90,8 +90,8 @@ Declarative overrides live in the base's `.ki.toml` `[skills.ki-repo-kb]` table,
 
 ## Step 1 - Load context
 
-1. The host's root `AGENTS.md`, which every agent host loads and a runtime-specific `CLAUDE.md` imports, is the authority on the bindings above; follow it. Read the root `Admin/MEMORY.md` for active Pillars.
-2. If the base is Pillar-scoped, declare or confirm the active Pillar, then load `Pillars/<Pillar>/MEMORY.md` and any profile index. Confirm: "Session scoped to [Pillar]." If the user switches Pillar mid-session, re-scope before proceeding.
+1. The host's root `AGENTS.md`, which every agent host loads and a runtime-specific `CLAUDE.md` imports, is the authority on the bindings above; follow it. Read the root `admin/MEMORY.md` for active Pillars.
+2. If the base is Pillar-scoped, declare or confirm the active Pillar, then load `pillars/<Pillar>/MEMORY.md` and any profile index. Confirm: "Session scoped to [Pillar]." If the user switches Pillar mid-session, re-scope before proceeding.
 3. Pre-flight before writing anything substantive: scope cascade loaded; if the work engages a named person/entity with a profile note, read it first; run any domain pre-flight declared in `.ki.toml` (`preflight`) or the host's `AGENTS.md`.
 
 ## Operating modes

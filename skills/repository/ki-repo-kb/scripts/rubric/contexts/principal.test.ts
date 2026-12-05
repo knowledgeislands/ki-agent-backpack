@@ -17,11 +17,11 @@ const capital = (prefix: string, self = true): string => {
   return repository
 }
 const REQUIRED = [
-  'Admin/MEMORY.md',
-  'Admin/Governance/Charter.md',
-  'Admin/Governance/Known Lands.md',
-  'Admin/Governance/Conventions/_index.md',
-  'Admin/Operations/Processes/Enactment Process.md'
+  'admin/MEMORY.md',
+  'admin/governance/Charter.md',
+  'admin/governance/Known Lands.md',
+  'admin/governance/conventions/_index.md',
+  'admin/operations/processes/Enactment Process.md'
 ]
 const surface = PRINCIPAL.items.find((item) => item.code === 'PRINCIPAL-1')
 
@@ -45,7 +45,7 @@ test('the principal checker distinguishes a missing surface from a complete or e
   const repository = capital('ki-repo-kb-principal-rubric-')
   const context = () =>
     createPrincipalSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }).subjects[1]?.context()
-  expect(context()).toMatchObject({ capital: true, missing: expect.arrayContaining(['Admin/MEMORY.md']), empty: [] })
+  expect(context()).toMatchObject({ capital: true, missing: expect.arrayContaining(['admin/MEMORY.md']), empty: [] })
   for (const path of REQUIRED) {
     mkdirSync(join(repository, path, '..'), { recursive: true })
     writeFileSync(join(repository, path), '\n')
@@ -63,8 +63,8 @@ test("a Capital's Conventions page standing as its old same-name note warns once
     mkdirSync(join(repository, path, '..'), { recursive: true })
     writeFileSync(join(repository, path), '# Record\n')
   }
-  mkdirSync(join(repository, 'Admin/Governance/Conventions'), { recursive: true })
-  writeFileSync(join(repository, 'Admin/Governance/Conventions/Conventions.md'), '# Conventions\n')
+  mkdirSync(join(repository, 'admin/governance/conventions'), { recursive: true })
+  writeFileSync(join(repository, 'admin/governance/conventions/Conventions.md'), '# Conventions\n')
   const context = createPrincipalSession({
     mode: 'audit',
     repository,
@@ -77,8 +77,8 @@ test("a Capital's Conventions page standing as its old same-name note warns once
       status: 'VIOLATION',
       level: 'WARN',
       message:
-        'Admin/Governance/Conventions/Conventions.md is the old form of the folder page Admin/Governance/Conventions/_index.md; the one-time migration renames it',
-      subject: 'Admin/Governance/Conventions/Conventions.md'
+        'admin/governance/conventions/Conventions.md is the old form of the folder page admin/governance/conventions/_index.md; the one-time migration renames it',
+      subject: 'admin/governance/conventions/Conventions.md'
     }
   ])
 })
@@ -183,8 +183,7 @@ test('a retired working-area folder in +/ or -/ is a warning that names it, in a
   expect(retiredItem?.mechanical?.level).toBe('WARN')
   expect(retiredItem?.mechanical?.conform).toBeUndefined()
   expect(retiredAudit(repository).outcomes).toMatchObject([{ status: 'PASS' }])
-  for (const folder of ['+/_harbour', '-/_digests', '+/_harbour_notes', '+/other'])
-    mkdirSync(join(repository, folder), { recursive: true })
+  for (const folder of ['+/_harbour', '-/_digests', '+/other']) mkdirSync(join(repository, folder), { recursive: true })
   expect(retiredAudit(repository).outcomes).toMatchObject([{ status: 'PASS' }])
   const retired = [
     '+/_ACQUIRED',
@@ -228,4 +227,46 @@ test('a retired folder is not applicable outside a Capital', () => {
   const member = capital('ki-repo-kb-principal-retired-member-', false)
   mkdirSync(join(member, '+', '_ACQUIRED'), { recursive: true })
   expect(retiredAudit(member).outcomes).toMatchObject([{ status: 'NOT_APPLICABLE' }])
+})
+
+test('every underscore folder but the two managed ones is retired, a plain item in +/ or -/ is left alone', () => {
+  const repository = capital('ki-repo-kb-principal-underscore-')
+  for (const folder of ['+/_harbour', '-/_digests', '+/notes', '-/to-send', '+/2026-12-05-delivery'])
+    mkdirSync(join(repository, folder), { recursive: true })
+  writeFileSync(join(repository, '+', 'loose.md'), '# Loose\n')
+  expect(retiredAudit(repository).outcomes).toMatchObject([{ status: 'PASS' }])
+  for (const folder of ['+/_scratch', '-/_Exports', '+/_digests', '-/_harbour'])
+    mkdirSync(join(repository, folder), { recursive: true })
+  expect(retiredAudit(repository).outcomes).toEqual(
+    ['+/_digests/', '+/_scratch/', '-/_Exports/', '-/_harbour/'].map((subject) =>
+      expect.objectContaining({ status: 'VIOLATION', subject })
+    )
+  )
+})
+
+test('the session-digest folder spelt -/_DIGESTS/ warns as the old name, and never fails', () => {
+  const repository = capital('ki-repo-kb-principal-old-digests-')
+  mkdirSync(join(repository, '-', '_DIGESTS'), { recursive: true })
+  expect(retiredItem?.mechanical?.level).toBe('WARN')
+  expect(retiredAudit(repository).outcomes).toEqual([
+    expect.objectContaining({
+      status: 'VIOLATION',
+      subject: '-/_DIGESTS/',
+      message: expect.stringContaining('old name')
+    })
+  ])
+})
+
+test('the Harbour has no inbox folder: its inbox is its dated delivery folders', () => {
+  const repository = capital('ki-repo-kb-principal-inbox-')
+  mkdirSync(join(repository, '+', '_harbour', '2026-12-05-notes'), { recursive: true })
+  expect(harbourAudit(repository)).toMatchObject([{ status: 'PASS' }])
+  mkdirSync(join(repository, '+', '_harbour', 'Inbox'), { recursive: true })
+  expect(harbourAudit(repository)).toEqual([
+    expect.objectContaining({
+      status: 'VIOLATION',
+      subject: '+/_harbour/Inbox/',
+      message: expect.stringContaining('inbox')
+    })
+  ])
 })
