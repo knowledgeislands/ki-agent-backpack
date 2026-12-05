@@ -55,6 +55,8 @@ test('the catalogue declares its families and criteria in order', () => {
   expect(codes).toEqual([
     'CONFIG-1',
     'CONFIG-2',
+    'CONFIG-3',
+    'CONFIG-4',
     'PKG-1',
     'PKG-2',
     'PKG-3',
@@ -67,13 +69,25 @@ test('the catalogue declares its families and criteria in order', () => {
     'PKG-J3',
     'PKG-J4',
     'PKG-J5',
+    'PKG-J6',
     'RUBRIC-1'
   ])
 })
 
 test('a conforming package repository passes every mechanical criterion and proposes nothing', () => {
-  const { statuses, session } = run(fixture())
-  for (const code of ['CONFIG-1', 'CONFIG-2', 'PKG-1', 'PKG-2', 'PKG-3', 'PKG-4', 'PKG-5', 'PKG-6'])
+  const { statuses, session } = run(fixture(), { packages: ['demo'] })
+  for (const code of [
+    'CONFIG-1',
+    'CONFIG-2',
+    'CONFIG-3',
+    'CONFIG-4',
+    'PKG-1',
+    'PKG-2',
+    'PKG-3',
+    'PKG-4',
+    'PKG-5',
+    'PKG-6'
+  ])
     expect(statuses(code)).toEqual(['PASS'])
   expect(statuses('PKG-7')).toEqual(['NOT_APPLICABLE'])
   expect(session.proposal()).toEqual({ writes: [] })
@@ -157,4 +171,26 @@ test('the sync paragraph must be one quotation naming the path and all four tool
   const shared = SYNC.replaceAll('packages/demo/', 'packages/demo*/')
   expect(['demo', 'demo-tokens'].map((name) => publishesSyncParagraph(shared, name))).toEqual([true, true])
   expect(publishesSyncParagraph(shared, 'other')).toBe(false)
+})
+
+test('the single package key is a legacy form that CONFIG-3 warns about, and the list passes', () => {
+  const repository = fixture()
+  expect(run(repository, { package: 'demo' }).statuses('CONFIG-1')).toEqual(['PASS'])
+  expect(run(repository, { package: 'demo' }).statuses('CONFIG-3')).toEqual(['VIOLATION'])
+  expect(run(repository, { packages: ['demo'] }).statuses('CONFIG-3')).toEqual(['PASS'])
+})
+
+test('CONFIG-4 flags a folder that ships a lock tool but is not listed, and ignores repository-only workspaces and consumers', () => {
+  const repository = fixture()
+  mkdirSync(join(repository, 'packages', 'demo', 'tooling'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'demo', 'tooling', 'lock.js'), 'export {}\n')
+  mkdirSync(join(repository, 'packages', 'demo-tokens', 'tooling'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'demo-tokens', 'tooling', 'lock.ts'), 'export {}\n')
+  mkdirSync(join(repository, 'packages', 'boundaries'), { recursive: true })
+  expect(run(repository, { packages: ['demo'] }).statuses('CONFIG-4')).toEqual(['VIOLATION'])
+  expect(run(repository, { packages: ['demo', 'demo-tokens'] }).statuses('CONFIG-4')).toEqual(['PASS'])
+  // A consumer's own vendored copy keeps its lock at the root, so it is not this repository's to list.
+  writeFileSync(join(repository, 'demo-tokens-lock.json'), '{}\n')
+  expect(run(repository, { packages: ['demo'] }).statuses('CONFIG-4')).toEqual(['PASS'])
+  expect(run(repository, {}).statuses('CONFIG-4')).toEqual(['NOT_APPLICABLE'])
 })

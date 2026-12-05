@@ -22,10 +22,14 @@ Line-by-line criteria for auditing ki-repo-packages. Classifications are derived
 
 The overlay declaration that names the vendored packages.
 
-- **CONFIG-1 [M] — the declaration names the vendored packages** — `package` names the one folder under `packages/` that consumers vendor, or `packages` lists several, one per layer; each is a physical folder. (standard-package-repositories.md#413-declaration)
-  - _Remediation:_ diagnostic — Set `package`, or `packages` for several, in `[skills.ki-repo-packages]` to the folders under `packages/` that consumers copy.
+- **CONFIG-1 [M] — the declaration names the vendored packages** — `packages` lists the folders under `packages/` that consumers vendor, one per layer; the legacy `package` names one. Exactly one of the two is set and each named folder is physical. (standard-package-repositories.md#413-declaration)
+  - _Remediation:_ diagnostic — Set `packages` in `[skills.ki-repo-packages]` to the folders under `packages/` that consumers copy.
 - **CONFIG-2 [M] — the declaration has no unknown keys** — Every key in `[skills.ki-repo-packages]` other than `package` and `packages` is unknown and surfaced. (standard-package-repositories.md#413-declaration)
   - _Remediation:_ diagnostic — Remove the unknown key; `package` or `packages` is the only setting.
+- **CONFIG-3 [M] — the declaration uses the packages list** — The canonical declaration is `packages = [...]`, even for one package; the single `package` key is a legacy form that is still read. (standard-package-repositories.md#413-declaration)
+  - _Remediation:_ diagnostic — Replace `package = "<name>"` with `packages = ["<name>"]` in `[skills.ki-repo-packages]`.
+- **CONFIG-4 [M] — the declaration lists every vendored folder** — Every folder under `packages/` that ships its own lock tool is a vendored tree and appears in the declaration; repository-only workspaces carry no lock tool and are not listed. (standard-package-repositories.md#413-declaration)
+  - _Remediation:_ diagnostic — Add each vendored folder to `packages` in `[skills.ki-repo-packages]`, or remove a lock tool from a folder that is not vendored.
 
 ## PKG — Package repository shape
 
@@ -72,6 +76,11 @@ The vendored packages, Storybook, sync paragraphs, consumers, releases, manifest
   - _Review prompt:_ Does each web component package ship a current `custom-elements.json` from the analyser, named by `customElements` in its `package.json`, and does the Storybook read it rather than describing the elements by hand?
   - _Outcomes:_ conforming; manifest required; not a web component package
   - _Conforming guidance:_ Generate the manifest with the analyser as part of the package’s checks, name it in `package.json` under `customElements`, and point the Storybook at it.
+- **PKG-J6 [J] — a rendering consumer renders from its locked copy and filters at render time** — A consuming site that takes a layer of a layered design package vendors each layer it uses whole, under a lock, and renders from that copy with its offline build intact; it withholds proposed symbols by filtering at render time, never by leaving them out of the copy. (standard-package-repositories.md#48-consumers)
+  - _Evidence scope:_ Each consuming site found by its lock: the vendored layers and locks, the build step that renders from them, and any filter on proposed symbols.
+  - _Review prompt:_ Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, and does it withhold proposed symbols by filtering at render time rather than by trimming the copy?
+  - _Outcomes:_ conforming; vendoring required; filter belongs at render time; not a rendering consumer
+  - _Conforming guidance:_ Vendor each layer whole and lock it, render from the vendored copy offline, and move any withholding of proposed symbols into a render-time filter so the copy and its hash stay whole.
 
 ## RUBRIC — Generated rubric publication
 

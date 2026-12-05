@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T16:10:44Z
+ki-revised: 2026-12-05T13:40:00Z
 ki-status: in force
 ---
 
@@ -100,7 +100,7 @@ packages-<name>/
 ├── CHANGELOG.md            # one section per release, breaking changes marked
 ├── AGENTS.md               # the change and release rules and each package's sync paragraph
 ├── package.json            # private workspace root, never released
-└── .ki.toml                # [skills.ki-repo-packages] package = "<package>", or packages = [...]
+└── .ki.toml                # [skills.ki-repo-packages] packages = ["<package>", ...]
 ```
 
 The root `package.json` sets `"private": true` even when the repository is public, because the root is never released, and `ki-repo`'s PKG-1 exempts it.
@@ -156,6 +156,8 @@ The package repository's `AGENTS.md` publishes one paragraph for each vendored p
 
 The package repository keeps no list of its consumers and makes no reference out of Knowledge Islands to other territories. Where the package needs to know its consumers, it looks for patterns it knows that identify its use, never a finite list. A consumer is any repository on a Rig host's local estate that holds the package's lock file; the lock gives its release and any deferral.
 
+A consumer that renders from a layered design package is held to the same contract as one that builds from it. A consuming site vendors each layer of a layered design package that it uses whole, under a lock, and renders from that copy; it never renders from a sibling checkout or a fetch, so its offline build stays. The copy stays whole so its hash stays honest, and a symbol that is proposed rather than agreed is withheld by filtering it at render time, never by leaving it out of the copy. A site that renders from a sibling checkout, or trims the copy to hide proposed symbols, has no lock for the scan to find and falls outside the contract until it vendors the layers (`PKG-J6`).
+
 [Back to contents](#contents)
 
 ### 4.9 Versions and releases
@@ -203,9 +205,9 @@ A package repository declares `repo_type = "project"`, `primary_shape = "ki-repo
 
 ```toml
 [skills.ki-repo-packages]
-package = "stoa"
+packages = ["stoa"]
 ```
 
-`package` names the folder under `packages/` that consumers vendor. A repository with several declares `packages` instead, a list of folders, such as `packages = ["tessera", "tessera-tokens"]`. One of the two is required, never both, and every other key is unknown and warned. The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
+`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned. `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, and requires this declaration once it does. The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
 
 [Back to contents](#contents)

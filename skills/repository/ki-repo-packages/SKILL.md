@@ -29,7 +29,7 @@ You are helping audit, conform or explain a **`packages-*` repository**: the can
 
 ## Why an overlay, and why this name
 
-The repository stays a general Project: it declares `primary_shape = "ki-repo-project"` and adds `[skills.ki-repo-packages]` with the vendored folder's name, or a list of them. `ki-repo` owns the primary-shape list, and this skill does not need a place on it to do its work, so it composes as an overlay rather than adding a new core shape; whether it should become one is left to the owner. The name follows the sibling convention that pairs a repository prefix with its shape skill, as `tools-*` repositories pair with `ki-repo-tools` and `mcp-*` with `ki-repo-mcp`: package repositories are named `packages-*`, so their skill is `ki-repo-packages`.
+The repository stays a general Project: it declares `primary_shape = "ki-repo-project"` and adds `[skills.ki-repo-packages]` with `packages`, the list of vendored folders. `ki-repo` owns the primary-shape list, and this skill does not need a place on it to do its work, so it composes as an overlay rather than adding a new core shape; whether it should become one is left to the owner. The name follows the sibling convention that pairs a repository prefix with its shape skill, as `tools-*` repositories pair with `ki-repo-tools` and `mcp-*` with `ki-repo-mcp`: package repositories are named `packages-*`, so their skill is `ki-repo-packages`.
 
 ## Operating modes
 

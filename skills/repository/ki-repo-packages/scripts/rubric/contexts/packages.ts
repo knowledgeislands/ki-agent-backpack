@@ -1,4 +1,4 @@
-import { lstatSync, readFileSync } from 'node:fs'
+import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 
@@ -32,6 +32,10 @@ export type PackagesContext = {
   /** Why a malformed declaration is malformed. */
   readonly declarationFault: string | null
   readonly packages: readonly VendoredPackage[]
+  /** Whether the declaration uses the legacy single `package` key rather than the `packages` list. */
+  readonly legacySingle: boolean
+  /** Folders under `packages/` that ship their own lock tool, which the declaration does not list. */
+  readonly unlisted: readonly string[]
   /** The version every present package carries, or `null` when one carries none or they differ. */
   readonly releaseVersion: string | null
   readonly changelogHasVersion: boolean
@@ -64,6 +68,9 @@ export const readDeclaration = (
     return { state: 'invalid', fault: 'A vendored package is named twice.', names: [] }
   return { state: 'named', fault: null, names }
 }
+
+/** A folder is a vendored tree when it ships its own lock tool, `tooling/lock.*` or `lock.*`; repository-only workspaces do not. */
+const LOCK_TOOLS = ['tooling/lock', 'lock'].flatMap((base) => ['js', 'mjs', 'cjs', 'ts'].map((ext) => `${base}.${ext}`))
 
 const pathKind = (path: string): 'missing' | 'file' | 'directory' | 'other' => {
   try {
@@ -124,6 +131,21 @@ const readBuildScript = (path: string): boolean => {
   }
 }
 
+const vendoredFolders = (root: string): string[] => {
+  try {
+    return (
+      readdirSync(join(root, 'packages'))
+        .filter((name) => pathKind(join(root, 'packages', name)) === 'directory')
+        .filter((name) => LOCK_TOOLS.some((tool) => pathKind(join(root, 'packages', name, tool)) === 'file'))
+        // A consumer's own copy of another package is not this repository's to list: its lock sits at the root.
+        .filter((name) => pathKind(join(root, `${name}-lock.json`)) === 'missing')
+        .sort()
+    )
+  } catch {
+    return []
+  }
+}
+
 export const createPackagesSession = ({
   repository,
   configuration,
@@ -157,6 +179,9 @@ export const createPackagesSession = ({
     declaration: declaration.state,
     declarationFault: declaration.fault,
     packages,
+    legacySingle: configuration.package !== undefined,
+    unlisted:
+      declaration.state === 'named' ? vendoredFolders(root).filter((name) => !declaration.names.includes(name)) : [],
     releaseVersion,
     changelogHasVersion:
       releaseVersion !== null &&

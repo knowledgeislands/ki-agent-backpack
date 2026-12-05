@@ -318,11 +318,28 @@ const PKG_J4: RubricItem<PackagesContext> = {
   }
 }
 
+const PKG_J6: RubricItem<PackagesContext> = {
+  code: 'PKG-J6',
+  title: 'a rendering consumer renders from its locked copy and filters at render time',
+  description:
+    'A consuming site that takes a layer of a layered design package vendors each layer it uses whole, under a lock, and renders from that copy with its offline build intact; it withholds proposed symbols by filtering at render time, never by leaving them out of the copy.',
+  sources: [`${STANDARD}#48-consumers`],
+  judgment: {
+    scope:
+      'Each consuming site found by its lock: the vendored layers and locks, the build step that renders from them, and any filter on proposed symbols.',
+    prompt:
+      'Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, and does it withhold proposed symbols by filtering at render time rather than by trimming the copy?',
+    outcomes: ['conforming', 'vendoring required', 'filter belongs at render time', 'not a rendering consumer'],
+    guidance:
+      'Vendor each layer whole and lock it, render from the vendored copy offline, and move any withholding of proposed symbols into a render-time filter so the copy and its hash stay whole.'
+  }
+}
+
 export const PKG: RubricFamily<PackagesContext, PackagesContext> = {
   code: 'PKG',
   title: 'Package repository shape',
   description: 'The vendored packages, Storybook, sync paragraphs, consumers, releases, manifests and code form.',
   standard: STANDARD,
   selectContext: (context) => context,
-  items: [PKG_1, PKG_2, PKG_3, PKG_4, PKG_5, PKG_6, PKG_7, PKG_J1, PKG_J2, PKG_J3, PKG_J4, PKG_J5]
+  items: [PKG_1, PKG_2, PKG_3, PKG_4, PKG_5, PKG_6, PKG_7, PKG_J1, PKG_J2, PKG_J3, PKG_J4, PKG_J5, PKG_J6]
 }

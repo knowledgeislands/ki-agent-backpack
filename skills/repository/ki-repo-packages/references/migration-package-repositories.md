@@ -4,5 +4,5 @@ This file holds the temporary adjustments to [the package repository standard](s
 
 | Adjustment | Until |
 | --- | --- |
-| `packages-stoa` still declares only `ki-repo-project`, with a comment naming `ki-repo-tools` as the nearest shape; it does not yet declare this overlay. Its owner adds `[skills.ki-repo-packages] package = "stoa"` | The Stoa work declares the overlay |
-| The skill is a declaration-only overlay on the general Project shape, not one of `ki-repo`'s core primary shapes, so `ki-repo` neither detects it nor offers it as a `primary_shape` | Kris decides PKG-PRIMARY, whether package repositories become a core shape |
+| The skill is a declaration-only overlay on the general Project shape, not one of `ki-repo`'s core primary shapes, so `ki-repo` does not offer it as a `primary_shape`; it detects the overlay for its coverage cascade (TESSERA-OVERLAY, 5 December 2026) | Kris decides PKG-PRIMARY, whether package repositories become a core shape |
+| `packages-stoa` declares the overlay with the legacy single key, `package = "stoa"`, and `packages-tessera` declares `package = "tessera"` though it vendors six folders; each owner moves to `packages = [...]` listing every vendored folder, which `CONFIG-3` and `CONFIG-4` warn about | Each repository declares the `packages` list |
