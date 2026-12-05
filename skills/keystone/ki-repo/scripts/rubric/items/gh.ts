@@ -27,13 +27,13 @@ const GH_J1: RubricItem<GhRubricContext> = {
   code: 'GH-J1',
   title: "Settings applied within the owner's limits",
   description:
-    "Live GitHub settings are applied without per-change confirmation only by the territory's bot on an owner-owned repository in its territory, never changing visibility or archiving, deleting or transferring, and any other session confirms first.",
+    "Live GitHub settings and conform's tracked-file fixes are applied without per-change confirmation only by the territory's bot, on an owner-owned repository in its territory and within the standard's four limits; any other session confirms first.",
   sources: [SOURCE],
   judgment: {
     scope:
       "How the settings-apply path (the reference plan and the conform step that follows it) was run, and the repository's ownership and territory.",
     prompt:
-      "Judge whether the settings were applied only by the territory's bot, on a repository the owner owns in that territory, with no change to visibility and no archive, delete or transfer, with the territory lead consulted first on an organisation repository other people use, and with any genuine choice the standard does not settle (such as which licence) left to the owner. Any other session must have shown the diff and had it confirmed.",
+      "Judge whether the settings and tracked-file fixes were applied only by the territory's bot, on a repository the owner owns in that territory, with no change to visibility and no archive, delete or transfer, with the territory lead consulted first on an organisation repository other people use, and with any genuine choice the standard does not settle (such as which licence) left to the owner. Any other session must have shown the diff and had it confirmed.",
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Revert or re-run the application within the limits, ask the owner about an unsettled choice, record a named gap, or record an explicit repository-level exclusion.'

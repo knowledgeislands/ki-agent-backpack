@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:45:00Z
+ki-revised: 2026-12-05T09:32:00Z
 ki-status: in force
 ---
 
@@ -114,7 +114,7 @@ Every repo carries these at the root. A local audit reads the selected checkout'
 
 **Baseline governance is declared, not assumed.** Every Knowledge Islands repo is governed by `ki-repo` **and** `ki-authoring`; both are required declarations — a `.ki.toml` missing `[skills.ki-authoring]` is a FAIL (`authoring-baseline`). Authoring is no longer an implicit universal hidden in the tooling ([ADR-KI-HARNESS-005](../../../../docs/decisions/ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md)); the config shows the full governance set. Portable tokenomics and the real environment capabilities mapped from `[skills.ki-repo].supported_runtimes` are likewise explicit required capabilities. `ki-repo` derives the exact names and checks their declarations without reading sibling-owned contents; verified source resolution and managed runtime projections remain host evidence.
 
-**Foundation scaffolding is owner-controlled and bounded.** `ki-repo` owns the file-level contract and writes the exact opening conformance header, its `[skills.ki-repo]` block, and the required bare `[skills.ki-authoring]` foundation marker. Its native CONFORM session creates a missing file with all three, or prepends only a missing header and appends only a missing exact root marker to a partial file; a dotted `[skills.ki-repo.checks]` sub-table alone does not satisfy `[skills.ki-repo]`. Apart from those bounded additions it preserves all existing bytes, is idempotent, and makes no write in dry-run. Sibling skills may conform their own tables under the validate-down/conform-down boundary. CONFORM completes this local repair before any separately confirmed live GitHub work and carries no TOML template for another skill.
+**Foundation scaffolding is owner-controlled and bounded.** `ki-repo` owns the file-level contract and writes the exact opening conformance header, its `[skills.ki-repo]` block, and the required bare `[skills.ki-authoring]` foundation marker. Its native CONFORM session creates a missing file with all three, or prepends only a missing header and appends only a missing exact root marker to a partial file; a dotted `[skills.ki-repo.checks]` sub-table alone does not satisfy `[skills.ki-repo]`. Apart from those bounded additions it preserves all existing bytes, is idempotent, and makes no write in dry-run. Sibling skills may conform their own tables under the validate-down/conform-down boundary. CONFORM completes this local repair before any live GitHub work, which [4.13](#413-applying-it) governs, and carries no TOML template for another skill.
 
 **Native self-check capability is required.** A confirmed ki-repo must be auditable by resolving its declared governance roots to compatible registered operations in the verified active installed collection. It is not self-sufficient by carrying a vendored `.ki/bin` runner: package-local runners, manifests, and a nearby backpack checkout are not execution fallbacks.
 
