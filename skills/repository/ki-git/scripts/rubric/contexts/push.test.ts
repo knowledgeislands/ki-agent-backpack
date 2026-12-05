@@ -37,7 +37,10 @@ test('the common forms of a repository push rule are recognised', () => {
     'Ask before pushing.',
     'Push only with the owner’s word.',
     '- Pushing requires sign-off from the lead.',
-    'Agents may push after approval.'
+    'Agents may push after approval.',
+    'Push is forbidden.',
+    'Only the owner pushes.',
+    'Do not run git push.'
   ])
     expect(isPushRule(sentence)).toBe(true)
 })
@@ -49,7 +52,13 @@ test('the estate rule, force-push safety and unrelated text are not flagged', ()
     'Do not push --force.',
     'Pushes follow [the estate rule](references/standard-git.md#431-the-estate-push-rule).',
     'Run the push hooks before you commit.',
-    'Commit verified work on main.'
+    'Commit verified work on main.',
+    'Never push secrets or credentials.',
+    'Never push --no-verify.',
+    'Do not push generated files.',
+    'Commit only intended paths and push only with authority.',
+    'CI runs on every push to main.',
+    'If a push is rejected, fetch and retry.'
   ])
     expect(isPushRule(sentence)).toBe(false)
   const root = repository({

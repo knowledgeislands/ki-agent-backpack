@@ -36,15 +36,23 @@ const read = (path: string): string | null | undefined => {
   }
 }
 
-const APPROVER = String.raw`(?:approval|approve|word|permission|consent|sign-?off|say-?so|go-ahead|authori[sz]ation|confirmation)`
+const APPROVER = `(?:approval|approve|word|permission|consent|sign-?off|say-?so|go-ahead|authori[sz]ation|confirmation)`
 
 /**
  * Conservative push-condition forms. A sentence matches only when it speaks of pushing itself and sets a condition or
  * a ban on it; a plain mention of the estate rule, a force-push safety rule or a link to the standard does not.
  */
+/** A ban names pushing itself, not an object of it such as secrets or a flag: the verb ends or takes a condition. */
+const BAN_END = String.raw`(?=\s*(?:[.,;:!)]|$)|\s+(?:without|unless|until|before|except|anything|any\b|at\s+all|to\s+(?:the\s+)?(?:remote|origin|upstream)|changes|commits|code|work|yourself|directly|autonomously))`
+
 const PATTERNS: readonly RegExp[] = [
   /\b(?:every|each|any|all)\s+(?:git\s+)?push(?:es)?\b[^.]*\b(?:needs?|requires?|must\s+(?:have|be)|depends?\s+on)\b/i,
-  /\b(?:never|do\s+not|don't|must\s+not|may\s+not|cannot|can't|should\s+not)\s+(?:\w+\s+)?push(?:es)?\b(?!\s*(?:-|--)?force)/i,
+  new RegExp(
+    String.raw`\b(?:never|do\s+not|don't|must\s+not|may\s+not|cannot|can't|should\s+not)\s+(?:run\s+|use\s+)?(?:\w+\s+)?(?:git\s+)?push(?:es|ing)?${BAN_END}`,
+    'i'
+  ),
+  /\bpush(?:es|ing)?\s+(?:is|are)\s+(?:forbidden|prohibited|banned|not\s+allowed|disallowed)\b/i,
+  /\bonly\s+(?:the\s+)?\w+(?:\s+\w+)?\s+(?:may\s+|can\s+)?push(?:es)?\b/i,
   /\bask\b[^.]*\bbefore\s+(?:you\s+)?push(?:ing|es)?\b/i,
   /\bonly\s+push\b/i,
   /\bpush(?:es|ing)?\s+only\b/i,
@@ -55,7 +63,12 @@ const PATTERNS: readonly RegExp[] = [
   new RegExp(String.raw`\b${APPROVER}\b[^.]*\b(?:before|to|for)\s+(?:any\s+|every\s+|each\s+)?push(?:ing|es)?\b`, 'i')
 ]
 
-const SAFE = [/\bforce[- ]?push/i, /--force/i, /standard-git\.md#431-the-estate-push-rule/i]
+const SAFE = [
+  /\bonly\s+(?:with|under|on)\s+(?:the\s+)?(?:owner'?s?\s+|session'?s?\s+)?authority\b/i,
+  /\bforce[- ]?push/i,
+  /--force/i,
+  /standard-git\.md#431-the-estate-push-rule/i
+]
 
 const clean = (text: string): string =>
   text
