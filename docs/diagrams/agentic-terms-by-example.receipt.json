@@ -4,16 +4,16 @@
   "type": "architecture",
   "source": {
     "file": "agentic-terms-by-example.architecture.json",
-    "sha256": "3a058112291ed9ba23bc662ea7b197caebf7268605b7c18640802eccd5d9902a",
-    "bytes": 8744
+    "sha256": "017eb8f9c1aa2c9e8db1ce822f3888b7a38b4be1e4102c63ded0e308254b1783",
+    "bytes": 8732
   },
   "html": {
     "file": "agentic-terms-by-example.html",
-    "sha256": "49f98f280857533d3f7d263f3d776c523bebc795a63cd8c009999279ee7b7591",
-    "bytes": 864466
+    "sha256": "4e13ddaf82e2dbb5a1b0358eebe001335f05252b9929954c0847be5be2257c62",
+    "bytes": 964194
   },
   "renderer": {
     "name": "archify",
-    "version": "3.2.0"
+    "version": "3.3.4"
   }
 }
