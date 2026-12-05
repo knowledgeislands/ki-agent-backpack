@@ -148,11 +148,11 @@ Adjusts [Work naming](standard-opening.md#42-work-naming), the work name. The la
 
 ## Snoozing hold reason until `ki` accepts `snoozing`
 
-A Snoozing hold's `state.md` front matter sets `hold.reason: more-expected`, the value `ki` reads until it accepts `snoozing`. Delete this adjustment once `ki` accepts `snoozing`. It adjusts the **Parking** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
+A Snoozing hold's `state.md` front matter sets `hold.reason: more-expected`, the value `ki` reads until it accepts `snoozing`. Delete this adjustment once `ki` accepts `snoozing`. It adjusts the **Keeping the package current** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
 
 ## Hold commits from before Snoozing
 
-A hold committed before SNOOZE may read `hold, more expected` in its commit subject, in place of `docs(work): <id> hold, snoozing`. It adjusts the **Parking** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
+A hold committed before SNOOZE may read `hold, more expected` in its commit subject, in place of `docs(work): <id> hold, snoozing`. It adjusts the **Keeping the package current** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
 
 ## Single-file work package shapes
 

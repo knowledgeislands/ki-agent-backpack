@@ -726,6 +726,12 @@
     "{{draining-banner}}",
     "{{handoff-banner}}",
     "{{hold-banner}}",
-    "{{snoozing-banner}}"
+    "{{snoozing-banner}}",
+    "⏸️ drained · 🅿️ <n> queries parked",
+    "💤 waiting for a message · 🅿️ <n> queries parked",
+    "2 queries",
+    "9 queries",
+    "⏸️ drained · 🅿️ 9 queries parked",
+    "💤 waiting for a message · 🅿️ 2 queries parked"
   ]
 }

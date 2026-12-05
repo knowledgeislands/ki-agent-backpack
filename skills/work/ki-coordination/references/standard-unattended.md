@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -71,7 +71,7 @@ The rules, part by part.
   - the work, permitted actions, exclusions, and wake and stop words;
   - any item of the `ki-delegation` [default deny list](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#466-unattended-deny-list) the grant lifts, within its [authority limits](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers).
 
-  Park decisions outside that scope. The window then runs under [Unattended windows](#42-unattended-windows). An ordinary steering message does not cancel it, and an existing "while I am away" grant stays authority until its return condition.
+  Leave decisions outside that scope open. The window then runs under [Unattended windows](#42-unattended-windows). An ordinary steering message does not cancel it, and an existing "while I am away" grant stays authority until its return condition.
 
 - **Scheduled wakes:** a separately requested schedule needs an explicit request or away grant, and a `⏰` scheduled banner item naming its mechanism, observed next firing, session-only or durable lifetime, expiry and "stop the wake". Stop it at the window boundary or at a drain. It is a banner item, not a work state; its glyph is in the [table of glyphs](standard-coordination.md#46-banner).
 
@@ -106,7 +106,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 - **Sync and conflicts:** sync runs under [Committing the package](standard-coordination.md#481-committing-the-package), and a pull that cannot fast-forward goes to the conflict run under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions), inside the window.
 
 - **Questions:** a question to the owner during the window is asked in plain text in the chat, never through a blocking question prompt, and waits a couple of minutes at most.
-  - Unanswered, it is parked as a query for the return report, keeping its tag, Context, Query and Options. Nothing is done on its matter in either direction, and the other authorised work carries on.
+  - Unanswered, it stays an open query for the return report, keeping its tag, Context, Query and Options. Nothing is done on its matter in either direction, and the other authorised work carries on.
   - Silence is never consent, and no default or recommended option stands in for the answer.
   - An answer arriving later in the window is an ordinary owner decision from then on, read back in its change document.
   - This follows the `ki-delegation` [questions rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#469-questions-in-a-window).

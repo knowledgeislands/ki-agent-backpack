@@ -50,7 +50,7 @@ const art = [
   '```'
 ].join('\n')
 const heading = '### 🤖 → 👤 Handoff to supervisor · at 21:10 GMT'
-const counts = '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked'
+const counts = '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked'
 const roadmap = '🗺️ roadmap · 6 records · 3 open · 2 done awaiting prune · 1 idea'
 const pkg = '📦 package · changes 3 · open 2 · held 0 · meetings 1'
 const items = '- 👤 do · FOOTER-HOOK · owner · at 21:10'
@@ -237,14 +237,14 @@ test('an odd counts line or an unrecognised state heading passes with a warning'
 })
 
 // Do and defer for each actor, as the owner set on 2 December 2026: the counts line gives the robots' and the owner's do
-// and defer, then blocked and parked, with 📥 only from 1; the earlier running, queued and with you form warns, and so
+// and defer, then blocked, with 📥 only from 1; the earlier running, queued and with you form warns, and so
 // does a robot's or the owner's item reading neither do nor defer, other than a pile's rest line.
 test('the counts line and the items read do and defer, and the earlier forms warn', () => {
   const banner = (line: string, item = items): string => summary(art, heading, line, roadmap, pkg, item, listening, thread)
   for (const line of [
     counts,
-    '🤖 2 do · 1 defer · 👤 3 do · 5 defer · ⛔ 1 blocked · 🅿️ 2 parked',
-    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked · 📥 2 to accept'
+    '🤖 2 do · 1 defer · 👤 3 do · 5 defer · ⛔ 1 blocked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 📥 2 to accept'
   ])
     expect(run(stop(banner(line), plain))).toEqual(silent)
   for (const item of [
@@ -253,13 +253,13 @@ test('the counts line and the items read do and defer, and the earlier forms war
     '- 👤 5 more in the change documents'
   ])
     expect(run(stop(banner(counts, `${items}\n${item}`), plain))).toEqual(silent)
-  expect(run(stop(banner('🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked · 🅿️ 0 parked'), plain)).warning).toContain(
+  expect(run(stop(banner('🤖 0 running · ⏳ 0 queued · 👤 1 with you · ⛔ 0 blocked'), plain)).warning).toContain(
     'a counts line in the earlier running, queued and with you form'
   )
   for (const line of [
-    '🤖 0 do · 👤 1 do · ⛔ 0 blocked · 🅿️ 0 parked',
-    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked · 📥 0 to accept',
-    '👤 1 do · 0 defer · 🤖 0 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked'
+    '🤖 0 do · 👤 1 do · ⛔ 0 blocked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 📥 0 to accept',
+    '👤 1 do · 0 defer · 🤖 0 do · 0 defer · ⛔ 0 blocked'
   ])
     expect(run(stop(banner(line), plain)).warning).toContain('a counts line not in the form')
   for (const item of ['- 👤 FOOTER-HOOK · owner · at 21:10', '- 🤖 work-model · run/work-model · at 21:00'])
@@ -286,22 +286,21 @@ test('a Stop and a Finished banner pass in their own shapes', () => {
     '**Stop at 21:10 GMT · mark 21:10 GMT**',
     '## Done',
     '### ⏸️ On hold · paused until Monday · at 21:10 GMT',
-    '⏸️ drained · 🅿️ 2 queries parked',
-    '- 🅿️ 2 queries in the change documents',
+    '⏸️ drained',
     listening,
     thread
   ].join('\n\n')
   expect(run(stop(hold, plain))).toEqual(silent)
   // A Finished banner carries no counts line.
   expect(run(stop(['### 🏁 Finished · Demo closed at 18:00 GMT', '- 🏁 3 work items accepted', thread].join('\n\n'), plain))).toEqual(silent)
-  expect(run(stop(hold.replace('⏸️ drained · 🅿️ 2 queries parked\n\n', ''), plain)).warning).toContain('no counts line')
+  expect(run(stop(hold.replace('⏸️ drained\n\n', ''), plain)).warning).toContain('no counts line')
   // Snoozing keeps its watcher armed, so its counts line waits for a message rather than saying drained.
   const snoozing = [
     '**Stop at 21:10 GMT · mark 21:10 GMT**',
     '## Done',
     '### 💤 Snoozing (on hold) · at 21:10 GMT',
-    '💤 waiting for a message · 🅿️ 2 queries parked',
-    '- 🅿️ 2 queries in the change documents\n- 💤 a message arrives, or `resume`',
+    '💤 waiting for a message',
+    '- 💤 a message arrives, or `resume`',
     thread
   ].join('\n\n')
   expect(run(stop(snoozing, plain))).toEqual(silent)
@@ -314,10 +313,9 @@ test('a Stop and a Finished banner pass in their own shapes', () => {
     '## Status',
     art,
     '### 💤 Snoozing (on hold) · at 21:10 GMT',
-    '💤 waiting for a message · 🅿️ 2 queries parked',
+    '💤 waiting for a message',
     roadmap,
     pkg,
-    '- 🅿️ 2 queries in the change documents',
     thread
   ].join('\n\n')
   expect(run(stop(snoozingStatus, coordinated('mark, status only')))).toEqual(silent)
@@ -841,8 +839,8 @@ test('a banner item with an agreed glyph and brackets warns; a provisional glyph
     expect(run(stop(banner(item), plain))).toEqual(silent)
   for (const item of [
     '- 👤 [with you] FOOTER-HOOK · owner · at 21:10',
-    '- 🅿️ [parked] 2 queries in the change documents',
-    '- 🅿 [parked] 2 queries in the change documents',
+    '- ⛔ [blocked] 2 queries in the change documents',
+    '- ⛔ [blocked] 2 queries in the change documents',
     '- 🤖 [rebasing] ki-agent-backpack · run/rebase · at 21:10'
   ])
     expect(run(stop(banner(item), plain)).warning).toContain('a banner item pairing an agreed glyph with a bracketed state word')

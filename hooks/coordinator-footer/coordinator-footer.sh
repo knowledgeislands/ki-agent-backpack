@@ -266,7 +266,7 @@ closing=
 minimal=
 # Every glyph of ki-coordination's one table of glyphs, retired ones included;
 # coordinator-footer.test.ts holds this copy to the table.
-agreed='🤖 👤 🎯 ⏸️ 💤 🏁 → ↪️ ⏳ ⛔ 🅿️ 📥 🪟 ⏰ 🧹 🗺️ 📦 🤝 📍 🧵 🔑 🌐 👂 🔇 🔄 🧑 ⭐ 🔧'
+agreed='🤖 👤 🎯 ⏸️ 💤 🏁 → ↪️ ⏳ ⛔ 📥 🪟 ⏰ 🧹 🗺️ 📦 🤝 📍 🧵 🔑 🌐 👂 🔇 🔄 🧑 ⭐ 🔧'
 footer() {
   form=$(printf '%s\n' "$reply" | LC_ALL=C awk '
     /^(```|~~~)/ { fence = !fence; next }
@@ -311,7 +311,7 @@ footer() {
       for (i = 1; i <= n; i++) out = out (i > 1 ? (i == n ? " and " : ", ") : "") list[i]
       return out
     }
-    # The agreed glyphs, without their variation selectors, so 🅿️ and 🅿 read alike.
+    # The agreed glyphs, without their variation selectors.
     BEGIN { n = split(agreed, list, " "); for (i = 1; i <= n; i++) { g = list[i]; gsub(vs, "", g); glyph_set[g] = 1 } }
     { sub(/\r$/, "") }
     # The art sits in a fence of its own; nothing else in a fence counts.
@@ -345,13 +345,13 @@ footer() {
         counts_seen = 1
         if (!is_thread && $0 !~ /^(- |🧵|🗺|📦|🤝|👂|🔇|↪)/) {
           counts = 1
-          odd = $0 !~ /^(🤖|👤|⛔|🅿|⏸|💤|📥|🎯|⏳)/
-          # A live counts line gives each actor its do and defer, then blocked and parked, and 📥 only from 1;
+          odd = $0 !~ /^(🤖|👤|⛔|⏸|💤|📥|🎯|⏳)/
+          # A live counts line gives each actor its do and defer, then blocked, and 📥 only from 1;
           # the earlier running, queued and with you form warns on its own.
           c = $0
           gsub(vs, "", c)
           if (c ~ /^🤖 [0-9]+ running · ⏳ [0-9]+ queued · 👤 [0-9]+ with you/) oldcounts = 1
-          else if (c ~ /^(🤖|👤|⏳)/ && c !~ /^🤖 [0-9]+ do · [0-9]+ defer · 👤 [0-9]+ do · [0-9]+ defer · ⛔ [0-9]+ blocked · 🅿 [0-9]+ parked( · 📥 [1-9][0-9]* to accept)?$/) badcounts = 1
+          else if (c ~ /^(🤖|👤|⏳)/ && c !~ /^🤖 [0-9]+ do · [0-9]+ defer · 👤 [0-9]+ do · [0-9]+ defer · ⛔ [0-9]+ blocked( · 📥 [1-9][0-9]* to accept)?$/) badcounts = 1
         }
       }
       # An item of a robot or of the owner reads do or defer straight after its glyph.
@@ -390,8 +390,8 @@ footer() {
       if (heading && !known) warn[++w] = "a state heading the table of states does not name"
       if (heading && !finished && !counts) warn[++w] = "no counts line beneath the state heading"
       if (heading && counts && odd) warn[++w] = "a counts line opening with none of the counts glyphs"
-      if (heading && oldcounts) warn[++w] = "a counts line in the earlier running, queued and with you form, which do and defer replace: 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked"
-      if (heading && badcounts) warn[++w] = "a counts line not in the form 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked, with · 📥 <n> to accept last only from 1"
+      if (heading && oldcounts) warn[++w] = "a counts line in the earlier running, queued and with you form, which do and defer replace: 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked"
+      if (heading && badcounts) warn[++w] = "a counts line not in the form 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked, with · 📥 <n> to accept last only from 1"
       if (nodo) warn[++w] = "a 🤖 or 👤 item reading neither do nor defer after its glyph, as - 👤 do · <what> · owner · at <time> or - 👤 defer · <what> · owner · <release>, or a rest line, - 👤 <n> more in the change documents, its · <holder> optional"
       if (heading && oldlisten) warn[++w] = "a meeting line in an earlier form, 👂 listening, 🔇 not listening or 👂 in <meeting>, which the current form replaces with 🤝 in <meeting> · with <names>, or no line in no meeting"
       # The whole heading is one link, the package name, to its _index.md in the Cairn store;

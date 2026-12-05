@@ -50,9 +50,9 @@ A turn makes at most five tool calls within the package, the agent host's view o
 A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where the state, counts or items changed since your previous reply. The banner, each part after a blank line:
 
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, `⏸️ On hold`, `💤 Snoozing (on hold)` or `🏁 Finished`.
-2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. On hold, `⏸️ drained · 🅿️ <n> queries parked`, or `💤 waiting for a message · 🅿️ <n> queries parked` while Snoozing; Finished has none.
+2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. On hold, `⏸️ drained`, or `💤 waiting for a message` while Snoozing; Finished has none.
 3. **Full reply only:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, then `📦 package · changes <n> · open <n> · held <n> · meetings <n>`.
-4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🅿️`, `⏸️`, `💤`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
+4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `⏸️`, `💤`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
 5. **Mode lines,** only while each holds: `↪️ draining → ⏸️ On hold` or another heading-for line; `🤝 in <meeting> · with <names>`; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
@@ -61,7 +61,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 ```markdown
 ### 🤖 With worker · at 23:41 BST
 
-🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked
+🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked
 
 🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea
 

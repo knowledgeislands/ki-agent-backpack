@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -86,7 +86,7 @@ Several sessions commit into one checkout, so one session's commits can sit on a
 - **Conflict run:** a pull that cannot fast-forward goes to a bounded resolve run at push tier in its own worktree.
   - It rebases only this work's unpublished commits onto the remote and verifies them.
   - It stops on another session's content, uncertain ownership or a judgement call. File ownership alone does not prove a file holds no other session's content.
-  - When it stops, park a blocking query and push nothing more from that repository in the window, under the delegation [conflict-run boundary](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#482-conflict-runs).
+  - When it stops, record a blocking query as open and push nothing more from that repository in the window, under the delegation [conflict-run boundary](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#482-conflict-runs).
   - Nobody stashes, rebases or resets in the coordinator's checkout.
 - **Report:** reports and banners omit routine push state and other sessions' stacked commits. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason. A Stop says nothing about pushes beyond a failure.
 
@@ -100,7 +100,7 @@ Check that the work's repositories are level before work resumes on another Mac,
 - **Ahead:** read under [Pushing beneath other sessions](#42-pushing-beneath-other-sessions). An unpublished change must not disappear in a host handoff.
 - **Failed check:** a failed or unavailable check is unknown, never level. Report the repository and what prevented the check.
 - **Reconciling:** reconcile a behind checkout only under [Keeping primary checkouts current](#44-keeping-primary-checkouts-current), leaving a dirty or diverged checkout to its owner.
-- An On hold banner keeps its parked-and-release form.
+- An On hold banner keeps its release form.
 
 Queue transfer, host-bound runs and the old session's closing form are outside this rule. The [deferred host-move questions](sources.md#3-last-review) stay open and grant no implementation authority.
 

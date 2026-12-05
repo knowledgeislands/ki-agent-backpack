@@ -162,9 +162,8 @@ const THREAD_LINE = new RegExp(
 /** The heading-for line: what the worker is doing, an arrow and the hold or handoff it is heading for. */
 const HEADING_FOR_LINE =
   /^↪️ (?:draining → (?:⏸️ On hold|💤 Snoozing \(on hold\))|(?:draining|finishing) → 👤 Handoff to supervisor|finishing → 🎯 Handoff to [^·*]+)$/u
-/** The counts line of a live state: each actor's do and defer, then blocked and parked, zeros written, and the records awaiting acceptance only from 1. */
-const COUNTS_LINE =
-  /^🤖 \d+ do · \d+ defer · 👤 \d+ do · \d+ defer · ⛔ \d+ blocked · 🅿️ \d+ parked(?: · 📥 [1-9]\d* to accept)?$/u
+/** The counts line of a live state: each actor's do and defer, then blocked, zeros written, and the records awaiting acceptance only from 1. */
+const COUNTS_LINE = /^🤖 \d+ do · \d+ defer · 👤 \d+ do · \d+ defer · ⛔ \d+ blocked(?: · 📥 [1-9]\d* to accept)?$/u
 /** A meeting's id in the meeting line: its folder's name. */
 const MEETING_ID = '[a-z0-9-]+(?:\\.[a-z0-9-]+)*'
 /** A participant in the meeting line: its roster name, or its seat's id where it has none. */
@@ -254,7 +253,7 @@ const expectBanner = (lines: string[]): void => {
   let first = 2
   if (!finished) {
     const hold = /^### (?:⏸️|💤)/u.test(lines[0] ?? '')
-    expect(lines[2]).toMatch(hold ? /^(?:⏸️|💤) [a-z ]+ · 🅿️ \d+ quer(?:y|ies) parked$/u : COUNTS_LINE)
+    expect(lines[2]).toMatch(hold ? /^(?:⏸️|💤) [a-z ]+$/u : COUNTS_LINE)
     expect(lines[3]).toBe('')
     first = 4
     if (ROADMAP_LINE.test(lines[first] ?? '')) {
@@ -284,7 +283,6 @@ test('each holder line opens with its state glyph alone, never a bracketed state
     '- 🤖 15 more in the change documents · Kitteth',
     '- 👤 7 more in the change documents · owner',
     '- ⛔ work-model stuck · run/work-model · at 23:20',
-    '- 🅿️ 2 queries in the change documents',
     '- ⏸️ after the backpack migration lands, or `resume`',
     '- 💤 a message arrives, or `resume`',
     '- 🏁 14 work items accepted',
@@ -295,7 +293,6 @@ test('each holder line opens with its state glyph alone, never a bracketed state
   for (const line of [
     '- [with you] WORK-HOME · owner · at 22:58',
     '- 👤 [with you] WORK-HOME · owner · at 22:58',
-    '- [parked] 1',
     '- [release] a message arrives, or `resume`'
   ])
     expect([line, itemForm(line)]).toEqual([line, undefined])
@@ -313,7 +310,7 @@ test('each holder line opens with its state glyph alone, never a bracketed state
 test('one table holds every glyph the coordination surfaces use', () => {
   expect(GLYPH_ROWS.length).toBeGreaterThan(20)
   for (const row of GLYPH_ROWS) expect([row.join(' | '), row.length]).toEqual([row.join(' | '), 3])
-  expect([...ITEM_GLYPHS].sort()).toEqual(['🤖', '👤', '⛔', '🅿️', '⏸️', '💤', '🪟', '⏰', '🏁', '🧹'].map(bare).sort())
+  expect([...ITEM_GLYPHS].sort()).toEqual(['🤖', '👤', '⛔', '⏸️', '💤', '🪟', '⏰', '🏁', '🧹'].map(bare).sort())
   for (const glyph of ['→', '↪️', '🎯', '📥', '🗺️', '📦', '🤝', '🧵', '🔑', '🌐'].map(bare))
     expect(AGREED).toContain(glyph)
   expect(ROLE_GLYPHS.size).toBeGreaterThan(10)
@@ -340,7 +337,7 @@ test('an item takes an agreed glyph alone, a provisional glyph with its word in 
   expect(itemForm('- [rebasing] ki-agent-backpack · run/rebase · at 09:58')).toBe('bracketed')
   for (const line of [
     '- 🤖 [running] work-model · run/work-model · at 23:20',
-    '- 🅿️ [rebasing] ki-agent-backpack · run/rebase · at 09:58',
+    '- ⛔ [rebasing] ki-agent-backpack · run/rebase · at 09:58',
     '- 🗺️ [rebasing] ki-agent-backpack · run/rebase · at 09:58',
     '- 🔇 [rebasing] ki-agent-backpack · run/rebase · at 09:58',
     '- 📐 [rebasing] ki-agent-backpack · run/rebase · at 09:58',
@@ -428,7 +425,7 @@ test('With worker names the hold or handoff it is heading for in its own line be
   expect('(draining → ⏸️ On hold)').not.toMatch(HEADING_FOR_LINE)
   const draining = banners(standard).find((lines) => lines.some((line) => HEADING_FOR_LINE.test(line)))
   expect(draining?.[0]).toBe('### 🤖 With worker · at 23:41 BST')
-  expect(draining?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked')
+  expect(draining?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked')
   expect(draining?.slice(-5)).toEqual([
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
@@ -467,7 +464,7 @@ test('the meeting line names the meetings the session is in and who it works wit
   const banner = (closing: string[]): string[] => [
     '### 🤖 With worker · at 09:00 GMT',
     '',
-    '🤖 1 do · 0 defer · 👤 0 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
+    '🤖 1 do · 0 defer · 👤 0 do · 0 defer · ⛔ 0 blocked',
     '',
     '- 🤖 do · host pass · run/host-pass · at 08:58',
     '',
@@ -600,17 +597,16 @@ test('the standard carries the With worker, handoff, draining, On hold, Snoozing
   ])
   for (const lines of found) expectBanner(lines)
   const [withWorker, handoff, , hold] = found
-  expect(withWorker?.[2]).toBe('🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked')
+  expect(withWorker?.[2]).toBe('🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked')
   expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
   expect(withWorker).toContain('- 🤖 4 more in the change documents · Kitteth')
   expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
-  expect(handoff).toContain('- 🅿️ 1')
   expect(found.flat().some((line) => BODY_ITEM.test(line))).toBe(false)
   expect(handoff?.some((line) => line.startsWith('- 🤖'))).toBe(false)
   expect(hold?.[0]).toBe('### ⏸️ On hold · paused until the backpack migration lands · at 00:10 BST')
   expect(hold).toContain('- ⏸️ after the backpack migration lands, or `resume`')
-  expect(hold?.[2]).toBe('⏸️ drained · 🅿️ 9 queries parked')
-  expect(hold?.filter((line) => line.startsWith('- ')).every((line) => /^- (?:🅿️|⏸️) /u.test(line))).toBe(true)
+  expect(hold?.[2]).toBe('⏸️ drained')
+  expect(hold?.filter((line) => line.startsWith('- ')).every((line) => /^- ⏸️ /u.test(line))).toBe(true)
 })
 
 test('reports omit routine push state, and an On hold banner lists nothing waiting', () => {
@@ -618,8 +614,8 @@ test('reports omit routine push state, and an On hold banner lists nothing waiti
     expect(text).not.toContain('who decides the push')
     expect(text).not.toContain('- [on hold] committed')
     expect(text).not.toContain('- ⏸️ committed and pushed')
-    expect(text).toContain('`⏸️ drained · 🅿️ <n> queries parked`')
-    expect(text).toContain("Items: only `🅿️` parked and the release under the hold's own glyph")
+    expect(text).toContain('`⏸️ drained`')
+    expect(text).toContain("Items: only the release under the hold's own glyph")
     for (const lines of banners(text)) {
       for (const item of lines.filter((line) => line.startsWith('- '))) expect(item).not.toMatch(/push/i)
       if (!lines[0]?.startsWith('### ⏸️')) continue
@@ -653,7 +649,7 @@ test('the output style is a short core stating every footer-hook rule and pointi
   for (const rule of [
     '`**Reply HH:MM**`',
     '`### <glyph state> · at <local time>`',
-    '`🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked · 🅿️ <n> parked`',
+    '`🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`',
     '`- 🤖 do · <what> · <holder> · at <time>`',
     '`- 👤 defer · <what> · owner · <release>`',
     '`<glyph state> · <thread line>`',
@@ -1192,7 +1188,7 @@ test('an interactive pass ends a timed first reply with the read-back and contex
   }
   expect(standard).toContain('A query deferred to the end keeps its number')
   expect(standard).toContain('that nothing is recorded yet')
-  expect(standard).toContain('it is not parked beyond the set')
+  expect(standard).toContain('it is not left open beyond the set')
   expect(standard).not.toContain('The coordinator never asks through')
   expect(standard).toContain('Where the runtime has no question card, or no way for a timer to wake the coordinator')
   expect(standard).toContain('Orca folds everything in a reply under "Worked for" except its last text')
@@ -1266,7 +1262,7 @@ test('the banner lists no `[awaiting ACK]` item', () => {
   const banner = [
     '### 👤 With supervisor · at 23:52 GMT',
     '',
-    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
+    '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked',
     '',
     '🗺️ roadmap · none',
     '',
@@ -1304,7 +1300,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
     expectBanner([
       '### 👤 With supervisor · at 23:52 GMT',
       '',
-      '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked · 🅿️ 0 parked',
+      '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked',
       '',
       '🗺️ roadmap · 1 record · 0 open · 1 done awaiting prune · 0 ideas',
       '',
@@ -1317,7 +1313,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   ).toThrow()
   const [withWorker, handoff, draining, hold, finished] = banners(standard)
   expect(withWorker?.slice(2, 7)).toEqual([
-    '🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked · 🅿️ 0 parked',
+    '🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked',
     '',
     '🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea',
     '',
@@ -1384,11 +1380,11 @@ test('each reply structure has one template, and the form line carries no state'
 test('Snoozing has its own glyph, keeps its watcher, is never drained, and one table renders every state', () => {
   const snoozing = banners(standard).find((lines) => lines[0]?.startsWith('### 💤'))
   expect(snoozing?.[0]).toBe('### 💤 Snoozing (on hold) · at 23:58 GMT')
-  expect(snoozing?.[2]).toBe('💤 waiting for a message · 🅿️ 2 queries parked')
+  expect(snoozing?.[2]).toBe('💤 waiting for a message')
   expect(snoozing).toContain('- 💤 a message arrives, or `resume`')
   expect(snoozing?.some((line) => line.startsWith('🤝'))).toBe(false)
   expect(snoozing?.some((line) => line.includes('drained'))).toBe(false)
-  expect(snoozing?.filter((line) => line.startsWith('- ')).every((line) => /^- (?:🅿️|💤) /u.test(line))).toBe(true)
+  expect(snoozing?.filter((line) => line.startsWith('- ')).every((line) => /^- 💤 /u.test(line))).toBe(true)
   expect('**Stop at 23:58 GMT · mark 23:55 GMT**').toMatch(FORM_LINE)
   expect('### ⏸️ On hold · more expected · at 23:58 GMT').not.toMatch(BANNER_HEADING)
   expect('### 👤 With supervisor · since 23:52 GMT').not.toMatch(BANNER_HEADING)
@@ -1411,7 +1407,7 @@ test('Snoozing has its own glyph, keeps its watcher, is never drained, and one t
     expect(text).not.toContain(`\`${LISTEN_HOLD_LINE}\`;`)
     expect(text).not.toContain('hold, more expected` and push')
     expect(text).toContain('`docs(work): <id> hold, snoozing`')
-    expect(text).toContain('`💤 waiting for a message · 🅿️ <n> queries parked`')
+    expect(text).toContain('`💤 waiting for a message`')
   }
   expect(outputStyle).not.toContain(LISTEN_HOLD_LINE)
   expect(standard).not.toContain('- **Listening hold:**')

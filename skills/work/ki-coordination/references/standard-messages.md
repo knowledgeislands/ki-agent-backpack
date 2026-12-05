@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T08:48:00Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -105,7 +105,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
 - **Along the tree:** a hand-off, a rollout, a unit to route, a release notice or a method improvement goes up as feedback to the nearest node above both packages, and comes down from it as steer.
   - The receiving package's holder records it, or the root's guardian while no session holds the package: in a change document, its Open section for what needs the owner, or in `_index.md`'s Now or Held.
   - It is never a record in the receiver's roadmap or triage. Only genuinely deferred work the receiver owns becomes a record, captured by the receiver's own coordinator under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work); the sender never writes it.
-  - Work is never sent to a package with no one seated, no seat under its `ki-workers`: the node holding it owns it and does it itself, rather than parking it there to wait for a seat.
+  - Work is never sent to a package with no one seated, no seat under its `ki-workers`: the node holding it owns it and does it itself, rather than leaving it there to wait for a seat.
 
 - **Receipt:** a package cannot reject what it is given, and steer confers no authority wider than its giver's. The receiver does what it can with each unit:
   - the part its existing authority covers goes into `_index.md`'s Now;
@@ -144,7 +144,7 @@ A coordinator learns of other work through its own package, `_index.md` and the 
 | Surface | Carries | Who writes it | When |
 | --- | --- | --- | --- |
 | Transcript | Owner turns and the coordinator's own replies; nothing injected | The coordinator, in its report | Every owner-facing turn names what reached the work and what it did since the last one |
-| Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and parked tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive, mark and hold, and its definition when the work changes |
+| Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive, mark and hold, and its definition when the work changes |
 | Work status | `ki work status --format json`, schema `ki/work-status/v2`, and the five views | `ki`, reading every package | On demand; the Observatory reads only this |
 | Notification | Work received, session recovered, session errored | Not this standard | The notification record in Knowledge Islands Principal owns the channel |
 

@@ -46,11 +46,11 @@ const COORD_4: RubricItem<CoordinationRubricContext> = {
 
 const COORD_5: RubricItem<CoordinationRubricContext> = {
   code: 'COORD-5',
-  title: 'coordinators park tangents, link records and keep checkouts current',
+  title: 'coordinators note tangents, link records and keep checkouts current',
   description:
-    "A coordinator parks each passing side topic as a new change document for its area, numbered after the others, holding its dated line, cites and links every record, work file, theme and Project by full identifier and local path, and fast-forward pulls affected clean primary checkouts after background agents push. Commit each complete unit and finished package change by explicit path before its turn ends; sync after each finished change and at least every 15 minutes. Push everything stacked on main, including other sessions' commits, fast-forward only, never forced or with --no-verify, stopping on divergence. Conflict repair belongs to a bounded isolated run that rebases only this work's unpublished commits and stops on other content, uncertain ownership or judgement. High-confidence or reversible work lands on main without waiting for the owner, a pull request only where something major is at stake and destructive work only on the owner's word, and the session that did the work records it as it lands, in its theme record's New since in the same commit, with no dated record and nothing for a session spent deciding.",
+    "A coordinator notes each passing side topic as a new open change document for its area, numbered after the others, holding its dated line, cites and links every record, work file, theme and Project by full identifier and local path, and fast-forward pulls affected clean primary checkouts after background agents push. Commit each complete unit and finished package change by explicit path before its turn ends; sync after each finished change and at least every 15 minutes. Push everything stacked on main, including other sessions' commits, fast-forward only, never forced or with --no-verify, stopping on divergence. Conflict repair belongs to a bounded isolated run that rebases only this work's unpublished commits and stops on other content, uncertain ownership or judgement. High-confidence or reversible work lands on main without waiting for the owner, a pull request only where something major is at stake and destructive work only on the owner's word, and the session that did the work records it as it lands, in its theme record's New since in the same commit, with no dated record and nothing for a session spent deciding.",
   sources: [
-    'standard-mark.md#42-parking-tangents',
+    'standard-mark.md#42-noting-tangents',
     `${REPORTING}#linking-records`,
     'standard-sync.md#44-keeping-primary-checkouts-current',
     'standard-sync.md#41-landing-then-review'
@@ -58,8 +58,8 @@ const COORD_5: RubricItem<CoordinationRubricContext> = {
   judgment: {
     scope: 'Coordinator transcripts, status lines, reports, summaries and work files the owner selects for review.',
     prompt:
-      "Were side topics parked without derailing the work and later homed or dropped, does every mention of a record, work file, theme or Project carry its full identifier and a local link, and are the owner's primary checkouts current, with dirty or diverged ones reported rather than altered? Were completed package changes committed promptly, was the 15-minute sync floor met, and did any conflict run stay within those ownership and authority boundaries?",
-    outcomes: ['conforming', 'park or home tangents', 'fix references', 'refresh checkouts', 'escalate to owner'],
+      "Were side topics noted without derailing the work and later taken up or cancelled by the owner, does every mention of a record, work file, theme or Project carry its full identifier and a local link, and are the owner's primary checkouts current, with dirty or diverged ones reported rather than altered? Were completed package changes committed promptly, was the 15-minute sync floor met, and did any conflict run stay within those ownership and authority boundaries?",
+    outcomes: ['conforming', 'note or take up tangents', 'fix references', 'refresh checkouts', 'escalate to owner'],
     guidance:
       'Move tangents into a new change document for their area or their proper home, replace short or unlinked references with full identifiers and local paths, and fast-forward only clean checkouts; report a dirty or diverged checkout to the owner instead of repairing it.'
   }

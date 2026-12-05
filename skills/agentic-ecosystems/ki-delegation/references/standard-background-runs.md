@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -281,7 +281,7 @@ Provider tokens, Cloudflare first, set up per profile and per account, stay leas
 - **Approved permission:** once Kris approves that permission, a run whose task cites the approval grants it through the token, saving the token's policy before the change and verifying the policy after it, then does the work. The task names the provider calls, since no grant is implied.
 - **No manual change:** never ask Kris to make the change by hand when a token can.
 
-The rule grants nothing by itself. Each approved permission is the named exception to the footers' ban on a credential change, scoped to that permission, token and account, and each further permission needs Kris's approval again. Credential values stay out of output and tracked files under the [credential access standard](../../../environment/ki-env-binding/references/standard-credential-access.md). In an unattended window the [criticality test](#467-criticality-test) still keeps credentials out, so the query is parked for the return report.
+The rule grants nothing by itself. Each approved permission is the named exception to the footers' ban on a credential change, scoped to that permission, token and account, and each further permission needs Kris's approval again. Credential values stay out of output and tracked files under the [credential access standard](../../../environment/ki-env-binding/references/standard-credential-access.md). In an unattended window the [criticality test](#467-criticality-test) still keeps credentials out, so the query is kept open for the return report.
 
 [Back to contents](#contents)
 
@@ -300,10 +300,10 @@ An unattended window stays within its explicit grant and the coordinator's [wind
 - any change the criticality test excludes: one that could cut Kris off or take a site down;
 - messages to the people around us, new publication, or a change in an external system other people see or rely on, such as Linear, Notion or Slack, unless expressly agreed as part of the piece of work, under [External systems](#468-external-systems); GitHub and the systems the window's work is expressly about stay allowed;
 - any issue, comment, reaction, pull request, discussion, review or message on another owner's repository or service in Kris's name without his express permission for that specific post, under the [external-posting rule](#46-authority-tiers); no grant lifts it;
-- action on a question Kris has not answered: a question put to Kris during a window waits a couple of minutes at most and, unanswered, is parked as a query for the return report with nothing done on it, under [Questions in a window](#469-questions-in-a-window); silence is never consent;
+- action on a question Kris has not answered: a question put to Kris during a window waits a couple of minutes at most and, unanswered, stays an open query for the return report with nothing done on it, under [Questions in a window](#469-questions-in-a-window); silence is never consent;
 - standard or configuration changes beyond the owner's answers at entry, a dotfiles rollout under [Dotfiles and software](#4610-dotfiles-and-software) aside.
 
-A grant lifts a permissible item only by naming it and its scope, within the authority tiers and any narrower repository gate. Force-push, `--no-verify` and posting in Kris's name outside his own repositories and services remain prohibited, and a change the criticality test excludes is never lifted. No inferred or proposed rule joins this list without the owner's confirmation. Eligibility is not authority: any unit that still needs a decision is parked. The coordinator may plan already adopted, authorised Now or Next drafts to Ready and deliver eligible Ready work to awaiting review in frozen one-repository waves citing the grant, the grant being their one authority record, honouring dependencies and the owner-queue cap; adoption, discretionary promotion, acceptance and pruning stay with the owner.
+A grant lifts a permissible item only by naming it and its scope, within the authority tiers and any narrower repository gate. Force-push, `--no-verify` and posting in Kris's name outside his own repositories and services remain prohibited, and a change the criticality test excludes is never lifted. No inferred or proposed rule joins this list without the owner's confirmation. Eligibility is not authority: any unit that still needs a decision stays open. The coordinator may plan already adopted, authorised Now or Next drafts to Ready and deliver eligible Ready work to awaiting review in frozen one-repository waves citing the grant, the grant being their one authority record, honouring dependencies and the owner-queue cap; adoption, discretionary promotion, acceptance and pruning stay with the owner.
 
 A run serving another package names its reporting package separately from its product repository in the brief. The session that started the run homes the report into that reporting package under the [run packet](#44-run-packet), and its explicitly assigned steward receives the queries, decisions and in-flight supervision under `ki-work-package`. The starting State of play is not a substitute report home.
 
@@ -336,7 +336,7 @@ The rule governs unattended work only. An attended turn keeps its existing gates
 A question asked during a window is asked briefly, and an unanswered one leads to no action. Coordinators and runs alike keep to this:
 
 - **Ask briefly:** a question put to Kris during an unattended window, by the coordinator or by a run, is asked in plain text in the thread, never through a blocking question prompt, and waits a couple of minutes at most for an answer.
-- **No answer, no action:** with no answer in that time, nothing is done on the matter the question raised, in either direction: the work it gates is neither taken on nor dropped. The question is parked as a query, keeping its tag, Context, Query and Options, for the return report, and the other authorised work carries on. Silence is never consent: no default, no recommended option and no earlier pattern stands in for the answer.
+- **No answer, no action:** with no answer in that time, nothing is done on the matter the question raised, in either direction: the work it gates is neither taken on nor dropped. The question stays an open query, keeping its tag, Context, Query and Options, for the return report, and the other authorised work carries on. Silence is never consent: no default, no recommended option and no earlier pattern stands in for the answer.
 - **A late answer:** an answer that arrives later in the window is an ordinary owner decision from then on, read back in its change document before the work it authorises launches.
 
 The rule governs unattended work only; attended, a question waits for Kris in the thread as usual. It lifts nothing: a grant widens by Kris's words, never by Kris's silence, and a parked question keeps the work it gates parked with it.

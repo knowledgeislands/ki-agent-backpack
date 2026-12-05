@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -15,25 +15,25 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 The mark](#41-the-mark)
-  - [4.2 Parking tangents](#42-parking-tangents)
+  - [4.2 Noting tangents](#42-noting-tangents)
   - [4.3 Pruning the package](#43-pruning-the-package)
   - [4.4 Closing out Orca workers](#44-closing-out-orca-workers)
   - [4.5 Finishing Project work](#45-finishing-project-work)
 
 ## 1. Introduction
 
-This file holds the mark, parking tangents, pruning the package, closing out Orca workers and finishing Project work. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+This file holds the mark, noting tangents, pruning the package, closing out Orca workers and finishing Project work. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
 ## 2. Scope
 
-The mark and the work done at it, parked tangents, pruning the package, closing out Orca workers and finishing Project work.
+The mark and the work done at it, noted tangents, pruning the package, closing out Orca workers and finishing Project work.
 
 ### 2.1 In scope
 
 - What the mark is, who moves it, what follows it and the work done at it.
-- Parking a tangent in a change document of its own.
+- Noting a tangent in a change document of its own.
 - Pruning the package at every send and mark: the judgement, change documents and temporary output.
 - Closing out each settled Orca worker: reuse, retain or release.
 - The close-out that moves Project work to Finished.
@@ -54,7 +54,7 @@ The mark and the work done at it, parked tangents, pruning the package, closing 
 | Term | Definition |
 | --- | --- |
 | **Mark** | Only a timestamp, `ki-mark` in `_index.md`'s state fields, and the default start of the next Summary; each package has one, moved only by the owner. **Standard:** this one, [4.1](#41-the-mark) |
-| **Parked tangent** | A side topic the owner raises in passing, recorded as one dated line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-parking-tangents) |
+| **Noted tangent** | A side topic the owner raises in passing, recorded as one dated line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-noting-tangents) |
 | **Close-out of an Orca worker** | Doing exactly one of reuse, retain or release with each settled worker the work started; release is the default. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 | **Leftover** | A settled Orca worker left open, released before a mark, a hold's Stop or the Finished banner. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 
@@ -77,20 +77,20 @@ The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state 
   4. [close out Orca workers](#44-closing-out-orca-workers);
   5. refresh its own presence in the Cairn store's roster, each of its actor entry's presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-environment` only once it has checked its isolation and otherwise `null`, never inventing a value, as at [bootstrap](standard-bootstrap.md#41-bootstrap), touching no other actor's entry;
   6. commit the package and its roster entry and confirm in one line.
-- **Open items carry forward:** a mark resets only the window of `## Summary`. Open and parked queries in the change documents, open records in the work's scope, running and queued background agents and parked tangents stay on the status table and in `## Queries`; a mark never drops, closes or hides them.
+- **Open items carry forward:** a mark resets only the window of `## Summary`. Open queries in the change documents, open records in the work's scope, running and queued background agents and noted tangents stay on the status table and in `## Queries`; a mark never drops, closes or hides them.
 - **History:** comes from Git and run reports, never from the state. `git log -- work/<territory>/<id>/_index.md` in the Cairn store shows what the work is and its moves. The state holds no dated log, commit runs or test counts; it may link one report or commit instead of copying it, and the `ki-work-package` rubric's history check warns otherwise.
 - **No mark yet:** the Summary runs from the session's start, or from `_index.md`'s `ki-created-at` where that is unknown, and the first `mark` strikes the first mark.
 - **Not a recap:** a Summary covers the package since the mark, and `ki-work recap` covers one session at a lower level; they share no form or procedure.
 
 [Back to contents](#contents)
 
-### 4.2 Parking tangents
+### 4.2 Noting tangents
 
-When the owner raises a side topic in passing, record it as one dated line, say it is parked and carry on. Do not explore it unasked.
+When the owner raises a side topic in passing, record it as one dated line, say it is noted and carry on. Do not explore it unasked.
 
-- **Where:** a parked tangent becomes a new change document for its area, numbered after the others, to come back to later. Its Open section holds the dated line. Work waiting on a named decision or event goes to `_index.md`'s `## Held` with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
+- **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the dated line. Work waiting on a named decision or event goes to `_index.md`'s `## Held` with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
 - **Counting:** tangents count as outstanding in the [Summary](standard-report-forms.md#417-the-summary).
-- **Picking up:** on request, such as "what's parked?", list them. When the owner picks one up, its change document is worked like any other, or the tangent gets a home elsewhere, a Project, a record through `ki-work next` or feedback up the tree to other work, or is dropped, and its change document goes in the same update.
+- **Picking up:** on request, such as "what tangents are open?", list them. When the owner picks one up, its change document is worked like any other, or the tangent gets a home elsewhere, a Project, a record through `ki-work next` or feedback up the tree to other work, or the owner cancels it, and its change document goes in the same update.
 
 [Back to contents](#contents)
 

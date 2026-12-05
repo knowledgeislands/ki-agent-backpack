@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T06:03:12Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-refresh: canonical · quarterly
 ---
 
@@ -33,7 +33,7 @@ Every source the standard follows is in-house.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| Knowledge Islands coordinating-thread practice | The responsive coordinator and its three rules, the counted turn budget and self-check, coordinating-thread practices, the closing banner with its one live frame, its REST and BUSY list beneath, the DRAINED frame with its list and the drain resume line, the DONE frame and the resume line, draining a thread and the drain report, the Summary, recap since the mark and full summary, the three thread types, the state-of-play thread and coordination threads with their openers and bootstrap, directions from the state-of-play thread, re-anchoring after compaction, the surfaces rule and red-x recovery, the decision classes, the one list, the design-note home and Project close, parking tangents, linking records, committing the thread folder, keeping primary checkouts current and the refresh rule | 2026-11-23 |
+| Knowledge Islands coordinating-thread practice | The responsive coordinator and its three rules, the counted turn budget and self-check, coordinating-thread practices, the closing banner with its one live frame, its REST and BUSY list beneath, the DRAINED frame with its list and the drain resume line, the DONE frame and the resume line, draining a thread and the drain report, the Summary, recap since the mark and full summary, the three thread types, the state-of-play thread and coordination threads with their openers and bootstrap, directions from the state-of-play thread, re-anchoring after compaction, the surfaces rule and red-x recovery, the decision classes, the one list, the design-note home and Project close, noting tangents, linking records, committing the thread folder, keeping primary checkouts current and the refresh rule | 2026-11-23 |
 | `ki-delegation` | The background-run contract the thread launches under and the run side of the decisions log; it adopts this standard's owner report and Needs tags by reference | 2026-11-23 |
 | `ki-work-package` | The work package a session resumes from and keeps current: its `_index.md`, change documents, naming and lifecycle | 2026-11-23 |
 | `ki-env-tokenomics` | The coordination model purpose a coordinating thread runs on | 2026-11-23 |

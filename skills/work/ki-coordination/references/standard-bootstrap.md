@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:39:00Z
 ki-status: in force
 ---
 
@@ -130,7 +130,7 @@ The package alone says how work is picked up. `_index.md`'s state fields, its st
 | Handoff to supervisor, With supervisor | Re-read the package, take the owner's answers, mark, Summary with the open queries carried forward |
 | Handoff to worker | Receive: re-read the package, read back the owner's answers, restart authorised work |
 | Handoff to `<target>` | Check the target's state; stay in handoff until it receives or replies |
-| On hold | Only on `resume`, the release, or the State of play's Now naming it: put the parked queries back and continue from Now; work sent meanwhile waits in the package without waking it |
+| On hold | Only on `resume`, the release, or the State of play's Now naming it: continue from Now with its open queries as they stand; work sent meanwhile waits in the package without waking it |
 | Finished | Nothing resumes. Reopening is a new opener from the State of play |
 
 Run the [repository level check](standard-sync.md#43-repository-level-check) before resuming on another Mac and before leaving a host.
