@@ -102,7 +102,7 @@ A graph’s root definition, subgraphs, staging and layers are judged on supplie
   - _Review prompt:_ Were pruned shadows in untended areas only, and does every live area keep one shadow node where it touches the layer above?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-5 [J] — the graph defines itself at its root** — The root folder, a skill’s `knowledge/`, holds `_graph.md`, of card type graph, whose sections declare in order the card types, link vocabulary, properties, constraints, subgraphs, and extent and limitations, none left out. (standard-knowledge-graph.md#42-the-root-definition)
+- **GRAPH-5 [J] — the graph defines itself at its root** — The root folder, any folder carrying `_graph.md` such as a skill’s `knowledge/`, holds `_graph.md`, of card type graph, whose sections declare in order the card types, link vocabulary, properties, constraints, subgraphs, and extent and limitations, none left out. (standard-knowledge-graph.md#42-the-root-definition)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the graph’s `_graph.md` declare every card type, vocabulary, property, constraint and subgraph its cards use, and state its extent, limitations and pending cards?
   - _Outcomes:_ conforming; gap; exclusion

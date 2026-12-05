@@ -56,7 +56,7 @@ This graph holds the concepts the knowledge-graph standard relies on, so the sta
 ## Constraints
 
 - The cards hold what the method relies on, never the method itself, which stays in the standard.
-- A card's status stays `proposal` or `future-concept` until Kris agrees it.
+- A card's status stays `proposal` or `future-concept` until Kris agrees it; `knowledge-folder` is agreed.
 
 ## Subgraphs
 
@@ -64,7 +64,7 @@ None: the graph is one flat list, and every id is a plain name.
 
 ## Extent and limitations
 
-- **What it covers:** the 22 cards the Inbox curated under the Principal's Pillars and dispatched to the backpack on 7 November 2026, all proposals but one future concept. The island and pillar on each record where they were staged; their long-term home as knowledge may still be the Principal's Pillars.
+- **What it covers:** the 22 cards the Inbox curated under the Principal's Pillars and dispatched to the backpack on 7 November 2026, all proposals but one future concept, and since 5 December 2026 one agreed card, [Any Folder Can Be a Graph](knowledge-folder.md). The island and pillar on each record where they were staged.
 - **Where the cards sit:** the root folder is the skill's `knowledge/` folder, which holds this root definition and the cards, flat, since the graph has no subgraphs, and nothing but the graph.
 - **Beside the graph:** the skill's `references/` folder holds the standard, its migration overlay, the generated rubric and the sources; those files are not cards.
 - **Links left behind:** links to cards outside this graph were removed when the cards moved, their text kept: the Knowledge Islands territory card, the KIG tool card, the assistant repository's `context/` folder, and Harbour's knowledge-tending cards for knowledge capture, the capture funnel, the change-log graph, knowledge tending and knowledge independence, and its ethical-knowledge card. Each can come back as a shadow node once its graph declares an attachment point.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:33:00Z
+ki-revised: 2026-12-05T12:08:00Z
 ki-status: in force
 ---
 
@@ -84,13 +84,13 @@ The rules, part by part.
 
 ### 4.1 The graph
 
-Each knowledge graph sits in one root folder, which holds its root definition and its cards. A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is the graph's root.
+A knowledge graph imposes no folder structure: it is how a structure is applied to an existing folder, or to part of a hierarchy of folders. Any folder becomes a graph's root folder by carrying a `_graph.md`, its root definition, beside its usual `_index.md`, and plain Markdown stays valid and is progressively enhanced. A folder without `_graph.md` is plain Markdown and is held to none of these rules. The root folder holds the root definition and the cards, wherever it sits and whatever it is called: no folder is renamed to `knowledge/` or `graph/`, a Knowledge Base keeps its zone names, and an existing graph folder stays where it is and gains a `_graph.md` where it lacks one. A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is a graph because it carries `_graph.md`. The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the concept.
 
 - **Flat by default.** A graph needs no folders: its cards may sit as one flat list in the root folder, like rows in a table. Folders are an option for a large graph, never a requirement, and how a graph is seen is the visualisation's job, not its folders'.
 - **Folders follow subgraphs.** A graph with folders has one for each subgraph its root definition declares, and the root definition names it. Folders for related subgraphs may sit together under one, as a skill's vendor subgraphs do under `knowledge/vendors/`, and a large subgraph may hold a folder for each part, as `knowledge/specs/mcp/` does; a card keeps its id as its file name wherever it sits, as `knowledge/industry/industry.session.md`.
 - **Identity by id.** A card's identity is its id, never its folder, so moving a graph, or a card between folders, breaks no link by id: front-matter links, keyed by id, never change, and only the relative paths of Markdown links are rewritten. An id is short and readable: lowercase letters, digits and hyphens, never a UUID. Within a graph, every id is unique.
 - **A card's file is its id.** The file is `<id>.md`, so file, link and id are one name; the card type stays in the front matter, not in the name. Where a graph has subgraphs, the id carries the subgraph before a dot, as `industry.session`, `anthropic.session` and `spec.mcp`.
-- **Other files.** A skill's `knowledge/` holds only its graph's root definition and cards; the skill's standards, sources, rubric, proposals and any other file that is not a card stay in `references/`. Another root folder, such as an island's, may also hold files that are not cards. A file is a card only when its front matter carries an `id` equal to its file name; the root definition says what else sits beside the cards.
+- **Other files.** A skill's `knowledge/` holds only its graph's root definition and cards; the skill's standards, sources, rubric, proposals and any other file that is not a card stay in `references/`. Another root folder, in a repository that is not a skill, may also hold files that are not cards. A file is a card only when its front matter carries an `id` equal to its file name; the root definition says what else sits beside the cards.
 
 [Back to contents](#contents)
 
