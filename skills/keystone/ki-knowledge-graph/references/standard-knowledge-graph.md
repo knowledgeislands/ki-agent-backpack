@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T21:29:00Z
+ki-revised: 2026-12-05T21:40:00Z
 ki-status: in force
 ---
 
@@ -224,7 +224,7 @@ A graph is checked every night by a general sourcing check that any territory ca
 - the cards that have no citation;
 - the owner-direction citations, so the claims that still rest on direction alone are known and can be replaced by documents.
 
-It reads the graph and changes nothing. Its report names each graph, each card and each citation it flags, with counts per graph so a change from the night before shows, and it fails when it cannot read a graph or finds a card with no citation. Owner-direction citations are reported but are not a failure: they are a valid basis, marked as such. How a territory acts on the report is its governor's.
+It reads the graph and changes nothing. Its report names each graph, each card and each citation it flags, and it fails when it cannot read a graph. Owner-direction citations are reported but are not a failure: they are a valid basis, marked as such. How a territory acts on the report, including a card with no citation, is its governor's.
 
 [Back to contents](#contents)
 

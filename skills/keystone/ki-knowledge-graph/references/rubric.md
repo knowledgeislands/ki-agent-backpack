@@ -132,7 +132,7 @@ A graph’s root definition, subgraphs, staging and layers are judged on supplie
   - _Review prompt:_ Is every graph a folder carrying `_graph.md` beside its `_index.md`, with no folder renamed for the purpose and none without a `_graph.md` held to the graph rules?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-9 [J] — a nightly sourcing check reports uncited cards and owner directions** — A graph is covered by a nightly sourcing check that reports its cards with no citation and its owner-direction citations, changes nothing and fails on an uncited card or an unreadable graph. (standard-knowledge-graph.md#484-the-nightly-sourcing-check)
+- **GRAPH-9 [J] — a nightly sourcing check reports uncited cards and owner directions** — A graph is covered by a nightly sourcing check that reports its cards with no citation and its owner-direction citations, and changes nothing. (standard-knowledge-graph.md#484-the-nightly-sourcing-check)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does a nightly sourcing check cover the graph, and does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?
   - _Outcomes:_ conforming; gap; exclusion
