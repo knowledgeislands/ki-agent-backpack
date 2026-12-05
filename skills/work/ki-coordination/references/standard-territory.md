@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T12:51:15Z
 ki-status: in force
 ---
 
@@ -112,8 +112,8 @@ Each territory has one main State of play, its apex, `<territory>.apex`, at `wor
 
 The leader works six steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
 
-1. **Clear,** for rollouts: everything else in the apex package moves to the roadmap.
-   - Each piece of the territory's own work, and each question about it, goes onto the roadmap item it concerns, under its Project or theme.
+1. **Clear,** for rollouts: every other change in the apex package closes, none set aside, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
+   - Each piece of the territory's own work is captured on the roadmap item it concerns, under its Project or theme, and its change is then cancelled on the owner's word, its open questions withdrawn with it, as `ki-work-package`'s [Return](../../ki-work-package/references/standard-work-package.md#the-pull) does; a question the owner still wants answered goes into the batch query of step 5 before its change closes.
    - A change document mixing a rollout with the territory's own questions is split.
    - A change document holding no rollout is closed. An unfinished rollout is carried forward, never closed to clear the deck.
    - A finished change document is closed once anything left over sits on a record.
