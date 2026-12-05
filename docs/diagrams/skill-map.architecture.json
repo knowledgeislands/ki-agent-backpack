@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "0c660dce3bc22827e373368f5fd41fbecd5c1c00"
+      "revision": "ef5a983a86ae06371eb83a6036c191bdbd042c75"
     },
     "legend": {
       "mode": "auto",
@@ -413,6 +413,25 @@
       ]
     },
     {
+      "id": "ki-repo-packages",
+      "type": "backend",
+      "label": "ki-repo-packages",
+      "sublabel": "repo types · automatic",
+      "sources": [
+        {
+          "path": "skills/repository/ki-repo-packages/SKILL.md"
+        }
+      ],
+      "pos": [
+        920,
+        988
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
       "id": "ki-repo-tools",
       "type": "backend",
       "label": "ki-repo-tools",
@@ -423,7 +442,7 @@
         }
       ],
       "pos": [
-        920,
+        1128,
         988
       ],
       "size": [
@@ -439,25 +458,6 @@
       "sources": [
         {
           "path": "skills/repository/ki-repo-dotfiles-chezmoi/SKILL.md"
-        }
-      ],
-      "pos": [
-        1128,
-        988
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-repo-packages",
-      "type": "database",
-      "label": "ki-repo-packages",
-      "sublabel": "repo types · opt-in",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-packages/SKILL.md"
         }
       ],
       "pos": [
@@ -1223,9 +1223,9 @@
       "label": "Repository types · Single-type repositories",
       "wraps": [
         "ki-repo-mcp",
+        "ki-repo-packages",
         "ki-repo-tools",
-        "ki-repo-dotfiles-chezmoi",
-        "ki-repo-packages"
+        "ki-repo-dotfiles-chezmoi"
       ],
       "pad": 10
     },
@@ -1243,9 +1243,9 @@
         "ki-repo-kb",
         "ki-calendars",
         "ki-repo-mcp",
+        "ki-repo-packages",
         "ki-repo-tools",
-        "ki-repo-dotfiles-chezmoi",
-        "ki-repo-packages"
+        "ki-repo-dotfiles-chezmoi"
       ],
       "pad": 24
     },
@@ -1446,7 +1446,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "56 skills in 8 concerns and 10 functional areas: 3 always on, 17 automatic, 31 opt-in, 5 commands.",
+        "56 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 30 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

@@ -2,7 +2,7 @@
 name: ki-repo-packages
 ki-document-type: skill@2026-11-17T00:55:00Z
 ki-kind: governance
-ki-applicability: declaration-only
+ki-applicability: detected
 ki-guild: repository
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]

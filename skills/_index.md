@@ -376,7 +376,7 @@ Lead the Repository guild and audit or conform the universal KI repository contr
 - **Kind:** Governance
 - **Leads:** Repository
 - **Applicability:** Baseline
-- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-repo-website-content`, `ki-repo-website-interactive`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-subagents-chatgpt`, `ki-subagents-claude`, `ki-work-package`
+- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-packages`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-repo-website-content`, `ki-repo-website-interactive`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-subagents-chatgpt`, `ki-subagents-claude`, `ki-work-package`
 - **Arguments:** `audit | conform <repo> | educate <repo> | help | refresh | review [scope] | review close <REV-NNN>`
 - **Dependencies:** `ki-authoring`, `ki-git`
 - **Runtime:** Runtime-bound; supported runtimes are resolved by its host contract
@@ -479,7 +479,7 @@ Audit or scaffold KI MCP server code for source-release readiness, workspace-MCP
 Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole: the vendored packages, one per layer, the Storybook, the custom elements manifest, locks and vendoring tools, sync paragraphs, consumers found by lock, and the release and re-vendor rule. Use `ki-repo-tools` for installed CLIs, `ki-engineering` for the toolchain, `ki-design-system` for component design, and `ki-repo` for universal files.
 
 - **Kind:** Governance
-- **Applicability:** Declaration Only
+- **Applicability:** Detected
 - **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
 - **Dependencies:** None
 - **Runtime:** Portable
