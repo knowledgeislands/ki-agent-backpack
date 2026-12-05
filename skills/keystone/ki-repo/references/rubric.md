@@ -93,6 +93,11 @@ Default branch, licensing, and repository description.
   - _Remediation:_ diagnostic — Correct the GitHub setting or aligned local declaration, then rerun the audit.
 - **GH-3 [M] — Description presence and synchronisation** — The declared ki-repo description is non-empty and matches GitHub and package.json when those surfaces exist. (standard-repository.md)
   - _Remediation:_ diagnostic — Correct the GitHub setting or aligned local declaration, then rerun the audit.
+- **GH-J1 [J] — Settings applied within the owner's limits** — Live GitHub settings are applied without per-change confirmation only by the territory's bot on an owner-owned repository in its territory, never changing visibility or archiving, deleting or transferring, and any other session confirms first. (standard-repository.md)
+  - _Evidence scope:_ How the settings-apply path (the reference plan and the conform step that follows it) was run, and the repository's ownership and territory.
+  - _Review prompt:_ Judge whether the settings were applied only by the territory's bot, on a repository the owner owns in that territory, with no change to visibility and no archive, delete or transfer, with the territory lead consulted first on an organisation repository other people use, and with any genuine choice the standard does not settle (such as which licence) left to the owner. Any other session must have shown the diff and had it confirmed.
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Revert or re-run the application within the limits, ask the owner about an unsettled choice, record a named gap, or record an explicit repository-level exclusion.
 
 ## PKG — Package metadata
 

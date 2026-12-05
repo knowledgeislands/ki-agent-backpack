@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T22:30:00Z
+ki-revised: 2026-12-05T09:45:00Z
 ki-status: in force
 ---
 
@@ -509,7 +509,14 @@ Website composition has its own narrower cardinality. A repository declaring `[s
 
 ### 4.13 Applying it
 
-`gh` CLI, authenticated with the GitHub **Administration** permission required for each target repository. The commands below are a reference plan, not an unattended conformer: inspect the live state and exact target set, show the proposed diff, and obtain explicit confirmation before each mutation batch. (zsh: use an array, not a bare string — unquoted `$var` does not word-split.)
+`gh` CLI, authenticated with the GitHub **Administration** permission required for each target repository. The commands below are a reference plan, not an unattended conformer: inspect the live state and exact target set first. The owner has decided that a territory's bot may apply the plan, and `ki repo conform`'s tracked-file fixes, to the repositories it owns without the owner confirming each change, within four limits:
+
+1. only the owner's own repositories, in that bot's territory;
+2. never change visibility, and never archive, delete or transfer a repository;
+3. on an organisation repository that other people use, check with the territory's lead first;
+4. a genuine choice the standard does not settle, such as which licence, stays a question for the owner.
+
+Apply only through a bot that owns the repository. Any other session keeps the confirm-first rule: show the proposed diff and obtain explicit confirmation before each mutation batch. (zsh: use an array, not a bare string — unquoted `$var` does not word-split.)
 
 ```zsh
 all=(
@@ -601,6 +608,6 @@ Live GitHub settings — visibility, default branch, merge and toggle configurat
 
 ### 4.15 Conformance
 
-Conformance means the native command resolves every declared operation, the local proposal is bounded and reviewable, and every live GitHub change is shown and explicitly confirmed before execution. Legacy vendored-runner status is not conformance to ADR-KI-HARNESS-012.
+Conformance means the native command resolves every declared operation, the local proposal is bounded and reviewable, and every live GitHub change is applied within [4.13](#413-applying-it)'s limits by the territory's bot that owns the repository, or else shown and explicitly confirmed before execution. Legacy vendored-runner status is not conformance to ADR-KI-HARNESS-012.
 
 [Back to contents](#contents)

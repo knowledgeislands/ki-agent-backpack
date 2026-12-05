@@ -63,10 +63,10 @@ Auditing a whole tree or org is a set audit — **bound the context** (the set-a
 
 ### Mode CONFORM — bring a repo (or the org) into line
 
-Outward-facing: it changes live GitHub settings and may open PRs. Show the diff and confirm before mutating.
+Outward-facing: it changes live GitHub settings and may open PRs. Show the diff and confirm before mutating, unless you are the territory's bot applying within the limits of [the repository standard's 4.13](references/standard-repository.md#413-applying-it), which need no per-change confirmation.
 
 1. Run **AUDIT** first, so you change against a known gap list.
-2. Run `ki repo conform --repo <repo>` for the bounded local mechanical layer: it registers the root and proposes the composed `.gitignore` and the configuration foundation, as [the configuration standard's 4.12](references/standard-configuration.md#412-scaffolding--ownership) and [4.13](references/standard-configuration.md#413-local-registry) set; `--dry-run` writes nothing. Live GitHub settings remain outside the session proposal: inspect the commands in [the repository standard](references/standard-repository.md#413-applying-it), show the exact diff, and obtain explicit confirmation before applying them.
+2. Run `ki repo conform --repo <repo>` for the bounded local mechanical layer: it registers the root and proposes the composed `.gitignore` and the configuration foundation, as [the configuration standard's 4.12](references/standard-configuration.md#412-scaffolding--ownership) and [4.13](references/standard-configuration.md#413-local-registry) set; `--dry-run` writes nothing. Live GitHub settings remain outside the session proposal: inspect the commands in [the repository standard](references/standard-repository.md#413-applying-it). A territory's bot that owns the repository applies them within the four limits set there, without confirming each change; any other session shows the exact diff and obtains explicit confirmation before applying them.
 3. Resolve the judgment items yourself — document content, description fit, runtime orientation, override rationale, and standard synchronisation.
 4. **Re-audit** to confirm convergence.
 
