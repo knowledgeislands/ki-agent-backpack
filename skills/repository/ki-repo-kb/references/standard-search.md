@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:38:43Z
+ki-revised: 2026-12-05T22:41:00Z
 ki-status: in force
 ---
 
@@ -83,8 +83,8 @@ The agreed mapping is `mapping.json` with `schema: ki/kb-search/v1`. The tools-k
 - **Identity:** `registry_id`, `repository`, physical absolute `root`, explicit `trust_boundary`, `index`, and safe opaque `generation` strings. `index` is exactly `ki-kb-<registry_id>`.
 - **Engine:** `engine: {name: "qmd", version: "2.8.3", revision: "facd35e01359e59d938bc9418e93fb9318addee3"}`; `collections: [index]` contains exactly that one collection.
 - **Declaration:** `purpose: {title, description}`, `zones: {admin, journal, pillars, resources, inbound, outbound}` with declared local folder strings, and `declaration_sha256`, a full SHA-256 of the relevant declaration.
-  - Each zone's default folder matches its key (`admin/`, `journal/`, `pillars/`, `resources/`); `inbound` and `outbound` are unchanged. Only Calendar changed name, to journal.
-  - An old key on its own (`Calendar`, `Pillars`, `Resources`, `Admin`) is read as its new key with a warning; both forms for one zone is an error.
+  - Each zone's default folder matches its key (`admin/`, `journal/`, `pillars/`, `resources/`);
+  - An old key on its own (`Calendar` for `journal`, `Pillars`, `Resources`, `Admin`) is read as its new key with a warning; both forms for one zone is an error.
   - Where a zone's default folder is missing but its old Title Case folder exists (`Calendar/` for journal, `Pillars/`, `Resources/`, `Admin/`), the old folder is read with a warning, for a Knowledge Base not yet on the settled layout.
 - **Generation files:** absolute owned `projection`, `config`, `database`, and `model_cache`. The generated config is `<owned-generation>/config/<index>.yml`, the database `<owned-generation>/index.sqlite`, and projection `<owned-generation>/projection`.
 - **Endpoint:** `daemon_url` is null or an explicitly assigned strict loopback HTTP URL. It is a trusted operator binding, not an identity attestation from qmd.
