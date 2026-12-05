@@ -245,7 +245,7 @@ const PKG_J1: RubricItem<PackagesContext> = {
   code: 'PKG-J1',
   title: 'units stay generic',
   description:
-    'Consumer or organisation detail reaches a unit only through configuration, a slot, a namespaced custom property or the consumer’s adapter, and no consumer name appears in the vendored tree.',
+    'Consumer or organisation detail reaches a unit only through configuration, a slot, a namespaced custom property or the consumer’s adapter, and no consumer’s name or brand appears in the vendored tree, the package’s own brand in its assets layer aside.',
   sources: [`${STANDARD}#411-generic-units`],
   judgment: {
     scope: 'Every unit, style and vendoring tool in the vendored tree.',
