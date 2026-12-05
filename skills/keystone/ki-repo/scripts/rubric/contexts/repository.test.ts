@@ -1704,6 +1704,14 @@ describe('repository skill links', () => {
     ).toEqual([])
   })
 
+  test('leaves a link that is not a ki- skill to its owner', async () => {
+    expect(
+      await links((root) => {
+        symlinkSync('/nowhere/other-tool', join(root, '.claude', 'skills', 'other-tool'))
+      })
+    ).toEqual([])
+  })
+
   test('leaves ki-self and a vendored copy to their own checks', async () => {
     expect(
       await links((root) => {

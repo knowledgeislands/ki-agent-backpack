@@ -1699,8 +1699,9 @@ const skillLinkFindings = (dir: string, text: string): Finding[] => {
       continue
     }
     for (const name of names) {
+      // Only `ki-` links are KI's: `ki repo repair` leaves other entries to the tools that own them.
       // ki-self is RUNTIMES-3's and a vendored copy RUNTIMES-6's.
-      if (name === 'ki-self' || vendored.has(name)) continue
+      if (!name.startsWith('ki-') || name === 'ki-self' || vendored.has(name)) continue
       const path = join(dir, root, name)
       if (!localState(path)?.isSymbolicLink() || existsSync(path)) continue
       warn(
