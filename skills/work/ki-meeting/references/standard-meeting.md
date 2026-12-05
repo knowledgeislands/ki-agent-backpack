@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:48:00Z
+ki-revised: 2026-12-05T12:55:00Z
 ki-status: in force
 ---
 
@@ -363,7 +363,7 @@ How the rules above fall on the agent hosts in use when the standard was written
 
 ### 4.17 Pruning
 
-A room keeps its messages only while they are needed: about a day for a message that asks nothing, acknowledged or not, and until it is answered for a message that asks. Each room's caller prunes it; Git history keeps every message.
+A room keeps its messages only while they are needed: about a day for a message that asks nothing, acknowledged or not, and for a message that asks, until it is answered and about a day old. Each room's caller prunes it; Git history keeps every message.
 
 Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. A message asks when its `ki-type` is `question`, `handoff`, `escalation` or `decision_gate`, the types that stay open until a message whose `ki-answers` names them ([4.8](#48-messages)); a message of any other type, such as a status or a check-in, asks nothing. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which the linked commit would not hold.
 

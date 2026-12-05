@@ -69,6 +69,9 @@ describe('prune in a sitting that runs on', () => {
     const answer = message('20261122T1005Z-kitteth-this-now.md', { answers: fresh.name })
     const decisions = decide([fresh, answer], 'running', { now })
     expect(decisions.map(({ prune }) => prune)).toEqual([false, false])
+    expect(decisions[0]?.reason).toBe('not yet 24 hours old')
+    const later = new Date(Date.UTC(2026, 10, 23, 10, 0))
+    expect(decide([fresh, answer], 'running', { now: later }).map(({ prune }) => prune)).toEqual([true, false])
   })
 })
 

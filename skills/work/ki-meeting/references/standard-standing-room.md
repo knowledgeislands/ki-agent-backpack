@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:22:10Z
+ki-revised: 2026-12-05T12:55:00Z
 ki-status: in force
 ---
 
@@ -77,7 +77,7 @@ The rules, part by part.
 2. **The agenda and the roll call** open each sitting as in any meeting; a member that starts work while a sitting is under way checks in when it starts, says so in the room when it stops, and each such join and leave is announced as it happens ([the meeting standard, 4.7](standard-meeting.md#47-sittings-and-the-roll-call)).
 3. **Members listen while they work,** at the interval the agenda gives each, and not between; the caller's checks back off and stop after an hour of quiet, as [the meeting standard, 4.9](standard-meeting.md#49-listening-and-check-ins) sets.
 4. **Messages, check-ins and minutes** keep the meeting standard's shape. Check-ins carry news only ([the meeting standard, 4.9](standard-meeting.md#49-listening-and-check-ins)).
-5. **Pruning.** Each sitting's messages go when it adjourns, and in a sitting that runs on, those answered or acknowledged more than 24 hours ago go too, under [the meeting standard, 4.17](standard-meeting.md#417-pruning).
+5. **Pruning.** Each sitting's messages go when it adjourns, and in a sitting that runs on, a message that asks nothing goes 24 hours after it is posted, acknowledged or not, and one that asks goes no earlier, and only once answered, under [the meeting standard, 4.17](standard-meeting.md#417-pruning).
 
 [Back to contents](#contents)
 

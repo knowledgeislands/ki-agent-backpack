@@ -75,8 +75,8 @@ A meeting is worth calling, kept in the standard folder, reached by the first ro
   - _Review prompt:_ Was the meeting closed by a message naming each outcome and its change document, with listening ended and the record written?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **MEETING-10 [J] — a message that asks nothing is pruned 24 hours after it is posted** — A room message that asks nothing, one whose `ki-type` is not `question`, `handoff`, `escalation` or `decision_gate`, such as a status or a check-in, is pruned 24 hours after it is posted, whether or not anyone acknowledged it, so the room holds no such message more than 24 hours old; a message that asks stays until a message whose `ki-answers` names it has answered it. (standard-meeting.md#417-pruning, standard-meeting.md#48-messages)
+- **MEETING-10 [J] — a message that asks nothing is pruned 24 hours after it is posted** — A room message that asks nothing, one whose `ki-type` is not `question`, `handoff`, `escalation` or `decision_gate`, such as a status or a check-in, is pruned by the first prune 24 hours or more after it is posted, whether or not anyone acknowledged it; a message that asks stays until a message whose `ki-answers` names it has answered it. (standard-meeting.md#417-pruning, standard-meeting.md#48-messages)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the room hold no message that asks nothing and was posted more than 24 hours ago, and does every message that asks stay until it is answered?
+  - _Review prompt:_ Did each prune remove every message that asks nothing and was posted 24 hours or more before it, acknowledged or not, and does every message that asks stay until it is answered?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
