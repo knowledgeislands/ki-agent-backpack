@@ -322,16 +322,16 @@ const PKG_J6: RubricItem<PackagesContext> = {
   code: 'PKG-J6',
   title: 'a rendering consumer renders from its locked copy and filters at render time',
   description:
-    'A consuming site that takes a layer of a layered design package vendors each layer it uses whole, under a lock, and renders from that copy with its offline build intact; it withholds proposed symbols by filtering at render time, never by leaving them out of the copy.',
+    'A consuming site that takes a layer of a layered design package vendors each layer it uses whole, under a lock, and renders from that copy with its offline build intact; package assets reach it only through a locked layer; it excludes the copy from its own checks; it withholds proposed symbols only where it presents them, never by leaving them out of the copy or a snapshot of it.',
   sources: [`${STANDARD}#48-consumers`],
   judgment: {
     scope:
-      'Each consuming site found by its lock: the vendored layers and locks, the build step that renders from them, and any filter on proposed symbols.',
+      'Each consuming site found by its lock: the vendored layers and locks, the build step that renders from them, and how brand art and other package assets arrive, the exclusions in its lint, format, typecheck, unused-code, dependency and workspace configuration, and any filter on proposed symbols.',
     prompt:
-      'Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, and does it withhold proposed symbols by filtering at render time rather than by trimming the copy?',
+      'Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, do package assets arrive only through a locked layer, is the copy excluded from the site’s own checks, and are proposed symbols withheld only in its rendered data or templates rather than by trimming the copy or its snapshots?',
     outcomes: ['conforming', 'vendoring required', 'filter belongs at render time', 'not a rendering consumer'],
     guidance:
-      'Vendor each layer whole and lock it, render from the vendored copy offline, and move any withholding of proposed symbols into a render-time filter so the copy and its hash stay whole.'
+      'Vendor each layer whole and lock it, take package assets only through a locked layer, exclude the copy from the site’s own checks, render from it at sync or build time with no network or outside checkout, and withhold proposed symbols only in rendered data or templates so the copy and its snapshots stay whole.'
   }
 }
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:40:00Z
+ki-revised: 2026-12-05T13:54:00Z
 ki-status: in force
 ---
 
@@ -157,6 +157,13 @@ The package repository's `AGENTS.md` publishes one paragraph for each vendored p
 The package repository keeps no list of its consumers and makes no reference out of Knowledge Islands to other territories. Where the package needs to know its consumers, it looks for patterns it knows that identify its use, never a finite list. A consumer is any repository on a Rig host's local estate that holds the package's lock file; the lock gives its release and any deferral.
 
 A consumer that renders from a layered design package is held to the same contract as one that builds from it. A consuming site vendors each layer of a layered design package that it uses whole, under a lock, and renders from that copy; it never renders from a sibling checkout or a fetch, so its offline build stays. The copy stays whole so its hash stays honest, and a symbol that is proposed rather than agreed is withheld by filtering it at render time, never by leaving it out of the copy. A site that renders from a sibling checkout, or trims the copy to hide proposed symbols, has no lock for the scan to find and falls outside the contract until it vendors the layers (`PKG-J6`).
+
+Four points settle the detail:
+
+- **Assets no layer carries.** Brand art and other assets that belong to the design package, such as a painting, a hero image, a logo or a favicon, reach a site only through a layer under a lock. A package without an art or assets layer grows one, with its own lock tool; a copy pinned separately outside a layer is not allowed. Material a site draws from its own data, such as a chart of its own snapshot, is the site's own and sits outside this section.
+- **Tooling.** A vendored layer copy is checked at its source and only verified against its lock in the consumer, as 4.6 sets. The consumer excludes it from its own lint, format, typecheck, unused-code and dependency checks, and from its workspace globs where they would pick it up.
+- **When rendering happens.** Rendering from the copy may happen at sync time or at build time. At sync time, the sync reads the locked copy, never a sibling checkout, and the generated output is committed with its provenance. Either way the build needs no network and no checkout outside the repository.
+- **Filtering.** The copy, and any snapshot taken from it, hold every symbol, proposed ones included. A proposed symbol is withheld only where the site presents it: in its rendered data or templates.
 
 [Back to contents](#contents)
 
