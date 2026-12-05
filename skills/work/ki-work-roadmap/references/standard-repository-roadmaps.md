@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:36:18Z
+ki-revised: 2026-12-05T13:54:32Z
 ki-status: in force
 ---
 
@@ -71,6 +71,7 @@ The repository-roadmap adapter's shape and lifecycle, for project repositories a
 | **Triage** | A record not yet taken on: captured but unadopted, under its Project or theme, with no horizon. **Standard:** this one, [4.4](#44-triage) |
 | **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Graduation test** | When an idea becomes a `ki-status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
+| **Dated roadmap checkpoint** | A held record whose `ki-hold` review date brings work that can only move from that date back into play then, where `ki-work-package`'s dated waits send it. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Prune** | The removal of explicitly selected terminal records, or those due under the standing prune after 7 days, in a commit of its own. **Standard:** this one, [4.10](#410-lifecycle-commit-boundaries) |
 | **Write locus** | The one designated writing checkout through which every roadmap write in a repository is serialised. **Standard:** this one, [4.12](#412-roadmap-write-locus) |
 
@@ -203,6 +204,8 @@ The checker still admits `soon`, `future` and a held draft, so no existing recor
 **Audit scope.** ITEM-2 leaves upcoming drafts, a `draft` at `soon` or `future` with no `ki-assignee`, out of its warnings; an upcoming draft that breaks the format still fails. Every other record keeps its warnings, so that assigned work and what still needs triaging stay visible: an upcoming draft with an assignee, a held record, work waiting on someone, and triage. An upcoming draft is work deliberately planned for later, so it stays quiet. A held draft whose `hold.reason` is `pre-empted` is different: pre-empted work is an unwanted state, so it keeps warning until it is dealt with.
 
 Hold replaces the former Waiting for and Parked horizons. The record's `ki-hold` mapping gives its `reason`: `waiting-for` an external condition, or `pre-empted` when the work was pushed aside so more critical work could pass. Pre-emption is never wanted, so a pre-empted hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not pre-empted. A held record keeps its status, `ki-baseline-ref`, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `ki-updated-at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
+
+<a id="dated-roadmap-checkpoint"></a>**Dated roadmap checkpoint.** Work that can only move from a later date waits on the roadmap, never in a work package, under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits), as the owner set on 5 December 2026 (DATED-WAITS a). Its checkpoint is a held record: `ki-horizon: hold`, with a `ki-hold` whose `reason` is `waiting-for`, whose `condition` names the date and what then moves, and whose `review` is that date, under the work-item format's [Hold](standard-work-item-format.md#48-hold). The review brings the work back into play on that date, release chooses `now` or `next` afresh, and the work is pulled into a package again. The record is the one the work was pulled from, where all its remaining work waits on the date, or a record of its own for that work. Dated work with no record that can hold, a `draft` or new work, is captured as `triage` under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), its Discussion naming the date.
 
 The root orientation holds no horizon headings or item list.
 
