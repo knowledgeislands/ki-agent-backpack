@@ -565,17 +565,6 @@ const WORKING_AREAS: ReadonlySet<string> = new Set(['+', '-'])
 // A folder is a knowledge graph by carrying `_graph.md`, wherever it sits; no check here reads inside it.
 const GRAPH_ROOT = '_graph.md'
 
-const isKnowledgeBase = (repository: string): boolean => {
-  const path = join(repository, '.ki.toml')
-  if (!existsSync(path) || !lstatSync(path).isFile()) return false
-  try {
-    const parsed = Bun.TOML.parse(readFileSync(path, 'utf8')) as { skills?: { 'ki-repo'?: { repo_type?: unknown } } }
-    return parsed.skills?.['ki-repo']?.repo_type === 'kb'
-  } catch {
-    return false
-  }
-}
-
 // A skill's shipped templates, `skills/<area>/<skill>/assets/templates/`, are pages for the repositories that adopt
 // them, such as a working area's README, not this repository's folder pages.
 const isSkillTemplate = (parts: readonly string[]): boolean =>
