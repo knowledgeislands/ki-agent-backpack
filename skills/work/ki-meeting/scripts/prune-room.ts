@@ -11,7 +11,8 @@
  *   bun scripts/prune-room.ts <adjourn|close|running> <meeting folder> [--keep <message file>]... [--write]
  *
  * `adjourn` and `close` prune every message in `messages/`; `running`, for a sitting that runs on, prunes only those
- * more than 24 hours old that a later message's `ki-answers` names. In every mode a message carrying an ask not yet
+ * 24 hours or more after they were posted: a no-ask message whether or not anyone acknowledged it, an asking one only
+ * once a later message's `ki-answers` names it. In every mode a message carrying an ask not yet
  * answered stays, and so does each message named with `--keep`, which is how the caller keeps the owner's words until
  * they are in a change document. A message not yet committed has no commit to link, so the script stops and names it.
  */

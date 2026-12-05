@@ -25,7 +25,7 @@ export type Decision = {
 /** Types that stay open until a message whose `ki-answers` names them. */
 const ASKING_TYPES = new Set(['question', 'handoff', 'escalation', 'decision_gate'])
 
-/** A message more than 24 hours old that has been answered goes from a sitting that runs on. */
+/** A no-ask message goes 24 hours after it is posted; an asking message, once answered, goes after as long. */
 export const RUNNING_AGE_HOURS = 24
 
 const NAME_TIME = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z-/
@@ -71,8 +71,10 @@ const subjectOf = (message: Message, block: string): string => {
 
 /**
  * Decide each message's fate. A message is kept while it carries an ask not yet answered, or when the caller names it
- * in `keep`, as for the owner's words not yet in a change document; in a sitting that runs on, a message also stays
- * until it is answered and more than 24 hours old. Every other message is pruned.
+ * in `keep`, as for the owner's words not yet in a change document. A message asks when its `ki-type` is `question`,
+ * `handoff`, `escalation` or `decision_gate`; every other message asks nothing. In a sitting that runs on, a message
+ * also stays until 24 hours after it was posted, a no-ask one whether or not anything acknowledged it and an asking one
+ * once answered. Every other message is pruned.
  */
 export const decide = (
   messages: readonly Message[],
@@ -95,8 +97,7 @@ export const decide = (
         const posted = postedAt(message.name)
         if (posted === null) return kept('its name carries no time')
         const ageHours = (options.now.getTime() - posted.getTime()) / 3_600_000
-        if (ageHours <= RUNNING_AGE_HOURS) return kept('not yet 24 hours old')
-        if (!isAnswered) return kept('not yet answered or acknowledged')
+        if (ageHours < RUNNING_AGE_HOURS) return kept('not yet 24 hours old')
       }
       return { name: message.name, subject, prune: true, reason: '' }
     })

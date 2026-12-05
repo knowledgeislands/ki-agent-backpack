@@ -50,7 +50,7 @@ A meeting is worth calling, kept in the standard folder, reached by the first ro
   - _Review prompt:_ Did each sitting open with its agenda and, unless asynchronous, a full roll call, and end with short minutes giving every action an owner and a deadline, and a resume note where it was adjourned?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **MEETING-5 [J] — messages are one immutable, clock-named file each** — Each message is one file in `messages/`, never edited once written, named from `date -u` with its sender's actor id, and opens with a front matter block of Orca mail's fields, at least from, to and subject, closing with its asks; the caller keeps the open asks in the entry file until each is answered, and prunes messages with `scripts/prune-room.ts` at adjournment, at close and, in a sitting that runs on, once answered or acknowledged and more than 24 hours old. (standard-meeting.md#48-messages, standard-meeting.md#417-pruning)
+- **MEETING-5 [J] — messages are one immutable, clock-named file each** — Each message is one file in `messages/`, never edited once written, named from `date -u` with its sender's actor id, and opens with a front matter block of Orca mail's fields, at least from, to and subject, closing with its asks; the caller keeps the open asks in the entry file until each is answered, and prunes messages with `scripts/prune-room.ts` at adjournment, at close and, in a sitting that runs on, as the pruning criterion sets. (standard-meeting.md#48-messages, standard-meeting.md#417-pruning)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Is every message a single unedited file, named from the clock and its sender's actor id, opening with its front matter block and saying what it asks, and were messages pruned by the script as the standard sets?
   - _Outcomes:_ conforming; gap; exclusion
@@ -73,5 +73,10 @@ A meeting is worth calling, kept in the standard folder, reached by the first ro
 - **MEETING-9 [J] — the caller's last message closes the meeting** — The meeting closes only by the caller's last message, naming each outcome and the change document that holds it; listening then ends, the work that landed gets its record, its messages are pruned once the minutes carry the outcomes, and the folder is removed once the owner has reviewed the record of the work that landed. (standard-meeting.md#415-closing)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Was the meeting closed by a message naming each outcome and its change document, with listening ended and the record written?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **MEETING-10 [J] — a message that asks nothing is pruned 24 hours after it is posted** — A room message that asks nothing, one whose `ki-type` is not `question`, `handoff`, `escalation` or `decision_gate`, such as a status or a check-in, is pruned 24 hours after it is posted, whether or not anyone acknowledged it, so the room holds no such message more than 24 hours old; a message that asks stays until a message whose `ki-answers` names it has answered it. (standard-meeting.md#417-pruning, standard-meeting.md#48-messages)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does the room hold no message that asks nothing and was posted more than 24 hours ago, and does every message that asks stay until it is answered?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.

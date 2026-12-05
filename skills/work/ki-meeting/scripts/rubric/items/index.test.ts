@@ -16,7 +16,8 @@ test('the catalogue exposes the ordered Meeting criteria', () => {
     'MEETING-6',
     'MEETING-7',
     'MEETING-8',
-    'MEETING-9'
+    'MEETING-9',
+    'MEETING-10'
   ])
 })
 

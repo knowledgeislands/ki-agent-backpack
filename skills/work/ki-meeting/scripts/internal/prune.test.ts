@@ -42,11 +42,33 @@ describe('prune at an adjournment or close', () => {
 })
 
 describe('prune in a sitting that runs on', () => {
-  test('prunes only answered messages more than 24 hours old', () => {
+  test('prunes an answered ask and an unacknowledged no-ask message once 24 hours old, and keeps a newer one', () => {
     const decisions = decide([ask, reply, status], 'running', { now })
-    expect(decisions.map(({ prune }) => prune)).toEqual([true, false, false])
-    expect(decisions[1]?.reason).toBe('not yet answered or acknowledged')
+    expect(decisions.map(({ prune }) => prune)).toEqual([true, true, false])
     expect(decisions[2]?.reason).toBe('not yet 24 hours old')
+  })
+
+  test('prunes a no-ask message exactly 24 hours after it was posted, and not a minute before', () => {
+    const plain = message('20261121T2000Z-kitteth-checking-in.md', { subject: 'Checking in' })
+    const at = (minute: number) => new Date(Date.UTC(2026, 10, 22, 20, minute))
+    expect(decide([plain], 'running', { now: at(0) })[0]?.prune).toBe(true)
+    expect(decide([plain], 'running', { now: new Date(at(0).getTime() - 60_000) })[0]?.prune).toBe(false)
+  })
+
+  test('never prunes an asking message while it is unanswered, however old', () => {
+    const old = message('20261001T1000Z-voice-which-way.md', { subject: 'Which way?', type: 'decision_gate' })
+    for (const mode of ['adjourn', 'close', 'running'] as const) {
+      const [decision] = decide([old], mode, { now })
+      expect(decision?.prune).toBe(false)
+      expect(decision?.reason).toBe('carries an ask not yet answered')
+    }
+  })
+
+  test('prunes an answered ask only once it is 24 hours old', () => {
+    const fresh = message('20261122T1000Z-voice-which-now.md', { subject: 'Which now?', type: 'question' })
+    const answer = message('20261122T1005Z-kitteth-this-now.md', { answers: fresh.name })
+    const decisions = decide([fresh, answer], 'running', { now })
+    expect(decisions.map(({ prune }) => prune)).toEqual([false, false])
   })
 })
 

@@ -49,7 +49,7 @@ const MEETING_5: RubricItem<MeetingContext> = {
   code: 'MEETING-5',
   title: 'messages are one immutable, clock-named file each',
   description:
-    "Each message is one file in `messages/`, never edited once written, named from `date -u` with its sender's actor id, and opens with a front matter block of Orca mail's fields, at least from, to and subject, closing with its asks; the caller keeps the open asks in the entry file until each is answered, and prunes messages with `scripts/prune-room.ts` at adjournment, at close and, in a sitting that runs on, once answered or acknowledged and more than 24 hours old.",
+    "Each message is one file in `messages/`, never edited once written, named from `date -u` with its sender's actor id, and opens with a front matter block of Orca mail's fields, at least from, to and subject, closing with its asks; the caller keeps the open asks in the entry file until each is answered, and prunes messages with `scripts/prune-room.ts` at adjournment, at close and, in a sitting that runs on, as the pruning criterion sets.",
   sources: ['standard-meeting.md#48-messages', 'standard-meeting.md#417-pruning'],
   judgment: judgment(
     "Is every message a single unedited file, named from the clock and its sender's actor id, opening with its front matter block and saying what it asks, and were messages pruned by the script as the standard sets?"
@@ -100,6 +100,17 @@ const MEETING_9: RubricItem<MeetingContext> = {
   )
 }
 
+const MEETING_10: RubricItem<MeetingContext> = {
+  code: 'MEETING-10',
+  title: 'a message that asks nothing is pruned 24 hours after it is posted',
+  description:
+    'A room message that asks nothing, one whose `ki-type` is not `question`, `handoff`, `escalation` or `decision_gate`, such as a status or a check-in, is pruned 24 hours after it is posted, whether or not anyone acknowledged it, so the room holds no such message more than 24 hours old; a message that asks stays until a message whose `ki-answers` names it has answered it.',
+  sources: ['standard-meeting.md#417-pruning', 'standard-meeting.md#48-messages'],
+  judgment: judgment(
+    'Does the room hold no message that asks nothing and was posted more than 24 hours ago, and does every message that asks stay until it is answered?'
+  )
+}
+
 export const MEETING: RubricFamily<MeetingContext, MeetingContext> = {
   code: 'MEETING',
   title: 'Meeting conduct',
@@ -107,5 +118,5 @@ export const MEETING: RubricFamily<MeetingContext, MeetingContext> = {
     'A meeting is worth calling, kept in the standard folder, reached by the first route that works, held in sittings with roll calls, clock-named messages, listening and check-ins, careful with Git and private data, pruned of its messages, and closed with its decisions in change documents.',
   standard: 'standard-meeting.md',
   selectContext: (context) => context,
-  items: [MEETING_1, MEETING_2, MEETING_3, MEETING_4, MEETING_5, MEETING_6, MEETING_7, MEETING_8, MEETING_9]
+  items: [MEETING_1, MEETING_2, MEETING_3, MEETING_4, MEETING_5, MEETING_6, MEETING_7, MEETING_8, MEETING_9, MEETING_10]
 }

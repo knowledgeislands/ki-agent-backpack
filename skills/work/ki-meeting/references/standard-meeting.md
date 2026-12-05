@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:48:00Z
 ki-status: in force
 ---
 
@@ -246,7 +246,7 @@ How participants reach each other, four levels, the first that works:
 
    - **Only `ki-from`, `ki-to` and `ki-subject` are required;** a field left out takes its default.
    - **Types** are Orca's: a `heartbeat` is a check-in, and a `decision_gate` is a choice left to the owner, which still goes to a change document. Orca's `dispatch`, `worker_done` and `merge_ready` belong to its worker runs and are not used in a room.
-   - **Status comes from the replies,** since a message is never edited: a `question`, `handoff` or `escalation` is open until a message whose `ki-answers` names it. Read and delivered stay out of the file: a message is delivered once its commit is pushed, and each participant reads what is new since its last read ([4.9](#49-listening-and-check-ins)).
+   - **Status comes from the replies,** since a message is never edited: a `question`, `handoff`, `escalation` or `decision_gate` is open until a message whose `ki-answers` names it. Read and delivered stay out of the file: a message is delivered once its commit is pushed, and each participant reads what is new since its last read ([4.9](#49-listening-and-check-ins)).
    - **Then the body:** a title line, `# <subject>`; what changed, in plain words; and a closing `Asks:` naming who must do what.
    - **Messages written before this front matter block** keep their opening, who it is from, who it is for and what it answers, until they are pruned ([4.17](#417-pruning)).
 
@@ -363,13 +363,13 @@ How the rules above fall on the agent hosts in use when the standard was written
 
 ### 4.17 Pruning
 
-A room keeps its messages only while they are needed: about a day for a message that has been answered or acknowledged. Each room's caller prunes it; Git history keeps every message.
+A room keeps its messages only while they are needed: about a day for a message that asks nothing, acknowledged or not, and until it is answered for a message that asks. Each room's caller prunes it; Git history keeps every message.
 
-Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which the linked commit would not hold.
+Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. A message asks when its `ki-type` is `question`, `handoff`, `escalation` or `decision_gate`, the types that stay open until a message whose `ki-answers` names them ([4.8](#48-messages)); a message of any other type, such as a status or a check-in, asks nothing. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which the linked commit would not hold.
 
 1. **At each adjournment,** once the minutes carry each outcome, the caller runs `prune-room.ts adjourn`, puts its link in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
 2. **At the close,** likewise, the caller runs `prune-room.ts close` once the minutes carry the outcomes ([4.15](#415-closing)), deleting the room's remaining messages.
-3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting the messages more than 24 hours old that have been answered or acknowledged, by a message whose `ki-answers` names them; the minutes carry the link each such prune prints beside the adjournment's.
+3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting each message 24 hours or more after it was posted, read from its file name: a no-ask message whether or not anyone acknowledged it, and an asking message only once a message whose `ki-answers` names it has answered it; the minutes carry the link each such prune prints beside the adjournment's.
 4. **Never pruned:** the entry file, with its summary, open asks and minutes; a message carrying an ask not yet answered; a message carrying the owner's words, a voice client's above all, until they are recorded in a change document; the current brief and outputs, which are what a room is for; and Git history, which is never rewritten.
 5. **A link to pruned messages** points to their folder at a commit, so it still opens.
 
