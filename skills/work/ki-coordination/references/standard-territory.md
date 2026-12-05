@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:15:09Z
+ki-revised: 2026-12-05T13:24:11Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ Project work coordinates exactly one Project for the owner. It always delegates:
 - **Naming:** where the runtime can name a session, it takes its seat's thread line, such as `⚒️ 🔑 ki.ways-of-working`, or `<Name> (⚒️ 🔑 <work-id>)` where the seat's actor is named, under [Work naming](standard-opening.md#42-work-naming).
 - **Opening:** open Project work only where there is active work to drive, within the State of play's [cap](#411-territory-work). A dormant, registered Project may have a package seeded with its first step, its first change waiting on the owner opening the work, under [Seeding](#411-territory-work).
 - **Scope:** work only the Project's own records. Work belonging to another Project goes up to the State of play, the node both sit beneath where there is one, and down to that Project as steer.
-- **Close:** Project work shows Finished only at [Finishing Project work](standard-mark.md#45-finishing-project-work); until then it moves between the other six states.
+- **Close:** Project work shows Finished only at [Finishing Project work](standard-mark.md#45-finishing-project-work); until then it moves between the other five states.
 
 #### 4.1.1 Territory work
 
@@ -148,7 +148,7 @@ The State of play's duties:
 
 - **Registry:** the themes and Projects it manages are defined in the Capital's `Streams/` registry under the `ki-work` Project registry standard; their records live in the roadmaps of the territory's repositories.
 - **Owns:** cross-Project priorities; releases; decisions touching more than one Project; [steer](standard-messages.md#messages-between-work) to Project work, recorded in their packages and Project notes; and the Project-work queue.
-- **Views:** it rolls up the five views the Work Process note sets, with you, stuck, blocked and moving, across the territory through `ki work status`. Work awaiting review stays out of the five views and shows as a count.
+- **Views:** it rolls up the Work Process note's views, with you, stuck, blocked and moving, across the territory through `ki work status`; its on-hold view stays empty, since nothing is put on hold. Work awaiting review stays out of the views and shows as a count.
 - **Regular work:** it may discuss regular work and send it steer without opening coordination on that package; dispatch follows its explicit assignment and the owner-approved scope.
 - **Acting for idle work:** where a package in its territory has no active session, `ki-listening-status` not `on`, the State of play takes what is sent to it; otherwise nothing would until the package is next opened.
   - Where the package has no one seated at all, no seat under its `ki-workers`, there is no one to cascade to: under [the cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down) the node above owns the work and does it itself, as its own work within its own remit, rather than leaving it in the empty package to wait for a seat. What follows is for a seated package whose session is idle.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-05T13:24:11Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ The rules, part by part.
 - **Open questions:** a shared shell command for the watcher, and each runtime's wake, remain with the owner.
 
 - **Watcher status:** `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default:
-  - while draining, from `pause`, `done for now` or `drain` until the drain ends, because a drain disarms the watcher;
+  - while draining, from `drain` until the drain ends, because a drain disarms the watcher;
   - after "stop the wake" or "stop listening";
   - where the runtime cannot be woken;
   - where the owner has not asked the session to listen and it is no host sync thread, `ki-listening-enabled: false`.
