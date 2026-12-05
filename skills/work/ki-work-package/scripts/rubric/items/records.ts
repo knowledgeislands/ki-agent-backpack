@@ -84,7 +84,7 @@ const RECORD_4: RubricItem<RecordContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "The apex's keyholder corrects the field on the owner's word: write `rollout-only`, move it to the territory's apex or remove it from another package,."
+        "The apex's keyholder corrects the field on the owner's word: write `rollout-only`, move it to the territory's apex or remove it from another package."
     },
     audit: { phase: 'INSPECT', run: (context) => context.mode }
   }

@@ -77,7 +77,7 @@ Closed metadata and document shape make one work package portable and determinis
   - _Outcomes:_ conforming; pulled without the owner; change document not seeded from the record; returned work lost
   - _Conforming guidance:_ Put an unasked pull to the owner now; reseed a change document that does not trace to its record's Pull section; close work the owner no longer wants pulled as a cancelled change, its open questions withdrawn with it. Never edit the record to match the package: nothing keeps the two in step once it is pulled.
 - **RECORD-4 [M] — a territory mode marks only an apex** — A territory whose apex package takes only ways-of-working rollouts, its own work and questions on its roadmap items, records it in the apex's `_index.md` as `ki-territory-mode: rollout-only`, and a territory moving its own work leaves the field absent. The field stands only on a territory's apex, `<territory>.apex`, never on the root, a node beneath it or a sub-package. A value other than `rollout-only`, or the field on any other package, is warned, never failed, so the rollouts and escalations read from the files stay true. (standard-work-package.md#44-the-entry-file, ../../ki-coordination/references/standard-territory.md#rollout-only)
-  - _Remediation:_ diagnostic — The apex's keyholder corrects the field on the owner's word: write `rollout-only`, move it to the territory's apex or remove it from another package,.
+  - _Remediation:_ diagnostic — The apex's keyholder corrects the field on the owner's word: write `rollout-only`, move it to the territory's apex or remove it from another package.
 
 ## LIFECYCLE — Work-package lifecycle
 
