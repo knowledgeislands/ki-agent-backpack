@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T08:51:50Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -84,7 +84,7 @@ This is the one release-timing policy for every Knowledge Islands tooling projec
 
 ### 4.2 Release notice
 
-After an authorised release, the releasing territory owner or coordinator sends affected owning work a release notice along the tree, or to the territory's summit where no clear work owner exists. Name the released version, relevant change, compatibility, adoption steps, any record it ships under review ([4.3](#43-establish-the-candidate)) and any reply needed. Follow the existing sender and cross-territory authority boundaries; the receiver owns adoption and any genuinely deferred record. This is a notice obligation, not release authority, consumer selection, rollout execution or foreign-record creation. Follow `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work).
+After an authorised release, the releasing territory owner or coordinator sends affected owning work a release notice along the tree, or to the territory's apex where no clear work owner exists. Name the released version, relevant change, compatibility, adoption steps, any record it ships under review ([4.3](#43-establish-the-candidate)) and any reply needed. Follow the existing sender and cross-territory authority boundaries; the receiver owns adoption and any genuinely deferred record. This is a notice obligation, not release authority, consumer selection, rollout execution or foreign-record creation. Follow `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work).
 
 [Back to contents](#contents)
 

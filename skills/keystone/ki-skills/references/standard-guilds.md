@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T13:08:44Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-How the skills of a Knowledge Islands backpack are grouped into guilds, each led by one skill, with Keystone as the guild of guilds. It sits beside [the Knowledge Islands skill standard](standard-knowledge-islands.md), whose skill shape declares the guild keys this standard gives meaning to. The sources behind these rules are in [the sources file](sources.md); they were settled in the Cairn summit's change 14.
+How the skills of a Knowledge Islands backpack are grouped into guilds, each led by one skill, with Keystone as the guild of guilds. It sits beside [the Knowledge Islands skill standard](standard-knowledge-islands.md), whose skill shape declares the guild keys this standard gives meaning to. The sources behind these rules are in [the sources file](sources.md); they were settled in the Cairn apex's change 14.
 
 [Back to contents](#contents)
 

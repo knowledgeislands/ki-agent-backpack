@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T20:50:00Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -166,6 +166,6 @@ A headless pass is one bounded coordinator turn without a live session: a machin
 
 ### 4.4 Usage-limit stops
 
-A bot or run stopped by a usage limit is not restarted by the bot itself, and no bot builds its own retry loop for one. Resuming it belongs to account switching, under the Cairn summit's [Account switching (02)](https://github.com/krisb/ki-cairn-store/blob/e6677a92ff7d0a6bd5be0e1b8f83f12bf0f55918/work/cairn/cairn.summit/02-account-switching.change.md) (LIMIT-RETRY a, 3 December 2026). Until that resumes it, the stopped work is reported as stopped at the limit, naming what remains; in a [window](#42-unattended-windows) or a [headless pass](#43-headless-passes) it is one of the misses the next report lists.
+A bot or run stopped by a usage limit is not restarted by the bot itself, and no bot builds its own retry loop for one. Resuming it belongs to account switching, under the Cairn apex's [Account switching (02)](https://github.com/krisb/ki-cairn-store/blob/e6677a92ff7d0a6bd5be0e1b8f83f12bf0f55918/work/cairn/cairn.summit/02-account-switching.change.md) (LIMIT-RETRY a, 3 December 2026). Until that resumes it, the stopped work is reported as stopped at the limit, naming what remains; in a [window](#42-unattended-windows) or a [headless pass](#43-headless-passes) it is one of the misses the next report lists.
 
 [Back to contents](#contents)

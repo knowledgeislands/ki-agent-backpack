@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T03:10:00Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -90,7 +90,7 @@ Every institution in this model exists to serve its purpose and the people it se
 | managers | Within standing grants; exceptions go up to the territory's leaders | The territory's leaders | warden | guildmaster, quartermaster, librarian, harbourmaster, housekeeper |
 | makers | Within the hand-off they were given | The seat that handed the work over, never Kris directly | journeyman | voice, technical-architect, information-architect, graphic-designer |
 
-Each tier has one default role, and every other role in the tier is a specialisation of it: the governor is the leader at the head of one territory, the housekeeper is the warden of a machine, the harbourmaster of what comes in and goes out, the librarian of the library, the guildmaster of the standards and skills and the quartermaster of the island's tools. The leaders' default is the councillor, not the governor, since the governor is specifically the head of a territory; every territory's summit is still seated by its governor.
+Each tier has one default role, and every other role in the tier is a specialisation of it: the governor is the leader at the head of one territory, the housekeeper is the warden of a machine, the harbourmaster of what comes in and goes out, the librarian of the library, the guildmaster of the standards and skills and the quartermaster of the island's tools. The leaders' default is the councillor, not the governor, since the governor is specifically the head of a territory; every territory's apex is still seated by its governor.
 
 The tiers run in this order, leaders, managers, makers, and the specialised roles are listed in rank order, highest first, as [4.3](#43-role-catalogue) sets.
 
@@ -104,7 +104,7 @@ The rows run tier by tier in the tiers' order, leaders, managers, makers, and wi
 
 | Role | Tier | Rank | Glyph | Owns | Never does |
 | --- | --- | --- | --- | --- | --- |
-| guardian | leaders | 1 | 🪨 | The state of every work package in the Cairn store, from `cairn.summit`, the estate package, which stands apart from the territories' trees | Does a package's own work, which is its seat's, or acts on a change document before Kris's word |
+| guardian | leaders | 1 | 🪨 | The state of every work package in the Cairn store, from `cairn.apex`, the estate package, which stands apart from the territories' trees | Does a package's own work, which is its seat's, or acts on a change document before Kris's word |
 | governor | leaders | 2 | 🏛️ | Heads one territory: its State of play, priorities, dispatch, the admission of its managers and the queries it brings to Kris; convenes its council | Outranks another territory's governor, decides for another territory, or does its managers' or makers' work |
 | councillor | leaders | 3 | 🗳️ | A further leader's share of one territory's decisions, by its governor's grant, and its vote in the council and in admissions | Heads the territory, acts outside it, or decides alone what the council holds |
 | guildmaster | managers | 1 | ⚖️ | This catalogue and the skills that capture how we work | Judges roles alone, since Kris and the council may overturn it, or builds the tools and does the work its skills govern |
@@ -123,17 +123,17 @@ The two architects are two makers because their responsibilities differ: the inf
 
 <a id="floating-makers"></a>**The information architect and the graphic designer are floating makers,** seated in the Cairn rather than in any one territory; the information architect is the functional designer, of how things interact and move, and the graphic designer the one who makes them look good:
 
-- **Seat:** one seat each, in `cairn.summit`'s `ki-workers`, tier makers; the estate keeps one of each.
+- **Seat:** one seat each, in `cairn.apex`'s `ki-workers`, tier makers; the estate keeps one of each.
 - **Jobs:** each serves any package whose keyholder asks for it by Orca mail, works the job in the asking package without its keys, taking that package's keyless form, `<package>@information-architect` or `<package>@graphic-designer`, and homes the job's questions in that package's change documents.
 - **No package of its own** until a job needs one; it reports to the keyholder who asked, never to Kris directly.
 
-The voice is a maker because it speaks for the seat that holds the package and reports to it: its seat reads `<package>@voice`, such as `cairn.summit@voice`, and the store's `VOICE.md` sets how it works.
+The voice is a maker because it speaks for the seat that holds the package and reports to it: its seat reads `<package>@voice`, such as `cairn.apex@voice`, and the store's `VOICE.md` sets how it works.
 
 The harbourmaster is the manager once called the gatekeeper, renamed with no new role added: the same role with the same remit, its glyph stays 🦉 and its seat reads `<package>@harbourmaster`. The old `gatekeeper` is read under [the role migration file](migration-roles.md).
 
 The graphic designer is the maker once called the illustrator, renamed; its glyph stays 🎨 and its seat reads `<package>@graphic-designer`, such as `ki.cairn@graphic-designer`. The old `illustrator` is read under [the role migration file](migration-roles.md).
 
-Every territory's summit, `<territory>.summit`, is seated by its governor; councillor is kept for any further leader. The quartermaster's seat is `ki.tools`, under `ki.summit`; first `ki.sop.tools`, its id became `ki.tools` on 11 November 2026, when secondary States of play gave way to nodes beneath the summit. The quartermaster is a manager, ranked after the guildmaster: it holds one package, `ki.tools`, kept working and released within the territory, never heads the territory or decides how a tool behaves, and answers to KI's governor, as a manager across the tools repositories. The guardian's seat is `cairn.summit`, the estate package at `ki-level: root`, which stands apart from the territories' trees; the role, first called the agoranomos, was renamed the guardian, glyph 🪨, on 11 November 2026. Each role glyph differs from every other and from the banner's state and line glyphs under `ki-coordination`'s [Banner](../../ki-coordination/references/standard-coordination.md#46-banner).
+Every territory's apex, `<territory>.apex`, is seated by its governor; councillor is kept for any further leader. The quartermaster's seat is `ki.tools`, under `ki.apex`; first `ki.sop.tools`, its id became `ki.tools` on 11 November 2026, when secondary States of play gave way to nodes beneath the apex. The quartermaster is a manager, ranked after the guildmaster: it holds one package, `ki.tools`, kept working and released within the territory, never heads the territory or decides how a tool behaves, and answers to KI's governor, as a manager across the tools repositories. The guardian's seat is `cairn.apex`, the estate package at `ki-level: root`, which stands apart from the territories' trees; the role, first called the agoranomos, was renamed the guardian, glyph 🪨, on 11 November 2026. Each role glyph differs from every other and from the banner's state and line glyphs under `ki-coordination`'s [Banner](../../ki-coordination/references/standard-coordination.md#46-banner).
 
 [Back to contents](#contents)
 
@@ -172,7 +172,7 @@ A vacant seat is one set up but not yet allocated: `status: vacant` with its `ro
 
 An actor holds exactly one seat, and so one title. It may act for packages down the work tree from its seat, as the next paragraph sets, but acting gives it no further title. Its `actor:<id>` stands in one `ki-workers` entry across the store's packages, and the `ki-work-package` rubric's RECORD-2 warns on an actor named in more than one.
 
-A node carrying a package beneath it that has no one of its own is acting for that package, and acting is not a seat. The covered package names no seat for the carrier: it keeps its own seat vacant, `status: vacant` with its `role` and `tier`, or names none, and its `ki-parent` names the node that carries it, which holds its work under the rule that [work cascades down](standard-work-package.md#cascade-down), as the vacant-seat rule above sets. So a warden's package carried by its territory's governor reads `ki-parent: <territory>.summit` with `ki-workers: [{ role: warden, tier: managers, status: vacant }]`, and the governor's one seat stays at the summit.
+A node carrying a package beneath it that has no one of its own is acting for that package, and acting is not a seat. The covered package names no seat for the carrier: it keeps its own seat vacant, `status: vacant` with its `role` and `tier`, or names none, and its `ki-parent` names the node that carries it, which holds its work under the rule that [work cascades down](standard-work-package.md#cascade-down), as the vacant-seat rule above sets. So a warden's package carried by its territory's governor reads `ki-parent: <territory>.apex` with `ki-workers: [{ role: warden, tier: managers, status: vacant }]`, and the governor's one seat stays at the apex.
 
 The roster is the list of actors, agent or person, one roster file each. A roster file opens with the actor's `ki-id`, `actor:<id>`, then `ki-document-type: actor`, an optional human `ki-name` that is never a copy of the id, and `ki-kind`, `agent` or `person`, then its presence, each field taking the `ki-` prefix. It holds no titles: where an actor sits is read from the tree's `ki-workers` entries, each naming its actor's id. An actor with no name, such as a maker in a meeting, still has a roster file: it takes its seat's id, `<package>@<role>`, as `actor:ki.cairn@information-architect` in `roster/ki.cairn@information-architect.md`, and that file holds its host and rig.
 
@@ -210,20 +210,20 @@ role        = the catalogue name of that role, such as information-architect
 work-id     = the authoritative id from _index.md, a sub-package's being <parent id>+<slug>
 ```
 
-Examples: `⚖️ 🔑 ki.reg.guilds`, `🏛️ 🔑 ki.summit`, `🏠 🔑 personal.reg.household-sol`, `🦉 🔑 personal.reg.inbox-terra`. The role glyph standing ahead of the work id says the role, so the work id stays the package's own id. A background run closes its report with `🧵 <work-id>` of the work it reports to.
+Examples: `⚖️ 🔑 ki.reg.guilds`, `🏛️ 🔑 ki.apex`, `🏠 🔑 personal.reg.household-sol`, `🦉 🔑 personal.reg.inbox-terra`. The role glyph standing ahead of the work id says the role, so the work id stays the package's own id. A background run closes its report with `🧵 <work-id>` of the work it reports to.
 
-Where the seat's actor is named, the name comes first and the seat's form in brackets, as in `Kitteth (🪨 🔑 cairn.summit)`, `Eugene (🏛️ 🔑 5ge.summit)` and `Quire (📐 ki.cairn@information-architect)`. The name is the `ki-name` of the actor the seat's `ki-workers` entry points at, read from its roster file in the Cairn store under [4.5](#45-role-fields) and written exactly as it stands there. A seat whose actor has no `ki-name`, or that no actor holds, keeps the bare form, as `⚖️ 🔑 ki.guilds`, and `🧵 <work-id>` never takes a name. The name is read afresh, never stored in the package.
+Where the seat's actor is named, the name comes first and the seat's form in brackets, as in `Kitteth (🪨 🔑 cairn.apex)`, `Eugene (🏛️ 🔑 5ge.apex)` and `Quire (📐 ki.cairn@information-architect)`. The name is the `ki-name` of the actor the seat's `ki-workers` entry points at, read from its roster file in the Cairn store under [4.5](#45-role-fields) and written exactly as it stands there. A seat whose actor has no `ki-name`, or that no actor holds, keeps the bare form, as `⚖️ 🔑 ki.guilds`, and `🧵 <work-id>` never takes a name. The name is read afresh, never stored in the package.
 
-Only the keyholder carries 🔑. A seat working inside a package without holding its keys, such as a maker in a meeting or a role handed work in the package, takes the keyless form: its catalogue glyph, no key, and its seat's id, `<package>@<role>`, or `<package>+<slug>@<role>` in a sub-package, as in `📐 ki.cairn@information-architect`, `🎨 ki.cairn@graphic-designer` and `🏗️ hnr.summit+website@technical-architect`. The package is the one it works in. In an id, `.` builds a package's name, `+` adds a strand and `@` names a seat; the seat's id replaces what the Cairn store called a title, `<work id>+<role>`, which [the role migration file](migration-roles.md) reads.
+Only the keyholder carries 🔑. A seat working inside a package without holding its keys, such as a maker in a meeting or a role handed work in the package, takes the keyless form: its catalogue glyph, no key, and its seat's id, `<package>@<role>`, or `<package>+<slug>@<role>` in a sub-package, as in `📐 ki.cairn@information-architect`, `🎨 ki.cairn@graphic-designer` and `🏗️ hnr.apex+website@technical-architect`. The package is the one it works in. In an id, `.` builds a package's name, `+` adds a strand and `@` names a seat; the seat's id replaces what the Cairn store called a title, `<work id>+<role>`, which [the role migration file](migration-roles.md) reads.
 
 The same string appears on each surface:
 
 | Surface | Form |
 | --- | --- |
 | Banner's closing line | `<thread line>` |
-| Session name | `claude --name "<thread line>"` at launch, as in `claude --name "Kitteth (🪨 🔑 cairn.summit)"`, or `/rename <thread line>` as the session's first act when its opener names it, its `Session:` line naming the same |
+| Session name | `claude --name "<thread line>"` at launch, as in `claude --name "Kitteth (🪨 🔑 cairn.apex)"`, or `/rename <thread line>` as the session's first act when its opener names it, its `Session:` line naming the same |
 | Bootstrap and re-bootstrap report | `Rename thread: /rename <thread line>`, the last line of `## Done` |
-| Message sender | `<label> (<thread line>):`, as in `KI > Guilds (⚖️ 🔑 ki.guilds):` for an unnamed seat and `Cairn > SoP (Kitteth (🪨 🔑 cairn.summit)):` for a named one |
+| Message sender | `<label> (<thread line>):`, as in `KI > Guilds (⚖️ 🔑 ki.guilds):` for an unnamed seat and `Cairn > SoP (Kitteth (🪨 🔑 cairn.apex)):` for a named one |
 | Run report | `🧵 <work-id>` of the work it reports to |
 
 Every brief or opener that starts a new agent session names the thread line it is to take and tells the session to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <thread line>` in Claude Code). `ki-coordination`'s [Opening work](../../ki-coordination/references/standard-opening.md#43-opening-work) carries it for openers. A background run starts no session and needs none.
@@ -240,11 +240,11 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 4. Authority follows the [tiers](#42-tiers).
 5. A package's keyholder creates the seats it needs and ends them when they are no longer needed, even mid-work. A carrier named in `carried_by` does not: the parent node's keyholder keeps the seat entry and `carried_by`, and seats the role.
 6. Naming migrates incrementally: a seat corrects its name the next time it takes up its role, and each governor brings its territory's packages into line, under [the role migration file](migration-roles.md).
-7. In web addresses, package and seat are separate query parameters, as in `package=ki.summit&seat=governor`.
+7. In web addresses, package and seat are separate query parameters, as in `package=ki.apex&seat=governor`.
 8. One ratification round for today's seats: each declares its tier and role, and the tier above confirms, cascading through each territory's governor.
 9. The guildmaster owns the role model as skills; `ki.cairn` builds the admission gate and vote into Cairn; the guildmaster and the librarian together carry islands, guilds and the library into the Knowledge Islands concept.
 10. There is one library, `ki.reg.library`; a territory gets its own only if it needs one.
-11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.summit`'s governor only convenes and records.
+11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.apex`'s governor only convenes and records.
 12. "Assistant" and "liaison" are not roles: whatever Kris is talking to is his point of contact in that capacity.
 
 [Back to contents](#contents)

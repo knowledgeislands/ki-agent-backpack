@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T09:55:00Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -64,7 +64,7 @@ The rules, part by part.
 
 ### 4.1 Landing, then review
 
-Work starts from change documents the owner and the session work through together; within the remit the owner then gives, it lands without waiting for the owner, so that the owner is never the blocker, and the owner reviews it afterwards from a record of what each batch of work achieved. It came from the Cairn summit's change 07, now held in its [change 20](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#41-landing-then-review).
+Work starts from change documents the owner and the session work through together; within the remit the owner then gives, it lands without waiting for the owner, so that the owner is never the blocker, and the owner reviews it afterwards from a record of what each batch of work achieved. It came from the Cairn apex's change 07, now held in its [change 20](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#41-landing-then-review).
 
 - **Change documents first:** all work, attended or unattended, is covered by a change document the owner and the session have worked through together, deciding each point there; the owner then gives a remit to act on what it settles. Small, obvious work that needs no change of its own, such as levelling a checkout or fixing a broken link, is just got on with and reported in the next record.
 - **Land:** within that remit, work that is high-confidence, or reversible through more work, lands on `main` without waiting for the owner, committed by explicit path and pushed under [Pushing beneath other sessions](#42-pushing-beneath-other-sessions). It is not held back as a query; the owner reviews it afterwards.

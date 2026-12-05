@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:18:59Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -97,7 +97,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 1. Read the clock.
 2. Fetch and fast-forward the store; if it cannot fast-forward, stop and say so.
 3. Read the store's instruction file.
-4. Load `ki-coordination`, and the coordinating output style where the bot's seat coordinates a package: the keyholder of a summit package, whose home selects the style. Every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in a summit, selects none and uses `ki-coordination`'s conversational reply forms. Even where it is loaded, the style governs only a chat that coordinates a package ([4.3](#43-by-kind-of-wake)).
+4. Load `ki-coordination`, and the coordinating output style where the bot's seat coordinates a package: the keyholder of an apex package, whose home selects the style. Every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in an apex, selects none and uses `ki-coordination`'s conversational reply forms. Even where it is loaded, the style governs only a chat that coordinates a package ([4.3](#43-by-kind-of-wake)).
 5. Resolve the opener in its soul to its package, and read the package's `_index.md`, the change documents in hand and every change document's Open section.
 6. Read the meetings it sits in, and its own roster entry.
 7. Check its own chats, scheduled runs and their recent history on the host.

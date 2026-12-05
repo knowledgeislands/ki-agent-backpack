@@ -21,7 +21,7 @@ export const BACKPACK_PARTS = ['skills', 'subagents', 'evals', 'hooks'] as const
 export type BackpackPart = (typeof BACKPACK_PARTS)[number]
 
 /**
- * A shelf's own page, `_index.md`, as every folder opens on it under cairn.summit's Repository shapes change (11), 4.4.
+ * A shelf's own page, `_index.md`, as every folder opens on it under cairn.apex's Repository shapes change (11), 4.4.
  * On `skills/` it also carries the generated capability catalogue.
  */
 export const SHELF_PAGE = '_index.md' as const

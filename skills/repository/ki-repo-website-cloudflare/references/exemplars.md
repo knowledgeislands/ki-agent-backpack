@@ -168,7 +168,7 @@ Access: Apps and Policies Edit:
 
 ### Moving a site to another account
 
-A worked recipe from moving live sites between two Cloudflare accounts in November 2026 (the `personal.summit` package's change 40 and store record `20261122T0212Z-personal-summit-overnight-push`). It is connection-critical, so the restore path and the old account stay until the move is proved.
+A worked recipe from moving live sites between two Cloudflare accounts in November 2026 (the `personal.apex` package's change 40 and store record `20261122T0212Z-personal-summit-overnight-push`). It is connection-critical, so the restore path and the old account stay until the move is proved.
 
 1. **New zone, not a move.** A zone cannot move between accounts: add the domain as a new full zone in the target account, where it stays pending until the registrar points at the new nameservers. Cloudflare assigns the nameserver pair per zone, not per account, so read it for each zone.
 2. **Copy everything first.** Before the switch, copy DNS records, zone settings, rulesets and redirect rules, Email Routing, and each Worker built from its live commit, then check the copies are byte-identical to what the live sites serve.

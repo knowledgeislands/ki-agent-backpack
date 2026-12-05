@@ -153,7 +153,7 @@ const TERRITORY_THREAD_LINE = '🧵 ki.sop.main'
 const SEAT_FORM = String.raw`[^\s!-~]+ 🔑 [a-z0-9-]+(?:\.[a-z0-9-]+){0,2}|[^\s!-~]+ [a-z0-9-]+(?:\.[a-z0-9-]+){1,3}(?:\+[a-z0-9-]+)?@[a-z]+(?:-[a-z]+)*`
 /**
  * A seat whose actor is named puts the actor's roster `ki-name` first and the
- * seat's form in brackets, as `Kitteth (🪨 🔑 cairn.summit)`; `🧵 <work-id>` never takes a name.
+ * seat's form in brackets, as `Kitteth (🪨 🔑 cairn.apex)`; `🧵 <work-id>` never takes a name.
  */
 const THREAD_LINE = new RegExp(
   String.raw`^(?:🧵 [a-z0-9-]+(?:\.[a-z0-9-]+){0,2}|${SEAT_FORM}|[A-Za-z][A-Za-z0-9.-]*(?: [A-Za-z][A-Za-z0-9.-]*)* \((?:${SEAT_FORM})\))$`,
@@ -367,7 +367,7 @@ test('the standard carries the report heading linking only the package, the form
   const [summary, territory, runReport] = found
   expect(summary?.join('\n')).toBe(HEADING_EXAMPLE)
   expectReportHeading(summary)
-  expect(territory?.[0]).toBe('# [<Territory> › summit](<store>/work/<territory>/<territory>.summit/_index.md)')
+  expect(territory?.[0]).toBe('# [<Territory> › apex](<store>/work/<territory>/<territory>.apex/_index.md)')
   expect(territory?.[2]).toBe('**Bootstrap at 09:13 BST · last mark yesterday 18:05 BST**')
   expect(territory?.[6]).toBe('## Done')
   expectReportHeading(territory)
@@ -389,12 +389,12 @@ test('the form line names the reply structure, the local time and the last mark,
   for (const retired of ['Recap', 'Full summary', 'Re-bootstrap', 'Finish report', 'Position', 'Update'])
     expect(`**${retired} at 09:05 GMT · last mark 08:54 GMT**`).not.toMatch(FORM_LINE)
   expect('**Summary at 2026-10-14T17:03:02Z · last mark 14:54 BST**').not.toMatch(FORM_LINE)
-  expect('# [Cairn › summit](/s/work/cairn/cairn.summit/_index.md)').toMatch(HEADING_LINE)
+  expect('# [Cairn › apex](/s/work/cairn/cairn.apex/_index.md)').toMatch(HEADING_LINE)
   expect('# [Personal › rig › sol](/s/work/personal/personal.rig.sol/_index.md)').toMatch(HEADING_LINE)
   expect('# [KI › ways-of-working › x](/a/b.md)').not.toMatch(HEADING_LINE)
   expect('# [Inbox](/s/work/personal/personal.inbox/_index.md)').not.toMatch(HEADING_LINE)
   expect('# Model › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)').not.toMatch(HEADING_LINE)
-  expect('# [Cairn](/s/work/cairn/cairn.summit/_index.md) › State of play').not.toMatch(HEADING_LINE)
+  expect('# [Cairn](/s/work/cairn/cairn.apex/_index.md) › State of play').not.toMatch(HEADING_LINE)
   expect('# [ki-agent-backpack](/Users/me/ki-agent-backpack)').not.toMatch(HEADING_LINE)
   expect('# [KI › tools](/a/README.md)').not.toMatch(HEADING_LINE)
 })
@@ -448,9 +448,9 @@ test('With worker names the hold or handoff it is heading for in its own line be
 // line. The sync line is gone from the banner entirely, as Cairn keeps machines in sync.
 test('the meeting line names the meetings the session is in and who it works with there, is left off in none, and there is no sync line', () => {
   expect('🤝 in cairn.wayfinder.designs · with Quire, Limner').toMatch(MEETING_LINE)
-  expect('🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner').toMatch(MEETING_LINE)
+  expect('🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner').toMatch(MEETING_LINE)
   expect('🤝 in cairn.wayfinder.designs · with Hob Sol, ki.cairn@information-architect').toMatch(MEETING_LINE)
-  expect('🤝 in cairn.summit.voice').toMatch(MEETING_LINE)
+  expect('🤝 in cairn.apex.voice').toMatch(MEETING_LINE)
   expect('👂 in cairn.wayfinder.designs').toMatch(LISTEN_MEETING_LINE)
   for (const line of [
     '👂 listening',
@@ -460,7 +460,7 @@ test('the meeting line names the meetings the session is in and who it works wit
     '🤝 not in a meeting',
     '🤝 in cairn.wayfinder.designs · with',
     '🤝 in cairn.wayfinder.designs · Quire, Limner',
-    '🤝 in cairn.summit.voice,cairn.wayfinder.designs',
+    '🤝 in cairn.apex.voice,cairn.wayfinder.designs',
     '🧵 ki.sop.main'
   ])
     expect(line).not.toMatch(MEETING_LINE)
@@ -476,21 +476,21 @@ test('the meeting line names the meetings the session is in and who it works wit
   ]
   expectBanner(banner([]))
   expectBanner(banner(['↪️ draining → ⏸️ On hold']))
-  expectBanner(banner(['🤝 in cairn.summit.voice · with Kitteth']))
+  expectBanner(banner(['🤝 in cairn.apex.voice · with Kitteth']))
   expectBanner(banner(['📍 reading on phone']))
-  expectBanner(banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.summit.voice · with Kitteth', '📍 reading on terra']))
+  expectBanner(banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.apex.voice · with Kitteth', '📍 reading on terra']))
   expectBanner(
     banner([
       '↪️ draining → ⏸️ On hold',
-      '🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner'
+      '🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner'
     ])
   )
   for (const closing of [
     ['👂 listening'],
     ['🔇 not listening'],
-    ['👂 in cairn.summit.voice'],
-    ['🤝 in cairn.summit.voice · with Kitteth', '🔄 syncing for sol'],
-    ['📍 reading on phone', '🤝 in cairn.summit.voice · with Kitteth'],
+    ['👂 in cairn.apex.voice'],
+    ['🤝 in cairn.apex.voice · with Kitteth', '🔄 syncing for sol'],
+    ['📍 reading on phone', '🤝 in cairn.apex.voice · with Kitteth'],
     ['📍 reading on rig']
   ])
     expect(() => expectBanner(banner(closing))).toThrow()
@@ -500,7 +500,7 @@ test('the meeting line names the meetings the session is in and who it works wit
       '',
       '- 🏁 3 work items accepted',
       '',
-      '🤝 in cairn.summit.voice · with Kitteth',
+      '🤝 in cairn.apex.voice · with Kitteth',
       '',
       '🧵 ki.prj.demo'
     ])
@@ -1094,7 +1094,7 @@ test('regular coordination is explicit, capability-checked and uses its real wor
   expect(standard).toContain("Acquire's already-approved intake exception remains usable")
   expect(standard).toContain('Ending that episode does not finish or hold the package, move its mark or abandon runs')
   expect(standard).toContain('Bootstrap as <id> regular work under ki-coordination.')
-  expect(standard).toContain('A summit, a node, a Project and regular or ad hoc work take the same form')
+  expect(standard).toContain('An apex, a node, a Project and regular or ad hoc work take the same form')
   expect(outputStyle).toContain('including regular or ad hoc work without a coordinating opener')
   for (const id of [
     'ki.sop.main',
@@ -1113,9 +1113,9 @@ test('regular coordination is explicit, capability-checked and uses its real wor
     '📐 ki.cairn@information-architect',
     '🏗️ ki.cairn@technical-architect',
     '🎨 ki.cairn@graphic-designer',
-    '🦜 cairn.summit@voice',
+    '🦜 cairn.apex@voice',
     '🐝 ki.ways-of-working@journeyman',
-    '📐 hnr.summit+website@information-architect'
+    '📐 hnr.apex+website@information-architect'
   ])
     expect(seat).toMatch(THREAD_LINE)
   for (const invalid of [
@@ -1143,25 +1143,25 @@ test('regular coordination is explicit, capability-checked and uses its real wor
 // `_index.md` in the Cairn store and nothing else, the whole heading being the package's name.
 test('a named seat puts its name first and its form in brackets, an unnamed seat keeps the bare form', () => {
   for (const named of [
-    'Kitteth (🪨 🔑 cairn.summit)',
-    'Eugene (🏛️ 🔑 5ge.summit)',
+    'Kitteth (🪨 🔑 cairn.apex)',
+    'Eugene (🏛️ 🔑 5ge.apex)',
     'Hob Sol (🏠 🔑 personal.rig.sol)',
     'Quire (📐 ki.cairn@information-architect)'
   ])
     expect(named).toMatch(THREAD_LINE)
-  for (const bareLine of ['⚖️ 🔑 ki.guilds', '🧵 cairn.summit', '📐 ki.cairn@information-architect'])
+  for (const bareLine of ['⚖️ 🔑 ki.guilds', '🧵 cairn.apex', '📐 ki.cairn@information-architect'])
     expect(bareLine).toMatch(THREAD_LINE)
   for (const invalid of [
-    '(🪨 🔑 cairn.summit) Kitteth',
-    'Kitteth (🧵 cairn.summit)',
-    'Kitteth (cairn.summit)',
-    'Kitteth 🪨 🔑 cairn.summit',
-    'Kitteth (🪨 🔑 cairn.summit',
+    '(🪨 🔑 cairn.apex) Kitteth',
+    'Kitteth (🧵 cairn.apex)',
+    'Kitteth (cairn.apex)',
+    'Kitteth 🪨 🔑 cairn.apex',
+    'Kitteth (🪨 🔑 cairn.apex',
     'Quire (📐 ki.cairn+architect)'
   ])
     expect(invalid).not.toMatch(THREAD_LINE)
   for (const text of [standard]) {
-    expect(text).toContain('Kitteth (🪨 🔑 cairn.summit)')
+    expect(text).toContain('Kitteth (🪨 🔑 cairn.apex)')
   }
 })
 
@@ -1274,7 +1274,7 @@ test('the banner lists no `[awaiting ACK]` item', () => {
     '',
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
-    '🤝 in cairn.summit.voice · with Kitteth',
+    '🤝 in cairn.apex.voice · with Kitteth',
     '',
     '🧵 ki.sop.main'
   ]
@@ -1310,7 +1310,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
       '',
       '- 👤 do · WORK-HOME · owner · at 22:58',
       '',
-      '🤝 in cairn.summit.voice · with Kitteth',
+      '🤝 in cairn.apex.voice · with Kitteth',
       '',
       '🧵 ki.sop.main'
     ])

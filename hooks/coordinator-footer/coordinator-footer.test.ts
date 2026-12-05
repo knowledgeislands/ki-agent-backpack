@@ -31,7 +31,7 @@ const actor = (id: string, name?: string): void => {
   mkdirSync(join(store, 'roster', 'actors', id), { recursive: true })
   writeFileSync(join(store, 'roster', 'actors', id, '_index.md'), `---\nki-id: actor:${id}\n${name ? `ki-name: ${name}\n` : ''}ki-kind: agent\n---\n`)
 }
-seat('cairn', 'cairn.summit', 'guardian', [['actor:kitteth', 'guardian'], ['actor:natter', 'voice']])
+seat('cairn', 'cairn.apex', 'guardian', [['actor:kitteth', 'guardian'], ['actor:natter', 'voice']])
 seat('ki', 'ki.guilds', 'steward', [['actor:moss', 'steward']])
 seat('ki', 'ki.cairn', 'lead', [['actor:quire', 'information-architect']])
 actor('kitteth', 'Kitteth')
@@ -333,7 +333,7 @@ test('a Stop and a Finished banner pass in their own shapes', () => {
 test('the meeting line is optional, and an earlier listening form warns', () => {
   expect(run(stop(rebootstrap(heading, counts, items, thread), plain))).toEqual(silent)
   expect(
-    run(stop(rebootstrap(heading, counts, items, '🤝 in cairn.summit.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner', thread), plain))
+    run(stop(rebootstrap(heading, counts, items, '🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner', thread), plain))
   ).toEqual(silent)
   for (const old of ['👂 listening', '🔇 not listening', '👂 in cairn.wayfinder.designs'])
     expect(run(stop(rebootstrap(heading, counts, items, old, thread), plain)).warning).toStartWith(
@@ -345,7 +345,7 @@ test('the meeting line is optional, and an earlier listening form warns', () => 
 // line, and between the glyph state and the thread line of a one-line footer; either passes quietly.
 test('the reading line passes in a banner and in a one-line footer', () => {
   expect(run(stop(rebootstrap(heading, counts, items, '📍 reading on phone', thread), plain))).toEqual(silent)
-  expect(run(stop(rebootstrap(heading, counts, items, '🤝 in cairn.summit.voice · with Kitteth', '📍 reading on terra', thread), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, '🤝 in cairn.apex.voice · with Kitteth', '📍 reading on terra', thread), plain))).toEqual(silent)
   for (const footer of ['👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)', '🤖 With worker · 📍 reading on sol · 🧵 ki.prj.demo'])
     expect(run(stop(`The run is still going.\n\n${footer}`, coordinated('how is the run doing?')))).toEqual(silent)
 })
@@ -396,7 +396,7 @@ test('an Update or Answer closing with the one-line footer passes, its thread li
     '👤 With supervisor · ⚒️ 🔑 ki.prj.demo',
     '💤 Snoozing (on hold) · 🧵 ki.prj.demo',
     '🤖 → 👤 Handoff to supervisor · 📐 ki.cairn@information-architect',
-    '🤖 With worker · Kitteth (🪨 🔑 cairn.summit)',
+    '🤖 With worker · Kitteth (🪨 🔑 cairn.apex)',
     '👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)'
   ]) {
     expect(run(stop(`The run is still going.\n\n${footer}`, asked))).toEqual(silent)
@@ -424,15 +424,15 @@ test('a bare reply with no footer is still held back, and told of the one-line f
 test('a named seat closing a one-line footer with its bare thread line is still held back', () => {
   const env = { XDG_CONFIG_HOME: configured }
   const asked = coordinated('how is the run doing?')
-  expect(run(stop('Still going.\n\n🤖 With worker · 🪨 🔑 cairn.summit', asked), env).reason).toStartWith(
-    "This reply's banner lacks the thread line in its named form, Kitteth (🪨 🔑 cairn.summit), since the seat's actor is named, under ki-coordination's Banner section. Give the reply again in full with it, "
+  expect(run(stop('Still going.\n\n🤖 With worker · 🪨 🔑 cairn.apex', asked), env).reason).toStartWith(
+    "This reply's banner lacks the thread line in its named form, Kitteth (🪨 🔑 cairn.apex), since the seat's actor is named, under ki-coordination's Banner section. Give the reply again in full with it, "
   )
   expect(run(stop('Still going.\n\n👤 With supervisor · 📐 ki.cairn@information-architect', asked), env).reason).toContain('Quire (📐 ki.cairn@information-architect)')
-  expect(run(stop('Still going.\n\n🤖 With worker · Kitteth (🪨 🔑 cairn.summit)', asked), env)).toEqual(silent)
+  expect(run(stop('Still going.\n\n🤖 With worker · Kitteth (🪨 🔑 cairn.apex)', asked), env)).toEqual(silent)
   expect(run(stop('Still going.\n\n🤖 With worker · ⚖️ 🔑 ki.guilds', asked), env)).toEqual(silent)
   // The thread line's own warnings still apply inside the one-line footer.
   expect(run(stop('Still going.\n\n🤖 With worker · 📐 ki.cairn+architect', asked)).warning).toContain('a seat line in the earlier <work-id>+<role> form')
-  expect(run(stop('Still going.\n\n🤖 With worker · 🧵 cairn.summit', asked))).toEqual(silent)
+  expect(run(stop('Still going.\n\n🤖 With worker · 🧵 cairn.apex', asked))).toEqual(silent)
 })
 
 test('a session that has closed no reply with a thread line stays conversational, even in a coordinating checkout', () => {
@@ -444,7 +444,7 @@ test('a session that has closed no reply with a thread line stays conversational
 // A peer's thread line, in a SendMessage to it or the message it sent back, is not the
 // session's own; only a reply of the session's own closing with a thread line makes it a coordinating one.
 test("a peer's thread line in a message to or from it never makes the session a coordinating one", () => {
-  const kitteth = 'Kitteth (🪨 🔑 cairn.summit)'
+  const kitteth = 'Kitteth (🪨 🔑 cairn.apex)'
   const path = join(root, 'cross-talk.jsonl')
   const entries = [
     { type: 'user', message: { role: 'user', content: 'Tell Kitteth the shots moved.' } },
@@ -507,7 +507,7 @@ test('a missing jq fails open', () => {
 test('the system Bash runs the same checks', () => {
   expect(run(stop(fullSummary, plain), {}, '/bin/bash')).toEqual(silent)
   expect(run(stop('Still going.\n\n🤖 With worker · 🧵 ki.prj.demo', coordinated('and now?')), {}, '/bin/bash')).toEqual(silent)
-  expect(run(stop('Still going.\n\n🤖 With worker · 🪨 🔑 cairn.summit', coordinated('and now?')), { XDG_CONFIG_HOME: configured }, '/bin/bash').reason).toContain('Kitteth (🪨 🔑 cairn.summit)')
+  expect(run(stop('Still going.\n\n🤖 With worker · 🪨 🔑 cairn.apex', coordinated('and now?')), { XDG_CONFIG_HOME: configured }, '/bin/bash').reason).toContain('Kitteth (🪨 🔑 cairn.apex)')
   expect(run(stop('Mark struck.', coordinated('mark')), {}, '/bin/bash').reason).toContain('the thread line, <role glyph> 🔑 <work-id> or 🧵 <work-id>')
   expect(run(stop(summary(heading, counts, roadmap, pkg, items, listening, thread), plain), {}, '/bin/bash').warning).toContain('no Knowledge Islands art')
 })
@@ -528,7 +528,7 @@ test('a key-form Summary and banner pass, in the session name form of the role s
 test('a keyless seat thread line passes as the thread line', () => {
   expect(run(stop(rebootstrap(heading, counts, items, listening, '📐 ki.cairn@information-architect'), plain))).toEqual(silent)
   expect(run(stop(summary(art, heading, counts, roadmap, pkg, items, listening, '🎨 ki.cairn@graphic-designer'), plain))).toEqual(silent)
-  expect(run(stop(rebootstrap(heading, counts, items, listening, '🏗️ hnr.summit+website@technical-architect'), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, listening, '🏗️ hnr.apex+website@technical-architect'), plain))).toEqual(silent)
   expect(run(stop(`${rebootstrap(heading, counts, items, listening, '📐 ki.cairn@information-architect')}\n\nAnything else?`, plain)).reason).toContain(
     'the thread line as the very last line'
   )
@@ -546,8 +546,8 @@ test('a keyless seat thread line passes as the thread line', () => {
 // `<Name> (<seat form>)`, the name as its roster's `ki-name` writes it; an unnamed seat keeps the bare form.
 test('a named seat thread line passes, keyholder or keyless, and is read as the bare form inside its brackets', () => {
   for (const line of [
-    'Kitteth (🪨 🔑 cairn.summit)',
-    'Eugene (🏛️ 🔑 5ge.summit)',
+    'Kitteth (🪨 🔑 cairn.apex)',
+    'Eugene (🏛️ 🔑 5ge.apex)',
     'Hob Sol (🏠 🔑 personal.rig.sol)',
     'Quire (📐 ki.cairn@information-architect)'
   ]) {
@@ -555,60 +555,60 @@ test('a named seat thread line passes, keyholder or keyless, and is read as the 
     expect(run(stop(summary(art, heading, counts, roadmap, pkg, items, listening, line), plain))).toEqual(silent)
   }
   expect(run(stop(rebootstrap(heading, counts, items, listening, '⚖️ 🔑 ki.guilds'), plain))).toEqual(silent)
-  expect(run(stop(`${rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.summit)')}\n\nAnything else?`, plain)).reason).toContain(
+  expect(run(stop(`${rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.apex)')}\n\nAnything else?`, plain)).reason).toContain(
     'the thread line as the very last line'
   )
-  expect(run(stop(rebootstrap(heading, counts, items, listening, 'Kitteth (🦉⭐ 🔑 cairn.summit)'), plain)).warning).toContain(
+  expect(run(stop(rebootstrap(heading, counts, items, listening, 'Kitteth (🦉⭐ 🔑 cairn.apex)'), plain)).warning).toContain(
     '⭐ or 🔧 beside the role glyph'
   )
   expect(run(stop(rebootstrap(heading, counts, items, listening, 'Quire (📐 ki.cairn+architect)'), plain)).warning).toContain(
     'a seat line in the earlier <work-id>+<role> form'
   )
-  for (const invalid of ['Kitteth (🧵 cairn.summit)', '(🪨 🔑 cairn.summit) Kitteth', 'Kitteth (cairn.summit)'])
+  for (const invalid of ['Kitteth (🧵 cairn.apex)', '(🪨 🔑 cairn.apex) Kitteth', 'Kitteth (cairn.apex)'])
     expect(run(stop(rebootstrap(heading, counts, items, listening, invalid), plain)).reason).toContain('the thread line')
   const named = transcript([
-    { owner: 'Open cairn.summit', reply: rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.summit)') },
+    { owner: 'Open cairn.apex', reply: rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.apex)') },
     { owner: 'mark' }
   ])
   expect(run(stop('Mark struck.', named)).reason).toContain('the thread line, <role glyph> 🔑 <work-id>')
 })
 
-// A bare `🪨 🔑 cairn.summit` must not pass where Kitteth holds the seat: the hook reads the seat's actor from the Cairn store that Cairn's config.toml names, and holds back a bare line it can name. An unnamed
+// A bare `🪨 🔑 cairn.apex` must not pass where Kitteth holds the seat: the hook reads the seat's actor from the Cairn store that Cairn's config.toml names, and holds back a bare line it can name. An unnamed
 // seat, a package or store it cannot find, and a named line pass, so a lookup never blocks.
 test('a bare seat line whose actor the store names is held back with the named line', () => {
   const env = { XDG_CONFIG_HOME: configured }
-  const bare = run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.summit'), plain), env)
+  const bare = run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.apex'), plain), env)
   expect(bare.reason).toStartWith(
-    "This reply's banner lacks the thread line in its named form, Kitteth (🪨 🔑 cairn.summit), since the seat's actor is named, under ki-coordination's Banner section. Give the reply again in full with it, "
+    "This reply's banner lacks the thread line in its named form, Kitteth (🪨 🔑 cairn.apex), since the seat's actor is named, under ki-coordination's Banner section. Give the reply again in full with it, "
   )
   expect(run(stop(summary(art, heading, counts, roadmap, pkg, items, listening, '📐 ki.cairn@information-architect'), plain), env).reason).toContain(
     'Quire (📐 ki.cairn@information-architect)'
   )
-  expect(run(stop(rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.summit)'), plain), env)).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, listening, 'Kitteth (🪨 🔑 cairn.apex)'), plain), env)).toEqual(silent)
   expect(run(stop(rebootstrap(heading, counts, items, listening, 'Quire (📐 ki.cairn@information-architect)'), plain), env)).toEqual(silent)
   // Never twice in a row: the second pass only warns.
-  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.summit'), plain, coordinating, { stop_hook_active: true }), env).warning).toContain(
-    'Kitteth (🪨 🔑 cairn.summit)'
+  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.apex'), plain, coordinating, { stop_hook_active: true }), env).warning).toContain(
+    'Kitteth (🪨 🔑 cairn.apex)'
   )
 })
 
 test('an unnamed seat, an unresolvable seat and an unconfigured store pass a bare line', () => {
   const env = { XDG_CONFIG_HOME: configured }
   expect(run(stop(rebootstrap(heading, counts, items, listening, '⚖️ 🔑 ki.guilds'), plain), env)).toEqual(silent)
-  expect(run(stop(rebootstrap(heading, counts, items, listening, '🏛️ 🔑 5ge.summit'), plain), env)).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, listening, '🏛️ 🔑 5ge.apex'), plain), env)).toEqual(silent)
   expect(run(stop(rebootstrap(heading, counts, items, listening, '🎨 ki.cairn@graphic-designer'), plain), env)).toEqual(silent)
   expect(run(stop(rebootstrap(heading, counts, items, listening, thread), plain), env)).toEqual(silent)
-  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.summit'), plain))).toEqual(silent)
-  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.summit'), plain), { XDG_CONFIG_HOME: 'relative', HOME: unconfigured })).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.apex'), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, listening, '🪨 🔑 cairn.apex'), plain), { XDG_CONFIG_HOME: 'relative', HOME: unconfigured })).toEqual(silent)
 })
 
 // The report heading links only its package's `_index.md` in the Cairn store, by absolute path, never a repository,
 // README or theme note, and the whole heading is that one link, the package's name, as
-// `Cairn › summit`, so `State of play`, a theme or a title outside the link drifts. The hook warns, never blocks.
+// `Cairn › apex`, so `State of play`, a theme or a title outside the link drifts. The hook warns, never blocks.
 test('a report heading that is not one link to its package entry file passes with a warning', () => {
   const headed = (h1: string): string => rebootstrap(heading, counts, items, listening, keyThread).replace(/^# .*$/m, h1)
   for (const good of [
-    '# [Cairn › summit](/Users/me/cairn-store/work/cairn/cairn.summit/_index.md)',
+    '# [Cairn › apex](/Users/me/cairn-store/work/cairn/cairn.apex/_index.md)',
     '# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md)',
     '# [Personal › rig › sol](/s/work/personal/personal.rig.sol/_index.md)',
     '# [Personal › inbox](/s/work/personal/personal.inbox/_index.md) › migrate-phase1'
@@ -616,7 +616,7 @@ test('a report heading that is not one link to its package entry file passes wit
     expect(run(stop(headed(good), plain))).toEqual(silent)
   for (const [bad, warning] of [
     ['# [Personal › tower](/Users/me/personal-tower/README.md)', 'whose link is not its package'],
-    ['# [Personal](/s/work/personal/personal.summit/_index.md) › State of play', 'not one link covering its whole text'],
+    ['# [Personal](/s/work/personal/personal.apex/_index.md) › State of play', 'not one link covering its whole text'],
     ['# Model › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)', 'not one link covering its whole text'],
     ['# [Inbox](/s/work/personal/personal.inbox/_index.md)', 'not one link covering its whole text'],
     ['# [Model](/p/Streams/Themes/model.md) › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)', 'whose link is not its package'],
@@ -627,7 +627,7 @@ test('a report heading that is not one link to its package entry file passes wit
     expect(outcome.reason).toBeUndefined()
     expect(outcome.warning).toContain(warning ?? '')
   }
-  expect(run(stop(headed('# [Personal](/s/work/personal/personal.summit/_index.md) › State of play'), plain)).warning).not.toContain(
+  expect(run(stop(headed('# [Personal](/s/work/personal/personal.apex/_index.md) › State of play'), plain)).warning).not.toContain(
     'State of play'
   )
   // A heading inside a fence is quoted, not the reply's own.

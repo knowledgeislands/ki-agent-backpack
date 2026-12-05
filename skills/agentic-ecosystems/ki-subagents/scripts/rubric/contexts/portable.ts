@@ -4,7 +4,7 @@ import type { RubricContextOptions, RubricPublicationContext, RubricSession } fr
 
 /**
  * The register of a backpack's roles: `subagents/_index.md`, the folder's own page, linking each role source, as every
- * folder opens on `_index.md` under cairn.summit's Repository shapes change (11), 4.4.
+ * folder opens on `_index.md` under cairn.apex's Repository shapes change (11), 4.4.
  */
 export const REGISTER_PATH = 'subagents/_index.md'
 

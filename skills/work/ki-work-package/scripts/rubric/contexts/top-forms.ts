@@ -7,11 +7,11 @@
 /** The reserved second id segment of a territory's top, in both forms. */
 export const SUMMIT_SEGMENTS: readonly string[] = ['summit', 'apex']
 /** A territory's top in both forms, as checker messages name it. */
-export const SUMMIT_FORMS = '<territory>.summit or <territory>.apex'
+export const SUMMIT_FORMS = '<territory>.apex or <territory>.summit'
 /** The root of the one work tree, the only package with no parent, in both forms. */
 export const ROOT_IDS: readonly string[] = ['cairn.summit', 'cairn.apex']
 /** The root in both forms, as checker messages name it. */
-export const ROOT_FORMS = 'cairn.summit or cairn.apex'
+export const ROOT_FORMS = 'cairn.apex or cairn.summit'
 /**
  * The first `summit` or `apex` segment of an id, before its end, a `+` or a `.`, the head before it and the segment
  * captured: a top, `ki.summit`, and a node named for its own summit, `personal.rig.summit`, which the move renames by

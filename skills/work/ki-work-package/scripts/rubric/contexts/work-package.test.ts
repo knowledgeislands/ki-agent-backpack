@@ -535,25 +535,25 @@ describe('RECORD-2 schema', () => {
       'the old main State of play',
       'ki.sop.main',
       MAIN.replace('id: ki.summit', 'id: ki.sop.main').replace('# ki.summit', '# ki.sop.main'),
-      'territory work id must be its summit'
+      'territory work id must be its apex'
     ],
     [
       'a summit naming the root as parent',
       'ki.summit',
       MAIN.replace('level: territory', 'level: territory\nki-parent: cairn.summit'),
-      "a territory's summit carries no parent, standing apart from the root, cairn.summit"
+      "a territory's apex carries no parent, standing apart from the root, cairn.apex"
     ],
     [
       'a summit naming another parent',
       'ki.summit',
       MAIN.replace('level: territory', 'level: territory\nki-parent: hnr.summit'),
-      "a territory's summit carries no parent, standing apart from the root, cairn.summit"
+      "a territory's apex carries no parent, standing apart from the root, cairn.apex"
     ],
     [
       'level root away from the root',
       'ki.summit',
       MAIN.replace('level: territory', 'level: root'),
-      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
+      'level root belongs to the root, cairn.apex or cairn.summit, and only to it'
     ]
   ]
   for (const [name, id, text, expected] of misplaced)
@@ -620,7 +620,7 @@ describe('RECORD-2 schema', () => {
     expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
     write(root, 'work/ki/ki.summit/website/_index.md', sub('territory'))
     expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
-      'a sub-package of the root or a summit takes level regular'
+      'a sub-package of the root or an apex takes level regular'
     )
   })
 
@@ -802,7 +802,7 @@ describe('RECORD-4 territory mode', () => {
       'the field on a package that is not a summit',
       (root) =>
         write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: rollout-only'] })),
-      "territory-mode stands only on a territory's summit, <territory>.summit"
+      "territory-mode stands only on a territory's apex, <territory>.apex"
     ],
     [
       'the field on the root',
@@ -814,7 +814,7 @@ describe('RECORD-4 territory mode', () => {
             .replace('level: regular', 'level: root')
             .replace('role: warden', 'role: guardian')
         ),
-      "territory-mode stands only on a territory's summit, <territory>.summit"
+      "territory-mode stands only on a territory's apex, <territory>.apex"
     ],
     [
       'the field beside on-hold',
@@ -929,7 +929,7 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
     const outcomes = run(RECORD, 'RECORD-4', context(root))
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain(
-      "territory-mode stands only on a territory's summit, <territory>.summit or <territory>.apex"
+      "territory-mode stands only on a territory's apex, <territory>.apex or <territory>.summit"
     )
   })
 
@@ -938,37 +938,37 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
       'an apex at level regular',
       'ki.apex',
       topEntry('ki.apex').replace('level: territory', 'level: regular'),
-      "a <territory>.summit or <territory>.apex id is its territory's top, level territory"
+      "a <territory>.apex or <territory>.summit id is its territory's top, level territory"
     ],
     [
       'an apex naming the root as parent',
       'ki.apex',
       topEntry('ki.apex', ['parent: cairn.apex']),
-      "a territory's summit carries no parent, standing apart from the root, cairn.summit or cairn.apex"
+      "a territory's apex carries no parent, standing apart from the root, cairn.apex or cairn.summit"
     ],
     [
       'level root on an apex',
       'ki.apex',
       topEntry('ki.apex').replace('level: territory', 'level: root'),
-      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
+      'level root belongs to the root, cairn.apex or cairn.summit, and only to it'
     ],
     [
       'the apex root at another level',
       'cairn.apex',
       rootEntry('cairn.apex').replace('level: root', 'level: territory'),
-      'level root belongs to the root, cairn.summit or cairn.apex, and only to it'
+      'level root belongs to the root, cairn.apex or cairn.summit, and only to it'
     ],
     [
       'the apex root with a parent',
       'cairn.apex',
       rootEntry('cairn.apex', ['parent: ki.apex']),
-      'the root, cairn.summit or cairn.apex, carries no parent'
+      'the root, cairn.apex or cairn.summit, carries no parent'
     ],
     [
       'a territory-level package that is not a top',
       'ki.apexes',
       topEntry('ki.apexes'),
-      'territory work id must be its summit, <territory>.summit or <territory>.apex'
+      'territory work id must be its apex, <territory>.apex or <territory>.summit'
     ]
   ]
   for (const [name, id, text, expected] of misplaced)

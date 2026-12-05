@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:27:00Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -155,7 +155,7 @@ Select one of four approaches from repository policy, the requested review bound
 - **A worktree:** a change others load, such as skills, hooks, shared packages, schemas, a lockfile, build or CI; work that needs several commits; or a risky change, touching data, security or what the Cairn reads. Count the cost of the worktree's own dependency install.
 - **Limits:** at most one worktree run beside main work per repository. Skill and hook changes in a worktree are not loaded live, so the report says how they were tested. A cross-machine handoff names any unpushed branch.
 
-Worktree runs were adopted on 22 November 2026. They lift the pause of 7 November on worktrees and take the eight points that were high after blind review, with the review's amendments, in the Cairn summit's change 70.
+Worktree runs were adopted on 22 November 2026. They lift the pause of 7 November on worktrees and take the eight points that were high after blind review, with the review's amendments, in the Cairn apex's change 70.
 
 Do not invent a branch, pull-request, or worktree requirement merely because several interactive actors may modify one working copy. Use worktrees when concurrent deliveries require separate branches or isolated working files, or when an unattended coordinator must not mutate a human's checkout; do not keep independent branch work in one working copy merely because separate indexes are possible.
 

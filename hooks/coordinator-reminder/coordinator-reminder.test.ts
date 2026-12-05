@@ -39,7 +39,7 @@ const seat = (id: string, role: string, worker: string): void => {
   mkdirSync(join(store, 'work', 'cairn', id), { recursive: true })
   writeFileSync(join(store, 'work', 'cairn', id, '_index.md'), `---\nki-id: ${id}\nki-role: ${role}\nki-workers:\n  - id: ${worker}\n    role: ${role}\n---\n`)
 }
-seat('cairn.summit', 'guardian', 'actor:kitteth')
+seat('cairn.apex', 'guardian', 'actor:kitteth')
 seat('cairn.guilds', 'steward', 'actor:moss')
 mkdirSync(join(store, 'roster', 'actors', 'kitteth'), { recursive: true })
 writeFileSync(join(store, 'roster', 'actors', 'kitteth', '_index.md'), '---\nki-id: actor:kitteth\nki-name: Kitteth\n---\n')
@@ -186,9 +186,9 @@ test.each(['null', '[]', '42', '"text"', '{"hook_event_name":{}}', '{"hook_event
 // A seat should close with its named thread line the first time, before the Stop hook holds a
 // bare one back. Once the session's seat is known, from its opener's Session: line or an earlier reply's thread line,
 // the reminder names the line where the Cairn store names the seat's actor, and otherwise says nothing more.
-const told = `${line} Close every banner or one-line footer with your seat's named thread line: Kitteth (🪨 🔑 cairn.summit).`
+const told = `${line} Close every banner or one-line footer with your seat's named thread line: Kitteth (🪨 🔑 cairn.apex).`
 const session = (thread: string): string =>
-  claudePrompt(coordinating, `Open cairn.summit.\nSession: ${thread}. Your first act is to rename this session to it with your agent host's rename.`)
+  claudePrompt(coordinating, `Open cairn.apex.\nSession: ${thread}. Your first act is to rename this session to it with your agent host's rename.`)
 const replied = (thread: string): string => {
   const path = join(root, `replied-${thread.length}.jsonl`)
   const reply = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: `Mark struck.\n\n### 🤖 With worker\n\n${thread}` }] } }
@@ -197,23 +197,23 @@ const replied = (thread: string): string => {
 }
 
 test("a known seat whose actor the store names is told its named thread line", () => {
-  expect(run(session('🪨 🔑 cairn.summit'), named).context).toBe(told)
-  expect(run(session('Kitteth (🪨 🔑 cairn.summit)'), named).context).toBe(told)
-  expect(run(replied('🪨 🔑 cairn.summit'), named).context).toBe(told)
-  expect(run(replied('Kitteth (🪨 🔑 cairn.summit)'), named).context).toBe(told)
+  expect(run(session('🪨 🔑 cairn.apex'), named).context).toBe(told)
+  expect(run(session('Kitteth (🪨 🔑 cairn.apex)'), named).context).toBe(told)
+  expect(run(replied('🪨 🔑 cairn.apex'), named).context).toBe(told)
+  expect(run(replied('Kitteth (🪨 🔑 cairn.apex)'), named).context).toBe(told)
   // A reply closing with the one-line footer gives its seat from the thread line after the state.
   const path = join(root, 'replied-one-line.jsonl')
-  const reply = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Still going.\n\n🤖 With worker · 🪨 🔑 cairn.summit' }] } }
+  const reply = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Still going.\n\n🤖 With worker · 🪨 🔑 cairn.apex' }] } }
   writeFileSync(path, `${JSON.stringify(reply)}\n`)
   expect(run(JSON.stringify({ ...JSON.parse(claudePrompt(coordinating, 'and now?')), transcript_path: path }), named).context).toBe(told)
 })
 
 test('an unnamed, unknown or unresolvable seat gets the line alone', () => {
   expect(run(session('⚖️ 🔑 cairn.guilds'), named).context).toBe(line)
-  expect(run(session('🏛️ 🔑 5ge.summit'), named).context).toBe(line)
-  expect(run(session('🧵 cairn.summit'), named).context).toBe(line)
+  expect(run(session('🏛️ 🔑 5ge.apex'), named).context).toBe(line)
+  expect(run(session('🧵 cairn.apex'), named).context).toBe(line)
   expect(run(claudePrompt(coordinating), named).context).toBe(line)
-  expect(run(session('🪨 🔑 cairn.summit')).context).toBe(line)
+  expect(run(session('🪨 🔑 cairn.apex')).context).toBe(line)
 })
 
 // Wayland's session must not be told to close with Kitteth's line, read from the SendMessage it had addressed to
@@ -222,8 +222,8 @@ seat('ki.cairn', 'steward', 'actor:wayland')
 mkdirSync(join(store, 'roster', 'actors', 'wayland'), { recursive: true })
 writeFileSync(join(store, 'roster', 'actors', 'wayland', '_index.md'), '---\nki-id: actor:wayland\nki-name: Wayland\n---\n')
 const wayland = `${line} Close every banner or one-line footer with your seat's named thread line: Wayland (⚒️ 🔑 ki.cairn).`
-const kitteth = 'Kitteth (🪨 🔑 cairn.summit)'
-const peer = `Another Claude session sent a message:\n<cross-session-message from="uds:/tmp/cc-socks/1.sock" from-name="${kitteth}">\n${kitteth}, 03:20 GMT. Noted.\n\nSession: 🪨 🔑 cairn.summit.\n\n${kitteth}\n</cross-session-message>`
+const kitteth = 'Kitteth (🪨 🔑 cairn.apex)'
+const peer = `Another Claude session sent a message:\n<cross-session-message from="uds:/tmp/cc-socks/1.sock" from-name="${kitteth}">\n${kitteth}, 03:20 GMT. Noted.\n\nSession: 🪨 🔑 cairn.apex.\n\n${kitteth}\n</cross-session-message>`
 const crossTalk = (own: boolean, prompt = 'mark'): string => {
   const path = join(root, `cross-talk-${own}.jsonl`)
   const text = (body: string): object => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: body }] } })
@@ -246,7 +246,7 @@ test("a peer's line in a message to or from it never names the session's seat", 
   expect(run(crossTalk(true, peer), named).context).toBe(wayland)
   expect(run(crossTalk(false), named).context).toBe(line)
   expect(run(crossTalk(false, peer), named).context).toBe(line)
-  expect(run(crossTalk(false, `<task-notification>\nSession: 🪨 🔑 cairn.summit.\n</task-notification>`), named).context).toBe(line)
+  expect(run(crossTalk(false, `<task-notification>\nSession: 🪨 🔑 cairn.apex.\n</task-notification>`), named).context).toBe(line)
 })
 
 test('the seat-name resolver is the same in both coordinator hooks', () => {

@@ -22,7 +22,7 @@ export type ClaudeContext = {
 
 /**
  * A folder's landing page, never an agent definition: `README.md`, and `_index.md`, the page every folder opens on under
- * cairn.summit's Repository shapes change (11), 4.4.
+ * cairn.apex's Repository shapes change (11), 4.4.
  */
 const FOLDER_PAGES: ReadonlySet<string> = new Set(['README.md', '_index.md'])
 

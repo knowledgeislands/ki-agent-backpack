@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:59:41Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -130,7 +130,7 @@ Actors come back down the work tree, one at a time: the guardian, then the house
 
 #### 4.4.1 The guardian
 
-The guardian, seated at the estate's summit, never stands down: it is the first actor of every startup, and it runs the rest.
+The guardian, seated at the estate's apex, never stands down: it is the first actor of every startup, and it runs the rest.
 
 #### 4.4.2 The housekeepers
 
@@ -146,7 +146,7 @@ How each is reached and checked belongs to the housekeeper role and its tooling.
 
 #### 4.4.3 The estate's own actors
 
-Next come the actors seated in the estate package's tree, beneath the guardian: the makers seated at the estate's summit, and the managers seated in the packages below it, such as the harbourmaster. The summit's makers have no package of their own and do the grassroots work the seats hand them, anywhere in the estate, so they are safe to bring back early.
+Next come the actors seated in the estate package's tree, beneath the guardian: the makers seated at the estate's apex, and the managers seated in the packages below it, such as the harbourmaster. The apex's makers have no package of their own and do the grassroots work the seats hand them, anywhere in the estate, so they are safe to bring back early.
 
 - **A bot** wakes from sleep and takes stock of its packages.
 - **An agent** is paused between sessions, and comes back when a seat starts it.

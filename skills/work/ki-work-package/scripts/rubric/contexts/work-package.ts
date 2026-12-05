@@ -97,7 +97,7 @@ const STATE_FIELDS: readonly string[] = [
 ]
 const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STATE_FIELDS])
 /**
- * The territory's mode, `territory-mode`, on its summit alone: `rollout-only` where the summit takes only ways-of-working
+ * The territory's mode, `territory-mode`, on its apex alone: `rollout-only` where the apex takes only ways-of-working
  * rollouts, its own work on its roadmap items; absent where the territory moves its own work. It is never on hold.
  */
 const TERRITORY_MODES: readonly unknown[] = ['rollout-only']
@@ -352,7 +352,7 @@ const changeDocumentBoundary = (folder: PackageFolder, root: string): AuditOutco
 
 /**
  * A top-level package's place in the tree: the root, the estate package, carries no parent and stands apart from the
- * tree rather than over it, so each territory's summit carries none either; other work names a node of its own
+ * tree rather than over it, so each territory's apex carries none either; other work names a node of its own
  * territory, a `cairn.*` node the root among them; the tree beneath a node is its register.
  */
 const placementFailures = (id: string, fields: Readonly<Record<string, unknown>>): readonly string[] => {
@@ -363,7 +363,7 @@ const placementFailures = (id: string, fields: Readonly<Record<string, unknown>>
   const failures: string[] = []
   if (root ? fields.level !== 'root' : fields.level === 'root')
     failures.push(`level root belongs to the root, ${ROOT_FORMS}, and only to it`)
-  if (fields.level === 'territory' && !summit) failures.push(`territory work id must be its summit, ${SUMMIT_FORMS}`)
+  if (fields.level === 'territory' && !summit) failures.push(`territory work id must be its apex, ${SUMMIT_FORMS}`)
   if (summit && fields.level !== 'territory')
     failures.push(`a ${SUMMIT_FORMS} id is its territory's top, level territory`)
   const parent = fields.parent
@@ -371,7 +371,7 @@ const placementFailures = (id: string, fields: Readonly<Record<string, unknown>>
     if ('parent' in fields) failures.push(`the root, ${ROOT_FORMS}, carries no parent`)
   } else if (summit) {
     if ('parent' in fields)
-      failures.push(`a territory's summit carries no parent, standing apart from the root, ${ROOT_FORMS}`)
+      failures.push(`a territory's apex carries no parent, standing apart from the root, ${ROOT_FORMS}`)
   } else if (typeof parent !== 'string' || !WORK_ID.test(parent) || parent.split('.')[0] !== territory || parent === id)
     failures.push('parent must name a different node of the same territory')
   return failures
@@ -401,7 +401,7 @@ const subPackageFailures = (
     failures.push(`parent must name the sub-package's parent package, ${parentId}`)
   if (parentFields && SUMMIT_LEVELS.includes(parentFields.level)) {
     if (fields.level !== 'regular')
-      failures.push(`a sub-package of the root or a summit takes level regular, not its parent's`)
+      failures.push(`a sub-package of the root or an apex takes level regular, not its parent's`)
   } else if (parentFields && fields.level !== parentFields.level)
     failures.push(`a sub-package's level is its parent's, ${String(parentFields.level)}`)
   return failures
@@ -538,7 +538,7 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
- * The territory's mode: `rollout-only`, on a territory's summit alone, `<territory>.summit` at the top of the tree, and
+ * The territory's mode: `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, and
  * never beside `on-hold`, each departure warned on.
  */
 const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
@@ -549,7 +549,7 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
   const summit = !item.folder.parent && isSummit(item.folder.expectedId)
   if (!TERRITORY_MODES.includes(fields['territory-mode']))
     warn('territory-mode is rollout-only, or absent where the territory moves its own work')
-  if (!summit) warn(`territory-mode stands only on a territory's summit, ${SUMMIT_FORMS}`)
+  if (!summit) warn(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
   if (fields.state === 'on-hold')
     warn(
       `territory-mode ${JSON.stringify(fields['territory-mode'])} never stands with state on-hold: a rollout-only territory is not on hold`
@@ -998,7 +998,7 @@ export const createWorkPackageSession = ({
       schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
       mode: one(
         evidence.mode,
-        'Every territory mode is rollout-only, on a summit and never on hold, or is absent.',
+        'Every territory mode is rollout-only, on an apex and never on hold, or is absent.',
         absent
       )
     },

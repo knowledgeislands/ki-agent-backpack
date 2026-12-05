@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T10:06:00Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 What a record is: the report of work that has landed, written by the session that did it, for the owner to review afterwards. Every record belongs to one theme. A store that lists its themes keeps one theme record for each, which says what stands on the theme today and what has landed since the owner last approved it, and takes each piece of work in the same commit as the work; it writes no dated records. A store with no themes writes a dated record for each batch of work instead, later consolidated or pruned. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
-The rules were set in the Cairn summit's [change 20, the record](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record), its [decisions](https://github.com/krisb/ki-cairn-store/blob/635fcb2/work/cairn/cairn.summit/20-learnings.change.md#45-decided), [change 11](https://github.com/krisb/ki-cairn-store/blob/4bc5285/work/cairn/cairn.summit/11-keystone-guild.change.md#45-decided) and the Cairn store contract's [Records section](https://github.com/krisb/ki-cairn-store/blob/2eabbb0/STORE.md#records).
+The rules were set in the Cairn apex's [change 20, the record](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record), its [decisions](https://github.com/krisb/ki-cairn-store/blob/635fcb2/work/cairn/cairn.summit/20-learnings.change.md#45-decided), [change 11](https://github.com/krisb/ki-cairn-store/blob/4bc5285/work/cairn/cairn.summit/11-keystone-guild.change.md#45-decided) and the Cairn store contract's [Records section](https://github.com/krisb/ki-cairn-store/blob/2eabbb0/STORE.md#records).
 
 [Back to contents](#contents)
 

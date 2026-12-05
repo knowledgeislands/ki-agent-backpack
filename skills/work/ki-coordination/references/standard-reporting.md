@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:13:54Z
+ki-revised: 2026-12-05T08:47:31Z
 ki-status: in force
 ---
 
@@ -135,7 +135,7 @@ The report heading and form line, the banner and its thread line, the mark, the 
 
 #### 4.1.5 Weighing what to do
 
-Everything a session wants to do carries three weights, and one rule says what it does alone, what it puts to the node above and what it settles first. The Cairn summit's [change 04](https://github.com/krisb/ki-cairn-store/blob/8e4746657458d41bc47aeba994cde9412e08a535/work/cairn/cairn.summit/04-weighing-open-points.change.md) holds their background.
+Everything a session wants to do carries three weights, and one rule says what it does alone, what it puts to the node above and what it settles first. The Cairn apex's [change 04](https://github.com/krisb/ki-cairn-store/blob/8e4746657458d41bc47aeba994cde9412e08a535/work/cairn/cairn.summit/04-weighing-open-points.change.md) holds their background.
 
 - **Benefit:** how much it helps or opens up: high, medium or low.
 - **Cascade:** how far its effects spread and how hard they are to put back: contained, within the session's package and easily put back, or wide, reaching other packages, a standard, shared data, credentials or anything published.
@@ -153,7 +153,7 @@ The reply block stays as [Owner report](#42-owner-report) sets it, grouped by pr
 
 #### 4.1.6 Steer and feedback
 
-Work packages form one tree, and coordination between them runs along it, as the Cairn summit's [change 00](https://github.com/krisb/ki-cairn-store/blob/fa651a2c309ff338acf15b533d84820809fd5c7e/work/cairn/cairn.summit/00-authority-tree.change.md).
+Work packages form one tree, and coordination between them runs along it, as the Cairn apex's [change 00](https://github.com/krisb/ki-cairn-store/blob/fa651a2c309ff338acf15b533d84820809fd5c7e/work/cairn/cairn.summit/00-authority-tree.change.md).
 
 - **Work cascades down and stays down** under `ki-work-package`'s [cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down), the tree's governing principle: delegate down, own it if there is no one below, escalate up. Feedback is never a way to hand work back: only a decision beyond a node's remit goes up, node by node along the path the work came down.
 - **Steer goes down,** carrying direction and remit. A node gives remit down from its own, never wider.
@@ -340,10 +340,10 @@ Which links to give for each kind of thing:
 **More than one link.** Where a thing has more than one sensible view, such as the Wayfinder to look around, the file to edit and GitHub from elsewhere, give them on one line: the thing's name links to the main view and short links follow it, compact words or icons, each of which opens where the owner reads. For a change document read on sol:
 
 ```markdown
-[cairn.summit change 20](http://localhost:1677/open/package/cairn.summit/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.summit/20-learnings.change.md) · [GitHub](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.summit/20-learnings.change.md)
+[cairn.apex change 20](http://localhost:1677/open/package/cairn.apex/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.apex/20-learnings.change.md) · [GitHub](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)
 ```
 
-The same read on the phone gives only `[cairn.summit change 20](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.summit/20-learnings.change.md)`.
+The same read on the phone gives only `[cairn.apex change 20](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)`.
 
 - **Link text** names the thing, its full identifier or title, never "here", "link" or a bare address, and the same target keeps the same text.
 - **Never invented:** a link whose target cannot be resolved, or that would not open where the owner reads, is left out and the text says so.
