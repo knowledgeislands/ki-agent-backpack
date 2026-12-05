@@ -298,6 +298,8 @@ test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar 
     'research/cards/robot.svg': 'svg',
     'research/_graph.md': '---\nid: r\ntype: graph\n---\n',
     'graph/cards/robot.svg': 'svg',
+    'atlas/cards/robot.svg': 'svg',
+    'atlas/_Graph.md': '---\nid: a\ntype: graph\n---\n',
     'Resources/_index.md': '# Resources\n',
     'docs/design/_index.md': '# Design\n\nWhat stands: `roadmap-board`.\n',
     'docs/design/_index.json': catalogue([
@@ -306,7 +308,9 @@ test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar 
       entry('card', { file: '../../knowledge/cards/robot.svg', standing: 'alternative' }),
       entry('research-card', { file: '../../research/cards/robot.svg', standing: 'alternative' }),
       // `graph/` carries no `_graph.md`, so it is plain and may be listed.
-      entry('graph-card', { file: '../../graph/cards/robot.svg', standing: 'alternative' })
+      entry('graph-card', { file: '../../graph/cards/robot.svg', standing: 'alternative' }),
+      // `_Graph.md` is not `_graph.md`: the name is exact in case, so `atlas/` is plain too.
+      entry('atlas-card', { file: '../../atlas/cards/robot.svg', standing: 'alternative' })
     ]),
     'docs/design/roadmap-board.png': 'png'
   })

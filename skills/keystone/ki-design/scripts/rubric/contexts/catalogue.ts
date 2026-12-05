@@ -281,10 +281,18 @@ export const inspectCatalogue = (repository: string): CatalogueEvidence => {
   for (const folder of folders)
     if (folder.page) pages.set(folder.page, readFileSync(join(repository, folder.page), 'utf8'))
 
-  // A folder is a knowledge graph only by carrying `_graph.md`, whatever its name.
+  // A folder is a knowledge graph only by carrying `_graph.md`, whatever its name; the name is read from the folder's
+  // entries, exact in case, so a case-insensitive file system agrees with Git.
+  const isGraphFolder = (folder: string): boolean => {
+    try {
+      return readdirSync(folder).includes('_graph.md') && isFile(join(folder, '_graph.md'))
+    } catch {
+      return false
+    }
+  }
   const inGraph = (path: string): boolean => {
     const segments = posix.normalize(path).split('/').slice(0, -1)
-    return segments.some((_, depth) => isFile(join(repository, ...segments.slice(0, depth + 1), '_graph.md')))
+    return segments.some((_, depth) => isGraphFolder(join(repository, ...segments.slice(0, depth + 1))))
   }
   const graphed = new Set(
     [
