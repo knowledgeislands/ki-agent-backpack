@@ -69,6 +69,46 @@ export const GRAPH = {
       judgment: judgment(
         'Are synonyms, senses and comparisons expressed as links between subgraph cards rather than as lists in a card’s prose?'
       )
+    },
+    {
+      code: 'GRAPH-7',
+      title: 'the graph is written first',
+      description:
+        'A site or document is generated from the graph, never the reverse; knowledge found first in a site or document is brought into the graph as cards, and a change is made to the card.',
+      sources: ['standard-knowledge-graph.md#481-graph-first'],
+      judgment: judgment(
+        'Is each site or document that draws on the graph generated from its cards, with no knowledge held only in the generated output?'
+      )
+    },
+    {
+      code: 'GRAPH-8',
+      title: 'a graph is a folder carrying `_graph.md`, the repository root included',
+      description:
+        'Any folder holding a `_graph.md` beside its `_index.md` is a graph, the repository root included; a folder without one is plain Markdown, and no folder is renamed to make it a graph.',
+      sources: ['standard-knowledge-graph.md#41-the-graph'],
+      judgment: judgment(
+        'Is every graph a folder carrying `_graph.md` beside its `_index.md`, with no folder renamed for the purpose and none without a `_graph.md` held to the graph rules?'
+      )
+    },
+    {
+      code: 'GRAPH-9',
+      title: 'a nightly sourcing check reports uncited cards and owner directions',
+      description:
+        'A graph is covered by a nightly sourcing check that reports its cards with no citation and its owner-direction citations, changes nothing and fails on an uncited card or an unreadable graph.',
+      sources: ['standard-knowledge-graph.md#484-the-nightly-sourcing-check'],
+      judgment: judgment(
+        'Does a nightly sourcing check cover the graph, and does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?'
+      )
+    },
+    {
+      code: 'GRAPH-10',
+      title: 'a graph is visualised in the Wayfinder’s spaces view',
+      description:
+        'A graph is seen through the KI Wayfinder’s spaces view, not given folders or pages for the sake of being seen.',
+      sources: ['standard-knowledge-graph.md#49-seeing-a-graph'],
+      judgment: judgment(
+        'Is the graph visualised through the KI Wayfinder’s spaces view rather than a structure imposed on it?'
+      )
     }
   ]
 } satisfies RubricFamily<KnowledgeGraphContext, KnowledgeGraphContext>

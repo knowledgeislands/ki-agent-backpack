@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:08:00Z
+ki-revised: 2026-12-05T21:29:00Z
 ki-status: in force
 ---
 
@@ -23,6 +23,12 @@ ki-status: in force
   - [4.7 Staging and tending](#47-staging-and-tending)
     - [4.7.1 The staging graph](#471-the-staging-graph)
     - [4.7.2 Tending](#472-tending)
+  - [4.8 The graph as the source](#48-the-graph-as-the-source)
+    - [4.8.1 Graph-first](#481-graph-first)
+    - [4.8.2 Citations](#482-citations)
+    - [4.8.3 Owner-direction citations](#483-owner-direction-citations)
+    - [4.8.4 The nightly sourcing check](#484-the-nightly-sourcing-check)
+  - [4.9 Seeing a graph](#49-seeing-a-graph)
 
 ## 1. Introduction
 
@@ -41,6 +47,8 @@ What every knowledge graph shares, and the staging and tending of graphs.
 - A graph's root folder, its root definition, and the identity and naming of its cards.
 - Cards, typed and navigational links, and subgraphs.
 - The staging graph, what a curated card keeps, and tending.
+- The graph as the source: graph-first, citations, owner-direction citations and the nightly sourcing check.
+- How a graph is seen: the KI Wayfinder's spaces view.
 
 [Back to contents](#contents)
 
@@ -73,6 +81,10 @@ What every knowledge graph shares, and the staging and tending of graphs.
 | **Attachment point** | A card a graph declares fully confident will not move, which other graphs may pin to. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
 | **Shadow node** | A read-only pointer in a lower graph to an attachment point above, recording the card it shadows, where that card lives and when it was last checked. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
 | **Curation** | The use of a graph that turns deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
+| **Graph-first** | The rule that the graph is written first and a site or document is generated from it, never the reverse. **Standard:** this one, [4.8.1](#481-graph-first) |
+| **Citation** | The record on a card of the source its claim rests on, in the graph. **Standard:** this one, [4.8.2](#482-citations) |
+| **Owner-direction citation** | A citation whose only support is the owner's word, with no document behind it, kept and marked so it never passes for a document. **Standard:** this one, [4.8.3](#483-owner-direction-citations) |
+| **Sourcing check** | A scheduled, general check that reports the cards of a graph that have no citation and the owner-direction citations. **Standard:** this one, [4.8.4](#484-the-nightly-sourcing-check) |
 | **Staging graph** | The graph where curated knowledge is staged before it is settled, mirroring each receiving island. **Standard:** this one, [4.7.1](#471-the-staging-graph) |
 | **Dispatch** | A Git move of a package of settled cards from the staging graph into the receiving island; a delivery to a Capital lands in `+/_harbour/<YYYY-MM-DD>-<slug>/`, one lower-case folder with no subfolder. **Owner:** Harbour (cairn.harbour) |
 
@@ -84,7 +96,7 @@ The rules, part by part.
 
 ### 4.1 The graph
 
-A knowledge graph imposes no folder structure: it is how a structure is applied to an existing folder, or to part of a hierarchy of folders. Any folder becomes a graph's root folder by carrying a `_graph.md`, its root definition, beside its usual `_index.md`, and plain Markdown stays valid and is progressively enhanced. A folder without `_graph.md` is plain Markdown and is held to none of these rules. The root folder holds the root definition and the cards, wherever it sits and whatever it is called: no folder is renamed to `knowledge/` or `graph/`, a Knowledge Base keeps its zone names, and an existing graph folder stays where it is and gains a `_graph.md` where it lacks one. A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is a graph because it carries `_graph.md`. The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the concept.
+A knowledge graph imposes no folder structure: it is how a structure is applied to an existing folder, or to part of a hierarchy of folders. Any folder becomes a graph's root folder by carrying a `_graph.md`, its root definition, beside its usual `_index.md`, and plain Markdown stays valid and is progressively enhanced. A folder without `_graph.md` is plain Markdown and is held to none of these rules. The `_graph.md` sits beside the folder's `_index.md`, and any folder holding one is a graph, the repository root included: a `_graph.md` at the root makes the whole repository a graph, with its `docs/` and working areas staying plain Markdown beneath it unless they carry a `_graph.md` of their own. The root folder holds the root definition and the cards, wherever it sits and whatever it is called: no folder is renamed to `knowledge/` or `graph/`, a Knowledge Base keeps its zone names, and an existing graph folder stays where it is and gains a `_graph.md` where it lacks one. A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is a graph because it carries `_graph.md`. The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the concept.
 
 - **Flat by default.** A graph needs no folders: its cards may sit as one flat list in the root folder, like rows in a table. Folders are an option for a large graph, never a requirement, and how a graph is seen is the visualisation's job, not its folders'.
 - **Folders follow subgraphs.** A graph with folders has one for each subgraph its root definition declares, and the root definition names it. Folders for related subgraphs may sit together under one, as a skill's vendor subgraphs do under `knowledge/vendors/`, and a large subgraph may hold a folder for each part, as `knowledge/specs/mcp/` does; a card keeps its id as its file name wherever it sits, as `knowledge/industry/industry.session.md`.
@@ -178,5 +190,46 @@ Routing cards that say where material belongs may link into captures and staged 
 #### 4.7.2 Tending
 
 Tending checks over time that a graph stays coherent, meaningfully connected, free of duplicates, qualified where it should be, and reachable through progressive disclosure: a reader or agent meets a coherent summary before deeper detail. Tending merges duplicate definitions, splits cards that hold more than one thing or are linked to in part, renames while ids can still change, finds cards no link reaches, and prunes untended shadow nodes under the [shadow-node life cycle](standard-layered-graphs.md#45-layers-kept-by-different-graphs). Git history is the record of that restructuring. Measures of a graph's reach, duplication and comprehension are future work for the tools that would compute them, not part of this standard.
+
+[Back to contents](#contents)
+
+### 4.8 The graph as the source
+
+Everything a graph covers is sourced from the graph: it is the one source of truth, and sites and documents are built from it. The rules here hold for every graph, whichever territory keeps it.
+
+[Back to contents](#contents)
+
+#### 4.8.1 Graph-first
+
+The graph is written first, and a site or document is generated from it, never the reverse. Where a site or document was written first, its knowledge is brought into the graph as cards, and the site or document is then generated from them; until then the graph is not yet the source. A change to what a site or document says is made to the card, not to the generated page.
+
+[Back to contents](#contents)
+
+#### 4.8.2 Citations
+
+Every claim is a card with a citation. A card makes one claim about its thing, and names in the graph the source that claim rests on, so a reader can follow it back. A card with no citation is a gap the [sourcing check](#484-the-nightly-sourcing-check) reports, not a card that stands unsourced. The root definition declares how a graph's cards carry citations, as a property under its Properties section.
+
+[Back to contents](#contents)
+
+#### 4.8.3 Owner-direction citations
+
+A citation that rests only on the owner's word is an owner-direction citation. It is kept, because the direction is a real basis for the claim, and it is marked as an owner-direction citation, so it never passes for a document. The mark is part of the citation itself, declared in the root definition beside the citation property, and it goes only when a document that supports the claim is cited; the direction citation is then replaced, not left beside it as if both were documents. A reader and the sourcing check can always tell a document-backed citation from a direction.
+
+[Back to contents](#contents)
+
+#### 4.8.4 The nightly sourcing check
+
+A graph is checked every night by a general sourcing check that any territory can run over any graph, found by its `_graph.md`. For each graph it reads, it reports:
+
+- the cards that have no citation;
+- the owner-direction citations, so the claims that still rest on direction alone are known and can be replaced by documents.
+
+It reads the graph and changes nothing. Its report names each graph, each card and each citation it flags, with counts per graph so a change from the night before shows, and it fails when it cannot read a graph or finds a card with no citation. Owner-direction citations are reported but are not a failure: they are a valid basis, marked as such. How a territory acts on the report is its governor's.
+
+[Back to contents](#contents)
+
+### 4.9 Seeing a graph
+
+The way to visualise a graph is the KI Wayfinder's spaces view, which shows a graph, or several as layers, as a space a reader moves through, as the [layered-graphs standard](standard-layered-graphs.md) sets. A graph is not given folders, or a page of its own, for the sake of being seen: how a graph is seen is the visualisation's job.
 
 [Back to contents](#contents)

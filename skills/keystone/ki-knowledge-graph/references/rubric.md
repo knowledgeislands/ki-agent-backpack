@@ -63,6 +63,16 @@ Cards are judged on supplied card evidence; each says what one thing is, in the 
   - _Review prompt:_ Does every link between cards target a whole card file, with any card that is needed in part split into cards of their own?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **CARD-7 [J] — every card carries a citation** — Every claim is a card with a citation naming the source it rests on in the graph, in the property the root definition declares; a card with no citation is a reported gap. (standard-knowledge-graph.md#482-citations)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does every card in the supplied evidence carry a citation in the declared property, naming a source in the graph that its claim rests on?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **CARD-8 [J] — owner-direction citations are kept and marked** — A citation resting only on the owner’s word is kept and carries the mark the root definition declares, so it never passes for a document; it is replaced, not left beside, once a document supports the claim. (standard-knowledge-graph.md#483-owner-direction-citations)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Is every citation that rests on the owner’s word alone marked as an owner-direction citation, and does none stand beside a document that now supports the claim, or pass for a document?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 
 ## CURATE — What curated cards keep
 
@@ -110,6 +120,26 @@ A graph’s root definition, subgraphs, staging and layers are judged on supplie
 - **GRAPH-6 [J] — outside usage is a subgraph linked to the graph’s terms** — Where parties use their own words for a term, each party’s words are cards in its own subgraph linked to the term with mapping predicates, one link per sense, and comparisons are read from those links rather than listed in prose. (standard-knowledge-graph.md#45-subgraphs)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Are synonyms, senses and comparisons expressed as links between subgraph cards rather than as lists in a card’s prose?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **GRAPH-7 [J] — the graph is written first** — A site or document is generated from the graph, never the reverse; knowledge found first in a site or document is brought into the graph as cards, and a change is made to the card. (standard-knowledge-graph.md#481-graph-first)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Is each site or document that draws on the graph generated from its cards, with no knowledge held only in the generated output?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **GRAPH-8 [J] — a graph is a folder carrying `_graph.md`, the repository root included** — Any folder holding a `_graph.md` beside its `_index.md` is a graph, the repository root included; a folder without one is plain Markdown, and no folder is renamed to make it a graph. (standard-knowledge-graph.md#41-the-graph)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Is every graph a folder carrying `_graph.md` beside its `_index.md`, with no folder renamed for the purpose and none without a `_graph.md` held to the graph rules?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **GRAPH-9 [J] — a nightly sourcing check reports uncited cards and owner directions** — A graph is covered by a nightly sourcing check that reports its cards with no citation and its owner-direction citations, changes nothing and fails on an uncited card or an unreadable graph. (standard-knowledge-graph.md#484-the-nightly-sourcing-check)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Does a nightly sourcing check cover the graph, and does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **GRAPH-10 [J] — a graph is visualised in the Wayfinder’s spaces view** — A graph is seen through the KI Wayfinder’s spaces view, not given folders or pages for the sake of being seen. (standard-knowledge-graph.md#49-seeing-a-graph)
+  - _Evidence scope:_ The target skill and the evidence named by this criterion.
+  - _Review prompt:_ Is the graph visualised through the KI Wayfinder’s spaces view rather than a structure imposed on it?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 

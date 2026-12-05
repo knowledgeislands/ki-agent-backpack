@@ -361,7 +361,7 @@ Lead the Keystone guild, the guild of guilds: the guild map of every KI skill by
 
 #### `ki-knowledge-graph`
 
-Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_graph.md` root definition, typed links with SKOS by default, subgraphs, layered graphs with anchors and shadow nodes, staging graphs and tending. Use to define, layer or tend a graph; `ki-acquire` owns capture, Harbour curation and dispatch, `ki-dodecakrisis` sorting and `ki-repo-kb` knowledge-base structure.
+Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_graph.md` root definition, typed links with SKOS by default, subgraphs, graph-first sourcing with cited cards, layered graphs with anchors and shadow nodes, staging graphs and tending. Use to define, layer or tend a graph; `ki-acquire` owns capture, Harbour curation and dispatch, `ki-dodecakrisis` sorting and `ki-repo-kb` knowledge-base structure.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only

@@ -67,6 +67,26 @@ export const CARD = {
       judgment: judgment(
         'Does every link between cards target a whole card file, with any card that is needed in part split into cards of their own?'
       )
+    },
+    {
+      code: 'CARD-7',
+      title: 'every card carries a citation',
+      description:
+        'Every claim is a card with a citation naming the source it rests on in the graph, in the property the root definition declares; a card with no citation is a reported gap.',
+      sources: ['standard-knowledge-graph.md#482-citations'],
+      judgment: judgment(
+        'Does every card in the supplied evidence carry a citation in the declared property, naming a source in the graph that its claim rests on?'
+      )
+    },
+    {
+      code: 'CARD-8',
+      title: 'owner-direction citations are kept and marked',
+      description:
+        'A citation resting only on the owner’s word is kept and carries the mark the root definition declares, so it never passes for a document; it is replaced, not left beside, once a document supports the claim.',
+      sources: ['standard-knowledge-graph.md#483-owner-direction-citations'],
+      judgment: judgment(
+        'Is every citation that rests on the owner’s word alone marked as an owner-direction citation, and does none stand beside a document that now supports the claim, or pass for a document?'
+      )
     }
   ]
 } satisfies RubricFamily<KnowledgeGraphContext, KnowledgeGraphContext>
