@@ -48,7 +48,7 @@ Canonical generated-index structure, placement, and readiness.
   - _Remediation:_ diagnostic — Restore the concise root orientation and canonical roadmap structure without reconstructing or prioritizing the work queue.
 - **ROAD-2 [J] — honest horizon placement** — Triage records are captured, unadopted work without a horizon, each under its Project or theme; adopted records sit in honest horizons for their status; held records name their reason, condition, and review date; cancelled records carry an evidence-backed resolution. (standard-repository-roadmaps.md)
   - _Evidence scope:_ Every horizon, triage adoption boundary, hold, and cancellation.
-  - _Review prompt:_ Review whether triage records remain unadopted and horizon-free, moves out of triage have explicit human adoption, held records name an honest condition, and cancelled records carry an evidence-backed resolution.
+  - _Review prompt:_ Review whether triage records remain unadopted and horizon-free unless held as a dated roadmap checkpoint, moves out of triage have explicit human adoption, held records name an honest condition, and cancelled records carry an evidence-backed resolution.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Confirm placement with the owning authority, record a gap, or record an explicit exclusion; do not move work automatically.
 - **ROAD-3 [J] — open finite work** — Work-item indexes are open-only and contain finite work rather than continuous practice. (standard-repository-roadmaps.md)

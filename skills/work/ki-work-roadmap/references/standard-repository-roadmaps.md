@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:54:32Z
+ki-revised: 2026-12-05T14:00:19Z
 ki-status: in force
 ---
 
@@ -68,7 +68,7 @@ The repository-roadmap adapter's shape and lifecycle, for project repositories a
 | **Issue-allocation ledger** | `docs/roadmap/_index.md`, the roadmap folder's page, which is also the durable high-water mark that keeps a pruned identifier from reuse. **Standard:** this one, [4.2](#42-canonical-shape) |
 | **Status** | How far work has got: `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done` or `cancelled`. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Horizon** | When adopted, open work is intended: `now`, `next`, `soon`, `future` or `hold`. **Standard:** this one, [4.3](#43-status-and-horizon) |
-| **Triage** | A record not yet taken on: captured but unadopted, under its Project or theme, with no horizon. **Standard:** this one, [4.4](#44-triage) |
+| **Triage** | A record not yet taken on: captured but unadopted, under its Project or theme, with no horizon unless it is held as a dated roadmap checkpoint. **Standard:** this one, [4.4](#44-triage) |
 | **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Graduation test** | When an idea becomes a `ki-status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Dated roadmap checkpoint** | A held record whose `ki-hold` review date brings work that can only move from that date back into play then, where `ki-work-package`'s dated waits send it. **Standard:** this one, [4.3](#43-status-and-horizon) |
@@ -181,12 +181,12 @@ Every adopted, open record carries exactly one `ki-horizon`. In selection order:
 4. `future` - adopted long-term work that still needs re-scoping before it becomes actionable; it takes no new record either.
 5. `hold` - deliberately not progressing until a named release condition is met.
 
-The horizon rule is one line: `ki-horizon` is present if and only if the record is adopted and open. Triage, done, and cancelled records omit the field rather than carrying `null`.
+The horizon rule is one line: `ki-horizon` is present if and only if the record is adopted and open, or is a triage record held as a [dated roadmap checkpoint](#dated-roadmap-checkpoint). Other triage records, and done and cancelled ones, omit the field rather than carrying `null`.
 
 | Status | Allowed horizon |
 | --- | --- |
-| `triage` | none |
-| `draft` | `now`, `next`; `soon`, `future` and `hold` only until the record's next review, under **Upcoming only** below |
+| `triage` | none; `hold` only as a [dated roadmap checkpoint](#dated-roadmap-checkpoint) |
+| `draft` | `now`, `next`; `hold` as a [dated roadmap checkpoint](#dated-roadmap-checkpoint); `soon`, `future` and any other `hold` only until the record's next review, under **Upcoming only** below |
 | `ready` | `now`, `next`, `hold` |
 | `in-progress`, `awaiting-review` | `now`, `hold` |
 | `done`, `cancelled` | none; kept as history |
@@ -197,7 +197,7 @@ Starting implementation moves the record to Now in the same change, so Now holds
 
 - **Soon and Future:** an existing `soon` or `future` record leaves its horizon when it next comes up for review. It moves to `next` where it meets the Next entry rule, and otherwise leaves the roadmap: it is cancelled under `ki-work accept` with `ki-resolution: returned`, its `## Cancelled` naming where its idea now waits, in the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) under [Ideas and graduation](#46-ideas-and-graduation), or as an outstanding item in its owning package.
 - **Held planned work stays:** a held record that is `ready`, `in-progress` or `awaiting-review` stays on the roadmap with its plan and review evidence, so work already done is not lost.
-- **Held drafts leave:** a held `draft` leaves the roadmap the same way as other unready work when it next comes up for review, taking its release condition with it to where its idea now waits. A draft that must wait therefore leaves the roadmap rather than going on hold.
+- **Held drafts leave:** a held `draft` leaves the roadmap the same way as other unready work when it next comes up for review, taking its release condition with it to where its idea now waits. A draft that must wait therefore leaves the roadmap rather than going on hold, unless what it waits on is a date: then it holds as a [dated roadmap checkpoint](#dated-roadmap-checkpoint) and stays.
 
 The checker still admits `soon`, `future` and a held draft, so no existing record fails while it waits for its review.
 
@@ -205,7 +205,7 @@ The checker still admits `soon`, `future` and a held draft, so no existing recor
 
 Hold replaces the former Waiting for and Parked horizons. The record's `ki-hold` mapping gives its `reason`: `waiting-for` an external condition, or `pre-empted` when the work was pushed aside so more critical work could pass. Pre-emption is never wanted, so a pre-empted hold keeps its warnings and stays visible until it is dealt with; work deliberately planned for later is not pre-empted. A held record keeps its status, `ki-baseline-ref`, and review evidence, so a review may also wait on Hold for an unavailable reviewer. The checker warns on an in-progress hold whose `ki-updated-at` is more than 31 days old, because a stale baseline turns resuming into a rebase.
 
-<a id="dated-roadmap-checkpoint"></a>**Dated roadmap checkpoint.** Work that can only move from a later date waits on the roadmap, never in a work package, under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits), as the owner set on 5 December 2026 (DATED-WAITS a). Its checkpoint is a held record: `ki-horizon: hold`, with a `ki-hold` whose `reason` is `waiting-for`, whose `condition` names the date and what then moves, and whose `review` is that date, under the work-item format's [Hold](standard-work-item-format.md#48-hold). The review brings the work back into play on that date, release chooses `now` or `next` afresh, and the work is pulled into a package again. The record is the one the work was pulled from, where all its remaining work waits on the date, or a record of its own for that work. Dated work with no record that can hold, a `draft` or new work, is captured as `triage` under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), its Discussion naming the date.
+<a id="dated-roadmap-checkpoint"></a>**Dated roadmap checkpoint.** Work that can only move from a later date waits on the roadmap, never in a work package, under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits), as the owner set on 5 December 2026 (DATED-WAITS a). Its checkpoint is a held record: `ki-horizon: hold`, with a `ki-hold` whose `reason` is `waiting-for`, whose `condition` names the date and what then moves, and whose `review` is that date, under the work-item format's [Hold](standard-work-item-format.md#48-hold). The review brings the work back into play on that date, release chooses `now` or `next` afresh, and the work is pulled into a package again. The record is the one the work was pulled from, where all its remaining work waits on the date, or a record of its own for that work. Work not yet ready holds the same way, so that it too comes back on its date: a `draft` holds and stays on the roadmap, and new work is captured as `triage` under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) and held, the one form in which a triage record carries a horizon. Its release drops the hold, and a triage checkpoint then stands for triage review, adoption staying an explicit human decision. A hold that is not `waiting-for` with a `review` date is no checkpoint, and ITEM-2 fails a triage record that carries one.
 
 The root orientation holds no horizon headings or item list.
 

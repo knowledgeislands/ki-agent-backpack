@@ -33,7 +33,7 @@ const ROAD_2: RubricItem<RoadmapAuditContext> = {
   judgment: {
     scope: 'Every horizon, triage adoption boundary, hold, and cancellation.',
     prompt:
-      'Review whether triage records remain unadopted and horizon-free, moves out of triage have explicit human adoption, held records name an honest condition, and cancelled records carry an evidence-backed resolution.',
+      'Review whether triage records remain unadopted and horizon-free unless held as a dated roadmap checkpoint, moves out of triage have explicit human adoption, held records name an honest condition, and cancelled records carry an evidence-backed resolution.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Confirm placement with the owning authority, record a gap, or record an explicit exclusion; do not move work automatically.'

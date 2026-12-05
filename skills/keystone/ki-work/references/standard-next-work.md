@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:36:18Z
+ki-revised: 2026-12-05T14:00:19Z
 ki-status: in force
 ---
 
@@ -210,7 +210,7 @@ A defer changes horizon and keeps status, so the destination must admit that sta
 
 #### 4.5.2 Hold and release
 
-Hold a `ready`, `in-progress` or `awaiting-review` record when it deliberately stops progressing until a named condition is met; a draft that must wait leaves the roadmap with its release condition instead, under the roadmap standard's **Upcoming only**. Set `ki-horizon: hold` and a `ki-hold` mapping with `reason` (`waiting-for` an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that stays visible until it is dealt with), the named `condition`, and a `review` date where release cannot be observed. Keep status, `ki-baseline-ref`, and review evidence; a review may wait on Hold for an unavailable reviewer. An in-progress hold older than a month should be reconsidered, because a stale baseline turns resuming into a rebase.
+Hold a `ready`, `in-progress` or `awaiting-review` record when it deliberately stops progressing until a named condition is met; a draft that must wait leaves the roadmap with its release condition instead, under the roadmap standard's **Upcoming only**, unless it waits on a date: work that can only move from a date, a draft or a triage record included, holds `waiting-for` with that date as its `review`, as a [dated roadmap checkpoint](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#dated-roadmap-checkpoint). Set `ki-horizon: hold` and a `ki-hold` mapping with `reason` (`waiting-for` an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that stays visible until it is dealt with), the named `condition`, and a `review` date where release cannot be observed. Keep status, `ki-baseline-ref`, and review evidence; a review may wait on Hold for an unavailable reviewer. An in-progress hold older than a month should be reconsidered, because a stale baseline turns resuming into a rebase.
 
 Release requires evidence that the condition changed, or a review date that prompts a fresh decision. Choose the destination horizon afresh rather than restoring the previous one, remove the `ki-hold` mapping, and revalidate scope and dependencies at the destination.
 

@@ -608,11 +608,22 @@ const validateAssigneeLock = (root: string, items: readonly WorkItem[]): void =>
 const retire = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): void =>
   add('FAIL', area, `retired: ${msg}`, ref, file)
 
+/**
+ * A dated roadmap checkpoint (DATED-WAITS a): a record held `waiting-for` with a `review` date, which brings its work
+ * back into play on that date. It is the one form in which a triage record carries a horizon.
+ */
+const isDatedCheckpoint = (horizon: string | undefined, hold: unknown): boolean => {
+  if (horizon !== 'hold' || !hold || typeof hold !== 'object' || Array.isArray(hold)) return false
+  const fields = hold as Record<string, unknown>
+  return fields.reason === 'waiting-for' && isoDate(fields.review)
+}
+
 const validateHorizon = (
   status: string | undefined,
   horizon: string | undefined,
   legacy: boolean,
-  display: string
+  display: string,
+  datedCheckpoint = false
 ): void => {
   if (!status || !STATUS.has(status)) return
   if (horizon === undefined) {
@@ -638,8 +649,17 @@ const validateHorizon = (
     else add('FAIL', 'ITEM-2', 'a done record carries no horizon', FORMAT, display)
     return
   }
+  if (status === 'triage' && datedCheckpoint) return
   if (status === 'triage' || status === 'cancelled') {
-    add('FAIL', 'ITEM-2', `a ${status} record carries no horizon`, FORMAT, display)
+    add(
+      'FAIL',
+      'ITEM-2',
+      status === 'triage' && horizon === 'hold'
+        ? 'a held triage record is a dated roadmap checkpoint: hold it waiting-for with a review date, or drop its horizon'
+        : `a ${status} record carries no horizon`,
+      FORMAT,
+      display
+    )
     return
   }
   const allowed = HORIZONS_BY_STATUS[status] ?? []
@@ -878,7 +898,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   const terminalTriage = horizon === 'triage' && status === 'done'
   if (horizon !== undefined && !legacyHorizon && !(HORIZONS as readonly string[]).includes(horizon))
     add('FAIL', 'ITEM-2', 'ki-horizon must be one canonical value', FORMAT, display)
-  validateHorizon(status, horizon, legacyHorizon, display)
+  validateHorizon(status, horizon, legacyHorizon, display, isDatedCheckpoint(horizon, parsed.values['ki-hold']))
   validateHold(parsed.values, status, horizon, updatedAt, display)
   validateTarget(parsed.values, display)
   validateResolution(parsed.values, id, status, resolution, resolutionTarget, display)

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:07:52Z
+ki-revised: 2026-12-05T14:00:19Z
 ki-status: in force
 ---
 
@@ -149,7 +149,7 @@ ki-updated-at: 2026-08-12T09:30:00Z
 
 `ki-status` is `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done`, or `cancelled`. `triage` is a record not yet taken on, captured but unadopted under its Project or theme.
 
-`ki-horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Triage, done, and cancelled records omit it.
+`ki-horizon` is one of `now`, `next`, `soon`, `future`, or `hold`, constrained by status as the [status and horizon table](standard-repository-roadmaps.md#43-status-and-horizon) states. Done and cancelled records omit it, and so does a triage record unless it is held as a [dated roadmap checkpoint](standard-repository-roadmaps.md#dated-roadmap-checkpoint).
 
 `ki-blocks` and `ki-blocked-by` are arrays of item identifiers and use `[]` when empty. They name records in this repository only. Describe work another repository must deliver in `## Dependencies / blocks`: name that repository, state the need in plain terms and link only durable documentation, never its roadmap record or identifier, because records are pruned and such links break. Hand that need over along the tree under `ki-coordination`'s [Work between packages](../../ki-coordination/references/standard-messages.md#messages-between-work), never as a record written into the receiver's roadmap or triage: a handoff is not a roadmap item. The receiver captures a record only for work genuinely deferred that it owns, under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
 

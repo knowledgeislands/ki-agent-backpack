@@ -93,6 +93,31 @@ test('a triage record carries no horizon, baseline or delivery sections', () => 
   )
 })
 
+test('a triage record may hold only as a dated roadmap checkpoint, waiting-for with a review date', () => {
+  const held = (hold: string) =>
+    failures(createRepository(`ki-status: triage\nki-horizon: hold\nki-hold:\n${hold}\nki-baseline-ref: null`, ''))
+  expect(held('  reason: waiting-for\n  condition: the trial ends on 18 December\n  review: 2026-12-18')).toEqual([])
+  const message =
+    'a held triage record is a dated roadmap checkpoint: hold it waiting-for with a review date, or drop its horizon'
+  expect(held('  reason: waiting-for\n  condition: the trial ends')).toContainEqual(
+    expect.objectContaining({ area: 'ITEM-2', msg: message })
+  )
+  expect(held('  reason: pre-empted\n  condition: other work first\n  review: 2026-12-18')).toContainEqual(
+    expect.objectContaining({ area: 'ITEM-2', msg: message })
+  )
+})
+
+test('a draft holds as a dated roadmap checkpoint', () => {
+  expect(
+    failures(
+      createRepository(
+        'ki-kind: deliver\nki-status: draft\nki-horizon: hold\nki-hold:\n  reason: waiting-for\n  condition: the trial ends on 18 December\n  review: 2026-12-18\nki-baseline-ref: null',
+        ''
+      )
+    )
+  ).toEqual([])
+})
+
 test('the horizon table admits each status only at its horizons', () => {
   const ready = (horizon: string) =>
     createRepository(`ki-kind: deliver\nki-horizon: ${horizon}\nki-status: ready\nki-baseline-ref: null`, EXECUTION)
