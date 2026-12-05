@@ -76,9 +76,16 @@ const git = (root: string, args: readonly string[], input?: string): string | un
   }
 }
 
-/** A change removed in one commit, beside the change documents that commit added. */
+/**
+ * When the rule took effect, 5 December 2026 at 00:00 UTC, the day the owner decided SETASIDE-NONE a, in Unix seconds.
+ * A change removed open before it warns, being the history the rule's restoring works through; one removed since fails.
+ */
+export const RULE_TAKES_EFFECT = Date.UTC(2026, 11, 5) / 1000
+
+/** A change removed in one commit, at that commit's time in Unix seconds, beside the change documents it added. */
 interface Removal {
   readonly commit: string
+  readonly time: number
   readonly path: string
   readonly added: readonly string[]
 }
@@ -96,15 +103,17 @@ const removedChanges = (root: string): readonly Removal[] | undefined => {
     '-l1000',
     '--diff-filter=AD',
     '--name-status',
-    '--format=@@%H',
+    '--format=@@%H %ct',
     '--',
     `:(glob)${WORK_DIRECTORY}/**/*.change.md`
   ])
   if (log === undefined) return undefined
-  const commits: { commit: string; removed: string[]; added: string[] }[] = []
+  const commits: { commit: string; time: number; removed: string[]; added: string[] }[] = []
   for (const line of log.split('\n')) {
-    if (line.startsWith('@@')) commits.push({ commit: line.slice(2), removed: [], added: [] })
-    else {
+    if (line.startsWith('@@')) {
+      const [commit = '', time = ''] = line.slice(2).split(' ')
+      commits.push({ commit, time: Number(time), removed: [], added: [] })
+    } else {
       const [kind, path] = line.split('\t')
       const current = commits.at(-1)
       if (!current || path === undefined) continue
@@ -114,11 +123,11 @@ const removedChanges = (root: string): readonly Removal[] | undefined => {
   }
   const seen = new Set<string>()
   const found: Removal[] = []
-  for (const { commit, removed, added } of commits)
+  for (const { commit, time, removed, added } of commits)
     for (const path of removed) {
       if (seen.has(path)) continue
       seen.add(path)
-      found.push({ commit, path, added })
+      found.push({ commit, time, path, added })
     }
   return found
 }
@@ -190,7 +199,8 @@ const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
  * stands anywhere in the work tree now, open or closed, or was added by the removing commit; or a change of the same
  * slug, its number aside, stands in the same territory now or was added by the removing commit. A path restored, or
  * never gone from the working tree, is not removed. Without a readable history, in a repository without Git, a shallow
- * clone's missing parent or a walk past its time limit, nothing is read as removed.
+ * clone's missing parent or a walk past its time limit, nothing is read as removed. A removal committed before the rule
+ * took effect, 5 December 2026, warns; one committed on or after that date fails.
  */
 export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
   const removed = removedChanges(root)?.filter(({ path }) => !existsSync(join(root, path)))
@@ -227,10 +237,11 @@ export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
         (key !== undefined && addedTitle.get(`${removal.commit}:${path}`) === key)
     )
     if (movedHere) continue
+    const before = Number.isFinite(removal.time) && removal.time < RULE_TAKES_EFFECT
     outcomes.push({
       status: 'VIOLATION',
-      level: 'FAIL',
-      message: `this change was removed in ${removal.commit.slice(0, 9)} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
+      level: before ? 'WARN' : 'FAIL',
+      message: `this change was removed in ${removal.commit.slice(0, 9)}${before ? ', before the rule took effect on 5 December 2026,' : ''} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
       subject: removal.path
     })
   }

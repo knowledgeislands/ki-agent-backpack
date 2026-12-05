@@ -433,6 +433,36 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     ])
   })
 
+  test('warns on a change removed open before the rule took effect on 5 December 2026, and fails one removed on that day', () => {
+    const root = setup()
+    gitIn(root, 'init', '-q')
+    write(root, join(PACKAGE, '10-before.change.md'), change('draft', 'Before'))
+    write(root, join(PACKAGE, '11-after.change.md'), change('draft', 'After'))
+    gitIn(root, 'add', '-A')
+    gitIn(root, 'commit', '-q', '-m', 'add')
+    const at = (date: string, name: string): void => {
+      gitIn(root, 'rm', '-q', join(PACKAGE, name))
+      execFileSync(
+        'git',
+        ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false'].concat([
+          'commit',
+          '-q',
+          '-m',
+          `remove ${name}`
+        ]),
+        { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } }
+      )
+    }
+    at('2026-12-04T23:59:59Z', '10-before.change.md')
+    at('2026-12-05T00:00:00Z', '11-after.change.md')
+    const found = failing(asideOf(root))
+    expect(found.map((outcome) => [outcome.level, outcome.subject])).toEqual([
+      ['FAIL', join(PACKAGE, '11-after.change.md')],
+      ['WARN', join(PACKAGE, '10-before.change.md')]
+    ])
+    expect(found[1]?.message).toContain('before the rule took effect on 5 December 2026')
+  })
+
   test('says nothing about removals where there is no Git history', () => {
     const root = setup()
     write(root, join(PACKAGE, '10-open.change.md'), change('done', 'Open'))
