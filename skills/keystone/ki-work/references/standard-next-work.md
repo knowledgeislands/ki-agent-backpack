@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:59:41Z
+ki-revised: 2026-12-05T12:36:18Z
 ki-status: in force
 ---
 
@@ -126,7 +126,7 @@ During the current interaction, capture a distinct prospective outcome, concern,
 
 Deferred work is the other route into capture. Deliverable work that the run or session producing it did not deliver, and that outlives that session, becomes an unadopted triage record in its home repository, captured there through `ki-work next`; a background run still only names it in its report, and the coordinator of the work that owns that repository captures it at receive. A work package's `## Held` list keeps only items waiting on a named decision or event, never deferred deliverable work.
 
-Parked work is a third route. When the owner parks part of the work tree, one package or a branch of packages, its remaining work comes back onto the roadmaps of the repositories it belongs to as high-level items, never as detailed steps, Git keeping the detail, and each parked open question becomes an open question in its record's Discussion, under `ki-work-package`'s [parking](../../../work/ki-work-package/references/standard-work-package.md#parking). Parked work comes back at `triage` only where it passes the graduation test, and otherwise waits in the territory's ideation, naming the Project or theme it would serve, under the shelf rule above; a record that already owns the work is enriched rather than duplicated, and a background run still only names its candidates.
+Nothing is set aside, so parked work is not a route: a change in a package is only ever open, done or cancelled, and work no longer wanted closes as cancelled there, under `ki-work-package`'s [no setting aside](../../../work/ki-work-package/references/standard-work-package.md#no-setting-aside) (SETASIDE-NONE a). A hold on a package moves no work to the roadmaps. Prospective work that was never in a package is captured as above, and a record that already owns the work is enriched rather than duplicated.
 
 Before creating a record, search the selected adapter for an existing owner. Do not capture rhetorical examples, already-resolved observations, or duplicates. If an existing triage record owns the same Goal and Boundary, new decision-useful detail within that boundary may enrich it automatically and must advance its timestamp. If an adopted record owns the concern, report that owner and require confirmation before changing it. Adoption requires explicit human approval and the [adoption gate](#444-the-two-gates), and remains here: it sets `ki-status: draft`, `ki-horizon: now` or `next`, and `ki-kind`, and may set `ki-purpose`, `ki-project` or `ki-theme`, and `ki-component`, and revisit `ki-priority` and `ki-size`. Cancellation as obsolete, rejected, duplicate, merged, superseded, or returned requires exact human approval and routes to `ki-work accept`, which records `ki-status: cancelled` before any later prune; it is never a direct deletion. Approval alone never bypasses the lifecycle or done-before-prune rules.
 

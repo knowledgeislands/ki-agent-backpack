@@ -55,13 +55,13 @@ const RECORD_3: RubricItem<RecordContext> = {
   code: 'RECORD-3',
   title: 'a record is pulled through its four moves',
   description:
-    "A roadmap record enters a package only by the pull: the keeper asks the owner in Ready's decision shape, with the record's link, the package, the acceptance, any concern and the territory's in-hand count against three; on a yes seeds the package's first change document from the record's Pull section, field by field, citing the record in `ki-inputs` and naming it in `ki-records`; marks the record with the Pull move; and returns work pushed back under parking, each open question back in the record's Discussion. A Project takes no pull of its own; only its records are pulled.",
-  sources: [`${SOURCE}#the-pull`, `${SOURCE}#parking`],
+    "A roadmap record enters a package only by the pull: the keeper asks the owner in Ready's decision shape, with the record's link, the package, the acceptance, any concern and the territory's in-hand count against three; on a yes seeds the package's first change document from the record's Pull section, field by field, citing the record in `ki-inputs` and naming it in `ki-records`; marks the record with the Pull move; and returns work the owner no longer wants pulled by cancelling its change, its open questions withdrawn with it, never setting it aside. A Project takes no pull of its own; only its records are pulled.",
+  sources: [`${SOURCE}#the-pull`, `${SOURCE}#no-setting-aside`],
   judgment: {
     scope:
       "Every package's `ki-records`, the change document each record seeded, and each record the package returned to its roadmap.",
     prompt:
-      "Was each record the package holds pulled on the owner's yes, its first change document seeded field by field from the record's Pull section and citing it in `ki-inputs`, and was any work pushed back returned under parking with its open questions in the record's Discussion?",
+      "Was each record the package holds pulled on the owner's yes, its first change document seeded field by field from the record's Pull section and citing it in `ki-inputs`, and was any work no longer wanted closed as a cancelled change with its questions withdrawn, rather than set aside?",
     outcomes: [
       'conforming',
       'pulled without the owner',

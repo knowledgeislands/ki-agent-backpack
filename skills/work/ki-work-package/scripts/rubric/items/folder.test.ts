@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parkedQuestionFindings } from '../contexts/set-aside.ts'
 import { BARRED_DRAFT_WORDS, clauseFindings, folderOutcomes } from '../contexts/work-package-layout.ts'
 import { FOLDER } from './folder.ts'
 
@@ -317,5 +319,116 @@ describe('FOLDER-10 Blocked clauses', () => {
     expect(outcomes[0]?.message).toContain(
       '**Blocked:** <holder> · since <YYYY-MM-DD>[ <HH:MM> UTC] · on <what blocks it>'
     )
+  })
+})
+
+const change = (status: string, title: string, extra = ''): string =>
+  `---\nki-document-type: change@1\nki-status: ${status}\n---\n\n# ${title}\n\n## 7. Open\n\n### 7.1 Questions\n\n${extra}\n`
+
+const gitIn = (root: string, ...args: string[]): void => {
+  execFileSync(
+    'git',
+    ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args],
+    { stdio: 'ignore' }
+  )
+}
+
+const asideOf = (root: string) => folderOutcomes(root).aside
+const failing = (outcomes: ReturnType<typeof asideOf>) => outcomes.filter((outcome) => outcome.status === 'VIOLATION')
+
+describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
+  const setup = (): string => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-aside-'))
+    roots.push(root)
+    write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
+    return root
+  }
+
+  test('passes open, done and cancelled changes', () => {
+    const root = setup()
+    for (const [index, status] of ['draft', 'review', 'agreed', 'rolling out', 'done', 'cancelled'].entries())
+      write(root, join(PACKAGE, `${10 + index}-c${index}.change.md`), change(status, `C${index}`))
+    expect(failing(asideOf(root))).toEqual([])
+  })
+
+  test('fails on hold or any other status, and warns on replaced', () => {
+    const root = setup()
+    write(root, join(PACKAGE, '10-held.change.md'), change('on hold', 'Held'))
+    write(root, join(PACKAGE, '11-aside.change.md'), change('set aside', 'Aside'))
+    write(root, join(PACKAGE, '12-old.change.md'), change('replaced', 'Old'))
+    const found = failing(asideOf(root))
+    expect(found.map((outcome) => [outcome.level, outcome.subject])).toEqual([
+      ['FAIL', join(PACKAGE, '10-held.change.md')],
+      ['FAIL', join(PACKAGE, '11-aside.change.md')],
+      ['WARN', join(PACKAGE, '12-old.change.md')]
+    ])
+    expect(found[2]?.message).toContain('write `cancelled`')
+  })
+
+  test('fails a change removed while open, passes one removed done, cancelled or replaced, or brought back closed under a new number', () => {
+    const root = setup()
+    gitIn(root, 'init', '-q')
+    const names: Record<string, string> = {
+      '10-open.change.md': 'rolling out',
+      '11-done.change.md': 'done',
+      '12-cancelled.change.md': 'cancelled',
+      '13-replaced.change.md': 'replaced',
+      '14-draft.change.md': 'draft',
+      '15-moved.change.md': 'agreed'
+    }
+    for (const [name, status] of Object.entries(names))
+      write(root, join(PACKAGE, name), change(status, name.replace('.change.md', '')))
+    gitIn(root, 'add', '-A')
+    gitIn(root, 'commit', '-q', '-m', 'add')
+    gitIn(root, 'rm', '-q', ...Object.keys(names).map((name) => join(PACKAGE, name)))
+    gitIn(root, 'commit', '-q', '-m', 'remove')
+    // 14 is brought back and closed in place; 15 comes back closed under a free number.
+    write(root, join(PACKAGE, '14-draft.change.md'), change('cancelled', '14-draft'))
+    write(root, join(PACKAGE, '25-moved.change.md'), change('done', '15-moved'))
+    const found = failing(asideOf(root))
+    expect(found.map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '10-open.change.md')])
+    expect(found[0]?.message).toContain('rolling out')
+    expect(found[0]?.level).toBe('FAIL')
+  })
+
+  test('says nothing about removals where there is no Git history', () => {
+    const root = setup()
+    write(root, join(PACKAGE, '10-open.change.md'), change('done', 'Open'))
+    expect(failing(asideOf(root))).toEqual([])
+  })
+})
+
+describe('FOLDER-12 no question is parked or set aside', () => {
+  test('passes questions in Open, withdrawn ones and prose that only mentions parking', () => {
+    expect(
+      parkedQuestionFindings(
+        change(
+          'draft',
+          'Fine',
+          '1. **TAG a:** Which way?\n2. ~~**OLD a:** withdrawn.~~\n\nThe car was parked outside.\n\n```text\n- [parked] example\n```'
+        )
+      )
+    ).toEqual([])
+  })
+
+  test('fails a question marked parked or set aside in Open, and a Parked or Set-aside section', () => {
+    expect(parkedQuestionFindings(change('draft', 'A', '1. **[parked] SHORT-FI:** later?'))).toHaveLength(1)
+    expect(parkedQuestionFindings(change('draft', 'B', '1. (set aside) **SCHED a:** when?'))).toHaveLength(1)
+    expect(parkedQuestionFindings(change('draft', 'C', '1. Parked: **SCHED b:** when?'))).toHaveLength(1)
+    expect(parkedQuestionFindings(`${change('draft', 'D')}\n## 8. Parked questions\n\n1. Something.\n`)).toEqual([
+      'a "8. Parked questions" section'
+    ])
+    expect(parkedQuestionFindings(`${change('draft', 'E')}\n### Set aside\n`)).toEqual(['a "Set aside" section'])
+  })
+
+  test('the audit item fails the change document that holds one', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-parked-'))
+    roots.push(root)
+    write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
+    write(root, join(PACKAGE, '10-q.change.md'), change('draft', 'Q', '1. **[parked] TAG a:** later?'))
+    const item = FOLDER.items.find(({ code }) => code === 'FOLDER-12')
+    const outcomes = item?.mechanical?.audit.run(folderOutcomes(root)) ?? []
+    expect(outcomes.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+    expect(outcomes[0]?.subject).toBe(join(PACKAGE, '10-q.change.md'))
   })
 })

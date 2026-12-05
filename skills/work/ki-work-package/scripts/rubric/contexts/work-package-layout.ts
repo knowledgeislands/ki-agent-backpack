@@ -11,6 +11,7 @@
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
+import { changeStatusOutcomes, parkedQuestionOutcomes, removedOpenOutcomes } from './set-aside.ts'
 
 /** The store's folder of packages, `work/<territory>/<work id>/`. */
 export const WORK_DIRECTORY = 'work'
@@ -70,6 +71,10 @@ export type FolderOutcomes = {
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
   readonly clauses: readonly AuditOutcome[]
+  /** Change documents set aside by their status, or removed while open. */
+  readonly aside: readonly AuditOutcome[]
+  /** Questions parked or set aside, or moved to a Parked or Set-aside section. */
+  readonly parked: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -631,9 +636,13 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const changes: AuditOutcome[] = []
   const tidy: AuditOutcome[] = []
   const clauses: AuditOutcome[] = []
+  const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root)] : []
+  const parked: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
     clauses.push(...clauseOutcomes(folder))
+    aside.push(...changeStatusOutcomes(folder))
+    parked.push(...parkedQuestionOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -677,6 +686,8 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
       clauses,
       'Every Defer and Blocked clause is in its machine form, one at most to an item, and every link in one reaches a change document.',
       absent
-    )
+    ),
+    aside: one(aside, 'Every change document is open, done or cancelled, and none was removed while open.', absent),
+    parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent)
   }
 }

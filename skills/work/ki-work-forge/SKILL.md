@@ -40,7 +40,7 @@ A returning leader or manager, woken under a startup, puts its work in flight on
 
 ## Boundaries
 
-- **`ki-work-package`** owns the package, its state, parking and the WIP reset; the reconciliation uses them and never redefines them.
+- **`ki-work-package`** owns the package, its state, the rule that nothing is set aside and the WIP reset; the reconciliation uses them and never redefines them.
 - **`ki-coordination`** owns putting work on hold, the drain, the mark and standing a seat down.
 - **The housekeeper role** owns how each machine is brought level, with its own tooling.
 - It grants no authority: each actor returns under the same rules and remit as its seat.

@@ -96,6 +96,41 @@ const FOLDER_10: RubricItem<FolderOutcomes> = {
   }
 }
 
+const FOLDER_11: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-11',
+  title: 'a change is only ever open, done or cancelled',
+  description:
+    "Nothing is set aside, set by the owner on 5 December 2026 (SETASIDE-NONE a): a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails where the store's Git history shows its last `ki-status` was open, or anything but `done`, `cancelled` or `replaced`, unless the package holds a change of the same title that has since closed. A change is closed, never removed open.",
+  sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#46-change-documents`],
+  mechanical: {
+    level: 'FAIL',
+    overrideLevels: ['WARN'],
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Close the change in place: `ki-status: done` where its work landed, or `cancelled` with a closing note naming what replaced it, its open questions withdrawn with it; bring a removed open change back from Git first, or keep it open. Write `cancelled` for `replaced`. Fix only your own work's package; tell other work by a message."
+    },
+    audit: { phase: 'INSPECT', run: ({ aside }) => aside }
+  }
+}
+
+const FOLDER_12: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-12',
+  title: 'no question is parked or set aside',
+  description:
+    "A question stays in its change document's Open section until it is answered, withdrawn, or cancelled along with its change (SETASIDE-NONE a). A question in the Open section marked parked or set aside, or a question moved to a Parked or Set-aside section, fails.",
+  sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#46-change-documents`],
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Put the question back in the change document's Open section as an open question, with a Defer or Blocked clause if it waits, or withdraw it with a note, or cancel it with its change. Fix only your own work's package; tell other work by a message."
+    },
+    audit: { phase: 'INSPECT', run: ({ parked }) => parked }
+  }
+}
+
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
   code: 'FOLDER',
   title: 'Work-package closed list and tidy',
@@ -103,5 +138,5 @@ export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
     'Each package holds only its closed list and links all of its work, and what is due for close-out or a tidy is listed, so packages stay pruned without relying on memory.',
   standard: SOURCE,
   selectContext: (context) => context.folder,
-  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10]
+  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12]
 }

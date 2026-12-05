@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T12:36:18Z
 ki-status: in force
 ---
 
@@ -342,7 +342,7 @@ Roadmap records stay with their code. Each lives in the repository whose code it
 
 Work traces back, as the owner set on 1 December 2026. A work package names the records it was pulled from, so the Wayfinder can follow them, and never holds a record's state. A pulled record is marked in progress and points to its package under the Pull move in [Lifecycle moves](#45-lifecycle-moves): `ki-status: in-progress` at `now`, its `ki-assignee` naming the package as `work/<id>`, which the [assignee lock](standard-work-item-format.md#44-assignee) then keeps fixed while it is in progress; the package's change documents carry its plan. Work started without a record gets one written afterwards in the repository whose code it changes, marked and named in the same way. Every open record names its Project or theme, under the work-item format's [classification](standard-work-item-format.md#46-classification), so the trail runs from the work in hand through its record to its Project or theme; a record need not link back to the idea it came from.
 
-Work no longer in hand goes back to the roadmap as high-level items, Git keeping the detail. When a package or a branch of packages goes on hold, whether paused, snoozing or idle, its remaining work comes back onto the roadmaps of the repositories it belongs to as such items, never as detailed steps, and each parked open question becomes an open question in its record's Discussion, under `ki-work-package`'s [parking](../../ki-work-package/references/standard-work-package.md#parking). Such an item comes back at `triage`, the shelf, only where it passes the [graduation test](#46-ideas-and-graduation), any keeper adding it there under [Triage](#44-triage); work not yet ready waits in the territory's ideation instead, naming the Project or theme it would serve. Every legacy batch has since been folded or carried, and the store's `work-legacy/` folder is retired; its history is in the store's Git.
+Nothing in a package is set aside (SETASIDE-NONE a): a change is only ever open, done or cancelled, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside), and a hold on a package moves no work or question onto a roadmap. New prospective work that was never in a package comes onto the roadmap as high-level items, Git keeping the detail. Such an item comes back at `triage`, the shelf, only where it passes the [graduation test](#46-ideas-and-graduation), any keeper adding it there under [Triage](#44-triage); work not yet ready waits in the territory's ideation instead, naming the Project or theme it would serve. Every legacy batch has since been folded or carried, and the store's `work-legacy/` folder is retired; its history is in the store's Git.
 
 [Back to contents](#contents)
 
