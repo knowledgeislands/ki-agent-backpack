@@ -64,7 +64,7 @@ The rules every coordinating turn needs, with the purpose files that hold the re
 
 ## 3. Terms and definitions
 
-The Work Process note's Words table owns the model's words: work, work item, theme, work file, logbook, decisions, worker, supervisor, holder, handoff, send, receive, drain, Finished, the five views, the receive words, the working area and the mark. This standard uses one term for each idea around them:
+The Work Process note's Words table owns the model's words: work, work item, theme, work file, logbook, decisions, worker, supervisor, holder, handoff, send, receive, drain, Finished, the four views, the receive words, the working area and the mark. This standard uses one term for each idea around them:
 
 | Term | Definition |
 | --- | --- |
@@ -290,7 +290,7 @@ Every coordinator renders the heading block and banner the same way, whether jus
 
 The line stands in the banner only; the banner heading shows the state alone, `🤖 With worker`. It is not a state or a move: the work is With worker until the target lands, and the heading's `at` keeps the last move's time. When the target lands, the line goes and the heading shows the target state. Nothing else changes shape: runs still finishing are listed as `🤖 do` items and never counted, nothing launches from the queue while the line stands, and the target is never a count or an item, so a drain lists its finishing runs as `🤖 do` items, its `🤖` do count still the steps, until the drain ends.
 
-**One table of states.** Every coordinator renders each state from this table. There is no On hold state, and a session that rests shows it as a mode line, not a state. The counts line writes all six counts with their zeros, and the meeting line shows only while the session is in a meeting, under **Mode lines** in [Banner detail](standard-report-forms.md#42-banner-detail).
+**One table of states.** Every coordinator renders each state from this table. There is no On hold state, and a session that rests shows it as a mode line, not a state. The counts line writes all five counts with their zeros, and the meeting line shows only while the session is in a meeting, under **Mode lines** in [Banner detail](standard-report-forms.md#42-banner-detail).
 
 | State | Glyph | Banner heading | Counts line | Allowed items | Meeting line | Reply structure |
 | --- | --- | --- | --- | --- | --- | --- |

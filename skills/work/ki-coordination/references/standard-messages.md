@@ -145,7 +145,7 @@ A coordinator learns of other work through its own package, `_index.md` and the 
 | --- | --- | --- | --- |
 | Transcript | Owner turns and the coordinator's own replies; nothing injected | The coordinator, in its report | Every owner-facing turn names what reached the work and what it did since the last one |
 | Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive and mark, and its definition when the work changes |
-| Work status | `ki work status --format json`, schema `ki/work-status/v2`, and the five views | `ki`, reading every package | On demand; the Observatory reads only this |
+| Work status | `ki work status --format json`, schema `ki/work-status/v2`, and the four views | `ki`, reading every package | On demand; the Observatory reads only this |
 | Notification | Work received, session recovered, session errored | Not this standard | The notification record in Knowledge Islands Principal owns the channel |
 
 A nudge by Orca mail or through an agent host's messaging carries conversation, not work: work reaches a package only along the tree.
