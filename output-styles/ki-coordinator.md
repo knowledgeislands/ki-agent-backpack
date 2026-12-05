@@ -52,7 +52,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, or `🏁 Finished`.
 2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. Finished has none.
 3. **Full reply only:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, then `📦 package · changes <n> · open <n> · held <n> · meetings <n>`.
-4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
+4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `after <change title> (<n>)`, a piece of work in hand, or, for a clause written before the owner's dated-waits rule of 5 December 2026, `until <date>`, which `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits) warn on and move out of the package as a roadmap checkpoint; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
 5. **Mode lines,** only while each holds: `↪️ draining → 👤 Handoff to supervisor` or another heading-for line; `🤝 in <meeting> · with <names>`; `💤 waiting for a message` while the session rests; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
@@ -71,7 +71,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 - 🤖 do · tools-burndown fix · run/tools-burndown · at 23:05
 - 🤖 do · Name the work routes · Kitteth · at 21:30
 - 🤖 4 more in the change documents · Kitteth
-- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · until 4 December
+- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · after Rumdl release (12)
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
 - ⛔ Name the store's owner · Kitteth · at 22:40

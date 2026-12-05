@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-05T13:52:00Z
 ki-status: in force
 ---
 
@@ -504,7 +504,7 @@ With worker, closing a Summary while runs are out:
 - 🤖 do · tools-burndown fix · run/tools-burndown · at 23:05
 - 🤖 do · Name the work routes · Kitteth · at 21:30
 - 🤖 4 more in the change documents · Kitteth
-- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · until 4 December
+- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · after Rumdl release (12)
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
 - ⛔ Name the store's owner · Kitteth · at 22:40
