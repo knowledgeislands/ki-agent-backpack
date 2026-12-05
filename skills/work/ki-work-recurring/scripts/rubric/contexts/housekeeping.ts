@@ -37,6 +37,29 @@ const KB_SCHEDULE_FIELDS = new Set([
   'last_run_ref',
   ...CLASSIFICATION_FIELDS
 ])
+/** A Knowledge Base's Activities folder, `admin/operations/activities/`, and its old spelling in a base not yet migrated. */
+const ACTIVITIES_DIRECTORY = 'admin/operations/activities'
+const OLD_ACTIVITIES_DIRECTORY = 'Admin/Operations/Activities'
+
+/** The default Activities folder as it stands, read segment by segment so a case-insensitive file system agrees with Git. */
+const defaultActivities = (root: string): string => {
+  const spelt = (path: string): boolean => {
+    let directory = root
+    for (const segment of path.split('/')) {
+      try {
+        if (!readdirSync(directory).includes(segment)) return false
+      } catch {
+        return false
+      }
+      directory = join(directory, segment)
+    }
+    return true
+  }
+  return !spelt(ACTIVITIES_DIRECTORY) && spelt(OLD_ACTIVITIES_DIRECTORY)
+    ? OLD_ACTIVITIES_DIRECTORY
+    : ACTIVITIES_DIRECTORY
+}
+
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 
 export type HousekeepingRubricContext = {
@@ -183,7 +206,7 @@ const repositoryLayout = (root: string): { kb: boolean; templateRoot: string; er
     if (!kb) return project
     // Consume the Activity location binding under [skills.ki-repo-kb]; its owner validates the table.
     const activities = record(skills['ki-repo-kb']) ? skills['ki-repo-kb'] : {}
-    const location = activities.activities_dir ?? 'Admin/Operations/Activities'
+    const location = activities.activities_dir ?? defaultActivities(root)
     if (typeof location !== 'string' || !location.trim() || isAbsolute(location))
       return { ...project, kb: true, errors: ['The Activities collection binding must be a non-empty relative path.'] }
     return { kb, templateRoot: resolve(root, location.trim()), errors: [] }

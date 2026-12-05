@@ -406,7 +406,7 @@ Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to
 
 #### `ki-calendars`
 
-Govern a repository's dated items, its key dates, due dates and milestones: one editable home per date, declared registry or frontmatter sources, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders and publishes, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `Calendar/` period notes, and booking meetings is the provider's.
+Govern a repository's dated items, its key dates, due dates and milestones: one editable home per date, declared registry or frontmatter sources, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders and publishes, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `journal/` period notes, and booking meetings is the provider's.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only

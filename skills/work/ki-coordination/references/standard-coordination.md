@@ -58,7 +58,7 @@ The rules every coordinating turn needs, with the purpose files that hold the re
 - The run half of the practice: `ki-delegation`'s [background-run standard](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md).
 - The package's shape, its closed list and the work tree: `ki-work-package`'s [work-package standard](../../ki-work-package/references/standard-work-package.md).
 - Meetings: `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md).
-- The model's own words, levels and states: the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Work%20Process/Work%20Process.md) note.
+- The model's own words, levels and states: the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md) note.
 
 [Back to contents](#contents)
 
@@ -123,7 +123,7 @@ Coordination is an explicitly selected session role on any valid package, whatev
 
 #### 4.1.1 The work model
 
-The model of work is decided by [GDR-KI-PRINCIPAL-009](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) and described once by the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Work%20Process/Work%20Process.md) note in Knowledge Islands Principal: the unit is work; its levels and forms; worker, supervisor and the derived holder; send and receive; the six states; the receive words; the heartbeat and stuck; Git as the logbook; the decisions life cycle; the banner and its answers; and the Observatory fields. This standard cites the note and restates none of it, and sets what the note leaves to the backpack: how a coordinator keeps to the model, the shape of every report, the generated surfaces and the checks. Where the work is kept, a package in the Cairn store's work tree, is `ki-work-package`'s, which governs wherever the note was written before that tree.
+The model of work is decided by [GDR-KI-PRINCIPAL-009](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) and described once by the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md) note in Knowledge Islands Principal: the unit is work; its levels and forms; worker, supervisor and the derived holder; send and receive; the six states; the receive words; the heartbeat and stuck; Git as the logbook; the decisions life cycle; the banner and its answers; and the Observatory fields. This standard cites the note and restates none of it, and sets what the note leaves to the backpack: how a coordinator keeps to the model, the shape of every report, the generated surfaces and the checks. Where the work is kept, a package in the Cairn store's work tree, is `ki-work-package`'s, which governs wherever the note was written before that tree.
 
 #### 4.1.2 The responsive coordinator
 

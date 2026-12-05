@@ -6,11 +6,11 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 _On-demand procedure for kb's DIGEST mode. The shared model — the top-level folders and four zones, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
 
-## Why `-/`, not Calendar or the roadmap
+## Why `-/`, not the journal or the roadmap
 
 A digest is a **produced artefact** that documents a session — it has left the active knowledge cycle. This places it in the outbound working area (`-/`), not in the base's living structure:
 
-- **Not Calendar** — Calendar notes are time-stamped records you keep. A digest is an output you can discard once its useful content is extracted into canonical notes or routed to its owner.
+- **Not the journal** — notes in `journal/` are time-stamped records you keep. A digest is an output you can discard once its useful content is extracted into canonical notes or routed to its owner.
 - **Not the roadmap** — a roadmap record in `docs/roadmap/items/` is _forward work_, driving further action inside the base. A digest captures work that is settled (at least temporarily) and carries no pending action of its own.
 
 Once the content it holds is extracted, a digest can be deleted. Test: if you deleted this note today, would knowledge be lost? If yes, extract first; if no, delete.

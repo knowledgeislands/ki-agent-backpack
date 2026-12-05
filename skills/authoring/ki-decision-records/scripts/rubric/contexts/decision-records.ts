@@ -10,7 +10,9 @@ import type {
 import { prefixedIdentifierSource, SCOPE, SERIAL } from '../../shared/work-identifiers.ts'
 
 const CODE_DIR = 'docs/decisions'
-const KB_DIR = 'Admin/Governance/Decisions'
+const KB_DIR = 'admin/governance/decisions'
+/** The old, capitalised spelling of a Knowledge Base's decisions folder, read where a base is not yet migrated. */
+const OLD_KB_DIR = 'Admin/Governance/Decisions'
 const REPO_CONFIG = 'ki-repo'
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
 const PREFIX_TO_TYPE: Record<string, { decisionType: string; decisionTypeUrl: string }> = {
@@ -210,8 +212,11 @@ const isRegularFile = (path: string): boolean =>
 
 const resolveDirectory = (target: string, kbMode: boolean): string => {
   const absolute = resolve(target)
-  for (const candidate of (kbMode ? [KB_DIR, CODE_DIR] : [CODE_DIR, KB_DIR]).map((path) => join(absolute, path))) {
-    if (isDirectory(candidate)) return candidate
+  const order = kbMode ? [KB_DIR, OLD_KB_DIR, CODE_DIR] : [CODE_DIR, KB_DIR, OLD_KB_DIR]
+  // Read from the directory listing, so a case-insensitive file system does not take one spelling for the other.
+  for (const path of order) {
+    const candidate = join(absolute, path)
+    if (isDirectory(candidate) && readdirSync(dirname(candidate)).includes(basename(candidate))) return candidate
   }
   return join(absolute, kbMode ? KB_DIR : CODE_DIR)
 }
@@ -268,8 +273,14 @@ const bodyHeadings = (body: string): string[] =>
 
 /** The decision index, the folder's page, in both repository shapes. */
 const INDEX = '_index.md'
-/** The folder pages in an old position: a `README.md`, and the same-name folder note, as `Decisions.md`. */
-const oldPageNames = (directory: string): readonly string[] => ['README.md', `${basename(directory)}.md`]
+/**
+ * The folder pages in an old position: a `README.md`, and the same-name folder note, as `Decisions.md`, which keeps
+ * its capital in a lowercase `decisions/` folder.
+ */
+const oldPageNames = (directory: string): readonly string[] => {
+  const name = basename(directory)
+  return [...new Set(['README.md', `${name}.md`, `${name.charAt(0).toUpperCase()}${name.slice(1)}.md`])]
+}
 
 const strayCollectionEntries = (directory: string, entries: readonly string[]): string[] =>
   entries.filter((entry) => !entry.startsWith('.') && (!entry.endsWith('.md') || isDirectory(join(directory, entry))))

@@ -703,8 +703,10 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       )
   }
   // The root files are the standard ones, any hidden file, and a toolchain only where the base declares ki-engineering.
+  // Git records a directory symlink, such as a zone linked from a shared repository, as a file, so it is a folder here.
   for (const child of childrenOf(root, tree, '')) {
     if (child.folder || child.name.startsWith('.') || ROOT_FILES.has(child.name)) continue
+    if (topLevel.has(child.name) || isReadableDirectory(join(root, child.name))) continue
     if (parsed.engineeringDeclared && TOOLCHAIN_FILES.test(child.name)) continue
     add(
       'WARN',
@@ -768,6 +770,17 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
           add(page.level, 'ADMIN-1', page.message, page.subject)
         } else add('PASS', 'ADMIN-1', 'The Admin templates folder is present.', `${admin}/${entry}/`)
       }
+    }
+    // Any other folder directly in admin/ moves into governance/ or operations/, or to a Pillar.
+    for (const child of childrenOf(root, tree, admin)) {
+      if (!child.folder || child.name.startsWith('.')) continue
+      if (ADMIN_FOLDERS.some((name) => sameFolder(child.name, name))) continue
+      add(
+        'WARN',
+        'ADMIN-1',
+        `${child.name}/ is not one of admin/'s folders, governance/, operations/ and templates/: it moves into governance/ or operations/, or to a Pillar.`,
+        `${admin}/${child.name}/`
+      )
     }
     // The fixed folders beneath governance/ and operations/ are lowercase too; any other folder there is a subject
     // folder and keeps its case.

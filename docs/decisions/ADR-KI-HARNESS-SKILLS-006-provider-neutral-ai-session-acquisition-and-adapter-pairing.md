@@ -44,4 +44,4 @@ The existing `mcp-housekeeping-claude` and `mcp-housekeeping-chatgpt` repositori
 ## References
 
 - [ADR-KI-HARNESS-SKILLS-005](ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md) — the guild folders that store `ki-env-housekeeping-claude` in the Environment guild's folder.
-- [Provider-neutral knowledge acquisition](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/ADR-KI-PRINCIPAL-001-provider-neutral-knowledge-acquisition.md) — the KI-wide architecture this record implements.
+- [Provider-neutral knowledge acquisition](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/ADR-KI-PRINCIPAL-001-provider-neutral-knowledge-acquisition.md) — the KI-wide architecture this record implements.

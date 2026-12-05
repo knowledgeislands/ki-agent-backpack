@@ -7,7 +7,7 @@ const ROUTE_1: RubricItem<KbRoutingContext> = {
   code: 'ROUTE-1',
   title: 'notes follow the routing test',
   description:
-    'Notes are placed in the zone selected by their time-bound, settled-knowledge, or external-reference role; nothing in Pillars/ moves under docs/.',
+    'Notes are placed in the zone selected by their time-bound, settled-knowledge, or external-reference role; nothing in pillars/ moves under docs/.',
   sources: [SOURCE],
   judgment: {
     scope: 'Sampled notes, their current zones, and the routing test.',

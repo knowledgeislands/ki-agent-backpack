@@ -340,10 +340,11 @@ The decision remains readable.
 // The decision index is the folder's `_index.md` in both shapes; a README.md or a same-name Decisions.md warns, alone
 // or beside it, and is never read.
 test('the decision index is _index.md in both shapes, an old-position page warning and never read', () => {
-  const index1 = (pages: readonly string[], kb = false) => {
+  const index1 = (pages: readonly string[], kb = false, old = false) => {
     const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-landing-'))
     temporaryDirectories.push(repository)
-    const directory = join(repository, ...(kb ? ['Admin', 'Governance', 'Decisions'] : ['docs', 'decisions']))
+    const kbPath = old ? ['Admin', 'Governance', 'Decisions'] : ['admin', 'governance', 'decisions']
+    const directory = join(repository, ...(kb ? kbPath : ['docs', 'decisions']))
     mkdirSync(directory, { recursive: true })
     writeFileSync(
       join(repository, '.ki.toml'),
@@ -370,6 +371,9 @@ test('the decision index is _index.md in both shapes, an old-position page warni
   expect(items.find((candidate) => candidate.code === 'INDEX-1')?.mechanical?.overrideLevels).toContain('WARN')
   expect(index1(['_index.md']).index).toEqual([expect.objectContaining({ status: 'PASS', subject: '_index.md' })])
   expect(index1(['_index.md'], true).index).toEqual([expect.objectContaining({ status: 'PASS', subject: '_index.md' })])
+  // A base not yet migrated keeps the old `Admin/Governance/Decisions/` spelling, which is still read.
+  const unmigrated = index1(['_index.md'], true, true)
+  expect(unmigrated.index).toEqual([expect.objectContaining({ status: 'PASS', subject: '_index.md' })])
   for (const [pages, kb, page] of [
     [['README.md'], false, 'README.md'],
     [['decisions.md'], false, 'decisions.md'],

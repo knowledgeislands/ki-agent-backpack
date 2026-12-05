@@ -6,7 +6,7 @@ const SOURCE = 'standard-knowledge-base.md'
 const MEM_1: RubricItem<KbMemoryContext> = {
   code: 'MEM-1',
   title: 'active-Pillar memory accuracy',
-  description: 'Admin/MEMORY.md lists the Pillars actually active in the base.',
+  description: 'admin/MEMORY.md lists the Pillars actually active in the base.',
   sources: [SOURCE],
   judgment: {
     scope: 'The memory index and active Pillars in the base.',

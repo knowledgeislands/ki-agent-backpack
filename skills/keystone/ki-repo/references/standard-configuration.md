@@ -311,7 +311,7 @@ The `TERR` rubric family carries these rules: `TERR-1` (capital declared), `TERR
 
 ### 4.9 Territory selection
 
-The accepted [territory-selection decision](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/ADR-KI-PRINCIPAL-002-territory-derived-repository-selection.md) derives working-set selection from the Capital's authoritative `territory_members`. This selection grants no jurisdiction, cross-repository write permission or acceptance authority.
+The accepted [territory-selection decision](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/ADR-KI-PRINCIPAL-002-territory-derived-repository-selection.md) derives working-set selection from the Capital's authoritative `territory_members`. This selection grants no jurisdiction, cross-repository write permission or acceptance authority.
 
 A territory's handle is its Capital's explicit `territory_prefix`, or its Capital's local registry key when the prefix is absent. An explicit prefix selects the Capital itself, never repositories whose names begin with that prefix. A prefixed Capital's registry key remains local identity metadata and is not a second territory alias. Resolve handles across registered Capitals, reject malformed naming metadata and duplicate handles, and reject a registry-key fallback that collides with another Capital's explicit prefix. Canonical repository URLs identify membership; the registry resolves their local checkout paths. Knowledge Islands Principal's chosen handle is `ki`.
 
@@ -330,7 +330,7 @@ The read-only machine endpoint is `ki territory roots --null --territory <handle
 
 ### 4.10 Coverage enforcement
 
-The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as `ki-repo-backpack` requires `ki-subagents`, because the host will not run that skill without it. Documentation is mechanically owned: content under `docs/decisions/` (or a Knowledge Base's `Admin/Governance/Decisions/`) requires `ki-decision-records`, content under `docs/specs/` requires `ki-specs`, content under `docs/guides/` requires `ki-guides`, and content under `docs/design/` requires `ki-design`.
+The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as `ki-repo-backpack` requires `ki-subagents`, because the host will not run that skill without it. Documentation is mechanically owned: content under `docs/decisions/` (or a Knowledge Base's `admin/governance/decisions/`) requires `ki-decision-records`, content under `docs/specs/` requires `ki-specs`, content under `docs/guides/` requires `ki-guides`, and content under `docs/design/` requires `ki-design`.
 
 The gate is what prevents a **false positive**: a plain git repo that has, say, an `eleventy.config` but **no `.ki.toml`** is not a ki-repo, so it is never told to declare a website table. It simply takes the `ki-config` required-file FAIL. Coverage is only ever considered _after_ the marker confirms a ki-repo.
 
@@ -338,12 +338,12 @@ The detection signals `ki-repo` uses (one recursive tree read + `package.json`):
 
 | Skill | Detection signal | Opt-in table |
 | --- | --- | --- |
-| `ki-decision-records` | `docs/decisions/**` or `Admin/Governance/Decisions/**` | `[skills.ki-decision-records]` |
+| `ki-decision-records` | `docs/decisions/**` or `admin/governance/decisions/**` | `[skills.ki-decision-records]` |
 | `ki-specs` | `docs/specs/**` | `[skills.ki-specs]` |
 | `ki-guides` | `docs/guides/**` | `[skills.ki-guides]` |
 | `ki-design` | `docs/design/**` | `[skills.ki-design]` |
 | `ki-engineering` | `package.json` present | `[skills.ki-engineering]` |
-| `ki-repo-kb` | canonical zones (`Pillars/` + `Resources/`) | `[skills.ki-repo-kb]` |
+| `ki-repo-kb` | canonical zones (`pillars/` + `resources/`, or their old names `Pillars/` + `Resources/`) | `[skills.ki-repo-kb]` |
 | `ki-repo-website` | either website implementation signal below | `[skills.ki-repo-website]` |
 | `ki-repo-website-content` | `eleventy.config.*` | `[skills.ki-repo-website-content]` |
 | `ki-repo-website-interactive` | Vite config plus React and Vite dependencies at the core-selected site root | `[skills.ki-repo-website-interactive]` |

@@ -80,7 +80,7 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
 const NOTE_2: RubricItem<KbNoteContext> = {
   code: 'NOTE-2',
   title: 'note naming convention',
-  description: 'Calendar notes are dated and other note names follow the base convention.',
+  description: 'Journal notes are dated and other note names follow the base convention.',
   sources: [KB],
   judgment: {
     scope: 'Sampled notes and the base naming convention.',

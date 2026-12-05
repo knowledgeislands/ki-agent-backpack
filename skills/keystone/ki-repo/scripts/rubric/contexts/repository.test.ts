@@ -1291,20 +1291,42 @@ coverage-guides = false
     expect(optedOut.every((finding) => finding.level === 'INFO')).toBe(true)
   })
 
-  test('detects the Knowledge Base decision collection path', async () => {
-    const root = repository()
-    mkdirSync(join(root, 'Admin', 'Governance', 'Decisions'), { recursive: true })
-    writeFileSync(join(root, 'Admin', 'Governance', 'Decisions', 'Decisions.md'), '# Decisions\n')
-    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+  for (const decisions of [
+    ['admin', 'governance', 'decisions'],
+    ['Admin', 'Governance', 'Decisions']
+  ])
+    test(`detects the Knowledge Base decision collection path, ${decisions.join('/')}/`, async () => {
+      const root = repository()
+      mkdirSync(join(root, ...decisions), { recursive: true })
+      writeFileSync(join(root, ...decisions, '_index.md'), '# Decisions\n')
+      writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
 
-    const coverage = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
-    expect(coverage).toContainEqual(
-      expect.objectContaining({
-        level: 'FAIL',
-        message: expect.stringContaining('ki-decision-records')
-      })
-    )
-  })
+      const coverage = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
+      expect(coverage).toContainEqual(
+        expect.objectContaining({
+          level: 'FAIL',
+          message: expect.stringContaining('ki-decision-records')
+        })
+      )
+    })
+
+  for (const zones of [
+    ['pillars', 'resources'],
+    ['Pillars', 'Resources']
+  ])
+    test(`detects a Knowledge Base by its zones, ${zones.join('/ and ')}/`, async () => {
+      const root = repository()
+      for (const zone of zones) {
+        mkdirSync(join(root, zone), { recursive: true })
+        writeFileSync(join(root, zone, '_index.md'), '# Zone\n')
+      }
+      writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+
+      const coverage = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
+      expect(coverage).toContainEqual(
+        expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('ki-repo-kb') })
+      )
+    })
 
   for (const fixture of [
     {
@@ -1670,6 +1692,9 @@ describe('folder names', () => {
       'Pillars',
       'Pillars/Travel',
       'Admin/Governance/Decisions',
+      'pillars/Travel',
+      'journal/2026/2026-08 August',
+      'admin/governance/Note Templates',
       'knowledge/Ideas',
       'graph/People',
       'Streams',

@@ -89,7 +89,7 @@ Validate-down `[skills.ki-repo-kb]` configuration and zone aliases.
 
 Admin subdivisions, their lowercase fixed folders, the templates home and the governance baseline.
 
-- **ADMIN-1 [M] — Admin subdivisions** — admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent subdivision warns, since a base may not yet need it, and so does one spelt in the old capitals, as `Governance/`, the one-time migration renaming it. (standard-knowledge-base.md)
+- **ADMIN-1 [M] — Admin subdivisions** — admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent subdivision warns, since a base may not yet need it, and so does one spelt in the old capitals, as `Governance/`, the one-time migration renaming it. Any other folder directly in admin/ warns, since it moves into governance/ or operations/, or to a Pillar. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
 - **ADMIN-2 [M] — governance charter** — An active admin/governance/ directory carries Charter.md. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
@@ -97,7 +97,7 @@ Admin subdivisions, their lowercase fixed folders, the templates home and the go
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
 - **ADMIN-4 [M] — the fixed Admin folders are lowercase** — The fixed folders directly beneath admin/governance/ and admin/operations/, `decisions/`, `conventions/` and `policies/`, and `processes/`, `activities/` and `live-artifacts/`, are lowercase, a space in an old name standing for the hyphen, as in `Live Artifacts/`; one spelt in the old capitals warns, the one-time migration renaming it. Any other folder beneath them is a subject folder and keeps its case; `MEMORY.md` stays as it is. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
-- **ADMIN-5 [M] — every templates folder lives at admin/templates/** — Every folder named `templates`, in any case, a Pillar's own included, lives at admin/templates/; one anywhere else in the base warns, naming it, the one-time migration moving it. The working areas, docs/, hidden folders and graph folders are not read. (standard-knowledge-base.md)
+- **ADMIN-5 [M] — every templates folder lives at admin/templates/** — Every folder named `templates`, in any case, a Pillar's own included, lives at admin/templates/; one anywhere else in the base warns, naming it, the one-time migration moving it. A folder whose name only contains the word, such as a governance note's `Note Templates/`, is a subject folder and is not read as one. The working areas, docs/, hidden folders and graph folders are not read. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
 
 ## ROUTE — routing and placement
@@ -106,7 +106,7 @@ Admin subdivisions, their lowercase fixed folders, the templates home and the go
 
 Judgment review of the knowledge-base routing test.
 
-- **ROUTE-1 [J] — notes follow the routing test** — Notes are placed in the zone selected by their time-bound, settled-knowledge, or external-reference role; nothing in Pillars/ moves under docs/. (standard-knowledge-base.md)
+- **ROUTE-1 [J] — notes follow the routing test** — Notes are placed in the zone selected by their time-bound, settled-knowledge, or external-reference role; nothing in pillars/ moves under docs/. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes, their current zones, and the routing test.
   - _Review prompt:_ Does each sampled note sit in the zone selected by the routing test?
   - _Outcomes:_ conforming; move note; routing clarification
@@ -130,7 +130,7 @@ Frontmatter mechanics and note-authoring judgment.
   - _Remediation:_ diagnostic — Leave the old-form fields to the one-time migration, which renames them to their `ki-` kebab form; write new fields in that form.
 - **NOTE-1c [M] — explicit note type metadata** — Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; roadmap records and the Project registry under docs/roadmap/, and checkpoint records, remain with their owning skills; a retired working-area folder's contents, left to its folder warning, and a declared shared store's notes are not read for it. (standard-frontmatter.md)
   - _Remediation:_ diagnostic — Declare ki-note-type for KB notes; an old note_type or type is renamed by the one-time migration. Reclassify or remove a retired handoff record through the base owner rather than relabelling it; preserve adapter and protocol metadata.
-- **NOTE-2 [J] — note naming convention** — Calendar notes are dated and other note names follow the base convention. (standard-knowledge-base.md)
+- **NOTE-2 [J] — note naming convention** — Journal notes are dated and other note names follow the base convention. (standard-knowledge-base.md)
   - _Evidence scope:_ Sampled notes and the base naming convention.
   - _Review prompt:_ Do note names follow the base-specific naming convention?
   - _Outcomes:_ conforming; rename note; convention revision
@@ -153,7 +153,7 @@ Frontmatter mechanics and note-authoring judgment.
 
 Memory-index accuracy and its always-loaded anchor.
 
-- **MEM-1 [J] — active-Pillar memory accuracy** — Admin/MEMORY.md lists the Pillars actually active in the base. (standard-knowledge-base.md)
+- **MEM-1 [J] — active-Pillar memory accuracy** — admin/MEMORY.md lists the Pillars actually active in the base. (standard-knowledge-base.md)
   - _Evidence scope:_ The memory index and active Pillars in the base.
   - _Review prompt:_ Does the memory index accurately list active Pillars?
   - _Outcomes:_ conforming; memory revision; not applicable

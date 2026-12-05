@@ -29,7 +29,7 @@ The `_graph.md` is the graph's root definition. It sets the graph's card types, 
 
 ## What does not change
 
-- **No folder is renamed.** A Knowledge Base keeps its top-level zone names, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, and nothing is renamed to `knowledge/` or `graph/`. A graph is not a replacement for any zone.
+- **No folder is renamed.** A Knowledge Base keeps its top-level zone names, `admin/`, `journal/`, `pillars/` and `resources/`, and nothing is renamed to `knowledge/` or `graph/`. A graph is not a replacement for any zone.
 - **Graphs stay where they are.** An existing graph folder, whatever it is called, stays in place and gains a `_graph.md` where it lacks one.
 - **Placement is free.** A graph may be a whole repository, a top-level folder, a folder inside a zone or a branch of a hierarchy, and a repository may hold several. How graphs in different repositories join is set out in [Layered Graphs][layered].
 - **A folder without `_graph.md` is plain Markdown.** It is checked as plain Markdown and is never required to follow graph rules; its owner may make it a graph at any time by adding the file.
@@ -44,7 +44,7 @@ A card may link to any plain Markdown note, in a zone or elsewhere. Each such ta
 
 ## Open questions
 
-- Whether a territory may bring its `Resources/` into a graph or keeps it plain everywhere.
+- Whether a territory may bring its `resources/` into a graph or keeps it plain everywhere.
 - The minimum card: its front matter fields, its predicates and how small a fragment is.
 - How fast the standard rolls out across repositories.
 

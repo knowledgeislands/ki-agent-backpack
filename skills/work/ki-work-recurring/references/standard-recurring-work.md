@@ -79,7 +79,7 @@ This standard defines durable recurring-work templates. A template is not a road
 
 ### 4.2 Placement and identity
 
-Project repositories use one flat template directory, `docs/housekeeping/`, with filenames `<REPO>-HK-<NNN>-<slug>.md`. Knowledge Bases use one canonical Activity note in the collection owned by `ki-repo-kb` (default `Admin/Operations/Activities/`, or its configured `activities_dir`). A Knowledge Base keeps no second template beside its Activity.
+Project repositories use one flat template directory, `docs/housekeeping/`, with filenames `<REPO>-HK-<NNN>-<slug>.md`. Knowledge Bases use one canonical Activity note in the collection owned by `ki-repo-kb` (default `admin/operations/activities/`, or its configured `activities_dir`). A Knowledge Base keeps no second template beside its Activity.
 
 Every recurring definition has a stable identity, `ki-id`, in `<REPO>-HK-<NNN>` form, unique within its collection. Project filenames repeat that identifier followed by a lowercase kebab-case slug. KB filenames follow the Activity note convention; the same note holds both the adopted behaviour and its recurring-work profile.
 
@@ -128,7 +128,7 @@ A Project template's top-level fields are `ki-` and kebab case, `title` keeping 
 
 Recurring work is classified like any other record, under the [work-item classification](../../ki-work-roadmap/references/standard-work-item-format.md#46-classification):
 
-- **`theme`** optionally labels the obligation with a territory theme. A theme is a label, not a home: under the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Work%20Process/Work%20Process.md) recurring work belongs to the territory's regular work, `<territory>.regular`, which is self-coordinating, and a Project's own recurring checks stay with that Project. The former `initiative` is the thread-model name for `theme` and warns during the migration window.
+- **`theme`** optionally labels the obligation with a territory theme. A theme is a label, not a home: under the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md) recurring work belongs to the territory's regular work, `<territory>.regular`, which is self-coordinating, and a Project's own recurring checks stay with that Project. The former `initiative` is the thread-model name for `theme` and warns during the migration window.
 - **`component`** optionally names the repository component the run touches, from the `.ki.toml` vocabulary.
 - **`purpose`** optionally says why the obligation exists, usually `upkeep`.
 - **`kind`** optionally overrides the runs' default `audit`.

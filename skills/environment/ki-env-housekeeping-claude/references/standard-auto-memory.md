@@ -43,7 +43,7 @@ Claude Code's native auto-memory for one selected repository.
 ### 2.2 Out of scope
 
 - Claude state other than auto-memory: [the Claude-state standard](standard-claude-state.md).
-- A Knowledge Islands base's own `Admin/MEMORY.md`: `ki-repo-kb`.
+- A Knowledge Islands base's own `admin/MEMORY.md`: `ki-repo-kb`.
 - The rules every agent host shares: `ki-env-housekeeping`.
 
 [Back to contents](#contents)
@@ -91,7 +91,7 @@ Two repairs are safe enough to propose through one operation-scoped draft: align
 
 Creating a missing index, renaming memory files, removing dangling entries, deduplicating names, changing content doctrine, editing generated Headroom data, promoting content, and deleting files or database records remain manual.
 
-Neither disabling memory nor CONFORM creates an empty `MEMORY.md` or deletes existing memories. In transition, inspect existing notes and route durable value through reviewed repository guidance or KB intake and approval. Keep the source files until that reconciliation is approved and safely completed; only then change `auto_memory` to `"disabled"`. For omitted policy with no memory directory, explicitly declare `"disabled"` after checking the selected location. Under omitted or disabled policy, an existing selected directory warrants review even if empty: decide whether to opt in explicitly or reconcile and retire it through a separate approved action. The KB's tracked `Admin/MEMORY.md` is a repository index, not Claude auto-memory, and remains in place.
+Neither disabling memory nor CONFORM creates an empty `MEMORY.md` or deletes existing memories. In transition, inspect existing notes and route durable value through reviewed repository guidance or KB intake and approval. Keep the source files until that reconciliation is approved and safely completed; only then change `auto_memory` to `"disabled"`. For omitted policy with no memory directory, explicitly declare `"disabled"` after checking the selected location. Under omitted or disabled policy, an existing selected directory warrants review even if empty: decide whether to opt in explicitly or reconcile and retire it through a separate approved action. The KB's tracked `admin/MEMORY.md` is a repository index, not Claude auto-memory, and remains in place.
 
 [Back to contents](#contents)
 

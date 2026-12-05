@@ -168,6 +168,16 @@ const kbRepository = (location = 'Admin/Operations/Activities') => {
   return { repository, root }
 }
 
+test('reads the default Activities folder at admin/operations/activities/, or its old spelling where it stands', () => {
+  for (const location of ['admin/operations/activities', 'Admin/Operations/Activities']) {
+    const repository = temporaryDirectory()
+    mkdirSync(join(repository, location), { recursive: true })
+    writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_type = "kb"\n[skills.ki-work-recurring]\n')
+    writeFileSync(join(repository, location, 'Weekly Review.md'), activity())
+    expect(outcomes(repository)[0]?.subject).toBe(`${location}/Weekly Review.md`)
+  }
+})
+
 test('uses a single recurring Activity with nested fields and ordinary KB metadata', () => {
   const { repository, root } = kbRepository()
   const path = join(root, 'Weekly Review.md')

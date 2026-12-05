@@ -1210,12 +1210,26 @@ test('ZONE-1 keeps the four zones at the top level and the root to its fixed lis
   expect(warnings(repository, 'ZONE-1').sort()).toEqual(['HOMEPAGE.md', 'base/'])
 })
 
+test('ZONE-1 reads a zone symlinked from a shared repository as a zone, not a root file', () => {
+  const repository = settledLayout()
+  const shared = mkdtempSync(join(tmpdir(), 'ki-repo-kb-shared-'))
+  temporaryDirectories.push(shared)
+  rmSync(join(repository, 'resources'), { recursive: true })
+  symlinkSync(shared, join(repository, 'resources'))
+  // Git records the link as a file, so the top level read from Git must still see a folder.
+  Bun.spawnSync(['git', '-C', repository, 'init', '--quiet'], { stdout: 'ignore' })
+  expect(warnings(repository, 'ZONE-1')).toEqual([])
+})
+
 test('ADMIN-1 wants templates/ beside governance/ and operations/, present even when empty', () => {
   const repository = settledLayout()
   rmSync(join(repository, 'admin', 'templates'), { recursive: true })
   expect(warnings(repository, 'ADMIN-1')).toEqual(['admin/templates/'])
   mkdirSync(join(repository, 'admin', 'templates'))
   expect(warnings(repository, 'ADMIN-1')).toEqual([])
+  // Any other folder in admin/ moves into governance/ or operations/, or to a Pillar.
+  write(repository, 'admin/Tools/_index.md')
+  expect(warnings(repository, 'ADMIN-1')).toEqual(['admin/Tools/'])
 })
 
 test('ADMIN-5 finds a templates folder anywhere but admin/templates/, a Pillar own included', () => {
@@ -1225,6 +1239,8 @@ test('ADMIN-5 finds a templates folder anywhere but admin/templates/, a Pillar o
   write(repository, 'pillars/Productivity/Templates/Daily.md')
   write(repository, '+/templates/Inbound.md')
   write(repository, 'docs/design/templates/Design.md')
+  // A folder whose name only contains the word is a subject folder, as a governance note's Note Templates/.
+  write(repository, 'admin/governance/Note Templates/Note Templates.md')
   expect(warnings(repository, 'ADMIN-5').sort()).toEqual([
     'pillars/Finance/TEMPLATES/',
     'pillars/Productivity/Templates/'

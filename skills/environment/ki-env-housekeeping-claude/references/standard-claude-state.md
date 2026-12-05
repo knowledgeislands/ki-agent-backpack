@@ -38,7 +38,7 @@ The state Claude surfaces leave on a machine, outside any repository's tree.
 
 ### 2.2 Out of scope
 
-- **Not** a Knowledge Islands base's own memory cascade — a KB's root `Admin/MEMORY.md` indexing its Pillars is KB content read at session start (`ki-repo-kb`'s MEM-2), not machine state.
+- **Not** a Knowledge Islands base's own memory cascade — a KB's root `admin/MEMORY.md` indexing its Pillars is KB content read at session start (`ki-repo-kb`'s MEM-2), not machine state.
 - **Not** the token cost of the standing-context surface — that is `ki-env-tokenomics`, which measures what the loaded surface costs per turn rather than the hygiene of what accumulates on disk.
 - **Not** the MCP server's own code quality — that is `ki-repo-mcp`, which audits `mcp-housekeeping-claude` as server code.
 

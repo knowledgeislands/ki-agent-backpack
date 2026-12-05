@@ -22,7 +22,7 @@ Read the standard before writing, renaming or auditing a record. Its parts:
 
 - **Naming, scope and serials,** `<ID>-<title-slug>.md`, the scope from `[skills.ki-repo].repo_code`, serials per prefix within the scope: [4.1](references/standard-decision-records.md#41-naming-convention).
 - **The nine prefixes** and their `ki-decision-type`: [4.2](references/standard-decision-records.md#42-prefix-table).
-- **Placement,** `docs/decisions/` or, in a KB, `Admin/Governance/Decisions/`: [4.3](references/standard-decision-records.md#43-placement); the collection holds only records and their index: [4.4](references/standard-decision-records.md#44-self-contained-collection).
+- **Placement,** `docs/decisions/` or, in a KB, `admin/governance/decisions/`: [4.3](references/standard-decision-records.md#43-placement); the collection holds only records and their index: [4.4](references/standard-decision-records.md#44-self-contained-collection).
 - **Front matter, sections and template:** [4.5](references/standard-decision-records.md#45-frontmatter) to [4.7](references/standard-decision-records.md#47-templates).
 - **The collection root,** `GDR-<SCOPE>-001: Adopting Decision Records`, **the index** and **the dependency graph:** [4.8](references/standard-decision-records.md#48-collection-root) to [4.10](references/standard-decision-records.md#410-dependency-graph).
 - **Writing and keeping a record,** amend before NEW, edit in place, no history or roadmap inside, and the Enactment Process link: [4.11](references/standard-decision-records.md#411-writing-guidance).
@@ -47,7 +47,7 @@ Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH**, plus **CONSOLI
 
 ### Mode EDUCATE
 
-Run `ki repo educate --skill ki-decision-records --repo <repo>` to render the catalogue's concern and families. To establish the collection itself, scaffold the decisions directory per the placement rule (`docs/decisions/` for code repos, `Admin/Governance/Decisions/` for KB repos) with its index, the folder's page `_index.md` in both; **NEW** then authors individual DRs into it.
+Run `ki repo educate --skill ki-decision-records --repo <repo>` to render the catalogue's concern and families. To establish the collection itself, scaffold the decisions directory per the placement rule (`docs/decisions/` for code repos, `admin/governance/decisions/` for KB repos) with its index, the folder's page `_index.md` in both; **NEW** then authors individual DRs into it.
 
 ### Mode NEW
 

@@ -17,7 +17,7 @@ Curated illustrations of well-formed Decision Records. Use these when authoring 
 | --- | --- | --- |
 | [Nygard (original)][nygard] | The section format and rationale style | 2026-06-25 |
 | [ADR GitHub community resources][adr-gh] | Community patterns: Options, Pros/Cons, multi-type variants | 2026-06-25 |
-| `ki-principal` `Admin/Governance/Decisions/` † | The canonical KI KB-repo implementation of the DR format | 2026-06-25 |
+| `ki-principal` `admin/governance/decisions/` † | The canonical KI KB-repo implementation of the DR format | 2026-06-25 |
 
 † The `ki-principal` base is not publicly hosted; the DRs are the primary exemplars for the KB-repo shape.
 
@@ -55,7 +55,7 @@ Knowledge Islands adopts **Decision Records (DRs)** as the standard instrument f
 
 ## Consequences
 
-- `Admin/Governance/Decisions/` is the canonical decision store for Knowledge Islands KB repos.
+- `admin/governance/decisions/` is the canonical decision store for Knowledge Islands KB repos.
 - Significant Enactment Process proposals may produce a DR as a named `Decision` output.
 - The nine-value `ki-decision-type` taxonomy covers the full decision surface of a knowledge island.
 

@@ -9,7 +9,8 @@ const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
 const QUALIFIED = /^([\w.-]+\/[\w.-]+):(\S+)$/
 const SHOWN = 5
 /** A Knowledge Base's Pillar zone, and any graph folder, one carrying `_graph.md`: knowledge, never design work the sidecar lists. */
-const isPillar = (path: string): boolean => path.startsWith('Pillars/')
+/** A Pillar's path, under the lowercase `pillars/` zone or its old name `Pillars/` in a base not yet migrated. */
+const isPillar = (path: string): boolean => path.startsWith('pillars/') || path.startsWith('Pillars/')
 
 const notApplicable: AuditOutcome = {
   status: 'NOT_APPLICABLE',
@@ -293,7 +294,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `Pillars/` path and each path inside a graph folder (one carrying `_graph.md`) from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
+        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `pillars/` path and each path inside a graph folder (one carrying `_graph.md`) from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
     },
     audit: { phase: 'INSPECT', run: graded(listing) }
   }

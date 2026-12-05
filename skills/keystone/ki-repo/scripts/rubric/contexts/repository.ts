@@ -384,8 +384,21 @@ export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
   return outcomes.length > 0 ? outcomes : [{ status: 'PASS', message: 'no trades area in +/ or -/' }]
 }
 
-/** A Knowledge Base's zones keep their case, with everything beneath them. */
-const KNOWLEDGE_BASE_ZONES = new Set(['Pillars', 'Resources', 'Calendar', 'Admin'])
+/**
+ * A Knowledge Base's subject folders beneath its zones keep their case: the lowercase zones, and their old capitalised
+ * names (`Calendar/` for `journal/`) in a base the one-time migration has not yet reached, whose zone names `ki-repo-kb`
+ * warns on.
+ */
+const KNOWLEDGE_BASE_ZONES = new Set([
+  'admin',
+  'journal',
+  'pillars',
+  'resources',
+  'Admin',
+  'Calendar',
+  'Pillars',
+  'Resources'
+])
 /** Folders whose names an outside tool fixes: Homebrew reads a tap's root `Formula/` and `Casks/`. */
 const OUTSIDE_TOOL_FOLDERS = new Set(['Formula', 'Casks'])
 /** Code source trees, whose folder case is a code convention: `apps/`, `packages/` and `src/` at the root. */

@@ -28,7 +28,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| ACQ-PROCESS — [Knowledge Islands Acquisition Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Acquisition%20Process/Acquisition%20Process.md) | The durable lifecycle of acquisition and its rationale | Not recorded |
+| ACQ-PROCESS — [Knowledge Islands Acquisition Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Acquisition%20Process/_index.md) | The durable lifecycle of acquisition and its rationale | Not recorded |
 | ACQUIRE — Acquire's README, AGENTS.md and CAPTURE.md, its intake work `personal.reg.assistant-terra`, formerly `personal.reg.acquire-intake`, and that package's design note `design/acquire-structure.md` | The port and staging model: the `captured/`, `context/` and `curated/<territory>/<island>/` layout, incremental curation, front-matter card origins, cross-territory copies, meetings as sources, lean captures, held historical captures and future ideas. Acquire's own text is the authority for them for now, and Acquire intake is the primary source for the acquisition structure | 2026-11-01 |
 | MUNINN — Harbour's `ki-muninn` README, in krisb/ki-cairn-harbour | Executable Granola and ChatGPT acquisition, outside the backpack | 2026-11-05 |
 

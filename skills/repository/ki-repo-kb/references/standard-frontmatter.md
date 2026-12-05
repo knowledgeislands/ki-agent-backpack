@@ -20,7 +20,7 @@ ki-status: in force
   - [4.4 Note-type taxonomy](#44-note-type-taxonomy)
     - [4.4.1 Admin branch (`admin/`)](#441-admin-branch-admin)
     - [4.4.2 Outbound working area (`-/`)](#442-outbound-working-area--)
-    - [4.4.3 Calendar branch (`calendar/`)](#443-calendar-branch-calendar)
+    - [4.4.3 Journal branch (`calendar/`)](#443-journal-branch-calendar)
     - [4.4.4 Resources branch (`resources/`)](#444-resources-branch-resources)
     - [4.4.5 Roadmap notes (`docs/roadmap/`)](#445-roadmap-notes-docsroadmap)
     - [4.4.6 Pillars branch (`pillars/`)](#446-pillars-branch-pillars)
@@ -147,9 +147,9 @@ Session digests are only valid under `-/`. Files carrying `ki-note-type: session
 
 [Back to contents](#contents)
 
-#### 4.4.3 Calendar branch (`calendar/`)
+#### 4.4.3 Journal branch (`calendar/`)
 
-Time-stamped records; the kind is the temporal grain. Governed by `ki-repo-kb`.
+Time-stamped records in the `journal/` zone; the kind is the temporal grain. Governed by `ki-repo-kb`. The zone was once `Calendar/`, and its note types keep the `calendar/` prefix, which the notes already carry, so the zone's rename changes no `ki-note-type` value.
 
 | Note type          | Path context                                          | Defined by |
 | ------------------ | ----------------------------------------------------- | ---------- |

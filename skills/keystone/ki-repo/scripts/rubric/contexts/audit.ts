@@ -725,9 +725,15 @@ const COVERAGE: CoverageEntry[] = [
   {
     skill: 'decision-records',
     table: skillTable('ki-decision-records'),
-    artifact: 'docs/decisions/** or Admin/Governance/Decisions/**',
+    artifact: 'docs/decisions/** or admin/governance/decisions/**',
+    // A base not yet migrated keeps the old `Admin/Governance/Decisions/` spelling, read as a fallback.
     detect: (s) =>
-      [...s.tree].some((p) => p.startsWith('docs/decisions/') || p.startsWith('Admin/Governance/Decisions/'))
+      [...s.tree].some(
+        (p) =>
+          p.startsWith('docs/decisions/') ||
+          p.startsWith('admin/governance/decisions/') ||
+          p.startsWith('Admin/Governance/Decisions/')
+      )
   },
   {
     skill: 'specs',
@@ -756,8 +762,10 @@ const COVERAGE: CoverageEntry[] = [
   {
     skill: 'kb',
     table: skillTable('ki-repo-kb'),
-    artifact: 'KB zones (Pillars/ + Resources/)',
-    detect: (s) => s.root.has('Pillars') && s.root.has('Resources')
+    artifact: 'KB zones (pillars/ + resources/)',
+    // A base not yet migrated keeps the old `Pillars/` and `Resources/` spellings, read as a fallback.
+    detect: (s) =>
+      (s.root.has('pillars') || s.root.has('Pillars')) && (s.root.has('resources') || s.root.has('Resources'))
   },
   {
     skill: 'website',

@@ -120,10 +120,10 @@ Each `ki-decision-type-url` expands from `https://knowledgeislands.info/specific
 
 | Repo type          | Default decisions directory   | Index file  | Frontmatter          |
 | ------------------ | ----------------------------- | ----------- | -------------------- |
-| `repo_type = "kb"` | `Admin/Governance/Decisions/` | `_index.md` | Required (see below) |
+| `repo_type = "kb"` | `admin/governance/decisions/` | `_index.md` | Required (see below) |
 | code / unset       | `docs/decisions/`             | `_index.md` | Required (see below) |
 
-The repo type is declared in `.ki.toml` under `[skills.ki-repo]`. The checker auto-detects the decisions directory (`docs/decisions/` then `Admin/Governance/Decisions/`, the other way round in a KB); the index is the folder's page, `_index.md`, in both; pass an explicit path to override.
+The repo type is declared in `.ki.toml` under `[skills.ki-repo]`. The checker auto-detects the decisions directory (`docs/decisions/` then `admin/governance/decisions/`, the other way round in a KB, reading a base not yet migrated at its old `Admin/Governance/Decisions/`); the index is the folder's page, `_index.md`, in both; pass an explicit path to override.
 
 [Back to contents](#contents)
 
