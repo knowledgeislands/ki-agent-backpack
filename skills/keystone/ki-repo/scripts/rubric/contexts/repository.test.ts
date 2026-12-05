@@ -1618,6 +1618,12 @@ describe('folder names', () => {
     execFileSync('git', ['-C', root, 'add', '_graph.md'])
     expect(trackedGraphFolders(root)).toEqual(['', 'Docs/Cards'])
     expect(folderNameOutcomes(['Docs', 'lib/Models'], project, [], ['']).map(({ status }) => status)).toEqual(['PASS'])
+    // The working areas and docs/ stay plain under a root graph.
+    expect(
+      folderNameOutcomes(['lib/Models', '+/_Legacy', 'docs/Specs'], project, [], [''])
+        .filter(({ status }) => status === 'VIOLATION')
+        .map(({ subject }) => subject)
+    ).toEqual(['+/_Legacy', 'docs/Specs'])
     expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
 

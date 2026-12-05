@@ -105,7 +105,7 @@ const ZONE_6: RubricItem<KbZoneContext> = {
 const ZONE_7 = mechanical(
   'ZONE-7',
   'a folder with _graph.md is a graph',
-  'A folder carrying `_graph.md` beside its `_index.md`, at any depth, at the repository root and under any name, is a knowledge graph: its `_graph.md` is a root definition of card type graph, and its cards are checked against ki-knowledge-graph’s rules, the card-level note and link checks reading nothing inside it; a root graph keeps the zone checks, ZONE-1 to ZONE-6, whose subject is where things live. A folder without `_graph.md` is plain Markdown, checked as such.',
+  'A folder carrying `_graph.md` beside its `_index.md`, at any depth, at the repository root and under any name, is a knowledge graph: its `_graph.md` is a root definition of card type graph, and its cards are checked against ki-knowledge-graph’s rules, the card-level note and link checks reading nothing inside it; a root graph keeps the zone checks, ZONE-1 to ZONE-6, whose subject is where things live, and leaves the working areas and docs/ plain. A folder without `_graph.md` is plain Markdown, checked as such.',
   'WARN',
   (context) => context.graphFolders
 )

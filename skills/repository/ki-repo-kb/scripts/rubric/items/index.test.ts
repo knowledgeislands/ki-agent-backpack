@@ -796,17 +796,23 @@ test('a _graph.md at the root makes the base a graph: card checks stand down, st
   for (const [path, text] of [
     ['Pillars/topic/card.md', broken],
     ['Pillars/topic/misplaced-digest.md', digest],
-    ['+/inbound.md', broken]
+    ['+/inbound.md', broken],
+    ['docs/guides/guide.md', broken]
   ] as const) {
     mkdirSync(dirname(join(repository, path)), { recursive: true })
     writeFileSync(join(repository, path), text)
   }
   const findings = collectKbAuditEvidence(repository)
-  // The card in a zone is the graph's, so NOTE-1a reads only the working area's broken note.
+  // The card in a zone is the graph's, so NOTE-1a reads only the broken notes in the working area and in docs/,
+  // which is management and stays plain.
   const malformed = findings.filter((finding) => finding.code === 'NOTE-1a' && finding.level === 'FAIL')
   expect(malformed.map((finding) => finding.message).join('\n')).toContain('+/inbound.md')
+  expect(malformed.map((finding) => finding.message).join('\n')).toContain('docs/guides/guide.md')
   expect(malformed.map((finding) => finding.message).join('\n')).not.toContain('Pillars/')
-  expect(findings.find((finding) => finding.code === 'LINK-1')?.level).toBe('PASS')
+  // LINK-1 likewise reads the broken link in docs/ and none in the zone.
+  const links = findings.filter((finding) => finding.code === 'LINK-1' && finding.level !== 'PASS')
+  expect(links.map((finding) => `${finding.subject} ${finding.message}`).join('\n')).toContain('docs/guides/guide.md')
+  expect(links.map((finding) => `${finding.subject} ${finding.message}`).join('\n')).not.toContain('Pillars/')
   // Where a note lives is structural: a digest outside the outbound area still fails, and a missing zone too.
   expect(findings.find((finding) => finding.code === 'ZONE-5')?.level).toBe('FAIL')
   expect(

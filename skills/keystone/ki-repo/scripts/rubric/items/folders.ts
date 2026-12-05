@@ -7,7 +7,7 @@ const FOLDER_1: RubricItem<FolderRubricContext> = {
   code: 'FOLDER-1',
   title: 'Lowercase folder names',
   description:
-    'Every tracked folder name is lowercase, except a Knowledge Base’s zones `Pillars/`, `Resources/`, `Calendar/` and `Admin/` with everything beneath them, and everything inside a graph folder, any folder carrying `_graph.md`, the repository root included. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares.',
+    'Every tracked folder name is lowercase, except a Knowledge Base’s zones `Pillars/`, `Resources/`, `Calendar/` and `Admin/` with everything beneath them, and everything inside a graph folder, any folder carrying `_graph.md`, the repository root included, whose graph leaves the working areas `+/` and `-/` and `docs/` plain. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

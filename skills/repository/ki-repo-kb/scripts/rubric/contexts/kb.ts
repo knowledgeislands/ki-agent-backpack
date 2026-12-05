@@ -746,11 +746,12 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const notes = markdownFiles(root, [], true, shared)
   // A `_graph.md` at the root makes the whole base a graph, the working areas aside. The structural checks still
   // apply, since where a note lives is not a card's business: the zones, their pages, the memory index, the digest
-  // scaffold and the placement of digests. The card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone
-  // or in `docs/`, which `ki-knowledge-graph` governs; the root's own files and the working areas stay plain.
-  const workingAreaFolders = WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`)
+  // scaffold and the placement of digests. The card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone,
+  // which `ki-knowledge-graph` governs; the root's own files, the working areas and `docs/`, which is management and
+  // never a zone, stay plain.
+  const plainFolders = [...WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`), `${DOCS}/`]
   const graphCard = (relative: string): boolean =>
-    rootGraph && relative.includes('/') && !workingAreaFolders.some((folder) => relative.startsWith(folder))
+    rootGraph && relative.includes('/') && !plainFolders.some((folder) => relative.startsWith(folder))
   const sharedLinks = shared?.links ?? []
   const inShared = (path: string): boolean => sharedLinks.some((link) => path.startsWith(`${link}/`))
   const sharedFindings = new Map<string, string[]>()

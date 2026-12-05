@@ -587,7 +587,8 @@ export const inspectOldFolderPages = (
     const parts = path.split('/')
     if (parts.length < 2) return []
     const top = parts[0] ?? ''
-    if (WORKING_AREAS.has(top) || graphs.some((graph) => path.startsWith(graph))) return []
+    // A root graph, `''`, leaves `docs/` plain: it is management, never knowledge.
+    if (WORKING_AREAS.has(top) || graphs.some((graph) => (graph ? path.startsWith(graph) : top !== 'docs'))) return []
     if (parts.some((part) => part.startsWith('.'))) return []
     if (isSkillTemplate(parts)) return []
     const name = parts[parts.length - 1] ?? ''

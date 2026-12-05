@@ -1015,6 +1015,9 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     ['VIOLATION', 'docs/guides/README.md'],
     ['VIOLATION', 'evals/README.md']
   ])
+  // A `_graph.md` at the root makes the whole repository a graph, but `docs/` is management and stays plain.
+  writeFileSync(join(repository, '_graph.md'), '---\nid: base\ntype: graph\n---\n')
+  expect(audit()).toEqual([['VIOLATION', 'docs/guides/README.md']])
 })
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {

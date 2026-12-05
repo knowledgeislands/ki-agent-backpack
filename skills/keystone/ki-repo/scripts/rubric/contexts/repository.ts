@@ -464,8 +464,12 @@ export const declaredWorkspaceRoots = (target: string): readonly string[] => {
     .filter((root) => root.length > 0 && root !== '.')
 }
 
-/** A tree root of `''` is the repository root, which holds every path: a root `_graph.md` makes the whole repository a graph. */
-const insideTree = (path: string, root: string): boolean => root === '' || path === root || path.startsWith(`${root}/`)
+const insideTree = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`)
+/** The folders a root `_graph.md` leaves plain: the working areas and `docs/`, which is management, never knowledge. */
+const ROOT_GRAPH_PLAIN = new Set(['+', '-', 'docs'])
+/** A graph root of `''` is the repository root: a root `_graph.md` makes the whole repository a graph, bar its plain folders. */
+const insideGraph = (path: string, root: string): boolean =>
+  root === '' ? !ROOT_GRAPH_PLAIN.has(path.split('/')[0] ?? '') : insideTree(path, root)
 
 const exemptFolder = (
   path: string,
@@ -478,7 +482,7 @@ const exemptFolder = (
   if (segments.some((segment) => segment.startsWith('.'))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
-  if (graphs.some((root) => insideTree(path, root))) return true
+  if (graphs.some((root) => insideGraph(path, root))) return true
   if (configuration?.repositoryType === 'kb' && KNOWLEDGE_BASE_ZONES.has(top)) return true
   return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
