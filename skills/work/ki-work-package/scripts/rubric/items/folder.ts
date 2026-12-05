@@ -135,14 +135,14 @@ const FOLDER_13: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-13',
   title: 'no open change waits on a date',
   description:
-    "No change in a package waits on a date, set by the owner on 5 December 2026 (DATED-WAITS a). Work that can only move on a later date leaves the change as a dated roadmap checkpoint, which brings it back into play at that date, and the change then closes or carries only work that can move now. In an open change document's Steps or Open section, an unticked item that carries a `**Defer:** <holder> · until <YYYY-MM-DD>` clause, or a `Waits on:` note opening with a date, written as ISO or out in words, is warned on, so packages written before the rule can move. A ticked step, a closed change, a Defer clause that waits `after` a change document and a Blocked clause are not read, and a clause inside inline code or a fenced block is an example. Judgment reads the rest: work that waits on a date in other words.",
+    "No change in a package waits on a date, set by the owner on 5 December 2026 (DATED-WAITS a). Work that can only move on a later date leaves the change as a dated roadmap checkpoint, in its own repository's roadmap or the Cairn store's roadmap when that repository has none, which brings it back into play at that date, and the change then closes or carries only work that can move now. In an open change document's Steps or Open section, an unticked item that carries a `**Defer:** <holder> · until <YYYY-MM-DD>` clause, or a `Waits on:` note opening with a date, written as ISO or out in words, is warned on, so packages written before the rule can move. A ticked step, a closed change, a Defer clause that waits `after` a change document and a Blocked clause are not read, and a clause inside inline code or a fenced block is an example. Judgment reads the rest: work that waits on a date in other words.",
   sources: [`${SOURCE}#dated-waits`, `${SOURCE}#defer-clause`, `${SOURCE}#no-setting-aside`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Write the dated work as a dated roadmap checkpoint, a held roadmap record whose review is its date, under `ki-work-roadmap`'s dated roadmap checkpoint, and remove the item and its clause from the change; then close the change, or keep in it only work that can move now. Fix only your own work's package; tell other work by a message."
+        "Write the dated work as a dated roadmap checkpoint, a held roadmap record whose review is its date, under `ki-work-roadmap`'s dated roadmap checkpoint, in its own repository's roadmap or the Cairn store's roadmap when that repository has none, and remove the item and its clause from the change; then close the change, or keep in it only work that can move now. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ dated }) => dated }
   },
@@ -152,7 +152,7 @@ const FOLDER_13: RubricItem<FolderOutcomes> = {
       'Does any unticked step or open question wait on a date or a time, however it is worded, so that it cannot move before then?',
     outcomes: ['moves now, nothing waits on a date', 'becomes a dated roadmap checkpoint', 'escalate to owner'],
     guidance:
-      'Write work that can only move later as a dated roadmap checkpoint and take it out of the change; leave the change closed or carrying only work that can move now.'
+      "Write work that can only move later as a dated roadmap checkpoint, in the roadmap of its own repository or the Cairn store's roadmap when that repository has none, and take it out of the change; leave the change closed or carrying only work that can move now."
   }
 }
 
