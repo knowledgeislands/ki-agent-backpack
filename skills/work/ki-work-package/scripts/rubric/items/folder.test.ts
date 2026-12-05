@@ -391,10 +391,67 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     expect(found[0]?.level).toBe('FAIL')
   })
 
+  test('passes a change moved or renamed rather than removed, and one that carried no status', () => {
+    const root = setup()
+    gitIn(root, 'init', '-q')
+    const body = (status: string, title: string): string =>
+      `${change(status, title)}\n${'A line of the change that a move keeps.\n'.repeat(20)}`
+    write(root, join(PACKAGE, '10-renamed.change.md'), body('draft', 'Renamed'))
+    write(root, join(PACKAGE, '11-elsewhere.change.md'), change('draft', 'Moved elsewhere'))
+    write(root, join(PACKAGE, '12-renumbered.change.md'), change('agreed', 'Renumbered'))
+    write(root, join(PACKAGE, '13-retitled.change.md'), change('review', 'Old title'))
+    write(root, join(PACKAGE, '14-old-format.change.md'), '# Old format\n\nstatus: draft\n')
+    write(root, join(PACKAGE, '15-gone.change.md'), change('draft', 'Gone'))
+    gitIn(root, 'add', '-A')
+    gitIn(root, 'commit', '-q', '-m', 'add')
+    // 10 moves to another territory with its text, which Git reads as a rename.
+    mkdirSync(join(root, 'work', 'tc', 'tc.apex'), { recursive: true })
+    gitIn(root, 'mv', join(PACKAGE, '10-renamed.change.md'), join('work', 'tc', 'tc.apex', '30-renamed.change.md'))
+    // 13 is renumbered and retitled in the commit that removes it, keeping its slug.
+    gitIn(root, 'rm', '-q', join(PACKAGE, '13-retitled.change.md'))
+    write(root, join('work', 'ki', 'ki.apex', '40-retitled.change.md'), change('draft', 'New title'))
+    gitIn(root, 'add', '-A')
+    gitIn(root, 'commit', '-q', '-m', 'move')
+    gitIn(
+      root,
+      'rm',
+      '-q',
+      ...['11-elsewhere', '12-renumbered', '14-old-format', '15-gone'].map((name) => join(PACKAGE, `${name}.change.md`))
+    )
+    gitIn(root, 'commit', '-q', '-m', 'remove')
+    gitIn(root, 'rm', '-q', join('work', 'ki', 'ki.apex', '40-retitled.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'close')
+    // 11 stands later in another territory under its title, open; 12 stands in its territory under a new number.
+    write(root, join('work', 'tc', 'tc.apex', '31-other.change.md'), change('draft', 'Moved elsewhere'))
+    write(root, join('work', 'ki', 'ki.apex', '25-renumbered.change.md'), change('draft', 'Renumbered again'))
+    // 10 is since retitled where it stands, so only Git's rename detection clears it.
+    write(root, join('work', 'tc', 'tc.apex', '30-renamed.change.md'), body('done', 'Renamed later'))
+    const found = failing(asideOf(root))
+    expect(found.map((outcome) => outcome.subject).sort()).toEqual([
+      join('work', 'ki', 'ki.apex', '40-retitled.change.md'),
+      join(PACKAGE, '15-gone.change.md')
+    ])
+  })
+
   test('says nothing about removals where there is no Git history', () => {
     const root = setup()
     write(root, join(PACKAGE, '10-open.change.md'), change('done', 'Open'))
     expect(failing(asideOf(root))).toEqual([])
+  })
+
+  test('reads a shallow clone without failing, missing parents read as no removal', () => {
+    const source = setup()
+    gitIn(source, 'init', '-q')
+    write(source, join(PACKAGE, '10-open.change.md'), change('draft', 'Open'))
+    gitIn(source, 'add', '-A')
+    gitIn(source, 'commit', '-q', '-m', 'add')
+    gitIn(source, 'rm', '-q', join(PACKAGE, '10-open.change.md'))
+    gitIn(source, 'commit', '-q', '-m', 'remove')
+    const clone = mkdtempSync(join(tmpdir(), 'ki-folder-shallow-'))
+    roots.push(clone)
+    execFileSync('git', ['clone', '-q', '--depth', '1', `file://${source}`, join(clone, 'store')], { stdio: 'ignore' })
+    expect(failing(asideOf(join(clone, 'store')))).toEqual([])
+    expect(failing(asideOf(source)).map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '10-open.change.md')])
   })
 })
 

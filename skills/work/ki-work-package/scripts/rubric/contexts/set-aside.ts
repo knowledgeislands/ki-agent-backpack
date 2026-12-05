@@ -4,12 +4,12 @@
  * answered, withdrawn, or cancelled with its change. Three things break it, each read here without writing anything:
  * a change document whose `ki-status` is neither open (`draft`, `review`, `agreed`, `rolling out`) nor closed (`done`,
  * `cancelled`), such as `on hold`; a change removed from its package while its last `ki-status` was still open, read
- * from the store's Git history when the repository has one and the change then carried a status; and a question marked parked or set aside in a change's
- * Open section, or moved to a Parked or Set-aside section. `replaced` is the retired spelling of `cancelled`, warned on.
+ * from the store's Git history when the repository has one and the change then carried a status, a move or rename
+ * not counting as a removal; and a question marked parked or set aside in a change's Open section, or moved to a Parked or Set-aside section. `replaced` is the retired spelling of `cancelled`, warned on.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { changeDocuments, type PackageFolder, WORK_DIRECTORY } from './work-package-layout.ts'
 
@@ -59,77 +59,179 @@ export const changeStatusOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     ]
   })
 
-const git = (root: string, args: readonly string[]): string | undefined => {
+/** The longest the history walk may take, in milliseconds, before FOLDER-11 reads no removals rather than stall. */
+const HISTORY_TIMEOUT = 30_000
+
+const git = (root: string, args: readonly string[], input?: string): string | undefined => {
   try {
-    return execFileSync('git', ['-C', root, ...args], {
+    return execFileSync('git', ['-C', root, '-c', 'core.quotepath=off', ...args], {
       encoding: 'utf8',
+      input,
       maxBuffer: 256 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore']
+      stdio: ['pipe', 'pipe', 'ignore'],
+      timeout: HISTORY_TIMEOUT
     })
   } catch {
     return undefined
   }
 }
 
+/** A change removed in one commit, beside the change documents that commit added. */
+interface Removal {
+  readonly commit: string
+  readonly path: string
+  readonly added: readonly string[]
+}
+
 /**
- * The change documents removed from their package, newest removal first and each path once, as `[commit, path]`;
- * undefined when `root` is not a Git work tree with a history to read.
+ * The change documents removed from their package, newest removal first and each path once, each with the change
+ * documents its commit added; undefined when `root` is not a Git work tree with a history to read. Git's rename
+ * detection runs, so a change moved or renumbered with most of its text kept is never read as removed.
  */
-const removedChanges = (root: string): readonly (readonly [string, string])[] | undefined => {
+const removedChanges = (root: string): readonly Removal[] | undefined => {
   if (!existsSync(join(root, '.git'))) return undefined
   const log = git(root, [
     'log',
-    '--diff-filter=D',
-    '--name-only',
+    '-M',
+    '-l1000',
+    '--diff-filter=AD',
+    '--name-status',
     '--format=@@%H',
     '--',
     `:(glob)${WORK_DIRECTORY}/**/*.change.md`
   ])
   if (log === undefined) return undefined
-  const seen = new Set<string>()
-  const found: [string, string][] = []
-  let commit = ''
+  const commits: { commit: string; removed: string[]; added: string[] }[] = []
   for (const line of log.split('\n')) {
-    if (line.startsWith('@@')) commit = line.slice(2)
-    else if (line !== '' && commit !== '' && !seen.has(line)) {
-      seen.add(line)
-      found.push([commit, line])
+    if (line.startsWith('@@')) commits.push({ commit: line.slice(2), removed: [], added: [] })
+    else {
+      const [kind, path] = line.split('\t')
+      const current = commits.at(-1)
+      if (!current || path === undefined) continue
+      if (kind === 'D') current.removed.push(path)
+      else if (kind === 'A') current.added.push(path)
     }
   }
+  const seen = new Set<string>()
+  const found: Removal[] = []
+  for (const { commit, removed, added } of commits)
+    for (const path of removed) {
+      if (seen.has(path)) continue
+      seen.add(path)
+      found.push({ commit, path, added })
+    }
   return found
+}
+
+/** Each object's text, read in one `git cat-file` call; a name Git cannot resolve reads as undefined. */
+const showAll = (root: string, names: readonly string[]): readonly (string | undefined)[] | undefined => {
+  if (names.length === 0) return []
+  const raw = execBatch(root, names)
+  if (raw === undefined) return undefined
+  const texts: (string | undefined)[] = []
+  let at = 0
+  for (const _ of names) {
+    const end = raw.indexOf(0x0a, at)
+    if (end < 0) return undefined
+    const header = raw.subarray(at, end).toString('utf8')
+    const size = /^\S+ blob (\d+)$/.exec(header)?.[1]
+    if (size === undefined) {
+      texts.push(undefined)
+      at = end + 1
+      continue
+    }
+    const length = Number(size)
+    texts.push(raw.subarray(end + 1, end + 1 + length).toString('utf8'))
+    at = end + 1 + length + 1
+  }
+  return texts
+}
+
+const execBatch = (root: string, names: readonly string[]): Buffer | undefined => {
+  try {
+    return execFileSync('git', ['-C', root, 'cat-file', '--batch'], {
+      input: `${names.join('\n')}\n`,
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'ignore'],
+      timeout: HISTORY_TIMEOUT
+    })
+  } catch {
+    return undefined
+  }
+}
+
+/** A change document's name without its number, `NN-<slug>.change.md` read as `<slug>`. */
+const slugOf = (path: string): string => basename(path).replace(/^\d+-/, '')
+/** A title compared without case, punctuation or spacing. */
+const titleKey = (title: string | undefined): string | undefined =>
+  title
+    ?.toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim() || undefined
+/** A work path's territory, `work/<territory>/…` read as `<territory>`. */
+const territoryOf = (path: string): string => path.split('/')[1] ?? ''
+
+/** Every change document in the work tree now, at any depth, as its path from `root`. */
+const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
+  const absolute = join(root, folder)
+  if (!existsSync(absolute)) return []
+  return readdirSync(absolute, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isSymbolicLink()) return []
+    const path = `${folder}/${entry.name}`
+    if (entry.isDirectory()) return workChanges(root, path)
+    return entry.isFile() && entry.name.endsWith('.change.md') ? [path] : []
+  })
 }
 
 /**
  * Each change removed while its last `ki-status` was still open, or outside open and closed. A removal passes when the
- * change was `done`, `cancelled` or the retired `replaced`, or when its package still holds a change with the same title
- * and a closing status, because a bringing back renumbers a change that clashed. A path restored, or never gone from the
- * working tree, is not removed.
+ * change was `done`, `cancelled` or the retired `replaced`, or carried no `ki-status`, as older documents did. It also
+ * passes when the change was moved or renamed rather than removed: Git saw it renamed; or a change of the same title
+ * stands anywhere in the work tree now, open or closed, or was added by the removing commit; or a change of the same
+ * slug, its number aside, stands in the same territory now or was added by the removing commit. A path restored, or
+ * never gone from the working tree, is not removed. Without a readable history, in a repository without Git, a shallow
+ * clone's missing parent or a walk past its time limit, nothing is read as removed.
  */
 export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
-  const removed = removedChanges(root)
-  if (!removed) return []
+  const removed = removedChanges(root)?.filter(({ path }) => !existsSync(join(root, path)))
+  if (!removed || removed.length === 0) return []
+  const lasts = showAll(
+    root,
+    removed.map(({ commit, path }) => `${commit}^:${path}`)
+  )
+  if (!lasts) return []
+  const now = workChanges(root)
+  const titles = new Set(now.map((path) => titleKey(changeIdentity(readFileSync(join(root, path), 'utf8')).title)))
+  const slugs = new Set(now.map((path) => `${territoryOf(path)}/${slugOf(path)}`))
   const outcomes: AuditOutcome[] = []
-  for (const [commit, path] of removed) {
-    if (existsSync(join(root, path))) continue
-    const last = git(root, ['show', `${commit}^:${path}`])
-    if (last === undefined) continue
+  const open: { removal: Removal; status: string; title?: string }[] = []
+  removed.forEach((removal, index) => {
+    const last = lasts[index]
+    if (last === undefined) return
     const { status, title } = changeIdentity(last)
-    // A change with no readable `ki-status` shows no open state, so a removal of it is not detectable as open.
-    if (status === undefined || CLOSED_STATUSES.includes(status) || status === RETIRED_STATUS) continue
-    const folder = join(root, dirname(path))
-    const closedAgain =
-      title !== undefined &&
-      existsSync(folder) &&
-      changeDocuments(folder).some((name) => {
-        const now = changeIdentity(readFileSync(join(folder, name), 'utf8'))
-        return now.title === title && now.status !== undefined && CLOSED_STATUSES.includes(now.status)
-      })
-    if (closedAgain) continue
+    if (status === undefined || CLOSED_STATUSES.includes(status) || status === RETIRED_STATUS) return
+    if (titles.has(titleKey(title)) && titleKey(title) !== undefined) return
+    if (slugs.has(`${territoryOf(removal.path)}/${slugOf(removal.path)}`)) return
+    open.push({ removal, status, title })
+  })
+  const added = [...new Set(open.flatMap(({ removal }) => removal.added.map((path) => `${removal.commit}:${path}`)))]
+  const addedTexts = showAll(root, added) ?? []
+  const addedTitle = new Map(
+    added.map((name, index) => [name, titleKey(changeIdentity(addedTexts[index] ?? '').title)])
+  )
+  for (const { removal, status, title } of open) {
+    const key = titleKey(title)
+    const movedHere = removal.added.some(
+      (path) =>
+        slugOf(path) === slugOf(removal.path) ||
+        (key !== undefined && addedTitle.get(`${removal.commit}:${path}`) === key)
+    )
+    if (movedHere) continue
     outcomes.push({
       status: 'VIOLATION',
       level: 'FAIL',
-      message: `this change was removed in ${commit.slice(0, 9)} while its last \`ki-status\` was ${status ?? 'absent'}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
-      subject: path
+      message: `this change was removed in ${removal.commit.slice(0, 9)} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
+      subject: removal.path
     })
   }
   return outcomes
