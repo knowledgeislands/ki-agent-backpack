@@ -695,18 +695,22 @@ test('ZONE-1 accepts the shared folders, the zones and any graph folder, and war
     'docs/roadmap/items',
     'research/cards',
     'graph/evidence',
+    'docs/atlas',
     '.github',
     '.claude',
     'tmp'
   ])
     mkdirSync(join(repository, folder), { recursive: true })
   writeFileSync(join(repository, 'docs', '_index.md'), '# Docs\n')
-  for (const graph of ['research', 'graph'])
+  // A graph is accepted wherever it sits, docs/ included.
+  for (const graph of ['research', 'graph', 'docs/atlas'])
     writeFileSync(join(repository, graph, '_graph.md'), '---\nid: g\ntype: graph\n---\n\n# Graph\n')
   expect(zoneOne()).toEqual([])
 
-  // A folder named knowledge/ without _graph.md is plain Markdown, not an accepted graph folder.
+  // A folder named knowledge/ without _graph.md is plain Markdown, not an accepted graph folder; the name is exact in
+  // case, so a _Graph.md makes no graph even on a case-insensitive file system.
   mkdirSync(join(repository, 'knowledge'))
+  writeFileSync(join(repository, 'knowledge', '_Graph.md'), '---\nid: g\ntype: graph\n---\n\n# Graph\n')
   mkdirSync(join(repository, 'scripts'))
   mkdirSync(join(repository, 'docs', 'decisions'))
   writeFileSync(join(repository, 'docs', 'notes.md'), '# Notes\n')

@@ -148,7 +148,14 @@ const isReadableDirectory = (path: string): boolean => {
 }
 const isFile = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
-const isGraphFolder = (path: string): boolean => isFile(join(path, GRAPH_ROOT))
+/** A folder carrying `_graph.md` in exact case, read from its entries so a case-insensitive file system agrees with Git. */
+const isGraphFolder = (path: string): boolean => {
+  try {
+    return readdirSync(path).includes(GRAPH_ROOT) && isFile(join(path, GRAPH_ROOT))
+  } catch {
+    return false
+  }
+}
 /** The base's graph folders, as paths relative to it; a graph's own subfolders belong to it and are not listed. */
 const graphFolders = (root: string, folder = ''): string[] => {
   const found: string[] = []
@@ -592,6 +599,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   for (const child of childrenOf(root, tree, DOCS)) {
     if (child.name.startsWith('.') || (child.folder ? DOCS_FOLDERS.has(child.name) : child.name === FOLDER_PAGE))
       continue
+    if (child.folder && isGraphFolder(join(root, DOCS, child.name))) continue
     add(
       'WARN',
       'ZONE-1',

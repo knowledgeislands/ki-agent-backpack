@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:08:00Z
+ki-revised: 2026-12-05T12:33:00Z
 ki-status: in force
 ---
 
@@ -95,7 +95,7 @@ The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, and an unt
 
 A host base may hold some of its zones, or Pillars within them, in a partial knowledge base that other people also commit to, linked in where those zones sit and declared as its [shared store](#471-a-shared-store-in-the-zones). The part's folders count as the host's zones; its files, hooks, branches and process stay its team's.
 
-ZONE-1 checks the top level: a `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Any top-level folder carrying `_graph.md` is a graph folder and is accepted, whatever its name; a `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`. Dot-folders, such as `.github` and `.claude`, and untracked or ignored folders, such as `tmp/`, are passed over.
+ZONE-1 checks the top level: a `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Any folder carrying `_graph.md`, exact in case, at the top level or in `docs/`, is a graph folder and is accepted, whatever its name; a `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`. Dot-folders, such as `.github` and `.claude`, and untracked or ignored folders, such as `tmp/`, are passed over.
 
 ZONE-7 finds every graph folder, at any depth, and warns when its `_graph.md` is not a root definition of card type `graph`, naming the front matter it needs; it reads no card, so each graph's cards, links and root-definition sections are judged under `ki-knowledge-graph`. ZONE-8 is the judgment that each graph folder is so checked and that no plain folder is held to a graph rule, such as card ids or typed links, or required to gain a `_graph.md`: adding one is its owner's choice.
 
