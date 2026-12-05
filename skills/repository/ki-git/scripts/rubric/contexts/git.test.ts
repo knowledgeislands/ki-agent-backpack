@@ -47,7 +47,8 @@ test('the Git session exposes a dedicated publication subject and immutable revi
     repository: resolve('.'),
     mode: 'audit',
     clean: { state: 'unavailable', reason: 'the host supplied no `mgit overview` facts' },
-    autostash: expect.objectContaining({ settings: expect.any(Array), read: expect.any(Array) })
+    autostash: expect.objectContaining({ settings: expect.any(Array), read: expect.any(Array) }),
+    push: expect.objectContaining({ sentences: expect.any(Array), exception: expect.any(Object) })
   })
   expect(session.proposal()).toEqual({ writes: [] })
 })

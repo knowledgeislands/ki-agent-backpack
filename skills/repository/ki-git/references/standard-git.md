@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-05T15:25:54Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Commit messages](#42-commit-messages)
     - [4.2.1 Commit-message binding](#421-commit-message-binding)
   - [4.3 Commit, publication, and integration authority](#43-commit-publication-and-integration-authority)
+    - [4.3.1 The estate push rule](#431-the-estate-push-rule)
   - [4.4 Working-copy and review approaches](#44-working-copy-and-review-approaches)
     - [4.4.1 Local integration write boundary](#441-local-integration-write-boundary)
     - [4.4.2 Worktree-run self-integration](#442-worktree-run-self-integration)
@@ -124,7 +125,7 @@ Other skills MAY define a narrowly-scoped trailer block as durable evidence for 
 
 A local commit preserves one verified unit of authorised repository work. Ordinary interactive work should commit that unit in the primary checkout once it is verified, rather than leaving it dirty for a later instruction. A repository may withhold that default in its own instructions, but silence is not a withholding: an actor that has finished and verified a unit of requested work already holds the authority to commit it locally, and a repository that wants commits gated says so. A branch or linked-worktree delivery may commit only to its own branch unless separate integration authority has been granted.
 
-In a host's shared store, branches, pushes and integration follow the part's team process, such as committing straight to `main` with no pull request, rather than this standard's branch and worktree choices; a host session commits there with `git -C <part>`, and the owner's agents still push only on the owner's word.
+In a host's shared store, branches, pushes and integration follow the part's team process, such as committing straight to `main` with no pull request, rather than this standard's branch and worktree choices; a host session commits there with `git -C <part>`, and its pushes follow [the estate push rule](#431-the-estate-push-rule) like any other repository's.
 
 A request to change, finish, or commit work does not imply authority to push. Pushing publishes the current ref and can carry commits made by other writers, trigger CI, or deploy. It requires explicit current-user instruction or a standing repository workflow that names the actor and scope.
 
@@ -135,6 +136,12 @@ An unattended task-branch workflow may grant commit, non-force push of only the 
 Pull-request review, approval, merge, and auto-merge are separate capabilities. A repository may delegate any combination to a stable named agent through explicit current-user instruction or durable repository-owned policy. The grant names the agent identity, repository and target refs, permitted actions, eligible work domain, required checks or reviews, allowed merge method, and expiry or revocation condition. An agent name, role, task assignment, broad autonomy, or access credential is not itself a grant. Approval never implies merge; merge never implies approval. An agent never approves its own delivery; a repository that permits one agent to both approve and merge still requires authorship separation and hosting protection.
 
 An authorised integration agent may merge only an eligible delivery within its grant after required evidence passes; it may not bypass protection or widen the grant because a check is unavailable. Use a durable `ki-delegation` packet when one high-risk task-specific handoff needs locked authority and escalation evidence; ordinary standing integration authority belongs in repository policy.
+
+#### 4.3.1 The estate push rule
+
+Every repository follows one push rule. Push follows the session's authority as the owner grants it, and it is the same in every repository: a repository's own agent instructions neither add push conditions, such as requiring a named person's word or approval for every push, nor remove them, such as forbidding every push. Where authority is absent, the rest of [4.3](#43-commit-publication-and-integration-authority) applies.
+
+A root `AGENTS.md` or `CLAUDE.md` that sets a different push rule is a finding of the push-rule item (`HYGIENE-4`). The owner may grant a deliberate exception, and a tracked `.ki.toml` records it under `[skills.ki-git]` as `push-exception = { reason = "<why>", granted = "<YYYY-MM-DD>" }`: `reason` is a non-empty sentence and `granted` the date the owner granted it. The audit then reports the recorded exception as context and no finding; a malformed entry records nothing and is itself a finding.
 
 [Back to contents](#contents)
 

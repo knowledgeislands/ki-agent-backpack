@@ -1,9 +1,13 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { GitRubricContext } from '../contexts/git.ts'
 import { autostashOutcomes } from '../contexts/git-config.ts'
+import { pushOutcomes } from '../contexts/push.ts'
 
 const AUTOSTASH_GUIDANCE =
   'Have the owner of each configuration file set the key to `false` or remove it, through the user-environment manager for a user file, and sync with `git fetch`, then `git merge --ff-only @{u}`, never `git pull`.'
+
+const PUSH_GUIDANCE =
+  'Remove the repository-specific push sentence so that push follows the estate push rule, or, where the owner has deliberately granted an exception, record it as `push-exception = { reason = "...", granted = "YYYY-MM-DD" }` under `[skills.ki-git]` in the tracked `.ki.toml`. Never invent an exception the owner has not granted.'
 
 const HYGIENE_1: RubricItem<GitRubricContext> = {
   code: 'HYGIENE-1',
@@ -66,11 +70,32 @@ const HYGIENE_3: RubricItem<GitRubricContext> = {
   }
 }
 
+const HYGIENE_4: RubricItem<GitRubricContext> = {
+  code: 'HYGIENE-4',
+  title: 'the repository keeps the estate push rule',
+  description:
+    'A root `AGENTS.md` or `CLAUDE.md` sets no push rule of its own: push follows the session’s authority as the owner grants it, the same in every repository. The audit warns on a sentence that makes pushing conditional on a named approval, bans it, or says to ask first, unless a tracked `.ki.toml` records an owner-granted `push-exception` under `[skills.ki-git]`; a malformed exception is a warning too.',
+  sources: ['standard-git.md#431-the-estate-push-rule'],
+  mechanical: {
+    level: 'WARN',
+    remediation: { class: 'diagnostic', guidance: PUSH_GUIDANCE },
+    audit: { phase: 'INSPECT', run: pushOutcomes }
+  },
+  judgment: {
+    scope:
+      'The root `AGENTS.md` and `CLAUDE.md`, including any imported file, and the `[skills.ki-git]` table of the tracked `.ki.toml`.',
+    prompt:
+      'Does any instruction add or remove a push condition for this repository, such as every push needing a named person’s word, a ban on pushing, or a rule to ask before pushing, in words the pattern cannot settle? Is each such rule covered by a recorded owner-granted exception?',
+    outcomes: ['conforming', 'repository push rule found', 'exception recorded', 'malformed exception'],
+    guidance: PUSH_GUIDANCE
+  }
+}
+
 export const HYGIENE: RubricFamily<GitRubricContext, GitRubricContext> = {
   code: 'HYGIENE',
   title: 'Git working hygiene',
   description: 'Git operations preserve shared worktree state and recoverability.',
   standard: 'standard-git.md',
   selectContext: (context) => context,
-  items: [HYGIENE_1, HYGIENE_2, HYGIENE_3]
+  items: [HYGIENE_1, HYGIENE_2, HYGIENE_3, HYGIENE_4]
 }

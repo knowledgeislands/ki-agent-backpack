@@ -1194,8 +1194,8 @@ opened. The complete license is preserved in
         <text x="948" y="460" class="t-database" font-size="7" text-anchor="middle">R3 · CM · F3</text>
         </g>
 
-        <g id="node-ki-git" data-node-id="ki-git" data-node-label="ki-git" tabindex="0" role="button" aria-label="Focus ki-git, repository · opt-in, Fundamentals · 11 skills › Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="repository · opt-in" data-node-tag="R17 · CM · F3" data-node-context="Fundamentals · 11 skills › Repository and writing">
-          <title>ki-git · repository · opt-in · Fundamentals · 11 skills › Repository and writing · R17 · CM · F3</title>
+        <g id="node-ki-git" data-node-id="ki-git" data-node-label="ki-git" tabindex="0" role="button" aria-label="Focus ki-git, repository · opt-in, Fundamentals · 11 skills › Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="repository · opt-in" data-node-tag="R18 · CL · F3" data-node-context="Fundamentals · 11 skills › Repository and writing">
+          <title>ki-git · repository · opt-in · Fundamentals · 11 skills › Repository and writing · R18 · CL · F3</title>
           <rect x="300" y="392" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="300" y="392" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(306 398) scale(0.6875)">
@@ -1204,7 +1204,7 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="404" y="428" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ki-git</text>
         <text x="404" y="444" class="t-muted" font-size="10.5" text-anchor="middle">repository · opt-in</text>
-        <text x="404" y="460" class="t-database" font-size="7" text-anchor="middle">R17 · CM · F3</text>
+        <text x="404" y="460" class="t-database" font-size="7" text-anchor="middle">R18 · CL · F3</text>
         </g>
 
         <g id="node-ki-keystone" data-node-id="ki-keystone" data-node-label="ki-keystone" tabindex="0" role="button" aria-label="Focus ki-keystone, keystone · always on, Fundamentals · 11 skills › Guilds" aria-pressed="false" data-node-kind="security" data-node-sublabel="keystone · always on" data-node-tag="R6 · CM · F6" data-node-context="Fundamentals · 11 skills › Guilds">

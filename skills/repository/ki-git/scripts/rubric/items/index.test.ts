@@ -27,6 +27,7 @@ test('the Git catalogue exposes the complete session contract', () => {
     'HYGIENE-1',
     'HYGIENE-2',
     'HYGIENE-3',
+    'HYGIENE-4',
     'CLEAN-1',
     'CLEAN-2',
     'CLEAN-3',
@@ -43,6 +44,7 @@ test('the Git catalogue exposes the complete session contract', () => {
   ).flatMap((family) => family.items)
   expect(semanticItems.filter((item) => item.mechanical !== undefined).map((item) => item.code)).toEqual([
     'HYGIENE-3',
+    'HYGIENE-4',
     'CLEAN-2',
     'CLEAN-3',
     'CLEAN-4',
@@ -61,7 +63,7 @@ test('judgment criteria expose complete v1 review metadata', () => {
     }[]
   ).flatMap((family) => family.items.map((item) => item.judgment))
 
-  expect(judgmentItems).toHaveLength(16)
+  expect(judgmentItems).toHaveLength(17)
   for (const judgment of judgmentItems) {
     expect(judgment?.scope).not.toBeEmpty()
     expect(judgment?.prompt).not.toBeEmpty()

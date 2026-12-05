@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { RubricContextOptions, RubricMode, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { type AutostashEvidence, autostashEvidence } from './git-config.ts'
+import { type PushEvidence, pushEvidence } from './push.ts'
 
 /** The clean-down stale threshold the standard fixes, in days. */
 export const STALE_DAYS = 30
@@ -43,6 +44,8 @@ export type GitRubricContext = {
   clean: GitCleanEvidence
   /** Every autostash setting of true in the repository's, global and XDG Git configuration. */
   autostash: AutostashEvidence
+  /** Push-rule sentences in the root agent instructions, and any owner-granted exception in `.ki.toml`. */
+  push: PushEvidence
 }
 
 /** Host options, with the optional estate overview the `ki` host may compose from `mgit overview --json`. */
@@ -159,7 +162,8 @@ export const createGitSession = ({
     repository: root,
     mode,
     clean: cleanEvidence(gitOverview, root),
-    autostash: autostashEvidence(root, userHome, environment)
+    autostash: autostashEvidence(root, userHome, environment),
+    push: pushEvidence(root)
   }
   return {
     subjects: [

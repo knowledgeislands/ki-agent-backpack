@@ -89,6 +89,12 @@ Git operations preserve shared worktree state and recoverability.
   - _Review prompt:_ Is either autostash setting `true` at any configuration level, or does any pull or rebase in a shared working tree run without overriding it?
   - _Outcomes:_ conforming; autostash setting conflicts; pull override required
   - _Conforming guidance:_ Report each `true` setting with its origin for the owner of that configuration to change, and sync with `git fetch`, then `git merge --ff-only @{u}`, never `git pull`. Never stash, directly or through autostash, in a shared working tree.
+- **HYGIENE-4 [M + J] — the repository keeps the estate push rule** — A root `AGENTS.md` or `CLAUDE.md` sets no push rule of its own: push follows the session’s authority as the owner grants it, the same in every repository. The audit warns on a sentence that makes pushing conditional on a named approval, bans it, or says to ask first, unless a tracked `.ki.toml` records an owner-granted `push-exception` under `[skills.ki-git]`; a malformed exception is a warning too. (standard-git.md#431-the-estate-push-rule)
+  - _Remediation:_ diagnostic — Remove the repository-specific push sentence so that push follows the estate push rule, or, where the owner has deliberately granted an exception, record it as `push-exception = { reason = "...", granted = "YYYY-MM-DD" }` under `[skills.ki-git]` in the tracked `.ki.toml`. Never invent an exception the owner has not granted.
+  - _Evidence scope:_ The root `AGENTS.md` and `CLAUDE.md`, including any imported file, and the `[skills.ki-git]` table of the tracked `.ki.toml`.
+  - _Review prompt:_ Does any instruction add or remove a push condition for this repository, such as every push needing a named person’s word, a ban on pushing, or a rule to ask before pushing, in words the pattern cannot settle? Is each such rule covered by a recorded owner-granted exception?
+  - _Outcomes:_ conforming; repository push rule found; exception recorded; malformed exception
+  - _Conforming guidance:_ Remove the repository-specific push sentence so that push follows the estate push rule, or, where the owner has deliberately granted an exception, record it as `push-exception = { reason = "...", granted = "YYYY-MM-DD" }` under `[skills.ki-git]` in the tracked `.ki.toml`. Never invent an exception the owner has not granted.
 
 ## CLEAN — clean-down state
 
