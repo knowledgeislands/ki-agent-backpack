@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T19:33:15Z
+ki-revised: 2026-12-05T19:39:19Z
 ki-status: in force
 ---
 
@@ -188,8 +188,8 @@ A background run that works in a linked worktree holds standing authority to fas
 
 1. **Base:** branch `<actor>/<slug>` from a freshly fetched `origin/main`, in a [worktree location](#443-worktree-location) the purpose test allows. Keep it short-lived and unpushed until it lands, since a pushed branch cannot be rebased without a force-push.
 2. **Rebase in the worktree:** fetch again and rebase the branch onto the fresh `origin/main` inside the worktree, never in the primary checkout, then run the repository's gates on the rebased range.
-3. **Land in the primary:** take the [write boundary](#441-local-integration-write-boundary) so that one writer at a time advances the shared checkout, bring its `main` level with `origin/main`, `git merge --ff-only <branch>` there, confirm the commits are reachable from `main`, and push under the push authority the actor holds. A refused fast-forward goes back to the worktree to rebase again, never to a merge in the primary.
-4. **Remove in the same pass:** the creator proves the tip is in `origin/main`, or in local `main` where it holds no push authority, and that nothing is uncommitted, then removes the worktree by its literal absolute path and deletes the branch with `git branch -d`. A worktree whose removal a permission prompt blocks is removed at its owner's next turn, or goes to Kris by name after about a day.
+3. **Land in the primary:** take the [write boundary](#441-local-integration-write-boundary) so that one writer at a time advances the shared checkout, bring its `main` level with `origin/main`, `git merge --ff-only <branch>` there, confirm the commits are reachable from `main`, and push under [the estate push rule](#431-the-estate-push-rule). A refused fast-forward goes back to the worktree to rebase again, never to a merge in the primary.
+4. **Remove in the same pass:** the creator proves the tip is in `origin/main`, or in local `main` where a recorded push exception bars its push, and that nothing is uncommitted, then removes the worktree by its literal absolute path and deletes the branch with `git branch -d`. A worktree whose removal a permission prompt blocks is removed at its owner's next turn, or goes to Kris by name after about a day.
 
 The grant is fast-forward only and local only. It carries no push of its own (the estate push rule governs that), no merge commit, no conflict resolution in the primary checkout and no acceptance: independent review of the delivered commits still comes before any work record is accepted. A run that cannot fast-forward cleanly, because of a conflict, a red gate or a write window another writer holds, keeps its worktree and branch and reports it stranded, with the reason, as a blocking query, never as a quiet finish.
 
