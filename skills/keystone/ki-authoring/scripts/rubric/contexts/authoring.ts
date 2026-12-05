@@ -562,8 +562,8 @@ const inspectOldFormDocuments = (repository: string, paths: readonly string[]): 
 
 // The working areas keep their own READMEs, and so does everything in them.
 const WORKING_AREAS: ReadonlySet<string> = new Set(['+', '-'])
-// A Knowledge Base's graph folders at its top level, inside which no check reads.
-const GRAPH_FOLDERS: ReadonlySet<string> = new Set(['knowledge', 'graph'])
+// A folder is a knowledge graph by carrying `_graph.md`, wherever it sits; no check here reads inside it.
+const GRAPH_ROOT = '_graph.md'
 
 const isKnowledgeBase = (repository: string): boolean => {
   const path = join(repository, '.ki.toml')
@@ -584,19 +584,21 @@ const isSkillTemplate = (parts: readonly string[]): boolean =>
 /**
  * The folder pages in an old position, from the repository's Markdown files: a `README.md` below the root, and a
  * same-name folder note, `<Folder>/<Folder>.md`. The root's `README.md`, the working areas and everything in them, a
- * Knowledge Base's top-level `knowledge/` and `graph/`, hidden folders such as `.github/`, a skill's shipped
+ * graph folder (any folder carrying `_graph.md`), hidden folders such as `.github/`, a skill's shipped
  * `assets/templates/`, and a package's own `README.md` beside its `package.json` are passed over.
  */
 export const inspectOldFolderPages = (
   repository: string,
   paths: readonly string[]
 ): readonly OldFolderPageEvidence[] => {
-  const knowledgeBase = isKnowledgeBase(repository)
+  const graphs = paths
+    .filter((path) => path === GRAPH_ROOT || path.endsWith(`/${GRAPH_ROOT}`))
+    .map((path) => path.slice(0, -GRAPH_ROOT.length))
   return paths.flatMap((path): OldFolderPageEvidence[] => {
     const parts = path.split('/')
     if (parts.length < 2) return []
     const top = parts[0] ?? ''
-    if (WORKING_AREAS.has(top) || (knowledgeBase && GRAPH_FOLDERS.has(top))) return []
+    if (WORKING_AREAS.has(top) || graphs.some((graph) => path.startsWith(graph))) return []
     if (parts.some((part) => part.startsWith('.'))) return []
     if (isSkillTemplate(parts)) return []
     const name = parts[parts.length - 1] ?? ''

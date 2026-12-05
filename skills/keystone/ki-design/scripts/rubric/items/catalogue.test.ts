@@ -290,10 +290,13 @@ test('DESIGN-11 flags unresolved overlays and relations, and malformed reference
   ])
 })
 
-test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar never lists Pillar or graph material', () => {
+test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar never lists Pillar or graph-folder material', () => {
   const root = repository({
     'Pillars/Robots/Design/robot.png': 'png',
     'knowledge/cards/robot.svg': 'svg',
+    'knowledge/_graph.md': '---\nid: g\ntype: graph\n---\n',
+    'research/cards/robot.svg': 'svg',
+    'research/_graph.md': '---\nid: r\ntype: graph\n---\n',
     'graph/cards/robot.svg': 'svg',
     'Resources/_index.md': '# Resources\n',
     'docs/design/_index.md': '# Design\n\nWhat stands: `roadmap-board`.\n',
@@ -301,6 +304,8 @@ test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar 
       entry('roadmap-board'),
       entry('robot', { file: '../../Pillars/Robots/Design/robot.png', standing: 'alternative' }),
       entry('card', { file: '../../knowledge/cards/robot.svg', standing: 'alternative' }),
+      entry('research-card', { file: '../../research/cards/robot.svg', standing: 'alternative' }),
+      // `graph/` carries no `_graph.md`, so it is plain and may be listed.
       entry('graph-card', { file: '../../graph/cards/robot.svg', standing: 'alternative' })
     ]),
     'docs/design/roadmap-board.png': 'png'
@@ -309,7 +314,7 @@ test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar 
   expect(run('DESIGN-8', root).map((outcome) => `${outcome.subject} ${outcome.message}`)).toEqual([
     'docs/design/_index.json lists `Pillars/Robots/Design/robot.png`, Pillar material that stays with the knowledge it supports',
     'docs/design/_index.json lists `knowledge/cards/robot.svg`, knowledge graph material that stays with the knowledge it supports',
-    'docs/design/_index.json lists `graph/cards/robot.svg`, knowledge graph material that stays with the knowledge it supports'
+    'docs/design/_index.json lists `research/cards/robot.svg`, knowledge graph material that stays with the knowledge it supports'
   ])
 })
 

@@ -997,7 +997,7 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
       .run(pagesModule.FOLDER_PAGES.selectContext(context as NonNullable<typeof context>))
       .map(({ status, subject }) => [status, subject])
   }
-  // In a project repository, a top-level `knowledge/` or `graph/` is read like any other folder.
+  // A `knowledge/` or `graph/` folder without `_graph.md` is plain Markdown and is read like any other folder.
   expect(audit()).toEqual([
     ['VIOLATION', 'Admin/Governance/Governance.md'],
     ['VIOLATION', 'Pillars/Pillars.md'],
@@ -1006,8 +1006,9 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     ['VIOLATION', 'graph/graph.md'],
     ['VIOLATION', 'knowledge/maturation/README.md']
   ])
-  // In a Knowledge Base, nothing inside its top-level graph folders is read.
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\nrepo_type = "kb"\n')
+  // A folder carrying `_graph.md` is a graph, wherever it sits and in any repository, and nothing inside it is read.
+  for (const graph of ['knowledge', 'graph/'])
+    writeFileSync(join(repository, graph, '_graph.md'), '---\nid: g\ntype: graph\n---\n')
   expect(audit()).toEqual([
     ['VIOLATION', 'Admin/Governance/Governance.md'],
     ['VIOLATION', 'Pillars/Pillars.md'],

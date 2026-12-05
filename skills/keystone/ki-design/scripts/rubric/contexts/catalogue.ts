@@ -96,6 +96,8 @@ export type CatalogueEvidence = {
   readonly missing: readonly { readonly path: string; readonly index: string }[]
   /** Each page's text, by page path. */
   readonly pages: ReadonlyMap<string, string>
+  /** The listed paths that sit inside a graph folder, a folder carrying `_graph.md` at any depth. */
+  readonly graphed: ReadonlySet<string>
 }
 
 const isDirectory = (path: string): boolean => {
@@ -189,7 +191,8 @@ export const inspectCatalogue = (repository: string): CatalogueEvidence => {
     overlays: [],
     listed: new Set(),
     missing: [],
-    pages: new Map()
+    pages: new Map(),
+    graphed: new Set()
   }
   if (!isDirectory(join(repository, DESIGN_ROOT))) return empty
 
@@ -278,6 +281,19 @@ export const inspectCatalogue = (repository: string): CatalogueEvidence => {
   for (const folder of folders)
     if (folder.page) pages.set(folder.page, readFileSync(join(repository, folder.page), 'utf8'))
 
+  // A folder is a knowledge graph only by carrying `_graph.md`, whatever its name.
+  const inGraph = (path: string): boolean => {
+    const segments = posix.normalize(path).split('/').slice(0, -1)
+    return segments.some((_, depth) => isFile(join(repository, ...segments.slice(0, depth + 1), '_graph.md')))
+  }
+  const graphed = new Set(
+    [
+      ...listed,
+      ...indexes.flatMap((index) => index.includes.map(({ resolved }) => resolved)),
+      ...applied.flatMap((entry) => entry.paths)
+    ].filter((path) => !path.startsWith('..') && inGraph(path))
+  )
+
   return {
     exists: true,
     folders,
@@ -286,7 +302,8 @@ export const inspectCatalogue = (repository: string): CatalogueEvidence => {
     overlays: overlays.map(({ id, index }) => ({ id, index })),
     listed,
     missing: uniqueMissing,
-    pages
+    pages,
+    graphed
   }
 }
 

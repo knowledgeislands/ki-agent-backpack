@@ -8,9 +8,8 @@ const REQUIRED = ['kind', 'standing', 'maker', 'benefits'] as const
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/
 const QUALIFIED = /^([\w.-]+\/[\w.-]+):(\S+)$/
 const SHOWN = 5
-/** A Knowledge Base's Pillar zone and its `knowledge/` or `graph/` graph: knowledge, never design work the sidecar lists. */
-const KNOWLEDGE = ['Pillars/', 'knowledge/', 'graph/'] as const
-const isKnowledge = (path: string): boolean => KNOWLEDGE.some((folder) => path.startsWith(folder))
+/** A Knowledge Base's Pillar zone, and any graph folder, one carrying `_graph.md`: knowledge, never design work the sidecar lists. */
+const isPillar = (path: string): boolean => path.startsWith('Pillars/')
 
 const notApplicable: AuditOutcome = {
   status: 'NOT_APPLICABLE',
@@ -66,14 +65,15 @@ const listing = ({ catalogue }: DesignContext): AuditOutcome[] => {
     outcomes.push({ status: 'VIOLATION', subject: index, message: `lists \`${path}\`, which does not exist` })
   const knowledge = new Map<string, string>()
   for (const index of catalogue.indexes)
-    for (const { resolved } of index.includes) if (isKnowledge(resolved)) knowledge.set(resolved, index.path)
+    for (const { resolved } of index.includes)
+      if (isPillar(resolved) || catalogue.graphed.has(resolved)) knowledge.set(resolved, index.path)
   for (const entry of catalogue.entries)
-    for (const path of entry.paths) if (isKnowledge(path)) knowledge.set(path, entry.index)
+    for (const path of entry.paths) if (isPillar(path) || catalogue.graphed.has(path)) knowledge.set(path, entry.index)
   for (const [path, index] of knowledge)
     outcomes.push({
       status: 'VIOLATION',
       subject: index,
-      message: `lists \`${path}\`, ${path.startsWith('Pillars/') ? 'Pillar' : 'knowledge graph'} material that stays with the knowledge it supports`
+      message: `lists \`${path}\`, ${isPillar(path) ? 'Pillar' : 'knowledge graph'} material that stays with the knowledge it supports`
     })
   return passOr(outcomes, 'every design file is listed and every listed path exists')
 }
@@ -285,7 +285,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
   code: 'DESIGN-8',
   title: 'every design file is listed and every listed path exists',
   description:
-    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/`, `knowledge/` or `graph/`, whose material is knowledge, not the repository's design work. Prose locations and store pointers are not read as paths; no checksum is compared.",
+    "Each sidecar and the indexes it includes parse as JSON; every design file in a design folder, a visual file, a design tool's source or a `*.design.md` document, is listed by a file, source or preview path or an include; every path an index lists exists in the repository; and no listed path is under a Knowledge Base's `Pillars/` or inside a graph folder (one carrying `_graph.md`), whose material is knowledge, not the repository's design work. Prose locations and store pointers are not read as paths; no checksum is compared.",
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -293,7 +293,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `Pillars/`, `knowledge/` or `graph/` path from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
+        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `Pillars/` path and each path inside a graph folder (one carrying `_graph.md`) from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
     },
     audit: { phase: 'INSPECT', run: graded(listing) }
   }

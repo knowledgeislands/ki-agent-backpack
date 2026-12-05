@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:32:00Z
+ki-revised: 2026-12-05T12:26:00Z
 ki-status: in force
 ---
 
@@ -165,7 +165,7 @@ Every repository, project or Knowledge Base, shares three top-level folders:
 - **`-/`** for outbound material, awaiting delivery, under the same section.
 - **`docs/`** for management functions: `roadmap/`, `design/`, `diagrams/`, `guides/` and `specs/`, and in a project repository `decisions/`, each made only when something goes in it. `docs/` holds only what tools read or produce, so it never becomes a Knowledge Base zone.
 
-Beside them, each repository adds the folders its primary responsibility expects. A project repository adds its workspaces, `package.json` and the like. A Knowledge Base adds its four knowledge zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, under `ki-repo-kb`, and may keep a `knowledge/` or `graph/` graph folder at its top level beside them: no check reads inside either, and no rule here applies within them. A Knowledge Base keeps its decision records in `Admin/Governance/Decisions/`, and nothing in `Pillars/` moves under `docs/`. The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
+Beside them, each repository adds the folders its primary responsibility expects. A project repository adds its workspaces, `package.json` and the like. A Knowledge Base adds its four knowledge zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, under `ki-repo-kb`, and may keep a graph folder, any folder carrying a `_graph.md` wherever it sits and whatever it is called, which `ki-knowledge-graph` governs: no check reads inside it, and no rule here applies within it. A folder without `_graph.md` is plain Markdown. A Knowledge Base keeps its decision records in `Admin/Governance/Decisions/`, and nothing in `Pillars/` moves under `docs/`. The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
 
 Folder names are lowercase in every repository, as in `docs/roadmap/items/`, except a Knowledge Base's zones, `Pillars/`, `Resources/`, `Calendar/` and `Admin/`, and everything beneath them, which keep their case.
 

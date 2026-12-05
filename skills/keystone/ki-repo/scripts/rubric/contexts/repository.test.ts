@@ -23,6 +23,7 @@ import {
   type FilesRubricContext,
   folderNameOutcomes,
   trackedFolders,
+  trackedGraphFolders,
   tradesAreaOutcomes,
   type WorkingAreasRubricContext
 } from './repository.ts'
@@ -1607,6 +1608,11 @@ describe('folder names', () => {
     const plain = mkdtempSync(join(tmpdir(), 'ki-repo-no-git-'))
     roots.push(plain)
     expect(trackedFolders(plain)).toBeUndefined()
+    expect(trackedGraphFolders(plain)).toBeUndefined()
+    mkdirSync(join(root, 'Docs', 'Cards'), { recursive: true })
+    writeFileSync(join(root, 'Docs', 'Cards', '_graph.md'), '---\ntype: graph\n---\n')
+    execFileSync('git', ['-C', root, 'add', 'Docs'])
+    expect(trackedGraphFolders(root)).toEqual(['Docs/Cards'])
     expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
 
@@ -1628,7 +1634,14 @@ describe('folder names', () => {
       'Streams',
       'Streams/Roadmap'
     ]
-    expect(flagged(folders, kb)).toEqual(['Streams', 'Streams/Roadmap'])
+    const flaggedWith = (names: readonly string[], graphs: readonly string[], configuration = project) =>
+      folderNameOutcomes(names, configuration, [], graphs)
+        .filter(({ status }) => status === 'VIOLATION')
+        .map(({ subject }) => subject)
+    expect(flaggedWith(folders, ['knowledge', 'graph'], kb)).toEqual(['Streams', 'Streams/Roadmap'])
+    // Only a `_graph.md` makes a graph, in any repository and at any depth; without one the folder is read.
+    expect(flaggedWith(folders, [], kb)).toEqual(['knowledge/Ideas', 'graph/People', 'Streams', 'Streams/Roadmap'])
+    expect(flaggedWith(['lib/Cards/Topic', 'lib/Models'], ['lib/Cards'])).toEqual(['lib/Models'])
     expect(flagged(['Pillars', 'knowledge/Ideas'], project)).toEqual(['Pillars', 'knowledge/Ideas'])
     expect(
       flagged(['+/_harbour', '-/_digests', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])

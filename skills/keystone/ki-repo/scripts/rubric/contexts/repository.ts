@@ -386,8 +386,6 @@ export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
 
 /** A Knowledge Base's zones keep their case, with everything beneath them. */
 const KNOWLEDGE_BASE_ZONES = new Set(['Pillars', 'Resources', 'Calendar', 'Admin'])
-/** A Knowledge Base's top-level graph folders, whose contents no check reads. */
-const KNOWLEDGE_BASE_GRAPHS = new Set(['knowledge', 'graph'])
 /** Folders whose names an outside tool fixes: Homebrew reads a tap's root `Formula/` and `Casks/`. */
 const OUTSIDE_TOOL_FOLDERS = new Set(['Formula', 'Casks'])
 /** Code source trees, whose folder case is a code convention: `apps/`, `packages/` and `src/` at the root. */
@@ -413,6 +411,29 @@ export const trackedFolders = (target: string): readonly string[] | undefined =>
     for (let depth = 1; depth <= segments.length; depth++) folders.add(segments.slice(0, depth).join('/'))
   }
   return [...folders].sort()
+}
+
+/**
+ * The graph folders: every folder that holds a tracked `_graph.md`, at any depth and under any name, whose contents
+ * no check reads; undefined without a Git checkout.
+ */
+export const trackedGraphFolders = (target: string): readonly string[] | undefined => {
+  let output: string
+  try {
+    output = execFileSync('git', ['-C', target, 'ls-files', '-z', '--', '_graph.md', '**/_graph.md'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024
+    })
+  } catch {
+    return undefined
+  }
+  return output
+    .split('\0')
+    .filter(Boolean)
+    .map((file) => file.split('/').slice(0, -1).join('/'))
+    .filter((folder) => folder.length > 0)
+    .sort()
 }
 
 /**
@@ -448,31 +469,33 @@ const insideTree = (path: string, root: string): boolean => path === root || pat
 const exemptFolder = (
   path: string,
   configuration: RepositoryConfiguration | undefined,
-  workspaces: readonly string[]
+  workspaces: readonly string[],
+  graphs: readonly string[] = []
 ): boolean => {
   const segments = path.split('/')
   const [top = ''] = segments
   if (segments.some((segment) => segment.startsWith('.'))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
-  if (configuration?.repositoryType === 'kb' && (KNOWLEDGE_BASE_ZONES.has(top) || KNOWLEDGE_BASE_GRAPHS.has(top)))
-    return true
+  if (graphs.some((root) => insideTree(path, root))) return true
+  if (configuration?.repositoryType === 'kb' && KNOWLEDGE_BASE_ZONES.has(top)) return true
   return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
 /**
- * Folder names are lowercase, bar a base's zones and graph folders.
+ * Folder names are lowercase, bar a base's zones and everything inside a graph folder, a folder carrying `_graph.md`.
  * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone.
  */
 export const folderNameOutcomes = (
   folders: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
-  workspaces: readonly string[] = []
+  workspaces: readonly string[] = [],
+  graphs: readonly string[] = []
 ): readonly AuditOutcome[] => {
   if (!folders)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked folders from.', subject: '.' }]
   const uppercase = folders.filter(
-    (path) => /\p{Lu}/u.test(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces)
+    (path) => /\p{Lu}/u.test(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces, graphs)
   )
   if (uppercase.length === 0) return [{ status: 'PASS', message: 'tracked folder names are lowercase' }]
   const named = uppercase.slice(0, FOLDER_FINDING_LIMIT).map(
@@ -778,7 +801,8 @@ export const createRepoSession = async (
       folder1: folderNameOutcomes(
         trackedFolders(target),
         configSource ? parsedRepositoryConfiguration : undefined,
-        declaredWorkspaceRoots(target)
+        declaredWorkspaceRoots(target),
+        trackedGraphFolders(target) ?? []
       )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)
