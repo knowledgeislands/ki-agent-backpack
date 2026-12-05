@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:54:00Z
+ki-revised: 2026-12-05T13:56:23Z
 ki-status: in force
 ---
 
@@ -160,10 +160,10 @@ A consumer that renders from a layered design package is held to the same contra
 
 Four points settle the detail:
 
-- **Assets no layer carries.** Brand art and other assets that belong to the design package, such as a painting, a hero image, a logo or a favicon, reach a site only through a layer under a lock. A package without an art or assets layer grows one, with its own lock tool; a copy pinned separately outside a layer is not allowed. Material a site draws from its own data, such as a chart of its own snapshot, is the site's own and sits outside this section.
-- **Tooling.** A vendored layer copy is checked at its source and only verified against its lock in the consumer, as 4.6 sets. The consumer excludes it from its own lint, format, typecheck, unused-code and dependency checks, and from its workspace globs where they would pick it up.
-- **When rendering happens.** Rendering from the copy may happen at sync time or at build time. At sync time, the sync reads the locked copy, never a sibling checkout, and the generated output is committed with its provenance. Either way the build needs no network and no checkout outside the repository.
-- **Filtering.** The copy, and any snapshot taken from it, hold every symbol, proposed ones included. A proposed symbol is withheld only where the site presents it: in its rendered data or templates.
+- **Assets no layer carries.** Brand art and other assets that belong to the design package, such as a painting, a hero image, a logo or a favicon, reach a site only through a layer under a lock. A package without an art or assets layer grows one, locked and carrying the vendoring tools like any other layer under 4.3; a copy pinned separately outside a layer is not allowed. Material a site draws from its own data, such as a chart of its own figures, is the site's own and sits outside this section.
+- **Tooling.** A vendored layer copy is checked in the package repository, under 4.10 and 4.12, and in the consumer only verified against its lock, under 4.6. The consumer excludes it from its own lint, format, typecheck, unused-code and dependency checks, and from its workspace globs where they would pick it up.
+- **When rendering happens.** Rendering from the copy may happen at sync time or at build time. At sync time, the site's own render step runs after `sync`, never inside the vendored tools, reads only the locked copy, never a sibling checkout, and commits its output with its provenance, the release and lock hash it rendered from. Either way the build needs no network and no checkout outside the repository.
+- **Filtering.** The copy, and any snapshot taken from it, a stored copy of its data such as a symbol list, hold every symbol, proposed ones included. A proposed symbol is withheld only where the site presents it: in its rendered data or templates, the output it serves and what makes that output.
 
 [Back to contents](#contents)
 
