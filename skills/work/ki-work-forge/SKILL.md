@@ -26,7 +26,7 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 2. **Shutdown.** Every actor but the guardian sets its stand-down mark, stops and waits: at once in a hard shutdown, or after reconciling its packages in a soft one. The guardian stops the automations, keeping only the machines' sync jobs. → [Shutdown](references/standard-forge.md#43-shutdown)
 3. **Startup, down the tree.** The guardian, then the housekeepers, levelling every machine, then the estate's own actors, each clearing its stand-down mark first. → [Startup](references/standard-forge.md#44-startup)
 4. **Ready.** The guardian checks the four readiness checks and tells the owner. → [Ready for the territories](references/standard-forge.md#444-ready-for-the-territories)
-5. **Territories, one at a time,** each on the owner's word: governor first, then down its tree, each leader or manager putting its work in flight on hold and reconciling its packages before anything else. → [The territories](references/standard-forge.md#445-the-territories-one-at-a-time) and [Reconcile each package](references/standard-forge.md#45-reconcile-each-package)
+5. **Territories, one at a time,** each on the owner's word: governor first, then down its tree, each leader or manager launching nothing and reconciling its packages before anything else. → [The territories](references/standard-forge.md#445-the-territories-one-at-a-time) and [Reconcile each package](references/standard-forge.md#45-reconcile-each-package)
 6. **Back online** once the readiness checks hold; the territories are not a condition of it. → [Back online](references/standard-forge.md#46-back-online)
 
 ## Invocation
@@ -36,12 +36,12 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 - `startup`, by the guardian, brings back the housekeepers and the estate's own actors, reconciling its own package first, then runs the readiness checks.
 - `startup <territory>`, by the guardian on the owner's word, brings one territory back down its tree.
 
-A returning leader or manager, woken under a startup, puts its work in flight on hold and reconciles each package it is responsible for before it does anything else. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
+A returning leader or manager, woken under a startup, launches nothing and reconciles each package it is responsible for before it does anything else. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
 
 ## Boundaries
 
 - **`ki-work-package`** owns the package, its state, the rule that nothing is set aside and the WIP reset; the reconciliation uses them and never redefines them.
-- **`ki-coordination`** owns putting work on hold, the drain, the mark and standing a seat down.
+- **`ki-coordination`** owns the drain, the mark and standing a seat down.
 - **The housekeeper role** owns how each machine is brought level, with its own tooling.
 - It grants no authority: each actor returns under the same rules and remit as its seat.
 

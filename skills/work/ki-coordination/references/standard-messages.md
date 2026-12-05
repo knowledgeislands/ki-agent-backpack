@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -37,7 +37,7 @@ How a session works alone, how work reaches other work along the tree now the me
 - Orca mail as the channel between sessions in Orca, the order of routes, and the Cairn Beacon.
 - Work between packages: along the tree, receipt, transfers, method changes, release notices and owner feedback.
 - Urgent work and when a worker is live.
-- Quiet news: what interrupts the owner from a background-only, stood-down or paused actor.
+- Quiet news: what interrupts the owner from a background-only or stood-down actor.
 - The surfaces a coordinator reads and writes.
 - Waking an idle Orca tab by Orca mail.
 
@@ -127,7 +127,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
 
   A worker is **live** when its `ki-workers` entry in the package's `_index.md` says `status: active`, it is listening, and its package or Cairn shows activity within the last 30 minutes. Listening is read from meetings alone: a session is listening while it is a participant of an open meeting with a sitting under way, the `ki-workers` entry's actor id, `id: actor:<id>`, listed in the meeting's entry file under `ki-participants` with `ki-status: open`, the two matched by id alone, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). No `ki-workers` entry or roster file carries `listening`. Cairn reads the register and is not a second source. A holder in Orca need not be live to be reached: Orca mail wakes it, so step 2 waits until mail has gone unanswered or been refused.
 
-- **Quiet news:** news from a background-only, stood-down or paused actor, under [holds, 4.2](standard-holds.md#42-standing-a-seat-down), reaches the owner only through the guardian, batched into one message; such a seat never interrupts the owner directly.
+- **Quiet news:** news from a background-only or stood-down actor, under [holds, 4.2](standard-holds.md#42-standing-a-seat-down), reaches the owner only through the guardian, batched into one message; such a seat never interrupts the owner directly.
   - Only four things interrupt: a deadline at risk within the next working day; work blocked on a decision only the owner can make, where the block stops the pilot group; a security or credential exposure; and a failure that loses work or data.
   - Destructive or outward-facing work interrupts only when a deadline is tied to it.
   - Routine news waits for the next catch-up, given when the owner asks or at the next Summary.
@@ -144,7 +144,7 @@ A coordinator learns of other work through its own package, `_index.md` and the 
 | Surface | Carries | Who writes it | When |
 | --- | --- | --- | --- |
 | Transcript | Owner turns and the coordinator's own replies; nothing injected | The coordinator, in its report | Every owner-facing turn names what reached the work and what it did since the last one |
-| Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive, mark and hold, and its definition when the work changes |
+| Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive and mark, and its definition when the work changes |
 | Work status | `ki work status --format json`, schema `ki/work-status/v2`, and the five views | `ki`, reading every package | On demand; the Observatory reads only this |
 | Notification | Work received, session recovered, session errored | Not this standard | The notification record in Knowledge Islands Principal owns the channel |
 

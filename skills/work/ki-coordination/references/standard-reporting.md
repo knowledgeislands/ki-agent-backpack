@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -127,7 +127,7 @@ A conversational session does bounded work directly, without delegating, opening
 - It becomes a coordinator only when the owner opens or re-bootstraps it with a coordinating [opener](standard-opening.md#43-opening-work), never on its own.
 - When the work outgrows the bound, because it needs a Project's decisions, more than one run at once, or would keep the owner waiting across sessions, the session says so in one line and proposes the Project's work, or new Project work through the State of play.
 
-Work that must outlive the session takes an ad hoc package, `work/<territory>/<territory>.<slug>/` in the Cairn store, under the work-package standard. It pauses by putting the work On hold through an update of the state in its `_index.md`, with no Stop or banner. Its agents head their reports `# <work title> › <run name>` with `**Run report at <local time>**` and no banner.
+Work that must outlive the session takes an ad hoc package, `work/<territory>/<territory>.<slug>/` in the Cairn store, under the work-package standard. It rests by simply stopping, its `_index.md` state unchanged, with no Stop or banner. Its agents head their reports `# <work title> › <run name>` with `**Run report at <local time>**` and no banner.
 
 #### 4.1.4 Coordinator-only machinery
 
@@ -178,7 +178,7 @@ The label is written `Outstanding - no action requested now` and the query headi
   - a conversational session's report has no report heading, form line or banner and opens at `## Done`, after its [reply id](#41-reply-forms);
   - a background agent reporting to a conversational session or to ad hoc work heads its saved file `# <work title> › <run name>`, with the form line `**Run report at <local time>**`, and no banner.
 
-- **Sections:** `## Done`, `## In Progress` and `## Queries`, in that order, every time, with the optional `## Findings` between `## In Progress` and `## Queries`. An empty section still appears and says so in one line, `Nothing is running` or `No outstanding queries`. One exception: a [Summary](standard-report-forms.md#417-the-summary) or Status keeps its own sections. A [Stop](standard-holds.md#41-putting-work-on-hold) for a hold keeps the three, with Left over in `## In Progress` and the open queries in `## Queries`, one line each, with no Context, Query or Options, because the queries live in the package.
+- **Sections:** `## Done`, `## In Progress` and `## Queries`, in that order, every time, with the optional `## Findings` between `## In Progress` and `## Queries`. An empty section still appears and says so in one line, `Nothing is running` or `No outstanding queries`. One exception: a [Summary](standard-report-forms.md#417-the-summary) or Status keeps its own sections. A [Stop](standard-report-forms.md#415-templates) at Finished keeps the three, with Left over in `## In Progress` and the open queries in `## Queries`, one line each, with no Context, Query or Options, because the queries live in the package.
 
 - **Done:** completed outcomes, one line each, with material failures, corrections and limitations beside them, not behind them. A background agent puts its commit identifiers and check results here, because the owner reads the report, not the log.
 

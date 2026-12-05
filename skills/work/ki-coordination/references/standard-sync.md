@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -100,7 +100,6 @@ Check that the work's repositories are level before work resumes on another Mac,
 - **Ahead:** read under [Pushing beneath other sessions](#42-pushing-beneath-other-sessions). An unpublished change must not disappear in a host handoff.
 - **Failed check:** a failed or unavailable check is unknown, never level. Report the repository and what prevented the check.
 - **Reconciling:** reconcile a behind checkout only under [Keeping primary checkouts current](#44-keeping-primary-checkouts-current), leaving a dirty or diverged checkout to its owner.
-- An On hold banner keeps its release form.
 
 Queue transfer, host-bound runs and the old session's closing form are outside this rule. The [deferred host-move questions](sources.md#3-last-review) stay open and grant no implementation authority.
 

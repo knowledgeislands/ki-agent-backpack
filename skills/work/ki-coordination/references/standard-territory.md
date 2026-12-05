@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:52:41Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -61,8 +61,8 @@ Coordinating a territory's work: Project work, the State of play and its seconda
 | **State of play** | A territory's apex, `<territory>.apex`, the coordination of its coordinations: it does project management and executes nothing. Unqualified, it means the apex. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Secondary State of play** | A node beneath its territory's apex, `ki-level: regular`, that splits off part of the apex's authority and works under the apex's rules. **Standard:** this one, [4.1.3](#413-secondary-states-of-play) |
 | **Acting for idle work** | The State of play taking what reaches a seated package whose session is not listening; it launches no run, changes none of the package's state and transfers nothing. **Standard:** this one, [4.1.1](#411-territory-work) |
-| **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the apex, a package waiting on the owner counting as active; On hold and Finished do not count, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
-| **Rollout-only territory** | An active territory, not on hold, whose apex package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its apex's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
+| **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the apex, a package waiting on the owner counting as active; Finished does not count, nor does a seeded package whose first change still waits on the owner opening it, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
+| **Rollout-only territory** | An active territory whose apex package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its apex's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
 | **Regroup** | A skill request: the owner tells a territory's leader "regroup your territory for rollouts" or "regroup your territory for delivery", a bare "regroup" drawing one question on which, and the leader clears the apex package down to rollouts, or to work moving now, consolidates the roadmap, asks the owner once and summarises in five parts. **Standard:** this one, [4.1.1](#regroup) |
 | **Long-standing request** | A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, which the keyholder flags up the tree towards the guardian. **Standard:** this one, [4.3](#43-long-standing-requests) |
 
@@ -80,7 +80,7 @@ Project work coordinates exactly one Project for the owner. It always delegates:
 - **Decisions:** apply each owner approval to the change document it belongs to before launching the work it authorises.
 - **State of play:** the [State of play](#411-territory-work) owns cross-Project priorities, releases and decisions touching more than one Project, and Project work raises those there. Releases follow the `ki-repo-tools` release-on-demand policy: a delivery run never releases by default, and a release run carries the `release` footer for the named release only.
 - **Naming:** where the runtime can name a session, it takes its seat's thread line, such as `⚒️ 🔑 ki.ways-of-working`, or `<Name> (⚒️ 🔑 <work-id>)` where the seat's actor is named, under [Work naming](standard-opening.md#42-work-naming).
-- **Opening:** open Project work only where there is active work to drive, within the State of play's [cap](#411-territory-work). A dormant, registered Project may have an On hold package seeded with its first step, under [Seeding](#411-territory-work).
+- **Opening:** open Project work only where there is active work to drive, within the State of play's [cap](#411-territory-work). A dormant, registered Project may have a package seeded with its first step, its first change waiting on the owner opening the work, under [Seeding](#411-territory-work).
 - **Scope:** work only the Project's own records. Work belonging to another Project goes up to the State of play, the node both sit beneath where there is one, and down to that Project as steer.
 - **Close:** Project work shows Finished only at [Finishing Project work](standard-mark.md#45-finishing-project-work); until then it moves between the other six states.
 
@@ -96,38 +96,36 @@ Each territory has one main State of play, its apex, `<territory>.apex`, at `wor
 
 <a id="rollout-only"></a>
 
-**Rollout-only territories.** Beside on hold, a territory may be rollout-only, as the owner set on 3 December 2026 (ROLLOUT-ONLY): active, its apex seated and taking steer, but not moving its own work through the Cairn store. Its apex package takes only ways-of-working rollouts, each a change document landing a method change in the territory, while the territory's own work, and every question about it, lives on the roadmap items it concerns, under `ki-work`, never in a change document.
+**Rollout-only territories.** A territory may be rollout-only, as the owner set on 3 December 2026 (ROLLOUT-ONLY): active, its apex seated and taking steer, but not moving its own work through the Cairn store. Its apex package takes only ways-of-working rollouts, each a change document landing a method change in the territory, while the territory's own work, and every question about it, lives on the roadmap items it concerns, under `ki-work`, never in a change document.
 
-- **Record:** the apex's `_index.md` carries `ki-territory-mode: rollout-only`, under `ki-work-package`'s [entry file](../../ki-work-package/references/standard-work-package.md#44-the-entry-file); absent, the territory is moving its own work. The field stands on a territory's apex alone and never beside `ki-state: on-hold`, and the `ki-work-package` rubric's RECORD-4 warns otherwise. The apex's keyholder sets and clears it on the owner's word.
+- **Record:** the apex's `_index.md` carries `ki-territory-mode: rollout-only`, under `ki-work-package`'s [entry file](../../ki-work-package/references/standard-work-package.md#44-the-entry-file); absent, the territory is moving its own work. The field stands on a territory's apex alone, and the `ki-work-package` rubric's RECORD-4 warns otherwise. The apex's keyholder sets and clears it on the owner's word.
 - **Escalations:** in a rollout-only apex every change document counts as a rollout, so its open questions are the only escalations the apex raises, the open questions waiting on the owner that a reader of the files, such as the Wayfinder, counts; a question about the territory's own work lives on its roadmap item and is no escalation. Questions in the territory's other packages, beneath or beside the apex, still count as escalations; but a rollout-only territory's own work belongs on its roadmap items, so a package holding it is drift, whose keeper cancels those changes, with their open questions, on the owner's word, the roadmap items already holding the work, as `ki-work-package`'s [Return](../../ki-work-package/references/standard-work-package.md#the-pull) does.
-- **Not on hold:** a rollout-only territory is never on hold. Its apex keeps its ordinary states and takes each rollout as it comes; putting it on hold is a separate move, under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), and the field leaves the apex when it does.
 
 <a id="regroup"></a>
 
-**Regroup.** Unlike rollout-only and on hold, a regroup is a one-off skill request, as the owner set on 3 December 2026: the owner says one of two phrases to the territory's leader, the apex's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions. A regroup sets no mode and moves no state: `ki-territory-mode` and holds change only on their own words.
+**Regroup.** Unlike rollout-only, a regroup is a one-off skill request, as the owner set on 3 December 2026: the owner says one of two phrases to the territory's leader, the apex's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions. A regroup sets no mode and moves no state: `ki-territory-mode` changes only on its own words.
 
 - **For rollouts:** "regroup your territory for rollouts". The apex package keeps only ways-of-working rollouts, as a [rollout-only territory's](#rollout-only) does.
 - **For delivery:** "regroup your territory for delivery". The apex package keeps only change documents for work genuinely moving now.
 - **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for rollouts or for delivery?
 
-The leader works six steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
+The leader works five steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
 
 1. **Clear,** for rollouts: every other change in the apex package closes, none set aside, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
-   - Each piece of the territory's own work is captured on the roadmap item it concerns, under its Project or theme, and its change is then cancelled on the owner's word, its open questions withdrawn with it, as `ki-work-package`'s [Return](../../ki-work-package/references/standard-work-package.md#the-pull) does; a question the owner still wants answered goes into the batch query of step 5 before its change closes.
+   - Each piece of the territory's own work is captured on the roadmap item it concerns, under its Project or theme, and its change is then cancelled on the owner's word, its open questions withdrawn with it, as `ki-work-package`'s [Return](../../ki-work-package/references/standard-work-package.md#the-pull) does; a question the owner still wants answered goes into the batch query of step 4 before its change closes.
    - A change document mixing a rollout with the territory's own questions is split.
    - A change document holding no rollout is closed. An unfinished rollout is carried forward, never closed to clear the deck.
    - A finished change document is closed once anything left over sits on a record.
    - The leader proposes closing any sub-package with no rollout in it.
-2. **Held:** each line of the apex's Held goes onto its roadmap item, becomes a deferred step, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document, or is dropped if stale; a release that cannot be written so goes into the batch query of step 5. Held stays empty unless the owner paused something.
-3. **Consolidate:** the roadmap is consolidated under `ki-work`'s rules for its records.
+2. **Consolidate:** the roadmap is consolidated under `ki-work`'s rules for its records.
    - Duplicate and overlapping items are merged, across repositories too, each found as [review relevance](../../../keystone/ki-work/references/standard-next-work.md#431-review-relevance) finds duplicates and cancelled as `duplicate` or `merged` under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
    - Small items serving one outcome are folded into one record, as the burn-down focus of [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) prefers merging to opening.
-   - Done and already-cancelled items are pruned under [the standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune); a new cancellation goes into the batch query of step 5.
+   - Done and already-cancelled items are pruned under [the standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune); a new cancellation goes into the batch query of step 4.
    - Waiting drafts are returned to ideas in the territory's ideation, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting): the Capital's Harbour area, `+/_harbour/`, or, while it has none, the estate Harbour's ideas area under the territory, each naming the Project it would serve or, where none exists, the theme where one fits. A Project left with only Harbour ideas and no open record steps back to `planned` under the registry's [Close-out assessment](../../../keystone/ki-work/references/standard-project-registry.md#45-close-out-assessment), unless its lead is closing it.
    - Every open item names a Project or a theme, as the owner set on 3 December 2026 (PROJECT-RULE a), and has a priority, under the [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates): its Project where it serves one, and otherwise its theme, as upkeep, which has no Project, does under `ki-work`'s [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). `now` or `next` goes only on work ready for it, a horizon moving under [Defer a record](../../../keystone/ki-work/references/standard-next-work.md#451-defer-a-record), and a `triage` item keeps no horizon, as [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) leaves it.
-4. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
-5. **Ask once:** every merge, closure, cancellation, adoption, horizon move and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.
-6. **Commit and push,** except in a repository whose pushes need the owner's word each time, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
+3. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
+4. **Ask once:** every merge, closure, cancellation, adoption, horizon move and acceptance needed from the owner, and every item one pending answer would close, goes into one batch query, under [Questions](standard-queries.md#41-questions). A question on a roadmap item is no escalation: it waits in its item until that work is picked up.
+5. **Commit and push,** except in a repository whose pushes need the owner's word each time, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
 
 For delivery, step 1 is **Trim** in its place:
 
@@ -135,41 +133,40 @@ For delivery, step 1 is **Trim** in its place:
 - Everything not for now moves to the roadmap, onto the item it concerns.
 - A part-done change document is carried forward.
 - A finished change document is closed once anything left over sits on a record.
-- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document; a release that cannot be written so goes into the batch query of step 5.
+- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document; a release that cannot be written so goes into the batch query of step 4.
 - The package keeps within its work-in-progress guidance, the territory's **Cap** below and one unit in flight under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - The leader proposes closing any sub-package with no work in hand.
 
-The leader then summarises in five parts:
+The leader then summarises in four parts:
 
 1. **In progress:** for rollouts, each rollout in one line, with what it rolls out, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
 2. **Planned:** the roadmap by Project or theme, with counts for `now`, `next`, in triage and returned to ideas, and the top two or three items by name.
-3. **Paused:** anything held on the owner's word, and what would restart it.
-4. **Questions for the owner:** for rollouts, rollout questions blocking work in hand; for delivery, questions blocking work this week; then the batch query, each with a recommendation.
-5. **What changed:** escalations, open items and change documents, before and after the regroup.
+3. **Questions for the owner:** for rollouts, rollout questions blocking work in hand; for delivery, questions blocking work this week; then the batch query, each with a recommendation.
+4. **What changed:** escalations, open items and change documents, before and after the regroup.
 
 The State of play's duties:
 
 - **Registry:** the themes and Projects it manages are defined in the Capital's `Streams/` registry under the `ki-work` Project registry standard; their records live in the roadmaps of the territory's repositories.
-- **Owns:** cross-Project priorities; releases; decisions touching more than one Project; [steer](standard-messages.md#messages-between-work) to Project work, recorded in their packages and Project notes; the Project-work queue; and a territory hold with the list of work to restart from it.
-- **Views:** it rolls up the five views the Work Process note sets, with you, stuck, blocked, moving and on hold, across the territory through `ki work status`. Work awaiting review stays out of the five views and shows as a count.
+- **Owns:** cross-Project priorities; releases; decisions touching more than one Project; [steer](standard-messages.md#messages-between-work) to Project work, recorded in their packages and Project notes; and the Project-work queue.
+- **Views:** it rolls up the five views the Work Process note sets, with you, stuck, blocked and moving, across the territory through `ki work status`. Work awaiting review stays out of the five views and shows as a count.
 - **Regular work:** it may discuss regular work and send it steer without opening coordination on that package; dispatch follows its explicit assignment and the owner-approved scope.
 - **Acting for idle work:** where a package in its territory has no active session, `ki-listening-status` not `on`, the State of play takes what is sent to it; otherwise nothing would until the package is next opened.
   - Where the package has no one seated at all, no seat under its `ki-workers`, there is no one to cascade to: under [the cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down) the node above owns the work and does it itself, as its own work within its own remit, rather than leaving it in the empty package to wait for a seat. What follows is for a seated package whose session is idle.
   - It takes what reaches the package along the tree under [Work between packages](standard-messages.md#messages-between-work), one package per turn.
   - It routes a part belonging to other work as steer to that work, under **Dispatch** below; answers what the territory's coordination can answer as feedback to the sender's node; and puts what needs the package's own judgement or the owner into the package's `_index.md` Now or Held or the Open section of the change document it belongs to.
   - It commits that in a commit naming the package, `docs(work): <id> taken by <State of play id>`.
-  - It takes the package's work forward only where its own assignment already covers it. Acting for the package, it launches no run and changes none of its state, holder, `ki-since`, mark, hold or decisions; an On hold package stays on hold.
+  - It takes the package's work forward only where its own assignment already covers it. Acting for the package, it launches no run and changes none of its state, holder, `ki-since`, mark or decisions.
   - Acting for is not stewardship and transfers nothing under [Coordinating assigned packages](#412-coordinating-assigned-packages). A package whose home is absent, stale or ambiguous is surfaced, not acted for.
   - A node acts for the packages beneath it, the apex for the rest.
   - When the package's own session opens, it finds the dispositions in its files and Git, and the State of play stops acting for it.
 - **Cap:** as a trial, at most three packages of any size are active in a territory at once, Project or regular, plus the apex, however many sessions act on them, counting work waiting on the owner.
-  - A package waiting on the owner counts as active; On hold and Finished do not count. A secondary State of play and ad hoc work count too, each named in the count.
-  - Nothing is closed or held automatically to meet the cap. Where a territory is over it, the owner chooses which package to drain or hold, one at a time.
+  - A package waiting on the owner counts as active; Finished does not count, nor does a seeded package whose first change still waits on the owner opening it. A secondary State of play and ad hoc work count too, each named in the count.
+  - Nothing is closed or held automatically to meet the cap. Where a territory is over it, the owner chooses which package to drain, finish or cancel, one at a time.
   - Exceeding the cap needs the owner's explicit agreement beforehand; the coordinator cannot raise it alone. Until then, queue the next piece.
-  - Keep the ordered queue in the apex's change documents, each piece with its title and opener, and show in the apex's `_index.md` what is active, in Now, and what waits, in Held. Open the next queued piece when an active one goes on hold or finishes.
+  - Keep the ordered queue in the apex's change documents, each piece with its title and opener, and show in the apex's `_index.md` what is active, in Now, and what waits, in Held. Open the next queued piece when an active one finishes.
   - Within one package, one unit is in flight at a time, plus at most its independent review, under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - **Acceptance first:** at bootstrap and resume, its first call on the owner, before any other query, is the territory's records awaiting acceptance, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles).
-- **Seeding:** before Project work opens, the State of play creates or reconciles its package and gives the owner its [opener](standard-opening.md#43-opening-work), so the session opens with one message. A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, under the `ki-work-package` [writers](../../ki-work-package/references/standard-work-package.md#49-writers): `_index.md` on hold, the first step as the top line of its Now, and a first change document only if there is a change to carry. Others ask the keyholder in a meeting or a conversation. A dormant, registered Project's package is seeded with `hold.reason: paused` and `hold.release: when Kris opens this Project work`; seeding neither opens nor releases the work.
+- **Seeding:** before Project work opens, the State of play creates or reconciles its package and gives the owner its [opener](standard-opening.md#43-opening-work), so the session opens with one message. A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, under the `ki-work-package` [writers](../../ki-work-package/references/standard-work-package.md#49-writers): `_index.md` Handoff to worker, `ki-state: handoff-to-worker`, the first step as the top line of its Now, and a first change document only if there is a change to carry. Others ask the keyholder in a meeting or a conversation. A dormant, registered Project's package is seeded in the same state, its first change carrying a Defer clause with the owner as holder, released when the owner opens this Project work; seeding neither opens nor releases the work.
 - **Flags:** at its own mark, it names as steer recorded in each owning work's package every package the `ki-work-package` rubric's [FOLDER](../../ki-work-package/references/rubric.md) items flag, under [Pruning the package](standard-mark.md#43-pruning-the-package).
   - It never names a finished work's package so: it closes that package itself under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), putting the query in the Open section of its own change document for that close-out if a check fails.
   - It never prunes another package otherwise.
@@ -181,7 +178,7 @@ The State of play's duties:
 - **Matching:** match the unit against the register, the `_index.md` front matter `ki work status` derives from the packages, reading a `_index.md` body only where two descriptions match. Keep no copy of the register.
 - **Routing:** send the unit to the chosen work as steer, carrying what is to change with links rather than the owner's words, recorded in its package where its priority warrants, under [Work between packages](standard-messages.md#messages-between-work). Where nothing matches, propose to the owner a new piece of work, within the cap, or a record captured through `ki-work next`.
 - **Returns:** a part comes back only as an escalation, a decision beyond the receiver's remit, never for want of a response or because it is hard, under [the cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down). A returned part is routed once more at most. If it cannot be placed, or would come back again, it goes to the owner as a query, so nothing bounces.
-- **Work not yet taken:** show in the register the count and age of steer nobody has taken up. Work routed to work On hold, paused, waits without waking it. For work Snoozing whose session is closed or not waking, identify the work by its thread line, and ask the owner to lift a hold where the work is urgent.
+- **Work not yet taken:** show in the register the count and age of steer nobody has taken up. For work whose session is closed or not waking, identify the work by its thread line, and ask the owner to open it where the work is urgent.
 
 **Stewardship of continual improvement.** Every work tries to improve continually, and the State of play coordinates it.
 
@@ -203,9 +200,9 @@ The cascade here is `ki-work-package`'s [cascade rule](../../ki-work-package/ref
 **Stewardship.** A package's steward is its keyholder, the actor seated at it as its `ki-workers` name it, under the `ki-work-package` [writers rule](../../ki-work-package/references/standard-work-package.md#49-writers). A package with no seat is held by its parent node's keyholder under the cascade rule, who writes in it as its keyholder until a seat is taken; where its vacant seat names a carrier in `carried_by`, that actor is its steward instead.
 
 - A seat changes hands only by acknowledged handover: the old seat stops launches and reconciles runs in flight, queued launches and pending writes, and commits the change to `ki-workers` in one write; the new seat acknowledges and takes their supervision before acting.
-- No absent session, missing binding, quiet session or timeout transfers a seat. A handover never changes the holder, which `ki-worker` names, or releases On hold work.
-- The keyholder may use the package's own entry points, tidying included. A package it creates or adopts takes the state its actual move supports; an absent package never implies With worker. A package it seeds for dormant work stays On hold.
-- A package held elsewhere receives only lines. A territory hold drains the packages the apex holds first and asks every other keyholder to drain its own; it never writes another keyholder's package.
+- No absent session, missing binding, quiet session or timeout transfers a seat. A handover never changes the holder, which `ki-worker` names, or moves its state.
+- The keyholder may use the package's own entry points, tidying included. A package it creates or adopts takes the state its actual move supports; an absent package never implies With worker. A package it seeds for dormant work stays in Handoff to worker, its first change waiting on the owner.
+- A package held elsewhere receives only lines. A territory drain drains the packages the apex holds first and asks every other keyholder to drain its own; it never writes another keyholder's package.
 
 **One Summary across packages.** A territory Summary reports across the packages it stewards, naming the package on every item.
 
@@ -229,7 +226,7 @@ The cascade here is `ki-work-package`'s [cascade rule](../../ki-work-package/ref
 
 A secondary State of play is a node beneath its territory's apex that splits off part of the apex's authority, under the `ki-work-package` [location and identity](../../ki-work-package/references/standard-work-package.md#42-location-and-identity) rule: its id is `<territory>.<slug>` and its level `regular`, under [Work naming](standard-opening.md#42-work-naming), its package is `work/<territory>/<territory>.<slug>/` in the Cairn store, its `ki-parent` the apex, and it works under the apex's rules now. A territory with no node beneath its apex needs no change.
 
-- **Creating:** the owner decides each node at the apex, which applies the decision to the change document it belongs to and seeds the package On hold, under [Seeding](#411-territory-work), until the owner opens it. A node folds back into the apex when it is no longer needed.
+- **Creating:** the owner decides each node at the apex, which applies the decision to the change document it belongs to and seeds the package in Handoff to worker, under [Seeding](#411-territory-work), until the owner opens it. A node folds back into the apex when it is no longer needed.
 - **Front door:** the apex stays the owner's only front door and the single dispatch coordinator. Owner dumps, units with no clear owner, method improvements and anything touching more than one node, or a node and other work, come to the apex.
 - **The apex owns** what the main State of play owned: the registry, membership and Known Lands; releases and priorities across the territory; the territory-wide [ceiling on active Project work](#411-territory-work), which counts the work beneath every node and gives no node a share of its own; method stewardship; the worktree sweep; and every decision touching more than one node.
 - **A node** does project management for the work beneath it, within the authority the apex splits off to it, and rolls up the five views across that work; the apex rolls up all.
@@ -254,7 +251,7 @@ Each piece of Project work is capped at eight records awaiting acceptance and at
 
 A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, is long-standing, and the keyholder flags it up the tree towards the guardian, the keyholder of the root, `cairn.apex`, so the guardian can steer the owner towards dealing with it.
 
-- **The clock:** runs from when the request reached the owner. A period the owner has set in that package, such as telling it to sleep or snooze for a while, stops the clock without resetting it: the time asleep does not count, and when the period ends the 24 hours carries on from where it stopped.
+- **The clock:** runs from when the request reached the owner. A period the owner has set in that package, such as telling it to sleep for a while, stops the clock without resetting it: the time asleep does not count, and when the period ends the 24 hours carries on from where it stopped.
 - **The path up:** the flag follows the cascade rule's one path, a level at a time: a node flags its stale request to the node above it, which carries it up in turn, so a territory's leader flags it to the guardian.
 - **What goes up:** the flag only, naming the request, its package and how long it has waited, never the request itself to be answered from above. The keyholder does not pass every request up, only the long-standing ones.
 - **What the guardian does:** it uses the flags to steer the owner towards dealing with them, in its Summary, rather than passing each one on, and brings one straight to the owner only when it judges it critical.

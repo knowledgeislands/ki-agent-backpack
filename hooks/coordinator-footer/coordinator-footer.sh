@@ -250,7 +250,7 @@ own_thread() {
       | .message.content
       | if type == "string" then . elif type == "array" then (map(select(type == "object" and .type == "text") | .text | strings) | join("\n")) else empty end
       | sub("\\s+$"; "") | sub("\\s*\nNO_REPLY$"; "") | split("\n") | last // empty | sub("\\s+$"; "")
-      | if test("^[^ -~].*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished).* · .") then sub("^.* · "; "") else . end
+      | if test("^[^ -~].*(With worker|Handoff to|With supervisor|Finished).* · .") then sub("^.* · "; "") else . end
       | select(test($re))' 2>/dev/null |
     tail -n 1
 }
@@ -272,7 +272,7 @@ footer() {
     /^(```|~~~)/ { fence = !fence; next }
     fence { next }
     /^## Summary$/ || /^## Summary since / || /^\*\*(.* · )?(Summary|Status) at / { print "summary"; exit }
-    /^\*\*(.* · )?(Bootstrap|Stop|Re-bootstrap|Hold report|Finish report) at / || /^### .*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished)/ || /^[^ -~].*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished).* · ([A-Za-z][A-Za-z0-9.-]*( [A-Za-z][A-Za-z0-9.-]*)* \()?(🧵 [^ ]+|[^ -~]+ 🔑 [^ ]+|[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)*)\)? *$/ || /^(🧵|[^ -~]+ 🔑) [^ ]+ *$/ || /^[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)* *$/ || /^[A-Za-z][A-Za-z0-9.-]*( [A-Za-z][A-Za-z0-9.-]*)* \(([^ -~]+ 🔑 [^ ]+|[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)*)\) *$/ { other = 1 }
+    /^\*\*(.* · )?(Bootstrap|Stop|Re-bootstrap|Hold report|Finish report) at / || /^### .*(With worker|Handoff to|With supervisor|Finished)/ || /^[^ -~].*(With worker|Handoff to|With supervisor|Finished).* · ([A-Za-z][A-Za-z0-9.-]*( [A-Za-z][A-Za-z0-9.-]*)* \()?(🧵 [^ ]+|[^ -~]+ 🔑 [^ ]+|[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)*)\)? *$/ || /^(🧵|[^ -~]+ 🔑) [^ ]+ *$/ || /^[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)* *$/ || /^[A-Za-z][A-Za-z0-9.-]*( [A-Za-z][A-Za-z0-9.-]*)* \(([^ -~]+ 🔑 [^ ]+|[^ -~]+ [a-z0-9-]+([.][a-z0-9-]+)+([+][a-z0-9-]+)*[@+][a-z]+(-[a-z]+)*)\) *$/ { other = 1 }
     END { if (other) print "banner" }')
 
   if [ -z "$form" ]; then
@@ -327,7 +327,7 @@ footer() {
       # An Update or Answer may close with the one-line footer, <glyph state> · <thread line>, read for the
       # thread line after its last ` · `.
       line = $0
-      one = line ~ /^[^ -~].*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished).* · ./
+      one = line ~ /^[^ -~].*(With worker|Handoff to|With supervisor|Finished).* · ./
       if (one) while ((p = index(line, sep)) > 0) line = substr(line, p + length(sep))
       # A named seat writes <Name> (<seat form>); the form inside the brackets is read as the bare line.
       inner = line
@@ -339,7 +339,7 @@ footer() {
       # The one-line footer closes only a reply with no heading block, form line or state heading above it.
       if (one && (h1 || formline || long || (heading && known))) is_thread = 0
       # A state heading opens with its glyph or names a state; a query or finding heading opens with its tag.
-      state = $0 ~ /^### .*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished)/
+      state = $0 ~ /^### .*(With worker|Handoff to|With supervisor|Finished)/
       if (state || $0 ~ /^### [^ -~]/) { heading = NR; known = state; finished = index($0, "Finished") > 0; counts_seen = 0; counts = 0; odd = 0; oldcounts = 0; badcounts = 0; nodo = 0; road = 0; pack = 0; oldlisten = 0; next }
       if (heading && !counts_seen) {
         counts_seen = 1

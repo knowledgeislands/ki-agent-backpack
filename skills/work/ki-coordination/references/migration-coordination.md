@@ -24,8 +24,6 @@ This file holds temporary adjustments to [the coordinating-work standard](standa
 - [Old-shape checkpoint ids](#old-shape-checkpoint-ids)
 - [Legacy work ids](#legacy-work-ids)
 - [Labels without ids](#labels-without-ids)
-- [Snoozing hold reason until `ki` accepts `snoozing`](#snoozing-hold-reason-until-ki-accepts-snoozing)
-- [Hold commits from before Snoozing](#hold-commits-from-before-snoozing)
 - [Single-file work package shapes](#single-file-work-package-shapes)
 - [Old thread run folders](#old-thread-run-folders)
 - [Focus and numbered decisions-log entries](#focus-and-numbered-decisions-log-entries)
@@ -50,7 +48,7 @@ The model replaced the thread model of 13 to 17 October. Kris agreed it on 18 Oc
 | checkpoint, pick-up block, moves | the work package: `_index.md` for the definition, `state.md` for the state; Git as the logbook |
 | REST, BUSY, HOLD and DONE frames; resume line | the glyph banner and its closing thread line |
 | the copyable stacked reply block | none; the owner answers in speech |
-| hold | On hold, paused or snoozing |
+| hold | none: nothing is put on hold, and a session may simply rest |
 | `+/_DESIGN/<subject>/`, `Streams/**/design/` | `work/<territory>/<id>/design/` in the Cairn store |
 
 **The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue, as Kris chose THEME-CLOSE's dated cutover on 25 October 2026; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
@@ -61,7 +59,7 @@ A work package also holds `queries.md` beside `discussions.md`, `messages.md` an
 
 ## Old-shape checkpoint states
 
-An old-shape checkpoint's REST reads as Handoff to supervisor or With supervisor, BUSY as With worker, HOLD as On hold, paused, and DONE as Finished. This adjusts the states a coordinator keeps under [States and moves](standard-coordination.md#45-states-and-moves).
+An old-shape checkpoint's REST reads as Handoff to supervisor or With supervisor, BUSY as With worker, HOLD as the state its work lies in, since nothing is put on hold, and DONE as Finished. This adjusts the states a coordinator keeps under [States and moves](standard-coordination.md#45-states-and-moves).
 
 ## Banners in past reports
 
@@ -145,14 +143,6 @@ The store's `work-legacy/` folder is retired, every batch folded or carried, und
 ## Labels without ids
 
 Adjusts [Work naming](standard-opening.md#42-work-naming), the work name. The label alone, without the id, stays readable as the same work on message lines and openers written before 25 October 2026, through the tolerance window. Delete when the [tolerance window](#thread-model) closes.
-
-## Snoozing hold reason until `ki` accepts `snoozing`
-
-A Snoozing hold's `state.md` front matter sets `hold.reason: more-expected`, the value `ki` reads until it accepts `snoozing`. Delete this adjustment once `ki` accepts `snoozing`. It adjusts the **Keeping the package current** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
-
-## Hold commits from before Snoozing
-
-A hold committed before SNOOZE may read `hold, more expected` in its commit subject, in place of `docs(work): <id> hold, snoozing`. It adjusts the **Keeping the package current** item of [Putting work on hold](standard-holds.md#41-putting-work-on-hold).
 
 ## Single-file work package shapes
 

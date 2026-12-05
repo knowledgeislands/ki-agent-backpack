@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -56,7 +56,7 @@ The mark and the work done at it, noted tangents, pruning the package, closing o
 | **Mark** | Only a timestamp, `ki-mark` in `_index.md`'s state fields, and the default start of the next Summary; each package has one, moved only by the owner. **Standard:** this one, [4.1](#41-the-mark) |
 | **Noted tangent** | A side topic the owner raises in passing, recorded as one dated line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-noting-tangents) |
 | **Close-out of an Orca worker** | Doing exactly one of reuse, retain or release with each settled worker the work started; release is the default. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
-| **Leftover** | A settled Orca worker left open, released before a mark, a hold's Stop or the Finished banner. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
+| **Leftover** | A settled Orca worker left open, released before a mark or the Finished banner. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 
 [Back to contents](#contents)
 
@@ -68,8 +68,8 @@ The rules, part by part.
 
 The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state fields, and the default start of the next [Summary](standard-report-forms.md#417-the-summary). Each package has one mark; a new mark replaces it, and Git keeps the earlier ones. The mark bounds the logbook, record transitions, background-agent reports and the change documents' entries, which carry their own timestamps.
 
-- **Who moves it:** only the owner, with `mark`, `mark only` or `mark, status only`, and a hold. A Summary or a Status never moves it.
-- **What follows it:** `mark` gives the Summary since the previous mark in the same reply, with the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), or only their count where its summary runs long, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), and so does the mark that closes a query set. `mark only` gives the Position, the banner after a line or two, `mark, status only` gives the [Status](standard-report-forms.md#41-coordinator-reply-format), and a hold's mark gives the [Stop](standard-holds.md#41-putting-work-on-hold).
+- **Who moves it:** only the owner, with `mark`, `mark only` or `mark, status only`. A Summary or a Status never moves it.
+- **What follows it:** `mark` gives the Summary since the previous mark in the same reply, with the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), or only their count where its summary runs long, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), and so does the mark that closes a query set. `mark only` gives the Position, the banner after a line or two, `mark, status only` gives the [Status](standard-report-forms.md#41-coordinator-reply-format).
 - **Work at the mark,** in order:
   1. run the [repository level check](standard-sync.md#43-repository-level-check) before reporting the mark;
   2. work the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle);
@@ -123,7 +123,7 @@ A coordinator that starts Orca supervised workers, or whose runs start them, clo
 
 - **Authority:** only an accepted settlement authorises release. Absence, a timeout, an idle terminal, a heartbeat, a status, a question, an escalation, a stale or rejected completion, `unverifiable` liveness or a status-file `DONE` without a settled Dispatch authorises nothing. `terminal close` is never a substitute. Follow the recovery action of a `release_pending` or `release_unknown` receipt exactly and report it.
 
-- **Mark, hold and Finished:** before a mark is struck, before a hold's Stop and before the Finished banner, `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json` returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
+- **Mark and Finished:** before a mark is struck and before the Finished banner, `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json` returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
 
 - **What release does:** cleanup after settlement, not cancellation. It archives the worker's output, so `worker-read` still returns it, then closes only that worker's own coordinator-owned agent terminal, never setup, configured, reused, pre-existing or user-taken-over terminals. Release is terminal accounting, reported apart from Task status, and the worker is then listed as `released`.
 

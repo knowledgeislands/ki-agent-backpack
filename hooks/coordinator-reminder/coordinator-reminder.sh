@@ -110,7 +110,7 @@ own_thread() {
       | .message.content
       | if type == "string" then . elif type == "array" then (map(select(type == "object" and .type == "text") | .text | strings) | join("\n")) else empty end
       | sub("\\s+$"; "") | sub("\\s*\nNO_REPLY$"; "") | split("\n") | last // empty | sub("\\s+$"; "")
-      | if test("^[^ -~].*(With worker|Handoff to|With supervisor|On hold|Snoozing|Finished).* · .") then sub("^.* · "; "") else . end
+      | if test("^[^ -~].*(With worker|Handoff to|With supervisor|Finished).* · .") then sub("^.* · "; "") else . end
       | select(test($re))' 2>/dev/null |
     tail -n 1
 }

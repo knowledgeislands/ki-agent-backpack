@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:36:18Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -35,7 +35,7 @@ The forge, its parts, and its reboot from the first stop to the forge back onlin
 
 - What the forge is: its parts, and the terms its reboot uses.
 - The shutdown, hard or soft, and stopping the automations.
-- The startup: the order actors come back in, down the tree, the machines brought level, and each leader putting its work on hold as it returns.
+- The startup: the order actors come back in, down the tree, the machines brought level, and each leader reconciling its work before launching any as it returns.
 - Each responsible actor reconciling its packages with their roadmaps: before the stop in a soft shutdown, on its return after a hard one.
 - The policy each actor comes back under, and how a stood-down actor shows.
 
@@ -43,8 +43,8 @@ The forge, its parts, and its reboot from the first stop to the forge back onlin
 
 ### 2.2 Out of scope
 
-- The work package, its state, holds, no setting aside and the WIP reset itself: `ki-work-package`, whose [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset) the reconciliation in [4.5](#45-reconcile-each-package) uses but which stands as its own tool.
-- Putting work on hold, the drain, the mark and standing a seat down: `ki-coordination`.
+- The work package, its state, no setting aside and the WIP reset itself: `ki-work-package`, whose [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset) the reconciliation in [4.5](#45-reconcile-each-package) uses but which stands as its own tool.
+- The drain, the mark and standing a seat down: `ki-coordination`.
 - How each machine is brought level, its setup tool's and dotfile manager's commands: the housekeeper role and its tooling.
 - How the Wayfinder shows the forge's parts and an actor's status: the Wayfinder's own owner, and the Cairn store's roster for what each status means.
 
@@ -109,7 +109,7 @@ Every actor but the guardian stops and waits.
 The guardian asks every other actor to stand down at once:
 
 - Stop at the next safe point. Commit and push what is done, by explicit path.
-- Put every change in hand on hold as it stands, and set each package's state to on hold, under `ki-coordination`'s [Putting work on hold](../../ki-coordination/references/standard-holds.md#41-putting-work-on-hold), so the Roster shows it.
+- Leave every change in hand open as it stands, its wait said in a Defer or Blocked clause, and set no package on hold: under `ki-work-package`'s no setting aside, nothing is held. `ki-coordination`'s [Draining and resting a session](../../ki-coordination/references/standard-holds.md#41-draining-and-resting-a-session) says how the work drains.
 - Set the stand-down mark, `ki-presence: stood-down`, in its roster entry, under `ki-coordination`'s [Standing a seat down](../../ki-coordination/references/standard-holds.md#42-standing-a-seat-down).
 - Start nothing, and send the owner no questions or messages.
 - Wait until expressly told to continue.
@@ -165,7 +165,7 @@ Territories come back as the owner needs them, not all at once, so the work can 
 
 The guardian brings each territory back on the owner's word, one at a time, `startup <territory>`, dated work first, then the work that unblocks the most: its governor first, then down its tree, its councillors, then its managers, then the makers seated in it.
 
-As each leader or manager comes back, it first clears its stand-down mark, then, before anything else, puts all its work in flight on hold, setting each package's state to on hold as in [4.3.1](#431-hard-shutdown), then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), taking work back off hold one piece at a time as it carries each on.
+As each leader or manager comes back, it first clears its stand-down mark, then, before anything else, launches nothing, then reconciles each package it is responsible for, as in [4.5](#45-reconcile-each-package), restarting work one piece at a time as it carries each on.
 
 [Back to contents](#contents)
 
@@ -173,10 +173,10 @@ As each leader or manager comes back, it first clears its stand-down mark, then,
 
 Each returning leader or manager brings every package it is responsible for into order: its own, and each beneath it with no actor of its own. The guardian goes first, with its own package. It reconciles each package with the roadmaps of the repositories that package names, under `ki-work-package`'s [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset), deciding each piece of what was in flight, carry on or close, with the owner where a call is the owner's:
 
-- **Carry on:** still wanted and still right; it comes off hold and stays in its package as an open change in hand, a wait said in a Defer or Blocked clause.
+- **Carry on:** still wanted and still right; it stays in its package as an open change in hand, a wait said in a Defer or Blocked clause.
 - **Close:** finished, overtaken or no longer wanted; the change closes in its `ki-status`, `done` where its work landed, or `cancelled` with a closing note naming what replaced it, if anything, and its open questions are withdrawn with it. It is never removed while open, and Git keeps it afterwards.
 
-There is no third choice: nothing is set aside, as `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside) sets (SETASIDE-NONE a, 5 December 2026). A change is only ever open, done or cancelled, and a hold on a package moves none of its work or questions out of it.
+There is no third choice: nothing is set aside, as `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside) sets (SETASIDE-NONE a, 5 December 2026). A change is only ever open, done or cancelled, and nothing moves work or questions out of a package while it is open.
 
 After a soft shutdown this was done before the stop, and the returning actor only checks that nothing has changed.
 
@@ -186,6 +186,6 @@ After a soft shutdown this was done before the stop, and the returning actor onl
 
 The forge is back online once the checks in [4.4.4](#444-ready-for-the-territories) hold: the guardian, the housekeepers and the estate's own actors are back, each package holds only work in hand, and the work runs on its own. Actors take their next steps without the owner steering each one, and bring the owner only real decisions.
 
-The territories are not a condition of it. Each comes back on the owner's word as the owner needs it, under [4.4.5](#445-the-territories-one-at-a-time), before the forge is online or after; one the owner has not asked for stays on hold until it is wanted. The guardian checks the readiness checks hold and tells the owner the forge is back online.
+The territories are not a condition of it. Each comes back on the owner's word as the owner needs it, under [4.4.5](#445-the-territories-one-at-a-time), before the forge is online or after; one the owner has not asked for stays as it is, its changes open, until it is wanted. The guardian checks the readiness checks hold and tells the owner the forge is back online.
 
 [Back to contents](#contents)

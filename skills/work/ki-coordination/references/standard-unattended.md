@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -44,7 +44,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 - Authority tiers, the unattended deny list and the questions rule for runs: the `ki-delegation` [background-run standard](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md).
 - Closing a frozen wave's records: `ki-work`'s [acceptance standard](../../../keystone/ki-work/references/standard-acceptance.md).
 - The return report's shape: [reply format and banner](standard-report-forms.md).
-- Draining at a hold: [holds](standard-holds.md).
+- Draining: [holds](standard-holds.md).
 
 [Back to contents](#contents)
 
@@ -127,9 +127,9 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 A headless pass is one bounded coordinator turn without a live session: a machine scheduler starts it, it reads one package, does only what that package already authorises, commits and exits. It is the durable wake a session-only schedule cannot give, since that fires only while the session is idle and dies with it. Rig, chezmoi and tools-ki own the job's design and install, under the `ki-delegation` [dotfiles and software](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#4610-dotfiles-and-software) rule; this standard sets what a pass may do and installs nothing. Doorbells and extra liveness fields stay deferred, and nothing here says the job has shipped.
 
-- **Trigger:** the job is shell-only and spends no model time. For each work it watches it asks: has the package or a meeting it sits in changed since the job's last stamp; has one of the work's runs finished; has a deadline the package records passed, such as a window's end, a hold's release date or a dated next step? If none, it writes its stamp and exits; if one, it starts one pass for that work. Firings missed while a Mac slept coalesce into one under launchd's `StartCalendarInterval`.
+- **Trigger:** the job is shell-only and spends no model time. For each work it watches it asks: has the package or a meeting it sits in changed since the job's last stamp; has one of the work's runs finished; has a deadline the package records passed, such as a window's end, a change's release date or a dated next step? If none, it writes its stamp and exits; if one, it starts one pass for that work. Firings missed while a Mac slept coalesce into one under launchd's `StartCalendarInterval`.
 
-- **Which work:** only work that names passes: an open [unattended window](#42-unattended-windows) whose grant names headless passes, or a standing decision in one of the work's own change documents naming them and what they may do. Other work is stamped and left alone, its change waiting for the next attended wake. A pass never runs for work On hold or Finished.
+- **Which work:** only work that names passes: an open [unattended window](#42-unattended-windows) whose grant names headless passes, or a standing decision in one of the work's own change documents naming them and what they may do. Other work is stamped and left alone, its change waiting for the next attended wake. A pass never runs for Finished work.
 
 - **What a pass may do:** exactly what the coordinator does at a wake, within the [turn budget](standard-coordination.md#43-coordinator-responsiveness):
   - read the package, its `_index.md`, the change documents in hand, every change document's Open section and every open finding;
@@ -160,7 +160,7 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - The next attended Summary or return report carries what passes did since the mark under [the Summary](standard-report-forms.md#417-the-summary), with each miss beside its unit: usage-limit stops, skipped firings, passes that found a live session and failed runs.
   - While the job watches a work, the banner carries it as a `⏰` scheduled item under **Scheduled wakes**, naming the launchd job, its observed next firing, its durable lifetime, its expiry and "stop the wake".
 
-- **Stopping:** "stop the wake" stops the job starting passes for that work, recorded in the Steps of the change document that named the passes and dropped from the banner. A hold drains it under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), and Finished removes it. A pass stops a run only when the owner has named it and said stop.
+- **Stopping:** "stop the wake" stops the job starting passes for that work, recorded in the Steps of the change document that named the passes and dropped from the banner. A drain stops it under [Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session), and Finished removes it. A pass stops a run only when the owner has named it and said stop.
 
 [Back to contents](#contents)
 

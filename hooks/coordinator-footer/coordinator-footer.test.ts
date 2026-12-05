@@ -282,47 +282,23 @@ test('a re-bootstrap report needs the short banner only', () => {
 })
 
 test('a Stop and a Finished banner pass in their own shapes', () => {
-  const hold = [
-    '**Stop at 21:10 GMT · mark 21:10 GMT**',
+  const finished = [
+    '**Stop at 21:10 GMT · last mark 21:10 GMT**',
     '## Done',
-    '### ⏸️ On hold · paused until Monday · at 21:10 GMT',
-    '⏸️ drained',
-    listening,
+    '### 🏁 Finished · Demo closed at 18:00 GMT',
+    '- 🏁 3 work items accepted',
     thread
   ].join('\n\n')
-  expect(run(stop(hold, plain))).toEqual(silent)
   // A Finished banner carries no counts line.
-  expect(run(stop(['### 🏁 Finished · Demo closed at 18:00 GMT', '- 🏁 3 work items accepted', thread].join('\n\n'), plain))).toEqual(silent)
-  expect(run(stop(hold.replace('⏸️ drained\n\n', ''), plain)).warning).toContain('no counts line')
-  // Snoozing keeps its watcher armed, so its counts line waits for a message rather than saying drained.
-  const snoozing = [
-    '**Stop at 21:10 GMT · mark 21:10 GMT**',
-    '## Done',
-    '### 💤 Snoozing (on hold) · at 21:10 GMT',
-    '💤 waiting for a message',
-    '- 💤 a message arrives, or `resume`',
-    thread
-  ].join('\n\n')
-  expect(run(stop(snoozing, plain))).toEqual(silent)
-  expect(run(stop(snoozing.replace('### 💤 Snoozing (on hold) · at 21:10 GMT\n\n', ''), plain)).reason).toContain(
+  expect(run(stop(finished, plain))).toEqual(silent)
+  expect(run(stop(finished.replace('### 🏁 Finished · Demo closed at 18:00 GMT\n\n', ''), plain)).reason).toContain(
     "the banner's ### state heading"
   )
-  // A Snoozing banner closing a Status, at the owner's `mark, status only`, passes as any other state does.
-  const snoozingStatus = [
-    '**Status at 21:10 GMT · last mark 21:10 GMT**',
-    '## Status',
-    art,
-    '### 💤 Snoozing (on hold) · at 21:10 GMT',
-    '💤 waiting for a message',
-    roadmap,
-    pkg,
-    thread
-  ].join('\n\n')
-  expect(run(stop(snoozingStatus, coordinated('mark, status only')))).toEqual(silent)
-  expect(run(stop(snoozingStatus, coordinated('status')))).toEqual(silent)
-  // A heading in the earlier form, with `since`, passes too, and so does an earlier form line with its state.
-  expect(run(stop(snoozing.replace('· at 21:10 GMT', '· since 21:10 GMT'), plain))).toEqual(silent)
-  expect(run(stop(hold.replace('**Stop at', '**⏸️ On hold · Hold report at'), plain))).toEqual(silent)
+  // The retired On hold and Snoozing headings are no longer in the table of states, so they warn and never block.
+  const retired = ['**Stop at 21:10 GMT · mark 21:10 GMT**', '## Done', '### ⏸️ On hold · paused until Monday · at 21:10 GMT', '⏸️ drained', thread].join('\n\n')
+  expect(run(stop(retired, plain)).warning).toContain('a state heading the table of states does not name')
+  // A heading in the earlier form, with `since`, passes too.
+  expect(run(stop(finished.replace('closed at 18:00 GMT', 'closed since 18:00 GMT'), plain)).status).toBe(0)
 })
 
 // The meeting line names the meetings the
@@ -392,7 +368,7 @@ test('an Update or Answer closing with the one-line footer passes, its thread li
   for (const footer of [
     '🤖 With worker · 🧵 ki.prj.demo',
     '👤 With supervisor · ⚒️ 🔑 ki.prj.demo',
-    '💤 Snoozing (on hold) · 🧵 ki.prj.demo',
+    '👤 With supervisor · 🧵 ki.prj.demo',
     '🤖 → 👤 Handoff to supervisor · 📐 ki.cairn@information-architect',
     '🤖 With worker · Kitteth (🪨 🔑 cairn.apex)',
     '👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)'

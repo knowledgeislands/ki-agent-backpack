@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:54Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ How a coordinator listens for news and keeps its machine in sync: the inbox watc
 ### 2.2 Out of scope
 
 - Messages in a meeting: `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md).
-- Snoozing and the holds that disarm the watcher: [holds](standard-holds.md).
+- A session's rest and the drains that disarm the watcher: [holds](standard-holds.md).
 - The banner's meeting line: [reply format and banner](standard-report-forms.md).
 - The package's state fields and tidy rules: the `ki-work-package` [work-package standard](../../ki-work-package/references/standard-work-package.md).
 
@@ -65,7 +65,7 @@ The rules, part by part.
 
 - **Inbox watch:** a coordinator listens only once the owner expressly asks, in words such as "listen for messages" or "keep listening", and records the request in the Steps of the change document it belongs to. A Rig host sync thread, `personal.reg.rig-<host>`, listens by its role, because [host sync](#thread-capabilities) implies listening. A coordinator never asked does not listen. "stop the wake" or "stop listening" ends listening until the owner asks again.
 
-- **When:** while a listening coordinator is open and its work is not draining, On hold or Finished, it keeps one watcher armed, whoever holds the work. Work [Snoozing](standard-holds.md#41-putting-work-on-hold) keeps it armed On hold too.
+- **When:** while a listening coordinator is open and its work is not draining or Finished, it keeps one watcher armed, whoever holds the work. A session at rest, under [a session rest](standard-holds.md#41-draining-and-resting-a-session), keeps it armed too.
 
 - **The watcher:** one long-running detached shell loop that spends no model time. The heartbeat while runs go is separate and stays, listening or not, and joins the watcher in one loop.
   - Every couple of minutes it fetches and fast-forwards local `main` silently and compares the `messages/` folder of each meeting the session sits in with the one it started from, reading no content.
@@ -83,12 +83,11 @@ The rules, part by part.
 
 - **Watcher status:** `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default:
   - while draining, from `pause`, `done for now` or `drain` until the drain ends, because a drain disarms the watcher;
-  - On hold and paused;
   - after "stop the wake" or "stop listening";
   - where the runtime cannot be woken;
   - where the owner has not asked the session to listen and it is no host sync thread, `ki-listening-enabled: false`.
 
-  Work [Snoozing](standard-holds.md#41-putting-work-on-hold), the idle hold included, keeps the watcher armed. The watcher shows no line in the banner: the [banner's meeting line](standard-report-forms.md#42-banner-detail) names only the meetings the session is in and who it works with there.
+  A session at rest, under [a session rest](standard-holds.md#41-draining-and-resting-a-session), keeps the watcher armed. The watcher shows no line in the banner: the [banner's meeting line](standard-report-forms.md#42-banner-detail) names only the meetings the session is in and who it works with there.
 
 <a id="thread-capabilities"></a>
 
@@ -101,7 +100,7 @@ A coordinator may hold two capabilities. Each is switched on only by the owner's
 | Field | Values | Set |
 | --- | --- | --- |
 | `ki-listening-enabled`, `ki-syncing-enabled` | `true` or `false` | when the owner's word or the agreed role grants the capability; cleared only when the owner withdraws it |
-| `ki-listening-status`, `ki-syncing-status` | `on` or `off` | each `-status` at every arm, stop, drain, hold and resume |
+| `ki-listening-status`, `ki-syncing-status` | `on` or `off` | each `-status` at every arm, stop, drain and resume |
 
 - `ki-syncing-enabled: true` requires `ki-listening-enabled: true`: a syncing session always listens.
 - "stop the wake" or "stop listening" sets the status to `off` and keeps the capability.

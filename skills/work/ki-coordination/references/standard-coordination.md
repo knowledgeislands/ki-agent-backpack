@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -64,7 +64,7 @@ The rules every coordinating turn needs, with the purpose files that hold the re
 
 ## 3. Terms and definitions
 
-The Work Process note's Words table owns the model's words: work, work item, theme, work file, logbook, decisions, worker, supervisor, holder, handoff, send, receive, On hold, paused, more expected, which this standard calls Snoozing, release, drain, Finished, the five views, the receive words, the working area and the mark. This standard uses one term for each idea around them:
+The Work Process note's Words table owns the model's words: work, work item, theme, work file, logbook, decisions, worker, supervisor, holder, handoff, send, receive, drain, Finished, the five views, the receive words, the working area and the mark. This standard uses one term for each idea around them:
 
 | Term | Definition |
 | --- | --- |
@@ -79,7 +79,7 @@ The Work Process note's Words table owns the model's words: work, work item, the
 | **package** | `work/<territory>/<id>/` in the Cairn store: its `_index.md`, its change documents and its sub-packages, always named by file name. **Standard:** `ki-work-package` |
 | **State of play** | A territory's coordinating work, main or secondary. **Standard:** this one |
 | **watcher** | The one detached loop that wakes the coordinator; a **wake** is the watcher exiting on news. **Standard:** this one |
-| **Snoozing** | The hold that waits for a line; **drain** is the activity into any hold. **Standard:** this one |
+| **Drain** | The activity before a handoff, a stand-down or a session's end, never a state. **Standard:** [holds](standard-holds.md#41-draining-and-resting-a-session) |
 | **reply** | One message from the coordinator to the owner in its session. **Standard:** this one |
 | **coordinator reply format** | The blocks and parts of a coordinator reply and the layouts that select them, under [Coordinator reply format](standard-report-forms.md#41-coordinator-reply-format). **Standard:** this one |
 | **trigger, signal** | What a reply meets that sets its reply structure, tried in order, the first met winning; and what a trigger is matched on, a phrase, the state, the time or a move. **Standard:** this one |
@@ -118,12 +118,12 @@ Coordination is an explicitly selected session role on any valid package, whatev
 
 - A State of play specialises the role across assigned packages.
 - Regular and ad hoc work keep their identity and may stay conversational. Neither a package nor a capability declaration opens a coordinator or requires a permanent one.
-- An owner-approved opener names the exact package by its id, the repository the session works from, its scope and the opening authority; a bounded episode also names its end condition. Ending that episode does not finish or hold the package, move its mark or abandon runs.
+- An owner-approved opener names the exact package by its id, the repository the session works from, its scope and the opening authority; a bounded episode also names its end condition. Ending that episode does not finish the package, move its mark or abandon runs.
 - A session working one bounded matter directly follows [Conversational bounded work](standard-reporting.md#413-conversational-bounded-work).
 
 #### 4.1.1 The work model
 
-The model of work is decided by [GDR-KI-PRINCIPAL-009](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) and described once by the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Work%20Process/Work%20Process.md) note in Knowledge Islands Principal: the unit is work; its levels and forms; worker, supervisor and the derived holder; send and receive; the seven states with On hold's two reasons; the receive words; the heartbeat and stuck; Git as the logbook; the decisions life cycle; the banner and its answers; and the Observatory fields. This standard cites the note and restates none of it, and sets what the note leaves to the backpack: how a coordinator keeps to the model, the shape of every report, the generated surfaces and the checks. Where the work is kept, a package in the Cairn store's work tree, is `ki-work-package`'s, which governs wherever the note was written before that tree.
+The model of work is decided by [GDR-KI-PRINCIPAL-009](https://github.com/knowledgeislands/ki-principal/blob/main/Admin/Governance/Decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) and described once by the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/Pillars/Philosophy/Model/Processes/Work%20Process/Work%20Process.md) note in Knowledge Islands Principal: the unit is work; its levels and forms; worker, supervisor and the derived holder; send and receive; the six states; the receive words; the heartbeat and stuck; Git as the logbook; the decisions life cycle; the banner and its answers; and the Observatory fields. This standard cites the note and restates none of it, and sets what the note leaves to the backpack: how a coordinator keeps to the model, the shape of every report, the generated surfaces and the checks. Where the work is kept, a package in the Cairn store's work tree, is `ki-work-package`'s, which governs wherever the note was written before that tree.
 
 #### 4.1.2 The responsive coordinator
 
@@ -156,7 +156,7 @@ The backpack's `ki-coordinator` output style is a short core, loaded on every tu
 | [Reporting](standard-reporting.md) | the reply forms every session uses and the owner report with its queries, answers, tags, quiet tools and links |
 | [Reply format and banner](standard-report-forms.md) | the coordinator reply format: its scope, triggers, structure–part matrix and part content, one template per reply structure, the verbs, the Summary, and the banner detail with its marked examples |
 | [Queries](standard-queries.md) | how queries reach the owner: the interactive and goal-setting passes, blind query review, the defaults query and acceptance bundles |
-| [Holds](standard-holds.md) | draining, the paused hold, Snoozing and release |
+| [Holds](standard-holds.md) | draining, a session's rest and standing a seat down |
 | [Unattended windows](standard-unattended.md) | away grants, unattended windows, scheduled wakes and headless passes |
 | [Listening and host sync](standard-listening.md) | the inbox watch, the two session capabilities and host sync |
 | [Territory work](standard-territory.md) | States of play, Project work under them, the regroup, assigned packages, the owner queue and the worktree sweep |
@@ -206,12 +206,12 @@ The coordinator stays responsive, so the owner never has to remind it to delegat
 - **Heartbeat:** runs only while work lies with a worker; a run finishing is itself the wake.
   - While any item lies with a run, keep one watcher armed: a detached loop under the `ki-delegation` [monitoring](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#410-monitoring) rules that spends no model time and exits only when a run in this coordinator's group finishes, with no timed bound, or lets its agent host's notice that one of its agents finished be that wake. On its exit, check the agent through its agent host, handle the finished agent in one timed line and, while runs remain, re-arm it. No timed update while waiting.
   - Where the coordinator listens, this loop and the [inbox watch](standard-listening.md#41-inbox-watch) are one loop.
-  - With the supervisor or in handoff there is no heartbeat; only the inbox watch is armed, where the coordinator listens. On hold nothing is armed, except the inbox watch of work [Snoozing](standard-holds.md#41-putting-work-on-hold).
+  - With the supervisor or in handoff there is no heartbeat; only the inbox watch is armed, where the coordinator listens. While a session rests, only the inbox watch is armed, where the coordinator listens, under [a session rest](standard-holds.md#41-draining-and-resting-a-session).
   - When the coordinator session has ended or gone quiet while its runs go on, nothing wakes the work: out-of-session runs wait for the owner to send the work back, and the durable wake is a [headless pass](standard-unattended.md#43-headless-passes).
   - Session wakes are best effort and promise no unattended service. Pursue the agreed completion-watcher direction first; a durable wake outside the session is a [headless pass](standard-unattended.md#43-headless-passes); doorbells and extra liveness fields stay deferred. Nothing here says the watcher or the pass job has shipped.
 - **Concurrency:** as a trial, one unit of work is in flight per work package at a time, plus at most one independent review of that same unit. The review works on a fixed version of the change, and a unit is never a bundle of separate changes. A unit's own runs are chained where they touch the same files, each started only once the one before has finished under [Coordination](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#48-coordination), so no two edit a file at once. Every other unit waits in priority order and starts once the one in flight has finished, whatever repositories it touches, under [Concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency).
 
-The five hard rules remain authoritative here: Follow the coordinating-work standard (skills/work/ki-coordination/references/standard-coordination.md) and the Work Process note it cites. Hard rules: 1) delegate every unit of work to a detached background agent and stay responsive, answering within one short turn; 2) an owner message never pre-empts work in flight: stop an agent only when the owner names it and says stop; 3) while work lies with a worker, give a timed one-to-two-line update when you launch work and when a run finishes, keeping one background check armed that wakes you only when a run finishes, with no timed bound, and no heartbeat otherwise, while the inbox watcher, the same loop, stays armed only where the owner asked the session to listen, or it is a Rig host sync thread, and the work is not draining, On hold or Finished, unless the owner asked the hold to listen, and wakes you only on a new meeting message or a finished run; 4) give every reply the structure and layout its trigger sets in the ki-coordination reply format, a Summary or Status in full, a Bootstrap or Stop in the owner-report shape, heading block to glyph banner, a Position as the banner, an update or plain answer closing with the one-line footer, its state and thread line, or the short banner where the state, counts or items have changed, so every reply closes with its thread line, with a reply block whenever there is a query, a Summary and a Bootstrap restating the open queries in full, at most three, most critical first, a Summary whose summary runs past ten lines or has a sub-heading giving only their count until the owner has taken stock, and read each spoken answer back in its change document; every medium- or low-confidence query, and any high-confidence destructive, deletion or publication one, goes to one blind review before it reaches the owner; 5) commit your own work and the work package by explicit path after every finished change; sync after each finished change and at least every 15 minutes under the standing push rule, fast-forward only, never forced or --no-verify, stopping on divergence; take what has reached the work along the tree at bootstrap, each owner message and each wake.
+The five hard rules remain authoritative here: Follow the coordinating-work standard (skills/work/ki-coordination/references/standard-coordination.md) and the Work Process note it cites. Hard rules: 1) delegate every unit of work to a detached background agent and stay responsive, answering within one short turn; 2) an owner message never pre-empts work in flight: stop an agent only when the owner names it and says stop; 3) while work lies with a worker, give a timed one-to-two-line update when you launch work and when a run finishes, keeping one background check armed that wakes you only when a run finishes, with no timed bound, and no heartbeat otherwise, while the inbox watcher, the same loop, stays armed only where the owner asked the session to listen, or it is a Rig host sync thread, and the work is not draining or Finished, and wakes you only on a new meeting message or a finished run; 4) give every reply the structure and layout its trigger sets in the ki-coordination reply format, a Summary or Status in full, a Bootstrap or Stop in the owner-report shape, heading block to glyph banner, a Position as the banner, an update or plain answer closing with the one-line footer, its state and thread line, or the short banner where the state, counts or items have changed, so every reply closes with its thread line, with a reply block whenever there is a query, a Summary and a Bootstrap restating the open queries in full, at most three, most critical first, a Summary whose summary runs past ten lines or has a sub-heading giving only their count until the owner has taken stock, and read each spoken answer back in its change document; every medium- or low-confidence query, and any high-confidence destructive, deletion or publication one, goes to one blind review before it reaches the owner; 5) commit your own work and the work package by explicit path after every finished change; sync after each finished change and at least every 15 minutes under the standing push rule, fast-forward only, never forced or --no-verify, stopping on divergence; take what has reached the work along the tree at bootstrap, each owner message and each wake.
 
 **The hook.** The backpack's `hooks/coordinator-reminder/coordinator-reminder.sh` checks checkout capability, not the session's selected work or role.
 
@@ -233,8 +233,8 @@ Every report a coordinator gives is an [owner report](standard-reporting.md#42-o
 - **Heading levels:** the report heading is the one `#` heading, in the message and a saved file alike. The sections (`Summary`, `Status`, `Done`, `In Progress`, `Findings`, `Queries`) are `##`; each finding, query, topic sub-heading and the banner heading is `###`. No other levels appear.
 - **Self-contained:** no report says "unchanged, see earlier", "as before" or otherwise points back to an earlier one. What is still running and open is restated each time, because the owner reads each report cold and the earlier message may be gone. Every [Summary](standard-report-forms.md#417-the-summary), the [gap Summary](#43-coordinator-responsiveness) included, and every [Bootstrap](standard-bootstrap.md#41-bootstrap) restates the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), with a line counting the rest.
 - **Sending:** when the work's items are done for now, or it waits on the owner, other work, a scheduled test or an external fix, send: commit the package and sync under [Committing the package](#481-committing-the-package), and give a Summary whose banner names the handoff, ending with the thread line. It is the last message the owner sees until they return.
-- **Hold:** on `pause` or `done for now`, drain under [Putting work on hold](standard-holds.md#41-putting-work-on-hold) and give the Stop and nothing else.
-- **The state:** every send, receive, mark and hold rewrites `_index.md`'s state fields, Now and Held, under [Picking work up](standard-bootstrap.md#44-picking-work-up), so the package alone says how the work is picked up. Its definition changes only with the work.
+- **Rest:** on `drain`, drain under [Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session); to wait for a message, rest the session under the same section, with no Stop and no change to the package.
+- **The state:** every send, receive and mark rewrites `_index.md`'s state fields, Now and Held, under [Picking work up](standard-bootstrap.md#44-picking-work-up), so the package alone says how the work is picked up. Its definition changes only with the work.
 - **Decisions:** apply each owner decision to [the change document it belongs to](standard-decisions.md#411-applying-decisions), changing its outline or Steps to carry the result and removing the question from its Open section, and put each open point in that Open section, in the turn it arrives and before launching the work it authorises. Keep no decision log and no owner's words: the output carries the result, and the change document is deleted once its work has landed, under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle). Describe a decision by what it decided and its date, never by a number.
 - **Work from other packages** arrives along the tree as steer or feedback, under [Work between packages](standard-messages.md#messages-between-work). A backend nudge is not visible progress; the [surfaces rule](standard-messages.md#44-surfaces) says where the owner sees it.
 - **Claims:** before a brief or a Summary rests on a path, an ownership claim or an instruction's premise, the coordinator, or the run it sends, checks it directly, and reads back in one line any direction it finds ambiguous before acting. A claim that something is live, published or unpublished is checked against the deployed thing itself, and a figure from a source that moves, such as a count, a test total or a commit, carries the revision or time it was read at, or is read again before it is relayed (store record `20261122T0652Z-ki-cairn-overnight-push`). A handoff names a repository only once the file that does the work has been found there, since a tool's apparent home is not always where its code lives, as a Rig run found on 22 November 2026. Briefs carry each target repository's standing rules by default under the `ki-delegation` [prompt shape](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape).
@@ -245,7 +245,7 @@ Every report a coordinator gives is an [owner report](standard-reporting.md#42-o
 
 ### 4.5 States and moves
 
-The Work Process note's The seven states and Roles sections own the states, the two moves and who may make each. A coordinator keeps to them this way:
+The Work Process note's states and Roles sections own the states, the two moves and who may make each. A coordinator keeps to them this way:
 
 - **Its state:**
   - With worker while any item lies with a run;
@@ -253,18 +253,17 @@ The Work Process note's The seven states and Roles sections own the states, the 
   - With supervisor once the owner has received;
   - Handoff to worker once the owner has replied and no session has yet received it;
   - Handoff to `<target>` while it waits on other work, a run or a person;
-  - On hold once agreed and drained;
   - Finished once closed.
 
-  Only the owner's receive and the hold are set, besides the worker's own idle hold under [Putting work on hold](standard-holds.md#41-putting-work-on-hold); every other state follows from where the items lie. Authorised work waiting for worker capacity stays with the worker; send to the supervisor only for an actual decision or review.
+  Only the owner's receive is set; every other state follows from where the items lie. Authorised work waiting for worker capacity stays with the worker; send to the supervisor only for an actual decision or review.
 
-- **Receiving:** the owner receives with `with me`, `ack`, `got it` or `seen`, and agrees a hold with `pause` or `done for now`; `resume` and `finish` move work off hold and to Finished. `hold` is not a receive word. A coordinator's own receive is committed with its next send.
+- **Receiving:** the owner receives with `with me`, `ack`, `got it` or `seen`. `resume` ends a session's rest, which moves no state, and `finish` moves work to Finished. `hold`, `pause`, `done for now` and `snooze` are not receive words: no package is put on hold. A coordinator's own receive is committed with its next send.
 
-- **Regrouping:** the owner's `regroup your territory for rollouts` or `regroup your territory for delivery`, said to a territory's leader, is a skill request, not a move: the leader works the steps of [Regroup](standard-territory.md#regroup) and summarises in its five parts. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the leader asks the owner one question, for rollouts or for delivery.
+- **Regrouping:** the owner's `regroup your territory for rollouts` or `regroup your territory for delivery`, said to a territory's leader, is a skill request, not a move: the leader works the steps of [Regroup](standard-territory.md#regroup) and summarises in its four parts. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the leader asks the owner one question, for rollouts or for delivery.
 
 - **Deferring:** the owner's `defer <thing> until <time or work>` moves that item, a query or a step, from do to defer with that release: the coordinator writes the item's Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), holder and release included, and reads it back in its next reply, as `Deferred CAPITAL-INOUT, yours, after Repository shapes (11).` A release the coordinator cannot write as a date or a change document is asked about, not guessed. The item comes back to do when its release lands, the clause then removed. It is not a move: the work's state is unchanged. Eisenhower's other two piles need no word: delegate is a handoff and delete a cancel.
 
-- **Sending:** a send is a commit of the package whose subject carries the move, such as `docs(work): ki.ways-of-working send to owner`, `docs(work): ki.ways-of-working receive by owner` or `docs(work): ki.ways-of-working hold, paused`, under the note's Git is the logbook. Only sends and the owner's receives commit.
+- **Sending:** a send is a commit of the package whose subject carries the move, such as `docs(work): ki.ways-of-working send to owner`, `docs(work): ki.ways-of-working receive by owner` or `docs(work): ki.ways-of-working finish`, under the note's Git is the logbook. Only sends and the owner's receives commit.
 
 - **A stuck worker** comes back to its supervisor with a blocking query: its send reads `🤖 → 👤 Handoff to supervisor · blocked`. A worker item that has neither moved nor beaten for 10 minutes is stuck; nobody sets stuck.
 
@@ -276,33 +275,30 @@ A reply shows its state in rich text, under the note's Banner section:
 
 - the glyphs come first, and the last glyph is whose move it is;
 - a settled state shows its holder's glyph alone;
-- an arrow appears only in a handoff state, or in the line saying which hold or handoff With worker is heading for;
+- an arrow appears only in a handoff state, or in the line saying which handoff With worker is heading for;
 - the owner appears as 👤 everywhere, and every other handoff target, other work, a run or a person, as 🎯: `→ 🎯 Handoff to <target>`, the target's name saying which.
 
 Every coordinator renders the heading block and banner the same way, whether just bootstrapped or running for days: the examples are the shapes, and a banner that differs from them is wrong.
 
-**When it appears.** The banner is F2 to F9 of the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format), and the reply's structure sets whether it appears: every Summary, Status, Bootstrap, run report, Stop and Position closes with it, and the footer hook enforces it. An Update or Answer, the Minimal layout, closes instead with the **one-line footer**, the banner heading's glyph state without its time, then ` · ` and the thread line, with `📍 reading on <where>` between them while it shows, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)` or `💤 Snoozing (on hold) · 🧵 <work-id>`, and gives the Position's short banner only where the state, the counts or the items have changed since the session's previous reply, so a short reply does not repeat the footer's information every time. Every coordinating reply still ends with its thread line. The [triggers](standard-report-forms.md#412-triggers) choose the structure, and with it the banner's depth, never a judgement of whether a reply answers where the work stands.
+**When it appears.** The banner is F2 to F9 of the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format), and the reply's structure sets whether it appears: every Summary, Status, Bootstrap, run report, Stop and Position closes with it, and the footer hook enforces it. An Update or Answer, the Minimal layout, closes instead with the **one-line footer**, the banner heading's glyph state without its time, then ` · ` and the thread line, with `📍 reading on <where>` between them while it shows, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)` or `🤖 With worker · 🧵 <work-id>`, and gives the Position's short banner only where the state, the counts or the items have changed since the session's previous reply, so a short reply does not repeat the footer's information every time. Every coordinating reply still ends with its thread line. The [triggers](standard-report-forms.md#412-triggers) choose the structure, and with it the banner's depth, never a judgement of whether a reply answers where the work stands.
 
-**Heading for a hold or a handoff.** While the work is With worker but deliberately moving towards a hold or a handoff, the banner says so in one line below the list, F7: `↪️`, what the worker is doing, an arrow and the glyph heading of the target state.
+**Heading for a handoff.** While the work is With worker but deliberately moving towards a handoff, the banner says so in one line below the list, F7: `↪️`, what the worker is doing, an arrow and the glyph heading of the target state.
 
-- `↪️ draining → ⏸️ On hold` from `pause` or `done for now` until the drain under [Putting work on hold](standard-holds.md#41-putting-work-on-hold) lands the hold; `↪️ draining → 💤 Snoozing (on hold)` from `snooze` until the snooze lands;
 - `↪️ draining → 👤 Handoff to supervisor` for `drain` alone, which stops launching and sends `DRAINED` or `NOT DRAINED` once everything has finished;
 - `↪️ finishing → 👤 Handoff to supervisor` once the coordinator has decided to send and is only letting runs in flight finish;
 - `↪️ finishing → 🎯 Handoff to <target>` likewise before a handoff to other work, a run or a person.
 
-The line stands in the banner only; the banner heading shows the state alone, `🤖 With worker`. It is not a state or a move: the work is With worker until the target lands, and the heading's `at` keeps the last move's time. When the target lands, the line goes and the heading shows the target state. Nothing else changes shape: runs still finishing are listed as `🤖 do` items and never counted, nothing launches from the queue while the line stands, and the target is never a count or an item, so a drain towards a hold lists its finishing runs as `🤖 do` items, its `🤖` do count still the steps, until it reads `⏸️ drained`.
+The line stands in the banner only; the banner heading shows the state alone, `🤖 With worker`. It is not a state or a move: the work is With worker until the target lands, and the heading's `at` keeps the last move's time. When the target lands, the line goes and the heading shows the target state. Nothing else changes shape: runs still finishing are listed as `🤖 do` items and never counted, nothing launches from the queue while the line stands, and the target is never a count or an item, so a drain lists its finishing runs as `🤖 do` items, its `🤖` do count still the steps, until the drain ends.
 
-**One table of states.** Every coordinator renders each state from this table. On hold has two forms, paused and Snoozing, each with its own glyph, so a hold that keeps its watcher armed never reads as drained. The counts line writes all six counts with their zeros, and the meeting line shows only while the session is in a meeting, under **Mode lines** in [Banner detail](standard-report-forms.md#42-banner-detail).
+**One table of states.** Every coordinator renders each state from this table. There is no On hold state, and a session that rests shows it as a mode line, not a state. The counts line writes all six counts with their zeros, and the meeting line shows only while the session is in a meeting, under **Mode lines** in [Banner detail](standard-report-forms.md#42-banner-detail).
 
 | State | Glyph | Banner heading | Counts line | Allowed items | Meeting line | Reply structure |
 | --- | --- | --- | --- | --- | --- | --- |
-| With worker | 🤖 | `### 🤖 With worker · at <time>`, with a `↪️ <draining or finishing> → <target>` line below the list while heading for a hold or a handoff | `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked` | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, or stuck | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
+| With worker | 🤖 | `### 🤖 With worker · at <time>`, with a `↪️ <draining or finishing> → <target>` line below the list while heading for a handoff | `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked` | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since`, or stuck | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
 | Handoff to supervisor | 🤖 → 👤 | `### 🤖 → 👤 Handoff to supervisor · at <time>`, or `### 🤖 → 👤 Handoff to supervisor · blocked · at <time>` | the five counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since` | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send, or a run report |
 | With supervisor | 👤 | `### 👤 With supervisor · at <time>` | the five counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since` | `🤝 in <meeting> · with <names>` while in a meeting | Summary, Status, Bootstrap or Position |
 | Handoff to worker | 👤 → 🤖 | `### 👤 → 🤖 Handoff to worker · at <time>` | the five counts | `🤖 do`, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since` | `🤝 in <meeting> · with <names>` while in a meeting | Position |
 | Handoff to `<target>` | → 🎯 | `### → 🎯 Handoff to <target> · at <time>` | the five counts | `🤖 do` steps, runs aside, `🤖 defer`, `👤 do`, `👤 defer`, `⛔` blocked, at its Blocked clause's `since` | `🤝 in <meeting> · with <names>` while in a meeting | Summary at the send |
-| On hold, paused | ⏸️ | `### ⏸️ On hold · paused until <release> · at <time>` | `⏸️ drained` | ``⏸️ <release>, or `resume` `` | `🤝 in <meeting> · with <names>` while in a meeting | Stop |
-| Snoozing (on hold) | 💤 | `### 💤 Snoozing (on hold) · at <time>`, or `### 💤 Snoozing (on hold) · idle · at <time>` for the worker's own idle hold | `💤 waiting for a message` | ``💤 a message arrives, or `resume` `` | `🤝 in <meeting> · with <names>` while in a meeting | Stop |
 | Finished | 🏁 | `### 🏁 Finished · <work label> closed at <time>` | none | `🏁` finished | none | Stop |
 
 The report heading, rendered glyphs, roadmap and package lines, mode lines, restart suggestion and the marked banner examples are in [Banner detail](standard-report-forms.md#42-banner-detail).
@@ -319,8 +315,8 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 2. a blank line, then F3, the counts line, except when the work is Finished;
 3. in a Full reply, a blank line, then F4, the [roadmap line](standard-report-forms.md#42-banner-detail), and a blank line, then F5, the [package line](standard-report-forms.md#42-banner-detail);
 4. a blank line, then F6, the list of items;
-5. a blank line, then F7, the heading-for line, `↪️ draining → <target>` or `↪️ finishing → <target>`, only while heading for a hold or a handoff;
-6. a blank line, then F8, the [mode lines](standard-report-forms.md#42-banner-detail): the meeting line, `🤝 in <meeting> · with <names>`, only while the session is in a meeting, then, after a blank line, the reading line, `📍 reading on <where>`, only while the owner reads anywhere but the session's rig, under **Where the owner is reading** below, and nothing in their place otherwise;
+5. a blank line, then F7, the heading-for line, `↪️ draining → <target>` or `↪️ finishing → <target>`, only while heading for a handoff;
+6. a blank line, then F8, the [mode lines](standard-report-forms.md#42-banner-detail): the meeting line, `🤝 in <meeting> · with <names>`, only while the session is in a meeting, the rest line, `💤 waiting for a message`, only while the session rests, then, after a blank line, the reading line, `📍 reading on <where>`, only while the owner reads anywhere but the session's rig, under **Where the owner is reading** below, and nothing in their place otherwise;
 7. a blank line, then F9, the thread line, `<role glyph> 🔑 <work-id>`, `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>`, last.
 
 - **Heading:** the glyph state alone, never a target in brackets, and `· at <local time>`. It is the only place the work's state appears.
@@ -330,7 +326,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
   - `👤` counts every open query with the owner, not only those the reply shows: do, each the owner can take now, carrying no Defer or Blocked clause; defer, each whose question carries a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause).
   - `⛔` counts the blocked items, read from the package's change documents: each open question and unticked step carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), whoever holds it, none of them counted do or defer, and each stuck item the session sees and lists, such as a run that has stopped answering, a stuck item counted under `⛔` and never under `🤖 do`.
   - In Project work with records awaiting the owner's acceptance, `· 📥 <n> to accept` comes last, only when `<n>` is 1 or more, under the [owner queue](standard-territory.md#42-owner-queue) cap.
-  - On hold the hold line stands in its place; a Finished banner has none.
+  - a Finished banner has none.
 
 - **List:** one Markdown list, in the order of the counts line, each item opening with its actor's agreed glyph from the [table of glyphs](#46-banner) alone, never a bracketed state word beside it, and for `🤖` and `👤` the word `do` or `defer`:
   - `- 🤖 do · <what> · <holder> · at <time>` and `- 👤 do · <what> · owner · at <time>`, the time when it took its place;
@@ -342,7 +338,6 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
   - `🤖 do` lists each run first, the holder `run/<name>`, never one item for several agents because they share a run, then the oldest steps, as `- 🤖 do · Bump rumdl to 0.3.5 · Kitteth · at 09:10`; `🤖 defer` the deferred items the session holds, then the oldest deferred steps;
   - `👤 do` the tags the reply shows, in its order, then the oldest queries; `👤 defer` the oldest deferred queries;
   - `⛔` each blocked item, read from its Blocked clause, its holder the clause's and its time the clause's `since`, written for reading in local time, as `- ⛔ Bump rumdl to 0.3.5 · Gilder · at 2 December 16:30`, then stuck work with its holder, a stuck item's what saying it is stuck, as in `- ⛔ work-model stuck · run/work-model · at 23:20`;
-  - on hold, the release under the hold's own glyph, `⏸️` on a paused hold and `💤` while Snoozing;
   - `🪟` for an [unattended window](standard-unattended.md#42-unattended-windows) and `⏰` for a [scheduled wake](standard-unattended.md#41-away-grants-and-scheduled-wakes);
   - in a State of play, `🧹` for each finding of its [worktree sweep](standard-territory.md#44-worktree-sweep), its what opening with `stranded`, `branch` or `stash` and naming no holder.
 
@@ -360,11 +355,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 
 **Push state stays out of reports.** Reports, run reports and banners omit routine push state and other sessions' stacked commits. A push of stacked commits is never a `👤` item, a `👤` count or a query. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
 
-**A hold lists nothing waiting.** An On hold banner carries no `👤` or `🤖` item, do or defer, or per-repository status item, such as one reading `committed and pushed in ...`.
-
-- Counts: `⏸️ drained` on a paused hold; `💤 waiting for a message` while [Snoozing](standard-holds.md#41-putting-work-on-hold), whose watcher stays armed, so it never says drained.
-- Items: only the release under the hold's own glyph, ``⏸️ <release>, or `resume` `` on a paused hold and ``💤 a message arrives, or `resume` `` while Snoozing.
-- Per-repository outcomes stay in the Stop's `## Done`.
+**Finished lists nothing waiting.** A Finished banner carries no `👤` or `🤖` item, do or defer, or per-repository status item, such as one reading `committed and pushed in ...`; per-repository outcomes stay in the Stop's `## Done`.
 
 **Where the owner is reading.** While the owner reads anywhere but the session's rig, every banner and every one-line footer carries `📍 reading on <where>`, `<where>` being `phone`, `sol` or `terra`; at the default, the owner reading on the session's rig, nothing shows.
 
@@ -381,7 +372,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 - **Name first.** Where the seat's actor is named, the line puts the name first and the seat's form in brackets: `<Name> (<role glyph> 🔑 <work-id>)`, or `<Name> (<role glyph> <package>@<role>)` without the keys, as in `Kitteth (🪨 🔑 cairn.apex)` and `Eugene (🏛️ 🔑 5ge.apex)`. The name is the `ki-name` of the actor the seat's `ki-workers` entry points at, in its roster file in the Cairn store, written exactly as it stands there. An unnamed seat, whose actor has no `ki-name` or which no actor holds, keeps the bare form, as `⚖️ 🔑 ki.guilds`; a session with no role, and a run report, keep `🧵 <work-id>`.
 - A run report closes with `🧵 <work-id>` of the work it reports to, without its run name, because a run takes no seat.
 - The opener that starts a session names this line, and the session renames itself to it first, under [Opening work](standard-opening.md#43-opening-work).
-- It closes every state, handoff, On hold and Finished included. Rich report headings, work labels, banner counts and states are unchanged by it.
+- It closes every state, handoff and Finished included. Rich report headings, work labels, banner counts and states are unchanged by it.
 - It replaces all copyable send and resume lines: no banner, handoff or Stop emits either prompt or a paste instruction, beyond the [restart suggestion](standard-report-forms.md#42-banner-detail) when a trigger holds. The owner gets each opener from [Opening work](standard-opening.md#43-opening-work), never from a report.
 - Reports saved before this change retain their original closing line and remain readable; never rewrite them solely for the new footer.
 
@@ -392,11 +383,11 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 | `🤖` | An agent: the worker, a run or another robot actor | F2, `🤖 With worker` and the handoffs `🤖 → 👤` and `👤 → 🤖`; F3, `🤖 <n> do · <n> defer`; F6, `🤖 do` and `🤖 defer` items; a status-table line held by a worker or run, `🤖 do` or `🤖 defer` |
 | `👤` | The owner | F2, `👤 With supervisor` and the handoffs; F3, `👤 <n> do · <n> defer`; F6, `👤 do` and `👤 defer` items; a status-table line with the owner, `👤 do` or `👤 defer`, last in its cell |
 | `🎯` | A named target: other work, a run or a person | F2, `→ 🎯 Handoff to <target>`; F7, `↪️ finishing → 🎯 Handoff to <target>` |
-| `⏸️` | On hold, paused: nobody's move until the release | F2, `⏸️ On hold`; F3 on a paused hold, `⏸️ drained`; F6, the release; F7, `↪️ draining → ⏸️ On hold` |
-| `💤` | Snoozing (on hold): nobody's move until a message | F2, `💤 Snoozing (on hold)`, with `· idle` for the worker's own idle hold; F3 while Snoozing, `💤 waiting for a message`; F6, the release; F7, `↪️ draining → 💤 Snoozing (on hold)` |
+| `⏸️` | Retired: a package hold | Only in reports saved before package holds were retired |
+| `💤` | A session's rest: it waits for a message and holds no package | F8, the mode line `💤 waiting for a message` while the session rests |
 | `🏁` | Finished: nobody's move | F2, `🏁 Finished`; F6, a finished item |
 | `→` | A handoff, or the state a heading-for line is heading for | F2, in a handoff state only; F7, between what the worker is doing and the target state |
-| `↪️` | Heading for a hold or a handoff | F7, the heading-for line, while the work is With worker |
+| `↪️` | Heading for a handoff | F7, the heading-for line, while the work is With worker |
 | `⛔` | Blocked, or stuck | F3, `⛔ <n> blocked`, the items carrying a Blocked clause; F6, a blocked item at its clause's `since`, or a stuck item, a stuck item's what saying it is stuck |
 | `📥` | Records awaiting the owner's acceptance | F3, last, in Project work, `📥 <n> to accept` |
 | `🪟` | An unattended window | F6, `- 🪟 until <end> · stop the wake`, under [Unattended windows](standard-unattended.md#42-unattended-windows) |
@@ -497,9 +488,9 @@ A turn makes at most five tool calls within the package, the agent host's view o
 
 **Reply id.** Every reply opens with one bold line, `**Reply HH:MM**`, the UTC time from `date -u +%H:%M` as you write it, then a blank line.
 
-**Triggers,** tried in order, the first met winning: T1 a gap, Kris's message 30 minutes or more after his last while a query is with him, or 120 minutes without a Full reply, Summary; T2 session start or re-anchoring, Bootstrap; T3 a hold, snooze or close, Stop; T4 `mark only`, `where are we`, `where does it stand` or `what's the state`, Position; T5 `status` or `mark, status only`, Status; T6 `mark`, `summary`, `summary since <time>`, `recap`, `full summary`, a send or the last run finishing, Summary; T7 any other change of state, Position; T8 a timed update or a wake, Update; T9 anything else, Answer. Summary and Status are Full; Bootstrap, run report and Stop are Medium; Position is Short; Update and Answer are Minimal. See [Triggers](../skills/work/ki-coordination/references/standard-report-forms.md#412-triggers) and [Templates](../skills/work/ki-coordination/references/standard-report-forms.md#415-templates).
+**Triggers,** tried in order, the first met winning: T1 a gap, Kris's message 30 minutes or more after his last while a query is with him, or 120 minutes without a Full reply, Summary; T2 session start or re-anchoring, Bootstrap; T3 a close, Stop; T4 `mark only`, `where are we`, `where does it stand` or `what's the state`, Position; T5 `status` or `mark, status only`, Status; T6 `mark`, `summary`, `summary since <time>`, `recap`, `full summary`, a send or the last run finishing, Summary; T7 any other change of state, Position; T8 a timed update or a wake, Update; T9 anything else, Answer. Summary and Status are Full; Bootstrap, run report and Stop are Medium; Position is Short; Update and Answer are Minimal. See [Triggers](../skills/work/ki-coordination/references/standard-report-forms.md#412-triggers) and [Templates](../skills/work/ki-coordination/references/standard-report-forms.md#415-templates).
 
-**Heading block,** in a Full or Medium reply after its reply id: `# [<Territory> › <rest of the id>](<package _index.md>)`, the whole text one link to the package's `_index.md` by absolute path; the form line, `**<Structure> at <local time> · last mark <local time>**`, with no state, or `**Stop at <local time> · mark <local time>**` for a hold; then `---`:
+**Heading block,** in a Full or Medium reply after its reply id: `# [<Territory> › <rest of the id>](<package _index.md>)`, the whole text one link to the package's `_index.md` by absolute path; the form line, `**<Structure> at <local time> · last mark <local time>**`, with no state, or `**Stop at <local time> · last mark <local time>**` for a close; then `---`:
 
 {{heading-example}}
 
@@ -513,11 +504,11 @@ A turn makes at most five tool calls within the package, the agent host's view o
 
 A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where the state, counts or items changed since your previous reply. The banner, each part after a blank line:
 
-1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, `⏸️ On hold`, `💤 Snoozing (on hold)` or `🏁 Finished`.
-2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. On hold, `⏸️ drained`, or `💤 waiting for a message` while Snoozing; Finished has none.
+1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, or `🏁 Finished`.
+2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. Finished has none.
 3. **Full reply only:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, then `📦 package · changes <n> · open <n> · held <n> · meetings <n>`.
-4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `⏸️`, `💤`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
-5. **Mode lines,** only while each holds: `↪️ draining → ⏸️ On hold` or another heading-for line; `🤝 in <meeting> · with <names>`; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
+4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `until <date>` or `after <change title> (<n>)`; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
+5. **Mode lines,** only while each holds: `↪️ draining → 👤 Handoff to supervisor` or another heading-for line; `🤝 in <meeting> · with <names>`; `💤 waiting for a message` while the session rests; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
 `ki work banner` renders it, taking each running run as `--do "<what> · run/<name> · at <time>"`, each deferred item the session holds as `--defer "<what> · <holder> · <release>"`, each stuck item as `--stuck "<what> stuck · <holder> · at <time>"` and each query tag shown as `--ask <TAG>`. States, glyphs and detail: [Banner](../skills/work/ki-coordination/references/standard-coordination.md#46-banner) and [Banner detail](../skills/work/ki-coordination/references/standard-report-forms.md#42-banner-detail).
@@ -539,7 +530,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 ## Working rules
 
 - Apply each owner decision to its change document in the turn it arrives, before launching its work, under [Applying decisions](../skills/work/ki-coordination/references/standard-decisions.md#411-applying-decisions).
-- At every send, receive, mark and hold, rewrite `_index.md`'s state, Now and Held and commit the package with the move in its subject.
+- At every send, receive and mark, rewrite `_index.md`'s state, Now and Held and commit the package with the move in its subject.
 - Commit by explicit path after every finished change and sync at least every 15 minutes, fast-forward only, never forced or `--no-verify`, never stashing, rebasing or resetting, under [Committing the package](../skills/work/ki-coordination/references/standard-coordination.md#481-committing-the-package).
 - Take what reached the work along the tree at bootstrap, each owner message and each wake.
 - Cite every record by its full identifier, linked to its local file.
@@ -549,7 +540,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 
 | When | Read |
 | --- | --- |
-| `pause`, `snooze`, `drain` | [Putting work on hold](../skills/work/ki-coordination/references/standard-holds.md#41-putting-work-on-hold) |
+| `drain`, a session's rest | [Draining and resting a session](../skills/work/ki-coordination/references/standard-holds.md#41-draining-and-resting-a-session) |
 | Away or unattended | [Unattended windows](../skills/work/ki-coordination/references/standard-unattended.md#42-unattended-windows) |
 | `mark`, tidying, closing | [The mark](../skills/work/ki-coordination/references/standard-mark.md#41-the-mark) |
 | `defer`, receive words | [States and moves](../skills/work/ki-coordination/references/standard-coordination.md#45-states-and-moves) |
@@ -570,7 +561,7 @@ These rules apply to every coordinator.
 
 The package `work/<territory>/<id>/` in the Cairn store is tracked, and its knowledge is safe only once it is in Git on a remote.
 
-- **When:** commit and push the package at every send, every owner receive, every mark and hold, and before the work finishes, by explicit path, never with another session's uncommitted changes, each commit's subject carrying the move.
+- **When:** commit and push the package at every send, every owner receive, every mark, and before the work finishes, by explicit path, never with another session's uncommitted changes, each commit's subject carrying the move.
 - **Checks:** every such commit and line first passes the repository's own checks under the `ki-git` [checks before committing](../../../repository/ki-git/references/standard-git.md#451-checks-before-committing) rule.
 - **Cadence:** every session, coordinator or run, commits the package by explicit path after every finished change, before its turn ends; a run commits each step as it goes. It then syncs, `git fetch`, a fast-forward pull into a clean checkout and a push under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions), after every finished change and at least every 15 minutes while it works. A pull that cannot fast-forward goes to the conflict run that section sets.
 - **Report:** say plainly whether the package is committed, in `## Done`, or uncommitted, in `## In Progress`. Omit routine push state; report a failed push that prevents publication of the run's own unit, with the unit and the reason.
@@ -627,7 +618,7 @@ Sections that moved out of this file keep an anchor here, so an old link lands o
 | <a id="goal-setting-pass"></a>[Goal-setting pass](standard-queries.md#44-goal-setting-pass) | [standard-queries.md](standard-queries.md) |
 | <a id="query-review"></a>[Query review](standard-queries.md#45-query-review) | [standard-queries.md](standard-queries.md) |
 | <a id="acceptance-bundles"></a>[Acceptance bundles](standard-queries.md#48-acceptance-bundles) | [standard-queries.md](standard-queries.md) |
-| <a id="putting-work-on-hold"></a>[Putting work on hold](standard-holds.md#41-putting-work-on-hold) | [standard-holds.md](standard-holds.md) |
+| <a id="draining-and-resting-a-session"></a>[Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session) | [standard-holds.md](standard-holds.md) |
 | <a id="unattended-windows"></a>[Unattended windows](standard-unattended.md#42-unattended-windows) | [standard-unattended.md](standard-unattended.md) |
 | <a id="headless-passes"></a>[Headless passes](standard-unattended.md#43-headless-passes) | [standard-unattended.md](standard-unattended.md) |
 | <a id="thread-capabilities"></a>[Session capabilities](standard-listening.md#42-session-capabilities) | [standard-listening.md](standard-listening.md) |

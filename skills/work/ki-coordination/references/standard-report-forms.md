@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -51,7 +51,7 @@ The coordinator reply format: how every reply in a coordinator session, and a ru
 - The reply forms of a conversational session and the owner report: [reporting](standard-reporting.md).
 - What each state's banner shows, the table of glyphs and the thread line: [the core](standard-coordination.md).
 - The query cap, the interactive pass and query review: [queries](standard-queries.md).
-- Putting work on hold and release: [holds](standard-holds.md).
+- Draining and a session's rest: [holds](standard-holds.md).
 
 [Back to contents](#contents)
 
@@ -104,11 +104,11 @@ Each **trigger** sets exactly one reply structure, which enables the parts in th
 | --- | --- | --- | --- |
 | T1 | Time | **Gap:**<br>Either the owner's message arrives `USER_LAST_MESSAGE` minutes or more after their previous one, while at least one query is with the owner; or no Full reply has been given for `SINCE_LAST_SUMMARY` minutes, met by the next reply | Summary |
 | T2 | Move | **Session start:**<br>The first reply after the coordinating opener, or after a compaction once re-anchored | Bootstrap |
-| T3 | Move | **Work stops:**<br>The coordinator commits the Project's close, or a hold or snooze after `pause`, `done for now` or `snooze` | Stop |
+| T3 | Move | **Work finishes:**<br>The coordinator commits the Project's close | Stop |
 | T4 | Phrase | **Short phrases:**<br>`mark only`, `where are we`, `where does it stand` or `what's the state` | Position |
 | T5 | Phrase | **Status phrases:**<br>`status` or `mark, status only` | Status |
 | T6 | Phrase, Move or State | **Summary asks and events:**<br>The owner's phrase `mark`, `summary`, `summary since <time>`, `recap` or `full summary`; or the coordinator commits a send of the work to the owner or another target, or the last running or queued run the work dispatched finishes; the latter is met until a reply it wins | Summary |
-| T7 | Move | **Other change of state:**<br>The coordinator commits any other change of state: a receive such as `with me`, a `resume`, the start of a drain | Position |
+| T7 | Move | **Other change of state:**<br>The coordinator commits any other change of state: a receive such as `with me`, the start of a drain | Position |
 | T8 | Move | **Update:**<br>A timed update falls due under the update [cadence](standard-coordination.md#43-coordinator-responsiveness), or a wake, by timer or inbox | Update |
 | T9 | Phrase | **Anything else:**<br>The owner's message, when it meets no other trigger | Answer |
 
@@ -121,7 +121,7 @@ Each trigger is matched on a **signal**, or for T6 on any of three:
 
 **The gaps.** `USER_LAST_MESSAGE` is 30 minutes and `SINCE_LAST_SUMMARY` is 120 minutes by default. They change only when the owner asks in the session; a process such as setting up an [unattended window](standard-unattended.md#42-unattended-windows) may ask the owner what they should be.
 
-Two things sit outside the triggers. [The mark](standard-mark.md#41-the-mark) belongs to the standard: it moves on a hold and on `mark`, `mark only` and `mark, status only`, and shows only in H2 and B2. A run report is written by the run itself, in Medium.
+Two things sit outside the triggers. [The mark](standard-mark.md#41-the-mark) belongs to the standard: it moves on `mark`, `mark only` and `mark, status only`, and shows only in H2 and B2. A run report is written by the run itself, in Medium.
 
 #### 4.1.3 Structure–part matrix
 
@@ -163,15 +163,15 @@ Each part: what it carries, when it appears and how the structure, the state and
 **Heading block.**
 
 - **H1 Heading:** which package this is, its name linked whole to its `_index.md` in the Cairn store, under **Report heading** in [Banner detail](#42-banner-detail): `# [<Territory> › <rest of the id>](<package _index.md>)`, as `# [Cairn › apex](<package _index.md>)`. A run report adds `› <run name>` after the link.
-- **H2 Form line:** which reply structure, when it was given and the mark: `**<Structure> at <now> · last mark <mark time>**`, the structure `Summary`, `Status`, `Bootstrap`, `Run report` or `Stop`. The mark time is the mark the reply's window opens at: after `mark`, the mark before the one just struck; otherwise the last mark struck, or the session's start where there is none. A Stop for a hold ends `· mark <the hold's mark>`. Both times are friendly times, so `last mark` names the day where it is not today, as in `last mark yesterday 18:05 GMT`. The work's state is not in H2; it shows only in F2.
+- **H2 Form line:** which reply structure, when it was given and the mark: `**<Structure> at <now> · last mark <mark time>**`, the structure `Summary`, `Status`, `Bootstrap`, `Run report` or `Stop`. The mark time is the mark the reply's window opens at: after `mark`, the mark before the one just struck; otherwise the last mark struck, or the session's start where there is none. A Stop closes Finished work with `· last mark <mark time>`. Both times are friendly times, so `last mark` names the day where it is not today, as in `last mark yesterday 18:05 GMT`. The work's state is not in H2; it shows only in F2.
 - **H3 Opening note:** context worth putting high up, ahead of the body, such as an outline of the Answer or anything unusual that nothing else shows, in one or two lines; the rest of the Answer stays in B1. Only where the reply has such context.
 - **H4 Rule:** one `---`, with a blank line either side, closing the heading block.
 
 **Body block.**
 
 - **B1 Answer:** anything the reply says that no other part covers, in its own words and with any normal sections: an answer to the owner's message, an explanation, a short table. It comes first in the body, straight after the heading block, and only where there is such content: a reply to a bare `summary` may have none, its Summary being B2. In Minimal it is the whole reply.
-- **B2 Summary:** what changed since the window opened. In a Summary it is `## Summary`, with no time: one bold headline saying what the window came to, then one line per item that changed, delivered, decided, started, stopped, blocked or newly captured, with material failures, corrections and limitations beside the items they qualify, and commits and a recovered session among them; with nothing changed, one line says so. In every Medium structure it is `## Done`, one completed outcome per line: in a Bootstrap the coordinator's role and where the work stands, ending with the `Rename thread:` line under [Opening work](standard-opening.md#43-opening-work); in a run report its outcomes with commit identifiers and each check's outcome; in a Stop one line per repository for a hold, or one per close-out step at Finished.
-- **B3 Status:** the full board of live items. In a Summary or Status it is `## Status`, the [status table](#417-the-summary). In every Medium structure it is `## In Progress`: what is running and what is waiting, each with its owner or dependency, or `Nothing is running`, then `Outstanding - no action requested now`. On hold, Left over comes here: another session's uncommitted file, or `Nothing`.
+- **B2 Summary:** what changed since the window opened. In a Summary it is `## Summary`, with no time: one bold headline saying what the window came to, then one line per item that changed, delivered, decided, started, stopped, blocked or newly captured, with material failures, corrections and limitations beside the items they qualify, and commits and a recovered session among them; with nothing changed, one line says so. In every Medium structure it is `## Done`, one completed outcome per line: in a Bootstrap the coordinator's role and where the work stands, ending with the `Rename thread:` line under [Opening work](standard-opening.md#43-opening-work); in a run report its outcomes with commit identifiers and each check's outcome; in a Stop one line per close-out step at Finished.
+- **B3 Status:** the full board of live items. In a Summary or Status it is `## Status`, the [status table](#417-the-summary). In every Medium structure it is `## In Progress`: what is running and what is waiting, each with its owner or dependency, or `Nothing is running`, then `Outstanding - no action requested now`. In the Stop, Left over comes here: another session's uncommitted file, or `Nothing`.
 - **B4 Findings:** `## Findings`, only while a finding the owner asked for is open, each given in full the first time and in one line after, until the owner acknowledges it, under the owner report's **Findings**. In an Update or Answer it is one line closing the Answer instead, counting the findings still open and naming their tags, as `Findings open: 1, THEME-FIELD.`
 - **B5 Queries:** `## Queries`, each decision the owner needs to make, in full, under the [owner report](standard-reporting.md#42-owner-report), at most three, the most critical first, then one line saying how many more are open and where they are held, under the [query cap](standard-queries.md#42-query-cap), a proposed work transfer last, or `None.` in a Summary or Status and `No outstanding queries` in a Medium structure. In a Summary whose `## Summary` runs past ten lines or has any sub-heading, it gives only the count of open queries and where they are held, under **Summary first** in [The Summary](#417-the-summary).
 - **B6 Reply block:** the tags, letters and confidences, ready to copy: one fenced `text` block after the last query, holding exactly the text to send back, for the owner to copy, change and send. The queries in B5, the same three at most and no others, are grouped by priority under numbered headings, the most pressing first, each `<n> · <what the group is>`, adding `, can run while you're away` where the group's work can go ahead while the owner is away, with a blank line between groups; under each heading, one line per query, its tag, the recommended option's letter and that option's confidence in brackets, then a short gloss after a colon, as `<TAG> a (high): what it does`, each tag on one line only and never with an alternative's letter, under the owner report's **Reply block**. It appears whenever the reply asks the owner to decide anything, closing the body before any footer: whenever B5 carries at least one query in full, and after the Answer of a Position, Update or Answer that asks for a decision.
@@ -180,11 +180,11 @@ Each part: what it carries, when it appears and how the structure, the state and
 
 - **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `SOL  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
 - **F2 Banner heading:** `### <glyph state> · at <time the work entered this state>`, from the [one table of states](standard-coordination.md#46-banner). It is the only place the work's state appears, with the one-line footer, which carries its glyph state without the time.
-- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer or Blocked clause, read from the change documents, and each running run the coordinator passes in, and `<n> defer` the unticked steps carrying a Defer clause and each deferred item the session holds; `⛔ <n> blocked` counts the open questions and unticked steps carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), none of them counted do or defer, and each stuck item the coordinator passes in. Each count covers every line listed under it, from the files or passed in, a passed line that repeats a file item counted once, so a count and its list never disagree, under **Glyph banner** in [the core](standard-coordination.md#46-banner). The state sets its content on hold: `⏸️ drained` on a paused hold, `💤 waiting for a message` while Snoozing. Left out only when the work is Finished.
+- **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer or Blocked clause, read from the change documents, and each running run the coordinator passes in, and `<n> defer` the unticked steps carrying a Defer clause and each deferred item the session holds; `⛔ <n> blocked` counts the open questions and unticked steps carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), none of them counted do or defer, and each stuck item the coordinator passes in. Each count covers every line listed under it, from the files or passed in, a passed line that repeats a file item counted once, so a count and its list never disagree, under **Glyph banner** in [the core](standard-coordination.md#46-banner). Left out only when the work is Finished.
 - **F4 Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, or `🗺️ roadmap · none` where the package's repository has no roadmap, under **Roadmap and package lines** in [Banner detail](#42-banner-detail).
 - **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, under the same.
-- **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, a blocked item's holder and time read from its Blocked clause, its time the clause's `since`, each of the four piles listing at most three items, runs and then the oldest steps for `🤖 do` and the queries B5 shows for `👤 do`, then one rest line counting the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full, and each deferred item naming its release, `until <date>` or `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. On hold it lists only the release under the hold's own glyph, `⏸️` or `💤`; Finished lists `🏁`.
-- **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a hold or a handoff, under **Heading for a hold or a handoff** in [the core](standard-coordination.md#46-banner).
+- **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, a blocked item's holder and time read from its Blocked clause, its time the clause's `since`, each of the four piles listing at most three items, runs and then the oldest steps for `🤖 do` and the queries B5 shows for `👤 do`, then one rest line counting the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full, and each deferred item naming its release, `until <date>` or `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. Finished lists `🏁`.
+- **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a handoff, under **Heading for a handoff** in [the core](standard-coordination.md#46-banner).
 - **F8 Mode lines:** the meeting line, then the reading line, each only on its condition and each after a blank line. The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). In no meeting the line is left off and nothing shows in its place; the [inbox watcher](standard-listening.md#41-inbox-watch) has no line. The reading line is `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); at the default nothing shows.
 - **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Kitteth (🪨 🔑 cairn.apex)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `, and after `📍 reading on <where>` and its own ` · ` while the reading line shows.
 
@@ -304,49 +304,7 @@ Rename thread: /rename <thread line>
 
 **Run report**, Medium, written by the run under the [owner report](standard-reporting.md#42-owner-report): the Bootstrap's template with `› <run name>` added to the heading, the form line `**Run report at <now> · last mark <mark time>**`, `## Done` holding its outcomes, commits and checks and closing with its one-line `**Lessons:**`, under the [owner report](standard-reporting.md#42-owner-report), no `Rename thread:` line, and a banner of F2, F3, F6 and F9 alone, closing with `🧵 <work-id>` of the work it reports to.
 
-**Stop**, Medium, for a hold, under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), alone in its message:
-
-```text
-# [<Territory> › <rest of the id>](<package _index.md>)
-
-**Stop at <now> · mark <the hold's mark>**
-
----
-
-## Done
-
-- <one line per repository>
-
-## In Progress
-
-Left over: <another session's uncommitted file, or Nothing>
-
-## Queries
-
-- <TAG> - <one line each>
-
-### ⏸️ On hold · paused until <release> · at <time the hold landed>
-
-⏸️ drained
-
-- ⏸️ <release>, or `resume`
-
-<thread line>
-```
-
-**Stop while Snoozing**: the hold's template with the Snoozing banner:
-
-```text
-### 💤 Snoozing (on hold) · at <time the snooze landed>
-
-💤 waiting for a message
-
-- 💤 a message arrives, or `resume`
-
-<thread line>
-```
-
-**Stop at Finished**, at [Finishing Project work](standard-mark.md#45-finishing-project-work):
+**Stop**, Medium, at [Finishing Project work](standard-mark.md#45-finishing-project-work):
 
 ```text
 # [<Territory> › <rest of the id>](<package _index.md>)
@@ -404,7 +362,7 @@ Findings open: <n>, <TAG>, <TAG>.   (only while a finding is open)
 <glyph state> · <thread line>
 ```
 
-As `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)`, or `💤 Snoozing (on hold) · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it. While the owner reads anywhere but the session's rig, `📍 reading on <where>` stands between the two, as `👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`.
+As `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)`, or `🤖 With worker · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it. While the owner reads anywhere but the session's rig, `📍 reading on <where>` stands between the two, as `👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`.
 
 #### 4.1.6 Verbs
 
@@ -420,11 +378,10 @@ The verbs, which the same plain words in chat also do:
 ```
 
 - Adding `no art` to any of them leaves the art out of the footer.
-- Only `mark`, `mark only` and `mark, status only` move the mark, and a hold strikes one; a Summary and a Status never move it.
+- Only `mark`, `mark only` and `mark, status only` move the mark; a Summary and a Status never move it.
 - The Status is the Summary without its `## Summary`.
-- `/ki-coordination hold`: drain plus On hold, as `pause` does, under [Putting work on hold](standard-holds.md#41-putting-work-on-hold), ending in the Stop.
 - `/ki-coordination drain`: stop launching while the work stays With worker, let what is running finish, then give a Summary whose `## Summary` carries the drain check's result, `DRAINED`, or `NOT DRAINED` with what remains.
-- `/ki-coordination resume`: release held work under **Release** in [Putting work on hold](standard-holds.md#41-putting-work-on-hold), as the word `resume` does.
+- `/ki-coordination resume`: end a session's rest under **A session rest** in [Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session), as the word `resume` does; no package moves.
 - `/ki-coordination send`: make the send under [States and moves](standard-coordination.md#45-states-and-moves): commit and sync the package and give the Summary whose banner names the handoff.
 - `/ki-coordination goals`: walk `_index.md`'s Goals section in a [goal-setting pass](standard-queries.md#44-goal-setting-pass), as the word `goals` does, closing with a Status.
 - `/ki-coordination receive`: take the owner's receive under [States and moves](standard-coordination.md#45-states-and-moves), as `with me` does, and commit it with the next send.
@@ -467,7 +424,7 @@ The **Summary** is the coordinator's one summary form, a Full reply. It runs fro
 
 ### 4.2 Banner detail
 
-**Rendered glyphs.** The emoji stay the written notation in reports, terminals and commits, each with the meaning the core's [table of glyphs](standard-coordination.md#46-banner) gives it. A rendered surface, such as the Observatory's Work tab, may draw the five glyphs, 🤖, 👤, 🎯, ⏸️ and 🏁, and Snoozing's 💤 once the package carries one, with the matching line glyphs from `@knowledgeislands/icons`, always with the state's words beside them. The words, arrows and banner shape do not change, and the package owns the mapping from state to glyph.
+**Rendered glyphs.** The emoji stay the written notation in reports, terminals and commits, each with the meaning the core's [table of glyphs](standard-coordination.md#46-banner) gives it. A rendered surface, such as the Observatory's Work tab, may draw the four glyphs, 🤖, 👤, 🎯 and 🏁, with the matching line glyphs from `@knowledgeislands/icons`, always with the state's words beside them. The words, arrows and banner shape do not change, and the package owns the mapping from state to glyph.
 
 **Report heading.** The heading block: one `#` heading, one bold form line, an optional opening note and one horizontal rule, then the body. It is plain Markdown, not a fenced block, so the heading can carry links.
 
@@ -478,7 +435,7 @@ The **Summary** is the coordinator's one summary form, a Full reply. It runs fro
 - **Form line:** a blank line, then H2, `**<Structure> at <now> · last mark <mark time>**`, under [Part content](#414-part-content), with no state.
 - **Times:** each with its own words.
   - `<Structure> at <time>`: when the reply was given.
-  - `last mark <time>`: the mark the reply's window opens at; `mark <time>` in a hold's Stop, the mark struck for the hold.
+  - `last mark <time>`: the mark the reply's window opens at; `mark <time>` is not used: a Stop gives `last mark <mark time>`.
   - In the banner, the heading's `at <time>`: when the work entered the state shown. Each item's `at <time>`: when it took its place.
 - **Rule after:** a blank line, one `---`, a blank line, then the body.
 
@@ -508,7 +465,7 @@ An apex opening a Bootstrap whose last mark was the day before:
 ## Done
 ```
 
-**Roadmap and package lines.** Directly beneath the counts line, each after a blank line, a Full reply's footer carries one line of roadmap counts and one of package counts. In a Full reply on work On hold the counts line is the hold line, with the two lines beneath it, so the counts stay together under the heading and the thread line stays last.
+**Roadmap and package lines.** Directly beneath the counts line, each after a blank line, a Full reply's footer carries one line of roadmap counts and one of package counts.
 
 - **Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, from `ki repo roadmap summary` in the repository homing the package. Records is the total, done awaiting prune the done and cancelled records, and open every other record, `triage` included; ideas counts the idea notes waiting in the territory's ideation, the Capital's Harbour area `+/_harbour/`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) (IDEAS-HOME a, 3 December 2026), never records. A count of one takes the singular, as in `1 record` or `1 idea`. A repository with no roadmap shows `🗺️ roadmap · none`.
 - **Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, from the package: changes counts its change documents, its sub-packages' included, open the open queries across their Open sections, held the items under `_index.md`'s `## Held`, and meetings the open meetings in the Cairn store's `meetings/` that the work sits in.
@@ -576,7 +533,7 @@ Handoff to supervisor, closing a Summary that sends the work to the owner:
 ⚒️ 🔑 ki.ways-of-working
 ```
 
-With worker, a Position while draining towards a hold after `pause`, with one run still finishing:
+With worker, a Position while draining towards a handoff after `drain`, with one run still finishing:
 
 <!-- ki-coordination:block draining-banner -->
 
@@ -589,7 +546,7 @@ With worker, a Position while draining towards a hold after `pause`, with one ru
 - 🤖 do · work-model step 3 · Kitteth · at 22:10
 - 👤 do · WORK-HOME · owner · at 22:58
 
-↪️ draining → ⏸️ On hold
+↪️ draining → 👤 Handoff to supervisor
 
 ⚒️ 🔑 ki.ways-of-working
 ```
@@ -612,36 +569,24 @@ Bootstrap as personal.email-routing regular work under ki-coordination.
 ````
 
 - It is the second named exception to the rule that a report carries no send, resume or paste line, beside the bootstrap `Rename thread:` line under [Opening work](standard-opening.md#43-opening-work).
-- Never for length, age, a change of state, a hold or a model switch alone.
+- Never for length, age, a change of state or a model switch alone.
 - Give it in each reply closing with the banner while the trigger holds; once the owner declines it, not again until a new trigger arises.
 - A Stop, run report or conversational reply never carries it. Picking work up still follows the package, and the owner closes the old session.
 
 Send and receive remain the work model's moves. To pick work up, follow [Picking work up](standard-bootstrap.md#44-picking-work-up) from the package; the thread line identifies work and is not a restart prompt.
 
-On hold, closing a Stop:
+A session at rest, waiting for a message, shows the work's own state, counts and items and the rest line among the mode lines:
 
-<!-- ki-coordination:block hold-banner -->
-
-```markdown
-### ⏸️ On hold · paused until the backpack migration lands · at 00:10 BST
-
-⏸️ drained
-
-- ⏸️ after the backpack migration lands, or `resume`
-
-⚒️ 🔑 ki.ways-of-working
-```
-
-Snoozing, closing a Stop for a hold that waits for more to come:
-
-<!-- ki-coordination:block snoozing-banner -->
+<!-- ki-coordination:block rest-banner -->
 
 ```markdown
-### 💤 Snoozing (on hold) · at 23:58 GMT
+### 👤 With supervisor · at 23:58 GMT
+
+🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked
+
+- 👤 do · WORK-HOME · owner · at 22:58
 
 💤 waiting for a message
-
-- 💤 a message arrives, or `resume`
 
 ⚒️ 🔑 ki.ways-of-working
 ```

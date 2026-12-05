@@ -247,13 +247,13 @@ const expectBanner = (lines: string[]): void => {
   if (HEADING_FOR_LINE.test(closing[at] ?? '')) at += 1
   const listening = MEETING_LINE.test(closing[at] ?? '')
   if (listening) at += 1
+  if (closing[at] === '💤 waiting for a message') at += 1
   if (READING_LINE.test(closing[at] ?? '')) at += 1
   expect(at).toBe(closing.length)
   if (finished) expect(listening).toBe(false)
   let first = 2
   if (!finished) {
-    const hold = /^### (?:⏸️|💤)/u.test(lines[0] ?? '')
-    expect(lines[2]).toMatch(hold ? /^(?:⏸️|💤) [a-z ]+$/u : COUNTS_LINE)
+    expect(lines[2]).toMatch(COUNTS_LINE)
     expect(lines[3]).toBe('')
     first = 4
     if (ROADMAP_LINE.test(lines[first] ?? '')) {
@@ -283,8 +283,6 @@ test('each holder line opens with its state glyph alone, never a bracketed state
     '- 🤖 15 more in the change documents · Kitteth',
     '- 👤 7 more in the change documents · owner',
     '- ⛔ work-model stuck · run/work-model · at 23:20',
-    '- ⏸️ after the backpack migration lands, or `resume`',
-    '- 💤 a message arrives, or `resume`',
     '- 🏁 14 work items accepted',
     '- 🧹 stranded run/work-model · ki.ways-of-working',
     '- 🪟 until 08:00 GMT · stop the wake'
@@ -310,7 +308,7 @@ test('each holder line opens with its state glyph alone, never a bracketed state
 test('one table holds every glyph the coordination surfaces use', () => {
   expect(GLYPH_ROWS.length).toBeGreaterThan(20)
   for (const row of GLYPH_ROWS) expect([row.join(' | '), row.length]).toEqual([row.join(' | '), 3])
-  expect([...ITEM_GLYPHS].sort()).toEqual(['🤖', '👤', '⛔', '⏸️', '💤', '🪟', '⏰', '🏁', '🧹'].map(bare).sort())
+  expect([...ITEM_GLYPHS].sort()).toEqual(['🤖', '👤', '⛔', '🪟', '⏰', '🏁', '🧹'].map(bare).sort())
   for (const glyph of ['→', '↪️', '🎯', '📥', '🗺️', '📦', '🤝', '🧵', '🔑', '🌐'].map(bare))
     expect(AGREED).toContain(glyph)
   expect(ROLE_GLYPHS.size).toBeGreaterThan(10)
@@ -408,9 +406,8 @@ test('the glyph banner shows a settled holder alone and an arrow only in a hando
 
 // While work is With worker but deliberately moving towards a hold or a handoff, the banner says so, in a line of its
 // own below the list, since the heading says who holds the work. The line is not a state or a move, so the counts and items keep their shape and the target is never a count or an item.
-test('With worker names the hold or handoff it is heading for in its own line below the list, never in brackets', () => {
+test('With worker names the handoff it is heading for in its own line below the list, never in brackets', () => {
   const targets = [
-    'draining → ⏸️ On hold',
     'draining → 👤 Handoff to supervisor',
     'finishing → 👤 Handoff to supervisor',
     'finishing → 🎯 Handoff to <target>'
@@ -422,18 +419,18 @@ test('With worker names the hold or handoff it is heading for in its own line be
   }
   expect('↪️ draining').not.toMatch(HEADING_FOR_LINE)
   expect('↪️ finishing → ⏸️ On hold').not.toMatch(HEADING_FOR_LINE)
-  expect('(draining → ⏸️ On hold)').not.toMatch(HEADING_FOR_LINE)
+  expect('(draining → 👤 Handoff to supervisor)').not.toMatch(HEADING_FOR_LINE)
   const draining = banners(standard).find((lines) => lines.some((line) => HEADING_FOR_LINE.test(line)))
   expect(draining?.[0]).toBe('### 🤖 With worker · at 23:41 BST')
   expect(draining?.[2]).toBe('🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked')
   expect(draining?.slice(-5)).toEqual([
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
-    '↪️ draining → ⏸️ On hold',
+    '↪️ draining → 👤 Handoff to supervisor',
     '',
     PROJECT_THREAD_LINE
   ])
-  expect(standard).toContain('**Heading for a hold or a handoff.**')
+  expect(standard).toContain('**Heading for a handoff.**')
   for (const text of [standard]) {
     expect(text).toContain('the target is never a count or an item')
     expect(text).toContain('runs still finishing are listed as `🤖 do` items and never counted')
@@ -585,46 +582,42 @@ test('an unattended window keeps its session and machine awake and says so at en
   }
 })
 
-test('the standard carries the With worker, handoff, draining, On hold, Snoozing and Finished banners, in that order', () => {
+test('the standard carries the With worker, handoff, draining, session-rest and Finished banners, in that order', () => {
   const found = banners(standard)
   expect(found.map((lines) => lines[0]?.split(' · ')[0])).toEqual([
     '### 🤖 With worker',
     '### 🤖 → 👤 Handoff to supervisor',
     '### 🤖 With worker',
-    '### ⏸️ On hold',
-    '### 💤 Snoozing (on hold)',
+    '### 👤 With supervisor',
     '### 🏁 Finished'
   ])
   for (const lines of found) expectBanner(lines)
-  const [withWorker, handoff, , hold] = found
+  const [withWorker, handoff, , rest] = found
   expect(withWorker?.[2]).toBe('🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked')
   expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
   expect(withWorker).toContain('- 🤖 4 more in the change documents · Kitteth')
   expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
   expect(found.flat().some((line) => BODY_ITEM.test(line))).toBe(false)
   expect(handoff?.some((line) => line.startsWith('- 🤖'))).toBe(false)
-  expect(hold?.[0]).toBe('### ⏸️ On hold · paused until the backpack migration lands · at 00:10 BST')
-  expect(hold).toContain('- ⏸️ after the backpack migration lands, or `resume`')
-  expect(hold?.[2]).toBe('⏸️ drained')
-  expect(hold?.filter((line) => line.startsWith('- ')).every((line) => /^- ⏸️ /u.test(line))).toBe(true)
+  expect(rest?.[0]).toBe('### 👤 With supervisor · at 23:58 GMT')
+  expect(rest).toContain('💤 waiting for a message')
+  expect(rest?.[2]).toBe('🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked')
+  expect(rest?.some((line) => line.includes('drained'))).toBe(false)
 })
 
-test('reports omit routine push state, and an On hold banner lists nothing waiting', () => {
+test('reports omit routine push state, and a Finished banner lists nothing waiting', () => {
   for (const text of [standard]) {
     expect(text).not.toContain('who decides the push')
     expect(text).not.toContain('- [on hold] committed')
     expect(text).not.toContain('- ⏸️ committed and pushed')
-    expect(text).toContain('`⏸️ drained`')
-    expect(text).toContain("Items: only the release under the hold's own glyph")
     for (const lines of banners(text)) {
       for (const item of lines.filter((line) => line.startsWith('- '))) expect(item).not.toMatch(/push/i)
-      if (!lines[0]?.startsWith('### ⏸️')) continue
-      expect(lines[2]).not.toContain('with you')
+      if (!lines[0]?.startsWith('### 🏁')) continue
       expect(lines.some((line) => /^- (?:👤|🤖|\[)/u.test(line))).toBe(false)
     }
   }
   expect(standard).toContain('**Push state stays out of reports.**')
-  expect(standard).toContain('**A hold lists nothing waiting.**')
+  expect(standard).toContain('**Finished lists nothing waiting.**')
   expect(standard).toContain('A Stop keeps nothing about pushes beyond a failure.')
   for (const text of [standard]) {
     expect(text).toContain('own unit could not be published because its push failed')
@@ -697,7 +690,7 @@ test('the restart suggestion is a named exception with narrow triggers, placed b
     expect(text).toContain('**Restart suggested:**')
     expect(text).toContain('compacted twice or more')
     expect(text).toContain('filled from its `_index.md` under')
-    expect(text).toContain('Never for length, age, a change of state, a hold or a model switch alone.')
+    expect(text).toContain('Never for length, age, a change of state or a model switch alone.')
   }
   expect(standard).not.toContain("hook's stale-method advisory")
   expect(standard).toContain('A Stop, run report or conversational reply never carries it.')
@@ -712,7 +705,7 @@ test('every banner closes with its work identity and never emits a send or resum
     expect(text).not.toContain('To bring this work back and continue it, paste this:')
     expect(text).not.toContain('{{send-line}}')
     expect(text).not.toContain('{{hold-send-line}}')
-    expect(text).toContain('**Stop at <local time> · mark <local time>**')
+    expect(text).toContain('**Stop at <local time> · last mark <local time>**')
   }
   expect(PROJECT_THREAD_LINE).toMatch(THREAD_LINE)
   expect(TERRITORY_THREAD_LINE).toMatch(THREAD_LINE)
@@ -730,7 +723,7 @@ test('every banner closes with its work identity and never emits a send or resum
       expect(surface.content).toContain('using the work you report to')
     }
   }
-  expect(standard).toContain('### 4.1 Putting work on hold')
+  expect(standard).toContain('### 4.1 Draining and resting a session')
   expect(standard).toContain('### 4.4 Picking work up')
   expect(standard).toContain('### 4.2 Pushing beneath other sessions')
 })
@@ -1088,7 +1081,7 @@ test('regular coordination is explicit, capability-checked and uses its real wor
   expect(standard).toContain('`territory`, `project` and `regular` are all eligible')
   expect(standard).toContain('A package, id, level, binding or capability declaration alone never selects the role')
   expect(standard).toContain("Acquire's already-approved intake exception remains usable")
-  expect(standard).toContain('Ending that episode does not finish or hold the package, move its mark or abandon runs')
+  expect(standard).toContain('Ending that episode does not finish the package, move its mark or abandon runs')
   expect(standard).toContain('Bootstrap as <id> regular work under ki-coordination.')
   expect(standard).toContain('An apex, a node, a Project and regular or ad hoc work take the same form')
   expect(outputStyle).toContain('including regular or ad hoc work without a coordinating opener')
@@ -1332,7 +1325,6 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   expect(standard).toContain('Medium and Short replies carry neither.')
   expect(standard).toContain('**Roadmap and package lines.**')
   expect(standard).toContain("a Full reply's footer carries one line of roadmap counts and one of package counts")
-  expect(standard).toContain('In a Full reply on work On hold the counts line is the hold line')
 })
 
 // One complete template per form, and the status table without the history part: each reply structure has its
@@ -1345,8 +1337,6 @@ test('each reply structure has one template, and the form line carries no state'
     '**Bootstrap**',
     '**Run report**',
     '**Stop**',
-    '**Stop while Snoozing**',
-    '**Stop at Finished**',
     '**Position**',
     '**Update** and **Answer**'
   ])
@@ -1354,7 +1344,6 @@ test('each reply structure has one template, and the form line carries no state'
   for (const line of [
     '**Summary at <now> · last mark <mark time>**',
     '**Bootstrap at <now> · last mark <mark time>**',
-    "**Stop at <now> · mark <the hold's mark>**",
     '**Stop at <now> · last mark <mark time>**'
   ])
     expect(templates).toContain(line)
@@ -1366,7 +1355,7 @@ test('each reply structure has one template, and the form line carries no state'
   ])
     expect(templates).not.toContain(retired)
   expect(standard).toContain('- **Times:**')
-  expect(standard).toContain('- **Snoozing:**')
+  expect(standard).not.toContain('- **Snoozing:**')
   expect(standard).toContain('/ki-coordination mark, status only')
   expect(standard).toContain('/ki-coordination status ')
   for (const text of [standard]) {
@@ -1375,38 +1364,26 @@ test('each reply structure has one template, and the form line carries no state'
   }
 })
 
-// Snoozing is the better term for a hold that expects more: it gets the z's, keeps listening and so is not drained;
-// one table of states renders every state the same way; and the banner heading says "at", since "since" adds nothing.
-test('Snoozing has its own glyph, keeps its watcher, is never drained, and one table renders every state', () => {
-  const snoozing = banners(standard).find((lines) => lines[0]?.startsWith('### 💤'))
-  expect(snoozing?.[0]).toBe('### 💤 Snoozing (on hold) · at 23:58 GMT')
-  expect(snoozing?.[2]).toBe('💤 waiting for a message')
-  expect(snoozing).toContain('- 💤 a message arrives, or `resume`')
-  expect(snoozing?.some((line) => line.startsWith('🤝'))).toBe(false)
-  expect(snoozing?.some((line) => line.includes('drained'))).toBe(false)
-  expect(snoozing?.filter((line) => line.startsWith('- ')).every((line) => /^- 💤 /u.test(line))).toBe(true)
+// A session may rest, simply stopping to wait for a message: it holds no package, shows as a mode line, and keeps its
+// watcher; one table of states renders every state the same way; and the banner heading says "at", since "since" adds nothing.
+test('a session rest is a mode line, never a state, and one table renders every state', () => {
+  const rest = banners(standard).find((lines) => lines.includes('💤 waiting for a message'))
+  expect(rest?.[0]).toBe('### 👤 With supervisor · at 23:58 GMT')
+  expect(rest?.some((line) => line.includes('drained'))).toBe(false)
   expect('**Stop at 23:58 GMT · mark 23:55 GMT**').toMatch(FORM_LINE)
   expect('### ⏸️ On hold · more expected · at 23:58 GMT').not.toMatch(BANNER_HEADING)
   expect('### 👤 With supervisor · since 23:52 GMT').not.toMatch(BANNER_HEADING)
-  expect('↪️ draining → 💤 Snoozing (on hold)').toMatch(HEADING_FOR_LINE)
   const table = standard.split('**One table of states.**')[1]?.split('\n\n**')[0] ?? ''
   expect(table).toContain(
     '| State | Glyph | Banner heading | Counts line | Allowed items | Meeting line | Reply structure |'
   )
-  for (const state of [
-    'With worker',
-    'Handoff to supervisor',
-    'With supervisor',
-    'Handoff to worker',
-    'On hold, paused',
-    'Snoozing (on hold)',
-    'Finished'
-  ])
+  for (const state of ['With worker', 'Handoff to supervisor', 'With supervisor', 'Handoff to worker', 'Finished'])
     expect(table).toContain(`| ${state} |`)
+  expect(table).not.toContain('| On hold')
+  expect(table).not.toContain('Snoozing (on hold)')
   for (const text of [standard]) {
     expect(text).not.toContain(`\`${LISTEN_HOLD_LINE}\`;`)
-    expect(text).not.toContain('hold, more expected` and push')
-    expect(text).toContain('`docs(work): <id> hold, snoozing`')
+    expect(text).not.toContain('`docs(work): <id> hold, snoozing`')
     expect(text).toContain('`💤 waiting for a message`')
   }
   expect(outputStyle).not.toContain(LISTEN_HOLD_LINE)

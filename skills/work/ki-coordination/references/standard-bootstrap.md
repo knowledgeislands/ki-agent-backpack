@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-05T13:13:03Z
 ki-status: in force
 ---
 
@@ -122,7 +122,7 @@ Re-anchoring moves no mark. The backpack's hook injects a one-line pointer to th
 
 Prefer a fresh session once the package holds everything needed to resume.
 
-The package alone says how work is picked up. `_index.md`'s state fields, its state, since, hold and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now and Held say what the worker does when back in use. Every send, receive, mark and hold rewrites the state fields, Now and Held to agree with the report's banner; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
+The package alone says how work is picked up. `_index.md`'s state fields, its state, since and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now and Held say what the worker does when back in use. Every send, receive and mark rewrites the state fields, Now and Held to agree with the report's banner; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
 
 | State | First on pick-up |
 | --- | --- |
@@ -130,7 +130,6 @@ The package alone says how work is picked up. `_index.md`'s state fields, its st
 | Handoff to supervisor, With supervisor | Re-read the package, take the owner's answers, mark, Summary with the open queries carried forward |
 | Handoff to worker | Receive: re-read the package, read back the owner's answers, restart authorised work |
 | Handoff to `<target>` | Check the target's state; stay in handoff until it receives or replies |
-| On hold | Only on `resume`, the release, or the State of play's Now naming it: continue from Now with its open queries as they stand; work sent meanwhile waits in the package without waking it |
 | Finished | Nothing resumes. Reopening is a new opener from the State of play |
 
 Run the [repository level check](standard-sync.md#43-repository-level-check) before resuming on another Mac and before leaving a host.
