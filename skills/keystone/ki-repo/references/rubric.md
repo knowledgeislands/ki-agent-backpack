@@ -364,7 +364,7 @@ Required generic inbound and outbound working-area scaffold and direction, with 
 
 The case of tracked folder names, read from a local Git checkout.
 
-- **FOLDER-1 [M] — Lowercase folder names** — Every tracked folder name is lowercase, except a Knowledge Base’s zones `Pillars/`, `Resources/`, `Calendar/` and `Admin/` with everything beneath them, and everything inside a graph folder, any folder carrying `_graph.md`. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. (standard-repository.md)
+- **FOLDER-1 [M] — Lowercase folder names** — Every tracked folder name is lowercase, except a Knowledge Base’s zones `Pillars/`, `Resources/`, `Calendar/` and `Admin/` with everything beneath them, and everything inside a graph folder, any folder carrying `_graph.md`, the repository root included. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. (standard-repository.md)
   - _Remediation:_ diagnostic — Name new folders in lowercase; the one-time migration renames those that exist, a case-only rename going through a temporary name.
 
 ## HOOK — Commit gate

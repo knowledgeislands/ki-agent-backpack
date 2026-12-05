@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:26:00Z
+ki-revised: 2026-12-05T12:41:00Z
 ki-status: in force
 ---
 
@@ -120,7 +120,7 @@ This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agr
 
 **A page and a sidecar in every design folder.** Every design folder has a readable page for the narrative, what stands, the decisions and what was considered, and a metadata sidecar beside it, `_index.json`, for the technical details, as an extension of the page's front matter. The page is `docs/design/_index.md`, with `docs/design/_index.json` beside it, in a project repository and a Knowledge Base alike. A nested design folder has its own page and `_index.json`. A `README.md` standing as a design folder's page is the old form: the checks warn on it and do not read it, and the one-time migration renames it.
 
-**A Knowledge Base keeps its designs in `docs/design/` too.** A Knowledge Base keeps its design folder at `docs/design/`, exactly as a project repository does. The folder holds the designs the repository's work needs, such as designs for roadmap work. It does not hold material that is part of the base's knowledge: an image or diagram stays beside the Pillar note it supports, a graph folder, any folder carrying `_graph.md`, keeps its own, and the sidecar lists nothing from `Pillars/` or from inside a graph folder. The rubric reads `docs/design/` in both repository shapes.
+**A Knowledge Base keeps its designs in `docs/design/` too.** A Knowledge Base keeps its design folder at `docs/design/`, exactly as a project repository does. The folder holds the designs the repository's work needs, such as designs for roadmap work. It does not hold material that is part of the base's knowledge: an image or diagram stays beside the Pillar note it supports, a graph folder, any folder carrying `_graph.md`, keeps its own, and the sidecar lists nothing from `Pillars/` or from inside a graph folder. A `_graph.md` at the repository root makes the repository a graph but leaves `docs/design/` and its files design work. The rubric reads `docs/design/` in both repository shapes.
 
 **One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index through a `design-catalogue` wrapper, preserving its export, with includes for existing indexes and overlays for catalogue metadata on their entries. Paths are relative to the containing sidecar; ids are stable and unique within the repository, and cross-repository relations use `<owner>/<repo>:<id>`. Each entry names its kind, standing, stage, applicable Alpha/Beta maturity, maker, revision date, benefiting repositories, sources, previews, decisions and privacy. Image dimensions apply to visual files. Privacy defaults to `repo`, including legacy entries; only explicit `estate` entries appear in the Estate catalogue. An index never widens the source's disclosure permissions or authorises publication.
 

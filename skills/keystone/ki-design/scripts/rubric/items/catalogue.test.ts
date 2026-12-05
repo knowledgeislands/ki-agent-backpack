@@ -322,6 +322,16 @@ test('a Knowledge Base keeps its design folder at docs/design/, and its sidecar 
   ])
 })
 
+test('a _graph.md at the root does not turn docs/design/ or its files into graph material', () => {
+  const root = repository({
+    '_graph.md': '---\nid: base\ntype: graph\n---\n',
+    'docs/design/_index.md': '# Design\n\nWhat stands: `board`.\n',
+    'docs/design/_index.json': catalogue([entry('board')]),
+    'docs/design/board.png': 'png'
+  })
+  expect(statuses(run('DESIGN-8', root))).toEqual(['PASS'])
+})
+
 test('a README.md design folder page is the old form: it warns, is not read, and conform adds no page beside it', () => {
   const root = repository({
     'docs/design/README.md': '# Design\n\nWhat stands: `alpha`.\n',

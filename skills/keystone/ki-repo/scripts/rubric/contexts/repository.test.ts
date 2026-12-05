@@ -1613,6 +1613,11 @@ describe('folder names', () => {
     writeFileSync(join(root, 'Docs', 'Cards', '_graph.md'), '---\ntype: graph\n---\n')
     execFileSync('git', ['-C', root, 'add', 'Docs'])
     expect(trackedGraphFolders(root)).toEqual(['Docs/Cards'])
+    // A `_graph.md` at the root is the repository root, `''`, which makes the whole repository a graph.
+    writeFileSync(join(root, '_graph.md'), '---\ntype: graph\n---\n')
+    execFileSync('git', ['-C', root, 'add', '_graph.md'])
+    expect(trackedGraphFolders(root)).toEqual(['', 'Docs/Cards'])
+    expect(folderNameOutcomes(['Docs', 'lib/Models'], project, [], ['']).map(({ status }) => status)).toEqual(['PASS'])
     expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
 

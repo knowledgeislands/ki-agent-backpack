@@ -788,6 +788,36 @@ test('a folder without _graph.md is plain Markdown and its notes are read, even 
   expect(findings.find((finding) => finding.code === 'ZONE-7')?.level).toBe('NOT_APPLICABLE')
 })
 
+test('a _graph.md at the root makes the base a graph: card checks stand down, structural checks stay', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '_graph.md'), '---\nid: base\ntype: graph\n---\n\n# Base\n')
+  const broken = '---\ntype: term\nbroken: [\n---\n\n# Card\n\n[[Missing]]\n'
+  const digest = '---\nki-note-type: session-digest\n---\n\n# Digest\n'
+  for (const [path, text] of [
+    ['Pillars/topic/card.md', broken],
+    ['Pillars/topic/misplaced-digest.md', digest],
+    ['+/inbound.md', broken]
+  ] as const) {
+    mkdirSync(dirname(join(repository, path)), { recursive: true })
+    writeFileSync(join(repository, path), text)
+  }
+  const findings = collectKbAuditEvidence(repository)
+  // The card in a zone is the graph's, so NOTE-1a reads only the working area's broken note.
+  const malformed = findings.filter((finding) => finding.code === 'NOTE-1a' && finding.level === 'FAIL')
+  expect(malformed.map((finding) => finding.message).join('\n')).toContain('+/inbound.md')
+  expect(malformed.map((finding) => finding.message).join('\n')).not.toContain('Pillars/')
+  expect(findings.find((finding) => finding.code === 'LINK-1')?.level).toBe('PASS')
+  // Where a note lives is structural: a digest outside the outbound area still fails, and a missing zone too.
+  expect(findings.find((finding) => finding.code === 'ZONE-5')?.level).toBe('FAIL')
+  expect(
+    findings.filter((finding) => finding.code === 'ZONE-7').map((finding) => [finding.level, finding.subject])
+  ).toEqual([['PASS', './']])
+  rmSync(join(repository, 'Resources'), { recursive: true })
+  expect(
+    collectKbAuditEvidence(repository).some((finding) => finding.code === 'ZONE-1' && finding.level === 'FAIL')
+  ).toBe(true)
+})
+
 test('ZONE-7 warns on a _graph.md that is not a root definition of card type graph', () => {
   const repository = createBase()
   mkdirSync(join(repository, 'research'))

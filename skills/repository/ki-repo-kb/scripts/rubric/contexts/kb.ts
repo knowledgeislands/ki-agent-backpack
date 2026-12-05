@@ -499,6 +499,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     return findings
   }
   const config = parsed.value
+  const rootGraph = isGraphFolder(root)
   const zoneOf = (zone: string): string => config?.zones[zone] ?? zone
   if (!config) {
     add(
@@ -607,24 +608,21 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${DOCS}/${child.name}${child.folder ? '/' : ''}`
     )
   }
-  const graphs = graphFolders(root)
+  // A root graph holds every folder beneath it, so only its own root definition is read.
+  const graphs = rootGraph ? [''] : graphFolders(root)
   if (!graphs.length) add('NOT_APPLICABLE', 'ZONE-7', 'The base holds no folder carrying _graph.md.')
   for (const graph of graphs) {
     const text = readFileSync(join(root, graph, GRAPH_ROOT), 'utf8')
+    const where = graph ? `${graph}/` : './'
     const fields = frontmatter(text)?.fields
     if (fields?.type === 'graph')
-      add(
-        'PASS',
-        'ZONE-7',
-        'The folder is a graph: its _graph.md is a root definition of card type graph.',
-        `${graph}/`
-      )
+      add('PASS', 'ZONE-7', 'The folder is a graph: its _graph.md is a root definition of card type graph.', where)
     else
       add(
         'WARN',
         'ZONE-7',
         'The _graph.md is not a root definition: it needs front matter with type: graph, as ki-knowledge-graph sets.',
-        `${graph}/${GRAPH_ROOT}`
+        `${where === './' ? '' : where}${GRAPH_ROOT}`
       )
   }
   const admin = zoneOf('Admin')
@@ -746,6 +744,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     ? { root, zones: ZONES.map(zoneOf), links: [] }
     : undefined
   const notes = markdownFiles(root, [], true, shared)
+  // A `_graph.md` at the root makes the whole base a graph, the working areas aside. The structural checks still
+  // apply, since where a note lives is not a card's business: the zones, their pages, the memory index, the digest
+  // scaffold and the placement of digests. The card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone
+  // or in `docs/`, which `ki-knowledge-graph` governs; the root's own files and the working areas stay plain.
+  const workingAreaFolders = WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`)
+  const graphCard = (relative: string): boolean =>
+    rootGraph && relative.includes('/') && !workingAreaFolders.some((folder) => relative.startsWith(folder))
   const sharedLinks = shared?.links ?? []
   const inShared = (path: string): boolean => sharedLinks.some((link) => path.startsWith(`${link}/`))
   const sharedFindings = new Map<string, string[]>()
@@ -757,6 +762,10 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     if (!value) continue
     const relative = path.slice(root.length + 1)
     if (retiredAreaFile(relative, inboundZone, outboundZone)) continue
+    if (graphCard(relative) && !inShared(relative)) {
+      if (value.noteType === 'session-digest' && !relative.startsWith(outbound)) misplacedOutputs.push(relative)
+      continue
+    }
     if (inShared(relative)) {
       // Read only and capped at WARN; the note type is the team's, so NOTE-1c is not read here.
       if (!value.terminated || !value.valid) {
@@ -913,7 +922,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const workingAreas = WORKING_AREAS.map((zone) => `${zoneOf(zone)}/`)
   const linked = notes
     .map((path) => path.slice(root.length + 1))
-    .filter((path) => !workingAreas.some((folder) => path.startsWith(folder)))
+    .filter((path) => !workingAreas.some((folder) => path.startsWith(folder)) && !graphCard(path))
   const sharedKeys = sharedLinks.map((link) => `${link.toLowerCase()}/`)
   const ambiguous: string[] = []
   const ambiguousIntoShared: string[] = []

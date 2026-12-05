@@ -281,7 +281,8 @@ export const inspectCatalogue = (repository: string): CatalogueEvidence => {
   for (const folder of folders)
     if (folder.page) pages.set(folder.page, readFileSync(join(repository, folder.page), 'utf8'))
 
-  // A folder is a knowledge graph only by carrying `_graph.md`, whatever its name; the name is read from the folder's
+  // The root is never read as a graph here: a `_graph.md` there makes the repository a graph, but `docs/design/` and
+  // its files stay design work. A folder is a knowledge graph only by carrying `_graph.md`, whatever its name; the name is read from the folder's
   // entries, exact in case, so a case-insensitive file system agrees with Git.
   const isGraphFolder = (folder: string): boolean => {
     try {

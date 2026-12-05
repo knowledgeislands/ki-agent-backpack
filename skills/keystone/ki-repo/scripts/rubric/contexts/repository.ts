@@ -415,7 +415,8 @@ export const trackedFolders = (target: string): readonly string[] | undefined =>
 
 /**
  * The graph folders: every folder that holds a tracked `_graph.md`, at any depth and under any name, whose contents
- * no check reads; undefined without a Git checkout.
+ * no check reads, the repository root as `''` when it holds one, which makes the whole repository a graph; undefined
+ * without a Git checkout.
  */
 export const trackedGraphFolders = (target: string): readonly string[] | undefined => {
   let output: string
@@ -432,7 +433,6 @@ export const trackedGraphFolders = (target: string): readonly string[] | undefin
     .split('\0')
     .filter(Boolean)
     .map((file) => file.split('/').slice(0, -1).join('/'))
-    .filter((folder) => folder.length > 0)
     .sort()
 }
 
@@ -464,7 +464,8 @@ export const declaredWorkspaceRoots = (target: string): readonly string[] => {
     .filter((root) => root.length > 0 && root !== '.')
 }
 
-const insideTree = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`)
+/** A tree root of `''` is the repository root, which holds every path: a root `_graph.md` makes the whole repository a graph. */
+const insideTree = (path: string, root: string): boolean => root === '' || path === root || path.startsWith(`${root}/`)
 
 const exemptFolder = (
   path: string,
