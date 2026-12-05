@@ -11,7 +11,13 @@
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
-import { changeStatusOutcomes, parkedQuestionOutcomes, removedOpenOutcomes } from './set-aside.ts'
+import {
+  CLOSED_STATUSES,
+  changeIdentity,
+  changeStatusOutcomes,
+  parkedQuestionOutcomes,
+  removedOpenOutcomes
+} from './set-aside.ts'
 
 /** The store's folder of packages, `work/<territory>/<work id>/`. */
 export const WORK_DIRECTORY = 'work'
@@ -75,6 +81,8 @@ export type FolderOutcomes = {
   readonly aside: readonly AuditOutcome[]
   /** Questions parked or set aside, or moved to a Parked or Set-aside section. */
   readonly parked: readonly AuditOutcome[]
+  /** Open changes whose Steps or Open section wait on a date. */
+  readonly dated: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -607,6 +615,63 @@ const clauseOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     }))
   )
 
+const SECTION_HEADING = /^(#{1,6})[ \t]+(?:\d+(?:\.\d+)*\.?[ \t]+)?(.*?)[ \t]*$/
+const WAIT_SECTION = /^(?:Steps|Open)\b/i
+/** A Defer clause that waits until a date, the legacy form a dated wait took. */
+const DEFER_UNTIL = /\*\*Defer:\*\*[^·]*·\s*until\s+\d{4}-\d{2}-\d{2}/
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December'
+/** A `Waits on:` note, bold or not, that opens with a date, ISO or written out, as `Waits on: 2026-12-18`. */
+const WAITS_ON_DATE = new RegExp(
+  `Waits on:\\*{0,2}\\s*(?:(?:until|on|from|after|not before) )?(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS})\\b|(?:${MONTHS}) \\d{1,2}\\b)`
+)
+
+/**
+ * The unticked items in the Steps and Open sections of a change document that wait on a date: a Defer clause `until`
+ * an ISO date, or a `Waits on:` note that opens with a date. Fenced code, ticked steps and inline code are not read.
+ */
+export const datedWaitFindings = (text: string): readonly string[] => {
+  const spans: string[] = []
+  const found: string[] = []
+  let level: number | undefined
+  let lines: string[] = []
+  const flush = () => {
+    for (const item of proseItems(lines, spans)) {
+      if (/^\[[xX]\]/.test(item.replace(/^(?:[-*+]|\d+[.)])\s+/, '').trim())) continue
+      if (DEFER_UNTIL.test(item) || WAITS_ON_DATE.test(item))
+        found.push(item.replace(CODE_SPAN, (_, index: string) => spans[Number(index)] ?? '').slice(0, 100))
+    }
+    lines = []
+  }
+  for (const line of proseLines(text)) {
+    const heading = SECTION_HEADING.exec(line)
+    if (heading) {
+      const depth = heading[1]?.length ?? 0
+      if (level !== undefined && depth <= level) {
+        flush()
+        level = undefined
+      }
+      if (level === undefined && WAIT_SECTION.test(heading[2] ?? '')) level = depth
+      continue
+    }
+    if (level !== undefined) lines.push(line)
+  }
+  flush()
+  return found
+}
+
+const datedWaitOutcomes = (folder: PackageFolder): AuditOutcome[] =>
+  changeDocuments(folder.path).flatMap((name): AuditOutcome[] => {
+    const text = readFileSync(join(folder.path, name), 'utf8')
+    const { status } = changeIdentity(text)
+    if (status !== undefined && CLOSED_STATUSES.includes(status)) return []
+    return datedWaitFindings(text).map((item) => ({
+      status: 'VIOLATION' as const,
+      level: 'WARN' as const,
+      message: `this open change waits on a date: "${item}"; no change in a package waits on a date (DATED-WAITS a), so write the work that can only move later as a dated roadmap checkpoint, which brings it back into play at that date, and close the change or keep in it only work that can move now`,
+      subject: join(folder.subject, name)
+    }))
+  })
+
 const TIDY_GUIDANCE =
   'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work has landed'
 
@@ -638,11 +703,13 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const clauses: AuditOutcome[] = []
   const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root)] : []
   const parked: AuditOutcome[] = []
+  const dated: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
     clauses.push(...clauseOutcomes(folder))
     aside.push(...changeStatusOutcomes(folder))
     parked.push(...parkedQuestionOutcomes(folder))
+    dated.push(...datedWaitOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -688,6 +755,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
       absent
     ),
     aside: one(aside, 'Every change document is open, done or cancelled, and none was removed while open.', absent),
-    parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent)
+    parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent),
+    dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent)
   }
 }

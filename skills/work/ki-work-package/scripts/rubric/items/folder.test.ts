@@ -4,7 +4,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parkedQuestionFindings } from '../contexts/set-aside.ts'
-import { BARRED_DRAFT_WORDS, clauseFindings, folderOutcomes } from '../contexts/work-package-layout.ts'
+import {
+  BARRED_DRAFT_WORDS,
+  clauseFindings,
+  datedWaitFindings,
+  folderOutcomes
+} from '../contexts/work-package-layout.ts'
 import { FOLDER } from './folder.ts'
 
 const roots: string[] = []
@@ -433,7 +438,7 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     ])
   })
 
-  test('warns on a change removed open before the rule took effect on 5 December 2026, and fails one removed on that day', () => {
+  test('gives no finding for a change removed open before 5 December 2026, and fails one removed on that day', () => {
     const root = setup()
     gitIn(root, 'init', '-q')
     write(root, join(PACKAGE, '10-before.change.md'), change('draft', 'Before'))
@@ -457,10 +462,8 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     at('2026-12-05T00:00:00Z', '11-after.change.md')
     const found = failing(asideOf(root))
     expect(found.map((outcome) => [outcome.level, outcome.subject])).toEqual([
-      ['FAIL', join(PACKAGE, '11-after.change.md')],
-      ['WARN', join(PACKAGE, '10-before.change.md')]
+      ['FAIL', join(PACKAGE, '11-after.change.md')]
     ])
-    expect(found[1]?.message).toContain('before the rule took effect on 5 December 2026')
   })
 
   test('says nothing about removals where there is no Git history', () => {
@@ -517,5 +520,56 @@ describe('FOLDER-12 no question is parked or set aside', () => {
     const outcomes = item?.mechanical?.audit.run(folderOutcomes(root)) ?? []
     expect(outcomes.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe(join(PACKAGE, '10-q.change.md'))
+  })
+})
+
+describe('FOLDER-13 no open change waits on a date', () => {
+  test('warns on a Defer until a date and a Waits on a date in Steps or Open, never on anything else', () => {
+    const text = [
+      '---',
+      'ki-status: draft',
+      '---',
+      '# Dated',
+      '',
+      '## Steps',
+      '',
+      '1. [ ] **Run the trial.** **Defer:** owner · until 2026-12-18',
+      '2. [ ] **Review.** Waits on: 18 December 2026.',
+      '3. [ ] **Ship.** **Waits on:** until 2026-12-20',
+      '3b. [ ] **Prose.** Waits on: Summit, which closes on 20 December 2026.',
+      '4. [x] **Done.** **Defer:** owner · until 2026-12-01',
+      '5. [ ] **After work.** **Defer:** owner · after [Other (11)](11-other.change.md)',
+      '6. [ ] **Plain.** Waits on: the keeper.',
+      '7. [ ] **Example.** `**Defer:** owner · until 2026-12-18` is the old form.',
+      '',
+      '## Open',
+      '',
+      '1. **Q.** Context. **Defer:** owner · until 2026-12-10 16:30 UTC',
+      '',
+      '## Notes',
+      '',
+      '1. [ ] Waits on: 2026-12-18 but outside Steps and Open.'
+    ].join('\n')
+    expect(datedWaitFindings(text).map((item) => item.slice(0, 20))).toEqual([
+      '1. [ ] **Run the tri',
+      '2. [ ] **Review.** W',
+      '3. [ ] **Ship.** **W',
+      '1. **Q.** Context. *'
+    ])
+  })
+
+  test('warns for an open change and not for a closed one', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-dated-'))
+    roots.push(root)
+    write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
+    const body = (status: string): string =>
+      `---\nki-status: ${status}\n---\n# C\n\n## Steps\n\n1. [ ] **Go.** **Defer:** owner · until 2026-12-18\n`
+    write(root, join(PACKAGE, '10-open.change.md'), body('agreed'))
+    write(root, join(PACKAGE, '11-done.change.md'), body('done'))
+    const found = folderOutcomes(root).dated
+    expect(found.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
+      ['VIOLATION', 'WARN', join(PACKAGE, '10-open.change.md')]
+    ])
+    expect(found[0]?.message).toContain('DATED-WAITS a')
   })
 })

@@ -78,7 +78,8 @@ const git = (root: string, args: readonly string[], input?: string): string | un
 
 /**
  * When the rule took effect, 5 December 2026 at 00:00 UTC, the day the owner decided SETASIDE-NONE a, in Unix seconds.
- * A change removed open before it warns, being the history the rule's restoring works through; one removed since fails.
+ * A change removed open before it is not reported, its history left in Git and not restored (SETASIDE-OLD a) unless it
+ * held live work; one removed on or after it fails.
  */
 export const RULE_TAKES_EFFECT = Date.UTC(2026, 11, 5) / 1000
 
@@ -200,7 +201,7 @@ const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
  * slug, its number aside, stands in the same territory now or was added by the removing commit. A path restored, or
  * never gone from the working tree, is not removed. Without a readable history, in a repository without Git, a shallow
  * clone's missing parent or a walk past its time limit, nothing is read as removed. A removal committed before the rule
- * took effect, 5 December 2026, warns; one committed on or after that date fails.
+ * took effect, 5 December 2026, is not reported at all; one committed on or after that date fails.
  */
 export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
   const removed = removedChanges(root)?.filter(({ path }) => !existsSync(join(root, path)))
@@ -237,11 +238,11 @@ export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
         (key !== undefined && addedTitle.get(`${removal.commit}:${path}`) === key)
     )
     if (movedHere) continue
-    const before = Number.isFinite(removal.time) && removal.time < RULE_TAKES_EFFECT
+    if (Number.isFinite(removal.time) && removal.time < RULE_TAKES_EFFECT) continue
     outcomes.push({
       status: 'VIOLATION',
-      level: before ? 'WARN' : 'FAIL',
-      message: `this change was removed in ${removal.commit.slice(0, 9)}${before ? ', before the rule took effect on 5 December 2026,' : ''} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
+      level: 'FAIL',
+      message: `this change was removed in ${removal.commit.slice(0, 9)} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
       subject: removal.path
     })
   }

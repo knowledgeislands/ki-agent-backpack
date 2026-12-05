@@ -1005,7 +1005,8 @@ export const createWorkPackageSession = ({
           tidy: [notRead],
           clauses: [notRead],
           aside: [notRead],
-          parked: [notRead]
+          parked: [notRead],
+          dated: [notRead]
         }
       : folderOutcomes(root, layout),
     boundary: {

@@ -100,7 +100,7 @@ const FOLDER_11: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-11',
   title: 'a change is only ever open, done or cancelled',
   description:
-    "Nothing is set aside, set by the owner on 5 December 2026 (SETASIDE-NONE a): a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails where the store's Git history shows its last `ki-status` was open, or anything but `done`, `cancelled` or `replaced`, unless it was moved or renamed rather than removed: Git saw it renamed, a change of the same title stands anywhere in the work tree, open or closed, or was added by the removing commit, or a change of the same slug, its number aside, stands in the same territory or was added by that commit. The rule took effect on 5 December 2026, so a change removed open before that date warns and one removed on or after it fails. A removal whose last version carried no `ki-status`, an older document, is not read, and nothing is read as removed where the history cannot be read. A change is closed, never removed open.",
+    "Nothing is set aside, set by the owner on 5 December 2026 (SETASIDE-NONE a): a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails where the store's Git history shows its last `ki-status` was open, or anything but `done`, `cancelled` or `replaced`, unless it was moved or renamed rather than removed: Git saw it renamed, a change of the same title stands anywhere in the work tree, open or closed, or was added by the removing commit, or a change of the same slug, its number aside, stands in the same territory or was added by that commit. The rule took effect on 5 December 2026: a change removed open before that date gives no finding at all, its history staying in Git and not restored unless it held live work (SETASIDE-OLD a), and one removed on or after it fails. A removal whose last version carried no `ki-status`, an older document, is not read, and nothing is read as removed where the history cannot be read. A change is closed, never removed open.",
   sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#46-change-documents`],
   mechanical: {
     level: 'FAIL',
@@ -131,6 +131,31 @@ const FOLDER_12: RubricItem<FolderOutcomes> = {
   }
 }
 
+const FOLDER_13: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-13',
+  title: 'no open change waits on a date',
+  description:
+    "No change in a package waits on a date, set by the owner on 5 December 2026 (DATED-WAITS a). Work that can only move on a later date leaves the change as a dated roadmap checkpoint, which brings it back into play at that date, and the change then closes or carries only work that can move now. In an open change document's Steps or Open section, an unticked item that carries a `**Defer:** <holder> · until <YYYY-MM-DD>` clause, or a `Waits on:` note opening with a date, written as ISO or out in words, is warned on, so packages written before the rule can move. A ticked step, a closed change, a Defer clause that waits `after` a change document and a Blocked clause are not read, and a clause inside inline code or a fenced block is an example. Judgment reads the rest: work that waits on a date in other words.",
+  sources: [`${SOURCE}#dated-waits`, `${SOURCE}#defer-clause`, `${SOURCE}#no-setting-aside`],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Capture the dated work as a roadmap checkpoint dated for its release, under `ki-work next`'s capture rule, and remove the item and its clause from the change; then close the change, or keep in it only work that can move now. Fix only your own work's package; tell other work by a message."
+    },
+    audit: { phase: 'INSPECT', run: ({ dated }) => dated }
+  },
+  judgment: {
+    scope: "Each open change document's Steps and Open section in the packages the audit names.",
+    prompt:
+      'Does any unticked step or open question wait on a date or a time, however it is worded, so that it cannot move before then?',
+    outcomes: ['moves now, nothing waits on a date', 'becomes a dated roadmap checkpoint', 'escalate to owner'],
+    guidance:
+      'Write work that can only move later as a dated roadmap checkpoint and take it out of the change; leave the change closed or carrying only work that can move now.'
+  }
+}
+
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
   code: 'FOLDER',
   title: 'Work-package closed list and tidy',
@@ -138,5 +163,5 @@ export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
     'Each package holds only its closed list and links all of its work, and what is due for close-out or a tidy is listed, so packages stay pruned without relying on memory.',
   standard: SOURCE,
   selectContext: (context) => context.folder,
-  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12]
+  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12, FOLDER_13]
 }
