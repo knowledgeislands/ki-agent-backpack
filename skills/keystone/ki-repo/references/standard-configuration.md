@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:27:00Z
+ki-revised: 2026-12-05T13:40:00Z
 ki-status: in force
 ---
 
@@ -350,6 +350,7 @@ The detection signals `ki-repo` uses (one recursive tree read + `package.json`):
 | `ki-repo-website-cloudflare` | a `wrangler.*` config | `[skills.ki-repo-website-cloudflare]` |
 | `ki-repo-mcp` | `@modelcontextprotocol/sdk` or `@modelcontextprotocol/server` dependency | `[skills.ki-repo-mcp]` |
 | `ki-repo-tools` | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |
+| `ki-repo-packages` | a `packages/<name>/` folder with its own lock tool, and no `<name>-lock.json` at the root | `[skills.ki-repo-packages]` |
 | `ki-skills` | `skills/*/SKILL.md` | `[skills.ki-skills]` |
 | `ki-subagents` | Claude Markdown or Codex TOML projection | `[skills.ki-subagents]` |
 | `ki-subagents-claude` | `subagents/**/*.md` other than a folder's page, `_index.md` or `README.md` | `[skills.ki-subagents-claude]` |

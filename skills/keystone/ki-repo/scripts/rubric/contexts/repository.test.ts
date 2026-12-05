@@ -1432,6 +1432,36 @@ coverage-guides = false
     expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')).toEqual([])
   })
 
+  test('a packages folder with its own lock tool detects the package overlay, and a consumer holding the lock does not', async () => {
+    const root = repository()
+    mkdirSync(join(root, 'packages', 'demo', 'tooling'), { recursive: true })
+    writeFileSync(join(root, 'packages', 'demo', 'tooling', 'lock.ts'), 'export {}\n')
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+    const findings = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        level: 'FAIL',
+        message: expect.stringContaining('looks governed by ki-packages (')
+      })
+    )
+
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-packages]\npackages = ["demo"]\n')
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-repo-packages')
+      )
+    ).toEqual([])
+
+    // A consumer vendors the same folder, lock tool included, but holds `<name>-lock.json` at its root.
+    writeFileSync(join(root, 'demo-lock.json'), '{}\n')
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-packages')
+      )
+    ).toEqual([])
+  })
+
   test('a subagents shelf holding only its page, _index.md or README.md, detects no subagent coverage', async () => {
     const root = repository()
     mkdirSync(join(root, 'subagents', 'governance'), { recursive: true })

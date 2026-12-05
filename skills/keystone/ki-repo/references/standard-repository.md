@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:45:00Z
+ki-revised: 2026-12-05T13:40:00Z
 ki-status: in force
 ---
 
@@ -207,6 +207,19 @@ A KB must declare `ki-repo-kb`. It may also declare `ki-work-roadmap`, whose rec
 A Project composes the shape skills it actually needs. The core shapes are `ki-repo-dotfiles-chezmoi`, `ki-repo-backpack`, `ki-repo-homebrew-tap`, `ki-repo-mcp`, `ki-repo-tools`, and `ki-repo-website`. Each shape is a skill of the same name, except two whose skills were folded into another on 22 November 2026 and whose names stay as `primary_shape` values: the general Project, `ki-repo-project`, owned by `ki-repo` itself and needing no table of its own, and the Homebrew tap, `ki-repo-homebrew-tap`, owned by `ki-repo-tools`, whose table it needs. `ki-repo-specifications` was retired the same day, and its repository is a general Project. Website content, app, and Cloudflare declarations refine the website shape; they are not additional primary-shape candidates. Knowledge Base substructure skills refine the KB kind. `ki-engineering` is a governance capability, not a repository kind or shape.
 
 Every Project explicitly selects `primary_shape`, naming one of its declared core shapes or `ki-repo-project` for a general Project. A Knowledge Base always selects its declared `ki-repo-kb` baseline. Missing, unsupported, undeclared, or kind-incompatible values fail validation. Declaring one specialist does not imply selecting it; adding another specialist does not alter the chosen primary shape. The choice identifies the repository's main responsibility without disabling its other skills. Directory names, display names, TOML table order, and an agent's judgment never replace these fields. Setup may emit an explicit general-Project scaffold; audits and consumers must not infer missing values.
+
+Packages are an overlay on a Project, not a core shape. A repository whose `packages/<name>/` folders each ship their own lock tool is a package repository, and `ki-repo`'s coverage cascade detects it from that pair: the folder and its lock tool (`tooling/lock.*`), with no `<name>-lock.json` at the repository root, since a consumer's vendored copy carries the same lock tool but keeps its lock at its root. The repository stays a general Project and declares the overlay beside it, in the `ki-repo-packages` table of `.ki.toml`, as `packages = [...]` listing every vendored folder, even when there is only one:
+
+```toml
+[skills.ki-repo]
+repo_type = "project"
+primary_shape = "ki-repo-project"
+
+[skills.ki-repo-packages]
+packages = ["stoa"]
+```
+
+The single `package = "<name>"` key is the legacy form: it is still read, with a warning. `ki-repo-packages` owns the table's rules; the overlay never selects or replaces `primary_shape`, so a package repository is selected as `ki-repo-project` and the overlay carries the package delta (`COV-1`).
 
 Skill prerequisites are the required edges declared in `ki-depends-on`, evaluated before the skill's own rules. For example, `ki-repo-mcp` requires `ki-engineering`; a shell-only tools repository does not. Optional dependencies and independently detected coverage remain distinct. The `ki-skills` composition contract governs the dependency graph.
 

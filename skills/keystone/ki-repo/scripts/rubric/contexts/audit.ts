@@ -711,6 +711,16 @@ type CoverageEntry = {
   // The remedy a declared but unbacked table's warning names, in place of asking whether it is stale.
   unbacked?: string
 }
+// A package repository holds `packages/<name>/` folders that ship their own lock tool (`tooling/lock.*`, or
+// `lock.*` beside the sources). A consumer holds a vendored copy of the same folder, lock tool included, but
+// also keeps `<name>-lock.json` at its root; that lock is what tells the two apart.
+const LOCK_TOOL = /^packages\/([^/]+)\/(?:tooling\/)?lock\.(?:js|mjs|cjs|ts)$/
+export const vendoredPackageSources = (s: Pick<Signals, 'root' | 'tree'>): string[] =>
+  [...s.tree].flatMap((path) => {
+    const name = LOCK_TOOL.exec(path)?.[1]
+    return name !== undefined && !s.root.has(`${name}-lock.json`) ? [name] : []
+  })
+const hasVendoredPackageSource = (s: Signals): boolean => vendoredPackageSources(s).length > 0
 const COVERAGE: CoverageEntry[] = [
   {
     skill: 'decision-records',
@@ -788,6 +798,12 @@ const COVERAGE: CoverageEntry[] = [
     detect: (s) =>
       (s.root.has('install.sh') && [...s.tree].some((p) => /^bin\/[^/]+$/.test(p))) ||
       [...s.tree].some((p) => /^Formula\/[^/]+\.rb$/.test(p))
+  },
+  {
+    skill: 'packages',
+    table: skillTable('ki-repo-packages'),
+    artifact: 'a packages/<name>/ folder with a lock tool, and no <name>-lock.json at the root',
+    detect: hasVendoredPackageSource
   },
   {
     skill: 'skills',
