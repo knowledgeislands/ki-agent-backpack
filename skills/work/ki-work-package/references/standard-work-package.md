@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:55:39Z
+ki-revised: 2026-12-05T13:02:46Z
 ki-status: in force
 ---
 
@@ -96,7 +96,7 @@ This standard is the one specification of the work package. It owns the package'
 
 | Concern | Owner |
 | --- | --- |
-| When a package is tidied, at send, mark, hold and finish; whether an outcome has a durable home; the report forms; acting on messages and route receipt | `ki-coordination` |
+| When a package is tidied, at send, mark and finish; whether an outcome has a durable home; the report forms; acting on messages and route receipt | `ki-coordination` |
 | The run packet, with run briefs and reports, and how a session delegates to its agent host's subagents | `ki-delegation` |
 | The format of a change document | `ki-authoring` |
 | A change document's review and graduation | `ki-work design` |
@@ -196,7 +196,7 @@ ki-workers:
 ---
 ```
 
-Every field takes the `ki-` prefix, as KI defines them all, and is kebab case after it, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter): the keys inside a `ki-workers` entry, a `ki-hold` or a `ki-raised` entry keep their names, such as `set_by`, and the checks read only top-level fields. A field written in an old form, without the prefix, as `since`, or in snake case after it, as `ki-created_at`, is read as its `ki-` kebab name and warned on until packages are swept. The definition's field set is closed; the state fields of [4.5](#45-the-state) stand beside it, and nothing else:
+Every field takes the `ki-` prefix, as KI defines them all, and is kebab case after it, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter): the keys inside a `ki-workers` entry or a `ki-raised` entry keep their names, and the checks read only top-level fields. A field written in an old form, without the prefix, as `since`, or in snake case after it, as `ki-created_at`, is read as its `ki-` kebab name and warned on until packages are swept. The definition's field set is closed; the state fields of [4.5](#45-the-state) stand beside it, and nothing else:
 
 | Field | Presence | Value |
 | --- | --- | --- |
@@ -269,9 +269,8 @@ The state lives in `_index.md`: its state fields, at most five Now lines, Held a
 
 | Field | Presence | Value |
 | --- | --- | --- |
-| `ki-state` | required | `with-worker`, `handoff-to-supervisor`, `with-supervisor`, `handoff-to-worker`, `handoff`, `on-hold` or `finished` |
+| `ki-state` | required | `with-worker`, `handoff-to-supervisor`, `with-supervisor`, `handoff-to-worker`, `handoff` or `finished`; a package still carrying the retired `on-hold` is warned, never failed, so it can move to the state its work lies in |
 | `ki-target` | required in `handoff`, else absent | the holder the work is in transit to |
-| `ki-hold` | required in `on-hold`, else absent | a mapping of `reason`, `paused`, or `more-expected` for Snoozing until `ki` accepts `snoozing`, `release`, the condition in words, and an optional `set_by`, `owner` or `worker`, the worker setting only the idle `more-expected` hold under `ki-coordination`'s [Putting work on hold](../../ki-coordination/references/standard-holds.md#41-putting-work-on-hold); absent reads `owner`. A hold sets nothing aside: the package's changes stay open under [no setting aside](#no-setting-aside) |
 | `ki-blocking` | optional | `true` only in `handoff-to-supervisor`, when the worker sent back with a blocking query |
 | `ki-since` | required | UTC time of the last move |
 | `ki-received` | optional | UTC time of the supervisor's receive, or `null` |
@@ -287,7 +286,7 @@ The state lives in `_index.md`: its state fields, at most five Now lines, Held a
 
 The holder the work lies with now and its role are derived from `ki-state`, `ki-target`, `ki-worker` and `ki-supervisor`, never stored. Timestamps use UTC RFC 3339 second precision; quote `ki-label` in YAML where it contains `>`. There is no `title` field: a package's id and its place in the tree name it, and a view works out its words from them. The four capability fields record the thread capabilities under `ki-coordination`'s [Thread capabilities](../../ki-coordination/references/standard-listening.md#thread-capabilities): each thread carries `ki-listening-enabled`, `ki-listening-status`, `ki-syncing-enabled` and `ki-syncing-status`, and if `ki-syncing-enabled` is true, `ki-listening-enabled` must be true, because a syncing thread is always a listening thread. `-enabled` says whether the thread has the capability; `-status` says whether it is on now, and the banner's mode lines read both. These are the fields the Work Process note's Observatory fields read through `ki work status`. `ki-method-read` replaces the body line a coordinator once wrote under its refresh rule; setting it is the confirmation that a `REFRESH` message has been acted on, under `ki-coordination`'s [Refreshing this guidance](../../ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance).
 
-`ki-raised` is the mark of a raised interrupt, as the Cairn apex's [Rooms (50)](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#46-decided) sets out. The guardian adds an entry when it raises a query to the owner under the same change's [Timed and indefinite stand-downs](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#49-timed-and-indefinite-stand-downs), which lets news from a background-only, stood-down or paused actor interrupt the owner only through the guardian; it removes the entry when the owner answers the query or the query lapses. An entry holds only the query's tag and when it was raised, never its text, and the field is absent, not empty, when nothing is raised. Only a guardian's package carries it for now. Cairn reads the field read-only for its map, using only each entry's `tag` and `since`.
+`ki-raised` is the mark of a raised interrupt, as the Cairn apex's [Rooms (50)](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#46-decided) sets out. The guardian adds an entry when it raises a query to the owner under the same change's [Timed and indefinite stand-downs](https://github.com/krisb/ki-cairn-store/blob/4fcaf48d8c9d3c280021a5cdc758bb770310e688/work/cairn/cairn.summit/50-rooms.change.md#49-timed-and-indefinite-stand-downs), which lets news from a background-only or stood-down actor interrupt the owner only through the guardian; it removes the entry when the owner answers the query or the query lapses. An entry holds only the query's tag and when it was raised, never its text, and the field is absent, not empty, when nothing is raised. Only a guardian's package carries it for now. Cairn reads the field read-only for its map, using only each entry's `tag` and `since`.
 
 ```yaml
 ki-raised:
@@ -296,20 +295,20 @@ ki-raised:
 ```
 
 - **Now** - at most five lines: what is running, what lies with whom, since when. It holds the present only.
-- **Held** - work waiting on a named decision or event, one line each with its release condition. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), and ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`; neither stays here.
+- **Held** - work waiting on a named decision or event, one line each naming the open change that waits and its release condition; it points at the change and sets nothing aside. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work), and ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`; neither stays here.
 - **Workers** - the live seats, one entry each; a seat that has ended leaves the list.
 
 **Pitfall: an `_index.md` summary goes stale fast** (Bastion's lesson, `ki.cairn`'s Overnight UI (52), steps 53 to 55). A Now line or a Changes summary written at one move is wrong by the next, so the session that makes a move rewrites every line it touched in the same commit, and a reader checks the change document before acting on a summary.
 
 History stays out: the recap since the mark reads the package's Git log, so nothing needs a dated log in Now or Held. Evidence, such as commit identifiers, test counts and artefact hashes, lives in the run report and the commit; the state may link one, not copy it.
 
-**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its hold with `release` and `ki-since`, are independent, each recorded in its own place, though often aligned. A return time on the roster and one in a hold's `release` can drift apart. Neither a stand-down nor a hold sets anything aside: the package's changes stay open under [no setting aside](#no-setting-aside).
+**An actor's state and its package's.** An actor's state, on its roster entry, and its package's state, its `ki-state` and `ki-since`, are independent, each recorded in its own place, though often aligned. A stand-down sets nothing aside: the package's changes stay open under [no setting aside](#no-setting-aside).
 
-- **While an actor is paused,** a request for it goes into its package, a change as a change document and a short request as a message, never to the actor.
+- **While an actor is stood down,** a request for it goes into its package, a change as a change document and a short request as a message, never to the actor.
 - **What cannot wait:** the guardian tells the owner about anything that cannot wait for the return, because of a deadline or because the pilot group is blocked, and the owner brings the actor back early or moves the item to a working seat.
-- **Meanwhile** the guardian acknowledges and answers for the paused package but takes none of its work forward.
+- **Meanwhile** the guardian acknowledges and answers for the stood-down actor's package but takes none of its work forward.
 
-Standing an actor down and bringing it back are `ki-coordination`'s [holds](../../ki-coordination/references/standard-holds.md#42-standing-a-seat-down).
+Standing an actor down and bringing it back are `ki-coordination`'s [stand-down rules](../../ki-coordination/references/standard-holds.md#42-standing-a-seat-down).
 
 [Back to contents](#contents)
 
@@ -385,7 +384,7 @@ Every writer is named, and every other party only reads. This standing contract 
 
 † The keyholder is the actor seated at the package, as its `ki-workers` name it. A package with no seat, or only a vacant one, is held by its parent node's keyholder, an apex's by the guardian since it has no parent, under the rule that [work cascades down](#cascade-down), who writes in it as its keyholder until a seat is taken. Where its vacant seat names a carrier in `carried_by`, that actor holds it instead and writes everything in it but the seat entry and `carried_by`: the parent node's keyholder keeps those, setting, changing and removing them, and seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. Every other party writes nothing in a package: it asks the keyholder in a meeting or a conversation.
 
-A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, which holds the new package's keys while it seeds it: it writes `_index.md` on hold, with the package's first step as the top line of its Now, and a first change document only if there is a change to carry. Whatever must be done first on pick-up stays the top line of Now.
+A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, which holds the new package's keys while it seeds it: it writes `_index.md` Handoff to worker, `ki-state: handoff-to-worker`, until the owner opens it, with the package's first step as the top line of its Now, and a first change document only if there is a change to carry. Whatever must be done first on pick-up stays the top line of Now.
 
 The `ki-description` in `_index.md` is written at seeding by whoever seeds the package, and afterwards by its keyholder; anyone else proposes a change to it to the keyholder. Readers, such as `ki work status`, the Observatory and the rubrics, change nothing; a change of shape names them as consumers.
 
@@ -418,7 +417,7 @@ Each tidy ends with a check against the work-package rubric and a short report: 
 - **When:** `ki-coordination` says when a coordinator tidies; regular and ad hoc work tidies at its own next update.
 - **How:** in one commit by explicit path, `git rm` of each file named and nothing else, never a folder-wide delete, so that Git history holds every deleted file. A draft file goes in the same commit as its change document, and so do the review images the two link and the document's review-image folder. The deletion is operational work and opens no record. A change whose outcome has no durable home yet is kept, not homed in haste. The rubric lists candidates; a listing is never permission to delete.
 - **Who:** each piece of work tidies only its own package. Territory work never tidies another package; it names each package the rubric flags in a message to that work, and the owning work tidies at its next send. The one exception is a finished work's package, which no coordinator reads once the work is Finished: territory work closes it itself under Close-out.
-- **Before a hold:** work going On hold first tidies its package, so that it holds nothing already dealt with: each change document goes once it has landed, closed done or cancelled; an open change stays open, the hold setting nothing aside.
+- **Before a handover or finish:** work tidies its package first, so that it holds nothing already dealt with: each change document goes once it has landed, closed done or cancelled; an open change stays open, nothing being set aside.
 - <a id="no-setting-aside"></a>**No setting aside:** set by the owner on 5 December 2026 (SETASIDE-NONE a), replacing the earlier parking (PARK-ANY-HOLD a). A change is only ever open, done or cancelled. A question stays in its change's Open section until it is answered, withdrawn, or cancelled along with its change. No change, question or package is parked, set aside or put on hold to take it out of view, and no reset, regroup, reconcile, rollout-only wind-down or tidy moves one out of its package while it is open. Work that is not in hand stays open in its change and says what it waits on, by a Defer or Blocked clause; work no longer wanted closes as `cancelled`, with a closing note naming what replaced it, if anything, and its questions withdrawn with it. A change is closed in its `ki-status`, `done` or `cancelled`, before it is removed. The package audit fails a change removed while still open on or after 5 December 2026, the date this rule took effect, and warns on one removed open before it, and a question marked parked or set aside or moved to a Parked or Set-aside section.
 - **Close-out:** finished work's package is deleted at the mark that closes it, in one commit, once its decisions' results have landed and its change documents are resolved, their draft files with them, under [4.15](#415-removal-lifecycle). Where the package outlives the finishing thread, territory work closes it at an owner-authorised mark of its own whose report names the package, so that the package is deleted rather than flagged. This is administrative close-out only: it reopens nothing, accepts nothing and settles nothing on the owner's behalf. It first checks that the state is `finished`, every decision's result has landed and other durable information has reached its owners, no change document is left open, and no run of the work is running or queued. If all hold, it deletes the package in one commit by explicit path, `docs(work): <id> close-out`. If any check fails, it deletes nothing and puts one open point to the owner in a change document of its own. A package with an open change never closes: the change closes first, done or cancelled.
 

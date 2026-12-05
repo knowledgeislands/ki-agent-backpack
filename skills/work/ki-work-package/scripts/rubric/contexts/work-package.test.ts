@@ -230,16 +230,20 @@ describe('a store in the standard shape', () => {
 
   test('the kebab entry fields pass with no tolerance warning, nested keys keeping their names', () => {
     const root = store({
-      fields: [
-        'ki-method-read: abc1234',
-        'ki-listening-enabled: true',
-        'ki-listening-status: on',
-        'ki-state: on-hold',
-        'ki-hold:\n  reason: more-expected\n  release: later\n  set_by: worker'
-      ],
-      drop: ['state']
+      fields: ['ki-method-read: abc1234', 'ki-listening-enabled: true', 'ki-listening-status: on']
     })
     expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
+  })
+
+  test('the retired on-hold state and its hold field warn, never fail, so existing packages can move', () => {
+    const root = store({
+      fields: ['ki-state: on-hold', 'ki-hold:\n  reason: more-expected\n  release: later\n  set_by: worker'],
+      drop: ['state']
+    })
+    const outcomes = run(RECORD, 'RECORD-2', context(root))
+    expect(new Set(statuses(outcomes))).toEqual(new Set(['WARN']))
+    expect(messages(outcomes)).toContain('state on-hold is retired')
+    expect(messages(outcomes)).toContain('hold is retired')
   })
 
   test('a repository without `work/` is not applicable, and an undeclared one is never read', () => {
@@ -388,15 +392,6 @@ describe('RECORD-2 schema', () => {
     ['a retired state.md field kept elsewhere', { fields: ['focus: pilot'] }, 'outside it: ki-focus'],
     ['an unknown state', { drop: ['state'], fields: ['state: done'] }, 'state must be one of'],
     ['a target outside handoff', { fields: ['target: owner'] }, 'target names a holder'],
-    ['a hold outside on-hold', { fields: ['hold:\n  reason: paused\n  release: later'] }, 'hold carries reason'],
-    [
-      'a worker setting a paused hold',
-      {
-        drop: ['state'],
-        fields: ['state: on-hold', 'hold:\n  reason: paused\n  release: later\n  set_by: worker']
-      },
-      'hold carries reason'
-    ],
     ['a status on without its capability', { fields: ['listening-status: on'] }, 'listening-status is on only while'],
 
     ['a status outside on and off', { fields: ['listening-status: armed'] }, 'listening-status is on or off'],
@@ -815,19 +810,6 @@ describe('RECORD-4 territory mode', () => {
             .replace('role: warden', 'role: guardian')
         ),
       "territory-mode stands only on a territory's apex, <territory>.apex"
-    ],
-    [
-      'the field beside on-hold',
-      (root) =>
-        write(
-          root,
-          'work/ki/ki.summit/_index.md',
-          ROLLOUT_ONLY.replace(
-            'state: with-worker',
-            'state: on-hold\nki-hold:\n  reason: paused\n  release: when Kris opens it'
-          )
-        ),
-      'territory-mode "rollout-only" never stands with state on-hold'
     ]
   ]
   for (const [name, change, expected] of departures)

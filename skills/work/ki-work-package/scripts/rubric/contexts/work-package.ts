@@ -43,12 +43,10 @@ const WORK_STATES: readonly unknown[] = [
   'with-supervisor',
   'handoff-to-worker',
   'handoff',
-  'on-hold',
   'finished'
 ]
-const HOLD_REASONS: readonly unknown[] = ['paused', 'more-expected']
-/** Who set a hold: the owner, or the worker itself for the idle hold. */
-const HOLD_SETTERS: readonly unknown[] = ['owner', 'worker']
+/** The retired package-hold state, read and warned on so existing packages can move to the state their work lies in. */
+const RETIRED_STATE = 'on-hold'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /**
  * The kind words an id's second segment carried before ids dropped their kind, read under the role migration file and
@@ -98,7 +96,7 @@ const STATE_FIELDS: readonly string[] = [
 const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STATE_FIELDS])
 /**
  * The territory's mode, `territory-mode`, on its apex alone: `rollout-only` where the apex takes only ways-of-working
- * rollouts, its own work on its roadmap items; absent where the territory moves its own work. It is never on hold.
+ * rollouts, its own work on its roadmap items; absent where the territory moves its own work.
  */
 const TERRITORY_MODES: readonly unknown[] = ['rollout-only']
 /**
@@ -479,28 +477,29 @@ const definitionChecks = (
     fail(evidence.schema, 'records must be a list of full record ids, as KI-HARNESS-GOV-152')
 }
 
-/** The state fields: state, target, hold, blocking, the move times, method-read and raised. */
+/** The state fields: state, target, the retired hold, blocking, the move times, method-read and raised. */
 const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
   const fail = (message: string): void => {
     evidence.schema.push({ status: 'VIOLATION', message, subject: record.path })
   }
-  if (!WORK_STATES.includes(fields.state)) fail(`state must be one of ${WORK_STATES.join(', ')}`)
+  if (fields.state === RETIRED_STATE)
+    evidence.schema.push({
+      status: 'VIOLATION',
+      level: 'WARN',
+      message: `state ${RETIRED_STATE} is retired, as nothing is set aside: move the package to the state its work lies in, each open change staying open and saying what it waits on`,
+      subject: record.path
+    })
+  else if (!WORK_STATES.includes(fields.state)) fail(`state must be one of ${WORK_STATES.join(', ')}`)
   if (fields.state === 'handoff' ? !HOLDER.test(String(fields.target ?? '')) : 'target' in fields)
     fail('target names a holder in handoff and is absent otherwise')
-  const hold = table(fields.hold)
-  if (
-    fields.state === 'on-hold'
-      ? !hold ||
-        Object.keys(hold).some((key) => key !== 'reason' && key !== 'release' && key !== 'set_by') ||
-        !HOLD_REASONS.includes(hold.reason) ||
-        !singleLine(hold.release) ||
-        ('set_by' in hold && !HOLD_SETTERS.includes(hold.set_by)) ||
-        (hold.set_by === 'worker' && hold.reason !== 'more-expected')
-      : 'hold' in fields
-  )
-    fail(
-      'hold carries reason, paused or more-expected, release and an optional set_by, owner or worker, the worker setting only more-expected, when on hold, else absent'
-    )
+  if ('hold' in fields)
+    evidence.schema.push({
+      status: 'VIOLATION',
+      level: 'WARN',
+      message:
+        'hold is retired along with the on-hold state: remove it, the release condition living in the open change that waits',
+      subject: record.path
+    })
   if (
     'blocking' in fields &&
     (typeof fields.blocking !== 'boolean' || (fields.blocking && fields.state !== 'handoff-to-supervisor'))
@@ -538,8 +537,8 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
- * The territory's mode: `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, and
- * never beside `on-hold`, each departure warned on.
+ * The territory's mode: `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, each
+ * departure warned on.
  */
 const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
   if (!('territory-mode' in fields)) return
@@ -550,10 +549,6 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
   if (!TERRITORY_MODES.includes(fields['territory-mode']))
     warn('territory-mode is rollout-only, or absent where the territory moves its own work')
   if (!summit) warn(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
-  if (fields.state === 'on-hold')
-    warn(
-      `territory-mode ${JSON.stringify(fields['territory-mode'])} never stands with state on-hold: a rollout-only territory is not on hold`
-    )
 }
 
 /**
@@ -996,11 +991,7 @@ export const createWorkPackageSession = ({
     records: {
       identity: one(evidence.identity, 'Every package and sub-package has one consistent identity.', absent),
       schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
-      mode: one(
-        evidence.mode,
-        'Every territory mode is rollout-only, on an apex and never on hold, or is absent.',
-        absent
-      )
+      mode: one(evidence.mode, 'Every territory mode is rollout-only, on an apex, or is absent.', absent)
     },
     lifecycle: {
       mechanical: one(evidence.lifecycle, 'Every package keeps its timestamps in order.', absent),
