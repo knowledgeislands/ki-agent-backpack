@@ -9,13 +9,12 @@ ki-component: acquire
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-horizon: now
-ki-status: awaiting-review
+ki-status: done
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: 9d213cbda27238b0dca8ba3c0fefb89827deba37
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T13:15:00Z
+ki-updated-at: 2026-12-06T02:52:00Z
 ---
 
 # Calendars skill
@@ -115,6 +114,10 @@ The goal holds: the skill governs one home per date and hands plain `StoaCalenda
 ### Mini recap
 
 `ki-calendars` now exists in the Repository guild: a standard, a rubric with offline fixtures, and readers that build each target's hand-off for Stoa's Calendar from a registry or dated frontmatter, failing closed and keeping private sets unpublished. Tests, types and audit pass. Learning route: the watch in `references/sources.md` covers Stoa's convergence release and its three records.
+
+## Done
+
+Accepted 6 December 2026 by Kris, about 02:51 UTC, in chat to Loreward (CAL-SIGNOFF a, high confidence), on the review packet above: 1,791 tests passing, type check clean and no audit failure; low risk, since no repository declares the skill yet; and the named exception to the `ki-repo-` prefix.
 
 ## Discussion
 
