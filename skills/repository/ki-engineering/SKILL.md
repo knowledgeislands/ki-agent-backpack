@@ -10,22 +10,23 @@ ki-owns: [mise.toml, tsconfig.json, biome.json, knip.json, commitlint.config.ts]
 ki-contributes: ['.ki.toml', '.gitignore', package.json, '.githooks/pre-commit', '.githooks/commit-msg']
 ki-requires: ['tooling/depcruise/package.json']
 description: >
-  Audit or conform KI TypeScript/Bun engineering: modularity, reuse, boundary testing, package scripts,
-  tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository configuration, `ki-authoring` for
-  documents, and `ki-repo-mcp` for MCP specifics.
+  Audit or conform KI engineering: language-neutral principles for agreed intent, data handling, modularity,
+  reuse, shared components, change review and proportionate verification, plus the TypeScript/Bun profile:
+  boundary testing, package scripts, tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository
+  configuration, `ki-authoring` for documents, and `ki-repo-mcp` for MCP specifics.
 argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 ---
 
 # Knowledge Islands engineering standard
 
-You are applying the **Knowledge Islands engineering standard**, the shared code design and TypeScript/Bun toolchain every repository carrying a `[skills.ki-engineering]` table builds on. It is the build-and-test twin of `ki-authoring`: that skill owns _how we write_; this one owns _how we structure, build, lint and test_. `ki-skills` owns the rubric framework this skill follows. This file routes; the rules live in [the engineering standard](references/standard-engineering.md) and the checkable items in [the rubric](references/rubric.md).
+You are applying the **Knowledge Islands engineering standard**, the language-neutral engineering principles for how software is built, reviewed and verified, and the shared TypeScript/Bun toolchain profile every repository carrying a `[skills.ki-engineering]` table builds on. Accepting the principles never imposes the profile on a repository built with another language or toolchain. The standard is the build-and-test twin of `ki-authoring`: that skill owns _how we write_; this one owns _how we structure, build, lint and test_. `ki-skills` owns the rubric framework this skill follows. This file routes; the rules live in [the engineering standard](references/standard-engineering.md) and the checkable items in [the rubric](references/rubric.md).
 
 ## Where the rules live
 
 | Concern | Standard |
 | --- | --- |
 | Scope, the core and capability layers, and how a repository is fully audited beside its artifact skill | [4.1](references/standard-engineering.md#41-scope-and-layers) |
-| Code design, reuse and the change-aware consistency review | [4.2](references/standard-engineering.md#42-code-design), [4.3](references/standard-engineering.md#43-change-aware-consistency-review) |
+| The language-neutral principles: agreed intent and data handling, code design and reuse, shared components and library boundaries, a useful product, small increments, proportionate verification, the user's working environment, and the change-aware consistency review | [4.2](references/standard-engineering.md#42-engineering-principles-and-code-design-language-neutral), [4.3](references/standard-engineering.md#43-change-aware-consistency-review) |
 | Flat and monorepo shapes, Turborepo's task graph and `inputs`, and boundary checking (`DESIGN-2`) | [4.4](references/standard-engineering.md#44-repo-shapes--flat-vs-monorepo-core) |
 | `package.json`, pinning, the common Git hooks, CI and dependency freshness | [4.5](references/standard-engineering.md#45-packagejson--toolchain-pinning-core) |
 | The governed script surface: `ki:`, `self:` and `script_exclusions` | [4.6](references/standard-engineering.md#46-the-governed-script-surface-core) |

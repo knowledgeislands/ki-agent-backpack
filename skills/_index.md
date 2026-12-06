@@ -416,7 +416,7 @@ Govern a repository's dated items, its key dates, due dates and milestones: one 
 
 #### `ki-engineering`
 
-Audit or conform KI TypeScript/Bun engineering: modularity, reuse, boundary testing, package scripts, tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository configuration, `ki-authoring` for documents, and `ki-repo-mcp` for MCP specifics.
+Audit or conform KI engineering: language-neutral principles for agreed intent, data handling, modularity, reuse, shared components, change review and proportionate verification, plus the TypeScript/Bun profile: boundary testing, package scripts, tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository configuration, `ki-authoring` for documents, and `ki-repo-mcp` for MCP specifics.
 
 - **Kind:** Governance
 - **Applicability:** Detected

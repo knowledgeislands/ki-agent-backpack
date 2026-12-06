@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T02:59:01Z
+ki-revised: 2026-12-06T19:31:22Z
 ki-status: in force
 ---
 
@@ -15,7 +15,13 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 Scope and layers](#41-scope-and-layers)
-  - [4.2 Code design](#42-code-design)
+  - [4.2 Engineering principles and code design (language-neutral)](#42-engineering-principles-and-code-design-language-neutral)
+    - [4.2.1 Agreed intent and explicit data handling](#421-agreed-intent-and-explicit-data-handling)
+    - [4.2.2 Code structure](#422-code-structure)
+    - [4.2.3 Shared components and library boundaries](#423-shared-components-and-library-boundaries)
+    - [4.2.4 A useful product, basics first](#424-a-useful-product-basics-first)
+    - [4.2.5 Small increments and proportionate verification](#425-small-increments-and-proportionate-verification)
+    - [4.2.6 The user's working environment](#426-the-users-working-environment)
   - [4.3 Change-aware consistency review](#43-change-aware-consistency-review)
   - [4.4 Repo shapes — flat vs monorepo (core)](#44-repo-shapes--flat-vs-monorepo-core)
     - [4.4.1 Mechanical boundary evidence](#441-mechanical-boundary-evidence)
@@ -41,7 +47,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The shared **engineering toolchain** every Knowledge Islands TypeScript/Bun repo conforms to — the common layer the artifact-type skills (`ki-repo-mcp`, and future ones) build on rather than restate. It is the build/test twin of `ki-authoring` (which owns _how we write_); this owns _how we build, lint, and test_.
+How Knowledge Islands builds software, in two parts. The **engineering principles** (§4.2 and §4.3) are independent of language, framework, product, repository and deployment environment: they guide how any software is shaped, reviewed and verified. The **TypeScript/Bun toolchain profile** (§4.4 to §4.13) is the shared toolchain every Knowledge Islands TypeScript/Bun repository conforms to — the common layer the artifact-type skills (`ki-repo-mcp`, and future ones) build on rather than restate. Accepting the principles never imposes the profile. The standard is the build/test twin of `ki-authoring` (which owns _how we write_); this owns _how we build, lint, and test_.
 
 This file is the **normative, quotable** standard. The checkable items and their native mechanical execution live in [the canonical catalogue](../scripts/rubric/items/index.ts); [the rubric](rubric.md) is its readable generated publication. The model for turning this (or any) standard into an executable rubric is `ki-skills`' [rubric-authoring standard](../../../keystone/ki-skills/references/standard-rubric-authoring.md).
 
@@ -53,11 +59,11 @@ The sources behind it are in [the sources file](sources.md).
 
 ## 2. Scope
 
-The common engineering layer of every Knowledge Islands TypeScript/Bun repository that carries a `[skills.ki-engineering]` table in its `.ki.toml`.
+The language-neutral engineering principles, and the common engineering layer of every Knowledge Islands TypeScript/Bun repository that carries a `[skills.ki-engineering]` table in its `.ki.toml`.
 
 ### 2.1 In scope
 
-- Code design and the change-aware consistency review.
+- The language-neutral engineering principles: agreed intent and explicit data handling, code structure, shared components and library boundaries, a useful product with the basics first, small increments, proportionate verification, the user's working environment, and the change-aware consistency review.
 - The core every governed repository meets: repository shape, `package.json` and toolchain pinning, the governed script surface, Bun and Node, `tsconfig.json`, and the Biome, rumdl and Knip configuration.
 - The capability conditionals: testing, the compiled build and CLI, and `.env` and XDG path discipline.
 - The `[skills.ki-engineering]` table in `.ki.toml`.
@@ -67,6 +73,7 @@ The common engineering layer of every Knowledge Islands TypeScript/Bun repositor
 ### 2.2 Out of scope
 
 - Rules meaningful only for one artifact type, which live in that artifact's skill, such as `ki-repo-mcp`.
+- The choices made for a particular piece of work: performance budgets, supported devices and dimensions, delivery channels, verification cadence and rollout. They are recorded with that work, not in this reusable text.
 - How we write, and the Markdown configuration's content: `ki-authoring`, which owns `.rumdl.toml` and `.editorconfig` wholly (scaffold, drift check and overwrite on drift); this skill neither scaffolds nor content-checks either.
 - Whether the commit hooks exist and match their canonical text, and the `.ki.toml` table-per-skill contract: `ki-repo`; the commit-message vocabulary: `ki-git`.
 
@@ -76,6 +83,8 @@ The common engineering layer of every Knowledge Islands TypeScript/Bun repositor
 
 | Term | Definition |
 | --- | --- |
+| **Engineering principles** | The language-neutral judgement guidance on how software is built, reviewed and verified, binding on no particular language or toolchain. **Standard:** this one, [4.2](#42-engineering-principles-and-code-design-language-neutral) |
+| **Toolchain profile** | The TypeScript/Bun core and capability conditionals, applying only to a repository that declares `[skills.ki-engineering]`. **Standard:** this one, [4.1](#41-scope-and-layers) |
 | **Core** | The baseline every governed repository meets unconditionally. **Standard:** this one, [4.1](#41-scope-and-layers) |
 | **Capability conditional** | A common rule that fires only when a repository opts into a capability, detected by a marker in the repository. **Standard:** this one, [4.1](#41-scope-and-layers) |
 | **Flat shape** | A repository with no `workspaces` key in its `package.json`: one package rooted at the repository. **Standard:** this one, [4.4](#44-repo-shapes--flat-vs-monorepo-core) |
@@ -88,15 +97,15 @@ The common engineering layer of every Knowledge Islands TypeScript/Bun repositor
 
 ## 4. Rules
 
-The rules, in the standard's former order: its scope and layers, code design and consistency review, then the core and the capability conditionals, each former numbered section now a subsection.
+The rules: scope and layers, then the language-neutral engineering principles and consistency review, then the TypeScript/Bun toolchain profile's core and capability conditionals.
 
 ### 4.1 Scope and layers
 
-The standard applies to any repo carrying a `[skills.ki-engineering]` table in its `.ki.toml` (§4.13). The active repository set is discovered from the current configured collection during REFRESH; it is supporting evidence rather than a normative count. The standard is split into:
+The engineering principles in §4.2 and §4.3 are language-neutral guidance for any software, whatever its language or toolchain. The toolchain profile applies to any repo carrying a `[skills.ki-engineering]` table in its `.ki.toml` (§4.13); a repository built with another language or toolchain follows the principles without taking on the profile. The active repository set is discovered from the current configured collection during REFRESH; it is supporting evidence rather than a normative count. The standard is split into:
 
-- **Code design** — judgment-led standards for code structure and tests that preserve comprehension (§4.2 and §4.10).
-- **Core** — the baseline every such repo MUST meet, unconditionally (§4.5–§4.9).
-- **Capability conditionals** — common rules that fire only when the repo opts into a capability, detected by a marker in the repo (§4.10–§4.12). A repo with no tests is not required to have a test script; a repo that ships tests exposes them through the bare `test` idiom. Vitest is recommended, not mandated; when a repo selects it by carrying `vitest.config.*`, the canonical Vitest scripts and 100% coverage rules apply in full.
+- **Engineering principles** — language-neutral, judgement-led standards for intent, data handling, code structure, shared components, product usefulness, delivery, verification and review that preserve comprehension (§4.2, §4.3 and the test-design paragraphs of §4.10).
+- **Core** — the toolchain profile's baseline every such repo MUST meet, unconditionally (§4.5–§4.9).
+- **Capability conditionals** — the toolchain profile's common rules that fire only when the repo opts into a capability, detected by a marker in the repo (§4.10–§4.12). A repo with no tests is not required to have a test script; a repo that ships tests exposes them through the bare `test` idiom. Vitest is recommended, not mandated; when a repo selects it by carrying `vitest.config.*`, the canonical Vitest scripts and 100% coverage rules apply in full.
 
 **Artifact-specific rules are NOT here.** Anything meaningful only for one artifact type — the MCP coverage-exclude list, `bin → dist/mcp-server/index.js`, `ki:server:mcp:*` scripts, `exports` per `main/<concern>` — lives in that artifact's skill (e.g. `ki-repo-mcp`). A repository is fully audited when `ki repo audit` resolves every declared compatible operation from the verified active installed collection. Coverage selects this standard alongside each applicable artifact standard; a declared `ki-depends-on` edge instead makes one capability an executable prerequisite of another.
 
@@ -111,9 +120,22 @@ The capability markers, and what each unlocks:
 
 [Back to contents](#contents)
 
-### 4.2 Code design
+### 4.2 Engineering principles and code design (language-neutral)
 
-Code is maintained for correct change, not merely compact implementation. These are judgment standards: they guide review and shaping rather than prescribing an arbitrary directory layout or a mechanical complexity threshold.
+Software is built to agreed intent and maintained for correct change, not merely compact implementation. These principles are independent of language, framework, product, repository and deployment environment. They are judgement standards: they guide shaping and review rather than prescribing a directory layout, a mechanical threshold or a toolchain. `DESIGN-1` and `REVIEW-1` carry them into the rubric as review prompts.
+
+Performance budgets, supported devices and dimensions, delivery channels and verification cadence are chosen for each piece of work and recorded with it, not here. Only an accepted, exact contract becomes a mechanical check, with its applicability declared; everything else stays an explicit review prompt. Adopting these principles schedules no check, adds no release gate and approves no other proposed standard, and conform never rewrites architecture, adds policy behaviour or schedules tests to satisfy them.
+
+[Back to contents](#contents)
+
+#### 4.2.1 Agreed intent and explicit data handling
+
+- **Build to agreed intent.** Trace each requirement to the agreed brief and record its source. Distinguish requirements, implementation decisions and proposals. Engineering judgement chooses a proportionate implementation within that intent; an additional guarantee or a material change of scope needs agreement, and a review finding does not create a requirement by itself. When direction changes, withdraw the rules it supersedes.
+- **Make data handling explicit.** Read the sources the task needs and preserve their meaning. Filtering, exclusion, access restriction and other policy behaviour follow explicit requirements; they are never introduced incidentally through implementation or review. A filter the user selects expresses the user's current task, not a standing policy.
+
+[Back to contents](#contents)
+
+#### 4.2.2 Code structure
 
 - **Keep modules cohesive.** Organise a module around one domain concern and split it when unrelated responsibilities, callers, or reasons to change accumulate. Prefer a small explicit seam between domains over a catch-all utility or coordinator. Do not split a coherent flow merely to meet a file-length target.
 - **Optimise for comprehension.** Names, module boundaries, data flow, and control flow SHOULD let a maintainer locate the responsible concern and follow the ordinary case without reconstructing hidden abstractions. Make important policies explicit at their boundary; use types and narrow interfaces to reveal, rather than conceal, the contract.
@@ -123,6 +145,38 @@ Code is maintained for correct change, not merely compact implementation. These 
 - **Generate deterministically.** A generator whose output is committed SHOULD be deterministic over unchanged input, carrying no clock, random seed, unsorted iteration or absolute path into its bytes, and SHOULD prove it by comparing digests of two runs over the same input. This is review guidance, not a rubric criterion.
 
 Tests remain part of this design discipline: coverage is evidence only when it begins at a supported API, CLI, or other observable contract boundary (§4.10). A test seam MAY model a documented interface failure that cannot be reproduced deterministically through that boundary, but it MUST NOT become an implementation-only substitute for it.
+
+[Back to contents](#contents)
+
+#### 4.2.3 Shared components and library boundaries
+
+- **Common code owns shared structure and interaction.** A shared component or library owns the layout, geometry, states and behaviour its consumers have in common. Product content, vocabulary and identity enter through documented models, callbacks, tokens and slots.
+- **Configuration is part of the design.** Consumers meant to match select the same agreed variants; importing the same component is not enough. Keep themes reskinnable, and raise a missing extension point upstream rather than working around it in one consumer.
+- **Judge a library at its consumer boundary.** Where a library has several consumers, inspect their actual integrations. Each integration should be mostly modest configuration, supplied data and small subcomponents that enrich the shared capability, not code that duplicates what the library does. Core layout, state or behaviour repeated across consumers is evidence of a missing shared boundary or extension point in the library. Product-specific composition stays with the product. This is a qualitative judgement: no duplication count or line threshold decides it, a wrapper is not a fault in itself, and no extra consumer is manufactured to prove a boundary.
+
+[Back to contents](#contents)
+
+#### 4.2.4 A useful product, basics first
+
+- **Make the product useful quickly.** Load what the current view needs and reuse unchanged work. Measure representative cold load, content readiness and navigation before proposing a performance budget; no universal latency threshold applies. Loading, empty and failed are different states: each explains what is happening and offers the appropriate next action. Unrelated controls stay stable and usable while content arrives.
+- **Get the basics right before adding features.** Establish clear navigation, working controls, legibility, coherent layout and acceptable performance first, working from the surrounding frame inward. Supported devices and dimensions come from the product's brief, never from a universal assumption.
+
+These apply where the software has a user-facing surface, and are judged against representative flows and stated measurements, with any unverified limit said plainly.
+
+[Back to contents](#contents)
+
+#### 4.2.5 Small increments and proportionate verification
+
+- **Deliver small, useful increments.** Build early and ship often through the agreed delivery channel. Keep each change coherent and independently useful. Reuse unchanged build artefacts where practical rather than rebuilding the same candidate for each activity. Report what is usable and what remains.
+- **Keep verification proportionate.** Match checks to the phase of work, the change and its consequences: a short feedback loop while iterating, and broader checks at an agreed cadence or for a clearly identified need. Do not automatically repeat a full suite for every small change. State what was and was not checked; a focused check is not a full pass.
+
+The testing capability (§4.10) governs how a suite is exposed and what its evidence must prove, not how often it runs.
+
+[Back to contents](#contents)
+
+#### 4.2.6 The user's working environment
+
+Evidence gathering and automation leave the user's active session undisturbed. Use unobtrusive capture methods; do not steal focus, open extra visible applications, restart software or interrupt work merely to collect evidence. Installation and restart follow the policy agreed for the work. No screenshot or process-monitoring framework is required by this principle.
 
 [Back to contents](#contents)
 
@@ -143,6 +197,8 @@ KI-Consistency-Review-Outcome: consistent | follow-up:<canonical-work-item-id>
 The rubric selects the newest reachable outcome commit whose block is well formed, whose `Base` resolves to a commit, and whose Base is an earlier ancestor of that outcome commit. Absent, malformed, foreign, or unresolved trailers are unavailable evidence, not a proxy for freshness. The reviewer may inspect ordinary Git history when evidence is unavailable, but must not infer a prior review from commit time, prose, or changed-path heuristics.
 
 Review the explicit range and scope for coherent module structure, naming, ownership, duplication, and treatment of public surfaces and their contract tests. A public API change, cross-cutting rewrite, or repeated local change can justify review; a small isolated change may not. These are examples for judgment, not automatic triggers.
+
+**Review the actual change against its purpose.** Examine the actual changed range, not a description of it. Check that it stays within the agreed intent and that any data filtering or access behaviour follows an explicit requirement (§4.2.1). Compare structure and behaviour with the agreed reference where one exists; a difference in appearance may be intentional. For each finding, state the requested outcome, the observed difference, the evidence and the smallest correction, and separate direct observation from source reasoning and unverified assumption. Conclusions stay within their evidence: a screenshot establishes no performance claim, a local finding establishes no system-wide guarantee, and a focused check is not a full pass (§4.2.5).
 
 [Back to contents](#contents)
 
@@ -380,7 +436,7 @@ Author application and repository configuration as TypeScript `as const satisfie
 
 ### 4.10 Testing (capability: the repo ships tests)
 
-When a repo ships tests, it exposes the whole suite through the bare `test` script. The runner behind that idiom is repo-appropriate: Vitest is the recommended default for source-unit tests, while a scripts-only governance repo may chain standalone `bun path/to/*.test.ts` programs or deliberately use `bun test` to glob them. Other scripts must invoke the governed entrypoint with `bun run test` (§4.7).
+When a repo ships tests, it exposes the whole suite through the bare `test` script. The runner behind that idiom is repo-appropriate: Vitest is the recommended default for source-unit tests, while a scripts-only governance repo may chain standalone `bun path/to/*.test.ts` programs or deliberately use `bun test` to glob them. Other scripts must invoke the governed entrypoint with `bun run test` (§4.7). The capability governs how the suite is exposed and what its evidence proves, not when it runs: which checks run at each phase of work follows the proportionate verification principle (§4.2.5).
 
 When a repo selects Vitest by carrying `vitest.config.*`, all of the following apply:
 
