@@ -14,6 +14,7 @@ Line-by-line criteria for auditing ki-repo-packages. Classifications are derived
 
 - [CONFIG — Package declaration](#config--package-declaration)
 - [PKG — Package repository shape](#pkg--package-repository-shape)
+- [CONSUMER — Package consumer](#consumer--package-consumer)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## CONFIG — Package declaration
@@ -81,6 +82,43 @@ The vendored packages, Storybook, sync paragraphs, consumers, releases, manifest
   - _Review prompt:_ Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, do package assets arrive only through a locked layer, is the copy excluded from the site’s own checks, and are proposed symbols withheld only in its rendered data or templates rather than by trimming the copy or its snapshots?
   - _Outcomes:_ conforming; vendoring required; filter belongs at render time; not a rendering consumer
   - _Conforming guidance:_ Vendor each layer whole and lock it, take package assets only through a locked layer, exclude the copy from the site’s own checks, render from it at sync or build time with no network or outside checkout, and withhold proposed symbols only in rendered data or templates so the copy and its snapshots stay whole.
+
+## CONSUMER — Package consumer
+
+→ [standard](standard-package-repositories.md)
+
+A repository that vendors a package: each root `<package>-lock.json` beside its `packages/<package>/` copy, read against the consumer standard.
+
+- **CONSUMER-1 [M] — AGENTS.md carries each sync paragraph word for word** — For each package it consumes, `AGENTS.md` carries the package's sync paragraph word for word, read from the package's `AGENTS.md` at the locked revision or, offline, from a block quotation in the vendored copy's README; layout and quotation markers aside. Where neither can be read, a paragraph naming the vendored path, or a glob covering it, and `verify`, `drift`, `sync` and `defer` passes. CONFORM replaces an older paragraph for the package with the canonical words, or adds them under `## Vendored packages`. (standard-package-repositories.md#414-the-consumer-standard, standard-package-repositories.md#47-the-sync-paragraph)
+  - _Remediation:_ automatic
+- **CONSUMER-2 [M] — the test script runs each package’s verify** — The `test` script runs `self:<package>:verify`, or the vendoring tool's `verify` directly, itself or through a script it runs, so a local edit to the vendored copy fails the tests. CONFORM adds `self:<package>:verify` from the vendored tool where it is missing and puts it at the head of `test`. (standard-package-repositories.md#414-the-consumer-standard, standard-package-repositories.md#46-the-vendoring-contract)
+  - _Remediation:_ automatic
+- **CONSUMER-3 [M] — Turborepo lists each lock as a dependency** — Where the repository has a root `turbo.json`, it lists each `<package>-lock.json` in `globalDependencies`, or in a task's `inputs`, by name or by a glob that covers it, because the vendored copy is not a workspace and its lock is the cache key. Not applicable without Turborepo. CONFORM adds the lock to `globalDependencies`. (standard-package-repositories.md#414-the-consumer-standard)
+  - _Remediation:_ automatic
+- **CONSUMER-4 [M] — each vendored copy matches its lock** — Every file under `packages/<package>/`, the names the lock tools skip aside (`node_modules`, `.DS_Store`, `dist`, `.cache`, `.turbo`), has the SHA-256 its lock records, and the lock records no file the copy lacks; the copy is never edited in place. (standard-package-repositories.md#414-the-consumer-standard, standard-package-repositories.md#46-the-vendoring-contract)
+  - _Remediation:_ diagnostic — Make the change upstream in the package repository, then re-vendor with `self:<package>:sync`; never edit the copy in place.
+- **CONSUMER-5 [M] — no vendored file is copied outside its folder** — No tracked source or asset file outside every vendored folder (scripts, styles, markup templates, images and fonts of 128 bytes or more) has the SHA-256 of a file a lock records; a site takes a package from its locked copy, not from a second copy beside it. (standard-package-repositories.md#414-the-consumer-standard)
+  - _Remediation:_ diagnostic — Serve or import the file from `packages/<package>/`, or, where the site needs it elsewhere, raise that need upstream and remove the copy.
+- **CONSUMER-6 [M] — each package is within the release window or deferred on record** — Read against the package's own checkout on the local estate, each locked release is within the window — no more than 3 releases behind the newest tag, or the oldest release not taken no more than 14 days old — or the lock records a deferral, with a reason, of a release newer than the locked one. A deferral followed by more than 2 releases warns, as a query to the owner; where the checkout is absent, the release cannot be read and the item warns. (standard-package-repositories.md#415-the-release-window-and-deferrals, standard-package-repositories.md#49-versions-and-releases)
+  - _Remediation:_ diagnostic — Take the release with `self:<package>:sync`, or decline it with `self:<package>:defer <version> --reason "<why>"`; raise a deferral older than two releases with the owner.
+- **CONSUMER-J1 [M-heuristic + J] — what two consumers share is folded back** — Local code or style that two or more consumers of a package carry belongs in a package: it goes upstream by a record on the package’s roadmap, and once released each consumer re-vendors and deletes its copy. The audit counts the code and style files this repository shares byte for byte with another consumer found on the local estate and reports them; it never fails them. (standard-package-repositories.md#416-folding-back)
+  - _Remediation:_ diagnostic — Raise each shared unit as a record on the package’s roadmap, naming every consumer that carries it.
+  - _Evidence scope:_ The repository’s own code and style beside each vendored package, and the same in the other consumers of that package.
+  - _Review prompt:_ Does this repository carry code or style, identical or a close variant, that another consumer of the package also carries, and is each such unit raised on the package’s roadmap?
+  - _Outcomes:_ conforming; fold-back record required; site-specific
+  - _Conforming guidance:_ Raise a record on the package’s roadmap for each unit two consumers carry, naming them; once released, re-vendor and delete the local copy. Keep a site’s brand and content in the site.
+- **CONSUMER-J2 [M-heuristic + J] — a package is shaped through its extension points** — A site shapes a package only through the extension points its README lists, such as its namespaced custom properties, slots, render configuration and the site’s own bridge layer; a rule on the package’s own classes is a recorded tweak with a fold-back request, and one that sets what a token could is a token the package should offer. The audit counts the rules in the site’s own styles whose selectors name a class of the package’s family, such as `.stoa-header__brand`, beside its custom property declarations and `!important` flags, and reports them; it never fails them, and a rule where the package offers no extension point is a request, not a fault. (standard-package-repositories.md#414-the-consumer-standard)
+  - _Remediation:_ diagnostic — Move each rule to a token or other extension point the package offers; where none exists, record the tweak and raise a fold-back request upstream.
+  - _Evidence scope:_ The site’s own stylesheets and scripts beside each vendored package, read against the package README’s extension points.
+  - _Review prompt:_ Does each rule on the package’s classes set something a listed extension point could, and is every rule that has no extension point recorded as a tweak with a fold-back request?
+  - _Outcomes:_ conforming; use the extension point; fold-back request required
+  - _Conforming guidance:_ Replace a rule with the token, slot or configuration that does the same; record the rest as tweaks and raise each upstream as a request for an extension point.
+- **CONSUMER-J3 [M-heuristic + J] — a fold-back or roll-forward loses nothing** — No fold-back or roll-forward drops a feature a site needs or brings back a rendering problem that took effort to fix. Its run report keeps before and after screenshots of the affected pages, compared, and a record of the owner’s approval of every visible difference. The audit counts the changes of release in each lock’s history, the runs whose reports the review reads; it never fails them. (standard-package-repositories.md#417-parity)
+  - _Remediation:_ diagnostic — Keep before and after screenshots of the affected pages with each run report, and the owner’s approval of each visible difference.
+  - _Evidence scope:_ The run report of each fold-back and roll-forward of a vendored package: its before and after screenshots of the affected pages and its record of approved visible differences.
+  - _Review prompt:_ Does each run report keep before and after screenshots of the affected pages, compared, show that no feature the site needs was dropped and no fixed rendering problem returned, and record the owner’s approval of every visible difference?
+  - _Outcomes:_ conforming; screenshots required; owner approval required
+  - _Conforming guidance:_ Take the missing screenshots of the affected pages before and after the run, compare them, and put any visible difference to the owner before it lands.
 
 ## RUBRIC — Generated rubric publication
 

@@ -50,7 +50,7 @@ const run = (repository: string, configuration: Record<string, unknown> = { pack
 test('the catalogue declares its families and criteria in order', () => {
   expect(catalogue.contract).toBe(1)
   expect(catalogue.name).toBe('ki-repo-packages')
-  expect(catalogue.families.map((family) => family.code)).toEqual(['CONFIG', 'PKG', 'RUBRIC'])
+  expect(catalogue.families.map((family) => family.code)).toEqual(['CONFIG', 'PKG', 'CONSUMER', 'RUBRIC'])
   const codes = catalogue.families.flatMap((family) => (family.items as readonly { code: string }[]).map((i) => i.code))
   expect(codes).toEqual([
     'CONFIG-1',
@@ -70,6 +70,15 @@ test('the catalogue declares its families and criteria in order', () => {
     'PKG-J4',
     'PKG-J5',
     'PKG-J6',
+    'CONSUMER-1',
+    'CONSUMER-2',
+    'CONSUMER-3',
+    'CONSUMER-4',
+    'CONSUMER-5',
+    'CONSUMER-6',
+    'CONSUMER-J1',
+    'CONSUMER-J2',
+    'CONSUMER-J3',
     'RUBRIC-1'
   ])
 })

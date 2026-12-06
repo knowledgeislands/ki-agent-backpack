@@ -219,7 +219,7 @@ primary_shape = "ki-repo-project"
 packages = ["stoa"]
 ```
 
-The single `package = "<name>"` key is the legacy form: it is still read, with a warning. `ki-repo-packages` owns the table's rules; the overlay never selects or replaces `primary_shape`, so a package repository is selected as `ki-repo-project` and the overlay carries the package delta (`COV-1`).
+The single `package = "<name>"` key is the legacy form: it is still read, with a warning. A consumer of a package, holding a root `<name>-lock.json` beside its vendored `packages/<name>/` copy, is detected by that pair too and declares the same table without keys, which holds it to `ki-repo-packages`' consumer standard; its own `package.json` takes no exemption from the `private` rule. `ki-repo-packages` owns the table's rules; the overlay never selects or replaces `primary_shape`, so a package repository is selected as `ki-repo-project` and the overlay carries the package delta (`COV-1`).
 
 Skill prerequisites are the required edges declared in `ki-depends-on`, evaluated before the skill's own rules. For example, `ki-repo-mcp` requires `ki-engineering`; a shell-only tools repository does not. Optional dependencies and independently detected coverage remain distinct. The `ki-skills` composition contract governs the dependency graph.
 
@@ -359,7 +359,7 @@ The engineering coverage manifest assigns the `package.json` **identity & metada
 | `homepage`    | present                                                                 | WARN      |
 | `keywords`    | non-empty array                                                         | WARN      |
 
-**Package repositories.** A repository that declares `[skills.ki-repo-packages]` keeps its root `package.json` as a private workspace that is never released, so its `"private": true` is exempt from the `private` rule even when the repository is public; its vendored packages carry the releases, under `ki-repo-packages`.
+**Package repositories.** A repository that declares `[skills.ki-repo-packages]` and holds a vendored package source, a `packages/<name>/` folder with its lock tool and no root `<name>-lock.json`, keeps its root `package.json` as a private workspace that is never released, so its `"private": true` is exempt from the `private` rule even when the repository is public; its vendored packages carry the releases, under `ki-repo-packages`.
 
 **Homepage.** `.ki.toml` is the master for the repository's homepage, as it is for its description: an optional `homepage` in `[skills.ki-repo]` names the repository's one live landing page, and the root `package.json` `homepage` and the GitHub homepage mirror it, never the other way round. Where `.ki.toml` declares no `homepage`, the repository has no homepage: a value left in the root `package.json` or on GitHub is stale, the audit reports it as drift, and conform proposes clearing it but clears nothing without explicit approval. Workspace packages' own `homepage` fields are outside this rule. The `present` warning above stands until the metadata checker that implements this rule lands; the checker then replaces it.
 

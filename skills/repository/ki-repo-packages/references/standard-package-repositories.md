@@ -27,6 +27,10 @@ ki-status: in force
   - [4.11 Generic units](#411-generic-units)
   - [4.12 Code form and the engineering standard](#412-code-form-and-the-engineering-standard)
   - [4.13 Declaration](#413-declaration)
+  - [4.14 The consumer standard](#414-the-consumer-standard)
+  - [4.15 The release window and deferrals](#415-the-release-window-and-deferrals)
+  - [4.16 Folding back](#416-folding-back)
+  - [4.17 Parity](#417-parity)
 
 ## 1. Introduction
 
@@ -36,7 +40,7 @@ A **package repository** is the canonical source of one or more source trees tha
 
 ## 2. Scope
 
-`packages-*` repositories: the canonical source of source trees that other repositories vendor.
+`packages-*` repositories, the canonical source of source trees that other repositories vendor, and the repositories that consume them.
 
 ### 2.1 In scope
 
@@ -44,6 +48,7 @@ A **package repository** is the canonical source of one or more source trees tha
 - The Storybook, the custom elements manifest, the vendoring contract and the sync paragraph.
 - Consumers, versions and releases, changing the package, generic units and code form.
 - The `[skills.ki-repo-packages]` declaration.
+- The consumer standard: how a repository takes a vendored package, keeps within its releases and folds back what consumers share.
 
 [Back to contents](#contents)
 
@@ -65,6 +70,9 @@ A **package repository** is the canonical source of one or more source trees tha
 | **Vendor** | To copy a package whole into a consumer and pin it with a lock file, so that no consumer's build fetches it. **Standard:** this one, [4.6](#46-the-vendoring-contract) |
 | **Web component library** | A package of custom elements that any page uses by its tag, named `<name>-elements`. **Standard:** this one, [1](#1-introduction), [4.5](#45-the-custom-elements-manifest) |
 | **Consumer** | Any repository on a Rig host's local estate that holds the package's lock file. **Standard:** this one, [4.8](#48-consumers) |
+| **Extension point** | A way a package says a consumer may shape it, such as its namespaced custom properties, slots, render configuration or the consumer's own bridge layer, listed in the package's README. **Standard:** this one, [4.14](#414-the-consumer-standard) |
+| **Tweak** | Anything a consumer does around a package instead of through it: a rule on the package's own classes, a re-implementation of a unit the package provides, a copy of its files outside the vendored folder, or a deferral kept open. **Standard:** this one, [4.14](#414-the-consumer-standard) |
+| **Fold-back** | Moving local work that consumers share into the package that should own it: a record on the package's roadmap, a release, then each consumer re-vendoring and deleting its copy. **Standard:** this one, [4.16](#416-folding-back) |
 | **Sync paragraph** | The paragraph for each vendored package that every consumer carries word for word in its `AGENTS.md`. **Standard:** this one, [4.7](#47-the-sync-paragraph) |
 
 [Back to contents](#contents)
@@ -154,7 +162,7 @@ The package repository's `AGENTS.md` publishes one paragraph for each vendored p
 
 ### 4.8 Consumers
 
-The package repository keeps no list of its consumers and makes no reference out of Knowledge Islands to other territories. Where the package needs to know its consumers, it looks for patterns it knows that identify its use, never a finite list. A consumer is any repository on a Rig host's local estate that holds the package's lock file; the lock gives its release and any deferral.
+The package repository keeps no list of its consumers and makes no reference out of Knowledge Islands to other territories. Where the package needs to know its consumers, it looks for patterns it knows that identify its use, never a finite list. A consumer is any repository on a Rig host's local estate that holds the package's lock file; the lock gives its release and any deferral. What a consumer must keep is the consumer standard, [4.14](#414-the-consumer-standard) to [4.17](#417-parity).
 
 A consumer that renders from a layered design package is held to the same contract as one that builds from it. A consuming site vendors each layer of a layered design package that it uses whole, under a lock, and renders from that copy; it never renders from a sibling checkout or a fetch, so its offline build stays. The copy stays whole so its hash stays honest, and a symbol that is proposed rather than agreed is withheld by filtering it at render time, never by leaving it out of the copy. A site that renders from a sibling checkout, or trims the copy to hide proposed symbols, has no lock for the scan to find and falls outside the contract until it vendors the layers (`PKG-J6`).
 
@@ -215,6 +223,40 @@ A package repository declares `repo_type = "project"`, `primary_shape = "ki-repo
 packages = ["stoa"]
 ```
 
-`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned. `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, and requires this declaration once it does. The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
+`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned. `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, or from a root `<name>-lock.json` beside a `packages/<name>/` folder, and requires this declaration once it does. A repository that only consumes packages declares the table without keys, since its locks name what it takes, and the package repository's criteria do not apply to it. The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
+
+[Back to contents](#contents)
+
+### 4.14 The consumer standard
+
+A **consumer** of a package, here Stoa, Tessera or Atrium alike, holds a root `<package>-lock.json` beside its `packages/<package>/` copy, and keeps five rules:
+
+1. **Never edit the vendored copy.** Every file in it keeps the SHA-256 its lock records, and no file of it is copied elsewhere in the repository; a change goes upstream first and is re-vendored (`CONSUMER-4`, `CONSUMER-5`).
+2. **Shape a package only through its extension points**, the ones its README lists. A rule on the package's own classes is a tweak: it is recorded, with a fold-back request for the extension point it lacks (`CONSUMER-J2`).
+3. **Keep within the release window, or defer on record**, under [4.15](#415-the-release-window-and-deferrals) (`CONSUMER-6`).
+4. **Carry the sync paragraph, run `verify` in `test` and list the lock as a Turborepo dependency.** `AGENTS.md` carries the package's sync paragraph word for word, as the package's `AGENTS.md` publishes it at the locked release; the `test` script runs `self:<package>:verify`; and where the repository uses Turborepo, the root `turbo.json` lists the lock in `globalDependencies`, because the copy is not a workspace and its lock is the cache key (`CONSUMER-1`, `CONSUMER-2`, `CONSUMER-3`).
+5. **Fold back what two consumers share**, under [4.16](#416-folding-back) (`CONSUMER-J1`).
+
+The audit fails only what is exact: a missing or reworded paragraph, a missing `verify`, a missing Turborepo entry, a copy that does not match its lock, a copied file, and a release outside the window with no deferral. Conform fixes the paragraph, the script and the Turborepo entry and nothing else. A rule on a package's classes, a unit two consumers share and a run's screenshots are judgments: the audit counts and reports them and never fails them.
+
+[Back to contents](#contents)
+
+### 4.15 The release window and deferrals
+
+The window is read from the package's own checkout on the local estate, its release tags and their dates. A consumer is **within the window** while its locked release is no more than three releases behind the newest, or the oldest release it has not taken is no more than 14 days old. Outside it, the consumer takes the release with `sync`, or declines it with `defer`, which records in the lock's `deferred` list the release, a reason, who decided and when, and, where the consumer's main line is the subject, the commit.
+
+A **deferral on record** is an entry in the lock's `deferred` list for a release newer than the locked one, with a reason. It keeps the consumer in order until more than two releases follow the deferred one; then it becomes a query to the owner, under [4.9](#49-versions-and-releases). Where the package's checkout is absent, the release cannot be read, and the audit warns rather than fails.
+
+[Back to contents](#contents)
+
+### 4.16 Folding back
+
+Local code or style that two or more consumers of a package carry belongs in a package. It goes upstream as a record on the package's roadmap, naming the consumers that carry it; the package's owner shapes it as a generic unit, under [4.11](#411-generic-units), so no consumer's brand enters the package; the owner decides the release; and each consumer then re-vendors and deletes its copy. A consumer's brand and content stay in the consumer. The audit counts the code and style files a consumer shares byte for byte with another consumer on the local estate, as evidence for the review.
+
+[Back to contents](#contents)
+
+### 4.17 Parity
+
+No fold-back or roll-forward may drop a feature a consumer needs or bring back a rendering problem that took effort to fix. Before and after screenshots of the affected pages are taken, compared and kept with the run report, and any visible difference needs the owner's approval, recorded there, before it lands (`CONSUMER-J3`).
 
 [Back to contents](#contents)

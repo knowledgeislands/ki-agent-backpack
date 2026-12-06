@@ -721,6 +721,13 @@ export const vendoredPackageSources = (s: Pick<Signals, 'root' | 'tree'>): strin
     return name !== undefined && !s.root.has(`${name}-lock.json`) ? [name] : []
   })
 const hasVendoredPackageSource = (s: Signals): boolean => vendoredPackageSources(s).length > 0
+// A consumer holds a root `<name>-lock.json` beside its vendored `packages/<name>/` copy, and is held to the
+// consumer standard by the same overlay.
+export const consumedPackageLocks = (s: Pick<Signals, 'root' | 'tree'>): string[] =>
+  [...s.root].flatMap((entry) => {
+    const name = /^(.+)-lock\.json$/.exec(entry)?.[1]
+    return name !== undefined && [...s.tree].some((path) => path.startsWith(`packages/${name}/`)) ? [name] : []
+  })
 const COVERAGE: CoverageEntry[] = [
   {
     skill: 'decision-records',
@@ -810,8 +817,9 @@ const COVERAGE: CoverageEntry[] = [
   {
     skill: 'packages',
     table: skillTable('ki-repo-packages'),
-    artifact: 'a packages/<name>/ folder with a lock tool, and no <name>-lock.json at the root',
-    detect: hasVendoredPackageSource
+    artifact:
+      'a packages/<name>/ folder with a lock tool and no <name>-lock.json at the root, or a root <name>-lock.json beside packages/<name>/',
+    detect: (s) => hasVendoredPackageSource(s) || consumedPackageLocks(s).length > 0
   },
   {
     skill: 'skills',
@@ -1174,7 +1182,11 @@ async function auditRepo(
     if (r.visibility === 'PRIVATE' && p.private !== true)
       fail('PKG-1', 'private repo: package.json must set "private": true', 'package.json')
     // A package repository's root is a private workspace that is never released; its vendored packages are.
-    const vendoredWorkspace = kiText != null && declaresRootTable(kiText, skillTable('ki-repo-packages'))
+    // A consumer declares the same table, but its own package.json is no vendored workspace.
+    const vendoredWorkspace =
+      kiText != null &&
+      declaresRootTable(kiText, skillTable('ki-repo-packages')) &&
+      vendoredPackageSources(signals).length > 0
     if (r.visibility === 'PUBLIC' && p.private === true && !vendoredWorkspace)
       fail('PKG-1', 'public repo: package.json must not set "private": true', 'package.json')
     const bugsUrl = urlOf(p.bugs)

@@ -1454,7 +1454,7 @@ coverage-guides = false
     expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')).toEqual([])
   })
 
-  test('a packages folder with its own lock tool detects the package overlay, and a consumer holding the lock does not', async () => {
+  test('a packages folder with its own lock tool detects the package overlay, and so does a consumer holding the lock', async () => {
     const root = repository()
     mkdirSync(join(root, 'packages', 'demo', 'tooling'), { recursive: true })
     writeFileSync(join(root, 'packages', 'demo', 'tooling', 'lock.ts'), 'export {}\n')
@@ -1474,8 +1474,24 @@ coverage-guides = false
       )
     ).toEqual([])
 
-    // A consumer vendors the same folder, lock tool included, but holds `<name>-lock.json` at its root.
+    // A consumer vendors the same folder, lock tool included, but holds `<name>-lock.json` at its root: it is
+    // held to the consumer standard by the same overlay, declared without keys.
     writeFileSync(join(root, 'demo-lock.json'), '{}\n')
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
+    expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')).toContainEqual(
+      expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('looks governed by ki-packages (') })
+    )
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-packages]\n')
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-packages')
+      )
+    ).toEqual([])
+  })
+
+  test('a root lock with no vendored folder beside it detects no consumer', async () => {
+    const root = repository()
+    writeFileSync(join(root, 'bun-lock.json'), '{}\n')
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n')
     expect(
       (await collectAuditFindings([root])).findings.filter(

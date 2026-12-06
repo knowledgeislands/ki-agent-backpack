@@ -1,0 +1,650 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { type Dirent, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { basename, join, relative, resolve, sep } from 'node:path'
+
+/** The vendoring verbs every sync paragraph names. */
+export const VERBS = ['verify', 'drift', 'sync', 'defer'] as const
+
+/** The release window, as the consumer standard sets it: three releases, or 14 days since the oldest release not taken. */
+export const WINDOW_RELEASES = 3
+export const WINDOW_DAYS = 14
+/** A deferral older than this many releases becomes a query to the owner. */
+export const DEFERRAL_RELEASES = 2
+
+/** Names a package's vendoring tools never digest, the union of the lock tools' own lists. */
+const LOCK_IGNORED = new Set(['node_modules', '.DS_Store', 'dist', '.cache', '.turbo'])
+/** Folders a walk of the consumer never enters when Git cannot list its tracked files. */
+const WALK_IGNORED = new Set([
+  ...LOCK_IGNORED,
+  '.git',
+  '_site',
+  'build',
+  'coverage',
+  'out',
+  '.wrangler',
+  '.next',
+  '.astro',
+  '.svelte-kit'
+])
+/** Source and asset files a copy of a vendored file could be; data and documents are left out. */
+const COPY_EXTENSIONS =
+  /\.(?:[cm]?js|[cm]?ts|jsx|tsx|css|scss|sass|less|html|njk|liquid|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf)$/i
+/** Code and style only, the files the two-site comparison reads. */
+const CODE_EXTENSIONS = /\.(?:[cm]?js|[cm]?ts|jsx|tsx|css|scss|sass|less|html|njk|liquid)$/i
+/** A tool's configuration file, such as `vitest.config.ts` or `.dependency-cruiser.cjs`. */
+const TOOL_CONFIGURATION =
+  /(?:^|\/)(?:[^/]+\.config\.[cm]?[jt]s|\.[^/]+rc\.[cm]?[jt]s|\.dependency-cruiser\.[cm]?[jt]s)$/
+const STYLE_EXTENSIONS = /\.(?:css|scss|sass|less)$/i
+/** Files below this size are too generic to call a copy. */
+const MIN_COPY_BYTES = 128
+const MAX_COPY_BYTES = 4 * 1024 * 1024
+
+export type Deferral = { readonly version: string; readonly reason: string }
+
+export type ConsumerLock = {
+  readonly release: string | null
+  readonly revision: string | null
+  readonly source: string | null
+  readonly files: Readonly<Record<string, string>>
+  readonly deferred: readonly Deferral[]
+}
+
+export type TreeComparison = {
+  readonly modified: readonly string[]
+  readonly missing: readonly string[]
+  readonly extra: readonly string[]
+}
+
+export type Release = { readonly version: string; readonly date: string }
+
+/** The package's own checkout, found beside the consumer or elsewhere on the local estate. */
+export type PackageCheckout = { readonly path: string; readonly releases: readonly Release[] }
+
+/** The sync paragraph a consumer must carry, and where its words were read. */
+export type CanonicalParagraph = { readonly text: string; readonly from: string }
+
+/** One package this repository consumes: a root `<name>-lock.json` beside `packages/<name>/`. */
+export type ConsumedPackage = {
+  readonly name: string
+  readonly lockFile: string
+  /** The family the package belongs to, such as `stoa` or `tessera`, from its source repository's name. */
+  readonly family: string
+  readonly lock: ConsumerLock | null
+  readonly lockFault: string | null
+  readonly tree: TreeComparison | null
+  readonly canonical: CanonicalParagraph | null
+  /** Whether `AGENTS.md` holds the canonical text word for word; `null` when no canonical text could be read. */
+  readonly carriesExact: boolean | null
+  /** Whether a paragraph in `AGENTS.md` names the vendored path, or a glob covering it, and every vendoring verb. */
+  readonly carriesStructural: boolean
+  /** Whether the `test` script, directly or through the scripts it runs, runs the package's `verify`. */
+  readonly verifyInTest: boolean
+  /** The `self:<name>:verify` script conform adds where it is missing, or `null` when it exists or no tool is found. */
+  readonly verifyScript: string | null
+  /** `null` without a root `turbo.json`; otherwise whether it lists the lock as a dependency. */
+  readonly turboListsLock: boolean | null
+  readonly turboFault: string | null
+  readonly checkout: PackageCheckout | null
+  /** Tracked files outside every vendored folder whose bytes match a file this lock records. */
+  readonly copies: readonly { readonly path: string; readonly of: string }[]
+  /** Code and style files this repository shares byte for byte with another consumer of the package. */
+  readonly shared: readonly { readonly path: string; readonly with: readonly string[] }[]
+  /** The other consumers of the package found on the local estate. */
+  readonly siblings: readonly string[]
+  /** The dates of each commit that changed the release this lock records, newest first; `null` without Git history. */
+  readonly rollForwards: readonly string[] | null
+}
+
+/** Rules in this repository's own styles on a family's classes, and its custom properties used. */
+export type FamilyStyle = {
+  readonly family: string
+  readonly rules: readonly { readonly path: string; readonly count: number }[]
+  readonly tokens: number
+  readonly important: number
+}
+
+export type ConsumerEvidence = {
+  readonly consumed: readonly ConsumedPackage[]
+  readonly styles: readonly FamilyStyle[]
+}
+
+const kind = (path: string): 'missing' | 'file' | 'directory' | 'other' => {
+  try {
+    const state = lstatSync(path)
+    if (state.isSymbolicLink()) return 'other'
+    return state.isFile() ? 'file' : state.isDirectory() ? 'directory' : 'other'
+  } catch {
+    return 'missing'
+  }
+}
+
+const readText = (path: string): string | null => (kind(path) === 'file' ? readFileSync(path, 'utf8') : null)
+
+const escapePattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const git = (cwd: string, args: readonly string[]): string | null => {
+  try {
+    return execFileSync('git', ['-C', cwd, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 1 << 28
+    })
+  } catch {
+    return null
+  }
+}
+
+export const digest = (content: string | Buffer): string => createHash('sha256').update(content).digest('hex')
+
+/** Compares two semantic versions, `0.10.0` above `0.9.1`; pre-release suffixes are ignored. */
+export const compareVersions = (a: string, b: string): number => {
+  const parts = (version: string) => version.split(/[-+]/)[0]?.split('.').map(Number) ?? []
+  const [left, right] = [parts(a), parts(b)]
+  for (let index = 0; index < 3; index++) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0)
+    if (difference) return difference
+  }
+  return 0
+}
+
+/** Whether a quoted `packages/<path>/` names the package, exactly or through a `*` glob over its name, such as `tessera*`. */
+export const namesPackage = (text: string, packageName: string): boolean =>
+  [...text.matchAll(/packages\/([\w.*-]+)\//g)].some(([, path]) =>
+    new RegExp(`^${(path ?? '').split('*').map(escapePattern).join('[\\w.-]*')}$`).test(packageName)
+  )
+
+const namesEveryVerb = (text: string): boolean => VERBS.every((verb) => new RegExp(`\\b${verb}\\b`).test(text))
+
+/** The block quotations in a document, each joined to one line with its `>` markers removed. */
+export const blockQuotations = (document: string): string[] =>
+  document
+    .split(/\n(?!>)/)
+    .map((block) =>
+      block
+        .split('\n')
+        .filter((line) => line.startsWith('>'))
+        .map((line) => line.replace(/^>\s?/, ''))
+        .join(' ')
+    )
+    .filter((quotation) => quotation.trim() !== '')
+
+/** The block quotations that name the package's path, or a glob covering it, and every vendoring verb. */
+export const syncQuotations = (document: string, packageName: string): string[] =>
+  blockQuotations(document).filter((quotation) => namesPackage(quotation, packageName) && namesEveryVerb(quotation))
+
+/** Whitespace collapsed and block-quotation markers dropped, so wording is compared and layout is not. */
+export const normaliseWords = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => line.replace(/^\s*>\s?/, ''))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** The paragraphs of a document, quotation markers dropped, separated by blank lines. */
+const paragraphs = (document: string): string[] =>
+  document
+    .split(/\n\s*(?:>\s*)?\n/)
+    .map(normaliseWords)
+    .filter(Boolean)
+
+/** Whether a paragraph of the guidance names the package's path and every vendoring verb. */
+export const carriesSyncStructure = (guidance: string, packageName: string): boolean =>
+  paragraphs(guidance).some((paragraph) => namesPackage(paragraph, packageName) && namesEveryVerb(paragraph))
+
+const readLock = (path: string): { lock: ConsumerLock | null; fault: string | null } => {
+  const text = readText(path)
+  if (text === null) return { lock: null, fault: 'the lock cannot be read' }
+  let raw: Record<string, unknown>
+  try {
+    raw = JSON.parse(text) as Record<string, unknown>
+  } catch {
+    return { lock: null, fault: 'the lock is not valid JSON' }
+  }
+  const files = raw.files
+  if (!files || typeof files !== 'object' || Array.isArray(files))
+    return { lock: null, fault: 'the lock records no `files` map of SHA-256 hashes' }
+  const entries = Object.entries(files as Record<string, unknown>)
+  if (!entries.every(([, hash]) => typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)))
+    return { lock: null, fault: 'the lock holds a file entry that is not a SHA-256 hash' }
+  const text_ = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null)
+  const deferred = Array.isArray(raw.deferred)
+    ? raw.deferred.flatMap((entry) => {
+        const record = entry as Record<string, unknown> | null
+        const version = text_(record?.version)
+        return version ? [{ version, reason: text_(record?.reason) ?? '' }] : []
+      })
+    : []
+  return {
+    lock: {
+      release: text_(raw.release),
+      revision: text_(raw.revision),
+      source: text_(raw.source),
+      files: Object.fromEntries(entries) as Record<string, string>,
+      deferred
+    },
+    fault: null
+  }
+}
+
+/** Every file under a vendored folder, as its lock tool lists it, with its SHA-256. */
+const digestTree = (directory: string): Record<string, string> => {
+  const out: Record<string, string> = {}
+  const walk = (at: string) => {
+    for (const entry of readdirSync(at, { withFileTypes: true })) {
+      if (LOCK_IGNORED.has(entry.name)) continue
+      const path = join(at, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.isFile()) out[relative(directory, path).split(sep).join('/')] = digest(readFileSync(path))
+    }
+  }
+  walk(directory)
+  return out
+}
+
+export const compareTree = (
+  locked: Readonly<Record<string, string>>,
+  actual: Record<string, string>
+): TreeComparison => ({
+  modified: Object.keys(locked).filter((file) => file in actual && actual[file] !== locked[file]),
+  missing: Object.keys(locked).filter((file) => !(file in actual)),
+  extra: Object.keys(actual).filter((file) => !(file in locked))
+})
+
+/** The repository's tracked files, or every file a walk finds outside build output when Git cannot list them. */
+export const repositoryFiles = (root: string): string[] => {
+  const listed = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+  if (listed !== null && kind(join(root, '.git')) !== 'missing')
+    return listed
+      .split('\0')
+      .filter(Boolean)
+      .filter((path) => kind(join(root, path)) === 'file')
+  const out: string[] = []
+  const walk = (at: string) => {
+    let entries: Dirent[] = []
+    try {
+      entries = readdirSync(at, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      if (WALK_IGNORED.has(entry.name)) continue
+      const path = join(at, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.isFile()) out.push(relative(root, path).split(sep).join('/'))
+    }
+  }
+  walk(root)
+  return out.sort()
+}
+
+const sizedDigest = (path: string): string | null => {
+  try {
+    const size = lstatSync(path).size
+    if (size < MIN_COPY_BYTES || size > MAX_COPY_BYTES) return null
+    return digest(readFileSync(path))
+  } catch {
+    return null
+  }
+}
+
+/** The packages this repository consumes: each root `<name>-lock.json` beside a `packages/<name>/` folder. */
+export const consumedNames = (root: string): string[] => {
+  let names: string[] = []
+  try {
+    names = readdirSync(root)
+      .map((entry) => /^(.+)-lock\.json$/.exec(entry)?.[1])
+      .filter((name): name is string => name !== undefined)
+  } catch {
+    return []
+  }
+  return names.filter((name) => kind(join(root, 'packages', name)) === 'directory').sort()
+}
+
+const familyOf = (name: string, lock: ConsumerLock | null): string => {
+  const source = lock?.source ? basename(lock.source) : ''
+  return source.startsWith('packages-') && source.length > 'packages-'.length
+    ? source.slice('packages-'.length)
+    : (name.split('-')[0] ?? name)
+}
+
+/** An estate holds a handful of territories of a few dozen repositories; a larger folder, such as the system's temporary one, is not one. */
+const MAX_TERRITORIES = 100
+const MAX_REPOSITORIES = 500
+
+/** The other repositories on the local estate, two levels above this one, as `<territory>/<repository>`. */
+const estateRepositories = (root: string): string[] => {
+  const estate = resolve(root, '..', '..')
+  const out: string[] = []
+  let territories: string[] = []
+  try {
+    territories = readdirSync(estate)
+  } catch {
+    return []
+  }
+  if (territories.length > MAX_TERRITORIES) return []
+  for (const territory of territories) {
+    const folder = join(estate, territory)
+    if (kind(folder) !== 'directory') continue
+    let repositories: string[] = []
+    try {
+      repositories = readdirSync(folder)
+    } catch {
+      continue
+    }
+    if (repositories.length > MAX_REPOSITORIES) continue
+    for (const repository of repositories) {
+      const path = join(folder, repository)
+      if (kind(path) === 'directory') out.push(path)
+    }
+  }
+  return out.sort()
+}
+
+const sameFolder = (left: string, right: string): boolean => {
+  try {
+    return realpathSync(left) === realpathSync(right)
+  } catch {
+    return resolve(left) === resolve(right)
+  }
+}
+
+/** The package's checkout: the lock's `source` beside the consumer, or a folder of that name elsewhere on the estate. */
+const findCheckout = (
+  root: string,
+  name: string,
+  lock: ConsumerLock | null,
+  estate: readonly string[]
+): PackageCheckout | null => {
+  if (!lock?.source) return null
+  const sourceName = basename(lock.source)
+  const candidates = [resolve(root, lock.source), ...estate.filter((path) => basename(path) === sourceName)]
+  for (const path of candidates) {
+    if (kind(join(path, 'packages', name)) !== 'directory' || kind(join(path, '.git')) === 'missing') continue
+    const listed = git(path, ['tag', '--list', 'v*', '--format=%(refname:short)%09%(creatordate:short)'])
+    if (listed === null) continue
+    const releases = listed
+      .split('\n')
+      .flatMap((line) => {
+        const [tag, date] = line.split('\t')
+        const version = /^v(\d+\.\d+\.\d+)$/.exec(tag ?? '')?.[1]
+        return version && date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? [{ version, date }] : []
+      })
+      .sort((a, b) => compareVersions(a.version, b.version))
+    return { path, releases }
+  }
+  return null
+}
+
+/** The sync paragraph's words: the package's `AGENTS.md` at the locked revision, or offline the vendored copy's README. */
+const findCanonical = (
+  root: string,
+  name: string,
+  lock: ConsumerLock | null,
+  checkout: PackageCheckout | null
+): CanonicalParagraph | null => {
+  if (checkout && lock?.revision) {
+    const agents = git(checkout.path, ['show', `${lock.revision}:AGENTS.md`])
+    const published = agents === null ? undefined : syncQuotations(agents, name)[0]
+    if (published) return { text: published, from: `the package's AGENTS.md at ${lock.revision.slice(0, 7)}` }
+  }
+  const readme = readText(join(root, 'packages', name, 'README.md'))
+  const vendored = readme === null ? undefined : syncQuotations(readme, name)[0]
+  return vendored ? { text: vendored, from: `packages/${name}/README.md` } : null
+}
+
+type Scripts = Readonly<Record<string, string>>
+
+const readScripts = (root: string): Scripts | null => {
+  const text = readText(join(root, 'package.json'))
+  if (text === null) return null
+  try {
+    const scripts = (JSON.parse(text) as { scripts?: Record<string, unknown> }).scripts ?? {}
+    return Object.fromEntries(Object.entries(scripts).filter(([, value]) => typeof value === 'string')) as Record<
+      string,
+      string
+    >
+  } catch {
+    return null
+  }
+}
+
+/** Whether a script, or a script it runs by `bun run`, `npm run` or `pnpm run`, runs the package's `verify`. */
+export const runsVerify = (scripts: Scripts, name: string, script = 'test', depth = 0): boolean => {
+  const body = scripts[script]
+  if (body === undefined || depth > 3) return false
+  const direct = new RegExp(
+    `\\bself:${escapePattern(name)}:verify\\b|packages/${escapePattern(name)}/tooling/[\\w.-]+\\s+verify\\b`
+  )
+  if (direct.test(body)) return true
+  return [...body.matchAll(/\b(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)/g)].some(
+    ([, called]) => called !== undefined && called !== script && runsVerify(scripts, name, called, depth + 1)
+  )
+}
+
+/** The vendoring tool's `verify` command, from the one tool beside the lock tool that offers it. */
+const verifyCommand = (root: string, name: string): string | null => {
+  const folder = join(root, 'packages', name, 'tooling')
+  let tools: string[] = []
+  try {
+    tools = readdirSync(folder).filter(
+      (file) => /\.(?:js|ts)$/.test(file) && !/^lock\./.test(file) && !file.endsWith('.test.ts')
+    )
+  } catch {
+    return null
+  }
+  const offering = tools.filter((file) => /\bverify\b/.test(readText(join(folder, file)) ?? ''))
+  return offering.length === 1 ? `bun packages/${name}/tooling/${offering[0]} verify` : null
+}
+
+/** Whether `turbo.json` lists the lock in `globalDependencies` or a task's `inputs`, by name or by a glob covering it. */
+export const turboLists = (turbo: Record<string, unknown>, lockFile: string): boolean => {
+  const covers = (entry: unknown) =>
+    typeof entry === 'string' &&
+    new RegExp(
+      `^(?:\\$TURBO_ROOT\\$/)?${entry
+        .replace(/^\$TURBO_ROOT\$\//, '')
+        .split('*')
+        .map(escapePattern)
+        .join('[^/]*')}$`
+    ).test(lockFile)
+  const global = Array.isArray(turbo.globalDependencies) ? turbo.globalDependencies : []
+  const tasks = (turbo.tasks ?? turbo.pipeline) as Record<string, { inputs?: unknown }> | undefined
+  const inputs = Object.values(tasks ?? {}).flatMap((task) => (Array.isArray(task?.inputs) ? task.inputs : []))
+  return [...global, ...inputs].some(covers)
+}
+
+/** Rules whose selector names one of the family's classes, `.stoa-header__brand` for `stoa`, outside comments. */
+export const countFamilyRules = (css: string, family: string): { rules: number; tokens: number; important: number } => {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const klass = new RegExp(`\\.${escapePattern(family)}-[\\w-]`)
+  const rules = [...text.matchAll(/([^{};]+)\{/g)].filter(([, selector]) => {
+    const trimmed = (selector ?? '').trim()
+    return !trimmed.startsWith('@') && klass.test(trimmed)
+  }).length
+  const tokens = [...text.matchAll(new RegExp(`--${escapePattern(family)}-[\\w-]+\\s*:`, 'g'))].length
+  const important = [...text.matchAll(/!important\b/g)].length
+  return { rules, tokens, important }
+}
+
+const vendoredPrefixes = (names: readonly string[]): string[] => names.map((name) => `packages/${name}/`)
+const outsideVendored = (path: string, prefixes: readonly string[]): boolean =>
+  !prefixes.some((prefix) => path.startsWith(prefix)) && !path.split('/').includes('node_modules')
+
+const codeDigests = (root: string, names: readonly string[]): Map<string, string> => {
+  const prefixes = vendoredPrefixes(names)
+  const out = new Map<string, string>()
+  for (const path of repositoryFiles(root)) {
+    // Root files and tool configurations are the house's repository scaffolding, alike in every repository.
+    if (!path.includes('/') || TOOL_CONFIGURATION.test(path)) continue
+    if (!CODE_EXTENSIONS.test(path) || !outsideVendored(path, prefixes)) continue
+    const hash = sizedDigest(join(root, path))
+    if (hash) out.set(path, hash)
+  }
+  return out
+}
+
+/** Gather the consumer evidence for every package this repository holds a lock for. */
+export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
+  const names = consumedNames(root)
+  if (!names.length) return { consumed: [], styles: [] }
+  const prefixes = vendoredPrefixes(names)
+  const files = repositoryFiles(root).filter((path) => outsideVendored(path, prefixes))
+  const guidance = readText(join(root, 'AGENTS.md')) ?? ''
+  const scripts = readScripts(root)
+  const turboText = readText(join(root, 'turbo.json'))
+  let turbo: Record<string, unknown> | null = null
+  let turboFault: string | null = null
+  if (turboText !== null)
+    try {
+      turbo = JSON.parse(turboText) as Record<string, unknown>
+    } catch {
+      turboFault = '`turbo.json` is not plain JSON, so its dependencies cannot be read'
+    }
+  const fileDigests = new Map<string, string>()
+  for (const path of files) {
+    if (!COPY_EXTENSIONS.test(path)) continue
+    const hash = sizedDigest(join(root, path))
+    if (hash) fileDigests.set(path, hash)
+  }
+  let ownCode: Map<string, string> | null = null
+  const estate = estateRepositories(root)
+  const consumed = names.map((name): ConsumedPackage => {
+    const lockFile = `${name}-lock.json`
+    const { lock, fault } = readLock(join(root, lockFile))
+    const tree = lock ? compareTree(lock.files, digestTree(join(root, 'packages', name))) : null
+    const checkout = findCheckout(root, name, lock, estate)
+    const canonical = findCanonical(root, name, lock, checkout)
+    const lockedHashes = new Map<string, string>()
+    for (const [file, hash] of Object.entries(lock?.files ?? {}))
+      if (COPY_EXTENSIONS.test(file)) lockedHashes.set(hash, file)
+    const copies = [...fileDigests]
+      .filter(([, hash]) => lockedHashes.has(hash))
+      .map(([path, hash]) => ({ path, of: `packages/${name}/${lockedHashes.get(hash)}` }))
+    const siblings = estate.filter(
+      (path) =>
+        !sameFolder(path, root) &&
+        kind(join(path, lockFile)) === 'file' &&
+        kind(join(path, 'packages', name)) === 'directory' &&
+        // A Git worktree is another checkout of a repository already counted, not another site.
+        kind(join(path, '.git')) !== 'file'
+    )
+    const sharedWith = new Map<string, string[]>()
+    if (siblings.length) {
+      ownCode ??= codeDigests(root, names)
+      for (const sibling of siblings) {
+        const theirs = new Set(codeDigests(sibling, consumedNames(sibling)).values())
+        for (const [path, hash] of ownCode)
+          if (theirs.has(hash)) sharedWith.set(path, [...(sharedWith.get(path) ?? []), sibling])
+      }
+    }
+    const history =
+      kind(join(root, '.git')) === 'missing' ? null : git(root, ['log', '--format=%cs', '-G"release"', '--', lockFile])
+    return {
+      name,
+      lockFile,
+      family: familyOf(name, lock),
+      lock,
+      lockFault: fault,
+      tree,
+      canonical,
+      carriesExact: canonical ? normaliseWords(guidance).includes(normaliseWords(canonical.text)) : null,
+      carriesStructural: carriesSyncStructure(guidance, name),
+      verifyInTest: scripts !== null && runsVerify(scripts, name),
+      verifyScript: scripts && scripts[`self:${name}:verify`] === undefined ? verifyCommand(root, name) : null,
+      turboListsLock: turboText === null ? null : turbo !== null && turboLists(turbo, lockFile),
+      turboFault,
+      checkout,
+      copies,
+      shared: [...sharedWith].map(([path, with_]) => ({
+        path,
+        with: with_.map((sibling) =>
+          relative(resolve(root, '..', '..'), sibling)
+            .split(sep)
+            .join('/')
+        )
+      })),
+      siblings: siblings.map((sibling) =>
+        relative(resolve(root, '..', '..'), sibling)
+          .split(sep)
+          .join('/')
+      ),
+      rollForwards: history === null ? null : history.split('\n').filter(Boolean)
+    }
+  })
+  const families = [...new Set(consumed.map((entry) => entry.family))]
+  const styleFiles = files.filter((path) => STYLE_EXTENSIONS.test(path))
+  const styles = families.map((family): FamilyStyle => {
+    const rules: { path: string; count: number }[] = []
+    let tokens = 0
+    let important = 0
+    for (const path of styleFiles) {
+      const counted = countFamilyRules(readText(join(root, path)) ?? '', family)
+      if (counted.rules) rules.push({ path, count: counted.rules })
+      tokens += counted.tokens
+      if (counted.rules) important += counted.important
+    }
+    return { family, rules, tokens, important }
+  })
+  return { consumed, styles }
+}
+
+/** Where a consumer stands against the release window, read from its lock and the package's tags. */
+export type WindowStanding =
+  | { readonly state: 'no-checkout' }
+  | { readonly state: 'no-release' }
+  | { readonly state: 'current'; readonly latest: string }
+  | { readonly state: 'within'; readonly behind: number; readonly days: number; readonly latest: string }
+  | {
+      readonly state: 'deferred'
+      readonly behind: number
+      readonly days: number
+      readonly latest: string
+      readonly deferral: Deferral
+      readonly since: number
+    }
+  | {
+      readonly state: 'stale-deferral'
+      readonly behind: number
+      readonly days: number
+      readonly latest: string
+      readonly deferral: Deferral
+      readonly since: number
+    }
+  | { readonly state: 'outside'; readonly behind: number; readonly days: number; readonly latest: string }
+
+const daysBetween = (from: string, to: Date): number =>
+  Math.floor((to.getTime() - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+
+/**
+ * A consumer is within the window while it is no more than three releases behind the newest, or the oldest release
+ * it has not taken is no more than 14 days old. Outside it, a deferral on record of a release newer than the locked
+ * one, with a reason, keeps it in order until more than two releases follow the deferred one.
+ */
+export const windowStanding = (entry: ConsumedPackage, today: Date = new Date()): WindowStanding => {
+  if (!entry.checkout) return { state: 'no-checkout' }
+  const locked = entry.lock?.release
+  const latest = entry.checkout.releases.at(-1)
+  if (!locked || !latest) return { state: 'no-release' }
+  const newer = entry.checkout.releases.filter((release) => compareVersions(release.version, locked) > 0)
+  if (!newer.length) return { state: 'current', latest: latest.version }
+  const behind = newer.length
+  const days = daysBetween(newer[0]?.date ?? latest.date, today)
+  if (behind <= WINDOW_RELEASES || days <= WINDOW_DAYS) return { state: 'within', behind, days, latest: latest.version }
+  const deferral = (entry.lock?.deferred ?? [])
+    .filter((record) => record.reason.trim() !== '' && compareVersions(record.version, locked) > 0)
+    .sort((a, b) => compareVersions(b.version, a.version))[0]
+  if (!deferral) return { state: 'outside', behind, days, latest: latest.version }
+  const since = entry.checkout.releases.filter(
+    (release) => compareVersions(release.version, deferral.version) > 0
+  ).length
+  return {
+    state: since > DEFERRAL_RELEASES ? 'stale-deferral' : 'deferred',
+    behind,
+    days,
+    latest: latest.version,
+    deferral,
+    since
+  }
+}

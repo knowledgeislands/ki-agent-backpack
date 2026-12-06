@@ -1,11 +1,24 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import type {
+  ConformWrite,
+  RubricContextOptions,
+  RubricPublicationContext,
+  RubricSession
+} from '../../shared/rubric.ts'
+import {
+  type ConsumedPackage,
+  carriesSyncStructure,
+  type FamilyStyle,
+  gatherConsumerEvidence,
+  namesPackage,
+  runsVerify,
+  syncQuotations
+} from './consumer.ts'
 
 const KNOWN_KEYS = new Set(['package', 'packages'])
 // A consumer register in any of the formats a package repository has used; consumers are found by lock instead.
 const REGISTERS = ['consumers.json5', 'consumers.json', 'consumers.yaml', 'consumers.yml', 'consumers.toml'] as const
-const VERBS = ['verify', 'drift', 'sync', 'defer'] as const
 
 /** Whether the declaration names the vendored packages: unset, malformed, or a list of single folder names. */
 export type DeclarationState = 'unset' | 'invalid' | 'named'
@@ -45,6 +58,18 @@ export type PackagesContext = {
   /** Whether the retired `apps/workbench/` is still present. */
   readonly workbench: boolean
   readonly registers: readonly string[]
+  /** Whether the repository is a package repository: it declares the vendored packages or holds an unlocked one. */
+  readonly packageRepository: boolean
+  /** The packages this repository consumes, each a root `<name>-lock.json` beside `packages/<name>/`. */
+  readonly consumed: readonly ConsumedPackage[]
+  /** Rules in the repository's own styles on each consumed family's classes. */
+  readonly styles: readonly FamilyStyle[]
+  /** CONFORM: carry the package's sync paragraph word for word in `AGENTS.md`. */
+  readonly conformSyncParagraph: (name: string) => void
+  /** CONFORM: run the package's `verify` in the `test` script, adding `self:<name>:verify` where it is missing. */
+  readonly conformVerifyInTest: (name: string) => void
+  /** CONFORM: list the lock in `turbo.json`'s `globalDependencies`. */
+  readonly conformTurboEntry: (name: string) => void
 }
 
 const validName = (name: unknown): name is string =>
@@ -97,28 +122,9 @@ const readVersion = (path: string): string | null => {
   }
 }
 
-/** Whether a quoted `packages/<path>/` names the package, exactly or through a `*` glob over its name, such as `tessera*`. */
-const namesPackage = (quotation: string, packageName: string): boolean =>
-  [...quotation.matchAll(/packages\/([\w.*-]+)\//g)].some(([, path]) =>
-    new RegExp(`^${(path ?? '').split('*').map(escapePattern).join('[\\w.-]*')}$`).test(packageName)
-  )
-
 /** Whether a block quotation in the guidance names the vendored path, or a glob covering it, and every vendoring verb. */
-export const publishesSyncParagraph = (guidance: string, packageName: string): boolean => {
-  const quotations = guidance
-    .split(/\n(?!>)/)
-    .map((block) =>
-      block
-        .split('\n')
-        .filter((line) => line.startsWith('>'))
-        .join(' ')
-    )
-    .filter(Boolean)
-  return quotations.some(
-    (quotation) =>
-      namesPackage(quotation, packageName) && VERBS.every((verb) => new RegExp(`\\b${verb}\\b`).test(quotation))
-  )
-}
+export const publishesSyncParagraph = (guidance: string, packageName: string): boolean =>
+  syncQuotations(guidance, packageName).length > 0
 
 const readBuildScript = (path: string): boolean => {
   const text = readText(path)
@@ -171,6 +177,22 @@ export const createPackagesSession = ({
   const versions = new Set(present.map((entry) => entry.version))
   const releaseVersion = present.length && versions.size === 1 ? (present[0]?.version ?? null) : null
   const changelog = readText(join(root, 'CHANGELOG.md')) ?? ''
+  const evidence = gatherConsumerEvidence(root)
+  const sources = vendoredFolders(root)
+  const pending = new Map<string, string>()
+  const current = (path: string): string | null => pending.get(path) ?? readText(join(root, path))
+  const consumedPackage = (name: string) => evidence.consumed.find((entry) => entry.name === name)
+  const editJson = (path: string, edit: (value: Record<string, unknown>) => boolean) => {
+    const text = current(path)
+    if (text === null) return
+    let value: Record<string, unknown>
+    try {
+      value = JSON.parse(text) as Record<string, unknown>
+    } catch {
+      return
+    }
+    if (edit(value)) pending.set(path, `${JSON.stringify(value, null, 2)}\n`)
+  }
   const context: PackagesContext = {
     rubric: { publication },
     unknownKeys: Object.keys(configuration)
@@ -189,13 +211,75 @@ export const createPackagesSession = ({
     storybook: pathKind(join(root, 'apps', 'storybook')) === 'directory',
     storybookBuild: readBuildScript(join(root, 'apps', 'storybook', 'package.json')),
     workbench: pathKind(join(root, 'apps', 'workbench')) === 'directory',
-    registers: REGISTERS.filter((name) => pathKind(join(root, name)) !== 'missing')
+    registers: REGISTERS.filter((name) => pathKind(join(root, name)) !== 'missing'),
+    packageRepository: declaration.state !== 'unset' || sources.length > 0,
+    consumed: evidence.consumed,
+    styles: evidence.styles,
+    conformSyncParagraph: (name) => {
+      const entry = consumedPackage(name)
+      const guidance = current('AGENTS.md')
+      if (!entry?.canonical || entry.carriesExact !== false || guidance === null) return
+      pending.set('AGENTS.md', placeSyncParagraph(guidance, name, entry.canonical.text))
+    },
+    conformVerifyInTest: (name) => {
+      const entry = consumedPackage(name)
+      if (!entry || entry.verifyInTest) return
+      editJson('package.json', (value) => {
+        if (!value.scripts || typeof value.scripts !== 'object') value.scripts = {}
+        const scripts = value.scripts as Record<string, string>
+        const verify = `self:${name}:verify`
+        if (scripts[verify] === undefined) {
+          if (!entry.verifyScript) return false
+          scripts[verify] = entry.verifyScript
+        }
+        if (runsVerify(scripts, name)) return true
+        scripts.test = scripts.test ? `bun run ${verify} && ${scripts.test}` : `bun run ${verify}`
+        return true
+      })
+    },
+    conformTurboEntry: (name) => {
+      const entry = consumedPackage(name)
+      if (entry?.turboListsLock !== false || entry.turboFault) return
+      editJson('turbo.json', (value) => {
+        const listed = Array.isArray(value.globalDependencies) ? value.globalDependencies : []
+        value.globalDependencies = [...listed, entry.lockFile]
+        return true
+      })
+    }
   }
+  // A repository that only consumes packages is not held to the package repository's shape.
+  const consumerOnly = !context.packageRepository && context.consumed.length > 0
   return {
     subjects: [
-      { families: ['CONFIG', 'PKG'], context: () => context, subject: root },
+      ...(consumerOnly ? [] : [{ families: ['CONFIG', 'PKG'], context: () => context, subject: root }]),
+      ...(context.consumed.length ? [{ families: ['CONSUMER'], context: () => context, subject: root }] : []),
       { families: ['RUBRIC'], context: () => context, subject: root }
     ],
-    proposal: () => ({ writes: [] })
+    proposal: () => ({
+      writes: [...pending].map(([path, content]): ConformWrite => ({ path, content }))
+    })
   }
+}
+
+/**
+ * The guidance with the sync paragraph in place: an earlier paragraph naming the package's path and every vendoring
+ * verb is replaced by the canonical words; otherwise they go under a `## Vendored packages` heading, added at the end
+ * where there is none.
+ */
+export const placeSyncParagraph = (guidance: string, name: string, text: string): string => {
+  const quotation = `> ${text}`
+  const blocks = guidance.replace(/\n+$/, '').split(/\n{2,}/)
+  const index = blocks.findIndex(
+    (block) => !/^#/.test(block) && namesPackage(block, name) && carriesSyncStructure(block, name)
+  )
+  if (index >= 0) {
+    blocks[index] = quotation
+    return `${blocks.join('\n\n')}\n`
+  }
+  const heading = blocks.findIndex((block) => /^## Vendored packages\s*$/.test(block.split('\n')[0] ?? ''))
+  if (heading >= 0) {
+    blocks.splice(heading + 1, 0, quotation)
+    return `${blocks.join('\n\n')}\n`
+  }
+  return `${blocks.join('\n\n')}\n\n## Vendored packages\n\n${quotation}\n`
 }

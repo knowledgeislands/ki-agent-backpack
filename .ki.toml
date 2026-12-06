@@ -40,6 +40,9 @@ checks.coverage-subagents-chatgpt = false
 [skills.ki-repo-backpack]
 prefix = "ki"
 
+# Consumes packages-tessera's tokens layer under tessera-tokens-lock.json.
+[skills.ki-repo-packages]
+
 # -----------------------------------------------------------------------------
 # Governance and runtime
 # -----------------------------------------------------------------------------

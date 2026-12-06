@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { collectAuditFindings } from './audit.ts'
@@ -13,10 +13,17 @@ afterEach(() => {
 
 const PRIVATE_IN_PUBLIC = 'public repo: package.json must not set "private": true'
 
-const publicRepository = async (packagesDeclared: boolean): Promise<readonly string[]> => {
+const publicRepository = async (
+  packagesDeclared: boolean,
+  vendored: 'source' | 'consumer' = 'source'
+): Promise<readonly string[]> => {
   const root = mkdtempSync(join(tmpdir(), 'ki-pkg-workspace-'))
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
+  mkdirSync(join(root, 'packages', 'demo', 'tooling'), { recursive: true })
+  writeFileSync(join(root, 'packages', 'demo', 'tooling', 'lock.js'), 'export {}\n')
+  // A consumer holds the same folder with its lock at the root.
+  if (vendored === 'consumer') writeFileSync(join(root, 'demo-lock.json'), '{}\n')
   writeFileSync(
     join(root, '.ki.toml'),
     `[skills.ki-repo]\nvisibility = "public"\n${packagesDeclared ? '\n[skills.ki-repo-packages]\n' : ''}`
@@ -35,4 +42,8 @@ test('PKG-1 lets a public package repository keep its workspace root private', a
 
 test('PKG-1 fails a private root in a public repository that declares no packages', async () => {
   expect(await publicRepository(false)).toContain(PRIVATE_IN_PUBLIC)
+})
+
+test('PKG-1 fails a private root in a public consumer that declares the overlay', async () => {
+  expect(await publicRepository(true, 'consumer')).toContain(PRIVATE_IN_PUBLIC)
 })
