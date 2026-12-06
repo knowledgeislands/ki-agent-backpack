@@ -10,7 +10,7 @@
  */
 
 /** The `tessera-tokens` release these values were copied from, as its lock records it. */
-export const TESSERA_TOKENS_RELEASE = '0.3.0'
+export const TESSERA_TOKENS_RELEASE = '0.3.1'
 
 /** The vendored token file the values come from, relative to the repository root. */
 export const TESSERA_TOKENS_PATH = 'packages/tessera-tokens/tokens.json'
