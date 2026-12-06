@@ -157,11 +157,15 @@ export const compareVersions = (a: string, b: string): number => {
   return 0
 }
 
-/** Whether a quoted `packages/<path>/` names the package, exactly or through a `*` glob over its name, such as `tessera*`. */
-export const namesPackage = (text: string, packageName: string): boolean =>
-  [...text.matchAll(/packages\/([\w.*-]+)\//g)].some(([, path]) =>
-    new RegExp(`^${(path ?? '').split('*').map(escapePattern).join('[\\w.-]*')}$`).test(packageName)
-  )
+/**
+ * Whether a quoted paragraph is about the package: the first `packages/<path>/` it names, exactly or through a `*` glob
+ * over the name such as `tessera*`, is the package's. A later path is only a dependency the paragraph mentions, such as
+ * `tower-elements` needing `packages/tower-game-data/` beside it, and does not make the paragraph that package's.
+ */
+export const namesPackage = (text: string, packageName: string): boolean => {
+  const path = /packages\/([\w.*-]+)\//.exec(text)?.[1]
+  return path !== undefined && new RegExp(`^${path.split('*').map(escapePattern).join('[\\w.-]*')}$`).test(packageName)
+}
 
 const namesEveryVerb = (text: string): boolean => VERBS.every((verb) => new RegExp(`\\b${verb}\\b`).test(text))
 

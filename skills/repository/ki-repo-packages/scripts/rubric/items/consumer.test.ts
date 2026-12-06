@@ -493,3 +493,84 @@ test('a verify run by any vendored script path counts, under whatever script nam
   writeFileSync(join(root, 'package.json'), JSON.stringify(manifest))
   expect(run(root).statuses('CONSUMER-2')).toEqual(['PASS'])
 })
+
+/** The sync paragraph of package `name` in a repository publishing several; `alpha` needs `beta` beside it. */
+const multiParagraph = (name: string, needs = ''): string =>
+  `\`packages/${name}/\` is a vendored copy of \`${name}\` from \`packages-multi\`, at the release in \`${name}-lock.json\`${needs}. Never edit it here. Re-vendor with \`bun run self:${name}:sync\`. \`self:${name}:verify\` fails the build on any local edit; \`self:${name}:drift\` shows what changed upstream, to accept with \`sync\` or reject with \`defer\`.`
+const ALPHA = multiParagraph('alpha', ' and needs `packages/beta/` beside it')
+const BETA = multiParagraph('beta')
+
+/** A source repository `packages-multi` publishing `alpha` and `beta`, one paragraph each, `alpha` first. */
+const multiSource = (place: string): string => {
+  const path = join(place, 'ki', 'packages-multi')
+  for (const name of ['alpha', 'beta']) write(join(path, 'packages', name, 'package.json'), `{"name":"${name}"}\n`)
+  write(
+    join(path, 'AGENTS.md'),
+    `# Working here\n\n## The sync rule\n\n### alpha\n\n> ${ALPHA}\n\n### beta\n\n> ${BETA}\n`
+  )
+  git(path, ['init', '-q', '-b', 'main'])
+  git(path, ['add', '-A'])
+  git(path, ['commit', '-q', '-m', 'release 1.0.0'], daysAgo(30))
+  git(path, ['tag', 'v1.0.0'])
+  return path
+}
+
+/** A consumer vendoring the named packages of `packages-multi`, locked to its HEAD. */
+const multiConsumer = (place: string, source: string, vendors: readonly string[], agents: string): string => {
+  const root = join(place, 'site', 'apps-multi')
+  for (const name of vendors) {
+    const content = `{"name":"${name}"}\n`
+    write(join(root, 'packages', name, 'package.json'), content)
+    write(
+      join(root, `${name}-lock.json`),
+      `${JSON.stringify({ version: 1, source: '../packages-multi', release: '1.0.0', revision: git(source, ['rev-parse', 'HEAD']), vendored: daysAgo(1), files: { 'package.json': digest(content) }, deferred: [] }, null, 2)}\n`
+    )
+  }
+  write(join(root, 'AGENTS.md'), agents)
+  write(join(root, 'package.json'), '{"name":"site","scripts":{}}\n')
+  return root
+}
+
+test('a consumer vendoring the second package of a multi-package source is held to the second paragraph', () => {
+  const place = estate()
+  const source = multiSource(place)
+  const root = multiConsumer(place, source, ['beta'], `# Working here\n\n> ${BETA}\n`)
+  const passing = run(root)
+  expect(passing.context.consumed[0]?.canonical?.text).toBe(BETA)
+  expect(passing.statuses('CONSUMER-1')).toEqual(['PASS'])
+  expect(passing.conform().writes.map((entry) => entry.path)).not.toContain('AGENTS.md')
+
+  const other = estate()
+  const wrong = multiConsumer(other, multiSource(other), ['beta'], `# Working here\n\n> ${ALPHA}\n`)
+  const failing = run(wrong)
+  expect(failing.statuses('CONSUMER-1')).toEqual(['VIOLATION'])
+  const agents = failing.conform().writes.find((entry) => entry.path === 'AGENTS.md')
+  expect(agents?.content).toContain(BETA)
+})
+
+test('a consumer vendoring two packages needs both paragraphs, and conform adds the missing one', () => {
+  const place = estate()
+  const source = multiSource(place)
+  const root = multiConsumer(place, source, ['alpha', 'beta'], `# Working here\n\n> ${ALPHA}\n`)
+  const partial = run(root)
+  expect(partial.outcomes('CONSUMER-1').map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
+  const agents = partial.conform().writes.find((entry) => entry.path === 'AGENTS.md')
+  // The alpha paragraph names packages/beta/ as a dependency, yet stays alpha's and is kept, with beta's added.
+  expect(agents?.content).toContain(ALPHA)
+  expect(agents?.content).toContain(BETA)
+  if (agents) writeFileSync(join(root, 'AGENTS.md'), agents.content)
+  expect(
+    run(root)
+      .outcomes('CONSUMER-1')
+      .map((outcome) => outcome.status)
+  ).toEqual(['PASS', 'PASS'])
+})
+
+test('a source repository with a single paragraph is read as before', () => {
+  const place = estate()
+  const source = checkout(place, [['1.0.0', 30]])
+  const root = consumer(place, { revision: git(source, ['rev-parse', 'HEAD']), agents: '# Working here\n' })
+  const read = run(root)
+  expect(read.context.consumed[0]?.canonical?.text).toBe(PARAGRAPH)
+  expect(read.statuses('CONSUMER-1')).toEqual(['VIOLATION'])
+})

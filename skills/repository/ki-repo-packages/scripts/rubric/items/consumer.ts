@@ -33,7 +33,7 @@ const CONSUMER_1: RubricItem<PackagesContext> = {
   code: 'CONSUMER-1',
   title: 'AGENTS.md carries each sync paragraph word for word',
   description:
-    "For each package it consumes, `AGENTS.md` carries the package's sync paragraph word for word, read from the package's `AGENTS.md` at the locked revision or, offline, from a block quotation in the vendored copy's README; layout and quotation markers aside. Where neither can be read, a paragraph naming the vendored path, or a glob covering it, and `verify`, `drift`, `sync` and `defer` passes. CONFORM replaces an older paragraph for the package with the canonical words, or adds them under `## Vendored packages`.",
+    "For each package it consumes, matched by its root `<package>-lock.json`, `AGENTS.md` carries that package's sync paragraph word for word, one paragraph for each vendored package, read from the paragraph for that package in the package repository's `AGENTS.md` at the locked revision or, offline, from a block quotation in the vendored copy's README; layout and quotation markers aside. Where neither can be read, a paragraph naming the vendored path, or a glob covering it, and `verify`, `drift`, `sync` and `defer` passes. A paragraph belongs to the package whose `packages/<name>/` path it names first, so a paragraph that only mentions another package as a dependency is not that package's. CONFORM replaces an older paragraph for the package, and no other package's, with the canonical words, or adds them under `## Vendored packages`.",
   sources: [RULES, `${STANDARD}#47-the-sync-paragraph`],
   mechanical: {
     level: 'FAIL',
