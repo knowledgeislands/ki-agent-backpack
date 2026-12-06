@@ -498,6 +498,13 @@ test('CI-1 lets a repository outside the release App take the ki pin by hand', (
     ['PASS', '.github/ki-version', expect.stringContaining('received by hand')]
   ])
 
+  // A declaration alongside a receiver contradicts it: warn, and the receiver still passes.
+  const contradicted = inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: true, ...declared })
+  expect(levels(contradicted).map((f) => f.slice(0, 2))).toEqual([
+    ['WARN', '.ki.toml'],
+    ['PASS', '.github/ki-version']
+  ])
+
   // A malformed value declares nothing and is itself a warning.
   for (const bad of ['ki_pin = true\n', 'ki_pin = "manual"\n']) {
     const malformed = inspectKiPinDeclaration(table(bad))

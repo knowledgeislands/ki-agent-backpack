@@ -1508,6 +1508,12 @@ export const inspectKiPin = ({
       'ci.yml does not read .github/ki-version — install the pinned release from it',
       '.github/workflows/ci.yml'
     )
+  if (byHand && hasReceiver)
+    add(
+      'WARN',
+      'ki_pin = "by-hand" contradicts the update-ki-pin.yml receiver — remove the declaration or the receiver',
+      '.ki.toml'
+    )
   if (byHand && !hasReceiver)
     add('PASS', '.github/ki-version is received by hand, as ki_pin = "by-hand" declares', '.github/ki-version')
   else if (hasReceiver)
