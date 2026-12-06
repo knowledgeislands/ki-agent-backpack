@@ -574,3 +574,66 @@ test('a source repository with a single paragraph is read as before', () => {
   expect(read.context.consumed[0]?.canonical?.text).toBe(PARAGRAPH)
   expect(read.statuses('CONSUMER-1')).toEqual(['VIOLATION'])
 })
+
+const SITE_FILES: Record<string, string> = {
+  'package.json': '{"name":"demo-site"}\n',
+  'styles/page.css':
+    '.demo-page {\n  color: var(--demo-ink);\n  padding: 0.5rem 1rem;\n  margin: 0;\n  border-bottom: 1px solid var(--demo-rule);\n  background: var(--demo-paper);\n}\n'
+}
+const V2_PARAGRAPH = PARAGRAPH.replace(
+  '`packages/demo/` is a vendored copy of `packages-demo` at the release in `demo-lock.json`.',
+  '`packages/demo*/` are vendored copies of `packages-demo` at the one release in `demo-lock.json`, which lists the packages the site uses.'
+)
+
+/** A consumer holding `packages/demo/` and `packages/demo-site/`, locked as version 2. */
+const consumerV2 = (place: string): string => {
+  const root = consumer(place, { agents: `# Working here\n\n> ${V2_PARAGRAPH}\n` })
+  for (const [file, content] of Object.entries(SITE_FILES)) write(join(root, 'packages', 'demo-site', file), content)
+  const hashes = (files: Record<string, string>) =>
+    Object.fromEntries(Object.entries(files).map(([file, content]) => [file, digest(content)]))
+  const lock = JSON.parse(readFileSync(join(root, 'demo-lock.json'), 'utf8'))
+  write(
+    join(root, 'demo-lock.json'),
+    `${JSON.stringify({ ...lock, version: 2, packages: ['demo', 'demo-site'], files: { demo: hashes(VENDORED), 'demo-site': hashes(SITE_FILES) } }, null, 2)}\n`
+  )
+  return root
+}
+
+test('a version 2 lock over two package folders passes, and its paragraph with a glob satisfies CONSUMER-1', () => {
+  const root = consumerV2(estate())
+  const result = run(root)
+  expect(result.statuses('CONSUMER-1')).toEqual(['PASS'])
+  expect(result.statuses('CONSUMER-4')).toEqual(['PASS'])
+  expect(result.statuses('CONSUMER-5')).toEqual(['PASS'])
+  expect(result.context.consumed).toHaveLength(1)
+})
+
+test('an edit in the second package of a version 2 lock fails CONSUMER-4', () => {
+  const root = consumerV2(estate())
+  writeFileSync(join(root, 'packages', 'demo-site', 'styles', 'page.css'), '.demo-page { color: red; }\n')
+  const [outcome] = run(root).outcomes('CONSUMER-4')
+  expect(outcome?.status).toBe('VIOLATION')
+  expect(outcome?.message).toContain('modified demo-site/styles/page.css')
+})
+
+test('a package folder the version 2 lock does not list fails CONSUMER-4', () => {
+  const root = consumerV2(estate())
+  write(join(root, 'packages', 'demo-plan', 'package.json'), '{"name":"demo-plan"}\n')
+  const [outcome] = run(root).outcomes('CONSUMER-4')
+  expect(outcome?.status).toBe('VIOLATION')
+  expect(outcome?.message).toContain("demo-plan/ (not in the lock's packages)")
+})
+
+test('a version 1 lock still passes, and an unlisted sibling folder is not read against it', () => {
+  const root = consumer(estate())
+  write(join(root, 'packages', 'demo-plan', 'package.json'), '{"name":"demo-plan"}\n')
+  expect(run(root).statuses('CONSUMER-4')).toEqual(['PASS'])
+})
+
+test('a copy of a second package file outside the vendored folders fails CONSUMER-5', () => {
+  const root = consumerV2(estate())
+  write(join(root, 'apps', 'site', 'page.css'), SITE_FILES['styles/page.css'] ?? '')
+  const [outcome] = run(root).outcomes('CONSUMER-5')
+  expect(outcome?.status).toBe('VIOLATION')
+  expect(outcome?.message).toContain('packages/demo-site/styles/page.css')
+})

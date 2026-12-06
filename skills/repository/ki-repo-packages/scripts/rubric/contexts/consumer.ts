@@ -47,10 +47,15 @@ const MAX_COPY_BYTES = 4 * 1024 * 1024
 export type Deferral = { readonly version: string; readonly reason: string }
 
 export type ConsumerLock = {
+  /** The lock format: 1 held one flat `files` map for `packages/<name>/`; 2 lists its `packages`, each with its own map. */
+  readonly version: number
+  /** The package folders the lock vendors, under `packages/`; a version 1 lock holds only the one it is named for. */
+  readonly packages: readonly string[]
   readonly release: string | null
   readonly revision: string | null
   readonly source: string | null
-  readonly files: Readonly<Record<string, string>>
+  /** SHA-256 by path inside each package folder, by package folder. */
+  readonly files: Readonly<Record<string, Readonly<Record<string, string>>>>
   readonly deferred: readonly Deferral[]
 }
 
@@ -72,6 +77,8 @@ export type CanonicalParagraph = { readonly text: string; readonly from: string 
 export type ConsumedPackage = {
   readonly name: string
   readonly lockFile: string
+  /** The folders under `packages/` the lock vendors: the package itself, or a version 2 lock's listed packages. */
+  readonly folders: readonly string[]
   /** The family the package belongs to, such as `stoa` or `tessera`, from its source repository's name. */
   readonly family: string
   readonly lock: ConsumerLock | null
@@ -206,7 +213,17 @@ const paragraphs = (document: string): string[] =>
 export const carriesSyncStructure = (guidance: string, packageName: string): boolean =>
   paragraphs(guidance).some((paragraph) => namesPackage(paragraph, packageName) && namesEveryVerb(paragraph))
 
-const readLock = (path: string): { lock: ConsumerLock | null; fault: string | null } => {
+const SHA256 = /^[0-9a-f]{64}$/
+const isHashMap = (value: unknown): value is Record<string, string> =>
+  !!value &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  Object.values(value).every((hash) => typeof hash === 'string' && SHA256.test(hash))
+const isFolderName = (name: unknown): name is string =>
+  typeof name === 'string' && /^[\w.-]+$/.test(name) && name !== '.' && name !== '..'
+
+/** Reads a lock of version 1 (one flat `files` map for the package it is named for) or 2 (grouped by package). */
+const readLock = (path: string, name: string): { lock: ConsumerLock | null; fault: string | null } => {
   const text = readText(path)
   if (text === null) return { lock: null, fault: 'the lock cannot be read' }
   let raw: Record<string, unknown>
@@ -218,9 +235,24 @@ const readLock = (path: string): { lock: ConsumerLock | null; fault: string | nu
   const files = raw.files
   if (!files || typeof files !== 'object' || Array.isArray(files))
     return { lock: null, fault: 'the lock records no `files` map of SHA-256 hashes' }
-  const entries = Object.entries(files as Record<string, unknown>)
-  if (!entries.every(([, hash]) => typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)))
-    return { lock: null, fault: 'the lock holds a file entry that is not a SHA-256 hash' }
+  let packages: string[] = [name]
+  let grouped: Record<string, Record<string, string>>
+  if (raw.version === 2) {
+    const listed = raw.packages
+    if (!Array.isArray(listed) || !listed.length || !listed.every(isFolderName))
+      return { lock: null, fault: 'the version 2 lock lists no `packages`, or one that is not a folder name' }
+    packages = listed as string[]
+    const byPackage = files as Record<string, unknown>
+    if (!packages.every((folder) => isHashMap(byPackage[folder])))
+      return {
+        lock: null,
+        fault: 'the lock holds a file entry that is not a SHA-256 hash, or lists a package with no files map'
+      }
+    grouped = Object.fromEntries(packages.map((folder) => [folder, byPackage[folder] as Record<string, string>]))
+  } else {
+    if (!isHashMap(files)) return { lock: null, fault: 'the lock holds a file entry that is not a SHA-256 hash' }
+    grouped = { [name]: files }
+  }
   const text_ = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null)
   const deferred = Array.isArray(raw.deferred)
     ? raw.deferred.flatMap((entry) => {
@@ -231,10 +263,12 @@ const readLock = (path: string): { lock: ConsumerLock | null; fault: string | nu
     : []
   return {
     lock: {
+      version: raw.version === 2 ? 2 : 1,
+      packages,
       release: text_(raw.release),
       revision: text_(raw.revision),
       source: text_(raw.source),
-      files: Object.fromEntries(entries) as Record<string, string>,
+      files: grouped,
       deferred
     },
     fault: null
@@ -254,6 +288,45 @@ const digestTree = (directory: string): Record<string, string> => {
   }
   walk(directory)
   return out
+}
+
+/** The folders under `packages/` that are the lock name's own: `stoa` and `stoa-<more>` for `stoa-lock.json`. */
+const familyFolders = (root: string, name: string): string[] => {
+  try {
+    return readdirSync(join(root, 'packages'))
+      .filter(
+        (entry) =>
+          (entry === name || entry.startsWith(`${name}-`)) && kind(join(root, 'packages', entry)) === 'directory'
+      )
+      .sort()
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Every vendored folder against what the lock records for it. A version 2 lock lists its packages, so paths are
+ * reported as `<package>/<file>`, and a folder of the lock's name or `<name>-*` that it does not list is extra.
+ */
+const compareLock = (root: string, name: string, lock: ConsumerLock): TreeComparison => {
+  const modified: string[] = []
+  const missing: string[] = []
+  const extra: string[] = []
+  for (const folder of lock.packages) {
+    const dir = join(root, 'packages', folder)
+    const found = compareTree(lock.files[folder] ?? {}, kind(dir) === 'directory' ? digestTree(dir) : {})
+    const label = (file: string) => (lock.version === 2 ? `${folder}/${file}` : file)
+    modified.push(...found.modified.map(label))
+    missing.push(...found.missing.map(label))
+    extra.push(...found.extra.map(label))
+  }
+  if (lock.version === 2)
+    extra.push(
+      ...familyFolders(root, name)
+        .filter((folder) => !lock.packages.includes(folder))
+        .map((folder) => `${folder}/ (not in the lock's packages)`)
+    )
+  return { modified, missing, extra }
 }
 
 export const compareTree = (
@@ -518,12 +591,17 @@ export const countFamilyRules = (css: string, family: string): { rules: number; 
   return { rules, tokens, important }
 }
 
-const vendoredPrefixes = (names: readonly string[]): string[] => names.map((name) => `packages/${name}/`)
+/** The folders every lock vendors, under `packages/`: a version 2 lock's listed packages, else the package itself. */
+const vendoredFolders = (root: string, names: readonly string[]): string[] => [
+  ...new Set(names.flatMap((name) => readLock(join(root, `${name}-lock.json`), name).lock?.packages ?? [name]))
+]
+const vendoredPrefixes = (root: string, names: readonly string[]): string[] =>
+  vendoredFolders(root, names).map((folder) => `packages/${folder}/`)
 const outsideVendored = (path: string, prefixes: readonly string[]): boolean =>
   !prefixes.some((prefix) => path.startsWith(prefix)) && !path.split('/').includes('node_modules')
 
 const codeDigests = (root: string, names: readonly string[]): Map<string, string> => {
-  const prefixes = vendoredPrefixes(names)
+  const prefixes = vendoredPrefixes(root, names)
   const out = new Map<string, string>()
   for (const path of repositoryFiles(root)) {
     // Root files and tool configurations are the house's repository scaffolding, alike in every repository.
@@ -539,7 +617,7 @@ const codeDigests = (root: string, names: readonly string[]): Map<string, string
 export const gatherConsumerEvidence = (root: string, userHome: string = homedir()): ConsumerEvidence => {
   const names = consumedNames(root)
   if (!names.length) return { consumed: [], styles: [] }
-  const prefixes = vendoredPrefixes(names)
+  const prefixes = vendoredPrefixes(root, names)
   const files = repositoryFiles(root).filter((path) => outsideVendored(path, prefixes))
   const guidance = readText(join(root, 'AGENTS.md')) ?? ''
   const scripts = readScripts(root)
@@ -560,16 +638,17 @@ export const gatherConsumerEvidence = (root: string, userHome: string = homedir(
   const registry = readRegistry(registryPath(userHome))
   const consumed = names.map((name): ConsumedPackage => {
     const lockFile = `${name}-lock.json`
-    const { lock, fault } = readLock(join(root, lockFile))
-    const tree = lock ? compareTree(lock.files, digestTree(join(root, 'packages', name))) : null
+    const { lock, fault } = readLock(join(root, lockFile), name)
+    const tree = lock ? compareLock(root, name, lock) : null
     const checkout = findCheckout(root, name, lock, registry)
     const canonical = findCanonical(root, name, lock, checkout)
     const lockedHashes = new Map<string, string>()
-    for (const [file, hash] of Object.entries(lock?.files ?? {}))
-      if (COPY_EXTENSIONS.test(file)) lockedHashes.set(hash, file)
+    for (const [folder, locked] of Object.entries(lock?.files ?? {}))
+      for (const [file, hash] of Object.entries(locked))
+        if (COPY_EXTENSIONS.test(file)) lockedHashes.set(hash, `${folder}/${file}`)
     const copies = [...fileDigests]
       .filter(([, hash]) => lockedHashes.has(hash))
-      .map(([path, hash]) => ({ path, of: `packages/${name}/${lockedHashes.get(hash)}` }))
+      .map(([path, hash]) => ({ path, of: `packages/${lockedHashes.get(hash)}` }))
     const siblings = [...new Set(registry.map((entry) => entry.path))].filter(
       (path) =>
         !sameFolder(path, root) &&
@@ -592,6 +671,7 @@ export const gatherConsumerEvidence = (root: string, userHome: string = homedir(
     return {
       name,
       lockFile,
+      folders: lock?.version === 2 ? lock.packages : [name],
       family: familyOf(name, lock),
       lock,
       lockFault: fault,

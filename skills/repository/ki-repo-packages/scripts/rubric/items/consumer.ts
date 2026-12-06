@@ -156,7 +156,7 @@ const CONSUMER_4: RubricItem<PackagesContext> = {
   code: 'CONSUMER-4',
   title: 'each vendored copy matches its lock',
   description:
-    'Every file under `packages/<package>/`, the names the lock tools skip aside (`node_modules`, `.DS_Store`, `dist`, `.cache`, `.turbo`), has the SHA-256 its lock records, and the lock records no file the copy lacks; the copy is never edited in place.',
+    'Every file under `packages/<package>/`, the names the lock tools skip aside (`node_modules`, `.DS_Store`, `dist`, `.cache`, `.turbo`), has the SHA-256 its lock records, and the lock records no file the copy lacks; the copy is never edited in place. A version 2 lock lists several package folders and groups its hashes by package, and each listed folder is read the same way; a `packages/<lock>*` folder it does not list is a failure.',
   sources: [RULES, `${STANDARD}#46-the-vendoring-contract`],
   mechanical: {
     level: 'FAIL',
@@ -177,11 +177,14 @@ const CONSUMER_4: RubricItem<PackagesContext> = {
   }
 }
 
-const lockOutcome = ({ name, lockFile, lockFault, tree }: ConsumedPackage): AuditOutcome => {
+const folderList = (folders: readonly string[]): string =>
+  folders.length === 1 ? `packages/${folders[0]}/` : `${folders.map((folder) => `packages/${folder}/`).join(', ')}`
+
+const lockOutcome = ({ folders, lockFile, lockFault, tree }: ConsumedPackage): AuditOutcome => {
   if (!tree) return { status: 'VIOLATION', message: `${lockFile}: ${lockFault}.`, subject: lockFile }
   const { modified, missing, extra } = tree
   const count = modified.length + missing.length + extra.length
-  if (!count) return { status: 'PASS', message: `packages/${name}/ matches ${lockFile}.`, subject: lockFile }
+  if (!count) return { status: 'PASS', message: `${folderList(folders)} matches ${lockFile}.`, subject: lockFile }
   const sample = [
     ...modified.map((file) => `modified ${file}`),
     ...missing.map((file) => `missing ${file}`),
@@ -189,8 +192,8 @@ const lockOutcome = ({ name, lockFile, lockFault, tree }: ConsumedPackage): Audi
   ].slice(0, 5)
   return {
     status: 'VIOLATION',
-    message: `packages/${name}/ differs from ${lockFile} in ${plural(count, 'file')}: ${sample.join('; ')}${count > sample.length ? '; …' : ''}.`,
-    subject: `packages/${name}/`
+    message: `${folderList(folders)} differs from ${lockFile} in ${plural(count, 'file')}: ${sample.join('; ')}${count > sample.length ? '; …' : ''}.`,
+    subject: folderList(folders)
   }
 }
 
@@ -198,7 +201,7 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
   code: 'CONSUMER-5',
   title: 'no vendored file is copied outside its folder',
   description:
-    'No tracked source or asset file outside every vendored folder (scripts, styles, markup templates, images and fonts of 128 bytes or more) has the SHA-256 of a file a lock records; a site takes a package from its locked copy, not from a second copy beside it.',
+    'No tracked source or asset file outside every vendored folder (scripts, styles, markup templates, images and fonts of 128 bytes or more) has the SHA-256 of a file a lock records, in any of the package folders it lists; a site takes a package from its locked copy, not from a second copy beside it.',
   sources: [RULES],
   mechanical: {
     level: 'FAIL',
@@ -218,7 +221,12 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
             ? entry.copies.map(({ path, of }) =>
                 bound(entry, { status: 'VIOLATION', message: `${path} is a copy of ${of}.`, subject: path })
               )
-            : [{ status: 'PASS', message: `No file of packages/${entry.name}/ is copied outside it.` }]
+            : [
+                {
+                  status: 'PASS',
+                  message: `No file of ${folderList(entry.folders)} is copied outside ${entry.folders.length === 1 ? 'it' : 'them'}.`
+                }
+              ]
         )
       }
     }

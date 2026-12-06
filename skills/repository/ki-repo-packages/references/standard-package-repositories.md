@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T13:15:50Z
+ki-revised: 2026-12-06T15:16:24Z
 ki-status: in force
 ---
 
@@ -144,7 +144,7 @@ Each package of web components publishes its manifest: `custom-elements.json` in
 
 ### 4.6 The vendoring contract
 
-A consumer copies each package it takes, `packages/<package>/`, whole and records the release in a lock file at its root, `<package>-lock.json`, with a SHA-256 hash of the copied tree. The vendoring tools ship inside the vendored tree, so every consumer runs the same version of them, and each consumer exposes them as package scripts named `self:<package>:<verb>`:
+A consumer copies each package it takes, `packages/<package>/`, whole and records the release in a lock file at its root, `<package>-lock.json`, with a SHA-256 hash of the copied tree. A lock of version 1 holds one flat `files` map for `packages/<package>/`. A lock of version 2 serves a package family vendored as several folders at one release: it lists its `packages`, the folders vendored, and groups `files` by package, and a folder under `packages/` named for the lock or `<lock>-*` that it does not list is an error. The vendoring tools ship inside the vendored tree, so every consumer runs the same version of them, and each consumer exposes them as package scripts named `self:<package>:<verb>`:
 
 - `verify` fails the consumer's build on any local edit to the vendored copy.
 - `drift` shows what upstream has changed since the locked release.
@@ -157,7 +157,7 @@ A change the consumer needs is made upstream first and then re-vendored; the ven
 
 ### 4.7 The sync paragraph
 
-The package repository's `AGENTS.md` publishes one paragraph for each vendored package, as a block quotation under its own heading, that every consumer of that package carries word for word in its `AGENTS.md`. Packages that share a paragraph may publish one, whose path glob, such as `packages/tessera*/`, covers every package it serves. A paragraph belongs to the package whose `packages/<name>/` path, or glob, it names first; a later path, such as a package it needs beside it, does not make it that package's. A consumer matches each root `<package>-lock.json` to that package's paragraph, so one that vendors several packages carries one paragraph for each, and the audit and conform read and place each by its own package. It names the vendored path and the lock, forbids local edits, routes changes upstream, and names `verify`, `drift`, `sync` and `defer`. Changing it is a release: consumers take the new wording when they next re-vendor.
+The package repository's `AGENTS.md` publishes one paragraph for each vendored package, as a block quotation under its own heading, that every consumer of that package carries word for word in its `AGENTS.md`. Packages that share a paragraph may publish one, whose path glob, such as `packages/tessera*/`, covers every package it serves. A paragraph belongs to the package whose `packages/<name>/` path, or glob, it names first; a later path, such as a package it needs beside it, does not make it that package's. A consumer matches each root `<package>-lock.json` to that package's paragraph, so one that vendors several packages, each under its own lock, carries one paragraph for each, while one lock listing several package folders needs only the one paragraph, since the lock is the unit, and the audit and conform read and place each by its own package. It names the vendored path and the lock, forbids local edits, routes changes upstream, and names `verify`, `drift`, `sync` and `defer`. Changing it is a release: consumers take the new wording when they next re-vendor.
 
 [Back to contents](#contents)
 
