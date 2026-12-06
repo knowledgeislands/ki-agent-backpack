@@ -50,6 +50,7 @@ import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { type RepositoryShape, resolveRepositoryShape } from './shapes.ts'
+import { parseWorkingAreaKeep } from './working-areas.ts'
 
 const PREVIOUS_TOOLS_KI_GITIGNORE = `# Knowledge Islands managed ignores.
 # Edit the owning skill contract, not the marker-bounded blocks below.
@@ -386,6 +387,7 @@ export const KI_REPO_KEYS: readonly string[] = [
   'territory_name',
   'territory_members',
   'territory_prefix',
+  'working-areas',
   'checks'
 ]
 const RETIRED_KI_REPO_KEYS = new Set(['territory'])
@@ -437,6 +439,17 @@ function parseKiConfig(text: string): KiConfig | null {
     }
   }
   return out
+}
+
+/** The `keep` list under `[skills.ki-repo.working-areas]`: working-area entries the owner keeps past the age limits. */
+export function parseWorkingAreaKeepFromText(text: string): readonly string[] {
+  try {
+    const table = declaredSkills(TOML.parse(text) as Record<string, unknown>)[KI_SECTION]
+    if (!table || typeof table !== 'object' || Array.isArray(table)) return []
+    return parseWorkingAreaKeep((table as Record<string, unknown>)['working-areas'])
+  } catch {
+    return []
+  }
 }
 
 /**

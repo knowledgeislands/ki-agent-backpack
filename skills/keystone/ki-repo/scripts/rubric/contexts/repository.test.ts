@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
@@ -14,7 +23,8 @@ import {
   detectedCoverageSkills,
   KI_CONFIGURATION_HEADER,
   localTreePaths,
-  parseRepositoryConfiguration
+  parseRepositoryConfiguration,
+  parseWorkingAreaKeepFromText
 } from './audit.ts'
 import {
   createRepoSession,
@@ -27,6 +37,7 @@ import {
   tradesAreaOutcomes,
   type WorkingAreasRubricContext
 } from './repository.ts'
+import { inboundCurrentOutcomes, nestedWorkingCopyOutcomes, outboundAwaitingOutcomes } from './working-areas.ts'
 
 const roots: string[] = []
 
@@ -1837,5 +1848,92 @@ describe('repository skill links', () => {
         symlinkSync('../../.agents/skills/ki-meeting', join(root, '.claude', 'skills', 'ki-meeting'))
       }, '[skills.ki-repo]\nsupported_runtimes = ["claude-code"]\n\n[skills.ki-meeting]\nmode = "vendored"\n')
     ).toEqual([])
+  })
+})
+
+describe('working-area tidiness', () => {
+  const DAY = 86_400_000
+  const commitAt = (root: string, daysAgo: number, paths: readonly string[]): void => {
+    const date = new Date(Date.now() - daysAgo * DAY).toISOString()
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_DATE: date,
+      GIT_COMMITTER_DATE: date,
+      GIT_AUTHOR_NAME: 't',
+      GIT_AUTHOR_EMAIL: 't@example.com',
+      GIT_COMMITTER_NAME: 't',
+      GIT_COMMITTER_EMAIL: 't@example.com'
+    }
+    execFileSync('git', ['add', '-f', '--', ...paths], { cwd: root, env })
+    execFileSync('git', ['commit', '--quiet', '--no-verify', '-m', 'x', '--', ...paths], { cwd: root, env })
+  }
+  const put = (root: string, path: string, daysAgo?: number): void => {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), 'x')
+    if (daysAgo !== undefined) {
+      const when = new Date(Date.now() - daysAgo * DAY)
+      utimesSync(join(root, path), when, when)
+    }
+  }
+  const summary = (outcomes: readonly { status: string; subject?: string }[]): string[] =>
+    outcomes.map(({ status, subject }) => `${status} ${subject ?? ''}`.trim())
+
+  test('tracked entries are aged from their first commit, either side of each limit', () => {
+    const root = repository()
+    put(root, '+/old.md')
+    put(root, '+/new.md')
+    put(root, '-/old.md')
+    put(root, '-/new.md')
+    commitAt(root, 15, ['+/old.md'])
+    commitAt(root, 13, ['+/new.md'])
+    commitAt(root, 8, ['-/old.md'])
+    commitAt(root, 6, ['-/new.md'])
+    expect(summary(inboundCurrentOutcomes(root))).toEqual(['VIOLATION +/old.md'])
+    expect(summary(outboundAwaitingOutcomes(root))).toEqual(['VIOLATION -/old.md'])
+  })
+
+  test('untracked entries are aged from their newest modification time', () => {
+    const root = repository()
+    put(root, '+/old/inner.md', 20)
+    utimesSync(join(root, '+/old'), new Date(Date.now() - 20 * DAY), new Date(Date.now() - 20 * DAY))
+    put(root, '+/touched/a.md', 20)
+    put(root, '+/touched/b.md', 1)
+    put(root, '-/old.md', 8)
+    put(root, '-/new.md', 6)
+    expect(summary(inboundCurrentOutcomes(root))).toEqual(['VIOLATION +/old'])
+    expect(summary(outboundAwaitingOutcomes(root))).toEqual(['VIOLATION -/old.md'])
+  })
+
+  test('a keep is honoured, a stale keep is reported, exempt names are ignored', () => {
+    const root = repository()
+    put(root, '+/kept.md', 30)
+    put(root, '+/README.md', 30)
+    put(root, '+/_harbour/x.md', 30)
+    put(root, '-/_digests/x.md', 30)
+    put(root, '-/README.md', 30)
+    expect(summary(inboundCurrentOutcomes(root, ['+/kept.md', '+/gone.md']))).toEqual(['INFO +/gone.md'])
+    expect(summary(inboundCurrentOutcomes(root))).toEqual(['VIOLATION +/kept.md'])
+    expect(summary(outboundAwaitingOutcomes(root, ['+/kept.md']))).toEqual(['PASS'])
+  })
+
+  test('the keep key is read from [skills.ki-repo.working-areas]', () => {
+    expect(
+      parseWorkingAreaKeepFromText(
+        '[skills.ki-repo]\nrepo_type = "project"\n[skills.ki-repo.working-areas]\nkeep = ["+/a", "-/b/"]\n'
+      )
+    ).toEqual(['+/a', '-/b'])
+    expect(parseWorkingAreaKeepFromText('[skills.ki-repo]\n')).toEqual([])
+  })
+
+  test('nested .git, package.json and .ki.toml are found at depth, and node_modules is not walked', () => {
+    const root = repository()
+    mkdirSync(join(root, '+/a/b/c/.git'), { recursive: true })
+    put(root, '+/pkg/deep/er/package.json')
+    put(root, '-/cfg/x/.ki.toml')
+    put(root, '+/plain/file.md')
+    put(root, '+/vendor/node_modules/dep/package.json')
+    mkdirSync(join(root, '+/_harbour/r/.git'), { recursive: true })
+    expect(summary(nestedWorkingCopyOutcomes(root))).toEqual(['VIOLATION +/a', 'VIOLATION +/pkg', 'VIOLATION -/cfg'])
+    expect(summary(nestedWorkingCopyOutcomes(repository()))).toEqual(['PASS'])
   })
 })

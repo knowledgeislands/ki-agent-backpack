@@ -55,11 +55,76 @@ const WORK_2: RubricItem<WorkingAreasRubricContext> = {
   }
 }
 
+const WORK_3: RubricItem<WorkingAreasRubricContext> = {
+  code: 'WORK-3',
+  title: 'Inbound is current',
+  description:
+    'No top-level entry in `+/` is older than 14 days unless the repository keeps it; `README.md` and `+/_harbour/` are never counted, and a keep naming nothing is reported.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Finish the entry, move it to its canonical home, or list it as `"+/name"` under `keep` in `[skills.ki-repo.working-areas]` with a reason in a comment; clear a keep that names nothing.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.workingAreas3 }
+  }
+}
+
+const WORK_4: RubricItem<WorkingAreasRubricContext> = {
+  code: 'WORK-4',
+  title: 'Outbound is awaiting delivery',
+  description:
+    'No top-level entry in `-/` is older than 7 days unless the repository keeps it: finished work goes straight to the source store, so `-/` is near empty; `README.md` and `-/_digests/` are never counted.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Deliver the entry to the source store `-/` folder and clear it here, or list it as `"-/name"` under `keep` in `[skills.ki-repo.working-areas]` with a reason in a comment.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.workingAreas4 }
+  }
+}
+
+const WORK_5: RubricItem<WorkingAreasRubricContext> = {
+  code: 'WORK-5',
+  title: 'No nested working copies',
+  description:
+    'Nothing in `+/` or `-/` is, or holds at any depth, a Git checkout (`.git`) or a package root (`package.json` or `.ki.toml`); `node_modules` is not entered and the walk is bounded in depth and entries.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance: 'Move the working copy out to its own place under the estate root; working areas hold files only.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.workingAreas5 }
+  }
+}
+
+const WORK_J2: RubricItem<WorkingAreasRubricContext> = {
+  code: 'WORK-J2',
+  title: 'Delivered items are cleared',
+  description:
+    'Every `-/` entry is still undelivered; an entry already delivered to the source store is removed from `-/`.',
+  sources: [SOURCE],
+  judgment: {
+    scope: 'The entries in `-/` and the source store `-/` folder they were meant for.',
+    prompt:
+      'Review that each entry in `-/` has not yet been delivered, and that delivered ones, with at most a symlink in the downloads folder, have been removed.',
+    outcomes: ['conforming', 'gap', 'exclusion'],
+    guidance: 'Remove the delivered entry, deliver the waiting one, or record a named gap or a keep.'
+  }
+}
+
 export const WORK: RubricFamily<RepoRubricContext, WorkingAreasRubricContext> = {
   code: 'WORK',
   title: 'Working areas',
   description: 'Required generic inbound and outbound working-area scaffold and direction, with no trades area.',
   standard: SOURCE,
   selectContext: (context) => context.workingAreas,
-  items: [WORK_1, WORK_2, WORK_J1]
+  items: [WORK_1, WORK_2, WORK_3, WORK_4, WORK_5, WORK_J1, WORK_J2]
 }

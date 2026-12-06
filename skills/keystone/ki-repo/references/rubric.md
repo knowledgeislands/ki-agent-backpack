@@ -352,11 +352,22 @@ Required generic inbound and outbound working-area scaffold and direction, with 
   - _Remediation:_ automatic
 - **WORK-2 [M] — No trades area** — No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked in the estate Harbour. (standard-repository.md)
   - _Remediation:_ diagnostic — Leave the folder to the one-time migration, which parks its material with the trades idea in ki-cairn-harbour, at knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md.
+- **WORK-3 [M] — Inbound is current** — No top-level entry in `+/` is older than 14 days unless the repository keeps it; `README.md` and `+/_harbour/` are never counted, and a keep naming nothing is reported. (standard-repository.md)
+  - _Remediation:_ diagnostic — Finish the entry, move it to its canonical home, or list it as `"+/name"` under `keep` in `[skills.ki-repo.working-areas]` with a reason in a comment; clear a keep that names nothing.
+- **WORK-4 [M] — Outbound is awaiting delivery** — No top-level entry in `-/` is older than 7 days unless the repository keeps it: finished work goes straight to the source store, so `-/` is near empty; `README.md` and `-/_digests/` are never counted. (standard-repository.md)
+  - _Remediation:_ diagnostic — Deliver the entry to the source store `-/` folder and clear it here, or list it as `"-/name"` under `keep` in `[skills.ki-repo.working-areas]` with a reason in a comment.
+- **WORK-5 [M] — No nested working copies** — Nothing in `+/` or `-/` is, or holds at any depth, a Git checkout (`.git`) or a package root (`package.json` or `.ki.toml`); `node_modules` is not entered and the walk is bounded in depth and entries. (standard-repository.md)
+  - _Remediation:_ diagnostic — Move the working copy out to its own place under the estate root; working areas hold files only.
 - **WORK-J1 [J] — working-area direction and lifecycle** — The required +/ and -/ working areas distinguish temporary inbound from outbound material without becoming a shadow canonical store. (standard-repository.md)
   - _Evidence scope:_ The repository +/ and -/ working areas and their README orientation.
   - _Review prompt:_ Review that +/ and -/ remain temporary directional material rather than a shadow canonical store or archive.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Move material to its canonical store, record a named gap, or record an explicit repository-level exclusion.
+- **WORK-J2 [J] — Delivered items are cleared** — Every `-/` entry is still undelivered; an entry already delivered to the source store is removed from `-/`. (standard-repository.md)
+  - _Evidence scope:_ The entries in `-/` and the source store `-/` folder they were meant for.
+  - _Review prompt:_ Review that each entry in `-/` has not yet been delivered, and that delivered ones, with at most a symlink in the downloads folder, have been removed.
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Remove the delivered entry, deliver the waiting one, or record a named gap or a keep.
 
 ## FOLDER — Folder names
 

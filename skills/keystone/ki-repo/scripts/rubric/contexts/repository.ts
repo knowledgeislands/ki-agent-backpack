@@ -20,6 +20,7 @@ import {
   KNOWN_RUNTIMES,
   parseRepositoryConfiguration,
   parseSupportedRuntimes,
+  parseWorkingAreaKeepFromText,
   type RepoAuditCollection,
   type RepoEvidenceFinding,
   type RepositoryConfiguration,
@@ -29,6 +30,7 @@ import {
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { type HooksRubricContext, hookEvidence } from './hooks.ts'
 import { declareCapital, territoryEvidence } from './territory.ts'
+import { inboundCurrentOutcomes, nestedWorkingCopyOutcomes, outboundAwaitingOutcomes } from './working-areas.ts'
 
 const KI_REPO_TABLE = 'ki-repo'
 const KI_AUTHORING_TABLE = 'ki-authoring'
@@ -225,6 +227,9 @@ export type DocumentationRubricContext = {
 export type WorkingAreasRubricContext = {
   workingAreas1: readonly AuditOutcome[]
   workingAreas2: readonly AuditOutcome[]
+  workingAreas3: readonly AuditOutcome[]
+  workingAreas4: readonly AuditOutcome[]
+  workingAreas5: readonly AuditOutcome[]
   ensureWorkingAreaScaffold?: () => void
 }
 
@@ -686,6 +691,7 @@ export const createRepoSession = async (
   const declaredRuntimeRules = configSource === undefined ? undefined : runtimeRules(configSource || KI_REPO_DEFAULT)
   const parsedRepositoryConfiguration =
     configSource === undefined ? undefined : parseRepositoryConfiguration(configSource || KI_REPO_DEFAULT)
+  const workingAreaKeep = configSource ? parseWorkingAreaKeepFromText(configSource) : []
   const gitignoreBlocks =
     declaredRuntimeRules && parsedRepositoryConfiguration && !parsedRepositoryConfiguration.issue
       ? managedGitignoreBlocks(parsedRepositoryConfiguration.rootTables, declaredRuntimeRules)
@@ -809,6 +815,9 @@ export const createRepoSession = async (
     workingAreas: {
       workingAreas1: workingAreaOutcomes(target),
       workingAreas2: tradesAreaOutcomes(target),
+      workingAreas3: inboundCurrentOutcomes(target, workingAreaKeep),
+      workingAreas4: outboundAwaitingOutcomes(target, workingAreaKeep),
+      workingAreas5: nestedWorkingCopyOutcomes(target),
       ...(mutable && canConformWorkingAreaScaffold(target)
         ? {
             ensureWorkingAreaScaffold: () => {
