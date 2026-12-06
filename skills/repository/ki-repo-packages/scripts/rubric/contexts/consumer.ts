@@ -1,12 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { type Dirent, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, join, relative, resolve, sep } from 'node:path'
+import { homedir } from 'node:os'
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 /** The vendoring verbs every sync paragraph names. */
 export const VERBS = ['verify', 'drift', 'sync', 'defer'] as const
 
-/** The release window, as the consumer standard sets it: three releases, or 14 days since the oldest release not taken. */
+/**
+ * The release window's working default, the owner's example: three releases behind the newest, or 14 days since the
+ * oldest release not taken. Change the window here and in the standard's section 4.15 together.
+ */
 export const WINDOW_RELEASES = 3
 export const WINDOW_DAYS = 14
 /** A deferral older than this many releases becomes a query to the owner. */
@@ -58,8 +62,8 @@ export type TreeComparison = {
 
 export type Release = { readonly version: string; readonly date: string }
 
-/** The package's own checkout, found beside the consumer or elsewhere on the local estate. */
-export type PackageCheckout = { readonly path: string; readonly releases: readonly Release[] }
+/** The package's own checkout, and how it was found: the lock's `source`, the local registry or the tool's variable. */
+export type PackageCheckout = { readonly path: string; readonly via: string; readonly releases: readonly Release[] }
 
 /** The sync paragraph a consumer must carry, and where its words were read. */
 export type CanonicalParagraph = { readonly text: string; readonly from: string }
@@ -72,6 +76,11 @@ export type ConsumedPackage = {
   readonly family: string
   readonly lock: ConsumerLock | null
   readonly lockFault: string | null
+  /**
+   * Whether the lock is under the vendoring contract: it records a release of a `packages-*` repository. Another
+   * locked copy, such as a graph vendored from a principal repository, is read the same way but only warns.
+   */
+  readonly contract: boolean
   readonly tree: TreeComparison | null
   readonly canonical: CanonicalParagraph | null
   /** Whether `AGENTS.md` holds the canonical text word for word; `null` when no canonical text could be read. */
@@ -90,7 +99,7 @@ export type ConsumedPackage = {
   readonly copies: readonly { readonly path: string; readonly of: string }[]
   /** Code and style files this repository shares byte for byte with another consumer of the package. */
   readonly shared: readonly { readonly path: string; readonly with: readonly string[] }[]
-  /** The other consumers of the package found on the local estate. */
+  /** The other consumers of the package, among the checkouts the local registry lists. */
   readonly siblings: readonly string[]
   /** The dates of each commit that changed the release this lock records, newest first; `null` without Git history. */
   readonly rollForwards: readonly string[] | null
@@ -309,37 +318,52 @@ const familyOf = (name: string, lock: ConsumerLock | null): string => {
     : (name.split('-')[0] ?? name)
 }
 
-/** An estate holds a handful of territories of a few dozen repositories; a larger folder, such as the system's temporary one, is not one. */
-const MAX_TERRITORIES = 100
-const MAX_REPOSITORIES = 500
+/** The local registry: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`, as `ki` keeps it. */
+export const registryPath = (userHome: string): string => {
+  if (process.env.KI_STATE_HOME) return join(resolve(process.env.KI_STATE_HOME), 'registry.toml')
+  const stateHome = process.env.XDG_STATE_HOME ? resolve(process.env.XDG_STATE_HOME) : join(userHome, '.local', 'state')
+  return join(stateHome, 'ki', 'registry.toml')
+}
 
-/** The other repositories on the local estate, two levels above this one, as `<territory>/<repository>`. */
-const estateRepositories = (root: string): string[] => {
-  const estate = resolve(root, '..', '..')
-  const out: string[] = []
-  let territories: string[] = []
+/** A checkout the local registry lists, by the repository name it is registered under and its remote's last part. */
+export type RegisteredCheckout = { readonly names: readonly string[]; readonly path: string }
+
+/** The checkouts the local registry lists; none where it is absent or unreadable. */
+export const readRegistry = (path: string): RegisteredCheckout[] => {
+  const text = readText(path)
+  if (text === null) return []
+  let document: Record<string, unknown>
   try {
-    territories = readdirSync(estate)
+    document = Bun.TOML.parse(text) as Record<string, unknown>
   } catch {
     return []
   }
-  if (territories.length > MAX_TERRITORIES) return []
-  for (const territory of territories) {
-    const folder = join(estate, territory)
-    if (kind(folder) !== 'directory') continue
-    let repositories: string[] = []
-    try {
-      repositories = readdirSync(folder)
-    } catch {
-      continue
-    }
-    if (repositories.length > MAX_REPOSITORIES) continue
-    for (const repository of repositories) {
-      const path = join(folder, repository)
-      if (kind(path) === 'directory') out.push(path)
-    }
+  const repositories = document.repositories
+  if (!repositories || typeof repositories !== 'object') return []
+  return Object.entries(repositories as Record<string, unknown>).flatMap(([key, value]) => {
+    const entry = (value ?? {}) as Record<string, unknown>
+    if (typeof entry.path !== 'string' || !isAbsolute(entry.path) || kind(entry.path) !== 'directory') return []
+    const remote = typeof entry.repository === 'string' ? basename(entry.repository).replace(/\.git$/, '') : ''
+    return [{ names: [...new Set([key, remote].filter(Boolean))], path: entry.path }]
+  })
+}
+
+/** The checkout variable a package's vendored tool reads, such as `STOA_CHECKOUT`, or `null` where it names none. */
+const checkoutVariable = (root: string, name: string): string | null => {
+  const folder = join(root, 'packages', name, 'tooling')
+  let tools: string[] = []
+  try {
+    tools = readdirSync(folder).filter((file) => /\.[cm]?[jt]s$/.test(file) && !/\.test\.[jt]s$/.test(file))
+  } catch {
+    return null
   }
-  return out.sort()
+  for (const file of tools) {
+    const found = /process\.env(?:\.([A-Z][A-Z0-9_]*_CHECKOUT)\b|\[['"]([A-Z][A-Z0-9_]*_CHECKOUT)['"]\])/.exec(
+      readText(join(folder, file)) ?? ''
+    )
+    if (found) return found[1] ?? found[2] ?? null
+  }
+  return null
 }
 
 const sameFolder = (left: string, right: string): boolean => {
@@ -350,17 +374,29 @@ const sameFolder = (left: string, right: string): boolean => {
   }
 }
 
-/** The package's checkout: the lock's `source` beside the consumer, or a folder of that name elsewhere on the estate. */
+/**
+ * The package's checkout, by a bounded lookup that never searches the disk: the lock's `source` read as a path from
+ * the repository, then the checkout the local registry lists under that name, then the variable the vendored tool
+ * reads, such as `STOA_CHECKOUT`.
+ */
 const findCheckout = (
   root: string,
   name: string,
   lock: ConsumerLock | null,
-  estate: readonly string[]
+  registry: readonly RegisteredCheckout[]
 ): PackageCheckout | null => {
   if (!lock?.source) return null
   const sourceName = basename(lock.source)
-  const candidates = [resolve(root, lock.source), ...estate.filter((path) => basename(path) === sourceName)]
-  for (const path of candidates) {
+  const variable = checkoutVariable(root, name)
+  const fromVariable = variable ? process.env[variable] : undefined
+  const candidates: { path: string; via: string }[] = [
+    { path: resolve(root, lock.source), via: `the lock's source, ${lock.source}` },
+    ...registry
+      .filter((entry) => entry.names.includes(sourceName))
+      .map((entry) => ({ path: entry.path, via: `the local registry's ${sourceName}` })),
+    ...(variable && fromVariable ? [{ path: resolve(fromVariable), via: variable }] : [])
+  ]
+  for (const { path, via } of candidates) {
     if (kind(join(path, 'packages', name)) !== 'directory' || kind(join(path, '.git')) === 'missing') continue
     const listed = git(path, ['tag', '--list', 'v*', '--format=%(refname:short)%09%(creatordate:short)'])
     if (listed === null) continue
@@ -372,7 +408,7 @@ const findCheckout = (
         return version && date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? [{ version, date }] : []
       })
       .sort((a, b) => compareVersions(a.version, b.version))
-    return { path, releases }
+    return { path, via, releases }
   }
   return null
 }
@@ -415,7 +451,7 @@ export const runsVerify = (scripts: Scripts, name: string, script = 'test', dept
   const body = scripts[script]
   if (body === undefined || depth > 3) return false
   const direct = new RegExp(
-    `\\bself:${escapePattern(name)}:verify\\b|packages/${escapePattern(name)}/tooling/[\\w.-]+\\s+verify\\b`
+    `\\bself:${escapePattern(name)}:verify\\b|packages/${escapePattern(name)}/[\\w./-]+\\.[cm]?[jt]s\\s+verify\\b`
   )
   if (direct.test(body)) return true
   return [...body.matchAll(/\b(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)/g)].some(
@@ -436,6 +472,16 @@ const verifyCommand = (root: string, name: string): string | null => {
   }
   const offering = tools.filter((file) => /\bverify\b/.test(readText(join(folder, file)) ?? ''))
   return offering.length === 1 ? `bun packages/${name}/tooling/${offering[0]} verify` : null
+}
+
+/** `turbo.json` parsed as Turborepo reads it, with Bun's JSONC reader: comments and trailing commas are allowed. */
+export const parseTurbo = (text: string): Record<string, unknown> | null => {
+  try {
+    const value = Bun.JSONC.parse(text) as unknown
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
 }
 
 /** Whether `turbo.json` lists the lock in `globalDependencies` or a task's `inputs`, by name or by a glob covering it. */
@@ -486,7 +532,7 @@ const codeDigests = (root: string, names: readonly string[]): Map<string, string
 }
 
 /** Gather the consumer evidence for every package this repository holds a lock for. */
-export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
+export const gatherConsumerEvidence = (root: string, userHome: string = homedir()): ConsumerEvidence => {
   const names = consumedNames(root)
   if (!names.length) return { consumed: [], styles: [] }
   const prefixes = vendoredPrefixes(names)
@@ -496,12 +542,10 @@ export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
   const turboText = readText(join(root, 'turbo.json'))
   let turbo: Record<string, unknown> | null = null
   let turboFault: string | null = null
-  if (turboText !== null)
-    try {
-      turbo = JSON.parse(turboText) as Record<string, unknown>
-    } catch {
-      turboFault = '`turbo.json` is not plain JSON, so its dependencies cannot be read'
-    }
+  if (turboText !== null) {
+    turbo = parseTurbo(turboText)
+    if (turbo === null) turboFault = '`turbo.json` does not parse, so its dependencies cannot be read'
+  }
   const fileDigests = new Map<string, string>()
   for (const path of files) {
     if (!COPY_EXTENSIONS.test(path)) continue
@@ -509,12 +553,12 @@ export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
     if (hash) fileDigests.set(path, hash)
   }
   let ownCode: Map<string, string> | null = null
-  const estate = estateRepositories(root)
+  const registry = readRegistry(registryPath(userHome))
   const consumed = names.map((name): ConsumedPackage => {
     const lockFile = `${name}-lock.json`
     const { lock, fault } = readLock(join(root, lockFile))
     const tree = lock ? compareTree(lock.files, digestTree(join(root, 'packages', name))) : null
-    const checkout = findCheckout(root, name, lock, estate)
+    const checkout = findCheckout(root, name, lock, registry)
     const canonical = findCanonical(root, name, lock, checkout)
     const lockedHashes = new Map<string, string>()
     for (const [file, hash] of Object.entries(lock?.files ?? {}))
@@ -522,7 +566,7 @@ export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
     const copies = [...fileDigests]
       .filter(([, hash]) => lockedHashes.has(hash))
       .map(([path, hash]) => ({ path, of: `packages/${name}/${lockedHashes.get(hash)}` }))
-    const siblings = estate.filter(
+    const siblings = [...new Set(registry.map((entry) => entry.path))].filter(
       (path) =>
         !sameFolder(path, root) &&
         kind(join(path, lockFile)) === 'file' &&
@@ -547,6 +591,7 @@ export const gatherConsumerEvidence = (root: string): ConsumerEvidence => {
       family: familyOf(name, lock),
       lock,
       lockFault: fault,
+      contract: lock?.release != null && basename(lock.source ?? '').startsWith('packages-'),
       tree,
       canonical,
       carriesExact: canonical ? normaliseWords(guidance).includes(normaliseWords(canonical.text)) : null,

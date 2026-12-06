@@ -12,8 +12,10 @@ import {
   type FamilyStyle,
   gatherConsumerEvidence,
   namesPackage,
+  parseTurbo,
   runsVerify,
-  syncQuotations
+  syncQuotations,
+  turboLists
 } from './consumer.ts'
 
 const KNOWN_KEYS = new Set(['package', 'packages'])
@@ -155,7 +157,8 @@ const vendoredFolders = (root: string): string[] => {
 export const createPackagesSession = ({
   repository,
   configuration,
-  publication
+  publication,
+  userHome
 }: RubricContextOptions): RubricSession<PackagesContext> => {
   const root = resolve(repository)
   const declaration = readDeclaration(configuration)
@@ -177,7 +180,7 @@ export const createPackagesSession = ({
   const versions = new Set(present.map((entry) => entry.version))
   const releaseVersion = present.length && versions.size === 1 ? (present[0]?.version ?? null) : null
   const changelog = readText(join(root, 'CHANGELOG.md')) ?? ''
-  const evidence = gatherConsumerEvidence(root)
+  const evidence = gatherConsumerEvidence(root, userHome)
   const sources = vendoredFolders(root)
   const pending = new Map<string, string>()
   const current = (path: string): string | null => pending.get(path) ?? readText(join(root, path))
@@ -240,11 +243,10 @@ export const createPackagesSession = ({
     conformTurboEntry: (name) => {
       const entry = consumedPackage(name)
       if (entry?.turboListsLock !== false || entry.turboFault) return
-      editJson('turbo.json', (value) => {
-        const listed = Array.isArray(value.globalDependencies) ? value.globalDependencies : []
-        value.globalDependencies = [...listed, entry.lockFile]
-        return true
-      })
+      const text = current('turbo.json')
+      if (text === null) return
+      const placed = addGlobalDependency(text, entry.lockFile)
+      if (placed !== null) pending.set('turbo.json', placed)
     }
   }
   // A repository that only consumes packages is not held to the package repository's shape.
@@ -259,6 +261,28 @@ export const createPackagesSession = ({
       writes: [...pending].map(([path, content]): ConformWrite => ({ path, content }))
     })
   }
+}
+
+/**
+ * `turbo.json` with the lock added to `globalDependencies`, edited as text so its comments and layout stay: appended
+ * to the list where there is one, or a new list at the head of the object; `null` where the file does not parse or the
+ * edit would not leave the lock listed, so the finding stays for a hand edit.
+ */
+export const addGlobalDependency = (text: string, lockFile: string): string | null => {
+  if (parseTurbo(text) === null) return null
+  const entry = JSON.stringify(lockFile)
+  const list = /("globalDependencies"\s*:\s*\[)([^\]]*?)(\s*)\]/
+  const edited = list.test(text)
+    ? text.replace(list, (_, open: string, items: string, space: string) => {
+        const body = items.replace(/,\s*$/, '')
+        return body.trim() ? `${open}${body}, ${entry}${space}]` : `${open}${entry}]`
+      })
+    : /^\s*\{\s*\}\s*$/.test(text)
+      ? `{\n  "globalDependencies": [${entry}]\n}\n`
+      : text.replace(/\{/, `{\n  "globalDependencies": [${entry}],`)
+  // Where the text edit cannot be made safely, such as a comment closing the list, nothing is written.
+  const parsed = parseTurbo(edited)
+  return parsed && turboLists(parsed, lockFile) ? edited : null
 }
 
 /**

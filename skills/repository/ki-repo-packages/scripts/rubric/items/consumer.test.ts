@@ -1,12 +1,16 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
 import { digest } from '../contexts/consumer.ts'
 import { createPackagesSession, type PackagesContext, placeSyncParagraph } from '../contexts/packages.ts'
 import catalogue from './index.ts'
+
+// The registry is read from the test's own estate, never the machine's.
+delete process.env.KI_STATE_HOME
+delete process.env.XDG_STATE_HOME
 
 const temporaryDirectories: string[] = []
 afterEach(() => {
@@ -121,11 +125,29 @@ const estate = (): string => {
   return path
 }
 
-const run = (repository: string, mode: 'audit' | 'conform' = 'audit') => {
+/** The estate's local registry, listing every `<territory>/<repository>` folder, as `ki` registers checkouts. */
+const register = (estate: string, skip: readonly string[] = []) => {
+  const entries = readdirSync(estate)
+    .filter((territory) => !territory.startsWith('.') && statSync(join(estate, territory)).isDirectory())
+    .flatMap((territory) =>
+      readdirSync(join(estate, territory)).map((name) => ({ name, path: join(estate, territory, name) }))
+    )
+    .filter(({ name, path }) => statSync(path).isDirectory() && !skip.includes(name))
+  write(
+    join(estate, '.local', 'state', 'ki', 'registry.toml'),
+    entries
+      .map(({ name, path }) => `[repositories.${JSON.stringify(name)}]\npath = ${JSON.stringify(path)}\n`)
+      .join('\n')
+  )
+}
+
+const run = (repository: string, mode: 'audit' | 'conform' = 'audit', registry: 'all' | 'consumers' = 'all') => {
+  const home = join(repository, '..', '..')
+  register(home, registry === 'all' ? [] : ['packages-demo'])
   const session = createPackagesSession({
     mode,
     repository,
-    userHome: tmpdir(),
+    userHome: home,
     configuration: {},
     packageScriptClaims: []
   })
@@ -342,7 +364,7 @@ test('a deferral on record keeps a consumer in order until more than two release
 test('an absent package checkout warns that the release cannot be read', () => {
   const [outcome] = run(consumer(estate())).outcomes('CONSUMER-6')
   expect(outcome).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
-  expect(outcome?.message).toContain('checkout is absent')
+  expect(outcome?.message).toContain('checkout is not found')
 })
 
 test('the judgment counts report shared files, rules on the package classes and roll-forwards, and never fail', () => {
@@ -385,4 +407,89 @@ test('a sync paragraph goes under an existing Vendored packages heading', () => 
   expect(placeSyncParagraph('# A\n\n## Vendored packages\n\nOther.\n', 'demo', PARAGRAPH)).toBe(
     `# A\n\n## Vendored packages\n\n> ${PARAGRAPH}\n\nOther.\n`
   )
+})
+
+test('the checkout is found at the lock source, else in the registry, else by the tool variable, and never by a search', () => {
+  const place = estate()
+  const source = checkout(place, [['1.0.0', 30]])
+  const tool = 'export const checkout = () => process.env.DEMO_CHECKOUT\n// verify, drift, sync and defer.\n'
+  const root = consumer(place)
+  write(join(root, 'packages', 'demo', 'tooling', 'demo.js'), tool)
+  const files = JSON.parse(readFileSync(join(root, 'demo-lock.json'), 'utf8'))
+  files.files['tooling/demo.js'] = digest(tool)
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(files))
+  expect(run(root).context.consumed[0]?.checkout?.via).toBe("the local registry's packages-demo")
+  // Unregistered, and not at `../packages-demo` from the consumer: the release cannot be read.
+  expect(run(root, 'audit', 'consumers').context.consumed[0]?.checkout).toBeNull()
+  process.env.DEMO_CHECKOUT = source
+  try {
+    expect(run(root, 'audit', 'consumers').context.consumed[0]?.checkout?.via).toBe('DEMO_CHECKOUT')
+  } finally {
+    delete process.env.DEMO_CHECKOUT
+  }
+  const beside = consumer(place, { name: 'packages-demo-consumer' })
+  writeFileSync(
+    join(beside, 'demo-lock.json'),
+    readFileSync(join(beside, 'demo-lock.json'), 'utf8').replace('../packages-demo', '../../ki/packages-demo')
+  )
+  expect(run(beside, 'audit', 'consumers').context.consumed[0]?.checkout?.via).toBe(
+    "the lock's source, ../../ki/packages-demo"
+  )
+})
+
+test('a lock that records no release of a packages-* repository only warns, with the reason', () => {
+  const place = estate()
+  const root = consumer(place, {
+    agents: '# Working here\n',
+    test: 'turbo run test',
+    turbo: { globalDependencies: [] }
+  })
+  const lock = JSON.parse(readFileSync(join(root, 'demo-lock.json'), 'utf8'))
+  lock.source = '../principal'
+  delete lock.release
+  lock.files['tooling/demo.js'] = '0'.repeat(64)
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(lock))
+  const { outcomes } = run(root)
+  for (const code of ['CONSUMER-1', 'CONSUMER-2', 'CONSUMER-3', 'CONSUMER-4']) {
+    const [outcome] = outcomes(code)
+    expect(outcome).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
+    expect(outcome?.message).toContain('records no release of a packages-* repository')
+  }
+  // A lock that is not a file map at all warns the same way.
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify({ schema: 1, ref: 'abc' }))
+  expect(run(root).outcomes('CONSUMER-4')[0]).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
+})
+
+test('a turbo.json with comments that lists the lock passes', () => {
+  const root = consumer(estate(), { turbo: null })
+  write(
+    join(root, 'turbo.json'),
+    '{\n  /* Inputs. */\n  "globalDependencies": [\n    // The vendored copy.\n    "demo-lock.json",\n  ],\n}\n'
+  )
+  const { statuses, conform } = run(root, 'conform')
+  expect(statuses('CONSUMER-3')).toEqual(['PASS'])
+  expect(conform().writes.find((entry) => entry.path === 'turbo.json')).toBeUndefined()
+})
+
+test('a turbo.json with comments is read, and conform adds the lock keeping them', () => {
+  const place = estate()
+  const root = consumer(place, { turbo: null })
+  const commented = '{\n  // Cache inputs.\n  "globalDependencies": ["tsconfig.json",],\n  "tasks": {}\n}\n'
+  write(join(root, 'turbo.json'), commented)
+  const { outcomes, conform } = run(root, 'conform')
+  expect(outcomes('CONSUMER-3')[0]?.status).toBe('VIOLATION')
+  const turbo = conform().writes.find((entry) => entry.path === 'turbo.json')?.content
+  expect(turbo).toContain('// Cache inputs.')
+  expect(turbo).toContain('"globalDependencies": ["tsconfig.json", "demo-lock.json"]')
+  write(join(root, 'turbo.json'), turbo ?? '')
+  expect(run(root).statuses('CONSUMER-3')).toEqual(['PASS'])
+})
+
+test('a verify run by any vendored script path counts, under whatever script name', () => {
+  const place = estate()
+  const root = consumer(place, { test: 'bun run self:graph:verify && turbo run test' })
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  manifest.scripts['self:graph:verify'] = 'bun packages/demo/src/vendor.ts verify'
+  writeFileSync(join(root, 'package.json'), JSON.stringify(manifest))
+  expect(run(root).statuses('CONSUMER-2')).toEqual(['PASS'])
 })

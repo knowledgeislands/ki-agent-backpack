@@ -1,4 +1,5 @@
 import { AUTOMATIC_REMEDIATION, type AuditOutcome, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
+import type { ConsumedPackage } from '../contexts/consumer.ts'
 import { DEFERRAL_RELEASES, WINDOW_DAYS, WINDOW_RELEASES, windowStanding } from '../contexts/consumer.ts'
 import type { PackagesContext } from '../contexts/packages.ts'
 
@@ -15,6 +16,19 @@ const NO_CONSUMER: AuditOutcome = {
 
 const plural = (count: number, one: string, many = `${one}s`): string => `${count} ${count === 1 ? one : many}`
 
+/**
+ * A lock outside the vendoring contract, one recording no release of a `packages-*` repository, is read the same way,
+ * but its failures only warn, with the reason: the consumer standard binds the copies a package repository releases.
+ */
+const bound = (entry: ConsumedPackage, outcome: AuditOutcome): AuditOutcome =>
+  entry.contract || outcome.status !== 'VIOLATION' || outcome.level !== undefined
+    ? outcome
+    : {
+        ...outcome,
+        level: 'WARN',
+        message: `${outcome.message} It warns only: ${entry.lockFile} records no release of a packages-* repository.`
+      }
+
 const CONSUMER_1: RubricItem<PackagesContext> = {
   code: 'CONSUMER-1',
   title: 'AGENTS.md carries each sync paragraph word for word',
@@ -23,33 +37,13 @@ const CONSUMER_1: RubricItem<PackagesContext> = {
   sources: [RULES, `${STANDARD}#47-the-sync-paragraph`],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
-        return consumed.map(({ name, canonical, carriesExact, carriesStructural }): AuditOutcome => {
-          const subject = 'AGENTS.md'
-          if (carriesExact === true)
-            return { status: 'PASS', message: `AGENTS.md carries the ${name} sync paragraph word for word.`, subject }
-          if (carriesExact === false)
-            return {
-              status: 'VIOLATION',
-              message: `AGENTS.md does not carry the ${name} sync paragraph word for word, as ${canonical?.from} gives it; conform places it.`,
-              subject
-            }
-          return carriesStructural
-            ? {
-                status: 'PASS',
-                message: `The ${name} sync paragraph's canonical words cannot be read here; AGENTS.md carries a paragraph naming packages/${name}/ and every vendoring verb.`,
-                subject
-              }
-            : {
-                status: 'VIOLATION',
-                message: `AGENTS.md carries no sync paragraph for packages/${name}/, and its canonical words cannot be read here, so conform cannot place it.`,
-                subject
-              }
-        })
+        return consumed.map((entry): AuditOutcome => bound(entry, syncOutcome(entry)))
       }
     },
     conform: {
@@ -61,6 +55,29 @@ const CONSUMER_1: RubricItem<PackagesContext> = {
   }
 }
 
+const syncOutcome = ({ name, canonical, carriesExact, carriesStructural }: ConsumedPackage): AuditOutcome => {
+  const subject = 'AGENTS.md'
+  if (carriesExact === true)
+    return { status: 'PASS', message: `AGENTS.md carries the ${name} sync paragraph word for word.`, subject }
+  if (carriesExact === false)
+    return {
+      status: 'VIOLATION',
+      message: `AGENTS.md does not carry the ${name} sync paragraph word for word, as ${canonical?.from} gives it; conform places it.`,
+      subject
+    }
+  return carriesStructural
+    ? {
+        status: 'PASS',
+        message: `The ${name} sync paragraph's canonical words cannot be read here; AGENTS.md carries a paragraph naming packages/${name}/ and every vendoring verb.`,
+        subject
+      }
+    : {
+        status: 'VIOLATION',
+        message: `AGENTS.md carries no sync paragraph for packages/${name}/, and its canonical words cannot be read here, so conform cannot place it.`,
+        subject
+      }
+}
+
 const CONSUMER_2: RubricItem<PackagesContext> = {
   code: 'CONSUMER-2',
   title: 'the test script runs each package’s verify',
@@ -69,20 +86,21 @@ const CONSUMER_2: RubricItem<PackagesContext> = {
   sources: [RULES, `${STANDARD}#46-the-vendoring-contract`],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
         return consumed.map(
-          ({ name, verifyInTest }): AuditOutcome =>
-            verifyInTest
-              ? { status: 'PASS', message: `The test script runs ${name}'s verify.`, subject: 'package.json' }
-              : {
+          (entry): AuditOutcome =>
+            entry.verifyInTest
+              ? { status: 'PASS', message: `The test script runs ${entry.name}'s verify.`, subject: 'package.json' }
+              : bound(entry, {
                   status: 'VIOLATION',
-                  message: `The test script does not run self:${name}:verify; conform adds it.`,
+                  message: `The test script does not run self:${entry.name}:verify; conform adds it.`,
                   subject: 'package.json'
-                }
+                })
         )
       }
     },
@@ -103,23 +121,25 @@ const CONSUMER_3: RubricItem<PackagesContext> = {
   sources: [RULES],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
-        return consumed.map(({ lockFile, turboListsLock, turboFault }): AuditOutcome => {
+        return consumed.map((entry): AuditOutcome => {
+          const { lockFile, turboListsLock, turboFault } = entry
           const subject = 'turbo.json'
           if (turboListsLock === null)
             return { status: 'NOT_APPLICABLE', message: 'The repository has no root turbo.json.', subject }
-          if (turboFault) return { status: 'VIOLATION', message: turboFault, subject }
+          if (turboFault) return bound(entry, { status: 'VIOLATION', message: turboFault, subject })
           return turboListsLock
             ? { status: 'PASS', message: `turbo.json lists ${lockFile}.`, subject }
-            : {
+            : bound(entry, {
                 status: 'VIOLATION',
                 message: `turbo.json does not list ${lockFile} as a dependency; conform adds it to globalDependencies.`,
                 subject
-              }
+              })
         })
       }
     },
@@ -140,6 +160,7 @@ const CONSUMER_4: RubricItem<PackagesContext> = {
   sources: [RULES, `${STANDARD}#46-the-vendoring-contract`],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     cost: 2,
     remediation: {
       class: 'diagnostic',
@@ -150,24 +171,26 @@ const CONSUMER_4: RubricItem<PackagesContext> = {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
-        return consumed.map(({ name, lockFile, lockFault, tree }): AuditOutcome => {
-          if (!tree) return { status: 'VIOLATION', message: `${lockFile}: ${lockFault}.`, subject: lockFile }
-          const { modified, missing, extra } = tree
-          const count = modified.length + missing.length + extra.length
-          if (!count) return { status: 'PASS', message: `packages/${name}/ matches ${lockFile}.`, subject: lockFile }
-          const sample = [
-            ...modified.map((file) => `modified ${file}`),
-            ...missing.map((file) => `missing ${file}`),
-            ...extra.map((file) => `extra ${file}`)
-          ].slice(0, 5)
-          return {
-            status: 'VIOLATION',
-            message: `packages/${name}/ differs from ${lockFile} in ${plural(count, 'file')}: ${sample.join('; ')}${count > sample.length ? '; …' : ''}.`,
-            subject: `packages/${name}/`
-          }
-        })
+        return consumed.map((entry): AuditOutcome => bound(entry, lockOutcome(entry)))
       }
     }
+  }
+}
+
+const lockOutcome = ({ name, lockFile, lockFault, tree }: ConsumedPackage): AuditOutcome => {
+  if (!tree) return { status: 'VIOLATION', message: `${lockFile}: ${lockFault}.`, subject: lockFile }
+  const { modified, missing, extra } = tree
+  const count = modified.length + missing.length + extra.length
+  if (!count) return { status: 'PASS', message: `packages/${name}/ matches ${lockFile}.`, subject: lockFile }
+  const sample = [
+    ...modified.map((file) => `modified ${file}`),
+    ...missing.map((file) => `missing ${file}`),
+    ...extra.map((file) => `extra ${file}`)
+  ].slice(0, 5)
+  return {
+    status: 'VIOLATION',
+    message: `packages/${name}/ differs from ${lockFile} in ${plural(count, 'file')}: ${sample.join('; ')}${count > sample.length ? '; …' : ''}.`,
+    subject: `packages/${name}/`
   }
 }
 
@@ -179,6 +202,7 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
   sources: [RULES],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     cost: 3,
     remediation: {
       class: 'diagnostic',
@@ -189,14 +213,12 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
-        return consumed.flatMap(({ name, copies }): AuditOutcome[] =>
-          copies.length
-            ? copies.map(({ path, of }) => ({
-                status: 'VIOLATION' as const,
-                message: `${path} is a copy of ${of}.`,
-                subject: path
-              }))
-            : [{ status: 'PASS', message: `No file of packages/${name}/ is copied outside it.` }]
+        return consumed.flatMap((entry): AuditOutcome[] =>
+          entry.copies.length
+            ? entry.copies.map(({ path, of }) =>
+                bound(entry, { status: 'VIOLATION', message: `${path} is a copy of ${of}.`, subject: path })
+              )
+            : [{ status: 'PASS', message: `No file of packages/${entry.name}/ is copied outside it.` }]
         )
       }
     }
@@ -206,7 +228,7 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
 const CONSUMER_6: RubricItem<PackagesContext> = {
   code: 'CONSUMER-6',
   title: 'each package is within the release window or deferred on record',
-  description: `Read against the package's own checkout on the local estate, each locked release is within the window — no more than ${WINDOW_RELEASES} releases behind the newest tag, or the oldest release not taken no more than ${WINDOW_DAYS} days old — or the lock records a deferral, with a reason, of a release newer than the locked one. A deferral followed by more than ${DEFERRAL_RELEASES} releases warns, as a query to the owner; where the checkout is absent, the release cannot be read and the item warns.`,
+  description: `Read against the package's own checkout and its release tags, found at the lock's \`source\` from the repository, else where the local registry lists that repository, else by the checkout variable the vendored tool reads, such as \`STOA_CHECKOUT\`, each locked release is within the window — no more than ${WINDOW_RELEASES} releases behind the newest tag, or the oldest release not taken no more than ${WINDOW_DAYS} days old — or the lock records a deferral, with a reason, of a release newer than the locked one. A deferral followed by more than ${DEFERRAL_RELEASES} releases warns, as a query to the owner; where the checkout is absent, the release cannot be read and the item warns. The window is a working default, ${WINDOW_RELEASES} releases or ${WINDOW_DAYS} days, set in one place.`,
   sources: [WINDOW, `${STANDARD}#49-versions-and-releases`],
   mechanical: {
     level: 'FAIL',
@@ -230,7 +252,7 @@ const CONSUMER_6: RubricItem<PackagesContext> = {
               return {
                 status: 'VIOLATION',
                 level: 'WARN',
-                message: `The ${entry.name} package's checkout is absent from the local estate, so its release cannot be read.`,
+                message: `The ${entry.name} package's checkout is not found at the lock's source, in the local registry or by its tool's checkout variable, so its release cannot be read.`,
                 subject
               }
             case 'no-release':
@@ -264,11 +286,11 @@ const CONSUMER_6: RubricItem<PackagesContext> = {
                 subject
               }
             default:
-              return {
+              return bound(entry, {
                 status: 'VIOLATION',
                 message: `${entry.name} ${locked} is ${plural(standing.behind, 'release')} behind ${standing.latest}, the oldest not taken ${plural(standing.days, 'day')} old, with no deferral on record.`,
                 subject
-              }
+              })
           }
         })
       }
@@ -280,7 +302,7 @@ const CONSUMER_J1: RubricItem<PackagesContext> = {
   code: 'CONSUMER-J1',
   title: 'what two consumers share is folded back',
   description:
-    'Local code or style that two or more consumers of a package carry belongs in a package: it goes upstream by a record on the package’s roadmap, and once released each consumer re-vendors and deletes its copy. The audit counts the code and style files this repository shares byte for byte with another consumer found on the local estate and reports them; it never fails them.',
+    'Local code or style that two or more consumers of a package carry belongs in a package: it goes upstream by a record on the package’s roadmap, and once released each consumer re-vendors and deletes its copy. The audit counts the code and style files this repository shares byte for byte with another consumer among the checkouts the local `ki` registry lists, and reports them; it never fails them.',
   sources: [FOLD_BACK],
   mechanical: {
     level: 'WARN',
@@ -306,7 +328,7 @@ const CONSUMER_J1: RubricItem<PackagesContext> = {
                         .join('; ')}${shared.length > 5 ? '; …' : ''}`
                     : ''
                 }.`
-              : `No other consumer of ${name} is on the local estate to compare with.`,
+              : `The local ki registry lists no other consumer of ${name} to compare with.`,
             subject: `packages/${name}/`
           })
         )
@@ -414,7 +436,7 @@ export const CONSUMER: RubricFamily<PackagesContext, PackagesContext> = {
   code: 'CONSUMER',
   title: 'Package consumer',
   description:
-    'A repository that vendors a package: each root `<package>-lock.json` beside its `packages/<package>/` copy, read against the consumer standard.',
+    'A repository that vendors a package: each root `<package>-lock.json` beside its `packages/<package>/` copy, read against the consumer standard. A lock that records no release of a `packages-*` repository, such as a graph vendored from another kind of repository, is read the same way, and its failures warn with that reason.',
   standard: STANDARD,
   selectContext: (context) => context,
   items: [CONSUMER_1, CONSUMER_2, CONSUMER_3, CONSUMER_4, CONSUMER_5, CONSUMER_6, CONSUMER_J1, CONSUMER_J2, CONSUMER_J3]
