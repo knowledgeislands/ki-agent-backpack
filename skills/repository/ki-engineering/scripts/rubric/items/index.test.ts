@@ -25,6 +25,7 @@ import {
   inspectEngineeringCheckRecords,
   inspectGovernedScriptSurface,
   inspectKiPin,
+  inspectKiPinDeclaration,
   inspectLintStaged,
   inspectManagedSurfaceExclusions,
   inspectToolchainActivation,
@@ -478,6 +479,43 @@ test('CI-1 warns until the released ki pin lives in .github/ki-version with an u
     ['WARN', '.github/ki-version', expect.stringContaining('exact v-prefixed release tag')],
     ['PASS', '.github/ki-version', expect.stringContaining('update-ki-pin.yml receiver')]
   ])
+})
+
+test('CI-1 lets a repository outside the release App take the ki pin by hand', () => {
+  const levels = (findings: ReturnType<typeof inspectKiPin>) =>
+    findings.map((entry) => [entry.level, entry.subject, entry.message])
+  const reading = 'run: KI_VERSION=$(tr -d "[:space:]" < .github/ki-version)\n'
+  const table = (body: string) => `[skills.ki-engineering]\n${body}`
+
+  // Default: a missing receiver still warns.
+  expect(inspectKiPinDeclaration(table(''))).toEqual({ byHand: false, messages: [] })
+  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: false }))[0]?.[0]).toBe('WARN')
+
+  // The declaration silences the warning and is reported.
+  const declared = inspectKiPinDeclaration(table('ki_pin = "by-hand"\n'))
+  expect(declared).toEqual({ byHand: true, messages: [] })
+  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: false, ...declared }))).toEqual([
+    ['PASS', '.github/ki-version', expect.stringContaining('received by hand')]
+  ])
+
+  // A malformed value declares nothing and is itself a warning.
+  for (const bad of ['ki_pin = true\n', 'ki_pin = "manual"\n']) {
+    const malformed = inspectKiPinDeclaration(table(bad))
+    expect(malformed.byHand).toBe(false)
+    const found = levels(
+      inspectKiPin({
+        ci: reading,
+        pin: 'v0.9.0\n',
+        hasReceiver: false,
+        byHand: false,
+        declarationMessages: malformed.messages
+      })
+    )
+    expect(found.map((f) => [f[0], f[1]])).toEqual([
+      ['WARN', '.ki.toml'],
+      ['WARN', '.github/ki-version']
+    ])
+  }
 })
 
 test('CI-1 warns, without failing, when CI acquires KI from a source checkout', () => {

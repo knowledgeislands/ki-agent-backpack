@@ -81,7 +81,7 @@ The single root Node and Bun toolchain declaration.
 
 CI installs the declared toolchain and runs canonical repository gates.
 
-- **CI-1 [M] — CI installs the declared toolchain** — Where `.github/workflows/ci.yml` exists, it uses `jdx/mise-action`, hardcodes no Bun or Node version, and installs a released `ki` rather than cloning or linking a KI source checkout, reading its release tag from `.github/ki-version`, which an `update-ki-pin.yml` receiver proposes (warning only). (standard-engineering.md)
+- **CI-1 [M] — CI installs the declared toolchain** — Where `.github/workflows/ci.yml` exists, it uses `jdx/mise-action`, hardcodes no Bun or Node version, and installs a released `ki` rather than cloning or linking a KI source checkout, reading its release tag from `.github/ki-version`, which an `update-ki-pin.yml` receiver proposes (warning only; a repository outside the release App installation declares `ki_pin = "by-hand"` under `[skills.ki-engineering]` instead of a receiver). (standard-engineering.md)
   - _Remediation:_ diagnostic — Align the CI workflow with the declared toolchain and canonical repository gates, then rerun the audit.
 - **CI-2 [M] — CI runs the canonical gates** — `ci.yml` runs `ki repo audit --repo .`; it adds `bun run test` after the audit only for tests the audit does not run itself (the audit runs `bun run test:coverage` under a root `vitest.config.*`), and does not route governance through package scripts. (standard-engineering.md)
   - _Remediation:_ diagnostic — Align the CI workflow with the declared toolchain and canonical repository gates, then rerun the audit.
