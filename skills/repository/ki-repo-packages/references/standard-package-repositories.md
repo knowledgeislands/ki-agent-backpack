@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T05:01:53Z
+ki-revised: 2026-12-06T13:15:50Z
 ki-status: in force
 ---
 
@@ -31,6 +31,7 @@ ki-status: in force
   - [4.15 The release window and deferrals](#415-the-release-window-and-deferrals)
   - [4.16 Folding back](#416-folding-back)
   - [4.17 Parity](#417-parity)
+  - [4.18 The toolkit catalogue](#418-the-toolkit-catalogue)
 
 ## 1. Introduction
 
@@ -258,5 +259,11 @@ Local code or style that two or more consumers of a package carry belongs in a p
 ### 4.17 Parity
 
 No fold-back or roll-forward may drop a feature a consumer needs or bring back a rendering problem that took effort to fix. Before and after screenshots of the affected pages are taken, compared and kept with the run report, and any visible difference needs the owner's approval, recorded there, before it lands (`CONSUMER-J3`).
+
+[Back to contents](#contents)
+
+### 4.18 The toolkit catalogue
+
+A package that a catalogue reader shows, a toolkit package, ships `catalogue.json` at its root, listed in `package.json` `exports` and `files`, so that its lock hashes it. Each toolkit repository vendors the canonical schema, `catalogue.schema.json` in this skill's `references/`, at `docs/design/catalogue.schema.json`, kept byte-identical under a drift check. The shape, the reasons for it, versioning and validation are in [the toolkit catalogue standard](standard-toolkit-catalogue.md), and [PKG-8](rubric.md) checks the placement.
 
 [Back to contents](#contents)

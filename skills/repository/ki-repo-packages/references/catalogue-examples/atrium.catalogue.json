@@ -1,0 +1,184 @@
+{
+  "ki-document-type": "toolkit-catalogue",
+  "catalogue": 1,
+  "package": {
+    "name": "atrium",
+    "version": "9.4.0",
+    "repository": "example-org/packages-atrium",
+    "charter": "Building blocks for rich local apps, which take their data, configuration and callbacks as given.",
+    "doesNotOwn": [
+      "any app's words",
+      "data reads"
+    ]
+  },
+  "components": [
+    {
+      "id": "data-table",
+      "name": "Data table",
+      "kind": "component",
+      "summary": "A sortable, filterable register with keyboard row choice.",
+      "status": "stable",
+      "appLevel": "content-template",
+      "entry": {
+        "specifier": "atrium/table/data-table",
+        "export": "createDataTable"
+      },
+      "states": [
+        "empty",
+        "loading",
+        "unavailable"
+      ],
+      "tokens": [
+        "--atrium-ink",
+        "--atrium-rule"
+      ],
+      "docs": {
+        "catalogue": "table-guide"
+      },
+      "since": "1.0.0"
+    },
+    {
+      "id": "resources-page",
+      "name": "Resources page",
+      "kind": "page",
+      "summary": "A whole settings page listing every kind of resource an app holds.",
+      "status": "stable",
+      "appLevel": "page",
+      "entry": {
+        "specifier": "atrium/resources/component",
+        "export": "createResourcesPage"
+      }
+    },
+    {
+      "id": "tab-model",
+      "name": "Tab model",
+      "kind": "module",
+      "summary": "The pure state model of a window's tabs; draws nothing.",
+      "status": "stable",
+      "entry": {
+        "specifier": "atrium/tabs/model",
+        "export": "defineTabs"
+      }
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "kind": "component",
+      "summary": "The left navigation: a head, sections under eyebrows, and a foot.",
+      "status": "stable",
+      "appLevel": "navigation",
+      "entry": {
+        "specifier": "atrium/sidebar/sidebar",
+        "export": "createSidebar"
+      }
+    },
+    {
+      "id": "side-tray",
+      "name": "Side tray",
+      "kind": "component",
+      "summary": "The inspector at a page's right edge, pinned or flying out.",
+      "status": "experimental",
+      "appLevel": "tray",
+      "entry": {
+        "specifier": "atrium/tray/side-tray",
+        "export": "createSideTray"
+      }
+    },
+    {
+      "id": "old-rail",
+      "name": "Old rail",
+      "kind": "component",
+      "summary": "An earlier navigation rail.",
+      "status": "deprecated",
+      "appLevel": "navigation",
+      "entry": {
+        "specifier": "atrium/rail/rail",
+        "export": "createRail"
+      },
+      "deprecation": {
+        "since": "9.0.0",
+        "replacedBy": "sidebar",
+        "reason": "Folded into the sidebar."
+      }
+    }
+  ],
+  "tokens": {
+    "files": [
+      {
+        "path": "src/appearance/appearance.css",
+        "format": "css",
+        "prefix": "--atrium-",
+        "themes": [
+          "light",
+          "dark"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "name": "--atrium-ink",
+        "group": "colour",
+        "$type": "color",
+        "$value": "#202428",
+        "themes": {
+          "dark": "#e8eaed"
+        },
+        "skinnable": true
+      },
+      {
+        "name": "--atrium-rule",
+        "group": "colour",
+        "$type": "color",
+        "$value": "#d0d4d8",
+        "skinnable": true
+      },
+      {
+        "name": "--atrium-surface",
+        "group": "colour",
+        "$type": "color",
+        "$value": "#ffffff",
+        "themes": {
+          "dark": "#16191c"
+        },
+        "skinnable": true
+      }
+    ]
+  },
+  "howItWorks": {
+    "documents": [
+      {
+        "catalogue": "app-model"
+      },
+      {
+        "catalogue": "table-guide"
+      }
+    ],
+    "layers": {
+      "navigation": [
+        "sidebar",
+        "old-rail"
+      ],
+      "tray": [
+        "side-tray"
+      ],
+      "content-template": [
+        "data-table"
+      ],
+      "page": [
+        "resources-page"
+      ]
+    }
+  },
+  "demos": {
+    "items": [
+      {
+        "id": "table-demo",
+        "title": "Data table in a register",
+        "components": [
+          "data-table"
+        ],
+        "route": "/settings/anatomy/explorer/atrium/data-table"
+      }
+    ]
+  }
+}

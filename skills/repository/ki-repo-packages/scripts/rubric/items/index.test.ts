@@ -64,6 +64,7 @@ test('the catalogue declares its families and criteria in order', () => {
     'PKG-5',
     'PKG-6',
     'PKG-7',
+    'PKG-8',
     'PKG-J1',
     'PKG-J2',
     'PKG-J3',

@@ -1,0 +1,808 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ki:schema:toolkit-catalogue:1",
+  "title": "Toolkit catalogue, version 1",
+  "description": "One toolkit package's catalogue.json: its components, tokens, glyphs, tiles, how-it-works documents and demos. One file per package; a repository keeps one version for all its packages. Unknown properties are allowed and ignored by readers; toolkit-specific data goes under `extensions`.",
+  "type": "object",
+  "required": [
+    "ki-document-type",
+    "catalogue",
+    "package"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "ki-document-type": {
+      "const": "toolkit-catalogue"
+    },
+    "catalogue": {
+      "description": "The schema's major version. Additive changes keep it; a removed or changed property raises it.",
+      "type": "integer",
+      "const": 1
+    },
+    "package": {
+      "$ref": "#/$defs/package"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "tokens": {
+      "$ref": "#/$defs/tokens"
+    },
+    "glyphs": {
+      "$ref": "#/$defs/glyphs"
+    },
+    "tiles": {
+      "$ref": "#/$defs/tiles"
+    },
+    "howItWorks": {
+      "$ref": "#/$defs/howItWorks"
+    },
+    "demos": {
+      "$ref": "#/$defs/demos"
+    },
+    "extensions": {
+      "description": "Toolkit-specific data, keyed by a reverse-domain namespace such as `info.knowledgeislands.stoa`. Readers show none of it unless they know the key.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "id": {
+      "description": "An id unique within its package and list; lower-case, digits and hyphens. Merged across packages as `<package>:<id>`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "relativePath": {
+      "description": "A path inside the package, forward slashes, never absolute and never climbing out.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\:]+$"
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "repository",
+        "charter"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "version": {
+          "description": "The one version every workspace package of the repository carries. It comes from the workspace packages, never from the repository root `package.json` (Stoa's root reads 0.1.0 while its packages read 0.51.0); the drift test checks that every workspace package carries it.",
+          "$ref": "#/$defs/semver"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "charter": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "doesNotOwn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "siblings": {
+          "description": "The other packages in the same repository, for navigation.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "appLevel": {
+      "description": "A level of Atrium's shared app model (packages-atrium docs/design/app-ia.design.md, section 2.1). Omitted for a unit that serves no app level, as a website component does not.",
+      "enum": [
+        "window-shell",
+        "scope",
+        "destination",
+        "navigation",
+        "page",
+        "local-views",
+        "content-template",
+        "tray",
+        "overlays"
+      ]
+    },
+    "documentRef": {
+      "description": "A document, by board id or by path, never copied in. A `catalogue` value is a board id, unique within one `docs/design/_index.json`, which nests boards as `pages[].boards[].id`; the board's own `file` may point anywhere in the repository, for example `../../DESIGN.md`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "catalogue"
+          ],
+          "properties": {
+            "catalogue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A board id in the package's repository's `docs/design/_index.json`."
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/relativePath"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "summary",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "component",
+            "page",
+            "web-component",
+            "render-function",
+            "module",
+            "template",
+            "rule",
+            "style"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "status": {
+          "enum": [
+            "stable",
+            "experimental",
+            "deprecated"
+          ]
+        },
+        "appLevel": {
+          "$ref": "#/$defs/appLevel"
+        },
+        "atomicLevel": {
+          "enum": [
+            "atom",
+            "molecule",
+            "organism",
+            "template",
+            "page"
+          ]
+        },
+        "entry": {
+          "description": "How a consumer loads it.",
+          "type": "object",
+          "properties": {
+            "specifier": {
+              "description": "An import specifier or package-relative path, as in `package.json` exports.",
+              "type": "string"
+            },
+            "export": {
+              "description": "The exported name, such as a factory or render function.",
+              "type": "string"
+            },
+            "tag": {
+              "description": "A custom element's tag name.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "specifier"
+              ]
+            },
+            {
+              "required": [
+                "tag"
+              ]
+            }
+          ],
+          "additionalProperties": true
+        },
+        "customElements": {
+          "description": "The unit's custom elements in a Custom Elements Manifest: one declaration, or an array of them where the unit defines several custom elements. The manifest maps each class to one tag name, so each element has its own declaration. `elements[]` stays the list of tag names; `customElements` is the link to their classes.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/customElementsRef"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/customElementsRef"
+              }
+            }
+          ]
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tokens": {
+          "description": "Names of tokens the unit reads, as in `tokens.items[].name`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "docs": {
+          "$ref": "#/$defs/documentRef"
+        },
+        "story": {
+          "description": "A Storybook story id, in Component Story Format's id form, such as `header--default`.",
+          "type": "string"
+        },
+        "previews": {
+          "type": "object",
+          "properties": {
+            "light": {
+              "$ref": "#/$defs/relativePath"
+            },
+            "dark": {
+              "$ref": "#/$defs/relativePath"
+            }
+          },
+          "additionalProperties": true
+        },
+        "since": {
+          "$ref": "#/$defs/semver"
+        },
+        "deprecation": {
+          "type": "object",
+          "required": [
+            "since"
+          ],
+          "properties": {
+            "since": {
+              "$ref": "#/$defs/semver"
+            },
+            "replacedBy": {
+              "type": "string",
+              "description": "A component id in this or another package, as `<package>:<id>` for another."
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "elements": {
+          "description": "The unit's custom-element tag names (all of them, whether or not each has a `customElements` declaration).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$"
+          },
+          "uniqueItems": true
+        },
+        "cssProperties": {
+          "description": "How many CSS custom properties the unit reads, for display only; the list itself is in the Custom Elements Manifest.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "extensions": {
+          "description": "Unit-specific data under a reverse-domain key, such as Stoa's `externalise`.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"
+          },
+          "additionalProperties": true
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "deprecated"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "deprecation"
+        ]
+      },
+      "additionalProperties": true
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "format"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "format": {
+                "enum": [
+                  "dtcg",
+                  "css",
+                  "ts"
+                ]
+              },
+              "prefix": {
+                "type": "string",
+                "description": "The custom-property prefix, such as `--atrium-`."
+              },
+              "themes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "digest": {
+                "type": "string",
+                "description": "A content digest, where the package keeps one."
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/token"
+          }
+        }
+      },
+      "additionalProperties": true,
+      "description": "`files[]` is the primary route: it names the real token files. `items[]` is optional and generated; a package's own drift test may require it (Atrium's requires every public `--atrium-*` token)."
+    },
+    "token": {
+      "description": "A design token in the W3C Design Tokens Community Group format (`$type`, `$value`, `$description`, `$extensions`), flattened to one object with a name and a group. Readers that know DTCG read it as DTCG. `$value` may be a DTCG alias such as `{color.ink}`, and `themes` may hold per-theme values.",
+      "type": "object",
+      "required": [
+        "name",
+        "group"
+      ],
+      "properties": {
+        "name": {
+          "description": "The token's CSS custom property, or its dotted DTCG path.",
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "description": "colour, type, spacing, radius, size, motion, layer or another heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "$type": {
+          "type": "string"
+        },
+        "$value": {},
+        "$description": {
+          "type": "string"
+        },
+        "$deprecated": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "$extensions": {
+          "type": "object"
+        },
+        "themes": {
+          "description": "The value in each theme where it differs from `$value`, keyed by theme name.",
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "skinnable": {
+          "description": "Whether an app may set it. False means the toolkit owns it and an app leaves it alone.",
+          "type": "boolean",
+          "default": false
+        },
+        "referencedBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Component ids that read it."
+        }
+      },
+      "additionalProperties": true
+    },
+    "glyphs": {
+      "type": "object",
+      "properties": {
+        "sets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "source"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "icon",
+                  "symbol",
+                  "glyph"
+                ]
+              },
+              "source": {
+                "description": "A sprite, an SVG folder, a data file or a JavaScript or TypeScript module.",
+                "$ref": "#/$defs/relativePath"
+              },
+              "format": {
+                "description": "`svg-sprite`: one SVG of `<symbol>`s. `svg-folder`: one SVG per glyph. `json`: a data file. `js-module`: an ES module in JavaScript or TypeScript that exports the glyph data or render functions. Omitted where the source is not one of these.",
+                "enum": [
+                  "svg-sprite",
+                  "svg-folder",
+                  "json",
+                  "js-module"
+                ]
+              },
+              "viewBox": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d+)? -?\\d+(\\.\\d+)? \\d+(\\.\\d+)? \\d+(\\.\\d+)?$"
+              },
+              "size": {
+                "description": "The grid or default size in pixels.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "names": {
+                "description": "A typed name list, by path.",
+                "$ref": "#/$defs/relativePath"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "prefix": {
+                "type": "string",
+                "description": "The id prefix a consumer writes, such as `ki-` for Tessera's icons."
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "set"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string"
+              },
+              "set": {
+                "description": "The id of its set.",
+                "$ref": "#/$defs/id"
+              },
+              "source": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "viewBox": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "tiles": {
+      "description": "Tile sets and the lattice they stand on, for a package that holds them (Tessera's tiles). Named in the schema, not an extension, because the gallery's tile overlay reads the lattice.",
+      "type": "object",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "description": "The tile contract's name and version, such as `tessera-tiles/v1`."
+        },
+        "lattice": {
+          "type": "object",
+          "required": [
+            "width",
+            "top",
+            "rowStep",
+            "oddRowOffset"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "top": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The top face's height."
+            },
+            "canvas": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "description": "The cell: the whole image a tile occupies, the top face plus the plinth below it, as [width, height]."
+            },
+            "anchor": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "description": "Where the tile is placed, at the centre of the top face."
+            },
+            "rowStep": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "oddRowOffset": {
+              "type": "number"
+            },
+            "level": {
+              "type": "number",
+              "description": "One height level, in pixels."
+            },
+            "maskOrder": {
+              "description": "The neighbour mask's bit order, lowest first, by direction name.",
+              "type": "array",
+              "items": {
+                "enum": [
+                  "E",
+                  "NE",
+                  "NW",
+                  "W",
+                  "SW",
+                  "SE"
+                ]
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "unit": {
+              "const": "px",
+              "default": "px"
+            },
+            "plinth": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The height below the top face that the cell keeps for a plinth or cliff face."
+            }
+          },
+          "additionalProperties": true
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "manifest"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string"
+              },
+              "manifest": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "howItWorks": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/documentRef"
+          }
+        },
+        "layers": {
+          "description": "A layer name to the ids of the components it covers; the app maps a layer name to a route. A bare id must be one of this package's own components. A component of another package is written `<package>:<id>` and must resolve within the packages of the same repository; the package's drift test requires every layer to resolve, and a reader resolves `<package>:<id>` against the packages its lock lists.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "demos": {
+      "type": "object",
+      "properties": {
+        "storybook": {
+          "description": "The package's Storybook, for linking out only: a reader holds no network code and never fetches it.",
+          "type": "object",
+          "required": [
+            "index"
+          ],
+          "properties": {
+            "index": {
+              "type": "string",
+              "description": "A path or URL of its `index.json`."
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "story": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string",
+                "description": "A route in an app that shows it, never a path in the package."
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "story"
+                ]
+              },
+              {
+                "required": [
+                  "route"
+                ]
+              }
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "customElementsRef": {
+      "description": "A link to one custom element's class in a Custom Elements Manifest, which holds the unit's slots, events and cssProperties. The manifest may sit in a sibling package of the same repository, named by `package`. `declaration` is the class name.",
+      "type": "object",
+      "required": [
+        "declaration"
+      ],
+      "properties": {
+        "package": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "A sibling package that holds the manifest; omitted, this package."
+        },
+        "manifest": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "declaration": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

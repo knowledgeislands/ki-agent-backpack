@@ -1,0 +1,165 @@
+{
+  "ki-document-type": "toolkit-catalogue",
+  "catalogue": 1,
+  "package": {
+    "name": "example-site",
+    "version": "3.2.0",
+    "repository": "example-org/packages-example-stoa",
+    "charter": "Site pieces: header, footer and the site map, as light-DOM custom elements and render functions.",
+    "siblings": [
+      "example-base",
+      "example-calendar"
+    ]
+  },
+  "components": [
+    {
+      "id": "header",
+      "name": "Header",
+      "kind": "web-component",
+      "summary": "The site's top bar, with brand, navigation and named slots.",
+      "status": "stable",
+      "atomicLevel": "organism",
+      "entry": {
+        "specifier": "example-site/header",
+        "export": "renderHeader",
+        "tag": "example-header"
+      },
+      "customElements": {
+        "package": "example-base",
+        "manifest": "custom-elements.json",
+        "declaration": "ExampleHeader"
+      },
+      "states": [
+        "default",
+        "compact"
+      ],
+      "tokens": [
+        "--example-header-bg"
+      ],
+      "story": "organisms-header--default",
+      "docs": {
+        "path": "docs/header.md"
+      },
+      "previews": {
+        "light": "previews/header.light.png",
+        "dark": "previews/header.dark.png"
+      },
+      "elements": [
+        "example-header"
+      ],
+      "cssProperties": 12,
+      "extensions": {
+        "org.example.stoa": {
+          "externalise": [
+            "theme-engine"
+          ]
+        }
+      }
+    },
+    {
+      "id": "page-foot",
+      "name": "Page foot",
+      "kind": "render-function",
+      "summary": "A footer that names the page's source and build.",
+      "status": "stable",
+      "atomicLevel": "organism",
+      "entry": {
+        "specifier": "example-site/page-foot",
+        "export": "renderPageFoot"
+      }
+    },
+    {
+      "id": "mode-controls",
+      "name": "Mode controls",
+      "kind": "web-component",
+      "summary": "Two switches for the site's colour mode and axis, defined together in one module.",
+      "status": "experimental",
+      "atomicLevel": "molecule",
+      "entry": {
+        "specifier": "example-site/mode-controls"
+      },
+      "customElements": [
+        {
+          "manifest": "custom-elements.json",
+          "declaration": "ExampleModeSwitch"
+        },
+        {
+          "manifest": "custom-elements.json",
+          "declaration": "ExampleAxisSwitch"
+        }
+      ],
+      "elements": [
+        "example-mode-switch",
+        "example-axis-switch"
+      ]
+    }
+  ],
+  "tokens": {
+    "files": [
+      {
+        "path": "styles/tokens.css",
+        "format": "css",
+        "prefix": "--example-",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "digest": "sha256:0000000000000000"
+      }
+    ],
+    "items": [
+      {
+        "name": "--example-header-bg",
+        "group": "colour",
+        "$type": "color",
+        "$value": "#f4efe6",
+        "skinnable": true
+      }
+    ]
+  },
+  "glyphs": {
+    "sets": [
+      {
+        "id": "site-icons",
+        "name": "Site icons",
+        "kind": "icon",
+        "source": "icons/sprite.svg",
+        "format": "svg-sprite",
+        "viewBox": "0 0 24 24",
+        "size": 24,
+        "count": 40
+      },
+      {
+        "id": "site-icons-js",
+        "name": "Site icons (module)",
+        "kind": "icon",
+        "source": "src/icons/data.js",
+        "format": "js-module",
+        "viewBox": "0 0 256 256",
+        "size": 24,
+        "names": "src/icons/mapping.js",
+        "count": 140
+      }
+    ]
+  },
+  "howItWorks": {
+    "documents": [
+      {
+        "catalogue": "components-map"
+      }
+    ],
+    "layers": {
+      "site-chrome": [
+        "header",
+        "page-foot",
+        "example-base:theme-engine"
+      ]
+    }
+  },
+  "demos": {
+    "storybook": {
+      "index": "storybook/index.json",
+      "title": "Example site, Storybook"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { AUTOMATIC_REMEDIATION, type AuditOutcome, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
 import type { PackagesContext } from '../contexts/packages.ts'
 
 const STANDARD = 'standard-package-repositories.md'
@@ -241,6 +241,77 @@ const PKG_7: RubricItem<PackagesContext> = {
   }
 }
 
+const CATALOGUE_STANDARD = 'standard-toolkit-catalogue.md'
+
+const PKG_8: RubricItem<PackagesContext> = {
+  code: 'PKG-8',
+  title: 'a toolkit repository keeps the canonical catalogue schema and each package ships its catalogue',
+  description:
+    'In a repository that holds `docs/design/catalogue.schema.json`: the copy is byte-identical to the canonical `catalogue.schema.json`; each workspace package under `packages/` ships `catalogue.json` at its root, listed in `package.json` `exports` and `files`; and that catalogue’s `catalogue` is 1 and its `package.name` and `package.version` match the package’s own `package.json`. Full schema validation stays with each package’s own drift test. A repository without the copy is not a toolkit repository and is not checked. CONFORM copies the canonical schema over a drifted copy.',
+  sources: [`${CATALOGUE_STANDARD}#49-where-the-files-sit`, `${CATALOGUE_STANDARD}#411-validation`],
+  mechanical: {
+    level: 'WARN',
+    remediation: AUTOMATIC_REMEDIATION,
+    audit: {
+      phase: 'INSPECT',
+      run: ({ catalogue }) => {
+        if (!catalogue)
+          return [
+            {
+              status: 'NOT_APPLICABLE',
+              message: 'The repository holds no docs/design/catalogue.schema.json, so it is not a toolkit repository.'
+            }
+          ]
+        const subject = 'docs/design/catalogue.schema.json'
+        const outcomes: AuditOutcome[] = [
+          catalogue.copy === 'match'
+            ? { status: 'PASS', message: 'The schema copy is byte-identical to the canonical schema.', subject }
+            : catalogue.copy === 'drift'
+              ? {
+                  status: 'VIOLATION',
+                  message: 'The schema copy differs from the canonical catalogue.schema.json; conform copies it over.',
+                  subject
+                }
+              : {
+                  status: 'INFO',
+                  message: 'The canonical schema cannot be read here, so the copy is not compared.',
+                  subject
+                }
+        ]
+        for (const entry of catalogue.packages) {
+          const where = `packages/${entry.folder}/catalogue.json`
+          const faults: string[] = []
+          if (!entry.present) faults.push('is missing')
+          else if (entry.fault) faults.push(entry.fault)
+          if (!entry.inExports) faults.push('is not named in package.json exports as ./catalogue.json')
+          if (!entry.inFiles) faults.push('is not listed in package.json files')
+          if (entry.present && !entry.fault) {
+            if (entry.major !== 1) faults.push('has a catalogue property other than 1')
+            if (!entry.name || entry.catalogueName !== entry.name)
+              faults.push(`has package.name ${entry.catalogueName ?? '(none)'}, not ${entry.name ?? '(none)'}`)
+            if (!entry.version || entry.catalogueVersion !== entry.version)
+              faults.push(`has package.version ${entry.catalogueVersion ?? '(none)'}, not ${entry.version ?? '(none)'}`)
+          }
+          outcomes.push(
+            faults.length
+              ? { status: 'VIOLATION', message: `The catalogue ${faults.join('; ')}.`, subject: where }
+              : {
+                  status: 'PASS',
+                  message: `${where} is listed, at catalogue 1, and matches its package.`,
+                  subject: where
+                }
+          )
+        }
+        return outcomes
+      }
+    },
+    conform: {
+      phase: 'PRIMARY',
+      run: ({ conformCatalogueSchema }) => conformCatalogueSchema()
+    }
+  }
+}
+
 const PKG_J1: RubricItem<PackagesContext> = {
   code: 'PKG-J1',
   title: 'units stay generic',
@@ -341,5 +412,5 @@ export const PKG: RubricFamily<PackagesContext, PackagesContext> = {
   description: 'The vendored packages, Storybook, sync paragraphs, consumers, releases, manifests and code form.',
   standard: STANDARD,
   selectContext: (context) => context,
-  items: [PKG_1, PKG_2, PKG_3, PKG_4, PKG_5, PKG_6, PKG_7, PKG_J1, PKG_J2, PKG_J3, PKG_J4, PKG_J5, PKG_J6]
+  items: [PKG_1, PKG_2, PKG_3, PKG_4, PKG_5, PKG_6, PKG_7, PKG_8, PKG_J1, PKG_J2, PKG_J3, PKG_J4, PKG_J5, PKG_J6]
 }

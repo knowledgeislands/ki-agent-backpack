@@ -1,0 +1,107 @@
+{
+  "ki-document-type": "toolkit-catalogue",
+  "catalogue": 1,
+  "package": {
+    "name": "example-tiles",
+    "version": "0.7.1",
+    "repository": "example-org/packages-example-tessera",
+    "charter": "Tile sets and the contract every set must cover.",
+    "siblings": [
+      "example-hexmap",
+      "example-tokens"
+    ]
+  },
+  "components": [
+    {
+      "id": "lattice",
+      "name": "Tile lattice",
+      "kind": "module",
+      "summary": "The lattice constants every tile set stands on, read by the hex map and by overlays; the hex map generates its own constants from the same geometry.",
+      "status": "experimental",
+      "entry": {
+        "specifier": "example-tiles/lattice",
+        "export": "LATTICE"
+      }
+    }
+  ],
+  "glyphs": {
+    "sets": [
+      {
+        "id": "modern-terrain",
+        "name": "Modern terrain",
+        "kind": "symbol",
+        "source": "sets/modern/terrain",
+        "format": "svg-folder",
+        "viewBox": "0 0 256 196",
+        "count": 12,
+        "prefix": "example-"
+      }
+    ],
+    "items": [
+      {
+        "id": "river",
+        "name": "River",
+        "set": "modern-terrain",
+        "status": "stable",
+        "meaning": "Running water",
+        "category": "terrain"
+      }
+    ]
+  },
+  "tiles": {
+    "contract": "example-tiles/v1",
+    "lattice": {
+      "width": 256,
+      "top": 148,
+      "canvas": [
+        256,
+        196
+      ],
+      "anchor": [
+        128,
+        74
+      ],
+      "rowStep": 111,
+      "oddRowOffset": 128,
+      "level": 16,
+      "maskOrder": [
+        "E",
+        "NE",
+        "NW",
+        "W",
+        "SW",
+        "SE"
+      ],
+      "unit": "px",
+      "plinth": 48
+    },
+    "sets": [
+      {
+        "id": "modern",
+        "name": "Modern",
+        "manifest": "sets/modern/manifest.json",
+        "kinds": [
+          "terrain",
+          "structures",
+          "connectors"
+        ],
+        "count": 40
+      }
+    ]
+  },
+  "howItWorks": {
+    "documents": [
+      {
+        "catalogue": "tile-contract"
+      }
+    ]
+  },
+  "extensions": {
+    "org.example.tiles": {
+      "densities": [
+        1,
+        2
+      ]
+    }
+  }
+}

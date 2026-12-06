@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type {
   ConformWrite,
   RubricContextOptions,
@@ -17,6 +18,17 @@ import {
   syncQuotations,
   turboLists
 } from './consumer.ts'
+
+/** The canonical toolkit catalogue schema, which toolkit repositories copy to `docs/design/catalogue.schema.json`. */
+const CANONICAL_SCHEMA = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  'references',
+  'catalogue.schema.json'
+)
+const SCHEMA_COPY = 'docs/design/catalogue.schema.json'
 
 const KNOWN_KEYS = new Set(['package', 'packages'])
 // A consumer register in any of the formats a package repository has used; consumers are found by lock instead.
@@ -38,6 +50,35 @@ export type VendoredPackage = {
   readonly syncParagraph: boolean
   /** Whether it ships a `custom-elements.json` manifest, which makes it a web component package. */
   readonly elementsManifest: boolean
+}
+
+/** What one workspace package under `packages/` shows of its toolkit catalogue. */
+export type CataloguePackage = {
+  /** The folder name under `packages/`. */
+  readonly folder: string
+  /** Whether `catalogue.json` is a file at the package root. */
+  readonly present: boolean
+  /** Whether the package's `exports` names `./catalogue.json`. */
+  readonly inExports: boolean
+  /** Whether the package's `files` lists `catalogue.json`. */
+  readonly inFiles: boolean
+  /** Why the catalogue cannot be read as a JSON object, or `null`. */
+  readonly fault: string | null
+  /** The catalogue's `catalogue` major, or `null` when it is absent or not a number. */
+  readonly major: number | null
+  /** The catalogue's `package.name` and `package.version`, or `null` where absent. */
+  readonly catalogueName: string | null
+  readonly catalogueVersion: string | null
+  /** The package's own `package.json` `name` and `version`, or `null` where absent. */
+  readonly name: string | null
+  readonly version: string | null
+}
+
+/** The toolkit catalogue evidence of a repository that holds a copy of the canonical schema. */
+export type CatalogueEvidence = {
+  /** `match` when the copy is byte-identical to the canonical schema, `drift` when it differs, `unknown` when the canonical schema cannot be read here. */
+  readonly copy: 'match' | 'drift' | 'unknown'
+  readonly packages: readonly CataloguePackage[]
 }
 
 export type PackagesContext = {
@@ -66,6 +107,10 @@ export type PackagesContext = {
   readonly consumed: readonly ConsumedPackage[]
   /** Rules in the repository's own styles on each consumed family's classes. */
   readonly styles: readonly FamilyStyle[]
+  /** Toolkit catalogue evidence, or `null` where the repository holds no copy of the canonical schema. */
+  readonly catalogue: CatalogueEvidence | null
+  /** CONFORM: copy the canonical schema over a drifted copy at `docs/design/catalogue.schema.json`. */
+  readonly conformCatalogueSchema: () => void
   /** CONFORM: carry the package's sync paragraph word for word in `AGENTS.md`. */
   readonly conformSyncParagraph: (name: string) => void
   /** CONFORM: run the package's `verify` in the `test` script, adding `self:<name>:verify` where it is missing. */
@@ -154,6 +199,65 @@ const vendoredFolders = (root: string): string[] => {
   }
 }
 
+const readJsonObject = (path: string): { value: Record<string, unknown> | null; fault: string | null } => {
+  const text = readText(path)
+  if (text === null) return { value: null, fault: 'is missing' }
+  try {
+    const value = JSON.parse(text) as unknown
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? { value: value as Record<string, unknown>, fault: null }
+      : { value: null, fault: 'is not a JSON object' }
+  } catch {
+    return { value: null, fault: 'is not valid JSON' }
+  }
+}
+
+const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null)
+
+const exportsCatalogue = (value: unknown): boolean =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.keys(value).some((key) => key === './catalogue.json')
+    : false
+
+const listsCatalogue = (value: unknown): boolean =>
+  Array.isArray(value) && value.some((entry) => entry === 'catalogue.json' || entry === './catalogue.json')
+
+/** Repository-only workspaces, which are never vendored, ship no catalogue: only declared or lock-tool folders count. */
+const gatherCatalogue = (root: string, declared: readonly string[]): CatalogueEvidence | null => {
+  const copy = readText(join(root, SCHEMA_COPY))
+  if (copy === null) return null
+  const canonical = readText(CANONICAL_SCHEMA)
+  let folders: string[] = []
+  try {
+    folders = readdirSync(join(root, 'packages'))
+      .filter((name) => pathKind(join(root, 'packages', name)) === 'directory')
+      .filter((name) => pathKind(join(root, 'packages', name, 'package.json')) === 'file')
+      .filter((name) => declared.includes(name) || vendoredFolders(root).includes(name))
+      .sort()
+  } catch {}
+  return {
+    copy: canonical === null ? 'unknown' : canonical === copy ? 'match' : 'drift',
+    packages: folders.map((folder): CataloguePackage => {
+      const base = join(root, 'packages', folder)
+      const own = readJsonObject(join(base, 'package.json')).value ?? {}
+      const found = readJsonObject(join(base, 'catalogue.json'))
+      const meta = (found.value?.package ?? {}) as Record<string, unknown>
+      return {
+        folder,
+        present: pathKind(join(base, 'catalogue.json')) === 'file',
+        inExports: exportsCatalogue(own.exports),
+        inFiles: listsCatalogue(own.files),
+        fault: found.value ? null : found.fault,
+        major: typeof found.value?.catalogue === 'number' ? found.value.catalogue : null,
+        catalogueName: text(meta.name),
+        catalogueVersion: text(meta.version),
+        name: text(own.name),
+        version: text(own.version)
+      }
+    })
+  }
+}
+
 export const createPackagesSession = ({
   repository,
   configuration,
@@ -218,6 +322,12 @@ export const createPackagesSession = ({
     packageRepository: declaration.state !== 'unset' || sources.length > 0,
     consumed: evidence.consumed,
     styles: evidence.styles,
+    catalogue: gatherCatalogue(root, declaration.names),
+    conformCatalogueSchema: () => {
+      const canonical = readText(CANONICAL_SCHEMA)
+      if (canonical !== null && current(SCHEMA_COPY) !== null && current(SCHEMA_COPY) !== canonical)
+        pending.set(SCHEMA_COPY, canonical)
+    },
     conformSyncParagraph: (name) => {
       const entry = consumedPackage(name)
       const guidance = current('AGENTS.md')
