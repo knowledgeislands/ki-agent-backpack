@@ -53,23 +53,47 @@ interface Outcome {
   readonly status: number | null
   readonly stdout: string
   readonly context?: string
+  readonly account?: string
   readonly event?: string
+}
+
+// A directory holding a stub `cswap` whose `status --json` prints the given body, or fails.
+const stubDir = (kind: string): string => {
+  const dir = join(root, `stub-${kind}`)
+  mkdirSync(dir, { recursive: true })
+  const body =
+    kind === 'fail'
+      ? 'exit 3'
+      : `printf '%s\\n' '{"active":{"alias":"${kind}","email":"someone@example.com","organizationName":"Secret Org","organizationUuid":"u-1"}}'`
+  writeFileSync(join(dir, 'cswap'), `#!/bin/sh\n${body}\n`, { mode: 0o755 })
+  return dir
 }
 
 const run = (input: string, extraEnv: Record<string, string> = {}, hook = script): Outcome => {
   // No Cairn config by default, so the real store never names a test's seat.
-  const env: Record<string, string> = { ...(process.env as Record<string, string>), XDG_CONFIG_HOME: unconfigured, ...extraEnv }
+  // The account reading is isolated too: a stub cswap names `work`, with its own state directory, never the real cswap.
+  const env: Record<string, string> = {
+    ...(process.env as Record<string, string>),
+    XDG_CONFIG_HOME: unconfigured,
+    XDG_STATE_HOME: join(root, 'state-default'),
+    PATH: `${stubDir('work')}:${process.env.PATH ?? ''}`,
+    ...extraEnv
+  }
   // The suite may itself run inside Claude Code; the runtime split is driven per test.
   delete env.CLAUDECODE
   Object.assign(env, extraEnv)
-  const result = spawnSync('bash', [hook], { input, encoding: 'utf8', env, cwd: ordinary })
+  const result = spawnSync('/bin/bash', [hook], { input, encoding: 'utf8', env, cwd: ordinary })
   const stdout = result.stdout ?? ''
   if (stdout.trim() === '') return { status: result.status, stdout }
   const parsed = JSON.parse(stdout) as { hookSpecificOutput: { hookEventName: string; additionalContext: string } }
+  // The Account sentence closes the context; it is read apart so every other test sees the rest unchanged.
+  const full = parsed.hookSpecificOutput.additionalContext
+  const at = full.lastIndexOf(' Account: ')
   return {
     status: result.status,
     stdout,
-    context: parsed.hookSpecificOutput.additionalContext,
+    context: at < 0 ? full : full.slice(0, at),
+    account: at < 0 ? undefined : full.slice(at + 1),
     event: parsed.hookSpecificOutput.hookEventName
   }
 }
@@ -171,7 +195,7 @@ test.each([0, 1, 6])('unknown selection ignores %s stale packages and reads no p
   writeFileSync(bashEnv, `set -T\ntrap 'printf "%s\\n" "$BASH_COMMAND" >> "$HOOK_TRACE"' DEBUG\n`)
   const env = { BASH_ENV: bashEnv, HOOK_TRACE: trace }
   for (const input of [claudePrompt(checkout), codexPrompt(checkout)]) {
-    expect(run(input, env)).toEqual({ status: 0, stdout: `${JSON.stringify({hookSpecificOutput: {hookEventName: 'UserPromptSubmit', additionalContext: line}})}\n`, context: line, event: 'UserPromptSubmit' })
+    expect(run(input, env)).toEqual({ status: 0, stdout: `${JSON.stringify({hookSpecificOutput: {hookEventName: 'UserPromptSubmit', additionalContext: `${line} ${accountSentence('work')}`}})}\n`, context: line, account: accountSentence('work'), event: 'UserPromptSubmit' })
   }
   expect(run(sessionStart(checkout, 'compact'), env).context).toBe(pointer)
   expect(readFileSync(trace, 'utf8')).not.toMatch(/_WORK|method_read|git .*log|rev-parse --verify|awk/)
@@ -257,4 +281,50 @@ test('the seat-name resolver is the same in both coordinator hooks', () => {
   const here = copy('coordinator-reminder.sh')
   expect(here).toContain('seat_named()')
   expect(copy('../coordinator-footer/coordinator-footer.sh')).toBe(here)
+})
+
+const accountSentence = (alias: string): string => `Account: ${alias}. Put 💳 ${alias} in the one-line footer and banner, just before the thread line.`
+
+test('the active cswap alias joins the context on both events, never the email or organisation', () => {
+  for (const [input, base] of [
+    [claudePrompt(coordinating), line],
+    [sessionStart(coordinating, 'compact'), pointer]
+  ] as const) {
+    const state = join(root, `state-${Math.random().toString(36).slice(2)}`)
+    const outcome = run(input, { XDG_STATE_HOME: state })
+    expect(outcome.context).toBe(base)
+    expect(outcome.account).toBe(accountSentence('work'))
+    expect(outcome.stdout).not.toContain('example.com')
+    expect(outcome.stdout).not.toContain('Secret Org')
+    expect(readFileSync(join(state, 'ki', 'claude-account-alias'), 'utf8')).toBe('work\n')
+  }
+})
+
+test('the alias is cached for a minute, so a second read does not call cswap', () => {
+  const state = join(root, 'state-cache')
+  run(claudePrompt(coordinating), { XDG_STATE_HOME: state })
+  const outcome = run(claudePrompt(coordinating), { XDG_STATE_HOME: state, PATH: `${stubDir('fail')}:${process.env.PATH ?? ''}` })
+  expect(outcome.account).toBe(accountSentence('work'))
+})
+
+test('a missing cswap reads as unknown', () => {
+  const empty = join(root, 'stub-none')
+  mkdirSync(empty, { recursive: true })
+  const bin = join(root, 'bin-nocswap')
+  mkdirSync(bin, { recursive: true })
+  for (const tool of ['jq', 'git', 'sed', 'awk', 'grep', 'head', 'tail', 'wc', 'dd', 'find', 'mkdir', 'cat', 'dirname', 'date']) {
+    const found = spawnSync('sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).stdout.trim()
+    if (found !== '') spawnSync('ln', ['-sf', found, join(bin, tool)])
+  }
+  const outcome = run(claudePrompt(coordinating), { XDG_STATE_HOME: join(root, 'state-none'), PATH: bin })
+  expect(outcome.status).toBe(0)
+  expect(outcome.account).toBe(accountSentence('unknown'))
+})
+
+test('a failing cswap reads as unknown and is not cached', () => {
+  const state = join(root, 'state-fail')
+  const outcome = run(claudePrompt(coordinating), { XDG_STATE_HOME: state, PATH: `${stubDir('fail')}:${process.env.PATH ?? ''}` })
+  expect(outcome.status).toBe(0)
+  expect(outcome.account).toBe(accountSentence('unknown'))
+  expect(() => readFileSync(join(state, 'ki', 'claude-account-alias'))).toThrow()
 })

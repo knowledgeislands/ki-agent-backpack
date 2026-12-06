@@ -47,7 +47,7 @@ A turn makes at most five tool calls within the package, the agent host's view o
 
 ## Banner
 
-A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where the state, counts or items changed since your previous reply. The banner, each part after a blank line:
+A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · 💳 work · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where state, counts or items changed. The banner, each part after a blank line:
 
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, or `🏁 Finished`.
 2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. Finished has none.

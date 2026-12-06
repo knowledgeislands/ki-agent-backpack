@@ -137,6 +137,33 @@ if [ -n "$seat" ]; then
   [ -z "$named" ] || context="$context Close every banner or one-line footer with your seat's named thread line: $named."
 fi
 
+# The Claude account this machine runs on, as its cswap alias only (never the email, organisation or uuid).
+# `unknown` where cswap is absent, fails, is slow or names no usable alias. `cswap status --json` takes
+# about 0.2 s, so the alias is cached for a minute under the state directory; the cache holds the alias alone.
+account_alias() {
+  local state cache alias=
+  state=${XDG_STATE_HOME:-}
+  case $state in /*) ;; *) state=${HOME:-}/.local/state ;; esac
+  cache=$state/ki/claude-account-alias
+  if [ -f "$cache" ] && [ -n "$(find "$cache" -mmin -1 2>/dev/null)" ]; then
+    alias=$(head -n 1 "$cache" 2>/dev/null)
+  fi
+  if [ -z "$alias" ] && command -v cswap >/dev/null 2>&1; then
+    local t=
+    command -v timeout >/dev/null 2>&1 && t="timeout 2"
+    alias=$($t cswap status --json 2>/dev/null </dev/null | jq -r '.active.alias | strings' 2>/dev/null | head -n 1)
+    if [[ $alias =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$ ]]; then
+      { mkdir -p "$state/ki" && printf '%s\n' "$alias" >"$cache"; } 2>/dev/null
+    fi
+  fi
+  [[ $alias =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$ ]] || alias=unknown
+  printf '%s\n' "$alias"
+}
+
+acct=$(account_alias 2>/dev/null) || acct=unknown
+[ -n "$acct" ] || acct=unknown
+context="$context Account: $acct. Put 💳 $acct in the one-line footer and banner, just before the thread line."
+
 jq -cn --arg event "$event" --arg line "$context" \
   '{hookSpecificOutput: {hookEventName: $event, additionalContext: $line}}' 2>/dev/null || exit 0
 

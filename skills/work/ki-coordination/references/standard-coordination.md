@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-06T05:36:39Z
 ki-status: in force
 ---
 
@@ -316,7 +316,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 3. in a Full reply, a blank line, then F4, the [roadmap line](standard-report-forms.md#42-banner-detail), and a blank line, then F5, the [package line](standard-report-forms.md#42-banner-detail);
 4. a blank line, then F6, the list of items;
 5. a blank line, then F7, the heading-for line, `↪️ draining → <target>` or `↪️ finishing → <target>`, only while heading for a handoff;
-6. a blank line, then F8, the [mode lines](standard-report-forms.md#42-banner-detail): the meeting line, `🤝 in <meeting> · with <names>`, only while the session is in a meeting, the rest line, `💤 waiting for a message`, only while the session rests, then, after a blank line, the reading line, `📍 reading on <where>`, only while the owner reads anywhere but the session's rig, under **Where the owner is reading** below, and nothing in their place otherwise;
+6. a blank line, then F8, the [mode lines](standard-report-forms.md#42-banner-detail): the meeting line, `🤝 in <meeting> · with <names>`, only while the session is in a meeting, the rest line, `💤 waiting for a message`, only while the session rests, then, after a blank line, the reading line, `📍 reading on <where>`, only while the owner reads anywhere but the session's rig, under **Where the owner is reading** below, and nothing in their place otherwise, then, after a blank line, the account line, `💳 <alias>`, under **Which account the session runs on** below, where the hook has given the account;
 7. a blank line, then F9, the thread line, `<role glyph> 🔑 <work-id>`, `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>`, last.
 
 - **Heading:** the glyph state alone, never a target in brackets, and `· at <local time>`. It is the only place the work's state appears.
@@ -365,6 +365,12 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 - **Links follow it:** while the line shows, every link is given for that place under [Where the owner reads](standard-reporting.md#441-where-the-owner-reads): `https://` GitHub links on the phone, and Wayfinder or local links only on a rig that has the change pulled.
 - A run report carries no reading line: its coordinator carries it in the reply the owner reads.
 
+**Which account the session runs on.** A banner and a one-line footer may carry `💳 <alias>`, the alias `cswap status --json` gives for the account active on the machine, `unknown` where cswap is absent, fails or names no alias, and never the email, organisation or id. `coordinator-reminder.sh` reads the local cswap and gives the alias in its context on both events, so each Mac names its own account. The footer hook accepts the part present or absent; it is not yet required. Under the owner's rule of 6 December 2026, "every bot's reply footer should say which [account] the bot is running on, so he can see it and get it changed".
+
+- **In the banner** it is the account line, the last of the F8 mode lines: after a blank line following the reading line, or the earlier mode line or list where there is none, and directly above the thread line's blank line.
+- **In the one-line footer** it stands immediately before the thread line, after ` · `, and after the reading line where that shows, as `🤖 With worker · 💳 work · Gilder (⚖️ 🔑 ki.guilds)`, so the thread line stays last.
+- A run report carries no account line: its coordinator carries it in the reply the owner reads.
+
 **Thread line.** Every banner, and every one-line footer after its ` · `, closes with one plain Markdown line, after a blank line following its reading line or meeting line, or its list or heading-for line where it has neither: the session's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line).
 
 - `<role glyph> 🔑 <work-id>` for every explicitly coordinating package whose seat has a role, main or secondary State of play, Project, regular or ad hoc work; `🧵 <work-id>` for a session with no role yet. Use the authoritative work id from `_index.md` and the glyph of the seat's one catalogue role.
@@ -397,6 +403,7 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 | `📦` | The package's counts | F5, the package line, in a Full reply |
 | `🤝` | In a meeting, with the participants named | F8, the meeting line, `🤝 in <meeting> · with <names>` |
 | `📍` | Where the owner is reading, while it is not the session's rig | F8, the reading line, `📍 reading on <where>`; the one-line footer, between the glyph state and the thread line, under **Where the owner is reading** |
+| `💳` | The account the session runs on, by its cswap alias | F8, the account line, `💳 <alias>`; the one-line footer, immediately before the thread line, under **Which account the session runs on** |
 | `🧵` | A session with no role yet, or a run; another session | F9, `🧵 <work-id>`; a status-table line held by another session |
 | `🔑` | The keyholder, the session holding the package's keys | F9, `<role glyph> 🔑 <work-id>` |
 | Role glyph | The seat's one role | F9, before `🔑` or the seat's id; each role's glyph is in `ki-work-package`'s [role catalogue](../../ki-work-package/references/standard-roles.md#43-role-catalogue) and is not copied here |
@@ -502,7 +509,7 @@ A turn makes at most five tool calls within the package, the agent host's view o
 
 ## Banner
 
-A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where the state, counts or items changed since your previous reply. The banner, each part after a blank line:
+A Full or Medium reply closes, after its reply block, with the glyph banner; a Position is the banner without art, roadmap or package lines. An Update or Answer closes with the one-line footer, `<glyph state> · <thread line>`, or `<glyph state> · 📍 reading on <where> · <thread line>` while Kris reads away from your rig, as `🤖 With worker · 💳 work · Kitteth (🪨 🔑 cairn.apex)`, or the short banner where state, counts or items changed. The banner, each part after a blank line:
 
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, or `🏁 Finished`.
 2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. Finished has none.

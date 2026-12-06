@@ -266,7 +266,7 @@ closing=
 minimal=
 # Every glyph of ki-coordination's one table of glyphs, retired ones included;
 # coordinator-footer.test.ts holds this copy to the table.
-agreed='🤖 👤 🎯 ⏸️ 💤 🏁 → ↪️ ⏳ ⛔ 📥 🪟 ⏰ 🧹 🗺️ 📦 🤝 📍 🧵 🔑 🌐 👂 🔇 🔄 🧑 ⭐ 🔧'
+agreed='🤖 👤 🎯 ⏸️ 💤 🏁 → ↪️ ⏳ ⛔ 📥 🪟 ⏰ 🧹 🗺️ 📦 🤝 📍 💳 🧵 🔑 🌐 👂 🔇 🔄 🧑 ⭐ 🔧'
 footer() {
   form=$(printf '%s\n' "$reply" | LC_ALL=C awk '
     /^(```|~~~)/ { fence = !fence; next }

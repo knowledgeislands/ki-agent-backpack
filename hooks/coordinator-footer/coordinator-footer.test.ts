@@ -324,6 +324,22 @@ test('the reading line passes in a banner and in a one-line footer', () => {
     expect(run(stop(`The run is still going.\n\n${footer}`, coordinated('how is the run doing?')))).toEqual(silent)
 })
 
+// The account part, `💳 <alias>`, is optional: with or without it, immediately before the thread line, a footer passes quietly.
+test('the account part passes in a banner and in a one-line footer, and its absence still passes', () => {
+  expect(run(stop(rebootstrap(heading, counts, items, '📍 reading on phone', '💳 work', thread), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, '💳 personal', thread), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(heading, counts, items, thread), plain))).toEqual(silent)
+  for (const footer of [
+    '🤖 With worker · 💳 work · Gilder (⚖️ 🔑 ki.guilds)',
+    '🤖 With worker · 💳 unknown · 🧵 ki.prj.demo',
+    '👤 With supervisor · 📍 reading on phone · 💳 work · Wayland (⚒️ 🔑 ki.cairn)',
+    '🤖 With worker · Gilder (⚖️ 🔑 ki.guilds)'
+  ])
+    expect(run(stop(`The run is still going.\n\n${footer}`, coordinated('how is the run doing?')))).toEqual(silent)
+  // The account part never stands in the thread line's place: the thread line must still be last.
+  expect(run(stop('The run is still going.\n\n🤖 With worker · 💳 work', coordinated('how is the run doing?'))).reason).toBeDefined()
+})
+
 test('a reply that opens a banner but leaves it unfinished is held back', () => {
   expect(run(stop(`Launched the run.\n\n${heading}\n\n${counts}`, plain)).reason).toStartWith("This reply's banner lacks the thread line, <role glyph> 🔑 <work-id> or 🧵 <work-id>, last, ")
   expect(run(stop(`Launched the run.\n\n${thread}`, plain)).reason).toContain("the banner's ### state heading")
