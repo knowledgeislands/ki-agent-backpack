@@ -4,16 +4,16 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-repository-types.architecture.json",
-    "sha256": "e85594290f04adb89fcd2e37211b745f6e3dd1dfa2df7b09490c6b0f56c85761",
+    "sha256": "2a10ffe3e529a556fe45aaf20f79daf142e6ae9cb56cac3e3e22b139a897210a",
     "bytes": 11935
   },
   "html": {
     "file": "skill-area-repository-types.html",
-    "sha256": "8a3685ee8cbc55b0156623dcfad79eacd7085c123edd7590ef79a76196b9bdc2",
+    "sha256": "76a4de4d874202f8c41c57f4f0eeb6052783e1bb16f09a74cecd181adf059dc7",
     "bytes": 970779
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.4"
+    "version": "3.3.5"
   }
 }
