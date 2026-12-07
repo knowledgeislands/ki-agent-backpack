@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:50:00Z
+ki-revised: 2026-12-07T02:10:00Z
 ki-status: in force
 ---
 
@@ -211,7 +211,7 @@ Every field takes the `ki-` prefix, as KI defines them all, and is kebab case af
 | `ki-created-at` | optional | UTC time the package was created, no later than `ki-since` |
 | `ki-repositories` | required | a list of the repositories the package mainly works in, each named `<territory folder>/<repository>`, as `ki/apps-cairn.local` or `cairn/ki-cairn-store`, empty where it works in none |
 | `ki-records` | optional | a list of the records the package was pulled from, under the [three places](#three-places), each by its full record id, as `KI-HARNESS-GOV-152`, never a short one; each links to its record by the id's prefix through the ki registry, and the record's state is never copied |
-| `ki-territory-mode` | optional, on a territory's apex alone; absent where the territory moves its roadmap forward | `maintenance` where the apex takes only ways-of-working rollouts, the territory's own work and questions on its roadmap items, under `ki-coordination`'s [maintenance territories](../../ki-coordination/references/standard-territory.md#maintenance), the older value `rollout-only` read the same; and RECORD-4 warns on any other value or place |
+| `ki-territory-mode` | optional, on a territory's apex alone; absent where the territory is in delivery | `maintenance` where the apex takes only ways-of-working rollouts, the territory's own work and questions on its roadmap items, under `ki-coordination`'s [maintenance territories](../../ki-coordination/references/standard-territory.md#maintenance), the older value `rollout-only` read the same; and RECORD-4 warns on any other value or place |
 
 Territory work is the territory's apex, id `<territory>.apex`, its State of play; `apex` is never the second and last segment at another level, and `ki-level: root` belongs to `cairn.apex` alone. A sub-package takes its parent's level, except that one beneath the root or a territory's apex takes `ki-level: regular`. The level is the one authority for the kind of work: not the title, a native session name, the folder name, the repository declaration, an output style, a hook line or a cached copy.
 

@@ -97,7 +97,7 @@ const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STAT
 /**
  * The territory's mode, `territory-mode`, on its apex alone: `maintenance` where the apex takes only ways-of-working
  * rollouts, its own work on its roadmap items, with `rollout-only` its older value read the same; absent where the
- * territory moves its roadmap forward.
+ * territory is in delivery.
  */
 const TERRITORY_MODES: readonly unknown[] = ['maintenance', 'rollout-only']
 /**
@@ -548,9 +548,7 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
   }
   const summit = !item.folder.parent && isSummit(item.folder.expectedId)
   if (!TERRITORY_MODES.includes(fields['territory-mode']))
-    warn(
-      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory moves its roadmap forward'
-    )
+    warn('territory-mode is maintenance, or its older value rollout-only, or absent where the territory is in delivery')
   if (!summit) warn(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
 }
 

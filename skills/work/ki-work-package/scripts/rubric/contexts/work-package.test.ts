@@ -792,7 +792,7 @@ describe('RECORD-4 territory mode', () => {
     [
       'a value other than maintenance or rollout-only',
       (root) => write(root, 'work/ki/ki.summit/_index.md', MAINTENANCE.replace('mode: maintenance', 'mode: quiet')),
-      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory moves its roadmap forward'
+      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory is in delivery'
     ],
     [
       'the field on a package that is not a summit',

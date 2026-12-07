@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:47:47Z
+ki-revised: 2026-12-07T02:20:00Z
 ki-status: in force
 ---
 
@@ -93,12 +93,12 @@ Drain is the activity before a handoff, a stand-down or a session's end, never a
 
 ### 4.2 Standing a seat down
 
-A stand-down rests the actor seated at a package, not the package, which stays in the state its work lies in under `ki-work-package`'s [state](../../ki-work-package/references/standard-work-package.md#45-the-state). A seat stands down to protect the owner's focus, so that work which is not the priority does not pull the owner into switching tasks; its package stays, with its follow-ups and due dates in view.
+A stand-down rests the actor seated at a package, not the package, which stays in the state its work lies in under `ki-work-package`'s [state](../../ki-work-package/references/standard-work-package.md#45-the-state), and nothing is pulled while it stands. A seat stands down to protect the owner's focus, so that work which is not the priority does not pull the owner into switching tasks; its package stays, with its follow-ups and due dates in view.
 
 - **Standing down:** the seat drains its runs, commits and pushes its own work and tidies its package, as [Draining and resting a session](#41-draining-and-resting-a-session) sets, marks its own roster entry stood down, then says so in one line. Its session is ended only after that, by the owner or the guardian. It comes back as a fresh session opened from its package's opener, which clears the roster mark as its first step, and only on the owner's word, under **Release of a stood-down seat** in 4.1.
 - **The roster mark** is `ki-presence: stood-down`, with `ki-presence-until` and `ki-presence-said` for a timed return, as the Cairn store's roster holds under STANDDOWN-FIELD a. An indefinite stand-down means no fixed return; it says nothing about how much the work matters.
 - **The guardian is never stood down:** the root's coordinator stays the owner's main conduit. When a stood-down seat's package has a deadline coming up, the guardian tells the owner, who decides whether the seat comes back.
 - **Focus mode:** a pilot group keeps working, today Cairn, Personal and Knowledge Islands, and changes are tried there before they spread; every other seat takes a break. The group is not fixed.
-- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a field of its own, `ki-attention: background-only`, since `ki-presence` stays for stood-down alone. A timed instruction adds `ki-attention-until`, an ISO instant with its zone, and `ki-attention-said`, what the owner asked for in plain words, not the owner's own words. The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster.
+- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a field of its own, `ki-attention: background-only`, since `ki-presence` stays for stood-down alone. A timed instruction adds `ki-attention-until`, an ISO instant with its zone, and `ki-attention-said`, what the owner asked for in plain words, not the owner's own words. The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster. An area in maintenance, or in an unattended window, already runs its agents in the background under `standard-territory.md`'s [Area kinds](standard-territory.md#area-kinds), which sets attention by its kind, and writes no field for it.
 
 [Back to contents](#contents)

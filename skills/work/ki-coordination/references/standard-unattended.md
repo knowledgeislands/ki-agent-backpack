@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-07T02:20:00Z
 ki-status: in force
 ---
 
@@ -52,7 +52,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 
 | Term | Definition |
 | --- | --- |
-| **Away grant** | An explicitly granted unattended window, recorded in the Steps of the change document it works from as what is in force, with its end, work, permitted actions, exclusions, wake and stop words and any deny-list item it lifts. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
+| **Away grant** | An explicitly granted unattended window, recorded in the Steps of the change document it works from as what is in force, with its end, work, permitted actions, exclusions, wake and stop words, any records it permits pulling and any deny-list item it lifts. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
 | **Scheduled wake** | A separately requested schedule that wakes the work, shown as a `⏰` banner item; it is a banner item, not a work state. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
 | **Unattended window** | An episode in With worker, not a state: a period the owner grants for work to go on without them, a mode on top of normal coordination. **Standard:** this one, [4.2](#42-unattended-windows) |
 | **Wave** | One repository's set of records, frozen before delivery starts, that a window delivers in order; nothing joins or leaves it while it runs. **Standard:** this one, [4.2](#42-unattended-windows) |
@@ -69,6 +69,7 @@ The rules, part by part.
 - **Away grants:** record an explicitly granted unattended window in the Steps of the change document the window works from, as what is in force, with:
   - its end time or return condition, as local time with its zone and as UTC;
   - the work, permitted actions, exclusions, and wake and stop words;
+  - any records it permits pulling, each by its full record id;
   - any item of the `ki-delegation` [default deny list](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#466-unattended-deny-list) the grant lifts, within its [authority limits](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers).
 
   Leave decisions outside that scope open. The window then runs under [Unattended windows](#42-unattended-windows). An ordinary steering message does not cancel it, and an existing "while I am away" grant stays authority until its return condition.
@@ -95,7 +96,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 - **Banner:** while the window runs, the banner carries `- 🪟 until <end> · stop the wake`, its glyph from the [table of glyphs](standard-coordination.md#46-banner).
 
-- **Progress:** within the grant, the coordinator plans already adopted, authorised Now or Next drafts until they are ready to pull and delivers eligible pulled records to awaiting review through their packages, in waves citing the grant; a pull itself waits for the owner's yes under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull).
+- **Progress:** within the grant, the coordinator plans already adopted, authorised Now or Next drafts until they are ready to pull and delivers eligible pulled records to awaiting review through their packages, in waves citing the grant; a pull needs the owner's yes under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull), given in advance by a grant that names the record or records it may pull; a pull the grant does not name waits for the owner's return.
   - The grant in its change document is the window's one authority record; no batch record is written.
   - Each wave covers one repository and is frozen before delivery starts: its exact records and order go into the change document's Steps, and nothing joins or leaves it while it runs. A finding raised during a wave is a candidate for a later wave.
   - Dependencies and the [owner queue](standard-coordination.md#44-coordinating-practices) cap hold. A wave ends no later than the window and cannot widen the grant.
