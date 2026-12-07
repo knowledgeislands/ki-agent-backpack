@@ -83,6 +83,8 @@ export type FolderOutcomes = {
   readonly parked: readonly AuditOutcome[]
   /** Open changes whose Steps or Open section wait on a date. */
   readonly dated: readonly AuditOutcome[]
+  /** Packages in a supervisor state with nothing for the owner to do now. */
+  readonly supervisor: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -701,6 +703,100 @@ const datedWaitOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     }))
   })
 
+/** The states that mean only that the owner has something to do now (TRIGGER-WAIT a). */
+const SUPERVISOR_STATES: readonly string[] = ['with-supervisor', 'handoff-to-supervisor']
+const STATE_LINE = /^ki-state:[ \t]*(.*?)[ \t]*$/m
+const FRONT_MATTER_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---/
+/** A question in an Open section with nothing in it to answer, as `None.` */
+const NOTHING = /^(?:[-*+]|\d+[.)])?\s*(?:none|nothing)\b[.\s]*$/i
+
+/** A package's `ki-state`, read from its `_index.md`, or undefined when it has none. */
+const packageState = (folder: PackageFolder): string | undefined => {
+  const path = join(folder.path, ENTRY_FILE)
+  if (!physicalFile(path)) return undefined
+  const front = FRONT_MATTER_BLOCK.exec(readFileSync(path, 'utf8'))?.[1] ?? ''
+  const raw = STATE_LINE.exec(front)?.[1]
+    ?.replace(/^["']|["']$/g, '')
+    .trim()
+  return raw === '' ? undefined : raw
+}
+
+/**
+ * Whether a change document holds something for the owner now: an unticked step carrying a `**Do:** owner` clause, or an
+ * item of its Open section's Questions, or of the Open section itself where it has no subsections, with no Defer or
+ * Blocked clause (gaps and consequences are not questions). Ticked steps, fenced code and inline code are
+ * not read.
+ */
+export const ownerWorkFindings = (text: string): readonly string[] => {
+  const spans: string[] = []
+  const found: string[] = []
+  let level: number | undefined
+  let section = ''
+  let sub = ''
+  let lines: string[] = []
+  const flush = () => {
+    for (const item of proseItems(lines, spans)) {
+      if (!LIST_ITEM.test(item)) continue
+      const bare = item.replace(LIST_ITEM, '').trim()
+      if (/^\[[xX]\]/.test(bare) || NOTHING.test(item) || /\*\*(?:Defer|Blocked):\*\*/.test(item)) continue
+      if (
+        (section === 'open' && (sub === '' || /^questions/i.test(sub))) ||
+        (/^\[ \]/.test(bare) && /\*\*Do:\*\* owner/.test(item))
+      )
+        found.push(bare)
+    }
+    lines = []
+  }
+  for (const line of proseLines(text)) {
+    const heading = SECTION_HEADING.exec(line)
+    if (heading) {
+      const depth = heading[1]?.length ?? 0
+      if (level !== undefined && depth <= level) {
+        flush()
+        level = undefined
+      } else if (level !== undefined) {
+        flush()
+        sub = heading[2] ?? ''
+        continue
+      }
+      if (level === undefined && WAIT_SECTION.test(heading[2] ?? '')) {
+        level = depth
+        sub = ''
+        section = /^open/i.test(heading[2] ?? '') ? 'open' : 'steps'
+      }
+      continue
+    }
+    if (level !== undefined) lines.push(line)
+  }
+  flush()
+  return found
+}
+
+/** Whether a package, or any sub-package beneath it, has an open change with something for the owner now. */
+const ownerHasWork = (folder: PackageFolder, all: readonly PackageFolder[]): boolean =>
+  all
+    .filter((member) => member.path === folder.path || member.path.startsWith(`${folder.path}/`))
+    .some((member) =>
+      changeDocuments(member.path).some((name) => {
+        const text = readFileSync(join(member.path, name), 'utf8')
+        const { status } = changeIdentity(text)
+        return (status === undefined || !CLOSED_STATUSES.includes(status)) && ownerWorkFindings(text).length > 0
+      })
+    )
+
+const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]): AuditOutcome[] => {
+  const state = packageState(folder)
+  if (state === undefined || !SUPERVISOR_STATES.includes(state) || ownerHasWork(folder, all)) return []
+  return [
+    {
+      status: 'VIOLATION' as const,
+      level: 'WARN' as const,
+      message: `this package is \`${state}\` with nothing for the owner to do now (TRIGGER-WAIT a): no open change holds a question in its Open section, or a step with \`**Do:** owner\`, that lacks a Defer clause; a supervisor state means only that the owner has something to do now, so set it \`with-worker\` if its bot has the next move, otherwise close the package back to the roadmap with its trigger as a checkpoint`,
+      subject: join(folder.subject, ENTRY_FILE)
+    }
+  ]
+}
+
 const TIDY_GUIDANCE =
   'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work has landed'
 
@@ -733,12 +829,14 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root)] : []
   const parked: AuditOutcome[] = []
   const dated: AuditOutcome[] = []
+  const supervisor: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
     clauses.push(...clauseOutcomes(folder))
     aside.push(...changeStatusOutcomes(folder))
     parked.push(...parkedQuestionOutcomes(folder))
     dated.push(...datedWaitOutcomes(folder))
+    supervisor.push(...supervisorOutcomes(folder, layout?.packages ?? []))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -785,6 +883,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     ),
     aside: one(aside, 'Every change document is open, done or cancelled, and none was removed while open.', absent),
     parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent),
-    dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent)
+    dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent),
+    supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent)
   }
 }

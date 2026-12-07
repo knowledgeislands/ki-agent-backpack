@@ -8,7 +8,8 @@ import {
   BARRED_DRAFT_WORDS,
   clauseFindings,
   datedWaitFindings,
-  folderOutcomes
+  folderOutcomes,
+  ownerWorkFindings
 } from '../contexts/work-package-layout.ts'
 import { FOLDER } from './folder.ts'
 
@@ -618,5 +619,54 @@ describe('FOLDER-13 no open change waits on a date', () => {
       ['VIOLATION', 'WARN', join(PACKAGE, '10-open.change.md')]
     ])
     expect(found[0]?.message).toContain('DATED-WAITS a')
+  })
+})
+
+describe('FOLDER-14 a supervisor state means the owner has something to do now', () => {
+  test('reads owner work: open questions and unticked Do steps without Defer or Blocked', () => {
+    const text = [
+      '## Steps',
+      '',
+      '1. [ ] **Upload.** **Do:** owner',
+      '2. [ ] **Later.** **Do:** owner',
+      '3. [x] **Done.** **Do:** owner',
+      '4. [ ] **Worker.** Plain step.',
+      '',
+      '## Open',
+      '',
+      '### Questions',
+      '',
+      '1. **Q.** Context.',
+      '2. **Q2.** Context. **Defer:** owner · after [Other (11)](11-other.change.md)',
+      '',
+      '### Gaps',
+      '',
+      '1. **G.** A gap.'
+    ].join('\n')
+    expect(ownerWorkFindings(text).map((item) => item.slice(0, 12))).toEqual([
+      '[ ] **Upload',
+      '[ ] **Later.',
+      '**Q.** Conte'
+    ])
+    expect(ownerWorkFindings('## Steps\n\n1. [ ] **A.** **Do:** owner **Defer:** owner · after x\n')).toEqual([])
+    expect(ownerWorkFindings('## Open\n\n1. None.\n')).toEqual([])
+  })
+
+  test('warns on a supervisor-state package with nothing for the owner, and on no other', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ki-folder-supervisor-'))
+    roots.push(root)
+    const index = (state: string): string => `---\nki-id: x\nki-state: ${state}\n---\n# x\n`
+    const change = (open: string): string => `---\nki-status: agreed\n---\n# C\n\n## Open\n\n${open}\n`
+    write(root, join('work', 'ki', 'a.none', '_index.md'), index('with-supervisor'))
+    write(root, join('work', 'ki', 'a.none', '10-c.change.md'), change('1. None.'))
+    write(root, join('work', 'ki', 'b.asks', '_index.md'), index('handoff-to-supervisor'))
+    write(root, join('work', 'ki', 'b.asks', '10-c.change.md'), change('1. **Q.** Context.'))
+    write(root, join('work', 'ki', 'c.worker', '_index.md'), index('with-worker'))
+    write(root, join('work', 'ki', 'c.worker', '10-c.change.md'), change('1. None.'))
+    const found = folderOutcomes(root).supervisor
+    expect(found.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
+      ['VIOLATION', 'WARN', join('work', 'ki', 'a.none', '_index.md')]
+    ])
+    expect(found[0]?.message).toContain('TRIGGER-WAIT a')
   })
 })

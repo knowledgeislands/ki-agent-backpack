@@ -257,6 +257,11 @@ The Work Process note's states and Roles sections own the states, the two moves 
 
   Only the owner's receive is set; every other state follows from where the items lie. Authorised work waiting for worker capacity stays with the worker; send to the supervisor only for an actual decision or review.
 
+  A package never sits waiting on a trigger, a date, a session or an outside event, as the owner set on 7 December 2026 (TRIGGER-WAIT a), under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits):
+  - a package whose only remaining work waits on a trigger more than a day away, or on an event with no armed wake, closes back to the roadmap, its record carrying the trigger as a checkpoint and pulled into a package again when the trigger comes;
+  - a wait that fires within a day and has an armed wake, an Orca reminder or automation that starts the package's own bot, stays With worker, with a Defer clause on the step naming the trigger;
+  - With supervisor and Handoff to supervisor mean only that the owner has something to do now, a question or a step for the owner that is not deferred; a package with nothing running and nothing for the owner is With worker if its bot has the next move, and otherwise closed.
+
 - **Receiving:** the owner receives with `with me`, `ack`, `got it` or `seen`. `resume` ends a session's rest, which moves no state, and `finish` moves work to Finished. `hold`, `pause`, `done for now` and `snooze` are not receive words: no package is put on hold. A coordinator's own receive is committed with its next send.
 
 - **Regrouping:** the owner's `regroup your area for delivery`, `regroup your area for maintenance` or `regroup your area for unattended`, said to an area's lead, is a skill request, not a move: the lead works the steps of [Regroup](standard-territory.md#regroup), closes with the mark and its Summary in four parts, and the kind then sets what the area does; `for rollout` is still understood as maintenance. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the lead asks the owner one question, for delivery, maintenance or unattended.
