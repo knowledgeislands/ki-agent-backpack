@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T00:58:39Z
+ki-revised: 2026-12-07T01:17:14Z
 ki-status: in force
 ---
 
@@ -345,9 +345,9 @@ The report heading, rendered glyphs, roadmap and package lines, mode lines, rest
 
 - The counts and the list say do and defer, because they are piles by holder; the heading gives the state in role words.
 
-- A deferred item is not blocked: it stays with its holder and names its release. `⛔` blocked keeps its meaning, and an item carries a Defer or a Blocked clause, never both.
+- A deferred item is not blocked: it stays with its holder and names its release. `⛔` blocked keeps its meaning for work truly stuck, a wait outside the store is defer and never `⛔`, and an item carries at most one of a Do, a Defer and a Blocked clause.
 
-- A step with no Defer or Blocked clause is do whatever its **Waits on** says; `⛔` counts each item carrying a Blocked clause, which leaves the pile once its block clears, and each stuck item it lists besides.
+- A step with no Do, Defer or Blocked clause is the worker's do whatever its **Waits on** says; `⛔` counts each item carrying a Blocked clause, which leaves the pile once its block clears, and each stuck item it lists besides.
 
 - Nothing in the banner cites a decision number.
 

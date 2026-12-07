@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:14:14Z
+ki-revised: 2026-12-07T01:17:14Z
 ki-status: in force
 ---
 
@@ -133,7 +133,7 @@ For delivery, step 1 is **Trim** in its place, step 4 is the interactive pass be
 - Everything not for now moves to the roadmap, onto the item it concerns.
 - A part-done change document is carried forward.
 - A finished change document is closed once anything left over sits on a record.
-- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a date or a change document; a release that cannot be written so is put to the owner in step 4.
+- A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a change document or, for a wait outside the store, plain text, never a date; a release that cannot be written so is put to the owner in step 4.
 - The package keeps within its work-in-progress guidance, the territory's **Cap** below and one unit in flight under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - The leader proposes closing any sub-package with no work in hand.
 
