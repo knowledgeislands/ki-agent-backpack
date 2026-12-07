@@ -151,7 +151,7 @@ Every kind then:
 
 The Summary's four parts:
 
-1. **In progress:** for maintenance, each rollout in one line, with what it rolls out, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery and unattended, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
+1. **In progress:** for maintenance, each rollout, fix to what is live and piece of upkeep in hand in one line, with what it does, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery and unattended, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
 2. **Planned:** the roadmap by Project or theme, with counts for `now`, `next`, in triage and returned to ideas, and the top two or three items by name.
 3. **Questions for the owner:** only what the interactive pass left open, each with a recommendation: for maintenance, questions blocking work in hand; for delivery, questions blocking work this week; for unattended, questions the window would otherwise stop on.
 4. **What changed:** escalations, open items and change documents, before and after the regroup.
@@ -159,7 +159,7 @@ The Summary's four parts:
 After the mark, the kind sets what the area does:
 
 - **Delivery:** the area does as much as it can, moving the roadmap forward: records are planned, pulled and delivered through their packages under `ki-work`, within the **Cap** and the package's work-in-progress guidance.
-- **Maintenance:** the relevant activities carry on, rollouts, fixes to what is live and upkeep, but the roadmap is not moved forward: no other record is pulled or moved to in progress, and no change document opens but a rollout.
+- **Maintenance:** the relevant activities carry on, rollouts, fixes to what is live and upkeep, but the roadmap is not moved forward: each fix and piece of upkeep is a roadmap record pulled in the usual way, no record that moves the roadmap forward is pulled, and no change document opens but a rollout.
 - **Unattended:** the regroup's mark stands as the window's entry mark, its interactive pass having unpacked the queries, and the leader works the rest of the window's [Entry](standard-unattended.md#42-unattended-windows): the plan written into the Steps of the change document holding the grant, each repository's revisions recorded and the entry report given; the window then runs under that standard. Where the owner grants no window, the area is left ready for one and the Summary says so.
 
 The State of play's duties:
