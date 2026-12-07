@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:17:14Z
+ki-revised: 2026-12-07T01:29:59Z
 ki-status: in force
 ---
 
@@ -63,7 +63,7 @@ Coordinating a territory's work: Project work, the State of play and its seconda
 | **Acting for idle work** | The State of play taking what reaches a seated package whose session is not listening; it launches no run, changes none of the package's state and transfers nothing. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Cap** | As a trial, at most three active packages of any size in a territory at once, Project or regular, plus the apex, a package waiting on the owner counting as active; Finished does not count, nor does a seeded package whose first change still waits on the owner opening it, and exceeding it needs the owner's agreement beforehand. **Standard:** this one, [4.1.1](#411-territory-work) |
 | **Rollout-only territory** | An active territory whose apex package takes only ways-of-working rollouts, its own work and the questions about it living on its roadmap items, so that only a rollout's questions count as escalations; its apex's `_index.md` carries `ki-territory-mode: rollout-only`. **Standard:** this one, [4.1.1](#rollout-only) |
-| **Regroup** | A skill request: the owner tells a territory's leader "regroup your territory for rollouts" or "regroup your territory for delivery", a bare "regroup" drawing one question on which, and the leader clears the apex package down to rollouts, or to work moving now, consolidates the roadmap, for rollouts asks the owner once and summarises in four parts; for delivery it finishes first, asks the owner interactively, checks nothing was dropped and closes with the mark's Summary. **Standard:** this one, [4.1.1](#regroup) |
+| **Regroup** | A skill request: the owner tells an area's lead "regroup your area for rollout" or "regroup your area for delivery", a bare "regroup" drawing one question on which, and the leader clears the apex package down to rollouts, or to work moving now, consolidates the roadmap, for rollout asks the owner once and summarises in four parts; for delivery it finishes first, asks the owner interactively, checks nothing was dropped and closes with the mark's Summary. **Standard:** this one, [4.1.1](#regroup) |
 | **Long-standing request** | A request or query a package's keyholder has left with the owner for more than 24 hours, unanswered, which the keyholder flags up the tree towards the guardian. **Standard:** this one, [4.3](#43-long-standing-requests) |
 
 [Back to contents](#contents)
@@ -103,11 +103,12 @@ Each territory has one main State of play, its apex, `<territory>.apex`, at `wor
 
 <a id="regroup"></a>
 
-**Regroup.** Unlike rollout-only, a regroup is a one-off skill request, as the owner set on 3 December 2026: the owner says one of two phrases to the territory's leader, the apex's keyholder, and the leader works the steps below. The phrase is the only fixed part; this standard holds the instructions. A regroup sets no mode and moves no state: `ki-territory-mode` changes only on its own words.
+**Regroup.** Unlike rollout-only, a regroup is a one-off skill request, as the owner set on 3 December 2026: the owner says one of two phrases to an area's lead, from the Wayfinder or anywhere, and the lead works the steps below. For a territory the lead is its leader, the apex's keyholder, and the package is the apex package; said to any other package's lead, the same steps run on that lead's own package wherever they name the apex package or the territory. The phrase is the only fixed part; this standard holds the instructions. A regroup sets no mode and moves no state: `ki-territory-mode` changes only on its own words.
 
-- **For rollouts:** "regroup your territory for rollouts". The apex package keeps only ways-of-working rollouts, as a [rollout-only territory's](#rollout-only) does.
-- **For delivery:** "regroup your territory for delivery". The apex package keeps only change documents for work genuinely moving now. The phrase does the whole job, as the owner set on 7 December 2026 (REGROUP-STABLE a): it finishes first, asks interactively, checks that nothing was dropped and closes with the mark, as below.
-- **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for rollouts or for delivery?
+- **For rollout:** "regroup your area for rollout". The apex package keeps only ways-of-working rollouts, as a [rollout-only territory's](#rollout-only) does.
+- **For delivery:** "regroup your area for delivery". The apex package keeps only change documents for work genuinely moving now. The phrase does the whole job, as the owner set on 7 December 2026 (REGROUP-STABLE a): it finishes first, asks interactively, checks that nothing was dropped and closes with the mark, as below.
+- **Older wording:** "regroup your territory for rollouts" and "regroup your territory for delivery" are still understood, as the same two requests (REGROUP-AREA a, 7 December 2026).
+- **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for rollout or for delivery?
 
 The leader works five steps, the same for both kinds but the first, **Clear** for rollouts and **Trim** for delivery:
 
@@ -139,9 +140,9 @@ For delivery, step 1 is **Trim** in its place, step 4 is the interactive pass be
 
 The leader then summarises in four parts:
 
-1. **In progress:** for rollouts, each rollout in one line, with what it rolls out, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
+1. **In progress:** for rollout, each rollout in one line, with what it rolls out, who holds it, what it is stuck on and what the owner could do to unblock it; for delivery, each live change document in one line, with its next step, who holds it, what it is stuck on and what the owner could do to unblock it.
 2. **Planned:** the roadmap by Project or theme, with counts for `now`, `next`, in triage and returned to ideas, and the top two or three items by name.
-3. **Questions for the owner:** for rollouts, rollout questions blocking work in hand; for delivery, questions blocking work this week; then, for rollouts, the batch query, each with a recommendation, and for delivery only what the interactive pass left open.
+3. **Questions for the owner:** for rollout, rollout questions blocking work in hand; for delivery, questions blocking work this week; then, for rollout, the batch query, each with a recommendation, and for delivery only what the interactive pass left open.
 4. **What changed:** escalations, open items and change documents, before and after the regroup.
 
 For delivery, the regroup also:
