@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-07T01:14:14Z
 ki-status: in force
 ---
 
@@ -68,7 +68,7 @@ The rules, part by part.
 
 The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state fields, and the default start of the next [Summary](standard-report-forms.md#417-the-summary). Each package has one mark; a new mark replaces it, and Git keeps the earlier ones. The mark bounds the logbook, record transitions, background-agent reports and the change documents' entries, which carry their own timestamps.
 
-- **Who moves it:** only the owner, with `mark`, `mark only` or `mark, status only`. A Summary or a Status never moves it.
+- **Who moves it:** only the owner, with `mark`, `mark only` or `mark, status only`, or with "regroup your territory for delivery", which ends with the mark under [Regroup](standard-territory.md#regroup). A Summary or a Status never moves it.
 - **What follows it:** `mark` gives the Summary since the previous mark in the same reply, with the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), or only their count where its summary runs long, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), and so does the mark that closes a query set. `mark only` gives the Position, the banner after a line or two, `mark, status only` gives the [Status](standard-report-forms.md#41-coordinator-reply-format).
 - **Work at the mark,** in order:
   1. run the [repository level check](standard-sync.md#43-repository-level-check) before reporting the mark;
