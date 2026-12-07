@@ -482,11 +482,15 @@ export const changeTidy = (file: string): { readonly words: number; readonly dec
 
 /**
  * A Defer clause in its machine form: its holder, `owner`, `run/<name>` or an actor's name, then its release, `until` an
- * ISO date with an optional UTC time, or `after` a link to the change document it waits on with an optional step. It
- * ends its item, so nothing follows it but trailing space. The groups are the date, the hour, the minute and the link.
+ * ISO date with an optional UTC time, `after` a link to the change document it waits on with an optional step, or `after`
+ * plain text naming an external wait. It ends its item, so nothing follows it but trailing space. The groups are the
+ * date, the hour, the minute, the link and the plain text, which must hold no Markdown link nor end in `(<n>)`.
  */
 export const DEFER_CLAUSE =
-  /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?)\s*$/
+  /^\*\*Defer:\*\* (?:owner|run\/[a-z0-9-]+|[A-Z][A-Za-z-]*) · (?:until (\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2}) UTC)?|after \[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?|after ([^[\s].*?))\s*$/
+
+/** An owner Do clause in its machine form: the holder is fixed as `owner`, and it ends its item. */
+export const DO_CLAUSE = /^\*\*Do:\*\* owner\s*$/
 
 /**
  * A Blocked clause in its machine form: its holder as a Defer clause's, then `since` an ISO date with an optional UTC
@@ -549,6 +553,8 @@ const realMoment = (date: string, hour?: string, minute?: string): boolean => {
 const BLOCKED_LINK = /^\[[^\]]+\]\(([^)]+\.change\.md)\)(?: step \d+)?$/
 /** A Markdown link anywhere in a Blocked clause's `on`, which then must be {@link BLOCKED_LINK} whole. */
 const MARKDOWN_LINK = /\[[^\]]*\]\([^)]*\)/
+/** A plain-text Defer release ending in a parenthesised number, which reads as a change document's `(<n>)`. */
+const PLAIN_NUMBER_END = /\(\d+\)$/
 
 /** What is wrong with a clause's link to the change document it waits on: not a relative path, or reaching none. */
 const linkFinding = (file: string, clause: string, target: string): readonly string[] => {
@@ -564,9 +570,13 @@ const linkFinding = (file: string, clause: string, target: string): readonly str
 const deferClauseFindings = (file: string, clause: string): readonly string[] => {
   const match = DEFER_CLAUSE.exec(clause)
   if (!match) return [`a Defer clause not in its machine form, ending its item: "${clause}"`]
-  const [, date, hour, minute, target] = match
+  const [, date, hour, minute, target, plain] = match
   if (date !== undefined)
     return realMoment(date, hour, minute) ? [] : [`a Defer clause whose date names no real moment: "${clause}"`]
+  if (plain !== undefined)
+    return MARKDOWN_LINK.test(plain) || PLAIN_NUMBER_END.test(plain)
+      ? [`a Defer clause not in its machine form, ending its item: "${clause}"`]
+      : []
   return target === undefined ? [] : linkFinding(file, 'Defer clause whose `after`', target)
 }
 
@@ -582,27 +592,43 @@ const blockedClauseFindings = (file: string, clause: string): readonly string[] 
   return link?.[1] === undefined ? [] : linkFinding(file, 'Blocked clause whose `on`', link[1])
 }
 
+/** The clause kinds an item may carry, each with the mark that opens it; an item carries at most one. */
+const CLAUSE_MARKS = [
+  ['Do', '**Do:**'],
+  ['Defer', '**Defer:**'],
+  ['Blocked', '**Blocked:**']
+] as const
+
 /**
- * What is wrong with each Defer or Blocked clause of a change document, each item read whole: both on one item, more
- * than one of either, one not in its machine form or not at its item's end, a date that names no real moment, or a
- * link that is not a relative path to an existing change document.
+ * What is wrong with each Do, Defer or Blocked clause of a change document, each item read whole: two kinds on one
+ * item, more than one of a kind, one not in its machine form or not at its item's end, a date that names no real
+ * moment, or a link that is not a relative path to an existing change document.
  */
 export const clauseFindings = (file: string): readonly string[] => {
   const spans: string[] = []
   const written = (finding: string): string =>
     finding.replace(CODE_SPAN, (_, index: string) => spans[Number(index)] ?? '')
   return proseItems(proseLines(readFileSync(file, 'utf8')), spans).flatMap((text) => {
-    const defers = text.split('**Defer:**').length - 1
-    const blocks = text.split('**Blocked:**').length - 1
-    if (defers === 0 && blocks === 0) return []
-    const kind = defers > 0 ? 'Defer' : 'Blocked'
-    const at = Math.min(
-      ...['**Defer:**', '**Blocked:**'].map((mark) => text.indexOf(mark)).filter((index) => index >= 0)
+    const present = CLAUSE_MARKS.map(([kind, mark]) => ({ kind, mark, count: text.split(mark).length - 1 })).filter(
+      ({ count }) => count > 0
     )
+    const first = present[0]
+    if (!first) return []
+    const at = Math.min(...present.map(({ mark }) => text.indexOf(mark)))
     const clause = text.slice(at).trim()
-    if (defers > 0 && blocks > 0) return [written(`both a Defer and a Blocked clause on one item: "${clause}"`)]
-    if (defers > 1 || blocks > 1) return [written(`more than one ${kind} clause on one item: "${clause}"`)]
-    return (kind === 'Defer' ? deferClauseFindings(file, clause) : blockedClauseFindings(file, clause)).map(written)
+    if (present.length > 1) {
+      const names = present.map(({ kind }) => `a ${kind}`)
+      const last = names.pop()
+      return [written(`both ${names.join(', ')} and ${last} clause on one item: "${clause}"`)]
+    }
+    if (first.count > 1) return [written(`more than one ${first.kind} clause on one item: "${clause}"`)]
+    if (first.kind === 'Do')
+      return DO_CLAUSE.test(clause)
+        ? []
+        : [written(`a Do clause not in its machine form, ending its item: "${clause}"`)]
+    return (first.kind === 'Defer' ? deferClauseFindings(file, clause) : blockedClauseFindings(file, clause)).map(
+      written
+    )
   })
 }
 
@@ -610,7 +636,7 @@ const clauseOutcomes = (folder: PackageFolder): AuditOutcome[] =>
   changeDocuments(folder.path).flatMap((name) =>
     clauseFindings(join(folder.path, name)).map((finding) => ({
       status: 'VIOLATION' as const,
-      message: `this change document holds ${finding}; write \`**Defer:** <holder> · until <YYYY-MM-DD>[ <HH:MM> UTC]\`, \`**Defer:** <holder> · after [<change title> (<n>)](<path>.change.md)[ step <k>]\` or \`**Blocked:** <holder> · since <YYYY-MM-DD>[ <HH:MM> UTC] · on <what blocks it>\`, one only, at the end of its question or step`,
+      message: `this change document holds ${finding}; write \`**Defer:** <holder> · until <YYYY-MM-DD>[ <HH:MM> UTC]\`, \`**Defer:** <holder> · after [<change title> (<n>)](<path>.change.md)[ step <k>]\`, \`**Defer:** <holder> · after <plain text>\`, \`**Do:** owner\` or \`**Blocked:** <holder> · since <YYYY-MM-DD>[ <HH:MM> UTC] · on <what blocks it>\`, one only, at the end of its question or step`,
       subject: join(folder.subject, name)
     }))
   )

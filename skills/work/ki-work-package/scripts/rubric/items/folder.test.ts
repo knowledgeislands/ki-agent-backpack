@@ -109,6 +109,48 @@ describe('FOLDER-10 Defer clauses', () => {
     ).toEqual([])
   })
 
+  test('passes a Defer after plain text and an owner Do clause, code, URLs and autolinks counting as plain text', () => {
+    expect(
+      findings(
+        [
+          "1. [ ] **Merge it.** **Defer:** Moss · after the HnR team merges hnr-backend's pull request",
+          '2. [ ] **Await file.** **Defer:** owner · after a person sends `report.pdf` or https://example.com/x',
+          '3. [ ] **Await site.** **Defer:** Gilder · after <https://example.com/release> lands (see notes)',
+          '4. [ ] **Upload the banner image.** **Do:** owner',
+          '5. **Which banner?** Context. **Do:** owner',
+          '6. [ ] **Long step.** Words that run on',
+          '   across lines. **Do:** owner',
+          '',
+          'The clause reads `**Do:** owner` and `**Defer:** owner · after later`, examples in inline code.'
+        ].join('\n')
+      )
+    ).toEqual([])
+  })
+
+  test('warns on a plain-text after holding a link or ending in a number, and on a malformed or doubled Do', () => {
+    const found = findings(
+      [
+        '1. [ ] **A.** **Defer:** owner · after the notes [here](notes.md) land',
+        '2. [ ] **B.** **Defer:** owner · after the review (12)',
+        '3. [ ] **C.** **Defer:** owner · after [Gone](gone.md)',
+        '4. [ ] **D.** **Do:** Gilder',
+        '5. [ ] **E.** **Do:** owner **Do:** owner',
+        '6. [ ] **F.** **Do:** owner **Defer:** owner · after the merge',
+        '7. [ ] **G.** **Blocked:** owner · on the merge **Do:** owner',
+        '8. [ ] **H.** **Do:** owner now'
+      ].join('\n')
+    )
+    expect(found.length).toBe(8)
+    expect(found[0]).toStartWith('a Defer clause not in its machine form')
+    expect(found[1]).toStartWith('a Defer clause not in its machine form')
+    expect(found[2]).toStartWith('a Defer clause not in its machine form')
+    expect(found[3]).toStartWith('a Do clause not in its machine form')
+    expect(found[4]).toStartWith('more than one Do clause on one item')
+    expect(found[5]).toStartWith('both a Do and a Defer clause on one item: "**Do:**')
+    expect(found[6]).toStartWith('both a Do and a Blocked clause on one item: "**Blocked:**')
+    expect(found[7]).toStartWith('a Do clause not in its machine form')
+  })
+
   test('warns on a clause out of form, two on one item, or an after link reaching no change document', () => {
     const found = findings(
       [
@@ -186,6 +228,7 @@ describe('FOLDER-10 Defer clauses', () => {
     const item = FOLDER.items.find(({ code }) => code === 'FOLDER-10')
     expect(item?.sources).toContain('standard-work-package.md#defer-clause')
     expect(item?.sources).toContain('standard-work-package.md#blocked-clause')
+    expect(item?.sources).toContain('standard-work-package.md#do-clause')
     expect(item?.mechanical?.level).toBe('WARN')
     const outcomes = item?.mechanical?.audit.run(folderOutcomes(root)) ?? []
     expect(outcomes.map(({ status }) => status)).toEqual(['VIOLATION'])

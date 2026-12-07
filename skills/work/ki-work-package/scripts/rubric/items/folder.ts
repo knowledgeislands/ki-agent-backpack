@@ -81,16 +81,21 @@ const FOLDER_9: RubricItem<FolderOutcomes> = {
 
 const FOLDER_10: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-10',
-  title: 'every Defer and Blocked clause is in its machine form and reaches what it waits on',
+  title: 'every Do, Defer and Blocked clause is in its machine form and reaches what it waits on',
   description:
-    "An open question or unticked step in a change document is do unless it carries a Defer clause, or a Blocked clause that counts it blocked, and carries one of them at most, ending its item once, in its machine form: `**Defer:** <holder> · until <YYYY-MM-DD>`, optionally with a UTC time, `<HH:MM> UTC`, after a space, or `**Defer:** <holder> · after [<change title> (<n>)](<relative path>.change.md)`, optionally with `step <k>` after a space; or `**Blocked:** <holder> · since <YYYY-MM-DD>`, optionally with a UTC time likewise, then ` · on ` and what blocks it, plain text holding no link or `[<change title> (<n>)](<relative path>.change.md)`, optionally with `step <k>` after a space; the holder in either `owner`, `run/<name>` or an actor's name. The item is read whole, its continuation lines included. A clause not in that form or not at its item's end, two on one item, a Defer and a Blocked clause together, a date that is no real calendar date or a time outside 00:00 to 23:59, or a link that is not a relative path or reaches no change document is warned, never failed, so the do, defer and blocked piles read from the files stay true. A clause inside inline code or a fenced block is an example, and is not read.",
-  sources: [`${SOURCE}#defer-clause`, `${SOURCE}#blocked-clause`, `${SOURCE}#46-change-documents`],
+    "An open question or unticked step in a change document is do unless it carries a Defer clause, or a Blocked clause that counts it blocked, and an unticked step is the worker's do unless it carries `**Do:** owner`, the owner's own action; an item carries one of the three at most, ending its item once, in its machine form: `**Do:** owner`, or `**Defer:** <holder> · until <YYYY-MM-DD>`, optionally with a UTC time, `<HH:MM> UTC`, after a space, or `**Defer:** <holder> · after [<change title> (<n>)](<relative path>.change.md)`, optionally with `step <k>` after a space, or `**Defer:** <holder> · after <plain text>`, plain text holding no link, not ending in a parenthesised number `(<n>)`, running to the item's end; or `**Blocked:** <holder> · since <YYYY-MM-DD>`, optionally with a UTC time likewise, then ` · on ` and what blocks it, plain text holding no link or `[<change title> (<n>)](<relative path>.change.md)`, optionally with `step <k>` after a space; the holder in either `owner`, `run/<name>` or an actor's name. The item is read whole, its continuation lines included. A clause not in that form or not at its item's end, two on one item, any two of Do, Defer and Blocked together, a date that is no real calendar date or a time outside 00:00 to 23:59, or a link that is not a relative path or reaches no change document is warned, never failed, so the do, defer and blocked piles read from the files stay true. A clause inside inline code or a fenced block is an example, and is not read.",
+  sources: [
+    `${SOURCE}#defer-clause`,
+    `${SOURCE}#blocked-clause`,
+    `${SOURCE}#do-clause`,
+    `${SOURCE}#46-change-documents`
+  ],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Rewrite the clause in its machine form at the end of its question or step, keep one of Defer and Blocked, or repoint its link at the change document it waits on; where that change document has gone, its work has landed, so remove the clause and the item is do again. Fix only your own work's package; tell other work by a message."
+        "Rewrite the clause in its machine form at the end of its question or step, keep one of Do, Defer and Blocked, or repoint its link at the change document it waits on; where that change document has gone, its work has landed, so remove the clause and the item is do again. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ clauses }) => clauses }
   }
