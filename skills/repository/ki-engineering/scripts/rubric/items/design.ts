@@ -49,6 +49,22 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
         guidance:
           'State the missing boundary as a forbidden rule, widen the cruise to the roots its rules name, configure resolution and the transpiler so the graph is real, add the failure-proving test with its module floor, or record why a boundary is a convention this repository deliberately leaves unchecked.'
       }
+    },
+    {
+      code: 'DESIGN-3',
+      title: 'Domain views render from data',
+      description:
+        'Every view of domain entities and their relationships renders them from data, so an add, a move or a removal shows once the documented refresh boundary passes, with no view-code edit, prepared entity layout or manual view regeneration; components receive application state rather than collecting their own sources.',
+      sources: ['standard-engineering.md#427-domain-views-render-from-data'],
+      judgment: {
+        scope:
+          "Each domain view and its chain: the producer, the canonical stored data or service, the application state, and the component with its layout; the product's documented refresh boundary; and evidence of an add, a move and a removal passing through that chain.",
+        prompt:
+          'For each domain view, can the chain be traced from producer to canonical stored data or service, to application state, to component and layout, with each component receiving application state rather than collecting its own sources? After the documented refresh boundary, do an add, a move and a removal change the entities and relationships the view shows, with no view-code edit, prepared entity layout or manual view regeneration? Does any fixed entity list, or stale snapshot standing in for the data, remain?',
+        outcomes: ['conforming', 'gap', 'not applicable'],
+        guidance:
+          'Layout algorithms and SVG produced at run time are valid; a fixed entity list or a stale snapshot fails. Record the trace and the add, move and removal evidence for each view: a search for SVG or literal entity names finds candidates but cannot decide compliance. Use not applicable only where the software shows no domain entities or relationships.'
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T19:31:22Z
+ki-revised: 2026-12-07T09:56:40Z
 ki-status: in force
 ---
 
@@ -22,6 +22,7 @@ ki-status: in force
     - [4.2.4 A useful product, basics first](#424-a-useful-product-basics-first)
     - [4.2.5 Small increments and proportionate verification](#425-small-increments-and-proportionate-verification)
     - [4.2.6 The user's working environment](#426-the-users-working-environment)
+    - [4.2.7 Domain views render from data](#427-domain-views-render-from-data)
   - [4.3 Change-aware consistency review](#43-change-aware-consistency-review)
   - [4.4 Repo shapes — flat vs monorepo (core)](#44-repo-shapes--flat-vs-monorepo-core)
     - [4.4.1 Mechanical boundary evidence](#441-mechanical-boundary-evidence)
@@ -122,7 +123,7 @@ The capability markers, and what each unlocks:
 
 ### 4.2 Engineering principles and code design (language-neutral)
 
-Software is built to agreed intent and maintained for correct change, not merely compact implementation. These principles are independent of language, framework, product, repository and deployment environment. They are judgement standards: they guide shaping and review rather than prescribing a directory layout, a mechanical threshold or a toolchain. `DESIGN-1` and `REVIEW-1` carry them into the rubric as review prompts.
+Software is built to agreed intent and maintained for correct change, not merely compact implementation. These principles are independent of language, framework, product, repository and deployment environment. They are judgement standards: they guide shaping and review rather than prescribing a directory layout, a mechanical threshold or a toolchain. `DESIGN-1`, `DESIGN-3` and `REVIEW-1` carry them into the rubric as review prompts.
 
 Performance budgets, supported devices and dimensions, delivery channels and verification cadence are chosen for each piece of work and recorded with it, not here. Only an accepted, exact contract becomes a mechanical check, with its applicability declared; everything else stays an explicit review prompt. Adopting these principles schedules no check, adds no release gate and approves no other proposed standard, and conform never rewrites architecture, adds policy behaviour or schedules tests to satisfy them.
 
@@ -177,6 +178,19 @@ The testing capability (§4.10) governs how a suite is exposed and what its evid
 #### 4.2.6 The user's working environment
 
 Evidence gathering and automation leave the user's active session undisturbed. Use unobtrusive capture methods; do not steal focus, open extra visible applications, restart software or interrupt work merely to collect evidence. Installation and restart follow the policy agreed for the work. No screenshot or process-monitoring framework is required by this principle.
+
+[Back to contents](#contents)
+
+#### 4.2.7 Domain views render from data
+
+Where an application shows domain entities and their relationships, such as territories and the bots that work in them, each view renders that content from data. Adding, moving or removing an entity shows in every view once the documented refresh boundary passes, such as a reload, a poll or a pushed update, without anyone editing view code or a drawing, preparing an entity layout or regenerating a view by hand.
+
+- **Trace each view to its source.** For each domain view, follow the chain from the producer, through the canonical stored data or service and the application state, to the component and its layout. Components receive application state rather than collecting their own sources.
+- **Prove it with a change.** An add, a move and a removal, after the documented refresh boundary, change the entities and relationships the view shows, with no view-code edit, prepared entity layout or manual view regeneration.
+- **Draw from data, not for it.** Layout algorithms and SVG produced at run time are valid. A fixed list of entities, or a stale snapshot standing in for the data, fails.
+- **Decide by judgement and evidence.** Compliance is a review judgement resting on the trace and the change. A search for SVG or for literal entity names finds candidates, but cannot decide compliance.
+
+`DESIGN-3` carries this principle into the rubric as a review prompt.
 
 [Back to contents](#contents)
 

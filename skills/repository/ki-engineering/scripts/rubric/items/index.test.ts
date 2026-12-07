@@ -101,7 +101,7 @@ test('the structured catalogue preserves the engineering criteria', async () => 
   const codes = catalogue.families
     .filter((family) => family.code !== 'RUBRIC')
     .flatMap((family) => family.items.map((item) => item.code))
-  expect(codes).toHaveLength(64)
+  expect(codes).toHaveLength(65)
   expect(new Set(codes).size).toBe(codes.length)
   expect(codes[0]).toBe('PKG-1')
   expect(codes).toContain('TEST-7')
@@ -109,6 +109,7 @@ test('the structured catalogue preserves the engineering criteria', async () => 
   expect(codes).toContain('GEN-2')
   expect(codes).toContain('DESIGN-1')
   expect(codes).toContain('DESIGN-2')
+  expect(codes).toContain('DESIGN-3')
   const boundaries = catalogue.families
     .find((family) => family.code === 'DESIGN')
     ?.items.find((item) => item.code === 'DESIGN-2')

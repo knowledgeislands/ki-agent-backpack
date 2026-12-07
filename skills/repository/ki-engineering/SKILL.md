@@ -26,7 +26,7 @@ You are applying the **Knowledge Islands engineering standard**, the language-ne
 | Concern | Standard |
 | --- | --- |
 | Scope, the core and capability layers, and how a repository is fully audited beside its artifact skill | [4.1](references/standard-engineering.md#41-scope-and-layers) |
-| The language-neutral principles: agreed intent and data handling, code design and reuse, shared components and library boundaries, a useful product, small increments, proportionate verification, the user's working environment, and the change-aware consistency review | [4.2](references/standard-engineering.md#42-engineering-principles-and-code-design-language-neutral), [4.3](references/standard-engineering.md#43-change-aware-consistency-review) |
+| The language-neutral principles: agreed intent and data handling, code design and reuse, shared components and library boundaries, a useful product, small increments, proportionate verification, the user's working environment, domain views rendered from data, and the change-aware consistency review | [4.2](references/standard-engineering.md#42-engineering-principles-and-code-design-language-neutral), [4.3](references/standard-engineering.md#43-change-aware-consistency-review) |
 | Flat and monorepo shapes, Turborepo's task graph and `inputs`, and boundary checking (`DESIGN-2`) | [4.4](references/standard-engineering.md#44-repo-shapes--flat-vs-monorepo-core) |
 | `package.json`, pinning, the common Git hooks, CI and dependency freshness | [4.5](references/standard-engineering.md#45-packagejson--toolchain-pinning-core) |
 | The governed script surface: `ki:`, `self:` and `script_exclusions` | [4.6](references/standard-engineering.md#46-the-governed-script-surface-core) |
