@@ -79,31 +79,32 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
     ),
     {
       code: 'TEST-6',
-      title: 'Tests are colocated and genuinely complete',
+      title: 'Tests are placed as the profile sets and genuinely complete',
       description:
-        'Under the Vitest profile, tests are colocated with the source they cover and genuinely reach the 100% bar.',
+        'Under the Vitest profile, test files sit in the profile-set `src/**/*.test.ts` layout and the coverage evidence genuinely reaches the 100% bar through supported interfaces.',
       sources: ['standard-engineering.md'],
       judgment: {
         scope: 'The Vitest test files, covered source files, and coverage evidence.',
-        prompt: 'Are tests colocated with their source and does their coverage evidence substantiate the 100% claim?',
+        prompt:
+          'Are test files where the profile puts them, and does coverage reached through supported interfaces substantiate the 100% claim?',
         outcomes: ['conforming', 'gap', 'exclusion'],
-        guidance: 'Colocate or strengthen the tests, record a named Gap, or record an explicit capability exclusion.'
+        guidance: 'Move or strengthen the tests, record a named Gap, or record an explicit capability exclusion.'
       }
     },
     {
       code: 'TEST-7',
-      title: 'Coverage follows observable contracts',
+      title: 'Tests enter at significant boundaries',
       description:
-        'Coverage evidence starts from supported observable behaviour: reachable paths are proven through their public boundary, unreachable paths are removed or refactored away, any remaining annotation names its reason at the line, and fault injection stays at a documented interface boundary.',
+        'Tests enter at architecturally significant boundaries (a supported API, CLI, package export, service interface, or documented module boundary), no export or seam exists only for a test, and coverage evidence starts from supported observable behaviour: reachable paths are proven through their public boundary, unreachable paths are removed or refactored away, any remaining annotation names its reason at the line, and fault injection stays at a documented interface boundary.',
       sources: ['standard-engineering.md#410-testing-capability-the-repo-ships-tests'],
       judgment: {
         scope:
-          'The supported public contract, covered implementation paths, tests, and any documented interface-level fault injection.',
+          'The supported public contract, covered implementation paths, tests, exports and seams the tests use, and any documented interface-level fault injection.',
         prompt:
-          'Does each reachable path have evidence through the nearest supported public boundary, with unsupported paths removed or refactored away rather than preserved for coverage; does every `/* v8 ignore */` name a reason no fixture could defeat rather than standing in for a test nobody wrote; and is any fault injection a documented interface failure that cannot be exercised deterministically through that boundary?',
+          'Do the tests enter at significant boundaries rather than internal units; does any export or seam exist only so a test can reach it; are the thresholds met through supported interfaces rather than by testing internals; does each reachable path have evidence through the nearest supported public boundary, with unsupported paths removed or refactored away rather than preserved for coverage; does every `/* v8 ignore */` name a reason no fixture could defeat rather than standing in for a test nobody wrote; and is any fault injection a documented interface failure that cannot be exercised deterministically through that boundary?',
         outcomes: ['conforming', 'gap', 'exception'],
         guidance:
-          'Add or strengthen an observable-contract case, remove or refactor away unsupported unreachable code, replace an unexplained annotation with one that names its reason, or document why a necessary interface-level fault injection cannot be exercised through the ordinary public entrypoint.'
+          'Move an internal-unit test up to the nearest supported boundary, remove an export or seam that exists only for a test, add or strengthen an observable-contract case, remove or refactor away unsupported unreachable code, replace an unexplained annotation with one that names its reason, or document why a necessary interface-level fault injection cannot be exercised through the ordinary public entrypoint.'
       }
     }
   ]
