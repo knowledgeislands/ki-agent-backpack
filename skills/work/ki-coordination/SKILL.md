@@ -15,7 +15,7 @@ description: >
   re-anchoring after compaction, decision classes and their life cycle, change documents, Finished, the working rules, and
   the three reply forms every session uses. Use while coordinating
   any explicitly opened work package to give a summary or banner or strike the mark, to decide how any session replies,
-  or when an area's lead is told "regroup", "regroup your area for rollout" or "regroup your area for delivery";
+  or when an area's lead is told "regroup" or "regroup your area for delivery", "for maintenance" or "for unattended";
   `ki-delegation` owns the background runs the coordinator launches.
 argument-hint: 'audit <repo> | conform <repo> | drain | educate <repo> | help | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]'
 ---

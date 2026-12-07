@@ -777,26 +777,27 @@ describe('RECORD-2 schema', () => {
 })
 
 describe('RECORD-4 territory mode', () => {
-  const ROLLOUT_ONLY = MAIN.replace('level: territory', 'level: territory\nki-territory-mode: rollout-only')
+  const MAINTENANCE = MAIN.replace('level: territory', 'level: territory\nki-territory-mode: maintenance')
 
-  test('a rollout-only summit passes both RECORD-2 and RECORD-4', () => {
-    const root = store()
-    write(root, 'work/ki/ki.summit/_index.md', ROLLOUT_ONLY)
-    const found = context(root)
-    expect(statuses(run(RECORD, 'RECORD-2', found))).toEqual(['PASS'])
-    expect(statuses(run(RECORD, 'RECORD-4', found))).toEqual(['PASS'])
-  })
+  for (const mode of ['maintenance', 'rollout-only'])
+    test(`a ${mode} summit passes both RECORD-2 and RECORD-4`, () => {
+      const root = store()
+      write(root, 'work/ki/ki.summit/_index.md', MAINTENANCE.replace('mode: maintenance', `mode: ${mode}`))
+      const found = context(root)
+      expect(statuses(run(RECORD, 'RECORD-2', found))).toEqual(['PASS'])
+      expect(statuses(run(RECORD, 'RECORD-4', found))).toEqual(['PASS'])
+    })
 
   const departures: readonly [string, (root: string) => void, string][] = [
     [
-      'a value other than rollout-only',
-      (root) => write(root, 'work/ki/ki.summit/_index.md', ROLLOUT_ONLY.replace('mode: rollout-only', 'mode: quiet')),
-      'territory-mode is rollout-only, or absent where the territory moves its own work'
+      'a value other than maintenance or rollout-only',
+      (root) => write(root, 'work/ki/ki.summit/_index.md', MAINTENANCE.replace('mode: maintenance', 'mode: quiet')),
+      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory moves its roadmap forward'
     ],
     [
       'the field on a package that is not a summit',
       (root) =>
-        write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: rollout-only'] })),
+        write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: maintenance'] })),
       "territory-mode stands only on a territory's apex, <territory>.apex"
     ],
     [
@@ -805,7 +806,7 @@ describe('RECORD-4 territory mode', () => {
         write(
           root,
           'work/cairn/cairn.summit/_index.md',
-          entry({ id: 'cairn.summit', drop: ['parent'], changes: [], fields: ['territory-mode: rollout-only'] })
+          entry({ id: 'cairn.summit', drop: ['parent'], changes: [], fields: ['territory-mode: maintenance'] })
             .replace('level: regular', 'level: root')
             .replace('role: warden', 'role: guardian')
         ),
@@ -827,7 +828,7 @@ describe('RECORD-4 territory mode', () => {
     const item = RECORD.items.find(({ code }) => code === 'RECORD-4')
     expect(item?.mechanical?.level).toBe('WARN')
     expect(item?.sources).toContain('standard-work-package.md#44-the-entry-file')
-    expect(item?.sources).toContain('../../ki-coordination/references/standard-territory.md#rollout-only')
+    expect(item?.sources).toContain('../../ki-coordination/references/standard-territory.md#maintenance')
   })
 })
 
@@ -900,14 +901,16 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
     passesEveryItem(root)
   })
 
-  test('a rollout-only apex passes RECORD-4, and the field on the apex root warns', () => {
+  test('a maintenance apex passes RECORD-4, as does the older rollout-only, and the field on the apex root warns', () => {
     const root = fixture()
     write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex'))
     territory(root, 'ki', 'apex')
-    write(root, 'work/ki/ki.apex/_index.md', topEntry('ki.apex', ['territory-mode: rollout-only']))
-    expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
-    expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
-    write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex', ['territory-mode: rollout-only']))
+    for (const mode of ['maintenance', 'rollout-only']) {
+      write(root, 'work/ki/ki.apex/_index.md', topEntry('ki.apex', [`territory-mode: ${mode}`]))
+      expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
+      expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
+    }
+    write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex', ['territory-mode: maintenance']))
     const outcomes = run(RECORD, 'RECORD-4', context(root))
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain(

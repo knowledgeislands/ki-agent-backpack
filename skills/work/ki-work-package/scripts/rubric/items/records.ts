@@ -77,14 +77,14 @@ const RECORD_4: RubricItem<RecordContext> = {
   code: 'RECORD-4',
   title: 'a territory mode marks only an apex',
   description:
-    "A territory whose apex package takes only ways-of-working rollouts, its own work and questions on its roadmap items, records it in the apex's `_index.md` as `ki-territory-mode: rollout-only`, and a territory moving its own work leaves the field absent. The field stands only on a territory's apex, `<territory>.apex`, never on the root, a node beneath it or a sub-package. A value other than `rollout-only`, or the field on any other package, is warned, never failed, so the rollouts and escalations read from the files stay true.",
-  sources: [`${SOURCE}#44-the-entry-file`, `${COORDINATION}#rollout-only`],
+    "A territory whose apex package takes only ways-of-working rollouts, its own work and questions on its roadmap items, records it in the apex's `_index.md` as `ki-territory-mode: maintenance`, the older value `rollout-only` read the same, and a territory moving its roadmap forward leaves the field absent. The field stands only on a territory's apex, `<territory>.apex`, never on the root, a node beneath it or a sub-package. A value other than `maintenance` or `rollout-only`, or the field on any other package, is warned, never failed, so the rollouts and escalations read from the files stay true.",
+  sources: [`${SOURCE}#44-the-entry-file`, `${COORDINATION}#maintenance`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "The apex's keyholder corrects the field on the owner's word: write `rollout-only`, move it to the territory's apex or remove it from another package."
+        "The apex's keyholder corrects the field on the owner's word: write `maintenance`, move it to the territory's apex or remove it from another package."
     },
     audit: { phase: 'INSPECT', run: (context) => context.mode }
   }

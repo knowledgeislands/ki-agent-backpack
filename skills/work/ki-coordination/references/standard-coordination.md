@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:29:59Z
+ki-revised: 2026-12-07T01:50:00Z
 ki-status: in force
 ---
 
@@ -259,7 +259,7 @@ The Work Process note's states and Roles sections own the states, the two moves 
 
 - **Receiving:** the owner receives with `with me`, `ack`, `got it` or `seen`. `resume` ends a session's rest, which moves no state, and `finish` moves work to Finished. `hold`, `pause`, `done for now` and `snooze` are not receive words: no package is put on hold. A coordinator's own receive is committed with its next send.
 
-- **Regrouping:** the owner's `regroup your area for rollout` or `regroup your area for delivery`, said to an area's lead, is a skill request, not a move: the lead works the steps of [Regroup](standard-territory.md#regroup) and summarises in its four parts. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the lead asks the owner one question, for rollout or for delivery.
+- **Regrouping:** the owner's `regroup your area for delivery`, `regroup your area for maintenance` or `regroup your area for unattended`, said to an area's lead, is a skill request, not a move: the lead works the steps of [Regroup](standard-territory.md#regroup), closes with the mark and its Summary in four parts, and the kind then sets what the area does; `for rollout` is still understood as maintenance. A bare `regroup`, `can you regroup` or the like, naming no kind, starts nothing: the lead asks the owner one question, for delivery, maintenance or unattended.
 
 - **Deferring:** the owner's `defer <thing> after <work>` moves that item, a query or a step, from do to defer with that release: the coordinator writes the item's Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), holder and release included, and reads it back in its next reply, as `Deferred CAPITAL-INOUT, yours, after Repository shapes (11).` A release that is a wait on something outside the store, such as a team merging a pull request, is written as plain text, `after <plain text>`; a release the coordinator can write as neither is asked about, not guessed. A defer is a wait on work, never on a date inside a package: where the owner says `defer <thing> until <date>`, the coordinator first applies the dated-waits test, a checkpoint only if the item needs something that will not exist until then, otherwise the date is a stand-in to drop and the item stays open, and only then writes a dated roadmap checkpoint under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits) and takes the item out of the package, writing no `until` clause; the checkpoint goes in its own repository's roadmap, or in the Cairn store's roadmap when that repository has none. The item comes back to do when its release lands, the clause then removed. It is not a move: the work's state is unchanged. Eisenhower's other two piles need no word: delegate is a handoff and delete a cancel.
 

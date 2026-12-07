@@ -95,10 +95,11 @@ const STATE_FIELDS: readonly string[] = [
 ]
 const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STATE_FIELDS])
 /**
- * The territory's mode, `territory-mode`, on its apex alone: `rollout-only` where the apex takes only ways-of-working
- * rollouts, its own work on its roadmap items; absent where the territory moves its own work.
+ * The territory's mode, `territory-mode`, on its apex alone: `maintenance` where the apex takes only ways-of-working
+ * rollouts, its own work on its roadmap items, with `rollout-only` its older value read the same; absent where the
+ * territory moves its roadmap forward.
  */
-const TERRITORY_MODES: readonly unknown[] = ['rollout-only']
+const TERRITORY_MODES: readonly unknown[] = ['maintenance', 'rollout-only']
 /**
  * The raised-interrupt field, `raised`: a list of entries, each only a query's tag and the UTC time it was raised, carried
  * by a guardian's package alone for now and absent when nothing is raised.
@@ -537,7 +538,7 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
- * The territory's mode: `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, each
+ * The territory's mode: `maintenance`, or its older value `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, each
  * departure warned on.
  */
 const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
@@ -547,7 +548,9 @@ const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unkn
   }
   const summit = !item.folder.parent && isSummit(item.folder.expectedId)
   if (!TERRITORY_MODES.includes(fields['territory-mode']))
-    warn('territory-mode is rollout-only, or absent where the territory moves its own work')
+    warn(
+      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory moves its roadmap forward'
+    )
   if (!summit) warn(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
 }
 
@@ -991,7 +994,7 @@ export const createWorkPackageSession = ({
     records: {
       identity: one(evidence.identity, 'Every package and sub-package has one consistent identity.', absent),
       schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
-      mode: one(evidence.mode, 'Every territory mode is rollout-only, on an apex, or is absent.', absent)
+      mode: one(evidence.mode, 'Every territory mode is maintenance or rollout-only, on an apex, or is absent.', absent)
     },
     lifecycle: {
       mechanical: one(evidence.lifecycle, 'Every package keeps its timestamps in order.', absent),
