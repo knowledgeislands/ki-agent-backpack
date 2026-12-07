@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:45:36Z
+ki-revised: 2026-12-07T14:37:14Z
 ki-status: in force
 ---
 
@@ -124,7 +124,7 @@ Every type names its files by one of two patterns:
 - **Suffix:** `[<name>.]<type>.md`, such as `change-format.change.md`, or `change.md` alone.
 - **Prefix:** `<type>[-<name>].md`, such as `standard-markdown.md`.
 
-A name is in kebab case, such as `formats-change`. A pattern is a default: a place with good reason to differ may, and says why.
+A name is in lowercase kebab case, such as `formats-change`, with no spaces or underscores, as the [repository standard's file names](../../ki-repo/references/standard-repository.md#414-file-names) set for every file, `FOLDER-2` warning on one that is not; a name that a tool, a standard or a record fixes, and a name already standing, keep their form until their territory migrates them. A pattern is a default: a place with good reason to differ may, and says why.
 
 [Back to contents](#contents)
 

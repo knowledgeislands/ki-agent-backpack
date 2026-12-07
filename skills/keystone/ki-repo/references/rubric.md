@@ -37,7 +37,7 @@ Line-by-line criteria for auditing ki-repo. Classifications are derived from ite
 - [OVR — Override rationale](#ovr--override-rationale)
 - [SYNC — Standard synchronisation](#sync--standard-synchronisation)
 - [WORK — Working areas](#work--working-areas)
-- [FOLDER — Folder names](#folder--folder-names)
+- [FOLDER — Folder and file names](#folder--folder-and-file-names)
 - [HOOK — Commit gate](#hook--commit-gate)
 
 ## RUBRIC — Generated rubric publication
@@ -369,14 +369,16 @@ Required generic inbound and outbound working-area scaffold and direction, with 
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Remove the delivered entry, deliver the waiting one, or record a named gap or a keep.
 
-## FOLDER — Folder names
+## FOLDER — Folder and file names
 
 → [standard](standard-repository.md)
 
-The case of tracked folder names, read from a local Git checkout.
+The case of tracked folder names and the form of tracked file names, read from a local Git checkout.
 
 - **FOLDER-1 [M] — Lowercase folder names** — Every tracked folder name is lowercase, except everything beneath a knowledge zone, `admin/`, `journal/`, `pillars/` or `resources/`, or its old name `Admin/`, `Calendar/`, `Pillars/` or `Resources/`, in any repository, declared Knowledge Base or not, since a repository holding only a zone is a partial knowledge base, whose case `ki-repo-kb` checks where it applies, and everything inside a graph folder, any folder carrying `_graph.md`, the repository root included, whose graph leaves the working areas `+/` and `-/` and `docs/` plain. Folders whose names an outside tool fixes are not read: hidden folders, a Homebrew tap’s root `Formula/` and `Casks/`, and a chezmoi source tree. Code source trees are skipped, their case being a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. (standard-repository.md)
   - _Remediation:_ diagnostic — Name new folders in lowercase; the one-time migration renames those that exist, a case-only rename going through a temporary name.
+- **FOLDER-2 [M] — Lowercase kebab-case file names** — Every tracked file name is lowercase kebab-case, such as `change-format.change.md`: lowercase letters and digits joined by single hyphens, then any extensions, a leading underscore as in `_index.md` and an ISO 8601 basic timestamp such as `20261130T2019Z` read as they are. Not read: names a tool or a standard fixes, such as `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md`, `MEMORY.md`, `LICENSE` and the build files tools find by name; hidden files; code source trees, as for FOLDER-1; everything inside a graph folder and a chezmoi source tree; the working areas `+/` and `-/`, whose names are as received or as delivered; and the record folders `docs/roadmap/items/`, `docs/decisions/` and `docs/housekeeping/`, whose names are the records’ identifiers. While existing names migrate a finding is a warning, never a failure, and conform renames nothing, since a rename breaks the links that point at the old name. (standard-repository.md)
+  - _Remediation:_ diagnostic — Name new files in lowercase kebab-case; each territory migrates its existing names over time, a case-only rename going through a temporary name with `git mv` and the links to it being updated with it. Conform never renames.
 
 ## HOOK — Commit gate
 

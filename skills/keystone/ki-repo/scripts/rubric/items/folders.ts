@@ -20,11 +20,28 @@ const FOLDER_1: RubricItem<FolderRubricContext> = {
   }
 }
 
+const FOLDER_2: RubricItem<FolderRubricContext> = {
+  code: 'FOLDER-2',
+  title: 'Lowercase kebab-case file names',
+  description:
+    'Every tracked file name is lowercase kebab-case, such as `change-format.change.md`: lowercase letters and digits joined by single hyphens, then any extensions, a leading underscore as in `_index.md` and an ISO 8601 basic timestamp such as `20261130T2019Z` read as they are. Not read: names a tool or a standard fixes, such as `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md`, `MEMORY.md`, `LICENSE` and the build files tools find by name; hidden files; code source trees, as for FOLDER-1; everything inside a graph folder and a chezmoi source tree; the working areas `+/` and `-/`, whose names are as received or as delivered; and the record folders `docs/roadmap/items/`, `docs/decisions/` and `docs/housekeeping/`, whose names are the records\u2019 identifiers. While existing names migrate a finding is a warning, never a failure, and conform renames nothing, since a rename breaks the links that point at the old name.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Name new files in lowercase kebab-case; each territory migrates its existing names over time, a case-only rename going through a temporary name with `git mv` and the links to it being updated with it. Conform never renames.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.folder2 }
+  }
+}
+
 export const FOLDER: RubricFamily<RepoRubricContext, FolderRubricContext> = {
   code: 'FOLDER',
-  title: 'Folder names',
-  description: 'The case of tracked folder names, read from a local Git checkout.',
+  title: 'Folder and file names',
+  description: 'The case of tracked folder names and the form of tracked file names, read from a local Git checkout.',
   standard: SOURCE,
   selectContext: (context) => context.folders,
-  items: [FOLDER_1]
+  items: [FOLDER_1, FOLDER_2]
 }

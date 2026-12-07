@@ -235,6 +235,7 @@ export type WorkingAreasRubricContext = {
 
 export type FolderRubricContext = {
   folder1: readonly AuditOutcome[]
+  folder2: readonly AuditOutcome[]
 }
 
 export type RepoRubricContext = {
@@ -413,20 +414,27 @@ const CODE_TREE_ROOTS = ['apps', 'packages', 'src']
 /** FOLDER-1 names at most this many folders, then counts the rest, so a large tree stays readable. */
 const FOLDER_FINDING_LIMIT = 20
 
-/** Every folder that holds a tracked file, from `git ls-files`; undefined without a Git checkout. */
-export const trackedFolders = (target: string): readonly string[] | undefined => {
-  let output: string
+/** Every tracked file, from `git ls-files`; undefined without a Git checkout. */
+export const trackedFiles = (target: string): readonly string[] | undefined => {
   try {
-    output = execFileSync('git', ['-C', target, 'ls-files', '-z'], {
+    return execFileSync('git', ['-C', target, 'ls-files', '-z'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       maxBuffer: 256 * 1024 * 1024
     })
+      .split('\0')
+      .filter(Boolean)
   } catch {
     return undefined
   }
+}
+
+/** Every folder that holds a tracked file, from `git ls-files`; undefined without a Git checkout. */
+export const trackedFolders = (target: string): readonly string[] | undefined => {
+  const files = trackedFiles(target)
+  if (!files) return undefined
   const folders = new Set<string>()
-  for (const file of output.split('\0').filter(Boolean)) {
+  for (const file of files) {
     const segments = file.split('/').slice(0, -1)
     for (let depth = 1; depth <= segments.length; depth++) folders.add(segments.slice(0, depth).join('/'))
   }
@@ -540,6 +548,96 @@ export const folderNameOutcomes = (
           message: `${rest} more tracked folder(s) have an uppercase letter; folder names are lowercase`,
           subject: '.'
         }
+      ]
+    : named
+}
+
+/**
+ * File names whose spelling a tool or a standard fixes, kept as they are: the root and orientation files, the licence
+ * and notice files, and the build files tools find by name. A name starting with `_`, such as `_index.md`, is read
+ * without its underscore.
+ */
+const FIXED_FILE_NAMES = new Set([
+  'README.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'SKILL.md',
+  'CHANGELOG.md',
+  'ROADMAP.md',
+  'MEMORY.md',
+  'LICENSE',
+  'LICENSE.md',
+  'NOTICE',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'CODEOWNERS',
+  'Dockerfile',
+  'Makefile',
+  'Brewfile',
+  'Gemfile',
+  'Podfile',
+  'Procfile'
+])
+/** Record folders whose file names are the records' identifiers, such as `ADR-KI-HARNESS-001-...md`, kept as written. */
+const RECORD_FOLDERS = ['docs/roadmap/items', 'docs/decisions', 'docs/housekeeping']
+/** An ISO 8601 basic timestamp, such as `20261130T2019Z`, keeps its `T` and `Z`. */
+const BASIC_TIMESTAMP = /\d{8}T\d{4,6}Z/gu
+/** Lowercase kebab-case, with any extensions: `change-format.change.md`. */
+const KEBAB_FILE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u
+
+/** Whether a file name is lowercase kebab-case, a leading underscore and ISO basic timestamps aside. */
+export const isKebabFileName = (name: string): boolean =>
+  KEBAB_FILE_NAME.test(name.replace(/^_/u, '').replace(BASIC_TIMESTAMP, 'x'))
+
+const exemptFile = (
+  path: string,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[],
+  graphs: readonly string[]
+): boolean => {
+  const segments = path.split('/')
+  const [top = ''] = segments
+  const name = segments.at(-1) ?? ''
+  if (FIXED_FILE_NAMES.has(name)) return true
+  if (segments.some((segment) => segment.startsWith('.'))) return true
+  if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
+  if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
+  if (graphs.some((root) => insideGraph(path, root))) return true
+  // Inbound and outbound material keeps the name it arrived or leaves under: the name is part of the record.
+  if (top === '+' || top === '-') return true
+  if (RECORD_FOLDERS.some((root) => insideTree(path, root))) return true
+  return segments.length > 1 && OUTSIDE_TOOL_FOLDERS.has(top)
+}
+
+/**
+ * File names are lowercase kebab-case. Names a tool or a standard fixes, hidden files, code source trees, graph folders,
+ * the working areas `+/` and `-/` and the record folders are not read. A finding is a warning, never a failure, while
+ * the existing names migrate, and conform renames nothing: a rename breaks the links that point at the old name.
+ */
+export const fileNameOutcomes = (
+  files: readonly string[] | undefined,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[] = [],
+  graphs: readonly string[] = []
+): readonly AuditOutcome[] => {
+  if (!files)
+    return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked files from.', subject: '.' }]
+  const odd = files.filter(
+    (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
+  )
+  if (odd.length === 0) return [{ status: 'PASS', message: 'tracked file names are lowercase kebab-case' }]
+  const named = odd.slice(0, FOLDER_FINDING_LIMIT).map(
+    (path): AuditOutcome => ({
+      status: 'VIOLATION',
+      message: `${path} is not lowercase kebab-case; name new files so, and migrate this one by its territory, never by conform`,
+      subject: path
+    })
+  )
+  const rest = odd.length - named.length
+  return rest > 0
+    ? [
+        ...named,
+        { status: 'VIOLATION', message: `${rest} more tracked file(s) are not lowercase kebab-case`, subject: '.' }
       ]
     : named
 }
@@ -830,6 +928,12 @@ export const createRepoSession = async (
     folders: {
       folder1: folderNameOutcomes(
         trackedFolders(target),
+        configSource ? parsedRepositoryConfiguration : undefined,
+        declaredWorkspaceRoots(target),
+        trackedGraphFolders(target) ?? []
+      ),
+      folder2: fileNameOutcomes(
+        trackedFiles(target),
         configSource ? parsedRepositoryConfiguration : undefined,
         declaredWorkspaceRoots(target),
         trackedGraphFolders(target) ?? []

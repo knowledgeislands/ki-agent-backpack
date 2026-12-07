@@ -31,7 +31,10 @@ import {
   declaredWorkspaceRoots,
   docsPageOutcomes,
   type FilesRubricContext,
+  fileNameOutcomes,
   folderNameOutcomes,
+  isKebabFileName,
+  trackedFiles,
   trackedFolders,
   trackedGraphFolders,
   tradesAreaOutcomes,
@@ -1661,6 +1664,94 @@ describe('trades area', () => {
       'VIOLATION -/trades'
     ])
     expect(tradesAreaOutcomes(repository()).map(({ status }) => status)).toEqual(['PASS'])
+  })
+})
+
+describe('file names', () => {
+  const project = parseRepositoryConfiguration(
+    '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-project"\n'
+  )
+  const flagged = (files: readonly string[], graphs: readonly string[] = [], workspaces: readonly string[] = []) =>
+    fileNameOutcomes(files, project, workspaces, graphs)
+      .filter(({ status }) => status === 'VIOLATION')
+      .map(({ subject }) => subject)
+
+  test('reads lowercase kebab-case, with extensions, a leading underscore and ISO basic timestamps', () => {
+    for (const name of [
+      'change-format.change.md',
+      '_index.md',
+      'package.json',
+      'bun.lock',
+      '20261130T2019Z-note.md',
+      '2026-10-30-note.md'
+    ])
+      expect(isKebabFileName(name)).toBe(true)
+    for (const name of [
+      'Working note.md',
+      'Charter.md',
+      'snake_case.md',
+      'two--hyphens.md',
+      '-lead.md',
+      'trail-.md',
+      'Ünï.md'
+    ])
+      expect(isKebabFileName(name)).toBe(false)
+  })
+
+  test('warns on each other name and never fails', () => {
+    const outcomes = fileNameOutcomes(['docs/Working note.md', 'docs/ok-name.md', 'notes/Snake_case.md'], project)
+    expect(outcomes.map(({ subject }) => subject)).toEqual(['docs/Working note.md', 'notes/Snake_case.md'])
+    expect(fileNameOutcomes(['docs/ok-name.md'], project).map(({ status }) => status)).toEqual(['PASS'])
+    expect(fileNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
+  })
+
+  test('leaves fixed names, hidden files, code trees, graphs, working areas and record folders alone', () => {
+    expect(
+      flagged(
+        [
+          'README.md',
+          'AGENTS.md',
+          'admin/MEMORY.md',
+          'LICENSE',
+          'Makefile',
+          '.github/Workflows.yml',
+          'src/Component.tsx',
+          'tools/Cli/Main.ts',
+          'graph/Person Card.md',
+          '+/Received Contract.pdf',
+          '-/Delivered Note.md',
+          'docs/roadmap/items/KI-TOOL-KI-CLI-215.md',
+          'docs/decisions/ADR-KI-HARNESS-001-x.md',
+          'Formula/Tool.rb',
+          'pillars/Travel/Trip Notes.md'
+        ],
+        ['graph'],
+        ['tools']
+      )
+    ).toEqual(['pillars/Travel/Trip Notes.md'])
+    // Zones are not exempt: only their subject folders keep their case, never their file names.
+    expect(flagged(['docs/Roadmap Notes.md', 'docs/roadmap/Other.md'])).toEqual([
+      'docs/Roadmap Notes.md',
+      'docs/roadmap/Other.md'
+    ])
+  })
+
+  test('names at most twenty files and counts the rest', () => {
+    const files = Array.from({ length: 25 }, (_, index) => `notes/Note ${index}.md`)
+    const outcomes = fileNameOutcomes(files, project)
+    expect(outcomes).toHaveLength(21)
+    expect(outcomes.at(-1)?.message).toContain('5 more')
+  })
+
+  test('reads tracked files from Git, and none without a checkout', () => {
+    const root = repository()
+    writeFileSync(join(root, 'Tracked Note.md'), '# A\n')
+    writeFileSync(join(root, 'Untracked Note.md'), '# B\n')
+    execFileSync('git', ['-C', root, 'add', 'Tracked Note.md'])
+    expect(trackedFiles(root)).toEqual(['Tracked Note.md'])
+    const plain = mkdtempSync(join(tmpdir(), 'ki-repo-no-git-'))
+    roots.push(plain)
+    expect(trackedFiles(plain)).toBeUndefined()
   })
 })
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T12:30:08Z
+ki-revised: 2026-12-07T14:37:14Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
     - [4.1.1 Root files](#411-root-files)
     - [4.1.2 `.ki/` — legacy migration state, not an executor](#412-ki--legacy-migration-state-not-an-executor)
     - [4.1.3 Top-level folders and folder names](#413-top-level-folders-and-folder-names)
+    - [4.1.4 File names](#414-file-names)
   - [4.2 Repository kind and Knowledge Base stores](#42-repository-kind-and-knowledge-base-stores)
     - [4.2.1 Kind and stores](#421-kind-and-stores)
     - [4.2.2 Project shapes](#422-project-shapes)
@@ -172,6 +173,21 @@ Folder names are lowercase in every repository, as in `docs/roadmap/items/`, exc
 A folder the system manages directly in `+/` or `-/` keeps a leading underscore and is lowercase. A Capital manages only two, `+/_harbour/` and `-/_digests/`, under `ki-repo-kb`.
 
 Folders whose names an outside tool fixes are not read: a hidden folder such as `.github/` and everything in it, a Homebrew tap's root `Formula/` and `Casks/`, and a chezmoi source tree, whose folder names are its targets'. Code source trees are skipped too, because the case of their folders is a code convention: everything under the root `apps/`, `packages/` and `src/`, and under each workspace the root `package.json` declares. The one-time migration leaves them alone. `FOLDER-1` reads the tracked folders of a local Git checkout and warns on each other folder whose name has an uppercase letter, naming at most twenty and counting the rest; a remote-only run has no checkout to read, so it is not applicable there. The one-time migration renames the folders that exist, a case-only rename going through a temporary name.
+
+[Back to contents](#contents)
+
+#### 4.1.4 File names
+
+A file name is lowercase kebab-case: lowercase letters and digits joined by single hyphens, then any extensions, as in `change-format.change.md` and `standard-repository.md`, with no spaces or underscores. A leading underscore, as in `_index.md`, and an ISO 8601 basic timestamp, as in `20261130T2019Z-brief.md`, keep their form. This is the rule for every new file, and for a file renamed; each type of document keeps the pattern its format sets, under `ki-authoring`.
+
+Some names are not read, because a tool, a standard or a record fixes them:
+
+- **Fixed by a tool or a standard:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md`, `MEMORY.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` and the build files tools find by name, such as `Dockerfile` and `Makefile`; hidden files; code source trees, as for folders; everything inside a graph folder and a chezmoi source tree; and a Homebrew tap's `Formula/` and `Casks/`. The files an agent host owns in its own home, such as an Orca bot's `SOUL.md`, `MEMORY.md`, `AGENTS.md`, `CLAUDE.md` and `bot.json`, are outside any repository this standard reads.
+- **A record's name:** the working areas `+/` and `-/`, whose files keep the name they arrived or leave under; the record folders `docs/roadmap/items/`, `docs/decisions/` and `docs/housekeeping/`, whose file names are the records' identifiers, such as `KI-TOOL-KI-CLI-215.md`, which every link and citation spells in capitals; and sources and evidence kept outside Git, such as the OneDrive `sources-*` folders, whose names are the record of what was received.
+
+**Existing names migrate, and are tolerated meanwhile.** A name already in a repository that is not lowercase kebab-case, such as `Working note.md`, stays valid until its territory migrates it: `FOLDER-2` warns on it and never fails it, and every reader of a file name, `ki` included, reads the old form and the new. Each territory's lead migrates its own repositories over time, one repository at a time, renaming no file without updating the links and wiki-links that point at it, and the window closes for a territory when `FOLDER-2` passes in all its repositories. Conform renames nothing, since a rename breaks links; it only reports. A case-only rename on a case-insensitive file system, such as macOS's, goes through a temporary name with `git mv`, since a direct rename is a no-op there.
+
+`FOLDER-2` reads the tracked files of a local Git checkout and warns on each other name that is not lowercase kebab-case, naming at most twenty and counting the rest; a remote-only run has no checkout to read, so it is not applicable there.
 
 [Back to contents](#contents)
 

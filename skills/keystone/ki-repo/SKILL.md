@@ -30,7 +30,7 @@ This file routes; the standards hold the rules, and the generated rubric publish
 
 | For | Read |
 | --- | --- |
-| The three layers: root files and the composed `.gitignore`, `.ki/`, the shared top-level folders and lowercase folder names, repository kind and shape, a principal repository's kind, store roles, write authority, the `+`, `-` and `tmp/` working areas, the commit gate, GitHub settings, deeper GitHub, naming, visibility and placement, maturity, per-repo overrides, the coverage cascade, and applying and verifying it | [The repository standard](references/standard-repository.md) |
+| The three layers: root files and the composed `.gitignore`, `.ki/`, the shared top-level folders and lowercase folder names and kebab-case file names, repository kind and shape, a principal repository's kind, store roles, write authority, the `+`, `-` and `tmp/` working areas, the commit gate, GitHub settings, deeper GitHub, naming, visibility and placement, maturity, per-repo overrides, the coverage cascade, and applying and verifying it | [The repository standard](references/standard-repository.md) |
 | The `.ki.toml` contract: the compliance marker and its opening header, neighbourhoods, backpacks and the skills namespace, declared identity, territory and Capital, coverage enforcement, repository kind, scaffolding and ownership, activation, and the local registry | [The configuration standard](references/standard-configuration.md) |
 | How durable documentation in a non-Knowledge-Base repository divides into concerns, and who routes between them | [The documentation topology](references/standard-documentation-topology.md) |
 | The review criteria | [The generated rubric](references/rubric.md) |
