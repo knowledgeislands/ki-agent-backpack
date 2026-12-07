@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T00:52:49Z
+ki-revised: 2026-12-07T00:58:39Z
 ki-status: in force
 ---
 
@@ -514,7 +514,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 1. **Heading:** `### <glyph state> · at <local time>`, when the work entered its state: `🤖 With worker`, `👤 With supervisor`, `🤖 → 👤 Handoff to supervisor` (` · blocked` when stuck), `👤 → 🤖 Handoff to worker`, `→ 🎯 Handoff to <target>`, or `🏁 Finished`.
 2. **Counts,** zeros written: `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, each count covering every listed line once, `⛔` the blocked and stuck items, never counted do or defer, adding `· 📥 <n> to accept` in Project work while records await acceptance. Finished has none.
 3. **Full reply only:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, then `📦 package · changes <n> · open <n> · held <n> · meetings <n>`.
-4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `after <change title> (<n>)`, a piece of work in hand, or, for a clause written before the owner's dated-waits rule of 5 December 2026, `until <date>`, which `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits) warn on and move out of the package as a roadmap checkpoint; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
+4. **Items,** each opening with its glyph alone: `- 🤖 do · <what> · <holder> · at <time>`, `- 👤 do · <what> · owner · at <time>`, also for a step with `**Do:** owner`, `- 🤖 defer · <what> · <holder> · <release>` and `- 👤 defer · <what> · owner · <release>`, the release `after <change title> (<n>)`, `after <plain text>` for a wait outside the store, never `⛔`, or, before the owner's 5 December 2026 dated-waits rule, `until <date>`, which `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits) warn on; then `- <glyph> <what> · <holder> · at <time>` for `⛔`, `🪟`, `⏰`, `🏁` and `🧹`, a blocked item's time its Blocked clause's `since` and a `🧹` item naming no holder. Each pile lists at most three, then `- 🤖 <n> more in the change documents · <holder>`. With no agreed glyph, write `- 🌀 [rebasing] <what> · <holder> · at <time>` or `- [rebasing] <what> · <holder> · at <time>`, never an agreed glyph with brackets.
 5. **Mode lines,** only while each holds: `↪️ draining → 👤 Handoff to supervisor` or another heading-for line; `🤝 in <meeting> · with <names>`; `💤 waiting for a message` while the session rests; `📍 reading on <where>` while Kris reads away from your rig; read `roster/reading.md` at each wake and before each reply.
 6. **Thread line,** the last line.
 
