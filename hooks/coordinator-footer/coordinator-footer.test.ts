@@ -340,6 +340,26 @@ test('the account part passes in a banner and in a one-line footer, and its abse
   expect(run(stop('The run is still going.\n\n🤖 With worker · 💳 work', coordinated('how is the run doing?'))).reason).toBeDefined()
 })
 
+// A quiet seat, With worker with no work in hand, shows `💤 waiting for work` among the mode lines, and in a one-line
+// footer after the glyph state; both pass quietly, beside or apart from the resting session's own line. Under any other
+// state it warns, since only a With worker seat is quiet.
+test('the quiet-seat line passes in a banner and in a one-line footer, and warns under another state', () => {
+  const worker = '### 🤖 With worker · at 21:10 GMT'
+  const zero = '🤖 0 do · 0 defer · 👤 0 do · 0 defer · ⛔ 0 blocked'
+  expect(run(stop(rebootstrap(worker, zero, '💤 waiting for work', thread), plain))).toEqual(silent)
+  expect(run(stop(rebootstrap(worker, zero, '💤 waiting for a message', '💤 waiting for work', '📍 reading on phone', '💳 work', thread), plain))).toEqual(silent)
+  for (const footer of [
+    '🤖 With worker · 💤 waiting for work · 💳 work · Sage (🪨 🔑 hnr.platform-guide)',
+    '🤖 With worker · 💤 waiting for work · 🧵 ki.prj.demo',
+    '🤖 With worker · 💤 waiting for work · 📍 reading on phone · 💳 unknown · 🧵 ki.prj.demo'
+  ])
+    expect(run(stop(`Nothing is running.\n\n${footer}`, coordinated('how is it going?')))).toEqual(silent)
+  const misplaced = run(stop(rebootstrap(heading, counts, items, '💤 waiting for work', thread), plain))
+  expect(misplaced.warning).toContain('the quiet-seat line 💤 waiting for work under a state other than 🤖 With worker')
+  const oneLine = run(stop('Nothing is running.\n\n👤 With supervisor · 💤 waiting for work · 🧵 ki.prj.demo', coordinated('how is it going?')))
+  expect(oneLine.warning).toContain('the quiet-seat line 💤 waiting for work')
+})
+
 test('a reply that opens a banner but leaves it unfinished is held back', () => {
   expect(run(stop(`Launched the run.\n\n${heading}\n\n${counts}`, plain)).reason).toStartWith("This reply's banner lacks the thread line, <role glyph> 🔑 <work-id> or 🧵 <work-id>, last, ")
   expect(run(stop(`Launched the run.\n\n${thread}`, plain)).reason).toContain("the banner's ### state heading")

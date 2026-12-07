@@ -246,7 +246,7 @@ const expectBanner = (lines: string[]): void => {
   expect(lines.filter((line) => THREAD_LINE.test(line))).toHaveLength(1)
   let end = lines.length - 1
   const closing: string[] = []
-  while (end > 1 && lines[end - 1] === '' && !lines[end - 2]?.startsWith('- ')) {
+  while (end > 4 && lines[end - 1] === '' && !lines[end - 2]?.startsWith('- ')) {
     closing.unshift(lines[end - 2] ?? '')
     end -= 2
   }
@@ -256,6 +256,7 @@ const expectBanner = (lines: string[]): void => {
   const listening = MEETING_LINE.test(closing[at] ?? '')
   if (listening) at += 1
   if (closing[at] === '💤 waiting for a message') at += 1
+  if (closing[at] === '💤 waiting for work') at += 1
   if (READING_LINE.test(closing[at] ?? '')) at += 1
   expect(at).toBe(closing.length)
   if (finished) expect(listening).toBe(false)
@@ -275,7 +276,8 @@ const expectBanner = (lines: string[]): void => {
     }
   }
   const items = lines.slice(first, end - 1)
-  expect(items.length).toBeGreaterThan(0)
+  // A quiet seat has nothing in hand, so its banner lists no items.
+  if (!closing.includes('💤 waiting for work')) expect(items.length).toBeGreaterThan(0)
   for (const item of items) expect([item, itemForm(item)]).toEqual([item, 'agreed'])
   for (const item of items.filter((line) => /^- (?:🤖|👤|⛔) /u.test(line))) expect(item).toMatch(HOLDER_ITEM)
   for (const item of items) expect(item).not.toMatch(/decision \d|#\d/)
@@ -590,13 +592,14 @@ test('an unattended window keeps its session and machine awake and says so at en
   }
 })
 
-test('the standard carries the With worker, handoff, draining, session-rest and Finished banners, in that order', () => {
+test('the standard carries the With worker, handoff, draining, session-rest, quiet-seat and Finished banners, in that order', () => {
   const found = banners(standard)
   expect(found.map((lines) => lines[0]?.split(' · ')[0])).toEqual([
     '### 🤖 With worker',
     '### 🤖 → 👤 Handoff to supervisor',
     '### 🤖 With worker',
     '### 👤 With supervisor',
+    '### 🤖 With worker',
     '### 🏁 Finished'
   ])
   for (const lines of found) expectBanner(lines)

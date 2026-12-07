@@ -328,6 +328,8 @@ footer() {
       # thread line after its last ` · `.
       line = $0
       one = line ~ /^[^ -~].*(With worker|Handoff to|With supervisor|Finished).* · ./
+      # The quiet-seat line, 💤 waiting for work, belongs to a seat With worker and to no other state.
+      if (one && index($0, "💤 waiting for work") && !index($0, "With worker")) quietbad = 1
       if (one) while ((p = index(line, sep)) > 0) line = substr(line, p + length(sep))
       # A named seat writes <Name> (<seat form>); the form inside the brackets is read as the bare line.
       inner = line
@@ -340,7 +342,7 @@ footer() {
       if (one && (h1 || formline || long || (heading && known))) is_thread = 0
       # A state heading opens with its glyph or names a state; a query or finding heading opens with its tag.
       state = $0 ~ /^### .*(With worker|Handoff to|With supervisor|Finished)/
-      if (state || $0 ~ /^### [^ -~]/) { heading = NR; known = state; finished = index($0, "Finished") > 0; counts_seen = 0; counts = 0; odd = 0; oldcounts = 0; badcounts = 0; nodo = 0; road = 0; pack = 0; oldlisten = 0; next }
+      if (state || $0 ~ /^### [^ -~]/) { heading = NR; known = state; withworker = index($0, "With worker") > 0; finished = index($0, "Finished") > 0; counts_seen = 0; counts = 0; odd = 0; oldcounts = 0; badcounts = 0; nodo = 0; road = 0; pack = 0; oldlisten = 0; next }
       if (heading && !counts_seen) {
         counts_seen = 1
         if (!is_thread && $0 !~ /^(- |🧵|🗺|📦|🤝|👂|🔇|↪)/) {
@@ -356,6 +358,7 @@ footer() {
       }
       # An item of a robot or of the owner reads do or defer straight after its glyph.
       if (heading && $0 ~ /^- (🤖|👤) / && $0 !~ /^- (🤖|👤) (do|defer) · / && $0 !~ /^- (🤖|👤) [0-9]+ more in the change documents( · |$)/) nodo = 1
+      if (heading && $0 ~ /^💤 waiting for work *$/ && !withworker) quietbad = 1
       if (heading && $0 ~ /^🗺/ && index($0, "roadmap")) road = 1
       if (heading && $0 ~ /^📦/ && index($0, "package")) pack = 1
       # The meeting line names the meetings the session is in and who it works with there, and is left off in
@@ -392,6 +395,7 @@ footer() {
       if (heading && counts && odd) warn[++w] = "a counts line opening with none of the counts glyphs"
       if (heading && oldcounts) warn[++w] = "a counts line in the earlier running, queued and with you form, which do and defer replace: 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked"
       if (heading && badcounts) warn[++w] = "a counts line not in the form 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked, with · 📥 <n> to accept last only from 1"
+      if (quietbad) warn[++w] = "the quiet-seat line 💤 waiting for work under a state other than 🤖 With worker, where it shows only for a seat With worker with no work in hand, nothing running and nothing for the owner; 💤 waiting for a message is the resting session\047s line"
       if (nodo) warn[++w] = "a 🤖 or 👤 item reading neither do nor defer after its glyph, as - 👤 do · <what> · owner · at <time> or - 👤 defer · <what> · owner · <release>, or a rest line, - 👤 <n> more in the change documents, its · <holder> optional"
       if (heading && oldlisten) warn[++w] = "a meeting line in an earlier form, 👂 listening, 🔇 not listening or 👂 in <meeting>, which the current form replaces with 🤝 in <meeting> · with <names>, or no line in no meeting"
       # The whole heading is one link, the package name, to its _index.md in the Cairn store;
