@@ -51,8 +51,8 @@ const art = [
 ].join('\n')
 const heading = '### 🤖 → 👤 Handoff to supervisor · at 21:10 GMT'
 const counts = '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked'
-const roadmap = '🗺️ roadmap · 6 records · 3 open · 2 done awaiting prune · 1 idea'
-const pkg = '📦 package · changes 3 · open 2 · held 0 · meetings 1'
+const roadmap = '🗺️ roadmap (ki-agent-backpack) · 6 records · 3 open · 2 done awaiting prune · 1 idea'
+const pkg = '📦 package · changes 3 · open 2 · held 1 record · meetings 1'
 const items = '- 👤 do · FOOTER-HOOK · owner · at 21:10'
 const listening = '🤝 in cairn.wayfinder.designs · with Quire, Limner'
 const thread = '🧵 ki.prj.demo'

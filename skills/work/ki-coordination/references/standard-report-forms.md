@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T00:52:49Z
+ki-revised: 2026-12-07T01:55:00Z
 ki-status: in force
 ---
 
@@ -181,8 +181,8 @@ Each part: what it carries, when it appears and how the structure, the state and
 - **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `SOL  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
 - **F2 Banner heading:** `### <glyph state> · at <time the work entered this state>`, from the [one table of states](standard-coordination.md#46-banner). It is the only place the work's state appears, with the one-line footer, which carries its glyph state without the time.
 - **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view. `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer; `🤖 <n> do` counts the unticked steps with no Defer or Blocked clause, read from the change documents, and each running run the coordinator passes in, and `<n> defer` the unticked steps carrying a Defer clause and each deferred item the session holds; `⛔ <n> blocked` counts the open questions and unticked steps carrying a Blocked clause under `ki-work-package`'s [Blocked clause](../../ki-work-package/references/standard-work-package.md#blocked-clause), none of them counted do or defer, and each stuck item the coordinator passes in. Each count covers every line listed under it, from the files or passed in, a passed line that repeats a file item counted once, so a count and its list never disagree, under **Glyph banner** in [the core](standard-coordination.md#46-banner). Left out only when the work is Finished.
-- **F4 Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, or `🗺️ roadmap · none` where the package's repository has no roadmap, under **Roadmap and package lines** in [Banner detail](#42-banner-detail).
-- **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, under the same.
+- **F4 Roadmap line:** `🗺️ roadmap (<name>) · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, the bracket naming the roadmap it counts, the repository where it counts one, as `🗺️ roadmap (ki-agent-backpack)`, or the territory where it adds up several, as `🗺️ roadmap (hnr)`; or `🗺️ roadmap · none` where no repository it counts has a roadmap; under **Roadmap and package lines** in [Banner detail](#42-banner-detail).
+- **F5 Package line:** `📦 package · changes <n> · open <n> · held <n> <kind> · meetings <n>`, held naming what it counts, as `held 2 records` or `held 1 step`, or `held none`, under the same.
 - **F6 Item list:** one line per live item, in the counts line's order: `- 🤖 do · <what> · <holder> · at <time>`, `- 🤖 defer · <what> · <holder> · <release>`, `- 👤 do · <what> · owner · at <time>` and `- 👤 defer · <what> · owner · <release>`, then `- <glyph> <what> · <holder> · at <time>` for every other item, a blocked item's holder and time read from its Blocked clause, its time the clause's `since`, each of the four piles listing at most three items, runs and then the oldest steps for `🤖 do` and the queries B5 shows for `👤 do` with the steps carrying a `**Do:** owner` clause, then one rest line counting the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full, and each deferred item naming its release, `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, a wait outside the store `after <plain text>`, or `until <date>` for a clause written before `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits), as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`, each line opening with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. Finished lists `🏁`.
 - **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a handoff, under **Heading for a handoff** in [the core](standard-coordination.md#46-banner).
 - **F8 Mode lines:** the meeting line, then the reading line, each only on its condition and each after a blank line. The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`. A session is in a meeting while it is a participant of an open meeting with a sitting under way, `ki-status: open` in the meeting's entry file under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). In no meeting the line is left off and nothing shows in its place; the [inbox watcher](standard-listening.md#41-inbox-watch) has no line. The reading line is `📍 reading on <where>`, `phone`, `sol` or `terra`, while the owner reads anywhere but the session's rig, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); at the default nothing shows. The account line, `💳 <alias>`, comes last of them, after a blank line, where the hook has given the account, under **Which account the session runs on** in [the core](standard-coordination.md#46-banner); the footer hook accepts it present or absent.
@@ -247,9 +247,9 @@ b) <the alternative>
 
 🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked   F3
 
-🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas    F4
+🗺️ roadmap (<name>) · <n> records · <n> open · <n> done awaiting prune · <n> ideas   F4
 
-📦 package · changes <n> · open <n> · held <n> · meetings <n>                 F5
+📦 package · changes <n> · open <n> · held <n> <kind> · meetings <n>          F5
 
 - <glyph> do · <what> · <holder> · at <time>, or <glyph> defer · <what> · <holder> · <release>   F6
 
@@ -467,9 +467,9 @@ An apex opening a Bootstrap whose last mark was the day before:
 
 **Roadmap and package lines.** Directly beneath the counts line, each after a blank line, a Full reply's footer carries one line of roadmap counts and one of package counts.
 
-- **Roadmap line:** `🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, from `ki repo roadmap summary` in the repository homing the package. Records is the total, done awaiting prune the done and cancelled records, and open every other record, `triage` included; ideas counts the idea notes waiting in the territory's ideation, the Capital's Harbour area `+/_harbour/`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) (IDEAS-HOME a, 3 December 2026), never records. A count of one takes the singular, as in `1 record` or `1 idea`. A repository with no roadmap shows `🗺️ roadmap · none`.
-- **Package line:** `📦 package · changes <n> · open <n> · held <n> · meetings <n>`, from the package: changes counts its change documents, its sub-packages' included, open the open queries across their Open sections, held the items under `_index.md`'s `## Held`, and meetings the open meetings in the Cairn store's `meetings/` that the work sits in.
-- Both are counted afresh for each Full reply and write their zeros; they are counts, never items. Medium and Short replies carry neither.
+- **Roadmap line:** `🗺️ roadmap (<name>) · <n> records · <n> open · <n> done awaiting prune · <n> ideas`, from `ki repo roadmap summary` in each repository the package's `ki-repositories` names, or, where it names none, in the repository homing the package. Counting one repository, the bracket names it as the work tree does, the repository part of its `<territory folder>/<repository>` entry, as `(ki-agent-backpack)`; counting several, the line is the sum over all of them, labelled by the package's territory folder, as `(hnr)`. Records is the total, done awaiting prune the done and cancelled records, and open every other record, `triage` included; ideas counts the idea notes waiting in the territory's ideation, the Capital's Harbour area `+/_harbour/`, under `ki-work`'s [Rooting](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) (IDEAS-HOME a, 3 December 2026), never records, counted once for the territory, never per repository. A count of one takes the singular, as in `1 record` or `1 idea`. A repository without a roadmap adds nothing to the sum, and where none of those counted has one the line is `🗺️ roadmap · none`, with no bracket.
+- **Package line:** `📦 package · changes <n> · open <n> · held <n> <kind> · meetings <n>`, from the package: changes counts its change documents, its sub-packages' included, open the open queries across their Open sections, held the items under `_index.md`'s `## Held`, named by what they are: `held <n> records` where they are roadmap records, otherwise what they are, as `held 1 step` or `held 2 changes`, two kinds joined by `, `, as `held 2 records, 1 step`, and `held none` where Held lists nothing, a count of one taking the singular, as `held 1 record`; a bare `held <n>` is never written, since it would read as packages; and meetings the open meetings in the Cairn store's `meetings/` that the work sits in.
+- Both are counted afresh for each Full reply and write their zeros, held excepted, which writes `none`; they are counts, never items. Medium and Short replies carry neither.
 
 **Mode lines.** The mode lines, F8, sit below the list and any heading-for line and above the thread line, each with a blank line before it: the meeting line, in any reply that closes with the banner while the session is in a meeting, and nowhere else, then the reading line, while the owner reads anywhere but the session's rig, then the account line, where the hook has given the account.
 
@@ -497,9 +497,9 @@ With worker, closing a Summary while runs are out:
 
 🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked
 
-🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea
+🗺️ roadmap (ki) · 6 records · 4 open · 1 done awaiting prune · 1 idea
 
-📦 package · changes 3 · open 2 · held 0 · meetings 0
+📦 package · changes 3 · open 2 · held none · meetings 0
 
 - 🤖 do · work-model · run/work-model · at 23:20
 - 🤖 do · tools-burndown fix · run/tools-burndown · at 23:05
@@ -522,9 +522,9 @@ Handoff to supervisor, closing a Summary that sends the work to the owner:
 
 🤖 0 do · 0 defer · 👤 2 do · 0 defer · ⛔ 0 blocked
 
-🗺️ roadmap · 6 records · 3 open · 2 done awaiting prune · 1 idea
+🗺️ roadmap (ki-agent-backpack) · 6 records · 3 open · 2 done awaiting prune · 1 idea
 
-📦 package · changes 3 · open 2 · held 0 · meetings 1
+📦 package · changes 3 · open 2 · held 1 record · meetings 1
 
 - 👤 do · WORK-MODEL · owner · at 23:52
 - 👤 do · WORK-HOME · owner · at 22:58

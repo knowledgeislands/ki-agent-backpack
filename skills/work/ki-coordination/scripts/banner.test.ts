@@ -182,11 +182,19 @@ const LISTEN_LINE = /^👂 listening$/u
 const LISTEN_HOLD_LINE = '👂 listening · a message releases the hold'
 /** The listening line otherwise, its earlier default, read only in past reports. */
 const LISTEN_OFF_LINE = /^🔇 not listening$/u
-/** The roadmap line, in a Full reply's footer, reading none where the repository has no roadmap. */
+/**
+ * The roadmap line, in a Full reply's footer, naming in brackets the repository it counts or the territory summing
+ * several, and reading none, unbracketed, where no repository counted has a roadmap.
+ */
 const ROADMAP_LINE =
-  /^🗺️ roadmap · (?:none|(?:1 record|(?!1 )\d+ records) · \d+ open · \d+ done awaiting prune · (?:1 idea|(?!1 )\d+ ideas))$/u
-/** The package line, beside the roadmap line in a Full reply's footer. */
-const PACKAGE_LINE = /^📦 package · changes \d+ · open \d+ · held \d+ · meetings \d+$/u
+  /^🗺️ roadmap (?:· none|\([a-z0-9][a-z0-9._-]*\) · (?:1 record|(?!1 )\d+ records) · \d+ open · \d+ done awaiting prune · (?:1 idea|(?!1 )\d+ ideas))$/u
+/** One held count, naming what it counts, singular for one: `1 record`, `2 records`, `1 step`. */
+const HELD_COUNT = String.raw`(?:1 [a-z]+(?<!s)|(?!1 )\d+ [a-z]+s)`
+/** The package line, beside the roadmap line in a Full reply's footer, held naming what it counts or none. */
+const PACKAGE_LINE = new RegExp(
+  String.raw`^📦 package · changes \d+ · open \d+ · held (?:none|${HELD_COUNT}(?:, ${HELD_COUNT})*) · meetings \d+$`,
+  'u'
+)
 /** The sync line, removed from every banner, read only in past reports. */
 const SYNC_LINE = /^🔄 (?:not )?syncing for [a-z0-9<>-]+$/u
 /** The standard less its Generated surfaces sources, whose text is checked through what they render. */
@@ -1259,7 +1267,7 @@ test('the banner lists no `[awaiting ACK]` item', () => {
     '',
     '🗺️ roadmap · none',
     '',
-    '📦 package · changes 2 · open 1 · held 0 · meetings 0',
+    '📦 package · changes 2 · open 1 · held none · meetings 0',
     '',
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
@@ -1279,14 +1287,20 @@ test('the banner lists no `[awaiting ACK]` item', () => {
 // the roadmap line reading none where there is no roadmap; the Medium and Short layouts carry neither, and the
 // thread line stays last.
 test("a Full reply's footer carries the roadmap and package lines beneath its counts line, and the other layouts neither", () => {
-  expect('🗺️ roadmap · 1 record · 0 open · 1 done awaiting prune · 0 ideas').toMatch(ROADMAP_LINE)
+  expect('🗺️ roadmap (ki-agent-backpack) · 1 record · 0 open · 1 done awaiting prune · 0 ideas').toMatch(ROADMAP_LINE)
+  expect('🗺️ roadmap (hnr) · 12 records · 9 open · 3 done awaiting prune · 2 ideas').toMatch(ROADMAP_LINE)
   expect('🗺️ roadmap · none').toMatch(ROADMAP_LINE)
-  expect('📦 package · changes 0 · open 0 · held 0 · meetings 0').toMatch(PACKAGE_LINE)
+  for (const held of ['none', '1 record', '2 records', '1 step', '2 records, 1 step'])
+    expect(`📦 package · changes 0 · open 0 · held ${held} · meetings 0`).toMatch(PACKAGE_LINE)
   for (const line of [
-    '🗺️ roadmap · 1 records · 0 open · 0 done awaiting prune · 0 ideas',
-    '🗺️ roadmap · 2 records · 1 open · 0 done awaiting prune · 1 ideas'
+    '🗺️ roadmap (ki-agent-backpack) · 1 records · 0 open · 0 done awaiting prune · 0 ideas',
+    '🗺️ roadmap (hnr) · 2 records · 1 open · 0 done awaiting prune · 1 ideas',
+    '🗺️ roadmap · 2 records · 1 open · 0 done awaiting prune · 1 idea',
+    '🗺️ roadmap (hnr) · none'
   ])
     expect(line).not.toMatch(ROADMAP_LINE)
+  for (const held of ['0', '2', '1 records', '2 record'])
+    expect(`📦 package · changes 0 · open 0 · held ${held} · meetings 0`).not.toMatch(PACKAGE_LINE)
   expect('📦 package · changes 0').not.toMatch(PACKAGE_LINE)
   expect('📦 package · inbox 0 · outbox 0 · held 0 · awaiting ACK 0').not.toMatch(PACKAGE_LINE)
   expect(() =>
@@ -1295,7 +1309,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
       '',
       '🤖 0 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked',
       '',
-      '🗺️ roadmap · 1 record · 0 open · 1 done awaiting prune · 0 ideas',
+      '🗺️ roadmap (ki-agent-backpack) · 1 record · 0 open · 1 done awaiting prune · 0 ideas',
       '',
       '- 👤 do · WORK-HOME · owner · at 22:58',
       '',
@@ -1308,18 +1322,20 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
   expect(withWorker?.slice(2, 7)).toEqual([
     '🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked',
     '',
-    '🗺️ roadmap · 6 records · 4 open · 1 done awaiting prune · 1 idea',
+    '🗺️ roadmap (ki) · 6 records · 4 open · 1 done awaiting prune · 1 idea',
     '',
-    '📦 package · changes 3 · open 2 · held 0 · meetings 0'
+    '📦 package · changes 3 · open 2 · held none · meetings 0'
   ])
   expect(handoff?.[4]).toMatch(ROADMAP_LINE)
   expect(handoff?.[6]).toMatch(PACKAGE_LINE)
   for (const lines of [draining, hold, finished])
     expect(lines?.some((line) => PACKAGE_LINE.test(line) || ROADMAP_LINE.test(line))).toBe(false)
   for (const text of [standard]) {
-    expect(text).toContain('`🗺️ roadmap · <n> records · <n> open · <n> done awaiting prune · <n> ideas`')
+    expect(text).toContain('`🗺️ roadmap (<name>) · <n> records · <n> open · <n> done awaiting prune · <n> ideas`')
     expect(text).toContain('`🗺️ roadmap · none`')
-    expect(text).toContain('`📦 package · changes <n> · open <n> · held <n> · meetings <n>`')
+    expect(text).toContain('`📦 package · changes <n> · open <n> · held <n> <kind> · meetings <n>`')
+    expect(text).toContain('`held none`')
+    expect(text).toContain('a bare `held <n>` is never written')
     expect(text).toContain('`ki repo roadmap summary`')
   }
   expect(standard).toContain('Medium and Short replies carry neither.')
