@@ -1349,7 +1349,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
 // One complete template per form, and the status table without the history part: each reply structure has its
 // template, and a Stop folds the hold and finish reports.
 test('each reply structure has one template, and the form line carries no state', () => {
-  const templates = standard.split('#### 4.1.5 Templates\n')[1]?.split('\n#### 4.1.6 Verbs\n')[0] ?? ''
+  const templates = standard.split('### 5.3 Templates\n')[1]?.split('\n### 5.4 ')[0] ?? ''
   for (const structure of [
     '**Summary**',
     '**Status**',
