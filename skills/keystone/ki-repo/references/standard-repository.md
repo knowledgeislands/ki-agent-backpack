@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T14:16:49Z
+ki-revised: 2026-12-08T22:30:09Z
 ki-status: in force
 ---
 
@@ -41,12 +41,22 @@ ki-status: in force
     - [4.14.2 What is read locally and what is read from GitHub](#4142-what-is-read-locally-and-what-is-read-from-github)
   - [4.15 Conformance](#415-conformance)
   - [4.16 Repository housekeeping](#416-repository-housekeeping)
+- [5. Reference](#5-reference)
+  - [5.1 The `.ki.toml` tables this standard uses](#51-the-kitoml-tables-this-standard-uses)
+  - [5.2 The `package.json` identity fields](#52-the-packagejson-identity-fields)
+  - [5.3 The canonical hook, step by step](#53-the-canonical-hook-step-by-step)
+  - [5.4 The hook checks](#54-the-hook-checks)
+  - [5.5 The plan of `gh` commands](#55-the-plan-of-gh-commands)
 
 ## 1. Introduction
 
 > **Temporary v0.4.0 bridge:** AUDIT accepts the exact predecessor `tools-ki` `.gitignore` bytes alongside the current composition. CONFORM still emits only the current composition; any predecessor-byte drift remains a failure. Remove this repository-specific exception after released v0.4.0 governs `tools-ki` CI and the current `.gitignore` is restored.
 
-The canonical configuration a Knowledge Islands repo should carry, so repos present and behave consistently and that consistency is _checkable_ rather than folklore. A Knowledge Islands repo is a git repo that carries a `.ki.toml` (its presence is the compliance marker); the standard applies to any such repo — the [`knowledgeislands`](https://github.com/knowledgeislands) org is the reference set it was derived from, not its boundary. Three layers — local files, core GitHub settings, deeper GitHub (security & Actions). Derived and applied 2026-05-31 from an audit of all 10 `knowledgeislands` repos. The structured catalogue under `../scripts/rubric/` is the executable source hosted by native `ki repo` operations. The sources behind these rules are in [the sources file](sources.md).
+This standard says what a Knowledge Islands repository carries, so that repositories look and behave alike and that sameness is something a tool can check rather than something people remember. A Knowledge Islands repo is a Git repository that carries a `.ki.toml`, and the file's presence is the compliance marker. The standard applies to any such repository: the [`knowledgeislands`](https://github.com/knowledgeislands) organisation is the reference set it was derived from, not its boundary.
+
+The rules fall into three layers: the files in the repository (Layer 1), the core GitHub settings (Layer 2), and the deeper GitHub settings for security and Actions (Layer 3). They were derived and applied on 2026-05-31 from an audit of all 10 `knowledgeislands` repos. The structured catalogue under `../scripts/rubric/` is the executable source, hosted by native `ki repo` operations. The sources behind these rules are in [the sources file](sources.md).
+
+Sections 1 to 4 say what each rule requires and why. The precise material that tools read and people only look up, the `.ki.toml` tables, the `package.json` identity fields, the canonical hook step by step, the hook checks and the plan of `gh` commands, is in [section 5](#5-reference), and the rules point to it where they need it.
 
 [Back to contents](#contents)
 
@@ -123,7 +133,11 @@ Every repo carries these at the root. A local audit reads the selected checkout'
 
 `ROADMAP.md` is **expected but not required** — a warn, not a fail. A project repository and a Knowledge Base alike keep it at the root, with the roadmap's records in `docs/roadmap/items/`, under `ki-work-roadmap`'s [Repositories it applies to](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#41-repositories-it-applies-to).
 
-**Root orientation for a multi-runtime repo.** When a repo's declared [`supported_runtimes`](standard-configuration.md#43-backpacks-and-the-skills-namespace) includes a runtime other than `claude-code` (e.g. `chatgpt-codex`), the repo's orientation should live in a literal physical root `AGENTS.md` — not an `@`-import index or a redirect to `CLAUDE.md`, since a non-Claude-Code runtime can't resolve that syntax — with any root `CLAUDE.md` containing a bare `@AGENTS.md` import line and staying a thin, Claude-only appendix. `RUNTIMES-4` reports violations as WARN while the existing estate is conformed; promotion to FAIL requires a separately reviewed conformance boundary. The check is root-only and does not infer a violation from nested orientation files. A repo whose `supported_runtimes` is `["claude-code"]` only has no reason to split: `CLAUDE.md` alone, with its own topic-file imports, is sufficient.
+**Root orientation for a multi-runtime repo.** When a repo's declared [`supported_runtimes`](standard-configuration.md#43-backpacks-and-the-skills-namespace) includes a runtime other than `claude-code` (e.g. `chatgpt-codex`), the repo's orientation should live in a literal physical root `AGENTS.md`, not an `@`-import index or a redirect to `CLAUDE.md`, since a non-Claude-Code runtime can't resolve that syntax. Any root `CLAUDE.md` then contains a bare `@AGENTS.md` import line and stays a thin, Claude-only appendix.
+
+`RUNTIMES-4` reports violations as WARN while the existing estate is conformed; promotion to FAIL requires a separately reviewed conformance boundary. The check is root-only and does not infer a violation from nested orientation files.
+
+A repo whose `supported_runtimes` is `["claude-code"]` only has no reason to split: `CLAUDE.md` alone, with its own topic-file imports, is sufficient.
 
 **Claude orientation location.** `.claude/CLAUDE.md` is not an orientation location, at repository root or within a nested package. `RUNTIMES-5` fails on each such repository file independently of the declared runtimes. Move shared guidance into root `AGENTS.md` and Claude-only details into root `CLAUDE.md` after reviewing their scope; the audit does not move or delete either file.
 
@@ -168,7 +182,13 @@ Every repository, project or Knowledge Base, shares three top-level folders:
 - **`-/`** for outbound material, awaiting delivery, under the same section.
 - **`docs/`** for management functions: `roadmap/`, `design/`, `diagrams/`, `guides/` and `specs/`, and in a project repository `decisions/`, each made only when something goes in it. `docs/` holds only what tools read or produce, so it never becomes a Knowledge Base zone.
 
-Beside them, each repository adds the folders its primary responsibility expects. A project repository adds its workspaces, `package.json` and the like. A Knowledge Base adds its four knowledge zones, `admin/`, `journal/`, `pillars/` and `resources/`, under `ki-repo-kb`, and may keep a graph folder, any folder carrying a `_graph.md` wherever it sits and whatever it is called, the repository root included, which `ki-knowledge-graph` governs: no check reads inside it, and no rule here applies within it. A `_graph.md` at the root makes the whole repository a graph, so the folder-name rule stands down for every folder but the working areas `+/` and `-/` and `docs/`, which is management, never knowledge; a Knowledge Base's own zone rules, under `ki-repo-kb`, still apply. A folder without `_graph.md` is plain Markdown. A Knowledge Base keeps its decision records in `admin/governance/decisions/`, and nothing in `pillars/` moves under `docs/`. The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
+Beside them, each repository adds the folders its primary responsibility expects:
+
+- A project repository adds its workspaces, `package.json` and the like.
+- A Knowledge Base adds its four knowledge zones, `admin/`, `journal/`, `pillars/` and `resources/`, under `ki-repo-kb`. It keeps its decision records in `admin/governance/decisions/`, and nothing in `pillars/` moves under `docs/`.
+- A Knowledge Base may also keep a graph folder, any folder carrying a `_graph.md` wherever it sits and whatever it is called, the repository root included, which `ki-knowledge-graph` governs: no check reads inside it, and no rule here applies within it. A `_graph.md` at the root makes the whole repository a graph, so the folder-name rule stands down for every folder but the working areas `+/` and `-/` and `docs/`, which is management, never knowledge; a Knowledge Base's own zone rules, under `ki-repo-kb`, still apply. A folder without `_graph.md` is plain Markdown.
+
+The root keeps `README.md`, `AGENTS.md`, `ROADMAP.md` and `.ki.toml`, with an untracked `tmp/` beside them for disposable output.
 
 Folder names are lowercase in every repository, as in `docs/roadmap/items/`, except the subject folders beneath a knowledge zone, `admin/`, `journal/`, `pillars/` or `resources/`, which keep their case in any repository, declared a Knowledge Base or not, since a repository holding only a zone, or a zone linked in from a shared store, reads as a partial knowledge base; the zones and `admin/`'s fixed folders are lowercase, and `ki-repo-kb` warns on their old capitalised names, such as `Calendar/` for `journal/`.
 
@@ -184,7 +204,11 @@ A file name is lowercase kebab-case: lowercase letters and digits joined by sing
 
 Some names are not read, because a tool, a standard or a record fixes them:
 
-- **Fixed by a tool or a standard:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md`, `MEMORY.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` and the build files tools find by name, such as `Dockerfile` and `Makefile`; hidden files; code source trees, as for folders; everything inside a graph folder and a chezmoi source tree; and a Homebrew tap's `Formula/` and `Casks/`. The files an agent host owns in its own home, such as an Orca bot's `SOUL.md`, `MEMORY.md`, `AGENTS.md`, `CLAUDE.md` and `bot.json`, are outside any repository this standard reads.
+- **Fixed by a tool or a standard:**
+  - the agent and documentation files `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md` and `MEMORY.md`;
+  - the repository and build files `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` and the build files tools find by name, such as `Dockerfile` and `Makefile`;
+  - hidden files; code source trees, as for folders; everything inside a graph folder and a chezmoi source tree; and a Homebrew tap's `Formula/` and `Casks/`;
+  - the files an agent host owns in its own home, such as an Orca bot's `SOUL.md`, `MEMORY.md`, `AGENTS.md`, `CLAUDE.md` and `bot.json`, are outside any repository this standard reads.
 - **A record's name:** the working areas `+/` and `-/`, whose files keep the name they arrived or leave under; the record folders `docs/roadmap/items/`, `docs/decisions/` and `docs/housekeeping/`, whose file names are the records' identifiers, such as `KI-TOOL-KI-CLI-215.md`, which every link and citation spells in capitals; and sources and evidence kept outside Git, such as the OneDrive `sources-*` folders, whose names are the record of what was received.
 
 **Existing names migrate, and are tolerated meanwhile.** A name already in a repository that is not lowercase kebab-case, such as `Working note.md`, stays valid until its territory migrates it: `FOLDER-2` warns on it and never fails it, and every reader of a file name, `ki` included, reads the old form and the new. Each territory's lead migrates its own repositories over time, one repository at a time, renaming no file without updating the links and wiki-links that point at it, and the window closes for a territory when `FOLDER-2` passes in all its repositories. Conform renames nothing, since a rename breaks links; it only reports. A case-only rename on a case-insensitive file system, such as macOS's, goes through a temporary name with `git mv`, since a direct rename is a no-op there.
@@ -222,7 +246,9 @@ A KB must declare `ki-repo-kb`. It may also declare `ki-work-roadmap`, whose rec
 
 #### 4.2.2 Project shapes
 
-A Project composes the shape skills it actually needs. The core shapes are `ki-repo-dotfiles-chezmoi`, `ki-repo-backpack`, `ki-repo-homebrew-tap`, `ki-repo-mcp`, `ki-repo-tools`, and `ki-repo-website`. Each shape is a skill of the same name, except two whose skills were folded into another on 22 November 2026 and whose names stay as `primary_shape` values: the general Project, `ki-repo-project`, owned by `ki-repo` itself and needing no table of its own, and the Homebrew tap, `ki-repo-homebrew-tap`, owned by `ki-repo-tools`, whose table it needs. `ki-repo-specifications` was retired the same day, and its repository is a general Project. Website content, app, and Cloudflare declarations refine the website shape; they are not additional primary-shape candidates. Knowledge Base substructure skills refine the KB kind. `ki-engineering` is a governance capability, not a repository kind or shape.
+A Project composes the shape skills it actually needs. The core shapes are `ki-repo-dotfiles-chezmoi`, `ki-repo-backpack`, `ki-repo-homebrew-tap`, `ki-repo-mcp`, `ki-repo-tools`, and `ki-repo-website`.
+
+Each shape is a skill of the same name, except two whose skills were folded into another on 22 November 2026 and whose names stay as `primary_shape` values: the general Project, `ki-repo-project`, owned by `ki-repo` itself and needing no table of its own, and the Homebrew tap, `ki-repo-homebrew-tap`, owned by `ki-repo-tools`, whose table it needs. `ki-repo-specifications` was retired the same day, and its repository is a general Project. Website content, app, and Cloudflare declarations refine the website shape; they are not additional primary-shape candidates. Knowledge Base substructure skills refine the KB kind. `ki-engineering` is a governance capability, not a repository kind or shape.
 
 Every Project explicitly selects `primary_shape`, naming one of its declared core shapes or `ki-repo-project` for a general Project. A Knowledge Base always selects its declared `ki-repo-kb` baseline. Missing, unsupported, undeclared, or kind-incompatible values fail validation. Declaring one specialist does not imply selecting it; adding another specialist does not alter the chosen primary shape. The choice identifies the repository's main responsibility without disabling its other skills. Directory names, display names, TOML table order, and an agent's judgment never replace these fields. Setup may emit an explicit general-Project scaffold; audits and consumers must not infer missing values.
 
@@ -282,7 +308,11 @@ Every KI repository, Knowledge Bases included, may also use a top-level `tmp/` w
 
 No repository keeps a trades area: information passes between territories through the leadership structure and Cairn's meeting rooms, not between repositories. `WORK-2` warns on a `_TRADES/` or `trades/` folder directly in `+/` or `-/`; the one-time migration parks its material with the trades idea in the estate Harbour, `ki-cairn-harbour`, at `knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md`.
 
-Working areas stay tidy. A top-level entry in `+/` older than 14 days, and one in `-/` older than 7, is warned on by `WORK-3` and `WORK-4`; `README.md`, `+/_harbour/` and `-/_digests/` are never counted. An entry's age is the date it was first committed, or, while untracked or ignored, its newest modification time within it. A repository keeps an entry past its limit by listing it, with its reason in a comment, in `keep` under `[skills.ki-repo.working-areas]`; a keep naming nothing is reported so that stale keeps are cleared. `WORK-5` warns on a Git checkout or package root, a `.git`, `package.json` or `.ki.toml`, in or beneath either area, without entering `node_modules` and within a bounded depth and entry count.
+Working areas stay tidy. A top-level entry in `+/` older than 14 days, and one in `-/` older than 7, is warned on by `WORK-3` and `WORK-4`; `README.md`, `+/_harbour/` and `-/_digests/` are never counted. An entry's age is the date it was first committed, or, while untracked or ignored, its newest modification time within it.
+
+A repository keeps an entry past its limit by listing it, with its reason in a comment, in `keep` under `[skills.ki-repo.working-areas]`; a keep naming nothing is reported so that stale keeps are cleared.
+
+`WORK-5` warns on a Git checkout or package root, a `.git`, `package.json` or `.ki.toml`, in or beneath either area, without entering `node_modules` and within a bounded depth and entry count.
 
 A file finished for the owner goes in the repository's source store's `-/` folder, with at most a symlink in `~/Downloads`; `-/` in the repository holds only what still awaits delivery, so it is near empty, and `WORK-J2` reviews that delivered entries are removed from it.
 
@@ -303,35 +333,35 @@ Every KI repository whose primary shape declares a hook commits two hooks in `.g
 
 Beside those two, the same repository commits a third hook, `pre-push`, bound by the same `core.hooksPath`. It carries the placement check of [4.9](#49-visibility), which also ends `pre-commit`, so private material is refused at commit time and again at push time. Every gated repository carries it, private ones too: there it does nothing, and a repository that turns public is guarded from its first push.
 
-A hook runs only fast, check-only lint, format and message checks over what is staged, quiet on success and offline: `rumdl check` without `--fix`, `biome check` without `--write`, the Syncpack check, `shellcheck`, `bash -n`, `mandoc -T lint` and `ruby -wc` where the shape calls for them, and Commitlint or `ki git check-message`. It runs no `ki repo audit`, `ki repo conform`, `ki repo repair` or any fix, no test suite, whole-project type check, build or network fetch. The full `ki repo audit` runs in CI, which keeps `ki repo repair` as its setup step and remains the authoritative gate with the manual gate root orientation names; a local hook gives immediate feedback and can be bypassed with `--no-verify`. Hooks stay simple: an audit or conform never belongs in `pre-commit`.
+A hook runs only fast, check-only lint, format and message checks over what is staged, quiet on success and offline: `rumdl check` without `--fix`, `biome check` without `--write`, the Syncpack check, `shellcheck`, `bash -n`, `mandoc -T lint` and `ruby -wc` where the shape calls for them, and Commitlint or `ki git check-message`.
+
+It runs no `ki repo audit`, `ki repo conform`, `ki repo repair` or any fix, no test suite, whole-project type check, build or network fetch. The full `ki repo audit` runs in CI, which keeps `ki repo repair` as its setup step and remains the authoritative gate with the manual gate root orientation names; a local hook gives immediate feedback and can be bypassed with `--no-verify`. Hooks stay simple: an audit or conform never belongs in `pre-commit`.
 
 The `ki-repo` audit's collector must select local-only evidence before authentication and must never execute `gh`, including `gh auth status`, when `KI_REPO_OFFLINE=1` is set or its internal `--offline` collector argument is given; that argument selects the same boundary and refuses an organisation-wide target. Full audits without the offline request retain hosted checks.
 
-There is one canonical hook for each primary shape and package presence. `ki-repo` composes it in a fixed order, with no extension point:
+There is one canonical hook for each primary shape and package presence. `ki-repo` composes it in a fixed order, with no extension point, so that every repository of a shape gets byte-identical hooks and drift is found by comparison. The seven steps, in order, are in [5.3](#53-the-canonical-hook-step-by-step); in outline, each hook opens with its header, `pre-commit` leaves at once on an empty index, refuses to run if a required tool is missing, then runs the staged lint, the shape's own lint lines and the placement check.
 
-1. `#!/bin/sh`, a header comment naming the shape and variant, then `root="$(git rev-parse --show-toplevel)" || exit 1` where a package exists.
-2. In `pre-commit`, `git diff --cached --quiet && exit 0`, so an empty index exits before any tool is required.
-3. Refuse unless every required tool is present: `node_modules/.bin/<tool>` for package tools, `command -v <tool>` for tools on `PATH`. The refusal names the missing tools and the install step, and ends "do not bypass with --no-verify; a gate that cannot run is unknown, not a pass."
-4. Where a package exists, put `$root/node_modules/.bin` on `PATH`.
-5. The staged lint: `ki-engineering` `SCR-11`'s `lint-staged --quiet --no-stash` and `syncpack format --check` where a package exists, `ki-authoring` `MD-hook`'s staged `rumdl check` where none does.
-6. The shape's own staged check-only lint lines, if any: the `ki-repo-tools` shape adds `shellcheck`, `bash -n` and `mandoc -T lint`, and the `ki-repo-homebrew-tap` shape, which `ki-repo-tools` owns, adds `ruby -wc`.
-7. The placement check, last in `pre-commit`, over what is staged. `pre-push` is the header and then the same check over every commit the remote lacks for each pushed ref; it calls only Git and the POSIX utilities, so it has no refusal step.
+No hook calls `ki`: the shape's audit, the general Project's `ki-repo` audit included, runs in CI.
 
-No hook calls `ki`: the shape's audit, the general Project's `ki-repo` audit included, runs in CI. Each content command ends `|| exit 1`, so failure propagates. `commit-msg` follows the same frame and runs `commitlint --edit "$1"` where a package exists and `ki git check-message "$1"` where none does. A repository-specific check that is fast and check-only becomes a line of its shape's block in the composer, never a local edit to a hook; anything slower or that writes belongs to CI. Each shape skill publishes its canonical hooks, generated by `ki dev skill generate ki-repo`, under `assets/githooks/package/` and `assets/githooks/no-package/`, and a repository copies them byte-exact. A shape whose skill was folded into another publishes under its owner in a folder named for the shape: `ki-repo`'s `assets/githooks/ki-repo-project/` and `ki-repo-tools`' `assets/githooks/ki-repo-homebrew-tap/`.
+Each content command ends `|| exit 1`, so failure propagates. `commit-msg` follows the same frame and runs `commitlint --edit "$1"` where a package exists and `ki git check-message "$1"` where none does.
 
-`ki-repo` owns existence, binding and the canonical text:
+A repository-specific check that is fast and check-only becomes a line of its shape's block in the composer, never a local edit to a hook; anything slower or that writes belongs to CI.
 
-- `HOOK-1` checks that `.githooks/pre-commit` is a safe regular file tracked with mode `100755`.
-- `HOOK-2` checks the effective `core.hooksPath` of the audited working tree, so a worktree-scoped override shows, and names the exact command when it is absent or points elsewhere, calling out Husky's `.husky/_` as the common wrong value. It is not applicable without a committed `pre-commit`, or in CI where no local binding is configured.
-- `HOOK-3` checks `.githooks/commit-msg` the same way, wherever a gate is, with a package or without one.
-- `HOOK-4` compares each committed hook byte for byte with the canonical hook for the declared `primary_shape` and package presence, and names the first differing line and the asset to copy. Exact comparison subsumes the frame: every canonical text starts `#!/bin/sh`, exits on an empty index before its refusal, tests every external tool it calls and never suggests `--no-verify`. Without a resolvable shape, only that frame is judged, while the configuration items report the shape. There is one canonical hook per shape and package presence, audited by exact comparison, with no extension point.
-- `HOOK-5` checks that Husky is gone: no tracked `.husky/` path, no `husky` dependency, no Husky call in `prepare`, no hook delegating to `.husky/`, and locally no leftover untracked `.husky/_`.
-- `HOOK-6` is the general Project's content criterion, taken in from `ki-repo-project`'s `GATE-1`: where `ki-repo-project` is the primary shape and a committed `pre-commit` exists, it fails any `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write` line. Specialised primary shapes keep their own gates.
-- `HOOK-7` checks `.githooks/pre-push` as `HOOK-1` checks `pre-commit`, wherever a gate is, public or private; `HOOK-4` holds it, like the other two, to its canonical text.
+Each shape skill publishes its canonical hooks, generated by `ki dev skill generate ki-repo`, under `assets/githooks/package/` and `assets/githooks/no-package/`, and a repository copies them byte-exact. A shape whose skill was folded into another publishes under its owner in a folder named for the shape: `ki-repo`'s `assets/githooks/ki-repo-project/` and `ki-repo-tools`' `assets/githooks/ki-repo-homebrew-tap/`.
+
+`ki-repo` owns existence, binding and the canonical text, and checks them with `HOOK-1` to `HOOK-7`, listed with what each reads in [5.4](#54-the-hook-checks).
 
 `HOOK-1` to `HOOK-4`, `HOOK-6` and `HOOK-7` are not applicable where the primary shape declares no hook; `HOOK-5` applies everywhere. They are WARN while the estate converges wave by wave, and move to FAIL after the last wave. `ki-repo` defines the canonical text but does not yet write it: conform writing the hooks and the binding sweep are `tools-ki` `KI-TOOL-KI-CLI-165` work, which finds a repository that copied its asset already canonical.
 
-Each shape skill also keeps one content criterion over the hook, not applicable without one, so a shape audit names a check-only breach or its own missing line in its own terms: `ki-engineering` `SCR-11`, `ki-authoring` `MD-hook`, `ki-repo` `HOOK-6` for the general Project, `ki-repo-kb` and `ki-repo-backpack` `GATE-1`, and `ki-repo-tools` `SHELL-HOOK` and, for the tap, `TAP-HOOK`; each fails a hook that runs `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`.
+Each shape skill also keeps one content criterion over the hook, not applicable without one, so a shape audit names a check-only breach or its own missing line in its own terms:
+
+- `ki-engineering`: `SCR-11`.
+- `ki-authoring`: `MD-hook`.
+- `ki-repo`: `HOOK-6`, for the general Project.
+- `ki-repo-kb` and `ki-repo-backpack`: `GATE-1`.
+- `ki-repo-tools`: `SHELL-HOOK` and, for the tap, `TAP-HOOK`.
+
+Each of them fails a hook that runs `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`.
 
 [Back to contents](#contents)
 
@@ -366,26 +396,15 @@ Public repos additionally carry **topics** — per-repo discovery metadata, not 
 
 `bugs` is adapter-selected metadata, not a generic GitHub default. It is absent unless the root `[skills.ki-work-github-issues]` table is declared; when declared, `bugs.url` is exactly `https://github.com/<owner>/<repository>/issues`.
 
-The engineering coverage manifest assigns the `package.json` **identity & metadata** keys to this skill (engineering owns the closed key set; this skill owns their content). Where the repo has a `package.json`, these are checked:
-
-| Field         | Rule                                                                    | Severity  |
-| ------------- | ----------------------------------------------------------------------- | --------- |
-| `name`        | present, non-empty                                                      | FAIL      |
-| `version`     | semver (`x.y.z`)                                                        | FAIL      |
-| `description` | present; **synced** with the GitHub description                         | FAIL      |
-| `author`      | present (string or object)                                              | FAIL      |
-| `license`     | matches the declared `license` id (`UNLICENSED` if proprietary) — above | FAIL      |
-| `private`     | `true` iff the repo is private                                          | FAIL      |
-| `repository`  | carries a `url`; should reference the repo's `owner/name`               | FAIL/WARN |
-| `bugs`        | absent unless `ki-work-github-issues` is declared; then canonical URL   | FAIL      |
-| `homepage`    | present                                                                 | WARN      |
-| `keywords`    | non-empty array                                                         | WARN      |
+The engineering coverage manifest assigns the `package.json` **identity & metadata** keys to this skill (engineering owns the closed key set; this skill owns their content). Where the repo has a `package.json`, its identity fields are checked, and the table in [5.2](#52-the-packagejson-identity-fields) gives each field's rule and its severity, FAIL or WARN.
 
 **Package repositories.** A repository that declares `[skills.ki-repo-packages]` and holds a vendored package source, a `packages/<name>/` folder with its lock tool and no root `<name>-lock.json`, keeps its root `package.json` as a private workspace that is never released, so its `"private": true` is exempt from the `private` rule even when the repository is public; its vendored packages carry the releases, under `ki-repo-packages`.
 
-**Homepage.** `.ki.toml` is the master for the repository's homepage, as it is for its description: an optional `homepage` in `[skills.ki-repo]` names the repository's one live landing page, and the root `package.json` `homepage` and the GitHub homepage mirror it, never the other way round. Where `.ki.toml` declares no `homepage`, the repository has no homepage: a value left in the root `package.json` or on GitHub is stale, the audit reports it as drift, and conform proposes clearing it but clears nothing without explicit approval. Workspace packages' own `homepage` fields are outside this rule. The `present` warning above stands until the metadata checker that implements this rule lands; the checker then replaces it.
+**Homepage.** `.ki.toml` is the master for the repository's homepage, as it is for its description: an optional `homepage` in `[skills.ki-repo]` names the repository's one live landing page, and the root `package.json` `homepage` and the GitHub homepage mirror it, never the other way round. Where `.ki.toml` declares no `homepage`, the repository has no homepage: a value left in the root `package.json` or on GitHub is stale, the audit reports it as drift, and conform proposes clearing it but clears nothing without explicit approval. Workspace packages' own `homepage` fields are outside this rule. The `present` warning in 5.2 stands until the metadata checker that implements this rule lands; the checker then replaces it.
 
-**Keywords.** `.ki.toml` is likewise the master for the repository's keywords: an optional `keywords` array of strings in `[skills.ki-repo]` holds its discovery terms, and the root `package.json` `"keywords"` mirror it, never the other way round, so that the public topics, which follow `package.json` under `TOPICS-1`, follow it too. Where `.ki.toml` declares no `keywords`, the root `package.json` keeps its own. Workspace packages' own `keywords` are outside this rule. No checker compares the two lists yet; the `non-empty array` warning above stands until one does.
+**Keywords.** `.ki.toml` is likewise the master for the repository's keywords: an optional `keywords` array of strings in `[skills.ki-repo]` holds its discovery terms, and the root `package.json` `"keywords"` mirror it, never the other way round, so that the public topics, which follow `package.json` under `TOPICS-1`, follow it too. Where `.ki.toml` declares no `keywords`, the root `package.json` keeps its own.
+
+Workspace packages' own `keywords` are outside this rule. No checker compares the two lists yet; the `non-empty array` warning in 5.2 stands until one does.
 
 [Back to contents](#contents)
 
@@ -436,25 +455,7 @@ A rename names the repository alone, so the hostname, DNS, Worker names and Clou
 
 Each repo **declares** its expected visibility in `.ki.toml` (`visibility = "public"` or `"private"`); the auditor checks that declaration against the live GitHub visibility. It is a deliberate per-repo choice, **not inferred from the name**. (In practice private repos are Knowledge Bases or internal skills and the `mcp-*` repos are public servers — a pattern, not the rule.)
 
-`.ki.toml` is a shared per-repo file; each skill reads and may conform the schema of its own `[table]`, while `ki-repo` owns the file-level contract and required foundation markers. The full cross-skill contract — its presence as the compliance marker, the table-per-skill model, and the validate-your-own-table protocol — is in [the `.ki.toml` standard](standard-configuration.md). The native configuration operation establishes the canonical foundations only; native self-check resolves the verified installed collection rather than writing a repository-local executor. Then edit the values:
-
-```toml
-# .ki.toml — one [table] per skill that needs per-repo options
-[skills.ki-repo]
-title = "Example repository" # exact README.md H1
-capital = "https://github.com/owner/capital" # territory Capital; a Capital names itself
-description = "One sentence describing the repository." # exact GitHub and package.json description where present
-visibility = "public"   # "public" | "private"
-license = "MIT"         # SPDX id; use "UNLICENSED" for proprietary
-
-# Optional. One boolean per overridable check; omit any to take the org default.
-# A repo that fully conforms needs nothing here.
-[skills.ki-repo.checks]
-branch-protection = true   # default off — protect `main` on this repo
-
-# Required foundation marker — declared, never injected.
-[skills.ki-authoring]
-```
+`.ki.toml` is a shared per-repo file; each skill reads and may conform the schema of its own `[table]`, while `ki-repo` owns the file-level contract and required foundation markers. The full cross-skill contract — its presence as the compliance marker, the table-per-skill model, and the validate-your-own-table protocol — is in [the `.ki.toml` standard](standard-configuration.md). The native configuration operation establishes the canonical foundations only; native self-check resolves the verified installed collection rather than writing a repository-local executor. Then edit the values; an annotated example of the table is in [5.1](#51-the-kitoml-tables-this-standard-uses):
 
 `title` and `description` are mandatory repository identity. The title is exactly the README H1. The description is exactly the GitHub description and, where present, package.json `description`. A repository that declares `ki-work-roadmap` also declares its stable uppercase `repo_code` in this same table; `ki-work-roadmap` consumes that code and owns only its issuing-area and component vocabulary.
 
@@ -501,7 +502,15 @@ A reader distinguishes four cases: a clean audit reads as neither, a warning-onl
 
 GitHub Issues is not an override. The root `[skills.ki-work-github-issues]` declaration is the authority: absent means Issues disabled and no `package.json` `bugs`; present means Issues enabled and the canonical GitHub Issues URL.
 
-The rubric carries the **org default** for every check. Most are bedrock — file presence, default branch, description, merge policy, auto-delete-branch, visibility, Dependabot — and aren't negotiable. License is bedrock and **declared, not inferred from visibility**: a repo names its license as an SPDX id in `[skills.ki-repo]` `license` (default MIT), and the auditor checks that the live GitHub license (`license`), a present LICENSE file (`license-file`), and `package.json` `"license"` (`package-license`) all match it. A proprietary declaration (`UNLICENSED`/`proprietary`) expects no recognised OSI license on GitHub — including GitHub's `unlicensed` classification for a custom copyright licence — and `"UNLICENSED"` in `package.json`. Visibility is a separate, independent check — a private repo may be MIT, a public repo proprietary. The rest are **overridable**: a repo flips one for itself with a single boolean in its `[skills.ki-repo.checks]` table, where `true` = enforce this check and `false` = don't. A check you omit takes the org default, so **a fully-conforming repo writes no overrides at all**. The auditor reports every active override as a `note` (never a failure), so a deliberate departure stays visible without reading as drift.
+The rubric carries the **org default** for every check. Most are bedrock — file presence, default branch, description, merge policy, auto-delete-branch, visibility, Dependabot — and aren't negotiable.
+
+License is bedrock and **declared, not inferred from visibility**: a repo names its license as an SPDX id in `[skills.ki-repo]` `license` (default MIT), and the auditor checks that the live GitHub license (`license`), a present LICENSE file (`license-file`), and `package.json` `"license"` (`package-license`) all match it.
+
+A proprietary declaration (`UNLICENSED`/`proprietary`) expects no recognised OSI license on GitHub — including GitHub's `unlicensed` classification for a custom copyright licence — and `"UNLICENSED"` in `package.json`.
+
+Visibility is a separate, independent check — a private repo may be MIT, a public repo proprietary.
+
+The rest are **overridable**: a repo flips one for itself with a single boolean in its `[skills.ki-repo.checks]` table, where `true` = enforce this check and `false` = don't. A check you omit takes the org default, so **a fully-conforming repo writes no overrides at all**. The auditor reports every active override as a `note` (never a failure), so a deliberate departure stays visible without reading as drift.
 
 | Check               | Org default | When enforced, the auditor requires…                |
 | ------------------- | ----------- | --------------------------------------------------- |
@@ -532,11 +541,19 @@ The rubric carries the **org default** for every check. Most are bedrock — fil
 
 `ki-repo` is the sole owner of repository applicability detection. Its `SKILL.md` declares the complete, duplicate-free detector registry as `ki-detects: [<skill-name>...]`. Every registry target must exist and declare `ki-applicability: detected`; every detected skill must appear in the registry; and the registry must exactly match the target skills represented by executable coverage evidence below. Baseline, declaration-only, and invocation-only skills never appear in `ki-detects`. The registry describes applicability only: it neither activates a skill nor creates a dependency edge.
 
-`.ki.toml`'s presence is the **gate** (Layer 1): once it confirms the repo is a ki-repo, the auditor checks that the repo **declares an opt-in `[skills.ki-<skill>]` table for every governance skill whose applicability it can detect**. Website signals are deliberately separate: Eleventy requires the neutral website core plus the content implementation; React/Vite requires the core plus the app implementation; Wrangler independently requires the Cloudflare hosting adapter. React/Vite discovery resolves the Vite configuration and dependencies from the core-owned `site-root`, including the default `apps/site/package.json`. An MCP SDK dependency, plugin manifest, tool layout, Homebrew formula, package folder with its own lock tool, or skill source similarly selects only its own standard. Documentation roots select their named owners: `docs/decisions/` (and the Knowledge Base decision path) selects `ki-decision-records`, `docs/specs/` selects `ki-specs`, `docs/guides/` selects `ki-guides`, and `docs/design/` selects `ki-design`, whose design documents follow `ki-authoring`'s design format. Detected-but-undeclared FAILs; a declared table with no matching artifact WARNs as possibly stale.
+`.ki.toml`'s presence is the **gate** (Layer 1): once it confirms the repo is a ki-repo, the auditor checks that the repo **declares an opt-in `[skills.ki-<skill>]` table for every governance skill whose applicability it can detect**.
+
+Website signals are deliberately separate: Eleventy requires the neutral website core plus the content implementation; React/Vite requires the core plus the app implementation; Wrangler independently requires the Cloudflare hosting adapter. React/Vite discovery resolves the Vite configuration and dependencies from the core-owned `site-root`, including the default `apps/site/package.json`. An MCP SDK dependency, plugin manifest, tool layout, Homebrew formula, package folder with its own lock tool, or skill source similarly selects only its own standard.
+
+Documentation roots select their named owners: `docs/decisions/` (and the Knowledge Base decision path) selects `ki-decision-records`, `docs/specs/` selects `ki-specs`, `docs/guides/` selects `ki-guides`, and `docs/design/` selects `ki-design`, whose design documents follow `ki-authoring`'s design format. Detected-but-undeclared FAILs; a declared table with no matching artifact WARNs as possibly stale.
 
 A repo that is **not** a ki-repo (no `.ki.toml`) is never coverage-checked — it just takes the `ki-config` FAIL, so a lookalike repo (an `eleventy.config` but no marker) is not falsely told to opt in. This is `ki-repo`'s single cross-table read. It normally reads only table **presence**; the one value it consumes is the core website `site-root`, solely to locate the app evidence whose coverage it detects. The owning website skill validates that value. The full signal list and the marker-vs-config model live in [the `.ki.toml` standard](standard-configuration.md#410-coverage-enforcement). Silence one signal with `coverage-<skill> = false` under `[skills.ki-repo.checks]`; the resulting informational note makes the intentional omission visible.
 
-The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count. `primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed. So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb` on 22 November 2026, their keys moving under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
+The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count.
+
+`primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed.
+
+So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb` on 22 November 2026, their keys moving under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
 
 Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: `[skills.ki-repo-website-content]` or `[skills.ki-repo-website-interactive]`. Declaring both FAILs; declaring the core without either WARNs. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 
@@ -544,71 +561,20 @@ Website composition has its own narrower cardinality. A repository declaring `[s
 
 ### 4.13 Applying it
 
-`gh` CLI, authenticated with the GitHub **Administration** permission required for each target repository. The commands below are a reference plan, not an unattended conformer: inspect the live state and exact target set first. The owner has decided that a territory's bot may apply the plan, and `ki repo conform`'s tracked-file fixes, to the repositories it owns without the owner confirming each change, within four limits:
+`gh` CLI, authenticated with the GitHub **Administration** permission required for each target repository. The commands in [5.5](#55-the-plan-of-gh-commands) are a reference plan, not an unattended conformer: inspect the live state and exact target set first. The owner has decided that a territory's bot may apply the plan, and `ki repo conform`'s tracked-file fixes, to the repositories it owns without the owner confirming each change, within four limits:
 
 1. only the owner's own repositories, in that bot's territory;
 2. never change visibility, and never archive, delete or transfer a repository;
 3. on an organisation repository that other people use, check with the territory's lead first;
 4. a genuine choice the standard does not settle, such as which licence, stays a question for the owner.
 
-Apply only through a bot that owns the repository. Any other session keeps the confirm-first rule: show the proposed diff and obtain explicit confirmation before each mutation batch. (zsh: use an array, not a bare string — unquoted `$var` does not word-split.)
+Apply only through a bot that owns the repository. Any other session keeps the confirm-first rule: show the proposed diff and obtain explicit confirmation before each mutation batch.
 
-```zsh
-all=(
-  apps-cairn.local apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal
-  ki-specifications ki-techne-harness mcp-acquire-whatsapp mcp-git-audit mcp-gsuite
-  mcp-housekeeping-chatgpt mcp-housekeeping-claude mcp-ki-kb-fs mcp-m365 packages-stoa
-  packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig tools-techne
-)
-public=(
-  apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal ki-specifications
-  ki-techne-harness mcp-git-audit mcp-gsuite mcp-housekeeping-chatgpt mcp-housekeeping-claude
-  mcp-ki-kb-fs mcp-m365 packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig tools-techne
-)
-
-# Layer 1 — each repo declares its config in .ki.toml (committed via PR like any file).
-#   Native conform scaffolds/repairs [skills.ki-repo] + [skills.ki-authoring] only.
-#   It resolves the verified installed collection; it never vendors self-checks.
-# Visibility is verified (declared vs live), not set here; change actual visibility deliberately:
-#   gh repo edit knowledgeislands/<name> --visibility public|private --accept-visibility-change-consequences
-
-# Layer 2 — every repo: squash-only + auto-delete branch + Issues/Wiki/Projects off
-for r in $all; do
-  gh repo edit "knowledgeislands/$r" \
-    --enable-merge-commit=false --enable-rebase-merge=false --enable-squash-merge=true \
-    --delete-branch-on-merge=true --enable-issues=false --enable-wiki=false --enable-projects=false
-done
-
-# Re-enable Issues only where .ki.toml declares [skills.ki-work-github-issues].
-gh repo edit knowledgeislands/<github-issues-repo> --enable-issues=true
-
-# Layer 2 — descriptions and topics (both per repo; topics public-only).
-# Topics mirror the repo's package.json "keywords" — set both from the same list.
-gh repo edit knowledgeislands/<name> --description "…"
-gh repo edit "knowledgeislands/<name>" --add-topic <keyword-1> --add-topic <keyword-2> …
-
-# Layer 2 — branch protection is overridable, default OFF. Default: `main` open — strip any leftover protection:
-for r in $all; do gh api -X DELETE "repos/knowledgeislands/$r/branches/main/protection" 2>/dev/null || true; done
-# Only for a repo that overrides it on (branch-protection = true under [..checks] in its .ki.toml):
-read -r -d '' body <<'JSON'
-{ "required_status_checks": {"strict": true, "checks": [{"context": "build"}]}, "enforce_admins": false,
-  "required_pull_request_reviews": {"required_approving_review_count": 0}, "restrictions": null,
-  "required_linear_history": true, "allow_force_pushes": false, "allow_deletions": false }
-JSON
-printf '%s' "$body" | gh api -X PUT "repos/knowledgeislands/<opted-in-repo>/branches/main/protection" --input -
-
-# Layer 3 — Dependabot (all) + always-suggest-updating-PR-branches (all) + secret scanning (public)
-for r in $all; do gh api -X PUT "repos/knowledgeislands/$r/vulnerability-alerts"; gh api -X PUT "repos/knowledgeislands/$r/automated-security-fixes"; done
-for r in $all; do gh api -X PATCH "repos/knowledgeislands/$r" -F allow_update_branch=true >/dev/null; done
-for r in $public; do
-  printf '%s' '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}' \
-    | gh api -X PATCH "repos/knowledgeislands/$r" --input -
-done
-```
+What the plan does: for every repo it sets squash-only merging, branch auto-deletion and Issues, Wiki and Projects off, with Issues turned back on only where `.ki.toml` declares `[skills.ki-work-github-issues]`; it sets each repo's description and, on public repos, its topics from the `package.json` keywords; it strips any protection from `main` and applies the protection set in [4.11](#411-per-repo-overrides) only to a repo that overrides `branch-protection` on; and it turns on Dependabot alerts and security updates and always-suggest-updating-PR-branches for every repo, and secret scanning with push protection for public ones. Visibility is verified, not set, by the plan.
 
 **No push rulesets.** The placement rule of [4.9](#49-visibility) uses no GitHub push ruleset, as the owner decided on 3 December 2026 (PUB-RULESETS a). GitHub offers push rulesets only on private and internal repositories, so none can hold a public repository, and the `knowledgeislands` organisation stays on the free plan, which allows none on private ones. The placement check that ends `pre-commit` and makes up `pre-push`, `HOOK-7`, is the whole guard.
 
-Booleans in `gh api` need `-F`, not `-f`. `-f has_projects=false` sends the string `"false"`, which the API accepts and ignores: the call succeeds, the response still reports `true`, and the setting is silently unchanged. The `-F allow_update_branch=true` above is the correct form, and the difference is invisible unless the response is read back.
+Booleans in `gh api` need `-F`, not `-f`. `-f has_projects=false` sends the string `"false"`, which the API accepts and ignores: the call succeeds, the response still reports `true`, and the setting is silently unchanged. The `-F allow_update_branch=true` in the plan is the correct form, and the difference is invisible unless the response is read back.
 
 Syncing a description is a cascade rather than a single edit. `.ki.toml`, the root `package.json` and any workspace member `package.json` each carry one, and the audit blocks on the next one as soon as the previous is fixed, so expect to walk all of them in one pass rather than to finish after the first.
 
@@ -666,5 +632,139 @@ jobs = ["ki-cairn-store-layout-check"] # register ids, each one row in the jobs 
 A row's `repository` field is `<territory>/<name>` under `~/kis`, as `cairn/ki-cairn-store`, and absent means the job is no one repository's upkeep. The declaration stays because the register cannot say that a repository has housekeeping the register has no row for; the row's `repository` is what ties a row to its repository, so a repository need not guess from names.
 
 `HOUSE-1` warns on a declared job with no register row, on a row that names another repository or none, and on a row that names this repository but is not declared. `HOUSE-2` warns on a row that is disabled or names no owner, and reads each job's last run with `scheduled/status --last-run <id>`: it warns when the job has never run, its last run failed, or the last run is older than twice the longest gap of the row's Rig `cadence`; a row with no cadence is never stale. Both only warn. A repository that declares none and that no row names is not applicable. A register or status command that cannot be read where the audit runs, as on CI, or a runner whose runs are not readable here (a Headroom agent or the Beacon), is reported as information and not checked. The audit reads the register at `KI_JOBS_REGISTER` when that is set, and otherwise at `~/.config/rig/jobs.json`, and the status command at `KI_JOBS_STATUS`, and otherwise at `~/bin/scheduled/status`; it compares rows to the checkout's `<territory>/<name>` under `~/kis`, so a checkout elsewhere has its declared ids looked up and its rows' repository not compared. `HOUSE-J1` reviews that each recurring check of the repository sits in its own declaration rather than in a bot's automation. The register and its rows belong to the rigs' owners; this standard owns only the declaration and the checks.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. Each rule in section 4 that needs it names the part it points to.
+
+### 5.1 The `.ki.toml` tables this standard uses
+
+The repository table and the required foundation marker, as [4.9](#49-visibility) uses them:
+
+```toml
+# .ki.toml — one [table] per skill that needs per-repo options
+[skills.ki-repo]
+title = "Example repository" # exact README.md H1
+capital = "https://github.com/owner/capital" # territory Capital; a Capital names itself
+description = "One sentence describing the repository." # exact GitHub and package.json description where present
+visibility = "public"   # "public" | "private"
+license = "MIT"         # SPDX id; use "UNLICENSED" for proprietary
+
+# Optional. One boolean per overridable check; omit any to take the org default.
+# A repo that fully conforms needs nothing here.
+[skills.ki-repo.checks]
+branch-protection = true   # default off — protect `main` on this repo
+
+# Required foundation marker — declared, never injected.
+[skills.ki-authoring]
+```
+
+[Back to contents](#contents)
+
+### 5.2 The `package.json` identity fields
+
+The fields [4.6.2](#462-packagejson-identity--metadata) checks, where the repo has a `package.json`:
+
+| Field         | Rule                                                                    | Severity  |
+| ------------- | ----------------------------------------------------------------------- | --------- |
+| `name`        | present, non-empty                                                      | FAIL      |
+| `version`     | semver (`x.y.z`)                                                        | FAIL      |
+| `description` | present; **synced** with the GitHub description                         | FAIL      |
+| `author`      | present (string or object)                                              | FAIL      |
+| `license`     | matches the declared `license` id (`UNLICENSED` if proprietary) — above | FAIL      |
+| `private`     | `true` iff the repo is private                                          | FAIL      |
+| `repository`  | carries a `url`; should reference the repo's `owner/name`               | FAIL/WARN |
+| `bugs`        | absent unless `ki-work-github-issues` is declared; then canonical URL   | FAIL      |
+| `homepage`    | present                                                                 | WARN      |
+| `keywords`    | non-empty array                                                         | WARN      |
+
+[Back to contents](#contents)
+
+### 5.3 The canonical hook, step by step
+
+The composition [4.5](#45-commit-gate) describes, in the fixed order `ki-repo` writes it:
+
+1. `#!/bin/sh`, a header comment naming the shape and variant, then `root="$(git rev-parse --show-toplevel)" || exit 1` where a package exists.
+2. In `pre-commit`, `git diff --cached --quiet && exit 0`, so an empty index exits before any tool is required.
+3. Refuse unless every required tool is present: `node_modules/.bin/<tool>` for package tools, `command -v <tool>` for tools on `PATH`. The refusal names the missing tools and the install step, and ends "do not bypass with --no-verify; a gate that cannot run is unknown, not a pass."
+4. Where a package exists, put `$root/node_modules/.bin` on `PATH`.
+5. The staged lint: `ki-engineering` `SCR-11`'s `lint-staged --quiet --no-stash` and `syncpack format --check` where a package exists, `ki-authoring` `MD-hook`'s staged `rumdl check` where none does.
+6. The shape's own staged check-only lint lines, if any: the `ki-repo-tools` shape adds `shellcheck`, `bash -n` and `mandoc -T lint`, and the `ki-repo-homebrew-tap` shape, which `ki-repo-tools` owns, adds `ruby -wc`.
+7. The placement check, last in `pre-commit`, over what is staged. `pre-push` is the header and then the same check over every commit the remote lacks for each pushed ref; it calls only Git and the POSIX utilities, so it has no refusal step.
+
+[Back to contents](#contents)
+
+### 5.4 The hook checks
+
+The checks [4.5](#45-commit-gate) names, each in the form `ki-repo` runs it:
+
+- `HOOK-1` checks that `.githooks/pre-commit` is a safe regular file tracked with mode `100755`.
+- `HOOK-2` checks the effective `core.hooksPath` of the audited working tree, so a worktree-scoped override shows, and names the exact command when it is absent or points elsewhere, calling out Husky's `.husky/_` as the common wrong value. It is not applicable without a committed `pre-commit`, or in CI where no local binding is configured.
+- `HOOK-3` checks `.githooks/commit-msg` the same way, wherever a gate is, with a package or without one.
+- `HOOK-4` compares each committed hook byte for byte with the canonical hook for the declared `primary_shape` and package presence, and names the first differing line and the asset to copy. Exact comparison subsumes the frame: every canonical text starts `#!/bin/sh`, exits on an empty index before its refusal, tests every external tool it calls and never suggests `--no-verify`. Without a resolvable shape, only that frame is judged, while the configuration items report the shape. There is one canonical hook per shape and package presence, audited by exact comparison, with no extension point.
+- `HOOK-5` checks that Husky is gone: no tracked `.husky/` path, no `husky` dependency, no Husky call in `prepare`, no hook delegating to `.husky/`, and locally no leftover untracked `.husky/_`.
+- `HOOK-6` is the general Project's content criterion, taken in from `ki-repo-project`'s `GATE-1`: where `ki-repo-project` is the primary shape and a committed `pre-commit` exists, it fails any `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write` line. Specialised primary shapes keep their own gates.
+- `HOOK-7` checks `.githooks/pre-push` as `HOOK-1` checks `pre-commit`, wherever a gate is, public or private; `HOOK-4` holds it, like the other two, to its canonical text.
+
+[Back to contents](#contents)
+
+### 5.5 The plan of `gh` commands
+
+The commands [4.13](#413-applying-it) describes. In zsh use an array, not a bare string, because an unquoted `$var` does not word-split.
+
+```zsh
+all=(
+  apps-cairn.local apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal
+  ki-specifications ki-techne-harness mcp-acquire-whatsapp mcp-git-audit mcp-gsuite
+  mcp-housekeeping-chatgpt mcp-housekeeping-claude mcp-ki-kb-fs mcp-m365 packages-stoa
+  packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig tools-techne
+)
+public=(
+  apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal ki-specifications
+  ki-techne-harness mcp-git-audit mcp-gsuite mcp-housekeeping-chatgpt mcp-housekeeping-claude
+  mcp-ki-kb-fs mcp-m365 packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig tools-techne
+)
+
+# Layer 1 — each repo declares its config in .ki.toml (committed via PR like any file).
+#   Native conform scaffolds/repairs [skills.ki-repo] + [skills.ki-authoring] only.
+#   It resolves the verified installed collection; it never vendors self-checks.
+# Visibility is verified (declared vs live), not set here; change actual visibility deliberately:
+#   gh repo edit knowledgeislands/<name> --visibility public|private --accept-visibility-change-consequences
+
+# Layer 2 — every repo: squash-only + auto-delete branch + Issues/Wiki/Projects off
+for r in $all; do
+  gh repo edit "knowledgeislands/$r" \
+    --enable-merge-commit=false --enable-rebase-merge=false --enable-squash-merge=true \
+    --delete-branch-on-merge=true --enable-issues=false --enable-wiki=false --enable-projects=false
+done
+
+# Re-enable Issues only where .ki.toml declares [skills.ki-work-github-issues].
+gh repo edit knowledgeislands/<github-issues-repo> --enable-issues=true
+
+# Layer 2 — descriptions and topics (both per repo; topics public-only).
+# Topics mirror the repo's package.json "keywords" — set both from the same list.
+gh repo edit knowledgeislands/<name> --description "…"
+gh repo edit "knowledgeislands/<name>" --add-topic <keyword-1> --add-topic <keyword-2> …
+
+# Layer 2 — branch protection is overridable, default OFF. Default: `main` open — strip any leftover protection:
+for r in $all; do gh api -X DELETE "repos/knowledgeislands/$r/branches/main/protection" 2>/dev/null || true; done
+# Only for a repo that overrides it on (branch-protection = true under [..checks] in its .ki.toml):
+read -r -d '' body <<'JSON'
+{ "required_status_checks": {"strict": true, "checks": [{"context": "build"}]}, "enforce_admins": false,
+  "required_pull_request_reviews": {"required_approving_review_count": 0}, "restrictions": null,
+  "required_linear_history": true, "allow_force_pushes": false, "allow_deletions": false }
+JSON
+printf '%s' "$body" | gh api -X PUT "repos/knowledgeislands/<opted-in-repo>/branches/main/protection" --input -
+
+# Layer 3 — Dependabot (all) + always-suggest-updating-PR-branches (all) + secret scanning (public)
+for r in $all; do gh api -X PUT "repos/knowledgeislands/$r/vulnerability-alerts"; gh api -X PUT "repos/knowledgeislands/$r/automated-security-fixes"; done
+for r in $all; do gh api -X PATCH "repos/knowledgeislands/$r" -F allow_update_branch=true >/dev/null; done
+for r in $public; do
+  printf '%s' '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}' \
+    | gh api -X PATCH "repos/knowledgeislands/$r" --input -
+done
+```
 
 [Back to contents](#contents)
