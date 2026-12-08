@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-08T21:45:00Z
 ki-refresh: canonical · quarterly
 ---
 
@@ -17,7 +17,7 @@ ki-refresh: canonical · quarterly
 
 ## 1. Introduction
 
-The sources behind the coordinating-work standard: [the core](standard-coordination.md) and its purpose files, [reporting](standard-reporting.md), [reply format and banner](standard-report-forms.md), [queries](standard-queries.md), [holds](standard-holds.md), [unattended windows](standard-unattended.md), [listening and host sync](standard-listening.md), [territory work](standard-territory.md), [opening and naming](standard-opening.md), [bootstrap and re-anchoring](standard-bootstrap.md), [messages and surfaces](standard-messages.md), [decisions and change documents](standard-decisions.md), [mark, tidy and finishing](standard-mark.md) and [sync](standard-sync.md), with the [migration file](migration-coordination.md). The standard is owned in house, so its sources are the house's own practice and skills, with one advisory outside source.
+The sources behind the coordinating-work standard: [the core](standard-coordination.md) and its purpose files, [reporting](standard-reporting.md), [reply format and banner](standard-report-forms.md), [queries](standard-queries.md), [holds](standard-holds.md), [unattended windows](standard-unattended.md), [listening and host sync](standard-listening.md), [territory work](standard-territory.md), [opening and naming](standard-opening.md), [bootstrap and re-anchoring](standard-bootstrap.md), [messages and surfaces](standard-messages.md), [decisions and change documents](standard-decisions.md), [review record](standard-review-record.md), [mark, tidy and finishing](standard-mark.md) and [sync](standard-sync.md), with the [migration file](migration-coordination.md). The standard is owned in house, so its sources are the house's own practice and skills, with one advisory outside source.
 
 [Back to contents](#contents)
 

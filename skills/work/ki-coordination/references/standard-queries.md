@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T15:20:00Z
+ki-revised: 2026-12-08T21:45:00Z
 ki-status: in force
 ---
 
@@ -204,6 +204,7 @@ A step pass takes the owner through the changes a document review proposes, one 
 
 - **When:** a document review with several decisions on one document or set of papers, where each decision is a change to a passage. Standalone questions that change no passage, such as which course to take or whether to release work, stay in the plain interactive pass. The owner may also ask for a step pass, and a domain skill may require one for its own work.
 - **Passes.** The step pass is iterative, and agreeing changes nothing in the papers on its own. In each pass the owner agrees, changes or comments on one or more items. Those answers go back in, the whole document is re-analysed and its reception assessed again on the new text, and the next pass is shown. Each pass is kept, with what changed since the last. The re-analysis re-binds every open item to the new revision under the stable ids below, so an item is never answered against text it was not built from.
+- **The record.** The pass record, its files, items, paragraph states, revisions, answer scopes, finalisation and the mapping of answers given before the first pass, is the [review record standard](standard-review-record.md), and this section does not restate it. A review declares the perspectives it reads each section from there; a domain skill names its own.
 - **Two views, one record.** A pass is shown in either or both of two views, which carry the same items, ids and answers.
   - **The in-situ view** is the reading surface for a whole document or a form. It has three logical panes: contents; the document, as one reading surface; and call-outs, holding the key, the open items in paper order and the reception beside each section. The order of the panes is set by the surface or configured by the owner, and the standard fixes none. It is the default where the owner is to judge the document as a whole, and it takes the answers a pass collects. A form is reviewed as text, each section labelled with the part of the form it fills, not as a copy of the form's layout.
   - **The paged view** is the detail of one item, reached from the in-situ view or used alone for a short review. It is the page shape below. Where an item needs the diff, the options and the reception in full, or the owner asks to talk it through, it is taken as a page; the answer lands on the same item.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T11:43:00Z
+ki-revised: 2026-12-08T21:45:00Z
 ki-status: in force
 ---
 
@@ -164,6 +164,7 @@ The backpack's `ki-coordinator` output style is a short core, loaded on every tu
 | [Bootstrap and re-anchoring](standard-bootstrap.md) | bootstrap, resolving the opener, re-anchoring after compaction, picking work up, red-x recovery and targeted refresh |
 | [Messages and surfaces](standard-messages.md) | work between packages, along the tree, and the surfaces a coordinator reads |
 | [Decisions and change documents](standard-decisions.md) | decisions in change documents, decision classes, their life cycle and change documents |
+| [Review record](standard-review-record.md) | the durable record of a document review kept by a step pass: its files, declared perspectives, revisions, answers and finalisation |
 | [Mark, tidy and finishing](standard-mark.md) | the mark, noting tangents, pruning the package, closing out Orca workers and finishing Project work |
 | [Sync](standard-sync.md) | landing, then review, with the record of each batch, pushing beneath other sessions, the repository level check and keeping primary checkouts current |
 | [Coordinating-work migration](migration-coordination.md) | temporary adjustments to [the coordinating-work standard](standard-coordination.md), which describes only the final state. Read the standard first; it wins wherever the two differ. Delete each adjustment once its condition is met, and the file whole once it is empty, with no edit to the standard |
