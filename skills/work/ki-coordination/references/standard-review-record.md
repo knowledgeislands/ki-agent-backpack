@@ -93,7 +93,7 @@ For a main file `<name>.md` the sidecar is the folder `<name>.review/` beside it
 - **The sidecar** may hold an index, one file for each delta, the current analysis and the answers being given. Deleting the sidecar leaves exactly the current document.
 - **Every part is optional and additive.** A sidecar holding only analyses is valid, and so is one holding only proposed deltas. Each part stands on its own, and removing one never breaks the main file or another part. Nothing in these rules requires every part to be present.
 - **What a viewer shows when parts are missing.** With no sidecar it shows the document. Add the deltas and it layers on the accepted changes in green and the proposed ones as tracked changes. Add the analysis and it shows each section's assessment for each perspective beside the section. Add the index and it also knows the sections, perspectives and which paragraphs are reviewed. Add the answers and it shows what the owner has said. A part that is missing is simply not shown, and a viewer never reports the others as broken because of it.
-- **Without the index** a delta locates its paragraph by its quoted passage, which must occur once in the file, or by its section heading and position (`target.heading` and `target.n`), and an analysis carries its own perspective labels and section headings. A review with no index can be answered and applied but not finalised, because finalising needs the record of which paragraphs have been reviewed ([4.8](#48-finalising)).
+- **Without the index** a delta locates its paragraph by its context span, which must occur once in the file, or by its section heading and position (`target.heading` and `target.n`), and an analysis carries its own perspective labels and section headings. A review with no index can be answered and applied but not finalised, because finalising needs the record of which paragraphs have been reviewed ([4.8](#48-finalising)).
 - **The record is the current state only.** A round rewrites the sidecar's files in place. Earlier states, including answers and deltas already cut, are read from Git. The sidecar names no history of its own: no log of releases, no chain of earlier passes, no copies kept side by side.
 - **Nothing is written into the main file** that is not part of the document. Where an earlier design needed a marker in the text, the sidecar locates the place instead ([4.2](#42-anchors-that-live-outside-the-file)).
 - **Accepting is not approving.** Accepting a delta edits the working document. It is never approval to sign, send, file or release the document, each of which is its own decision.
@@ -108,7 +108,7 @@ The sidecar finds its place in the main file without markers, using three things
 
 - **Sections and paragraphs.** The index lists the document's headings as sections (`S01`, `S02`, and so on, each with its heading text) and its paragraphs as `P001` and so on. A paragraph is a block of Markdown separated by blank lines, a list item counting as one. Each entry records its section, its position in the section and the fingerprint of its text. A paragraph's id is stable and never reused; its number follows the document and may change.
 - **Finding a paragraph again.** If the main file is edited outside the review, a viewer matches each paragraph by the fingerprint first and then by its section and position. A paragraph it cannot match is shown as changed outside the review, and its deltas are not applied until the owner has seen it.
-- **Passages.** A delta locates its words by paragraph id, a quoted passage and the words just before and after it, kept as its context. A quotation that no longer occurs once in that paragraph with that context is stale ([4.4](#44-a-round-answering-and-applying)). Position alone never locates a passage.
+- **Passages.** A delta locates its words by paragraph id, its context span and the core range inside it ([5.1](#51-files-and-fields)). A context span that no longer occurs once in the file, or no longer reads as the owner saw it, is stale ([4.4](#44-a-round-answering-and-applying)). The core is found by its range inside the span, never by searching for its words. Position in the file alone never locates a passage.
 
 [Back to contents](#contents)
 
@@ -120,8 +120,9 @@ Every change the review knows of is a delta, its own file in the sidecar. A delt
 - **Proposed:** the main file still holds the "before". A viewer shows the "after" beside it as a tracked proposal.
 - **Open:** a fact that is still needed. A viewer shows it as a gap beside the passage it concerns.
 - **A missing fact delta says nothing.** In this standard it means only that this layer holds no fact record. It establishes nothing as unsupported, false, checked or verified, and the sidecar is not a complete inventory of evidence. A domain profile may require complete fact coverage and define an unsupported label, but only as an explicit profile rule with known coverage, never inferred from absence. A viewer shows missing information as missing and keeps the ordinary text.
+- **Superseded:** an accepted delta of an alternative set that the owner has replaced by another set ([4.4](#44-a-round-answering-and-applying), step 10). It is history, shown as such, never green, and its original acceptance is kept as it was.
 - **Blocked or withdrawn:** blocked is a delta that could not be applied, with its reason; withdrawn is one the owner deliberately dropped ([4.7](#47-answers-and-what-each-one-means)).
-- **A paragraph's state is derived from its deltas, never chosen.** With no delta it is as is. With only accepted deltas it is agreed. With only proposed ones it is proposed, and with an open fact it is open. While accepted deltas sit beside proposed, open or blocked ones it is mixed, and a viewer shows each item in its own state. One accepted delta never makes the whole paragraph agreed.
+- **A paragraph's state is derived from its deltas, never chosen.** With no delta it is as is. With only accepted deltas it is changes agreed, a label that says only that those changes were agreed and claims nothing about the rest of the paragraph. A paragraph is called reviewed only when its current text has complete reviewed coverage ([5.5](#55-binding-transactions-and-layers)). With only proposed ones it is proposed, and with an open fact it is open. While accepted deltas sit beside proposed, open or blocked ones it is mixed, and a viewer shows each item in its own state. One accepted delta never makes the whole paragraph agreed.
 - **Every delta has two spans.** The context span is the stretch of text the change is read in, because a word is only right within its context. It has a start and an end and can be any size: a word, a phrase, a sentence, a paragraph or a section. The sizes are not named and get no special handling. The core change is the actual change inside that span, with its own start and end.
 - **Accepting attests the whole context span as shown.** The span counts as reviewed, and nothing outside it does. A paragraph is fully reviewed only when its spans cover it, or through an accept-paragraph answer, or by being listed as unreviewed in the final answer ([4.8](#48-finalising)); the list is never bypassed.
 - **Successive acceptances on one passage.** If one delta changes A to B and a later one changes B to C, the viewer shows the composed result: C in green, with the passage's chain A, B, C available. The first delta is shown as superseded by the second, never as broken. Each delta keeps its own receipt and still means exactly what its answer said. Two accepted deltas on different words of one paragraph are both shown green, each in its own place.
@@ -135,14 +136,19 @@ A round shows the owner the proposed deltas, takes the owner's answers, and appl
 
 1. **Commit the answer first.** The owner's answers are committed in the answers file ([5.3](#53-the-answers-file)). Each line names the delta and its fingerprint, and the file names the Git commit and path the owner was shown. Before anything changes, the whole submitted answer unit is checked for conflicts ([4.7](#47-answers-and-what-each-one-means)); lines in a conflict apply nothing.
 2. **Bind to what the owner saw.** An accept or select applies only if the whole context span still reads exactly as the owner saw it, and occurs once. If any word of the context span has changed, or it occurs more than once, the delta is stale: nothing is applied, it is marked blocked with the reason, and it goes back to the owner showing the original and the current text. An anchor is never repaired by position alone, and a core change that survives in changed surroundings is still stale.
-3. **Each form of change has its own operation.** A replacement swaps the quoted words. An insertion has an empty "before" and is a core of zero width at a stated point in its context span, which must occur exactly once. A deletion has an empty "after" and removes the quoted words. A decision option that carries no text records the choice and edits nothing, and its receipt says the file was unchanged.
-4. **Apply as one write per review unit.** The new main file, the deltas and the review status for the acceptances the owner made together in one review unit, such as a section or a set, are written together and committed together. One commit may carry several acceptances; each keeps its own receipt inside it, so it stays attributable though it is not separately revertible. No acceptance is left uncommitted at the end of a review unit or a session. Per-change rollback is not a goal: rollback is per commit, through Git. One writer works at a time, and the write is made only if the main file is still the one the plan was worked out against; otherwise the plan is made again.
-5. **Leave a receipt.** The accepted delta records the answer's commit and line and the fingerprints of the main file before and after. The receipt names the answer's commit, which comes first, so it never needs the hash of its own commit. Within one commit the acceptances are applied in order, each one's base being the previous one's result. A reader verifies a receipt by finding in Git the commit in which the delta became accepted and checking that the receipts in it chain from the file before the commit to the file at it.
+3. **Each form of change has its own operation.** The core range is applied to the context span, found once in the file. A replacement swaps the words in the range for the "after" words. An insertion has an empty "before" and a range of zero width; the range marks the point, since the empty core has no words to find. A deletion has an empty "after" and removes the words in the range. A decision option that carries no text records the choice and edits nothing, and its receipt has a base equal to its result. In every form the words in the range must equal "before".
+4. **Apply as one write per review unit.** The new main file, the deltas and the review status for the acceptances the owner made together in one review unit, such as a section or a set, are written together and committed together. The unit is every effective accept or select line in the answers file whose delta was not yet resolved at the parent commit. Each ends the commit accepted with a receipt, or blocked with its reason; none is left over. One commit may carry several acceptances; each keeps its own receipt inside it, so it stays attributable though it is not separately revertible. No acceptance is left uncommitted at the end of a review unit or a session. Per-change rollback is not a goal: rollback is per commit, through Git. One writer works at a time, and the write is made only if the main file is still the one the plan was worked out against; otherwise the plan is made again.
+5. **Leave a receipt.** The accepted delta records the answer's commit and line, the fingerprints of the main file before and after, and its `step`, its place in the commit's order. The receipt names the answer's commit, which comes first, so it never needs the hash of its own commit. Within one commit the acceptances are applied in `step` order, 1 upwards with no gap or repeat, each one's base being the previous one's result. A reader verifies a commit by replaying its receipts from the parent commit's actual main file ([5.5](#55-binding-transactions-and-layers)), never by trusting the recorded hashes alone.
 6. **Recover after an interruption.** A committed effective answer whose delta shows neither a receipt nor a block is pending. Any later run finishes it from step 2, whole or not at all. Every answer therefore ends either unapplied and blocked with a reason, or applied with a verifiable receipt; pending is only a passing state and never counts as resolved.
 7. **Applied stays applied.** A later line, conflicting or not, never undoes an applied answer. Reversing it is an explicit new operation: a new proposal that puts the earlier words back, accepted in its own round.
 8. **A change answer** puts the owner's exact words in as a new proposal, which comes back for the owner's yes; the delta stays unresolved. A comment keeps the delta unresolved and is kept verbatim. A proposed delta whose words another accepted delta has just changed is stale in the same way.
 9. **Dependants go stale.** A delta that depends on one that was accepted, replaced or re-proposed has a new fingerprint, so an answer given to its earlier wording no longer applies. It is shown as stale, with the original quotation, and never silently applied or dropped.
-10. **Alternative sets are gated, and switching is an explicit replace.** Each delta names its set in its own `set` field; the mapping is never inferred from position, id suffixes or a view filter, and a delta with no `set` belongs to the common document. The set choice is committed before any change belonging to that set is applied; until then such a change is held, and a change from any other set is rejected. Switching later is a deliberate swap of the working text: the changes of the old set are replaced by those of the new one in one commit, and the earlier wording stays in Git. The two readings are never combined.
+10. **Alternative sets are gated, and switching is an explicit replace.** Each delta names its set in its own `set` field; the mapping is never inferred from position, id suffixes or a view filter, and a delta with no `set` belongs to the common document. The set choice is committed before any change belonging to that set is applied; until then such a change is held, and a change from any other set is rejected. The `set` field is in the delta's fingerprint, so an answer is bound to the set the owner was shown. Switching later is a set replacement, a transaction of its own:
+    - **The plan.** The tool builds a replacement plan from the current file and shows it to the owner. It lists, in order, each accepted delta of the old set to be reverted, with its attested span as the file now reads it and the "before" words to be restored, then each change of the new set to be applied, with its words and span. The plan's fingerprint is `{"kind":"set-plan","doc","from","to","base","steps"}`, `base` being the main file's fingerprint and `steps` the ordered `{id, op, fp}`, `op` being `revert` or `apply` and `fp` the delta's fingerprint.
+    - **The answer.** `doc choose-set` with `replaces` (the old set) and `plan_fp`. It accepts exactly the new set's changes the plan lists, and nothing else.
+    - **Applicability.** At commit time the file must still hash to the plan's `base`; every revert's span must be placed and still read as attested; and each applied change's context must occur once, and hash to its `bind.context_fp`, once the reverts before it are made. Otherwise nothing is applied and the plan goes back to the owner with the current text.
+    - **The receipts.** One commit, steps in plan order: first the reverts, newest acceptance first, each restoring "before" over its span's core range; then the applies. A revert is recorded on the old delta as `superseded`; its `accepted_by` and `applied` stay as they were. The new deltas get ordinary receipts naming the `choose-set` line.
+    - **What is kept.** Only the plan's spans change. Common changes and any later edit outside those spans stay byte for byte. Restoring an old whole-file version is not allowed. The earlier wording stays in Git, and the two readings are never combined.
 11. **The analysis is redone** on the new text ([4.6](#46-perspectives-and-analysis)), and the answers file starts again for the next round.
 
 [Back to contents](#contents)
@@ -151,8 +157,8 @@ A round shows the owner the proposed deltas, takes the owner's answers, and appl
 
 A cut releases the document as a new clean baseline. The owner asks for it with the cut answer on the document. A cut may be asked for at any time, and it is natural once every delta in a round is resolved. A cut clears the accepted display. It is not final approval and not permission to send or file.
 
-- **A cut has positive provenance in Git.** The cut commit carries one trailer line, exactly `Review-Cut: <doc> <commit>:<line>`, where `<doc>` is the document id (the main file path where there is no index) and `<commit>:<line>` is the commit and line of the owner's cut answer. A reader validates it: the answer must exist there, be a cut on that document and be effective, and the files the commit deleted must be exactly accepted delta files of that document. A trailer alone does not prove authorisation. A reader never infers a cut from accepted delta files being gone, which may be a manual deletion or the removal of a layer; without a valid trailer it shows the clean document and does not call the event a cut.
-- **A cut deletes the accepted delta files.** The green marks go, the main file is the clean baseline, and Git keeps what was removed: the commit before the cut holds every accepted delta and its answers.
+- **A cut has positive provenance in Git.** The cut commit carries one trailer line, exactly `Review-Cut: <doc> <commit>:<line>`, where `<doc>` is the document id (the main file path where there is no index) and `<commit>:<line>` is the commit and line of the owner's cut answer. A reader validates it: the answer must exist there, be a cut on that document and be effective, and the files the commit deleted must be exactly accepted or superseded delta files of that document. A trailer alone does not prove authorisation. A reader never infers a cut from accepted delta files being gone, which may be a manual deletion or the removal of a layer; without a valid trailer it shows the clean document and does not call the event a cut.
+- **A cut deletes the accepted and superseded delta files.** The green marks go, the main file is the clean baseline, and Git keeps what was removed: the commit before the cut holds every accepted delta and its answers.
 - **Nothing unresolved is cut.** A delta that is proposed, open or blocked stays. So does a fact that the owner has confirmed but that is not verified, a contested fact, and any fact carrying an accept-unverified waiver, until it is settled. An accepted delta whose accepting answer cannot be found at the recorded commit is also kept, because deleting it would delete the evidence. A cut that would delete any such delta is refused with the reason.
 - **A cut never orphans a dependant.** A retained delta that depends on an accepted prerequisite keeps its dependency entry and gains a reference to the commit that holds the prerequisite, with the prerequisite's fingerprint, so the binding stays verifiable in Git. The dependency is never dropped, and one that cannot be verified is never treated as resolved. The same holds for facts, waivers and analysis references that pointed at something an optional part held.
 - **Proposed deltas carry forward, re-based on the new text.** Each keeps its id; its "before" is checked against the clean text and, if it no longer matches, it is blocked and returned to the owner. A carried delta's earlier confirmation or waiver is kept only while its fingerprint is unchanged.
@@ -182,7 +188,7 @@ The owner answers each delta, paragraph or section on its own. Each answer says 
 - **change** and **comment** resolve nothing. A change with no text, or only whitespace, is not an answer and is ignored and reported. The owner's exact words are kept.
 - **confirm-account** records that a fact is the owner's own account. It is never evidence that the fact is true, and a generic agree never settles a fact.
 - **accept-unverified** is a separate, explicit waiver for one fact, bound to its fingerprint. It is neither a resolution nor a check of evidence. It cannot supply a missing confirm-account, satisfy a prerequisite, waive a withdrawn required premise, choose a set, declare the document final or cut it. Its control names the premise and says that proceeding leaves it unverified. This defines how the waiver is recorded; whether a domain lets such a premise go final is the owner's policy choice, not answered here.
-- **choose-set** selects one alternative set, **cut** asks for a cut and **final** declares the document final. The final answer has its own conditions in [4.8](#48-finalising).
+- **choose-set** selects one alternative set. With `replaces` and `plan_fp` it is a set replacement ([4.4](#44-a-round-answering-and-applying), step 10), which also accepts the changes of the plan. **cut** asks for a cut and **final** declares the document final. The final answer has its own conditions in [4.8](#48-finalising).
 - **Which answers go together.** `comment` is the only repeatable scope. Every other scope is once-only on its target, and `change` is among them though it resolves nothing. A second line with the same target and once-only scope, a `select` of one option beside another, a resolution beside a `change` on the same target, and a `cut` beside a `final` are all conflicts. In a conflict every line is ineffective, none enters the resolved set or permits final, the target stays unresolved and the reason is shown. There is no first-wins, last-wins or order rule. Ineffective is not deleted: the owner's words stay in the record, and a `change` in a conflict is returned to the owner.
 - **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording" or "Agree: select option b", and the label and the line record the same scope.
 
@@ -279,6 +285,12 @@ paragraphs:                  the anchors; one entry for each paragraph
   - { id: P005, section: S03, n: 2, fp: "sha256:...", reviewed: "sha256:..." }
 ```
 
+**The target.** `para` is the paragraph id; with no index it is `null` and `heading` and `n` (the heading and the paragraph's position under it, counted from 1) locate the paragraph instead, and with an index they are `null`. All five keys are always present. `context` is the context span: the exact Markdown source of a stretch of the paragraph, of any size. `core` is the range of the core change inside the context, `{start, end}`, counted in Unicode code points from the start of the context, which is 0. `start` is included and `end` is not, and `0 <= start <= end <= length`. Lines, UTF-16 units and graphemes are not counted. The words in the range are the delta's `before`, and an empty range is an insertion: its `start` and `end` are equal and mark the point where the "after" words go. The range is never found by searching for the words, so a context holding the same words twice is still exact.
+
+**Forms.** A replacement has `before` and `after` both non-empty. An insertion has an empty `before`; a deletion an empty `after`. A decision or fact delta has a range over the words it concerns, with `before` and `after` null; a decision option's own `after` then replaces the range, and an option with no `after` edits nothing.
+
+**After acceptance.** The attested span is the context with the "after" words in place of the range: `context[:start] + after + context[end:]`. Its core range is `{start, start + length(after)}`; for a deletion it is empty and marks the point where the words were. The receipt's replay finds this span once in the file it produced ([5.5](#55-binding-transactions-and-layers)).
+
 `reviewed` is the paragraph fingerprint at the time the owner accepted the paragraph as it stands, or null; it counts only while it equals `fp`, and accepting a delta never sets it, since it covers only its own context span. Domain fields, such as the case or the sensitivity of the document, may be added.
 
 **`deltas/<id>.md` front matter**, with the context and reasoning as plain prose in the body:
@@ -286,11 +298,11 @@ paragraphs:                  the anchors; one entry for each paragraph
 ```text
 id: X1                       unique in the document, never reused; X4.A where a set applies
 kind: change                 change | decision | fact
-state: proposed              proposed | accepted | open | blocked | withdrawn
+state: proposed              proposed | accepted | open | blocked | withdrawn | superseded
 section: S03
 document: <name>.md          the main file the delta belongs to
-target: { para: P005, context: "payment is due on 1 May and", core: "1 May" }   the context span and the core change inside it; para, or heading and n where there is no index
-bind: { context_fp }        fingerprint of the context span as the owner saw it; outside the delta fingerprint
+target: { para: P005, heading: null, n: null, context: "payment is due on 1 May and", core: { start: 18, end: 23 } }   see below
+bind: { context_fp }        fingerprint of the context span as the owner saw it; the reader checks it against target.context
 set: null                    the set id where the delta belongs to one set
 before: "1 May"              the words now in the main file, change deltas
 after: "2 May"               the proposed words
@@ -298,7 +310,8 @@ options: []                  decision deltas, the recommended first: { letter, t
 depends_on: [X0]             ids of deltas that must be resolved first; after a cut, { id, fp, at } with at the commit holding the accepted prerequisite
 basis: null                  fact deltas: { statement, premise: required | supporting, evidence: [{ extract, extract_rev }] }
 blocked: null                the reason, where state is blocked
-applied: null                { base, result }, the fingerprints of the main file before and after; with accepted_by it is the receipt
+applied: null                { base, result, step }, the fingerprints of the main file before and after and its place in the commit's order; with accepted_by it is the receipt
+superseded: null             { by: { commit, line }, plan_fp, base, result, step }, the revert receipt of a set replacement
 withdrawn_by: null           { commit, line } of the withdraw answer
 accepted_by: null            { commit, line } of the answer that accepted it, or { step_pass: { file, commit, answer_line, passage, accepts: { item, option } }, wording_fp }
 against: <40-hex>            the Git commit of the main file the delta was made against
@@ -312,9 +325,10 @@ against: <40-hex>            the Git commit of the main file the delta was made 
 
 A fingerprint is `sha256:` and 64 lower-case hex digits, the SHA-256 of the UTF-8 bytes of a JSON object written canonically. It identifies wording. It is not a version number: versions are Git's.
 
-- **Canonical form.** Keys sorted by Unicode code point; no whitespace outside strings; every key listed for the object kind always present, an absent value being `null`; lists in the order given; booleans `true` and `false`; no numbers in a hashed object. Strings are escaped minimally: `"` as `\"`, `\` as `\\`, control characters U+0000 to U+001F as `\b`, `\t`, `\n`, `\f`, `\r` or otherwise `\u00xx` in lower-case hex; `/`, DEL and every non-ASCII character are written raw. No normalisation, no trimming and no line-ending conversion; a lone surrogate is invalid.
+- **Canonical form.** Keys sorted by Unicode code point; no whitespace outside strings; every key listed for the object kind always present, an absent value being `null`; lists in the order given; booleans `true` and `false`; no numbers in a hashed object except non-negative whole numbers, written in decimal with no sign, leading zero, fraction or exponent. Strings are escaped minimally: `"` as `\"`, `\` as `\\`, control characters U+0000 to U+001F as `\b`, `\t`, `\n`, `\f`, `\r` or otherwise `\u00xx` in lower-case hex; `/`, DEL and every non-ASCII character are written raw. No normalisation, no trimming and no line-ending conversion; a lone surrogate is invalid.
 - **Paragraph:** `{"kind":"paragraph","doc","id","text"}`, `text` being the paragraph's Markdown source exactly.
-- **Delta:** `{"kind":"delta","doc","id","item","target","before","after","options","depends_on","basis"}`. `item` is the kind; `target` is `{para, quote}`; `options` is the list of option objects with the seven keys letter, text, recommended, confidence, reason, after and risk; `depends_on` is a list of `{id, fp}`, the fingerprints of the deltas depended on, so a change in one changes the other; `basis` is as above or `null`. State, `accepted_by` and `against` are not in it, so accepting a delta does not change what an answer was given to.
+- **Context:** `{"kind":"context","doc","text"}`, `text` being the context span exactly. It is the `bind.context_fp`; nothing else is hashed in it.
+- **Delta:** `{"kind":"delta","doc","id","item","target","set","before","after","options","depends_on","basis"}`. `item` is the kind; `target` is the whole target of [5.1](#51-files-and-fields), `{para, heading, n, context, core: {start, end}}`; `set` is the set id or `null`; `options` is the list of option objects with the seven keys letter, text, recommended, confidence, reason, after and risk; `depends_on` is a list of `{id, fp}`, the fingerprints of the deltas depended on, so a change in one changes the other; `basis` is as above or `null`. The context span, the core range and the set are in it, so an answer given to one context or set cannot apply to another. State, `bind`, `accepted_by`, `applied`, `superseded` and `against` are not in it, so accepting a delta does not change what an answer was given to.
 - **Section:** `{"kind":"section","doc","section","paras"}`, `paras` being the paragraph fingerprints in document order.
 - **Wording:** `{"kind":"wording","doc","tag","paras","readings","selected"}`, used for agreements made before the record. `readings` is the complete reading of each paragraph in `paras` after the change; `selected` is `null` for a change and `{letter, text, after}` for a decision. The selected option and its target are bound together, and analysis, recommendation, confidence, risk and anchor stay outside.
 - **A reader recomputes** every fingerprint it relies on from the files and, on a mismatch, shows the record as not verified and takes no answers on it.
@@ -332,12 +346,13 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 {"key":"P006","fp":"sha256:...","scope":"accept-paragraph"}
 {"key":"P005","fp":"sha256:...","scope":"change","text":"the owner's exact words"}
 {"key":"S03","fp":"sha256:...","scope":"comment","text":"the owner's exact words"}
+{"key":"doc","scope":"choose-set","set":"B","replaces":"A","plan_fp":"sha256:..."}
 {"key":"doc","scope":"final","set":"A","unreviewed":[{"key":"P012","fp":"sha256:..."}]}
 ```
 
-- **Key order** for a line is `key, fp, scope, set, unreviewed, option, option_fp, text`, only the keys that apply. Lines on `doc` carry no `fp`.
+- **Key order** for a line is `key, fp, scope, set, replaces, plan_fp, unreviewed, option, option_fp, text`, only the keys that apply. Lines on `doc` carry no `fp`.
 
-- **The commit and the fingerprint together** bind an answer: the file at that commit and path holds the delta or paragraph named, and its fingerprint is the one given. An answer is checked against that, then for applicability to the current record: the same fingerprint applies; a different one is shown as "not applicable to the current text" with the original quotation, and is never silently applied or discarded.
+- **The commit and the fingerprint together** bind an answer: the file at that commit and path holds the delta or paragraph named, and its fingerprint is the one given. An answer is checked against that, then for applicability to the current record. For a paragraph or section the same fingerprint applies. For a delta the fingerprint is recomputed from the delta as it now stands, so it must still carry the same context span, core range, set, words and dependencies. An `accept` or `select` also needs the delta's `bind.context_fp` to equal the hash of its `target.context`, that span to occur once in the main file and hash to it, and the set to be the common document or the chosen set. A different fingerprint or a failed check is shown as "not applicable to the current text" with the original quotation, and is never silently applied or discarded.
 
 - **Targets and scopes**, one table for what each target may take:
 
@@ -358,7 +373,7 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 
 ### 5.4 Test vectors and examples
 
-All fictional. Each vector shows the canonical bytes, one line without a trailing newline, and the fingerprint. [The vector file](standard-review-record.vectors.json) holds the same values for a builder or reader to run: it recomputes each fingerprint from its `object` and fails on any mismatch. The declared perspectives in these examples are Owner, Maintainer and User.
+All fictional. Each vector shows the canonical bytes, one line without a trailing newline, and the fingerprint. [The vector file](standard-review-record.vectors.json) holds the same values for a builder or reader to run: it recomputes each fingerprint from its `object` and fails on any mismatch. It also holds the replay cases R1 to R12 of E23: each replays the receipts of one commit from the parent's main file and must give the verdict in `expected`. The declared perspectives in these examples are Owner, Maintainer and User.
 
 **V1 Paragraph**, before the change is accepted, and **V1-after**, once it is.
 
@@ -377,34 +392,42 @@ Fingerprint: `sha256:2bcf43f781a7d20ef319b80a88cffbe8267a4a5d94396987a22c0320c85
 **V2 Change delta**
 
 ```text
-{"after":"2 May","basis":null,"before":"1 May","depends_on":[],"doc":"fx-2026-01","id":"X1","item":"change","kind":"delta","options":[],"target":{"para":"P005","quote":"on 1 May and"}}
+{"after":"2 May","basis":null,"before":"1 May","depends_on":[],"doc":"fx-2026-01","id":"X1","item":"change","kind":"delta","options":[],"set":null,"target":{"context":"on 1 May and","core":{"end":8,"start":3},"heading":null,"n":null,"para":"P005"}}
 ```
 
-Fingerprint: `sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47`
+Fingerprint: `sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c`
 
-**V2b Decision delta**, depending on X1, with two options. The `option_fp` of option b is `sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4`. If X1 is re-proposed with other words, X2's fingerprint becomes `sha256:f38b42521b6a33708e3320312b50fab341258e6943ad16a6cb3c1f53aa9cf875`, so an answer to the earlier X2 is stale.
+**V2a Context span** of X1, the bytes `bind.context_fp` is the hash of. Its core range is 3 to 8, the words "1 May".
 
 ```text
-{"after":null,"basis":null,"before":null,"depends_on":[{"fp":"sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47","id":"X1"}],"doc":"fx-2026-01","id":"X2","item":"decision","kind":"delta","options":[{"after":"2 May","confidence":"medium","letter":"a","reason":"It matches the receipt","recommended":true,"risk":"Low","text":"Keep the later date"},{"after":null,"confidence":null,"letter":"b","reason":null,"recommended":false,"risk":null,"text":"Keep the earlier date"}],"target":{"para":"P005","quote":"paid £100"}}
+{"doc":"fx-2026-01","kind":"context","text":"on 1 May and"}
 ```
 
-Fingerprint: `sha256:aaf64105ec18efea4cca93170f46f1152592a8591aec9b92517622522877e69f`
+Fingerprint: `sha256:3857c6caf261f213ca37e2a2a1f604568e309072f6e7a458e14f65bc0d3919f3`
+
+**V2b Decision delta**, depending on X1, with two options. The `option_fp` of option b is `sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4`. If X1 is re-proposed with other words, X2's fingerprint becomes `sha256:bdb9c8fb2a6a48f4c86e94dfe6a78f109f2d6191e6dcdc310652a2405e8b5f47`, so an answer to the earlier X2 is stale.
+
+```text
+{"after":null,"basis":null,"before":null,"depends_on":[{"fp":"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c","id":"X1"}],"doc":"fx-2026-01","id":"X2","item":"decision","kind":"delta","options":[{"after":"2 May","confidence":"medium","letter":"a","reason":"It matches the receipt","recommended":true,"risk":"Low","text":"Keep the later date"},{"after":null,"confidence":null,"letter":"b","reason":null,"recommended":false,"risk":null,"text":"Keep the earlier date"}],"set":null,"target":{"context":"on 1 May and","core":{"end":8,"start":3},"heading":null,"n":null,"para":"P005"}}
+```
+
+Fingerprint: `sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd`
 
 **V3 Set-suffixed delta**
 
 ```text
-{"after":"for set A only","basis":null,"before":"","depends_on":[],"doc":"fx-2026-01","id":"X4.A","item":"change","kind":"delta","options":[],"target":{"para":"P008.A","quote":"Wording for"}}
+{"after":"for set A only","basis":null,"before":"","depends_on":[],"doc":"fx-2026-01","id":"X4.A","item":"change","kind":"delta","options":[],"set":"A","target":{"context":"Wording for","core":{"end":11,"start":11},"heading":null,"n":null,"para":"P008.A"}}
 ```
 
-Fingerprint: `sha256:e155f4e24a20635150b2e6c7ba84a16a1de37e0b9462658f3a0316593721f89e`
+Fingerprint: `sha256:80d9420766feed75e4d38610c6f63eabcd776ad6748f8669a034d332c68ed4e9`
 
 **V2c Fact delta.** `extract_rev` is the SHA-256 of the extract's exact bytes; the extract's check value is not in the fingerprint.
 
 ```text
-{"after":null,"basis":{"evidence":[{"extract":"ext.example-receipt-2026-05-02","extract_rev":"sha256:59fa15d50e9118a03367860471e27a313e2c9d11ecf47ad50e030cc5142855c6"}],"premise":"required","statement":"The tenant paid £100 on 2 May."},"before":null,"depends_on":[],"doc":"fx-2026-01","id":"X3","item":"fact","kind":"delta","options":[],"target":{"para":"P007","quote":"paid £100"}}
+{"after":null,"basis":{"evidence":[{"extract":"ext.example-receipt-2026-05-02","extract_rev":"sha256:59fa15d50e9118a03367860471e27a313e2c9d11ecf47ad50e030cc5142855c6"}],"premise":"required","statement":"The tenant paid £100 on 2 May."},"before":null,"depends_on":[],"doc":"fx-2026-01","id":"X3","item":"fact","kind":"delta","options":[],"set":null,"target":{"context":"paid £100","core":{"end":9,"start":5},"heading":null,"n":null,"para":"P007"}}
 ```
 
-Fingerprint: `sha256:3e84d3d8073facbf4f9d87f4bcd9b64b6ebe1208dd8caba1d6e012d6bccf1588`
+Fingerprint: `sha256:208f5fa6073205e8fc9fd8a5c9d50d361239ef652bf9ceb362efd6f0baf2cd2e`
 
 **V4 Section**, over the paragraph fingerprints of V1-after and a second paragraph, P006, `sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419`.
 
@@ -420,16 +443,16 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 {"doc":"fx-2026-01","kind":"wording","paras":["P005"],"readings":["The tenant paid on 2 May and the hearing is on 9 June."],"selected":null,"tag":"X1"}
 ```
 
-**V6 Answers file.** The comment's text is `first line`, a newline, `second line, with trailing spaces` and three spaces, a newline, an empty line, a tab, `third, after a blank line and a tab "quoted" \ back\slash é`, a newline; it round-trips unchanged. File SHA-256: `sha256:e6239eb3d0ad2692e547f932699692f9579aa134ce663f15c96fbfc10b82789d`.
+**V6 Answers file.** The comment's text is `first line`, a newline, `second line, with trailing spaces` and three spaces, a newline, an empty line, a tab, `third, after a blank line and a tab "quoted" \ back\slash é`, a newline; it round-trips unchanged. File SHA-256: `sha256:340fa1663082a59ace5aff45b4a85535e13d339cd6f35da684ac2ff73d27f06f`.
 
 ```text
 {"review":3,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"Kris","first_at":"2026-12-08T16:00:00Z","last_at":"2026-12-08T16:05:00Z"}
-{"key":"X1","fp":"sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47","scope":"accept"}
-{"key":"X2","fp":"sha256:aaf64105ec18efea4cca93170f46f1152592a8591aec9b92517622522877e69f","scope":"select","option":"b","option_fp":"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"}
+{"key":"X1","fp":"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c","scope":"accept"}
+{"key":"X2","fp":"sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd","scope":"select","option":"b","option_fp":"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"}
 {"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"accept-paragraph"}
 {"key":"P005","fp":"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1","scope":"change","text":"Replacement text,\nwith a second line."}
 {"key":"S03","fp":"sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7cc2b03","scope":"comment","text":"first line\nsecond line, with trailing spaces   \n\n\tthird, after a blank line and a tab \"quoted\" \\ back\\slash é\n"}
-{"key":"X3","fp":"sha256:3e84d3d8073facbf4f9d87f4bcd9b64b6ebe1208dd8caba1d6e012d6bccf1588","scope":"confirm-account"}
+{"key":"X3","fp":"sha256:208f5fa6073205e8fc9fd8a5c9d50d361239ef652bf9ceb362efd6f0baf2cd2e","scope":"confirm-account"}
 {"key":"doc","scope":"choose-set","set":"A"}
 {"key":"doc","scope":"final","set":"A"}
 ```
@@ -442,10 +465,10 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 
 **Examples.**
 
-- **E1 Accept and apply.** X1 is proposed, with before "1 May" at P005's quote. `X1 accept` at its fingerprint applies it: P005 now reads "2 May", X1 is accepted with its answer's commit and line, and a viewer shows "2 May" green.
+- **E1 Accept and apply.** X1 is proposed, with before "1 May" at core range 3 to 8 of the context "on 1 May and". `X1 accept` at its fingerprint applies it: P005 now reads "2 May", X1 is accepted with its answer's commit and line, and a viewer shows "2 May" green.
 - **E2 Mismatch.** Before X1 is applied, another accepted delta changed "1 May" to "3 May". The tool finds no "1 May" at the anchor, applies nothing, marks X1 blocked as `before-mismatch` and returns it to the owner.
 - **E3 Dependants.** X2 depends on X1. X1 is re-proposed with other words; X2's fingerprint changes (V2b), and an earlier `X2 select` is shown stale and does not apply.
-- **E4 Paragraphs.** `P006 accept-paragraph` marks P006 reviewed while it has no live delta. `P005 accept-paragraph` while X1 is proposed in it is rejected. Once X1 is accepted, only X1's context span counts as reviewed; P005 is reviewed when its spans cover it, or by `P005 accept-paragraph` or the final answer's unreviewed list.
+- **E4 Paragraphs.** `P006 accept-paragraph` marks P006 reviewed while it has no live delta. `P005 accept-paragraph` while X1 is proposed in it is rejected. Once X1 is accepted, P005 is changes agreed and only X1's placed context span counts as reviewed; P005 is reviewed when its spans cover it, or by `P005 accept-paragraph` or the final answer's unreviewed list.
 - **E5 Facts.** (a) X3, required, verified: resolved with no line from the owner. (b) X9, required, owner-confirmed only: blocks until `X9 accept-unverified` is also recorded, then goes final listed by name. (c) `X9 accept-unverified` with no `confirm-account` leaves X9 unresolved. (d) X13, required and withdrawn: blocks even with both. (e) X12, supporting and unresolved: does not block and is listed. (f) `X9 accept` is rejected.
 - **E6 Sets.** With sets A and B, `doc choose-set A` and `doc final set A` apply the common deltas and set A's only; with no `choose-set`, or `final set B` against `choose-set A`, final is invalid.
 - **E7 Answers together.** Two `X2 select` lines naming different options are both ineffective. `X1 accept` with `X1 change`, or `P006 accept-paragraph` with `P006 change`, are conflicts whichever comes first; the change is returned to the owner. Two comments on X1 are both kept. `doc cut` with `doc final` conflict. `doc choose-set A` with `doc final set A` is valid.
@@ -462,22 +485,34 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 - **E13 Stale context, core unchanged.** X1's core "1 May" still occurs once, but a word elsewhere in its context span was rewritten after the owner answered. The span no longer matches, so X1 is stale, nothing is applied and the owner sees the old and current text.
 - **E14 Moved or repeated anchor.** The paragraph moved to another section and the context span occurs once: it applies, since position was never the test. If the span now occurs twice, the anchor is ambiguous and X1 is blocked, never repaired by position.
 - **E15 Mixed state.** P005 holds accepted X1, proposed X2 and an open fact X3. It shows as mixed: X1 green, X2 as a tracked change, X3 as a gap. Only X1's context span counts as reviewed, so P005 is reviewed only if its spans cover it.
-- **E16 Switching sets after application.** Set A was chosen and X4.A applied. A later `choose-set B` replaces the working text: X4.A is swapped for X4.B in one commit, the earlier wording stays in Git, and the two are never combined.
+- **E16 Switching sets after application.** Set A was chosen and X4.A applied. The tool shows a plan: revert X4.A (its span as the file now reads it, "before" restored), then apply X4.B. The owner answers `doc choose-set B` with `replaces: A` and the plan's fingerprint. One commit holds step 1, X4.A's revert, now recorded as `superseded` with its original acceptance untouched, and step 2, X4.B's receipt. Common changes and a later edit in another paragraph are unchanged. If someone has since edited inside X4.A's span, the plan is not applicable and goes back to the owner. The earlier wording stays in Git, and the two are never combined.
 - **E17 Cut with a retained dependant.** X1 is accepted and X2, proposed, depends on it. The cut deletes X1's file, X2 stays with its dependency entry now naming the commit that holds X1 and X1's fingerprint. A reader verifies X1 in Git. If the commit or file cannot be found, X2 is ineligible, never resolved.
 - **E18 A to B to C.** X1 changes A to B and is accepted, then X2 changes B to C and is accepted. The viewer shows C green with the chain A, B, C and X1 as superseded by X2. X2's receipt base is the file after X1. A cut deletes both.
 - **E19 Two deltas, one paragraph.** X1 and X2 have separate context spans in P005. X1 applies and X2's span is unchanged, so X2 applies. If X2's span overlapped words X1 changed, X2 would be stale.
-- **E20 Insertion, deletion, no-text option.** An insertion with an empty before applies between its recorded words, which must identify one place. A deletion removes the quoted words. A decision option with no text records the choice, and its receipt shows an unchanged file.
+- **E20 Insertion, deletion, no-text option.** An insertion has an empty before and a core range of zero width, which marks the point; the context holding the same words twice does not matter, because the range is exact. A deletion removes the words in the range. A decision option with no text records the choice, and its receipt shows an unchanged file.
 - **E21 Deleted fact file.** Deleting the unresolved fact file X9 outside a cut or a withdraw is reported as missing; it never counts as resolved and final is refused. `X9 withdraw` is the explicit act, and then X9 is listed by name.
 
 ### 5.5 Binding, transactions and layers
 
-**Receipt.** An accepted delta carries `accepted_by` and `applied`. `applied.base` and `applied.result` are `sha256:` of the main file's raw bytes before and after the write. A reader finds the first commit in which the delta's state is accepted and checks that the receipts in it chain, and that the main file there hashes to the last `applied.result` in that commit. A commit may hold several receipts, one for each acceptance.
+**Receipt.** An accepted delta carries `accepted_by` and `applied`. `applied.base` and `applied.result` are `sha256:` of the main file's raw bytes before and after the write, and `applied.step` is its place in the commit's order. A commit may hold several receipts, one for each acceptance. The order is the `step` values, which must be exactly 1 to k with no gap or repeat; no other history is kept.
 
-**Reviewed coverage.** The paragraph is reviewed where the accepted context spans, taken together, cover all of its text as it stands; otherwise by `accept-paragraph` or the final answer's list.
+**Replay.** A reader replays a commit that made deltas accepted. It starts from the main file's actual bytes at the commit's parent, and for each receipt in `step` order it:
+
+1. checks that `applied.base` is the hash of the bytes so far, which for step 1 means the parent's file;
+2. finds the answer line named by `accepted_by` and checks that it is effective, that its key is this delta, its scope is `accept` (or `select`, with the option and its fingerprint), and its `fp` equals the delta's recomputed fingerprint, so its context span, core range and set are those the owner saw;
+3. checks that the delta's set is common or the chosen set, that its context occurs once in the bytes so far and hashes to `bind.context_fp`, and that the words in the core range equal `before`;
+4. computes the operation: a replacement, insertion or deletion edits the range, and a no-text choice leaves the bytes as they were;
+5. checks that the computed bytes hash to `applied.result`, a no-text choice having a result equal to its base, and carries them to the next step.
+
+The last result must equal the main file in that commit. Each effective accept or select line of the unit ([4.4](#44-a-round-answering-and-applying), step 4) must have a receipt or a block in the commit, and each receipt an effective answer. A set replacement replays the same way, its reverts being replacements of the attested core range by `before`. Any failure leaves the commit's receipts unverified: the deltas are shown as unverified and nothing is painted green. An answers commit with no receipts is the interrupted state, and every answer in it is pending.
+
+**Placement.** The attested span ([5.1](#51-files-and-fields)) is found once in the bytes the replay produced, and that position is the delta's placement. A viewer carries the placement forward through each later commit: through the receipts of a verified chain by their operations, and through any other edit only if the span's text is still there once and unchanged. If the span is changed or ambiguous at any later commit, the delta is unplaced for good. A later phrase that happens to match the span, or the "after" words, never restores placement; the delta stays unplaced and nothing is painted green or counted as covered.
+
+**Reviewed coverage.** The paragraph is reviewed where the placed accepted context spans, as transformed by their receipts and the verified chain after them, taken together, cover all of its text as it stands; an unplaced span covers nothing; otherwise by `accept-paragraph` or the final answer's list.
 
 **Writer lock.** `<name>.review/lock` holds `{holder, since}` while a transaction is open. A writer that finds one waits, or breaks it only after confirming the holder has ended, and then re-reads everything. The main-file write also checks that the file still hashes to the plan's base.
 
-**Binding.** An answer is applied only if the context span occurs exactly once and its text hashes to `bind.context_fp`. The core change is then located inside it by its start and end. An insertion is a core of zero width at a stated point in the span. The accepted side is found the same way, as the span with the "after" words in place of the core.
+**Binding.** An answer is applied only if the context span occurs exactly once, its text hashes to `bind.context_fp`, and the delta's fingerprint, which includes the context, the core range and the set, is the one the answer names. The core is then located inside the span by its range, an insertion being a range of zero width. The accepted side is the span with the "after" words in place of the range.
 
 **Minimal fields for each form of record.** A record with no index identifies its document by the main file path.
 
@@ -490,4 +525,6 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 
 **Turning claims off.** Without an index no paragraph claims, reviewed list or certified final; without the deltas no applying; without the analysis no perspective view. The Markdown stays readable in every case.
 
-- **E22 Several acceptances in one commit.** The owner reviews section S03 and accepts X1, X2 and X3 together. One commit holds the three changed deltas and the main file; X1's base is the file before, X2's base is X1's result, and X3's base is X2's result. Each receipt names its own answer line, so each is attributable. Reverting the commit reverts all three, and there is no per-change revert.
+- **E22 Several acceptances in one commit.** The owner reviews section S03 and accepts X1, X2 and X3 together. One commit holds the three changed deltas and the main file; X1 has step 1 and its base is the file at the parent commit, X2 has step 2 and its base is X1's result, and X3 has step 3 and its base is X2's result. Each receipt names its own answer line, so each is attributable. Reverting the commit reverts all three, and there is no per-change revert.
+- **E23 Replay and its failures.** The vectors replay a commit of four acceptances (replace, insert, delete, no-text choice) and eleven broken ones: R2 swapped attribution, R3 a missing operation, R4 an extra one, R5 a wrong first base, R6 several no-op receipts on changes that edit text, R7 a last result that is not the committed file, R8 steps swapped without rebasing, R9 a gap in the steps, R10 a delta of a set that was not chosen, R11 a changed context, and R12 an interruption after the answers commit, where the answers are committed, nothing is applied and every delta stays pending, never shown accepted.
+- **E24 A later matching phrase.** X1's span is placed at its receipt. A later unrecorded edit rewrites those words and, in a later commit, another paragraph happens to contain the same phrase. The span stays unplaced: placement was lost at the edit and is not found again by the phrase, so nothing is painted green and nothing counts as covered.
