@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-08T22:52:09Z
 ki-status: in force
 ---
 
@@ -25,10 +25,17 @@ ki-status: in force
   - [4.9 Checks](#49-checks)
   - [4.10 Moving with Stoa](#410-moving-with-stoa)
   - [4.11 Later adapters](#411-later-adapters)
+- [5. Reference](#5-reference)
+  - [5.1 An example declaration](#51-an-example-declaration)
+  - [5.2 The optional entry fields](#52-the-optional-entry-fields)
 
 ## 1. Introduction
 
 This standard governs how a repository keeps its **dated items**, its key dates, due dates and milestones, and hands them to Stoa's Calendar as calendar sets people can subscribe to. The calendar carries milestones, not elapsed time. It applies to a repository that declares `[skills.ki-calendars]` in `.ki.toml`, a knowledge base or a site alike. The [generated rubric](rubric.md) holds the checkable criteria, and [the sources](sources.md) record what these rules rest on.
+
+A repository tends to keep its important dates in several places: a table in a page, a list in a note, a date in a note's frontmatter. When each place keeps its own copy they drift apart, and a feed or calendar built from one of them is wrong. The model here is that each date is written once, in a source the repository declares, and anything that shows the date, whether a page, a feed or a subscriber's calendar, reads it from the hand-off or the source. The generated hand-off file goes to Stoa's Calendar, which owns what a calendar entry is and how it is shown, and this skill owns only what comes before it.
+
+The remaining rules follow from that. Dates are read from declared places and never guessed, and nothing is invented to fill a gap. A set is public or private by its content, and a private set is not published in version 1. A source that cannot be read whole produces nothing rather than a partial calendar, because a subscriber's calendar would follow a partial feed by deleting events. An example declaration and the optional entry fields are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -95,38 +102,14 @@ Stoa's Calendar already owns the dated entry and everything done with it, and ma
 
 ### 4.3 The declaration
 
-A repository declares its calendar sets in one table, `[skills.ki-calendars]` in its `.ki.toml`:
-
-```toml
-[skills.ki-calendars]
-time_zone = "Europe/London"
-uid_domain = "dates.example.org"
-
-[[skills.ki-calendars.sets]]
-id = "programme"
-title = "Programme"
-description = "The programme's key dates"
-code = "PRG"
-colour = 1
-availability = "free"
-audience = "public"
-source = "dates"
-
-[[skills.ki-calendars.sources]]
-id = "dates"
-shape = "registry"
-path = "calendars/dates.json5"
-
-[[skills.ki-calendars.targets]]
-id = "site"
-visibility = "public"
-output = "site/_data/calendars.json"
-sets = ["programme"]
-```
+A repository declares its calendar sets in one table, `[skills.ki-calendars]` in its `.ki.toml`. An example is in [5.1](#51-an-example-declaration). It names a time zone, an optional UID domain, and then the sets, sources and targets:
 
 - **`time_zone`** is required: the IANA zone every time of day is written in, which becomes the set's `timeZone`.
 - **`uid_domain`** is optional: the repository's own domain for the identity of each feed event, so that moving a site to another address does not change every event. It is declared here for Stoa to read once Stoa takes a fixed UID domain. This skill neither writes it into the hand-off nor enforces it.
-- **`sets`** each name an `id`, `title`, `description`, `code`, `colour`, `availability` (`busy` or `free`), `audience` ([4.5](#45-sets-and-audience)) and `source`, and may name a `group`. Stoa decides which codes, colours and ids are valid.
+- **`sets`** each name an `id`, `title`, `description`, `code`, `colour`, `availability` and `source`, and may name a `group`.
+  - `availability` is `busy` or `free`.
+  - `audience` is declared too ([4.5](#45-sets-and-audience)).
+  - Stoa decides which codes, colours and ids are valid.
 - **`sources`** each name an `id`, a `shape` and a `path` inside the repository ([4.4](#44-sources)).
 - **`targets`** each name an `id`, a `visibility`, a `.json` `output` inside the repository and the `sets` it carries, and may list the optional entry `fields` it allows ([4.6](#46-targets-and-the-hand-off)).
 
@@ -139,7 +122,9 @@ Only the declaration's own shape is checked: required keys, no unknown key, ids 
 Two source shapes serve the dates a repository keeps.
 
 - **Registry.** `shape = "registry"`: a JSON5 file holding, for each set that names it, a list of that set's entries under the set's id. An empty set is written as an empty list, never left out. Each entry is already a Stoa entry, written in Stoa's words, and passes through as written. A registry suits dates with no other home, such as a programme's milestones.
-- **Dated frontmatter.** `shape = "frontmatter"`: a folder of Markdown notes, read recursively, where each date belongs to a note about its subject. `fields` maps each date field: its frontmatter `field`, its logical milestone `key` (such as `due`, `event`, `decision` or `review`), the Stoa `kind` and `status` it carries, and an optional `label` added to the note's title. Each dated note names its permanent item id in `id_field`, `item_id` by default, and its title in `title_field`, `title` by default, falling back to its file name.
+- **Dated frontmatter.** `shape = "frontmatter"`: a folder of Markdown notes, read recursively, where each date belongs to a note about its subject. `fields` maps each date field.
+  - Each mapping gives its frontmatter `field`, its logical milestone `key` (such as `due`, `event`, `decision` or `review`), the Stoa `kind` and `status` it carries, and an optional `label` added to the note's title.
+  - Each dated note names its permanent item id in `id_field`, `item_id` by default, and its title in `title_field`, `title` by default, falling back to its file name.
 
 For a frontmatter date:
 
@@ -160,7 +145,10 @@ Each set declares its **audience**: `public`, for anyone it is shared with, or `
 
 1. **A target** is one place a hand-off is written: its `output` file, its `visibility`, `public` or `private`, and the sets it carries in order.
 2. **The hand-off** is the target's committed `.json` file: plain `StoaCalendarSet` data, the set's `timeZone` and one Stoa calendar per set, with its entries in source order. The consuming site's Calendar Adapter reads it and passes it to Stoa unchanged.
-3. **Fields.** Every entry carries Stoa's required fields, `id`, `title`, `description`, `start`, `kind`, `status` and `sources`, with `description` written empty when the source gives none. Beyond them it carries only the optional fields its target lists in `fields`, from `url`, `end`, `time`, `duration`, `exdates`, `repeat`, `until`, `availability`, `sourceStatus`, `startAt`, `endAt`, `rendering` and `type`. A target that lists none carries `end`, `time`, `duration` and `availability`. Series, links and tags are not handed off in version 1, since they need the set's series and tag groups.
+3. **Fields.**
+   - Every entry carries Stoa's required fields, `id`, `title`, `description`, `start`, `kind`, `status` and `sources`, with `description` written empty when the source gives none.
+   - Beyond them it carries only the optional fields its target lists in `fields`, chosen from those in [5.2](#52-the-optional-entry-fields). A target that lists none carries `end`, `time`, `duration` and `availability`.
+   - Series, links and tags are not handed off in version 1, since they need the set's series and tag groups.
 4. **Regenerated, not edited.** A hand-off is always the exact regeneration of the declaration and its sources. It is never edited by hand; CONFORM writes it.
 
 [Back to contents](#contents)
@@ -207,5 +195,50 @@ The hand-off follows Stoa's Calendar contract as it stands, the `StoaCalendarSet
 ### 4.11 Later adapters
 
 Account sync, writing a set's dates into a provider's calendar, is a later adapter with its own record, Google first through mcp-gsuite, and Microsoft through mcp-m365 only if the owner's own scheduling tool or the adapter's acceptance tests need it. Before it is promised, it is proved on a test calendar, then on a few personal dates, with private subscription, refresh and revocation verified. Sync discloses a set to the provider, so it needs the owner's explicit approval for each repository, and any run that calls a provider needs the owner's explicit grant. A provider's secret address is a credential, kept in a proper secret store and never in a repository, a finding or a report.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Exact values the rules in section 4 point to.
+
+[Back to contents](#contents)
+
+### 5.1 An example declaration
+
+A declaration of the form [the declaration](#43-the-declaration) describes:
+
+```toml
+[skills.ki-calendars]
+time_zone = "Europe/London"
+uid_domain = "dates.example.org"
+
+[[skills.ki-calendars.sets]]
+id = "programme"
+title = "Programme"
+description = "The programme's key dates"
+code = "PRG"
+colour = 1
+availability = "free"
+audience = "public"
+source = "dates"
+
+[[skills.ki-calendars.sources]]
+id = "dates"
+shape = "registry"
+path = "calendars/dates.json5"
+
+[[skills.ki-calendars.targets]]
+id = "site"
+visibility = "public"
+output = "site/_data/calendars.json"
+sets = ["programme"]
+```
+
+[Back to contents](#contents)
+
+### 5.2 The optional entry fields
+
+The optional fields a target may list in `fields`, under [targets and the hand-off](#46-targets-and-the-hand-off): `url`, `end`, `time`, `duration`, `exdates`, `repeat`, `until`, `availability`, `sourceStatus`, `startAt`, `endAt`, `rendering` and `type`.
 
 [Back to contents](#contents)
