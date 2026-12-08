@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:10:00Z
+ki-revised: 2026-12-08T23:25:00Z
 ki-status: in force
 ---
 
@@ -403,6 +403,14 @@ Revision: `sha256:3fc6b2692c638e5c26bde58f8e76abaeb5f4d228a6ca99e05eeb819ddf931e
 ```
 
 Revision: `sha256:b08c56d041fb012cae1e663eaa332bb313a68cce2842786506286a75b2f5dfb9`
+
+**V10 Perspectives revision**, the three declared perspectives of these vectors, in declared order.
+
+```text
+{"doc":"fx-2026-01","kind":"perspectives","perspectives":[{"id":"owner","label":"Owner"},{"id":"maintainer","label":"Maintainer"},{"id":"user","label":"User"}]}
+```
+
+Revision: `sha256:50969c472572955a385d5af13fe677f186e114865de3c9abd090d0a05f56a01f`
 
 **V5 Pass-file revision**, the SHA-256 of the exact bytes of this file, LF endings, no byte-order mark, a final newline:
 

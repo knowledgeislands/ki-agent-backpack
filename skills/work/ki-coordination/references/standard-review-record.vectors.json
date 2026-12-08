@@ -266,6 +266,29 @@
         ],
         "selected": null
       }
+    },
+    {
+      "id": "V10",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"perspectives\",\"perspectives\":[{\"id\":\"owner\",\"label\":\"Owner\"},{\"id\":\"maintainer\",\"label\":\"Maintainer\"},{\"id\":\"user\",\"label\":\"User\"}]}",
+      "revision": "sha256:50969c472572955a385d5af13fe677f186e114865de3c9abd090d0a05f56a01f",
+      "object": {
+        "doc": "fx-2026-01",
+        "kind": "perspectives",
+        "perspectives": [
+          {
+            "id": "owner",
+            "label": "Owner"
+          },
+          {
+            "id": "maintainer",
+            "label": "Maintainer"
+          },
+          {
+            "id": "user",
+            "label": "User"
+          }
+        ]
+      }
     }
   ],
   "files": [
