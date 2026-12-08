@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:07:48Z
+ki-revised: 2026-12-08T23:21:49Z
 ki-status: in force
 ---
 
@@ -24,10 +24,14 @@ ki-status: in force
   - [4.8 Commit gate](#48-commit-gate)
   - [4.9 Config marker](#49-config-marker)
   - [4.10 What `brew` checks that this skill does not](#410-what-brew-checks-that-this-skill-does-not)
+- [5. Reference](#5-reference)
+  - [5.1 The required parts of a formula](#51-the-required-parts-of-a-formula)
 
 ## 1. Introduction
 
 `ki-repo-tools`' distribution standard for the Homebrew tap that carries its tools' formulae, behind the `TAP` family of [the rubric](rubric.md). It was the `ki-repo-homebrew-tap` skill's standard until that skill was folded into `ki-repo-tools` on 22 November 2026. This skill **wraps Homebrew's external standard** — the [Formula Cookbook][cookbook], `brew audit`, and `brew style` — rather than inventing a house one. What this document adds on top of Homebrew is only the **tap-shape** conventions: the layout every Knowledge Islands tap shares and the sourcing rule. Where a rule is Homebrew's own, it is labelled _(spec)_; where it is a KI tap-shape convention, _(shape)_. The tracked upstream sources are in [sources.md](sources.md).
+
+The rules begin with what makes a repository a tap and where the `TAP` family applies ([4.1](#41-what-a-tap-is)), and the name Homebrew fixes for it ([4.2](#42-the-name-is-fixed-by-homebrew)). They then set the layout ([4.3](#43-repo-layout)), the shape of a formula ([4.4](#44-formula-shape)) and the rule that a formula installs from a versioned tarball, never from HEAD ([4.5](#45-sourcing--versioned-tarball-never-head)). The remaining parts cover the tap README and its formulae table ([4.6](#46-the-tap-readme)), optional continuous integration ([4.7](#47-ci--brew-test-bot)), the commit gate ([4.8](#48-commit-gate)), the config marker ([4.9](#49-config-marker)) and what only `brew` itself checks ([4.10](#410-what-brew-checks-that-this-skill-does-not)). The table of required formula parts is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -72,7 +76,11 @@ The rules, part by part.
 
 A Homebrew **tap** is a git repository of formulae. A repo becomes a tap by carrying a `Formula/` directory with one or more `*.rb` formula files _(spec)_. Knowledge Islands keeps a single tap, `homebrew-tap`, that distributes the `tools-*` command-line tools; each tool gets one formula _(shape)_. An applicable tap with no `Formula/*.rb` fails rather than warns.
 
-The `TAP` family applies where `[skills.ki-repo-tools]` is declared and the repository is a tap: its `primary_shape` is `ki-repo-homebrew-tap`, or it has a root `Formula/` and no `bin/`. A tap runs only the `TAP` and `CONFIG` families, since the tool-repository checks (`TOOL`, `SHELL`, `MAN` and the rest) govern the tools, not their distribution; any other repository skips `TAP`. A declared tap with no `Formula/`, and an empty `Formula/`, remain applicable failures. `ki-repo` coverage counts a `Formula/*.rb` as the `ki-repo-tools` signal, so an undeclared tap surfaces the missing table.
+The `TAP` family applies where `[skills.ki-repo-tools]` is declared and the repository is a tap: its `primary_shape` is `ki-repo-homebrew-tap`, or it has a root `Formula/` and no `bin/`.
+
+- A tap runs only the `TAP` and `CONFIG` families, since the tool-repository checks (`TOOL`, `SHELL`, `MAN` and the rest) govern the tools, not their distribution; any other repository skips `TAP`.
+- A declared tap with no `Formula/`, and an empty `Formula/`, remain applicable failures.
+- `ki-repo` coverage counts a `Formula/*.rb` as the `ki-repo-tools` signal, so an undeclared tap surfaces the missing table.
 
 [Back to contents](#contents)
 
@@ -100,18 +108,17 @@ The README, LICENSE, `.gitignore`, and GitHub settings are **`ki-repo`'s**, not 
 
 ### 4.4 Formula shape
 
-A formula is a Ruby class Homebrew evaluates. The required parts _(spec — Homebrew rejects a formula missing them)_:
+A formula is a Ruby class Homebrew evaluates. Eight parts are required _(spec — Homebrew rejects a formula missing them)_. The formula name is the tool's name, and the class name is that name camelised.
 
-| Part          | Rule                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `class`       | `class <CamelCase> < Formula`; the class name is the formula name camelised.                                              |
-| `desc`        | One-line description, **≤ 80 chars**, and **not** starting with "A ", "An ", or "The ".                                   |
-| `homepage`    | The tool's canonical URL (its source repo).                                                                               |
-| `url`         | A versioned release tarball (see below).                                                                                  |
-| `sha256`      | The SHA-256 of that exact tarball.                                                                                        |
-| `license`     | An SPDX identifier (e.g. `"MIT"`).                                                                                        |
-| `def install` | Installs the built artifact(s), e.g. `bin.install "bin/mgit"`.                                                            |
-| `test do`     | Exercises the **installed** binary doing its basic job in `testpath`, with an assertion on the result, not a stub `true`. |
+- The `class` declaration, `class <CamelCase> < Formula`.
+- A `desc`, one line of at most 80 characters that does not start with "A ", "An " or "The ".
+- A `homepage`, the tool's canonical URL, its source repository.
+- A `url`, a versioned release tarball ([4.5](#45-sourcing--versioned-tarball-never-head)), with the `sha256` of that exact tarball.
+- A `license`, an SPDX identifier.
+- A `def install`, which installs the built artifact or artifacts.
+- A `test do`, which exercises the **installed** binary doing its basic job in `testpath`, with an assertion on the result, not a stub `true`.
+
+Each part's rule, word for word, is in the table in [5.1](#51-the-required-parts-of-a-formula).
 
 A good `test do` runs a real command on a small input, as Homebrew's Formula Cookbook asks: for `mgit`, initialise a repository in `testpath` and assert that `mgit` lists it. The Cookbook calls a `--version` or `--help` assertion a bad test, though better than none, so such a test is the floor, kept only where the tool has no basic operation it can run offline, and `TAP-J2` reports it as weak.
 
@@ -149,7 +156,12 @@ A tap MAY carry a `.github/workflows/` job running [`brew test-bot`][testbot] �
 
 ### 4.8 Commit gate
 
-`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK`, the tap skill's `GATE-1` until the fold, checks what the committed `pre-commit` runs: `ruby -wc` over the staged Ruby files, which checks syntax with warnings and never rewrites, and otherwise only check-only staged lints, never `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`; the tap audit runs in CI. It is not applicable without a committed hook. `brew style`, `brew audit` and `brew test-bot` stay out of the hook, which stays fast and offline.
+`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK`, the tap skill's `GATE-1` until the fold, checks what the committed `pre-commit` runs:
+
+- `ruby -wc` over the staged Ruby files, which checks syntax with warnings and never rewrites;
+- otherwise only check-only staged lints, never `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`; the tap audit runs in CI.
+
+`TAP-HOOK` is not applicable without a committed hook. `brew style`, `brew audit` and `brew test-bot` stay out of the hook, which stays fast and offline.
 
 [Back to contents](#contents)
 
@@ -167,5 +179,26 @@ The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo
 [standardreadme]: https://github.com/RichardLitt/standard-readme
 [taptrust]: https://docs.brew.sh/Tap-Trust
 [testbot]: https://docs.brew.sh/BrewTestBot
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 The required parts of a formula
+
+[4.4](#44-formula-shape) names the eight parts a formula must have. Each part's rule:
+
+| Part          | Rule                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `class`       | `class <CamelCase> < Formula`; the class name is the formula name camelised.                                              |
+| `desc`        | One-line description, **≤ 80 chars**, and **not** starting with "A ", "An ", or "The ".                                   |
+| `homepage`    | The tool's canonical URL (its source repo).                                                                               |
+| `url`         | A versioned release tarball (see below).                                                                                  |
+| `sha256`      | The SHA-256 of that exact tarball.                                                                                        |
+| `license`     | An SPDX identifier (e.g. `"MIT"`).                                                                                        |
+| `def install` | Installs the built artifact(s), e.g. `bin.install "bin/mgit"`.                                                            |
+| `test do`     | Exercises the **installed** binary doing its basic job in `testpath`, with an assertion on the result, not a stub `true`. |
 
 [Back to contents](#contents)
