@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:01:13Z
+ki-revised: 2026-12-08T23:05:35Z
 ki-status: in force
 ---
 
@@ -39,7 +39,7 @@ This standard defines the portable shape of a territory's Project and theme regi
 
 The sources behind these rules are in the [sources file](sources.md).
 
-Work is arranged in levels. A theme is a label that groups related work and holds none. A Project is a finite outcome with a lead, a target and a lifecycle. A work record, which `ki-work-roadmap` owns, is one unit of accepted work in one repository, and an Activity is a recurring obligation. This standard says where Projects and themes are kept, what a Project note and a theme page hold, how an idea is rooted before it becomes a Project, why links point only upwards, from record to Project to theme, so that the registry holds no second copy of membership or status, and which checks the PROJ family makes. The attributes each level carries are set side by side in [5.1](#51-attributes-by-level).
+Work is arranged in levels. A theme is a label that groups related work and holds none. A Project is a finite outcome with a lead, a target and a lifecycle. A work record, which `ki-work-roadmap` owns, records a candidate or adopted unit of work in one repository, and an Activity is a recurring obligation. This standard says where Projects and themes are kept, what a Project note and a theme page hold, how an idea is rooted before it becomes a Project, why links point only upwards, from record to Project to theme, so that the registry holds no second copy of membership or status, and which checks the PROJ family makes. The attributes each level carries are set side by side in [5.1](#51-attributes-by-level).
 
 [Back to contents](#contents)
 

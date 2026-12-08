@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:58:31Z
+ki-revised: 2026-12-08T23:05:35Z
 ki-status: in force
 ---
 
@@ -38,7 +38,7 @@ ki-status: in force
 
 A meeting is a room at one node of the work tree, where named participants come together for a while, with a purpose and an express remit, to make, review or look back on something, and then go back to working alone. It is held by hand today, in a folder of plain files that every participant reaches by its own route; a tool may later hold the same shape. The owner, the person whose work it is, owns every meeting, and the meeting holds the conversation, never the decision. The sources behind these rules are in [the sources file](sources.md).
 
-A meeting is not the ordinary way for sessions to talk: sessions in Orca reach each other directly, and each keeps its own state in its own work package. A room earns its place when someone has to be reached who cannot be reached that way, or when several participants need one place to work on one thing together. The rules below say when a room is worth calling, who calls, keeps and owns it, how its participants reach each other and are counted as present, how messages, minutes and decisions are kept, and how a room is closed and cleared. One idea runs through them: the room holds the conversation, and every decision goes to the change document that owns it, so a room's messages can be pruned once the minutes carry each outcome. The entry file's front matter, which tools read, is set out in [5.1](#51-the-entry-files-front-matter).
+A meeting is not the ordinary way for sessions to talk: sessions in Orca reach each other directly, and each keeps its own state in its own work package. A room earns its place when someone has to be reached who cannot be reached that way, or when several participants need one place to work on one thing together. The rules below say when a room is worth calling, who calls, keeps and owns it, how its participants reach each other and are counted as present, how messages, minutes and decisions are kept, and how a room is closed and cleared. One idea runs through them: the room holds the conversation, and every decision goes to the change document that owns it, so the minutes carry the outcomes. Eligible messages are then pruned under the retention rules in [4.17](#417-pruning). The entry file's front matter, which tools read, is set out in [5.1](#51-the-entry-files-front-matter).
 
 Rooms are optional, since sessions in Orca reach each other by Orca mail: seats run in Orca wherever they can, and a room is set up either to reach a seat outside Orca or as a shared workbench, both first-class uses. A room's message opens with Orca mail's fields, and a room's messages are pruned, by a scripted step at each adjournment and at the close.
 
