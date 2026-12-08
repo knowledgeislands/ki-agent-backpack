@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What a change document is: a proposal to change one or more standards, or how work is done, with its design outline and a planning section. It is where the change is worked out and its open points are settled before it is made; what it agrees lands in the outputs it names, as [4.5](#45-landing) sets out. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
+What a change document is: a proposal to change one or more standards, or how work is done, with its design outline and a planning section. It is where the proposal is worked out and the decisions needed for rollout are settled, with remaining gaps and consequences handled as [4.5](#45-landing) requires; what it agrees lands in the outputs it names. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 

@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What a skill's sources file is: the record of the outside specifications, upstream documents and research its standards rest on, with when each was last reviewed, so that a reader can see where a rule comes from and how recently it was checked. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
+What a skill's sources file is: the record of the outside specifications, upstream documents and research its standards rest on, with when each was last reviewed, so that a reader can see where a rule comes from and when its sources were last reviewed. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
