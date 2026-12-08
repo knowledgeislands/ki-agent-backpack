@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T20:45:00Z
+ki-revised: 2026-12-08T23:34:46Z
 ki-status: in force
 ---
 
@@ -82,7 +82,13 @@ The default component budgets are `instructions = 2500`, `memory_index = 1000`, 
 
 ### 4.3 Selected-repository configuration
 
-Only `[skills.ki-env-tokenomics]` is read, validate-down. Recognised scalar keys are `headroom` (`required`, `recommended`, or `off`), positive integer `context_window_tokens`, and `preferred_model_type` (`frontier`, `reasoning`, `standard`, or `fast`). `budgets` and `model_tier_bindings`, when present, must be tables. `budgets` may contain only positive numeric values for the default budget categories. `model_tier_bindings` may contain only portable model-type keys with non-empty strings. Unknown keys WARN; malformed recognised values, including non-table nested values, FAIL.
+Only `[skills.ki-env-tokenomics]` is read, validate-down. Recognised scalar keys are:
+
+- `headroom` (`required`, `recommended`, or `off`);
+- positive integer `context_window_tokens`;
+- `preferred_model_type` (`frontier`, `reasoning`, `standard`, or `fast`).
+
+`budgets` and `model_tier_bindings`, when present, must be tables. `budgets` may contain only positive numeric values for the default budget categories. `model_tier_bindings` may contain only portable model-type keys with non-empty strings. Unknown keys WARN; malformed recognised values, including non-table nested values, FAIL.
 
 [Back to contents](#contents)
 
