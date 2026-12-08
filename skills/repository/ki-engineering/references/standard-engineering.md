@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:37:55Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -353,7 +353,12 @@ The same commit usually carries one more consequence, because a hook invoking a 
 
 #### 4.5.3 CI workflow
 
-Where the repo has CI (`.github/workflows/ci.yml`), it is a single `build` job on `push` to `main` and `pull_request`, running the common gate **in order**: `jdx/mise-action` (installs the toolchain from `mise.toml`, pinning **no** version itself — no `bun-version:` / `node-version:`, which would bypass `mise.toml` and is drift) → `bun install --frozen-lockfile` → install and verify one released `ki` and its active KI skill collection → **`ki repo audit --repo .`**, the main gate.
+Where the repo has CI (`.github/workflows/ci.yml`), it is a single `build` job on `push` to `main` and `pull_request`, running the common gate **in order**:
+
+1. `jdx/mise-action`, which installs the toolchain from `mise.toml` and pins **no** version itself: no `bun-version:` or `node-version:`, which would bypass `mise.toml` and is drift.
+2. `bun install --frozen-lockfile`.
+3. Install and verify one released `ki` and its active KI skill collection.
+4. **`ki repo audit --repo .`**, the main gate.
 
 Native audit resolves registered rubrics from that verified collection; it does not bootstrap a checkout-local executor or invoke a vendored runner.
 
@@ -577,7 +582,14 @@ The variable **names/prefix** and which vars exist are artifact-specific (e.g. a
 
 #### 4.12.1 XDG Base Directory paths (capability: the repo resolves a config/data/cache/state directory on the host)
 
-When a script computes a filesystem path for its own or another tool's config, data, cache, or state directory (`~/.config/...`, `~/.local/share/...`, `~/.cache/...`, `~/.local/state/...`), it honours the corresponding [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/) env var (published by [freedesktop.org](https://www.freedesktop.org/), the cross-desktop-standards project the spec lives under) — `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_CACHE_HOME`, `$XDG_STATE_HOME` — falling back to the spec's own default (`~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state` respectively) only when the var is unset.
+When a script computes a filesystem path for its own or another tool's config, data, cache, or state directory, it honours the corresponding [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/) env var (published by [freedesktop.org](https://www.freedesktop.org/), the cross-desktop-standards project the spec lives under), falling back to the spec's own default only when the var is unset:
+
+| Directory | Env var | Spec default |
+| --- | --- | --- |
+| config | `$XDG_CONFIG_HOME` | `~/.config` |
+| data | `$XDG_DATA_HOME` | `~/.local/share` |
+| cache | `$XDG_CACHE_HOME` | `~/.cache` |
+| state | `$XDG_STATE_HOME` | `~/.local/state` |
 
 A bare `join(homedir(), '.config', ...)` with no env-var check is the anti-pattern: it silently diverges from a machine that has repointed the var (e.g. a chezmoi-managed dotfiles setup exporting `$XDG_DATA_HOME` for a non-default `chezmoi` source dir).
 
