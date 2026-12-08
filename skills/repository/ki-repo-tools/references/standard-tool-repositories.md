@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:51:07Z
+ki-revised: 2026-12-08T22:51:44Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A `tools-*` repo holds **one** standalone command-line tool, distributed by a `curl | bash` installer and a companion Homebrew tap formula. This document governs the **container** and shared public interface conventions language-agnostically. The reference implementations are `tools-mgit` (Bash) and `tools-ki` (TypeScript/Bun). The line-by-line audit items are in [rubric.md](rubric.md); the tracked external specs and in-house references are in [sources.md](sources.md).
+This is the full, quotable standard behind the `ki-repo-tools` skill. A `tools-*` repo holds **one** standalone command-line tool, distributed by a `curl | bash` installer and a companion Homebrew tap formula. This document governs the **container** and shared public interface conventions language-agnostically. The reference implementations are `tools-mgit` (Bash) and `tools-ki` (TypeScript/Bun). The line-by-line audit items are in [rubric.md](rubric.md); the tracked external specs and in-house references are in [sources.md](sources.md).
 
 The aim is that anyone who has used one Knowledge Islands tool can predict how the next one is installed, upgraded, versioned and asked for help, and that a checker can tell when a repository has drifted from that shape. The model is deliberately narrow: the standard judges the container, meaning the repository's shape and the wiring that keeps it honest, and a small public interface the tools share. It does not judge what a tool's own commands do.
 
