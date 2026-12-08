@@ -86,7 +86,11 @@ description: >
 Each field is set once, where its meaning is; this list only names them.
 
 - **Specification fields keep their names:** `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools` from the [portable contract](standard-agent-skills.md#43-portable-agent-skills-contract), and a runtime's own, such as `argument-hint` and `disallowed-tools`, by its [optional fields](standard-agent-skills.md#435-frontmatter-optional-fields).
-- **KI fields take the `ki-` prefix:** `ki-document-type`, `ki-kind`, `ki-applicability`, `ki-detects`, `ki-guild`, `ki-leads`, `ki-depends-on`, `ki-optional-depends-on`, `ki-shared-modules`, `ki-shared-dependencies`, `ki-supported-runtimes` and `ki-runtime-binding`, by [skill shape](standard-knowledge-islands.md#42-skill-shape); and the three declarations of the target files a skill's rubric reads or writes, `ki-requires`, `ki-contributes` and `ki-owns`, whose tiers [the rubric](rubric.md)'s KI-SHAPE-16 sets.
+- **KI fields take the `ki-` prefix:**
+  - the skill-shape fields:
+    - `ki-document-type`, `ki-kind`, `ki-applicability`, `ki-detects`, `ki-guild`, `ki-leads`;
+    - `ki-depends-on`, `ki-optional-depends-on`, `ki-shared-modules`, `ki-shared-dependencies`, `ki-supported-runtimes` and `ki-runtime-binding`, all by [skill shape](standard-knowledge-islands.md#42-skill-shape);
+  - and the three declarations of the target files a skill's rubric reads or writes, `ki-requires`, `ki-contributes` and `ki-owns`, whose tiers [the rubric](rubric.md)'s KI-SHAPE-16 sets.
 - **Written without the prefix.** Until every skill is swept, a reader takes the older `requires`, `contributes` and `owns` under their `ki-` names, and the check warns on them, never failing.
 - **Nothing else.** A field neither the specification, a runtime nor Knowledge Islands defines is not added; a new KI field is set in the Knowledge Islands standard first, with the prefix.
 
