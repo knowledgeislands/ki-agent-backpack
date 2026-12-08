@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-08T22:59:14Z
 ki-status: in force
 ---
 
@@ -32,10 +32,14 @@ ki-status: in force
   - [4.9 Index](#49-index)
   - [4.10 Dependency graph](#410-dependency-graph)
   - [4.11 Writing guidance](#411-writing-guidance)
+- [5. Reference](#5-reference)
+  - [5.1 The universal template](#51-the-universal-template)
 
 ## 1. Introduction
 
 The normative standard behind [the generated rubric](rubric.md). Grounded in Michael Nygard's original 2011 ADR format (see [the source list](sources.md)) with house additions: decision-specific metadata, type-specific prefixes, and `## References`. Unified from the former `ki-adrs` and `ki-kdrs` instruments. A DR is a concise, self-contained **living present-state record**: it states the decision as it stands now and is edited in place, without historical narrative, a supersession chain, or changelog (see [Writing guidance](#411-writing-guidance)). Mode REFRESH re-reads the sources and proposes diffs here.
+
+A Decision Record is a short note that says what was decided, in the words of today, so that a reader who opens it needs nothing else to understand the decision as it now stands; when the decision changes, the record is edited, and no history is added. The rules below set out how a record is named so that its code is a lasting identity, where the collection lives and that it holds nothing but records and an index, what the front matter and the sections of a record hold, how the index orders the records as a build narrative, how the dependencies one record declares on another are kept acyclic, and how a record is written. The complete template is in [5.1](#51-the-universal-template).
 
 [Back to contents](#contents)
 
@@ -90,9 +94,18 @@ The rules, part by part.
 
 - The filename is **`<ID>-<title-slug>.md`**: the canonical uppercase ID, a dash, then the title lowercased with every run of non-ASCII-alphanumeric characters replaced by one `-`, and leading or trailing dashes removed.
 - The H1 is **`<ID>: <title>`**. **`<PREFIX>`** is one of nine type-specific prefixes (see the prefix table below); it begins the ID and encodes `ki-decision-type` at the filename level.
-- **`<SCOPE>`** is the repository's `[skills.ki-repo].repo_code` (e.g. `KI-PRINCIPAL`), one or more uppercase alphanumeric segments separated by `-`. There is no separate Decision Record scope setting: `.ki.toml` never declares `[skills.ki-decision-records].scope`, and AUDIT fails one that does (ROOT-2). A scope segment matches `[A-Z0-9]*[A-Z][A-Z0-9]*`: it may lead with a digit, so a repository whose `repo_code` does (e.g. `5GE-P2`) uses that code unchanged as its scope, and it must carry at least one letter, because a digit-only segment could not be told apart from `NNN`. A sub-domain segment may follow the code for sub-domain decisions (e.g. `KI-HARNESS-AGENTS`). Every record's scope equals `repo_code` or begins with `<repo_code>-`, with no exception: a decision owned by another repository is cited by its canonical URL, never copied under that repository's scope, and AUDIT fails any other scope, naming the expected one (ROOT-3).
+- **`<SCOPE>`** is the repository's `[skills.ki-repo].repo_code` (e.g. `KI-PRINCIPAL`), one or more uppercase alphanumeric segments separated by `-`.
+  - There is no separate Decision Record scope setting: `.ki.toml` never declares `[skills.ki-decision-records].scope`, and AUDIT fails one that does (ROOT-2).
+  - A scope segment matches `[A-Z0-9]*[A-Z][A-Z0-9]*`: it may lead with a digit, so a repository whose `repo_code` does (e.g. `5GE-P2`) uses that code unchanged as its scope, and it must carry at least one letter, because a digit-only segment could not be told apart from `NNN`.
+  - A sub-domain segment may follow the code for sub-domain decisions (e.g. `KI-HARNESS-AGENTS`).
+  - Every record's scope equals `repo_code` or begins with `<repo_code>-`, with no exception: a decision owned by another repository is cited by its canonical URL, never copied under that repository's scope, and AUDIT fails any other scope, naming the expected one (ROOT-3).
 - **A record code is an identity, not a copy of the repository's name,** so it survives a rename: renaming a repository leaves its `repo_code`, and every record scope built on it, unchanged.
-- **`NNN`** is a zero-padded decimal serial (≥ 3 digits). Serials in each prefix+scope series **start at `001` and are contiguous** — no gaps, whatever the cause. Decision Records are living documents: refine, merge or supersede an existing record in place so every key decision stays visible, rather than adding a record beside it, which keeps removals rare. Numbering is **per prefix within the `<SCOPE>` namespace** — `GDR-KI-PRINCIPAL-001` and `SDR-KI-PRINCIPAL-001` may share the integer `001` because they carry different prefixes, and each prefix runs its own unbroken `001…NNN` sequence. The full DR code (prefix + scope + serial) is the globally unique identifier. A pending DR not yet assigned a real serial uses the literal string `XXX` in place of `NNN` (e.g. `GDR-KI-PRINCIPAL-XXX-pending-decision.md`); it is renamed to the next available per-prefix serial once it is numbered. When a record really is **removed** — merged into another or retired — or **reclassified** to a different prefix (e.g. an ADR that is really a governance decision becomes a GDR, taking the next serial in its new series), its old serial is **not** left vacant: the remaining records in the old series renumber to close the gap, and every citation of the moved and shifted codes — index, `ki-decision-depends-on`, prose, roadmap records and peer repositories — is swept in the same change. Git history and commit messages that mention the old codes are accepted staleness. Examples: `GDR-KI-PRINCIPAL-001-adopting-decision-records.md`, `SDR-KI-PRINCIPAL-001-knowledge-islands-strategy.md`, `ADR-KI-HARNESS-001-repository-structure-the-five-part-bundle.md`.
+- **`NNN`** is a zero-padded decimal serial (≥ 3 digits).
+  - Serials in each prefix+scope series **start at `001` and are contiguous** — no gaps, whatever the cause. Decision Records are living documents: refine, merge or supersede an existing record in place so every key decision stays visible, rather than adding a record beside it, which keeps removals rare.
+  - Numbering is **per prefix within the `<SCOPE>` namespace** — `GDR-KI-PRINCIPAL-001` and `SDR-KI-PRINCIPAL-001` may share the integer `001` because they carry different prefixes, and each prefix runs its own unbroken `001…NNN` sequence. The full DR code (prefix + scope + serial) is the globally unique identifier.
+  - A pending DR not yet assigned a real serial uses the literal string `XXX` in place of `NNN` (e.g. `GDR-KI-PRINCIPAL-XXX-pending-decision.md`); it is renamed to the next available per-prefix serial once it is numbered.
+  - When a record really is **removed** — merged into another or retired — or **reclassified** to a different prefix (e.g. an ADR that is really a governance decision becomes a GDR, taking the next serial in its new series), its old serial is **not** left vacant: the remaining records in the old series renumber to close the gap, and every citation of the moved and shifted codes — index, `ki-decision-depends-on`, prose, roadmap records and peer repositories — is swept in the same change. Git history and commit messages that mention the old codes are accepted staleness.
+  - Examples: `GDR-KI-PRINCIPAL-001-adopting-decision-records.md`, `SDR-KI-PRINCIPAL-001-knowledge-islands-strategy.md`, `ADR-KI-HARNESS-001-repository-structure-the-five-part-bundle.md`.
 
 [Back to contents](#contents)
 
@@ -221,34 +234,7 @@ The `## References` section is a list of **followable links only**, of exactly t
 
 #### 4.7.1 Universal template
 
-```markdown
----
-ki-id: GDR-<SCOPE>-NNN
-title: '<Title>'
-date: YYYY-MM-DD
-ki-status: current
-ki-decision-type: governance
-ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
----
-
-# GDR-<SCOPE>-NNN: <Title>
-
-## Context
-
-<The forces at play. Value-neutral. One to three paragraphs.>
-
-## Decision
-
-<What was decided. Active voice. One paragraph or short list.>
-
-## Consequences
-
-<Positive outcomes, trade-offs, and follow-on constraints.>
-
-## References
-
-- [Source title](https://example.org/source) -- why cited.
-```
+The universal template, a complete record with its front matter and every section, is in [5.1](#51-the-universal-template). The front matter it shows is the one described in [4.5](#45-frontmatter), and each section is as [4.6](#46-sections) sets out.
 
 [Back to contents](#contents)
 
@@ -266,7 +252,14 @@ The rule is unconditional: an established collection whose first record does not
 
 ### 4.9 Index
 
-The index file — `_index.md`, the decisions folder's page in a KB and a code repo alike, with no other page beside it, under `ki-authoring`'s [folder-page rule](../../../keystone/ki-authoring/references/standard-readme.md#46-folder-pages); a `README.md` or a same-name `Decisions.md` there is a page in an old position, which warns and is never read — must carry an **ordered list**, one item per DR, each item linking the record by its ID. A list, not a table: a table earns its overhead only for tabular data or comparison across columns, and an index is neither — it is a single ordered sequence, so a list carries it with less markup. Order the items by **reveal order** — a curated **build narrative**: the records read as if written from scratch, before anything was created, each building on the ones before it, so a concept is introduced at its record and later records may name it explicitly. Weave the sub-scopes into this one sequence where they belong rather than grouping them apart. The order is authorial — a record's dependence on earlier ones is often stated in prose, not only in the `ki-decision-depends-on` field, so the sequence is not mechanically derived. Two constraints hold: roots precede dependents across the whole set (judgment — INDEX-6), and **within any one prefix the serials ascend in reveal order** — a `PREFIX-NNN` never appears before a lower-numbered `PREFIX-MMM`. If the build narrative wants a record earlier than its serial allows, that is a drafting issue fixed by renumbering the affected records and sweeping their citations, not by placing it out of sequence (mechanical — INDEX-8):
+The index file is `_index.md`, the decisions folder's page in a KB and a code repo alike, with no other page beside it, under `ki-authoring`'s [folder-page rule](../../../keystone/ki-authoring/references/standard-readme.md#46-folder-pages); a `README.md` or a same-name `Decisions.md` there is a page in an old position, which warns and is never read. It must carry an **ordered list**, one item per DR, each item linking the record by its ID. A list, not a table: a table earns its overhead only for tabular data or comparison across columns, and an index is neither — it is a single ordered sequence, so a list carries it with less markup.
+
+Order the items by **reveal order** — a curated **build narrative**: the records read as if written from scratch, before anything was created, each building on the ones before it, so a concept is introduced at its record and later records may name it explicitly. Weave the sub-scopes into this one sequence where they belong rather than grouping them apart. The order is authorial — a record's dependence on earlier ones is often stated in prose, not only in the `ki-decision-depends-on` field, so the sequence is not mechanically derived. Two constraints hold:
+
+- roots precede dependents across the whole set (judgment — INDEX-6);
+- **within any one prefix the serials ascend in reveal order** — a `PREFIX-NNN` never appears before a lower-numbered `PREFIX-MMM`. If the build narrative wants a record earlier than its serial allows, that is a drafting issue fixed by renumbering the affected records and sweeping their citations, not by placing it out of sequence (mechanical — INDEX-8).
+
+An index looks like this:
 
 ```markdown
 1. [GDR-KI-PRINCIPAL-001](GDR-KI-PRINCIPAL-001-adopting-decision-records.md) — adopting Decision Records (the format these records follow).
@@ -308,5 +301,44 @@ Reclassifying a record — changing its prefix because it turned out to be about
 - **Chaining**: the Consequences of one DR become the Context of the next. Write each as if handing off to a future author.
 - **Language**: follow the island's language convention (British English for KI islands).
 - **Prefix choice**: if you are uncertain which `ki-decision-type` fits, prefer the broader category. A governance DR is about how the island is run; an architecture DR is about how it is structured.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. The rule in section 4 that needs it names the part it points to.
+
+### 5.1 The universal template
+
+A complete Decision Record, as [4.7.1](#471-universal-template) refers to it:
+
+```markdown
+---
+ki-id: GDR-<SCOPE>-NNN
+title: '<Title>'
+date: YYYY-MM-DD
+ki-status: current
+ki-decision-type: governance
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
+---
+
+# GDR-<SCOPE>-NNN: <Title>
+
+## Context
+
+<The forces at play. Value-neutral. One to three paragraphs.>
+
+## Decision
+
+<What was decided. Active voice. One paragraph or short list.>
+
+## Consequences
+
+<Positive outcomes, trade-offs, and follow-on constraints.>
+
+## References
+
+- [Source title](https://example.org/source) -- why cited.
+```
 
 [Back to contents](#contents)
