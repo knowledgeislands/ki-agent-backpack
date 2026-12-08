@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:25:33Z
+ki-revised: 2026-12-08T23:13:45Z
 ki-status: in force
 ---
 
@@ -28,10 +28,15 @@ ki-status: in force
   - [4.9 OS/tooling gotchas](#49-ostooling-gotchas)
   - [4.10 Git boundary](#410-git-boundary)
   - [4.11 Repo-shape expectations](#411-repo-shape-expectations-additive-to-generic-repo-standard-checks)
+- [5. Reference](#5-reference)
+  - [5.1 Source prefix order](#51-source-prefix-order)
+  - [5.2 The script header's file coverage](#52-the-script-headers-file-coverage)
 
 ## 1. Introduction
 
 The rationale behind [the generated rubric](rubric.md) and its structured catalogue. Grounded in chezmoi's own documented behavior plus one anonymized real-repo case study — see [sources](sources.md) for provenance and the honesty note on what's tool behavior versus house convention.
+
+The rules follow a dotfiles source repository from its layout to its upkeep. They say how source names map to files in `$HOME` and how to keep the source and the rendered targets from drifting apart ([4.1](#41-repo-layout--naming) and [4.2](#42-edit-discipline)), how shell configuration is loaded ([4.3](#43-shell-configuration-loader-not-rc)), and how scripts are introduced and dispatched ([4.4](#44-script-headers) and [4.5](#45-bin-dispatcher-pattern)). They then cover files an application rewrites for itself ([4.6](#46-app-mutated-config-handling)), configuration rendered once for several targets ([4.7](#47-single-source-multi-target-config-templating)), where agent instructions live ([4.8](#48-agent-instruction-layering)), platform gotchas ([4.9](#49-ostooling-gotchas)), the boundary with Git policy ([4.10](#410-git-boundary)) and the files a source repository is expected to have ([4.11](#411-repo-shape-expectations-additive-to-generic-repo-standard-checks)). The order in which source prefixes combine, and the script header's file coverage, are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -85,7 +90,7 @@ chezmoi maps source-tree names to `$HOME` targets through prefixes that combine:
 | `private_<name>`    | group and world permissions removed from the target    |
 | `<name>.tmpl`       | rendered as a Go template before being written         |
 
-Prefixes combine in the fixed order chezmoi's source state attributes page sets for each kind of entry, not in any order: for a regular file `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, then `dot_`; for a directory `remove_`, `external_`, `exact_`, `private_`, `readonly_`, then `dot_`, with no `executable_`. So `dot_bash/private_executable_secrets.tmpl` renders to an executable, templated file under `~/.bash/` with group and world permissions removed (mode `0700` under the usual umask). A leading double-underscore (`executable__foo`) is a legitimate trick to force early lexical sort order among sibling scripts — not a typo.
+Prefixes combine in the fixed order chezmoi's source state attributes page sets for each kind of entry, not in any order, and a regular file and a directory have different orders; a directory takes no `executable_`. The two orders and a worked example are in [5.1](#51-source-prefix-order). A leading double-underscore (`executable__foo`) is a legitimate trick to force early lexical sort order among sibling scripts — not a typo.
 
 `bin/` **executable convention**: scripts named `executable_<name>` under a `bin/` source directory land on `$PATH` as `~/bin/<name>`. Other chezmoi source-attribute prefixes (`symlink_`, `private_`, `dot_`, etc.) are equally legitimate for a file living under `bin/` — the convention is "every file carries _a_ recognized chezmoi attribute prefix," not "every file is specifically `executable_`."
 
@@ -154,7 +159,7 @@ The header sits directly after the shebang line, or at the top of a file with no
 
 A good existing explanation is kept, never shortened: where it opens technically, the plain-English first line and description go first and the existing explanation follows as notes. In a `.tmpl` source the header must survive rendering, so it sits after the shebang and outside every template directive.
 
-The rule covers every file chezmoi installs as executable (an `executable_` source name, `.tmpl` sources included), every `run_` script, every `modify_` script, which chezmoi runs on each apply to change an existing target and whose `Runs:` line says so, and every other script file (`.sh`, `.zsh`, `.bash`, `.mjs`, `.js`, `.ts`, `.py`). It excludes tests and shell start-up fragments sourced by a loader (under `.zprofile.d/` and `.zsh/`), which the loader's own comments describe. The repository's always-loaded guidance states the rule, and its own script audit checks it.
+The rule covers every executable file and script in the source, and excludes tests and the shell start-up fragments a loader sources. The exact list of what is covered and what is excluded is in [5.2](#52-the-script-headers-file-coverage). The repository's always-loaded guidance states the rule, and its own script audit checks it.
 
 [Back to contents](#contents)
 
@@ -256,5 +261,30 @@ This is _additive_ to a generic repo standard's file-presence checks (README/LIC
 
 - `.chezmoiignore` is expected to exist as a physical regular file in any chezmoi source repository. CONFORM may create it only when the path is absent; it never replaces an existing file or unsafe path.
 - `.chezmoidata/` and/or `.chezmoitemplates/` are expected to exist as physical directories whenever the tree contains any physical `.tmpl` files.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 Source prefix order
+
+[4.1](#41-repo-layout--naming) requires prefixes to combine in chezmoi's own fixed order. The order is, for a regular file, `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, then `dot_`; and for a directory, `remove_`, `external_`, `exact_`, `private_`, `readonly_`, then `dot_`, with no `executable_`.
+
+So `dot_bash/private_executable_secrets.tmpl` renders to an executable, templated file under `~/.bash/` with group and world permissions removed (mode `0700` under the usual umask).
+
+[Back to contents](#contents)
+
+### 5.2 The script header's file coverage
+
+[4.4](#44-script-headers) requires the header on:
+
+- every file chezmoi installs as executable (an `executable_` source name, `.tmpl` sources included);
+- every `run_` script;
+- every `modify_` script, which chezmoi runs on each apply to change an existing target and whose `Runs:` line says so;
+- every other script file (`.sh`, `.zsh`, `.bash`, `.mjs`, `.js`, `.ts`, `.py`).
+
+It excludes tests and shell start-up fragments sourced by a loader (under `.zprofile.d/` and `.zsh/`), which the loader's own comments describe.
 
 [Back to contents](#contents)
