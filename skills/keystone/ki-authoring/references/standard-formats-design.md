@@ -136,8 +136,15 @@ Every picture a design shows renders in any Markdown view and in the Wayfinder.
 - **Diagrams** are drawn under `ki-diagrams`, and their committed SVGs embedded. Nothing is drawn in text characters.
 - **Screenshots** are PNG.
 - **An HTML page** is linked, never embedded in the Markdown.
-- **The design book.** A visual design keeps its final boards in its folder, named by level, `ia-<subject>.html`, `wire-<subject>.html` and `mock-<subject>.html`, each self-contained, loading no script, stylesheet or font from outside itself, with a PNG of it beside it under the same name, taken from the rendered page. The boards are numbered and coded as the annotated board is, so that a finding names one region on a board of the design. `ki-design-system`'s design levels set how a book's boards are drawn, named and coded.
-- **How the Design section reads them.** Each board is shown as its PNG, linked to its HTML. 2.1 Information architecture shows the site map, routes, shells and the inventory of parts with their names and atomic levels; 2.2 Wireframes each template and page frame, shells first; 2.3 Mock-ups run by the component library's levels from the outside in, pages, templates, organisms, molecules, atoms and then tokens, each naming its parts as the components document does and showing each in every state.
+- **The design book.** A visual design keeps its final boards in its folder.
+  - Each board is named by level, `ia-<subject>.html`, `wire-<subject>.html` or `mock-<subject>.html`.
+  - Each is self-contained, loading no script, stylesheet or font from outside itself, with a PNG of it beside it under the same name, taken from the rendered page.
+  - The boards are numbered and coded as the annotated board is, so that a finding names one region on a board of the design.
+  - `ki-design-system`'s design levels set how a book's boards are drawn, named and coded.
+- **How the Design section reads them.** Each board is shown as its PNG, linked to its HTML.
+  - 2.1 Information architecture shows the site map, routes, shells and the inventory of parts with their names and atomic levels.
+  - 2.2 Wireframes shows each template and page frame, shells first.
+  - 2.3 Mock-ups runs by the component library's levels from the outside in: pages, templates, organisms, molecules, atoms and then tokens. Each names its parts as the components document does and shows each in every state.
 - **A design that is only technical has no book;** it embeds its diagrams in the same way.
 
 [Back to contents](#contents)
