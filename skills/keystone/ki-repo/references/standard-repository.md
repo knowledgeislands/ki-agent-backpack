@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:30:09Z
+ki-revised: 2026-12-08T22:37:55Z
 ki-status: in force
 ---
 
@@ -339,7 +339,7 @@ It runs no `ki repo audit`, `ki repo conform`, `ki repo repair` or any fix, no t
 
 The `ki-repo` audit's collector must select local-only evidence before authentication and must never execute `gh`, including `gh auth status`, when `KI_REPO_OFFLINE=1` is set or its internal `--offline` collector argument is given; that argument selects the same boundary and refuses an organisation-wide target. Full audits without the offline request retain hosted checks.
 
-There is one canonical hook for each primary shape and package presence. `ki-repo` composes it in a fixed order, with no extension point, so that every repository of a shape gets byte-identical hooks and drift is found by comparison. The seven steps, in order, are in [5.3](#53-the-canonical-hook-step-by-step); in outline, each hook opens with its header, `pre-commit` leaves at once on an empty index, refuses to run if a required tool is missing, then runs the staged lint, the shape's own lint lines and the placement check.
+There is one canonical hook for each primary shape and package presence. `ki-repo` composes it in a fixed order, with no extension point, so that every repository of a shape gets byte-identical hooks and drift is found by comparison. The seven steps, in order, are in [5.3](#53-the-canonical-hook-step-by-step); in outline, the `pre-commit` composition opens with its header, leaves at once on an empty index, refuses to run if a required tool is missing, then runs the staged lint, the shape's own lint lines and the placement check. `pre-push` is not that composition: it runs only the Git/POSIX placement check, as 5.3 says.
 
 No hook calls `ki`: the shape's audit, the general Project's `ki-repo` audit included, runs in CI.
 
@@ -570,7 +570,7 @@ Website composition has its own narrower cardinality. A repository declaring `[s
 
 Apply only through a bot that owns the repository. Any other session keeps the confirm-first rule: show the proposed diff and obtain explicit confirmation before each mutation batch.
 
-What the plan does: for every repo it sets squash-only merging, branch auto-deletion and Issues, Wiki and Projects off, with Issues turned back on only where `.ki.toml` declares `[skills.ki-work-github-issues]`; it sets each repo's description and, on public repos, its topics from the `package.json` keywords; it strips any protection from `main` and applies the protection set in [4.11](#411-per-repo-overrides) only to a repo that overrides `branch-protection` on; and it turns on Dependabot alerts and security updates and always-suggest-updating-PR-branches for every repo, and secret scanning with push protection for public ones. Visibility is verified, not set, by the plan.
+What the plan does: for every repo it sets squash-only merging, branch auto-deletion and Issues, Wiki and Projects off, with Issues turned back on only where `.ki.toml` declares `[skills.ki-work-github-issues]`; it sets each repository's description; on public repositories it sets topics from the `package.json` keywords; it strips any protection from `main` and applies the protection set in [4.11](#411-per-repo-overrides) only to a repo that overrides `branch-protection` on; and it turns on Dependabot alerts and security updates and always-suggest-updating-PR-branches for every repo, and secret scanning with push protection for public ones. Visibility is verified, not set, by the plan.
 
 **No push rulesets.** The placement rule of [4.9](#49-visibility) uses no GitHub push ruleset, as the owner decided on 3 December 2026 (PUB-RULESETS a). GitHub offers push rulesets only on private and internal repositories, so none can hold a public repository, and the `knowledgeislands` organisation stays on the free plan, which allows none on private ones. The placement check that ends `pre-commit` and makes up `pre-push`, `HOOK-7`, is the whole guard.
 
