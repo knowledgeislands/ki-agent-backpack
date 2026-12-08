@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T19:39:19Z
+ki-revised: 2026-12-08T23:17:15Z
 ki-status: in force
 ---
 
@@ -29,10 +29,14 @@ ki-status: in force
   - [4.6 Clean-down state](#46-clean-down-state)
   - [4.7 Stale-lock guard](#47-stale-lock-guard)
   - [4.8 Runtime binding and enforcement](#48-runtime-binding-and-enforcement)
+- [5. Reference](#5-reference)
+  - [5.1 The push-exception entry](#51-the-push-exception-entry)
 
 ## 1. Introduction
 
 The portable Knowledge Islands Git and commit policy: commit messages, commit, publication and integration authority, working-copy and review approaches, safe hygiene in a shared working tree, the clean-down state, the stale-lock guard, and how the policy is bound and enforced. The sources behind it are in [the sources file](sources.md).
+
+The rules follow a change from its message to the state a session leaves behind. They set how a commit is worded and bound to a commit gate ([4.2](#42-commit-messages)), and who may commit, publish and integrate, including the one push rule every repository follows ([4.3](#43-commit-publication-and-integration-authority)). They then say where work is done, in the primary checkout or a linked worktree, and how a worktree is placed and retired ([4.4](#44-working-copy-and-review-approaches)). The remaining parts cover safe hygiene in a shared working tree and the checks before committing ([4.5](#45-safe-git-hygiene)), the state a session leaves when it stops ([4.6](#46-clean-down-state)), the guard against stale locks ([4.7](#47-stale-lock-guard)) and how the policy is bound and enforced ([4.8](#48-runtime-binding-and-enforcement)). The shape of a recorded push exception is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -141,7 +145,11 @@ An authorised integration agent may merge only an eligible delivery within its g
 
 Every repository follows one push rule, the same everywhere: finished, verified work, its gates passed, is pushed to `main` without asking, live and deploying sites included. A recorded exception is the only gate on that push; no asking, instruction or standing authority is needed beyond it. A team process such as pull requests is a process, not a push gate, and stays in force: where a repository's process routes delivery through a branch and pull request, the push follows that process. A repository's own agent instructions neither add push conditions, such as requiring a named person's word or approval for every push, nor remove them, such as forbidding every push. The rest of [4.3](#43-commit-publication-and-integration-authority) still governs what is not a push to `main`: integration, review, approval and merge. Force-pushes and rewrites of published history stay banned, and hooks are never bypassed.
 
-A root `AGENTS.md` or `CLAUDE.md` that sets a different push rule is a finding of the push-rule item (`HYGIENE-4`). The owner may grant a deliberate exception, and a tracked `.ki.toml` records it under `[skills.ki-git]` as `push-exception = { reason = "<why>", granted = "<YYYY-MM-DD>" }`: `reason` is a non-empty sentence and `granted` the date the owner granted it. An exception may be partial: its `reason` says which pushes it covers, such as mechanical changes like dependency bumps pushing as usual while changes to the repository's substance need the owner's authorisation for that push. The audit then reports the recorded exception as context and no finding; a malformed entry records nothing and is itself a finding.
+A root `AGENTS.md` or `CLAUDE.md` that sets a different push rule is a finding of the push-rule item (`HYGIENE-4`). The owner may grant a deliberate exception, and a tracked `.ki.toml` records it under `[skills.ki-git]` as a `push-exception` entry, whose exact shape is in [5.1](#51-the-push-exception-entry):
+
+- `reason` is a non-empty sentence and `granted` is the date the owner granted it.
+- An exception may be partial: its `reason` says which pushes it covers, such as mechanical changes like dependency bumps pushing as usual while changes to the repository's substance need the owner's authorisation for that push.
+- The audit then reports the recorded exception as context and no finding; a malformed entry records nothing and is itself a finding.
 
 [Back to contents](#contents)
 
@@ -232,7 +240,12 @@ Let repository hooks run: do not bypass them with `--no-verify` or an equivalent
 
 Amend only inside the serialized write window, and only after confirming that `HEAD` is this session's own unpushed commit: its identity matches the commit this session recorded when it made it, and `git branch -r --contains HEAD` names no remote branch. Otherwise make a new commit. In a shared working tree another actor's commit can land between this session's commit and its amend; amending then rewrites that commit, replacing its identity and losing its attribution. In one shared principal checkout a run amended `HEAD` after another work package's commit had landed, giving that commit a new identity without its author's attribution.
 
-Never stash in a shared working tree, directly or through Git's autostash: a stash captures every actor's uncommitted changes, not only this session's. A `pull.autostash` or `rebase.autoStash` setting of `true` conflicts with this rule, because a plain `git pull` then stashes and reapplies another session's uncommitted work; on 3 November 2026 such a pull in a shared checkout autostashed another session's uncommitted line and conflicted. Treat either setting, at any configuration level, as a finding; the audit reads the repository's, the user's global and the XDG Git configuration, following their includes where it can decide the condition, and fails on each one it finds. Sync without `git pull`: run `git fetch`, then `git merge --ff-only @{u}`, then push fast-forward only. `git pull --ff-only` refuses where `branch.<name>.rebase` is `true` ("Cannot rebase onto multiple branches") and in a checkout where other sessions have uncommitted files, while a fast-forward merge touches only the paths the incoming commits change; where a pull would rebase by configuration, commit first, fetch, and check ahead and behind with `git rev-list --left-right --count @{u}...HEAD` before pushing. Three runs found this on 22 November 2026 (store records `20261122T0710Z-personal-inbox-overnight-push` and `20261122T0704Z-personal.tower-overnight-push`, and the Cairn designer's night). Commit hooks run `lint-staged` with `--no-stash` under the same rule.
+Never stash in a shared working tree, directly or through Git's autostash: a stash captures every actor's uncommitted changes, not only this session's.
+
+- A `pull.autostash` or `rebase.autoStash` setting of `true` conflicts with this rule, because a plain `git pull` then stashes and reapplies another session's uncommitted work; on 3 November 2026 such a pull in a shared checkout autostashed another session's uncommitted line and conflicted.
+- Treat either setting, at any configuration level, as a finding; the audit reads the repository's, the user's global and the XDG Git configuration, following their includes where it can decide the condition, and fails on each one it finds.
+- Sync without `git pull`: run `git fetch`, then `git merge --ff-only @{u}`, then push fast-forward only. `git pull --ff-only` refuses where `branch.<name>.rebase` is `true` ("Cannot rebase onto multiple branches") and in a checkout where other sessions have uncommitted files, while a fast-forward merge touches only the paths the incoming commits change; where a pull would rebase by configuration, commit first, fetch, and check ahead and behind with `git rev-list --left-right --count @{u}...HEAD` before pushing. Three runs found this on 22 November 2026 (store records `20261122T0710Z-personal-inbox-overnight-push` and `20261122T0704Z-personal.tower-overnight-push`, and the Cairn designer's night).
+- Commit hooks run `lint-staged` with `--no-stash` under the same rule.
 
 For a delegated worker that must stage outside the shared commit window, a unique temporary `GIT_INDEX_FILE` may isolate its preparatory staging. A separate index does not isolate working files, serialize `HEAD`, or confer commit authority; the worker or coordinator still revalidates the touched paths and takes the same serialized commit window before advancing `HEAD`.
 
@@ -307,5 +320,19 @@ The backpack publishes hook payload sources; registering one in runtime settings
 The native rubric exposes the commit, branch, hygiene and lock families as **judgment-only** review prompts. A rendered audit therefore leaves them unassessed until a reviewer records an outcome; it must never be interpreted as a Git-state pass. Gather the criterion's focused read-only evidence first: current and pre-edit status, expected `HEAD`, the thread's touched-path set, touched and staged diffs, and any contested paths for hygiene; current branch, worktree, protection, concurrency, and review evidence for the working approach; proposed diff and message for commit shape; and physical-worktree/process/file-type evidence for a lock candidate. The clean-down family is mechanical over the host-supplied `mgit overview` facts, as [Clean-down state](#46-clean-down-state) sets. The rubric does not execute Git commands or a private wrapper on the reviewer's behalf.
 
 Package-backed repositories have deterministic local commit-message enforcement through `ki-engineering`; non-package repositories retain the judgment-only contract. Any broader enforcement must remain limited to deterministic rules explicitly added to this standard rather than moving message judgment into a private Git executor.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 The push-exception entry
+
+[4.3.1](#431-the-estate-push-rule) says an owner's recorded exception sits in a tracked `.ki.toml` under `[skills.ki-git]`. The entry is:
+
+```toml
+push-exception = { reason = "<why>", granted = "<YYYY-MM-DD>" }
+```
 
 [Back to contents](#contents)
