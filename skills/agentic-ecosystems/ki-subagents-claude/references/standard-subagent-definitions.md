@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T09:01:15Z
+ki-revised: 2026-12-08T23:35:08Z
 ki-status: in force
 ---
 
@@ -18,6 +18,8 @@ ki-status: in force
   - [4.2 Required fields](#42-required-fields)
   - [4.3 Supported fields](#43-supported-fields)
   - [4.4 Source discovery and host boundary](#44-source-discovery-and-host-boundary)
+- [5. Reference](#5-reference)
+  - [5.1 Supported fields](#51-supported-fields)
 
 ## 1. Introduction
 
@@ -71,12 +73,42 @@ Claude Code requires string `name` and `description` fields. It skips a definiti
 
 ### 4.3 Supported fields
 
-Current Claude Code supports `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, and `experimental` (a map whose only documented key is `cacheTtl`). The adapter checks that a candidate source uses only this set. It does not infer effective model, permissions, scheduling, nesting, tool availability, or spawned-agent policy from source text.
+Current Claude Code supports the nineteen fields listed in [5.1](#51-supported-fields); one of them, `experimental`, is a map whose only documented key is `cacheTtl`.
+
+The adapter checks that a candidate source uses only this set. It does not infer effective model, permissions, scheduling, nesting, tool availability, or spawned-agent policy from source text.
 
 [Back to contents](#contents)
 
 ### 4.4 Source discovery and host boundary
 
 Within the candidate source tree, declared names must be unique. This is source-payload evidence only. The `ki` host advertises Claude subagent path metadata but has no generic publisher that consumes it, so publication, installation, activation, effective settings, and execution are all unavailable. A future authorised host integration must supply those claims and evidence. Placing roles is the install run's work under `ki-subagents`' [register and install](../../ki-subagents/references/standard-portable-subagents.md#45-register-and-install) rule, from the backpack's register; its report, and the host listing the role, are the installation evidence.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Supported fields
+
+The fields [4.3](#43-supported-fields) names:
+
+- `name`
+- `description`
+- `tools`
+- `disallowedTools`
+- `model`
+- `permissionMode`
+- `maxTurns`
+- `autoCompactWindow`
+- `skills`
+- `mcpServers`
+- `hooks`
+- `memory`
+- `background`
+- `omitClaudeMd`
+- `effort`
+- `isolation`
+- `color`
+- `initialPrompt`
+- `experimental`, a map whose only documented key is `cacheTtl`.
 
 [Back to contents](#contents)
