@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:30:00Z
+ki-revised: 2026-12-08T22:25:00Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard sets out how anything already made is reviewed in Knowledge Islands: records, change documents, designs, standards and skills alike. A review is one reader's assessment of something finished, made against what it was meant to meet; the person who owns the thing decides what follows from it.
+This standard sets out how anything already made is reviewed in Knowledge Islands: records, change documents, designs, standards and skills alike. A review is one reader's assessment of something already made, made against what it was meant to meet; the person who owns the thing decides what follows from it.
 
 Two things are held the same for every kind. Every review has one shape, so that a finding reads the same whatever it is about. And every review ends in one of the same two outcomes, so that everything awaiting its owner can be listed in one place and acted on in the same way. Each kind's own skill cites this standard and adds only its own anchors and what it is reviewed against. The sources behind these rules are in [the sources file](sources.md).
 
@@ -83,7 +83,7 @@ The rules, part by part.
 
 A review is only worth having if the reader is fresh and the decision is clearly someone's. These four rules keep the maker, the reviewers and the owner apart.
 
-1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review, because a maker reads what it meant to write.
+1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review, because a fresh reader can spot a gap between what was intended and what is actually there.
 2. **Each reviewer reads independently.** A reviewer writes its findings before it reads any other reviewer's, so the first view is its own; where findings differ, both stand and the owner decides.
 3. **The reviewer reads; it does not change** the thing under review, so that every finding is about the same thing. What changes is asked for in a finding and made by the maker or through a change document.
 4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when Kris reviews a session's record.
@@ -153,7 +153,7 @@ The outcome is where a review becomes a decision, and it is always the owner's.
 
 ### 4.6 One review perspective
 
-Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does. Each kind keeps its awaiting and approved states where its own format puts them: a record in its `ki-review` field, a change document in its `ki-status`, and a design, a standard or a skill through the change that moves it. [5.2](#52-review-states-by-kind) lists the exact values and the format that sets each.
+Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does. Each kind keeps its awaiting and approved states where its own format puts them: a record in its `ki-review` field, a change document in its `ki-status`, and a design, a standard or a skill through its change document, which for a standard is agreed and then landed. [5.2](#52-review-states-by-kind) lists the exact values and the format that sets each.
 
 [Back to contents](#contents)
 
