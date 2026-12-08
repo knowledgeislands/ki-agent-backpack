@@ -30,7 +30,7 @@ ki-status: in force
 
 A record is the report of work that has landed, written by the session that did it, for the owner to review afterwards. Every record belongs to one theme: one of the few broad subjects a store keeps its records under.
 
-A store keeps its records in one of two ways. A store that lists its themes keeps one theme record for each. That record says what stands on the theme today and what has landed since the owner last approved it, and it takes each piece of work in the same commit as the work; such a store writes no dated records. A store with no themes writes a dated record for each batch of work instead, later consolidated or pruned. Either way the owner reads the records in one place and reviews them, as the review rules in [4.2](#42-review) set out.
+A store keeps its records in one of two ways. A store that lists its themes keeps one theme record for each. That record says what stands on the theme today and what has landed since the owner last approved it, and it takes each piece of work in the same commit as the work; such a store writes no dated records. A store with no themes writes a dated record for each batch of work instead, later consolidated or pruned. Either way the owner reviews the records under the rules in [4.2](#42-review).
 
 A record follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
@@ -169,7 +169,10 @@ A themed store, one that lists its themes, as its contract does, keeps one theme
 
 Beyond the format format's checks, as this standard replaces them, a validator checks:
 
-1. **Front matter:** `ki-id` is `record:` and the file's name, `ki-revised` is present, `ki-theme` is a lower-case word, `ki-packages` is a list, and `ki-review` is `awaiting` or `approved`; a dated record's `ki-at` matches the file name's time and its `ki-revised` is at or after its `ki-at`, and a theme record's `ki-theme` is its file's name.
+1. **Front matter:**
+   - `ki-id` is `record:` and the file's name, `ki-revised` is present, `ki-theme` is a lower-case word, `ki-packages` is a list, and `ki-review` is `awaiting` or `approved`;
+   - a dated record's `ki-at` matches the file name's time and its `ki-revised` is at or after its `ki-at`;
+   - a theme record's `ki-theme` is its file's name.
 2. **Sections:** a batch record has Purpose, Goals, What changed and Lessons, in order, or a consolidated review's sections, and no other section, a batch record following an earlier version of this format passing without Lessons; a consolidated review has What stands today and Left open, in order, and no other section; a theme record has What stands today, New since `<owner>` last approved, under any name for the owner, Left open and History, in order, and no other section, one following an earlier version of this format passing without New since, and its History needs no list.
 3. **Opening line:** a consolidated review's first paragraph under the H1 links at least one record, and each record it links is pinned at a commit.
 4. **Name:** the file name is a time and a slug of five words at most, or a theme.
