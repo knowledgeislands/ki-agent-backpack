@@ -604,6 +604,100 @@
         "object": {
           "kind": "delta",
           "doc": "fx-2026-01",
+          "id": "X11.A",
+          "item": "decision",
+          "target": {
+            "para": "P007",
+            "heading": null,
+            "n": null,
+            "context": "fee is ten",
+            "core": {
+              "start": 7,
+              "end": 10
+            }
+          },
+          "set": "A",
+          "before": null,
+          "after": null,
+          "options": [
+            {
+              "letter": "a",
+              "text": "Twelve",
+              "recommended": true,
+              "confidence": "medium",
+              "reason": "Matches the quote",
+              "after": "twelve",
+              "risk": "Low"
+            },
+            {
+              "letter": "b",
+              "text": "Leave as it is",
+              "recommended": false,
+              "confidence": null,
+              "reason": null,
+              "after": null,
+              "risk": null
+            }
+          ],
+          "depends_on": [],
+          "basis": null
+        },
+        "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+        "bind": {
+          "context_fp": "sha256:e452b89b3238e44d68b42427f213e6c0860393c9f466ce873d1e9eda1b7bc448"
+        }
+      },
+      {
+        "object": {
+          "kind": "delta",
+          "doc": "fx-2026-01",
+          "id": "X11.B",
+          "item": "decision",
+          "target": {
+            "para": "P007",
+            "heading": null,
+            "n": null,
+            "context": "fee is ten",
+            "core": {
+              "start": 7,
+              "end": 10
+            }
+          },
+          "set": "B",
+          "before": null,
+          "after": null,
+          "options": [
+            {
+              "letter": "a",
+              "text": "Fifteen",
+              "recommended": true,
+              "confidence": "medium",
+              "reason": "Matches the quote",
+              "after": "fifteen",
+              "risk": "Low"
+            },
+            {
+              "letter": "b",
+              "text": "Leave as it is",
+              "recommended": false,
+              "confidence": null,
+              "reason": null,
+              "after": null,
+              "risk": null
+            }
+          ],
+          "depends_on": [],
+          "basis": null
+        },
+        "fp": "sha256:cbb3ff618120a9c3033b365937577535c7fede494c46325b94590b5d7fac6ff4",
+        "bind": {
+          "context_fp": "sha256:e452b89b3238e44d68b42427f213e6c0860393c9f466ce873d1e9eda1b7bc448"
+        }
+      },
+      {
+        "object": {
+          "kind": "delta",
+          "doc": "fx-2026-01",
           "id": "X4.A2",
           "item": "change",
           "target": {
@@ -1767,6 +1861,100 @@
             "object": {
               "kind": "delta",
               "doc": "fx-2026-01",
+              "id": "X11.A",
+              "item": "decision",
+              "target": {
+                "para": "P007",
+                "heading": null,
+                "n": null,
+                "context": "fee is ten",
+                "core": {
+                  "start": 7,
+                  "end": 10
+                }
+              },
+              "set": "A",
+              "before": null,
+              "after": null,
+              "options": [
+                {
+                  "letter": "a",
+                  "text": "Twelve",
+                  "recommended": true,
+                  "confidence": "medium",
+                  "reason": "Matches the quote",
+                  "after": "twelve",
+                  "risk": "Low"
+                },
+                {
+                  "letter": "b",
+                  "text": "Leave as it is",
+                  "recommended": false,
+                  "confidence": null,
+                  "reason": null,
+                  "after": null,
+                  "risk": null
+                }
+              ],
+              "depends_on": [],
+              "basis": null
+            },
+            "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+            "bind": {
+              "context_fp": "sha256:e452b89b3238e44d68b42427f213e6c0860393c9f466ce873d1e9eda1b7bc448"
+            }
+          },
+          {
+            "object": {
+              "kind": "delta",
+              "doc": "fx-2026-01",
+              "id": "X11.B",
+              "item": "decision",
+              "target": {
+                "para": "P007",
+                "heading": null,
+                "n": null,
+                "context": "fee is ten",
+                "core": {
+                  "start": 7,
+                  "end": 10
+                }
+              },
+              "set": "B",
+              "before": null,
+              "after": null,
+              "options": [
+                {
+                  "letter": "a",
+                  "text": "Fifteen",
+                  "recommended": true,
+                  "confidence": "medium",
+                  "reason": "Matches the quote",
+                  "after": "fifteen",
+                  "risk": "Low"
+                },
+                {
+                  "letter": "b",
+                  "text": "Leave as it is",
+                  "recommended": false,
+                  "confidence": null,
+                  "reason": null,
+                  "after": null,
+                  "risk": null
+                }
+              ],
+              "depends_on": [],
+              "basis": null
+            },
+            "fp": "sha256:cbb3ff618120a9c3033b365937577535c7fede494c46325b94590b5d7fac6ff4",
+            "bind": {
+              "context_fp": "sha256:e452b89b3238e44d68b42427f213e6c0860393c9f466ce873d1e9eda1b7bc448"
+            }
+          },
+          {
+            "object": {
+              "kind": "delta",
+              "doc": "fx-2026-01",
               "id": "X4.A2",
               "item": "change",
               "target": {
@@ -1913,8 +2101,8 @@
         "id": "R14",
         "description": "Set replacement A to B in one commit: step 1 reverts X4.A over its attested span, step 2 applies X4.B, both under the choose-set answer and its plan. The common edit X1 (2 May) and a later edit outside the spans survive byte for byte. X4.A keeps its acceptance and gains a superseded record.",
         "chosen_set": "B",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -1922,7 +2110,7 @@
             "scope": "choose-set",
             "set": "B",
             "replaces": "A",
-            "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2"
+            "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605"
           }
         ],
         "receipts": [
@@ -1933,9 +2121,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -1946,8 +2134,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             }
           }
@@ -1960,8 +2148,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -1973,8 +2161,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -1982,9 +2170,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -1995,8 +2183,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": null
@@ -2006,25 +2194,33 @@
           "from": "A",
           "to": "B",
           "choose_line": 2,
+          "choose_commit": "c-ans2",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "A",
             "to": "B",
-            "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+            "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
             "steps": [
               {
                 "id": "X4.A",
                 "op": "revert",
-                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.B",
                 "op": "apply",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.B"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -2034,8 +2230,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -2048,8 +2244,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": null
@@ -2069,10 +2265,10 @@
       },
       {
         "id": "R15",
-        "description": "A to B to A: the second replacement reverts X4.B and applies a fresh X4.A2. The superseded X4.A is not re-accepted, and its original acceptance and its revert receipt stay exactly as they were. The reader finds the first swap's receipts by the superseded field of X4.A, not by its first accepted commit.",
+        "description": "A to B to A: the second replacement cites its own answer commit, c-ans3, reverts X4.B and applies a fresh X4.A2. The superseded X4.A is not re-accepted; its acceptance (c-a) and its revert receipt (c-ans2) stay exactly as they were. The reader finds the first swap's receipts by the superseded field of X4.A, not by its first accepted commit.",
         "chosen_set": "A",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -2080,7 +2276,7 @@
             "scope": "choose-set",
             "set": "A",
             "replaces": "B",
-            "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04"
+            "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80"
           }
         ],
         "receipts": [
@@ -2088,24 +2284,24 @@
             "id": "X4.B",
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             }
           }
@@ -2118,8 +2314,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -2131,8 +2327,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -2140,9 +2336,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -2153,30 +2349,30 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             },
             "superseded": null
@@ -2186,25 +2382,33 @@
           "from": "B",
           "to": "A",
           "choose_line": 2,
+          "choose_commit": "c-ans3",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "B",
             "to": "A",
-            "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+            "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
             "steps": [
               {
                 "id": "X4.B",
                 "op": "revert",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.A2",
                 "op": "apply",
-                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919"
+                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.A2"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -2214,8 +2418,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -2228,8 +2432,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": {
@@ -2237,9 +2441,9 @@
                   "commit": "c-ans2",
                   "line": 2
                 },
-                "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-                "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-                "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+                "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+                "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+                "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
                 "step": 1
               }
             },
@@ -2251,8 +2455,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-                "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+                "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+                "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
                 "step": 2
               },
               "superseded": null
@@ -2273,17 +2477,21 @@
               "scope": "choose-set",
               "set": "B",
               "replaces": "A",
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
               "plan_steps": [
                 {
                   "id": "X4.A",
                   "op": "revert",
-                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                  "option": null,
+                  "option_fp": null
                 },
                 {
                   "id": "X4.B",
                   "op": "apply",
-                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                  "option": null,
+                  "option_fp": null
                 }
               ]
             }
@@ -2295,8 +2503,8 @@
         "id": "R16",
         "description": "A to B to A, with the second swap overwriting X4.A's earlier revert record: invalid.",
         "chosen_set": "A",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -2304,7 +2512,7 @@
             "scope": "choose-set",
             "set": "A",
             "replaces": "B",
-            "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04"
+            "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80"
           }
         ],
         "receipts": [
@@ -2312,24 +2520,24 @@
             "id": "X4.B",
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             }
           }
@@ -2342,8 +2550,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -2355,18 +2563,18 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -2377,30 +2585,30 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             },
             "superseded": null
@@ -2410,25 +2618,33 @@
           "from": "B",
           "to": "A",
           "choose_line": 2,
+          "choose_commit": "c-ans3",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "B",
             "to": "A",
-            "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+            "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
             "steps": [
               {
                 "id": "X4.B",
                 "op": "revert",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.A2",
                 "op": "apply",
-                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919"
+                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.A2"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -2438,8 +2654,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -2452,8 +2668,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": {
@@ -2461,9 +2677,9 @@
                   "commit": "c-ans2",
                   "line": 2
                 },
-                "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-                "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-                "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+                "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+                "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+                "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
                 "step": 1
               }
             },
@@ -2475,8 +2691,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-                "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+                "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+                "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
                 "step": 2
               },
               "superseded": null
@@ -2497,17 +2713,21 @@
               "scope": "choose-set",
               "set": "B",
               "replaces": "A",
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
               "plan_steps": [
                 {
                   "id": "X4.A",
                   "op": "revert",
-                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                  "option": null,
+                  "option_fp": null
                 },
                 {
                   "id": "X4.B",
                   "op": "apply",
-                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                  "option": null,
+                  "option_fp": null
                 }
               ]
             }
@@ -2519,8 +2739,8 @@
         "id": "R17",
         "description": "A to B to A, with X4.A's original acceptance rewritten to the second swap: invalid.",
         "chosen_set": "A",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -2528,7 +2748,7 @@
             "scope": "choose-set",
             "set": "A",
             "replaces": "B",
-            "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04"
+            "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80"
           }
         ],
         "receipts": [
@@ -2536,24 +2756,24 @@
             "id": "X4.B",
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             }
           }
@@ -2566,8 +2786,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -2579,8 +2799,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -2588,9 +2808,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -2601,30 +2821,30 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": {
               "by": {
-                "commit": "c-ans2",
+                "commit": "c-ans3",
                 "line": 2
               },
-              "plan_fp": "sha256:a2e1c3914c5756eec20808e70b139d130fb2383529465210e9967de3c2c5cf04",
-              "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
           {
             "id": "X4.A2",
             "accepted_by": {
-              "commit": "c-ans2",
+              "commit": "c-ans3",
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
               "step": 2
             },
             "superseded": null
@@ -2634,25 +2854,33 @@
           "from": "B",
           "to": "A",
           "choose_line": 2,
+          "choose_commit": "c-ans3",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "B",
             "to": "A",
-            "base": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+            "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
             "steps": [
               {
                 "id": "X4.B",
                 "op": "revert",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.A2",
                 "op": "apply",
-                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919"
+                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.A2"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -2662,8 +2890,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -2676,8 +2904,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": {
@@ -2685,9 +2913,9 @@
                   "commit": "c-ans2",
                   "line": 2
                 },
-                "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-                "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-                "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+                "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+                "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+                "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
                 "step": 1
               }
             },
@@ -2699,8 +2927,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-                "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+                "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+                "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
                 "step": 2
               },
               "superseded": null
@@ -2721,17 +2949,21 @@
               "scope": "choose-set",
               "set": "B",
               "replaces": "A",
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
               "plan_steps": [
                 {
                   "id": "X4.A",
                   "op": "revert",
-                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                  "option": null,
+                  "option_fp": null
                 },
                 {
                   "id": "X4.B",
                   "op": "apply",
-                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                  "option": null,
+                  "option_fp": null
                 }
               ]
             }
@@ -2743,8 +2975,8 @@
         "id": "R18",
         "description": "The main file changed after the plan was shown: it no longer hashes to the plan's base, so the plan is not applicable.",
         "chosen_set": "B",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\nAn edit made after the plan was shown.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\nAn edit made after the plan was shown.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -2752,7 +2984,7 @@
             "scope": "choose-set",
             "set": "B",
             "replaces": "A",
-            "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2"
+            "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605"
           }
         ],
         "receipts": [
@@ -2763,9 +2995,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -2776,8 +3008,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             }
           }
@@ -2790,8 +3022,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -2803,8 +3035,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -2812,9 +3044,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -2825,8 +3057,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": null
@@ -2836,25 +3068,33 @@
           "from": "A",
           "to": "B",
           "choose_line": 2,
+          "choose_commit": "c-ans2",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "A",
             "to": "B",
-            "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+            "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
             "steps": [
               {
                 "id": "X4.A",
                 "op": "revert",
-                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.B",
                 "op": "apply",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.B"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -2864,8 +3104,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -2878,8 +3118,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": null
@@ -2901,8 +3141,8 @@
         "id": "R19",
         "description": "An edit inside X4.A's attested span: the span no longer occurs, so the revert and the plan are not applicable.",
         "chosen_set": "B",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: betta text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: betta text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: betta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: betta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -2910,7 +3150,7 @@
             "scope": "choose-set",
             "set": "B",
             "replaces": "A",
-            "plan_fp": "sha256:e6ad6cdebd9c09d71e426dd580db69732e58f49fde67ad2198c2eb6a9f279054"
+            "plan_fp": "sha256:d650a116c4a3210d38272c2347050f2fe36341532d91cd027ec36e152d87eb90"
           }
         ],
         "receipts": [
@@ -2921,9 +3161,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:e6ad6cdebd9c09d71e426dd580db69732e58f49fde67ad2198c2eb6a9f279054",
-              "base": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
-              "result": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
+              "plan_fp": "sha256:d650a116c4a3210d38272c2347050f2fe36341532d91cd027ec36e152d87eb90",
+              "base": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
+              "result": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
               "step": 1
             }
           },
@@ -2934,8 +3174,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
-              "result": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
+              "base": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
+              "result": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
               "step": 2
             }
           }
@@ -2948,8 +3188,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -2961,8 +3201,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -2970,9 +3210,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:e6ad6cdebd9c09d71e426dd580db69732e58f49fde67ad2198c2eb6a9f279054",
-              "base": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
-              "result": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
+              "plan_fp": "sha256:d650a116c4a3210d38272c2347050f2fe36341532d91cd027ec36e152d87eb90",
+              "base": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
+              "result": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
               "step": 1
             }
           },
@@ -2983,8 +3223,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
-              "result": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
+              "base": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
+              "result": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
               "step": 2
             },
             "superseded": null
@@ -2994,25 +3234,33 @@
           "from": "A",
           "to": "B",
           "choose_line": 2,
+          "choose_commit": "c-ans2",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "A",
             "to": "B",
-            "base": "sha256:4eb6730ad281eff4195b5362016450326afe5db26ed6f29d5661041aa95a52ec",
+            "base": "sha256:eb0a05338ec2b15ed248f3b78fa86f4bc1d85de09709e4eb68ef60de548908be",
             "steps": [
               {
                 "id": "X4.A",
                 "op": "revert",
-                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.B",
                 "op": "apply",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.B"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -3022,8 +3270,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -3036,8 +3284,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": null
@@ -3059,8 +3307,8 @@
         "id": "R20",
         "description": "Restoring an old whole-file version instead of reverting the span: invalid, since the operations do not compute those bytes.",
         "chosen_set": "B",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 1 May.\n\nThe clause reads: gamma text here.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 1 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\n",
         "answers": [
           {
             "line": 2,
@@ -3068,7 +3316,7 @@
             "scope": "choose-set",
             "set": "B",
             "replaces": "A",
-            "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2"
+            "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605"
           }
         ],
         "receipts": [
@@ -3079,9 +3327,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:4f3814307a3b199ae2d7d55f2b1e2ba60adad8524065c39352c7177b9508567d",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:c46af82fc76f8de11b021d59492736cfb0601b1443dd2b4ec34c5284df2f492c",
               "step": 1
             }
           },
@@ -3092,8 +3340,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:4f3814307a3b199ae2d7d55f2b1e2ba60adad8524065c39352c7177b9508567d",
-              "result": "sha256:fcd4614e7fe89a566426fad2997dc372dafb300ef71cb42540e330725c4416f5",
+              "base": "sha256:c46af82fc76f8de11b021d59492736cfb0601b1443dd2b4ec34c5284df2f492c",
+              "result": "sha256:199640b7d758c56d30ef5a5561d586c9b7ffacddc5100962aa57ed921a961243",
               "step": 2
             }
           }
@@ -3106,8 +3354,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -3119,8 +3367,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -3128,9 +3376,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -3141,8 +3389,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": null
@@ -3152,25 +3400,33 @@
           "from": "A",
           "to": "B",
           "choose_line": 2,
+          "choose_commit": "c-ans2",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "A",
             "to": "B",
-            "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+            "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
             "steps": [
               {
                 "id": "X4.A",
                 "op": "revert",
-                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.B",
                 "op": "apply",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.B"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -3180,8 +3436,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -3194,8 +3450,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": null
@@ -3217,8 +3473,8 @@
         "id": "R21",
         "description": "A replacement with the apply step missing.",
         "chosen_set": "B",
-        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\nLater note outside the span.\n",
-        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\nLater note outside the span.\n",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
         "answers": [
           {
             "line": 2,
@@ -3226,7 +3482,7 @@
             "scope": "choose-set",
             "set": "B",
             "replaces": "A",
-            "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2"
+            "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605"
           }
         ],
         "receipts": [
@@ -3237,9 +3493,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           }
@@ -3252,8 +3508,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-              "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
               "step": 1
             },
             "superseded": null
@@ -3265,8 +3521,8 @@
               "line": 3
             },
             "applied": {
-              "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-              "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
               "step": 1
             },
             "superseded": {
@@ -3274,9 +3530,9 @@
                 "commit": "c-ans2",
                 "line": 2
               },
-              "plan_fp": "sha256:aee3fc6161db72ecc90a6596f78dd89a60009aba826c5464e2708568c96ebdf2",
-              "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
-              "result": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
               "step": 1
             }
           },
@@ -3287,8 +3543,8 @@
               "line": 2
             },
             "applied": {
-              "base": "sha256:bec2e1f156ec68c6cf549ae26fd1960414689e38928902a997362b66251e7d57",
-              "result": "sha256:1b060aff4f68f9e09bf08189faf48f8b79ecc46cce7875422cbb46ebcfd4794c",
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
               "step": 2
             },
             "superseded": null
@@ -3298,25 +3554,33 @@
           "from": "A",
           "to": "B",
           "choose_line": 2,
+          "choose_commit": "c-ans2",
           "plan": {
             "kind": "set-plan",
             "doc": "fx-2026-01",
             "from": "A",
             "to": "B",
-            "base": "sha256:440b9b31eab1852ac572ecec8a5f79316981008d554963214ecb399d93bff80d",
+            "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
             "steps": [
               {
                 "id": "X4.A",
                 "op": "revert",
-                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994"
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
               },
               {
                 "id": "X4.B",
                 "op": "apply",
-                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0"
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
               }
             ]
           },
+          "proposed": [
+            "X4.B"
+          ],
           "prior": [
             {
               "id": "X1",
@@ -3326,8 +3590,8 @@
                 "line": 2
               },
               "applied": {
-                "base": "sha256:a4fd76ce25555c588c7717ff278ea758b8e4523a4cd8248083a57375410f90ec",
-                "result": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
                 "step": 1
               },
               "superseded": null
@@ -3340,8 +3604,8 @@
                 "line": 3
               },
               "applied": {
-                "base": "sha256:af9134698f1cedc403759841a6eabc0e2e1c87a91e4e8527410427c6c74811ae",
-                "result": "sha256:6e0f96e22c31a3eee6b541934c9eb511f31910361d01b20e597b665c185ce9d8",
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
                 "step": 1
               },
               "superseded": null
@@ -3358,6 +3622,780 @@
           ]
         },
         "expected": "plan-incomplete"
+      },
+      {
+        "id": "R22",
+        "description": "Set replacement with decisions. X11.A, selected as option a (\"twelve\"), is reverted by restoring the exact original core substring \"ten\" from its bound context, not from a before of null. The B side's X11.B carries option b in the plan, which edits nothing and keeps its range. The plan carries each decision's option and option_fp, covered by plan_fp, and no recommended option is assumed.",
+        "chosen_set": "B",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is twelve pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "choose-set",
+            "set": "B",
+            "replaces": "A",
+            "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88"
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X11.A",
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 1
+            }
+          },
+          {
+            "id": "X4.A",
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 2
+            }
+          },
+          {
+            "id": "X11.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 3
+            }
+          },
+          {
+            "id": "X4.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "step": 4
+            }
+          }
+        ],
+        "files_after": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-x1",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "step": 1
+            },
+            "superseded": null
+          },
+          {
+            "id": "X4.A",
+            "accepted_by": {
+              "commit": "c-a",
+              "line": 3
+            },
+            "applied": {
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+              "step": 1
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 2
+            }
+          },
+          {
+            "id": "X11.A",
+            "accepted_by": {
+              "commit": "c-a",
+              "line": 4
+            },
+            "applied": {
+              "base": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+              "result": "sha256:2c67d3d3c4420faf988f15bb52973322d73844a01bd7e00aed42f702f470e50d",
+              "step": 2
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 1
+            }
+          },
+          {
+            "id": "X11.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 3
+            },
+            "superseded": null
+          },
+          {
+            "id": "X4.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "step": 4
+            },
+            "superseded": null
+          }
+        ],
+        "replacement": {
+          "from": "A",
+          "to": "B",
+          "choose_line": 2,
+          "choose_commit": "c-ans2",
+          "plan": {
+            "kind": "set-plan",
+            "doc": "fx-2026-01",
+            "from": "A",
+            "to": "B",
+            "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+            "steps": [
+              {
+                "id": "X11.A",
+                "op": "revert",
+                "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+                "option": "a",
+                "option_fp": "sha256:f452a4180eefcfc30b36b6f376fed7b7b670b29311b67bc709cc70729831f379"
+              },
+              {
+                "id": "X4.A",
+                "op": "revert",
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
+              },
+              {
+                "id": "X11.B",
+                "op": "apply",
+                "fp": "sha256:cbb3ff618120a9c3033b365937577535c7fede494c46325b94590b5d7fac6ff4",
+                "option": "b",
+                "option_fp": "sha256:0796a22901a5c0377d6d4e1405fef37c6c6186743650795b5107d93480b64aeb"
+              },
+              {
+                "id": "X4.B",
+                "op": "apply",
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
+              }
+            ]
+          },
+          "proposed": [
+            "X11.B",
+            "X4.B"
+          ],
+          "prior": [
+            {
+              "id": "X1",
+              "set": null,
+              "accepted_by": {
+                "commit": "c-x1",
+                "line": 2
+              },
+              "applied": {
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "step": 1
+              },
+              "superseded": null
+            },
+            {
+              "id": "X4.A",
+              "set": "A",
+              "accepted_by": {
+                "commit": "c-a",
+                "line": 3
+              },
+              "applied": {
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+                "step": 1
+              },
+              "superseded": null
+            },
+            {
+              "id": "X11.A",
+              "set": "A",
+              "accepted_by": {
+                "commit": "c-a",
+                "line": 4
+              },
+              "applied": {
+                "base": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+                "result": "sha256:2c67d3d3c4420faf988f15bb52973322d73844a01bd7e00aed42f702f470e50d",
+                "step": 2
+              },
+              "superseded": null
+            }
+          ],
+          "prior_answers": [
+            {
+              "commit": "c-a",
+              "line": 3,
+              "key": "X4.A",
+              "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+              "scope": "accept"
+            },
+            {
+              "commit": "c-a",
+              "line": 4,
+              "key": "X11.A",
+              "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+              "scope": "select",
+              "option": "a",
+              "option_fp": "sha256:f452a4180eefcfc30b36b6f376fed7b7b670b29311b67bc709cc70729831f379"
+            }
+          ]
+        },
+        "expected": "valid"
+      },
+      {
+        "id": "R23",
+        "description": "A plan step for the decision X11.B with its option missing is rejected: the plan cannot be applied, and X11.B stays unresolved until the owner answers it in its own scope.",
+        "chosen_set": "B",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is twelve pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "choose-set",
+            "set": "B",
+            "replaces": "A",
+            "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88"
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X11.A",
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 1
+            }
+          },
+          {
+            "id": "X4.A",
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 2
+            }
+          },
+          {
+            "id": "X11.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 3
+            }
+          },
+          {
+            "id": "X4.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "step": 4
+            }
+          }
+        ],
+        "files_after": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-x1",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "step": 1
+            },
+            "superseded": null
+          },
+          {
+            "id": "X4.A",
+            "accepted_by": {
+              "commit": "c-a",
+              "line": 3
+            },
+            "applied": {
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+              "step": 1
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 2
+            }
+          },
+          {
+            "id": "X11.A",
+            "accepted_by": {
+              "commit": "c-a",
+              "line": 4
+            },
+            "applied": {
+              "base": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+              "result": "sha256:2c67d3d3c4420faf988f15bb52973322d73844a01bd7e00aed42f702f470e50d",
+              "step": 2
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:dbd4859140bb5d5d186022c0c55b868ec747014bf1d977ccbafd134fdfca0e88",
+              "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 1
+            }
+          },
+          {
+            "id": "X11.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 3
+            },
+            "superseded": null
+          },
+          {
+            "id": "X4.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "step": 4
+            },
+            "superseded": null
+          }
+        ],
+        "replacement": {
+          "from": "A",
+          "to": "B",
+          "choose_line": 2,
+          "choose_commit": "c-ans2",
+          "plan": {
+            "kind": "set-plan",
+            "doc": "fx-2026-01",
+            "from": "A",
+            "to": "B",
+            "base": "sha256:fce69f1b75881e9834886f3806889b78ec4cd1a4585af4e8bdc8e8f50010a268",
+            "steps": [
+              {
+                "id": "X11.A",
+                "op": "revert",
+                "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+                "option": "a",
+                "option_fp": "sha256:f452a4180eefcfc30b36b6f376fed7b7b670b29311b67bc709cc70729831f379"
+              },
+              {
+                "id": "X4.A",
+                "op": "revert",
+                "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                "option": null,
+                "option_fp": null
+              },
+              {
+                "id": "X11.B",
+                "op": "apply",
+                "fp": "sha256:cbb3ff618120a9c3033b365937577535c7fede494c46325b94590b5d7fac6ff4",
+                "option": null,
+                "option_fp": null
+              },
+              {
+                "id": "X4.B",
+                "op": "apply",
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
+              }
+            ]
+          },
+          "proposed": [
+            "X11.B",
+            "X4.B"
+          ],
+          "prior": [
+            {
+              "id": "X1",
+              "set": null,
+              "accepted_by": {
+                "commit": "c-x1",
+                "line": 2
+              },
+              "applied": {
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "step": 1
+              },
+              "superseded": null
+            },
+            {
+              "id": "X4.A",
+              "set": "A",
+              "accepted_by": {
+                "commit": "c-a",
+                "line": 3
+              },
+              "applied": {
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+                "step": 1
+              },
+              "superseded": null
+            },
+            {
+              "id": "X11.A",
+              "set": "A",
+              "accepted_by": {
+                "commit": "c-a",
+                "line": 4
+              },
+              "applied": {
+                "base": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+                "result": "sha256:2c67d3d3c4420faf988f15bb52973322d73844a01bd7e00aed42f702f470e50d",
+                "step": 2
+              },
+              "superseded": null
+            }
+          ],
+          "prior_answers": [
+            {
+              "commit": "c-a",
+              "line": 3,
+              "key": "X4.A",
+              "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+              "scope": "accept"
+            },
+            {
+              "commit": "c-a",
+              "line": 4,
+              "key": "X11.A",
+              "fp": "sha256:c5d2dc651e9d0849187b33c08ad32572704c1c6b1619bf2ed015d33e4af6862a",
+              "scope": "select",
+              "option": "a",
+              "option_fp": "sha256:f452a4180eefcfc30b36b6f376fed7b7b670b29311b67bc709cc70729831f379"
+            }
+          ]
+        },
+        "expected": "plan-option-missing:X11.B"
+      },
+      {
+        "id": "R24",
+        "description": "Contradictory bodies at one immutable answer locator: c-ans2 line 2 is given two different answers, so the case is rejected.",
+        "chosen_set": "A",
+        "parent_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: gamma text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "committed_main": "The tenant paid £100 on 2 May.\n\nThe clause reads: beta text here.\n\nThe fee is ten pounds.\nLater note outside the span.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "choose-set",
+            "set": "A",
+            "replaces": "B",
+            "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80"
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X4.B",
+            "superseded": {
+              "by": {
+                "commit": "c-ans3",
+                "line": 2
+              },
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 1
+            }
+          },
+          {
+            "id": "X4.A2",
+            "accepted_by": {
+              "commit": "c-ans3",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 2
+            }
+          }
+        ],
+        "files_after": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-x1",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+              "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "step": 1
+            },
+            "superseded": null
+          },
+          {
+            "id": "X4.A",
+            "accepted_by": {
+              "commit": "c-a",
+              "line": 3
+            },
+            "applied": {
+              "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+              "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+              "step": 1
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 1
+            }
+          },
+          {
+            "id": "X4.B",
+            "accepted_by": {
+              "commit": "c-ans2",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "step": 2
+            },
+            "superseded": {
+              "by": {
+                "commit": "c-ans3",
+                "line": 2
+              },
+              "plan_fp": "sha256:6acdb4b040eb40a3ee1c0a933221d412bf0b4f4105da82d73213c2f9f560fa80",
+              "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+              "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "step": 1
+            }
+          },
+          {
+            "id": "X4.A2",
+            "accepted_by": {
+              "commit": "c-ans3",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+              "result": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+              "step": 2
+            },
+            "superseded": null
+          }
+        ],
+        "replacement": {
+          "from": "B",
+          "to": "A",
+          "choose_line": 2,
+          "choose_commit": "c-ans3",
+          "plan": {
+            "kind": "set-plan",
+            "doc": "fx-2026-01",
+            "from": "B",
+            "to": "A",
+            "base": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+            "steps": [
+              {
+                "id": "X4.B",
+                "op": "revert",
+                "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                "option": null,
+                "option_fp": null
+              },
+              {
+                "id": "X4.A2",
+                "op": "apply",
+                "fp": "sha256:3741a752dd185df3c4fb654a9c47a7f4ff3e4bc97940dd0c4bbf6f96c8f7c919",
+                "option": null,
+                "option_fp": null
+              }
+            ]
+          },
+          "proposed": [
+            "X4.A2"
+          ],
+          "prior": [
+            {
+              "id": "X1",
+              "set": null,
+              "accepted_by": {
+                "commit": "c-x1",
+                "line": 2
+              },
+              "applied": {
+                "base": "sha256:b82ae2ad020f1117011247fa10a84c16d9636db8b96543716139f7aa1864f744",
+                "result": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "step": 1
+              },
+              "superseded": null
+            },
+            {
+              "id": "X4.A",
+              "set": "A",
+              "accepted_by": {
+                "commit": "c-a",
+                "line": 3
+              },
+              "applied": {
+                "base": "sha256:d778f7822330d9cdd42b5d5c9c515264907c2b0d198cdeab78ca064c7de59e2e",
+                "result": "sha256:2d27de2ed201210129128f0b38b69d8ed02bbcc78d239c2eeffbebee09eda40c",
+                "step": 1
+              },
+              "superseded": {
+                "by": {
+                  "commit": "c-ans2",
+                  "line": 2
+                },
+                "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+                "base": "sha256:1cb4718a545e1da843c089db0cc1538f4fa2a940f33697205937bce248c71edb",
+                "result": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+                "step": 1
+              }
+            },
+            {
+              "id": "X4.B",
+              "set": "B",
+              "accepted_by": {
+                "commit": "c-ans2",
+                "line": 2
+              },
+              "applied": {
+                "base": "sha256:722e86c1e135190b8604493a601a51345d0d12caa34268c2aa4b084577bef3a5",
+                "result": "sha256:a5596569afdcaa23527a3cf4f355998f6496bf79bfba77b76860ea466c4cccc7",
+                "step": 2
+              },
+              "superseded": null
+            }
+          ],
+          "prior_answers": [
+            {
+              "commit": "c-a",
+              "line": 3,
+              "key": "X4.A",
+              "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+              "scope": "accept"
+            },
+            {
+              "commit": "c-ans2",
+              "line": 2,
+              "key": "doc",
+              "scope": "choose-set",
+              "set": "B",
+              "replaces": "A",
+              "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605",
+              "plan_steps": [
+                {
+                  "id": "X4.A",
+                  "op": "revert",
+                  "fp": "sha256:019904684ba98905f5ca976e733a36308a03434fa32e3dad8817aad3ca406994",
+                  "option": null,
+                  "option_fp": null
+                },
+                {
+                  "id": "X4.B",
+                  "op": "apply",
+                  "fp": "sha256:203bf94ffac9fa530040a4a7dd31357d244fc85a5c7ab42496313c25a167fef0",
+                  "option": null,
+                  "option_fp": null
+                }
+              ]
+            },
+            {
+              "commit": "c-ans2",
+              "line": 2,
+              "key": "doc",
+              "scope": "choose-set",
+              "set": "C",
+              "replaces": "A",
+              "plan_fp": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "plan_steps": []
+            }
+          ]
+        },
+        "expected": "answer-locator-conflict:c-ans2:2"
       }
     ],
     "placements": [
