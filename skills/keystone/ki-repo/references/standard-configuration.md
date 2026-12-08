@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T12:30:08Z
+ki-revised: 2026-12-08T11:43:00Z
 ki-status: in force
 ---
 
@@ -185,6 +185,13 @@ The third, `supported_runtimes`, is a **repo-wide** fact — the agent runtimes 
 keep = [
   "+/reference-pack", # standing reference the team still reads
 ]
+```
+
+**Housekeeping.** A repository declares its own recurring upkeep under `jobs` in `[skills.ki-repo.housekeeping]`, each entry the id of its row in the chezmoi jobs register; `HOUSE-1` and `HOUSE-2` check the rows under [4.16](standard-repository.md#416-repository-housekeeping).
+
+```toml
+[skills.ki-repo.housekeeping]
+jobs = ["ki-cairn-store-layout-check"]
 ```
 
 **Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under `ki-skills`.

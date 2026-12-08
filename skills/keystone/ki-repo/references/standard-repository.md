@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T14:37:14Z
+ki-revised: 2026-12-08T11:43:00Z
 ki-status: in force
 ---
 
@@ -40,6 +40,7 @@ ki-status: in force
     - [4.14.1 Running the audit](#4141-running-the-audit)
     - [4.14.2 What is read locally and what is read from GitHub](#4142-what-is-read-locally-and-what-is-read-from-github)
   - [4.15 Conformance](#415-conformance)
+  - [4.16 Repository housekeeping](#416-repository-housekeeping)
 
 ## 1. Introduction
 
@@ -84,6 +85,7 @@ The configuration every Knowledge Islands repo carries, locally and on GitHub, a
 | **Primary shape** | The declared `primary_shape`: one core shape, `ki-repo-project` for a general Project, or `ki-repo-kb` for a Knowledge Base. **Standard:** this one, [4.2.2](#422-project-shapes) |
 | **Org default** | The rubric's default for a check, which a repo may flip only for an overridable check in `[skills.ki-repo.checks]`. **Standard:** this one, [4.11](#411-per-repo-overrides) |
 | **Island maturity** | The level an island declares in `maturity`, on the fixed ordinal scale `founding`, `growing`, `settled`, `thriving`. **Standard:** this one, [4.10](#410-island-maturity) |
+| **Housekeeping** | A repository's own recurring upkeep (layout and lint checks, syncs, drift, index rebuilds), declared in its `.ki.toml`, with a row in the jobs register. **Standard:** this one, [4.16](#416-repository-housekeeping) |
 | **Coverage cascade** | The audit that, once `.ki.toml` confirms a ki-repo, checks it declares every governance skill whose applicability is detectable in it. **Standard:** this one, [4.12](#412-coverage-cascade) |
 
 [Back to contents](#contents)
@@ -642,5 +644,25 @@ Live GitHub settings — visibility, default branch, merge and toggle configurat
 ### 4.15 Conformance
 
 Conformance means the native command resolves every declared operation, the local proposal is bounded and reviewable, and every live GitHub change is applied within [4.13](#413-applying-it)'s limits by the territory's bot that owns the repository, or else shown and explicitly confirmed before execution. Legacy vendored-runner status is not conformance to ADR-KI-HARNESS-012.
+
+[Back to contents](#contents)
+
+### 4.16 Repository housekeeping
+
+Every recurring job has one row in the chezmoi jobs register, naming its owner and home (AUTOMATION-HOME a and JOBS-REGISTER a, Kris, 8 December 2026). The register is `.chezmoidata/jobs.yaml` in the chezmoi source, rendered to `~/.config/rig/jobs.json`; it lists jobs only, and Rig, Orca and the housekeepers stay the authorities for what runs. A one-off wait or reminder needs no row.
+
+The register is split by what the job serves:
+
+- **A repository's housekeeping belongs to the repository.** Layout and lint checks, syncs, drift checks and index rebuilds are declared in the repository's tracked `.ki.toml` and run by the machine's housekeeper, Hob Sol or Hob Terra, or by CI. A failure goes to the repository's owning bot. Where Orca stays the runner of a repository's check, it keeps the cheap precheck, so that a bot wakes only on failure.
+- **A job that wakes a bot to act belongs to that bot's seat,** as an Orca automation: a daily fresh chat, a focus check-in, a weekly estate audit, an overnight rhythm.
+
+A repository declares its housekeeping by the register ids of its jobs:
+
+```toml
+[skills.ki-repo.housekeeping]
+jobs = ["ki-cairn-store-layout-check"] # register ids, each one row in the jobs register
+```
+
+`HOUSE-1` warns on a declared job with no register row, and `HOUSE-2` on a row that is disabled or names no owner. Both only warn. A repository that declares none is not applicable, and a register that cannot be read where the audit runs, as on CI, is reported as information and the declaration is not checked. The audit reads the register at `KI_JOBS_REGISTER` when that is set, and otherwise at `~/.config/rig/jobs.json`. `HOUSE-J1` reviews that each recurring check of the repository sits in its own declaration rather than in a bot's automation. The register and its rows belong to the rigs' owners; this standard owns only the declaration and the check.
 
 [Back to contents](#contents)

@@ -39,6 +39,7 @@ Line-by-line criteria for auditing ki-repo. Classifications are derived from ite
 - [WORK — Working areas](#work--working-areas)
 - [FOLDER — Folder and file names](#folder--folder-and-file-names)
 - [HOOK — Commit gate](#hook--commit-gate)
+- [HOUSE — Housekeeping](#house--housekeeping)
 
 ## RUBRIC — Generated rubric publication
 
@@ -405,3 +406,19 @@ Existence, binding and canonical text of the committed hooks, composed from the 
   - _Review prompt:_ Compare the checks root orientation says run before a commit with the commands the committed hook runs, including any hook it delegates to.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Align the orientation or the hook, or record why a stated check cannot run at commit time.
+
+## HOUSE — Housekeeping
+
+→ [standard](standard-repository.md)
+
+Declared repository housekeeping has a jobs-register row, runs and has an owner.
+
+- **HOUSE-1 [M] — Declared housekeeping has a register row** — Each job listed under `jobs` in `[skills.ki-repo.housekeeping]` has one row, by id, in the chezmoi jobs register (AUTOMATION-HOME a, Kris, 8 December 2026). It warns and never fails: a repository declaring no housekeeping is not applicable, and a register that cannot be read here (`KI_JOBS_REGISTER`, else `~/.config/rig/jobs.json`) is reported as information, so the check is not made. (standard-repository.md#416-repository-housekeeping)
+  - _Remediation:_ diagnostic — Add the job to the jobs register in the same commit that declares it, naming its owner and home; or remove it from `[skills.ki-repo.housekeeping]` if the repository no longer runs it.
+- **HOUSE-2 [M] — Declared housekeeping runs and has an owner** — Each declared housekeeping job's register row is enabled and names an owner, so the job runs and its failures go to the repository's owning bot. It warns and never fails, and is not applicable or informational under the same conditions as `HOUSE-1`. (standard-repository.md#416-repository-housekeeping)
+  - _Remediation:_ diagnostic — Enable the row, or retire the job and remove it from `[skills.ki-repo.housekeeping]`; name the repository's owning bot as the row's owner.
+- **HOUSE-J1 [J] — Housekeeping belongs to the repository** — A repository's recurring housekeeping (layout and lint checks, syncs, drift, index rebuilds) is declared in its tracked configuration and run by Hob Sol, Hob Terra or CI, with failures going to its owning bot; only a job that wakes a bot is an Orca automation on that bot's seat. (standard-repository.md#416-repository-housekeeping)
+  - _Evidence scope:_ The repository's declared housekeeping, its register rows and any Orca automation that checks the repository.
+  - _Review prompt:_ Does each recurring check of this repository sit in its own declared housekeeping, run by a housekeeper or CI, rather than in a bot-level automation, and do its failures reach the owning bot?
+  - _Outcomes:_ conforming; gap; exclusion
+  - _Conforming guidance:_ Declare the job under `[skills.ki-repo.housekeeping]` and move it to the housekeeper or CI; where Orca stays the runner, keep the cheap precheck so a bot wakes only on failure; or record a named gap or exclusion.

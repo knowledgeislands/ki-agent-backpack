@@ -18,6 +18,7 @@ import {
   declaresRootTable,
   KI_CONFIGURATION_HEADER,
   KNOWN_RUNTIMES,
+  parseHousekeepingJobsFromText,
   parseRepositoryConfiguration,
   parseSupportedRuntimes,
   parseWorkingAreaKeepFromText,
@@ -29,6 +30,7 @@ import {
 } from './audit.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { type HooksRubricContext, hookEvidence } from './hooks.ts'
+import { housekeepingRowOutcomes, housekeepingRunsOutcomes, readJobsRegister } from './housekeeping.ts'
 import { declareCapital, territoryEvidence } from './territory.ts'
 import { inboundCurrentOutcomes, nestedWorkingCopyOutcomes, outboundAwaitingOutcomes } from './working-areas.ts'
 
@@ -233,6 +235,11 @@ export type WorkingAreasRubricContext = {
   ensureWorkingAreaScaffold?: () => void
 }
 
+export type HousekeepingRubricContext = {
+  house1: readonly AuditOutcome[]
+  house2: readonly AuditOutcome[]
+}
+
 export type FolderRubricContext = {
   folder1: readonly AuditOutcome[]
   folder2: readonly AuditOutcome[]
@@ -263,6 +270,7 @@ export type RepoRubricContext = {
   overrides: Record<string, never>
   synchronisation: Record<string, never>
   workingAreas: WorkingAreasRubricContext
+  housekeeping: HousekeepingRubricContext
   documentation: DocumentationRubricContext
   folders: FolderRubricContext
   hooks: HooksRubricContext
@@ -789,6 +797,8 @@ export const createRepoSession = async (
   const declaredRuntimeRules = configSource === undefined ? undefined : runtimeRules(configSource || KI_REPO_DEFAULT)
   const parsedRepositoryConfiguration =
     configSource === undefined ? undefined : parseRepositoryConfiguration(configSource || KI_REPO_DEFAULT)
+  const housekeepingJobs = configSource ? parseHousekeepingJobsFromText(configSource) : []
+  const jobsRegister = housekeepingJobs.length > 0 ? readJobsRegister() : { path: '' }
   const workingAreaKeep = configSource ? parseWorkingAreaKeepFromText(configSource) : []
   const gitignoreBlocks =
     declaredRuntimeRules && parsedRepositoryConfiguration && !parsedRepositoryConfiguration.issue
@@ -924,6 +934,10 @@ export const createRepoSession = async (
           }
         : {})
     },
+    housekeeping: {
+      house1: housekeepingRowOutcomes(housekeepingJobs, jobsRegister),
+      house2: housekeepingRunsOutcomes(housekeepingJobs, jobsRegister)
+    },
     documentation: { docsPage: docsPageOutcomes(target) },
     folders: {
       folder1: folderNameOutcomes(
@@ -970,6 +984,7 @@ export const createRepoSession = async (
           'OVR',
           'SYNC',
           'WORK',
+          'HOUSE',
           'DOC',
           'FOLDER',
           'HOOK'

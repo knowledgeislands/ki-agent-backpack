@@ -49,6 +49,7 @@ import type { RubricEmitter } from '../../shared/rubric.ts'
 import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
+import { parseHousekeepingJobs } from './housekeeping.ts'
 import { type RepositoryShape, resolveRepositoryShape } from './shapes.ts'
 import { parseWorkingAreaKeep } from './working-areas.ts'
 
@@ -388,6 +389,7 @@ export const KI_REPO_KEYS: readonly string[] = [
   'territory_members',
   'territory_prefix',
   'working-areas',
+  'housekeeping',
   'checks'
 ]
 const RETIRED_KI_REPO_KEYS = new Set(['territory'])
@@ -439,6 +441,17 @@ function parseKiConfig(text: string): KiConfig | null {
     }
   }
   return out
+}
+
+/** The `jobs` list under `[skills.ki-repo.housekeeping]`: register ids of the repository's declared housekeeping. */
+export function parseHousekeepingJobsFromText(text: string): readonly string[] {
+  try {
+    const table = declaredSkills(TOML.parse(text) as Record<string, unknown>)[KI_SECTION]
+    if (!table || typeof table !== 'object' || Array.isArray(table)) return []
+    return parseHousekeepingJobs((table as Record<string, unknown>).housekeeping)
+  } catch {
+    return []
+  }
 }
 
 /** The `keep` list under `[skills.ki-repo.working-areas]`: working-area entries the owner keeps past the age limits. */

@@ -12,6 +12,7 @@ import { FILES } from './files.ts'
 import { FOLDER } from './folders.ts'
 import { GH } from './gh.ts'
 import { HOOK } from './hooks.ts'
+import { HOUSE } from './housekeeping.ts'
 import { KIND } from './kind.ts'
 import { MATURITY } from './maturity.ts'
 import { MERGE } from './merge.ts'
@@ -60,6 +61,7 @@ export default {
     SYNC,
     WORK,
     FOLDER,
-    HOOK
+    HOOK,
+    HOUSE
   ]
 } satisfies SkillRubricDefinition<RepoRubricContext>

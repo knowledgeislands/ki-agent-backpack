@@ -32,7 +32,8 @@ describe('ki-repo rubric catalogue', () => {
       'SYNC',
       'WORK',
       'FOLDER',
-      'HOOK'
+      'HOOK',
+      'HOUSE'
     ])
     const codes = definition.families.flatMap((family) => family.items.map((item) => item.code))
     expect(new Set(codes).size).toBe(codes.length)

@@ -165,14 +165,14 @@ const FOLDER_14: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-14',
   title: 'a supervisor state means the owner has something to do now',
   description:
-    "A package never sits waiting on a trigger, a date, a session or an outside event (TRIGGER-WAIT a, Kris, 7 December 2026), and `with-supervisor` and `handoff-to-supervisor` mean only that the owner has something to do now. A package whose `ki-state` is `with-supervisor` or `handoff-to-supervisor` is warned on where no open change document, in the package or any sub-package beneath it, holds a question in its Open section's Questions (or its Open section where it has no subsections) or an unticked step carrying `**Do:** owner`, that lacks a Defer or Blocked clause; an item reading `None.` is not a question, and a ticked step, a closed change and a clause inside inline code or a fenced block are not read. Judgment reads the rest: a package with nothing running and nothing for the owner is `with-worker` if its bot has the next move, otherwise closed back to the roadmap with its trigger as a checkpoint.",
+    "A package never sits waiting on a trigger, a date, a session or an outside event (TRIGGER-WAIT a, Kris, 7 December 2026), and `with-supervisor` and `handoff-to-supervisor` mean only that the owner has something to do now. A package whose `ki-state` is `with-supervisor` or `handoff-to-supervisor` is warned on where no open change document, in the package or any sub-package beneath it, holds a question in its Open section's Questions (or its Open section where it has no subsections) or an unticked step carrying `**Do:** owner`, that lacks a Defer or Blocked clause; an item reading `None.` is not a question, and a ticked step, a closed change and a clause inside inline code or a fenced block are not read. Judgment reads the rest: a package with nothing running and nothing for the owner is `with-worker` if its bot has the next move, otherwise closed back to the roadmap, a waiting work record with its trigger as a checkpoint and a waiting external or life task on the Harbour.",
   sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#dated-waits`, `${SOURCE}#45-the-state`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Set the package `with-worker` where its bot has the next move, with a Defer clause on the step that waits on a trigger firing within a day that has an armed wake; where its only remaining work waits on a trigger more than a day away or an event with no armed wake, write the trigger as a roadmap checkpoint on the record and close the package. Fix only your own work's package; tell other work by a message."
+        "Set the package `with-worker` where its bot has the next move, with a Defer clause on the step that waits on a trigger firing within a day that has an armed wake; where its only remaining work waits on a trigger more than a day away or an event with no armed wake, close the package: a waiting work record keeps a roadmap checkpoint carrying the trigger, and a waiting external or life task goes to the Harbour (`agenda/todo/<territory>.md`). Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ supervisor }) => supervisor }
   },
@@ -184,11 +184,11 @@ const FOLDER_14: RubricItem<FolderOutcomes> = {
     outcomes: [
       'the owner has something to do now',
       'with-worker, its bot has the next move',
-      'closes back to the roadmap with a checkpoint',
+      'closes back to the roadmap with a checkpoint, or the task goes to the Harbour',
       'escalate to owner'
     ],
     guidance:
-      "A supervisor state is the owner's move alone. A wait that fires within a day and has an armed wake stays with-worker with a Defer clause naming the trigger; any other wait closes the package back to the roadmap, its record carrying the trigger as a checkpoint."
+      "A supervisor state is the owner's move alone. A wait that fires within a day and has an armed wake stays with-worker with a Defer clause naming the trigger; any other wait closes the package: a work record keeps a roadmap checkpoint carrying the trigger, and an external or life task goes to the Harbour."
   }
 }
 

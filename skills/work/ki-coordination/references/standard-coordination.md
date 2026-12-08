@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:55:00Z
+ki-revised: 2026-12-08T11:43:00Z
 ki-status: in force
 ---
 
@@ -258,9 +258,11 @@ The Work Process note's states and Roles sections own the states, the two moves 
   Only the owner's receive is set; every other state follows from where the items lie. Authorised work waiting for worker capacity stays with the worker; send to the supervisor only for an actual decision or review.
 
   A package never sits waiting on a trigger, a date, a session or an outside event, as the owner set on 7 December 2026 (TRIGGER-WAIT a), under `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits):
-  - a package whose only remaining work waits on a trigger more than a day away, or on an event with no armed wake, closes back to the roadmap, its record carrying the trigger as a checkpoint and pulled into a package again when the trigger comes;
+  - a package whose only remaining work waits on a trigger more than a day away, or on an event with no armed wake, closes back to the roadmap, as the owner refined on 7 December 2026 by what waits: an external or life task goes to the Harbour (`agenda/todo/<territory>.md`), and a work record keeps a roadmap checkpoint carrying the trigger, pulled into a package again when the trigger comes;
   - a wait that fires within a day and has an armed wake, an Orca reminder or automation that starts the package's own bot, stays With worker, with a Defer clause on the step naming the trigger;
   - With supervisor and Handoff to supervisor mean only that the owner has something to do now, a question or a step for the owner that is not deferred; a package with nothing running and nothing for the owner is With worker if its bot has the next move, and otherwise closed.
+
+  A package holds only work that can move now. Its related Harbour tasks are listed, never block it and are never escalations, and nothing on the roadmap is copied into one; related items are linked both ways, as Kris decided on 7 December 2026 under TASK-LINK and WAIT-HARBOUR. Each kind of work has one home, with a worked mapping, under `ki-work-package`'s [kinds of work](../../ki-work-package/references/standard-work-package.md#419-kinds-of-work). A recurring job has one jobs-register row naming its owner and home: a repository's housekeeping belongs to the repository, a job that wakes a bot to that bot's seat, under `ki-repo`'s [repository housekeeping](../../../keystone/ki-repo/references/standard-repository.md#416-repository-housekeeping), as Kris decided on 8 December 2026 under AUTOMATION-HOME a.
 
   A seat that is With worker only because its bot holds the next move, with no work in hand, nothing running and nothing for the owner, is a quiet seat, as the owner's delegate, Kitteth, set on 7 December 2026 (TRIGGER-KEEP a). The package stays open and With worker, never With supervisor, and no new state is made: the seat shows the mode line `💤 waiting for work`, with the counts at zero, until work arrives, when the line goes. It is not the rest line `💤 waiting for a message`, which a session shows while it rests and holds no package; a quiet seat keeps its package and is waiting for work to take up, a resting session has stopped to wait for a word. Both lines may stand together, since a seat may rest while quiet. The territory's working mode is shown separately and is not this line.
 

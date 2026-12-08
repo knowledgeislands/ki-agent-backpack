@@ -791,7 +791,7 @@ const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]
     {
       status: 'VIOLATION' as const,
       level: 'WARN' as const,
-      message: `this package is \`${state}\` with nothing for the owner to do now (TRIGGER-WAIT a): no open change holds a question in its Open section, or a step with \`**Do:** owner\`, that lacks a Defer clause; a supervisor state means only that the owner has something to do now, so set it \`with-worker\` if its bot has the next move, otherwise close the package back to the roadmap with its trigger as a checkpoint`,
+      message: `this package is \`${state}\` with nothing for the owner to do now (TRIGGER-WAIT a): no open change holds a question in its Open section, or a step with \`**Do:** owner\`, that lacks a Defer clause; a supervisor state means only that the owner has something to do now, so set it \`with-worker\` if its bot has the next move, otherwise close the package, a waiting work record keeping its trigger as a roadmap checkpoint and a waiting external or life task going to the Harbour`,
       subject: join(folder.subject, ENTRY_FILE)
     }
   ]
