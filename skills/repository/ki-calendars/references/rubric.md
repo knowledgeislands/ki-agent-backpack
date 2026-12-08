@@ -31,7 +31,7 @@ The declaration that names where a repository’s dates live, its sets and its h
 
 Each source reads whole, private sets stay unpublished, and each hand-off is its exact regeneration.
 
-- **CAL-1 [M] — every declared source reads whole** — Each source reads completely: a registry file parses and holds a list for every set it serves, and every dated note in a frontmatter folder parses with its frontmatter closed, names its item id and writes each mapped date as a string. A source that fails to read stops every target from being built, so a failed read never yields an empty calendar. (standard-calendars.md#44-sources, standard-calendars.md#48-failed-reads)
+- **CAL-1 [M] — every declared source reads whole** — Each source reads completely: a registry file parses and holds a list for every set it serves, and every dated note in a frontmatter folder parses with its frontmatter closed, names its item id and writes each mapped date as a string or a bare YAML date. A source that fails to read stops every target from being built, so a failed read never yields an empty calendar. (standard-calendars.md#44-sources, standard-calendars.md#48-failed-reads)
   - _Remediation:_ diagnostic — Repair the source the finding names; nothing is built until every source reads whole.
 - **CAL-2 [M] — no private set reaches a target** — In version 1 a private set stays unpublished: it reaches no target, public or private, so no feed, site or account ever carries it. It lives only in the repository’s own files. (standard-calendars.md#47-privacy)
   - _Remediation:_ diagnostic — Remove the private set from the target’s `sets`; publishing it waits on a later, separately approved adapter.

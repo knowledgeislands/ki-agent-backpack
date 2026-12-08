@@ -78,6 +78,20 @@ const FRONTMATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/
 const TIMED = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/
 
 /**
+ * A mapped date field's value as the written string. A string stands as written. A bare YAML date or timestamp some
+ * parsers hand back as a `Date` is read by its UTC parts, never the local time zone: midnight UTC becomes
+ * `YYYY-MM-DD`, and a time with no seconds becomes `YYYY-MM-DDTHH:MM`, the same forms a quoted value gives. Anything
+ * else, an invalid date or a time with seconds, is `undefined` and fails the read closed.
+ */
+export const dateText = (value: unknown): string | undefined => {
+  if (typeof value === 'string') return value
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return undefined
+  const iso = value.toISOString()
+  if (iso.slice(17) !== '00.000Z') return undefined
+  return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.slice(0, 16)
+}
+
+/**
  * Split a frontmatter block from a note: `null` when the note has none, `undefined` when it opens one and never
  * closes it, so a broken block fails the read rather than dropping the note's dates.
  */
@@ -126,12 +140,12 @@ const readFrontmatter = (
     const title =
       typeof titleValue === 'string' && titleValue !== '' ? titleValue : (path.split('/').pop() ?? '').slice(0, -3)
     for (const map of dated) {
-      const value = data[map.field]
-      if (typeof value !== 'string')
+      const value = dateText(data[map.field])
+      if (value === undefined)
         return {
           id: source.id,
           ok: false,
-          problem: `\`${relative}\`: \`${map.field}\` is not a string; quote the date so it is read as written`
+          problem: `\`${relative}\`: \`${map.field}\` is not a date or a date string`
         }
       const timed = TIMED.exec(value)
       items.push({

@@ -144,7 +144,7 @@ Two source shapes serve the dates a repository keeps.
 For a frontmatter date:
 
 1. Each mapped field on each note becomes one entry, with the id `<item id>-<milestone key>`. A logical key keeps the id when a field is renamed.
-2. A value is written as a quoted string: a day, a month or a year, or a day and a time as `YYYY-MM-DDTHH:MM`, which is split into Stoa's `start` and `time`.
+2. A value is written as a string, quoted or bare: a day, a month or a year, or a day and a time as `YYYY-MM-DDTHH:MM`, which is split into Stoa's `start` and `time`. A bare YAML date such as `2026-10-19`, or a bare timestamp, that a parser hands back as a date is read by its UTC parts, never the local time zone, as the same string a quoted value gives: midnight UTC as `YYYY-MM-DD`, a time with no seconds as `YYYY-MM-DDTHH:MM`, and the time zone rules are those for strings. Any other non-string value fails the read.
 3. The entry names its source by the note's title and the source's id, never by a file path.
 4. A frontmatter source serves one set, and no frontmatter folder lies inside another, so each date has one home and a private set's notes never reach a public set. A note with no mapped field is not a dated item and is skipped.
 
@@ -177,7 +177,7 @@ Each set declares its **audience**: `public`, for anyone it is shared with, or `
 
 ### 4.8 Failed reads
 
-A source that does not read whole produces no output. A missing or unparseable registry, a registry without a list for a set it serves, a missing notes folder, a dated note without its item id, broken or unclosed frontmatter or a date not written as a string stops every target from being built. A failed read never yields an empty calendar or a partial one, which a subscriber's calendar would follow by deleting events.
+A source that does not read whole produces no output. A missing or unparseable registry, a registry without a list for a set it serves, a missing notes folder, a dated note without its item id, broken or unclosed frontmatter or a date that is neither a string nor a YAML date stops every target from being built. A failed read never yields an empty calendar or a partial one, which a subscriber's calendar would follow by deleting events.
 
 [Back to contents](#contents)
 
