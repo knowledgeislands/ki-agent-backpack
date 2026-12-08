@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T21:31:00Z
+ki-revised: 2026-12-08T23:25:31Z
 ki-status: in force
 ---
 
@@ -96,7 +96,15 @@ The rules, part by part.
 
 ### 4.1 The graph
 
-A knowledge graph imposes no folder structure: it is how a structure is applied to an existing folder, or to part of a hierarchy of folders. Any folder becomes a graph's root folder by carrying a `_graph.md`, its root definition, beside its usual `_index.md`, and plain Markdown stays valid and is progressively enhanced. A folder without `_graph.md` is plain Markdown and is held to none of these rules. The `_graph.md` sits beside the folder's `_index.md`, and any folder holding one is a graph, the repository root included: a `_graph.md` at the root makes the whole repository a graph, with its `docs/` and working areas staying plain Markdown beneath it unless they carry a `_graph.md` of their own. The root folder holds the root definition and the cards, wherever it sits and whatever it is called: no folder is renamed to `knowledge/` or `graph/`, a Knowledge Base keeps its zone names, and an existing graph folder stays where it is and gains a `_graph.md` where it lacks one. A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is a graph because it carries `_graph.md`. The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the concept.
+A knowledge graph imposes no folder structure: it is how a structure is applied to an existing folder, or to part of a hierarchy of folders. Any folder becomes a graph's root folder by carrying a `_graph.md`, its root definition, beside its usual `_index.md`, and plain Markdown stays valid and is progressively enhanced.
+
+A folder without `_graph.md` is plain Markdown and is held to none of these rules. The `_graph.md` sits beside the folder's `_index.md`, and any folder holding one is a graph, the repository root included: a `_graph.md` at the root makes the whole repository a graph, with its `docs/` and working areas staying plain Markdown beneath it unless they carry a `_graph.md` of their own.
+
+The root folder holds the root definition and the cards, wherever it sits and whatever it is called: no folder is renamed to `knowledge/` or `graph/`, a Knowledge Base keeps its zone names, and an existing graph folder stays where it is and gains a `_graph.md` where it lacks one.
+
+A skill that holds a graph keeps it in `knowledge/` at the skill's top level, outside `references/`, and that folder is a graph because it carries `_graph.md`.
+
+The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the concept.
 
 - **Flat by default.** A graph needs no folders: its cards may sit as one flat list in the root folder, like rows in a table. Folders are an option for a large graph, never a requirement, and how a graph is seen is the visualisation's job, not its folders'.
 - **Folders follow subgraphs.** A graph with folders has one for each subgraph its root definition declares, and the root definition names it. Folders for related subgraphs may sit together under one, as a skill's vendor subgraphs do under `knowledge/vendors/`, and a large subgraph may hold a folder for each part, as `knowledge/specs/mcp/` does; a card keeps its id as its file name wherever it sits, as `knowledge/industry/industry.session.md`.
