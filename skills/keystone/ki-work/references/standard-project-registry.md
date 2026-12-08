@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-08T23:01:13Z
 ki-status: in force
 ---
 
@@ -28,6 +28,8 @@ ki-status: in force
   - [4.12 Membership and authority](#412-membership-and-authority)
   - [4.13 Old positions and forms](#413-old-positions-and-forms)
   - [4.14 Validation](#414-validation)
+- [5. Reference](#5-reference)
+  - [5.1 Attributes by level](#51-attributes-by-level)
 
 ## 1. Introduction
 
@@ -36,6 +38,8 @@ This standard defines the portable shape of a territory's Project and theme regi
 "Project" here names a registry entry. The repository shape declared by `repo_type = "project"` is a "project repository"; the two never share a namespace.
 
 The sources behind these rules are in the [sources file](sources.md).
+
+Work is arranged in levels. A theme is a label that groups related work and holds none. A Project is a finite outcome with a lead, a target and a lifecycle. A work record, which `ki-work-roadmap` owns, is one unit of accepted work in one repository, and an Activity is a recurring obligation. This standard says where Projects and themes are kept, what a Project note and a theme page hold, how an idea is rooted before it becomes a Project, why links point only upwards, from record to Project to theme, so that the registry holds no second copy of membership or status, and which checks the PROJ family makes. The attributes each level carries are set side by side in [5.1](#51-attributes-by-level).
 
 [Back to contents](#contents)
 
@@ -115,7 +119,10 @@ ki-target: 2026-12-31
 - `ki-slug` matches the filename and never changes. It is never `regular` or `sop`, the second id segments the `ki-coordination` [Work naming](../../../work/ki-coordination/references/standard-opening.md#42-work-naming) reserves for regular work and secondary States of play.
 - `ki-outcome` is one sentence naming the finite outcome.
 - `ki-theme`, when present, is the slug of the theme the Project carries. A theme is a label: a Project may carry none, and relabelling it renames nothing, because no identifier carries a theme.
-- `ki-lifecycle` is `planned`, `active`, `paused`, `completed`, or `cancelled`, shown as a label: no lifecycle value gives a Project a name, group or view of its own, as the owner set on 3 December 2026 (INITIATIVES-PROJECTS a). A `planned` Project with a delivery outcome holds a high-level outline and no roadmap yet; it becomes `active` as its roadmap fills, and an `active` or `paused` Project left with no open record [steps back](#45-close-out-assessment) to `planned` unless it is closing. A `planned` Project whose `ki-outcome` is a decision is an [idea-stage Project](#43-idea-stage-project); a `paused` one states its [release condition](#44-paused-project). Completing or cancelling a Project is an accountable human decision taken after its [close-out assessment](#45-close-out-assessment); it is never inferred from its records' status.
+- `ki-lifecycle` is `planned`, `active`, `paused`, `completed`, or `cancelled`, shown as a label: no lifecycle value gives a Project a name, group or view of its own, as the owner set on 3 December 2026 (INITIATIVES-PROJECTS a).
+  - A `planned` Project with a delivery outcome holds a high-level outline and no roadmap yet; it becomes `active` as its roadmap fills, and an `active` or `paused` Project left with no open record [steps back](#45-close-out-assessment) to `planned` unless it is closing.
+  - A `planned` Project whose `ki-outcome` is a decision is an [idea-stage Project](#43-idea-stage-project); a `paused` one states its [release condition](#44-paused-project).
+  - Completing or cancelling a Project is an accountable human decision taken after its [close-out assessment](#45-close-out-assessment); it is never inferred from its records' status.
 - `ki-lead` names the accountable person.
 - `ki-target` is an ISO date, or `null` when none is set.
 
@@ -195,17 +202,7 @@ A Project or theme shaped through [`ki-work design`](mode-design.md) links any r
 
 ### 4.7 Attributes by level
 
-Each level carries the attributes it needs and no more. The comparable attribute at each level is:
-
-| | Theme | Project | Work record | Activity |
-| --- | --- | --- | --- | --- |
-| What it is | A label with its own page | A finite outcome | One unit of accepted work in one repository | A recurring obligation |
-| Lifecycle | None | `ki-lifecycle`: `planned`, `active`, `paused`, `completed`, `cancelled` | `ki-status`: `triage` to `done` or `cancelled` | `ki-status`: `active`, `paused`, `retired` |
-| Type | None | None | `ki-kind` and optional `ki-purpose` | `ki-realization`, how it runs |
-| Idea stage | None: its ideas wait in the [territory's ideation](#48-rooting) | An [idea-stage Project](#43-idea-stage-project) | None: an idea becomes a record only through the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation) | None |
-| Priority signal | None | None | `ki-horizon` for when and `ki-priority` for how important | None |
-| Size | None | None | `ki-size`, the relative end-to-end effort, guiding a split | None |
-| Owner and parent | No holder; a label | `ki-lead`; an optional `ki-theme` | Its owning repository; one `ki-project`, which gives its theme, or for projectless work an optional `ki-theme` | Its owning base; regular work or a Project, with an optional `ki-theme` |
+Each level carries the attributes it needs and no more. A theme is a label with its own page and no lifecycle; a Project is a finite outcome with a `ki-lifecycle`, a lead and an optional theme; a work record is one unit of accepted work, with a status, a kind, and its own horizon, priority and size; and an Activity is a recurring obligation, with a status and a realization that says how it runs. The table in [5.1](#51-attributes-by-level) sets the comparable attribute at each level side by side: what it is, lifecycle, type, idea stage, priority signal, size, and owner and parent.
 
 Projects and themes take no type field, and `ki-kind` and `ki-purpose` are record classification only. Only a work record carries `ki-priority` and `ki-size`, under the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size); the order of Projects is a judgement the territory work makes, never a stored value. A record's `ki-horizon` says when, and its `ki-priority` says how important. The [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md) owns the record fields and `ki-repo-kb`'s [Activity standard](../../../repository/ki-repo-kb/references/standard-activities.md) the Activity fields.
 
@@ -276,8 +273,43 @@ PROJ-8 gives one warning for each, naming the forward position. A Project note's
 
 ### 4.14 Validation
 
-The roadmap checker resolves `ki-project` slugs against `docs/roadmap/projects/` and `ki-theme` slugs against `docs/roadmap/themes/` of the referenced territory when it can find the registry, reading no [old position](#413-old-positions-and-forms). An unknown slug, or an unavailable registry, is a warning and never a failure or a silent ungrouping. A record naming both a `ki-project` and a `ki-theme` fails only when the registry gives that Project a different theme, including the same slug in a different territory. On the Capital, this skill's PROJ family checks the registry. PROJ-1 counts each Project's open records, those not `done` or `cancelled`, across the Capital and every checkout in the local ki registry: a bare `ki-project` slug counts from the Capital's members, and a `<territory>/<slug>` value counts from anywhere, whether it names the Capital's territory prefix or its registry key. It warns on an `active` or `paused` Project with no open record and no [close-out assessment](#45-close-out-assessment), asking it to step back to `planned` or, if it is closing, to write its assessment, and on a `completed` or `cancelled` Project with no assessment; an assessed `active` or `paused` Project with no open record is closing and is reported as awaiting its lead's close decision. A `planned` Project is not assessed. Without a readable registry, records outside the Capital are invisible, so a Project with no open record is reported only for information. PROJ-2 recognises an [idea-stage Project](#43-idea-stage-project) as a `planned` Project whose `ki-outcome` opens with its lead's name, or their first name, followed by "decides", and warns when an open record names one, when a theme has more than one, or when the territory has more than three. PROJ-3 warns on a `planned` [Project](#42-project-note) with a delivery outcome that an open adopted record names, `draft`, `ready`, `in-progress` or `awaiting-review`, counted the same way, a `done` record not counting so that a stepped-back Project stays `planned`, and conform moves its `ki-lifecycle` to `active`; without a readable registry it counts only the Capital's own records. PROJ-4 and PROJ-5 are judgement items: the territory's governor creating each `planned` Project, and the [two routes out of the estate Harbour](#48-rooting). PROJ-6 warns on a Project note or theme page whose top-level front matter carries an old form, such as `note_type` or `slug`, and the note is not read. PROJ-7 fails a registry note that links downwards, under [4.9](#49-links-point-upwards), and PROJ-8 warns on a registry folder without its `_index.md` folder page or on an [old position](#413-old-positions-and-forms). A base that is not a Capital has PROJ-1 to PROJ-6 not applicable; PROJ-7 and PROJ-8 run wherever the registry folders exist.
+The roadmap checker resolves `ki-project` slugs against `docs/roadmap/projects/` and `ki-theme` slugs against `docs/roadmap/themes/` of the referenced territory when it can find the registry, reading no [old position](#413-old-positions-and-forms). An unknown slug, or an unavailable registry, is a warning and never a failure or a silent ungrouping. A record naming both a `ki-project` and a `ki-theme` fails only when the registry gives that Project a different theme, including the same slug in a different territory.
+
+On the Capital, this skill's PROJ family checks the registry:
+
+- **PROJ-1** counts each Project's open records, those not `done` or `cancelled`, across the Capital and every checkout in the local ki registry: a bare `ki-project` slug counts from the Capital's members, and a `<territory>/<slug>` value counts from anywhere, whether it names the Capital's territory prefix or its registry key.
+  - It warns on an `active` or `paused` Project with no open record and no [close-out assessment](#45-close-out-assessment), asking it to step back to `planned` or, if it is closing, to write its assessment, and on a `completed` or `cancelled` Project with no assessment.
+  - An assessed `active` or `paused` Project with no open record is closing and is reported as awaiting its lead's close decision. A `planned` Project is not assessed.
+  - Without a readable registry, records outside the Capital are invisible, so a Project with no open record is reported only for information.
+- **PROJ-2** recognises an [idea-stage Project](#43-idea-stage-project) as a `planned` Project whose `ki-outcome` opens with its lead's name, or their first name, followed by "decides", and warns when an open record names one, when a theme has more than one, or when the territory has more than three.
+- **PROJ-3** warns on a `planned` [Project](#42-project-note) with a delivery outcome that an open adopted record names, `draft`, `ready`, `in-progress` or `awaiting-review`, counted the same way, a `done` record not counting so that a stepped-back Project stays `planned`, and conform moves its `ki-lifecycle` to `active`; without a readable registry it counts only the Capital's own records.
+- **PROJ-4 and PROJ-5** are judgement items: the territory's governor creating each `planned` Project, and the [two routes out of the estate Harbour](#48-rooting).
+- **PROJ-6** warns on a Project note or theme page whose top-level front matter carries an old form, such as `note_type` or `slug`, and the note is not read.
+- **PROJ-7** fails a registry note that links downwards, under [4.9](#49-links-point-upwards).
+- **PROJ-8** warns on a registry folder without its `_index.md` folder page or on an [old position](#413-old-positions-and-forms).
+
+A base that is not a Capital has PROJ-1 to PROJ-6 not applicable; PROJ-7 and PROJ-8 run wherever the registry folders exist.
 
 Views group by Project and theme without copying record lists into a second status source. Status lives in the records and each Project note's `ki-lifecycle`; the state of each piece of work lives in its work file, which `ki-work-package` owns.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. The rule in section 4 that needs it names the part it points to.
+
+### 5.1 Attributes by level
+
+The comparable attribute at each level, as [4.7](#47-attributes-by-level) describes them:
+
+| | Theme | Project | Work record | Activity |
+| --- | --- | --- | --- | --- |
+| What it is | A label with its own page | A finite outcome | One unit of accepted work in one repository | A recurring obligation |
+| Lifecycle | None | `ki-lifecycle`: `planned`, `active`, `paused`, `completed`, `cancelled` | `ki-status`: `triage` to `done` or `cancelled` | `ki-status`: `active`, `paused`, `retired` |
+| Type | None | None | `ki-kind` and optional `ki-purpose` | `ki-realization`, how it runs |
+| Idea stage | None: its ideas wait in the [territory's ideation](#48-rooting) | An [idea-stage Project](#43-idea-stage-project) | None: an idea becomes a record only through the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation) | None |
+| Priority signal | None | None | `ki-horizon` for when and `ki-priority` for how important | None |
+| Size | None | None | `ki-size`, the relative end-to-end effort, guiding a split | None |
+| Owner and parent | No holder; a label | `ki-lead`; an optional `ki-theme` | Its owning repository; one `ki-project`, which gives its theme, or for projectless work an optional `ki-theme` | Its owning base; regular work or a Project, with an optional `ki-theme` |
 
 [Back to contents](#contents)
