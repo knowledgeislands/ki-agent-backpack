@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T05:35:53Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -19,6 +19,8 @@ ki-status: in force
   - [4.3 Measuring](#43-measuring)
   - [4.4 Building and refreshing](#44-building-and-refreshing)
   - [4.5 Feedback and redesigns](#45-feedback-and-redesigns)
+- [5. Reference](#5-reference)
+  - [5.1 An example board plan](#51-an-example-board-plan)
 
 ## 1. Introduction
 
@@ -108,6 +110,24 @@ The rules, part by part.
 4. **Annotate.** `bun scripts/annotate-board.ts annotate <plan.json> <regions.json> <out-dir> --revision <rev>` codes each artboard's regions and writes `board.json`, with each artboard's size, coded regions and legend stamped with the source revision and date, and a local preview of each artboard.
 5. **Publish.** Check the previews, then write the artboards and their page notes to the canvas through the canvas tool's own format, reading the canvas's current state first so that edits made there are kept. Say on the board which revision it was refreshed from.
 
+A plan is a JSON file; [5.1](#51-an-example-board-plan) gives one for a site with a navigation rail and one tray.
+
+Refresh the board whenever the interface's code changes, from the running interface: new screenshots, remeasured regions and a new stamp. A watch on the interface's code path may trigger it. A board that disagrees with what the interface draws is stale, whatever its stamp.
+
+[Back to contents](#contents)
+
+### 4.5 Feedback and redesigns
+
+- **Quoting.** The owner quotes codes, such as "1 P6: …" or "2.1b P3: …", in conversation or in canvas comments. Where canvas comments do not reach the agent by themselves, the owner says when they have left some.
+- **Briefs.** At Review, the quoted findings become the design work's brief.
+- **Redesigns.** Options, drawn at the [three design levels](standard-design-levels.md), go on the board beside the screenshot they answer, one page at a time, and then follow Options and Decision as usual. Once a design is built, the next refresh shows it and its mock-ups are removed from the board.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 An example board plan
+
 A plan for a site with a navigation rail and one tray:
 
 ```json
@@ -137,15 +157,5 @@ A plan for a site with a navigation rail and one tray:
   ]
 }
 ```
-
-Refresh the board whenever the interface's code changes, from the running interface: new screenshots, remeasured regions and a new stamp. A watch on the interface's code path may trigger it. A board that disagrees with what the interface draws is stale, whatever its stamp.
-
-[Back to contents](#contents)
-
-### 4.5 Feedback and redesigns
-
-- **Quoting.** The owner quotes codes, such as "1 P6: …" or "2.1b P3: …", in conversation or in canvas comments. Where canvas comments do not reach the agent by themselves, the owner says when they have left some.
-- **Briefs.** At Review, the quoted findings become the design work's brief.
-- **Redesigns.** Options, drawn at the [three design levels](standard-design-levels.md), go on the board beside the screenshot they answer, one page at a time, and then follow Options and Decision as usual. Once a design is built, the next refresh shows it and its mock-ups are removed from the board.
 
 [Back to contents](#contents)
