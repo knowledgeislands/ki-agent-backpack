@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:10:54Z
+ki-revised: 2026-12-08T23:14:43Z
 ki-status: in force
 ---
 
@@ -39,7 +39,7 @@ ki-status: in force
 
 `ki-work next` applies the transition rules of the adapter selected by `ki-work`.
 
-The procedure answers one question: what should be worked on next, and what else is due. It runs in order. It grounds itself in the repository and its adapter ([4.1](#41-ground)), triages inbound handoffs ([4.2](#42-triage-inbound-handoffs)), reviews relevance and captures new prospective work ([4.3](#43-review-relevance-and-capture)), selects candidates ([4.4](#44-select-candidates)), defers or holds work ([4.5](#45-defer)), compares, ranks and confirms ([4.6](#46-compare-rank-and-confirm)), spawns due housekeeping work ([4.7](#47-spawn-due-housekeeping-work)) and finishes with a report ([4.8](#48-finish)). Choosing work is the user's decision, so a selection, adoption, promotion or deferral is written only after the user confirms it ([4.6.2](#462-worked-trade-off)), and the one exception, the bounded capture of a triage record, is set out in [4.3.2](#432-capture-substantive-prospective-work).
+The procedure answers one question: what should be worked on next, and what else is due. It runs in order. It grounds itself in the repository and its adapter ([4.1](#41-ground)), triages inbound handoffs ([4.2](#42-triage-inbound-handoffs)), reviews relevance and captures new prospective work ([4.3](#43-review-relevance-and-capture)), selects candidates ([4.4](#44-select-candidates)), defers or holds work ([4.5](#45-defer)), compares, ranks and confirms ([4.6](#46-compare-rank-and-confirm)), spawns due housekeeping work ([4.7](#47-spawn-due-housekeeping-work)) and finishes with a report ([4.8](#48-finish)). Choosing work is the user's decision, so selection, adoption, promotion and deferral require confirmation ([4.6.2](#462-worked-trade-off)). Bounded triage intake and enrichment follow [4.3.2](#432-capture-substantive-prospective-work); due housekeeping runs may be spawned automatically only where the template expressly permits it under [4.7.1](#471-spawn-a-due-run).
 
 Its responsibility ends at selecting, promoting, deferring, or spawning due work and handing confirmed immediate work to `ki-work plan` for shaping. The sources behind these rules are in the [sources file](sources.md).
 
@@ -135,9 +135,19 @@ When to capture, what is not captured and where it goes instead:
 - Anything else that does not graduate goes to the territory's ideation as above, a small audit fix needs no record, and closing, merging or rejecting existing work is preferred to opening new.
 - Within this rule no further prior approval is required.
 
-How to capture:
+The rules for existing records and for what follows capture apply first. Before allocating an identity or creating a record, search the selected adapter for an existing owner, and take the outcome that fits:
 
-1. Allocate the next canonical identity.
+- If no existing owner applies, continue to the steps below.
+- Do not capture rhetorical examples, already-resolved observations, or duplicates.
+- If an existing triage record owns the same Goal and Boundary, new decision-useful detail within that boundary may enrich it automatically and must advance its timestamp; allocate and create nothing.
+- If an adopted record owns the concern, report that owner and require confirmation before changing it, and allocate and create nothing.
+- Adoption requires explicit human approval and the [adoption gate](#444-the-two-gates), and remains here: it sets `ki-status: draft`, `ki-horizon: now` or `next`, and `ki-kind`, and may set `ki-purpose`, `ki-project` or `ki-theme`, and `ki-component`, and revisit `ki-priority` and `ki-size`.
+- Cancellation as obsolete, rejected, duplicate, merged, superseded, or returned requires exact human approval and routes to `ki-work accept`, which records `ki-status: cancelled` before any later prune; it is never a direct deletion.
+- Approval alone never bypasses the lifecycle or done-before-prune rules.
+
+How to capture, only when the search finds no existing owner:
+
+1. Allocate the next canonical identity. Allocation includes the separate ledger commit required above, made before the record is created.
 2. Create one `ki-status: triage` record with no horizon, with:
    - a [title of at most four words](../../../work/ki-work-roadmap/references/standard-work-item-format.md#42-frontmatter), which the audit enforces;
    - a [`ki-priority` and `ki-size`](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) set by judgement as the [migration tolerance](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance) allows; and
@@ -149,16 +159,6 @@ Capture creates durable intake only; it does not adopt, plan, implement, batch, 
 Deferred work is the other route into capture. Deliverable work that the run or session producing it did not deliver, and that outlives that session, becomes an unadopted triage record in its home repository, captured there through `ki-work next`; a background run still only names it in its report, and the coordinator of the work that owns that repository captures it at receive. A work package's `## Held` list keeps only items waiting on a named decision or event, never deferred deliverable work.
 
 Nothing is set aside, so parked work is not a route: a change in a package is only ever open, done or cancelled, and work no longer wanted closes as cancelled there, under `ki-work-package`'s [no setting aside](../../../work/ki-work-package/references/standard-work-package.md#no-setting-aside) (SETASIDE-NONE a). A hold on a package moves no work to the roadmaps. Prospective work that was never in a package is captured as above, and a record that already owns the work is enriched rather than duplicated.
-
-The rules for existing records and for what follows capture:
-
-- Before creating a record, search the selected adapter for an existing owner.
-- Do not capture rhetorical examples, already-resolved observations, or duplicates.
-- If an existing triage record owns the same Goal and Boundary, new decision-useful detail within that boundary may enrich it automatically and must advance its timestamp.
-- If an adopted record owns the concern, report that owner and require confirmation before changing it.
-- Adoption requires explicit human approval and the [adoption gate](#444-the-two-gates), and remains here: it sets `ki-status: draft`, `ki-horizon: now` or `next`, and `ki-kind`, and may set `ki-purpose`, `ki-project` or `ki-theme`, and `ki-component`, and revisit `ki-priority` and `ki-size`.
-- Cancellation as obsolete, rejected, duplicate, merged, superseded, or returned requires exact human approval and routes to `ki-work accept`, which records `ki-status: cancelled` before any later prune; it is never a direct deletion.
-- Approval alone never bypasses the lifecycle or done-before-prune rules.
 
 [Back to contents](#contents)
 
@@ -291,7 +291,7 @@ Two ready candidates can both be worthwhile: a narrow local repair may have low 
 
 Present those facts directly, choose only after the human confirms the order, and record neither candidate as objectively "higher value" once the unavailable dependency or chosen sequencing changes the decision.
 
-Before a selection, adoption, promotion, or deferral write, show selected items, any proposed wave and its order, exact frontmatter or wording changes, and dependency effects. The bounded triage capture rule above is the sole no-prior-confirmation exception.
+Before a selection, adoption, promotion, or deferral write, show selected items, any proposed wave and its order, exact frontmatter or wording changes, and dependency effects. Apart from the bounded triage capture rule above and template-authorised spawning under [4.7.1](#471-spawn-a-due-run), neither of which selects, adopts, promotes or defers work, no write is exempt from prior confirmation.
 
 When an owner answer is needed, use the runtime's structured ask-user-questions interface if available. Put the item's current state, proposed change, consequence, and canonical record link in the question; use a clickable link only where that interface supports one, and otherwise place the link in adjacent prose. Offer the evidence-backed recommendation as the first selectable response with its reason in the option description where supported. For example, recommend moving a dependency-ready Soon item to Next when its scope is actionable, while offering to let it leave the roadmap as an idea. If evidence does not support a recommendation, say so. A preselected response is not an answer or approval. Use the same content in a concise prose question when no structured interface is available.
 

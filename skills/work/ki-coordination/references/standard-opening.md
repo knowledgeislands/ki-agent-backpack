@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:05:44Z
+ki-revised: 2026-12-08T23:14:43Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 This file holds the levels and forms, work naming and the openers. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
-Every piece of work above a work item needs a name that people and agents use the same way in replies, folder names, session names and reports. The standard gives each such piece of work one id, set once when its package is created and changing only as [4.2](#42-work-naming) allows, and derives its slug, title and label from that id. The id names no kind of work, so a package's level is read from its `ki-level` field and never from its id. The standard also sets how the owner opens a session on a package: with one opener, a steering-ready brief that names the work and leaves its state to the package. Section 4 holds the rules. Section 5 holds the details a reader looks up: the territory codes and title forms today, worked examples of names, and the opener templates.
+Every piece of work above a work item needs a name that people and agents use the same way in replies, folder names, session names and reports. The standard gives each such piece of work one id, set once when its package is created and changing only as [4.2](#42-work-naming) allows, derives the slug from that id and builds the title and label from the current display names under [4.2](#42-work-naming). The id names no kind of work, so a package's level is read from its `ki-level` field and never from its id. The standard also sets how the owner opens a session on a package: with one opener, a steering-ready brief that names the work and leaves its state to the package. Section 4 holds the rules. Section 5 holds the details a reader looks up: the territory codes and title forms today, worked examples of names, and the opener templates.
 
 [Back to contents](#contents)
 
