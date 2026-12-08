@@ -5,16 +5,16 @@ const SOURCE = 'standard-repository.md'
 
 const HOUSE_1: RubricItem<HousekeepingRubricContext> = {
   code: 'HOUSE-1',
-  title: 'Declared housekeeping has a register row',
+  title: 'Housekeeping and register rows agree',
   description:
-    'Each job listed under `jobs` in `[skills.ki-repo.housekeeping]` has one row, by id, in the chezmoi jobs register (AUTOMATION-HOME a, Kris, 8 December 2026). It warns and never fails: a repository declaring no housekeeping is not applicable, and a register that cannot be read here (`KI_JOBS_REGISTER`, else `~/.config/rig/jobs.json`) is reported as information, so the check is not made.',
+    'Each job listed under `jobs` in `[skills.ki-repo.housekeeping]` has one row, by id, in the chezmoi jobs register (AUTOMATION-HOME a, Kris, 8 December 2026) whose `repository` names this repository as `<territory>/<name>` under `~/kis`, and every row naming this repository is declared. It warns and never fails: a repository with no declared job and no row naming it is not applicable, and a register that cannot be read here (`KI_JOBS_REGISTER`, else `~/.config/rig/jobs.json`, `schema` 1) is reported as information, so the check is not made. A checkout outside `~/kis` has no register identity, so only the declared ids are looked up.',
   sources: [`${SOURCE}#416-repository-housekeeping`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add the job to the jobs register in the same commit that declares it, naming its owner and home; or remove it from `[skills.ki-repo.housekeeping]` if the repository no longer runs it.'
+        'Add the job to the jobs register in the same commit that declares it, naming its owner, home and `repository`; correct a row that names another repository; declare a row that names this one; or remove the job from `[skills.ki-repo.housekeeping]` if the repository no longer runs it.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.house1 }
   }
@@ -22,16 +22,16 @@ const HOUSE_1: RubricItem<HousekeepingRubricContext> = {
 
 const HOUSE_2: RubricItem<HousekeepingRubricContext> = {
   code: 'HOUSE-2',
-  title: 'Declared housekeeping runs and has an owner',
+  title: 'Housekeeping runs and has an owner',
   description:
-    "Each declared housekeeping job's register row is enabled and names an owner, so the job runs and its failures go to the repository's owning bot. It warns and never fails, and is not applicable or informational under the same conditions as `HOUSE-1`.",
+    "Each of the repository's housekeeping jobs (declared, or a row naming it) has a register row that is enabled and names an owner, and its last run, read with `scheduled/status --last-run <id>` (`KI_JOBS_STATUS`, else `~/bin/scheduled/status`), exists, did not fail (`failed`, `error`, `cancelled`, `timed_out`) and is not stale: older than twice the longest gap of the row's Rig `cadence`, where it has one. It warns and never fails. A last run that cannot be read here (no status command, an Orca or Beacon runner with no record, Orca not answering) is information, and the item is not applicable or informational under the same conditions as `HOUSE-1`.",
   sources: [`${SOURCE}#416-repository-housekeeping`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Enable the row, or retire the job and remove it from `[skills.ki-repo.housekeeping]`; name the repository's owning bot as the row's owner."
+        "Enable the row, or retire the job and remove it from `[skills.ki-repo.housekeeping]`; name the repository's owning bot as the row's owner; and have the owner look at a job that has never run, failed its last run or gone stale."
     },
     audit: { phase: 'INSPECT', run: (context) => context.house2 }
   }
@@ -45,7 +45,7 @@ const HOUSE_J1: RubricItem<HousekeepingRubricContext> = {
   sources: [`${SOURCE}#416-repository-housekeeping`],
   judgment: {
     scope:
-      "The repository's declared housekeeping, its register rows and any Orca automation that checks the repository.",
+      "The repository's declared housekeeping, the register rows that name it and any Orca automation that checks the repository. Whether a job runs, and ran well last time, is `HOUSE-2`'s, not this judgment's.",
     prompt:
       'Does each recurring check of this repository sit in its own declared housekeeping, run by a housekeeper or CI, rather than in a bot-level automation, and do its failures reach the owning bot?',
     outcomes: ['conforming', 'gap', 'exclusion'],
@@ -57,7 +57,7 @@ const HOUSE_J1: RubricItem<HousekeepingRubricContext> = {
 export const HOUSE: RubricFamily<RepoRubricContext, HousekeepingRubricContext> = {
   code: 'HOUSE',
   title: 'Housekeeping',
-  description: 'Declared repository housekeeping has a jobs-register row, runs and has an owner.',
+  description: 'Declared repository housekeeping and its jobs-register rows agree, run and have an owner.',
   standard: SOURCE,
   selectContext: (context) => context.housekeeping,
   items: [HOUSE_1, HOUSE_2, HOUSE_J1]

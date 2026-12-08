@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T11:43:00Z
+ki-revised: 2026-12-08T14:16:49Z
 ki-status: in force
 ---
 
@@ -187,7 +187,7 @@ keep = [
 ]
 ```
 
-**Housekeeping.** A repository declares its own recurring upkeep under `jobs` in `[skills.ki-repo.housekeeping]`, each entry the id of its row in the chezmoi jobs register; `HOUSE-1` and `HOUSE-2` check the rows under [4.16](standard-repository.md#416-repository-housekeeping).
+**Housekeeping.** A repository declares its own recurring upkeep under `jobs` in `[skills.ki-repo.housekeeping]`, each entry the id of its row in the chezmoi jobs register, a row that names the repository in its `repository` field; `HOUSE-1` and `HOUSE-2` check the rows and each job's last run under [4.16](standard-repository.md#416-repository-housekeeping).
 
 ```toml
 [skills.ki-repo.housekeeping]

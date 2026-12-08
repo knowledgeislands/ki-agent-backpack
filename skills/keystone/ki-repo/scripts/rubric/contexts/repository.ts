@@ -30,7 +30,13 @@ import {
 } from './audit.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { type HooksRubricContext, hookEvidence } from './hooks.ts'
-import { housekeepingRowOutcomes, housekeepingRunsOutcomes, readJobsRegister } from './housekeeping.ts'
+import {
+  housekeepingRowOutcomes,
+  housekeepingRunsOutcomes,
+  readJobsRegister,
+  readLastRun,
+  repositoryIdentity
+} from './housekeeping.ts'
 import { declareCapital, territoryEvidence } from './territory.ts'
 import { inboundCurrentOutcomes, nestedWorkingCopyOutcomes, outboundAwaitingOutcomes } from './working-areas.ts'
 
@@ -798,7 +804,14 @@ export const createRepoSession = async (
   const parsedRepositoryConfiguration =
     configSource === undefined ? undefined : parseRepositoryConfiguration(configSource || KI_REPO_DEFAULT)
   const housekeepingJobs = configSource ? parseHousekeepingJobsFromText(configSource) : []
-  const jobsRegister = housekeepingJobs.length > 0 ? readJobsRegister() : { path: '' }
+  const jobsRegister = configSource ? readJobsRegister() : { path: '' }
+  const housekeepingInput = {
+    declared: housekeepingJobs,
+    repository: repositoryIdentity(target),
+    source: jobsRegister,
+    lastRun: readLastRun(jobsRegister),
+    now: new Date()
+  }
   const workingAreaKeep = configSource ? parseWorkingAreaKeepFromText(configSource) : []
   const gitignoreBlocks =
     declaredRuntimeRules && parsedRepositoryConfiguration && !parsedRepositoryConfiguration.issue
@@ -935,8 +948,8 @@ export const createRepoSession = async (
         : {})
     },
     housekeeping: {
-      house1: housekeepingRowOutcomes(housekeepingJobs, jobsRegister),
-      house2: housekeepingRunsOutcomes(housekeepingJobs, jobsRegister)
+      house1: housekeepingRowOutcomes(housekeepingInput),
+      house2: housekeepingRunsOutcomes(housekeepingInput)
     },
     documentation: { docsPage: docsPageOutcomes(target) },
     folders: {
