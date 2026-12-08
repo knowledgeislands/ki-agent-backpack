@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-08T22:55:00Z
 ki-status: in force
 ---
 
@@ -22,10 +22,17 @@ ki-status: in force
   - [4.6 Links](#46-links)
   - [4.7 Naming and shape](#47-naming-and-shape)
   - [4.8 Validation](#48-validation)
+- [5. Reference](#5-reference)
+  - [5.1 A record's front matter](#51-a-records-front-matter)
+  - [5.2 Example ids and names](#52-example-ids-and-names)
 
 ## 1. Introduction
 
-What a record is: the report of work that has landed, written by the session that did it, for the owner to review afterwards. Every record belongs to one theme. A store that lists its themes keeps one theme record for each, which says what stands on the theme today and what has landed since the owner last approved it, and takes each piece of work in the same commit as the work; it writes no dated records. A store with no themes writes a dated record for each batch of work instead, later consolidated or pruned. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
+A record is the report of work that has landed, written by the session that did it, for the owner to review afterwards. Every record belongs to one theme: one of the few broad subjects a store keeps its records under.
+
+A store keeps its records in one of two ways. A store that lists its themes keeps one theme record for each. That record says what stands on the theme today and what has landed since the owner last approved it, and it takes each piece of work in the same commit as the work; such a store writes no dated records. A store with no themes writes a dated record for each batch of work instead, later consolidated or pruned. Either way the owner reads the records in one place and reviews them, as the review rules in [4.2](#42-review) set out.
+
+A record follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
 The rules were set in the Cairn apex's [change 20, the record](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record), its [decisions](https://github.com/krisb/ki-cairn-store/blob/635fcb2/work/cairn/cairn.summit/20-learnings.change.md#45-decided), [change 11](https://github.com/krisb/ki-cairn-store/blob/4bc5285/work/cairn/cairn.summit/11-keystone-guild.change.md#45-decided) and the Cairn store contract's [Records section](https://github.com/krisb/ki-cairn-store/blob/2eabbb0/STORE.md#records).
 
@@ -74,21 +81,9 @@ The rules, part by part.
 
 ### 4.1 Front matter
 
-```yaml
----
-ki-id: record:<the file name, without .md>
-ki-document-type: record@<version ref of standard-formats-record.md>
-ki-revised: 2026-11-17T02:23:23Z
-ki-at: 2026-11-16T15:53:00Z
-title: <what the batch was for, in a few words>
-ki-theme: <theme>
-ki-packages:
-  - <package id>
-ki-review: awaiting
----
-```
+A record's front matter has the fields below; [5.1](#51-a-records-front-matter) shows the block written out, and [5.2](#52-example-ids-and-names) gives example ids and names.
 
-- **`ki-id` opens and `ki-document-type` follows,** as every resource opens with its typed id: `record:` and the file's name without `.md`, as `record:20261116T1553Z-the-walk-through-ids-and-seats`, or `record:wayfinder` for a theme record. A reference to a record uses this id.
+- **`ki-id` opens and `ki-document-type` follows,** as every resource opens with its typed id: `record:` and the file's name without `.md`. A reference to a record uses this id.
 - **`ki-document-type`** names the kind of document the file is, `record`, and, since that kind has a format standard, adds `@` and the version of this format the record follows. As for every document, a reader takes the part before `@` as the kind, so a record's `ki-document-type` is the same field as a resource's.
 - **`ki-revised`** means what it means on every KI document, as the [format format](standard-formats-format.md#42-front-matter) sets: the time the file was last written, its last change of substance. On a dated record it is therefore when the record was written, at or after its `ki-at`, and never taken to equal it. Setting `ki-review` or `ki-theme` is not a change of substance.
 - **`ki-at`** is when the batch landed, in UTC to the second, the same time as the file name's; for a consolidated review, when it was consolidated. It stays there when the record is written or changed later; `ki-revised` moves instead. A theme record carries none: its `ki-revised` says when it last changed.
@@ -164,8 +159,8 @@ A themed store, one that lists its themes, as its contract does, keeps one theme
 
 ### 4.7 Naming and shape
 
-- **A theme record is named by its theme:** `<theme>.md`, in a `record/` folder at the top of the store, as `wayfinder.md`.
-- **A dated record, in a store with no themes, is named by time and slug:** `<YYYYMMDD>T<HHMM>Z-<slug>.md`, in the same folder, as `20261116T1553Z-the-walk-through-ids-and-seats.md`. The time is when the batch landed, in UTC in ISO 8601's basic format, because a colon cannot go in a file name on Windows or OneDrive; the slug is five words at most, saying what the batch was for, and a consolidated review's opens `review-`. The name differs from both of the format format's patterns, since the folder names the type and a name that starts with its time sorts records in the order they landed.
+- **A theme record is named by its theme:** `<theme>.md`, in a `record/` folder at the top of the store.
+- **A dated record, in a store with no themes, is named by time and slug:** `<YYYYMMDD>T<HHMM>Z-<slug>.md`, in the same folder. The time is when the batch landed, in UTC in ISO 8601's basic format, because a colon cannot go in a file name on Windows or OneDrive; the slug is five words at most, saying what the batch was for, and a consolidated review's opens `review-`. The name differs from both of the format format's patterns, since the folder names the type and a name that starts with its time sorts records in the order they landed.
 - **No Contents, numbering or Back to contents:** a record replaces the format format's [shape](standard-formats-format.md#44-shape) with its H1 and the sections above, as `##` headings in that order, since it is short and read whole.
 
 [Back to contents](#contents)
@@ -180,6 +175,41 @@ Beyond the format format's checks, as this standard replaces them, a validator c
 4. **Name:** the file name is a time and a slug of five words at most, or a theme.
 5. **No dated record in a themed store:** where the store's contract, a `STORE.md` at its root, lists its themes in a table whose first column is Theme, each dated record is warned on, so that none creeps back; it is still checked as above.
 
-An older record, whose `ki-document-type` has no version, is read as written: only its `ki-at`, its `ki-review` and any `ki-id` it carries are checked. A field is read under its `ki-` kebab name alone, and a required field missing beside its old form is left to the format format's warning. These checks are `ki-authoring`'s FMT-record rubric item, run mechanically by `ki repo audit --skill ki-authoring`, and a record that breaks one fails, save the fifth, which warns; only the slug's length, whether a theme record's theme is on the list and whether its sections say what they should are left to review, since a hyphen may join one word, as in walk-through, or separate two, and the list is its keeper's.
+Three further points govern how these checks apply:
+
+- **An older record,** whose `ki-document-type` has no version, is read as written: only its `ki-at`, its `ki-review` and any `ki-id` it carries are checked. A field is read under its `ki-` kebab name alone, and a required field missing beside its old form is left to the format format's warning.
+- **How they run.** These checks are `ki-authoring`'s FMT-record rubric item, run mechanically by `ki repo audit --skill ki-authoring`, and a record that breaks one fails, save the fifth, which warns.
+- **What is left to review.** Only the slug's length, whether a theme record's theme is on the list and whether its sections say what they should are left to review, since a hyphen may join one word, as in walk-through, or separate two, and the list is its keeper's.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules above point to.
+
+### 5.1 A record's front matter
+
+The block [4.1](#41-front-matter) describes:
+
+```yaml
+---
+ki-id: record:<the file name, without .md>
+ki-document-type: record@<version ref of standard-formats-record.md>
+ki-revised: 2026-11-17T02:23:23Z
+ki-at: 2026-11-16T15:53:00Z
+title: <what the batch was for, in a few words>
+ki-theme: <theme>
+ki-packages:
+  - <package id>
+ki-review: awaiting
+---
+```
+
+[Back to contents](#contents)
+
+### 5.2 Example ids and names
+
+- **Ids:** `record:20261116T1553Z-the-walk-through-ids-and-seats` for a dated record, and `record:wayfinder` for a theme record.
+- **File names:** `wayfinder.md` for a theme record, and `20261116T1553Z-the-walk-through-ids-and-seats.md` for a dated record.
 
 [Back to contents](#contents)
