@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T13:15:50Z
+ki-revised: 2026-12-08T23:20:45Z
 ki-status: in force
 ---
 
@@ -25,10 +25,14 @@ ki-status: in force
   - [4.9 Where the files sit](#49-where-the-files-sit)
   - [4.10 Versioning](#410-versioning)
   - [4.11 Validation](#411-validation)
+- [5. Reference](#5-reference)
+  - [5.1 Top-level properties](#51-top-level-properties)
 
 ## 1. Introduction
 
 A **toolkit catalogue** is the one JSON file, `catalogue.json`, in which a vendored package describes what it offers: its components, tokens, glyphs and tiles, with the status, summary and previews of each, so that a catalogue reader can show many packages side by side without reading their source. Its shape is fixed by [the canonical schema](catalogue.schema.json), JSON Schema draft 2020-12 with the `$id` `urn:ki:schema:toolkit-catalogue:1`. This standard says what the schema means, why it is shaped as it is, and where the files sit. It extends [the package repository standard](standard-package-repositories.md), and the sources behind it are in [the sources file](sources.md). Three examples, all fictional, sit in [`catalogue-examples/`](catalogue-examples/): [Atrium](catalogue-examples/atrium.catalogue.json), [Stoa](catalogue-examples/stoa.catalogue.json) and [Tessera tiles](catalogue-examples/tessera-tiles.catalogue.json).
+
+The rules begin with the shape of the file and each of its sections, components, custom elements and stories, tokens, glyphs and tiles ([4.1](#41-shape) to [4.6](#46-tiles)), then say how a package's own documents are referenced ([4.7](#47-how-it-works)), how identity is kept and packages are merged ([4.8](#48-identity-and-merging)), where the files sit ([4.9](#49-where-the-files-sit)), how the schema is versioned ([4.10](#410-versioning)) and what a package's drift test checks ([4.11](#411-validation)). The list of top-level properties is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -72,20 +76,7 @@ The shape and the reasons for it, identity, placement, versioning and validation
 
 ### 4.1 Shape
 
-One `catalogue.json` per package, at the package root. The top level holds:
-
-| Property | Required | Holds |
-| --- | --- | --- |
-| `ki-document-type` | yes | `toolkit-catalogue` |
-| `catalogue` | yes | The catalogue major, `1` |
-| `package` | yes | `name`, `version`, `repository`, `charter`, and optionally `doesNotOwn` and `siblings` |
-| `components[]` | no | `id`, `name`, `kind`, `summary`, `status`, and optionally `appLevel`, `atomicLevel`, `entry`, `customElements`, `elements`, `states`, `tokens`, `docs`, `story`, `previews`, `since`, `deprecation` |
-| `tokens` | no | `files[]` (path, format, prefix, themes, digest) and `items[]` (DTCG tokens) |
-| `glyphs` | no | `sets[]` (id, name, kind, source, format, prefix, `viewBox` or `size`, names, count) and `items[]` |
-| `tiles` | no | `contract`, `lattice` and `sets[]` |
-| `howItWorks` | no | `documents[]` and `layers` |
-| `demos` | no | `storybook` and `items[]` |
-| `extensions` | no | Toolkit-specific data under a reverse-domain key |
+One `catalogue.json` per package, at the package root. Its top level names the document and the schema major it follows, describes the package, and then lists what the package offers in sections for components, tokens, glyphs, tiles, how it works and demos, with a place for toolkit-specific extensions. Three properties are required: `ki-document-type` (`toolkit-catalogue`), `catalogue` (the catalogue major, `1`) and `package`. Every other property is optional, so a package writes only the sections it has. The full list of top-level properties and what each holds is in [5.1](#51-top-level-properties); the parts of this section that follow explain the sections one by one.
 
 The schema stays general. A package's own drift test may require more, as [4.11](#411-validation) sets out. Data a toolkit wants to keep that the schema does not name goes under `extensions` in a reverse-domain key, and a reader shows none of it unless it knows the key.
 
@@ -185,5 +176,28 @@ Each package's drift test:
 5. for a `{ catalogue }` document, checks that the entry exists in the repository's design index.
 
 A package's drift test may add rules of its own: an application toolkit may require `appLevel` on every `component`, `page` and `template`, exempting `module`, `rule` and `style`; a site toolkit and a tile toolkit set theirs the same way. The audit item [PKG-8](rubric.md) checks only the copy of the schema, the catalogue's presence and listing, and its identity; full validation stays with the package's drift test.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 Top-level properties
+
+[4.1](#41-shape) describes the top level of `catalogue.json`. Its properties are:
+
+| Property | Required | Holds |
+| --- | --- | --- |
+| `ki-document-type` | yes | `toolkit-catalogue` |
+| `catalogue` | yes | The catalogue major, `1` |
+| `package` | yes | `name`, `version`, `repository`, `charter`, and optionally `doesNotOwn` and `siblings` |
+| `components[]` | no | `id`, `name`, `kind`, `summary`, `status`, and optionally `appLevel`, `atomicLevel`, `entry`, `customElements`, `elements`, `states`, `tokens`, `docs`, `story`, `previews`, `since`, `deprecation` |
+| `tokens` | no | `files[]` (path, format, prefix, themes, digest) and `items[]` (DTCG tokens) |
+| `glyphs` | no | `sets[]` (id, name, kind, source, format, prefix, `viewBox` or `size`, names, count) and `items[]` |
+| `tiles` | no | `contract`, `lattice` and `sets[]` |
+| `howItWorks` | no | `documents[]` and `layers` |
+| `demos` | no | `storybook` and `items[]` |
+| `extensions` | no | Toolkit-specific data under a reverse-domain key |
 
 [Back to contents](#contents)
