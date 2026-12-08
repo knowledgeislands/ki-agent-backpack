@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:25:00Z
+ki-revised: 2026-12-08T23:50:00Z
 ki-status: in force
 ---
 
@@ -250,18 +250,20 @@ Key order for a line is `key, rev, scope, set, baseline, option, option_rev, cov
   - `choose-set` selects the applicable alternative set.
   - `final` is valid only under the effective-resolution rule, with its `set` where the document has sets.
 
-- **Answer uniqueness.** An answer is valid by its target and scope. Scopes are of two kinds: **repeatable annotations**, which resolve nothing, and **exclusive scopes**, each allowed once on a target.
+- **Answer uniqueness.** An answer is valid by its target and scope. `comment` is the one repeatable annotation; every other scope is once-only on a target, and `change` is among the once-only scopes though it resolves nothing.
 
-  | Target | Repeatable annotations | Exclusive scopes (once each) |
+  | Target | Repeatable | Once-only scopes |
   | --- | --- | --- |
-  | Change item | `comment`, `change` | `accept` |
-  | Decision item | `comment`, `change` | `select` |
+  | Change item | `comment` | `change`, `accept` |
+  | Decision item | `comment` | `change`, `select` |
   | Fact item | `comment` | `confirm-account`, `accept-unverified` |
-  | Paragraph | `comment` | `accept-paragraph` |
+  | Paragraph | `comment` | `change`, `accept-paragraph` |
   | Section | `comment` | none |
   | `doc` | none | `choose-set`, `final` |
 
-  Any other scope for a target is rejected. `comment` lines are repeatable without limit. A `change` is repeatable only as a response: it is kept verbatim and never resolves, but at most one `change` is read per target, and a second is a conflicting duplicate. A second line with the same key and exclusive scope is a conflicting duplicate, and so is a `select` of one option beside a `select` of another. A resolution and a `change` on the same target conflict, since one says the wording is agreed and the other proposes different wording. In every conflict all the lines in conflict are rejected, the target stays unresolved and the reader says why: there is no first-wins, last-wins or importer-order rule. An item-level `change` or `comment` leaves the item unresolved, as [4.9](#49-building-the-next-pass) says. An `accept-paragraph` whose `covers` names an item that a direct `accept` also resolves is not a conflict: both accept the same item at the same revision, and it is resolved once.
+  Any other scope for a target is rejected. A second line with the same key and once-only scope is a conflicting duplicate, and so is a `select` of one option beside a `select` of another. A resolution and a `change` on the same target conflict, since one says the wording is agreed and the other proposes different wording. Conflicts are checked after an `accept-paragraph` is expanded to the items its `covers` names: `P005 accept-paragraph covers [X1]` with `X1 change` conflicts exactly as `X1 accept` with `X1 change` does, and an `accept-paragraph` conflicts with a `change` on its own paragraph. The check does not depend on the order of the lines: there is no first-wins, last-wins or importer-order rule.
+
+  In a conflict every line in it is ineffective: none enters the ERS or permits final, the target stays unresolved and the reader shows the reason. An `accept-paragraph` in conflict is rejected as a whole under the whole-line rule above. Ineffective is not deleted: the owner's words stay in the durable record, and a `change` in a conflict is kept and returned to the owner as a response. An item-level `change` or `comment` leaves the item unresolved, as [4.9](#49-building-the-next-pass) says. An `accept-paragraph` whose `covers` names an item that a direct `accept` also resolves is not a conflict: both accept the same item at the same revision, and it is resolved once.
 
 - **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording", "Agree: select option b" or "Agree: this paragraph's wording, resolves X1 and X4, leaves X2 open", and the label and the line record the same scope.
 
@@ -466,7 +468,7 @@ SHA-256 of those bytes: `sha256:bf58bbeaac50715c8d8b0976369263e85446f332d1a30801
 - **E8 Dependency eligibility.** X5 depends on X4, and X4 is `proposed` with no answer. A fresh `X5 accept` at its valid revision does not put X5 in the ERS, and final is invalid; with `X4 accept` as well, both are in the ERS. The same holds recursively (X6 depends on X5) and where X5 depends on a tag absent from pass N or on X6 in a cycle: X5 is ineligible with that reason.
 - **E9 Pass-0 with a blocked prerequisite.** X8 has a fully checked pass-0 mapping but depends on X7, which is `proposed`. X8 is outside the ERS until X7 is resolved, though its mapping verifies.
 - **E10 Supporting premise.** Every applicable item is in the ERS except X12, an unresolved fact item with a `supporting` premise. Final is valid and the final record lists X12 by name as accepted unresolved. If X12 were `required`, or if a change item X13 depended on X12, final would be invalid, X13 ineligible.
-- **E11 Answer uniqueness.** Two `X2 select` lines naming options a and b are both rejected and X2 stays unresolved. `doc choose-set A` with `doc final set A` is valid. `X1 accept` together with `P005 accept-paragraph covers [X1]` is valid, and X1 is resolved once. An item `X1 change` alone is a response and X1 stays unresolved. An item `X1 comment` alone likewise. Two `X1 comment` lines are both kept. `X1 accept` with `X1 change` are both rejected and X1 stays unresolved, whatever their order in the file.
+- **E11 Answer uniqueness.** Two `X2 select` lines naming options a and b are both rejected and X2 stays unresolved. `doc choose-set A` with `doc final set A` is valid. `X1 accept` together with `P005 accept-paragraph covers [X1]` is valid, and X1 is resolved once. An item `X1 change` alone is a response and X1 stays unresolved. An item `X1 comment` alone likewise. Two `X1 comment` lines are both kept. `X1 accept` with `X1 change` are both rejected and X1 stays unresolved, whatever their order in the file. `P005 accept-paragraph covers [X1]` with `X1 change` is a conflict whichever line comes first: the paragraph acceptance is rejected as a whole, X1 and the paragraph resolve nothing, the change is returned to the owner, and final is invalid. A `P006 change` with a `P006 accept-paragraph` conflicts in the same way.
 - **E12 Analysis.** An analysis file with `status: current`, or with a missing perspective bullet, is pending with that reason. A `partial` file whose `covers` match shows as partial, not complete.
 
 [Back to contents](#contents)
