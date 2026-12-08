@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T11:43:00Z
+ki-revised: 2026-12-08T15:00:00Z
 ki-status: in force
 ---
 
@@ -218,7 +218,7 @@ Territory work is the territory's apex, id `<territory>.apex`, its State of play
 
 The `ki-description` is written for routing, in a skill description's voice: third person, what the work does, then "Takes ..." naming the kinds of unit it accepts, then "Not for ..." naming the neighbouring works by id, one to three sentences, tested against a handful of ambiguous routing examples. There is no `active` or `accepts` field: every state except `finished` can receive, and a work winding down says "Not taking new units" in its description.
 
-The body has exactly this heading sequence, with an optional one-line `## Values` after Scope:
+The body has exactly this heading sequence, with an optional one-line `## Values` after Scope, and, on a territory's apex alone, an optional `## Focus` after Scope and any Values:
 
 ```markdown
 # ki.observatory
@@ -228,6 +228,8 @@ The body has exactly this heading sequence, with an optional one-line `## Values
 ## Scope
 
 ## Values
+
+## Focus
 
 ## Now
 
@@ -239,6 +241,7 @@ The body has exactly this heading sequence, with an optional one-line `## Values
 - **Goals** - the node's **direction**: the standing goals of the work, stable across its waves, as few as it needs. For Project work the first line links the Project note's `outcome` and never restates it; for regular work it links the Activity note; for territory work, the Charter. Links point upward: the package names its Project, and the Project note never links down.
 - **Scope** - the node's **remit**: `In:` and `Out:` lines, In naming what the work may decide and do, and Out what goes up or belongs to which other work, by id, a line saying the package works mainly in the repositories `ki-repositories` names and may still change others, and its [Signposts](#signposts). This is what State of play reads when two descriptions both match.
 - **Values** - optional: one line linking the shared values, written once in the Work Process note under an Enactment record, and adding any the work holds itself.
+- **Focus** - optional, on a territory's apex alone (`<territory>.apex`, and `cairn.apex`) and rejected on any other package: the standing chain of bot focus, which bot works on what, and Kitteth's mode, pass-down or spokesperson, so that Kris can talk to each bot directly on its own focus (ESCALATE-DECISIONS a, [change 72](https://github.com/krisb/ki-cairn-store/blob/89fc007ad22ffefa74b04b6bbad06376d5af2181/work/cairn/cairn.apex/72-start-fresh-readiness.change.md); MODES a, [change 77](https://github.com/krisb/ki-cairn-store/blob/89fc007ad22ffefa74b04b6bbad06376d5af2181/work/cairn/cairn.apex/77-kinds-of-work.change.md)).
 - **Now** and **Held** - the state's body, under [4.5](#45-the-state).
 - **Changes** - a link to every change document and every sub-package, one list item each, saying in a line what it is and where it stands.
 

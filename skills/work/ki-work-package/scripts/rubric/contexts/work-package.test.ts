@@ -501,6 +501,55 @@ describe('RECORD-2 schema', () => {
     )
   })
 
+  test('Focus is allowed on a territory apex, after Scope and Values', () => {
+    const root = store()
+    const body = (id: string, values: string): string =>
+      `# ${id}\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n${values}## Focus\n\n- Kitteth: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n`
+    write(
+      root,
+      'work/ki/ki.apex/_index.md',
+      entry({ id: 'ki.apex', drop: ['parent'], changes: [], body: body('ki.apex', '') }).replace(
+        'level: regular',
+        'level: territory'
+      )
+    )
+    const messagesOut = messages(run(RECORD, 'RECORD-2', context(root)))
+    expect(messagesOut).not.toContain('headings must be')
+    expect(messagesOut).not.toContain('Focus')
+  })
+
+  test('Focus is allowed on the root apex, cairn.apex', () => {
+    const root = store()
+    write(
+      root,
+      'work/cairn/cairn.apex/_index.md',
+      entry({
+        id: 'cairn.apex',
+        drop: ['parent'],
+        changes: [],
+        body: '# cairn.apex\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n## Focus\n\n- Kitteth: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
+      })
+        .replace('level: regular', 'level: root')
+        .replace('role: warden', 'role: guardian')
+    )
+    expect(messages(run(RECORD, 'RECORD-2', context(root)))).not.toContain('headings must be')
+  })
+
+  test('Focus is still rejected on a package that is not an apex', () => {
+    const root = store()
+    write(
+      root,
+      'work/ki/ki.pilot/_index.md',
+      entry({
+        id: 'ki.pilot',
+        body: '# ki.pilot\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all.\n\n## Focus\n\n- `pilot`\n\n## Now\n\nx\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
+      })
+    )
+    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
+      'then Goals, Scope, an optional Values, Now, Held and Changes'
+    )
+  })
+
   test('an empty section fails', () => {
     const root = store()
     write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot' }).replace('None\n', '\n'))

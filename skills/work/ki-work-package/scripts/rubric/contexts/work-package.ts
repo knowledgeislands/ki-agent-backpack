@@ -117,6 +117,8 @@ const ENTRY_REQUIRED: readonly string[] = [...DEFINITION_REQUIRED, ...STATE_REQU
 /** The body of `_index.md`: the id H1, then these sections, with an optional `## Values` after Scope. */
 const BODY_BEFORE_VALUES = ['Goals', 'Scope'] as const
 const VALUES_HEADING = 'Values'
+/** Optional `## Focus` on a territory's apex alone, after Scope and any Values: the bot focus chain and Kitteth's mode. */
+const FOCUS_HEADING = 'Focus'
 const BODY_AFTER_VALUES = ['Now', 'Held', 'Changes'] as const
 /** Scope's Signposts line, plain or bold; its absence warns. */
 const SIGNPOSTS_LINE = /^\s*(?:\*\*)?Signposts:?(?:\*\*)?:?\s/m
@@ -761,13 +763,19 @@ const packageEvidence = (
     )
   const legacy = legacySubPackageId(folder)
   const h1 = legacy !== undefined && fields.id === legacy ? legacy : folder.expectedId
-  const middle = [[], [VALUES_HEADING]].find((optional) =>
+  const apex = !folder.parent && (isSummit(folder.expectedId) || isRoot(folder.expectedId))
+  const optionals: readonly (readonly string[])[] = apex
+    ? [[], [VALUES_HEADING], [FOCUS_HEADING], [VALUES_HEADING, FOCUS_HEADING]]
+    : [[], [VALUES_HEADING]]
+  const middle = optionals.find((optional) =>
     sameOutline(entry.body, h1, [...BODY_BEFORE_VALUES, ...optional, ...BODY_AFTER_VALUES])
   )
   if (!middle)
     fail(
-      `${ENTRY_FILE} headings must be the id H1 "# ${h1}", then Goals, Scope, an optional Values, Now, Held and Changes`
+      `${ENTRY_FILE} headings must be the id H1 "# ${h1}", then Goals, Scope, an optional Values${apex ? ', an optional Focus' : ''}, Now, Held and Changes`
     )
+  if (middle?.includes(FOCUS_HEADING) && (h2Sections(entry.body).get(FOCUS_HEADING)?.trim().length ?? 0) === 0)
+    fail('Focus must say something')
   const sections = h2Sections(entry.body)
   for (const heading of [...BODY_BEFORE_VALUES, ...BODY_AFTER_VALUES])
     if (sections.has(heading) && (sections.get(heading)?.trim().length ?? 0) === 0)
