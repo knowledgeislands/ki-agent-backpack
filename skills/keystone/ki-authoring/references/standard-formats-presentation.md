@@ -25,7 +25,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What a presentation is: a deck of slides with their speaker notes, kept as one Markdown file with its images beside it, so that it reads on GitHub and in the Wayfinder as it stands and converts to a deck when one is to be shown or sent. The file is the presentation; a PDF, a `.pptx` or a cloud deck is built from it and is never the copy anyone changes. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
+What a presentation is: a deck of slides with their speaker notes, kept as one Markdown file with its images beside it, so that it reads on GitHub and in the Wayfinder as it stands and converts to a deck when one is to be shown or sent. Keeping it as text means its history is in Git and its slides can be linked like any other section. The file is the presentation; a PDF, a `.pptx` or a cloud deck is built from it and is never the copy anyone changes. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
 The rules were set from the Cairn apex's [change 60](https://github.com/krisb/ki-cairn-store/blob/eae66fca/work/cairn/cairn.summit/60-design.change.md#48-decided) and its point on presentations.
 
@@ -111,7 +111,16 @@ ki-inputs:
 
 ### 4.3 Slides
 
-Each slide is a level-2 heading and what follows it, up to the next one. Headings separate slides, rather than a horizontal rule, because they give every slide an anchor the Contents and the Wayfinder can link, read as an outline on GitHub, keep the format format's numbered sections, and are what `pandoc --slide-level` and Marp's `headingDivider` already split on; a `---` rule turns the line above it into a heading when no blank line separates them, and is read as front matter at the top of a file.
+Each slide is a level-2 heading and what follows it, up to the next one. A heading separates slides, rather than a horizontal rule, for four reasons:
+
+- it gives every slide an anchor that the Contents and the Wayfinder can link;
+- it reads as an outline on GitHub;
+- it keeps the format format's numbered sections;
+- it is what `pandoc --slide-level` and Marp's `headingDivider` already split on.
+
+A `---` rule also turns the line above it into a heading when no blank line separates them, and is read as front matter at the top of a file.
+
+The slides are then laid out as follows.
 
 1. **The title:** the H1, the same as `title`, with the [title notes](#44-speaker-notes) straight under it: who the presentation is for, what it should leave them with and when it is to be given. The title becomes the title slide.
 2. **Contents** comes next, as a slide of its own, `## Contents`, linking every slide: on GitHub it is the deck's table of contents, and in the deck its agenda.
@@ -124,7 +133,7 @@ Each slide is a level-2 heading and what follows it, up to the next one. Heading
 
 ### 4.4 Speaker notes
 
-A slide's notes are a fenced block at the end of the slide, opened by `::: notes` and closed by `:::`, each on a line of its own with a blank line before and after:
+Notes sit in the file beside the slide they belong to, so they travel with it. A slide's notes are a fenced block at the end of the slide, opened by `::: notes` and closed by `:::`, each on a line of its own with a blank line before and after:
 
 ```markdown
 ## 3. Why files
