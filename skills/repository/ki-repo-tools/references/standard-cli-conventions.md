@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:51:39Z
+ki-revised: 2026-12-08T23:26:52Z
 ki-status: in force
 ---
 
@@ -86,6 +86,8 @@ The POSIX Utility Syntax Guidelines and GNU long options together give the shape
 
 These letters and names carry an expected meaning across Unix tools. Give an option one of these names only with this meaning, and do not reuse a letter here for something else. A tool need not offer every option; it offers the ones its commands need.
 
+Options for help, detail and safety:
+
 | Option | Meaning | Precedent |
 | --- | --- | --- |
 | `-h`, `--help` | Print usage to standard output and exit 0. Works at the root and on every subcommand. | GNU, clig.dev |
@@ -96,6 +98,11 @@ These letters and names carry an expected meaning across Unix tools. Give an opt
 | `-f`, `--force` | Override a refusal or safety check, such as a dirty tree or an existing file. Some tools use `-f` for `--file`; a tool picks one of those two meanings and never a third. | `rm -f`, `cp -f`, `git push -f` |
 | `-y`, `--yes` | Answer a confirmation prompt in advance for non-interactive use. | `apt -y` |
 | `-i`, `--interactive` | Ask before each action. | `rm -i`, `cp -i` |
+
+Options for what a command works on and how it presents its result:
+
+| Option | Meaning | Precedent |
+| --- | --- | --- |
 | `-r`, `-R`, `--recursive` | Descend into directories. POSIX spells it `-R`; GNU tools accept both. | `cp -R`, `ls -R`, `grep -r` |
 | `-a`, `--all` | Include what is hidden or excluded by default. | `ls -a`, `git branch -a` |
 | `-o`, `--output <path>` | Write the result to a file instead of standard output. | `cc -o`, `curl -o` |
@@ -105,7 +112,7 @@ These letters and names carry an expected meaning across Unix tools. Give an opt
 | `--json` | Print machine-readable JSON on standard output. Use `--format <name>` instead only when a command offers several formats. | `npm ls --json`, `gh pr list --json` |
 | `--color[=when]`, `--no-color` | `always`, `auto` (the default) or `never`. | GNU `ls`, `grep`, `diff` |
 
-Three KI house rules refine this table. A command whose writes need review previews by default and writes only with an explicit option such as `--apply`, as the [shared CLI conventions](standard-tool-repositories.md#411-shared-cli-conventions) require of `repair`; `--dry-run` remains the opt-in preview for a command that acts by default. Within one tool, the same option has the same name and meaning on every subcommand. And a repeatable selector that narrows the working set by name is the long `--filter <prefix>` with no short letter, as in `ki` and `mgit`, so that `-f` stays free for force or file.
+Three KI house rules refine these tables. A command whose writes need review previews by default and writes only with an explicit option such as `--apply`, as the [shared CLI conventions](standard-tool-repositories.md#411-shared-cli-conventions) require of `repair`; `--dry-run` remains the opt-in preview for a command that acts by default. Within one tool, the same option has the same name and meaning on every subcommand. And a repeatable selector that narrows the working set by name is the long `--filter <prefix>` with no short letter, as in `ki` and `mgit`, so that `-f` stays free for force or file.
 
 [Back to contents](#contents)
 
