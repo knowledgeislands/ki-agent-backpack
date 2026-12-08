@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-08T22:44:49Z
 ki-status: in force
 ---
 
@@ -29,10 +29,15 @@ ki-status: in force
   - [4.12 Note templates](#412-note-templates)
   - [4.13 The standards behind the router](#413-the-standards-behind-the-router)
   - [4.14 A Capital's layout](#414-a-capitals-layout)
+- [5. Reference](#5-reference)
+  - [5.1 The fixed root](#51-the-fixed-root)
+  - [5.2 The fixed names and their old forms](#52-the-fixed-names-and-their-old-forms)
 
 ## 1. Introduction
 
-This normative standard defines the structure, linking, configuration, routing, and digest contract applied by the [Knowledge Islands KB](../SKILL.md) skill. The sources behind these rules are in [the sources file](sources.md).
+A Knowledge Islands base is a repository whose knowledge is arranged the same way wherever it is kept, so that a person or an agent arriving at a new base already knows where things are, and so that a checker can tell when something is out of place. This normative standard defines that arrangement and the contracts that hold it together: the structure of a base, how notes link, how a base is configured and how its notes are routed, and what a session digest records. It is applied by the [Knowledge Islands KB](../SKILL.md) skill.
+
+The model is small. Every base has the same few top-level folders, four fixed knowledge zones and, in `admin/`, its own governance. The rest of the rules follow from keeping that arrangement recognisable: names are fixed and lowercase, an old form warns rather than fails so that a base not yet migrated is audited where it stands, and what a base needs differently is declared in its configuration rather than built into a copy of the skill. The folder names and the old forms the checks warn on are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -90,20 +95,44 @@ A Knowledge Islands base keeps the three top-level folders every repository shar
 - **`+/`** for inbound material: inputs to further local repository work, whether received or created locally.
 - **`-/`** for outbound material: produced outputs awaiting use or delivery.
 - **`docs/`** for management functions: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it, and nothing else. It holds only what tools read or produce, so it never becomes another zone.
-- **The zones** `admin/`, `journal/`, `pillars/` and `resources/`, lowercase, which hold the base's knowledge and its governance. They stand at the base's top level and never inside a wrapper folder such as `base/`, because a zone is a unit that can be split across repositories: a base's information can already live partly in another repository by folder, and a repository that is not a Knowledge Base may carry a zone, such as `journal/`. `journal/` is the old `Calendar/`; the old capitalised names, `Admin/`, `Calendar/`, `Pillars/` and `Resources/`, warn and the one-time migration renames them.
-- **A graph folder**, where the base has one: a knowledge graph imposes no folder structure. Any folder, or part of a hierarchy, becomes a graph by carrying a `_graph.md` beside its `_index.md`, the graph's root definition as `ki-knowledge-graph` sets it, and plain Markdown stays valid and is progressively enhanced. A graph sits wherever its owner puts it, at the top level beside the zones or inside a zone, under any name: no zone or folder is renamed to `knowledge/` or `graph/`, and the zone names stay. The checks here accept a graph wherever it sits and read nothing inside it; `ki-knowledge-graph`'s rules govern its cards, links and vocabulary. A `_graph.md` at the repository root makes the whole base a graph, the progressive enhancement reaching every zone: the structure still stands, since where a note lives is not a card's business, so ZONE-1 to ZONE-6 still apply and the zones, their folder pages, the memory index, the digest scaffold and the placement of digests are checked as ever; the card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone, which `ki-knowledge-graph` governs, and read only the root's own files, the working areas `+/` and `-/`, and `docs/`, which is management and never a zone. A folder without `_graph.md` is plain Markdown and is checked as such, including a folder that happens to be called `knowledge/` or `graph/`.
+- **The zones** hold the base's knowledge and its governance: `admin/`, `journal/`, `pillars/` and `resources/`, lowercase.
+  - They stand at the base's top level and never inside a wrapper folder such as `base/`, because a zone is a unit that can be split across repositories: a base's information can already live partly in another repository by folder, and a repository that is not a Knowledge Base may carry a zone, such as `journal/`.
+  - `journal/` is the old `Calendar/`. The old capitalised names, `Admin/`, `Calendar/`, `Pillars/` and `Resources/`, warn and the one-time migration renames them.
+- **A graph folder**, where the base has one:
+  - A knowledge graph imposes no folder structure. Any folder, or part of a hierarchy, becomes a graph by carrying a `_graph.md` beside its `_index.md`, the graph's root definition as `ki-knowledge-graph` sets it, and plain Markdown stays valid and is progressively enhanced.
+  - A graph sits wherever its owner puts it, at the top level beside the zones or inside a zone, under any name: no zone or folder is renamed to `knowledge/` or `graph/`, and the zone names stay.
+  - The checks here accept a graph wherever it sits and read nothing inside it; `ki-knowledge-graph`'s rules govern its cards, links and vocabulary.
+  - A `_graph.md` at the repository root makes the whole base a graph, the progressive enhancement reaching every zone. The structure still stands, since where a note lives is not a card's business: ZONE-1 to ZONE-6 still apply, and the zones, their folder pages, the memory index, the digest scaffold and the placement of digests are checked as ever. The card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone, which `ki-knowledge-graph` governs. They read only the root's own files, the working areas `+/` and `-/`, and `docs/`, which is management and never a zone.
+  - A folder without `_graph.md` is plain Markdown and is checked as such, including a folder that happens to be called `knowledge/` or `graph/`.
 
-The root is a fixed list: `README.md`, `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `LICENSE` and `.ki.toml`, every hidden file and folder a tool reads from the root, and an engineering toolchain where the base declares `ki-engineering`; an untracked `tmp/` and untracked editor folders such as `.obsidian/` may sit beside them. Anything else belongs in a zone or `docs/`. `+/` and `-/` are working areas, not canonical knowledge zones. The roadmap sits in `docs/roadmap/`: `ki-work-roadmap` owns its records in `docs/roadmap/items/`, and a Capital's Project registry sits in `docs/roadmap/projects/` and `docs/roadmap/themes/` under `ki-work`. A design folder sits in `docs/design/` under `ki-design`, holding the designs the base's work needs; a diagram or design that is part of a Pillar's knowledge stays beside the note it supports, and nothing in `pillars/` moves under `docs/`. A territory's deck, which `ki-authoring`'s [presentation format](../../../keystone/ki-authoring/references/standard-formats-presentation.md#46-naming-and-place) places in the territory's principal repository, is kept in a Knowledge Base principal inside its own structure, in `pillars/` beside the note the deck presents, with its folder of images; a base has no `docs/presentations/`, since its `docs/` holds the five folders above and nothing else. Decision records stay in `admin/governance/decisions/` under `ki-decision-records`. Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`, and a `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
+**The root.** The root is a fixed list, given in [5.1](#51-the-fixed-root); an untracked `tmp/` and untracked editor folders such as `.obsidian/` may sit beside it. Anything else belongs in a zone or `docs/`. `+/` and `-/` are working areas, not canonical knowledge zones.
+
+**Where other material lives.**
+
+- The roadmap sits in `docs/roadmap/`: `ki-work-roadmap` owns its records in `docs/roadmap/items/`, and a Capital's Project registry sits in `docs/roadmap/projects/` and `docs/roadmap/themes/` under `ki-work`.
+- A design folder sits in `docs/design/` under `ki-design`, holding the designs the base's work needs. A diagram or design that is part of a Pillar's knowledge stays beside the note it supports, and nothing in `pillars/` moves under `docs/`.
+- A territory's deck, which `ki-authoring`'s [presentation format](../../../keystone/ki-authoring/references/standard-formats-presentation.md#46-naming-and-place) places in the territory's principal repository, is kept in a Knowledge Base principal inside its own structure, in `pillars/` beside the note the deck presents, with its folder of images. A base has no `docs/presentations/`, since its `docs/` holds the five folders above and nothing else.
+- Decision records stay in `admin/governance/decisions/` under `ki-decision-records`.
+- Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`. A `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
 
 A host base may hold some of its zones, or Pillars within them, in a partial knowledge base that other people also commit to, linked in where those zones sit and declared as its [shared store](#471-a-shared-store-in-the-zones). The part's folders count as the host's zones; its files, hooks, branches and process stay its team's.
 
-ZONE-1 checks the top level and the zones' names. Each of the four zones must resolve to a readable directory, in lowercase, and warns while it stands under its old capitalised name, the base being audited where it stands. A folder at the top level that holds a zone wraps it, and warns for that reason. A file at the root that is not one of the root list's warns, naming where it belongs. A `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it; any other folder at the top level, or in `docs/` beside its five, warns too. Any folder carrying `_graph.md`, exact in case, at the top level or in `docs/`, is a graph folder and is accepted, whatever its name; a `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`. Hidden files and folders, such as `.github`, `.claude`, `.meta/` and `.mgit.toml`, stay at the root and are passed over, and so are untracked or ignored folders, such as `tmp/`.
+**What the structure check, ZONE-1, looks at.** It checks the top level and the zones' names:
 
-ZONE-7 finds every graph folder, at any depth and at the root, and warns when its `_graph.md` is not a root definition of card type `graph`, naming the front matter it needs; it reads no card, so each graph's cards, links and root-definition sections are judged under `ki-knowledge-graph`. ZONE-8 is the judgment that each graph folder is so checked and that no plain folder is held to a graph rule, such as card ids or typed links, or required to gain a `_graph.md`: adding one is its owner's choice.
+- Each of the four zones must resolve to a readable directory, in lowercase. It warns while a zone stands under its old capitalised name, the base being audited where it stands.
+- A folder at the top level that holds a zone wraps it, and warns for that reason.
+- A file at the root that is not one of the root list's warns, naming where it belongs.
+- A `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it. Any other folder at the top level, or in `docs/` beside its five, warns too.
+- Any folder carrying `_graph.md`, exact in case, at the top level or in `docs/`, is a graph folder and is accepted, whatever its name. A `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`.
+- Hidden files and folders, such as `.github`, `.claude`, `.meta/` and `.mgit.toml`, stay at the root and are passed over, and so are untracked or ignored folders, such as `tmp/`.
 
-The standard applies when a base either declares `[skills.ki-repo-kb]` / `[skills.ki-repo-kb.zones]` in `.ki.toml` or carries at least one canonical zone directory. With neither, the checker reports one `NA` and stops. Either signal activates the complete audit: a declared but structurally incomplete base still fails its missing zones, and a zone-bearing base without a declaration is audited with canonical zone names.
+**Graph folders.** ZONE-7 finds every graph folder, at any depth and at the root, and warns when its `_graph.md` is not a root definition of card type `graph`, naming the front matter it needs; it reads no card, so each graph's cards, links and root-definition sections are judged under `ki-knowledge-graph`. ZONE-8 is the judgment that each graph folder is so checked and that no plain folder is held to a graph rule, such as card ids or typed links, or required to gain a `_graph.md`: adding one is its owner's choice.
 
-- **Island vs Pillar.** Each whole knowledge base is an "island" (a legal base, a personal base, a research base). Within a base, a **Pillar** is a major strand of subject matter - a case, a client, a domain, a theme. A base that holds a zone under a different local folder name keeps that folder and declares it as a [zone alias](#47-zone-aliases-and-the-skillski-repo-kb-config-table) rather than counting as a different zone.
+**When the standard applies.** The standard applies when a base either declares `[skills.ki-repo-kb]` or `[skills.ki-repo-kb.zones]` in `.ki.toml` or carries at least one canonical zone directory. With neither, the checker reports one `NA` and stops. Either signal activates the complete audit: a declared but structurally incomplete base still fails its missing zones, and a zone-bearing base without a declaration is audited with canonical zone names.
+
+**Islands, Pillars and settling.**
+
+- **Island vs Pillar.** Each whole knowledge base is an "island" (a legal base, a personal base, a research base). Within a base, a **Pillar** is a major strand of subject matter: a case, a client, a domain, a theme. A base that holds a zone under a different local folder name keeps that folder and declares it as a [zone alias](#47-zone-aliases-and-the-skillski-repo-kb-config-table) rather than counting as a different zone.
 - **Settling.** Work in hand sits in its work package in the Cairn store, and forward work in a roadmap record in `docs/roadmap/items/`; what it settles migrates into `pillars/` (internal) or `resources/` (external). The discriminating question for internal vs external: _would this knowledge exist without this base?_ If yes, it is a resource. The gate on canonical change is [the Enactment gate](standard-enactment-process.md#42-canonical-change-gate).
 
 [Back to contents](#contents)
@@ -122,7 +151,15 @@ The receiver chooses whether external knowledge becomes canonical local knowledg
 
 GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
 
-`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed. Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates. Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation. Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity. Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths. The four zones `admin/`, `journal/`, `pillars/` and `resources/` each open on their `_index.md` folder page; the working areas keep their `README.md` pages. `LINK-1` reads no note inside a graph folder, a folder carrying `_graph.md`. In a host that declares a [shared store](#471-a-shared-store-in-the-zones), the host's links into it resolve, and a host wikilink that a note in the part makes ambiguous warns, counted apart, rather than failing.
+`LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed.
+
+- Ambiguous wikilinks retain the legacy failure boundary: only audited notes are ambiguity candidates.
+- Missing and wrong-case targets report WARN by default, including unresolved template links. Converted repositories can opt into strict resolution with the boolean `strict_link_resolution = true` under `[skills.ki-repo-kb]` in `.ki.toml`; those findings then fail too. Omitted or false keeps warnings; other value types fail configuration validation.
+- Wikilinks resolve beside the linking note first, then as a base-relative path, then by a unique trailing path; use enough path to remove ambiguity.
+- Markdown destinations resolve relative to the linking note, with `%20` recognised as a space without globally percent-decoding paths.
+- The four zones each open on their `_index.md` folder page; the working areas keep their `README.md` pages.
+- `LINK-1` reads no note inside a graph folder, a folder carrying `_graph.md`.
+- In a host that declares a [shared store](#471-a-shared-store-in-the-zones), the host's links into it resolve, and a host wikilink that a note in the part makes ambiguous warns, counted apart, rather than failing.
 
 [Back to contents](#contents)
 
@@ -211,7 +248,14 @@ Destination `-/_digests/<UTC timestamp> <Short Topic>.md` (timestamp `YYYY-MM-DD
 
 ### 4.9 Commit gate
 
-A Knowledge Base has no package toolchain, so its committed hooks are the `ki-repo` canonical pair for the `ki-repo-kb` shape, published as this skill's worked example under [`assets/githooks/`](../assets/githooks/): `pre-commit` checks the staged Markdown with rumdl under `ki-authoring` `MD-hook` and nothing else, and `commit-msg` runs `ki git check-message "$1"`. The gate is check-only and never calls `ki`: a line that runs `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write` fails `GATE-1`, because a commit gate reports and never rewrites, and the `ki-repo-kb` audit runs in CI with its whole-tree verdict. Without a committed hook `GATE-1` is not applicable; `ki-repo` owns whether the hook exists (`HOOK-1`), is bound (`HOOK-2`) and matches its canonical text (`HOOK-4`) ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
+A Knowledge Base has no package toolchain, so its committed hooks are the `ki-repo` canonical pair for the `ki-repo-kb` shape, published as this skill's worked example under [`assets/githooks/`](../assets/githooks/):
+
+- `pre-commit` checks the staged Markdown with rumdl under `ki-authoring` `MD-hook` and nothing else; and
+- `commit-msg` runs `ki git check-message "$1"`.
+
+The gate is check-only and never calls `ki`. A line that runs `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write` fails `GATE-1`, because a commit gate reports and never rewrites, and the `ki-repo-kb` audit runs in CI with its whole-tree verdict.
+
+Without a committed hook `GATE-1` is not applicable. `ki-repo` owns whether the hook exists (`HOOK-1`), is bound (`HOOK-2`) and matches its canonical text (`HOOK-4`) ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
 
 [Back to contents](#contents)
 
@@ -228,7 +272,18 @@ Relationships to sibling skills use explicit boundaries, never extension. The Ac
 
 ### 4.11 Admin subdivisions and the governance baseline
 
-`admin/` always carries `governance/`, `operations/` and `templates/` and its `MEMORY.md`, whether or not anything is in them yet. `governance/` (`admin/governance/_index.md`) holds decisions, charters, conformance records and structural agreements, `operations/` (`admin/operations/_index.md`) holds day-to-day operational artefacts such as Activities, runbooks and logs, and `templates/` holds the base's note templates, every templates folder of the base standing there. The root `admin/MEMORY.md` stays the memory-cascade anchor, and ZONE-3 fails without it. ADMIN-1 warns on a missing subdivision, since a base may not yet need it, on any other folder directly in `admin/`, which moves into `governance/` or `operations/` or to a Pillar, on one spelt in the old capitals, such as `Governance/`, and on a `governance/` or `operations/` without its folder page; a same-name `Governance.md` or `Operations.md` is the old form of the folder page and warns likewise. ADMIN-4 warns on a fixed folder beneath them spelt in the old capitals: `decisions/`, `conventions/` and `policies/` beneath `governance/`, and `processes/`, `activities/` and `live-artifacts/` beneath `operations/`, `Live Artifacts/` being the old name of the last. Any other folder beneath them, such as a Scripts or a Knowledge Management folder, is a subject folder and keeps its case. ADMIN-5 warns on a folder named `templates`, in any case, anywhere in the base but `admin/templates/`, a Pillar's own included; a folder whose name only contains the word, such as a governance note's `Note Templates/`, is a subject folder; the working areas, `docs/`, hidden folders and graph folders are not read.
+`admin/` always carries three subdivisions and its memory file, whether or not anything is in them yet:
+
+- `governance/` (`admin/governance/_index.md`) holds decisions, charters, conformance records and structural agreements.
+- `operations/` (`admin/operations/_index.md`) holds day-to-day operational artefacts such as Activities, runbooks and logs.
+- `templates/` holds the base's note templates, every templates folder of the base standing there.
+- `MEMORY.md` at the root of `admin/` stays the memory-cascade anchor, and ZONE-3 fails without it.
+
+Three checks keep that shape, with the old names they look for in [5.2](#52-the-fixed-names-and-their-old-forms):
+
+- **ADMIN-1** warns on a missing subdivision, since a base may not yet need it; on any other folder directly in `admin/`, which moves into `governance/` or `operations/` or to a Pillar; on a subdivision spelt in the old capitals, such as `Governance/`; and on a `governance/` or `operations/` without its folder page. A same-name `Governance.md` or `Operations.md` is the old form of the folder page and warns likewise.
+- **ADMIN-4** warns on a fixed folder beneath `governance/` or `operations/` spelt in the old capitals. Any other folder beneath them, such as a Scripts or a Knowledge Management folder, is a subject folder and keeps its case.
+- **ADMIN-5** warns on a folder named `templates`, in any case, anywhere in the base but `admin/templates/`, a Pillar's own included. A folder whose name only contains the word, such as a governance note's `Note Templates/`, is a subject folder; the working areas, `docs/`, hidden folders and graph folders are not read.
 
 When `admin/governance/` is present, it holds `Charter.md`, the scope, purpose and owner of the base, and `Conformance.md`, the active skill set with adoption dates. EDUCATE and CONFORM create them as stubs; a missing one is a WARN. Decision Records stay with `ki-decision-records`.
 
@@ -259,14 +314,47 @@ The principal standard applies whenever the base is its territory's Capital, wor
 
 Every Capital, a territory's principal Knowledge Base, has the shape every Knowledge Base shares, and on top of it the layout the owner settled:
 
-- **Managed working-area folders.** The only ones are `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each lowercase with the underscore that marks it. Every other underscore folder is retired, `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` and `_work` among them. The Harbour has no `inbox/` folder: its inbox is its dated delivery folders, `+/_harbour/<YYYY-MM-DD>-<slug>/`. PRINCIPAL-5 and PRINCIPAL-6 warn, under the [principal standard](standard-principal.md#42-managed-working-area-folders).
-- **A fixed root.** The shared folders `+/`, `-/` and `docs/`, the four zones `admin/`, `journal/`, `pillars/` and `resources/` at the top level and never inside a wrapper folder, and the standard root files; an engineering toolchain only where the base declares `ki-engineering`; and editor folders such as `.obsidian/` untracked. ZONE-1 warns on the rest, [4.1](#41-the-knowledge-islands-model).
+- **Managed working-area folders.** The only ones are `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each lowercase with the underscore that marks it.
+  - Every other underscore folder is retired; the retired names are in [5.2](#52-the-fixed-names-and-their-old-forms).
+  - The Harbour has no `inbox/` folder: its inbox is its dated delivery folders, `+/_harbour/<YYYY-MM-DD>-<slug>/`.
+  - PRINCIPAL-5 and PRINCIPAL-6 warn, under the [principal standard](standard-principal.md#42-managed-working-area-folders).
+- **A fixed root.** The shared folders `+/`, `-/` and `docs/`, the four zones at the top level and never inside a wrapper folder, and the standard root files; an engineering toolchain only where the base declares `ki-engineering`; and editor folders such as `.obsidian/` untracked. ZONE-1 warns on the rest, [4.1](#41-the-knowledge-islands-model).
 - **Hidden root files and folders stay at the root.** A tool reads each from there, `.mgit.toml`, `.gitattributes`, `.rumdl.toml` and `.meta/` among them, so ZONE-1 passes them over.
 - **One templates home.** Every templates folder, a Pillar's own included, lives at `admin/templates/`, ADMIN-5, [4.11](#411-admin-subdivisions-and-the-governance-baseline).
-- **Nothing absent.** All four zones with their folder pages, and `admin/` with `governance/`, `operations/`, `templates/` and `MEMORY.md`, are present even when empty: ZONE-1, ZONE-2, ZONE-3 and ADMIN-1. Another folder in `admin/` moves into `governance/` or `operations/`, or to a Pillar, and ADMIN-1 warns on it.
-- **Lowercase names.** The four zones, `admin/`'s fixed folders (`governance/`, `operations/`, `templates/`, `decisions/`, `conventions/`, `policies/`, `processes/`, `activities/` and `live-artifacts/`) and the managed folders are lowercase. Other folders beneath the zones keep their case, `MEMORY.md` stays as it is, like `README.md`, and a Wayfinder may keep showing zone labels in Title Case. ZONE-1, ADMIN-1, ADMIN-4, PRINCIPAL-5 and PRINCIPAL-6 find the old names.
+- **Nothing absent.** All four zones with their folder pages, and `admin/` with its three subdivisions and `MEMORY.md`, are present even when empty: ZONE-1, ZONE-2, ZONE-3 and ADMIN-1. Another folder in `admin/` moves into `governance/` or `operations/`, or to a Pillar, and ADMIN-1 warns on it.
+- **Lowercase names.** The four zones, the fixed folders of `admin/` and the managed folders are lowercase; the fixed names are in [5.2](#52-the-fixed-names-and-their-old-forms). Other folders beneath the zones keep their case, `MEMORY.md` stays as it is, like `README.md`, and a Wayfinder may keep showing zone labels in Title Case. ZONE-1, ADMIN-1, ADMIN-4, PRINCIPAL-5 and PRINCIPAL-6 find the old names.
 - **Plain items in `+/` and `-/` are left alone.** Only the two managed folders are named there, `+/` holds inbound material and `-/` outbound material awaiting work or delivery, and the only check on a plain folder is its case, which `ki-repo`'s FOLDER-1 reads.
 
 The checks know only this layout and warn, never fail, on the old one: a Capital not yet migrated is audited where it stands, and each old name draws a warning that the one-time migration renames it. CONFORM creates a new Capital with the new names and keeps it level, but renames nothing; a case-only rename goes in two steps through a temporary name, deepest first, since a case-insensitive file system and Git do not carry a plain move. Where a territory's zones span two repositories, the zones still stand at each top level.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. Each rule in section 4 that needs it names the part it points to.
+
+### 5.1 The fixed root
+
+The root of a base, as [4.1](#41-the-knowledge-islands-model) describes it, holds only:
+
+- `README.md`, `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `LICENSE` and `.ki.toml`;
+- every hidden file and folder a tool reads from the root; and
+- an engineering toolchain, where the base declares `ki-engineering`.
+
+[Back to contents](#contents)
+
+### 5.2 The fixed names and their old forms
+
+The fixed folder names a base uses, the old forms that draw a warning and the check that finds each, as [4.11](#411-admin-subdivisions-and-the-governance-baseline) and [4.14](#414-a-capitals-layout) describe. Each warning says the one-time migration renames the old form.
+
+| Place | Fixed names | Old forms that warn | Check |
+| --- | --- | --- | --- |
+| The top level | `admin/`, `journal/`, `pillars/`, `resources/` | `Admin/`, `Calendar/` (now `journal/`), `Pillars/`, `Resources/` | ZONE-1 |
+| The old roadmap and registry position | `docs/roadmap/` | `Streams/` | ZONE-1 |
+| Directly in `admin/` | `governance/`, `operations/`, `templates/` | `Governance/`, `Operations/`, and the same-name `Governance.md` or `Operations.md` | ADMIN-1 |
+| Beneath `governance/` | `decisions/`, `conventions/`, `policies/` | the same names in the old capitals | ADMIN-4 |
+| Beneath `operations/` | `processes/`, `activities/`, `live-artifacts/` | the same names in the old capitals, `Live Artifacts/` being the old name of the last | ADMIN-4 |
+| The session digests | `-/_digests/` | `-/_DIGESTS/` | ZONE-6, FOLDER-1 |
+| Managed working-area folders | `+/_harbour/`, `-/_digests/` | every other underscore folder, `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` and `_work` among them | PRINCIPAL-5, PRINCIPAL-6 |
 
 [Back to contents](#contents)
