@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:21:49Z
+ki-revised: 2026-12-08T23:26:24Z
 ki-status: in force
 ---
 
@@ -195,7 +195,7 @@ Precise detail that the rules in section 4 point to. It adds no rule; each part 
 | `class`       | `class <CamelCase> < Formula`; the class name is the formula name camelised.                                              |
 | `desc`        | One-line description, **≤ 80 chars**, and **not** starting with "A ", "An ", or "The ".                                   |
 | `homepage`    | The tool's canonical URL (its source repo).                                                                               |
-| `url`         | A versioned release tarball (see below).                                                                                  |
+| `url`         | A versioned release tarball ([4.5](#45-sourcing--versioned-tarball-never-head)).                                          |
 | `sha256`      | The SHA-256 of that exact tarball.                                                                                        |
 | `license`     | An SPDX identifier (e.g. `"MIT"`).                                                                                        |
 | `def install` | Installs the built artifact(s), e.g. `bin.install "bin/mgit"`.                                                            |
