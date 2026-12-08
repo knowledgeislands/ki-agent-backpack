@@ -196,8 +196,22 @@ export type RecordEvidence = {
   headings: readonly string[]
   openingLinks: readonly string[]
 }
+/**
+ * What a standard's main text, sections 1 to 4 before any `## N. Reference` heading, carries that belongs in its
+ * reference part: fenced blocks of FENCED_BLOCK_LINES lines or more, runs of FIELD_RUN items that each open on a code
+ * span, lines of CODE_SPAN_LINE code spans or more, and hash-like tokens of 32 or more hexadecimal characters.
+ */
+export type StandardDetailEvidence = {
+  path: string
+  longBlocks: number
+  fieldRuns: number
+  denseLines: number
+  hashTokens: number
+}
 export type FormatsRubricContext = {
   documents: readonly TypedDocumentEvidence[]
+  /** The detail in each standard's main text, for FMT-reference. */
+  standardDetail?: readonly StandardDetailEvidence[]
   standards: readonly FormatStandardEvidence[]
   records?: readonly RecordEvidence[]
   /** Whether the repository is a themed store: its contract, a `STORE.md` at its root, lists its themes. */
@@ -455,6 +469,55 @@ export const inspectLastCommits = (repository: string, paths: readonly string[])
   }
   return committed
 }
+
+/** A fenced block of this many lines or more is a schema or an example for the reference part. */
+export const FENCED_BLOCK_LINES = 15
+/** This many consecutive list items or table rows that each open on a code span make a field list. */
+export const FIELD_RUN = 10
+/** A line with this many code spans is a list of fields or identifiers. */
+export const CODE_SPAN_LINE = 12
+const HASH_TOKEN = /\b[0-9a-f]{32,}\b/
+const REFERENCE_HEADING = /^##\s+\d+\.\s+Reference\s*$/
+
+/** The detail a standard's text carries before its reference part, found from the Markdown alone. */
+export const standardDetail = (path: string, content: string): StandardDetailEvidence => {
+  const lines = content.replace(FRONTMATTER, '').split('\n')
+  const reference = lines.findIndex((line) => REFERENCE_HEADING.test(line))
+  const evidence = { path, longBlocks: 0, fieldRuns: 0, denseLines: 0, hashTokens: 0 }
+  let inBlock = false
+  let blockLines = 0
+  let run = 0
+  for (const line of reference === -1 ? lines : lines.slice(0, reference)) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      if (inBlock && blockLines >= FENCED_BLOCK_LINES) evidence.longBlocks++
+      inBlock = !inBlock
+      blockLines = 0
+      continue
+    }
+    if (inBlock) {
+      blockLines++
+      continue
+    }
+    // Links and bare URLs carry commit ids and paths that are not detail to move.
+    const text = line.replace(/\]\([^)]*\)/g, ']').replace(/https?:\/\/\S+/g, '')
+    if (HASH_TOKEN.test(text)) evidence.hashTokens++
+    if ((text.match(/`[^`]+`/g) ?? []).length >= CODE_SPAN_LINE) evidence.denseLines++
+    if (/^\s*(?:[-*]|\d+\.|\|)\s*\**`/.test(line)) {
+      run++
+      if (run === FIELD_RUN) evidence.fieldRuns++
+    } else if (line.trim() !== '') run = 0
+  }
+  return evidence
+}
+
+const inspectStandardDetail = (repository: string, paths: readonly string[]): readonly StandardDetailEvidence[] =>
+  paths.flatMap((path) => {
+    const content = readFileSync(join(repository, path), 'utf8')
+    const frontmatter = FRONTMATTER.exec(content)?.[1]
+    return frontmatter && /^standard(?:@|$)/.test(documentType(frontmatter) ?? '')
+      ? [standardDetail(path, content)]
+      : []
+  })
 
 const inspectTypedDocuments = (repository: string, paths: readonly string[]): readonly TypedDocumentEvidence[] => {
   const documents = paths.flatMap((path) => {
@@ -795,6 +858,7 @@ export const createAuthoringSession = (
     formats: {
       documents: targetExists ? inspectTypedDocuments(target, typedPaths) : [],
       standards: inspectFormatStandards(formatStandards),
+      standardDetail: targetExists ? inspectStandardDetail(target, typedPaths) : [],
       records: targetExists ? inspectRecords(target, typedPaths) : [],
       themed: targetExists && inspectThemed(target),
       oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : []

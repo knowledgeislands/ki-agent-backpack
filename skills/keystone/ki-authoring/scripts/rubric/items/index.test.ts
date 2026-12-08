@@ -66,6 +66,8 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT-version',
     'FMT-record',
     'FMT-shape',
+    'FMT-reference',
+    'FMT-plain',
     'PAGE-index',
     'MD-mech',
     'MD-frontmatter',
@@ -1042,4 +1044,39 @@ test('PAGE-index passes a repository whose folders open on _index.md and names t
   expect(item?.mechanical?.audit.run({ exists: false, pages: [] }).map(({ status }) => status)).toEqual([
     'NOT_APPLICABLE'
   ])
+})
+
+test('FMT-reference warns on machine detail in a standard before its reference part, and only there', () => {
+  const repository = temporaryRepository()
+  const standard = (body: string) =>
+    `---\nki-document-type: standard@2026-12-08T21:44:40Z\nki-revised: 2026-12-08T21:50:00Z\n---\n\n${body}`
+  const block = (lines: number) => `\`\`\`json\n${'{ "a": 1 }\n'.repeat(lines)}\`\`\`\n`
+  const fields = Array.from({ length: 10 }, (_, index) => `- \`field${index}\`: a field\n`).join('')
+  mkdirSync(join(repository, 'docs'), { recursive: true })
+  const documents: Record<string, string> = {
+    'docs/plain.md': standard(`# Plain\n\n## 4. Rules\n\nProse, with a short block.\n\n${block(3)}`),
+    'docs/block.md': standard(`# Block\n\n## 4. Rules\n\n${block(15)}`),
+    'docs/fields.md': standard(`# Fields\n\n## 4. Rules\n\n${fields}`),
+    'docs/hash.md': standard(`# Hash\n\n## 4. Rules\n\nThe digest is ${'a1'.repeat(16)}.\n`),
+    'docs/link.md': standard(`# Link\n\n## 4. Rules\n\nSee [commit](https://example.com/blob/${'a1'.repeat(16)}).\n`),
+    'docs/moved.md': standard(`# Moved\n\n## 4. Rules\n\nSee 5.1.\n\n## 5. Reference\n\n${block(40)}${fields}`),
+    'docs/change.md': `---\nki-document-type: change@2026-12-08T21:44:40Z\nki-revised: 2026-12-08T21:50:00Z\n---\n\n${block(40)}`
+  }
+  for (const [path, content] of Object.entries(documents)) writeFileSync(join(repository, path), content)
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const formats = session.subjects[1]?.context()?.formats as NonNullable<
+    ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
+  >['formats']
+  const item = formatsModule.FORMATS.items.find((candidate) => candidate.code === 'FMT-reference')
+  expect(item?.mechanical?.level).toBe('WARN')
+  expect(item?.mechanical?.audit.run(formats).map(({ status, subject }) => [status, subject])).toEqual([
+    ['VIOLATION', 'docs/block.md'],
+    ['VIOLATION', 'docs/fields.md'],
+    ['VIOLATION', 'docs/hash.md']
+  ])
+  expect(item?.mechanical?.audit.run({ documents: [], standards: [] }).map(({ status }) => status)).toEqual(['PASS'])
+  const plain = formatsModule.FORMATS.items.find((candidate) => candidate.code === 'FMT-plain')
+  expect(plain?.judgment?.outcomes).toContain('reads plainly')
 })

@@ -191,6 +191,63 @@ const FMT_SHAPE: RubricItem<FormatsRubricContext> = {
   }
 }
 
+const FMT_REFERENCE: RubricItem<FormatsRubricContext> = {
+  code: 'FMT-reference',
+  title: "a standard's main text keeps precise machine detail in its reference part",
+  description:
+    "A standard's sections 1 to 4, everything before its `## 5. Reference` heading, carry no long field list, no schema or example block, and no hash-like token, which belong in the reference part. It warns on a fenced block of 15 lines or more, ten consecutive list items or table rows that each open on a code span, a line of twelve code spans or more, and a token of 32 or more hexadecimal characters outside a link. It warns and never fails while standards are brought into line, and a warning is cleared by moving the detail to section 5 or shortening it.",
+  sources: ['standard-formats-standard.md#42-shape', 'standard-formats-standard.md#46-written-for-people'],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Move the schema, field list or hash detail into the standard's `## 5. Reference` section, name it from the rule that needs it, and explain the rule and its reason in the main text."
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: (context) => {
+        const findings = (context.standardDetail ?? []).flatMap((standard) => {
+          const found = [
+            standard.longBlocks > 0 ? `${standard.longBlocks} long example or schema block(s)` : '',
+            standard.fieldRuns > 0 ? `${standard.fieldRuns} long field list(s)` : '',
+            standard.denseLines > 0 ? `${standard.denseLines} line(s) of many code spans` : '',
+            standard.hashTokens > 0 ? `${standard.hashTokens} hash-like token(s)` : ''
+          ].filter(Boolean)
+          return found.length > 0
+            ? [
+                {
+                  status: 'VIOLATION' as const,
+                  message: `machine detail in the main text, to move into the reference part: ${found.join(', ')}`,
+                  subject: standard.path
+                }
+              ]
+            : []
+        })
+        return findings.length > 0
+          ? findings
+          : [{ status: 'PASS', message: "no standard's main text carries machine detail beyond its reference part" }]
+      }
+    }
+  }
+}
+
+const FMT_PLAIN: RubricItem<FormatsRubricContext> = {
+  code: 'FMT-plain',
+  title: 'a standard reads as plain prose a capable person can follow',
+  description:
+    "A standard's sections 1 to 4 explain the model and the reasons in plain prose, so that a capable reader new to the system can say what the model is and why each rule is there without opening the reference part; precise machine detail sits in `## 5. Reference`. The reading test is the one in the standard format's 4.6.",
+  sources: ['standard-formats-standard.md#46-written-for-people', 'standard-formats-standard.md#45-validation'],
+  judgment: {
+    scope: 'Every Markdown document whose `ki-document-type` is `standard`, as FMT-reference lists them.',
+    prompt:
+      'Read sections 1 to 4 as a capable person new to the system: can you say what the model is and why each rule is there, without opening the reference part?',
+    outcomes: ['reads plainly', 'prose needs work', 'detail to move to the reference part'],
+    guidance:
+      "Rewrite the main text to explain the model and the reasons, and move precise detail into the `## 5. Reference` section, when the standard's readability pass reaches it."
+  }
+}
+
 const REVIEW_VALUES = new Set(['awaiting', 'approved'])
 const RECORD_NAME = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z-([a-z0-9]+(?:-[a-z0-9]+)*)$/
 const THEME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
@@ -344,5 +401,5 @@ export const FORMATS: RubricFamily<AuthoringRubricContext, FormatsRubricContext>
   description: 'Typed documents follow the format standard their `ki-document-type` names, at its current version.',
   standard: 'standard-formats-format.md#47-validation',
   selectContext: (context: AuthoringRubricContext) => context.formats,
-  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE]
+  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_REFERENCE, FMT_PLAIN]
 }
