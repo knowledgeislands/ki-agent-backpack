@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:17:23Z
+ki-revised: 2026-12-08T22:20:42Z
 ki-status: in force
 ---
 
@@ -106,7 +106,7 @@ A record's front matter holds the fields that say where it stands and what it de
 
 **Names.** Every top-level field KI defines is `ki-` and then kebab case. `title` keeps its name, as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. Keys nested inside a field's value keep their names: `ki-hold`'s `reason`, `ki-target`'s `date`, and the six fields of a `ki-task-links` reference. A record carrying an old form, an unprefixed field such as `status` or a prefix-then-snake one such as `ki-blocked_by`, warns under the item-state check of the roadmap rubric (ITEM-2), in one finding naming its old fields, and is not otherwise read, so it never fails for a missing `ki-` field; the one-time migration renames them.
 
-**Which fields a record must carry.** What is required depends on the record's stage and on the repository:
+**Which fields a record must carry.** The common presence rules follow; what is required depends on the record's stage and on the repository, and the field-specific sections add their own (optional `ki-target` in [4.7](#47-target-dates), hold-only `ki-hold` in [4.8](#48-hold), and resolution-dependent fields in [4.9](#49-cancellation-and-resolution)):
 
 - `ki-id`, `title`, `ki-status`, `ki-blocks`, `ki-blocked-by`, and `ki-baseline-ref` are required.
 - `ki-size` is required on every open record from capture, whatever the horizon, under [Priority and size](#43-priority-and-size); during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) a missing `ki-size` warns, and a closed record never needs one.
@@ -115,6 +115,7 @@ A record's front matter holds the fields that say where it stands and what it de
 - `ki-horizon` is required exactly when the record is adopted and open.
 - `ki-area` is required only when the repository configures fixed issuing areas, and prohibited otherwise. It is the immutable issuing code included in an area-qualified identifier, not a mutable group.
 - An adopted record also carries `ki-kind`.
+- `ki-created-at` and `ki-updated-at` are always required, as a pair, under [Timestamps](#411-timestamps).
 
 **Title.** `title` contains at most four words. It is a compact human label for lists and reports; put scope and nuance in the Goal and Context rather than extending the title.
 
@@ -216,7 +217,7 @@ Classification fields say what sort of work a record is and what it serves, so t
 
 ### 4.7 Target dates
 
-A record may say when its work is aimed at, without that date becoming a command. An optional `ki-target` mapping records the date the work aims towards:
+A record may say when its work is aimed at, without authorising execution. An optional `ki-target` mapping records the date the work aims towards:
 
 ```yaml
 ki-target:
@@ -231,7 +232,7 @@ The mapping contains exactly `date`, a valid ISO calendar date (`YYYY-MM-DD`), `
 
 ### 4.8 Hold
 
-A hold sets a record aside with a stated reason and a condition for its release. A record at `ki-horizon: hold` carries a `ki-hold` mapping; every other record omits it.
+A hold keeps a roadmap record out of current selection until its recorded release condition is met. It carries a stated reason and that condition. A record at `ki-horizon: hold` carries a `ki-hold` mapping; every other record omits it.
 
 ```yaml
 ki-horizon: hold
@@ -280,7 +281,7 @@ These links preserve historical evaluation, implementation and integration evide
 
 ### 4.11 Timestamps
 
-Two timestamps let reports tell how old a record is and when it was last touched. `ki-created-at` and `ki-updated-at` are mandatory for every local work item. Local work-item timestamps use canonical RFC 3339 UTC at second precision: `YYYY-MM-DDTHH:MM:SSZ`. A new record writes the same instant to both fields. `ki-created-at` is immutable. A governed lifecycle or semantic body mutation preserves `ki-created-at` and advances `ki-updated-at` to the later of the current UTC second or one second after its previous value. Read-only inspection and formatting-only normalisation do not advance `ki-updated-at`.
+Two timestamps let reports tell how old a record is and when its lifecycle or substantive content last changed. `ki-created-at` and `ki-updated-at` are mandatory for every local work item. Local work-item timestamps use canonical RFC 3339 UTC at second precision: `YYYY-MM-DDTHH:MM:SSZ`. A new record writes the same instant to both fields. `ki-created-at` is immutable. A governed lifecycle or semantic body mutation preserves `ki-created-at` and advances `ki-updated-at` to the later of the current UTC second or one second after its previous value. Read-only inspection and formatting-only normalisation do not advance `ki-updated-at`.
 
 Before publishing a local mutation, the writer compares the record revision it observed with the revision it will replace and stops on drift. Validation requires pair presence, canonical shape, and `created_at <= updated_at`. It deliberately does not compare either value with the auditor's wall clock, so clock skew or a previously recorded future value cannot make an otherwise monotonic record invalid.
 
@@ -455,7 +456,7 @@ ki-updated-at: 2026-08-12T09:30:00Z
 
 ### 5.3 Field forms
 
-The form each front matter field takes, with the rule that explains it. Where a field also has a presence rule, [4.2](#42-frontmatter) sets it.
+The form each front matter field takes, with the rule that explains it. Presence rules are in [4.2](#42-frontmatter) and in the linked field-specific sections.
 
 | Field | Form | Explained in |
 | --- | --- | --- |
