@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:48:29Z
+ki-revised: 2026-12-08T23:00:00Z
 ki-status: in force
 ---
 
@@ -45,7 +45,7 @@ The model has four parts, and the rules follow from keeping them apart:
 
 - **A thin tool layer over a real library.** A tool only validates its arguments, calls a function in the implementation layer and shapes the answer. The implementation takes its configuration as an argument, never reads the environment itself, and prints nothing, so the same code serves the tools, a command-line interface and the tests.
 - **Risk decided by the operator, not by the agent.** Each tool is classed as one that reads, one that changes something recoverable, or one that cannot be undone, and the operator chooses how much of that range a running server registers. A tool above the level the operator chose is not registered at all.
-- **Nothing sensitive leaves the boundary.** Paths are contained, subprocesses are bounded, secrets stay out of results, errors and logs, and changes are recorded in an audit log unless the operator turns it off.
+- **Constrained paths and processes, and credentials kept out.** Paths are contained, subprocesses are bounded, and credentials stay out of results, errors and logs. Logging follows the configured mode, ordinarily recording writes, with the one documented exception in [section 4.4](#44-access-level-gate-annotation-driven).
 - **Two layers of authority.** Most rules are the workspace's own convention; the last three sections trace to the MCP specification. A reader should always know which kind of rule they are applying.
 
 The exact layout, config exports, tool-name prefixes, annotation presets and package and environment values are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
@@ -187,7 +187,7 @@ Whether a calendar action that tells other attendees, such as accepting, declini
 
 ### 4.5 Audit logging
 
-Every change a server makes is recorded, so that an operator can see afterwards what an agent did, and the record must never become a place secrets leak.
+Logging follows the configured mode, which ordinarily records every change a server makes (the one documented exception is `mcp-acquire-whatsapp`, in [section 4.4](#44-access-level-gate-annotation-driven)), so that an operator can see afterwards what an agent did, and the record must never become a place secrets leak.
 
 - `utils/audit-log.ts` exports the `AuditConfig` slice (`{ mode, path, maxBytes, keep }`), an `AuditEvent` shape, `appendAuditEvent(audit, event)` and `withAuditLog(audit, name, level, cb)`. `mcp-server` wires it through the gated register.
 - The log is append-only JSONL with size-based rotation (`maxBytes` × `keep`).

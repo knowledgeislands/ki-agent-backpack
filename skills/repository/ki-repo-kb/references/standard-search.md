@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:49:59Z
+ki-revised: 2026-12-08T23:00:00Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A Knowledge Islands base can be searched by keyword and by meaning, not only by reading folders. That search is optional and bounded: it runs on a private index built from one base alone, so that, unless an owner decides otherwise, nothing from one base is shared with another, and when it is unavailable the notes can still be read directly. This standard governs how the index is provisioned, what may be put into it, how the configuration that describes it is shaped, how the pinned search engine is called, and what a search returns to the person or agent asking.
+A Knowledge Islands base can be searched by keyword and by meaning, not only by reading folders. That search is optional and bounded: it runs on a private index built from one base alone. Each base has its own owner-approved search index, with no cross-base sharing by default. When search is unavailable the notes can still be read directly. This standard governs how the index is provisioned, what may be put into it, how the configuration that describes it is shaped, how the pinned search engine is called, and what a search returns to the person or agent asking.
 
 Three ideas run through the rules. Each base has its own index, assigned by its owner and never inferred. Text the engine produces is treated as untrusted, so what a reader sees is rebuilt from the current local notes after access has been checked. And a failed or stale search is reported as unavailable or in error, never as an empty successful result. The exact mapping fields, the engine commands and requests, and the response fields are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
 
