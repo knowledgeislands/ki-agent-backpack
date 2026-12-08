@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-08T23:14:27Z
 ki-status: in force
 ---
 
@@ -21,10 +21,15 @@ ki-status: in force
   - [4.5 Role fields](#45-role-fields)
   - [4.6 Thread line](#46-thread-line)
   - [4.7 Rules of the role model](#47-rules-of-the-role-model)
+- [5. Reference](#5-reference)
+  - [5.1 The keys of a `ki-workers` entry](#51-the-keys-of-a-ki-workers-entry)
+  - [5.2 An agent actor's presence fields](#52-an-agent-actors-presence-fields)
 
 ## 1. Introduction
 
 A role is the job a seat does within a piece of work: what it owns and what it never does. This standard is the one home of the role catalogue, the three tiers, the glyph each role carries, the `ki-role` and `ki-workers` fields that record them, and the thread line a seat closes with. The catalogue gives every role its tier, a one-line definition of what it owns and what it never does, and its glyph. `ki-coordination` uses the thread line in its banner, session names and message senders; it holds no copy of the catalogue. Tolerance for the forms this standard replaces is in [the role migration file](migration-roles.md), which can be deleted whole once the territories have moved. The sources behind these rules are in [the sources file](sources.md).
+
+The rules begin with the principle every role answers to ([4.1](#41-prime-directive)) and the three tiers of authority ([4.2](#42-tiers)). They then list the roles themselves, with what each owns and never does ([4.3](#43-role-catalogue)), and the two marks that stand beside a role's glyph ([4.4](#44-marks)). The next two parts say how a package and the Cairn store's roster record roles and seats ([4.5](#45-role-fields)) and how a session names its seat ([4.6](#46-thread-line)). The last part gathers the remaining rules of the role model ([4.7](#47-rules-of-the-role-model)). The keys of a seat's entry and an agent actor's presence fields are tabulated in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -157,35 +162,32 @@ A package records its role and its live seats in its entry file, `_index.md`, wi
 | `ki-role` | `_index.md` | The package's role: one catalogue role. Every package names one |
 | `ki-workers` | `_index.md` | A list of the package's seats, live or vacant, each a mapping with the keys below; absent or empty when it has no seat |
 
-| `ki-workers` key | Requirement | Value |
-| --- | --- | --- |
-| `role` | required | One catalogue role |
-| `tier` | required | The catalogue tier of that role: `leaders`, `managers` or `makers` |
-| `id` | optional | The typed id of the actor holding the seat, `actor:<id>`, naming its roster file, as `actor:wayland`, or `actor:<package>@<role>` for an actor with no name; absent while no actor holds it |
-| `since` | optional | UTC time the seat took the package up; absent on a vacant seat |
-| `status` | optional | `active`, `idle` or `vacant` |
-| `carried_by` | optional, on a vacant seat only | The typed id of the actor who carries the vacant seat, `actor:<id>`, where that is not the nearest filled seat above; absent, the nearest filled seat above carries it |
+Each seat entry in `ki-workers` has two required keys, `role` and `tier`, and four optional ones, `id`, `since`, `status` and `carried_by`, which is allowed on a vacant seat only. [5.1](#51-the-keys-of-a-ki-workers-entry) gives each key's value.
 
 An entry is the seat's binding and carries nothing else. It points at its actor by typed id and never copies the actor's name or anything else of it. Presence, where and how the actor runs, its host, rig and last seen, is the actor's roster file's in the Cairn store, never the entry's, and a reader takes each from its home.
 
-A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down), unless the seat names its carrier in `carried_by`, as when the owner asks an actor seated elsewhere to carry it; then that actor holds the work and is the package's keyholder, writing everything in it but the seat entry and `carried_by`. The parent node's keyholder keeps those: it sets, changes and removes them, and it seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. `carried_by` is acting, not a seat, so it never counts against the carrier's one seat. Seating it adds `id`, `since` and an `active` status and drops `carried_by`.
+A vacant seat is one set up but not yet allocated: `status: vacant` with its `role` and `tier`, and no `id` or `since`, so the roster shows the seat unfilled. Until someone is seated, who holds the package's work depends on whether the seat names a carrier:
+
+- Unless the seat names its carrier in `carried_by`, the package's parent node holds its work along the package's Signposts, as it holds a package with no seat under the rule that [work cascades down](standard-work-package.md#cascade-down).
+- Where the seat names its carrier in `carried_by`, as when the owner asks an actor seated elsewhere to carry it, that actor holds the work and is the package's keyholder, writing everything in it but the seat entry and `carried_by`.
+
+The parent node's keyholder keeps those two: it sets, changes and removes them, and it seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. `carried_by` is acting, not a seat, so it never counts against the carrier's one seat. Seating it adds `id`, `since` and an `active` status and drops `carried_by`.
 
 An actor holds exactly one seat, and so one title. It may act for packages down the work tree from its seat, as the next paragraph sets, but acting gives it no further title. Its `actor:<id>` stands in one `ki-workers` entry across the store's packages, and the `ki-work-package` rubric's RECORD-2 warns on an actor named in more than one.
 
 A node carrying a package beneath it that has no one of its own is acting for that package, and acting is not a seat. The covered package names no seat for the carrier: it keeps its own seat vacant, `status: vacant` with its `role` and `tier`, or names none, and its `ki-parent` names the node that carries it, which holds its work under the rule that [work cascades down](standard-work-package.md#cascade-down), as the vacant-seat rule above sets. So a warden's package carried by its territory's governor reads `ki-parent: <territory>.apex` with `ki-workers: [{ role: warden, tier: managers, status: vacant }]`, and the governor's one seat stays at the apex.
 
-The roster is the list of actors, agent or person, one roster file each. A roster file opens with the actor's `ki-id`, `actor:<id>`, then `ki-document-type: actor`, an optional human `ki-name` that is never a copy of the id, and `ki-kind`, `agent` or `person`, then its presence, each field taking the `ki-` prefix. It holds no titles: where an actor sits is read from the tree's `ki-workers` entries, each naming its actor's id. An actor with no name, such as a maker in a meeting, still has a roster file: it takes its seat's id, `<package>@<role>`, as `actor:ki.cairn@information-architect` in `roster/ki.cairn@information-architect.md`, and that file holds its host and rig.
+The roster is the list of actors, agent or person, one roster file each. A roster file opens, in this order, with:
 
-An agent actor's presence is six fields, each holding one plain value so that each can be filtered on by itself, never folded into a compound value. Each is `null` where it is not known:
+- the actor's `ki-id`, `actor:<id>`;
+- `ki-document-type: actor`;
+- an optional human `ki-name` that is never a copy of the id;
+- `ki-kind`, `agent` or `person`;
+- then its presence, each field taking the `ki-` prefix.
 
-| Field | Holds |
-| --- | --- |
-| `ki-host` | Its [agent host](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-host.md#our-conventions), the application or process that owns its sessions, such as `orca` or `chatgpt-voice` |
-| `ki-harness` | Its [agent harness](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-harness.md#our-conventions), the engine that runs the loop, such as `claude-code` or `codex` |
-| `ki-rig` | Where it runs: the machine's name, a virtual machine counting as a machine, such as `sol`, or `cloud` for a vendor's machines that cannot be identified |
-| `ki-environment` | Its [execution environment](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.environment.md#our-conventions)'s isolation only: `none`, checked and running directly on the rig within what its configuration allows; `harness-sandbox`, the agent harness's own sandbox; `container`; or `vendor-sandbox`, a sandbox the vendor provides |
-| `ki-model` | The model id its latest session runs, exactly as its harness records it, such as `claude-opus-5-5` |
-| `ki-last-seen` | UTC time it was last seen, with milliseconds |
+It holds no titles: where an actor sits is read from the tree's `ki-workers` entries, each naming its actor's id. An actor with no name, such as a maker in a meeting, still has a roster file: it takes its seat's id, `<package>@<role>`, as `actor:ki.cairn@information-architect` in `roster/ki.cairn@information-architect.md`, and that file holds its host and rig.
+
+An agent actor's presence is six fields, each holding one plain value so that each can be filtered on by itself, never folded into a compound value. Each is `null` where it is not known. They are its host, harness, rig, execution environment, model and the time it was last seen, and [5.2](#52-an-agent-actors-presence-fields) gives what each holds.
 
 Location stays in `ki-rig` and isolation in `ki-environment`; "remote" is not stored, since it depends on where one looks from, and `null` in `ki-environment` means unknown, never `none`. The compact display shows the machine, then the environment unless it is `none`, then the agent host, joined by ` · `, as `sol · orca` or `sol · container · orca`; the stored values stay separate.
 
@@ -246,5 +248,39 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 10. There is one library, `ki.reg.library`; a territory gets its own only if it needs one.
 11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.apex`'s governor only convenes and records.
 12. "Assistant" and "liaison" are not roles: whatever Kris is talking to is his point of contact in that capacity.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 The keys of a `ki-workers` entry
+
+[4.5](#45-role-fields) says what an entry is and carries. Its keys are:
+
+| `ki-workers` key | Requirement | Value |
+| --- | --- | --- |
+| `role` | required | One catalogue role |
+| `tier` | required | The catalogue tier of that role: `leaders`, `managers` or `makers` |
+| `id` | optional | The typed id of the actor holding the seat, `actor:<id>`, naming its roster file, as `actor:wayland`, or `actor:<package>@<role>` for an actor with no name; absent while no actor holds it |
+| `since` | optional | UTC time the seat took the package up; absent on a vacant seat |
+| `status` | optional | `active`, `idle` or `vacant` |
+| `carried_by` | optional, on a vacant seat only | The typed id of the actor who carries the vacant seat, `actor:<id>`, where that is not the nearest filled seat above; absent, the nearest filled seat above carries it |
+
+[Back to contents](#contents)
+
+### 5.2 An agent actor's presence fields
+
+[4.5](#45-role-fields) requires an agent actor's presence to be six fields, each holding one plain value so that each can be filtered on by itself, never folded into a compound value, and each `null` where it is not known:
+
+| Field | Holds |
+| --- | --- |
+| `ki-host` | Its [agent host](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-host.md#our-conventions), the application or process that owns its sessions, such as `orca` or `chatgpt-voice` |
+| `ki-harness` | Its [agent harness](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-harness.md#our-conventions), the engine that runs the loop, such as `claude-code` or `codex` |
+| `ki-rig` | Where it runs: the machine's name, a virtual machine counting as a machine, such as `sol`, or `cloud` for a vendor's machines that cannot be identified |
+| `ki-environment` | Its [execution environment](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.environment.md#our-conventions)'s isolation only: `none`, checked and running directly on the rig within what its configuration allows; `harness-sandbox`, the agent harness's own sandbox; `container`; or `vendor-sandbox`, a sandbox the vendor provides |
+| `ki-model` | The model id its latest session runs, exactly as its harness records it, such as `claude-opus-5-5` |
+| `ki-last-seen` | UTC time it was last seen, with milliseconds |
 
 [Back to contents](#contents)
