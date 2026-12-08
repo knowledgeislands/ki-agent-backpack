@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:15:31Z
+ki-revised: 2026-12-08T22:17:23Z
 ki-status: in force
 ---
 
@@ -104,7 +104,7 @@ The slug is lowercase kebab-case and no longer than 50 characters.
 
 A record's front matter holds the fields that say where it stands and what it depends on, so that tools and people can sort, select and check records without reading their bodies. [5.2](#52-front-matter-examples) shows a triage record and an adopted record as examples, and [5.3](#53-field-forms) lists the form each field takes. This section sets out which fields a record must carry and what the main ones mean.
 
-**Names.** Every top-level field KI defines is `ki-` and then kebab case. `title` keeps its name, as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. Keys nested inside a field's value keep their names: `ki-hold`'s `reason`, `ki-target`'s `date`, and the six fields of a `ki-task-links` reference. A record carrying an old form, an unprefixed field such as `status` or a prefix-then-snake one such as `ki-blocked_by`, warns under the item-state check of the roadmap rubric, in one finding naming its old fields, and is not otherwise read, so it never fails for a missing `ki-` field; the one-time migration renames them.
+**Names.** Every top-level field KI defines is `ki-` and then kebab case. `title` keeps its name, as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. Keys nested inside a field's value keep their names: `ki-hold`'s `reason`, `ki-target`'s `date`, and the six fields of a `ki-task-links` reference. A record carrying an old form, an unprefixed field such as `status` or a prefix-then-snake one such as `ki-blocked_by`, warns under the item-state check of the roadmap rubric (ITEM-2), in one finding naming its old fields, and is not otherwise read, so it never fails for a missing `ki-` field; the one-time migration renames them.
 
 **Which fields a record must carry.** What is required depends on the record's stage and on the repository:
 
@@ -202,7 +202,7 @@ Classification fields say what sort of work a record is and what it serves, so t
 
 **Kind and purpose.** `ki-kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs. Kind-specific plan and review sections are a later change; today every kind carries the sections below. `ki-purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
 
-**Project or theme on every open record.** `ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every open record names a Project or a theme, as the owner set on 3 December 2026: its Project where it serves one, as the owner set on 1 December 2026, so work reads at Project level, and otherwise its `ki-theme` directly, as upkeep and other work that never finishes does under the Project registry's [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). It need not link back to the idea it came from. Until a territory's Project rollout is done, the roadmap check warns on each open record naming neither `ki-project` nor `ki-theme`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it.
+**Project or theme on every open record.** `ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every open record names a Project or a theme, as the owner set on 3 December 2026 (PROJECT-RULE a): its Project where it serves one, as the owner set on 1 December 2026, so work reads at Project level, and otherwise its `ki-theme` directly, as upkeep and other work that never finishes does under the Project registry's [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). It need not link back to the idea it came from. Until a territory's Project rollout is done, the roadmap check warns on each open record naming neither `ki-project` nor `ki-theme`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it.
 
 **A Project and its theme.** A record with a Project takes its theme from it and does not name `ki-theme` beside it: naming both warns during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes, and a contradiction with the registry fails at once. Under the [work model](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/GDR-KI-PRINCIPAL-009-the-work-model.md) a theme is a label only: it owns no work, and the work a record serves is the territory's regular work or a Project. A record still naming the [retired](#45-retired-fields-and-values) `ki-initiative` reads it as its theme with a warning; naming both `ki-theme` and `ki-initiative` fails.
 
@@ -344,11 +344,11 @@ A record that is about to be pulled into a work package is shaped first, so that
 - **Repositories**, each repository the work writes;
 - **Package**, an existing package, or a new one under a named parent, and its keeper.
 
-The Pull section seeds the package's first change document under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull): Approach its outline's first sketch, Acceptance its last step, Dependencies each step's Waits on, Open questions its questions word for word, Repositories its `ki-repositories` and `ki-outputs`, and Package where it goes. A missing section or field warns and never fails.
+The Pull section seeds the package's first change document under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull): Approach its outline's first sketch, Acceptance its last step, Dependencies each step's Waits on, Open questions its questions word for word, Repositories its `ki-repositories` and `ki-outputs`, and Package where it goes. A missing section or field warns (EXEC-5) and never fails.
 
 A record becomes `ki-status: ready` only once its Pull section passes the test and the owner approves it under `ki-work plan`.
 
-A record carries no plan and no progress, which live in the package's change documents once it is pulled: no Shaping, Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact, Delegation, Status or Progress section, and no task-list item anywhere in its body. Each is warned on.
+A record carries no plan and no progress, which live in the package's change documents once it is pulled: no Shaping, Current state, Steps, Files touched, Verify, Dependencies / blocks, Documentation impact, Delegation, Status or Progress section, and no task-list item anywhere in its body. Each is warned on (EXEC-6).
 
 [Back to contents](#contents)
 
