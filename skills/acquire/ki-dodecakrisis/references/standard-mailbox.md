@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T09:04:00Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -76,7 +76,8 @@ The rules, part by part.
 - **Deposit carries its retention** in a tag such as `Keep/12 months`, `Keep/7 years` or `Keep/Owner`.
 - **Provenance.** Every item a rule places also gets `<root>/Rules/<id>`, such as `D12/Rules/R07`. That label is how the learning loop notices a correction.
 - **Outcomes and topics show in each mail system's own form**: folders in Microsoft 365, labels in Gmail. A message with a topic sits under its outcome, named for the topic, such as `D12/04 Decide/5G-EMERGE`, with no Topic level between them.
-- **Tags carry context beside the outcome.** What an item is about, who it is from and what kind of thing it is are path-named tags: one tree with a branch per Capital (`Personal/`, `HNR/`, `ER/`, `VA/`) and shared kind tags (`Kind/Invoice`, `Kind/Receipt`, `Kind/Statement`, `Kind/Contract`, `Kind/Booking`, `Kind/Newsletter`, `Kind/Notification`). A topic tag keeps its Capital prefix, such as `HNR/`, in every mail system, even in a mailbox that serves only one territory.
+- **Tags carry context beside the outcome.** What an item is about, who it is from and what kind of thing it is are path-named tags: one tree with a branch per Capital (`Personal/`, `HNR/`, `ER/`, `VA/`) and shared kind tags. A topic tag keeps its Capital prefix, such as `HNR/`, in every mail system, even in a mailbox that serves only one territory. The shared kind tags are:
+  - `Kind/Invoice`, `Kind/Receipt`, `Kind/Statement`, `Kind/Contract`, `Kind/Booking`, `Kind/Newsletter` and `Kind/Notification`.
 - **Nothing is archived inside the mailbox.** Deposit is a holding place only until the store has taken and verified the item.
 
 Nothing else lives under the root but the outcome labels, their topics and the provenance labels, and in Microsoft 365 the status categories.
