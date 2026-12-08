@@ -396,15 +396,22 @@ const childrenOf = (
       const [name, ...rest] = path.slice(prefix.length).split('/')
       if (name) children.set(name, (children.get(name) ?? false) || rest.length > 0)
     }
-    return [...children].map(([name, isFolder]) => ({ name, folder: isFolder }))
+    return [...children]
+      .map(([name, isFolder]) => ({ name, folder: isFolder }))
+      .sort((left, right) => compareNames(left.name, right.name))
   }
   const directory = join(root, folder)
   if (!isReadableDirectory(directory)) return []
-  return readdirSync(directory, { withFileTypes: true }).map((entry) => ({
-    name: entry.name,
-    folder: isReadableDirectory(join(directory, entry.name))
-  }))
+  // Sorted, because directory order differs between file systems and findings must read the same everywhere.
+  return readdirSync(directory, { withFileTypes: true })
+    .map((entry) => ({
+      name: entry.name,
+      folder: isReadableDirectory(join(directory, entry.name))
+    }))
+    .sort((left, right) => compareNames(left.name, right.name))
 }
+
+const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
 
 const frontmatter = (
   text: string
@@ -1073,18 +1080,23 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   // Folders whose own check already warns on an old folder page: Admin's subdivisions (ADMIN-1), the Activity and
   // Live Artifact collections (ACT-S-1, LA) and the principal Conventions page, so one old file earns one warning.
   const adminFolder = zoneOf('admin')
-  const ownedFolders = new Set([
-    ...['governance', 'operations'].map((name) => spelledPath(root, [adminFolder, name])),
-    spelledPath(root, [adminFolder, 'governance', 'conventions']),
-    config?.activitiesDir ?? spelledPath(root, ['admin', 'operations', 'activities']),
-    config?.artifactsDir ?? spelledPath(root, ['admin', 'operations', 'live-artifacts'])
-  ])
+  // Matched in any case, a space standing for a hyphen, so an old spelling beside a new one is still owned on a
+  // case-sensitive file system, as it is on a case-insensitive one.
+  const folderKey = (path: string): string => path.toLowerCase().replaceAll(' ', '-')
+  const ownedFolders = new Set(
+    [
+      ...['governance', 'operations'].map((name) => spelledPath(root, [adminFolder, name])),
+      spelledPath(root, [adminFolder, 'governance', 'conventions']),
+      config?.activitiesDir ?? spelledPath(root, ['admin', 'operations', 'activities']),
+      config?.artifactsDir ?? spelledPath(root, ['admin', 'operations', 'live-artifacts'])
+    ].map(folderKey)
+  )
   const folderNotes = notes
     .map((path) => path.slice(root.length + 1))
     .filter(
       (path) =>
         sameNameFolderNote(path) &&
-        !ownedFolders.has(dirname(path)) &&
+        !ownedFolders.has(folderKey(dirname(path))) &&
         zoneFolders.some((folder) => path.startsWith(`${folder}/`) && dirname(path) !== folder)
     )
   for (const path of folderNotes.filter(inShared)) addShared('ZONE-2', path)
