@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:53Z
+ki-revised: 2026-12-08T23:35:03Z
 ki-status: in force
 ---
 
@@ -71,7 +71,10 @@ Every custom Codex agent file defines non-empty string `name`, `description`, an
 
 ### 4.3 Supported keys
 
-The supported custom-agent projection keys are `name`, `description`, `developer_instructions`, `model`, `model_reasoning_effort`, `model_reasoning_summary`, `model_verbosity`, `features`, and `skills`. Within `features`, only the switches `shell_tool`, `apps`, `plugins`, `memories`, and `request_permissions_tool` are supported; within `skills`, only `config`, `bundled` (for `skills.bundled.enabled`), and `include_instructions`.
+The supported custom-agent projection keys are `name`, `description`, `developer_instructions`, `model`, `model_reasoning_effort`, `model_reasoning_summary`, `model_verbosity`, `features`, and `skills`. Two of them are narrowed further:
+
+- Within `features`, only these switches are supported: `shell_tool`, `apps`, `plugins`, `memories`, and `request_permissions_tool`.
+- Within `skills`, only `config`, `bundled` (for `skills.bundled.enabled`), and `include_instructions` are supported.
 
 Other session settings, such as `sandbox_mode`, `approval_policy`, `model_provider`, and `mcp_servers`, have no effect in a custom agent file: they do not override the parent configuration, so they are not supported keys. MCP servers are configured in the parent session. Global `[agents]` settings are not custom-agent source fields and are not inferred from the file.
 
