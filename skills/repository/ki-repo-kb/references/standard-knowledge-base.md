@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:44:49Z
+ki-revised: 2026-12-08T22:47:57Z
 ki-status: in force
 ---
 
@@ -37,7 +37,7 @@ ki-status: in force
 
 A Knowledge Islands base is a repository whose knowledge is arranged the same way wherever it is kept, so that a person or an agent arriving at a new base already knows where things are, and so that a checker can tell when something is out of place. This normative standard defines that arrangement and the contracts that hold it together: the structure of a base, how notes link, how a base is configured and how its notes are routed, and what a session digest records. It is applied by the [Knowledge Islands KB](../SKILL.md) skill.
 
-The model is small. Every base has the same few top-level folders, four fixed knowledge zones and, in `admin/`, its own governance. The rest of the rules follow from keeping that arrangement recognisable: names are fixed and lowercase, an old form warns rather than fails so that a base not yet migrated is audited where it stands, and what a base needs differently is declared in its configuration rather than built into a copy of the skill. The folder names and the old forms the checks warn on are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
+The model is small. Every base has the same few top-level folders, four fixed knowledge zones and, in `admin/`, its own governance. The rest of the rules follow from keeping that arrangement recognisable: names are fixed and lowercase, the listed old folder names and positions warn rather than fail, so that a base not yet migrated is audited where it stands, and what a base needs differently is declared in its configuration rather than built into a copy of the skill. The folder names and the old forms the checks warn on are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -335,7 +335,7 @@ The material below is what a tool reads and a person only looks up. Each rule in
 
 ### 5.1 The fixed root
 
-The root of a base, as [4.1](#41-the-knowledge-islands-model) describes it, holds only:
+In addition to the folders [4.1](#41-the-knowledge-islands-model) requires, the root of a base holds only these fixed files and tooling:
 
 - `README.md`, `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `LICENSE` and `.ki.toml`;
 - every hidden file and folder a tool reads from the root; and

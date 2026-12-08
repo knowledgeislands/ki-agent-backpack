@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:41:31Z
+ki-revised: 2026-12-08T22:47:57Z
 ki-status: in force
 ---
 
@@ -30,9 +30,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-Some work comes round again: a weekly look at whether a repository still fits its purpose, a monthly alignment check, a review after a certain amount of change. A recurring-work template is the durable definition of such an obligation. It says what the work is, how often it is due and what counts as having done it successfully. It does not itself carry out any work; when the obligation falls due, `ki-work next` spawns one ordinary roadmap record from it, a run, and that run is delivered and closed like any other work.
+Some work comes round again: a weekly look at whether a repository still fits its purpose, a monthly alignment check, a review after a certain amount of change. A recurring-work template is the durable definition of such an obligation. It says what the work is, how often it is due and what counts as having done it successfully. It does not itself carry out any work; when the template is eligible and admission is authorised, `ki-work next` may create one ordinary roadmap record from it, a run, and that run is delivered and closed like any other work.
 
-This standard says how a template is kept: where it lives and how it is identified, the stock repository review every repository is expected to consider, the fields a template carries in a Project and in a Knowledge Base Activity, how a due run is spawned, reconciled and closed, and how finished runs are kept. The reasons run through the rules. A template holds the schedule and the evidence in one place that a person or any scheduler can read, so that no scheduler becomes a second backlog; one run at a time may be active, so that nothing is done twice; and only an approved closure advances the evidence, so that a template does not record a review that was not approved. The exact field forms and the schedule evaluator's inputs and results are in [section 5](#5-reference). The decisions and sources behind it are in the [sources file](sources.md).
+This standard says how a template is kept: where it lives and how it is identified, the stock repository review every repository is expected to consider, the fields a template carries in a Project and in a Knowledge Base Activity, how a due run is spawned, reconciled and closed, and how finished runs are kept. The reasons run through the rules. A template holds the schedule and the evidence in one place that a person or any scheduler can read, so that no scheduler becomes a second backlog; one run at a time may be active, so that nothing is done twice; and only the approved `ki-work accept` reconciliation of a successful run advances the successful-run evidence (disposing of or replacing a failed run does not), so that a template does not record a review that was not approved. The exact field forms and the schedule evaluator's inputs and results are in [section 5](#5-reference). The decisions and sources behind it are in the [sources file](sources.md).
 
 [Back to contents](#contents)
 
