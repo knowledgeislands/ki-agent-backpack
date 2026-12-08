@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T14:16:49Z
+ki-revised: 2026-12-08T22:31:12Z
 ki-status: in force
 ---
 
@@ -33,10 +33,17 @@ ki-status: in force
   - [4.11 Repository kind](#411-repository-kind)
   - [4.12 Scaffolding & ownership](#412-scaffolding--ownership)
   - [4.13 Local registry](#413-local-registry)
+- [5. Reference](#5-reference)
+  - [5.1 The repository table, annotated](#51-the-repository-table-annotated)
+  - [5.2 The coverage detection signals](#52-the-coverage-detection-signals)
 
 ## 1. Introduction
 
-The cross-cutting contract for the shared **`.ki.toml`** file every Knowledge Islands repo carries. It is owned by `ki-repo` because **a Knowledge Islands repo is defined by carrying this file** — its presence is the compliance marker, and `ki-repo` governs the repo's compliance. Every other standard-holding skill reads its own table within it. (The TOML _formatting_ style — key case, quoting, comments — is the `ki-authoring` skill's; see its `standard-toml.md` reference. This document governs the _contract_: the file's meaning and the cross-skill protocol.) The sources behind these rules are in [the sources file](sources.md).
+Every Knowledge Islands repo carries one shared configuration file, `.ki.toml`, and this standard says what that file means and how the skills that read it share it. `ki-repo` owns the contract because **a Knowledge Islands repo is defined by carrying this file**: its presence is the compliance marker, and `ki-repo` governs the repo's compliance. Every other standard-holding skill reads its own table within it.
+
+The look of the TOML, its key case, quoting and comments, is the `ki-authoring` skill's; see its `standard-toml.md` reference. This document governs the _contract_: the file's meaning and the cross-skill protocol. The sources behind these rules are in [the sources file](sources.md).
+
+Sections 1 to 4 explain the contract and the reason for each rule. The precise material, an annotated example of the repository table and the table of coverage detection signals, is in [section 5](#5-reference), and the rules point to it where they need it.
 
 [Back to contents](#contents)
 
@@ -140,43 +147,20 @@ How a repository names its backpacks and declares its skills, how a bare name re
 
 #### 4.3.1 Declaring backpacks and skills
 
-A repository names the backpacks that provide its skills once, in `[repo]`, and declares each governing skill by its **bare name** under the `[skills]` namespace. A skill that needs declared config owns **exactly one** table there, named for the skill, and may nest sub-tables under it (e.g. `[skills.<name>.checks]`):
-
-```toml
-[repo]
-backpacks = [
-  "knowledgeislands/ki-agent-backpack",
-]
-
-[skills.ki-repo]
-repo_type = "project"
-primary_shape = "ki-repo-project"
-# Canonical GitHub home
-repository = "https://github.com/owner/repository"
-# Exact README.md H1
-title = "Example repository"
-# Territory Capital; a Capital names itself
-capital = "https://github.com/owner/capital"
-# Exact GitHub and package.json description where present
-description = "One sentence describing the repository."
-visibility = "public"
-# SPDX id; default MIT when unset. "UNLICENSED" for proprietary.
-license = "MIT"
-# Required agent-runtime support surface
-supported_runtimes = [
-  "claude-code",
-  "claude-desktop",
-  "chatgpt-codex",
-]
-
-checks.branch-protection = true
-```
+A repository names the backpacks that provide its skills once, in `[repo]`, and declares each governing skill by its **bare name** under the `[skills]` namespace. A skill that needs declared config owns **exactly one** table there, named for the skill, and may nest sub-tables under it (e.g. `[skills.<name>.checks]`). An annotated example of the `[repo]` table and a `[skills.ki-repo]` table is in [5.1](#51-the-repository-table-annotated).
 
 `[skills]` is a namespace, not a skill: it makes "this key is a declaration" structural rather than a guess about how the key is spelled. A repository-level setting that belongs to no skill lives in `[repo]` and is never mistaken for one.
 
-`[skills.ki-repo]` carries repository identity and declared facts the auditor checks. `repository` is mandatory and is the canonical HTTPS GitHub home (`https://github.com/<owner>/<repository>`), checked against GitHub's repository identity. `title` and `description` are mandatory: title exactly matches the README H1, while description exactly matches GitHub and package.json where those surfaces exist. `visibility` (`"public"` | `"private"`, matched against GitHub) and `license` (an [SPDX License List](https://spdx.org/licenses/) identifier — default MIT when unset — matched against the live GitHub license, the `LICENSE` file, and `package.json` `"license"`) are independent: a private repo may be MIT, a public repo proprietary. Use [Choose a License](https://choosealicense.com/) as selection guidance; use `"UNLICENSED"` for all-rights-reserved proprietary. `capital` is mandatory and names the repository's territory Capital as a full canonical HTTPS GitHub URL with the same grammar as `repository`; a Capital names itself. [Territory and Capital](#48-territory-and-capital) defines how it is checked.
+`[skills.ki-repo]` carries repository identity and declared facts the auditor checks:
 
-The third, `supported_runtimes`, is a **repo-wide** fact — the agent runtimes this repo supports. It lives on `[skills.ki-repo]` rather than `[skills.ki-repo-backpack]` because it drives orientation and runtime-bound capabilities across the whole repo, not just the four-part backpack; a non-backpack KI repo can support runtimes too. Native activation resolves it to each runtime's discovery path (Claude Code → `.claude/`, ChatGPT Codex → `.agents/`; see the runtime feature-coverage matrix in `SDR-KI-HARNESS-002`). The key is required: support is a stable repository capability, never inferred from the directories present at a moment in time. Values must name a recognised runtime (`claude-code`, `claude-desktop`, or `chatgpt-codex`), must be non-empty, and must not repeat — the auditor's `RUNTIMES-1` FAILs otherwise. The retired `codex` identifier is rejected with recovery guidance; it is not a compatibility alias.
+- `repository` is mandatory and is the canonical HTTPS GitHub home (`https://github.com/<owner>/<repository>`), checked against GitHub's repository identity.
+- `title` and `description` are mandatory: title exactly matches the README H1, while description exactly matches GitHub and package.json where those surfaces exist.
+- `visibility` (`"public"` | `"private"`, matched against GitHub) and `license` (an [SPDX License List](https://spdx.org/licenses/) identifier, default MIT when unset, matched against the live GitHub license, the `LICENSE` file, and `package.json` `"license"`) are independent: a private repo may be MIT, a public repo proprietary. Use [Choose a License](https://choosealicense.com/) as selection guidance; use `"UNLICENSED"` for all-rights-reserved proprietary.
+- `capital` is mandatory and names the repository's territory Capital as a full canonical HTTPS GitHub URL with the same grammar as `repository`; a Capital names itself. [Territory and Capital](#48-territory-and-capital) defines how it is checked.
+
+The next key, `supported_runtimes`, is a **repo-wide** fact — the agent runtimes this repo supports. It lives on `[skills.ki-repo]` rather than `[skills.ki-repo-backpack]` because it drives orientation and runtime-bound capabilities across the whole repo, not just the four-part backpack; a non-backpack KI repo can support runtimes too. Native activation resolves it to each runtime's discovery path (Claude Code → `.claude/`, ChatGPT Codex → `.agents/`; see the runtime feature-coverage matrix in `SDR-KI-HARNESS-002`). The key is required: support is a stable repository capability, never inferred from the directories present at a moment in time.
+
+Values must name a recognised runtime (`claude-code`, `claude-desktop`, or `chatgpt-codex`), must be non-empty, and must not repeat — the auditor's `RUNTIMES-1` FAILs otherwise. The retired `codex` identifier is rejected with recovery guidance; it is not a compatibility alias.
 
 **Working-area keeps.** A repository may keep a working-area entry past the age limits of `WORK-3` and `WORK-4` by listing it under `keep` in `[skills.ki-repo.working-areas]`, each entry as `"+/name"` or `"-/name"` with its reason in a TOML comment. A keep naming nothing is reported as information, so that stale keeps are cleared.
 
@@ -196,7 +180,14 @@ jobs = ["ki-cairn-store-layout-check"]
 
 **Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under `ki-skills`.
 
-Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable `[skills.ki-env-binding]` and `[skills.ki-env-tokenomics]`. A repository supporting `claude-code` also declares `[skills.ki-env-binding-claude]`, `[skills.ki-env-housekeeping-claude]`, and `[skills.ki-env-tokenomics-claude]`; one supporting `chatgpt-codex` declares `[skills.ki-env-binding-chatgpt]`, `[skills.ki-env-housekeeping-chatgpt]`, and `[skills.ki-env-tokenomics-chatgpt]`. The ChatGPT-family housekeeping skill audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion. Each housekeeping table explicitly declares `auto_memory` as `disabled`, `transition`, or a human-approved, project-scoped `enabled` opt-in. `RUNTIMES-2` derives the mandatory set and checks both local declarations and host-resolved repository activation. Its CONFORM action requests one native host proposal for missing capabilities; it never writes a sibling-owned table, creates a runtime link, selects a provider, or changes user configuration itself. Missing, ambiguous, incompatible, unavailable, untrusted, or altered activation evidence fails closed under the host's ownership.
+Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable `[skills.ki-env-binding]` and `[skills.ki-env-tokenomics]`. Beyond those:
+
+- A repository supporting `claude-code` also declares `[skills.ki-env-binding-claude]`, `[skills.ki-env-housekeeping-claude]`, and `[skills.ki-env-tokenomics-claude]`.
+- A repository supporting `chatgpt-codex` declares `[skills.ki-env-binding-chatgpt]`, `[skills.ki-env-housekeeping-chatgpt]`, and `[skills.ki-env-tokenomics-chatgpt]`.
+
+The ChatGPT-family housekeeping skill audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion.
+
+Each housekeeping table explicitly declares `auto_memory` as `disabled`, `transition`, or a human-approved, project-scoped `enabled` opt-in. `RUNTIMES-2` derives the mandatory set and checks both local declarations and host-resolved repository activation. Its CONFORM action requests one native host proposal for missing capabilities; it never writes a sibling-owned table, creates a runtime link, selects a provider, or changes user configuration itself. Missing, ambiguous, incompatible, unavailable, untrusted, or altered activation evidence fails closed under the host's ownership.
 
 - The table name **matches the skill's `name`** exactly, so the owner is unambiguous and the file reads as a map of skill → its settings.
 - A skill reads **only its own table** and never reaches into another skill's — the table boundary is the schema ownership boundary. If two skills need the same fact, it still lives under whichever skill owns it, and the other resolves it from there. `ki-repo` owns the shared file-level contract and required foundation scaffold; each skill may conform its own table while preserving every other table.
@@ -264,7 +255,9 @@ So **what an absent table means is per-skill**, and that is exactly what _Covera
 | any other marker skill's table | not opted into that standard — a coverage WARN _if_ the repo shows that skill's artifacts |
 | `ki-authoring` | a bare `[skills.ki-authoring]` marker — declared like any coverage, not assumed (FAIL if missing) |
 
-Every declared governance root also commits the repository to a complete **resolvable native capability**: `ki repo audit` and `ki repo conform` must resolve its compatible registered operations only from the verified active installed collection before any operation runs. A declaration is not a request to vendor a manifest or payload into the repository. Process skills (`ki-work next`, `ki-work plan`, `ki-work implement`, `ki-work accept`, and `ki-work recap`) remain global process tooling, not target-local governance contracts, and are not declared in `.ki.toml` as process skills. The one exception is `[skills.ki-work]`, which carries the repository's forward-work adapter selector, `adapter`, under `ki-work`'s [selection rule](../../ki-work/references/standard-change-management-adapters.md#41-selection); it declares which adapter the repository uses, not the process modes. Human-led repository review is a mode of the declared `ki-repo` capability, not a separate configuration table.
+Every declared governance root also commits the repository to a complete **resolvable native capability**: `ki repo audit` and `ki repo conform` must resolve its compatible registered operations only from the verified active installed collection before any operation runs. A declaration is not a request to vendor a manifest or payload into the repository.
+
+Process skills (`ki-work next`, `ki-work plan`, `ki-work implement`, `ki-work accept`, and `ki-work recap`) remain global process tooling, not target-local governance contracts, and are not declared in `.ki.toml` as process skills. The one exception is `[skills.ki-work]`, which carries the repository's forward-work adapter selector, `adapter`, under `ki-work`'s [selection rule](../../ki-work/references/standard-change-management-adapters.md#41-selection); it declares which adapter the repository uses, not the process modes. Human-led repository review is a mode of the declared `ki-repo` capability, not a separate configuration table.
 
 [Back to contents](#contents)
 
@@ -346,11 +339,98 @@ The read-only machine endpoint is `ki territory roots --null --territory <handle
 
 ### 4.10 Coverage enforcement
 
-The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as `ki-repo-backpack` requires `ki-subagents`, because the host will not run that skill without it. Documentation is mechanically owned: content under `docs/decisions/` (or a Knowledge Base's `admin/governance/decisions/`) requires `ki-decision-records`, content under `docs/specs/` requires `ki-specs`, content under `docs/guides/` requires `ki-guides`, and content under `docs/design/` requires `ki-design`.
+The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as `ki-repo-backpack` requires `ki-subagents`, because the host will not run that skill without it.
+
+Documentation is mechanically owned:
+
+- content under `docs/decisions/` (or a Knowledge Base's `admin/governance/decisions/`) requires `ki-decision-records`;
+- content under `docs/specs/` requires `ki-specs`;
+- content under `docs/guides/` requires `ki-guides`;
+- content under `docs/design/` requires `ki-design`.
 
 The gate is what prevents a **false positive**: a plain git repo that has, say, an `eleventy.config` but **no `.ki.toml`** is not a ki-repo, so it is never told to declare a website table. It simply takes the `ki-config` required-file FAIL. Coverage is only ever considered _after_ the marker confirms a ki-repo.
 
-The detection signals `ki-repo` uses (one recursive tree read + `package.json`):
+The detection signals `ki-repo` uses, from one recursive tree read and `package.json`, are in the table in [5.2](#52-the-coverage-detection-signals), each with the opt-in table it expects.
+
+For the work model's tolerance window the old `+/_CHECKPOINTS/` subarea still satisfies the `ki-work-package` signal, and each thread-model area present, `+/_CHECKPOINTS/` or `+/_THREADS/`, adds one COV-1 warning naming its new home, the Cairn store's `work/<territory>/<id>/`, until its territory's migration moves it. A `+/_WORK/` folder is no longer a signal: a work package lives in the Cairn store, so a `+/_WORK/` left in a repository adds one COV-1 warning that it is out of place, naming the same home. A declared `[skills.ki-work-package]` is backed, and not warned as a stale opt-in, when the repository's root `AGENTS.md` carries the orientation section of `ki-work-package`'s [standard](../../../work/ki-work-package/references/standard-work-package.md#418-a-repository-stands-on-its-own), naming the Cairn store work package it serves, read only within that section. A declaration without it warns to add the orientation section or remove the opt-in, rather than asking whether it is stale. The orientation backs a declaration without requiring one, so a repository that serves a store package and leaves the capability undeclared takes no finding.
+
+This is the **one place** `ki-repo` reads across skill tables. It normally reads only table **presence**; app discovery also consumes the core-owned `site-root` solely to locate the selected Vite config and package manifest. The website core still owns and validates that value, preserving _validate down, ignore across_ for its contents. It is an **audit-time enforcement** run by `repo`'s auditor, not behaviour baked into the regular use of each skill. A repo opts out of a single signal with a `coverage-<skill> = false` entry under `[skills.ki-repo.checks]`; the auditor emits an informational note so that deliberate non-activation remains explicit. Website keys are independent: `coverage-website`, `coverage-website-content`, `coverage-website-app`, and `coverage-website-cloudflare` do not disable one another.
+
+No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills`, `ki-subagents`, and its runtime adapters are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check.
+
+[Back to contents](#contents)
+
+### 4.11 Repository kind
+
+`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `shared`, `sources` and `legacy`. `shared` names the partial knowledge base a host links into its zones, its [shared store](standard-repository.md#421-kind-and-stores), declared only in the host.
+
+A Project may write `store_roles = ["sources"]`, the `sources` role only. These are role names, not paths or local-machine bindings: `KIND-1` fails any other value, a path included. A principal repository, one whose `capital` names itself or whose name ends `-principal`, is a Knowledge Base, under [the repository standard's 4.2.1](standard-repository.md#421-kind-and-stores).
+
+Both fields must be present even when the repository has only one possible shape. The [Project shape rules](standard-repository.md#422-project-shapes) define supported core shapes and adapters. A missing, unsupported, undeclared, or kind-incompatible shape is invalid. Neither kind nor primary shape is accepted in another skill's table.
+
+[Back to contents](#contents)
+
+### 4.12 Scaffolding & ownership
+
+The **schema and conformer** inside a table belong to the skill that owns it: that skill documents the allowed keys and may emit or update its canonical fragment while preserving unrelated content. `ki-repo` owns the shared file-level contract and the two required foundation markers. No operation embeds another skill's TOML template or edits that skill's table directly. This retains one shared `.ki.toml`, one table per skill, read-only access across table boundaries, and validate-down/conform-down ownership.
+
+`ki-repo`'s own foundation action establishes the opening declaration and required markers. For a missing file it writes the exact header, one canonical `[skills.ki-repo]` general-Project block, and one bare `[skills.ki-authoring]` marker. For a partial file it prepends only the missing header and appends only whichever foundation root marker is absent; `[skills.ki-repo.checks]` alone is not an exact `[skills.ki-repo]` marker. Apart from that bounded prepend and append, existing content remains byte-for-byte unchanged — including values, comments, ordering, and existing newline bytes — repeat runs are idempotent, and dry-run writes nothing. CONFORM applies the local repair while live GitHub changes remain separately confirmed work.
+
+The native configuration and activation flow runs this owner leg without embedding a TOML template or writing another skill's table. It re-reads the result before resolving the declared operations from the verified installed collection; it does not vendor an executor. No-seed/no-config activation remains an empty-set operation, so this flow does not recreate an injected baseline. Activation stays separate from configuration: `ki repo skill add <skill>` and `ki skill add <skill>` create only managed runtime discovery links, after ownership and containment checks, and never turn a declaration into an execution payload or vendor an executor into `.ki/` (ADR-KI-HARNESS-012).
+
+The native resolver validates declaration names. Exact and dotted `[skills.ki-*]` headers both resolve to their root owner; bare and simply quoted TOML keys are equivalent, header-looking text inside multiline strings is ignored, and noncanonical ki-like roots remain visible so they fail rather than disappear. Repeated roots collapse. If any declared root is unresolvable, native audit, activation, dry-run, and the repository-mutating portion of CONFORM fail and report each name once in sorted order. Rename reconciliation stays human because no mechanical mapping can establish intent.
+
+[Back to contents](#contents)
+
+### 4.13 Local registry
+
+The local user configuration separately records physical roots that have been addressed as KI repositories. It is an inventory for audit, repair, and future bulk operations — not a record of successful conformance. `ki repo register` adds explicitly selected physical roots without resolving declarations or applying repository repairs. `ki repo init`, direct-CWD `ki repair`, and a local non-dry-run `ki repo conform` each attempt the same registration before their later work, so a malformed or failing `.ki.toml` remains discoverable. Registration preserves existing entries, never removes an entry, and does not search the filesystem beyond the caller's explicit target selection. Without a bootstrapped local user configuration, CONFORM remains portable and does not create one; the standalone registration command requires it. When run in a local KI installation, AUDIT also checks that the resolved physical repository root is present in the registry; it never searches for or infers other repositories. Cloud-account registry and reconciliation are outside this local contract.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. Each rule in section 4 that needs it names the part it points to.
+
+### 5.1 The repository table, annotated
+
+The `[repo]` table and a `[skills.ki-repo]` table, as [4.3.1](#431-declaring-backpacks-and-skills) describes them:
+
+```toml
+[repo]
+backpacks = [
+  "knowledgeislands/ki-agent-backpack",
+]
+
+[skills.ki-repo]
+repo_type = "project"
+primary_shape = "ki-repo-project"
+# Canonical GitHub home
+repository = "https://github.com/owner/repository"
+# Exact README.md H1
+title = "Example repository"
+# Territory Capital; a Capital names itself
+capital = "https://github.com/owner/capital"
+# Exact GitHub and package.json description where present
+description = "One sentence describing the repository."
+visibility = "public"
+# SPDX id; default MIT when unset. "UNLICENSED" for proprietary.
+license = "MIT"
+# Required agent-runtime support surface
+supported_runtimes = [
+  "claude-code",
+  "claude-desktop",
+  "chatgpt-codex",
+]
+
+checks.branch-protection = true
+```
+
+[Back to contents](#contents)
+
+### 5.2 The coverage detection signals
+
+The signals [4.10](#410-coverage-enforcement) describes, each with the opt-in table it expects:
 
 | Skill | Detection signal | Opt-in table |
 | --- | --- | --- |
@@ -372,37 +452,5 @@ The detection signals `ki-repo` uses (one recursive tree read + `package.json`):
 | `ki-subagents-claude` | `subagents/**/*.md` other than a folder's page, `_index.md` or `README.md` | `[skills.ki-subagents-claude]` |
 | `ki-subagents-chatgpt` | `.codex/agents/**/*.toml` | `[skills.ki-subagents-chatgpt]` |
 | `ki-work-package` | the old `+/_CHECKPOINTS/` subarea | `[skills.ki-work-package]` |
-
-For the work model's tolerance window the old `+/_CHECKPOINTS/` subarea still satisfies the `ki-work-package` signal, and each thread-model area present, `+/_CHECKPOINTS/` or `+/_THREADS/`, adds one COV-1 warning naming its new home, the Cairn store's `work/<territory>/<id>/`, until its territory's migration moves it. A `+/_WORK/` folder is no longer a signal: a work package lives in the Cairn store, so a `+/_WORK/` left in a repository adds one COV-1 warning that it is out of place, naming the same home. A declared `[skills.ki-work-package]` is backed, and not warned as a stale opt-in, when the repository's root `AGENTS.md` carries the orientation section of `ki-work-package`'s [standard](../../../work/ki-work-package/references/standard-work-package.md#418-a-repository-stands-on-its-own), naming the Cairn store work package it serves, read only within that section. A declaration without it warns to add the orientation section or remove the opt-in, rather than asking whether it is stale. The orientation backs a declaration without requiring one, so a repository that serves a store package and leaves the capability undeclared takes no finding.
-
-This is the **one place** `ki-repo` reads across skill tables. It normally reads only table **presence**; app discovery also consumes the core-owned `site-root` solely to locate the selected Vite config and package manifest. The website core still owns and validates that value, preserving _validate down, ignore across_ for its contents. It is an **audit-time enforcement** run by `repo`'s auditor, not behaviour baked into the regular use of each skill. A repo opts out of a single signal with a `coverage-<skill> = false` entry under `[skills.ki-repo.checks]`; the auditor emits an informational note so that deliberate non-activation remains explicit. Website keys are independent: `coverage-website`, `coverage-website-content`, `coverage-website-app`, and `coverage-website-cloudflare` do not disable one another.
-
-No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills`, `ki-subagents`, and its runtime adapters are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check.
-
-[Back to contents](#contents)
-
-### 4.11 Repository kind
-
-`[skills.ki-repo]` owns the mandatory `repo_type` and `primary_shape` fields. `repo_type` is exactly `project` or `kb`. A Project names a declared core shape in `primary_shape`, using `ki-repo-project` for a general Project, which needs no table of its own. A Knowledge Base writes `primary_shape = "ki-repo-kb"` and a duplicate-free `store_roles` array containing `notes`, optionally `shared`, `sources` and `legacy`. `shared` names the partial knowledge base a host links into its zones, its [shared store](standard-repository.md#421-kind-and-stores), declared only in the host. A Project may write `store_roles = ["sources"]`, the `sources` role only. These are role names, not paths or local-machine bindings: `KIND-1` fails any other value, a path included. A principal repository, one whose `capital` names itself or whose name ends `-principal`, is a Knowledge Base, under [the repository standard's 4.2.1](standard-repository.md#421-kind-and-stores).
-
-Both fields must be present even when the repository has only one possible shape. The [Project shape rules](standard-repository.md#422-project-shapes) define supported core shapes and adapters. A missing, unsupported, undeclared, or kind-incompatible shape is invalid. Neither kind nor primary shape is accepted in another skill's table.
-
-[Back to contents](#contents)
-
-### 4.12 Scaffolding & ownership
-
-The **schema and conformer** inside a table belong to the skill that owns it: that skill documents the allowed keys and may emit or update its canonical fragment while preserving unrelated content. `ki-repo` owns the shared file-level contract and the two required foundation markers. No operation embeds another skill's TOML template or edits that skill's table directly. This retains one shared `.ki.toml`, one table per skill, read-only access across table boundaries, and validate-down/conform-down ownership.
-
-`ki-repo`'s own foundation action establishes the opening declaration and required markers. For a missing file it writes the exact header, one canonical `[skills.ki-repo]` general-Project block, and one bare `[skills.ki-authoring]` marker. For a partial file it prepends only the missing header and appends only whichever foundation root marker is absent; `[skills.ki-repo.checks]` alone is not an exact `[skills.ki-repo]` marker. Apart from that bounded prepend and append, existing content remains byte-for-byte unchanged — including values, comments, ordering, and existing newline bytes — repeat runs are idempotent, and dry-run writes nothing. CONFORM applies the local repair while live GitHub changes remain separately confirmed work.
-
-The native configuration and activation flow runs this owner leg without embedding a TOML template or writing another skill's table. It re-reads the result before resolving the declared operations from the verified installed collection; it does not vendor an executor. No-seed/no-config activation remains an empty-set operation, so this flow does not recreate an injected baseline. Activation stays separate from configuration: `ki repo skill add <skill>` and `ki skill add <skill>` create only managed runtime discovery links, after ownership and containment checks, and never turn a declaration into an execution payload or vendor an executor into `.ki/` (ADR-KI-HARNESS-012).
-
-The native resolver validates declaration names. Exact and dotted `[skills.ki-*]` headers both resolve to their root owner; bare and simply quoted TOML keys are equivalent, header-looking text inside multiline strings is ignored, and noncanonical ki-like roots remain visible so they fail rather than disappear. Repeated roots collapse. If any declared root is unresolvable, native audit, activation, dry-run, and the repository-mutating portion of CONFORM fail and report each name once in sorted order. Rename reconciliation stays human because no mechanical mapping can establish intent.
-
-[Back to contents](#contents)
-
-### 4.13 Local registry
-
-The local user configuration separately records physical roots that have been addressed as KI repositories. It is an inventory for audit, repair, and future bulk operations — not a record of successful conformance. `ki repo register` adds explicitly selected physical roots without resolving declarations or applying repository repairs. `ki repo init`, direct-CWD `ki repair`, and a local non-dry-run `ki repo conform` each attempt the same registration before their later work, so a malformed or failing `.ki.toml` remains discoverable. Registration preserves existing entries, never removes an entry, and does not search the filesystem beyond the caller's explicit target selection. Without a bootstrapped local user configuration, CONFORM remains portable and does not create one; the standalone registration command requires it. When run in a local KI installation, AUDIT also checks that the resolved physical repository root is present in the registry; it never searches for or infers other repositories. Cloud-account registry and reconciliation are outside this local contract.
 
 [Back to contents](#contents)
