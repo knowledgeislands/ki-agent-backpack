@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-23T00:08:58Z
+ki-revised: 2026-12-08T23:07:10Z
 ki-status: in force
 ---
 
@@ -24,10 +24,15 @@ ki-status: in force
   - [4.8 SEO](#48-seo)
   - [4.9 Dev-workflow delta](#49-dev-workflow-delta)
   - [4.10 The `dist/` contract](#410-the-dist-contract)
+- [5. Reference](#5-reference)
+  - [5.1 The `src/` tree](#51-the-src-tree)
+  - [5.2 The options `eleventy.config.ts` returns](#52-the-options-eleventyconfigts-returns)
 
 ## 1. Introduction
 
 The normative, quotable reference for the Knowledge Islands content website standard — what a good site looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md). See [the source list](sources.md) for provenance.
+
+A content website here is a collection of pages that Eleventy generates from Markdown or structured data into a folder of static files, which a hosting adapter then serves. The rules follow that path. They say which sites the standard covers and when it applies ([4.1](#41-selection-and-applicability)), the stack ([4.2](#42-stack)), where the site lives in the repository and how its source is arranged ([4.3](#43-repo-layout--the-selected-site-application) and [4.4](#44-the-src-shape)), how Eleventy is configured ([4.5](#45-eleventyconfigts-patterns)) and how styling works without a Tailwind configuration file ([4.6](#46-tailwind-4-config-less)). They go on to how content and search-engine metadata are written ([4.7](#47-content-model) and [4.8](#48-seo)), the local development scripts ([4.9](#49-dev-workflow-delta)) and the `dist/` output that hosting consumes ([4.10](#410-the-dist-contract)). The directory tree of `src/` and the literal options the Eleventy configuration returns are in [section 5](#5-reference).
 
 This skill owns the **site-build delta**. The toolchain it sits on (Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and TypeScript checking) is `ki-engineering`'s and is referenced here, not restated.
 
@@ -71,11 +76,24 @@ The rules, part by part: selection, the stack, layout, configuration, styling, c
 
 ### 4.1 Selection and applicability
 
-The content overlay applies to the single core-selected site or, with a named multi-site registry, every registered site by default. `[skills.ki-repo-website-content]` may use only `sites = ["name"]` to select a non-empty subset of known names; it never declares paths. Every selected site receives a separate content audit subject. The existing keyless form remains the complete single-site contract.
+Which sites the content overlay covers:
 
-Use this implementation when the website is a collection of pages generated from Markdown or structured data. A single interactive SPA is a legitimate non-adoption: select `ki-repo-website-interactive` instead. Eleventy does not bundle React application JavaScript, so combining both implementations would introduce two build systems and is outside the current standard.
+- It applies to the single core-selected site or, with a named multi-site registry, every registered site by default.
+- `[skills.ki-repo-website-content]` may use only `sites = ["name"]` to select a non-empty subset of known names; it never declares paths.
+- Every selected site receives a separate content audit subject.
+- The existing keyless form remains the complete single-site contract.
 
-The standard applies only when a repository declares a keyless `[skills.ki-repo-website-content]` table in `.ki.toml`. The content skill consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key. An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for `ki-repo`, not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
+When to use this implementation, and when not:
+
+- Use it when the website is a collection of pages generated from Markdown or structured data.
+- A single interactive SPA is a legitimate non-adoption: select `ki-repo-website-interactive` instead.
+- Eleventy does not bundle React application JavaScript, so combining both implementations would introduce two build systems and is outside the current standard.
+
+How a repository opts in:
+
+- The standard applies only when a repository declares a keyless `[skills.ki-repo-website-content]` table in `.ki.toml`.
+- The content skill consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key.
+- An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for `ki-repo`, not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
 
 [Back to contents](#contents)
 
@@ -95,7 +113,8 @@ Every house 11ty/Cloudflare site repo is a **monorepo** in the `ki-engineering` 
 
 - The site lives at `<site-root>/` (conventionally `apps/site/`) with its own `eleventy.config.ts`, `src/`, `package.json`, and `tsconfig.json`.
 - The build emits **`./dist`** inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`). Each application workspace owns its output directory, with no cross-workspace output coupling. A hosting adapter consumes that exact path.
-- The selected site package owns exact package-local lifecycle scripts `build` and `clean`, plus capability-owned `ki:site:dev`, `ki:site:dev:css`, and `ki:site:dev:serve`. These are the content implementation contract, outside `ki-engineering`'s root claim aggregation, and require no `script_exclusions`. The repository root owns only the public `ki:site:build`, `ki:site:dev`, and `ki:site:clean` lifecycle aliases through `ki-repo-website`; its development alias delegates the selected package's same `ki:site:dev` key.
+- The selected site package owns exact package-local lifecycle scripts `build` and `clean`, plus capability-owned `ki:site:dev`, `ki:site:dev:css`, and `ki:site:dev:serve`. These are the content implementation contract, outside `ki-engineering`'s root claim aggregation, and require no `script_exclusions`.
+- The repository root owns only the public `ki:site:build`, `ki:site:dev`, and `ki:site:clean` lifecycle aliases through `ki-repo-website`; its development alias delegates the selected package's same `ki:site:dev` key.
 
 The site root is the directory selected by the website core and containing `eleventy.config.ts`. The `workspaces` declaration is governed by `ki-engineering`; this skill verifies its content-specific consequences.
 
@@ -103,28 +122,14 @@ The site root is the directory selected by the website core and containing `elev
 
 ### 4.4 The `src/` shape
 
-Under the site root, `src/` is Eleventy's input directory and follows a fixed shape:
+Under the site root, `src/` is Eleventy's input directory and follows a fixed shape, drawn in full in [5.1](#51-the-src-tree):
 
-```text
-src/
-├── _data/                      # global data, available in every template
-│   ├── site.ts                 # the SiteConfig (title, description, url, …) — typed, default-exported
-│   └── *.ts | *.json5          # structure, nav, collections config — the single source of truth
-├── _includes/
-│   ├── layouts/
-│   │   ├── base.njk            # the <html> shell: <head> meta, fonts, main.css, nav, footer, scripts
-│   │   └── *.njk               # page/section layouts that extend or wrap base
-│   └── partials/
-│       ├── seo-meta.njk        # canonical + OG + Twitter tags, included from base
-│       ├── nav.njk · footer.njk
-│       └── *.njk               # reusable fragments
-├── assets/
-│   ├── css/                    # main.css + tokens.css + page partials (§4.6)
-│   ├── js/                     # progressive-enhancement scripts, kept small
-│   ├── images/ · fonts/        # passthrough-copied verbatim
-└── <content>/                  # Markdown pages, grouped in folders, each with a *.11tydata.json cascade
-```
-
+- `_data/` holds global data available in every template: the typed, default-exported `site.ts` (the `SiteConfig`: title, description, url and so on) and further `*.ts` or `*.json5` files for structure, navigation and collections configuration, the single source of truth.
+- `_includes/` holds `layouts/` and `partials/`:
+  - `layouts/` has `base.njk`, the `<html>` shell (`<head>` meta, fonts, `main.css`, nav, footer, scripts), and page or section layouts that extend or wrap it;
+  - `partials/` has `seo-meta.njk` (canonical, Open Graph and Twitter tags, included from base), `nav.njk`, `footer.njk` and other reusable fragments.
+- `assets/` holds `css/` (`main.css`, `tokens.css` and page partials, see [Tailwind 4, config-less](#46-tailwind-4-config-less)), `js/` (progressive-enhancement scripts, kept small) and `images/` and `fonts/` (passthrough-copied verbatim).
+- The content folders hold Markdown pages, grouped in folders, each with a `*.11tydata.json` cascade.
 - **Structure lives in `_data/`, not in templates.** A single typed `_data/*.ts` object (e.g. a reading-order / nav definition) drives nav, ordering, and prev/next, so the shape has one source of truth.
 - **`_includes/layouts/` vs `partials/`**: a layout is a whole-page frame (`base.njk` and its extensions); a partial is an `{% include %}`-d fragment.
 
@@ -132,17 +137,25 @@ src/
 
 ### 4.5 `eleventy.config.ts` patterns
 
-WEB-12 through WEB-16 inspect an ordered, path-qualified configuration source set: the selected site's physical `eleventy.config.{ts,js,mjs,cjs}` first, followed by each unique physical TypeScript or JavaScript module it directly imports through a relative specifier or a root-workspace package export or entry point. Resolution follows exactly one import edge, stays inside the physical repository, uses only workspaces declared by the root `package.json`, and never reads symlinks, installed `node_modules`, dynamic imports, external packages, or imports of an imported module. The required behaviour may therefore live inline or in a repository-local shared configuration module without weakening the same FAIL and WARN outcomes when it is absent. Checks for properties of the selected site config itself continue to inspect only that file.
+The behaviour below may live in the site's own configuration file or in a repository-local shared configuration module, and the audit (WEB-12 through WEB-16) looks in both. It inspects an ordered, path-qualified configuration source set:
+
+- first, the selected site's physical `eleventy.config.{ts,js,mjs,cjs}`;
+- then each unique physical TypeScript or JavaScript module it directly imports through a relative specifier or a root-workspace package export or entry point.
+
+Resolution follows exactly one import edge, stays inside the physical repository, uses only workspaces declared by the root `package.json`, and never reads symlinks, installed `node_modules`, dynamic imports, external packages, or imports of an imported module. The required behaviour may therefore live inline or in a repository-local shared configuration module without weakening the same FAIL and WARN outcomes when it is absent. Checks for properties of the selected site config itself continue to inspect only that file.
 
 The config is `export default function (eleventyConfig) { … return { dir, … } }`. These patterns are expected:
 
-- **Portable-`dist/` transform.** An `addTransform` rewrites absolute internal `href`/`src` URLs to paths relative to the current output file (skipping `http(s):`/`mailto:`/`tel:`/`data:`/`#`), so `dist/` serves from any root. The canonical shape is a `toRelativeOutputUrl` helper inside a transform named `explicit-index-links`. **This is invariant 2** — the seam to hosting (§4.10).
+- **Portable-`dist/` transform.** An `addTransform` rewrites absolute internal `href`/`src` URLs to paths relative to the current output file, so `dist/` serves from any root.
+  - It skips `http(s):`, `mailto:`, `tel:`, `data:` and `#` URLs.
+  - The canonical shape is a `toRelativeOutputUrl` helper inside a transform named `explicit-index-links`.
+  - **This is invariant 2** — the seam to hosting (see [the `dist/` contract](#410-the-dist-contract)).
 - **`.ts` data extension.** `addDataExtension('ts', { read: false, parser })` dynamically imports the file and, mirroring Eleventy's JS handling, **calls the default export if it is a function** (sync or async), else uses it directly.
 - **`.json5` data extension.** `addDataExtension('json5', { read: false, parser: JSON5.parse(readFileSync(...)) })` — JSON5 for human-edited data (comments, trailing commas).
 - **Tailwind in the lifecycle.** `eleventyConfig.on('eleventy.before', ({ runMode }) => …)` runs the Tailwind CLI with `--minify` when `runMode` is **not** `serve`/`watch` (i.e. a one-shot build), and `addWatchTarget('…/dist/assets/css/main.css')` reloads the dev server when the parallel `--watch` process rewrites the CSS. **This is invariant 4.**
 - **Lucide passthrough** + an `external-link-icons` transform that appends an external-link glyph to `https?://` anchors.
 - **Filters**, where used: `jsonDump` (debug), `unique`, `groupBy`. **Collections** sorted by front-matter order keys where a content section needs ordering.
-- **`return { dir: { input: 'src', output: './dist', includes: '_includes', data: '_data' }, htmlTemplateEngine: 'njk', markdownTemplateEngine: 'njk', templateFormats: ['njk','md','html'] }`** — output resolves to `dist/` inside the selected site root, per §4.3.
+- **Returned options.** The config returns `dir`, the two template engines and the template formats, literally as in [5.2](#52-the-options-eleventyconfigts-returns); output resolves to `dist/` inside the selected site root, per [the repo layout](#43-repo-layout--the-selected-site-application).
 
 [Back to contents](#contents)
 
@@ -152,9 +165,12 @@ The config is `export default function (eleventyConfig) { … return { dir, … 
 - **`main.css` is the entry point** and an import chain: `@import "tailwindcss"` first, then `tokens.css`, then page/section partials (`base.css`, `home.css`, `nav.css`, …). A lean site imports only `tokens.css` + a couple of partials; a full site imports several.
 - **`tokens.css` defines semantic design tokens** as CSS custom properties in `@layer base :root { … }` — a shadcn/ui-style palette (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, …) plus brand and layout vars, **sampled from the site's brand/hero imagery**. `@font-face` for any self-hosted font sits here too (`font-display: swap`).
 - **`@theme inline { … }`** then exposes those vars to Tailwind utilities (`--color-background: var(--background)`, `--font-sans: …`, the `--radius-*` scale), so utilities and raw CSS share one palette. Templates use the tokens; they do **not** hard-code hex values.
-- **A theme or mode axis varies colour only.** Where a site offers selectable themes or a light/dark mode, declare them as attribute selectors on `:root` (`:root[data-theme='x']`, `:root[data-theme='x'][data-mode='dark']`) carrying token _values_; `@theme inline` needs no change, because it aliases names. No rule keyed on one of those attributes may set a layout-affecting property — padding, margin, width, height, border-width, font-size, font-weight, letter-spacing, line-height, gap, transform, display or position. A property declared under only one mode makes the element change size when the user switches, shifting everything around it. Reserve the box unconditionally and vary only the paint: padding with a transparent background is invisible, and declaring it in both modes is what stops the jump.
+- **A theme or mode axis varies colour only.** Where a site offers selectable themes or a light/dark mode:
+  - Declare them as attribute selectors on `:root` (`:root[data-theme='x']`, `:root[data-theme='x'][data-mode='dark']`) carrying token _values_; `@theme inline` needs no change, because it aliases names.
+  - No rule keyed on one of those attributes may set a layout-affecting property — padding, margin, width, height, border-width, font-size, font-weight, letter-spacing, line-height, gap, transform, display or position.
+  - The reason: a property declared under only one mode makes the element change size when the user switches, shifting everything around it. Reserve the box unconditionally and vary only the paint: padding with a transparent background is invisible, and declaring it in both modes is what stops the jump.
 - **Check that invariant against the built bundle, not by eye.** Scan the compiled CSS for layout declarations inside `data-theme` or `data-mode` selectors. A walk of every theme × mode combination can only show that the combinations sampled look right; the scan proves the whole class of shift is absent, and it costs one command. Beware matching token _names_ — `--border: #262d36` is a colour, not a width.
-- **Declare `tailwindcss` directly, not just `@tailwindcss/cli`.** Tailwind 4 resolves `@import "tailwindcss"` from the CSS file's directory upward, needing a top-level `node_modules/tailwindcss`. In the monorepo shape (§4.3), bun's workspace hoisting does **not** give a _transitive_ dep (tailwindcss arrives via `@tailwindcss/cli`) a top-level symlink, so the import fails with `Can't resolve 'tailwindcss'` on a clean install. Listing `tailwindcss` as its own dependency (matching the CLI's major) restores the entry. A flat repo happens to hoist it top-level anyway, which is why this only bites after the monorepo migration.
+- **Declare `tailwindcss` directly, not just `@tailwindcss/cli`.** Tailwind 4 resolves `@import "tailwindcss"` from the CSS file's directory upward, needing a top-level `node_modules/tailwindcss`. In the monorepo shape (see [the repo layout](#43-repo-layout--the-selected-site-application)), bun's workspace hoisting does **not** give a _transitive_ dep (tailwindcss arrives via `@tailwindcss/cli`) a top-level symlink, so the import fails with `Can't resolve 'tailwindcss'` on a clean install. Listing `tailwindcss` as its own dependency (matching the CLI's major) restores the entry. A flat repo happens to hoist it top-level anyway, which is why this only bites after the monorepo migration.
 
 [Back to contents](#contents)
 
@@ -162,7 +178,7 @@ The config is `export default function (eleventyConfig) { … return { dir, … 
 
 - **Pages are Markdown** (`.md`) with YAML front matter (`title`, `description`, and page-specific keys), grouped into content folders.
 - **Cascade data files** (`<folder>.11tydata.json` or `.js`) set shared front matter for a whole folder — typically `layout` and a section/tag — so individual pages stay prose-only.
-- **Structured data lives in `_data/`** as typed `.ts` (or `.json5`) — the single source of truth for nav and ordering (§4.4).
+- **Structured data lives in `_data/`** as typed `.ts` (or `.json5`) — the single source of truth for nav and ordering (see [the `src/` shape](#44-the-src-shape)).
 - **Optional: build-time validation.** A site with structured JSON5 data may validate it with **Zod** at build time and abort on a bad record (the `5g-emerge` pattern) — promoted here as an _optional capability_, not a requirement.
 
 [Back to contents](#contents)
@@ -191,11 +207,51 @@ TypeScript checking runs inside the registered `ki-engineering` rubric; do not a
 
 The build's output, and the **only** thing `ki-repo-website-cloudflare` needs:
 
-- a tree of static files with **relative** internal links (the §4.5 transform), so it serves from any root;
+- a tree of static files with **relative** internal links (the portable-`dist/` transform in [the configuration patterns](#45-eleventyconfigts-patterns)), so it serves from any root;
 - `dist/assets/css/main.css` (Tailwind, minified in build mode), plus passthrough `assets/{js,images,fonts}/`;
 - for a public site, `sitemap.xml` + `robots.txt`;
 - `dist/` is **gitignored** and fully regenerated by the build — never hand-edited. When a source route is removed or renamed, run `ki:site:clean` immediately before the validation build and confirm its former output path is absent: Eleventy does not prune obsolete output itself.
 
-`dist/` sits inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`), per §4.3. A selected hosting adapter points at that exact output. **Building `dist/` is this skill; serving it belongs to the hosting adapter.**
+`dist/` sits inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`), per [the repo layout](#43-repo-layout--the-selected-site-application). A selected hosting adapter points at that exact output. **Building `dist/` is this skill; serving it belongs to the hosting adapter.**
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is for looking up: the `src/` tree and the options the Eleventy configuration returns. The rules in section 4 point here and carry the reasons.
+
+### 5.1 The `src/` tree
+
+The fixed shape [4.4](#44-the-src-shape) describes:
+
+```text
+src/
+├── _data/                      # global data, available in every template
+│   ├── site.ts                 # the SiteConfig (title, description, url, …) — typed, default-exported
+│   └── *.ts | *.json5          # structure, nav, collections config — the single source of truth
+├── _includes/
+│   ├── layouts/
+│   │   ├── base.njk            # the <html> shell: <head> meta, fonts, main.css, nav, footer, scripts
+│   │   └── *.njk               # page/section layouts that extend or wrap base
+│   └── partials/
+│       ├── seo-meta.njk        # canonical + OG + Twitter tags, included from base
+│       ├── nav.njk · footer.njk
+│       └── *.njk               # reusable fragments
+├── assets/
+│   ├── css/                    # main.css + tokens.css + page partials (§4.6)
+│   ├── js/                     # progressive-enhancement scripts, kept small
+│   ├── images/ · fonts/        # passthrough-copied verbatim
+└── <content>/                  # Markdown pages, grouped in folders, each with a *.11tydata.json cascade
+```
+
+[Back to contents](#contents)
+
+### 5.2 The options `eleventy.config.ts` returns
+
+The returned options [4.5](#45-eleventyconfigts-patterns) refers to:
+
+```js
+return { dir: { input: 'src', output: './dist', includes: '_includes', data: '_data' }, htmlTemplateEngine: 'njk', markdownTemplateEngine: 'njk', templateFormats: ['njk','md','html'] }
+```
 
 [Back to contents](#contents)
