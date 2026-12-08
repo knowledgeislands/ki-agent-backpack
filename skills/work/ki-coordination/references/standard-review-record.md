@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-09T00:50:00Z
+ki-revised: 2026-12-09T01:30:00Z
 ki-status: in force
 ---
 
@@ -30,6 +30,7 @@ ki-status: in force
   - [5.2 Fingerprints](#52-fingerprints)
   - [5.3 The answers file](#53-the-answers-file)
   - [5.4 Test vectors and examples](#54-test-vectors-and-examples)
+  - [5.5 Binding, transactions and layers](#55-binding-transactions-and-layers)
 
 ## 1. Introduction
 
@@ -76,7 +77,7 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 | **Cut** | Releasing the document as a clean baseline by deleting the accepted deltas. **Standard:** this one, [4.5](#45-cutting-a-release) |
 | **Perspective** | One named way of reading the document, declared by the review. **Standard:** this one, [4.6](#46-perspectives-and-analysis) |
 | **Fingerprint** | A SHA-256 that identifies exact wording. It is not a version number. **Standard:** this one, [5.2](#52-fingerprints) |
-| **Answer scope** | What one answers line means: accept, select, accept-paragraph, change, comment, confirm-account, accept-unverified, choose-set, cut or final. **Standard:** this one, [4.7](#47-answers-and-what-each-one-means) |
+| **Answer scope** | What one answers line means: accept, select, accept-paragraph, change, comment, confirm-account, accept-unverified, withdraw, choose-set, cut or final. **Standard:** this one, [4.7](#47-answers-and-what-each-one-means) |
 
 [Back to contents](#contents)
 
@@ -96,6 +97,8 @@ For a main file `<name>.md` the sidecar is the folder `<name>.review/` beside it
 - **The record is the current state only.** A round rewrites the sidecar's files in place. Earlier states, including answers and deltas already cut, are read from Git. The sidecar names no history of its own: no log of releases, no chain of earlier passes, no copies kept side by side.
 - **Nothing is written into the main file** that is not part of the document. Where an earlier design needed a marker in the text, the sidecar locates the place instead ([4.2](#42-anchors-that-live-outside-the-file)).
 - **Accepting is not approving.** Accepting a delta edits the working document. It is never approval to sign, send, file or release the document, each of which is its own decision.
+- **Already decided by the owner, and not reopened here:** accepting edits the working document at once; a cut clears the accepted display but is not final approval and not permission to send or file; deleting the sidecar keeps the text and removes only the review layer.
+- **Layers are independent.** Removing a layer turns off only the claims and actions that need what it held. It never turns an unresolved item into a resolved one, and never produces a certified final ([4.8](#48-finalising)). What each form needs to identify its document and bind its answers is in [5.5](#55-binding-transactions-and-layers).
 
 [Back to contents](#contents)
 
@@ -105,7 +108,7 @@ The sidecar finds its place in the main file without markers, using three things
 
 - **Sections and paragraphs.** The index lists the document's headings as sections (`S01`, `S02`, and so on, each with its heading text) and its paragraphs as `P001` and so on. A paragraph is a block of Markdown separated by blank lines, a list item counting as one. Each entry records its section, its position in the section and the fingerprint of its text. A paragraph's id is stable and never reused; its number follows the document and may change.
 - **Finding a paragraph again.** If the main file is edited outside the review, a viewer matches each paragraph by the fingerprint first and then by its section and position. A paragraph it cannot match is shown as changed outside the review, and its deltas are not applied until the owner has seen it.
-- **Passages.** A delta locates its words by paragraph id and a quoted passage of the text. A quotation that no longer occurs once in that paragraph is a mismatch ([4.4](#44-a-round-answering-and-applying)).
+- **Passages.** A delta locates its words by paragraph id, a quoted passage and the words just before and after it, kept as its context. A quotation that no longer occurs once in that paragraph with that context is stale ([4.4](#44-a-round-answering-and-applying)). Position alone never locates a passage.
 
 [Back to contents](#contents)
 
@@ -113,33 +116,42 @@ The sidecar finds its place in the main file without markers, using three things
 
 Every change the review knows of is a delta, its own file in the sidecar. A delta is one of three kinds: a **change** to some words, a **decision** between options, or a **fact** the document needs.
 
-- **Accepted:** the delta has been applied. The main file holds the "now", and the delta records the "before" it replaced. A review-aware viewer finds the "now" in the paragraph and shows it green, as settled text.
+- **Accepted:** the delta has been applied. The main file holds the "now", and the delta records the "before" it replaced. A review-aware viewer finds the "now" with its context and shows it green, as settled text. If the "now" can no longer be found with its context, because the text has since changed, the viewer shows the delta as accepted but no longer present, and shows no green.
 - **Proposed:** the main file still holds the "before". A viewer shows the "after" beside it as a tracked proposal.
 - **Open:** a fact that is still needed. A viewer shows it as a gap beside the passage it concerns.
-- **A paragraph is `agreed` while an accepted delta is anchored in it; otherwise `proposed` while a proposed one is; `open` while an open fact is. A paragraph with no delta is `as is`.** The state is derived from the deltas, never chosen. A paragraph the owner has not yet looked at is also unreviewed ([4.8](#48-finalising)).
+- **Blocked or withdrawn:** blocked is a delta that could not be applied, with its reason; withdrawn is one the owner deliberately dropped ([4.7](#47-answers-and-what-each-one-means)).
+- **A paragraph's state is derived from its deltas, never chosen.** With no delta it is as is. With only accepted deltas it is agreed. With only proposed ones it is proposed, and with an open fact it is open. While accepted deltas sit beside proposed, open or blocked ones it is mixed, and a viewer shows each item in its own state. One accepted delta never makes the whole paragraph agreed.
+- **Review coverage is separate from the accepted span.** A delta accepts only the words it names. It does not make the rest of its paragraph reviewed. A paragraph is reviewed only by an accept-paragraph answer, or by being listed as unreviewed in the final answer ([4.8](#48-finalising)); the list is never bypassed.
+- **Successive acceptances on one passage.** If one delta changes A to B and a later one changes B to C, the viewer shows the composed result: C in green, with the passage's chain A, B, C available. The first delta is shown as superseded by the second, never as broken. Each delta keeps its own receipt and still means exactly what its answer said. Two accepted deltas on different words of one paragraph are both shown green, each in its own place.
 - **Every proposal is its own delta.** A grouped choice is split. A delta may depend on another; its fingerprint then includes the other's, so a change to what it depends on makes every answer to it stale.
 
 [Back to contents](#contents)
 
 ### 4.4 A round: answering and applying
 
-A round shows the owner the proposed deltas, takes the owner's answers, and applies them.
+A round shows the owner the proposed deltas, takes the owner's answers, and applies them. Acceptance is a durable transaction, so that an interruption can never leave an answer half done.
 
-1. **The owner answers** in the answers file ([5.3](#53-the-answers-file)). Each line names the delta and its fingerprint, so an answer is tied to the exact wording the owner saw, and the file names the Git commit and path the owner was shown.
-2. **An accept or select is applied when it is taken.** The tool first checks that the delta's "before" still occurs once at its anchor in the main file. If it does, the delta's "now" replaces it and the delta becomes accepted, recording the commit and line of the answer that accepted it.
-3. **A mismatch stops the apply.** If the "before" is gone, changed or ambiguous, the tool does not force the change: the delta stays proposed, is marked blocked with the reason, and goes back to the owner. The same happens to a proposed delta whose text another accepted delta has just changed.
-4. **A change answer** puts the owner's exact words in as a new proposal, which comes back for the owner's yes; the delta stays unresolved. A comment keeps the delta unresolved and is kept verbatim.
-5. **Dependants go stale.** A delta that depends on one that was accepted, replaced or re-proposed has a new fingerprint, so an answer given to its earlier wording no longer applies. It is shown as stale, with the original quotation, and never silently applied or dropped.
-6. **The analysis is redone** on the new text ([4.6](#46-perspectives-and-analysis)), and the answers file starts again for the next round.
+1. **Commit the answer first.** The owner's answers are committed in the answers file ([5.3](#53-the-answers-file)). Each line names the delta and its fingerprint, and the file names the Git commit and path the owner was shown. Before anything changes, the whole submitted answer unit is checked for conflicts ([4.7](#47-answers-and-what-each-one-means)); lines in a conflict apply nothing.
+2. **Bind to what the owner saw.** An accept or select applies only if the paragraph's text is still the one the owner saw, or the quoted words still occur exactly once with the same words before and after them. If the context has changed, or the quotation occurs more than once, the delta is stale: nothing is applied, it is marked blocked with the reason, and it goes back to the owner showing the original and the current text. An anchor is never repaired by position alone, and a quotation that survives in changed surroundings is still stale.
+3. **Each form of change has its own operation.** A replacement swaps the quoted words. An insertion has an empty "before" and goes between its recorded before and after words, which must identify exactly one place. A deletion has an empty "after" and removes the quoted words. A decision option that carries no text records the choice and edits nothing, and its receipt says the file was unchanged.
+4. **Apply as one write.** The new main file, the delta and the review status are written together and committed together. One writer works at a time, and the write is made only if the main file is still the one the plan was worked out against; otherwise the plan is made again.
+5. **Leave a receipt.** The accepted delta records the answer's commit and line and the fingerprints of the main file before and after. The receipt names the answer's commit, which comes first, so it never needs the hash of its own commit. A reader verifies it by finding in Git the commit in which the delta became accepted and checking that the file there matches the recorded result.
+6. **Recover after an interruption.** A committed effective answer whose delta shows neither a receipt nor a block is pending. Any later run finishes it from step 2, whole or not at all. Every answer therefore ends either unapplied and blocked with a reason, or applied with a verifiable receipt; pending is only a passing state and never counts as resolved.
+7. **Applied stays applied.** A later line, conflicting or not, never undoes an applied answer. Reversing it is an explicit new operation: a new proposal that puts the earlier words back, accepted in its own round.
+8. **A change answer** puts the owner's exact words in as a new proposal, which comes back for the owner's yes; the delta stays unresolved. A comment keeps the delta unresolved and is kept verbatim. A proposed delta whose words another accepted delta has just changed is stale in the same way.
+9. **Dependants go stale.** A delta that depends on one that was accepted, replaced or re-proposed has a new fingerprint, so an answer given to its earlier wording no longer applies. It is shown as stale, with the original quotation, and never silently applied or dropped.
+10. **Alternative sets are gated.** An explicit set choice is committed before any change belonging to a set is applied; until then such a change is held, and a change from any other set is rejected. Open question B, for the owner: if the choice is changed after set-specific changes have been applied, should those changes stay, return to proposed, or be decided one by one? Until it is answered, a switch after application is not made, and the two readings are never combined.
+11. **The analysis is redone** on the new text ([4.6](#46-perspectives-and-analysis)), and the answers file starts again for the next round.
 
 [Back to contents](#contents)
 
 ### 4.5 Cutting a release
 
-A cut releases the document as a new clean baseline. The owner asks for it with the `cut` answer on the document. A cut may be asked for at any time, and it is natural once every delta in a round is resolved.
+A cut releases the document as a new clean baseline. The owner asks for it with the cut answer on the document. A cut may be asked for at any time, and it is natural once every delta in a round is resolved. A cut clears the accepted display. It is not final approval and not permission to send or file.
 
 - **A cut deletes the accepted delta files.** The green marks go, the main file is the clean baseline, and Git keeps what was removed: the commit before the cut holds every accepted delta and its answers.
-- **Nothing unresolved is cut.** A delta that is proposed, open or blocked stays. So does a fact that the owner has confirmed but that is not verified, a contested fact, and any fact carrying an `accept-unverified` waiver, until it is settled. An accepted delta whose accepting answer cannot be found at the recorded commit is also kept, because deleting it would delete the evidence. A cut that would delete any such delta is refused with the reason.
+- **Nothing unresolved is cut.** A delta that is proposed, open or blocked stays. So does a fact that the owner has confirmed but that is not verified, a contested fact, and any fact carrying an accept-unverified waiver, until it is settled. An accepted delta whose accepting answer cannot be found at the recorded commit is also kept, because deleting it would delete the evidence. A cut that would delete any such delta is refused with the reason.
+- **A cut never orphans a dependant.** A retained delta that depends on an accepted prerequisite keeps its dependency entry and gains a reference to the commit that holds the prerequisite, with the prerequisite's fingerprint, so the binding stays verifiable in Git. The dependency is never dropped, and one that cannot be verified is never treated as resolved. The same holds for facts, waivers and analysis references that pointed at something an optional part held.
 - **Proposed deltas carry forward, re-based on the new text.** Each keeps its id; its "before" is checked against the clean text and, if it no longer matches, it is blocked and returned to the owner. A carried delta's earlier confirmation or waiver is kept only while its fingerprint is unchanged.
 - **The whole document is analysed again** from the clean baseline, every section against every declared perspective, so that the evaluation takes everything into account.
 - **The record of which paragraphs the owner has reviewed survives a cut** ([4.8](#48-finalising)); it is not history.
@@ -162,11 +174,12 @@ A review declares the perspectives it reads the document from, so that each sect
 The owner answers each delta, paragraph or section on its own. Each answer says only what its scope says.
 
 - **accept** accepts one change delta as shown. **select** chooses one option of a decision delta, by letter and the option's own fingerprint, never inferred from which option was recommended.
-- **accept-paragraph** accepts one paragraph as it stands, and is valid only where no proposed or open delta is anchored in it. It is how a paragraph with no delta is marked reviewed.
+- **accept-paragraph** accepts one paragraph as it stands, and is valid only where no proposed, open or blocked delta is anchored in it. It is the only way a paragraph is marked reviewed; accepting a delta in it does not.
+- **withdraw** is the owner's deliberate, explicit act of dropping one delta of any kind. It is once-only on that delta, and conflicts with a resolution of it. A withdrawn change or decision is neither applied nor counted and is listed by name in the final answer; a withdrawn required fact still blocks ([4.8](#48-finalising)). A delta that merely disappears is never a withdrawal.
 - **change** and **comment** resolve nothing. A change with no text, or only whitespace, is not an answer and is ignored and reported. The owner's exact words are kept.
 - **confirm-account** records that a fact is the owner's own account. It is never evidence that the fact is true, and a generic agree never settles a fact.
 - **accept-unverified** is a separate, explicit waiver for one fact, bound to its fingerprint. It is neither a resolution nor a check of evidence. It cannot supply a missing confirm-account, satisfy a prerequisite, waive a withdrawn required premise, choose a set, declare the document final or cut it. Its control names the premise and says that proceeding leaves it unverified. This defines how the waiver is recorded; whether a domain lets such a premise go final is the owner's policy choice, not answered here.
-- **choose-set** selects one alternative set, **cut** asks for a cut and **final** declares the document final.
+- **choose-set** selects one alternative set, **cut** asks for a cut and **final** declares the document final. The final answer has its own conditions in [4.8](#48-finalising).
 - **Which answers go together.** `comment` is the only repeatable scope. Every other scope is once-only on its target, and `change` is among them though it resolves nothing. A second line with the same target and once-only scope, a `select` of one option beside another, a resolution beside a `change` on the same target, and a `cut` beside a `final` are all conflicts. In a conflict every line is ineffective, none enters the resolved set or permits final, the target stays unresolved and the reason is shown. There is no first-wins, last-wins or order rule. Ineffective is not deleted: the owner's words stay in the record, and a `change` in a conflict is returned to the owner.
 - **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording" or "Agree: select option b", and the label and the line record the same scope.
 
@@ -178,9 +191,10 @@ The owner declares the document final with the `final` answer. It is valid only 
 
 - **Every applicable delta is resolved.** A change delta is resolved when it is accepted; a decision when an option is selected and applied; a fact when it is verified, or the owner has confirmed it and, where it blocks, waived it. Applicable means common to the document or in the one alternative set the owner chose with `choose-set` and repeated in `final`; the other set's deltas are neither counted nor applied.
 - **One exception.** A fact whose premise is only supporting may stay unresolved. The final record lists each such fact by name.
+- **A deleted delta never counts as resolved.** A delta that was in the record and is missing, without a cut or a withdraw answer to account for it, is reported as missing and blocks the final answer, as does a fact file deleted while unresolved. Without an index the record cannot be certified final at all ([4.1](#41-the-sidecar-and-the-main-file)).
 - **A delta counts only if what it depends on counts.** This is checked recursively for every delta, whatever way it was resolved. A missing dependency, an unresolved one or a cycle makes the delta ineligible, with the reason shown, however valid its own answer.
 - **Facts.** A required premise found withdrawn always blocks. A verified one never does. One that is owner-confirmed only or contested blocks until the owner has also recorded the `accept-unverified` waiver, and then goes final listed by name with its state. A domain makes contested a flag rather than a block by declaring `fact_policy: {contested: flag}` in the index; the default is to block.
-- **Every paragraph is reviewed.** A paragraph is reviewed when the owner has accepted it as it stands or accepted a delta in it, and the review's record of that matches the paragraph's text now. The `final` answer lists every remaining unreviewed paragraph explicitly, with its text and count, under the words "this accepts these paragraphs as they stand, unreviewed". The list is never filled in silently, and a paragraph that changed since the list was made is not covered: `final` is then invalid with the reason `unreviewed-paragraph`.
+- **Every paragraph is reviewed.** A paragraph is reviewed when the owner has accepted it as it stands with an accept-paragraph answer, and the review's record of that matches the paragraph's text now. Accepting a delta in a paragraph does not make the rest of it reviewed. The `final` answer lists every remaining unreviewed paragraph explicitly, with its text and count, under the words "this accepts these paragraphs as they stand, unreviewed". The list is never filled in silently, and a paragraph that changed since the list was made is not covered: `final` is then invalid with the reason `unreviewed-paragraph`.
 - **Counts of answers never decide it.** Only the above does. A response is not a resolution.
 
 Final means the working document is agreed. The owner is shown the clean main file and the accepted deltas before any separate approval to sign, send or file.
@@ -208,7 +222,8 @@ Agreements the owner gave in a step pass before the record existed are brought i
 | Panes are logical | The record is a set of files with no layout. Contents, document and call-outs are views of the same deltas, answers and analyses. |
 | The document between rounds is a candidate | The main file is the working document, not a filed or signed one. Analysis out of date stays visibly so, and a stale dependant is shown stale. |
 | Consent is narrow | An answer resolves one delta at one fingerprint; accepting edits the working document and never approves signing, sending, filing or release. |
-| Conflict-aware application | Applying checks that the "before" still matches at the anchor, stops and returns the delta if not, and never forces it. |
+| Conflict-aware application | Applying checks the paragraph, quotation and context the owner saw, stops and returns the delta if they differ, and never forces it. |
+| Durable transaction | The answer is committed first, the main file, delta and status are written as one commit with a receipt, and an interrupted apply is finished or blocked on the next run. |
 | Settled text reopens | A delta whose wording or dependency changes gets a new fingerprint and needs a new answer. |
 | The owner's account is not evidence | `confirm-account` is distinct from verification, and the waiver is distinct from both. |
 | The owner chooses sets | `choose-set` is repeated in `final`. |
@@ -261,22 +276,27 @@ paragraphs:                  the anchors; one entry for each paragraph
   - { id: P005, section: S03, n: 2, fp: "sha256:...", reviewed: "sha256:..." }
 ```
 
-`reviewed` is the paragraph fingerprint at the time the owner reviewed it, or null; it counts only while it equals `fp`. Domain fields, such as the case or the sensitivity of the document, may be added.
+`reviewed` is the paragraph fingerprint at the time the owner accepted the paragraph as it stands, or null; it counts only while it equals `fp`, and accepting a delta never sets it. Domain fields, such as the case or the sensitivity of the document, may be added.
 
 **`deltas/<id>.md` front matter**, with the context and reasoning as plain prose in the body:
 
 ```text
 id: X1                       unique in the document, never reused; X4.A where a set applies
 kind: change                 change | decision | fact
-state: proposed              proposed | accepted | open | blocked
+state: proposed              proposed | accepted | open | blocked | withdrawn
 section: S03
+document: <name>.md          the main file the delta belongs to
 target: { para: P005, quote: "on 1 May and" }   para, or heading and n where there is no index
+bind: { para_fp, before_ctx, after_ctx }   the paragraph fingerprint the owner saw and the words around the quote; outside the delta fingerprint
+set: null                    the set id where the delta belongs to one set
 before: "1 May"              the words now in the main file, change deltas
 after: "2 May"               the proposed words
 options: []                  decision deltas, the recommended first: { letter, text, recommended, confidence, reason, after, risk }
-depends_on: [X0]             ids of deltas that must be resolved first
+depends_on: [X0]             ids of deltas that must be resolved first; after a cut, { id, fp, at } with at the commit holding the accepted prerequisite
 basis: null                  fact deltas: { statement, premise: required | supporting, evidence: [{ extract, extract_rev }] }
 blocked: null                the reason, where state is blocked
+applied: null                { base, result }, the fingerprints of the main file before and after; with accepted_by it is the receipt
+withdrawn_by: null           { commit, line } of the withdraw answer
 accepted_by: null            { commit, line } of the answer that accepted it, or { step_pass: { file, commit, answer_line, passage, accepts: { item, option } }, wording_fp }
 against: <40-hex>            the Git commit of the main file the delta was made against
 ```
@@ -320,9 +340,9 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 
   | Target | Repeatable | Once-only |
   | --- | --- | --- |
-  | Change delta | `comment` | `change`, `accept` |
-  | Decision delta | `comment` | `change`, `select` |
-  | Fact delta | `comment` | `confirm-account`, `accept-unverified` |
+  | Change delta | `comment` | `change`, `accept`, `withdraw` |
+  | Decision delta | `comment` | `change`, `select`, `withdraw` |
+  | Fact delta | `comment` | `confirm-account`, `accept-unverified`, `withdraw` |
   | Paragraph | `comment` | `change`, `accept-paragraph` |
   | Section | `comment` | none |
   | `doc` | none | `choose-set`, `cut`, `final` |
@@ -422,7 +442,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 - **E1 Accept and apply.** X1 is proposed, with before "1 May" at P005's quote. `X1 accept` at its fingerprint applies it: P005 now reads "2 May", X1 is accepted with its answer's commit and line, and a viewer shows "2 May" green.
 - **E2 Mismatch.** Before X1 is applied, another accepted delta changed "1 May" to "3 May". The tool finds no "1 May" at the anchor, applies nothing, marks X1 blocked as `before-mismatch` and returns it to the owner.
 - **E3 Dependants.** X2 depends on X1. X1 is re-proposed with other words; X2's fingerprint changes (V2b), and an earlier `X2 select` is shown stale and does not apply.
-- **E4 Paragraphs.** `P006 accept-paragraph` marks P006 reviewed while it has no live delta. `P005 accept-paragraph` while X1 is proposed in it is rejected.
+- **E4 Paragraphs.** `P006 accept-paragraph` marks P006 reviewed while it has no live delta. `P005 accept-paragraph` while X1 is proposed in it is rejected. Once X1 is accepted, P005 is still unreviewed until `P005 accept-paragraph` or the final answer's unreviewed list covers it.
 - **E5 Facts.** (a) X3, required, verified: resolved with no line from the owner. (b) X9, required, owner-confirmed only: blocks until `X9 accept-unverified` is also recorded, then goes final listed by name. (c) `X9 accept-unverified` with no `confirm-account` leaves X9 unresolved. (d) X13, required and withdrawn: blocks even with both. (e) X12, supporting and unresolved: does not block and is listed. (f) `X9 accept` is rejected.
 - **E6 Sets.** With sets A and B, `doc choose-set A` and `doc final set A` apply the common deltas and set A's only; with no `choose-set`, or `final set B` against `choose-set A`, final is invalid.
 - **E7 Answers together.** Two `X2 select` lines naming different options are both ineffective. `X1 accept` with `X1 change`, or `P006 accept-paragraph` with `P006 change`, are conflicts whichever comes first; the change is returned to the owner. Two comments on X1 are both kept. `doc cut` with `doc final` conflict. `doc choose-set A` with `doc final set A` is valid.
@@ -432,3 +452,35 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 - **E11 Before the record.** A step-pass line "is this the right wording?" over wording that matches fails closed as "Agreed earlier, not checked", as does a comment, a refusal, an answer naming another delta or the wrong option, and any fact delta with an old generic agree.
 
 [Back to contents](#contents)
+
+**Lifecycle examples.**
+
+- **E12 Crash after answering.** `X1 accept` is committed, then the tool stops before writing. On the next run X1 has an effective answer and no receipt, so it is pending. The tool checks the binding and applies it as one commit with a receipt; if the binding fails it marks X1 blocked. It is never left half done, and nothing was lost.
+- **E13 Stale context, quote unchanged.** X1's quote "1 May" still occurs once, but the words before it were rewritten after the owner answered. The context no longer matches, so X1 is stale, nothing is applied and the owner sees the old and current text.
+- **E14 Moved or repeated anchor.** The paragraph moved to another section and the quote occurs once with its context: it applies, since position was never the test. If the quote now occurs twice, even with the context on one, the anchor is ambiguous and X1 is blocked, never repaired by position.
+- **E15 Mixed state.** P005 holds accepted X1, proposed X2 and an open fact X3. It shows as mixed: X1 green, X2 as a tracked change, X3 as a gap. P005 is not agreed and not reviewed.
+- **E16 Switching sets after application.** Set A was chosen and X4.A applied. A later `choose-set B` is not applied, because open question B is unanswered; X4.A stays, X4.B is not applied and the two are never combined.
+- **E17 Cut with a retained dependant.** X1 is accepted and X2, proposed, depends on it. The cut deletes X1's file, X2 stays with its dependency entry now naming the commit that holds X1 and X1's fingerprint. A reader verifies X1 in Git. If the commit or file cannot be found, X2 is ineligible, never resolved.
+- **E18 A to B to C.** X1 changes A to B and is accepted, then X2 changes B to C and is accepted. The viewer shows C green with the chain A, B, C and X1 as superseded by X2. X2's receipt base is the file after X1. A cut deletes both.
+- **E19 Two deltas, one paragraph.** X1 and X2 change different words in P005. X1 applies; P005's fingerprint changes, X2's context still matches, so X2 applies. If X2's words overlapped X1's, X2 would be stale.
+- **E20 Insertion, deletion, no-text option.** An insertion with an empty before applies between its recorded words, which must identify one place. A deletion removes the quoted words. A decision option with no text records the choice, and its receipt shows an unchanged file.
+- **E21 Deleted fact file.** Deleting the unresolved fact file X9 outside a cut or a withdraw is reported as missing; it never counts as resolved and final is refused. `X9 withdraw` is the explicit act, and then X9 is listed by name.
+
+### 5.5 Binding, transactions and layers
+
+**Receipt.** An accepted delta carries `accepted_by` and `applied`. `applied.base` and `applied.result` are `sha256:` of the main file's raw bytes before and after the write. A reader finds the first commit in which the delta's state is accepted and checks that the main file there hashes to `applied.result`.
+
+**Writer lock.** `<name>.review/lock` holds `{holder, since}` while a transaction is open. A writer that finds one waits, or breaks it only after confirming the holder has ended, and then re-reads everything. The main-file write also checks that the file still hashes to the plan's base.
+
+**Binding.** An answer is applied only if the paragraph's fingerprint equals `bind.para_fp`, or the delta's quote occurs exactly once in the paragraph with `bind.before_ctx` immediately before it and `bind.after_ctx` immediately after. Insertions locate their place by the two contexts alone. The accepted side is found the same way, using the delta's "after" words and the same contexts.
+
+**Minimal fields for each form of record.** A record with no index identifies its document by the main file path.
+
+| Form | Identifies the document | Binds an answer | Anchors |
+| --- | --- | --- | --- |
+| Deltas only | `document` and `against` | the answers header | `target` with `bind` |
+| Answers only | header `path` is the main file path | header `record` and each line's `key` and `fp` | delta ids and `doc` only |
+| With an index | `doc` and `document` | header `path` is the index path | section and paragraph ids |
+| Analysis only | `doc` and section headings | none | headings and its own labels |
+
+**Turning claims off.** Without an index no paragraph claims, reviewed list or certified final; without the deltas no applying; without the analysis no perspective view. The Markdown stays readable in every case.
