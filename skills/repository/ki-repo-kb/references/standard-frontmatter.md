@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:26:12Z
+ki-revised: 2026-12-08T23:30:41Z
 ki-status: in force
 ---
 
@@ -91,9 +91,9 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 
 † NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are `ki-work-roadmap`'s and `ki-work`'s, and old `+/_CHECKPOINTS/<thread>.md` checkpoints to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint paths, including `_RETIRED`, are not delegated.
 
-No note check reads a file inside a retired working-area folder directly in `+/` or `-/`, such as `+/_acquired/` in any case, or the old `trades/` area; the folder's own warning covers it. Local session digests under `-/_digests/` remain governed here.
+† (continued) No note check reads a file inside a retired working-area folder directly in `+/` or `-/`, such as `+/_acquired/` in any case, or the old `trades/` area; the folder's own warning covers it. Local session digests under `-/_digests/` remain governed here.
 
-A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
+† (continued) A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
 
 ‡ Component-specific status values remain under their component owners while KB-wide metadata reconciliation is pending.
 
