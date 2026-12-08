@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:39:00Z
+ki-revised: 2026-12-08T15:20:00Z
 ki-status: in force
 ---
 
@@ -19,6 +19,7 @@ ki-status: in force
     - [4.2.1 Query re-check](#421-query-re-check)
   - [4.3 Interactive pass](#43-interactive-pass)
     - [4.3.1 Quick round](#431-quick-round)
+    - [4.3.2 Step pass](#432-step-pass)
   - [4.4 Goal-setting pass](#44-goal-setting-pass)
   - [4.5 Query review](#45-query-review)
   - [4.6 Review independence source](#46-review-independence-source)
@@ -38,7 +39,7 @@ How queries reach the owner, and how many one reply puts to them.
 ### 2.1 In scope
 
 - Where queries reach the owner, the query cap and the query re-check.
-- The interactive pass: its two replies, the read-back, the real example, the discussion options, the plain fallback and its quick round.
+- The interactive pass: its two replies, the read-back, the real example, the discussion options, the plain fallback, its quick round and the step pass for reviewing changes to a document.
 - The goal-setting pass.
 - Blind query review and the marked review-independence source.
 - The defaults query and acceptance bundles.
@@ -61,6 +62,7 @@ How queries reach the owner, and how many one reply puts to them.
 | **Query re-check** | The run that, while more than ten queries are open, checks every one against where things stand before any is put to the owner, dropping, merging, re-rating and ranking them. **Standard:** this one, [4.2.1](#421-query-re-check) |
 | **Interactive pass** | Taking the open queries one decision at a time, in two replies per query: the context in chat, then a short question card, or plain chat alone where the runtime has no card. **Standard:** this one, [4.3](#43-interactive-pass) |
 | **Quick round** | The interactive pass's faster form, taken on the owner's word: the owner answers several queries at once, and the coordinator reads every answer back, then acts on them together. **Standard:** this one, [4.3.1](#431-quick-round) |
+| **Step pass** | The interactive pass's form for a document review: one decision to a page, shown inline and numbered, each page holding the passage as a diff, its final version, how it will be received and the options, built ahead, answered in the owner's own words and applied to the papers together at the end. **Standard:** this one, [4.3.2](#432-step-pass) |
 | **Discussion options** | The two options closing every query in a pass, Talk it through now and Come back at the end, so the owner can defer without typing. **Standard:** this one, [4.3](#43-interactive-pass) |
 | **Query review** | One masked, blind review run a query goes to before it reaches the owner when it is medium or low confidence, or high with a destructive recommended course. **Standard:** this one, [4.5](#45-query-review) |
 | **Acceptance bundle** | One `ACCEPT` query per work listing its records awaiting acceptance, oldest first, each with its recommendation, confidence and risk, brought by the territory's governor and by the State of play before any other query. **Standard:** this one, [4.8](#48-acceptance-bundles) |
@@ -193,6 +195,23 @@ A quick round gets through a set of queries quickly and acts on them once the an
 - **Acting:** each answer is applied to its change document in the turn it arrives, under [Answers](standard-reporting.md#421-answers), and the decided work launches together once the round's answers are in, rather than after each one.
 - **Discussion:** a query that needs talking through leaves the round for the one-at-a-time pass above.
 - **Closing:** the round closes as that pass does, with a mark and the Summary.
+
+[Back to contents](#contents)
+
+#### 4.3.2 Step pass
+
+A step pass takes the owner through the changes a document review proposes, one decision to a page, each page read in its place. It is the interactive pass's form for a document review, where the owner is to judge wording and so needs the passage in front of them.
+
+- **When:** a document review with several decisions on one document or set of papers, where each decision is a change to a passage. Standalone questions that change no passage, such as which course to take or whether to release work, stay in the plain [interactive pass](#43-interactive-pass). The owner may also ask for a step pass; a domain skill may require one for its own work, as a standing rule.
+- **One page per decision.** Each decision is one page, shown inline in the chat, in the host's chat visual where it has one and otherwise as chat Markdown, and headed `point <n> of <N>` with its tag and a plain title. The owner is sent to each page in turn and is never handed a list of questions. The [read-back](#the-read-back) of the previous answer opens the reply that shows the next page. The page carries its context first, as **Where things stand** does: what the point is, where it sits in the document and why it matters.
+- **Four boxes.** Each page holds these, in this order:
+  1. **What changes:** the passage in its place, as a diff with the deleted and inserted text marked, and enough of the surrounding text to read it.
+  2. **Final version:** the same passage read through clean, so the owner need not rebuild it from the diff.
+  3. **How it will be received, and how to deal with it:** how the readers who matter will take the change, and what to do about any objection. For general work these are the passage's real readers. A domain skill may define the readers and the box, as `lgl-track-review` in `tn-agent-backpack` does for legal work with its five-track view.
+  4. **Options:** the real choices with the recommended one first, carrying its confidence and a one-line _Why:_, then the two [discussion options](#the-discussion-options). Where the question is whether to change anything, `No change` is an option.
+- **Built ahead.** A background run under `ki-delegation` builds the pages before the pass reaches them, so the pass goes from page to page without waiting. An index file lists the pages in order, each with its tag and title and the total, and is the order the pass follows. Each page is checked against the current facts just before it is shown, as the [query re-check](#421-query-re-check) sets, and a page overtaken by an earlier answer is rebuilt or withdrawn before it is shown.
+- **Answers and additions.** The owner answers in their own words and often adds points. Each answer is recorded in the turn it arrives, first in a running answers file kept beside the pages, then in the change document the point belongs to, under [Applying decisions](standard-decisions.md#411-applying-decisions). The answers file keeps the owner's words beside the formal wording of the decision, so nothing the owner said is lost; the change document takes the decision as what is to change, as that standard sets. A substantive addition goes to a background drafting run, which returns a new page in the same shape; it joins the index, raises the total and is said to have done so, as the interactive pass's total rule sets.
+- **Applied at the end.** The answers are applied to the papers together, once the last page is answered, by one run, which is followed by checks that each answer is in the papers as decided, that the papers agree with one another, and that the repository's own gate passes. Nothing is applied to the papers during the pass; the final version on each page is what the run applies. The pass closes as the interactive pass does, with a mark and the Summary.
 
 [Back to contents](#contents)
 
