@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:33:00Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -113,7 +113,13 @@ Read the destination back and compare the preserved text or byte hashes. Disting
 
 A port is a capture point and may also be a knowledge-capture staging area, where captured meaning is curated into knowledge cards before it is reconciled into the canonical knowledge graphs of the repositories that own it. The staging area is neither a canonical graph nor the Knowledge Islands inbound and outbound staging mechanism. Cards define each concept once within a territory and link to related cards rather than repeat definitions; the same card may also sit in another territory where it applies. Harbour, `krisb/ki-cairn-harbour`, is such a port and, for now, a holding area.
 
-Harbour keeps its material in three zones under `knowledge/`: **intake**, where `knowledge/intake/captured/` holds faithful captures and `knowledge/intake/_held/` holds material awaiting incorporation; **maturation**, where `knowledge/maturation/curated/` is the staging area and `knowledge/maturation/ideas/` holds work ideas; and **shared**, where `knowledge/shared/context/` is the routing graph that capturing and curating both start from and `knowledge/shared/actions/` holds what needs to happen. `knowledge/shared/context/<territory>/` is a small graph of Semantic Markdown cards for each territory, joined by typed links such as `ki:routes-to`, `ki:stages-in` and `ki:signposts`; context cards may link into the captures and the staging area, but nothing under `knowledge/intake/captured/` links into the context, a one-way rule Harbour's own check enforces.
+Harbour keeps its material in three zones under `knowledge/`:
+
+- **Intake**, where `knowledge/intake/captured/` holds faithful captures and `knowledge/intake/_held/` holds material awaiting incorporation.
+- **Maturation**, where `knowledge/maturation/curated/` is the staging area and `knowledge/maturation/ideas/` holds work ideas.
+- **Shared**, where `knowledge/shared/context/` is the routing graph that capturing and curating both start from and `knowledge/shared/actions/` holds what needs to happen.
+
+`knowledge/shared/context/<territory>/` is a small graph of Semantic Markdown cards for each territory, joined by typed links such as `ki:routes-to`, `ki:stages-in` and `ki:signposts`; context cards may link into the captures and the staging area, but nothing under `knowledge/intake/captured/` links into the context, a one-way rule Harbour's own check enforces.
 
 Harbour's staging area is `knowledge/maturation/curated/<territory>/<island>/`, one island being one repository. Under each island the layout follows that island's own shape: for a principal, its own zone and folder names, such as `Pillars/`, `Resources/`, `Calendar/` and `docs/`, so a staged file's path says where it would land. Every territory principal has a scaffolded skeleton of its zones, each with a README saying what lands there, and other islands get folders only when needed. Its cards form a maturing knowledge graph, the realisation of semantic Markdown, much like Zettelkasten index cards. Cards are tended and matured there with no rush to move them. They migrate into the islands later, once they conform to the standards being built, or earlier when a card is plainly an addition to existing knowledge and its home is decided. The backlog is played in reverse date order, which shows where one card supersedes another. The port's own entry points must still work without its staged content, and no curated file ever stands in for an uncurated capture.
 
