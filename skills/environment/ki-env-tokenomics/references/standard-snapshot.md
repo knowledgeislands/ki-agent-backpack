@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T21:22:00Z
+ki-revised: 2026-12-08T23:07:49Z
 ki-status: in force
 ---
 
@@ -23,10 +23,14 @@ ki-status: in force
   - [4.7 Data format](#47-data-format)
   - [4.8 A good snapshot](#48-a-good-snapshot)
   - [4.9 Findings and their owners](#49-findings-and-their-owners)
+- [5. Reference](#5-reference)
+  - [5.1 The data file's fields](#51-the-data-files-fields)
 
 ## 1. Introduction
 
 A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, says how its own logs supply the figures. The `ki tokens` command applies the method: it implements these definitions, records the weights and the format version, and writes no findings; reading the figures into findings and routing them stays with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
+
+The rules run in the order a snapshot is made. They say when one may be taken and what it may hold ([4.1](#41-authority-and-privacy)), the window it covers ([4.2](#42-the-window)), the components and weights every figure is built from ([4.3](#43-components-and-cost-weights)) and the measures taken from them ([4.4](#44-measures)). They go on to the tables the report carries ([4.5](#45-breakdowns)), where the two files live ([4.6](#46-folder-layout)) and the format of the data file ([4.7](#47-data-format)), then how to tell a good snapshot ([4.8](#48-a-good-snapshot)) and where each finding goes ([4.9](#49-findings-and-their-owners)). The field-by-field description of the data file is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -66,7 +70,7 @@ The method for measuring observed token use and reporting it.
 
 ## 4. Rules
 
-The rules, part by part.
+The rules, part by part, in the order a snapshot is made.
 
 ### 4.1 Authority and privacy
 
@@ -95,10 +99,14 @@ These weights were set on 3 December 2026 from one provider's published relative
 
 ### 4.4 Measures
 
+These definitions are what every figure in a snapshot is counted by.
+
 - **Model call:** each billed call counted once, however many log entries repeat it; the adapter says how it deduplicates.
 - **Context of a call:** fresh input plus cache write plus cache read.
 - **Main chat and subagent:** a session's own chat is its main chat; the work it hands to subagents or runs is counted apart, and is not attributed back to the wake that started it.
-- **Wake:** a prompt that is not a tool result, arriving after the agent has answered, starts a wake; prompts with no answer between them are one wake. A wake's cost is every main-chat call until the next wake. Wakes are counted under the kinds of wake [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake) sets, by [4.7](#47-data-format)'s keys, and only where the host runs bots; elsewhere a snapshot reports by session. A merged wake takes the first of `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other` that it holds.
+- **Wake:** a prompt that is not a tool result, arriving after the agent has answered, starts a wake; prompts with no answer between them are one wake. A wake's cost is every main-chat call until the next wake.
+  - Wakes are counted under the kinds of wake [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake) sets, by [4.7](#47-data-format)'s keys, and only where the host runs bots; elsewhere a snapshot reports by session.
+  - A merged wake takes the first of `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other` that it holds.
 - **Fixed reload:** the first call of each wake. Its share of all wake cost shows how much the estate pays before any work.
 - **First-turn context:** the context of the first call of a session that started inside the window.
 - **Cold wake:** a wake whose first call wrote more than half its context to the cache.
@@ -134,23 +142,9 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 
 ### 4.7 Data format
 
-**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens. A wake's `tok` and a session's `t` carry no `w`, since their weighted figure sits beside them.
+**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is the only file a reader such as a dashboard reads ([4.6](#46-folder-layout)). The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens. A wake's `tok` and a session's `t` carry no `w`, since their weighted figure sits beside them.
 
-| Field | Holds |
-| --- | --- |
-| `schema` | `"token-economics/1"`, the format and its version. |
-| `kind` | `weekly`, `asked` or `baseline`. |
-| `taken` | When it was collected, in UTC. |
-| `method` | One string naming the command and its version, `"ki tokens <version>"`, as `"ki tokens 0.19.0"`. |
-| `previous` | The stem of the snapshot it compares with, or `null` for the first. |
-| `window` | `{start, end}` in UTC. |
-| `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |
-| `machines.<machine>` | `{files, api_calls, sessions}` scanned on that machine. |
-| `bots.<slug>` | One agent: `machine`, `account`, `total` and the token blocks by `models.<model>` and by `kinds.main` and `kinds.sub`; `wakes.<kind>` as `{n, w, tok, noreply, noreply_w}`; `first_call` as `{n, cold, cache_write_tokens, ctx_median, weighted}`; `ctx_median`, `ctx_median_main`, `ctx_median_sub`, `ctx_p90`, `first_turn_ctx_median` and `first_turn_ctx_n`; `daily`, weighted tokens per UTC day; and, optionally, `memory_lines`, the lines in its memory index at collection. `account` is the seat, by account alias, it was on at collection. |
-| `top_sessions` | The ten heaviest sessions: `session` (a short prefix), `bot`, `machine`, `kind` (`main` or `sub`), `project_class` (`home` for an agent's own folder, otherwise the class of folder), `t` and `w`, `compactions`, `first` and `last` call, and calls by `models`. |
-| `codex.<machine>` | Codex totals: `files`, token blocks by `by_model.<model>`, and its `sessions`, each `{session, model, t, w}`. Unlike Claude, Codex records no cache write, so `cc` is 0 and cached input is `cr`. |
-| `changes` | What landed since `previous`, one `{at, what, ref}` each: the date, one line, and a reference in the store. |
-| `accounts.<alias>` | `{total, bots}`: the window's tokens for each account as a token block, attributed by the seat each session ran on, and the slugs of every agent that drew on it. The account totals add up to the estate's total. |
+The data file's fields are in [5.1](#51-the-data-files-fields). They give the snapshot's identity (`schema`, `kind`, `taken`, `method` and `previous`), its window and weights, the totals for each machine, agent and account, the ten heaviest sessions, Codex totals and the changes since `previous`. The remaining rules about the data follow.
 
 - **Wake kinds** are `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other`: the owner in a chat; mail or a message from another actor; a task or run finishing; a scheduled or event run or the host's own injection; a hook's feedback; the host's chat-title request; and anything else. A new kind may be added, and a reader counts a kind it does not know under `other`.
 - **Seats:** each session's seat is read from the estate's seat-launch records and seat history, then the account-switching record for which account the machine was on at the time, otherwise the machine's live login at collection. A reader treats `account` and `accounts` as optional, since a baseline may have neither.
@@ -188,5 +182,31 @@ Read the tables from the largest cost down. Name each finding by the lever it po
 | Account windows | Plan or rate-limit pressure | The estate's account-usage monitor, not the snapshot |
 
 A finding for an owner outside the estate's own repositories, such as an agent host's issue tracker, is a query to the estate's owner with the exact text proposed; nothing is posted without their word.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is for looking up. The rules in [4.7](#47-data-format) point here and carry the reasons.
+
+### 5.1 The data file's fields
+
+The fields of the data file, version `token-economics/1`, which [4.7](#47-data-format) describes. The token block `{i, cc, cr, o, calls, w}` and the rules about wake kinds, seats, derived figures, content and versions are in 4.7.
+
+| Field | Holds |
+| --- | --- |
+| `schema` | `"token-economics/1"`, the format and its version. |
+| `kind` | `weekly`, `asked` or `baseline`. |
+| `taken` | When it was collected, in UTC. |
+| `method` | One string naming the command and its version, `"ki tokens <version>"`, as `"ki tokens 0.19.0"`. |
+| `previous` | The stem of the snapshot it compares with, or `null` for the first. |
+| `window` | `{start, end}` in UTC. |
+| `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |
+| `machines.<machine>` | `{files, api_calls, sessions}` scanned on that machine. |
+| `bots.<slug>` | One agent: `machine`, `account`, `total` and the token blocks by `models.<model>` and by `kinds.main` and `kinds.sub`; `wakes.<kind>` as `{n, w, tok, noreply, noreply_w}`; `first_call` as `{n, cold, cache_write_tokens, ctx_median, weighted}`; `ctx_median`, `ctx_median_main`, `ctx_median_sub`, `ctx_p90`, `first_turn_ctx_median` and `first_turn_ctx_n`; `daily`, weighted tokens per UTC day; and, optionally, `memory_lines`, the lines in its memory index at collection. `account` is the seat, by account alias, it was on at collection. |
+| `top_sessions` | The ten heaviest sessions: `session` (a short prefix), `bot`, `machine`, `kind` (`main` or `sub`), `project_class` (`home` for an agent's own folder, otherwise the class of folder), `t` and `w`, `compactions`, `first` and `last` call, and calls by `models`. |
+| `codex.<machine>` | Codex totals: `files`, token blocks by `by_model.<model>`, and its `sessions`, each `{session, model, t, w}`. Unlike Claude, Codex records no cache write, so `cc` is 0 and cached input is `cr`. |
+| `changes` | What landed since `previous`, one `{at, what, ref}` each: the date, one line, and a reference in the store. |
+| `accounts.<alias>` | `{total, bots}`: the window's tokens for each account as a token block, attributed by the seat each session ran on, and the slugs of every agent that drew on it. The account totals add up to the estate's total. |
 
 [Back to contents](#contents)
