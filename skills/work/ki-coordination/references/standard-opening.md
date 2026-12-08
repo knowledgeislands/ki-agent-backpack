@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-08T23:05:44Z
 ki-status: in force
 ---
 
@@ -17,10 +17,17 @@ ki-status: in force
   - [4.1 Levels and forms](#41-levels-and-forms)
   - [4.2 Work naming](#42-work-naming)
   - [4.3 Opening work](#43-opening-work)
+- [5. Reference](#5-reference)
+  - [5.1 Territory codes](#51-territory-codes)
+  - [5.2 Territory names in titles](#52-territory-names-in-titles)
+  - [5.3 Worked examples of names](#53-worked-examples-of-names)
+  - [5.4 Opener templates](#54-opener-templates)
 
 ## 1. Introduction
 
 This file holds the levels and forms, work naming and the openers. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+Every piece of work above a work item needs a name that people and agents use the same way in replies, folder names, session names and reports. The standard gives each such piece of work one id, set once when its package is created and changing only as [4.2](#42-work-naming) allows, and derives its slug, title and label from that id. The id names no kind of work, so a package's level is read from its `ki-level` field and never from its id. The standard also sets how the owner opens a session on a package: with one opener, a steering-ready brief that names the work and leaves its state to the package. Section 4 holds the rules. Section 5 holds the details a reader looks up: the territory codes and title forms today, worked examples of names, and the opener templates.
 
 [Back to contents](#contents)
 
@@ -61,7 +68,7 @@ The levels and forms of coordinating work, how each piece of work is named, and 
 
 ## 4. Rules
 
-The rules, part by part.
+The rules, part by part: [4.1](#41-levels-and-forms) says how a package's level is read and what each level coordinates, [4.2](#42-work-naming) defines the names and where each is used, and [4.3](#43-opening-work) sets how a session is opened.
 
 ### 4.1 Levels and forms
 
@@ -95,14 +102,14 @@ Every piece of work above a work item has an **id**, a **slug** and a **title**;
 | A node carrying Project work | `<territory>.<project>` | `<territory>-<project>` | `<Territory> > <Theme title> > <Project title>`, or `<Territory> > <Project title>` with no theme |
 | Sub-package | `<parent id>+<slug>` | `<parent slug>-<slug>` | `<parent title> > <strand in words>` |
 
-Canonical stored names are `<territory>.apex`, which replaced `<territory>.sop.main`, and `<territory>.<slug>` for every node beneath it, as `ki.cairn` and `ki.tools`, with a further dot segment for a node beneath a node, as `personal.rig.sol` beneath `personal.rig.apex`. An id names no kind: `<territory>.sop.<name>`, `<territory>.prj.<project>`, `<territory>.reg.main` and `<territory>.reg.<topic>` are earlier forms, read only under [the migration file](migration-coordination.md). A Project's node takes the Project's slug, `<project>`.
+Canonical stored names are `<territory>.apex`, which replaced `<territory>.sop.main`, and `<territory>.<slug>` for every node beneath it, as `ki.cairn` and `ki.tools`, with a further dot segment for a node beneath a node, as `personal.rig.sol` beneath `personal.rig.apex`. An id names no kind: the earlier forms, listed in [5.3](#53-worked-examples-of-names), are read only under [the migration file](migration-coordination.md). A Project's node takes the Project's slug, `<project>`.
 
 A member-repository Project session is a seat for its Capital package, not authority to move that package. Deliberate member-homed regular exceptions stay valid. A package's existence never selects coordination.
 
 **Id.**
 
 - **Segments:** joined by `.`, which builds a package's name, each a lower-case kebab name, `[a-z0-9]+(-[a-z0-9]+)*`, so a segment never holds a dot, an underscore, a host or a runtime session identifier.
-- **Territory:** the alias of the territory whose Capital holds `_index.md`, its code in the Cairn store's register of territories, `roster/territories/<code>/_index.md`: today `5ge`, `er`, `fam`, `fo`, `hnr`, `ki`, `personal`, `si`, `tc`, `tmx` or `va`. `cairn` stands in that place for the store's root, `cairn.apex`, and the nodes beneath it, though it is no territory. `personal` is the reserved handle for the owner's own territory under the `ki-repo` [territory selection](../../../keystone/ki-repo/references/standard-configuration.md#49-territory-selection) standard.
+- **Territory:** the alias of the territory whose Capital holds `_index.md`, its code in the Cairn store's register of territories, `roster/territories/<code>/_index.md`: the codes today are in [5.1](#51-territory-codes). `cairn` stands in that place for the store's root, `cairn.apex`, and the nodes beneath it, though it is no territory. `personal` is the reserved handle for the owner's own territory under the `ki-repo` [territory selection](../../../keystone/ki-repo/references/standard-configuration.md#49-territory-selection) standard.
 - **Node:** every package beneath a territory's apex is a node, `<territory>.<slug>`, its `ki-level` `regular`, or `project` where it carries one Project; a node beneath another node adds a dot segment to that node's path, as `personal.rig.sol` beneath `personal.rig.apex`. A [secondary State of play](standard-territory.md#413-secondary-states-of-play) is such a node, `ki-level: regular`.
 - **Project slug:** a node carrying Project work takes the `slug` of the Project note under the `ki-work` [Project registry standard](../../../keystone/ki-work/references/standard-project-registry.md), such as `tools-burndown`. No id carries a theme, so relabelling a Project's theme renames nothing.
 - **Node slug:** any other node's slug is chosen when the work first takes a package, by the owner, or proposed by the agent and confirmed: a short kebab name for the subject, led by the system it works on where the subject alone would be ambiguous, as in `acquire-intake` rather than `intake`. It is never `apex`, which names an apex, never a Project slug of the territory, and never carries a date or host.
@@ -118,7 +125,7 @@ A member-repository Project session is a seat for its Capital package, not autho
 
 **Title and label.** The title is the human name, built from display names joined by ` > `. It keeps the theme as display text while the id carries none:
 
-- **Territory:** the territory's name in the register where it is one word, `Personal` or `Techmedix`, otherwise its code in capitals, such as `KI`, `HNR`, `ER`, `VA`, `SI`, `5GE`, `FAM`, `FO` or `TC`, and `Cairn` for the root's `cairn`.
+- **Territory:** the territory's name in the register where it is one word, `Personal` or `Techmedix`, otherwise its code in capitals, as listed for today's territories in [5.2](#52-territory-names-in-titles), and `Cairn` for the root's `cairn`.
 - **Theme and Project:** the `title` fields of the theme page and the Project note as they stand, such as `Model` and `Ways of working`. A title follows a registry change at `_index.md`'s next update; the id does not.
 - **State of play:** `SoP` in the title; the report heading names the package, as `KI › apex`.
 - **Node:** a node's slug in words, in sentence case, unless the owner names it otherwise, as `KI > Tools` for `ki.tools`.
@@ -128,17 +135,15 @@ A member-repository Project session is a seat for its Capital package, not autho
 **Where each name is used.**
 
 - The work name names the work in replies and reports, as the sender of [steer or feedback](standard-messages.md#messages-between-work), in a handoff and in the opener's `Label:` line.
-- A native session takes its seat's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line) instead: `<role glyph> 🔑 <work-id>`, the glyph of its one role from the [role catalogue](../../ki-work-package/references/standard-roles.md#43-role-catalogue), with 🔑 marking the keyholder, the session holding the package's keys; `<role glyph> <package>@<role>`, with no key, the seat's id, for a seat working in the package without its keys, such as a maker in a meeting; or `🧵 <work-id>` while it has no role. Where the seat's actor is named, its `ki-name` in the Cairn store's roster, the name comes first and the form above in brackets, as in `Kitteth (🪨 🔑 cairn.apex)` and `Eugene (🏛️ 🔑 5ge.apex)`; an unnamed seat keeps the bare form. The launch name, the `Rename thread:` line, every report's [thread line](standard-coordination.md#46-banner) and the sender of every line the seat writes agree. A line's sender is the label with the thread line in brackets, as in `KI > Tools (⚒️ 🔑 ki.tools):` for an unnamed seat and `Cairn > SoP (Kitteth (🪨 🔑 cairn.apex)):` for a named one. The work id stays last, so the name still names the work.
+- A native session takes its seat's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line) instead of the work name. It has these forms:
+  - `<role glyph> 🔑 <work-id>`, the glyph of its one role from the [role catalogue](../../ki-work-package/references/standard-roles.md#43-role-catalogue), with 🔑 marking the keyholder, the session holding the package's keys;
+  - `<role glyph> <package>@<role>`, with no key, the seat's id, for a seat working in the package without its keys, such as a maker in a meeting;
+  - `🧵 <work-id>` while it has no role.
+- Where the seat's actor is named, its `ki-name` in the Cairn store's roster, the name comes first and the form above in brackets, as in `Kitteth (🪨 🔑 cairn.apex)` and `Eugene (🏛️ 🔑 5ge.apex)`; an unnamed seat keeps the bare form.
+- The launch name, the `Rename thread:` line, every report's [thread line](standard-coordination.md#46-banner) and the sender of every line the seat writes agree. A line's sender is the label with the thread line in brackets, as in `KI > Tools (⚒️ 🔑 ki.tools):` for an unnamed seat and `Cairn > SoP (Kitteth (🪨 🔑 cairn.apex)):` for a named one. The work id stays last, so the name still names the work.
 - The label stays in the opener. The [report heading](standard-report-forms.md#42-banner-detail) is the package's name, the territory's display name then the rest of the work id's parts, joined by ` › ` and linked whole to its `_index.md` in the Cairn store, as `# [KI › tools](<store>/work/ki/ki.tools/_index.md)`.
 
-| Work | Id | Title | Old shape |
-| --- | --- | --- | --- |
-| Knowledge Islands main State of play | `ki.apex` | `KI > SoP` | `_state-of-play.md`, `ki.sop`, `ki`, `ki.sop.main` |
-| The quartermaster's node beneath the Knowledge Islands apex | `ki.tools` | `KI > Tools` | `ki.sop.tools` |
-| Sol's rig, a node beneath a node | `personal.rig.sol` | `Personal > Rig sol` | `personal.reg.rig-sol` |
-| Ways of working | `ki.ways-of-working` | `KI > Model > Ways of working` | `knowledge-islands-model.ways-of-working.md`, `ki.prj.ways-of-working` |
-| Tools burndown | `ki.tools-burndown` | `KI > Foundations > Tools burndown` | `platform-foundations.tools-burndown.md`, `ki.prj.tools-burndown` |
-| Registry removal | `ki.registry-removal` | `KI > Registry removal` | a conversational session, `ki.regular.registry-removal`, `ki.reg.registry-removal` |
+Worked examples of ids and titles, with the earlier shape each replaced, are in [5.3](#53-worked-examples-of-names).
 
 [Back to contents](#contents)
 
@@ -152,6 +157,49 @@ The owner opens a session in the actual package-home checkout, the Capital by de
 - **Rename line:** every Bootstrap carries one `Rename thread: /rename <thread line>` line, so a session opened another way can take the name. It is one of two named exceptions to the rule that reports carry no paste line; the other is the [restart suggestion](standard-coordination.md#46-banner).
 - **Ownership:** the State of play prepares the package first, so every session opens with one opener and nothing else.
 - **Shape:** an opener is a steering-ready brief, not a transcript: it names the work and leaves state to the package. Its role line carries the three rules of [the responsive coordinator](standard-coordination.md#412-the-responsive-coordinator).
+
+The opener templates are in [5.4](#54-opener-templates), one for each kind of package: the main State of play, Project work, a secondary State of play and explicitly selected regular or ad hoc coordination.
+
+For a session already on this contract, the one-line `Re-bootstrap as <id> under ki-coordination.` under [Bootstrap](standard-bootstrap.md#41-bootstrap) is enough.
+
+The owner takes each opener from the templates in [5.4](#54-opener-templates), filled from each work's `_index.md`, for the main State of play, each secondary and each unfinished eligible package, regular and ad hoc work included. Reports and banners carry none, under the [thread line](standard-coordination.md#46-banner).
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is for looking up: the territory codes and title forms, the examples of names and the opener templates. Each rule in section 4 that depends on it points here and says when it applies.
+
+### 5.1 Territory codes
+
+The codes of the territories today, as used in the territory segment of an id ([4.2](#42-work-naming)): `5ge`, `er`, `fam`, `fo`, `hnr`, `ki`, `personal`, `si`, `tc`, `tmx` or `va`. A code is set in the Cairn store's register of territories.
+
+[Back to contents](#contents)
+
+### 5.2 Territory names in titles
+
+The capitalised codes of today's territories, for a title where the register's name is not one word ([4.2](#42-work-naming)): `KI`, `HNR`, `ER`, `VA`, `SI`, `5GE`, `FAM`, `FO` or `TC`.
+
+[Back to contents](#contents)
+
+### 5.3 Worked examples of names
+
+The earlier id forms, `<territory>.sop.<name>`, `<territory>.prj.<project>`, `<territory>.reg.main` and `<territory>.reg.<topic>`, are read only under [the migration file](migration-coordination.md). The table gives examples of current ids and titles, and the earlier shape each replaced.
+
+| Work | Id | Title | Old shape |
+| --- | --- | --- | --- |
+| Knowledge Islands main State of play | `ki.apex` | `KI > SoP` | `_state-of-play.md`, `ki.sop`, `ki`, `ki.sop.main` |
+| The quartermaster's node beneath the Knowledge Islands apex | `ki.tools` | `KI > Tools` | `ki.sop.tools` |
+| Sol's rig, a node beneath a node | `personal.rig.sol` | `Personal > Rig sol` | `personal.reg.rig-sol` |
+| Ways of working | `ki.ways-of-working` | `KI > Model > Ways of working` | `knowledge-islands-model.ways-of-working.md`, `ki.prj.ways-of-working` |
+| Tools burndown | `ki.tools-burndown` | `KI > Foundations > Tools burndown` | `platform-foundations.tools-burndown.md`, `ki.prj.tools-burndown` |
+| Registry removal | `ki.registry-removal` | `KI > Registry removal` | a conversational session, `ki.regular.registry-removal`, `ki.reg.registry-removal` |
+
+[Back to contents](#contents)
+
+### 5.4 Opener templates
+
+The templates [4.3](#43-opening-work) refers to, each filled from the work's `_index.md`.
 
 For the main State of play:
 
@@ -203,9 +251,5 @@ Authority: <owner opening instruction or applied decision>. Scope: <approved epi
 Background agents: run substantive work on your agent host's own subagents, never another session; stay responsive to messages and to me while they run; let them do most of the work, and check what each returns before you post it.
 Next step: follow Bootstrap in ki-coordination, checking capability or the specific owner-approved exception, then give the full re-bootstrap report.
 ```
-
-For a session already on this contract, the one-line `Re-bootstrap as <id> under ki-coordination.` under [Bootstrap](standard-bootstrap.md#41-bootstrap) is enough.
-
-The owner takes each opener from these templates, filled from each work's `_index.md`, for the main State of play, each secondary and each unfinished eligible package, regular and ad hoc work included. Reports and banners carry none, under the [thread line](standard-coordination.md#46-banner).
 
 [Back to contents](#contents)
