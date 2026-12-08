@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What a standard is: a document holding rules themselves, in a skill's `references/`, which changes land into. It follows the [format format](standard-formats-format.md), and this standard follows itself. The sources behind these rules are in [the sources file](sources.md).
+What a standard is: a document holding rules themselves, in a skill's `references/`, which changes land into. It states what is required, and why, as things stand now; the decisions behind a rule are not kept in it, and Git history is their only trace, as [4.4](#44-how-a-change-lands) says. It follows the [format format](standard-formats-format.md), and this standard follows itself. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
