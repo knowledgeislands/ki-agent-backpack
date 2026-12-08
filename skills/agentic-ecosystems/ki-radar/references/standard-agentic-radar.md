@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:52:17Z
+ki-revised: 2026-12-08T23:21:27Z
 ki-status: in force
 ---
 
@@ -22,10 +22,15 @@ ki-status: in force
   - [4.4 Evidence and movement review](#44-evidence-and-movement-review)
   - [4.5 Structural distinctions](#45-structural-distinctions)
   - [4.6 Dates and refresh](#46-dates-and-refresh)
+- [5. Reference](#5-reference)
+  - [5.1 Subject properties](#51-subject-properties)
+  - [5.2 Evidence record properties](#52-evidence-record-properties)
 
 ## 1. Introduction
 
 This standard defines the portable evidence and lifecycle contract for reviewing agentic protocols, interface formats, organisations, architectural patterns, research claims, and vendor terminology. It keeps observation, maturity, implementation, interoperability, and Knowledge Islands stance separate so visibility does not silently become adoption. It is one of `ki-radar`'s two subject standards: [the radar standard](standard-radar.md) holds what both share, the evidence core, the monthly cadence and the one REFRESH. The sources behind it are in [the sources file](sources.md).
+
+The rules start with who decides: the committed snapshot is reviewed local state, and outside sources support single claims without overriding it ([4.1](#41-authority-boundary)). They then set the shape of the snapshot and of its subject records, with the evidence each classification needs ([4.2](#42-snapshot-schema)), and what makes a piece of evidence usable and in which role ([4.3](#43-evidence)). The remaining parts say how evidence and movement are reviewed ([4.4](#44-evidence-and-movement-review)), which recurring structures are kept distinct ([4.5](#45-structural-distinctions)) and how dates and refresh work ([4.6](#46-dates-and-refresh)). The property names and permitted values are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -88,15 +93,9 @@ An intentionally empty snapshot is valid while evidence is being assembled. Empt
 
 #### 4.2.2 Subjects
 
-Every subject records `id`, `display_name`, `subject_kind`, `stewardship`, `specification_maturity`, `implementation_state`, `interoperability_state`, `ki_stance`, `movement`, `owner`, `uncertainty`, `return_trigger`, `reviewed_on`, `evidence`, and `counter_evidence`, and may record `card`.
+A subject record says what the subject is, who stewards it, how mature its specification is, how far it is implemented and shown to interoperate, the house stance on it, how it moved in the current review, who owns its next review, what is uncertain, what would bring it back for review, and the evidence for and against; it may also name its card. The exact property names are in [5.1](#51-subject-properties), with the values each classification may take. These rules apply on top of them:
 
-- `subject_kind` is `protocol`, `interface-format`, `organisation`, `incubation`, `architecture-pattern`, `research-claim`, or `vendor-term`.
-- `stewardship` is `standards-body`, `foundation`, `consortium`, `vendor`, `community`, `project`, or `none`.
-- `specification_maturity` is `not-applicable`, `proposal`, `draft`, `incubating`, `versioned`, `stable`, or `deprecated`.
-- `implementation_state` is `none`, `reference-only`, `single-implementation`, or `multiple-independent`.
-- `interoperability_state` is `untested`, `claimed`, `demonstrated`, or `conformance-tested`.
-- `ki_stance` is `adopt`, `trial`, `assess`, or `hold`.
-- `movement` is `new`, `inward`, `outward`, or `unchanged`; it describes the current review, not maturity.
+- `movement` describes the current review, not maturity.
 - `owner`, `uncertainty`, and `return_trigger` are explicit non-empty strings. An owner is accountable for the next review; it is not necessarily the subject steward.
 - `card` is optional: the id of the card in `ki-agentic-ecosystems` that says what the subject is, such as `spec.mcp`. The radar says how mature a subject is, who has adopted it and the house stance, and never defines the subject again; a subject whose term has a card names it here, and one without a card yet leaves the field out. Where the backpack holds `ki-agentic-ecosystems` beside the radar, the named card must exist in its `knowledge/` graph, found in any of its subgraph folders.
 
@@ -112,22 +111,7 @@ An inward movement cannot accompany Hold. An outward movement cannot accompany A
 
 ### 4.3 Evidence
 
-Every evidence record carries `id`, `title`, `url`, `evidence_class`, `source_role`, `reviewed_on`, and `notes`.
-
-`evidence_class` is one of:
-
-- `normative-text`
-- `governance-release`
-- `reference-implementation`
-- `independent-implementation`
-- `conformance-demonstration`
-- `interoperability-demonstration`
-- `operational-adoption`
-- `local-evaluation`
-- `research`
-- `vendor-claim`
-
-`source_role` is `primary`, `corroborating`, `discovery`, or `counter-evidence`.
+Every evidence record identifies a reviewed source: it carries an identity, a title, a URL, an evidence class, a source role, a review date and notes. The ten evidence classes, from normative text to vendor claim, and the four source roles are listed in [5.2](#52-evidence-record-properties). What a class can support is set out in [4.4](#44-evidence-and-movement-review), and the rules below decide which roles may be used where.
 
 A vendor claim cannot be primary evidence. Discovery evidence cannot directly support a subject classification. Counter-evidence records appear only in `counter_evidence`; they do not appear in supporting `evidence`. A supporting record cannot declare the counter-evidence role. Provider or steward claims may identify a release or normative text, but their performance and adoption claims remain corroborating until independently demonstrated.
 
@@ -171,5 +155,48 @@ The snapshot and every record carry a review date. Freshness and cadence follow 
 A protocol subject's return triggers are a new protocol release, governance transfer, independent implementation, published conformance result, cross-implementation demonstration, deprecation, or a Knowledge Islands use case that needs reassessment.
 
 REFRESH is bounded to current subjects and explicit return triggers. It creates no standing inbox and routes material consequences through the owning process.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 Subject properties
+
+[4.2.2](#422-subjects) describes the subject records. The properties of a subject record, and the values each classification may take:
+
+Every subject records `id`, `display_name`, `subject_kind`, `stewardship`, `specification_maturity`, `implementation_state`, `interoperability_state`, `ki_stance`, `movement`, `owner`, `uncertainty`, `return_trigger`, `reviewed_on`, `evidence`, and `counter_evidence`, and may record `card`.
+
+- `subject_kind` is `protocol`, `interface-format`, `organisation`, `incubation`, `architecture-pattern`, `research-claim`, or `vendor-term`.
+- `stewardship` is `standards-body`, `foundation`, `consortium`, `vendor`, `community`, `project`, or `none`.
+- `specification_maturity` is `not-applicable`, `proposal`, `draft`, `incubating`, `versioned`, `stable`, or `deprecated`.
+- `implementation_state` is `none`, `reference-only`, `single-implementation`, or `multiple-independent`.
+- `interoperability_state` is `untested`, `claimed`, `demonstrated`, or `conformance-tested`.
+- `ki_stance` is `adopt`, `trial`, `assess`, or `hold`.
+- `movement` is `new`, `inward`, `outward`, or `unchanged`; it describes the current review, not maturity.
+
+[Back to contents](#contents)
+
+### 5.2 Evidence record properties
+
+[4.3](#43-evidence) describes the evidence records. The properties of an evidence record, and the values of its class and role:
+
+Every evidence record carries `id`, `title`, `url`, `evidence_class`, `source_role`, `reviewed_on`, and `notes`.
+
+`evidence_class` is one of:
+
+- `normative-text`
+- `governance-release`
+- `reference-implementation`
+- `independent-implementation`
+- `conformance-demonstration`
+- `interoperability-demonstration`
+- `operational-adoption`
+- `local-evaluation`
+- `research`
+- `vendor-claim`
+
+`source_role` is `primary`, `corroborating`, `discovery`, or `counter-evidence`.
 
 [Back to contents](#contents)
