@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:27:00Z
+ki-revised: 2026-12-08T23:25:48Z
 ki-status: in force
 ---
 
@@ -179,7 +179,12 @@ Learned applying this; bake them in:
 
 Frontmatter is authored Markdown content. Use an unquoted scalar when it is a plain, unambiguous token; quote a value only when quoting preserves its intended string meaning or makes punctuation and whitespace clear.
 
-The mechanical normalizer removes paired single or double quotes only when the value is a bare-safe identifier-like token (`[A-Za-z_][A-Za-z0-9_-]*`) and is not YAML-significant (`true`, `false`, `null`, `y`, `n`, `yes`, `no`, `on`, `off`, `.nan`, or `.inf`, case-insensitively). It leaves dates, numeric-looking values, whitespace, punctuation, escaped values, and YAML-significant scalars unchanged.
+The mechanical normalizer removes paired single or double quotes only when both of these hold:
+
+- the value is a bare-safe identifier-like token (`[A-Za-z_][A-Za-z0-9_-]*`); and
+- the value is not YAML-significant: `true`, `false`, `null`, `y`, `n`, `yes`, `no`, `on`, `off`, `.nan`, or `.inf`, case-insensitively.
+
+It leaves dates, numeric-looking values, whitespace, punctuation, escaped values, and YAML-significant scalars unchanged.
 
 For example, write `id: PERSONAL-DOTFILES-UE-001`, not `id: 'PERSONAL-DOTFILES-UE-001'`; retain `title: "A value: with punctuation"` and `enabled: "true"` where those values must remain strings.
 
