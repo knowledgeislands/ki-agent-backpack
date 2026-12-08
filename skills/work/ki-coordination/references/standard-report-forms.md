@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T21:54:00Z
+ki-revised: 2026-12-08T21:59:00Z
 ki-status: in force
 ---
 
@@ -31,7 +31,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A coordinator session talks to its owner all day, across many pieces of work and several reading surfaces. This standard fixes the shape of that talk so that the owner can read any reply at a glance: which work it is about, what happened, what is being asked, and, at the bottom, where the work stands and whose move it is. Every reply is built from the same few parts in the same order, and every reply closes with a banner that a tool can check as well as a person read.
+A coordinator session talks to its owner all day, across many pieces of work and several reading surfaces. This standard fixes the shape of that talk so that the owner can read any reply at a glance: which work it is about, what happened, what is being asked, and, at the bottom, where the work stands and whose move it is. Each reply uses the parts its form needs, in a fixed order, and ends with a footer showing where the work stands. That footer is a banner or a single line, depending on the reply, and a tool can check it as well as a person read it.
 
 This file holds that format: its scope, the triggers that decide each reply's structure and layout, the blocks and parts each structure carries and what each part is for, the verbs, the Summary with its status table and footer, and the banner detail. It extends [the core](standard-coordination.md), which holds the banner layout and the one table of states. The sources behind its rules are in [the sources file](sources.md).
 
@@ -134,15 +134,30 @@ Two things sit outside the triggers. [The mark](standard-mark.md#41-the-mark) be
 
 #### 4.1.3 Structure–part matrix
 
-Not every structure carries every part. The matrix in [5.1](#51-the-structurepart-matrix) gives, for each structure and its layout, which parts it carries: required, optional on a condition under [Part content](#414-part-content), or not used. In words:
+Not every structure carries every part. The matrix in [5.1](#51-the-structurepart-matrix) gives, for each structure and its layout, which parts it carries: required, optional on a condition under [Part content](#414-part-content), or not used. The codes in the matrix are for tools and builders; the prose here uses the parts' names.
 
-- **The five heading-block structures:** Summary, Status, Bootstrap, run report and Stop carry the heading block, with its opening note optional. The Position, the Update and the Answer carry none.
-- **Body.** The Answer is optional in the five and in the Position, and is the whole reply in an Update or Answer. The Summary part, B2, is carried by the Summary, Bootstrap, run report and Stop but not the Status, which is the Summary without it. The status board and the queries are in all five; findings are optional in those five and in an Update or Answer, and the reply block is optional everywhere.
-- **Footer.** Every structure carries the banner heading F2 and the thread line F9. The art is optional in Summary and Status alone, and the roadmap and package lines are in those two alone. The counts line and the item list are required in every structure except the Update and the Answer, where both are optional, and the Stop, where only the counts line is optional. The heading-for line and mode lines are optional everywhere but the run report.
+**The reading sequence.** Every reply reads the same way, top to bottom, in three steps: which work this is; then the answer and any report or decisions; then where the work stands and whose move it is. The heading block does the first, the body block the second and the footer block the third. The structures differ only in how much of each step they carry.
 
-Two of these are fixed by the structure, never by judgement. F3 and F4 show always or never by reply structure, never by judgement of whether they apply; F3 leaves a Stop only when the work is Finished. F8's meeting line shows exactly while the session is in a meeting, and its reading line exactly while the owner reads anywhere but the session's rig, whatever the structure.
+**Which work this is.** Summary, Status, Bootstrap, run report and Stop carry the heading block: the heading, the form line and the rule, with an opening note where there is context worth putting high up. The Position, the Update and the Answer carry none.
 
-Every structure closes with its thread line, and the footer hook enforces it. The Update and the Answer close with the **one-line footer**: F2's glyph state and F9 on one line, with the reading line between them while it shows. They give the short banner, F2, F3 and F6 to F9, only where the state, the counts or the items have changed since the session's previous reply. Every other structure closes with its banner.
+**The answer, report and decisions.**
+
+- The Answer is optional in the five heading-block structures and in the Position, and it is the whole reply in an Update or Answer.
+- The Summary part, the report of what changed, is carried by the Summary, Bootstrap, run report and Stop. The Status leaves it out, which is why it is the Summary without that part.
+- The status board and the queries are carried by all five heading-block structures.
+- Findings are optional in those five and in an Update or Answer.
+- The reply block is optional in every structure.
+
+**Where the work stands.**
+
+- Every structure carries the banner heading and the thread line.
+- The art is optional in the Summary and Status alone, and the roadmap line and package line appear in those two alone.
+- The counts and the item list are required in every structure except the Update and the Answer, where both are optional, and the Stop, where the item list is required and only the counts are optional. A Stop leaves out its counts only when the work is Finished.
+- The heading-for line and the mode lines are optional everywhere but the run report, which has neither.
+
+Two of these are fixed by the structure, never by judgement of whether they apply: the counts and the roadmap line show always or never according to the reply structure. The meeting line, one of the mode lines, shows exactly while the session is in a meeting, and the reading line exactly while the owner reads anywhere but the session's rig, whatever the structure.
+
+**The footer.** Every structure closes with its thread line, and the footer hook enforces it. The Update and the Answer normally close with a **one-line footer**: the banner heading's glyph state and the thread line on one line, with the reading line between them while it shows. Only where the state, the counts or the items have changed since the session's previous reply do they close with the **short banner** instead: the banner heading, the counts, the item list, the heading-for line, the mode lines and the thread line. The Position, as a Short structure, gives the short banner, and every other structure closes with its full banner.
 
 #### 4.1.4 Part content
 
