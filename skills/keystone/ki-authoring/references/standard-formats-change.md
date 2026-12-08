@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What a change document is: a proposal to change one or more standards, or how work is done, with its design outline and a planning section. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
+What a change document is: a proposal to change one or more standards, or how work is done, with its design outline and a planning section. It is where the change is worked out and its open points are settled before it is made; what it agrees lands in the outputs it names, as [4.5](#45-landing) sets out. It follows the [format format](standard-formats-format.md). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -111,6 +111,8 @@ A short status line may open the Introduction where it helps a reader, but the f
 
 ### 4.3 Shape
 
+The items below run from the sections themselves, through the links and tables that tie them together, to how Steps, Questions and the Introduction's context are kept.
+
 1. **Sections:** 1 Introduction, 2 Scope (2.1 In scope, 2.2 Out of scope), 3 Terms and definitions, 4 Outline, 5 Steps, 6 Changes, 7 Open (7.1 Questions, 7.2 Gaps, 7.3 Consequences).
 2. **A section with subsections** may also hold the call-out for a change to the section as a whole, straight after its lead-in.
 3. **Deltas call-out** at the end of each lowest-level section that changes, leaves open or causes something: a quote block of bullets, each opening **Change** (its row in Changes), **Open** (its question), **Gap** (its item in Gaps) or **Consequence** (its item in Consequences), naming the item's number and linking to its list, not the single item.
@@ -121,8 +123,18 @@ A short status line may open the Introduction where it helps a reader, but the f
 8. **Refinements are edits, not changes.** Improving the document's own wording or ideas during review leaves no trace in it; Git history keeps it.
 9. **No names or dates on agreements:** Git history records who agreed what, and when. A date stays where it is itself content, such as a decision quoted from elsewhere.
 10. **Scope and Gaps do not repeat each other.** Out of scope sets the boundary and may link to a gap; Gaps holds the detail.
-11. **Questions are weighed.** Questions in 7.1 are numbered. Each carries, one line after its recommendation, `Benefit: high · Cascade: contained · Confidence: high (reason) · Waits on: none`; below high confidence, the line adds what would settle it. Each step says what it waits on, if anything, and a step waiting on an unsettled one is not put forward. Benefit and waits on between them say what comes first, so there is no separate priority; a question or step its holder has put after a time or another change instead ends with a Defer clause, under `ki-work-package`'s [Defer clause](../../../work/ki-work-package/references/standard-work-package.md#defer-clause), which makes it defer rather than do. An older change takes the line when it is next worked on.
-12. **Steps are the change's plan.** They are a numbered list in the order taken, each saying what is done, where, and what it waits on; there is no separate plan document, and a change's Steps and a Ready work record's steps are the two places a plan is kept. Step numbers are plain integers: a step added later takes a number of its own, never one like `31a.`, which `rumdl fmt` silently joins to the step before it. Each step carries a GitHub task checkbox straight after its number, `1. [x]` once carried out and `1. [ ]` until then. A ticked step names when it was done and its proof, as "(13:14 GMT, `9b6d36c6`)", with the date where it is not plain; an open step may name what it waits on, such as a query tag, and a step begun but not finished says so with its date, as "Begun 14 November".
+11. **Questions are weighed.** Questions in 7.1 are numbered.
+    - Each carries, one line after its recommendation, `Benefit: high · Cascade: contained · Confidence: high (reason) · Waits on: none`; below high confidence, the line adds what would settle it.
+    - Each step says what it waits on, if anything, and a step waiting on an unsettled question is not put forward.
+    - Benefit and waits on between them say what comes first, so there is no separate priority.
+    - A question or step its holder has put after a time or another change instead ends with a Defer clause, under `ki-work-package`'s [Defer clause](../../../work/ki-work-package/references/standard-work-package.md#defer-clause), which makes it defer rather than do.
+    - An older change takes the line when it is next worked on.
+12. **Steps are the change's plan.** They are a numbered list in the order taken, each saying what is done, where, and what it waits on.
+    - There is no separate plan document: a change's Steps and a Ready work record's steps are the two places a plan is kept.
+    - Step numbers are plain integers: a step added later takes a number of its own, never one like `31a.`, which `rumdl fmt` silently joins to the step before it.
+    - Each step carries a GitHub task checkbox straight after its number, `1. [x]` once carried out and `1. [ ]` until then.
+    - A ticked step names when it was done and its proof, as "(13:14 GMT, `9b6d36c6`)", with the date where it is not plain.
+    - An open step may name what it waits on, such as a query tag, and a step begun but not finished says so with its date, as "Begun 14 November".
 13. **The Introduction carries the context, once.** It says why the change matters and links to fuller context, such as the work, record or discussion behind it; Scope then bounds it, and nothing else in the document says it again. An older change takes this up when it is next worked on.
 14. **Questions and gaps inherit that context.** Each question's Context and each gap adds only the facts it needs to stand alone, such as addresses, revisions, current values and links, so it can be discussed without a round trip; it never restates why the change matters. An older change takes this up when it is next worked on.
 
