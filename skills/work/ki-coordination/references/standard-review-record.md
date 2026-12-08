@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-09T02:10:00Z
+ki-revised: 2026-12-09T02:40:00Z
 ki-status: in force
 ---
 
@@ -136,8 +136,8 @@ A round shows the owner the proposed deltas, takes the owner's answers, and appl
 1. **Commit the answer first.** The owner's answers are committed in the answers file ([5.3](#53-the-answers-file)). Each line names the delta and its fingerprint, and the file names the Git commit and path the owner was shown. Before anything changes, the whole submitted answer unit is checked for conflicts ([4.7](#47-answers-and-what-each-one-means)); lines in a conflict apply nothing.
 2. **Bind to what the owner saw.** An accept or select applies only if the whole context span still reads exactly as the owner saw it, and occurs once. If any word of the context span has changed, or it occurs more than once, the delta is stale: nothing is applied, it is marked blocked with the reason, and it goes back to the owner showing the original and the current text. An anchor is never repaired by position alone, and a core change that survives in changed surroundings is still stale.
 3. **Each form of change has its own operation.** A replacement swaps the quoted words. An insertion has an empty "before" and is a core of zero width at a stated point in its context span, which must occur exactly once. A deletion has an empty "after" and removes the quoted words. A decision option that carries no text records the choice and edits nothing, and its receipt says the file was unchanged.
-4. **Apply as one write.** The new main file, the delta and the review status are written together and committed together. One writer works at a time, and the write is made only if the main file is still the one the plan was worked out against; otherwise the plan is made again.
-5. **Leave a receipt.** The accepted delta records the answer's commit and line and the fingerprints of the main file before and after. The receipt names the answer's commit, which comes first, so it never needs the hash of its own commit. A reader verifies it by finding in Git the commit in which the delta became accepted and checking that the file there matches the recorded result.
+4. **Apply as one write per review unit.** The new main file, the deltas and the review status for the acceptances the owner made together in one review unit, such as a section or a set, are written together and committed together. One commit may carry several acceptances; each keeps its own receipt inside it, so it stays attributable though it is not separately revertible. No acceptance is left uncommitted at the end of a review unit or a session. Per-change rollback is not a goal: rollback is per commit, through Git. One writer works at a time, and the write is made only if the main file is still the one the plan was worked out against; otherwise the plan is made again.
+5. **Leave a receipt.** The accepted delta records the answer's commit and line and the fingerprints of the main file before and after. The receipt names the answer's commit, which comes first, so it never needs the hash of its own commit. Within one commit the acceptances are applied in order, each one's base being the previous one's result. A reader verifies a receipt by finding in Git the commit in which the delta became accepted and checking that the receipts in it chain from the file before the commit to the file at it.
 6. **Recover after an interruption.** A committed effective answer whose delta shows neither a receipt nor a block is pending. Any later run finishes it from step 2, whole or not at all. Every answer therefore ends either unapplied and blocked with a reason, or applied with a verifiable receipt; pending is only a passing state and never counts as resolved.
 7. **Applied stays applied.** A later line, conflicting or not, never undoes an applied answer. Reversing it is an explicit new operation: a new proposal that puts the earlier words back, accepted in its own round.
 8. **A change answer** puts the owner's exact words in as a new proposal, which comes back for the owner's yes; the delta stays unresolved. A comment keeps the delta unresolved and is kept verbatim. A proposed delta whose words another accepted delta has just changed is stale in the same way.
@@ -226,7 +226,7 @@ Agreements the owner gave in a step pass before the record existed are brought i
 | The document between rounds is a candidate | The main file is the working document, not a filed or signed one. Analysis out of date stays visibly so, and a stale dependant is shown stale. |
 | Consent is narrow | An answer resolves one delta at one fingerprint; accepting edits the working document and never approves signing, sending, filing or release. |
 | Conflict-aware application | Applying checks the paragraph, quotation and context the owner saw, stops and returns the delta if they differ, and never forces it. |
-| Durable transaction | The answer is committed first, the main file, delta and status are written as one commit with a receipt, and an interrupted apply is finished or blocked on the next run. |
+| Durable transaction | The answers are committed first; the main file, deltas and status for one review unit are written as one commit, each acceptance with its own receipt, and an interrupted apply is finished or blocked on the next run. |
 | Settled text reopens | A delta whose wording or dependency changes gets a new fingerprint and needs a new answer. |
 | The owner's account is not evidence | `confirm-account` is distinct from verification, and the waiver is distinct from both. |
 | The owner chooses sets | `choose-set` is repeated in `final`. |
@@ -458,7 +458,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 
 **Lifecycle examples.**
 
-- **E12 Crash after answering.** `X1 accept` is committed, then the tool stops before writing. On the next run X1 has an effective answer and no receipt, so it is pending. The tool checks the binding and applies it as one commit with a receipt; if the binding fails it marks X1 blocked. It is never left half done, and nothing was lost.
+- **E12 Crash after answering.** `X1 accept` is committed, then the tool stops before writing. On the next run X1 has an effective answer and no receipt, so it is pending. The tool checks the binding and applies it in a commit with a receipt; if the binding fails it marks X1 blocked. It is never left half done, and nothing was lost.
 - **E13 Stale context, core unchanged.** X1's core "1 May" still occurs once, but a word elsewhere in its context span was rewritten after the owner answered. The span no longer matches, so X1 is stale, nothing is applied and the owner sees the old and current text.
 - **E14 Moved or repeated anchor.** The paragraph moved to another section and the context span occurs once: it applies, since position was never the test. If the span now occurs twice, the anchor is ambiguous and X1 is blocked, never repaired by position.
 - **E15 Mixed state.** P005 holds accepted X1, proposed X2 and an open fact X3. It shows as mixed: X1 green, X2 as a tracked change, X3 as a gap. Only X1's context span counts as reviewed, so P005 is reviewed only if its spans cover it.
@@ -471,7 +471,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 
 ### 5.5 Binding, transactions and layers
 
-**Receipt.** An accepted delta carries `accepted_by` and `applied`. `applied.base` and `applied.result` are `sha256:` of the main file's raw bytes before and after the write. A reader finds the first commit in which the delta's state is accepted and checks that the main file there hashes to `applied.result`.
+**Receipt.** An accepted delta carries `accepted_by` and `applied`. `applied.base` and `applied.result` are `sha256:` of the main file's raw bytes before and after the write. A reader finds the first commit in which the delta's state is accepted and checks that the receipts in it chain, and that the main file there hashes to the last `applied.result` in that commit. A commit may hold several receipts, one for each acceptance.
 
 **Reviewed coverage.** The paragraph is reviewed where the accepted context spans, taken together, cover all of its text as it stands; otherwise by `accept-paragraph` or the final answer's list.
 
@@ -489,3 +489,5 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 | Analysis only | `doc` and section headings | none | headings and its own labels |
 
 **Turning claims off.** Without an index no paragraph claims, reviewed list or certified final; without the deltas no applying; without the analysis no perspective view. The Markdown stays readable in every case.
+
+- **E22 Several acceptances in one commit.** The owner reviews section S03 and accepts X1, X2 and X3 together. One commit holds the three changed deltas and the main file; X1's base is the file before, X2's base is X1's result, and X3's base is X2's result. Each receipt names its own answer line, so each is attributable. Reverting the commit reverts all three, and there is no per-change revert.
