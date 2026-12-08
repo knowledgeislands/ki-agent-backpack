@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T19:39:19Z
+ki-revised: 2026-12-08T23:00:12Z
 ki-status: in force
 ---
 
@@ -25,10 +25,18 @@ ki-status: in force
   - [4.7 Route future-work selection to `ki-work next`](#47-route-future-work-selection-to-ki-work-next)
   - [4.8 Preserve the handoff and compact at the boundary](#48-preserve-the-handoff-and-compact-at-the-boundary)
   - [4.9 Grounding, coverage and steering](#49-grounding-coverage-and-steering)
+- [5. Reference](#5-reference)
+  - [5.1 The grounding helper commands](#51-the-grounding-helper-commands)
+  - [5.2 How the helper selects a transcript](#52-how-the-helper-selects-a-transcript)
+  - [5.3 What the helper emits](#53-what-the-helper-emits)
+  - [5.4 The completion banner frame and evidence line](#54-the-completion-banner-frame-and-evidence-line)
+  - [5.5 The carry-forward digest template](#55-the-carry-forward-digest-template)
 
 ## 1. Introduction
 
 The on-demand procedure for `ki-work recap`: a recap of a live session, run inside it. The kind, scope, and leg summary live in [the mode](mode-recap.md) and are already loaded; this file is the full procedure. The runtime sources it relies on are in the [sources file](sources.md).
+
+A recap is the closing account of a live session: what happened, what is still open, what was learnt and where each learning goes, and what the next piece of work needs to carry forward. The steps run in order, and the rules in 4.9 hold before and throughout them. A recap rests on fresh checks of the repositories the thread touched, not on memory or earlier summaries, and the completion banner it may end with is a claim that nothing is outstanding, so it is rendered only when every condition in [4.6](#46-actions) holds. The grounding helper's commands, its transcript selection and output fields, the banner frame and the carry-forward digest template are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -70,27 +78,13 @@ Steps 4.1 to 4.8 run in order; 4.9 holds the rules that apply before and through
 
 ### 4.1 Run the grounding helper
 
-```bash
-bun skills/keystone/ki-work/scripts/recap-grounding.ts --json --runtime detect
-```
+Start by running the grounding helper, `recap-grounding.ts`, with the command in [5.1](#51-the-grounding-helper-commands). Run it separately with each repository path touched by this thread, not only the invocation's working directory. Record which repository each result grounds. From another repository, use the harness-absolute path, as 5.1 shows.
 
-(From another repo, use the harness-absolute path, per the "Audit script paths" convention: `bun /path/to/ki-agent-backpack/skills/keystone/ki-work/scripts/recap-grounding.ts --json`.) Run it separately with each repository path touched by this thread, not only the invocation's working directory. Record which repository each result grounds.
+When the runtime does not identify the live session and more than one eligible Claude or Codex session is active for the repository, choose the session explicitly instead of relying on newest modification time, with the second command in 5.1.
 
-When the runtime does not identify the live session and more than one eligible Claude or Codex session is active for the repository, choose the session explicitly instead of relying on newest modification time:
+By default the helper works out which session transcript to read, and it reports what it chose; [5.2](#52-how-the-helper-selects-a-transcript) gives its selection and discovery rules, and [5.3](#53-what-the-helper-emits) what it emits. Those are helper selection rules, not a definition of the live thread: a thread may operate across repositories without changing its initial `cwd`.
 
-```bash
-bun skills/keystone/ki-work/scripts/recap-grounding.ts --json --transcript <session-file>.jsonl
-```
-
-`detect` is the default. Inside an identified Claude Code session, where the documented `CLAUDE_CODE_SESSION_ID` is set, it selects that session's own `<session-id>.jsonl` from any project directory under the Claude projects root (`CLAUDE_CONFIG_DIR/projects` or `~/.claude/projects`), whichever repository is being grounded. When that transcript is missing, duplicated, or the identity is malformed, it declines transcript evidence with a `transcriptSelection.reason` and never substitutes another session or runtime. A Claude Code runtime without an identity (`CLAUDECODE=1`) searches only the target's Claude project directory. Only when no runtime is identified does `detect` compare the newest repository-matching transcript of both runtimes. Use `--runtime claude` or `--runtime codex` to force one; `--runtime codex` and `--transcript` bypass the live-session locator, and under `detect` a `--transcript` selector searches both runtimes even inside Claude Code. Claude repository candidates live in the target's derived project directory, named by replacing every non-alphanumeric character of its path with `-`. Codex candidates are found recursively below `~/.codex/sessions/` and qualify only when their `session_meta.payload.cwd` resolves to the target repository. Those are helper selection rules, not a definition of the live thread: a thread may operate across repositories without changing its initial `cwd`.
-
-Discovery is bounded. Candidates are listed from directory metadata and inspected newest first; only complete lines within a 64 KiB prefix are read to check eligibility, and discovery stops at the first eligible candidate. At most 256 headers per runtime are inspected. Reaching that limit without a match reports `transcriptSelection.reason: discovery-limit`, which means transcript evidence is unavailable, not absent. Only the selected transcript body is parsed. `transcriptSelection` reports the `method` (`live-session`, `newest-eligible`, `explicit`, or `none`), any `reason`, the number of headers `examined`, and whether the limit was reached.
-
-The selector is a basename, not a path. It must name exactly one eligible regular `.jsonl` candidate; absolute paths, traversal, other extensions, symlinks, files for another repository, and ambiguous duplicate basenames are rejected.
-
-This emits a `repository` object with `available` or `unavailable` status, the physical Git root when available, staged/unstaged/untracked `filesTouched`, a combined staged-and-unstaged `diffStat`, `toolTally`, `highCostCandidates` (repeated identical calls, large-file re-reads), and the exact `ki-work-recap-repository-evidence/v1` marker. The marker records only the resolved repository root, full `HEAD` or `null`, and observed clean/dirty worktree state. On a later run, the helper recovers only a type-valid marker from the selected runtime's helper-output record and reports `transcriptEvidence.status` as `unchanged`, `changed`, or `unavailable`.
-
-The comparison qualifies transcript-derived tool tallies and high-cost suggestions; it never replaces fresh Git checks. A missing, malformed, foreign-repository, unresolvable, or same-commit-dirty marker is `unavailable`, not a guessed result. Local Claude and Codex JSONL is a version-sensitive convenience format, and Claude Code writes its transcript asynchronously, so the newest turn may be missing from it; parse failure or no selected transcript is `unavailable`, never transcript completeness. It is a **helper**, not a checker — treat its output as raw signal to combine with warm in-session context, not a verdict.
+The helper's comparison of its repository marker with the one from an earlier run, described in 5.3, qualifies transcript-derived tool tallies and high-cost suggestions; it never replaces fresh Git checks. A missing, malformed, foreign-repository, unresolvable, or same-commit-dirty marker is `unavailable`, not a guessed result. Local Claude and Codex JSONL is a version-sensitive convenience format, and Claude Code writes its transcript asynchronously, so the newest turn may be missing from it; parse failure or no selected transcript is `unavailable`, never transcript completeness. It is a **helper**, not a checker — treat its output as raw signal to combine with warm in-session context, not a verdict.
 
 [Back to contents](#contents)
 
@@ -202,13 +196,7 @@ A commit this session has not pushed does **not** block the banner. Pushing is a
 
 When every condition passes, render this five-line frame literally and without colour, ANSI escapes, substituted wording, or improvised art:
 
-```text
-╭──────────────────────────────────────────────────╮
-│  █▀▀▄ █▀▀█ █▄ █ █▀▀▀   · thread closed           │
-│  █  █ █  █ █ ██ █▀▀    · nothing outstanding     │
-│  █▄▄▀ █▄▄█ █  █ █▄▄▄   · every learning routed   │
-╰──────────────────────────────────────────────────╯
-```
+The five-line frame is in [5.4](#54-the-completion-banner-frame-and-evidence-line).
 
 Each framed line is exactly 52 terminal display columns. Measure terminal display width by Unicode code point width, not byte length. Keep the frame byte-identical so transcript archives can find completed sessions by searching for `█▄▄▀ █▄▄█ █  █ █▄▄▄`.
 
@@ -216,9 +204,7 @@ This frame closes an ordinary session recap only; a coordinating thread reports 
 
 Immediately below the frame, render the variable evidence line with three leading spaces:
 
-```text
-   <repository-basename> · <seven-character-HEAD> · <YYYY-MM-DD>
-```
+The line has the form given in 5.4.
 
 Use the invocation repository's physical Git root basename, the seven-character abbreviation of its full `HEAD` observed by the same grounding pass, and the recap date. When the thread touched other repositories, follow this line with one plain evidence line per additional repository (`<repository-basename> · <seven-character-HEAD>`); the fixed frame remains unchanged. Evidence lines stay outside the frame and are not padded to 52 columns.
 
@@ -257,6 +243,84 @@ Runtimes differ in what they expose and permit. Current Claude Code and Codex do
 
 Write a carry-forward digest of the recapped span:
 
+The digest has the seven headings given in [5.5](#55-the-carry-forward-digest-template), in that order.
+
+State plainly that this digest is a **carry-forward artefact**, not a context-window reduction. Runtime- or vendor-specific compaction remains the applicable `ki-env-tokenomics` adapter's boundary; this procedure offers the documented mechanism at the safe recap-to-new-work boundary, with the aim of retaining only the next cycle's scope.
+
+[Back to contents](#contents)
+
+### 4.9 Grounding, coverage and steering
+
+**Ground every claim in reality, not memory.** Warm in-session context, compaction summaries, and recalled memory entries are hypotheses about state, not evidence of it — concurrent sessions, background processes, and elapsed time all make them stale. Before the recap asserts a checkable fact — a commit landed, a gate passed, a file contains something, a plan is open — check it now (`git log`, re-run the read-only gate, read the file). What cannot be cheaply re-checked, state as recollection ("as of when it ran"), not as fact.
+
+**Set the coverage boundary before checking repository state.** Inventory the material topics, decisions, deliveries, and agreed follow-ups in the entire live thread through this invocation, including work before earlier recaps or compaction and work in other repositories. Use the visible conversation and available carry-forward context for discovery; reconcile each claim against current canonical evidence. A repository-matched transcript is advisory and may be a different concurrent session. If part of the thread is unavailable after compaction or transcript selection is uncertain, identify the missing span and ask for the needed context; do not certify whole-thread completion from a partial inventory.
+
+Treat user messages arriving during work as steering unless they expressly replace or cancel earlier instructions. Before the recap or final handoff, reconcile every visible material message, including decisions made after an earlier summary was drafted. A queued message that could not reasonably have been addressed before the previous response remains live input for the next response; acknowledge and incorporate its still-relevant content rather than treating the intervening summary as closure. Do not infer queue-versus-steer delivery mode solely from timing when the runtime does not expose it. If the message's scope is genuinely ambiguous, state the assumption or ask; do not silently discard either request.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. The rule in section 4 that needs it names the part it points to.
+
+### 5.1 The grounding helper commands
+
+The default command, run for each repository the thread touched, as [4.1](#41-run-the-grounding-helper) describes:
+
+```bash
+bun skills/keystone/ki-work/scripts/recap-grounding.ts --json --runtime detect
+```
+
+(From another repo, use the harness-absolute path, per the "Audit script paths" convention: `bun /path/to/ki-agent-backpack/skills/keystone/ki-work/scripts/recap-grounding.ts --json`.) Run it separately with each repository path touched by this thread, not only the invocation's working directory. Record which repository each result grounds.
+
+The command that names the session explicitly, when the runtime does not identify the live one and more than one eligible session is active:
+
+```bash
+bun skills/keystone/ki-work/scripts/recap-grounding.ts --json --transcript <session-file>.jsonl
+```
+
+[Back to contents](#contents)
+
+### 5.2 How the helper selects a transcript
+
+`detect` is the default. Inside an identified Claude Code session, where the documented `CLAUDE_CODE_SESSION_ID` is set, it selects that session's own `<session-id>.jsonl` from any project directory under the Claude projects root (`CLAUDE_CONFIG_DIR/projects` or `~/.claude/projects`), whichever repository is being grounded. When that transcript is missing, duplicated, or the identity is malformed, it declines transcript evidence with a `transcriptSelection.reason` and never substitutes another session or runtime. A Claude Code runtime without an identity (`CLAUDECODE=1`) searches only the target's Claude project directory. Only when no runtime is identified does `detect` compare the newest repository-matching transcript of both runtimes. Use `--runtime claude` or `--runtime codex` to force one; `--runtime codex` and `--transcript` bypass the live-session locator, and under `detect` a `--transcript` selector searches both runtimes even inside Claude Code. Claude repository candidates live in the target's derived project directory, named by replacing every non-alphanumeric character of its path with `-`. Codex candidates are found recursively below `~/.codex/sessions/` and qualify only when their `session_meta.payload.cwd` resolves to the target repository.
+
+Discovery is bounded. Candidates are listed from directory metadata and inspected newest first; only complete lines within a 64 KiB prefix are read to check eligibility, and discovery stops at the first eligible candidate. At most 256 headers per runtime are inspected. Reaching that limit without a match reports `transcriptSelection.reason: discovery-limit`, which means transcript evidence is unavailable, not absent. Only the selected transcript body is parsed. `transcriptSelection` reports the `method` (`live-session`, `newest-eligible`, `explicit`, or `none`), any `reason`, the number of headers `examined`, and whether the limit was reached.
+
+The selector is a basename, not a path. It must name exactly one eligible regular `.jsonl` candidate; absolute paths, traversal, other extensions, symlinks, files for another repository, and ambiguous duplicate basenames are rejected.
+
+[Back to contents](#contents)
+
+### 5.3 What the helper emits
+
+This emits a `repository` object with `available` or `unavailable` status, the physical Git root when available, staged/unstaged/untracked `filesTouched`, a combined staged-and-unstaged `diffStat`, `toolTally`, `highCostCandidates` (repeated identical calls, large-file re-reads), and the exact `ki-work-recap-repository-evidence/v1` marker. The marker records only the resolved repository root, full `HEAD` or `null`, and observed clean/dirty worktree state. On a later run, the helper recovers only a type-valid marker from the selected runtime's helper-output record and reports `transcriptEvidence.status` as `unchanged`, `changed`, or `unavailable`.
+
+[Back to contents](#contents)
+
+### 5.4 The completion banner frame and evidence line
+
+The frame [4.6](#46-actions) tells the recap to render, literally and when every condition holds:
+
+```text
+╭──────────────────────────────────────────────────╮
+│  █▀▀▄ █▀▀█ █▄ █ █▀▀▀   · thread closed           │
+│  █  █ █  █ █ ██ █▀▀    · nothing outstanding     │
+│  █▄▄▀ █▄▄█ █  █ █▄▄▄   · every learning routed   │
+╰──────────────────────────────────────────────────╯
+```
+
+The variable evidence line below it, rendered with three leading spaces:
+
+```text
+   <repository-basename> · <seven-character-HEAD> · <YYYY-MM-DD>
+```
+
+[Back to contents](#contents)
+
+### 5.5 The carry-forward digest template
+
+The digest [4.8](#48-preserve-the-handoff-and-compact-at-the-boundary) asks for, with its headings in this order:
+
 ```markdown
 ## Context
 
@@ -286,17 +350,5 @@ Write a carry-forward digest of the recapped span:
 
 <comma-separated terms for future retrieval>
 ```
-
-State plainly that this digest is a **carry-forward artefact**, not a context-window reduction. Runtime- or vendor-specific compaction remains the applicable `ki-env-tokenomics` adapter's boundary; this procedure offers the documented mechanism at the safe recap-to-new-work boundary, with the aim of retaining only the next cycle's scope.
-
-[Back to contents](#contents)
-
-### 4.9 Grounding, coverage and steering
-
-**Ground every claim in reality, not memory.** Warm in-session context, compaction summaries, and recalled memory entries are hypotheses about state, not evidence of it — concurrent sessions, background processes, and elapsed time all make them stale. Before the recap asserts a checkable fact — a commit landed, a gate passed, a file contains something, a plan is open — check it now (`git log`, re-run the read-only gate, read the file). What cannot be cheaply re-checked, state as recollection ("as of when it ran"), not as fact.
-
-**Set the coverage boundary before checking repository state.** Inventory the material topics, decisions, deliveries, and agreed follow-ups in the entire live thread through this invocation, including work before earlier recaps or compaction and work in other repositories. Use the visible conversation and available carry-forward context for discovery; reconcile each claim against current canonical evidence. A repository-matched transcript is advisory and may be a different concurrent session. If part of the thread is unavailable after compaction or transcript selection is uncertain, identify the missing span and ask for the needed context; do not certify whole-thread completion from a partial inventory.
-
-Treat user messages arriving during work as steering unless they expressly replace or cancel earlier instructions. Before the recap or final handoff, reconcile every visible material message, including decisions made after an earlier summary was drafted. A queued message that could not reasonably have been addressed before the previous response remains live input for the next response; acknowledge and incorporate its still-relevant content rather than treating the intervening summary as closure. Do not infer queue-versus-steer delivery mode solely from timing when the runtime does not expose it. If the message's scope is genuinely ambiguous, state the assumption or ask; do not silently discard either request.
 
 [Back to contents](#contents)
