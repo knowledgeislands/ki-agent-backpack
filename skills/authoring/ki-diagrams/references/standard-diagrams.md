@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:41:56Z
+ki-revised: 2026-12-08T23:09:04Z
 ki-status: in force
 ---
 
@@ -33,10 +33,16 @@ ki-status: in force
     - [4.8.3 The SVG exporter](#483-the-svg-exporter)
     - [4.8.4 Without Archify or a browser](#484-without-archify-or-a-browser)
   - [4.9 Island diagrams](#49-island-diagrams)
+- [5. Reference](#5-reference)
+  - [5.1 The manifest's fields](#51-the-manifests-fields)
+  - [5.2 Commands](#52-commands)
+  - [5.3 KI symbols for node icons](#53-ki-symbols-for-node-icons)
 
 ## 1. Introduction
 
 This standard defines how a Knowledge Islands repository or knowledge-base island keeps diagrams: living diagrams that explain the system as built, traced from named source files and kept current as the code changes, and [island diagrams](#49-island-diagrams) that explain a model or process. The hosted rubric enforces its mechanical criteria; the generated [rubric](rubric.md) publishes every criterion, and [exemplars](exemplars.md) point at a conforming set. It was established by the `apps-observatory` pilot (`KI-OBSERVA-APP-034` there) and adopted as a harness standard by `KI-HARNESS-GOV-131`. The decisions and sources behind it are in [the sources file](sources.md).
+
+The rules follow a diagram from its tool to its upkeep. They name the tool and the order in which tools are preferred ([4.1](#41-the-tool-archify) and [4.2](#42-tool-preference-by-diagram-kind)), choose a diagram's type from the question it answers ([4.3](#43-choosing-a-diagram-type)) and set the forms a diagram is committed in, how they are named and the manifest that lists them ([4.4](#44-committed-forms) and [4.5](#45-the-manifest)). They then say how a diagram is embedded ([4.6](#46-embedding)), what it must never carry ([4.7](#47-privacy)), how it is kept fresh and rebuilt ([4.8](#481-refreshing-a-diagram) onwards) and how the same rules apply to a knowledge-base island ([4.9](#49-island-diagrams)). The manifest's fields, the commands and the KI symbols the exporter draws are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -90,7 +96,22 @@ Archify was chosen on 2026-10-03 against six criteria: visual quality, a committ
 - nodes are placed by hand, except that Archify 3.3.4 lays out a Lifecycle diagram from its structure and lets an Architecture diagram opt into automatic placement with `layout.mode: "auto"`;
 - it has no route or import-graph importer: its Code Analysis module reads a repository's import graph into its own workbench, not into a diagram source.
 
-Mermaid and Graphviz are excluded as not good enough to look at. Mermaid's place is pending re-evaluation on its current rendering (state, Sankey), which has much improved; until that re-evaluation settles it, the exclusion and the audit warning below stand. The audit warns on each fenced `mermaid` block left in the repository's tracked Markdown, naming its file and line, until it is replaced by an Archify diagram or the owner decides to keep it. A kept diagram carries `<!-- ki-diagrams: keep mermaid -->` on the line before its fence, so the decision sits beside it: Mermaid diagrams found in a repository are replaced by Archify diagrams wherever Archify can carry them, such as activity diagrams, and the rest are flagged to the owner to decide. D2 is allowed only for maps generated mechanically from code, such as a route manifest or a dependency graph, styled from the Tessera tokens; it has no interactive HTML. LikeC4 models architecture only, though each model defines its own element kinds beyond C4's; Structurizr looks dated; Stately Sketch draws state machines only, read from XState code, JSON, YAML or Mermaid; SlickMap has no dark theme; Ilograph, Eraser and IcePanel need payment or SaaS, which fails the private-repository rule; tldraw and Excalidraw are hand-drawn rather than generated; react-scanner, Storybook Composition and framework route visualisers are category mismatches. [Sources](sources.md) lists the evidence for each, and [tool preference by diagram kind](#42-tool-preference-by-diagram-kind) ranks the candidates in preference order.
+Mermaid and Graphviz are excluded as not good enough to look at. The rest of the field was judged as follows.
+
+- **Mermaid:** its place is pending re-evaluation on its current rendering (state, Sankey), which has much improved; until that re-evaluation settles it, the exclusion and the audit warning below stand.
+  - The audit warns on each fenced `mermaid` block left in the repository's tracked Markdown, naming its file and line, until it is replaced by an Archify diagram or the owner decides to keep it.
+  - A kept diagram carries `<!-- ki-diagrams: keep mermaid -->` on the line before its fence, so the decision sits beside it.
+  - Mermaid diagrams found in a repository are replaced by Archify diagrams wherever Archify can carry them, such as activity diagrams, and the rest are flagged to the owner to decide.
+- **D2:** allowed only for maps generated mechanically from code, such as a route manifest or a dependency graph, styled from the Tessera tokens; it has no interactive HTML.
+- **LikeC4:** models architecture only, though each model defines its own element kinds beyond C4's.
+- **Structurizr:** looks dated.
+- **Stately Sketch:** draws state machines only, read from XState code, JSON, YAML or Mermaid.
+- **SlickMap:** has no dark theme.
+- **Ilograph, Eraser and IcePanel:** need payment or SaaS, which fails the private-repository rule.
+- **tldraw and Excalidraw:** are hand-drawn rather than generated.
+- **react-scanner, Storybook Composition and framework route visualisers:** are category mismatches.
+
+[Sources](sources.md) lists the evidence for each, and [tool preference by diagram kind](#42-tool-preference-by-diagram-kind) ranks the candidates in preference order.
 
 The tool choice is recorded here rather than in a Decision Record. `ADR-KI-HARNESS-TOOLCHAIN-002` lists Archify among the backpack's adopted complementary tools and links back to this section.
 
@@ -224,21 +245,16 @@ The slug is lower-case kebab-case and names the question's subject, not the type
 
 ### 4.5 The manifest
 
-`docs/diagrams/diagrams.toml` is the machine-readable authority: a reader such as the Observatory can list a repository's diagrams and flag stale ones without parsing prose. It has one table per slug and no other content. Every field is required except `commit_html` and `svg_form`:
+`docs/diagrams/diagrams.toml` is the machine-readable authority: a reader such as the Observatory can list a repository's diagrams and flag stale ones without parsing prose. It has one table per slug and no other content. Every field is required except `commit_html` and `svg_form`.
 
-| Field          | Holds                                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `type`         | One of Archify's ten types: `architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`, `erd`, `class`, `tree`, `timeline`, `waterfall` |
-| `question`     | The one question the diagram answers                                                                       |
-| `audience`     | Who asks it                                                                                                |
-| `traced`       | Repository-relative paths or Git pathspec globs the diagram was traced from, one per entry - no brace sets; in a private repository an entry may carry its [citation](#47-privacy) as `path:revision:lines` |
-| `stale_when`   | The changes to those paths that would make the diagram untrue                                              |
-| `regenerate`   | The prompt an agent with the Archify skill is given to rebuild the diagram from repository evidence        |
-| `last_checked` | The commit the diagram was last traced or confirmed against                                                |
-| `commit_html`  | Optional; `true` commits the diagram's `<slug>.html` and its receipt, and absent or `false` keeps it local |
-| `svg_form`     | Optional; the [SVG form](#44-committed-forms), one of `dual`, `light`, `dark`, `ki`, `ki-night`, absent meaning `dual` |
+The fields, with what each holds, are in [5.1](#51-the-manifests-fields). In short: the diagram's `type`, the `question` it answers and its `audience`; the paths it was `traced` from and the changes that make it `stale_when`; the prompt to `regenerate` it and the commit it was `last_checked` against; and the two optional fields, `commit_html` and `svg_form`.
 
-`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under `ki-authoring`'s docs-folder rule; an earlier `README.md` alone is still read, with a warning, until renamed. It holds a short introduction, one section per diagram stating its question in prose, and the SVG embedded with `![Title](<slug>.svg)`, or, for a diagram with a [dark variant](#441-the-forms), the `<picture>` pair whose `<img>` is `<slug>.svg`; a diagram with `commit_html = true` also links its figure to `<slug>.html`, for example `[![Title](<slug>.svg)](<slug>.html)`. It does not repeat the manifest's operational fields. Both templates ship in the skill's `assets/`.
+`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under `ki-authoring`'s docs-folder rule; an earlier `README.md` alone is still read, with a warning, until renamed.
+
+- It holds a short introduction, one section per diagram stating its question in prose, and the SVG embedded with `![Title](<slug>.svg)`, or, for a diagram with a [dark variant](#441-the-forms), the `<picture>` pair whose `<img>` is `<slug>.svg`.
+- A diagram with `commit_html = true` also links its figure to `<slug>.html`, for example `[![Title](<slug>.svg)](<slug>.html)`.
+- It does not repeat the manifest's operational fields.
+- Both templates ship in the skill's `assets/`.
 
 [Back to contents](#contents)
 
@@ -293,8 +309,8 @@ A diagram goes **stale** when a path it was traced from changes in a way its `st
 To refresh a stale diagram, or to confirm a warned one:
 
 1. Give an agent with the Archify skill the diagram's `regenerate` prompt and its current source. Ask it to re-trace from the repository and keep the existing layout wherever the facts have not changed.
-2. Rebuild and check it: `node <archify>/bin/archify.mjs finalize <type> docs/diagrams/<slug>.<type>.json +/diagrams/<slug>/<slug>.html --repo-root "$PWD" --quality showcase --json`. All four gates - validate, deliver, check, browser check - must pass.
-3. Re-export the SVG: `bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] +/diagrams/<slug>/<slug>.html docs/diagrams/<slug>.svg`, passing the manifest's `svg_form` where it is not `dual`. A diagram with `commit_html = true` also copies the finalized `<slug>.html` to `docs/diagrams/` and writes its receipt, which the build command does for it.
+2. Rebuild and check it with the finalize command in [5.2](#52-commands). All four gates - validate, deliver, check, browser check - must pass.
+3. Re-export the SVG with the export command in [5.2](#52-commands), passing the manifest's `svg_form` where it is not `dual`. A diagram with `commit_html = true` also copies the finalized `<slug>.html` to `docs/diagrams/` and writes its receipt, which the build command does for it.
 4. Set `last_checked` to the commit the diagram was traced against.
 
 [The build command](#482-the-build-command) runs steps 2 and 3 for every listed diagram at once.
@@ -309,17 +325,40 @@ Each working folder `+/diagrams/<slug>/` carries a `mark.toml` sidecar at its ro
 
 #### 4.8.2 The build command
 
-`bun <ki-diagrams>/scripts/build-html.ts [--repo <dir>] [--work <id>] [--svg | --check] [slug...]` builds every diagram the manifest lists, or the named ones, in one local command. Each is finalized as step 2 runs it, with a fresh `--out-dir` at `+/diagrams/<slug>/build/`, and a diagram with `commit_html = true` has its HTML copied to `docs/diagrams/<slug>.html` with its receipt, refused where Archify's own delivery receipt vouches for other bytes; `--svg` also re-exports each SVG as step 3 does. After a successful finalize it writes the folder's `mark.toml`, naming the `session`, with `--work <id>` naming the work. A failing gate stops the build before that diagram's committed forms are touched. `--check` renders nothing and needs neither Archify nor a browser: it fails when a committed viewer's receipt is missing or does not match, and a repository's pre-commit hook runs it on the staged snapshot so a commit that changes a source or viewer without re-rendering is refused. It finds Archify at `ARCHIFY_HOME` when set, otherwise as the Agent Skill the Rig install places in the runtime's skills directory, and never edits a source or the manifest. A repository may bind it to a repository-owned `self:` package script.
+The build command, `build-html.ts` (its synopsis is in [5.2](#52-commands)), builds every diagram the manifest lists, or the named ones, in one local command.
+
+- Each is finalized as step 2 runs it, with a fresh `--out-dir` at `+/diagrams/<slug>/build/`, and a diagram with `commit_html = true` has its HTML copied to `docs/diagrams/<slug>.html` with its receipt, refused where Archify's own delivery receipt vouches for other bytes; `--svg` also re-exports each SVG as step 3 does.
+- After a successful finalize it writes the folder's `mark.toml`, naming the `session`, with `--work <id>` naming the work.
+- A failing gate stops the build before that diagram's committed forms are touched.
+- `--check` renders nothing and needs neither Archify nor a browser: it fails when a committed viewer's receipt is missing or does not match, and a repository's pre-commit hook runs it on the staged snapshot so a commit that changes a source or viewer without re-rendering is refused.
+- It finds Archify at `ARCHIFY_HOME` when set, otherwise as the Agent Skill the Rig install places in the runtime's skills directory, and never edits a source or the manifest.
+- A repository may bind it to a repository-owned `self:` package script.
 
 [Back to contents](#contents)
 
 #### 4.8.3 The SVG exporter
 
-`bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] <input.html> <output.svg>` wraps Archify's own SVG export, `node <archify>/bin/export-svg.mjs <input.html> <output.svg> [auto|light|dark]`, which Archify added in 3.3. That command opens the finalized HTML in the system Google Chrome or Chromium, headless, runs the viewer's Export menu and keeps the downloaded file, so the committed SVG is exactly what a reader's click would produce and cannot drift from Archify's own serialiser. The `dual`, `light` and `dark` forms are its `auto`, `light` and `dark` exports, written as Archify writes them; Archify refuses an existing output file, so the exporter has it write into a fresh folder and moves the result into place. It fails closed: a result that is not an SVG, or one carrying an external reference, is refused rather than written.
+The SVG exporter, `export-svg.ts`, wraps Archify's own SVG export, which Archify added in 3.3; the synopses of both are in [5.2](#52-commands).
 
-The exporter keeps only the forms Archify's command does not offer: `ki` and `ki-night`, painted in the Tessera palette. For each it first takes Archify's `dual` export as above, then opens that file in the same browser under the form's Archify theme, light for `ki` and dark for `ki-night`, with the Archify theme variables set from the Tessera tokens. It draws each node icon whose meaning a KI symbol carries with that symbol's glyph, scaled from the glyph's 24-unit grid to Archify's 16: database as the library, calendar as the calendar, decision as the council hall, external as the port, security as the customs house and message bus as the current; every other icon stays as Archify draws it. It then writes every computed paint, stroke and text property as a plain attribute, drops the stylesheet, classes, inline styles and hidden elements, and sets the font family to the Tessera monospace stack. It refuses a result that still carries a `<style>` element, a `var(` reference or an `@font-face` rule. The Tessera values are copied from the backpack's vendored `tessera-tokens` package in `scripts/internal/tessera-tokens.ts`, whose test compares them against that package's token file; the glyphs are vendored in `scripts/internal/ki-design-glyphs.ts`, whose test compares each with its glyph file and its symbol's icon.
+- Archify's command opens the finalized HTML in the system Google Chrome or Chromium, headless, runs the viewer's Export menu and keeps the downloaded file, so the committed SVG is exactly what a reader's click would produce and cannot drift from Archify's own serialiser.
+- The `dual`, `light` and `dark` forms are its `auto`, `light` and `dark` exports, written as Archify writes them; Archify refuses an existing output file, so the exporter has it write into a fresh folder and moves the result into place.
+- It fails closed: a result that is not an SVG, or one carrying an external reference, is refused rather than written.
 
-For the painting the exporter drives the browser itself, found and launched the way Archify's own browser gate finds and launches it: `ARCHIFY_CHROME` names the executable when set, otherwise the platform's fixed install paths are tried before the commands on `PATH`, and the browser runs headless with a throwaway profile, speaking the DevTools Protocol over its remote-debugging pipe. It carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command. Its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-night` output with it.
+The exporter keeps only the forms Archify's command does not offer: `ki` and `ki-night`, painted in the Tessera palette. For each:
+
+- it first takes Archify's `dual` export as above, then opens that file in the same browser under the form's Archify theme, light for `ki` and dark for `ki-night`, with the Archify theme variables set from the Tessera tokens;
+- it draws each node icon whose meaning a KI symbol carries with that symbol's glyph, scaled from the glyph's 24-unit grid to Archify's 16, as [5.3](#53-ki-symbols-for-node-icons) lists; every other icon stays as Archify draws it;
+- it then writes every computed paint, stroke and text property as a plain attribute, drops the stylesheet, classes, inline styles and hidden elements, and sets the font family to the Tessera monospace stack;
+- it refuses a result that still carries a `<style>` element, a `var(` reference or an `@font-face` rule.
+
+The Tessera values are copied from the backpack's vendored `tessera-tokens` package in `scripts/internal/tessera-tokens.ts`, whose test compares them against that package's token file; the glyphs are vendored in `scripts/internal/ki-design-glyphs.ts`, whose test compares each with its glyph file and its symbol's icon.
+
+For the painting the exporter drives the browser itself, found and launched the way Archify's own browser gate finds and launches it:
+
+- `ARCHIFY_CHROME` names the executable when set, otherwise the platform's fixed install paths are tried before the commands on `PATH`;
+- the browser runs headless with a throwaway profile, speaking the DevTools Protocol over its remote-debugging pipe;
+- the exporter carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command;
+- its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-night` output with it.
 
 [Back to contents](#contents)
 
@@ -334,5 +373,64 @@ Both are optional prerequisites. AUDIT, and the build command's `--check`, read 
 A knowledge-base island keeps diagrams too, under the same tool, types, forms, manifest and privacy rules. An island diagram explains a model or a process rather than code, so its source and manifest cite the notes it draws from in place of traced source files: `traced` lists those notes' island-relative paths, and the audit's freshness check reads their history as it reads code. Its `stale_when` names the changes to those notes that would make it untrue. An island usually embeds its diagrams in notes and reports rather than serving a viewer, so a single-theme `light` or a static `ki` form often suits it better than `dual`.
 
 The canonical backpack commit gate consumes the published `diagram-receipts` and `staged-diagram-receipts` modules under `ki-repo-backpack` GATE-2. It compares index blobs using the same receipt checker as DIAG-6; working files never supply staged evidence, and a missing staged source or viewer is refused alongside missing or mismatched receipts. Ordinary DIAG-6 continues to check the supplied repository files.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is for looking up: the manifest's fields, the commands and the symbols the exporter draws. The rules in section 4 point here and carry the reasons.
+
+### 5.1 The manifest's fields
+
+The fields of each table in `docs/diagrams/diagrams.toml`, which [4.5](#45-the-manifest) describes. Every field is required except `commit_html` and `svg_form`.
+
+| Field          | Holds                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `type`         | One of Archify's ten types: `architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`, `erd`, `class`, `tree`, `timeline`, `waterfall` |
+| `question`     | The one question the diagram answers                                                                       |
+| `audience`     | Who asks it                                                                                                |
+| `traced`       | Repository-relative paths or Git pathspec globs the diagram was traced from, one per entry - no brace sets; in a private repository an entry may carry its [citation](#47-privacy) as `path:revision:lines` |
+| `stale_when`   | The changes to those paths that would make the diagram untrue                                              |
+| `regenerate`   | The prompt an agent with the Archify skill is given to rebuild the diagram from repository evidence        |
+| `last_checked` | The commit the diagram was last traced or confirmed against                                                |
+| `commit_html`  | Optional; `true` commits the diagram's `<slug>.html` and its receipt, and absent or `false` keeps it local |
+| `svg_form`     | Optional; the [SVG form](#44-committed-forms), one of `dual`, `light`, `dark`, `ki`, `ki-night`, absent meaning `dual` |
+
+[Back to contents](#contents)
+
+### 5.2 Commands
+
+The commands the rules refer to, with `<archify>` the installed Archify skill directory and `<ki-diagrams>` this skill's directory.
+
+Finalize, step 2 of [refreshing a diagram](#481-refreshing-a-diagram):
+
+```text
+node <archify>/bin/archify.mjs finalize <type> docs/diagrams/<slug>.<type>.json +/diagrams/<slug>/<slug>.html --repo-root "$PWD" --quality showcase --json
+```
+
+Export the SVG, step 3 of refreshing, with the manifest's `svg_form` as `--form` where it is not `dual`:
+
+```text
+bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] +/diagrams/<slug>/<slug>.html docs/diagrams/<slug>.svg
+```
+
+The exporter's general synopsis, and Archify's own export command it wraps ([4.8.3](#483-the-svg-exporter)):
+
+```text
+bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] <input.html> <output.svg>
+node <archify>/bin/export-svg.mjs <input.html> <output.svg> [auto|light|dark]
+```
+
+The build command ([4.8.2](#482-the-build-command)):
+
+```text
+bun <ki-diagrams>/scripts/build-html.ts [--repo <dir>] [--work <id>] [--svg | --check] [slug...]
+```
+
+[Back to contents](#contents)
+
+### 5.3 KI symbols for node icons
+
+The node icons the `ki` and `ki-night` exporter draws as a KI symbol's glyph ([4.8.3](#483-the-svg-exporter)): database as the library, calendar as the calendar, decision as the council hall, external as the port, security as the customs house and message bus as the current. Every other icon stays as Archify draws it.
 
 [Back to contents](#contents)
