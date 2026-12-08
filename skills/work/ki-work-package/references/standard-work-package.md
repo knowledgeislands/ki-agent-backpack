@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:15:24Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -218,7 +218,14 @@ The defaults follow the rule that [work cascades down](#cascade-down): a matter 
 
 The state lives in `_index.md`: its state fields, at most five Now lines, Held and `ki-workers`, with no history. It is rewritten in place at every move, so the package's Git log is the history of the work's moves. The state fields, each with its presence and values, are tabulated in [5.4](#54-the-state-fields).
 
-**The fields.** `ki-state` is the one required marker of where the work lies: with the worker, with the supervisor, in a handoff either way, or finished. A package still carrying the retired state `on-hold` is warned, never failed, so it can move to the state its work lies in. `ki-target` names the holder the work is in transit to; it is required when `ki-state` is `handoff` and absent in every other state. `ki-since` is the UTC time of the last move and is required. Optional timestamps record the supervisor's receive, the last heartbeat while with a worker and the last mark. `ki-blocking` may be true only while `ki-state` is `handoff-to-supervisor` and the worker sent the work back with a blocking query; an earlier blocking query does not justify keeping it true after the state moves on. `ki-method-read` names the short ki-agent-backpack revision whose coordination and work-package guidance the worker last read; it replaces the body line a coordinator once wrote under its refresh rule, and setting it confirms that a `REFRESH` message has been acted on, under `ki-coordination`'s [Refreshing this guidance](../../ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance).
+**The fields.**
+
+- `ki-state` is the one required marker of where the work lies: with the worker, with the supervisor, in a handoff either way, or finished. A package still carrying the retired state `on-hold` is warned, never failed, so it can move to the state its work lies in.
+- `ki-target` names the holder the work is in transit to; it is required when `ki-state` is `handoff` and absent in every other state.
+- `ki-since` is the UTC time of the last move and is required.
+- Optional timestamps record the supervisor's receive, the last heartbeat while with a worker and the last mark.
+- `ki-blocking` may be true only while `ki-state` is `handoff-to-supervisor` and the worker sent the work back with a blocking query; an earlier blocking query does not justify keeping it true after the state moves on.
+- `ki-method-read` names the short ki-agent-backpack revision whose coordination and work-package guidance the worker last read; it replaces the body line a coordinator once wrote under its refresh rule, and setting it confirms that a `REFRESH` message has been acted on, under `ki-coordination`'s [Refreshing this guidance](../../ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance).
 
 **Derived, not stored.** The holder the work lies with now and its role are worked out from `ki-state`, `ki-target`, `ki-worker` and `ki-supervisor`, never stored. Timestamps use UTC RFC 3339 second precision; quote `ki-label` in YAML where it contains `>`. There is no `title` field: a package's id and its place in the tree name it, and a view works out its words from them.
 
