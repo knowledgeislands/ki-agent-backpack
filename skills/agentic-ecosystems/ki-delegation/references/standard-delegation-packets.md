@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-08T23:29:34Z
 ki-status: in force
 ---
 
@@ -19,6 +19,8 @@ ki-status: in force
   - [4.3 Authority and isolation](#43-authority-and-isolation)
   - [4.4 Quality bar](#44-quality-bar)
   - [4.5 Mechanical boundary](#45-mechanical-boundary)
+- [5. Reference](#5-reference)
+  - [5.1 An example packet](#51-an-example-packet)
 
 ## 1. Introduction
 
@@ -70,30 +72,9 @@ Add a packet when mutation risk, cross-agent handoff, or later audit need makes 
 
 ### 4.2 Packet shape
 
-An opted-in packet uses this structure inside the work item’s `## Delegation` section:
+An opted-in packet sits inside the work item’s `## Delegation` section, which holds a `### Locked decisions` section, a `### Escalate` section and one or more `### Worker: <name>` subsections.
 
-```markdown
-## Delegation
-
-### Locked decisions
-
-- Decision that workers must not reopen.
-
-### Escalate
-
-- Decision that workers must return to the orchestrator.
-
-### Worker: research-sources
-
-- **Deliverable:** Primary-source evidence for the named unknown.
-- **Inputs:** The named questions and authoritative source locators.
-- **Scope:** Named primary sources only; no repository or external writes.
-- **Authority:** Read the named sources; perform no repository or external writes.
-- **Isolation:** Read-only worker context with no write-capable tools.
-- **Verify:** Coordinator checks every source and conclusion.
-- **Return:** Concise findings, source links, and unresolved conflicts; no raw browsing transcript.
-- **Checkpoint:** Return after the source set is complete.
-```
+[5.1](#51-an-example-packet) gives the full structure, with one worker.
 
 The packet contains non-empty `Locked decisions` and `Escalate` sections and at least one `Worker:` subsection.
 
@@ -139,5 +120,36 @@ It cannot decide whether the durable-packet threshold is met, authority is appro
 CONFORM does not rewrite authored packet content.
 
 It never supplies semantic packet content.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 An example packet
+
+An opted-in packet uses this structure inside the work item’s `## Delegation` section:
+
+```markdown
+## Delegation
+
+### Locked decisions
+
+- Decision that workers must not reopen.
+
+### Escalate
+
+- Decision that workers must return to the orchestrator.
+
+### Worker: research-sources
+
+- **Deliverable:** Primary-source evidence for the named unknown.
+- **Inputs:** The named questions and authoritative source locators.
+- **Scope:** Named primary sources only; no repository or external writes.
+- **Authority:** Read the named sources; perform no repository or external writes.
+- **Isolation:** Read-only worker context with no write-capable tools.
+- **Verify:** Coordinator checks every source and conclusion.
+- **Return:** Concise findings, source links, and unresolved conflicts; no raw browsing transcript.
+- **Checkpoint:** Return after the source set is complete.
+```
 
 [Back to contents](#contents)
