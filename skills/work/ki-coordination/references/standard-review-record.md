@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-08T23:49:15Z
+ki-revised: 2026-12-08T23:53:46Z
 ki-status: in force
 ---
 
@@ -235,7 +235,9 @@ The owner answers each delta, paragraph or section on its own. Each answer says 
   - a `select` of one option beside another;
   - a resolution beside a `change` on the same target;
   - a `cut` beside a `final`.
-  - **In a conflict** every line is ineffective, none enters the resolved set or permits final, the target stays unresolved and the reason is shown. There is no first-wins, last-wins or order rule. Ineffective is not deleted: the owner's words stay in the record, and a `change` in a conflict is returned to the owner.
+
+**In a conflict** every line is ineffective, none enters the resolved set or permits final, the target stays unresolved and the reason is shown. There is no first-wins, last-wins or order rule. Ineffective is not deleted: the owner's words stay in the record, and a `change` in a conflict is returned to the owner.
+
 - **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording" or "Agree: select option b", and the label and the line record the same scope.
 
 [Back to contents](#contents)
