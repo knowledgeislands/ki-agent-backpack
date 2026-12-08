@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-08T23:57:48Z
 ki-status: in force
 ---
 
@@ -30,10 +30,24 @@ ki-status: in force
     - [4.4.1 Where the owner reads](#441-where-the-owner-reads)
     - [4.4.2 Runtime binding](#442-runtime-binding)
   - [4.5 Report rule sources](#45-report-rule-sources)
+- [5. Reference](#5-reference)
+  - [5.1 A query and its options](#51-a-query-and-its-options)
+  - [5.2 A reply block](#52-a-reply-block)
+  - [5.3 Link routes and forms](#53-link-routes-and-forms)
+  - [5.4 Run-report and footer-report sources](#54-run-report-and-footer-report-sources)
 
 ## 1. Introduction
 
 This file holds the reply forms every session uses and the owner report with its queries, answers, tags, quiet tools and links. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It is about the owner's side of the conversation: what every reply from a session or background agent looks like, and what a report owes when a unit of work ends. The rules run in this order:
+
+1. **Reply forms ([4.1](#41-reply-forms)).** Every reply takes one of three forms: a plain conversational reply by default, the owner report when a unit of work ends, and the coordinator forms while coordinating a package. Every reply opens with its id, so the owner can refer to it, often by voice, and a reply that asks the owner to decide anything ends with the reply block, so the owner can answer by sending it back. This part also says how a session weighs what to do alone, what it puts to the node above, and how steer and feedback move along the tree of work packages.
+2. **The owner report ([4.2](#42-owner-report)).** One shape for every report: Done, In Progress and Queries, with Findings only on request. Each query carries its tag, its context, one question and lettered options with one recommendation and its confidence, so the owner can decide without reading anything else, and a report puts at most three queries to the owner. Answers, quiet tools and tags follow from it ([4.2.1](#421-answers), [4.2.2](#422-quiet-tools), [4.2.3](#423-tags)).
+3. **Links and wording ([4.3](#43-links-and-wording), [4.4](#44-linking-records)).** A record is named by its full identifier and linked where the owner reads, because a link that will not open there is no use to them.
+4. **Sources ([4.5](#45-report-rule-sources)).** The run-report and footer-report texts that the generated surfaces copy.
+
+Section 5 holds the templates, examples, link routes and verbatim source texts that the rules point to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -89,11 +103,34 @@ Every reply to the owner takes one of three forms.
 | Coordinator forms | Every reply while explicitly coordinating a valid package, and a run's final report to it | The [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format): each reply's [trigger](standard-report-forms.md#412-triggers) sets its structure, the [Summary](standard-report-forms.md#417-the-summary), Status, Bootstrap, Stop, Position, Update or Answer, and its layout, Full, Medium, Short or Minimal, with the package and mark that go with them; a run writes its run report in Medium |
 
 - While coordinating, the report at the end of a unit is the Summary.
+
 - In a conversational session, a request for a "summary", "full summary", "mark" or "status" gets a conversational reply, and a "recap" gets the ordinary `ki-work recap` session recap in its own form; neither borrows a coordinator form.
+
 - **Suggestions carry a confidence.** In every reply form and every session, a suggestion is a recommendation carrying a confidence, `high`, `medium` or `low`: a query's options under the [owner report](#42-owner-report), a suggestion in a conversational reply, a plan proposed for agreement and a run report alike.
-- **Reply id.** Every reply to the owner, in every form, opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The coordinator footer hook checks it in every session, warning without holding the reply back when the id is more than about 5 minutes from the clock. The owner refers to a reply by it, often by voice, as in "about reply 13:27". It is a line of its own, not a heading, and counts as none of the reply's prose. A coordinator form puts it before its heading block, or, where it has none, before its Answer or banner, under [Blocks, parts and layouts](standard-report-forms.md#411-blocks-parts-and-layouts). A saved report, such as a run report written into a package, carries none: its `#` heading stays its first line. A bare `NO_REPLY` under **No reply** is no reply and carries none.
-- **Reply block.** Every reply that asks the owner to decide anything ends with the reply block, whatever its form, in the shape the owner report's **Reply block** sets: a conversational reply after its prose, an owner report or coordinator form after its queries and before any banner. A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
-- **No reply.** A turn with nothing for the owner, in any session, gives no reply: its whole last message is `NO_REPLY`, with no reply id, footer or other text, which Orca takes as nothing to report, and it writes no other text in the turn. Two kinds of turn qualify. One only takes note of status mail or a notice needing no answer. The other has already answered its mail through the host's reply command, such as `orca orchestration reply`, and qualifies only where that send succeeded and nothing in the turn needs the owner: no decision, failure, blocker or material risk. A send that failed, or whose success the session cannot confirm, is a failure the owner hears of in a reply. Orca's chat still shows any text written before the marker, so a footer there is posted for every notice. Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second, and nor is a run finishing in a chat that coordinates, which is a wake answered with its Update under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format). A turn that answers, asks or reports anything replies in its form. The Stop hook lets the bare marker through on any turn, leaving that judgement to the session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+
+- **Reply id.** Every reply to the owner, in every form, opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The owner refers to a reply by it, often by voice, as in "about reply 13:27".
+  - The coordinator footer hook checks it in every session, warning without holding the reply back when the id is more than about 5 minutes from the clock.
+  - It is a line of its own, not a heading, and counts as none of the reply's prose.
+  - A coordinator form puts it before its heading block, or, where it has none, before its Answer or banner, under [Blocks, parts and layouts](standard-report-forms.md#411-blocks-parts-and-layouts).
+  - A saved report, such as a run report written into a package, carries none: its `#` heading stays its first line.
+  - A bare `NO_REPLY` under **No reply** is no reply and carries none.
+
+- **Reply block.** Every reply that asks the owner to decide anything ends with the reply block, whatever its form, in the shape the owner report's **Reply block** sets. It sits:
+  - after its prose, in a conversational reply;
+  - after its queries and before any banner, in an owner report or coordinator form.
+
+  A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+
+- **No reply.** A turn with nothing for the owner, in any session, gives no reply: its whole last message is `NO_REPLY`, with no reply id, footer or other text, which Orca takes as nothing to report, and it writes no other text in the turn. Two kinds of turn qualify:
+  1. One that only takes note of status mail or a notice needing no answer.
+  2. One that has already answered its mail through the host's reply command, such as `orca orchestration reply`, and qualifies only where that send succeeded and nothing in the turn needs the owner: no decision, failure, blocker or material risk.
+
+  Around that:
+  - A send that failed, or whose success the session cannot confirm, is a failure the owner hears of in a reply.
+  - Orca's chat still shows any text written before the marker, so a footer there is posted for every notice.
+  - Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second. Nor is a run finishing in a chat that coordinates a notice of the first kind: it is a wake answered with its Update under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format).
+  - A turn that answers, asks or reports anything replies in its form.
+  - The Stop hook lets the bare marker through on any turn, leaving that judgement to the session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
 
 #### 4.1.1 Session kinds
 
@@ -135,7 +172,7 @@ The report heading and form line, the banner and its thread line, the mark, the 
 
 #### 4.1.5 Weighing what to do
 
-Everything a session wants to do carries three weights, and one rule says what it does alone, what it puts to the node above and what it settles first. The Cairn apex's [change 04](https://github.com/krisb/ki-cairn-store/blob/8e4746657458d41bc47aeba994cde9412e08a535/work/cairn/cairn.summit/04-weighing-open-points.change.md) holds their background.
+Everything a session wants to do carries three weights, benefit, cascade and confidence, and a note of what it waits on, and one rule says what it does alone, what it puts to the node above and what it settles first. The Cairn apex's [change 04](https://github.com/krisb/ki-cairn-store/blob/8e4746657458d41bc47aeba994cde9412e08a535/work/cairn/cairn.summit/04-weighing-open-points.change.md) holds their background.
 
 - **Benefit:** how much it helps or opens up: high, medium or low.
 - **Cascade:** how far its effects spread and how hard they are to put back: contained, within the session's package and easily put back, or wide, reaching other packages, a standard, shared data, credentials or anything published.
@@ -146,8 +183,12 @@ The rule:
 
 1. **Within the remit, cascade contained, confidence high:** the session does it, and tells the node above as a notice, in its next record or report.
 2. **Confidence high, but outside the remit, destructive or major:** the session puts it to the node above as a query, and the node above applies the same rule. A wide cascade alone does not send it up: inside a remit, high-confidence work that more work can undo lands and is reviewed through the record, under [Landing, then review](standard-sync.md#41-landing-then-review).
-3. **Confidence not yet high:** nobody moves on it. The session says what would settle it, gathers that first where it can, through a read-only check or a question down or up the tree, then weighs it again. A step that is easy to put back is itself cheap evidence: trying it can be the check. A recommendation below high never goes to the owner as a choice to take: the session breaks the point into parts, settles the parts it can, and puts each remaining part either at high or as a way to raise it, giving the owner the ways that would, such as a check, a trial, a reading or a narrower question, with what each costs. Confidence is `high`, `medium` or `low`, never a level between them.
-4. **Agreed in talk:** when the owner answers in conversation rather than in a reply block, the session lists each point the talk settled, with its tag, a line and its confidence that the owner meant it, marking any it is unsure of; the owner confirms the list whole, as "all agreed", the list sent back, or the list with points struck or changed, and only then is a point recorded as decided.
+3. **Confidence not yet high:** nobody moves on it.
+   - The session says what would settle it, gathers that first where it can, through a read-only check or a question down or up the tree, then weighs it again.
+   - A step that is easy to put back is itself cheap evidence: trying it can be the check.
+   - A recommendation below high never goes to the owner as a choice to take: the session breaks the point into parts, settles the parts it can, and puts each remaining part either at high or as a way to raise it, giving the owner the ways that would, such as a check, a trial, a reading or a narrower question, with what each costs.
+   - Confidence is `high`, `medium` or `low`, never a level between them.
+4. **Agreed in talk:** when the owner answers in conversation rather than in a reply block, the session lists each point the talk settled, with its tag, a line and its confidence that the owner meant it, marking any it is unsure of. The owner confirms the list whole, as "all agreed", the list sent back, or the list with points struck or changed, and only then is a point recorded as decided.
 
 The reply block stays as [Owner report](#42-owner-report) sets it, grouped by priority with each line's confidence (04-REPLY a).
 
@@ -195,21 +236,7 @@ The label is written `Outstanding - no action requested now` and the query headi
   - **Settling:** once the owner acknowledges it, give each finding or prompt one disposition in the change document it reaches: homed in a record or in a change document, or dropped.
   - **File:** between reports, a finding lives in the run packet of the run that made it, as `$TMPDIR/ki-agents/<run>/findings/<tag>.md`, holding exactly the text the report carries, goal first, never in the package, under `ki-work-package`'s [closed list](../../ki-work-package/references/standard-work-package.md#43-the-shape). A finding still open when its packet would go is carried into the change document it bears on. The read of the package counts an open finding with it.
 
-- **Queries:** one `###` heading per actionable query, `<tag> - <plain-language title>`, linked to its record where one exists, the tag from the [tag](#needs-tags) vocabulary. A routine open matter is not a query; it belongs in In Progress. Nor is a push of stacked commits: routine push state is left out of the report and banner. A query's body is three bold labels and nothing else:
-
-  ```markdown
-  ### <TAG> - <plain-language title>
-
-  **Context:** <enough for the owner to decide without reading anything else>
-
-  **Query:** <the question, in one sentence>
-
-  **Options:**
-
-  a) (recommended, confidence <high, medium or low> - <one-line reason>) <the recommended course>
-
-  b) (<why someone would choose it>) <an alternative>
-  ```
+- **Queries:** one `###` heading per actionable query, `<tag> - <plain-language title>`, linked to its record where one exists, the tag from the [tag](#needs-tags) vocabulary. A routine open matter is not a query; it belongs in In Progress. Nor is a push of stacked commits: routine push state is left out of the report and banner. A query's body is three bold labels and nothing else, in the template at [5.1](#51-a-query-and-its-options):
 
   - **Parts:** **Context** gives enough to decide without reading anything else, including the matter's significance and current state; where the matter has several parts, it may take the bold lead-ins of the interactive pass's [Where things stand](standard-queries.md#where-things-stand), such as why it comes to the owner and what an answer unblocks. **Query** is the question in one sentence. **Options** is the lettered list, `a)`, `b)` and so on, with no bullet before a letter.
   - **Concrete:** the Context and the Query name the thing itself, as the owner knows it, never an internal label or position that stands for it: on 22 November 2026 a query named a slot in a list when it meant one specific item left short by an earlier decision, and the owner withdrew the answer once he saw which (the `personal.tower` package's change 20).
@@ -224,36 +251,7 @@ The label is written `Outstanding - no action requested now` and the query headi
   - **Reply block:** every reply or report that asks the owner to decide anything closes with the reply block, ready for the owner to copy, change and send, whatever its form: a coordinator's reply, a run report and a conversational session's report after their queries, and a conversational reply after its prose. It is one fenced `text` block holding exactly the text to send back, with nothing to strip out. A reply that asks nothing carries none.
     - **Groups:** the queries are grouped by priority under numbered headings, the most pressing first, each heading `<n> · <what the group is>`, adding `, can run while you're away` where the group's work can go ahead while the owner is away, with a blank line between groups. The block opens with its `1 ·` heading, even where there is one group.
     - **Lines:** under its heading, one line per query, its tag, the recommended option's letter and that option's confidence in brackets, as `<TAG> a (high)`, `(medium)` or `(low)`, then a short gloss after a colon, as `<TAG> a (high): what it does`. Each tag appears once, carrying only the recommended option: the block never offers alternatives, which stay in the query's **Options**. The Stop hook holds back a line without its confidence or gloss, a line giving `?` in place of the recommended option's letter and a tag given twice.
-
-  A reply block:
-
-  ```text
-  1 · Baseline build, can run while you're away
-  WINDOW-BUILD a (high): build the window baseline
-  ROADMAP-ATL003 a (high): close the record
-
-  2 · Window design
-  CON-PROFILE a (medium): one profile per rig
-
-  3 · Outside Cairn
-  HANDOFF-OBS a (high): hand the finding to Obsidian's owner
-  ```
-
-  A query and its options:
-
-  ```markdown
-  ### LINK-GUARD - where the link guard should live
-
-  **Context:** The hook line already names the linking rule, and KI-HARNESS-GOV-188 carries the backpack half; the link printer is a `ki` change, so each half has a different home.
-
-  **Query:** Should the link guard be split across its homes, or held in the backpack until the printer lands?
-
-  **Options:**
-
-  a) (recommended, confidence high - each half's home is already settled) split it: hook line and KI-HARNESS-GOV-188 in the backpack, the printer in KI-TOOL-KI-CLI-127
-
-  b) hold the whole guard in the backpack until the printer lands
-  ```
+    - **Example:** a reply block and a query with its options are shown at [5.2](#52-a-reply-block) and [5.1](#51-a-query-and-its-options).
 
 - **Posting outside:** a recommendation to post anything in the owner's name outside the owner's own repositories and services, an issue, comment, reaction, pull request, discussion, review or message on another owner's repository or service such as an upstream issue tracker, is a query, never an action. Its **Context** or option carries the exact text proposed and where it would go, and nothing is posted until the owner answers that query; a broader grant, an earlier answer or a recommended option never stands in for it. `ki-delegation` owns the ban under its [external-posting rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers).
 
@@ -272,7 +270,15 @@ The label is written `Outstanding - no action requested now` and the query headi
 
 #### 4.2.1 Answers
 
-Every reply asking the owner to decide anything, in any form, ends with the reply block under the owner report's **Reply block**; no reply carries a `No reply needed.` line. The owner answers by sending the block as it stands or changed, or in speech, naming a query by its tag or answering in order, and may answer with an option's bare letter. In a block sent back, the worker reads each `<TAG> <letter>` line as that query's answer: the numbered group headings are ignored, and so is a bracketed confidence after the letter, which may be kept, changed or left out, and so is a gloss after a colon, so a block sent back as it stands is an answer taking every recommendation. The worker applies each answer to its change document in the turn it arrives, under [Applying decisions](standard-decisions.md#411-applying-decisions), reads it back in chat as `Taken as: <the instruction it will act on>`, and asks one line where an answer is unclear, never acting on a guess. An answer given in speech, in chat or relayed by another session is read back the same way; no answer is logged or quoted. A suggested course is not approval: nothing is acted on until the owner answers.
+Every reply asking the owner to decide anything, in any form, ends with the reply block under the owner report's **Reply block**; no reply carries a `No reply needed.` line. The owner answers by sending the block as it stands or changed, or in speech, naming a query by its tag or answering in order, and may answer with an option's bare letter.
+
+How the worker takes an answer:
+
+- In a block sent back, the worker reads each `<TAG> <letter>` line as that query's answer: the numbered group headings are ignored, and so is a bracketed confidence after the letter, which may be kept, changed or left out, and so is a gloss after a colon, so a block sent back as it stands is an answer taking every recommendation.
+- The worker applies each answer to its change document in the turn it arrives, under [Applying decisions](standard-decisions.md#411-applying-decisions), and reads it back in chat as `Taken as: <the instruction it will act on>`.
+- Where an answer is unclear, the worker asks one line, never acting on a guess.
+- An answer given in speech, in chat or relayed by another session is read back the same way; no answer is logged or quoted.
+- A suggested course is not approval: nothing is acted on until the owner answers.
 
 #### 4.2.2 Quiet tools
 
@@ -320,7 +326,7 @@ A link directs the owner to the right way to see the thing from where they are r
 
 Which links to give for each kind of thing:
 
-- **A Cairn-level thing,** a work package or its change document, a meeting or its file, a record or an actor in the Cairn store: one link takes the owner into the Cairn Wayfinder, given first, as `cairn://package/<work id>`, `cairn://package/<work id>/changes/<file>`, `cairn://meeting/<meeting>/<folder>/<file>`, `cairn://record/<record id>` or `cairn://actor/<actor id>`, by the route forms in Cairn's [chat-links guide](https://github.com/knowledgeislands/apps-cairn.local/blob/main/docs/guides/sessions/chat-links.md), and in a reply as its clickable twin, `http://localhost:1677/open/<route>`, under **Everything a reply names** below. Beside it go the file's own links, its local path on the Mac and its GitHub link where the owner may be elsewhere. On the phone the GitHub link stands alone.
+- **A Cairn-level thing,** a work package or its change document, a meeting or its file, a record or an actor in the Cairn store: one link takes the owner into the Cairn Wayfinder, given first, by the route forms in [5.3](#53-link-routes-and-forms), and in a reply as its clickable twin, `http://localhost:1677/open/<route>`, under **Everything a reply names** below. Beside it go the file's own links, its local path on the Mac and its GitHub link where the owner may be elsewhere. On the phone the GitHub link stands alone.
 - **A file in a repository:** its local path on the Mac holding it; its GitHub link on `main` once pushed, where the owner may be elsewhere or where it is shared.
 - **A roadmap or work record:** by its full identifier, under [Linking records](#44-linking-records).
 - **A page or artifact in an app:** that app's own link, only where the owner reads in that app's sign-in.
@@ -329,7 +335,7 @@ Which links to give for each kind of thing:
 
 - **Clickable form:** give each route as `http://localhost:1677/open/<route>`, the twin of `cairn://<route>`; as `http://localhost:1677/open/package/ki.cairn/tag/MESSAGES-GO`. Never put a raw `cairn://` link in Orca chat text, which shows it as plain text that does not open.
 - **Copyable command:** a reply may also give `open "cairn://<route>"` in a fenced block by its footer, so the owner can paste it into a terminal on the Mac.
-- **Prompts:** a prompt goes as a fenced block, ready to copy, and also as a Wayfinder link, which opens it with Copy. A prompt kept in a change document, under a `### PROMPT-<NAME>: …` heading, takes the kept form, `cairn://prompt/<package>/<change file>/<PROMPT-NAME>`; only a short prompt, up to about 6 KB, travels in the link itself, as `cairn://prompt?text=…`, encoded whole.
+- **Prompts:** a prompt goes as a fenced block, ready to copy, and also as a Wayfinder link, which opens it with Copy. A prompt kept in a change document, under a `### PROMPT-<NAME>: …` heading, takes the kept form; only a short prompt, up to about 6 KB, travels in the link itself, encoded whole. Both forms are in [5.3](#53-link-routes-and-forms).
 - **Family and court matter:** a prompt about it travels as any other, kept or in the link, since it needs no special treatment in logs, Git, the store or the Wayfinder; care applies only when something is published, and that care is the owner's. A secret never goes in a prompt in either form.
 - **Show me:** when the owner says "show me" or "open it", a session in an agent host on the Mac where the Wayfinder runs opens the Wayfinder at the thing in question itself, with `open cairn://<route>`, by any route in the catalogue; it never opens one unprompted. A session on another host, or one the owner reads on the phone, gives the link instead.
 - **On the phone,** only `https://` links open, so the GitHub links stay.
@@ -337,13 +343,7 @@ Which links to give for each kind of thing:
 - **Checked is not walked:** a `/open/<route>` link that answers 200 shows only that the Beacon accepts the route, not that the page says what the text claims; a link checked that way but not opened and read is labelled as such (store `d0056861`).
 - **System routes:** the Beacon's `/open` refuses `/system/...` routes by design, so a reply sends the owner there by hand, through System › Admin, never by a link.
 
-**More than one link.** Where a thing has more than one sensible view, such as the Wayfinder to look around, the file to edit and GitHub from elsewhere, give them on one line: the thing's name links to the main view and short links follow it, compact words or icons, each of which opens where the owner reads. For a change document read on sol:
-
-```markdown
-[cairn.apex change 20](http://localhost:1677/open/package/cairn.apex/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.apex/20-learnings.change.md) · [GitHub](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)
-```
-
-The same read on the phone gives only `[cairn.apex change 20](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)`.
+**More than one link.** Where a thing has more than one sensible view, such as the Wayfinder to look around, the file to edit and GitHub from elsewhere, give them on one line: the thing's name links to the main view and short links follow it, compact words or icons, each of which opens where the owner reads. [5.3](#53-link-routes-and-forms) shows a change document read on sol and the same read on the phone.
 
 - **Link text** names the thing, its full identifier or title, never "here", "link" or a bare address, and the same target keeps the same text.
 - **Never invented:** a link whose target cannot be resolved, or that would not open where the owner reads, is left out and the text says so.
@@ -357,11 +357,94 @@ Under the Claude runtimes, the agent hosts on a Mac are Orca, Claude Code and Cl
 
 ### 4.5 Report rule sources
 
+The run-report and footer-report texts are the rules of [the owner report](#42-owner-report) written out for a background agent, and the generator copies them into the background-run prompt and the footer files under `ki-delegation`'s assets. They are machine text, kept verbatim in [5.4](#54-run-report-and-footer-report-sources), and a change to the owner report that touches them changes them there.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule; read each part where a rule cites it.
+
+### 5.1 A query and its options
+
+The query body [4.2](#42-owner-report) sets, as a template, and one query written out.
+
+- The template:
+
+  ```markdown
+  ### <TAG> - <plain-language title>
+
+  **Context:** <enough for the owner to decide without reading anything else>
+
+  **Query:** <the question, in one sentence>
+
+  **Options:**
+
+  a) (recommended, confidence <high, medium or low> - <one-line reason>) <the recommended course>
+
+  b) (<why someone would choose it>) <an alternative>
+  ```
+
+- A query and its options:
+
+  ```markdown
+  ### LINK-GUARD - where the link guard should live
+
+  **Context:** The hook line already names the linking rule, and KI-HARNESS-GOV-188 carries the backpack half; the link printer is a `ki` change, so each half has a different home.
+
+  **Query:** Should the link guard be split across its homes, or held in the backpack until the printer lands?
+
+  **Options:**
+
+  a) (recommended, confidence high - each half's home is already settled) split it: hook line and KI-HARNESS-GOV-188 in the backpack, the printer in KI-TOOL-KI-CLI-127
+
+  b) hold the whole guard in the backpack until the printer lands
+  ```
+
+### 5.2 A reply block
+
+The reply block [4.2](#42-owner-report) sets: one fenced `text` block holding exactly the text to send back.
+
+- A reply block:
+
+  ```text
+  1 · Baseline build, can run while you're away
+  WINDOW-BUILD a (high): build the window baseline
+  ROADMAP-ATL003 a (high): close the record
+
+  2 · Window design
+  CON-PROFILE a (medium): one profile per rig
+
+  3 · Outside Cairn
+  HANDOFF-OBS a (high): hand the finding to Obsidian's owner
+  ```
+
+### 5.3 Link routes and forms
+
+The route forms and examples [4.4.1](#441-where-the-owner-reads) points to.
+
+- **Cairn-store routes:** one link for a Cairn-level thing, by the route forms in Cairn's [chat-links guide](https://github.com/knowledgeislands/apps-cairn.local/blob/main/docs/guides/sessions/chat-links.md): `cairn://package/<work id>`, `cairn://package/<work id>/changes/<file>`, `cairn://meeting/<meeting>/<folder>/<file>`, `cairn://record/<record id>` or `cairn://actor/<actor id>`.
+- **Kept prompt:** a prompt kept in a change document, under a `### PROMPT-<NAME>: …` heading, takes `cairn://prompt/<package>/<change file>/<PROMPT-NAME>`.
+- **Prompt in the link:** a short prompt, up to about 6 KB, travels in the link itself, as `cairn://prompt?text=…`, encoded whole.
+- **More than one link,** for a change document read on sol:
+
+```markdown
+[cairn.apex change 20](http://localhost:1677/open/package/cairn.apex/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.apex/20-learnings.change.md) · [GitHub](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)
+```
+
+The same read on the phone gives only `[cairn.apex change 20](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)`.
+
+### 5.4 Run-report and footer-report sources
+
+The two texts [4.5](#45-report-rule-sources) names, marked for the generator. The first is the run report's rule source.
+
 <!-- ki-coordination:source run-report -->
 
 ```markdown
 **Report** to `<report path>` in your run packet, outside every repository, or as your final message where the brief names no path, as an owner report: the ki-coordination report heading of the work you report to with `› <run name>` added after the link, `# [<Territory> › <rest of the id>](<package _index.md>) › <run name>` at every level, the package's name linked whole, its one link, to its package's `_index.md` in the Cairn store by absolute path, never a repository, README, folder, theme page or Project note, the bold `**Run report at <local time> · last mark <local time>**` line and one `---`, then `## Done`, closing with one line, `**Lessons:** <what this run taught the next one>` or `**Lessons:** None`, `## In Progress` and `## Queries`, each query carrying **Context**, **Query** and lettered **Options** as separate paragraphs with a blank line between them, each option its own paragraph, `a) (recommended, confidence <level> - <reason>)` first and no bullets, closing the queries with a reply block, one fenced `text` block holding only the text to send back, the queries grouped under numbered headings in priority order, `<n> · <what the group is>`, adding `, can run while you're away` where the group can, a blank line between groups, and one line per query, its tag, the recommended letter and its confidence in brackets, as `<TAG> a (high)`, in plain English with a technical term only where needed and explained once, keeping links to work items and records; where the brief asks for findings, add `## Findings` between `## In Progress` and `## Queries`, each finding a `### <TAG> - <title>` heading opening with its **Goal**, **Scope** and **As of** lines before any table, and write it also to the finding file the brief names; then, for coordinating work, the glyph banner the ki-coordination [Banner](../../../work/ki-coordination/references/standard-coordination.md#46-banner) section prints, its `###` state heading, `### 🤖 → 👤 Handoff to supervisor · at <local time>`, or `· blocked · at <local time>` where you send back with a blocking query, its counts line with zeros written, `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, and its list, `- <glyph> do · what · holder · at <time>` or `- <glyph> defer · what · holder · <release>` for `🤖` and `👤`, and every other item `- <glyph> <what> · <holder> · at <time>`, closing with one thread line, `🧵 <work-id>` for every explicitly coordinating package, including main and secondary State of play, Project, regular and ad hoc work, using the work you report to, and no send or resume line; a run report to a conversational session, including regular or ad hoc work without coordination, has no mark in its form line and no banner. The report's first non-blank line is its `#` heading, after front matter if the report has any. Run tools quietly under the ki-coordination [quiet-tools rule](../../../work/ki-coordination/references/standard-coordination.md#quiet-tools): run Git with `-q`, never paste gate, audit or Git output, and report each outcome in one line. Owner reports, run reports and banners omit routine push state and other sessions' stacked commits; if your own unit could not be published because its push failed, Done names the affected unit and reason. A Stop keeps nothing about pushes beyond a failure.
 ```
+
+The second is the footer report's rule source.
 
 <!-- ki-coordination:source footer-report -->
 
