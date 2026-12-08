@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T12:55:00Z
+ki-revised: 2026-12-08T22:58:31Z
 ki-status: in force
 ---
 
@@ -31,10 +31,14 @@ ki-status: in force
   - [4.15 Closing](#415-closing)
   - [4.16 Runtime binding](#416-runtime-binding)
   - [4.17 Pruning](#417-pruning)
+- [5. Reference](#5-reference)
+  - [5.1 The entry file's front matter](#51-the-entry-files-front-matter)
 
 ## 1. Introduction
 
 A meeting is a room at one node of the work tree, where named participants come together for a while, with a purpose and an express remit, to make, review or look back on something, and then go back to working alone. It is held by hand today, in a folder of plain files that every participant reaches by its own route; a tool may later hold the same shape. The owner, the person whose work it is, owns every meeting, and the meeting holds the conversation, never the decision. The sources behind these rules are in [the sources file](sources.md).
+
+A meeting is not the ordinary way for sessions to talk: sessions in Orca reach each other directly, and each keeps its own state in its own work package. A room earns its place when someone has to be reached who cannot be reached that way, or when several participants need one place to work on one thing together. The rules below say when a room is worth calling, who calls, keeps and owns it, how its participants reach each other and are counted as present, how messages, minutes and decisions are kept, and how a room is closed and cleared. One idea runs through them: the room holds the conversation, and every decision goes to the change document that owns it, so a room's messages can be pruned once the minutes carry each outcome. The entry file's front matter, which tools read, is set out in [5.1](#51-the-entry-files-front-matter).
 
 Rooms are optional, since sessions in Orca reach each other by Orca mail: seats run in Orca wherever they can, and a room is set up either to reach a seat outside Orca or as a shared workbench, both first-class uses. A room's message opens with Orca mail's fields, and a room's messages are pruned, by a scripted step at each adjournment and at the close.
 
@@ -160,28 +164,16 @@ A meeting runs by this standard and by its type's.
 
 ### 4.5 The entry file
 
-The caller makes the folder and writes `_index.md`. Setting a meeting up and briefing it are one thing. It opens with a front matter block that tools read, kept by the caller and changed at each roll call, join, leave, adjournment and close:
+The caller makes the folder and writes `_index.md`. Setting a meeting up and briefing it are one thing. It opens with a front matter block that tools read, kept by the caller and changed at each roll call, join, leave, adjournment and close. The block, with a note on each field, is in [5.1](#51-the-entry-files-front-matter). How it is written:
 
-```yaml
----
-ki-id: meeting:cairn.wayfinder.designs  # meeting:<node id>.<slug>
-ki-document-type: meeting
-ki-name: Wayfinder designs              # optional, a human label, never a copy of the id
-ki-kind: workshop                       # workshop | review | retrospective | standing-room
-ki-sitting: C                           # the current or last sitting
-ki-chair: actor:wayland                 # the chair's actor id; the caller's, unless the owner started another session to chair
-ki-status: open                         # open | adjourned | closed, the meeting closed after its last sitting
-ki-opened: 2026-11-13T22:29Z            # when this sitting opened, from date -u
-ki-closed:                              # when this sitting was adjourned or the meeting closed
-ki-participants:                        # those who have checked in this sitting and not since left
-  - id: actor:wayland                   # the participant's actor id, naming its roster file
-    route: folder                       # orca | host | folder | exchange, as 4.6 numbers them
-  - id: actor:ki.cairn@information-architect
-    route: folder
----
-```
+- **The prefix.** Every field the block holds is one KI defines, so each takes the `ki-` prefix, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter); a participant's own keys, nested inside `ki-participants`, keep their names, and a reader takes a field written without the prefix under its `ki-` name until the meetings are swept.
+- **Ids, never copies.** Every resource passes ids, never copies: the block opens with the meeting's own `ki-id`, `meeting:<node id>.<slug>`, the node's work id and the slug of the meeting's folder without its date, as `meeting:cairn.apex.voice` for `meetings/cairn.apex/20261114-voice/`, then `ki-document-type`, the kind of document, an optional human `ki-name` and `ki-kind`, and every reference in it is a typed id.
+- **The chair.** The `ki-chair` field names the chair by its actor id.
+- **A participant** carries only its `id` and its `route`: its name, host and rig are its roster file's, and the role it takes is the agenda's. Every seat in a meeting has a roster file in the store; an actor with no name takes its seat's id, `<package>@<role>`, as `actor:ki.cairn@information-architect` in `roster/ki.cairn@information-architect.md`, and that file holds its host and rig.
+- **What a tool reads.** A tool reads this block, the message file names and each message's own block ([4.8](#48-messages)), and nothing else in the folder; a message written before messages opened with a front matter block has none, and a tool reads only its name.
+- **The owner is not listed;** the owner is at every meeting.
 
-Every field the block holds is one KI defines, so each takes the `ki-` prefix, under the [format format](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter); a participant's own keys, nested inside `ki-participants`, keep their names, and a reader takes a field written without the prefix under its `ki-` name until the meetings are swept. Every resource passes ids, never copies: the block opens with the meeting's own `ki-id`, `meeting:<node id>.<slug>`, the node's work id and the slug of the meeting's folder without its date, as `meeting:cairn.apex.voice` for `meetings/cairn.apex/20261114-voice/`, then `ki-document-type`, the kind of document, an optional human `ki-name` and `ki-kind`, and every reference in it is a typed id. The `ki-chair` field names the chair by its actor id. A participant carries only its `id` and its `route`: its name, host and rig are its roster file's, and the role it takes is the agenda's. Every seat in a meeting has a roster file in the store; an actor with no name takes its seat's id, `<package>@<role>`, as `actor:ki.cairn@information-architect` in `roster/ki.cairn@information-architect.md`, and that file holds its host and rig. A tool reads this block, the message file names and each message's own block ([4.8](#48-messages)), and nothing else in the folder; a message written before messages opened with a front matter block has none, and a tool reads only its name. The owner is not listed; the owner is at every meeting. Then, in order:
+After the block, the file holds, in order:
 
 1. **Summary,** kept current: where the meeting stands, the decisions it has led to, and what comes next.
 2. **Brief:** why the meeting exists, what it should produce, the change document that will hold its decisions, and what participants work from.
@@ -211,7 +203,10 @@ How participants reach each other, four levels, the first that works:
 2. **Each sitting opens with its agenda and has a stated end.** The sitting's opening message posts its agenda in the room, in a standing room too: its items in order, each with the participant that holds it, the points the last minutes carried first ([4.14](#414-minutes)). A standing room's sittings have no end ([its standard](standard-standing-room.md#43-holding-a-standing-room)); any other sitting's opening message states its end, from `date -u`, and the chair may extend it by posting a new one. Fifteen minutes before the end, the chair sends one closing call, asking what each participant will finish by then.
 3. **Waking does not rely on listening.** The sitting's opening names how each participant is woken; today that is the owner pasting an opener the chair gives the owner for each participant. The sitting starts once every roll call is in, and if one is still missing at a time the opening states, the chair tells the owner.
 4. **A sitting starts fast.** When a sitting is asked for, the chair confirms within about two minutes that it is listening, without waiting to be prompted, and brings in the participant that holds the topic. That participant's first message gives enough context in the room to begin, never only a link or a path to another repository, so the chair need not ask twice or go elsewhere to start.
-5. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code). A participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.apex)`, under the same thread line rule; an unnamed one keeps the bare line. The same opener tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
+5. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session:
+   - names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code);
+   - gives the line itself: a participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.apex)`, under the same thread line rule; an unnamed one keeps the bare line;
+   - tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
 6. **Roll call.** Each sitting opens with one, and it is explicit. Every participant checks in with its clock, from `date -u`, its role, and the sitting's goal in its own words, so all work to one time and one aim. The roll call then says who is present and who has confirmed it is listening. In a sitting with a facilitator, the facilitator gives the roll call to the owner, and the chair and the participants report their availability in the room for the facilitator to relay; in a sitting without one, the chair posts it in the room.
 7. **Joins and leaves are announced.** A participant that joins a sitting under way checks in, and one that leaves says so in the room. Each join and leave is announced as it happens, by the facilitator to the owner where there is one and otherwise by the chair in the room, and the chair keeps `ki-participants` to match ([4.5](#45-the-entry-file)).
 8. **Only a check-in confirms listening.** Being a listed participant, named in the agenda or answering an earlier sitting's roll call, or having posted earlier, does not confirm that a participant is still listening; only its own check-in in the current sitting does, and it holds until the participant leaves or the sitting adjourns. The roll call counts no one as listening without one.
@@ -365,12 +360,47 @@ How the rules above fall on the agent hosts in use when the standard was written
 
 A room keeps its messages only while they are needed: about a day for a message that asks nothing, acknowledged or not, and for a message that asks, until it is answered and about a day old. Each room's caller prunes it; Git history keeps every message.
 
-Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. It prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason; with `--write` it stages the deletions, and the caller commits them with the minutes. A message asks when its `ki-type` is `question`, `handoff`, `escalation` or `decision_gate`, the types that stay open until a message whose `ki-answers` names them ([4.8](#48-messages)); a message of any other type, such as a status or a check-in, asks nothing. It keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded; it stops on a message not yet committed, which the linked commit would not hold.
+Pruning is a scripted step, not a chore left to memory. The caller runs the skill's [`scripts/prune-room.ts`](../scripts/prune-room.ts) with the mode that fits, `adjourn`, `close` or `running`, and the meeting folder. The script:
+
+- prints one link to the room's `messages/` folder at the commit that last held them, and the messages it keeps with the reason;
+- with `--write`, stages the deletions, and the caller commits them with the minutes;
+- treats a message as asking when its `ki-type` is `question`, `handoff`, `escalation` or `decision_gate`, the types that stay open until a message whose `ki-answers` names them ([4.8](#48-messages)); a message of any other type, such as a status or a check-in, asks nothing;
+- keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded;
+- stops on a message not yet committed, which the linked commit would not hold.
 
 1. **At each adjournment,** once the minutes carry each outcome, the caller runs `prune-room.ts adjourn`, puts its link in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
 2. **At the close,** likewise, the caller runs `prune-room.ts close` once the minutes carry the outcomes ([4.15](#415-closing)), deleting the room's remaining messages.
 3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting each message 24 hours or more after it was posted, read from its file name: a no-ask message whether or not anyone acknowledged it, and an asking message only once a message whose `ki-answers` names it has answered it; the minutes carry the link each such prune prints beside the adjournment's.
 4. **Never pruned:** the entry file, with its summary, open asks and minutes; a message carrying an ask not yet answered; a message carrying the owner's words, a voice client's above all, until they are recorded in a change document; the current brief and outputs, which are what a room is for; and Git history, which is never rewritten.
 5. **A link to pruned messages** points to their folder at a commit, so it still opens.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. The rule in section 4 that needs it names the part it points to.
+
+### 5.1 The entry file's front matter
+
+The block that opens `_index.md`, as [4.5](#45-the-entry-file) describes it:
+
+```yaml
+---
+ki-id: meeting:cairn.wayfinder.designs  # meeting:<node id>.<slug>
+ki-document-type: meeting
+ki-name: Wayfinder designs              # optional, a human label, never a copy of the id
+ki-kind: workshop                       # workshop | review | retrospective | standing-room
+ki-sitting: C                           # the current or last sitting
+ki-chair: actor:wayland                 # the chair's actor id; the caller's, unless the owner started another session to chair
+ki-status: open                         # open | adjourned | closed, the meeting closed after its last sitting
+ki-opened: 2026-11-13T22:29Z            # when this sitting opened, from date -u
+ki-closed:                              # when this sitting was adjourned or the meeting closed
+ki-participants:                        # those who have checked in this sitting and not since left
+  - id: actor:wayland                   # the participant's actor id, naming its roster file
+    route: folder                       # orca | host | folder | exchange, as 4.6 numbers them
+  - id: actor:ki.cairn@information-architect
+    route: folder
+---
+```
 
 [Back to contents](#contents)
