@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:01:00Z
+ki-revised: 2026-12-08T23:34:40Z
 ki-status: in force
 ---
 
@@ -85,7 +85,14 @@ The Enactment gate itself, and its one check, belong to the [KB change-managemen
 
 While the base is its territory's Capital, its managed working-area folders are only `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each written with a leading underscore and in lower case. The literal paths are independent of any base zone alias.
 
-Every other underscore folder is retired. AUDIT warns, under PRINCIPAL-5, on an underscore folder directly in `+/` or `-/` other than those two, such as `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`, matched in any case, `_digests` in `+/` and `_harbour` in `-/` being in the wrong place among them, and on the session-digest folder spelt `-/_DIGESTS/`, the old name of `-/_digests/`. The warning names the folder and says it is retired or old. A plain folder or file in `+/` or `-/` is left alone: its only check is its case, which `ki-repo`'s FOLDER-1 reads. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode moves or writes a retired folder's contents, no note check reads them, and CONFORM creates none of them. `+/_work/` and `+/_checkpoints/` alone stay read, so that NOTE-1c can report an earlier work-package copy left there as out of place.
+Every other underscore folder is retired. AUDIT warns, under PRINCIPAL-5, on:
+
+- an underscore folder directly in `+/` or `-/` other than those two, matched in any case, such as:
+  - `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` or `_work`;
+  - `_digests` in `+/` and `_harbour` in `-/`, which are in the wrong place;
+- the session-digest folder spelt `-/_DIGESTS/`, the old name of `-/_digests/`.
+
+The warning names the folder and says it is retired or old. A plain folder or file in `+/` or `-/` is left alone: its only check is its case, which `ki-repo`'s FOLDER-1 reads. What the folder holds goes to its owner, such as the Harbour area or the Cairn store, through the territory's leader. Neither mode moves or writes a retired folder's contents, no note check reads them, and CONFORM creates none of them. `+/_work/` and `+/_checkpoints/` alone stay read, so that NOTE-1c can report an earlier work-package copy left there as out of place.
 
 [Back to contents](#contents)
 
