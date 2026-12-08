@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-22T18:32:43Z
+ki-revised: 2026-12-08T23:26:29Z
 ki-status: in force
 ---
 
@@ -142,7 +142,9 @@ Two mechanisms provide servers and one filters them.
   | Linux / WSL | `/etc/claude-code/managed-mcp.json`                        |
   | Windows     | `C:\Program Files\ClaudeCode\managed-mcp.json`             |
 
-  Its shape is the same `mcpServers` map as a project `.mcp.json` (`http`/`sse` with `url`, or `stdio` with `command`/`args`/`env`). Any user on the machine can read it, so **never put credentials in `env`** — use `${VAR}` expansion, OAuth/per-user headers, or `headersHelper`.
+  Its shape is the same `mcpServers` map as a project `.mcp.json` (`http`/`sse` with `url`, or `stdio` with `command`/`args`/`env`).
+
+  Any user on the machine can read it, so **never put credentials in `env`** — use `${VAR}` expansion, OAuth/per-user headers, or `headersHelper`.
 
 - **`managedMcpServers` provides remote servers alongside users' own** (v2.1.259+). A managed-settings key, it adds remote `https` servers without suppressing anything, takes precedence over a same-named server in every other scope, and skips the allowlist.
 
