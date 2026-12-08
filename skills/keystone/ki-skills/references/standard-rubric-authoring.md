@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-08T22:42:49Z
 ki-status: in force
 ---
 
@@ -32,12 +32,17 @@ ki-status: in force
   - [4.16 Review boundary](#416-review-boundary)
   - [4.17 Implementation units](#417-implementation-units)
   - [4.18 Rollout checklist](#418-rollout-checklist)
+- [5. Reference](#5-reference)
+  - [5.1 The target layout](#51-the-target-layout)
+  - [5.2 The rubric item and execution types](#52-the-rubric-item-and-execution-types)
+  - [5.3 The outcome types](#53-the-outcome-types)
+  - [5.4 The family and definition types](#54-the-family-and-definition-types)
 
 ## 1. Introduction
 
-This is the target model for turning a governance standard into an executable rubric.
+A governance skill says what good looks like in a standard, and then needs a way to check it. This standard is the target model for turning that standard into a rubric that a machine can run: a structured catalogue of criteria, each with a stable code, that the `ki` host loads, audits against and, where it is safe, conforms. The aim is that a skill's author writes only the rules and the evidence for them, while everything generic, such as running the checks in order, turning outcomes into findings, reporting progress and publishing changes safely, belongs to the host and is written once.
 
-`ki-skills` proves the model as the self-governing root of the governance-skill system; later skills adopt it one at a time rather than inventing their own checker architecture, so they are focused on the what, how and why, not the how-to-build.
+`ki-skills` proves the model as the self-governing root of the governance-skill system. Later skills adopt it one at a time, rather than each inventing its own checker architecture, so this standard is focused on the what, how and why, not the how-to-build. The rules follow the knowledge chain from sources to findings, then the layout, the parts of a rubric and their types, how a rubric runs, how a skill and the host divide the work, and how a skill is verified and rolled out. The exact layout tree and the TypeScript types are in [section 5](#5-reference).
 
 Use this guide when creating or refactoring a governance skill's rubric implementation. The sources behind these rules are in [the sources file](sources.md).
 
@@ -116,26 +121,12 @@ Each layer has one responsibility:
 
 ### 4.3 Target layout
 
-```text
-scripts/
-  shared/
-    rubric.ts                  # materialised compile-time rubric contract
-    rubric.test.ts
-  rubric/                      # private implementation for this skill
-    items/
-      index.ts                 # sole default-exported skill catalogue
-      <family>.ts              # one complete RubricFamily
-    contexts/
-      <evidence>.ts            # domain evidence and safe draft capabilities
-      subjects.ts              # operation-scoped RubricSession
-assets/
-references/
-  standard-<topic>.md          # one or more normative references
-  rubric.md                    # generated readable publication
-  sources.md                   # provenance and refresh state
-  exemplars.md                 # optional worked examples
-  mode-<verb>.md               # optional independently invoked procedure
-```
+A governed skill is laid out as follows; the full tree is in [5.1](#51-the-target-layout).
+
+- Under `scripts/shared/`, the materialised compile-time rubric contract, `rubric.ts`, and its test.
+- Under `scripts/rubric/`, the skill's private implementation: `items/`, holding `index.ts`, the sole default-exported skill catalogue, and one `<family>.ts` for each family, each a complete `RubricFamily`; and `contexts/`, holding the domain evidence and safe draft capabilities in `<evidence>.ts` files and the operation-scoped `RubricSession` in `subjects.ts`.
+- `assets/` for templates.
+- Under `references/`, one or more normative `standard-<topic>.md` files, the generated `rubric.md` publication, `sources.md` for provenance and refresh state, and, optionally, `exemplars.md` for worked examples and a `mode-<verb>.md` for an independently invoked procedure.
 
 The host loads only `scripts/rubric/items/index.ts`; a governed skill does not ship its own AUDIT, CONFORM, checker, or reporter command surface.
 
@@ -200,19 +191,9 @@ Each rubric item owns:
 
 A hybrid rule remains one item with one stable code rather than duplicating its shared identity and prose across separate entries.
 
-A deterministic check is mechanical even when it has not yet been implemented; absence of implementation is work to finish, not a reason to relabel it as judgment.
+A deterministic check is mechanical even when it has not yet been implemented; absence of implementation is work to finish, not a reason to relabel it as judgment. A judgment aspect carries a concrete review prompt for a later agent or reviewer, and AUDIT and CONFORM MUST NOT claim to evaluate it mechanically.
 
-A judgment aspect carries a concrete review prompt for a later agent or reviewer.
-
-AUDIT and CONFORM MUST NOT claim to evaluate it mechanically.
-
-The item module owns its rule policy.
-
-Helpers, item constants, and types used only by one family remain private in that family module; the module exports only its complete family.
-
-Helpers, constants, and types used only by one item action or session builder remain private there.
-
-Skill-specific behaviour shared by both commands belongs in `scripts/rubric/contexts/`; only behaviour deliberately reusable across other skills belongs in `scripts/shared/`.
+The item module owns its rule policy. Helpers, item constants and types used only by one family remain private in that family module, and the module exports only its complete family. Helpers, constants and types used only by one item action or session builder remain private there. Skill-specific behaviour shared by both commands belongs in `scripts/rubric/contexts/`; only behaviour deliberately reusable across other skills belongs in `scripts/shared/`.
 
 [Back to contents](#contents)
 
@@ -238,76 +219,9 @@ This boundary is the payoff from codifying the rubric: most future work becomes 
 
 The shared rubric model should be small enough to understand from its public types.
 
-The names below are illustrative TypeScript, but their responsibilities are fixed:
+The types are given in [5.2](#52-the-rubric-item-and-execution-types) as illustrative TypeScript; the names are illustrative, but their responsibilities are fixed.
 
-```ts
-type RubricMode = 'audit' | 'conform'
-type RubricPhase =
-  | 'PREPARE' // establish prerequisites
-  | 'INSPECT' // evaluate evidence
-  | 'PRIMARY' // change primary governed artifacts
-  | 'DERIVED' // rebuild artifacts derived from primary state
-  | 'NORMALISE' // apply final formatting or canonical ordering
-
-type ViolationLevel =
-  | 'FAIL' // required criterion; blocks on failure
-  | 'WARN' // recommended criterion; does not block
-
-type RubricExecution<Context, Result> = {
-  phase: RubricPhase
-  run: (context: Context) => Result
-}
-
-type RubricType = 'MECHANICAL' | 'JUDGMENT'
-
-type MechanicalRubricBase<Context> = {
-  level: ViolationLevel // default for VIOLATION outcomes
-  overrideLevels?: readonly ViolationLevel[] // exceptional alternatives this item explicitly permits
-  heuristic?: boolean // presentation metadata for deterministic evidence with known limits
-  audit: RubricExecution<Context, readonly AuditOutcome[]>
-}
-
-type MechanicalRubric<Context> =
-  | (MechanicalRubricBase<Context> & {
-      remediation: { class: 'automatic' }
-      conform: RubricExecution<Context, void>
-      conformOn?: readonly 'INFO'[]
-    })
-  | (MechanicalRubricBase<Context> & {
-      remediation: { class: 'diagnostic'; guidance: string }
-      conform?: never
-      conformOn?: never
-    })
-  | (MechanicalRubricBase<Context> & {
-      remediation: { class: 'guarded'; guidance: string }
-      conform?: never
-      conformOn?: never
-    })
-
-type JudgmentRubric = {
-  prompt: string
-}
-
-type RubricItemBase = {
-  code: string
-  title: string
-  description: string
-  sources: readonly string[]
-}
-
-type RubricItem<Context> = RubricItemBase &
-  (
-    | {
-        mechanical: Exclude<MechanicalRubric<Context>, { remediation: { class: 'guarded' } }>
-        judgment?: JudgmentRubric
-      }
-    | {
-        mechanical: Extract<MechanicalRubric<Context>, { remediation: { class: 'guarded' } }>
-        judgment: JudgmentRubric
-      }
-    | { mechanical?: never; judgment: JudgmentRubric }
-  )
-```
+An item carries its `code`, `title`, `description` and cited `sources`, and then a mechanical aspect, a judgment aspect or both. A mechanical aspect carries a default violation level, `FAIL` for a required criterion that blocks on failure or `WARN` for a recommended one that does not, and an AUDIT execution. It also carries a remediation class, described below, and may carry an `overrideLevels` list and a `heuristic` flag. The flag is presentation metadata for deterministic evidence with known limits. A mechanical aspect that is `automatic` also carries a conform execution and may carry `conformOn`. A judgment aspect carries only its review `prompt`.
 
 Every item contains a mechanical aspect, a judgment aspect, or both; it MUST contain at least one.
 
@@ -319,86 +233,19 @@ Evaluation and remediation are independent axes. A mechanical aspect is evaluate
 
 The type and dynamically loaded catalogue validator MUST enforce the same combinations: `automatic` requires `conform`; `diagnostic` and `guarded` forbid `conform` and `conformOn`; `guarded` requires a judgment aspect; and every report-only class requires non-empty specific guidance. A safe deterministic, locally owned repair is `automatic` by default. Do not relabel unfinished automation as `diagnostic`, manufacture judgment to enable a write, or remove a useful audit merely because its repair is unavailable.
 
-Its published `RubricType` values are derived from the aspects it carries rather than repeated as authored metadata.
-
-The type and catalogue validator rejects an item with neither aspect.
-
-The criterion's default violation level belongs to the mechanical item; callbacks do not repeat it alongside every result.
+An item's published `RubricType` values are derived from the aspects it carries rather than repeated as authored metadata, and the type and catalogue validator rejects an item with neither aspect. The criterion's default violation level belongs to the mechanical item; callbacks do not repeat it alongside every result.
 
 When one stable criterion intentionally distinguishes an exceptional violation from its ordinary severity, its mechanical aspect MAY declare the alternative in `overrideLevels`, and that `VIOLATION` outcome MAY select it. An undeclared override is invalid. Use this only to preserve one rule's established meaning; it is not a substitute for splitting unrelated rules.
 
-Both modes return one common outcome shape.
+Both modes return one common outcome shape, given in [5.3](#53-the-outcome-types). AUDIT outcomes are always read-only; the checker derives `FIXED` from a verified conform rather than accepting it from a rubric callback.
 
-AUDIT outcomes are always read-only; the checker derives `FIXED` from a verified conform rather than accepting it from a rubric callback:
+`VIOLATION` means the criterion remains unmet; the checker maps it to the outcome override or the item's default `ViolationLevel` in the canonical response. The other mechanical outcomes map directly to `PASS`, `NOT_APPLICABLE` or `INFO`, and `INFO` is neutral context rather than a violation, so it does not belong in `ViolationLevel`. An AUDIT execution returns an outcome array; one subject may legitimately yield no outcomes when it contains no applicable evidence.
 
-```ts
-type OutcomeStatus = 'PASS' | 'VIOLATION' | 'NOT_APPLICABLE' | 'INFO' | 'FIXED'
+During CONFORM, the host first audits every applicable subject. It then runs eligible conform actions in declared phase, family, and item order against the operation-scoped session. `VIOLATION` makes a conform eligible by default; `INFO` does so only when the item explicitly declares `conformOn: ['INFO']`. The conform action mutates only the session's private draft and returns nothing. The session emits one final proposal after all eligible actions, while the host alone publishes it and derives `FIXED` from a clean post-audit. An item with no conform action runs its required AUDIT execution read-only, so every mechanical item remains represented.
 
-type RubricOutcome<Status extends OutcomeStatus> = {
-  status: Status
-  message: string
-  subject?: string
-} & (Status extends 'VIOLATION' ? { level?: ViolationLevel } : { level?: never })
+A judgment aspect has no executable callback. AUDIT and CONFORM MUST NOT emit a synthetic finding for it; the checker summary reports how many selected items carry a mechanically unevaluated judgment aspect. A hybrid item executes its mechanical aspect normally and also contributes one to that judgment count.
 
-type AuditOutcome = RubricOutcome<Exclude<OutcomeStatus, 'FIXED'>>
-```
-
-`VIOLATION` means the criterion remains unmet; the checker maps it to the outcome override or the item's default `ViolationLevel` in the canonical response.
-
-The other mechanical outcomes map directly to `PASS`, `NOT_APPLICABLE`, or `INFO`.
-
-`INFO` is neutral context rather than a violation, so it does not belong in `ViolationLevel`.
-
-An AUDIT execution returns an outcome array; one subject may legitimately yield no outcomes when it contains no applicable evidence.
-
-During CONFORM, the host first audits every applicable subject. It then runs eligible conform actions in declared phase, family, and item order against the operation-scoped session.
-
-`VIOLATION` makes a conform eligible by default; `INFO` does so only when the item explicitly declares `conformOn: ['INFO']`.
-
-The conform action mutates only the session's private draft and returns nothing. The session emits one final proposal after all eligible actions, while the host alone publishes it and derives `FIXED` from a clean post-audit.
-
-An item with no conform action runs its required AUDIT execution read-only, so every mechanical item remains represented.
-
-A judgment aspect has no executable callback.
-
-AUDIT and CONFORM MUST NOT emit a synthetic finding for it; the checker summary reports how many selected items carry a mechanically unevaluated judgment aspect.
-
-A hybrid item executes its mechanical aspect normally and also contributes one to that judgment count.
-
-The family and definition layers carry metadata and connect each family to one focused context facet:
-
-```ts
-type RubricFamily<RootContext, FamilyContext> = {
-  code: string
-  title: string
-  description: string
-  standard: string
-  selectContext: (root: RootContext) => FamilyContext
-  items: readonly RubricItem<FamilyContext>[]
-}
-
-type RubricDefinition<RootContext> = {
-  name: string
-  concern: string
-  families: readonly RubricFamily<RootContext, unknown>[]
-}
-
-type RubricSubject<RootContext> = {
-  context: () => RootContext
-  families: readonly string[]
-  subject?: string
-}
-
-type RubricSession<RootContext> = {
-  subjects: readonly RubricSubject<RootContext>[]
-  proposal: () => ConformProposal
-}
-
-type SkillRubricDefinition<RootContext> = RubricDefinition<RootContext> & {
-  contract: 1
-  createSession: (options: RubricContextOptions) => RubricSession<RootContext>
-}
-```
+The family and definition layers, given in [5.4](#54-the-family-and-definition-types), carry metadata and connect each family to one focused context facet.
 
 The concrete implementation may use a typed family helper to preserve heterogeneous context inference; it must not replace these focused contexts with `unknown` inside item callbacks.
 
@@ -651,5 +498,168 @@ Use an exemplar-first rollout. Finish and review `ki-skills`, record the per-ski
 - Test the source catalogue through `ki repo audit`, `ki repo conform --dry-run`, and the generated-publication command.
 - Migrate one skill atomically; broken intermediate states are acceptable inside the commit sequence, but the committed unit contains no compatibility path.
 - Record any reusable improvement in this guide before moving to the next skill.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The material below is what a tool reads and a person only looks up. Each rule in section 4 that needs it names the part it points to.
+
+### 5.1 The target layout
+
+The layout of a governed skill's `scripts/` and `references/`, as [4.3](#43-target-layout) describes it:
+
+```text
+scripts/
+  shared/
+    rubric.ts                  # materialised compile-time rubric contract
+    rubric.test.ts
+  rubric/                      # private implementation for this skill
+    items/
+      index.ts                 # sole default-exported skill catalogue
+      <family>.ts              # one complete RubricFamily
+    contexts/
+      <evidence>.ts            # domain evidence and safe draft capabilities
+      subjects.ts              # operation-scoped RubricSession
+assets/
+references/
+  standard-<topic>.md          # one or more normative references
+  rubric.md                    # generated readable publication
+  sources.md                   # provenance and refresh state
+  exemplars.md                 # optional worked examples
+  mode-<verb>.md               # optional independently invoked procedure
+```
+
+[Back to contents](#contents)
+
+### 5.2 The rubric item and execution types
+
+The shared rubric model's item, aspect and execution types, as [4.7](#47-target-type-shape) describes them. The names are illustrative TypeScript; their responsibilities are fixed:
+
+```ts
+type RubricMode = 'audit' | 'conform'
+type RubricPhase =
+  | 'PREPARE' // establish prerequisites
+  | 'INSPECT' // evaluate evidence
+  | 'PRIMARY' // change primary governed artifacts
+  | 'DERIVED' // rebuild artifacts derived from primary state
+  | 'NORMALISE' // apply final formatting or canonical ordering
+
+type ViolationLevel =
+  | 'FAIL' // required criterion; blocks on failure
+  | 'WARN' // recommended criterion; does not block
+
+type RubricExecution<Context, Result> = {
+  phase: RubricPhase
+  run: (context: Context) => Result
+}
+
+type RubricType = 'MECHANICAL' | 'JUDGMENT'
+
+type MechanicalRubricBase<Context> = {
+  level: ViolationLevel // default for VIOLATION outcomes
+  overrideLevels?: readonly ViolationLevel[] // exceptional alternatives this item explicitly permits
+  heuristic?: boolean // presentation metadata for deterministic evidence with known limits
+  audit: RubricExecution<Context, readonly AuditOutcome[]>
+}
+
+type MechanicalRubric<Context> =
+  | (MechanicalRubricBase<Context> & {
+      remediation: { class: 'automatic' }
+      conform: RubricExecution<Context, void>
+      conformOn?: readonly 'INFO'[]
+    })
+  | (MechanicalRubricBase<Context> & {
+      remediation: { class: 'diagnostic'; guidance: string }
+      conform?: never
+      conformOn?: never
+    })
+  | (MechanicalRubricBase<Context> & {
+      remediation: { class: 'guarded'; guidance: string }
+      conform?: never
+      conformOn?: never
+    })
+
+type JudgmentRubric = {
+  prompt: string
+}
+
+type RubricItemBase = {
+  code: string
+  title: string
+  description: string
+  sources: readonly string[]
+}
+
+type RubricItem<Context> = RubricItemBase &
+  (
+    | {
+        mechanical: Exclude<MechanicalRubric<Context>, { remediation: { class: 'guarded' } }>
+        judgment?: JudgmentRubric
+      }
+    | {
+        mechanical: Extract<MechanicalRubric<Context>, { remediation: { class: 'guarded' } }>
+        judgment: JudgmentRubric
+      }
+    | { mechanical?: never; judgment: JudgmentRubric }
+  )
+```
+
+[Back to contents](#contents)
+
+### 5.3 The outcome types
+
+The common outcome shape both modes return, as [4.7](#47-target-type-shape) describes it:
+
+```ts
+type OutcomeStatus = 'PASS' | 'VIOLATION' | 'NOT_APPLICABLE' | 'INFO' | 'FIXED'
+
+type RubricOutcome<Status extends OutcomeStatus> = {
+  status: Status
+  message: string
+  subject?: string
+} & (Status extends 'VIOLATION' ? { level?: ViolationLevel } : { level?: never })
+
+type AuditOutcome = RubricOutcome<Exclude<OutcomeStatus, 'FIXED'>>
+```
+
+[Back to contents](#contents)
+
+### 5.4 The family and definition types
+
+The family, definition, subject and session types, as [4.7](#47-target-type-shape) describes them:
+
+```ts
+type RubricFamily<RootContext, FamilyContext> = {
+  code: string
+  title: string
+  description: string
+  standard: string
+  selectContext: (root: RootContext) => FamilyContext
+  items: readonly RubricItem<FamilyContext>[]
+}
+
+type RubricDefinition<RootContext> = {
+  name: string
+  concern: string
+  families: readonly RubricFamily<RootContext, unknown>[]
+}
+
+type RubricSubject<RootContext> = {
+  context: () => RootContext
+  families: readonly string[]
+  subject?: string
+}
+
+type RubricSession<RootContext> = {
+  subjects: readonly RubricSubject<RootContext>[]
+  proposal: () => ConformProposal
+}
+
+type SkillRubricDefinition<RootContext> = RubricDefinition<RootContext> & {
+  contract: 1
+  createSession: (options: RubricContextOptions) => RubricSession<RootContext>
+}
+```
 
 [Back to contents](#contents)
