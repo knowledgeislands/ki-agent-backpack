@@ -1,90 +1,74 @@
 {
-  "description": "Test vectors for standard-review-record.md. For each object entry, canonical = the canonical JSON of object, revision = sha256 of its UTF-8 bytes. For each file entry, sha256 is of the exact bytes of text. Fictional.",
+  "description": "Test vectors for standard-review-record.md. For each object entry, canonical is the canonical JSON of object and fingerprint is the SHA-256 of its UTF-8 bytes. For each file entry, sha256 is of the exact bytes of text. Fictional.",
   "objects": [
     {
       "id": "V1",
-      "canonical": "{\"doc\":\"fx-2026-01\",\"id\":\"P005\",\"items\":[\"X0\",\"X1\"],\"kind\":\"paragraph\",\"place\":\"box 3 item 2\",\"text\":\"The tenant paid £100 on {--1 May--}{++2 May++}{#X1} and {==kept the receipt==}{#X0}.\"}",
-      "revision": "sha256:d7d0cd12fd9e94b4065c08f1de60f442c68a4424b977e44cb236e40e35d5987e",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"id\":\"P005\",\"kind\":\"paragraph\",\"text\":\"The tenant paid £100 on 1 May and kept the receipt.\"}",
+      "fingerprint": "sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1",
       "object": {
         "kind": "paragraph",
         "doc": "fx-2026-01",
         "id": "P005",
-        "text": "The tenant paid £100 on {--1 May--}{++2 May++}{#X1} and {==kept the receipt==}{#X0}.",
-        "items": [
-          "X0",
-          "X1"
-        ],
-        "place": "box 3 item 2"
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
       }
     },
     {
-      "id": "V4",
-      "canonical": "{\"bullets\":[{\"label\":\"Owner\",\"text\":\"Reads the date as a minor correction.\"},{\"label\":\"Maintainer\",\"text\":\"May ask for the receipt.\"},{\"label\":\"User\",\"text\":\"Not affected.\"}],\"covers\":[\"sha256:d7d0cd12fd9e94b4065c08f1de60f442c68a4424b977e44cb236e40e35d5987e\",\"sha256:1d8e6d60d789d87e02c801dd45c9c7e4d4228925b3173fa37669f2e61cc420dd\"],\"doc\":\"fx-2026-01\",\"kind\":\"reception\",\"section\":\"S03\"}",
-      "revision": "sha256:617c41df6bc8c57d6be2f445a37aff3d834cc3d2b9537bb0e0fcb21f16e0e619",
+      "id": "V1-after-X1",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"id\":\"P005\",\"kind\":\"paragraph\",\"text\":\"The tenant paid £100 on 2 May and kept the receipt.\"}",
+      "fingerprint": "sha256:2bcf43f781a7d20ef319b80a88cffbe8267a4a5d94396987a22c0320c85bcc94",
       "object": {
-        "kind": "reception",
+        "kind": "paragraph",
         "doc": "fx-2026-01",
-        "section": "S03",
-        "bullets": [
-          {
-            "label": "Owner",
-            "text": "Reads the date as a minor correction."
-          },
-          {
-            "label": "Maintainer",
-            "text": "May ask for the receipt."
-          },
-          {
-            "label": "User",
-            "text": "Not affected."
-          }
-        ],
-        "covers": [
-          "sha256:d7d0cd12fd9e94b4065c08f1de60f442c68a4424b977e44cb236e40e35d5987e",
-          "sha256:1d8e6d60d789d87e02c801dd45c9c7e4d4228925b3173fa37669f2e61cc420dd"
-        ]
+        "id": "P005",
+        "text": "The tenant paid £100 on 2 May and kept the receipt."
+      }
+    },
+    {
+      "id": "V1b",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"id\":\"P006\",\"kind\":\"paragraph\",\"text\":\"The hearing is on 9 June.\"}",
+      "fingerprint": "sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419",
+      "object": {
+        "kind": "paragraph",
+        "doc": "fx-2026-01",
+        "id": "P006",
+        "text": "The hearing is on 9 June."
       }
     },
     {
       "id": "V2",
-      "canonical": "{\"analysis\":\"sha256:617c41df6bc8c57d6be2f445a37aff3d834cc3d2b9537bb0e0fcb21f16e0e619\",\"anchor\":{\"para\":\"P005\",\"quote\":\"on 1 May and\"},\"basis\":null,\"depends_on\":[],\"doc\":\"fx-2026-01\",\"item\":\"change\",\"kind\":\"item\",\"options\":[],\"paras\":[\"P005\"],\"proposal\":{\"added\":\"2 May\",\"removed\":\"1 May\"},\"source\":\"0123456789abcdef0123456789abcdef01234567\",\"tag\":\"X1\"}",
-      "revision": "sha256:516018cb0756d6015132126e943871687bf7148675eaee5f54e16437970c7753",
+      "canonical": "{\"after\":\"2 May\",\"basis\":null,\"before\":\"1 May\",\"depends_on\":[],\"doc\":\"fx-2026-01\",\"id\":\"X1\",\"item\":\"change\",\"kind\":\"delta\",\"options\":[],\"target\":{\"para\":\"P005\",\"quote\":\"on 1 May and\"}}",
+      "fingerprint": "sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47",
       "object": {
-        "kind": "item",
+        "kind": "delta",
         "doc": "fx-2026-01",
-        "tag": "X1",
+        "id": "X1",
         "item": "change",
-        "paras": [
-          "P005"
-        ],
-        "proposal": {
-          "removed": "1 May",
-          "added": "2 May"
-        },
-        "options": [],
-        "anchor": {
+        "target": {
           "para": "P005",
           "quote": "on 1 May and"
         },
+        "before": "1 May",
+        "after": "2 May",
+        "options": [],
         "depends_on": [],
-        "source": "0123456789abcdef0123456789abcdef01234567",
-        "analysis": "sha256:617c41df6bc8c57d6be2f445a37aff3d834cc3d2b9537bb0e0fcb21f16e0e619",
         "basis": null
       }
     },
     {
       "id": "V2b",
-      "canonical": "{\"analysis\":null,\"anchor\":{\"para\":\"P005\",\"quote\":\"paid £100\"},\"basis\":null,\"depends_on\":[\"X1\"],\"doc\":\"fx-2026-01\",\"item\":\"decision\",\"kind\":\"item\",\"options\":[{\"after\":\"2 May\",\"confidence\":\"medium\",\"letter\":\"a\",\"reason\":\"It matches the receipt\",\"recommended\":true,\"risk\":\"Low\",\"text\":\"Keep the later date\"},{\"after\":null,\"confidence\":null,\"letter\":\"b\",\"reason\":null,\"recommended\":false,\"risk\":null,\"text\":\"Keep the earlier date\"}],\"paras\":[\"P005\"],\"proposal\":null,\"source\":\"0123456789abcdef0123456789abcdef01234567\",\"tag\":\"X2\"}",
-      "revision": "sha256:98c2b8dc64f353775cccd7a7de7631a6667d7a23397bda921c493b19a8bbe7cb",
+      "canonical": "{\"after\":null,\"basis\":null,\"before\":null,\"depends_on\":[{\"fp\":\"sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47\",\"id\":\"X1\"}],\"doc\":\"fx-2026-01\",\"id\":\"X2\",\"item\":\"decision\",\"kind\":\"delta\",\"options\":[{\"after\":\"2 May\",\"confidence\":\"medium\",\"letter\":\"a\",\"reason\":\"It matches the receipt\",\"recommended\":true,\"risk\":\"Low\",\"text\":\"Keep the later date\"},{\"after\":null,\"confidence\":null,\"letter\":\"b\",\"reason\":null,\"recommended\":false,\"risk\":null,\"text\":\"Keep the earlier date\"}],\"target\":{\"para\":\"P005\",\"quote\":\"paid £100\"}}",
+      "fingerprint": "sha256:aaf64105ec18efea4cca93170f46f1152592a8591aec9b92517622522877e69f",
       "object": {
-        "kind": "item",
+        "kind": "delta",
         "doc": "fx-2026-01",
-        "tag": "X2",
+        "id": "X2",
         "item": "decision",
-        "paras": [
-          "P005"
-        ],
-        "proposal": null,
+        "target": {
+          "para": "P005",
+          "quote": "paid £100"
+        },
+        "before": null,
+        "after": null,
         "options": [
           {
             "letter": "a",
@@ -105,22 +89,19 @@
             "risk": null
           }
         ],
-        "anchor": {
-          "para": "P005",
-          "quote": "paid £100"
-        },
         "depends_on": [
-          "X1"
+          {
+            "id": "X1",
+            "fp": "sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47"
+          }
         ],
-        "source": "0123456789abcdef0123456789abcdef01234567",
-        "analysis": null,
         "basis": null
       }
     },
     {
       "id": "V2b-option-b",
       "canonical": "{\"after\":null,\"confidence\":null,\"letter\":\"b\",\"reason\":null,\"recommended\":false,\"risk\":null,\"text\":\"Keep the earlier date\"}",
-      "revision": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4",
+      "fingerprint": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4",
       "object": {
         "letter": "b",
         "text": "Keep the earlier date",
@@ -132,53 +113,86 @@
       }
     },
     {
-      "id": "V3",
-      "canonical": "{\"analysis\":null,\"anchor\":{\"para\":\"P008.A\",\"quote\":\"Wording for\"},\"basis\":null,\"depends_on\":[],\"doc\":\"fx-2026-01\",\"item\":\"change\",\"kind\":\"item\",\"options\":[],\"paras\":[\"P008.A\"],\"proposal\":{\"added\":\"for set A only\",\"removed\":\"\"},\"source\":\"0123456789abcdef0123456789abcdef01234567\",\"tag\":\"X4.A\"}",
-      "revision": "sha256:c8baa652bb7bc72404c7e918634e8bb3a8b14e27c018016154ec4e175d638d38",
+      "id": "V2b-after-X1-reproposed",
+      "canonical": "{\"after\":null,\"basis\":null,\"before\":null,\"depends_on\":[{\"fp\":\"sha256:ff228588399c4e5d119cc9b667c931f52d28ed2d88c34035e81b3c6d7e124d8c\",\"id\":\"X1\"}],\"doc\":\"fx-2026-01\",\"id\":\"X2\",\"item\":\"decision\",\"kind\":\"delta\",\"options\":[{\"after\":\"2 May\",\"confidence\":\"medium\",\"letter\":\"a\",\"reason\":\"It matches the receipt\",\"recommended\":true,\"risk\":\"Low\",\"text\":\"Keep the later date\"},{\"after\":null,\"confidence\":null,\"letter\":\"b\",\"reason\":null,\"recommended\":false,\"risk\":null,\"text\":\"Keep the earlier date\"}],\"target\":{\"para\":\"P005\",\"quote\":\"paid £100\"}}",
+      "fingerprint": "sha256:f38b42521b6a33708e3320312b50fab341258e6943ad16a6cb3c1f53aa9cf875",
       "object": {
-        "kind": "item",
+        "kind": "delta",
         "doc": "fx-2026-01",
-        "tag": "X4.A",
-        "item": "change",
-        "paras": [
-          "P008.A"
-        ],
-        "proposal": {
-          "removed": "",
-          "added": "for set A only"
+        "id": "X2",
+        "item": "decision",
+        "target": {
+          "para": "P005",
+          "quote": "paid £100"
         },
-        "options": [],
-        "anchor": {
+        "before": null,
+        "after": null,
+        "options": [
+          {
+            "letter": "a",
+            "text": "Keep the later date",
+            "recommended": true,
+            "confidence": "medium",
+            "reason": "It matches the receipt",
+            "after": "2 May",
+            "risk": "Low"
+          },
+          {
+            "letter": "b",
+            "text": "Keep the earlier date",
+            "recommended": false,
+            "confidence": null,
+            "reason": null,
+            "after": null,
+            "risk": null
+          }
+        ],
+        "depends_on": [
+          {
+            "id": "X1",
+            "fp": "sha256:ff228588399c4e5d119cc9b667c931f52d28ed2d88c34035e81b3c6d7e124d8c"
+          }
+        ],
+        "basis": null
+      }
+    },
+    {
+      "id": "V3",
+      "canonical": "{\"after\":\"for set A only\",\"basis\":null,\"before\":\"\",\"depends_on\":[],\"doc\":\"fx-2026-01\",\"id\":\"X4.A\",\"item\":\"change\",\"kind\":\"delta\",\"options\":[],\"target\":{\"para\":\"P008.A\",\"quote\":\"Wording for\"}}",
+      "fingerprint": "sha256:e155f4e24a20635150b2e6c7ba84a16a1de37e0b9462658f3a0316593721f89e",
+      "object": {
+        "kind": "delta",
+        "doc": "fx-2026-01",
+        "id": "X4.A",
+        "item": "change",
+        "target": {
           "para": "P008.A",
           "quote": "Wording for"
         },
+        "before": "",
+        "after": "for set A only",
+        "options": [],
         "depends_on": [],
-        "source": "0123456789abcdef0123456789abcdef01234567",
-        "analysis": null,
         "basis": null
       }
     },
     {
       "id": "V2c",
-      "canonical": "{\"analysis\":null,\"anchor\":{\"para\":\"P007\",\"quote\":\"paid £100\"},\"basis\":{\"evidence\":[{\"extract\":\"ext.example-receipt-2026-05-02\",\"extract_rev\":\"sha256:59fa15d50e9118a03367860471e27a313e2c9d11ecf47ad50e030cc5142855c6\"}],\"premise\":\"required\",\"statement\":\"The tenant paid £100 on 2 May.\"},\"depends_on\":[],\"doc\":\"fx-2026-01\",\"item\":\"fact\",\"kind\":\"item\",\"options\":[],\"paras\":[\"P007\"],\"proposal\":null,\"source\":\"0123456789abcdef0123456789abcdef01234567\",\"tag\":\"X3\"}",
-      "revision": "sha256:0e8708afca200cc89e68867266f30c3c0177611357c67efb4f936062b4884a19",
+      "canonical": "{\"after\":null,\"basis\":{\"evidence\":[{\"extract\":\"ext.example-receipt-2026-05-02\",\"extract_rev\":\"sha256:59fa15d50e9118a03367860471e27a313e2c9d11ecf47ad50e030cc5142855c6\"}],\"premise\":\"required\",\"statement\":\"The tenant paid £100 on 2 May.\"},\"before\":null,\"depends_on\":[],\"doc\":\"fx-2026-01\",\"id\":\"X3\",\"item\":\"fact\",\"kind\":\"delta\",\"options\":[],\"target\":{\"para\":\"P007\",\"quote\":\"paid £100\"}}",
+      "fingerprint": "sha256:3e84d3d8073facbf4f9d87f4bcd9b64b6ebe1208dd8caba1d6e012d6bccf1588",
       "object": {
-        "kind": "item",
+        "kind": "delta",
         "doc": "fx-2026-01",
-        "tag": "X3",
+        "id": "X3",
         "item": "fact",
-        "paras": [
-          "P007"
-        ],
-        "proposal": null,
-        "options": [],
-        "anchor": {
+        "target": {
           "para": "P007",
           "quote": "paid £100"
         },
+        "before": null,
+        "after": null,
+        "options": [],
         "depends_on": [],
-        "source": "0123456789abcdef0123456789abcdef01234567",
-        "analysis": null,
         "basis": {
           "statement": "The tenant paid £100 on 2 May.",
           "premise": "required",
@@ -194,7 +208,7 @@
     {
       "id": "V8",
       "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"wording\",\"paras\":[\"P005\"],\"readings\":[\"The tenant paid on 2 May and the hearing is on 9 June.\"],\"selected\":null,\"tag\":\"X1\"}",
-      "revision": "sha256:3fc6b2692c638e5c26bde58f8e76abaeb5f4d228a6ca99e05eeb819ddf931ea8",
+      "fingerprint": "sha256:3fc6b2692c638e5c26bde58f8e76abaeb5f4d228a6ca99e05eeb819ddf931ea8",
       "object": {
         "kind": "wording",
         "doc": "fx-2026-01",
@@ -211,7 +225,7 @@
     {
       "id": "V9",
       "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"wording\",\"paras\":[\"P005\"],\"readings\":[\"The tenant paid on 2 May and the hearing is on 9 June.\"],\"selected\":{\"after\":null,\"letter\":\"b\",\"text\":\"Keep the earlier date\"},\"tag\":\"X2\"}",
-      "revision": "sha256:b08c56d041fb012cae1e663eaa332bb313a68cce2842786506286a75b2f5dfb9",
+      "fingerprint": "sha256:b08c56d041fb012cae1e663eaa332bb313a68cce2842786506286a75b2f5dfb9",
       "object": {
         "kind": "wording",
         "doc": "fx-2026-01",
@@ -232,7 +246,7 @@
     {
       "id": "V9-later",
       "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"wording\",\"paras\":[\"P005\"],\"readings\":[\"The tenant paid on 2 May and the hearing is on 9 June.\"],\"selected\":{\"after\":null,\"letter\":\"b\",\"text\":\"Keep the later date\"},\"tag\":\"X2\"}",
-      "revision": "sha256:7fab95e570508f9bffe409f0a035c5d36d851890ce7faa76b48dc71ac71ff8db",
+      "fingerprint": "sha256:7fab95e570508f9bffe409f0a035c5d36d851890ce7faa76b48dc71ac71ff8db",
       "object": {
         "kind": "wording",
         "doc": "fx-2026-01",
@@ -253,7 +267,7 @@
     {
       "id": "E6e",
       "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"wording\",\"paras\":[\"P005\"],\"readings\":[\"The tenant paid on 1 May and the hearing is on 2 May.\"],\"selected\":null,\"tag\":\"X1\"}",
-      "revision": "sha256:bcf24a2009112a066d6968bd4f2b39bac1b12f2f92ebde60f2c5edb001dbb10b",
+      "fingerprint": "sha256:bcf24a2009112a066d6968bd4f2b39bac1b12f2f92ebde60f2c5edb001dbb10b",
       "object": {
         "kind": "wording",
         "doc": "fx-2026-01",
@@ -268,44 +282,30 @@
       }
     },
     {
-      "id": "V10",
-      "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"perspectives\",\"perspectives\":[{\"id\":\"owner\",\"label\":\"Owner\"},{\"id\":\"maintainer\",\"label\":\"Maintainer\"},{\"id\":\"user\",\"label\":\"User\"}]}",
-      "revision": "sha256:50969c472572955a385d5af13fe677f186e114865de3c9abd090d0a05f56a01f",
+      "id": "V4",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"section\",\"paras\":[\"sha256:2bcf43f781a7d20ef319b80a88cffbe8267a4a5d94396987a22c0320c85bcc94\",\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\"],\"section\":\"S03\"}",
+      "fingerprint": "sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7cc2b03",
       "object": {
+        "kind": "section",
         "doc": "fx-2026-01",
-        "kind": "perspectives",
-        "perspectives": [
-          {
-            "id": "owner",
-            "label": "Owner"
-          },
-          {
-            "id": "maintainer",
-            "label": "Maintainer"
-          },
-          {
-            "id": "user",
-            "label": "User"
-          }
+        "section": "S03",
+        "paras": [
+          "sha256:2bcf43f781a7d20ef319b80a88cffbe8267a4a5d94396987a22c0320c85bcc94",
+          "sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419"
         ]
       }
     }
   ],
   "files": [
     {
-      "id": "V5",
-      "text": "---\nreview: 2\ndoc: fx-2026-01\npass: 1\nbaseline: { revision: 0123456789abcdef0123456789abcdef01234567, source: fictional.md }\n---\n\n## S01 | Example\nform: FX1\npart: box 1\n\n[P001 | 1 | agreed] Settled text.\n",
-      "sha256": "sha256:5e66666317cdb4f7cf1fe70873d8c9f31d1a81be835197e8a8dd26930b2b69d6"
-    },
-    {
       "id": "V6",
-      "text": "{\"review\":2,\"doc\":\"fx-2026-01\",\"pass\":1,\"pass_rev\":\"sha256:5e66666317cdb4f7cf1fe70873d8c9f31d1a81be835197e8a8dd26930b2b69d6\",\"baseline\":\"0123456789abcdef0123456789abcdef01234567\",\"answered_by\":\"Kris\",\"first_at\":\"2026-12-08T16:00:00Z\",\"last_at\":\"2026-12-08T16:05:00Z\"}\n{\"key\":\"X1\",\"rev\":\"sha256:516018cb0756d6015132126e943871687bf7148675eaee5f54e16437970c7753\",\"scope\":\"accept\"}\n{\"key\":\"X2\",\"rev\":\"sha256:98c2b8dc64f353775cccd7a7de7631a6667d7a23397bda921c493b19a8bbe7cb\",\"scope\":\"select\",\"option\":\"b\",\"option_rev\":\"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4\"}\n{\"key\":\"P005\",\"rev\":\"sha256:d7d0cd12fd9e94b4065c08f1de60f442c68a4424b977e44cb236e40e35d5987e\",\"scope\":\"accept-paragraph\",\"covers\":[\"X1\"]}\n{\"key\":\"P006\",\"rev\":\"sha256:1d8e6d60d789d87e02c801dd45c9c7e4d4228925b3173fa37669f2e61cc420dd\",\"scope\":\"change\",\"text\":\"Replacement text,\\nwith a second line.\"}\n{\"key\":\"S03\",\"rev\":\"sha256:617c41df6bc8c57d6be2f445a37aff3d834cc3d2b9537bb0e0fcb21f16e0e619\",\"scope\":\"comment\",\"text\":\"first line\\nsecond line, with trailing spaces   \\n\\n\\tthird, after a blank line and a tab \\\"quoted\\\" \\\\ back\\\\slash é\\n\"}\n{\"key\":\"X3\",\"rev\":\"sha256:0e8708afca200cc89e68867266f30c3c0177611357c67efb4f936062b4884a19\",\"scope\":\"confirm-account\"}\n{\"key\":\"doc\",\"rev\":\"sha256:5e66666317cdb4f7cf1fe70873d8c9f31d1a81be835197e8a8dd26930b2b69d6\",\"scope\":\"choose-set\",\"set\":\"A\"}\n{\"key\":\"doc\",\"rev\":\"sha256:5e66666317cdb4f7cf1fe70873d8c9f31d1a81be835197e8a8dd26930b2b69d6\",\"scope\":\"final\",\"set\":\"A\"}\n",
-      "sha256": "sha256:b36ca8e1bd90351629834ca9c11cb9c4c6356fd842529ed2e5c8cbfdb7a31d34"
+      "text": "{\"review\":3,\"doc\":\"fx-2026-01\",\"record\":\"0123456789abcdef0123456789abcdef01234567\",\"path\":\"plan/review/fx-2026-01/index.md\",\"answered_by\":\"Kris\",\"first_at\":\"2026-12-08T16:00:00Z\",\"last_at\":\"2026-12-08T16:05:00Z\"}\n{\"key\":\"X1\",\"fp\":\"sha256:bc87e0edcc608d58cd80b22a38c05fb8efcefd66477c6e891bb5cf59b5a63a47\",\"scope\":\"accept\"}\n{\"key\":\"X2\",\"fp\":\"sha256:aaf64105ec18efea4cca93170f46f1152592a8591aec9b92517622522877e69f\",\"scope\":\"select\",\"option\":\"b\",\"option_fp\":\"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"accept-paragraph\"}\n{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"scope\":\"change\",\"text\":\"Replacement text,\\nwith a second line.\"}\n{\"key\":\"S03\",\"fp\":\"sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7cc2b03\",\"scope\":\"comment\",\"text\":\"first line\\nsecond line, with trailing spaces   \\n\\n\\tthird, after a blank line and a tab \\\"quoted\\\" \\\\ back\\\\slash é\\n\"}\n{\"key\":\"X3\",\"fp\":\"sha256:3e84d3d8073facbf4f9d87f4bcd9b64b6ebe1208dd8caba1d6e012d6bccf1588\",\"scope\":\"confirm-account\"}\n{\"key\":\"doc\",\"scope\":\"choose-set\",\"set\":\"A\"}\n{\"key\":\"doc\",\"scope\":\"final\",\"set\":\"A\"}\n",
+      "sha256": "sha256:e6239eb3d0ad2692e547f932699692f9579aa134ce663f15c96fbfc10b82789d"
     },
     {
       "id": "E7",
-      "text": "{\"key\":\"doc\",\"rev\":\"sha256:5ac8756939309b4e165e15a52fe3262fdac5c1a3b6f5a10b23323199f54f27a7\",\"scope\":\"final\",\"set\":\"A\",\"baseline\":[{\"key\":\"P021\",\"rev\":\"sha256:8294953c87717b94095e62309d92866285ae3f5d797072b06d00d0c9b9d12131\"}]}\n",
-      "sha256": "sha256:bf58bbeaac50715c8d8b0976369263e85446f332d1a30801a504d0b243fd02c5"
+      "text": "{\"key\":\"doc\",\"scope\":\"final\",\"set\":\"A\",\"unreviewed\":[{\"key\":\"P021\",\"fp\":\"sha256:8294953c87717b94095e62309d92866285ae3f5d797072b06d00d0c9b9d12131\"}]}\n",
+      "sha256": "sha256:7df067d281eefb509e9c36dacaa90e23d414011395844102b00ee10dbf975dc9"
     }
   ]
 }
