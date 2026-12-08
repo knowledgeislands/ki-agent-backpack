@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T14:00:19Z
+ki-revised: 2026-12-08T23:10:54Z
 ki-status: in force
 ---
 
@@ -38,6 +38,8 @@ ki-status: in force
 ## 1. Introduction
 
 `ki-work next` applies the transition rules of the adapter selected by `ki-work`.
+
+The procedure answers one question: what should be worked on next, and what else is due. It runs in order. It grounds itself in the repository and its adapter ([4.1](#41-ground)), triages inbound handoffs ([4.2](#42-triage-inbound-handoffs)), reviews relevance and captures new prospective work ([4.3](#43-review-relevance-and-capture)), selects candidates ([4.4](#44-select-candidates)), defers or holds work ([4.5](#45-defer)), compares, ranks and confirms ([4.6](#46-compare-rank-and-confirm)), spawns due housekeeping work ([4.7](#47-spawn-due-housekeeping-work)) and finishes with a report ([4.8](#48-finish)). Choosing work is the user's decision, so a selection, adoption, promotion or deferral is written only after the user confirms it ([4.6.2](#462-worked-trade-off)), and the one exception, the bounded capture of a triage record, is set out in [4.3.2](#432-capture-substantive-prospective-work).
 
 Its responsibility ends at selecting, promoting, deferring, or spawning due work and handing confirmed immediate work to `ki-work plan` for shaping. The sources behind these rules are in the [sources file](sources.md).
 
@@ -122,13 +124,41 @@ Do not change adopted content until the user confirms exact wording and placemen
 
 Any identifier named before publication is provisional. Immediately before allocating, re-read the applicable ledger scope in `docs/roadmap/_index.md`; if its high-water mark differs from the inspected value or the proposed serial is not exactly one greater, discard the proposed serial and reallocate from the latest value. Then commit the ledger advance on its own, in the repository's designated roadmap writing checkout, before writing the record it reserves. Never treat a plan, recap, approval, warm session context, or an uncommitted working copy as an identifier reservation. The [roadmap standard](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#411-number-reservation) owns that ordering and the write locus it depends on.
 
-During the current interaction, capture a distinct prospective outcome, concern, dependency, or decision once it is substantive enough to state a plain-language Goal, Context, Boundary, and decision-useful Discussion, and it passes the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation): it is actionable, a decision with an owner and a needed-by date, or must survive the session. Goal, Context, and Boundary alone are not enough. An idea that does not yet graduate goes to the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never to a Project note, as the owner set on 3 December 2026 (IDEAS-HOME a), under the roadmap standard's [ideas rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation); roadmaps no longer keep `_IDEAS.md`. Capture follows the shelf rule the owner set on 26 November 2026 (ROADMAP-ENTRY a): `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in the territory's ideation; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage). A background run never creates a record: an idea it finds it captures into the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never as a `triage` record, as the owner set on 2 December 2026 (TRIAGE-GATE a), and it names any other candidate in its report; in coordinating work the owning work's coordinator captures. The standing burn-down focus still applies to all Knowledge Islands work and every agent brief: prefer closing, merging or rejecting existing work to opening new. A handoff or a rollout is never captured as a record in the receiving repository: it goes along the tree under `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work), and a rollout that needs people to make its changes soon goes as a message; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule. Anything else that does not graduate goes to the territory's ideation as above, a small audit fix needs no record, and closing, merging or rejecting existing work is preferred to opening new. Within this rule no further prior approval is required. Allocate the next canonical identity, create one `ki-status: triage` record with no horizon, a [title of at most four words](../../../work/ki-work-roadmap/references/standard-work-item-format.md#42-frontmatter), which the audit enforces, a [`ki-priority` and `ki-size`](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) set by judgement as the [migration tolerance](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance) allows, and matching timestamps, and report the capture after writing it. Capture creates durable intake only; it does not adopt, plan, implement, batch, accept, or prune work.
+When to capture, what is not captured and where it goes instead:
+
+- During the current interaction, capture a distinct prospective outcome, concern, dependency, or decision once it is substantive enough to state a plain-language Goal, Context, Boundary, and decision-useful Discussion, and it passes the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation): it is actionable, a decision with an owner and a needed-by date, or must survive the session. Goal, Context, and Boundary alone are not enough.
+- An idea that does not yet graduate goes to the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never to a Project note, as the owner set on 3 December 2026 (IDEAS-HOME a), under the roadmap standard's [ideas rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation); roadmaps no longer keep `_IDEAS.md`.
+- Capture follows the shelf rule the owner set on 26 November 2026 (ROADMAP-ENTRY a): `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in the territory's ideation; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage).
+- A background run never creates a record: an idea it finds it captures into the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never as a `triage` record, as the owner set on 2 December 2026 (TRIAGE-GATE a), and it names any other candidate in its report; in coordinating work the owning work's coordinator captures.
+- The standing burn-down focus still applies to all Knowledge Islands work and every agent brief: prefer closing, merging or rejecting existing work to opening new.
+- A handoff or a rollout is never captured as a record in the receiving repository: it goes along the tree under `ki-coordination`'s [Work between packages](../../../work/ki-coordination/references/standard-messages.md#messages-between-work), and a rollout that needs people to make its changes soon goes as a message; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule.
+- Anything else that does not graduate goes to the territory's ideation as above, a small audit fix needs no record, and closing, merging or rejecting existing work is preferred to opening new.
+- Within this rule no further prior approval is required.
+
+How to capture:
+
+1. Allocate the next canonical identity.
+2. Create one `ki-status: triage` record with no horizon, with:
+   - a [title of at most four words](../../../work/ki-work-roadmap/references/standard-work-item-format.md#42-frontmatter), which the audit enforces;
+   - a [`ki-priority` and `ki-size`](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) set by judgement as the [migration tolerance](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance) allows; and
+   - matching timestamps.
+3. Report the capture after writing it.
+
+Capture creates durable intake only; it does not adopt, plan, implement, batch, accept, or prune work.
 
 Deferred work is the other route into capture. Deliverable work that the run or session producing it did not deliver, and that outlives that session, becomes an unadopted triage record in its home repository, captured there through `ki-work next`; a background run still only names it in its report, and the coordinator of the work that owns that repository captures it at receive. A work package's `## Held` list keeps only items waiting on a named decision or event, never deferred deliverable work.
 
 Nothing is set aside, so parked work is not a route: a change in a package is only ever open, done or cancelled, and work no longer wanted closes as cancelled there, under `ki-work-package`'s [no setting aside](../../../work/ki-work-package/references/standard-work-package.md#no-setting-aside) (SETASIDE-NONE a). A hold on a package moves no work to the roadmaps. Prospective work that was never in a package is captured as above, and a record that already owns the work is enriched rather than duplicated.
 
-Before creating a record, search the selected adapter for an existing owner. Do not capture rhetorical examples, already-resolved observations, or duplicates. If an existing triage record owns the same Goal and Boundary, new decision-useful detail within that boundary may enrich it automatically and must advance its timestamp. If an adopted record owns the concern, report that owner and require confirmation before changing it. Adoption requires explicit human approval and the [adoption gate](#444-the-two-gates), and remains here: it sets `ki-status: draft`, `ki-horizon: now` or `next`, and `ki-kind`, and may set `ki-purpose`, `ki-project` or `ki-theme`, and `ki-component`, and revisit `ki-priority` and `ki-size`. Cancellation as obsolete, rejected, duplicate, merged, superseded, or returned requires exact human approval and routes to `ki-work accept`, which records `ki-status: cancelled` before any later prune; it is never a direct deletion. Approval alone never bypasses the lifecycle or done-before-prune rules.
+The rules for existing records and for what follows capture:
+
+- Before creating a record, search the selected adapter for an existing owner.
+- Do not capture rhetorical examples, already-resolved observations, or duplicates.
+- If an existing triage record owns the same Goal and Boundary, new decision-useful detail within that boundary may enrich it automatically and must advance its timestamp.
+- If an adopted record owns the concern, report that owner and require confirmation before changing it.
+- Adoption requires explicit human approval and the [adoption gate](#444-the-two-gates), and remains here: it sets `ki-status: draft`, `ki-horizon: now` or `next`, and `ki-kind`, and may set `ki-purpose`, `ki-project` or `ki-theme`, and `ki-component`, and revisit `ki-priority` and `ki-size`.
+- Cancellation as obsolete, rejected, duplicate, merged, superseded, or returned requires exact human approval and routes to `ki-work accept`, which records `ki-status: cancelled` before any later prune; it is never a direct deletion.
+- Approval alone never bypasses the lifecycle or done-before-prune rules.
 
 [Back to contents](#contents)
 
@@ -136,7 +166,14 @@ Before creating a record, search the selected adapter for an existing owner. Do 
 
 #### 4.4.1 Non-KB repositories
 
-Selection follows one order, as the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) states: adoption, holds and dependencies first, then horizon, then `ki-priority` (`high` a material cost from deferral, `medium` useful planned progress, `low` a discretionary benefit, an absent one reading as `medium`), then `ki-size`, smallest first. Priority never crosses horizons: a `high` record at a later horizon is not selected ahead of earlier work, but prompts a proposal to move its horizon through the steps below.
+Selection follows one order, as the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) states:
+
+1. adoption, holds and dependencies first;
+2. horizon;
+3. `ki-priority` (`high` a material cost from deferral, `medium` useful planned progress, `low` a discretionary benefit, an absent one reading as `medium`);
+4. `ki-size`, smallest first.
+
+Priority never crosses horizons: a `high` record at a later horizon is not selected ahead of earlier work, but prompts a proposal to move its horizon through the steps below.
 
 1. Gather dependency-ready `now` and `next` records, ordered within each horizon by `ki-priority` and then by `ki-size`, smallest first. Reuse their canonical record; if several are independently ready, recommend a small ranked set only when each retains its own lifecycle and the user confirms the set and order.
 2. Every run also brings one waiting record up for a decision. Say how many `soon`, `future` and held `draft` records wait and, after the `now` and `next` candidates, offer one of them for review: a held `draft` whose review date has passed first, otherwise the oldest by `ki-updated-at`. It moves to `next` or leaves the roadmap as an idea, as the next two steps set out, and nothing moves until the user confirms. Records leave steadily this way, one each run, without a sweep.
@@ -210,7 +247,13 @@ A defer changes horizon and keeps status, so the destination must admit that sta
 
 #### 4.5.2 Hold and release
 
-Hold a `ready`, `in-progress` or `awaiting-review` record when it deliberately stops progressing until a named condition is met; a draft that must wait leaves the roadmap with its release condition instead, under the roadmap standard's **Upcoming only**, unless it waits on a date: work that can only move from a date, a draft or a triage record included, holds `waiting-for` with that date as its `review`, as a [dated roadmap checkpoint](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#dated-roadmap-checkpoint). Set `ki-horizon: hold` and a `ki-hold` mapping with `reason` (`waiting-for` an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that stays visible until it is dealt with), the named `condition`, and a `review` date where release cannot be observed. Keep status, `ki-baseline-ref`, and review evidence; a review may wait on Hold for an unavailable reviewer. An in-progress hold older than a month should be reconsidered, because a stale baseline turns resuming into a rebase.
+- Hold a `ready`, `in-progress` or `awaiting-review` record when it deliberately stops progressing until a named condition is met; a draft that must wait leaves the roadmap with its release condition instead, under the roadmap standard's **Upcoming only**, unless it waits on a date: work that can only move from a date, a draft or a triage record included, holds `waiting-for` with that date as its `review`, as a [dated roadmap checkpoint](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#dated-roadmap-checkpoint).
+- Set `ki-horizon: hold` and a `ki-hold` mapping with:
+  - `reason`: `waiting-for` an external condition or `pre-empted` for work pushed aside so more critical work could pass, an unwanted state that stays visible until it is dealt with;
+  - the named `condition`; and
+  - a `review` date where release cannot be observed.
+- Keep status, `ki-baseline-ref`, and review evidence; a review may wait on Hold for an unavailable reviewer.
+- An in-progress hold older than a month should be reconsidered, because a stale baseline turns resuming into a rebase.
 
 Release requires evidence that the condition changed, or a review date that prompts a fresh decision. Choose the destination horizon afresh rather than restoring the previous one, remove the `ki-hold` mapping, and revalidate scope and dependencies at the destination.
 
