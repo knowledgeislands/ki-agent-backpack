@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-08T22:30:00Z
 ki-status: in force
 ---
 
@@ -21,10 +21,15 @@ ki-status: in force
   - [4.5 The outcome](#45-the-outcome)
   - [4.6 One review perspective](#46-one-review-perspective)
   - [4.7 What each kind adds](#47-what-each-kind-adds)
+- [5. Reference](#5-reference)
+  - [5.1 A finding written out](#51-a-finding-written-out)
+  - [5.2 Review states by kind](#52-review-states-by-kind)
 
 ## 1. Introduction
 
-How anything already made is reviewed in Knowledge Islands: records, change documents, designs, standards and skills alike. Every review has one shape, so that a finding reads the same whatever it is about, and every review ends in one of the same two outcomes, so that everything awaiting its owner can be listed in one place and acted on in the same way. Each kind's own skill cites this standard and adds only its own anchors and what it is reviewed against. The sources behind these rules are in [the sources file](sources.md).
+This standard sets out how anything already made is reviewed in Knowledge Islands: records, change documents, designs, standards and skills alike. A review is one reader's assessment of something finished, made against what it was meant to meet; the person who owns the thing decides what follows from it.
+
+Two things are held the same for every kind. Every review has one shape, so that a finding reads the same whatever it is about. And every review ends in one of the same two outcomes, so that everything awaiting its owner can be listed in one place and acted on in the same way. Each kind's own skill cites this standard and adds only its own anchors and what it is reviewed against. The sources behind these rules are in [the sources file](sources.md).
 
 The rules were set in the Cairn apex's [change 16, the Design guild](https://github.com/krisb/ki-cairn-store/blob/9a7354a/work/cairn/cairn.summit/16-design-guild.change.md#46-one-design-review).
 
@@ -76,14 +81,18 @@ The rules, part by part.
 
 ### 4.1 Who reviews
 
-1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review.
+A review is only worth having if the reader is fresh and the decision is clearly someone's. These four rules keep the maker, the reviewers and the owner apart.
+
+1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review, because a maker reads what it meant to write.
 2. **Each reviewer reads independently.** A reviewer writes its findings before it reads any other reviewer's, so the first view is its own; where findings differ, both stand and the owner decides.
-3. **The reviewer reads; it does not change** the thing under review. What changes is asked for in a finding and made by the maker or through a change document.
+3. **The reviewer reads; it does not change** the thing under review, so that every finding is about the same thing. What changes is asked for in a finding and made by the maker or through a change document.
 4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when Kris reviews a session's record.
 
 [Back to contents](#contents)
 
 ### 4.2 What it is reviewed against
+
+A review is not a matter of taste: it measures a thing against what it was meant to be. These rules say what to measure against, and in what order.
 
 1. **Fixed first.** What is under review is named exactly and fixed, as at a commit, so every finding is about the same thing.
 2. **Its brief:** what the thing is for, what it must satisfy and what it leaves out, as its kind holds it: a design's or change's Introduction, a record's Purpose and Goals, a skill's description and scope.
@@ -96,7 +105,7 @@ The rules, part by part.
 
 ### 4.3 Anchors
 
-**Each finding is anchored to one thing a reader can open,** named exactly enough that a link or a search lands on it, and linked where the place has a link. The general anchors:
+A finding is useful only if its owner can go straight to the place it is about. So **each finding is anchored to one thing a reader can open,** named exactly enough that a link or a search lands on it, and linked where the place has a link. The general anchors:
 
 - **A section,** by its number or heading, such as §2.3.
 - **A line or range** in a file, as `path:line` at the fixed commit.
@@ -111,7 +120,7 @@ A finding about several places is several findings, unless it is about the whole
 
 ### 4.4 A finding's shape
 
-Every finding has these parts, in this order:
+Every finding has the same five parts, in this order, so that an owner can scan a review and find the same thing in the same place each time. [5.1](#51-a-finding-written-out) shows one written out.
 
 1. **Anchor,** as [4.3](#43-anchors) sets out.
 2. **Kind,** one of five, in [Conventional Comments](https://conventionalcomments.org/)' sense:
@@ -126,17 +135,13 @@ Every finding has these parts, in this order:
 
 **The reviewer runs the check where it can before writing the finding,** rather than leaving it to the owner: it renders the board, runs the test, follows the link. **Every review ends by saying what it did not check,** in a closing line or list, so that a clean review is never read as more than it was.
 
-A finding is written as one list item:
-
-```markdown
-- **§2.3 · issue · blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at phone width would raise it.
-```
-
-A review gives its findings in the order of their anchors, then its line of what was not checked.
+A finding is written as one list item, as [5.1](#51-a-finding-written-out) shows. A review gives its findings in the order of their anchors, then its line of what was not checked.
 
 [Back to contents](#contents)
 
 ### 4.5 The outcome
+
+The outcome is where a review becomes a decision, and it is always the owner's.
 
 1. **Two outcomes, both the owner's.** **Approve:** accepted as it stands. **Accept with changes:** accepted, with the open findings turned into new work in a change document, or wherever the kind's skill routes its work, and the thing approved at once rather than rewritten, as the record format sets for a record. There is no third outcome: a thing whose blocking findings are open stays awaiting review.
 2. **Recorded where the thing changes,** in the field its format already gives it: a record's `ki-review`; a change document's `ki-status`, from `review` to `agreed`; and a design or standard through the change document that moves it. No review field is added to a document that has none.
@@ -148,15 +153,7 @@ A review gives its findings in the order of their anchors, then its line of what
 
 ### 4.6 One review perspective
 
-Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does.
-
-| Kind | Awaiting | Approved | Its review state is set by |
-| --- | --- | --- | --- |
-| Record | `ki-review: awaiting` | `ki-review: approved` | The [record format](standard-formats-record.md#42-review) |
-| Change document | `ki-status: review` | `ki-status: agreed` | The [change format](standard-formats-change.md#41-front-matter) |
-| Design | Its change in `review` | Its change `agreed`, moving the design's `ki-status` | The [design format](standard-formats-design.md#42-statuses) |
-| Standard | Its change in `review` | Its change `agreed`, then landed | The [standard format](standard-formats-standard.md#44-how-a-change-lands) |
-| Skill | Its guild change in `review` | Its guild change `agreed` | `ki-skills` |
+Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does. Each kind keeps its awaiting and approved states where its own format puts them: a record in its `ki-review` field, a change document in its `ki-status`, and a design, a standard or a skill through the change that moves it. [5.2](#52-review-states-by-kind) lists the exact values and the format that sets each.
 
 [Back to contents](#contents)
 
@@ -169,5 +166,31 @@ Everything reviewable is either awaiting its owner or approved, so one list show
 - **`ki-skills`**' REVIEW mode adds a candidate's disposition and roadmap treatment, and its Accept with changes routes the accepted candidates to the roadmap as the work it creates.
 - **The [record format](standard-formats-record.md#42-review)** keeps a record's review state and turns an acceptance with changes into new work.
 - **`ki-meeting`**'s review standard holds a review as a meeting: its brief, its verdicts on each part and how it closes.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules above point to.
+
+### 5.1 A finding written out
+
+The shape [4.4](#44-a-findings-shape) sets, as one list item:
+
+```markdown
+- **§2.3 · issue · blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at phone width would raise it.
+```
+
+[Back to contents](#contents)
+
+### 5.2 Review states by kind
+
+| Kind | Awaiting | Approved | Its review state is set by |
+| --- | --- | --- | --- |
+| Record | `ki-review: awaiting` | `ki-review: approved` | The [record format](standard-formats-record.md#42-review) |
+| Change document | `ki-status: review` | `ki-status: agreed` | The [change format](standard-formats-change.md#41-front-matter) |
+| Design | Its change in `review` | Its change `agreed`, moving the design's `ki-status` | The [design format](standard-formats-design.md#42-statuses) |
+| Standard | Its change in `review` | Its change `agreed`, then landed | The [standard format](standard-formats-standard.md#44-how-a-change-lands) |
+| Skill | Its guild change in `review` | Its guild change `agreed` | `ki-skills` |
 
 [Back to contents](#contents)
