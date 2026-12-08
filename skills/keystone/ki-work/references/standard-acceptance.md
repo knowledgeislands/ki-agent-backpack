@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T09:40:54Z
+ki-revised: 2026-12-08T23:15:42Z
 ki-status: in force
 ---
 
@@ -24,10 +24,14 @@ ki-status: in force
     - [4.4.2 Cross-repository reference preflight](#442-cross-repository-reference-preflight)
     - [4.4.3 The standing prune](#443-the-standing-prune)
   - [4.5 Controlled acceptance models](#45-controlled-acceptance-models)
+- [5. Reference](#5-reference)
+  - [5.1 What the models' fixtures cover](#51-what-the-models-fixtures-cover)
 
 ## 1. Introduction
 
 This is the on-demand procedure for `ki-work accept`: closing a reviewed record, cancelling an open one and pruning terminal records. The kind, authority boundary, and relationship map live in [the mode](mode-accept.md). The sources behind these rules are in the [sources file](sources.md).
+
+The rules take a record from the evidence that it can be closed to its removal. They first resolve the record and check its closure evidence ([4.1](#41-resolve-the-record-and-closure-evidence)), then say whose approval closes it, including the owner's quick lane ([4.2](#42-obtain-closure-authority)). Next they say how closure is recorded and how a linked housekeeping run is reconciled ([4.3](#43-record-retain-and-reconcile-completion)) and how a quick-lane acceptance can be reopened. The last parts say how terminal records are pruned, when a record is due under the standing prune ([4.4](#44-prune-explicitly-selected-terminal-records)) and what the controlled acceptance models cover ([4.5](#45-controlled-acceptance-models)). The fixtures those models are tested with are listed in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -77,11 +81,35 @@ The steps run in order.
 ### 4.1 Resolve the record and closure evidence
 
 1. Resolve the physical Git root and the selected adapter through `ki-work`; never infer an adapter from a filesystem shape.
+
 2. Stop before reading or writing an operational record when the adapter is unresolved or remote. Remote discovery, stale-read checks, and every mutation remain unavailable.
+
 3. Resolve one canonical regular local record under the selected adapter's exact root. `roadmap` uses `docs/roadmap/items/` in either shape.
+
 4. Classify the proposed closure as delivery acceptance, failed review, or cancellation.
-5. For delivery, confirm that the record is `awaiting-review`, the steps of its package's change document for it are done, and its immutable delivery evidence is present. Confirm `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap`. Confirm that the governing audits pass on the record as it will be committed: the selected adapter's record audit (`ki-work-roadmap` for `roadmap`), `ki-authoring`, and every check the Acceptance in the record's Pull section names, judged by its stated criterion. A failing governing audit blocks closure, and there is no waiver: repair the failure and re-run, or return the record to `in-progress` under a failed review.
-6. For cancellation, confirm that the record is open: `triage`, `draft`, `ready`, `in-progress`, or `awaiting-review`. Present exactly one proposed `ki-resolution` - `obsolete`, `rejected`, `duplicate`, `merged`, `superseded`, or `returned` - and its rationale. Duplicate, merged, and superseded name a `ki-resolution-target` when the replacing record is in this repository: another canonical work-item identifier of this repository, which must resolve in the selected roadmap. When the replacing work lives in another repository, they name no target, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link. Obsolete, rejected, and returned name no target; a returned record's `## Cancelled` names where its idea now waits. Do not require execution Steps, delivery evidence, or a Review packet. Only the owning repository closes its own record: never close or edit the target, or a record in another repository, from here.
+
+5. For delivery, confirm each of these:
+   - The record is `awaiting-review`, the steps of its package's change document for it are done, and its immutable delivery evidence is present.
+   - `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, these six parts:
+     1. `### Delivered`
+     2. `### Change Summary`
+     3. `### Verification`
+     4. `### Outstanding concerns`
+     5. `### Post-change review`
+     6. `### Mini recap`
+   - The governing audits pass on the record as it will be committed: the selected adapter's record audit (`ki-work-roadmap` for `roadmap`), `ki-authoring`, and every check the Acceptance in the record's Pull section names, judged by its stated criterion.
+
+   A failing governing audit blocks closure, and there is no waiver: repair the failure and re-run, or return the record to `in-progress` under a failed review.
+
+6. For cancellation:
+   - Confirm that the record is open: `triage`, `draft`, `ready`, `in-progress`, or `awaiting-review`.
+   - Present exactly one proposed `ki-resolution` - `obsolete`, `rejected`, `duplicate`, `merged`, `superseded`, or `returned` - and its rationale. Whether a resolution names a target depends on which it is:
+     - Duplicate, merged, and superseded name a `ki-resolution-target` when the replacing record is in this repository: another canonical work-item identifier of this repository, which must resolve in the selected roadmap.
+     - When the replacing work lives in another repository, they name no target, and `## Cancelled` names that repository and describes the work in plain words, with no identifier or link.
+     - Obsolete, rejected, and returned name no target; a returned record's `## Cancelled` names where its idea now waits.
+   - Do not require execution Steps, delivery evidence, or a Review packet.
+   - Only the owning repository closes its own record: never close or edit the target, or a record in another repository, from here.
+
 7. Re-check current repository evidence that materially affects the proposed closure decision.
 
 Do not repair missing delivery or review evidence by inference. Return a record to implementation only through an explicit new decision; this procedure does not silently reopen or reshape it.
@@ -177,7 +205,11 @@ Use mechanical searches for each candidate's canonical path, filename and identi
 
 Preserve useful references by linking to the appropriate durable current document or a verified immutable Git-history copy. Verify that the chosen history locator is available to its intended readers; a local Git object alone does not prove a hosted URL resolves. A link to a pruned record can break twice, by a wrong prefix as well as by the deleted file: read the record's real file name in the prune commit's parent before repointing the link to that revision (Tower step 49). Repair only within the authorised repository scope, committing repairs before deletion. Prune approval does not authorise peer edits, unarchiving or publication. If an orphaning reference cannot be repaired within that authority, or relevant reference evidence is unavailable, retain the affected Done record and report the exact blocker. Continue pruning only independently safe candidates; never claim exhaustive cross-repository coverage from an incomplete scan.
 
-`ki repo roadmap prune` is a separate native non-KB host operation: it sweeps every selected repository's canonical regular `done` roadmap items after validating the complete selected set. It does not approve closure, choose records by inference, delete a non-terminal record, or replace this procedure when an explicit path or glob selection is required. Complete the reference preflight before invoking it; the command does not supply that evidence. By default it commits each repository's deletions itself as one prune-only commit under the standardised message, staging exactly the deleted record paths and running the repository's hooks; it refuses before deleting anything when the repository is not a Git work tree, already has staged changes, or holds an untracked or modified selected record, and a rejected commit restores the deleted records. `--dry-run` makes the same selection and checks and reports the records and planned commit without changing anything. `--no-commit` only deletes the records and skips those Git checks, so confirm each record's committed `done` state and commit the deletions alone under the same message.
+`ki repo roadmap prune` is a separate native non-KB host operation: it sweeps every selected repository's canonical regular `done` roadmap items after validating the complete selected set. It does not approve closure, choose records by inference, delete a non-terminal record, or replace this procedure when an explicit path or glob selection is required. Complete the reference preflight before invoking it; the command does not supply that evidence. It runs in one of three ways:
+
+- By default it commits each repository's deletions itself as one prune-only commit under the standardised message, staging exactly the deleted record paths and running the repository's hooks; it refuses before deleting anything when the repository is not a Git work tree, already has staged changes, or holds an untracked or modified selected record, and a rejected commit restores the deleted records.
+- `--dry-run` makes the same selection and checks and reports the records and planned commit without changing anything.
+- `--no-commit` only deletes the records and skips those Git checks, so confirm each record's committed `done` state and commit the deletions alone under the same message.
 
 [Back to contents](#contents)
 
@@ -195,6 +227,25 @@ A `done` or `cancelled` record is due for pruning, without asking the owner, onc
 
 ### 4.5 Controlled acceptance models
 
-`scripts/internal/acceptance-cycle.ts` and `scripts/internal/prune-selection.ts` expose pure no-write models. Their focused fixtures cover adapter resolution, remote refusal, canonical-root lifecycle evidence, exact review headings, a recorded grant naming a frozen wave's closure, a quick-lane acceptance with its seven conditions, its recorded boundary, its pause and the path test's mechanical part, `failsPathTest`, which refuses any `SKILL.md`, `AGENTS.md` or `CLAUDE.md` and anything under a skill's text folders, cancellation resolution evidence and human-only authority, a same-repository target or a cross-repository replacement named in plain words with no identifier or link, housekeeping success and non-success dispositions, traversal, symlink, incomplete-set, non-terminal, prior committed-`done`, an open quick-lane reopen window, and eligible selected-prune paths with a prune-only commit boundary and its standardised commit message. The models do not read a live adapter, alter lifecycle state, update a template, delete a file, run a command, or contact an external system.
+`scripts/internal/acceptance-cycle.ts` and `scripts/internal/prune-selection.ts` expose pure no-write models, and focused fixtures cover them; [5.1](#51-what-the-models-fixtures-cover) lists what the fixtures cover. The models do not read a live adapter, alter lifecycle state, update a template, delete a file, run a command, or contact an external system.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 What the models' fixtures cover
+
+The focused fixtures of the two models in [4.5](#45-controlled-acceptance-models) cover:
+
+- adapter resolution and remote refusal;
+- canonical-root lifecycle evidence and exact review headings;
+- a recorded grant naming a frozen wave's closure;
+- a quick-lane acceptance with its seven conditions, its recorded boundary, its pause and the path test's mechanical part, `failsPathTest`, which refuses any `SKILL.md`, `AGENTS.md` or `CLAUDE.md` and anything under a skill's text folders;
+- cancellation resolution evidence and human-only authority, and a same-repository target or a cross-repository replacement named in plain words with no identifier or link;
+- housekeeping success and non-success dispositions;
+- traversal, symlink, incomplete-set, non-terminal, prior committed-`done` and open quick-lane reopen window cases;
+- eligible selected-prune paths with a prune-only commit boundary and its standardised commit message.
 
 [Back to contents](#contents)
