@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-08T23:16:18Z
 ki-status: in force
 ---
 
@@ -46,10 +46,14 @@ ki-status: in force
     - [4.11.3 Needs tags](#4113-needs-tags)
   - [4.12 Agent hosts](#412-agent-hosts)
   - [4.13 Mechanical boundary](#413-mechanical-boundary)
+- [5. Reference](#5-reference)
+  - [5.1 Auditing a worktree in an isolated home](#51-auditing-a-worktree-in-an-isolated-home)
 
 ## 1. Introduction
 
 The contract for routine delegation of substantive work to background agents on the session's own agent host: how a run is detached, packed, prompted, authorised, coordinated, watched and reported, whatever the runtime. The sources behind it are in [the sources file](sources.md).
+
+The rules follow a run from the decision to start one to its report. They say what a background run is and when to use one, and how it is detached ([4.1](#41-background-runs) and [4.2](#42-detachment)); what the coordinating work that starts runs keeps for itself ([4.3](#43-coordinating-work)); and where a run's brief and report live and how its prompt is shaped ([4.4](#44-run-packet) and [4.5](#45-prompt-shape)). They then set the authority a run is given ([4.6](#46-authority-tiers)), how a run applies the owner's decisions ([4.7](#47-applying-decisions)), how runs are ordered, isolated, integrated and pushed ([4.8](#48-coordination) and [4.9](#49-concurrency)), and how they are watched and reported ([4.10](#410-monitoring) and [4.11](#411-reporting)). The last parts say which agent hosts carry runs ([4.12](#412-agent-hosts)) and what the native rubric checks of all this ([4.13](#413-mechanical-boundary)). The recipe for auditing a worktree in an isolated home is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -377,10 +381,14 @@ How runs order, isolate, integrate and push their work, then three bounded cases
 - **Split, then join:** where two agents running at once would otherwise edit the same file, the second gets its own new module and a short note registering what must be wired in, and a small integration agent, waiting on both `DONE`s, joins them; where the work cannot be split, the agents are chained under the `ki-coordination` [concurrency practice](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness). Each agent's model follows the [model rule](#45-prompt-shape) of the prompt shape. The design runtime's parallel background agents worked this way on 6 November 2026.
 - **Integration:** a run working in a worktree integrates its own work before it reports `DONE`, under the `ki-git` [worktree-run self-integration](../../../repository/ki-git/references/standard-git.md#442-worktree-run-self-integration) grant: rebase onto a freshly fetched `origin/main` inside the worktree, gates on the rebased range, a fast-forward into the primary checkout's `main` with one writer at a time in that checkout, never a merge there, then the worktree removed and the branch deleted. Independent review still comes before acceptance. A run that cannot fast-forward keeps its worktree and branch and reports `stranded: <reason>` as a blocking query, never a quiet `DONE`.
 - **Worktree choice:** a run takes `main` in the primary checkout or a worktree by the `ki-git` [purpose test](../../../repository/ki-git/references/standard-git.md#44-working-copy-and-review-approaches), names its choice in its report, and adds a **Lessons** line on how it went. A worktree's skill and hook changes are not loaded live, so the report says how they were tested. This replaces the worktree trial of 20 October and the worktree baseline of 30 October, whose prerequisites had not all landed.
-- **Worktree audit:** since `ki` v0.13.0 (`tools-ki` `5889f847`, 21 October 2026), a linked worktree inherits its registered primary checkout's registration and missing activations once Git proves they share a repository, so `ki repo audit` should run in the worktree directly; no run has yet confirmed it in place of the recipe. Where it still reports REPO-REG-1 or RUNTIMES-2 failures that the primary checkout does not, audit the worktree in an isolated home, never against the real registry: from the worktree, point `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and every `KI_*_HOME` at a fresh temporary directory, seed there the empty runtime settings and MCP inventory that CI's install step writes, then run `ki bootstrap`, `ki registry add --repo .`, `ki dev local set <backpack> "$(pwd -P)"` and `ki dev local on <backpack>` when the repository is a backpack, `ki repo repair --repo .` and `ki repo audit --repo .`, and delete the temporary directory. This mirrors CI's install step, and on 2026-10-20 it gave the backpack the same zero-failure verdict as CI under CI's pinned `ki` v0.11.3 and under v0.12.0, with nothing written under the real home.
+- **Worktree audit:** since `ki` v0.13.0 (`tools-ki` `5889f847`, 21 October 2026), a linked worktree inherits its registered primary checkout's registration and missing activations once Git proves they share a repository, so `ki repo audit` should run in the worktree directly; no run has yet confirmed it in place of the recipe. Where it still reports REPO-REG-1 or RUNTIMES-2 failures that the primary checkout does not, audit the worktree in an isolated home, never against the real registry, following the recipe in [5.1](#51-auditing-a-worktree-in-an-isolated-home). This mirrors CI's install step, and on 2026-10-20 it gave the backpack the same zero-failure verdict as CI under CI's pinned `ki` v0.11.3 and under v0.12.0, with nothing written under the real home.
 - **Commits:** commit each complete unit and each finished work-package change by explicit path before the turn ends; sync after each finished change and at least every 15 minutes while work runs, fetching and fast-forwarding with `git merge --ff-only @{u}` under `ki-git`'s [safe Git hygiene](../../../repository/ki-git/references/standard-git.md#45-safe-git-hygiene), and pushing under the standing rule. Uncommitted package changes block pulls and pushes. Commit only explicit paths, and leave other uncommitted changes untouched, following `ki-git`, whose [checks before committing](../../../repository/ki-git/references/standard-git.md#451-checks-before-committing) rule every run commit follows.
 - **Commit trailer:** an agent's co-author trailer names the model that actually made the commit, read from its agent host's runtime, never the coordinator's model or one copied from the brief. This line owns the rule; footers and briefs point here.
-- **Pushing:** after verification, fetch and pull fast-forward only into a clean checkout, then push everything stacked on `main`, other sessions' commits included, where the task and repository permit publication; high-confidence or reversible work lands this way without waiting for Kris, under [Landing, then review](#462-landing-then-review). Never force-push or use `--no-verify`; stop on divergence and use a [bounded conflict run](#482-conflict-runs). Never commit, revert or stash another session's files. Commit hooks run lint-staged with `--no-stash`, under the never-stash rule, and a leftover `lint-staged automatic backup` stash is reported, never dropped. A leftover lint-staged patch, `.git/lint-staged/<id>/unstaged.patch`, which can hold the only copy of a file's unstaged edits, is treated the same way: reported to its owner by its location, found through Git since a worktree keeps its own, without printing its contents, and never deleted or applied by an agent. Owner reports, run reports and banners omit routine push state and other sessions' stacked commits. If the run's own unit could not be published because its push failed, its `## Done` names the affected unit and reason. A hold report keeps nothing about pushes beyond a failure. The same rule governs coordinating work under [Pushing beneath other sessions](../../../work/ki-coordination/references/standard-sync.md#42-pushing-beneath-other-sessions).
+- **Pushing:** after verification, fetch and pull fast-forward only into a clean checkout, then push everything stacked on `main`, other sessions' commits included, where the task and repository permit publication; high-confidence or reversible work lands this way without waiting for Kris, under [Landing, then review](#462-landing-then-review). Never force-push or use `--no-verify`; stop on divergence and use a [bounded conflict run](#482-conflict-runs). Never commit, revert or stash another session's files.
+  - Commit hooks run lint-staged with `--no-stash`, under the never-stash rule, and a leftover `lint-staged automatic backup` stash is reported, never dropped.
+  - A leftover lint-staged patch, `.git/lint-staged/<id>/unstaged.patch`, which can hold the only copy of a file's unstaged edits, is treated the same way: reported to its owner by its location, found through Git since a worktree keeps its own, without printing its contents, and never deleted or applied by an agent.
+  - Owner reports, run reports and banners omit routine push state and other sessions' stacked commits. If the run's own unit could not be published because its push failed, its `## Done` names the affected unit and reason. A hold report keeps nothing about pushes beyond a failure.
+  - The same rule governs coordinating work under [Pushing beneath other sessions](../../../work/ki-coordination/references/standard-sync.md#42-pushing-beneath-other-sessions).
 - **Green baseline:** a run starts only from a green backpack `main`, and an estate-wide rollout only once the backpack hook tests pass. An agent that finds the baseline red stops the line, reports it and changes nothing else. In the backpack and `tools-ki`, what other repositories load, skill code and text, hooks, rubrics and `ki` source, is changed off the shared main checkout, in a worktree, while the repositories' own docs go on `main`; moving, renaming or deleting a decision record that a skill cites still takes a worktree, since agents elsewhere follow those links, under the `ki-git` [working-copy and review approaches](../../../repository/ki-git/references/standard-git.md#44-working-copy-and-review-approaches).
 - **Ambiguity:** stop and report rather than guess.
 
@@ -462,5 +470,23 @@ A session delegates to its own agent host's subagents: Claude Code's and Claude 
 ### 4.13 Mechanical boundary
 
 The native rubric checks that each authority footer exists, carries the shared prohibitions, and grants exactly its tier. It cannot judge whether a prompt cites a real decision, whether its steps are sufficient, or whether a tier is warranted; the RUN judgment item reviews those.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 Auditing a worktree in an isolated home
+
+The **Worktree audit** rule in [4.8.1](#481-coordination-rules) applies where `ki repo audit` in the worktree still reports REPO-REG-1 or RUNTIMES-2 failures that the primary checkout does not. Audit the worktree in an isolated home, never against the real registry:
+
+1. From the worktree, point `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and every `KI_*_HOME` at a fresh temporary directory.
+2. Seed there the empty runtime settings and MCP inventory that CI's install step writes.
+3. Run `ki bootstrap`.
+4. Run `ki registry add --repo .`.
+5. When the repository is a backpack, run `ki dev local set <backpack> "$(pwd -P)"` and `ki dev local on <backpack>`.
+6. Run `ki repo repair --repo .` and `ki repo audit --repo .`.
+7. Delete the temporary directory.
 
 [Back to contents](#contents)
