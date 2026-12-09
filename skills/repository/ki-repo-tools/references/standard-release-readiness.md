@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-09T00:28:38Z
 ki-status: in force
 ---
 
@@ -96,8 +96,14 @@ After an authorised release, the releasing territory owner or coordinator sends 
 - Review the product changes since the last release. Exclude unrelated working-tree changes and resolve any release-blocking failures before changing the version marker.
 - **Records in the range.** Before the tag, list the roadmap records the release range ships: those delivered by commits between the last release tag and the candidate. Each one not yet accepted is either accepted first, under `ki-work` accept, or named in the release notice ([4.2](#42-release-notice)) as shipping under review.
 - For a public distribution channel, verify that the publishing repository and intended artifacts are publicly reachable. Check visibility before a first release; describe a channel as available only after its actual release, installer, manual and enrolled package-manager path have been verified.
-- Keep one version source of truth in the executable or package metadata. Verify that the candidate's `--version` output will match its tag. From 1.0 onward, the first dated changelog entry must also match; before 1.0, review the consolidated baseline instead of expecting a version heading. Any automated release workflow MUST reject a version/tag mismatch before building, signing, creating a draft, or publishing; a post-publication installation check is not an adequate backstop for an immutable release.
-- Require GitHub release immutability to be enabled for the publishing repository before creating a release. Check the live repository setting (for example, `gh api repos/OWNER/REPO/immutable-releases --jq .enabled` must return `true`) and verify the newly published release is immutable. The setting is not retroactive: do not treat an older mutable release as eligible for an immutable-only receiver. A failing or unavailable check blocks the release, rather than silently weakening a downstream receiver.
+- **One version source.** Keep one version source of truth in the executable or package metadata, so that the tool, its tag and its changelog cannot disagree. A published immutable release cannot be altered, so a mismatch has to be caught before publication ([4.6](#46-publish-through-both-channels) says what a mistake then costs).
+  - Verify that the candidate's `--version` output will match its tag.
+  - From 1.0 onward, the first dated changelog entry must also match; before 1.0, review the consolidated baseline instead of expecting a version heading.
+  - Any automated release workflow MUST reject a version/tag mismatch before building, signing, creating a draft, or publishing; a post-publication installation check is not an adequate backstop for an immutable release.
+- **Immutable releases.** Require GitHub release immutability to be enabled for the publishing repository before creating a release, because downstream receivers may accept only immutable releases.
+  - Check the live repository setting (for example, `gh api repos/OWNER/REPO/immutable-releases --jq .enabled` must return `true`) and verify the newly published release is immutable.
+  - The setting is not retroactive: do not treat an older mutable release as eligible for an immutable-only receiver.
+  - A failing or unavailable check blocks the release, rather than silently weakening a downstream receiver.
 
 [Back to contents](#contents)
 
@@ -107,7 +113,11 @@ After an authorised release, the releasing territory owner or coordinator sends 
 - Compare the candidate executable's active `--help` and `--version`, the README command overview, user guides, completion guidance and generated Bash/Zsh definitions, the applicable changelog baseline or dated entry, and any physical manual. Keep shipped commands, options, defaults, installation paths, and compatibility behaviour aligned across these surfaces.
 - Confirm the common root `help [command]`, `completion <shell>`, `diag`, and `doctor` routes in the candidate artifact; verify default diagnostics are safe to share, doctor is read-only, and any owned `repair` is preview-first with an explicit write path. Record legitimate absences of `init`, `bootstrap`, or `repair` instead of adding ceremony for parity.
 - Where a release changes configuration or persisted state, document the current input shape, recognised legacy repair, internal-state migration, or rejection path in the canonical user reference.
-- For user-authored configuration, do not emit a schema/version field into newly written files while the input contract has one current shape. Read a legacy versioned file only when its actual structure is recognised; offer an explicit, previewable repair that removes obsolete version metadata, and never rewrite on a read or silently prompt in a non-interactive run. For each generated output contract, use its own `v1` identity while pre-1.0, not an estate-wide version or `latest`, `pre-release`, or `0`; consumers should tolerate additive fields. A change in persisted state still requires a deliberate migration and tests.
+- **Version fields in user-authored configuration.** Do not emit a schema/version field into newly written files while the input contract has one current shape.
+  - Read a legacy versioned file only when its actual structure is recognised.
+  - Offer an explicit, previewable repair that removes obsolete version metadata, and never rewrite on a read or silently prompt in a non-interactive run.
+- **Generated output contracts.** For each generated output contract, use its own `v1` identity while pre-1.0, not an estate-wide version or `latest`, `pre-release`, or `0`; consumers should tolerate additive fields.
+- A change in persisted state still requires a deliberate migration and tests.
 - For a physical manual, update its date when appropriate, run `mandoc -T lint`, and inspect `mandoc -Tutf8 man/<tool>.1 | col -b` after a content or layout change.
 
 [Back to contents](#contents)
@@ -129,8 +139,15 @@ When a shared delivery profile is declared, confirm `ki-repo-tools` reports ever
 - Commit only the reviewed release artifacts, then create the matching `vX.Y.Z` tag and GitHub release. Do not tag an unverified or dirty candidate.
 - Never move or recreate a published release tag or repair published assets in place. Correct the repository, verify a new candidate and publish a new version; a failed receiver handoff is retried through its owning distribution path.
 - Carry the published tag to the tap for the formula's release URL, checksum, and tap-specific validation under the [Homebrew tap standard](standard-homebrew-tap.md). The formula change is the tap repository's own commit.
-- Publication of an authorised, verified immutable release is standing authority for the enrolled tap to propose its matching formula update through its GitHub App; it need not ask the publisher again for the exact same downstream update. The tap independently checks the version, URL, checksum and formula quality. It may automatically merge only an exact, routine update when branch rules require passing formula checks and the App cannot bypass them. A first-time formula, failed check, unexpected diff, or ambiguous release remains human-reviewed. This policy does not authorise a local agent to push a receiving repository outside that automation.
-- After the validated formula reaches the tap's default branch, the tap owns dispatching its verified tool-release event to explicitly enrolled consumers. An existing website entry may automatically accept an exact version-only update only when branch rules require its passing checks and the App cannot bypass them; first-time entries, maturity changes, unexpected diffs, and consumers not enrolled in automation remain explicit receiver-owned handoffs. The tool repository holds the shared release-App credentials only to mint a token scoped to the tap for its own release dispatch, and does not duplicate consumer-side validation. Check the actual PR and merge outcome; a sent event is not a completed handoff.
+- **Tap automation.** Publication of an authorised, verified immutable release is standing authority for the enrolled tap to propose its matching formula update through its GitHub App; it need not ask the publisher again for the exact same downstream update. The tap, as the formula's owner, independently checks the version, URL, checksum and formula quality.
+  - It may automatically merge only an exact, routine update when branch rules require passing formula checks and the App cannot bypass them.
+  - A first-time formula, failed check, unexpected diff, or ambiguous release remains human-reviewed.
+  - This policy does not authorise a local agent to push a receiving repository outside that automation.
+- **Website dispatch.** After the validated formula reaches the tap's default branch, the tap owns dispatching its verified tool-release event to explicitly enrolled consumers.
+  - An existing website entry may automatically accept an exact version-only update only when branch rules require its passing checks and the App cannot bypass them.
+  - First-time entries, maturity changes, unexpected diffs, and consumers not enrolled in automation remain explicit receiver-owned handoffs.
+  - The tool repository holds the shared release-App credentials only to mint a token scoped to the tap for its own release dispatch, and does not duplicate consumer-side validation.
+  - Check the actual PR and merge outcome; a sent event is not a completed handoff.
 - Verify a fresh release installation and the package-manager path where practical. Confirm that the released executable reports the tagged version and its manual resolves when one is shipped.
 
 [Back to contents](#contents)
