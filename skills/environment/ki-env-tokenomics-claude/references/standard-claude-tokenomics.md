@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:00:00Z
+ki-revised: 2026-12-09T00:46:15Z
 ki-status: in force
 ---
 
@@ -18,10 +18,14 @@ ki-status: in force
   - [4.2 The resolver](#42-the-resolver)
   - [4.3 Unavailable state](#43-unavailable-state)
   - [4.4 Session logs for a snapshot](#44-session-logs-for-a-snapshot)
+- [5. Reference](#5-reference)
+  - [5.1 Session-log locations and fields](#51-session-log-locations-and-fields)
 
 ## 1. Introduction
 
-The Claude Code delta to `ki-env-tokenomics`'s portable policy: which Claude Code evidence the filesystem audit may observe in the selected repository, and what stays unavailable. The sources behind it are in [the sources file](sources.md).
+The Claude Code delta to `ki-env-tokenomics`'s portable policy: which Claude Code evidence the filesystem audit may observe in the selected repository, and what stays unavailable.
+
+The audit reads files in the selected repository. Those files show which Claude Code configuration and instruction text is present, but not what a live session loaded, approved or spent, so those facts are not inferred (4.3). The one exception is a token snapshot the owner has asked for, which reads Claude Code's session logs for totals only (4.4). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -83,11 +87,25 @@ Effective model, loaded context hierarchy, active MCP tools, approvals, trust, m
 
 A token snapshot, asked for by the owner or on a cadence the owner has set, reads Claude Code's session logs read-only on the machine that holds them, under `ki-env-tokenomics`' [snapshot standard](../../ki-env-tokenomics/references/standard-snapshot.md). It keeps totals only.
 
-- **Files:** main chats are `~/.claude/projects/<project>/<session>.jsonl`, and subagents and runs are the `.jsonl` files under `<project>/<session>/subagents/`. The project folder encodes the session's working directory; the host's own convention for it names the agent.
-- **Usage:** each assistant entry's `message.usage` gives `input_tokens` as fresh input, `cache_creation_input_tokens` as cache write, `cache_read_input_tokens` as cache read and `output_tokens` as output, with `message.model` and the entry's `timestamp`. One-hour and five-minute cache writes are weighted alike, which understates the one-hour ones.
-- **Deduplication:** streaming repeats a call's `message.id` across entries; take the largest value of each field per id within a file, and count each id once across all of a machine's files. Drop `<synthetic>` model entries and entries with no usage.
+- **Files:** main chats and the subagent and run transcripts under each session; [5.1](#51-session-log-locations-and-fields) gives the paths.
+- **Usage:** each assistant entry's token usage, model and timestamp, read from the fields in [5.1](#51-session-log-locations-and-fields). One-hour and five-minute cache writes are weighted alike, which understates the one-hour ones.
+- **Deduplication:** streaming repeats a call's message id across entries, so take the largest value of each field per id (the entry's `message.id`) within a file, and count each id once across all of a machine's files. Drop `<synthetic>` model entries and entries with no usage.
 - **Wakes:** a user entry that is not only tool results starts or joins a wake; compaction summaries and the reminders that follow them are not wakes. A wake's kind is read from the opening of its prompt, and its NO_REPLY from its last assistant text; neither text is kept.
-- **Compactions:** `system` entries with subtype `compact_boundary` inside the window.
+- **Compactions:** the compaction-boundary entries inside the window, named in [5.1](#51-session-log-locations-and-fields).
 - **Not used:** the cumulative cost totals some entries carry, since they run per session rather than per call.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Session-log locations and fields
+
+The literal paths and field names the rules in 4.4 read.
+
+- **Main chats:** `~/.claude/projects/<project>/<session>.jsonl`.
+- **Subagents and runs:** the `.jsonl` files under `<project>/<session>/subagents/`.
+- **Project folder:** it encodes the session's working directory; the host's own convention for it names the agent.
+- **Usage fields:** `message.usage` gives `input_tokens` as fresh input, `cache_creation_input_tokens` as cache write, `cache_read_input_tokens` as cache read and `output_tokens` as output; `message.model` and the entry's `timestamp` accompany it.
+- **Compaction boundary:** `system` entries with subtype `compact_boundary`.
 
 [Back to contents](#contents)
