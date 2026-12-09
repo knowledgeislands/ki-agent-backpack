@@ -7,23 +7,22 @@ import type { SkillFormatsRubricContext } from '../contexts/formats.ts'
 const VERSION_LINE = /^(?:\d+|x)\.(?:\d+|x)\.(?:\d+|x)$/
 
 /**
- * How a followed version line stands against the format's current one: out of date only when a fixed part of the line
- * followed, one that is not `x`, differs from the current version, and ahead when a fixed part is later than the
- * current one. A ref or a current version that is not a version line is not compared.
+ * How a followed version line stands against the format's current one: parts are compared left to right, major,
+ * minor, then patch, and the first fixed part that differs decides, as numbers: out of date when the followed part is
+ * lower, ahead when higher. An `x` part, in either line, stops the comparison as current. A ref or a current version
+ * that is not a version line is not compared.
  */
 const versionStanding = (followed: string, current: string): 'current' | 'out-of-date' | 'ahead' | undefined => {
   if (!VERSION_LINE.test(followed) || !VERSION_LINE.test(current)) return undefined
   const mine = followed.split('.')
   const theirs = current.split('.')
-  let standing: 'current' | 'out-of-date' | 'ahead' = 'current'
   for (let index = 0; index < 3; index++) {
     const part = mine[index] ?? 'x'
     const now = theirs[index] ?? 'x'
-    if (part === 'x' || part === now) continue
-    if (now !== 'x' && Number(part) > Number(now)) return 'ahead'
-    standing = 'out-of-date'
+    if (part === 'x' || now === 'x') return 'current'
+    if (part !== now) return Number(part) > Number(now) ? 'ahead' : 'out-of-date'
   }
-  return standing
+  return 'current'
 }
 const TYPED = /^([a-z][a-z0-9-]*)@(\S+)$/
 

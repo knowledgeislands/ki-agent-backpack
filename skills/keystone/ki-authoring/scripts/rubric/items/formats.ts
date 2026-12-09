@@ -15,23 +15,22 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const TIME_REF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 /**
- * How a followed version line stands against the format's current one: a document is out of date only when a fixed
- * part of the line it follows, one that is not `x`, differs from the current version, and ahead when a fixed part is
- * later than the current one. A ref that is not a version line, or a current version that is not, is not compared.
+ * How a followed version line stands against the format's current one: parts are compared left to right, major,
+ * minor, then patch, and the first fixed part that differs decides, as numbers: out of date when the followed part is
+ * lower, ahead when higher. An `x` part, in either line, stops the comparison as current. A ref or a current version
+ * that is not a version line is not compared.
  */
 const versionStanding = (followed: string, current: string): 'current' | 'out-of-date' | 'ahead' | undefined => {
   if (!VERSION_LINE.test(followed) || !VERSION_LINE.test(current)) return undefined
   const mine = followed.split('.')
   const theirs = current.split('.')
-  let standing: 'current' | 'out-of-date' | 'ahead' = 'current'
   for (let index = 0; index < 3; index++) {
     const part = mine[index] ?? 'x'
     const now = theirs[index] ?? 'x'
-    if (part === 'x' || part === now) continue
-    if (now !== 'x' && Number(part) > Number(now)) return 'ahead'
-    standing = 'out-of-date'
+    if (part === 'x' || now === 'x') return 'current'
+    if (part !== now) return Number(part) > Number(now) ? 'ahead' : 'out-of-date'
   }
-  return standing
+  return 'current'
 }
 
 // Whether a document carries a required `ki-` field's old form, which FMT-prefix warns on in place of the missing field.
@@ -124,7 +123,7 @@ const FMT_VERSION: RubricItem<FormatsRubricContext> = {
   code: 'FMT-version',
   title: 'a typed document follows its format at its current version',
   description:
-    "The version ref in a typed document's `ki-document-type` names the version line of its format standard, the standard's `ki-version`, a semantic version in which `x` marks any part still moving, as `0.x.x`. The document is out of date only when a fixed part of the line it follows, one that is not `x`, differs from the current version, to be brought into line when it is next changed; a fixed part later than the current one names no version of the format. A time or a commit ref, the older forms, is left to review.",
+    "The version ref in a typed document's `ki-document-type` names the version line of its format standard, the standard's `ki-version`, a semantic version in which `x` marks any part still moving, as `0.x.x`. Parts are compared left to right, major, minor, then patch, and the first fixed part that differs decides, as numbers: the document is out of date when its part is lower, to be brought into line when it is next changed, and a later part names no version of the format. An `x` part, in either line, stops the comparison. A time or a commit ref, the older forms, is left to review.",
   sources: ['standard-formats-format.md#43-version-refs', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',

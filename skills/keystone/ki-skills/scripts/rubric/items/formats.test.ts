@@ -32,13 +32,13 @@ const audit = (code: string, context: SkillFormatsRubricContext): readonly Audit
   return run(context) as readonly AuditOutcome[]
 }
 
-const skill = (skillMd: string, references: Record<string, string> = {}) => {
+const skill = (skillMd: string, references: Record<string, string> = {}, current = standards) => {
   const root = mkdtempSync(join(tmpdir(), 'skill-formats-'))
   roots.push(root)
   writeFileSync(join(root, 'SKILL.md'), skillMd)
   mkdirSync(join(root, 'references'))
   for (const [name, content] of Object.entries(references)) writeFileSync(join(root, 'references', name), content)
-  return inspectSkillFormats(root, skillMd, parseFrontmatter(skillMd), true, standards)
+  return inspectSkillFormats(root, skillMd, parseFrontmatter(skillMd), true, current)
 }
 
 const typed = `---\nname: ki-example\nki-document-type: skill@${T}\nki-kind: process\ndescription: An example.\nargument-hint: 'help'\n---\n\n# Example\n`
@@ -93,6 +93,30 @@ test('a moving line, a time ref or a later line is judged by its fixed parts onl
   expect(audit('SKILL-FMT-2', skill(typed.replace(T, '0.3.x'))).map((outcome) => outcome.message)).toEqual([
     `SKILL.md names skill@0.3.x, later than the format's current version, ${T}`
   ])
+})
+
+test('major, minor and patch rollover: the first differing fixed part decides', () => {
+  const standing = (followed: string, current: string) => {
+    const only = new Map([['skill', current]])
+    const md = typed.replace(T, followed)
+    return audit('SKILL-FMT-2', skill(md, {}, only)).map((outcome) =>
+      outcome.status === 'PASS' ? 'PASS' : outcome.message
+    )
+  }
+  expect(standing('0.9.x', '1.0.x')).toEqual([
+    'SKILL.md is out of date: follows skill@0.9.x, the format is now at 1.0.x'
+  ])
+  expect(standing('1.0.x', '0.9.x')).toEqual([
+    "SKILL.md names skill@1.0.x, later than the format's current version, 0.9.x"
+  ])
+  expect(standing('1.2.x', '1.3.x')).toEqual([
+    'SKILL.md is out of date: follows skill@1.2.x, the format is now at 1.3.x'
+  ])
+  expect(standing('1.2.x', '1.10.x')).toEqual([
+    'SKILL.md is out of date: follows skill@1.2.x, the format is now at 1.10.x'
+  ])
+  expect(standing('0.x.x', '0.9.x')).toEqual(['PASS'])
+  expect(standing('0.x.x', '0.x.x')).toEqual(['PASS'])
 })
 
 test('the older bare KI fields and unknown fields warn, and the bare names are still read', () => {

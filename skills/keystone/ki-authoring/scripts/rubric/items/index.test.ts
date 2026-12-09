@@ -602,6 +602,23 @@ test('FMT checks typed documents against the format standards beside the rubric'
   ).toEqual(['NOT_APPLICABLE'])
 })
 
+test('FMT-version compares major, minor then patch, the first differing fixed part deciding', () => {
+  const version = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-version')
+  const standing = (ref: string, current: string) =>
+    version?.mechanical?.audit
+      .run({
+        documents: [{ path: 'docs/a.md', word: 'change', ref }],
+        standards: [{ word: 'change', version: current }]
+      } as never)
+      .map(({ status, message }) => (status === 'PASS' ? 'PASS' : message))
+  expect(standing('0.9.x', '1.0.x')).toEqual(['out of date: follows change@0.9.x, the format is now at 1.0.x'])
+  expect(standing('1.0.x', '0.9.x')).toEqual(["names change@1.0.x, later than the format's current version, 0.9.x"])
+  expect(standing('1.2.x', '1.3.x')).toEqual(['out of date: follows change@1.2.x, the format is now at 1.3.x'])
+  expect(standing('1.2.x', '1.10.x')).toEqual(['out of date: follows change@1.2.x, the format is now at 1.10.x'])
+  expect(standing('0.x.x', '0.9.x')).toEqual(['PASS'])
+  expect(standing('0.x.x', '0.x.x')).toEqual(['PASS'])
+})
+
 test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, never reading them', () => {
   const repository = temporaryRepository()
   const standards = temporaryRepository()

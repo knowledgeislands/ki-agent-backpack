@@ -109,7 +109,7 @@ ki-revised: 2026-11-17T00:55:00Z
 
 - **Lines, times or commits.** A format standard is followed by its version line. Elsewhere, a version ref is a time or a commit, where it fits: a commit is exact but has to be checked against its repository; a time is simple and usually enough, and is given to the second, since minutes can collide. A document written before the version lines names the time it followed; that is left to review, and moves to a version line when the document is next changed.
 - **A format standard's version is its `ki-version`.** A document's version ref names the version line it follows, as `standard@0.x.x`, the line the standard carried when the document was written or last brought into line. A commit ref, or a time, the older form, is not a version line and is left to review.
-- **Out of date.** A document is out of date only when a fixed part of the line it follows, a part that is not `x`, differs from the standard's current `ki-version`; a line still `x` in a part is never out of date in that part. It need not be revised at once: when it is next changed, it is brought into line and its `ki-document-type` moves up to the current line.
+- **Out of date.** Parts are compared left to right, major, minor, then patch, as numbers, and the first fixed part that differs decides: the document is out of date when its part is lower. An `x` part, in either line, stops the comparison, so a line still `x` in a part is never out of date in that part. It need not be revised at once: when it is next changed, it is brought into line and its `ki-document-type` moves up to the current line.
 - **A version change is decided as part of a set of changes,** on its change document, never alone: the change document that makes a format's rules move says which part of its `ki-version` moves, or is fixed, and why.
 
 [Back to contents](#contents)
@@ -156,7 +156,7 @@ A validator of any format checks:
 
 1. **Front matter:** `ki-document-type` and `ki-revised` are present, and `ki-document-type` names a format standard that exists. `ki-revised` is set by judgement and is not compared with the file's commits; `ki-version` is required of no document.
 2. **The prefix:** every top-level field is `ki-` and kebab case, or on the outside list; one in an old form is warned on and not read.
-3. **Format version:** the version line in `ki-document-type` has no fixed part that differs from the format standard's `ki-version`; if one does, the document is reported out of date.
+3. **Format version:** the version line in `ki-document-type` has no fixed part, compared major, minor, then patch up to the first `x`, that differs from the format standard's `ki-version`; if one is lower, the document is reported out of date.
 4. **Name:** the file name follows its format's pattern, or the place says why it differs.
 5. **Shape:** Contents, numbered sections and Back to contents links are present.
 
@@ -202,7 +202,10 @@ A version line has three parts, `<major>.<minor>.<patch>`, each a number or `x`.
 | `0.x.x` | `0.x.x`, `0.3.x` or `0.4.2` | current |
 | `0.x.x` | `1.x.x` | out of date |
 | `0.2.x` | `0.3.x` | out of date |
-| `0.2.x` | `0.x.x` | out of date |
+| `0.2.x` | `0.x.x` | current |
+| `0.9.x` | `1.0.x` | out of date |
+| `1.2.x` | `1.10.x` | out of date |
+| `1.0.x` | `0.9.x` | later than the standard; names no version of it |
 | `0.4.x` | `0.3.x` | later than the standard; names no version of it |
 
 [Back to contents](#contents)
