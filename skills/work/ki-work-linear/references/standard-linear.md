@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:52:17Z
+ki-revised: 2026-12-09T00:15:15Z
 ki-status: in force
 ---
 
@@ -18,10 +18,14 @@ ki-status: in force
   - [4.2 Lifecycle, migration, and retention](#42-lifecycle-migration-and-retention)
   - [4.3 Timestamp projection](#43-timestamp-projection)
   - [4.4 Execution boundary](#44-execution-boundary)
+- [5. Reference](#5-reference)
+  - [5.1 Example configuration](#51-example-configuration)
 
 ## 1. Introduction
 
 The contract of the `linear` adapter: how a repository selects Linear for its forward work, what its Issues carry, and where the adapter stops, its remote execution failing closed. The outside sources behind it are in the [sources file](sources.md).
+
+In plain terms, a repository can keep its forward work in Linear instead of in roadmap files. This skill says how that is declared and what a Linear Issue is expected to carry: the plan, delivery and review evidence in its description and comments, and Linear's own creation and update times, which are used as they are. The configuration is declared in the repository and a local check inspects its shape, but this skill contacts Linear for nothing: remote execution is not implemented, and it performs no remote reads or writes. Failing closed means that a future executor stops, rather than proceeds, when a check is uncertain, as [4.4](#44-execution-boundary) sets out. Section 5 holds the example configuration that [4.1](#41-configuration-and-local-inspection) points to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -64,26 +68,16 @@ Configuration first, then the remote record's lifecycle, its timestamps and the 
 
 Select the adapter, name one current Linear team locator, and make the repository's lifecycle metadata decision inspectable locally.
 
-```toml
-[skills.ki-work]
-adapter = "linear"
+The configuration has the shape that [5.1](#51-example-configuration) shows.
 
-[skills.ki-work-linear]
-team = "ENG"
-metadata_owner = "team-workflow-owner"
-dependencies = "documented Linear relation mapping"
-hierarchy = "documented Linear parent/sub-issue mapping"
+The configuration's keys mean this:
 
-[skills.ki-work-linear.lifecycle]
-queue = "Backlog"
-ready = "Todo"
-review = "In Review"
-done = "Done"
-```
+- `team` is a configured current locator prefix. `ENG-123` is a current team-scoped locator, not durable cross-team identity: a team move produces a new issue identifier and URL, while old locators remain searchable aliases. Do not claim that a Linear model UUID persists through a move without official proof.
+- The `lifecycle` table names exact remote workflow values for queue, readiness, review, and done.
+- `metadata_owner` names the authority that resolves mapping conflicts.
+- `dependencies` and `hierarchy` are separate non-empty mappings and must never silently be treated as interchangeable.
 
-`team` is a configured current locator prefix. `ENG-123` is a current team-scoped locator, not durable cross-team identity: a team move produces a new issue identifier and URL, while old locators remain searchable aliases. Do not claim that a Linear model UUID persists through a move without official proof.
-
-The `lifecycle` table names exact remote workflow values for queue, readiness, review, and done. `metadata_owner` names the authority that resolves mapping conflicts; `dependencies` and `hierarchy` are separate non-empty mappings and must never silently be treated as interchangeable. The local rubric checks only declaration shape; it does not contact Linear or prove the remote workflow matches it.
+The local rubric checks only declaration shape; it does not contact Linear or prove the remote workflow matches it.
 
 [Back to contents](#contents)
 
@@ -106,5 +100,32 @@ The adapter projects Linear's provider-native Issue creation and update timestam
 ### 4.4 Execution boundary
 
 Remote discovery, authentication, stale-read checks, conflict handling, and every mutation fail closed. A future executor must re-read each Issue immediately before an approved write and stop on changed workflow metadata, concurrent human updates, missing permissions, uncertain current locator/team, or moved-field uncertainty.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+The example [4.1](#41-configuration-and-local-inspection) points to. It adds no rule.
+
+### 5.1 Example configuration
+
+The adapter selection and its table:
+
+```toml
+[skills.ki-work]
+adapter = "linear"
+
+[skills.ki-work-linear]
+team = "ENG"
+metadata_owner = "team-workflow-owner"
+dependencies = "documented Linear relation mapping"
+hierarchy = "documented Linear parent/sub-issue mapping"
+
+[skills.ki-work-linear.lifecycle]
+queue = "Backlog"
+ready = "Todo"
+review = "In Review"
+done = "Done"
+```
 
 [Back to contents](#contents)
