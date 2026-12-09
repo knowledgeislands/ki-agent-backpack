@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:01:00Z
+ki-revised: 2026-12-09T00:30:01Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The contract for Live Artifacts in a Knowledge Islands base: where they live, their Markdown source and HTML render, their frontmatter and index, how fresh a render must be, and what the checker may repair. The sources behind it are in [the sources file](sources.md).
+A Live Artifact is an intentionally mutable operational document. Its Markdown source is the authoritative text and its HTML render is the readable page paired with it, so the two are kept together and the render must not drift from the source. This is the contract for Live Artifacts in a Knowledge Islands base: where they live, their Markdown source and HTML render, their frontmatter and index, how fresh a render must be, and what the checker may repair. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -73,23 +73,28 @@ Each artifact has a Markdown source and a co-located HTML render with the same s
 
 ### 4.2 Frontmatter
 
-The Markdown source is authoritative and carries frontmatter with `ki-status`, `ki-renders`, and `ki-author`.
+The Markdown source is authoritative and carries frontmatter with `ki-status`, `ki-renders`, and `ki-author`, so that the source itself says whether it is in use and which renders accompany it.
 
-`ki-status` is `active` or `archived`; `ki-renders` includes `html`. A field in an old form, such as `status` or `renders`, warns once and is not read.
+- `ki-status` is `active` or `archived`.
+- `ki-renders` includes `html`.
+- A field in an old form, such as `status` or `renders`, warns once and is not read.
 
 [Back to contents](#contents)
 
 ### 4.3 Index
 
-When artifact sources exist, the collection's `_index.md` indexes them with a useful one-line description. A same-name `Live Artifacts.md` is the old form of that page: LA-S-1 warns on it and it is not read as a source.
+When artifact sources exist, the collection's `_index.md` indexes them with a useful one-line description, so a reader can find each artifact from the folder page.
 
-Index presence is a warning-level mechanical requirement. A source name omitted from an existing index is informational mechanical evidence that may be repaired with a placeholder entry; whether each description is useful remains a judgment check.
+- A same-name `Live Artifacts.md` is the old form of that page: LA-S-1 warns on it and it is not read as a source.
+- Index presence is a warning-level mechanical requirement.
+- A source name omitted from an existing index is informational mechanical evidence that may be repaired with a placeholder entry.
+- Whether each description is useful remains a judgment check.
 
 [Back to contents](#contents)
 
 ### 4.4 Render freshness
 
-The HTML render must not lag its Markdown source by more than the configured threshold, `sync_threshold_hours` under `[skills.ki-repo-kb]`, which defaults to 24 hours.
+The HTML render must not lag its Markdown source by more than the configured threshold, so that readers of the render are not left with text the source has since changed. The threshold is `sync_threshold_hours` under `[skills.ki-repo-kb]`, which defaults to 24 hours.
 
 [Back to contents](#contents)
 
