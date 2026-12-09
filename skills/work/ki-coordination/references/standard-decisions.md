@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T10:18:15Z
+ki-revised: 2026-12-09T00:07:34Z
 ki-status: in force
 ---
 
@@ -23,6 +23,8 @@ ki-status: in force
 ## 1. Introduction
 
 This file holds how decisions are applied to change documents, decision classes, their life cycle and change documents. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how the owner's decisions become part of the work. A change document carries the work's agreed shape while the work is open. When the owner decides something, the coordinator applies the result to the change document it belongs to in the same turn, and keeps the discussion out, because Git history is the only trace of it. Each decision falls into one of four classes, and its class says which output finally carries its result: a commit or record, a rule, a Decision Record, or a question held open. At each mark, the owner's timestamp for reporting up to that point, the coordinator checks every change document: one whose work has landed and whose outputs carry every result it holds is deleted, and any other stays open. The same file covers how designs are written as change documents and where their working material goes.
 
 [Back to contents](#contents)
 
@@ -68,15 +70,23 @@ The rules, part by part.
 
 An applied, unrevoked owner decision authorises its stated scope across sessions. Ask again only for a new decision, an explicit later gate or a changed boundary. A relay is not approval, and narrower repository gates still apply.
 
-A grant is not such a decision. A grant the owner gives within a session, such as "you can accept anything with a high confidence", covers only that session's work within its remit and lapses with the session, unless the owner says it stands; and each push that publishes needs the owner's word each time, whatever grant is in force, as the standing rules for Stoa and the live sites already require. A grant given within a session is always read within that session's remit. A decision on a stated scope, applied and unrevoked, still stands across sessions; a blanket grant does not.
+A grant is not such a decision:
+
+- A grant the owner gives within a session, such as "you can accept anything with a high confidence", covers only that session's work within its remit and lapses with the session, unless the owner says it stands. It lapses because it was given for that session's work, and it is always read within that session's remit.
+- Each push that publishes needs the owner's word each time, whatever grant is in force, as the standing rules for Stoa and the live sites already require.
+- By contrast, a decision on a stated scope, applied and unrevoked, still stands across sessions; a blanket grant does not.
 
 The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record, report or banner describes a decision by what it decided and its date, never by a number.
 
 #### 4.1.1 Applying decisions
 
-<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and then acts. The output the work produces, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. Git history is the only trace of the discussion: no change document, `_index.md` or skill keeps a decision log, a `Decided` section or the owner's words. A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report, package file or banner describes the decision it acts under by what it decided and its date.
+<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and then acts.
 
-**The threshold:** apply the significant decisions and outcomes, those needed to pick up the work, not every minor decision or discussion point.
+The output the work produces, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. Git history is the only trace of the discussion: no change document, `_index.md` or skill keeps a decision log, a `Decided` section or the owner's words.
+
+A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report, package file or banner describes the decision it acts under by what it decided and its date.
+
+**The threshold:** apply the significant decisions and outcomes, those needed to pick up the work, not every minor decision or discussion point. This is a different test from the record threshold in [4.1.2](#412-decision-classes), which says whether a record opens.
 
 **In the turn it arrives:** apply the decision in the same turn as the message carrying it, before doing anything else with the message, since a context-compressing proxy or a compaction can later rewrite what the owner said.
 
@@ -102,7 +112,7 @@ What is not a decision is not applied to a change document: a relay from other w
 
 #### 4.1.3 Decisions life cycle
 
-A decision's result stays in its change document's outline or Steps while the change is open; once its work has landed, the output carries the result and the change document is deleted, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. At each mark, check every change document against the outputs its work produces:
+A decision's result stays in its change document's outline or Steps while the change is open; once its work has landed, the output carries the result and the change document is deleted, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. At each [mark](standard-mark.md#41-the-mark), check every change document against the outputs its work produces:
 
 - **landed** when those outputs, a standard, skill, note, record, Decision Record, `AGENTS.md`, the site or a commit, carry every result it holds; it needs nothing more, and is deleted;
 - **live** otherwise, and it stays open. A standing grant not yet revoked, such as an Orca opt-in or a listening request, stays in the change document of the work it governs, and moves with that work when the change closes; a grant scoped to its session lapses with the session. A standalone decision with no Decision Record yet keeps its change document open, and `_index.md`'s Held carries it as `homeless: <TAG>`, so the Summary shows it, until a Decision Record takes it.
