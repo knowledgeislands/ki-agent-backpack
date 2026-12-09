@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:14:13Z
+ki-revised: 2026-12-09T00:19:51Z
 ki-status: in force
 ---
 
@@ -25,7 +25,7 @@ ki-status: in force
 
 The cross-format mechanical contract for Knowledge Islands authoring. It is separate from the Markdown and TOML standards because it governs the formatter/linter boundary, wholly owned repository configuration, and safe hosted execution rather than human choices inside either document format. The sources behind these rules are in [the sources file](sources.md).
 
-In plain terms, the `ki-authoring` skill checks and repairs a repository's authoring set-up in two modes. AUDIT reports: it compares the repository with the canonical templates and the rules, and says what has drifted. CONFORM repairs: it scaffolds a missing owned file, replaces a drifted one, and runs the Markdown formatter, in its NORMALISE phase, over the repository's Markdown. Two gates keep Markdown that fails the checks from landing: the Markdown gate, which AUDIT runs, and the commit gate, a check at commit time, whose rubric item is called `MD-hook` and which uses the `ki-engineering` rule `PKG-6` where a package exists. A hosted run proposes its writes and commands for the `ki` host to validate and run, rather than writing directly. Each rule below is there for a reason the text gives: a clean report from a tool is not proof that its fix was safe, and leftover configuration is not inert.
+In plain terms, the `ki-authoring` skill checks and repairs a repository's authoring set-up in two modes. AUDIT reports: it compares the repository with the canonical templates and the rules, and says what has drifted. CONFORM repairs: it scaffolds a missing owned file and replaces a drifted one, subject to any declared exception and to refusing unsafe paths, and runs the Markdown formatter, in its NORMALISE phase, over the repository's Markdown. Two gates keep Markdown that fails the checks from landing: the Markdown gate, which AUDIT runs, and the commit gate, a check at commit time. Where a `package.json` exists, the commit gate is the `ki-engineering` rule `PKG-6`; where a committed hook exists without one, its rubric item is `MD-hook`, which is not applicable where a `package.json` exists. A hosted run proposes its writes and commands for the `ki` host to validate and run, rather than writing directly. Each rule below is there for a reason the text gives: a clean report from a tool is not proof that its fix was safe, and leftover configuration is not inert.
 
 [Back to contents](#contents)
 
