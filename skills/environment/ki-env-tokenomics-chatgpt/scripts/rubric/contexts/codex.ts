@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import type {
   AuditOutcome,
@@ -35,8 +35,35 @@ const directory = (root: string, path: string, label: string): AuditOutcome => {
   const count = readdirSync(path, { withFileTypes: true }).filter((entry) => !entry.isSymbolicLink()).length
   return result('PASS', `Observed ${count} physical entry(s) in ${label}.`, relative(root, path))
 }
+/** Codex stops adding project instruction files at `project_doc_max_bytes`, 32 KiB by default (sources.md). */
+export const PROJECT_DOC_MAX_BYTES = 32 * 1024
+const instructionFiles = (root: string): { surfaces: AuditOutcome[]; cap: AuditOutcome[] } => {
+  const surfaces: AuditOutcome[] = []
+  const cap: AuditOutcome[] = []
+  let total = 0
+  for (const name of ['AGENTS.override.md', 'AGENTS.md']) {
+    const path = join(root, name)
+    if (!physical(path) || !lstatSync(path).isFile()) {
+      surfaces.push(result('NOT_APPLICABLE', `Selected repository ${name} is absent or non-physical.`, name))
+      continue
+    }
+    const bytes = statSync(path).size
+    total += bytes
+    surfaces.push(result('PASS', `Selected repository ${name} is a directly observed physical source.`, name))
+    if (total > PROJECT_DOC_MAX_BYTES)
+      cap.push(
+        result(
+          'VIOLATION',
+          `Instruction files total ${total} bytes, over Codex's ${PROJECT_DOC_MAX_BYTES}-byte project-doc cap; the excess is not loaded.`,
+          name
+        )
+      )
+  }
+  return { surfaces, cap }
+}
 export type CodexEvidenceContext = {
   readonly surfaces: readonly AuditOutcome[]
+  readonly cap: readonly AuditOutcome[]
   readonly unavailable: readonly AuditOutcome[]
 }
 export type CodexRubricContext = { readonly rubric: RubricPublicationContext; readonly codex: CodexEvidenceContext }
@@ -45,6 +72,7 @@ export const createCodexSession = ({
   publication
 }: RubricContextOptions): RubricSession<CodexRubricContext> => {
   const repo = resolve(repository)
+  const docs = instructionFiles(repo)
   const context: CodexRubricContext = {
     rubric: { publication },
     codex: {
@@ -52,10 +80,9 @@ export const createCodexSession = ({
         toml(repo, join(repo, '.codex', 'config.toml'), 'Trusted project Codex configuration'),
         directory(repo, join(repo, '.codex', 'agents'), 'Project custom-agent source directory'),
         directory(repo, join(repo, '.agents', 'skills'), 'Repository agent-skills directory'),
-        physical(join(repo, 'AGENTS.md')) && lstatSync(join(repo, 'AGENTS.md')).isFile()
-          ? result('PASS', 'Selected repository AGENTS.md is a directly observed physical source.', 'AGENTS.md')
-          : result('NOT_APPLICABLE', 'Selected repository AGENTS.md is absent or non-physical.', 'AGENTS.md')
+        ...docs.surfaces
       ],
+      cap: docs.cap,
       unavailable: [
         'Effective model and profile',
         'Loaded instruction hierarchy',

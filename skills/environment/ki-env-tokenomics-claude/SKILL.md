@@ -19,7 +19,7 @@ argument-hint: 'audit | conform | educate | refresh | help'
 
 `ki-env-tokenomics-claude` composes `ki-env-tokenomics` with direct Claude Code filesystem observations from the selected repository only. It does not read user-home state, another repository's state, live session state, or symlinked evidence roots.
 
-The audit inventories project instruction files and contained imports, `.claude/CLAUDE.md`, project rules, parseable project settings, and parseable project MCP declarations. It reports structural presence only and never emits configuration values. Effective model, loaded context, active MCP tools, trust, approvals, memory use, transcript, compaction, billing, and token measurements remain unavailable.
+The audit inventories project instruction files (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`) and contained imports to four hops, `.claude/CLAUDE.md`, project rules, parseable project settings, and parseable project MCP declarations. It reports structural presence only and never emits configuration values. Effective model, loaded context, active MCP tools, trust, approvals, memory use, transcript, compaction, billing, and token measurements remain unavailable.
 
 Dated, advisory Claude model-tier evidence lives in `ki-radar`'s [model-tier standard](../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md); this adapter does not infer the effective model or change an agent's configuration.
 

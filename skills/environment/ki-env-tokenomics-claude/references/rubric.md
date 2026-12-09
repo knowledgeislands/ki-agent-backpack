@@ -24,6 +24,8 @@ Bounded Claude Code context evidence.
 
 - **CLAUDE-SURF-1 [M] — Selected Claude surfaces are bounded** — Instruction, skill, and MCP evidence comes only from the selected repository and bounded physical user layer; out-of-scope imports FAIL. (standard-claude-tokenomics.md)
   - _Remediation:_ diagnostic — Remove out-of-scope imports from the selected evidence set or explicitly narrow the requested repository and physical user-layer boundary.
+- **CLAUDE-SURF-2 [M] — Instruction imports stay within four hops** — The `@` import walk over `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.claude/CLAUDE.md` follows at most four hops, Claude Code's documented cap; deeper imports FAIL. (standard-claude-tokenomics.md)
+  - _Remediation:_ diagnostic — Flatten the import chain to four hops or fewer, or inline the deepest imported file.
 
 ## RUN — Claude unavailable runtime state
 

@@ -22,6 +22,27 @@ describe('Codex tokenomics context', () => {
     }
   })
 
+  test('observes AGENTS.override.md and applies the 32 KiB project-doc cap', () => {
+    const home = mkdtempSync(join(tmpdir(), 'codex-tokenomics-'))
+    try {
+      const repo = join(home, 'repo')
+      mkdirSync(repo, { recursive: true })
+      writeFileSync(join(repo, 'AGENTS.override.md'), 'x'.repeat(20 * 1024))
+      writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(10 * 1024))
+      const small = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
+      const evidence = small.subjects[0]?.context().codex
+      expect(evidence?.surfaces.some((item) => item.subject === 'AGENTS.override.md' && item.status === 'PASS')).toBe(
+        true
+      )
+      expect(evidence?.cap).toEqual([])
+      writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(13 * 1024))
+      const large = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
+      expect(large.subjects[0]?.context().codex.cap.map((item) => item.subject)).toEqual(['AGENTS.md'])
+    } finally {
+      rmSync(home, { recursive: true, force: true })
+    }
+  })
+
   test('fails malformed trusted project configuration', () => {
     const home = mkdtempSync(join(tmpdir(), 'codex-tokenomics-'))
     try {

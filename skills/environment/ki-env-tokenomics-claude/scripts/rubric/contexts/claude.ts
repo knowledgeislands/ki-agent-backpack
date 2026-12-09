@@ -20,6 +20,9 @@ const contained = (root: string, path: string): boolean => {
   return tail === '' || (!tail.startsWith('..') && tail !== '..')
 }
 const scrubFences = (source: string): string => source.replace(/```[\s\S]*?```/g, '')
+/** Claude Code follows `@` imports to at most four hops (memory page, see sources.md). */
+export const MAX_IMPORT_HOPS = 4
+const HOP_MESSAGE = `Instruction import depth exceeds Claude Code's documented ${MAX_IMPORT_HOPS}-hop cap.`
 const instruction = (root: string, path: string, seen = new Set<string>(), depth = 0): readonly AuditOutcome[] => {
   const absolute = resolve(path)
   if (!contained(root, absolute) || !physical(absolute))
@@ -32,10 +35,7 @@ const instruction = (root: string, path: string, seen = new Set<string>(), depth
     ]
   if (seen.has(absolute))
     return [result('VIOLATION', 'Instruction import cycle is not counted twice.', relative(root, absolute))]
-  if (depth > 12)
-    return [
-      result('VIOLATION', 'Instruction import depth exceeds the bounded resolver limit.', relative(root, absolute))
-    ]
+  if (depth > MAX_IMPORT_HOPS) return [result('VIOLATION', HOP_MESSAGE, relative(root, absolute))]
   seen.add(absolute)
   const source = text(absolute) ?? ''
   const values: AuditOutcome[] = [
@@ -72,19 +72,29 @@ const ruleFiles = (root: string): AuditOutcome => {
   ).length
   return result('PASS', `Observed ${count} physical project Claude rule file(s).`, '.claude/rules')
 }
-export type ClaudeContext = { readonly surface: readonly AuditOutcome[]; readonly unavailable: readonly AuditOutcome[] }
+export type ClaudeContext = {
+  readonly surface: readonly AuditOutcome[]
+  readonly hops: readonly AuditOutcome[]
+  readonly unavailable: readonly AuditOutcome[]
+}
 export type ClaudeRubricContext = { readonly rubric: RubricPublicationContext; readonly claude: ClaudeContext }
 export const createClaudeSession = ({
   repository,
   publication
 }: RubricContextOptions): RubricSession<ClaudeRubricContext> => {
   const repo = resolve(repository)
+  const sources = [
+    ...instruction(repo, join(repo, 'CLAUDE.md')),
+    ...instruction(repo, join(repo, 'CLAUDE.local.md')),
+    ...instruction(repo, join(repo, 'AGENTS.md')),
+    ...instruction(repo, join(repo, '.claude', 'CLAUDE.md'))
+  ]
   const context: ClaudeRubricContext = {
     rubric: { publication },
     claude: {
+      hops: sources.filter((item) => item.message === HOP_MESSAGE),
       surface: [
-        ...instruction(repo, join(repo, 'CLAUDE.md')),
-        ...instruction(repo, join(repo, '.claude', 'CLAUDE.md')),
+        ...sources.filter((item) => item.message !== HOP_MESSAGE),
         ruleFiles(repo),
         json(repo, join(repo, '.claude', 'settings.json'), 'Project Claude settings'),
         json(repo, join(repo, '.mcp.json'), 'Project MCP declaration')

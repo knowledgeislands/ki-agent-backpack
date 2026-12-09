@@ -29,6 +29,46 @@ describe('Claude tokenomics context', () => {
     }
   })
 
+  test('observes CLAUDE.local.md and AGENTS.md as standing surfaces', () => {
+    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    try {
+      writeFileSync(join(root, 'CLAUDE.local.md'), 'Local.\n')
+      writeFileSync(join(root, 'AGENTS.md'), 'Agents.\n')
+      const surface = createClaudeSession({
+        mode: 'audit',
+        repository: root,
+        userHome: root,
+        configuration: {}
+      }).subjects[0]?.context().claude.surface
+      const observed = (name: string) =>
+        surface?.some((item) => item.status === 'PASS' && item.subject === name && item.message.includes('Observed'))
+      expect(observed('CLAUDE.local.md')).toBe(true)
+      expect(observed('AGENTS.md')).toBe(true)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('caps the import walk at four hops', () => {
+    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    try {
+      writeFileSync(join(root, 'CLAUDE.md'), '@./h1.md\n')
+      for (let hop = 1; hop <= 5; hop++)
+        writeFileSync(join(root, `h${hop}.md`), hop < 5 ? `@./h${hop + 1}.md\n` : 'End.\n')
+      const claude = createClaudeSession({
+        mode: 'audit',
+        repository: root,
+        userHome: root,
+        configuration: {}
+      }).subjects[0]?.context().claude
+      expect(claude?.hops.map((item) => item.subject)).toEqual(['h5.md'])
+      expect(claude?.surface.some((item) => item.subject === 'h4.md' && item.status === 'PASS')).toBe(true)
+      expect(claude?.surface.some((item) => item.subject === 'h5.md')).toBe(false)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   test('rejects importer-relative escape and malformed project sources', () => {
     const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
     try {

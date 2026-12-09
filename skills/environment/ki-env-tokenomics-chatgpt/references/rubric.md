@@ -24,6 +24,8 @@ Bounded documented Codex evidence.
 
 - **CODEX-SURF-1 [M] — Documented Codex surfaces are bounded** — Only directly observed selected-repository Codex configuration, instructions, skills, and custom-agent source structure is reported; user-memory and effective-session state are unavailable, and values that may be secret are not emitted. (standard-codex-tokenomics.md)
   - _Remediation:_ diagnostic — Adjust the selected Codex configuration or document the observed standing surface; hosted conform does not change runtime state.
+- **CODEX-SURF-2 [M] — Instruction files fit the project-doc cap** — `AGENTS.override.md` and `AGENTS.md` together stay within Codex's default `project_doc_max_bytes` of 32 KiB; instruction text beyond it is not loaded. (standard-codex-tokenomics.md)
+  - _Remediation:_ diagnostic — Shorten the instruction files or move detail into skills so the loaded text fits within 32 KiB.
 
 ## NA — Unavailable Codex runtime state
 

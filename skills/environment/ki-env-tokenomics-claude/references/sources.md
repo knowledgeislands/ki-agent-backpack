@@ -39,7 +39,7 @@ The latest review, on 22 November 2026, rechecked the three Claude Code sources:
 
 **Watching:**
 
-- The memory page now has Claude Code read `AGENTS.md` where no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` is found, from v2.1.277, and caps `@` imports at four hops; the audit observes neither `AGENTS.md` nor `CLAUDE.local.md`, and its resolver bounds imports at twelve levels.
+- The memory page now has Claude Code read `AGENTS.md` where no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` is found, from v2.1.277, and caps `@` imports at four hops; the audit now observes `AGENTS.md` and `CLAUDE.local.md` and its resolver caps imports at four hops.
 
 [Back to contents](#contents)
 

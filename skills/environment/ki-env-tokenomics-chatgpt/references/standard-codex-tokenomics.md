@@ -68,7 +68,7 @@ The rules, part by part.
 
 ### 4.1 Documented sources
 
-Use only documented Codex sources bounded to the selected repository: trusted project `.codex/config.toml`, `AGENTS.md`, and project `.codex/agents/` and `.agents/skills/` directories. Report structural facts only; do not emit configuration values that may contain secrets. Documented `~/.codex/memories/` is a user surface and is outside this adapter's observation authority; memory use remains unavailable. Symbolic links are also outside the boundary.
+Use only documented Codex sources bounded to the selected repository: trusted project `.codex/config.toml`, `AGENTS.override.md`, `AGENTS.md`, and project `.codex/agents/` and `.agents/skills/` directories. Counted together in that order, the instruction files are held to Codex's default `project_doc_max_bytes` of 32 KiB, beyond which Codex does not load them. Report structural facts only; do not emit configuration values that may contain secrets. Documented `~/.codex/memories/` is a user surface and is outside this adapter's observation authority; memory use remains unavailable. Symbolic links are also outside the boundary.
 
 [Back to contents](#contents)
 

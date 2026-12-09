@@ -40,7 +40,7 @@ The latest review, on 22 November 2026, rechecked the four Codex sources at thei
 
 **Watching:**
 
-- Codex now reads `AGENTS.override.md` before `AGENTS.md` in each directory, and stops adding instruction files at `project_doc_max_bytes`, 32 KiB by default; the audit observes `AGENTS.md` only.
+- Codex now reads `AGENTS.override.md` before `AGENTS.md` in each directory, and stops adding instruction files at `project_doc_max_bytes`, 32 KiB by default; the audit now observes `AGENTS.override.md` and `AGENTS.md` and applies the 32 KiB cap.
 
 [Back to contents](#contents)
 

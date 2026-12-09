@@ -18,11 +18,26 @@ const SURF_1: RubricItem<CodexEvidenceContext> = {
     audit: { phase: 'INSPECT', run: (context) => context.surfaces }
   }
 }
+const SURF_2: RubricItem<CodexEvidenceContext> = {
+  code: 'CODEX-SURF-2',
+  title: 'Instruction files fit the project-doc cap',
+  description:
+    "`AGENTS.override.md` and `AGENTS.md` together stay within Codex's default `project_doc_max_bytes` of 32 KiB; instruction text beyond it is not loaded.",
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance: 'Shorten the instruction files or move detail into skills so the loaded text fits within 32 KiB.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.cap }
+  }
+}
 export const SURF: RubricFamily<CodexRubricContext, CodexEvidenceContext> = {
   code: 'SURF',
   title: 'Codex standing surfaces',
   description: 'Bounded documented Codex evidence.',
   standard: SOURCE,
   selectContext: (context) => context.codex,
-  items: [SURF_1]
+  items: [SURF_1, SURF_2]
 }

@@ -5,6 +5,7 @@ describe('Claude tokenomics catalogue', () => {
   test('owns only Claude evidence', () =>
     expect(definition.families.flatMap((family) => family.items.map((item) => item.code))).toEqual([
       'CLAUDE-SURF-1',
+      'CLAUDE-SURF-2',
       'CLAUDE-RUN-1',
       'RUBRIC-1'
     ]))
@@ -18,7 +19,7 @@ describe('Claude tokenomics catalogue', () => {
       .flatMap((family) => family.items)
       .filter((item) => item.mechanical)
 
-    expect(mechanical).toHaveLength(3)
+    expect(mechanical).toHaveLength(4)
     expect(
       mechanical
         .filter((item) => item.code !== 'RUBRIC-1')
