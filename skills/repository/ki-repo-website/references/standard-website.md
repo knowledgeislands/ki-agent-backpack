@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-23T00:08:58Z
+ki-revised: 2026-12-09T00:23:24Z
 ki-status: in force
 ---
 
@@ -18,10 +18,15 @@ ki-status: in force
   - [4.2 Site selection](#42-site-selection)
   - [4.3 Build seam](#43-build-seam)
   - [4.4 Ownership](#44-ownership)
+- [5. Reference](#5-reference)
+  - [5.1 A multi-site registry](#51-a-multi-site-registry)
+  - [5.2 The public aliases](#52-the-public-aliases)
 
 ## 1. Introduction
 
 The generator- and provider-neutral contract every Knowledge Islands website shares: which purpose-specific implementation it selects, which site root it builds, and the `dist/` and `ki:site:*` seam between the implementation and any hosting adapter. The sources behind it are in [the sources file](sources.md).
+
+A website is built by one implementation and published by a separate hosting adapter, and this core is what lets the two stay independent. A website picks exactly one purpose-specific implementation, a page collection or one interactive application ([4.1](#41-selection)), and says which directory is its site root ([4.2](#42-site-selection)). The implementation builds into `dist/` at that root, and three public aliases at the repository root build, develop and clean it ([4.3](#43-build-seam)); a hosting adapter consumes `dist/` and must not infer which generator made it. [4.4](#44-ownership) says what the core owns and how a website takes its commit hooks. A worked multi-site registry is in [5.1](#51-a-multi-site-registry) and the three aliases are tabulated in [5.2](#52-the-public-aliases).
 
 [Back to contents](#contents)
 
@@ -74,7 +79,68 @@ The two implementations are mutually exclusive. Hosting is independent and compo
 
 ### 4.2 Site selection
 
-The site-root rules below define single-site mode. Multi-site mode is explicit and mutually exclusive with `site-root`:
+A website builds one site by default, in single-site mode, whose root is set by `site-root`. A repository that builds several sites instead declares a named registry; the two modes are explicit and mutually exclusive.
+
+**Single-site mode.** `[skills.ki-repo-website]` is the single owner of `site-root`, so the implementation and hosting tables stay keyless and consume this selection rather than restating it.
+
+- Omission selects `apps/site`, the canonical application workspace.
+- An explicit `site-root = "."` selects the repository root.
+- Any other override is a canonical safe relative path without empty, current-directory, parent-directory, backslash, drive, or absolute components.
+- Configuration-producing modes MUST keep the `apps/site` default implicit: leave `[skills.ki-repo-website]` keyless and write `site-root` only for an override. Audit diagnoses an explicit `site-root = "apps/site"` as a redundant default and asks the owner to remove the key; omission preserves the same selected root.
+
+**Multi-site mode.** Multi-site mode is explicit and mutually exclusive with `site-root`; it declares a `primary-site` and a `[skills.ki-repo-website.sites]` registry mapping each site name to its root, as in the example in [5.1](#51-a-multi-site-registry). The unqualified `ki:site:*` aliases serve the primary site ([4.3](#43-build-seam)).
+
+- Site names use lower-kebab-case.
+- Every root is unique, safe, repository-relative, and a physical directory; `primary-site` names exactly one declared site.
+- Implementation and hosting overlays apply to every named site by default. An overlay may select a non-empty, duplicate-free subset of known names with `sites = ["apex"]`; it never declares paths.
+- Every selected site receives its own attributed evidence.
+- Conform never infers or creates a named registry.
+
+**What the selected site root owns.** The selected site root owns the implementation package manifest, implementation configuration, source entry, ordinary lifecycle scripts, generated output, and hosting configuration. The repository root package manifest owns the public `ki:site:*` aliases. The selection never permits filesystem reads outside the repository.
+
+[Back to contents](#contents)
+
+### 4.3 Build seam
+
+The seam is what a hosting adapter and the audit rely on, so the public aliases must be simple enough to check. The public `ki:site:*` alias has three auditable terminal forms:
+
+- the exact selected-package command;
+- one exact `self:site:<primary>:<verb>` hop to that command; or
+- exact `turbo run <task>` delegation when root `turbo.json` declares the matching task (`build`, `ki:site:dev`, or `clean`).
+
+Turborepo adoption and task-graph quality remain owned by `ki-engineering`; this seam checks only that the named task exists and matches the public verb. Direct `--cwd` command chains, undeclared or mismatched tasks, additional shell commands, missing aliases, and cyclic forwarding remain invalid.
+
+The selected implementation generates `dist/` at its site root: `apps/site/dist/` by default and `dist/` for an explicit flat repository. Generated output is ignored by Git and recreated by the build.
+
+The repository root `package.json` exposes public aliases that delegate to the selected site package ([5.2](#52-the-public-aliases)):
+
+- `ki:site:build` — delegate to the selected package's `build` script and generate production `dist/`.
+- `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; an explicit flat site root implements development directly because root and selected package are the same manifest.
+- `ki:site:clean` — delegate to the selected package's `clean` script and remove generated output.
+
+Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
+
+The implementation skill verifies the selected package's command semantics. A hosting adapter consumes the selected root's `dist/` and must not infer the generator.
+
+**In multi-site mode,** the unqualified root `ki:site:*` aliases remain the public seam for the primary site. A public alias may contain its exact terminal command or exactly `bun run self:site:<primary>:<verb>` when that repository-owned script contains the exact terminal command. Missing, mismatched, chained, or cyclic forwarding fails. Named `self:site:<site>:<verb>` scripts for secondary sites remain optional repository-owned operations and do not expand the public seam.
+
+[Back to contents](#contents)
+
+### 4.4 Ownership
+
+This core owns implementation selection, `site-root`, and the build-output/lifecycle seam only. It adds no hook content, and it does not choose Eleventy, React, a CSS stack, a host, DNS provider, or server-side code.
+
+A website's canonical hooks are the `ki-repo` frame with the `ki-engineering` package lines or the `ki-authoring` staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 A multi-site registry
+
+A named registry of two sites, as [4.2](#42-site-selection) sets it.
 
 ```toml
 [skills.ki-repo-website]
@@ -85,38 +151,16 @@ apex = "apps/site-apex"
 tower = "apps/site-tower"
 ```
 
-Site names use lower-kebab-case. Every root is unique, safe, repository-relative, and a physical directory; `primary-site` names exactly one declared site. Implementation and hosting overlays apply to every named site by default. An overlay may select a non-empty, duplicate-free subset of known names with `sites = ["apex"]`; it never declares paths. Every selected site receives its own attributed evidence. Conform never infers or creates a named registry.
-
-Configuration-producing modes MUST keep the `apps/site` default implicit: leave `[skills.ki-repo-website]` keyless and write `site-root` only for an override. Audit diagnoses an explicit `site-root = "apps/site"` as a redundant default and asks the owner to remove the key; omission preserves the same selected root.
-
-`[skills.ki-repo-website]` is the single owner of `site-root`. Omission selects `apps/site`, the canonical application workspace. An explicit `site-root = "."` selects the repository root; any other override is a canonical safe relative path without empty, current-directory, parent-directory, backslash, drive, or absolute components. Implementation and hosting tables remain keyless and consume this selection rather than restating it.
-
-The selected site root owns the implementation package manifest, implementation configuration, source entry, ordinary lifecycle scripts, generated output, and hosting configuration. The repository root package manifest owns the public `ki:site:*` aliases. The selection never permits filesystem reads outside the repository.
-
 [Back to contents](#contents)
 
-### 4.3 Build seam
+### 5.2 The public aliases
 
-The public `ki:site:*` alias has three auditable terminal forms: the exact selected-package command, one exact `self:site:<primary>:<verb>` hop to that command, or exact `turbo run <task>` delegation when root `turbo.json` declares the matching task (`build`, `ki:site:dev`, or `clean`). Turborepo adoption and task-graph quality remain owned by `ki-engineering`; this seam checks only that the named task exists and matches the public verb. Direct `--cwd` command chains, undeclared or mismatched tasks, additional shell commands, missing aliases, and cyclic forwarding remain invalid.
+The three root aliases of [4.3](#43-build-seam), the script each delegates to in the selected package, and the root `turbo.json` task that matches each.
 
-The selected implementation generates `dist/` at its site root: `apps/site/dist/` by default and `dist/` for an explicit flat repository. Generated output is ignored by Git and recreated by the build.
-
-The repository root `package.json` exposes public aliases that delegate to the selected site package:
-
-- `ki:site:build` — delegate to the selected package's `build` script and generate production `dist/`.
-- `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; an explicit flat site root implements development directly because root and selected package are the same manifest.
-- `ki:site:clean` — delegate to the selected package's `clean` script and remove generated output.
-
-Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
-
-The implementation skill verifies the selected package's command semantics. A hosting adapter consumes the selected root's `dist/` and must not infer the generator.
-
-In multi-site mode the unqualified root `ki:site:*` aliases remain the public seam for the primary site. A public alias may contain its exact terminal command or exactly `bun run self:site:<primary>:<verb>` when that repository-owned script contains the exact terminal command. Missing, mismatched, chained, or cyclic forwarding fails. Named `self:site:<site>:<verb>` scripts for secondary sites remain optional repository-owned operations and do not expand the public seam.
-
-[Back to contents](#contents)
-
-### 4.4 Ownership
-
-This core owns implementation selection, `site-root`, and the build-output/lifecycle seam only. It adds no hook content: a website's canonical hooks are the `ki-repo` frame with the `ki-engineering` package lines or the `ki-authoring` staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/); copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook. It does not choose Eleventy, React, a CSS stack, a host, DNS provider, or server-side code.
+| Alias | Selected package script | Turborepo task |
+| --- | --- | --- |
+| `ki:site:build` | `build` | `build` |
+| `ki:site:dev` | `ki:site:dev` | `ki:site:dev` |
+| `ki:site:clean` | `clean` | `clean` |
 
 [Back to contents](#contents)
