@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:38:44Z
+ki-revised: 2026-12-09T00:44:54Z
 ki-status: in force
 ---
 
@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. Enactment is the base's gate on change: a substantive change to its canonical content needs explicitly approved forward work first, as [4.2](#42-canonical-change-gate) sets out. This standard replaces the former self-contained Enactment process, so the base routes its forward work and its recurring obligations to the skills that own them, and its own migration, in [4.3](#43-base-owned-migration), is what it decides for itself.
+This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. Enactment is the base's gate on change: a substantive change to its admin, pillars or resources content needs explicitly approved forward work first, while time-bound journal entries, inbound triage and trivial fixes are exempt, as [4.2](#42-canonical-change-gate) sets out. This standard replaces the former self-contained Enactment process, so the base routes its forward work and its recurring obligations to the skills that own them, and its own migration, in [4.3](#43-base-owned-migration), is what it decides for itself.
 
 The sources behind it are in [the sources file](sources.md).
 
