@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:46:59Z
 ki-status: in force
 ---
 
@@ -18,10 +18,14 @@ ki-status: in force
   - [4.2 The corrections log](#42-the-corrections-log)
   - [4.3 Drafting rules](#43-drafting-rules)
   - [4.4 Stated rules](#44-stated-rules)
+- [5. Reference](#5-reference)
+  - [5.1 Corrections-log fields](#51-corrections-log-fields)
 
 ## 1. Introduction
 
 How D12's rules improve: corrections noticed from Kris's moves, rules he states, and drafts that go live only on his answer. It applies the [D12 standard](standard-dodecakrisis.md), whose rule 7, Determine teaches, it carries out.
+
+The idea is that each time Kris corrects how an item was sorted, that correction is recorded in a small log and, when three agree on a sender domain or subject pattern, becomes a proposed change to the rules. Nothing a run proposes changes the rules until Kris answers it (4.3), and the log keeps no more than it needs to (4.2).
 
 The sources behind these rules are in [the sources file](sources.md).
 
@@ -79,22 +83,7 @@ The provenance label `<root>/Rules/<id>` names the rule a correction is against;
 
 ### 4.2 The corrections log
 
-The corrections log is a JSON Lines file in the declaring repository, at the configured `corrections` path: one object per line, appended and never rewritten. Each line carries exactly these fields and no others, so no message body, snippet or address beyond the sender's domain is ever kept:
-
-| Field | Meaning |
-| --- | --- |
-| `date` | When the move was seen, as an ISO 8601 date |
-| `mailbox` | A declared mailbox |
-| `kind` | `relabel`, `undelete`, `placed` or `capture` |
-| `rule` | The rule id the move corrects, or `null` for a hand placement from Determine |
-| `sender_domain` | The sender's domain |
-| `subject_pattern` | The subject with names, numbers and dates generalised |
-| `from` | The outcome before the move, or `null` |
-| `to` | The outcome after the move |
-
-```json
-{"date":"2026-11-08","mailbox":"gmail","kind":"relabel","rule":"R07","sender_domain":"substack.com","subject_pattern":"Weekly digest #<n>","from":"Digest","to":"Decide"}
-```
+The corrections log is a JSON Lines file in the declaring repository, at the configured `corrections` path: one object per line, appended and never rewritten. Each line carries exactly the fields listed in [5.1](#51-corrections-log-fields) and no others, so no message body, snippet or address beyond the sender's domain is ever kept.
 
 [Back to contents](#contents)
 
@@ -110,5 +99,28 @@ The corrections log is a JSON Lines file in the declaring repository, at the con
 ### 4.4 Stated rules
 
 Kris may state a rule in plain words, such as "mail from the parish goes to Digest". The rule is logged as a `D12-RULE` decision line in his words in the coordinating work's change document, given a rule id, dry-run against the live mailbox and its count shown back. His statement is the approval: it goes into the rules file with `origin = "stated"` and that line as its `approval` once the count matches what he expects. A stated rule outranks a learnt one.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Corrections-log fields
+
+The fields every line of the corrections log carries, in 4.2, with one example line.
+
+| Field | Meaning |
+| --- | --- |
+| `date` | When the move was seen, as an ISO 8601 date |
+| `mailbox` | A declared mailbox |
+| `kind` | `relabel`, `undelete`, `placed` or `capture` |
+| `rule` | The rule id the move corrects, or `null` for a hand placement from Determine |
+| `sender_domain` | The sender's domain |
+| `subject_pattern` | The subject with names, numbers and dates generalised |
+| `from` | The outcome before the move, or `null` |
+| `to` | The outcome after the move |
+
+```json
+{"date":"2026-11-08","mailbox":"gmail","kind":"relabel","rule":"R07","sender_domain":"substack.com","subject_pattern":"Weekly digest #<n>","from":"Digest","to":"Decide"}
+```
 
 [Back to contents](#contents)
