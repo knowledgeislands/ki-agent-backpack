@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:50Z
+ki-revised: 2026-12-09T00:47:30Z
 ki-status: in force
 ---
 
@@ -18,10 +18,15 @@ ki-status: in force
   - [4.2 Inventory](#42-inventory)
   - [4.3 Deletion](#43-deletion)
   - [4.4 Interface maturity](#44-interface-maturity)
+- [5. Reference](#5-reference)
+  - [5.1 Protocol names](#51-protocol-names)
+  - [5.2 Confirmation phrase](#52-confirmation-phrase)
 
 ## 1. Introduction
 
-The Codex delta to the session-source and deletion rules every agent host shares in `ki-env-housekeeping`: exact physical-repository session selection, a content-minimised review artifact and fail-closed permanent deletion. The sources behind it are in [the sources file](sources.md).
+The Codex delta to the session-source and deletion rules every agent host shares in `ki-env-housekeeping`: exact physical-repository session selection, a content-minimised review artifact and fail-closed permanent deletion.
+
+Deleting a Codex thread is permanent, and the interface that does it is experimental and has no transaction across several threads. The standard therefore lets a person review exactly what would go, as a list of thread identifiers and metadata with no content, and refuses to delete anything unless every check matches that review (4.3); it fails closed, meaning that a mismatch found in validation deletes nothing. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -75,7 +80,11 @@ Parent, child, missing, null, relative, and symlink-alias working directories do
 
 ### 4.2 Inventory
 
-The adapter initializes app-server with `experimentalApi` because complete impact review uses the experimental `ancestorThreadId` filter. It pages every active and archived result and pages descendants for each candidate. The root queries pass every `sourceKinds` value the installed protocol schema lists and an empty `modelProviders`: [OpenAI's app-server reference](https://learn.chatgpt.com/docs/app-server) says an omitted `sourceKinds` lists only `cli` and `vscode` threads and an omitted `modelProviders` only the configured provider. Descendant queries leave both out, since a relationship filter already includes every source and provider. The protocol fingerprint records these filters.
+The adapter initializes app-server with its experimental API enabled, because complete impact review uses the experimental filter that finds a thread's spawned descendants (the names are in [5.1](#51-protocol-names)). It pages every active and archived result and pages descendants for each candidate. The queries are set so that none is missed:
+
+- The root queries pass every source kind the installed protocol schema lists and an empty model-provider list. [OpenAI's app-server reference](https://learn.chatgpt.com/docs/app-server) says an omitted source-kind list lists only `cli` and `vscode` threads and an omitted model-provider list only the configured provider.
+- Descendant queries leave both out, since a relationship filter already includes every source and provider.
+- The protocol fingerprint records these filters.
 
 The review artifact contains only:
 
@@ -97,7 +106,7 @@ Deletion is permanent and also removes spawned descendants. CONFORM requires:
 3. the selected physical repository matching the artifact;
 4. the installed Codex version and protocol fingerprint matching the artifact;
 5. a fresh active-and-archived inventory matching every selected root and its complete descendants; and
-6. the exact confirmation phrase `PERMANENTLY_DELETE_SELECTED_CODEX_THREADS`.
+6. the exact confirmation phrase given in [5.2](#52-confirmation-phrase).
 
 Validate the complete selection before the first `thread/delete` request. Reject a missing, extra, duplicate, cross-repository, archived-state-drifted, timestamp-drifted, descendant-drifted, version-drifted, or protocol-drifted selection without deleting anything.
 
@@ -110,5 +119,25 @@ App-server offers no multi-root transaction. Once validation succeeds, delete se
 The `codex delete <SESSION>` CLI is the stable manual fallback for one reviewed saved session. It is not used for inventory or forced bulk deletion.
 
 The app-server and descendant filter are experimental. The adapter therefore validates its narrow protocol shapes, records the installed version and a local protocol fingerprint, and fails closed on mismatch. Mandatory estate-wide activation remains outside this skill until separately approved rollout evidence exists.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Protocol names
+
+The literal app-server names the rules in 4.2 use.
+
+- `experimentalApi`: the option the adapter initializes app-server with.
+- `ancestorThreadId`: the experimental filter that finds a thread's spawned descendants.
+- `sourceKinds`: the thread-source filter; `modelProviders`: the model-provider filter.
+
+[Back to contents](#contents)
+
+### 5.2 Confirmation phrase
+
+The exact phrase CONFORM requires before any permanent deletion, 4.3 item 6:
+
+`PERMANENTLY_DELETE_SELECTED_CODEX_THREADS`
 
 [Back to contents](#contents)
