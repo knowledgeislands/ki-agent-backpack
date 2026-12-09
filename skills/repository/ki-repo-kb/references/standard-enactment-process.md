@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:01:00Z
+ki-revised: 2026-12-09T00:38:44Z
 ki-status: in force
 ---
 
@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. It replaces the former self-contained Enactment process.
+This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. Enactment is the base's gate on change: a substantive change to its canonical content needs explicitly approved forward work first, as [4.2](#42-canonical-change-gate) sets out. This standard replaces the former self-contained Enactment process, so the base routes its forward work and its recurring obligations to the skills that own them, and its own migration, in [4.3](#43-base-owned-migration), is what it decides for itself.
 
 The sources behind it are in [the sources file](sources.md).
 
@@ -74,14 +74,22 @@ The roadmap record carries the shared `draft` → `ready` → `in-progress` → 
 
 Substantive changes to `admin/`, `pillars/`, or `resources/` require explicitly approved forward work. Time-bound `journal/` entries, inbound `+/` triage and trivial typo or formatting fixes are exempt; when in doubt, prefer a lightweight record. `ki-work` owns the lifecycle that approves and delivers the work: capture through `ki-work next`, shaping through `ki-work plan`, delivery through `ki-work implement`, and review and closure through `ki-work accept`.
 
-This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `docs/roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic record. ENACT-1 checks the anchor once the base holds roadmap records; ENACT-2 reviews whether canonical changes follow it.
+This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `docs/roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic record. The check on the anchor (ENACT-1) applies once the base holds roadmap records; whether canonical changes follow the gate is reviewed (ENACT-2).
 
-A base whose Enactment Process note sits elsewhere than `admin/operations/processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; CONFIG-6 checks that the binding stays inside the base.
+A base whose Enactment Process note sits elsewhere than `admin/operations/processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; a check (CONFIG-6) confirms that the binding stays inside the base.
 
 [Back to contents](#contents)
 
 ### 4.3 Base-owned migration
 
-The receiving Knowledge Base chooses its repository code, roadmap issuing areas, serial high-water marks, retained identifier map, and any topical metadata. It classifies each retained earlier record before moving it. The shared Harness neither derives a new identity from a former Focus path nor infers historic topical membership.
+The receiving Knowledge Base chooses, in its own migration:
+
+- its repository code;
+- its roadmap issuing areas;
+- its serial high-water marks;
+- its retained identifier map;
+- any topical metadata.
+
+It classifies each retained earlier record before moving it. These choices stay with the base because the shared Harness neither derives a new identity from a former Focus path nor infers historic topical membership.
 
 [Back to contents](#contents)
