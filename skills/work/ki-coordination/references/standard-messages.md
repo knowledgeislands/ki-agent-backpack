@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:47:47Z
+ki-revised: 2026-12-09T00:06:54Z
 ki-status: in force
 ---
 
@@ -19,10 +19,14 @@ ki-status: in force
   - [4.3 Work between packages](#43-work-between-packages)
   - [4.4 Surfaces](#44-surfaces)
   - [4.5 Waking an idle Orca tab](#45-waking-an-idle-orca-tab)
+- [5. Reference](#5-reference)
+  - [5.1 Work-status output](#51-work-status-output)
 
 ## 1. Introduction
 
 This file holds how work reaches other work now that the message queue has retired, and the surfaces a coordinator reads. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how sessions and packages learn of each other's work. A session is independent over its own package and repositories and does not ask another session to act for it. Conversation between sessions goes by Orca mail or, outside Orca, the agent host's own messaging. Work goes only along the tree, as feedback up and steer down, because a message confers no authority to execute and steer confers none wider than its giver's. A receiving package cannot reject what it is given, and does what it can with each unit. Urgent work, a unit with a stated deadline or a process change other work must follow, is told to the owner at once and never waits in a package. A background-only or stood-down seat reaches the owner only through the guardian, batched into one message, and only four kinds of news interrupt. Section 5 names the work-status output the surfaces table in [4.4](#44-surfaces) points to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -125,7 +129,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
   1. The sender tells the owner at once, and reaches the owning work's holder by Orca mail, or, where it is outside Orca, through its agent host's messaging or a meeting they both sit in.
   2. Only where no one is live, nor reachable by Orca mail, which wakes an idle session in Orca, and the unit lies within the sender's own authority, the sender does it through a detached run and tells the owner, naming the run and its commits. Outside the sender's authority it goes to the owner as a blocking query.
 
-  A worker is **live** when its `ki-workers` entry in the package's `_index.md` says `status: active`, it is listening, and its package or Cairn shows activity within the last 30 minutes. Listening is read from meetings alone: a session is listening while it is a participant of an open meeting with a sitting under way, the `ki-workers` entry's actor id, `id: actor:<id>`, listed in the meeting's entry file under `ki-participants` with `ki-status: open`, the two matched by id alone, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). No `ki-workers` entry or roster file carries `listening`. Cairn reads the register and is not a second source. A holder in Orca need not be live to be reached: Orca mail wakes it, so step 2 waits until mail has gone unanswered or been refused.
+  **Live.** A worker is **live** when its `ki-workers` entry in the package's `_index.md` says `status: active`, it is listening, and its package or Cairn shows activity within the last 30 minutes. Listening is read from meetings alone: a session is listening while it is a participant of an open meeting with a sitting under way, the `ki-workers` entry's actor id, `id: actor:<id>`, listed in the meeting's entry file under `ki-participants` with `ki-status: open`, the two matched by id alone, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). No `ki-workers` entry or roster file carries `listening`. Cairn reads the register and is not a second source. A holder in Orca need not be live to be reached: Orca mail wakes it, so step 2 waits until mail has gone unanswered or been refused.
 
 - **Quiet news:** news from a background-only or stood-down actor, under [holds, 4.2](standard-holds.md#42-standing-a-seat-down), reaches the owner only through the guardian, batched into one message; such a seat never interrupts the owner directly.
   - Only four things interrupt: a deadline at risk within the next working day; work blocked on a decision only the owner can make, where the block stops the pilot group; a security or credential exposure; and a failure that loses work or data.
@@ -145,7 +149,7 @@ A coordinator learns of other work through its own package, `_index.md` and the 
 | --- | --- | --- | --- |
 | Transcript | Owner turns and the coordinator's own replies; nothing injected | The coordinator, in its report | Every owner-facing turn names what reached the work and what it did since the last one |
 | Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive and mark, and its definition when the work changes |
-| Work status | `ki work status --format json`, schema `ki/work-status/v2`, and the four views | `ki`, reading every package | On demand; the Observatory reads only this |
+| Work status | `ki work status --format json`, whose schema is named in [5.1](#51-work-status-output), and the four views | `ki`, reading every package | On demand; the Observatory reads only this |
 | Notification | Work received, session recovered, session errored | Not this standard | The notification record in Knowledge Islands Principal owns the channel |
 
 A nudge by Orca mail or through an agent host's messaging carries conversation, not work: work reaches a package only along the tree.
@@ -161,5 +165,15 @@ An Orca chat tab that has gone idle has no running agent process, so the agent h
 3. **What arrives.** The message lands in the existing chat as agent mail, marked as from another session and not as the owner's typing, and that conversation carries on. The receiver answers with `orca orchestration reply`, which keeps the thread and goes back across the bridge by itself.
 
 **Limits.** Never message an agent with `orca terminal send`, never start a new session to reach it, and never use `claude --resume`. Any session may mail, and so wake, the sessions it works with. Each wake costs the woken session the tokens to re-read its package, so a session mails another only when it has something for it. A wake carries conversation, not work, under [Surfaces](#44-surfaces).
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule.
+
+### 5.1 Work-status output
+
+`ki work status --format json` carries the schema `ki/work-status/v2`. The Observatory reads only this output.
 
 [Back to contents](#contents)
