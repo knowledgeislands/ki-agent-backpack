@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:30:49Z
+ki-revised: 2026-12-09T00:36:00Z
 ki-status: in force
 ---
 
@@ -73,13 +73,13 @@ Each candidate is a model the [model snapshot](model-radar.toml) records, and th
 
 ### 4.2 Runtime binding — Claude candidates
 
-A Claude candidate is recorded for each of the four portable purposes (`frontier`, `reasoning`, `standard` and `fast`), with its default effort, in [the candidate table in 5.1](#51-claude-candidates); the provider evidence for those rows is in [5.2](#52-claude-provider-evidence). These rows are candidates, not a claim that KI's Claude route exposes or should default to any of them.
+A Claude candidate is recorded for each of the four portable purposes (`frontier`, `reasoning`, `standard` and `fast`), with its default effort, in [the candidate table in 5.1](#51-runtime-binding-claude-candidates); the provider evidence for those rows is in [5.2](#52-runtime-binding-claude-provider-evidence). These rows are candidates, not a claim that KI's Claude route exposes or should default to any of them.
 
 [Back to contents](#contents)
 
 ### 4.3 Runtime binding — Codex role evidence
 
-`ki-radar`'s `scripts/internal/model-tier-resolution.ts` maps the three operating roles to portable purposes and dated family evidence, without selecting a live model. The role table is in [5.3](#53-codex-role-evidence-table) and the provider evidence in [5.4](#54-codex-provider-evidence).
+`ki-radar`'s `scripts/internal/model-tier-resolution.ts` maps the three operating roles to portable purposes and dated family evidence, without selecting a live model. The role table is in [5.3](#53-runtime-binding-codex-role-evidence-table) and the provider evidence in [5.4](#54-runtime-binding-codex-provider-evidence).
 
 Sol also has source-local evidence for `standard` work, without becoming a fixed role default. GPT-5.6 Terra remains an available previous-family cost candidate, not the current-family evidence for that purpose.
 
@@ -89,7 +89,7 @@ The Astra, Sol and Luna positioning is planning evidence, dated and rechecked ag
 
 ### 4.4 Effort and model identity
 
-Effort is model-dependent: `high` is not a universal default, and an older model may not support the effort control its successor does. Providers distinguish fixed model identities from aliases, as the [provider evidence in 5.2](#52-claude-provider-evidence) records; do not assume, for any provider, that an ID silently advances to a newer model.
+Effort is model-dependent: `high` is not a universal default, and an older model may not support the effort control its successor does. Providers distinguish fixed model identities from aliases, as the [provider evidence in 5.2](#52-runtime-binding-claude-provider-evidence) records; do not assume, for any provider, that an ID silently advances to a newer model.
 
 [Back to contents](#contents)
 
@@ -122,7 +122,7 @@ Live calls, runtime selection and spending need separate user authority. A user'
 
 Dated lookup material for the rules in section 4; it adds no rule.
 
-### 5.1 Claude candidates
+### 5.1 Runtime binding: Claude candidates
 
 The table for [4.2](#42-runtime-binding--claude-candidates).
 
@@ -135,13 +135,13 @@ The table for [4.2](#42-runtime-binding--claude-candidates).
 
 [Back to contents](#contents)
 
-### 5.2 Claude provider evidence
+### 5.2 Runtime binding: Claude provider evidence
 
 The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-11-22. It recommends starting with Opus 5.5 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.5 at a higher effort still falls short. Claude Haiku 4.5, the earlier `fast` candidate, is now listed among older models. [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
 
 [Back to contents](#contents)
 
-### 5.3 Codex role evidence table
+### 5.3 Runtime binding: Codex role evidence table
 
 The table for [4.3](#43-runtime-binding--codex-role-evidence).
 
@@ -153,7 +153,7 @@ The table for [4.3](#43-runtime-binding--codex-role-evidence).
 
 [Back to contents](#contents)
 
-### 5.4 Codex provider evidence
+### 5.4 Runtime binding: Codex provider evidence
 
 The Astra, Sol and Luna positioning is planning evidence rechecked against the official [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) on 2026-11-22. The guide now covers GPT-6.2 and names only GPT-6.2 Astra, for the most demanding tasks, and GPT-6.2 Sol, for complex work at lower cost, and advises starting a new integration at `medium` effort; it no longer names Luna, which the radar's model-catalogue evidence still lists as `gpt-6-luna`.
 
