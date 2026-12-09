@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:10:59Z
 ki-status: in force
 ---
 
@@ -95,7 +95,7 @@ A durable document has a type, and each type has its format standard, all follow
 
 Run briefs, run reports and the work package's own files keep the shapes their owning skills set.
 
-Migration: an existing `.design.md` design note whose `ki-document-type` is not `design` stays readable as a change document during the rollout and is not renamed, since a reader goes by `ki-document-type`, not the name; delete this line once none remains.
+Transitional rule: an existing `.design.md` design note whose `ki-document-type` is not `design` stays readable as a change document during the rollout and is not renamed, since a reader goes by `ki-document-type`, not the name; delete this line once none remains.
 
 [Back to contents](#contents)
 
@@ -130,9 +130,29 @@ The `ki-repo-dotfiles-chezmoi` agent-instruction layering rule points here; `ki-
 
 ### 4.5 Replaceable execution environments
 
-An agent runtime or coordination system is additive, not the durable owner of a repository's knowledge or operating model. Preserve purpose, procedures, authority, accepted decisions, work state, verification evidence, and residual learning in their repository-owned homes. Runtime memory, task conversations, and scheduler history may aid execution but must not be the only record needed to understand or continue the work.
+An agent runtime or coordination system is additive, not the durable owner of a repository's knowledge or operating model. A runtime can be replaced, so what matters must live where the repository can still be read without it. Keep each of these in its repository-owned home:
 
-The continuity test is practical: with the repository, its referenced durable sources, and verified declared skills and tooling, can a person or another execution environment determine what matters, what happened, what remains, what authority is required, and how to proceed? This is not a promise of dependency-free or offline operation. Keep secrets outside Git, declare external dependencies and access prerequisites, and retain non-secret evidence locators. Changing the executor neither changes repository authority nor permits replaying uncertain work; reconcile in-flight claims, holds, and returned evidence before handover.
+- purpose;
+- procedures;
+- authority;
+- accepted decisions;
+- work state;
+- verification evidence;
+- residual learning.
+
+Runtime memory, task conversations, and scheduler history may aid execution but must not be the only record needed to understand or continue the work.
+
+The continuity test is practical. With the repository, its referenced durable sources, and verified declared skills and tooling, can a person or another execution environment determine:
+
+- what matters;
+- what happened;
+- what remains;
+- what authority is required;
+- how to proceed?
+
+This is not a promise of dependency-free or offline operation. Keep secrets outside Git, declare external dependencies and access prerequisites, and retain non-secret evidence locators.
+
+Changing the executor neither changes repository authority nor permits replaying uncertain work; reconcile in-flight claims, holds, and returned evidence before handover.
 
 **Files first.** Files are the source of truth for every design system and every artifact worth keeping, such as a canvas, a deck or a dashboard: in a Git repository, or, for material unsuitable for Git, in the [sources store](../../ki-repo/references/standard-repository.md#421-kind-and-stores) the repository declares. An artifact's files live in the repository of the thing it serves; one that serves no single repository lives in the principal repository of the territory it serves, or of the territory that owns the work when it spans several.
 
