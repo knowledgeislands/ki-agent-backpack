@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:07:36Z
+ki-revised: 2026-12-09T00:15:59Z
 ki-status: in force
 ---
 
@@ -162,7 +162,7 @@ The leader works five steps, the same for every kind but the first:
    - Every open item names a Project or a theme, as the owner set on 3 December 2026 (PROJECT-RULE a), and has a priority, under the [adoption gate](../../../keystone/ki-work/references/standard-next-work.md#444-the-two-gates): its Project where it serves one, and otherwise its theme, as upkeep, which has no Project, does under `ki-work`'s [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). `now` or `next` goes only on work ready for it, a horizon moving under [Defer a record](../../../keystone/ki-work/references/standard-next-work.md#451-defer-a-record), and a `triage` item keeps no horizon, as [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) leaves it.
 3. **Records under way:** each record in progress or in review is finished, or offered to the owner to accept, under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority), or to hold, under [Hold and release](../../../keystone/ki-work/references/standard-next-work.md#452-hold-and-release).
 4. **Ask interactively:** the owner's regroup phrase is the request that starts the [interactive pass](standard-queries.md#43-interactive-pass), so the leader does not wait for a Summary first. Every do and defer item for the owner or the leader, every merge, closure, cancellation, adoption, horizon move and acceptance needed from the owner, every item one pending answer would close, and every question left over from step 1 is put to the owner one decision at a time, never batched, and each answer is applied before the next step. A question on a roadmap item is no escalation: it waits in its item until that work is picked up. For unattended, the pass also settles the window: its away grant, where none is in force, under [Away grants](standard-unattended.md#41-away-grants-and-scheduled-wakes), and the owner's yes to each pull the window's plan needs, under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull).
-5. **Commit and push,** except in a repository whose pushes need the owner's word each time, under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
+5. **Commit and push,** except where a repository's recorded push-exception gates the push ([`ki-git` 4.3.1](../../../repository/ki-git/references/standard-git.md#431-the-estate-push-rule)), under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions).
 
 Every kind then:
 
