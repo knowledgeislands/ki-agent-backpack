@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:31:59Z
+ki-revised: 2026-12-09T00:08:56Z
 ki-status: in force
 ---
 
@@ -20,10 +20,15 @@ ki-status: in force
   - [4.4 Verify and prepare review](#44-verify-and-prepare-review)
   - [4.5 Window authority](#45-window-authority)
   - [4.6 Controlled preflight model](#46-controlled-preflight-model)
+- [5. Reference](#5-reference)
+  - [5.1 The review packet's headings](#51-the-review-packets-headings)
+  - [5.2 The preflight model script](#52-the-preflight-model-script)
 
 ## 1. Introduction
 
 This is the on-demand procedure for `ki-work implement`: delivering one pulled record's work, through its work package, to review. A roadmap record carries no plan; the package's change documents carry the plan and its progress, as the owner set on 2 December 2026. The kind, boundary, and relationship map live in [the mode](mode-implement.md). The sources behind these rules are in the [sources file](sources.md).
+
+In plain terms, the procedure takes one record that has been pulled, that is, started by being taken into a standing work package, and carries its approved plan out. Preflight first confirms that the record, its package and its plan are what they should be, and the pull recorded the commit the work started from, the baseline, as evidence of where it began. The steps of the package's change document are then followed in order, with delegation only where the plan or an explicit authority record allows it. Verification checks the result against the record's acceptance, and the record goes to review with a review packet. Delivery stops there, because human review, closure and pruning belong to `ki-work accept`. Where a step needs authority the plan does not give, the work stops rather than infers it. Section 5 holds the review packet's headings and the preflight model script that [4.4](#44-verify-and-prepare-review) and [4.6](#46-controlled-preflight-model) point to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -107,7 +112,12 @@ Review and integrate every result before the next dependent unit.
 
 Stop rather than infer authority when scope must expand, a decision is escalated, verification fails, external coordination is needed, or an irreversible action is proposed.
 
-For each local lifecycle or semantic record mutation, preserve `ki-created-at` and advance `ki-updated-at` to the later of the current UTC second or one second after its observed value. Compare the observed source revision immediately before publication and stop on source drift, a absent or malformed timestamps. Verification-only reads do not advance timestamps; remote adapters project provider-native values.
+For each local lifecycle or semantic record mutation:
+
+- preserve `ki-created-at` and advance `ki-updated-at` to the later of the current UTC second or one second after its observed value;
+- compare the observed source revision immediately before publication and stop on source drift, absent or malformed timestamps.
+
+Verification-only reads do not advance timestamps; remote adapters project provider-native values.
 
 [Back to contents](#contents)
 
@@ -115,14 +125,7 @@ For each local lifecycle or semantic record mutation, preserve `ki-created-at` a
 
 Run the verification the change document's steps name, and check the outcome against the Acceptance in the record's Pull section, after integration; inspect the actual results.
 
-For a roadmap record, insert `## Review` immediately before `## Discussion`, with these exact `###` headings in this order. The roadmap work-item format owns this schema; do not create a parallel version.
-
-1. `Delivered` — approved boundary and exclusions, with immutable baseline and resulting evidence.
-2. `Change Summary` — concrete changed files, material decisions, and approved deviations.
-3. `Verification` — exact gates and outcomes.
-4. `Outstanding concerns` — unresolved, unchecked, or failing issues, or an explicit none.
-5. `Post-change review` — a fresh assessment of goal, scope, regression risk, and acceptance readiness.
-6. `Mini recap` — item-scoped delivery, verification, concerns, and proposed learning routes without automatic promotion.
+For a roadmap record, insert `## Review` immediately before `## Discussion`, with the six exact `###` headings of the review packet, in the order [5.1](#51-the-review-packets-headings) gives. The roadmap work-item format owns this schema; do not create a parallel version.
 
 Set the record to `awaiting-review` only when the change document's steps for it are done, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Add the packet under `## Review` in the canonical roadmap item only when the resolved local adapter uses that record shape.
 
@@ -141,6 +144,27 @@ It never makes a vague plan executable, and it does not make closure automatic u
 [Back to contents](#contents)
 
 ### 4.6 Controlled preflight model
+
+The procedure's stops and transitions are modelled by a pure no-write preflight script, so they can be checked without resolving a live adapter, editing a record, running a command or contacting a remote system. [5.2](#52-the-preflight-model-script) names the script and what its fixtures cover.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule.
+
+### 5.1 The review packet's headings
+
+The six `###` headings under a roadmap record's `## Review`, in this order:
+
+1. `Delivered` — approved boundary and exclusions, with immutable baseline and resulting evidence.
+2. `Change Summary` — concrete changed files, material decisions, and approved deviations.
+3. `Verification` — exact gates and outcomes.
+4. `Outstanding concerns` — unresolved, unchecked, or failing issues, or an explicit none.
+5. `Post-change review` — a fresh assessment of goal, scope, regression risk, and acceptance readiness.
+6. `Mini recap` — item-scoped delivery, verification, concerns, and proposed learning routes without automatic promotion.
+
+### 5.2 The preflight model script
 
 `scripts/internal/implementation-cycle.ts` exposes a pure no-write preflight model. Its focused fixtures cover selected-adapter resolution, the remote stop, one canonical record pulled into its package, its immutable baseline, the `in-progress` → `awaiting-review` transition, the change document's completed steps, scope and gate stops, delegated-work authority, verification, and the exact acceptance handoff headings. It does not resolve a live adapter, edit a record, run a command, or contact a remote system.
 
