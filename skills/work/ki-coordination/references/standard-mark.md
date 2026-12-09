@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T01:50:00Z
+ki-revised: 2026-12-09T00:04:45Z
 ki-status: in force
 ---
 
@@ -19,10 +19,14 @@ ki-status: in force
   - [4.3 Pruning the package](#43-pruning-the-package)
   - [4.4 Closing out Orca workers](#44-closing-out-orca-workers)
   - [4.5 Finishing Project work](#45-finishing-project-work)
+- [5. Reference](#5-reference)
+  - [5.1 Orca close-out commands](#51-orca-close-out-commands)
 
 ## 1. Introduction
 
 This file holds the mark, noting tangents, pruning the package, closing out Orca workers and finishing Project work. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how a coordinator marks its place and closes things off. The mark is the one timestamp a package keeps for "reported up to here": the next Summary starts from it, and only the owner moves it, so the starting point of each Summary is always one the owner has chosen. At each send and each mark the coordinator also prunes its package so that it shows only what is still open, Git keeping the rest, and closes out each settled Orca worker, releasing it by default, so no finished worker is left for the owner to raise. A side topic the owner raises in passing is noted, not explored. When Project work is complete, the owner's `finish` closes it out once. Section 5 holds the Orca commands that [4.4](#44-closing-out-orca-workers) points to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -102,11 +106,14 @@ At every send and every mark, prune your own package, so `work/<territory>/<id>/
 - **Change documents:** at each mark, review the change documents in the package and its sub-packages, a `.design.md` design note among them. Delete each one that has graduated under the `ki-work design` [artefact home](../../../keystone/ki-work/references/standard-work-design.md#41-artefact-home), or that the package records as superseded; keep drafts, documents under review and any in doubt. The mark prompts a review, never an automatic deletion. Beyond graduation, a change document goes once its work has landed and its outputs carry every result it held, any standing grant moved to the work it governs, and every link into it has been rewritten first. Before it graduates or goes, search for links into it across the store's other documents and the other repositories, and in the Wayfinder's view data as well as its guides, since a view can hold a path no guide shows. A diagram's source and its renders go together.
 - **Temporary output:** remove, by literal path, each of your own run packets, `$TMPDIR/ki-agents/<run>/`, once its outcomes are homed or its output is superfluous.
 - **Record threshold:** deletion is operational work under the [record threshold](standard-decisions.md#412-decision-classes) and opens no record.
-- **Flagging:** the `ki-work-package` rubric's [FOLDER](../../ki-work-package/references/rubric.md) items fail a package holding a file outside the closed list. They fail a package holding a report, a brief or any other file outside the closed list, and name every finished work's package as due for close-out.
-  - Whether each candidate's outcome is homed stays the owning coordinator's judgement; the list is never permission to delete.
-  - At its own mark, the State of play names each flagged package as steer recorded in that work's package, and its coordinator prunes it at its next send. A finished work's package is the exception: the State of play closes it itself under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy).
-  - No item counts the open questions across a package's change documents; the coordinator keeps them under the [owner queue](standard-coordination.md#44-coordinating-practices) cap itself.
-  - No item counts the records awaiting acceptance either; the coordinator keeps them under the same cap, until the check returns in `ki-work-package` as a warning under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary).
+
+**Flagging.** The rubric flags a package for pruning and never decides it. The `ki-work-package` rubric's [FOLDER](../../ki-work-package/references/rubric.md) items fail a package holding a report, a brief or any other file outside the closed list, and name every finished work's package as due for close-out. Beyond that:
+
+- At its own mark, the State of play names each flagged package as steer recorded in that work's package, and its coordinator prunes it at its next send. A finished work's package is the exception: the State of play closes it itself under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy).
+- No item counts the open questions across a package's change documents; the coordinator keeps them under the [owner queue](standard-coordination.md#44-coordinating-practices) cap itself.
+- No item counts the records awaiting acceptance either; the coordinator keeps them under the same cap, until the check returns in `ki-work-package` as a warning under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary).
+
+Whether each candidate's outcome is homed stays the owning coordinator's judgement; the list is never permission to delete.
 
 [Back to contents](#contents)
 
@@ -116,14 +123,14 @@ A coordinator that starts Orca supervised workers, or whose runs start them, clo
 
 - **Receive:** when the report of an Orca worker the coordinator or its runs started is received, and Orca shows the Dispatch settled, succeeded or failed, do exactly one of three things and name which in the receive commit:
   - reuse the same terminal for an immediate follow-up Dispatch;
-  - retain it with `orca orchestration worker-retain --dispatch <id> --json`, only at the owner's explicit request;
-  - release it with `orca orchestration worker-release --dispatch <id> --json`. This is the default, done in the same wake as the completion message is received and acknowledged, never deferred to the mark, so no finished worker is left for the owner to raise.
+  - retain it with the retain command in [5.1](#51-orca-close-out-commands), only at the owner's explicit request;
+  - release it with the release command in [5.1](#51-orca-close-out-commands). This is the default, done in the same wake as the completion message is received and acknowledged, never deferred to the mark, so no finished worker is left for the owner to raise.
 
   A release that fails or is refused is reported in that wake's timed line and named in the receive commit, and the Dispatch is carried as still owing a decision.
 
 - **Authority:** only an accepted settlement authorises release. Absence, a timeout, an idle terminal, a heartbeat, a status, a question, an escalation, a stale or rejected completion, `unverifiable` liveness or a status-file `DONE` without a settled Dispatch authorises nothing. `terminal close` is never a substitute. Follow the recovery action of a `release_pending` or `release_unknown` receipt exactly and report it.
 
-- **Mark and Finished:** before a mark is struck and before the Finished banner, `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json` returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
+- **Mark and Finished:** before a mark is struck and before the Finished banner, the worker-list check in [5.1](#51-orca-close-out-commands) returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
 
 - **What release does:** cleanup after settlement, not cancellation. It archives the worker's output, so `worker-read` still returns it, then closes only that worker's own coordinator-owned agent terminal, never setup, configured, reused, pre-existing or user-taken-over terminals. Release is terminal accounting, reported apart from Task status, and the worker is then listed as `released`.
 
@@ -140,8 +147,22 @@ Project work moves to Finished once only, on the owner's `finish`, after the clo
 1. every decision's result has landed under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle), none left homeless or held;
 2. its change documents, in the package and its sub-packages, are resolved: every one landed and deleted;
 3. `_index.md`'s state is set to `ki-state: finished`, its durable information routed, and the commit `docs(work): <id> finish` made;
-4. the package is deleted at the mark that closes it, under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), Git keeping it. Where the package outlives the finishing session, the State of play closes it at an owner-authorised mark of its own whose report names the package, rather than by steer into the finished work's packaged`, which no coordinator reads.
+4. the package is deleted at the mark that closes it, under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), Git keeping it. Where the package outlives the finishing session, the State of play closes it at an owner-authorised mark of its own whose report names the package, rather than by steer into the finished work's package, which no coordinator reads.
 
 Before the Finished banner, every Orca worker the work started is settled under [Closing out Orca workers](#44-closing-out-orca-workers). The last report is the Stop at Finished under [Templates](standard-report-forms.md#415-templates), closing with the Finished banner. The Project note then points at the outcome. Reopening a Project is a new opener from the State of play, not a send.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule.
+
+### 5.1 Orca close-out commands
+
+The commands behind [Closing out Orca workers](#44-closing-out-orca-workers). Every Orca worker command is otherwise Orca's own, under its `orchestration` skill.
+
+- **Retain:** `orca orchestration worker-retain --dispatch <id> --json`, only at the owner's explicit request.
+- **Release:** `orca orchestration worker-release --dispatch <id> --json`, the default.
+- **Reclaimable check:** `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json`, which returns none for each Orca Run the work created before a mark is struck and before the Finished banner.
 
 [Back to contents](#contents)
