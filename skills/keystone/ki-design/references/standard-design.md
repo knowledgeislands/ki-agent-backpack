@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:37:06Z
+ki-revised: 2026-12-09T00:44:54Z
 ki-status: in force
 ---
 
@@ -126,9 +126,9 @@ This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agr
 
 **A Knowledge Base keeps its designs in `docs/design/` too.** A Knowledge Base keeps its design folder at `docs/design/`, exactly as a project repository does. The folder holds the designs the repository's work needs, such as designs for roadmap work. It does not hold material that is part of the base's knowledge: an image or diagram stays beside the Pillar note it supports, a graph folder, any folder carrying `_graph.md`, keeps its own, and the sidecar lists nothing from `Pillars/` or from inside a graph folder. A `_graph.md` at the repository root makes the repository a graph but leaves `docs/design/` and its files design work. The rubric reads `docs/design/` in both repository shapes.
 
-**One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index and gives every design in the repository one entry, so that a reader or a tool finds each design, its standing and its owner in one place; the wrapper, the entry fields and the id form are set out in [5.1](#51-the-catalogue-sidecar). Paths are relative to the containing sidecar, ids are stable and unique within the repository, and image dimensions apply to visual files. Privacy defaults to `repo`, including legacy entries, and only explicit `estate` entries appear in the Estate catalogue. An index never widens the source's disclosure permissions or authorises publication.
+**One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index and gives every design covered by this design-folder catalogue one entry, so that a reader or a tool finds each design, its standing and its owner in one place; the wrapper, the entry fields and the id form are set out in [5.1](#51-the-catalogue-sidecar). Paths are relative to the containing sidecar, ids are stable and unique within the repository, and image dimensions apply to visual files. Privacy defaults to `repo`, including legacy entries, and only explicit `estate` entries appear in the Estate catalogue. An index never widens the source's disclosure permissions or authorises publication.
 
-**The rubric checks consistency, never checksums.** It checks that the design page, the sidecar and the files agree, as [5.2](#52-what-the-rubric-checks-in-a-design-folder) lists, so that no design is named in one and missing from another. The checks read a sidecar only as `_index.json`. Conform adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page; it never moves or renames files.
+**The rubric checks consistency, never checksums.** It checks that the design page, the sidecar and the files agree, as [5.2](#52-what-the-rubric-checks-in-a-design-folder) lists, so that the three do not disagree. Every design page names an entry, and every current entry is on a page; an alternative, superseded, discounted or obsolete entry need not be. The checks read a sidecar only as `_index.json`. Conform adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page; it never moves or renames files.
 
 **The checks turn strict once a repository has passed.** The checks of the design folders, DESIGN-7 to DESIGN-11, warn until the repository has passed conform once, and fail from then on. The switch is a boolean setting in `.ki.toml`, set out in [5.3](#53-the-strict-switch) and off when absent. When every design folder passes all five, conform sets `strict = true`; a run that still has findings leaves it off. An owner who sets `strict = false` holds the checks at warnings, and conform leaves that alone. A value other than a boolean fails.
 
