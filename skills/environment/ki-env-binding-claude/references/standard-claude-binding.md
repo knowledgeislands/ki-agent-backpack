@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-19T06:40:00Z
+ki-revised: 2026-12-09T00:45:48Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The Claude-native MCP surfaces: how the Claude Code and Claude Desktop JSON surfaces are compared with the canonical source, how claude.ai web and Cowork stand, and the order the surfaces are enabled in. The sources behind it are in [the sources file](sources.md).
+The Claude-native MCP surfaces: how the Claude Code and Claude Desktop JSON surfaces are compared with the canonical source, how claude.ai web and Cowork stand, and the order the surfaces are enabled in. MCP servers are defined once, in the canonical source that `ki-env-binding` owns; this adapter covers only the Claude-specific places that source reaches, and checks that the files Claude reads agree with it. Some of those places are files that can be compared (Claude Code and Claude Desktop), and some are not (claude.ai web, which has no local file, and Cowork, which Knowledge Islands does not target). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -67,7 +67,13 @@ What the adapter owns, each Claude surface, then the order they are enabled in.
 
 ### 4.2 Claude Code and Claude Desktop
 
-- Claude Code and Claude Desktop are JSON MCP surfaces; full non-secret definitions are compared only when their physical files are readable. A command containing `/` matches only the exact source value. A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never executes a configured command or accepts basename equivalence. Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion. Environment keys are exact, literal values are exact, and an `{ op: ... }` source requires the same key with a non-empty rendered string without reading or comparing its secret value. Claude's JSON surface represents a portable URL definition with the targeted client's declared transport as `type` and an exact URL, and permits a stdio definition to omit its default `type`. The portable source requires an explicit supported transport for each targeted Claude client. Unrelated native servers are outside comparison scope.
+- Claude Code and Claude Desktop are JSON MCP surfaces. The comparison asks whether the file says what the canonical source says; full non-secret definitions are compared only when their physical files are readable. It never executes a configured command and never reads or compares a secret value. The matching rules are:
+  - A command containing `/` matches only the exact source value.
+  - A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never accepts basename equivalence.
+  - Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion.
+  - Environment keys are exact and literal values are exact. An `{ op: ... }` source requires the same key with a non-empty rendered string, without reading or comparing its secret value.
+  - Claude's JSON surface represents a portable URL definition with the targeted client's declared transport as `type` and an exact URL, and permits a stdio definition to omit its default `type`. The portable source requires an explicit supported transport for each targeted Claude client.
+  - Unrelated native servers are outside comparison scope.
 - Claude Code reaches KI MCP servers through mcporter and may also take a project `.mcp.json`, which allows a server to be enabled per project; Claude Desktop's configuration is rendered from the same canonical source. Both are file-editable, so edits go through the source and its renderer.
 
 [Back to contents](#contents)
