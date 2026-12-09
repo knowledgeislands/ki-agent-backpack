@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T21:53:16Z
+ki-revised: 2026-12-09T00:02:12Z
 ki-status: in force
 ---
 
@@ -30,10 +30,21 @@ ki-status: in force
   - [5.2 Identifiers and bindings](#52-identifiers-and-bindings)
   - [5.3 Files of a pass](#53-files-of-a-pass)
   - [5.4 Applying an accepted change](#54-applying-an-accepted-change)
+  - [5.5 The first-reply template](#55-the-first-reply-template)
+  - [5.6 A trimmed example](#56-a-trimmed-example)
 
 ## 1. Introduction
 
 This file holds how queries reach the owner: the interactive and goal-setting passes, blind query review, the defaults query and acceptance bundles. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It is about how the owner is asked to decide things once a report has listed them, so that each decision is put briefly, one at a time, and is applied where the work lives. The rules run in this order:
+
+1. **Questions and the cap ([4.1](#41-questions), [4.2](#42-query-cap)).** Every question lives in the Open section of its change document, and queries reach the owner in the Summary by default. A reply puts at most three, and a run re-checks them first while more than ten are open ([4.2.1](#421-query-re-check)).
+2. **The passes ([4.3](#43-interactive-pass), [4.4](#44-goal-setting-pass)).** The interactive pass takes the open queries one decision at a time, two replies to a query, so the owner sends nothing between questions. Its quick round answers several at once, and its step pass is the form for reviewing changes to a document. The goal-setting pass walks the work's goals.
+3. **Review and defaults ([4.5](#45-query-review), [4.6](#46-review-independence-source), [4.7](#47-defaults-query)).** A query that is medium or low confidence, or high with a destructive recommended course, goes to a blind review before it reaches the owner. Low-stakes choices already made go in one defaults query.
+4. **Acceptance ([4.8](#48-acceptance-bundles)).** Records awaiting acceptance reach the owner as one bundle per work.
+
+Section 5 holds the exact forms of the step pass and the first-reply template and example of the interactive pass. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -80,7 +91,10 @@ The rules, part by part.
 
 ### 4.1 Questions
 
-Queries reach the owner in the Summary by default, except that a Summary whose summary runs long gives only their count until the owner has taken stock, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary). After a Summary that lists open queries, or on the owner's request, use the [interactive pass](#43-interactive-pass), or its [quick round](#431-quick-round): one decision per turn, its context in chat Markdown, then a short question card, or plain chat Markdown alone where the runtime has no card, or, in a quick round, several answers at once, acted on together.
+Queries reach the owner in the Summary by default, except that a Summary whose summary runs long gives only their count until the owner has taken stock, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary). After a Summary that lists open queries, or on the owner's request, use the [interactive pass](#43-interactive-pass), or its [quick round](#431-quick-round):
+
+- in the interactive pass: one decision per turn, its context in chat Markdown, then a short question card, or plain chat Markdown alone where the runtime has no card;
+- in a quick round: several answers at once, acted on together.
 
 **Where a question lives.** Every question for the owner lives in the Open section of the change document it belongs to, and the owner's answer is applied there. An Orca item, or any host's equivalent, is only a pointer: a doorbell that links to one question or step in a change document, holds no question, answer or work of its own, and closes once answered, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places). A question card asks a question; it never holds one.
 
@@ -115,23 +129,17 @@ While more than ten queries are open with the owner, a run re-checks every one a
 
 ### 4.3 Interactive pass
 
-After a Summary that lists open queries, or on the owner's request, the coordinator takes the open queries in an interactive pass; either one alone starts it. After a Summary that gave only the count of its queries, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), the reply after the owner has taken stock offers the pass, inline one by one or interactively with context, and the pass starts on the owner's word. The pass after the Summary that closes a pass asks only the queries that pass did not. Unless the owner takes a [quick round](#431-quick-round), the pass never batches: one decision at a time, two replies per query, so the owner sends nothing between questions.
+After a Summary that lists open queries, or on the owner's request, the coordinator takes the open queries in an interactive pass; either one alone starts it.
 
-1. **First reply.** Start a short background timer, about 5 seconds, such as a background `sleep 5` whose completion wakes the coordinator. End the reply with its last text: the [read-back](#the-read-back) of the previous answer, if any, then the next query's context as ordinary Markdown:
+- After a Summary that gave only the count of its queries, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), the reply after the owner has taken stock offers the pass, inline one by one or interactively with context, and the pass starts on the owner's word.
+- The pass after the Summary that closes a pass asks only the queries that pass did not.
+- Unless the owner takes a [quick round](#431-quick-round), the pass never batches: one decision at a time, two replies per query, so the owner sends nothing between questions.
 
-   ```markdown
-   <read-back of the previous answer: what was chosen, then what it changes>
+**Why two replies.** Orca folds everything in a reply under "Worked for" except its last text, and does not show text written after a card's answer in the same reply. So the context is the first reply's last text, the card stands alone in its own reply, and the read-back, plain chat after the answer, breaks the run of tool calls so the next context renders on its own instead of folding away with them. Orca's card also drops line breaks in its title, as reported to Orca, while chat text renders in full above the card.
 
-   Query <n> of <total>
+The steps:
 
-   ## <TAG>: <plain title>
-
-   **Where things stand**
-
-   - **<Lead-in>:** <a short bullet, opening with a bold lead-in naming its part>
-   - **<Lead-in>:** <a few more, only the parts that apply, enough to decide without scrolling back>
-   - **<Lead-in>:** <for a field or a format: its real current value, quoted from its file, and what it would become>
-   ```
+1. **First reply.** Start a short background timer, about 5 seconds, such as a background `sleep 5` whose completion wakes the coordinator. End the reply with its last text: the [read-back](#the-read-back) of the previous answer, if any, then the next query's context as ordinary Markdown, in the template at [5.5](#55-the-first-reply-template).
 
 2. **Second reply.** Woken by the timer, the reply holds only the card, through the runtime's question tool, such as `AskUserQuestion`:
    - **Title:** one line, the counter and the plain question, as in `Query 2 of 5: Release the held work now?`.
@@ -142,9 +150,7 @@ After a Summary that lists open queries, or on the owner's request, the coordina
 
 3. **After the answer.** Apply a real choice to the change document it belongs to, under [Applying decisions](standard-decisions.md#411-applying-decisions), then go back to step 1, whose read-back, saying what was chosen and what it changes, opens the next query's first reply. A discussion option changes nothing; [the discussion options](#the-discussion-options) say what follows.
 
-4. **Why.** Orca folds everything in a reply under "Worked for" except its last text, and does not show text written after a card's answer in the same reply. So the context is the first reply's last text, the card stands alone in its own reply, and the read-back, plain chat after the answer, breaks the run of tool calls so the next context renders on its own instead of folding away with them. Orca's card also drops line breaks in its title, as reported to Orca, while chat text renders in full above the card.
-
-5. **At the end of the set.** Take again the queries deferred to the end, in the order they were deferred, each opening with a short discussion in plain chat before its first reply; each may then be left open for another day, as [the discussion options](#the-discussion-options) say. When the last query is answered and applied, the next reply reads it back, with what it changes, takes a mark and gives the Summary, for a clean baseline and a fresh view.
+4. **At the end of the set.** Take again the queries deferred to the end, in the order they were deferred, each opening with a short discussion in plain chat before its first reply; each may then be left open for another day, as [the discussion options](#the-discussion-options) say. When the last query is answered and applied, the next reply reads it back, with what it changes, takes a mark and gives the Summary, for a clean baseline and a fresh view.
 
 <a id="where-things-stand"></a>**Where things stand** is a few short bullets, enough to decide without scrolling back, each opening with a short bold lead-in naming its part, such as where things stand, why this comes to you, what the review found and what it unblocks.
 
@@ -152,24 +158,7 @@ After a Summary that lists open queries, or on the owner's request, the coordina
 - **The options:** numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying its confidence, as the [plain fallback](#plain-fallback) sets.
 - **In the written report:** a query's **Context** paragraph in [the owner report](standard-reporting.md#42-owner-report) may take the same lead-ins, as short bold-led sentences or bullets, where the matter has several parts.
 
-For example, trimmed:
-
-```markdown
-Query 4 of 10 · SPEC-AGREE: agree the specification cards
-
-**Where things stand**
-
-- **Why this comes to you:** on 17 November you asked for a blind review of …
-- **What the review found:** every card can be agreed with small factual corrections …
-- **A second review tonight** checked those facts against the protocols' own sites …
-- **What it unblocks:** agreeing the cards frees the diagram redraw …
-
-**The options**
-
-1. **Make every correction, and agree the MCP, ACP and A2A cards now** _(recommended, high confidence, reviewed)_. … _Why:_ the facts are checked, and an agreed card is easy to revise.
-2. **Make the corrections, but leave the cards as proposals.** _Why:_ the facts are fixed now while agreement waits for the redraw.
-3. **Leave them as they are.** _Why:_ nothing changes until you have read the cards yourself.
-```
+A trimmed example of a query in the pass is at [5.6](#56-a-trimmed-example).
 
 <a id="the-real-example"></a>**The real example.** A query about a field or a format shows the real thing in its context, from the store or the repository it concerns: the actual current value, quoted from its file and named by its path, and what it would become under the recommended choice, and under another where they differ, so the owner decides on the thing itself rather than a description of it.
 
@@ -217,10 +206,19 @@ A step pass is how the owner reviews a document that someone has proposed change
 - **A response is not a resolution.** A comment, an edit to the text and an unanswered sub-choice are all responses. Each is recorded and fed back into re-reading, and the item stays open until the owner agrees it or settles it by a decision on that item. Finalisation counts items resolved, never answers given, so responses of that kind cannot close a review by being counted.
 - **The working document is a candidate.** What the owner sees between passes is the working document with every change accepted so far. It is a candidate and not a filed or signed document. Re-reading applies to it, and analysis that has fallen behind stays visibly marked as stale until re-reading finishes. Approving any action outside the document stays its own decision. Every answer must remain tied to exactly what the owner was shown and what they answered, as [5.2](#52-identifiers-and-bindings) lists; this binds any view or tool that stores or exports answers, and one that drops those ties does not meet this standard.
 - **One decision to a page.** Each decision is its own page, answerable independently, shown inline in the chat: in the host's chat visual where it has one, and otherwise as chat Markdown. A change that needs two decisions is two pages, and a grouped choice is either split or has each part recorded separately. A placeholder not yet settled stays visibly unresolved. The owner is sent to one page at a time and is never handed a list. The read-back of the previous answer opens the reply that shows the next page, and each page begins with its context, as **Where things stand** does: what the point is, where it sits in the document and why it matters. The exact heading is in [5.1](#51-the-page).
-- **What a page holds.** Four things, always in this order, set out exactly in [5.1](#51-the-page). First the passage in its place, as a diff, so the owner sees what is proposed. Second the same passage read through clean. Both are built from one source, the proposed text, so they cannot disagree. Third an assessment of how the change will be received by the reader who matters: the likeliest supportive reading, the strongest adverse reading, what is uncertain and how to respond. It keeps apart what a source establishes, what the owner has said, what is disputed, what the rule supports and what the reviewer merely infers, and it keeps a confidence apart from any premise nobody has checked. This standard names only the relevant reader; a domain skill defines the readers and the assessment and keeps its reader-specific analysis, as `lgl-track-review` in `tn-agent-backpack` does for legal work with its five-track view. Fourth the real choices, the recommended one first with its confidence and reason, then the two discussion options.
+- **What a page holds.** Four things, always in this order, set out exactly in [5.1](#51-the-page).
+  - First the passage in its place, as a diff, so the owner sees what is proposed.
+  - Second the same passage read through clean. Both are built from one source, the proposed text, so they cannot disagree.
+  - Third an assessment of how the change will be received by the reader who matters: the likeliest supportive reading, the strongest adverse reading, what is uncertain and how to respond. It keeps apart what a source establishes, what the owner has said, what is disputed, what the rule supports and what the reviewer merely infers, and it keeps a confidence apart from any premise nobody has checked. This standard names only the relevant reader; a domain skill defines the readers and the assessment and keeps its reader-specific analysis, as `lgl-track-review` in `tn-agent-backpack` does for legal work with its five-track view.
+  - Fourth the real choices, the recommended one first with its confidence and reason, then the two discussion options.
 - **Pages keep their identity.** A page is tied to a stable question id and to the version of the document and of the proposal it was built from, listed in [5.2](#52-identifiers-and-bindings). The id does not change when the numbering of the pass does. An answer applies to that page and that wording and to no other, and is tied to what the owner saw.
 - **Pages are built ahead.** A background run under `ki-delegation` builds the pages before the pass reaches them, so the owner moves from page to page without waiting. An index lists the pages in the order the pass follows ([5.3](#53-files-of-a-pass)). Each page is checked against the current facts just before it is shown, under the query re-check's just-in-time rule. An answer or an edit that changes the baseline or a proposal makes every page that depended on it out of date, and each is rebuilt, or withdrawn, before it is shown.
-- **Answers and additions.** The owner answers in their own words and often adds points. Each answer is written down verbatim in the turn it arrives, in a running answers file kept beside the pages, and then in the change document the point belongs to, under [Applying decisions](standard-decisions.md#411-applying-decisions). The two serve different readers: the answers file keeps the owner's exact words beside the formal wording of the decision, so nothing the owner said is lost, while the change document takes the decision as what is to change, as that standard sets. The read-back states exactly what the answer authorises: this page, this wording, this option. A sub-choice left unanswered stays open and is asked. A substantive addition goes to a background drafting run, which returns a new page in the same shape; it joins the index, raises the total and is said to have done so. Formal wording that is materially new, whether it came from an addition or a redraft, comes back as its own revised page and is agreed before it is applied.
+- **Answers and additions.** The owner answers in their own words and often adds points.
+  - Each answer is written down verbatim in the turn it arrives, in a running answers file kept beside the pages, and then in the change document the point belongs to, under [Applying decisions](standard-decisions.md#411-applying-decisions). The two serve different readers: the answers file keeps the owner's exact words beside the formal wording of the decision, so nothing the owner said is lost, while the change document takes the decision as what is to change, as that standard sets.
+  - The read-back states exactly what the answer authorises: this page, this wording, this option.
+  - A sub-choice left unanswered stays open and is asked.
+  - A substantive addition goes to a background drafting run, which returns a new page in the same shape; it joins the index, raises the total and is said to have done so.
+  - Formal wording that is materially new, whether it came from an addition or a redraft, comes back as its own revised page and is agreed before it is applied.
 - **Applied when accepted.** Accepting a change edits the working document at the moment the answer is taken, after checking that the words it replaces are still there ([5.4](#54-applying-an-accepted-change)). Where they are not, nothing is forced and the change goes back to the owner. This replaces applying all the answers together at the end. Accepting edits the working document only; it never approves signing, sending or filing, each of which is its own decision. When the owner says the last pass is final and every open item is resolved, the owner is shown the final clean document and the accepted changes, and the repository's own gate is run, before any separate approval to send or file. The pass closes as the interactive pass does, with a mark and the Summary.
 - **Consent is narrow.** One answer is never taken to approve different wording, a sub-choice left unanswered, or a later action outside the working document. Settled text is no approval of the document as a whole, and approving an edit never implies signing, sending or filing it.
 - **Durable and accessible.** The visual is a view of a durable record and never the only copy. The index, the pages and the answers file are kept as files in the work's working folder, and each page is also given as plain chat Markdown where the host has no visual or the owner cannot use it. Inserted and deleted text is labelled in a way that does not rely on colour alone, the owner can go back to earlier points, and an interrupted pass resumes from the recorded decisions. A host without background runs or visuals still has its pages prepared and checked in advance, with the same meaning for each decision. A scratch HTML page is never the only home of a page or an answer.
@@ -235,7 +233,7 @@ The owner asks for a goal-setting pass with "goals" or `/ki-coordination goals`.
 
 ### 4.5 Query review
 
-Before a query reaches the owner, it goes to one blind review run if it is medium- or low-confidence, or high-confidence with a destructive recommended course.
+Before a query reaches the owner, it goes to one blind review run if it is medium- or low-confidence, or high-confidence with a destructive recommended course. The review gives the owner a second view on the queries least certain or most consequential, from a reviewer who has not seen the recommendation: the brief is masked, as the first part of **The review** below sets.
 
 - **Which queries:** each query whose option a) carries `medium` or `low` confidence, and each `high` one whose recommended course destroys, deletes or publishes, including queries drafted and not yet sent.
 - **The review:** one blind review run, a background agent on the strongest model at high effort, under Codex rather than Claude Code where independence from the session's own model matters.
@@ -277,21 +275,24 @@ A choice the owner objects to becomes its own tagged query. A decision that is n
 
 ### 4.8 Acceptance bundles
 
-Records awaiting acceptance reach the owner as one bundle per work, and the State of play brings them first.
+Records awaiting acceptance reach the owner as one bundle per work, and the State of play brings them first. This is how delivered work reaches the owner to be accepted: the owner's answer to the bundle is what lets the records be closed, under `ki-work accept`'s [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
 
 - **When:** at bootstrap and resume, the State of play's first call on the owner, before any other query, is the territory's `awaiting-review` records. Project work brings its own at each handoff to the owner.
 - **Through the governor:** a territory's delivery sign-offs reach the owner bundled by its governor, never directly from the seat that keeps the record. That seat brings its `awaiting-review` records to the governor, who puts them in the territory's bundle, and only the owning repository then writes `done` or `cancelled`, on the recorded sign-off.
 - **Shape:** one `ACCEPT` query per work, tagged with the work's name, listing each record oldest first, linked under [Linking records](standard-reporting.md#44-linking-records), with its outcome, its recommendation, its confidence and its risk in one line: what could go wrong, how far it reaches and whether Git can undo it, and any concern. The owner answers `ACCEPT`, or `ACCEPT` with the exceptions named.
 - **Fast lane:** while the owner's quick lane is not in force or is paused, the lines that would qualify for it lead the bundle as a fast lane, which the owner may clear with one word.
 - **Grant:** the coordinator records the answer in the change document it belongs to by its scope, its date and where it was given, such as the reply id or message, with no quoted words, and lists the exact records it covers. That is the standing human grant the `ki-work accept` [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority) recognises. A named exception stays `awaiting-review` and keeps its own query.
-- **Quick lane:** where the owner has recorded a [quick lane](../../../keystone/ki-work/references/standard-acceptance.md#421-the-quick-lane) for the territory, its governor accepts for the owner, without a bundle line, each delivered record meeting all seven of its conditions, and lists each in one daily sign-off digest to the owner, each with its identifier, outcome and path-test result. The owner may reopen any within 7 days of the digest that lists it, and any reopen pauses the lane until the owner says it resumes. Everything outside the lane stays in the bundle, cancellations above all, which always need the owner's exact approval.
+- **Quick lane:** where the owner has recorded a [quick lane](../../../keystone/ki-work/references/standard-acceptance.md#421-the-quick-lane) for the territory:
+  - its governor accepts for the owner, without a bundle line, each delivered record meeting all seven of its conditions, and lists each in one daily sign-off digest to the owner, each with its identifier, outcome and path-test result.
+  - The owner may reopen any within 7 days of the digest that lists it, and any reopen pauses the lane until the owner says it resumes.
+  - Everything outside the lane stays in the bundle, cancellations above all, which always need the owner's exact approval.
 - **Closure:** one `ki-work accept` run per repository closes the accepted records against that recorded scope or the lane, and prunes them in the next prune-only commit, save that a quick-lane record waits until its reopen window has closed. The coordinator never accepts a record in its own turn, save as the territory's governor within the owner's quick lane.
 
 [Back to contents](#contents)
 
 ## 5. Reference
 
-Precise detail for the [step pass](#432-step-pass), which the rules in section 4 point to. Nothing here adds a rule; it gives the exact forms that tools and builders work to.
+Precise detail for the [interactive pass](#43-interactive-pass) and the [step pass](#432-step-pass), which the rules in section 4 point to. Nothing here adds a rule; it gives the exact forms that tools and builders work to.
 
 ### 5.1 The page
 
@@ -325,5 +326,44 @@ Kept as durable files in the work's working folder:
 ### 5.4 Applying an accepted change
 
 Accepting a change edits the working document when the answer is taken. Before editing, check that the words the change replaces are still in the document at that place. If they are, apply the change and record it. If they are not, change nothing and return the change to the owner as a page.
+
+### 5.5 The first-reply template
+
+The context [4.3](#43-interactive-pass) ends a query's first reply with, as ordinary Markdown.
+
+```markdown
+<read-back of the previous answer: what was chosen, then what it changes>
+
+Query <n> of <total>
+
+## <TAG>: <plain title>
+
+**Where things stand**
+
+- **<Lead-in>:** <a short bullet, opening with a bold lead-in naming its part>
+- **<Lead-in>:** <a few more, only the parts that apply, enough to decide without scrolling back>
+- **<Lead-in>:** <for a field or a format: its real current value, quoted from its file, and what it would become>
+```
+
+### 5.6 A trimmed example
+
+A query as [4.3](#43-interactive-pass) asks it, trimmed.
+
+```markdown
+Query 4 of 10 · SPEC-AGREE: agree the specification cards
+
+**Where things stand**
+
+- **Why this comes to you:** on 17 November you asked for a blind review of …
+- **What the review found:** every card can be agreed with small factual corrections …
+- **A second review tonight** checked those facts against the protocols' own sites …
+- **What it unblocks:** agreeing the cards frees the diagram redraw …
+
+**The options**
+
+1. **Make every correction, and agree the MCP, ACP and A2A cards now** _(recommended, high confidence, reviewed)_. … _Why:_ the facts are checked, and an agreed card is easy to revise.
+2. **Make the corrections, but leave the cards as proposals.** _Why:_ the facts are fixed now while agreement waits for the redraw.
+3. **Leave them as they are.** _Why:_ nothing changes until you have read the cards yourself.
+```
 
 [Back to contents](#contents)
