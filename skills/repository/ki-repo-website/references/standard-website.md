@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:23:24Z
+ki-revised: 2026-12-09T00:34:20Z
 ki-status: in force
 ---
 
@@ -26,7 +26,7 @@ ki-status: in force
 
 The generator- and provider-neutral contract every Knowledge Islands website shares: which purpose-specific implementation it selects, which site root it builds, and the `dist/` and `ki:site:*` seam between the implementation and any hosting adapter. The sources behind it are in [the sources file](sources.md).
 
-A website is built by one implementation and published by a separate hosting adapter, and this core is what lets the two stay independent. A website picks exactly one purpose-specific implementation, a page collection or one interactive application ([4.1](#41-selection)), and says which directory is its site root ([4.2](#42-site-selection)). The implementation builds into `dist/` at that root, and three public aliases at the repository root build, develop and clean it ([4.3](#43-build-seam)); a hosting adapter consumes `dist/` and must not infer which generator made it. [4.4](#44-ownership) says what the core owns and how a website takes its commit hooks. A worked multi-site registry is in [5.1](#51-a-multi-site-registry) and the three aliases are tabulated in [5.2](#52-the-public-aliases).
+A website is built by one implementation and, when a hosting adapter is selected, published by it, and this core keeps the two independent: it requires exactly one implementation and no particular adapter. A website picks exactly one purpose-specific implementation, a page collection or one interactive application ([4.1](#41-selection)), and says which directory is its site root ([4.2](#42-site-selection)). The implementation builds into `dist/` at that root, and three public aliases at the repository root build, develop and clean it ([4.3](#43-build-seam)); a hosting adapter consumes `dist/` and must not infer which generator made it. [4.4](#44-ownership) says what the core owns and how a website takes its commit hooks. A worked multi-site registry is in [5.1](#51-a-multi-site-registry) and the three aliases are tabulated in [5.2](#52-the-public-aliases).
 
 [Back to contents](#contents)
 
