@@ -69,6 +69,10 @@ function simulate(parent: string, items: any[], dm: Record<string, any>, chosen:
   let text = parent
   for (const it of items) {
     if (it.scope === 'accept-paragraph') continue
+    const earlier = items.slice(0, items.indexOf(it))
+    for (const dep of dm[it.key].object.depends_on) {
+      if (!earlier.some((e) => e.key === dep.id && dm[e.key].fp === dep.fp)) return `bulk-failed:${it.key}`
+    }
     const r = applyDelta(text, dm[it.key], it, chosen)
     if ('fail' in r) return `bulk-failed:${it.key}`
     text = r.text
@@ -212,6 +216,17 @@ function exclusions(c: any): string {
     off += p.length + 2
   })
   const rest = c.answers.find((a: any) => a.scope === 'accept-rest')
+  const fpNow = (key: string): string | null => {
+    const d =
+      (c.extra_deltas ?? []).find((x: any) => x.object.id === key) ??
+      V.replays.deltas.find((x: any) => x.object.id === key)
+    if (d) return d.fp
+    const i = paras.findIndex((q) => q.id === key)
+    return i < 0
+      ? null
+      : h(canon({ kind: 'paragraph', doc: 'fx-2026-01', id: key, text: text.slice(paras[i].start, paras[i].end) }))
+  }
+  for (const u of [...rest.items, ...rest.excluded]) if (u.fp !== fpNow(u.key)) return `bulk-fp-mismatch:${u.key}`
   const others = c.answers.filter((a: any) => a !== rest)
   const span = (d: any) => {
     const s = text.indexOf(d.target.context)
@@ -272,16 +287,19 @@ function lifecycle(c: any): string[] {
     reopened: false,
     deltaAccepted: false,
     deltaReopened: false,
-    sectionReopened: false
+    sectionReopened: false,
+    reattest: false
   }
   const covered = () =>
-    st.reviewed === st.fp || (st.deltaAccepted && !st.deltaReopened && !st.reopened && !st.sectionReopened)
+    st.reviewed === st.fp ||
+    (st.deltaAccepted && !st.deltaReopened && !st.reopened && !st.sectionReopened && !st.reattest)
   const anyReopen = () => st.reopened || st.deltaReopened || st.sectionReopened
   for (const e of c.events) {
     let got: any = null
     switch (e.do) {
       case 'accept-paragraph':
         st.reviewed = st.fp
+        st.reattest = false
         break
       case 'accept-delta-covering':
         st.deltaAccepted = true
@@ -289,6 +307,7 @@ function lifecycle(c: any): string[] {
       case 'reopen':
         if (e.on === 'paragraph') {
           st.reopened = true
+          st.reattest = true
           st.reviewed = null
           st.signed = null
         }
@@ -299,6 +318,7 @@ function lifecycle(c: any): string[] {
         }
         if (e.on === 'section') {
           st.sectionReopened = true
+          st.reattest = true
           st.reviewed = null
           st.signed = null
         }
@@ -319,7 +339,7 @@ function lifecycle(c: any): string[] {
         got = anyReopen() ? 'refused:reopened' : !covered() ? 'refused:unreviewed-paragraph' : 'valid'
         break
       case 'state': {
-        const now: any = { signed_off: st.signed, paragraph_reviewed: st.reviewed }
+        const now: any = { signed_off: st.signed, paragraph_reviewed: st.reviewed, reattest: st.reattest }
         for (const k of Object.keys(e.expect)) if (now[k] !== e.expect[k]) out.push(`state ${k}=${now[k]}`)
         continue
       }
@@ -330,34 +350,58 @@ function lifecycle(c: any): string[] {
   return out
 }
 
+const rank: Record<string, number> = { weak: 1, sound: 2, strong: 3 }
+const forward = (m: any) => rank[m.to] > rank[m.from] || (m.from === 'strong' && m.to === 'strong')
+
 function adviceVerdict(c: any): string {
   const a = c.advice
   if (a.fp !== c.delta_fp) return 'delta-stale'
   const pfp = h(canon({ kind: 'paragraph', doc: c.doc, id: c.paragraph.id, text: c.paragraph.text }))
-  const pf = h(
-    canon({
-      kind: 'passage',
-      doc: c.doc,
-      para: c.paragraph.id,
-      para_fp: pfp,
-      context: c.passage.context,
-      core: c.passage.core
-    })
-  )
-  if (a.passage.fp !== pf) return 'passage-mismatch'
+  let from: string
+  if (a.passage && a.paragraph) return 'unanchored'
+  if (a.passage) {
+    if (!c.passage) return 'unanchored'
+    const pf = h(
+      canon({
+        kind: 'passage',
+        doc: c.doc,
+        para: c.paragraph.id,
+        para_fp: pfp,
+        context: c.passage.context,
+        core: c.passage.core
+      })
+    )
+    if (a.passage.fp !== pf) return 'passage-mismatch'
+    from = c.passage.strength
+  } else if (a.paragraph) {
+    if (a.paragraph.fp !== pfp) return 'paragraph-mismatch'
+    from = c.paragraph_strength
+  } else return 'unanchored'
   const entries = c.delta_kind === 'decision' ? a.options : [a]
   if (c.delta_kind === 'decision') {
-    for (const l of c.options) if (!entries.some((x: any) => x.letter === l)) return `options-missing:${l}`
-    if (entries.some((x: any) => !c.options.includes(x.letter))) return 'options-extra'
+    const letters = entries.map((x: any) => x.letter)
+    for (const l of c.options) if (!letters.includes(l)) return `options-missing:${l}`
+    if (letters.some((l: string, i: number) => !c.options.includes(l) || letters.indexOf(l) !== i))
+      return 'options-extra'
   }
   for (const en of entries) {
-    if (en.move.from !== c.passage.strength) return 'move-from-mismatch'
+    if (en.move.from !== from) return 'move-from-mismatch'
+    if (!forward(en.move)) return 'move-not-forward'
     const names = en.readings.map((r: any) => r.perspective)
     for (const p of c.declared) if (!names.includes(p)) return `readings-missing:${p}`
     if (names.length !== c.declared.length || names.some((n: string, i: number) => n !== c.declared[i]))
       return 'readings-extra'
   }
   return 'current'
+}
+
+/** Placement (5.5): placed at the receipt, then carried only while the span still occurs once. */
+function placements(c: any): string[] {
+  let placed = true
+  return c.states.map((st: any, i: number) => {
+    placed = (i === 0 || placed) && c.span !== '' && countOf(st.main, c.span) === 1
+    return placed ? 'placed' : 'unplaced'
+  })
 }
 
 describe('fingerprints', () => {
@@ -386,4 +430,7 @@ describe('advice currentness', () => {
       expect(adviceVerdict(c)).toBe(c.expected)
       if (c.answer_still_applies) expect(c.answer_fp).toBe(c.delta_fp)
     })
+})
+describe('placement', () => {
+  for (const c of V.replays.placements) test(c.id, () => expect(placements(c)).toEqual(c.expected))
 })
