@@ -11,7 +11,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:16:49Z
-ki-updated-at: 2026-12-09T21:10:48Z
+ki-updated-at: 2026-12-09T22:42:35Z
 ---
 
 # Skills review leftovers
@@ -26,7 +26,6 @@ The Cairn summit's [Skills review (10)](https://github.com/krisb/ki-cairn-store/
 
 - `ki-coordination` cut down: words cut hard, examples and detail moved into sub-documents so the skill and its output style reveal themselves progressively, one source for the output style, and the word-budget test sized to what is kept; `ki-delegation`'s background-run standard gets the same treatment.
 - The canonical hook headers' old asset paths for `ki-repo-project` and `ki-repo-homebrew-tap`, corrected in one sweep at the next hook-text change.
-- The tokenomics resolvers' gaps, fixed in a rubric change at the next Environment refresh: the 12-deep import walk against Claude's documented four-hop cap, the unobserved `AGENTS.md`, `CLAUDE.local.md` and Codex's `AGENTS.override.md`, and Codex's unobserved 32 KiB cap.
 - Rubric criteria for `ki-env-binding-chezmoi`'s hook-registration standard, at its next refresh.
 - `packages-tessera` declaring `ki-design-system` once its design moves into `docs/design/design-system/`.
 
