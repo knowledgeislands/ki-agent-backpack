@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:27:33Z
+ki-revised: 2026-12-09T00:29:39Z
 ki-status: in force
 ---
 
@@ -19,6 +19,8 @@ ki-status: in force
   - [4.3 Evidence rule](#43-evidence-rule)
   - [4.4 Exactly one disposition](#44-exactly-one-disposition)
   - [4.5 Destination ownership](#45-destination-ownership)
+- [5. Reference](#5-reference)
+  - [5.1 Signal record fields](#51-signal-record-fields)
 
 ## 1. Introduction
 
@@ -76,17 +78,13 @@ Inspect no more than ten leads. Return no more than five observations, cited and
 
 ### 4.2 Common signal record
 
-Keep the following fields for every captured or scanned signal, using `unknown` rather than invention:
+Keep a record for every captured or scanned signal. The record separates what was observed from what is assumed: it says where the signal came from, how much of it was read and what stays uncertain, so that a later reader can judge it without repeating the pulse. The fields and their values are in [the field list in 5.1](#51-signal-record-fields). These rules apply to them:
 
-- **Source:** submitted URL or source identity, plus a primary-source citation when one supports an actionable claim.
-- **Observed:** observation date.
-- **Title and author:** only when resolvable from accessible evidence.
-- **Context:** the user's reason, declared interest, or discovery query that brought the signal into scope.
-- **Relevance:** why the signal may matter to that context, without presenting fit as established fact.
-- **Access:** `read`, `partially accessible`, or `unread / content unavailable`, with the limitation stated.
-- **Uncertainty:** unresolved metadata, claims, applicability, or destination assumptions.
-- **Disposition:** exactly one of `Read / learn`, `Watch`, `Act`, or `Discard` after Triage.
-- **Proposed destination:** the runtime-resolved owner, or `none / unavailable`.
+- Use `unknown` rather than invention for any field that cannot be filled.
+- Give title and author only when resolvable from accessible evidence.
+- State why the signal may matter to its context without presenting fit as established fact.
+- State the limitation whenever access is partial or unavailable.
+- Give the disposition only after Triage, and exactly one of the four in [4.4](#44-exactly-one-disposition).
 
 Capture records one explicit source. It may preserve an inaccessible link as an unread candidate, but must not infer its title, topic, or claims from surrounding hints. Scan records only the bounded observations returned from its current brief. Triage does not reopen earlier history.
 
@@ -115,13 +113,38 @@ Do not combine dispositions. When a signal appears to need both learning and act
 
 ### 4.5 Destination ownership
 
-A disposition does not grant Pulse ownership of its destination:
+Pulse discovers and the owner of the destination decides. A disposition does not grant Pulse ownership of its destination:
 
 - Route **Read / learn** to Harbour's capture (cairn.harbour), which preserves the reading candidate and later curates it. It does not go to `ki-repo-kb` SAVE.
 - Add **Watch** only to an existing owning record with a named monitoring trigger. If no such record exists, keep it transient; do not create a Pulse log or subscription.
-- Route **Act** on an agentic or model signal by firing `ki-radar`'s REFRESH return trigger, under [the radar standard's REFRESH](../../../agentic-ecosystems/ki-radar/references/standard-radar.md#45-refresh): PULSE discovers and the radar assesses, so Pulse never edits a radar snapshot itself. Route **Act** from any other changed normative source to the owning governance skill's REFRESH mode. Present other finite work to `ki-work next` in the owning repository, which applies its graduation test and keeps the work as an idea or captures a `status: triage` record; Pulse neither creates nor selects that work itself.
+- Route **Act** according to where the signal comes from:
+  - On an agentic or model signal, fire `ki-radar`'s REFRESH return trigger, under [the radar standard's REFRESH](../../../agentic-ecosystems/ki-radar/references/standard-radar.md#45-refresh): PULSE discovers and the radar assesses, so Pulse never edits a radar snapshot itself.
+  - From any other changed normative source, route to the owning governance skill's REFRESH mode.
+  - Present other finite work to `ki-work next` in the owning repository, which applies its graduation test and keeps the work as an idea or captures a `status: triage` record; Pulse neither creates nor selects that work itself.
 - **Discard** writes nothing.
 
 Durable read, watch, and act hand-offs require explicit user authority and the destination owner's normal gates. If the owner is absent, unresolved, remote-only, or refuses the hand-off, report `none / unavailable` and create no artifact. Never write directly into another repository or destination as a shortcut.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Lookup material for the rules in section 4; it adds no rule.
+
+### 5.1 Signal record fields
+
+The fields of the record kept under [4.2](#42-common-signal-record).
+
+| Field | Holds |
+| --- | --- |
+| Source | Submitted URL or source identity, plus a primary-source citation when one supports an actionable claim. |
+| Observed | Observation date. |
+| Title and author | Resolved only from accessible evidence. |
+| Context | The user's reason, declared interest, or discovery query that brought the signal into scope. |
+| Relevance | Why the signal may matter to that context. |
+| Access | `read`, `partially accessible`, or `unread / content unavailable`, with the limitation stated. |
+| Uncertainty | Unresolved metadata, claims, applicability, or destination assumptions. |
+| Disposition | Exactly one of `Read / learn`, `Watch`, `Act`, or `Discard`, after Triage. |
+| Proposed destination | The runtime-resolved owner, or `none / unavailable`. |
 
 [Back to contents](#contents)
