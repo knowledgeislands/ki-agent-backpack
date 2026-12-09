@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:07:34Z
+ki-revised: 2026-12-09T00:14:38Z
 ki-status: in force
 ---
 
@@ -73,7 +73,7 @@ An applied, unrevoked owner decision authorises its stated scope across sessions
 A grant is not such a decision:
 
 - A grant the owner gives within a session, such as "you can accept anything with a high confidence", covers only that session's work within its remit and lapses with the session, unless the owner says it stands. It lapses because it was given for that session's work, and it is always read within that session's remit.
-- Each push that publishes needs the owner's word each time, whatever grant is in force, as the standing rules for Stoa and the live sites already require.
+- Pushing is not a matter for grants. Pushes follow the estate push rule in `ki-git` ([4.3.1](../../../repository/ki-git/references/standard-git.md#431-the-estate-push-rule)), as Kris set it: finished, verified work is pushed without asking, and the only gate is a repository's recorded push-exception; a team pull-request process stays in force as a process.
 - By contrast, a decision on a stated scope, applied and unrevoked, still stands across sessions; a blanket grant does not.
 
 The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record, report or banner describes a decision by what it decided and its date, never by a number.
