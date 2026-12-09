@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:27:33Z
+ki-revised: 2026-12-09T00:14:13Z
 ki-status: in force
 ---
 
@@ -24,6 +24,8 @@ ki-status: in force
 ## 1. Introduction
 
 The cross-format mechanical contract for Knowledge Islands authoring. It is separate from the Markdown and TOML standards because it governs the formatter/linter boundary, wholly owned repository configuration, and safe hosted execution rather than human choices inside either document format. The sources behind these rules are in [the sources file](sources.md).
+
+In plain terms, the `ki-authoring` skill checks and repairs a repository's authoring set-up in two modes. AUDIT reports: it compares the repository with the canonical templates and the rules, and says what has drifted. CONFORM repairs: it scaffolds a missing owned file, replaces a drifted one, and runs the Markdown formatter, in its NORMALISE phase, over the repository's Markdown. Two gates keep Markdown that fails the checks from landing: the Markdown gate, which AUDIT runs, and the commit gate, a check at commit time, whose rubric item is called `MD-hook` and which uses the `ki-engineering` rule `PKG-6` where a package exists. A hosted run proposes its writes and commands for the `ki` host to validate and run, rather than writing directly. Each rule below is there for a reason the text gives: a clean report from a tool is not proof that its fix was safe, and leftover configuration is not inert.
 
 [Back to contents](#contents)
 
@@ -76,7 +78,12 @@ owned_file_exceptions = [
 ]
 ```
 
-AUDIT reports declared non-canonical drift as INFO with its reason; it does not count as a warning while the exception applies. CONFORM skips only that named regular drifted file; it does not merge a template delta, interpret local settings, or make the file canonical. Unknown names, entries without a reason comment, a table form, and a stale declaration against a canonical file are warnings to correct. A declaration never suppresses scaffolding of a missing file or the safety refusal for an unsafe path.
+An exception declaration has these effects:
+
+- AUDIT reports declared non-canonical drift as INFO with its reason; it does not count as a warning while the exception applies.
+- CONFORM skips only that named regular drifted file; it does not merge a template delta, interpret local settings, or make the file canonical.
+- Unknown names, entries without a reason comment, a table form, and a stale declaration against a canonical file are warnings to correct.
+- A declaration never suppresses scaffolding of a missing file or the safety refusal for an unsafe path.
 
 `.prettierrc.json`, `.prettierignore`, and `.markdownlint-cli2.jsonc` are retired. AUDIT warns while any of them survives and CONFORM removes it, because a leftover configuration is not inert: an editor extension reads it and reformats Markdown against a standard this repository no longer holds.
 
@@ -98,7 +105,11 @@ Every canonical template must be stored already formatted to the house width, so
 
 ### 4.3 Markdown gate
 
-AUDIT runs `rumdl check` against the repository's authored Markdown. The excluded paths — Git metadata, generated, vendored, dependency, and runtime-projection material — are declared in `.rumdl.toml` itself rather than passed as a glob list, so a bare `rumdl check` at the repository root means exactly what the gate means. It also inspects Markdown frontmatter for safely removable scalar quotes under the [Markdown authoring standard](standard-markdown.md#45-frontmatter). The commands receive fixed argument arrays; no repository path or file content is interpolated into a shell program.
+AUDIT runs `rumdl check` against the repository's authored Markdown, and the gate has these parts:
+
+- The excluded paths — Git metadata, generated, vendored, dependency, and runtime-projection material — are declared in `.rumdl.toml` itself rather than passed as a glob list, so a bare `rumdl check` at the repository root means exactly what the gate means.
+- It also inspects Markdown frontmatter for safely removable scalar quotes under the [Markdown authoring standard](standard-markdown.md#45-frontmatter).
+- The commands receive fixed argument arrays; no repository path or file content is interpolated into a shell program.
 
 CONFORM requests `rumdl check --fix --preflight` in the rubric's `NORMALISE` phase — `check --fix` rather than `fmt`, because `fmt` exits zero even when unfixable violations remain and would let CONFORM report success over a file it could not settle, and `--preflight` so that a batch with a file it cannot write is refused whole rather than left half-fixed, together with host-validated direct writes for safely canonicalized frontmatter. The formatter commands are part of the session's final proposal rather than launched by a rubric item.
 
@@ -108,7 +119,10 @@ The [Markdown authoring standard](standard-markdown.md) defines the judgment cho
 
 ### 4.4 Commit gate
 
-A repository's committed `pre-commit` checks the Markdown it stages, check-only, so a commit never carries Markdown the audit would reject ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). Where a package exists, lint-staged runs `rumdl check` over the staged Markdown under `ki-engineering` `PKG-6`, check-only: a commit never rewrites, and `--fix` stays with CONFORM. Where none does, the hook lists the staged Markdown and checks it where it stands; its exact line is in the canonical hook that [`ki-repo`'s commit gate](../../ki-repo/references/standard-repository.md#45-commit-gate) composes and each shape skill publishes, since `ki-repo` owns the hook's existence, frame and canonical text.
+A repository's committed `pre-commit` checks the Markdown it stages, check-only, so a commit never carries Markdown the audit would reject ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The check takes one of two forms:
+
+- Where a package exists, lint-staged runs `rumdl check` over the staged Markdown under `ki-engineering` `PKG-6`, check-only: a commit never rewrites, and `--fix` stays with CONFORM.
+- Where none does, the hook lists the staged Markdown and checks it where it stands; its exact line is in the canonical hook that [`ki-repo`'s commit gate](../../ki-repo/references/standard-repository.md#45-commit-gate) composes and each shape skill publishes, since `ki-repo` owns the hook's existence, frame and canonical text.
 
 `MD-hook` requires a non-comment line that pipes `git diff --cached` to `rumdl check` without `--fix`, and is not applicable without a committed hook or where a `package.json` exists. rumdl applies the `.rumdl.toml` exclusions to the files it is named, so a staged generated or vendored file is skipped as the full gate skips it.
 
