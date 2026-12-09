@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-09T00:08:15Z
 ki-status: in force
 ---
 
@@ -20,10 +20,14 @@ ki-status: in force
   - [4.4 Picking work up](#44-picking-work-up)
   - [4.5 Recovering a session showing a red x](#45-recovering-a-session-showing-a-red-x)
   - [4.6 Targeted refresh and landed notices](#46-targeted-refresh-and-landed-notices)
+- [5. Reference](#5-reference)
+  - [5.1 The Bootstrap report's layout](#51-the-bootstrap-reports-layout)
 
 ## 1. Introduction
 
 This file holds bootstrap, resolving the opener, re-anchoring after compaction, picking work up, red-x recovery and targeted refresh. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how a coordinator comes onto the contract, and back onto it, from the package alone. The package holds everything needed to resume, so every way into the work is the same read: a new opener, a one-line re-bootstrap, a compaction, a model switch, picking work up in a fresh session, or recovering a session that shows a red x. The bootstrap reads this standard and the package, checks which agents still run, takes the top line of the package's Now as its first step, and ends in a report to the owner. The opener is resolved to exactly one package first, and where its home is absent or ambiguous, coordination stops instead of guessing. After a compaction the coordinator re-anchors on the files before it answers, because the summary that replaces its transcript can lag them. Section 5 holds the exact layout of the Bootstrap report that step 8 of [4.1](#41-bootstrap) points to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -77,11 +81,15 @@ A one-line opener brings a new or running session onto this contract, for exampl
 2. reads this standard and the Work Process note;
 3. checks through its agent host which of its agents still run and reconciles what is actually running;
 4. [resolves the opener](#42-resolving-the-opener) to one package, `work/<territory>/<id>/` in the Cairn store, reads its `_index.md`, the change documents in hand and every change document's Open section, reconciles it under the work-package standard and checks `ki-method-read`;
-5. makes sure, as it takes up an actor or seat, that its actor has an entry at `roster/actors/<id>/_index.md` in the Cairn store, `<id>` being the actor's name in lower case, or for an actor with no name its seat, `<package>@<role>`, and refreshes there each of its own presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-last-seen` in quoted UTC with milliseconds, under the store's [Roster](https://github.com/krisb/ki-cairn-store/blob/9336a6a/STORE.md#roster) contract. It writes `ki-environment` only when it has checked its isolation, and otherwise leaves it `null`; it never invents a value for any field. A session with no entry adds one in the seat form, with that contract's front matter, and tells the guardian, who keeps names, character pages and every other actor's entry; a session never edits another actor's entry;
+5. makes sure, as it takes up an actor or seat, that its actor has an entry in the Cairn store's roster, and refreshes its presence there:
+   - the entry is `roster/actors/<id>/_index.md`, `<id>` being the actor's name in lower case, or for an actor with no name its seat, `<package>@<role>`;
+   - it refreshes each of its own presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-last-seen` in quoted UTC with milliseconds, under the store's [Roster](https://github.com/krisb/ki-cairn-store/blob/9336a6a/STORE.md#roster) contract;
+   - it writes `ki-environment` only when it has checked its isolation, and otherwise leaves it `null`; it never invents a value for any field;
+   - a session with no entry adds one in the seat form, with that contract's front matter, and tells the guardian, who keeps names, character pages and every other actor's entry; a session never edits another actor's entry;
 6. acts first on the top line of `_index.md`'s Now, the work's first step, then on whatever has reached the work along the tree under [Work between packages](standard-messages.md#messages-between-work), before launching any work;
 7. as the apex, gathers every record awaiting acceptance across its territory's repositories, the work beneath its nodes included, and brings them first, ahead of every other query, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles);
-8. gives the Bootstrap, trigger T2 in the [coordinator reply format](standard-report-forms.md#412-triggers), a full Medium [report](standard-reporting.md#42-owner-report) under the [report heading](standard-report-forms.md#42-banner-detail), form line `**Bootstrap at <local time> · last mark <local time>**`:
-   - `## Done` gives its coordinator role and where the work stands, ending with `Rename thread: /rename <thread line>`, the thread line being `<role glyph> 🔑 <work-id>`, written `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>` with no role yet, the same line the opener named, under [Opening work](standard-opening.md#43-opening-work);
+8. gives the Bootstrap, the reply the [coordinator reply format](standard-report-forms.md#412-triggers) triggers at bootstrap, as a full Medium [report](standard-reporting.md#42-owner-report) under the [report heading](standard-report-forms.md#42-banner-detail), laid out as [5.1](#51-the-bootstrap-reports-layout) sets out:
+   - `## Done` gives its coordinator role and where the work stands, and ends with the line that renames the thread, the thread line being the same one the opener named, under [Opening work](standard-opening.md#43-opening-work);
    - `## In Progress` gives what is running;
    - `## Queries` gives the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap);
    - the [banner](standard-coordination.md#46-banner) and thread line close it, rendered as every banner is, without the roadmap and package lines, the thread line last.
@@ -134,7 +142,7 @@ The package alone says how work is picked up. `_index.md`'s state fields, its st
 
 Run the [repository level check](standard-sync.md#43-repository-level-check) before resuming on another Mac and before leaving a host.
 
-**Pick-up reads.** Picking work up stays within the [turn budget](standard-coordination.md#43-coordinator-responsiveness).
+**Pick-up reads.** Picking work up stays within the [turn budget](standard-coordination.md#43-coordinator-responsiveness), the core standard's limit on how much a coordinator does before it answers.
 
 - One read of the package counts as one call: its `_index.md`, the change documents in hand and every Open section, at bootstrap, at re-anchoring and at every other read.
 - A write to the package's files with a brief counts as one write set, so the five-call budget is not spent before the first launch.
@@ -163,5 +171,18 @@ A red x in the editor's session list means the backend turn errored, not that th
 **Targeted refresh.** No `REFRESH` line is sent since the message queue retired: a method change reaches work through the bootstrap and update revision checks under [Refreshing this guidance](standard-coordination.md#482-refreshing-this-guidance), and the receiver rereads at its next safe point, before launching further work. Held work is not woken.
 
 **Landed notices.** When a change a coordinator asked for lands, or one that changes how it works, the session that landed it says so along the tree, as steer recorded in that work's package. A coordinator that finds its `ki-method-read` behind at bootstrap, says in its next reply, in a line or two, how its own behaviour has changed, naming the Ways of working change. No acknowledgement line is needed: setting `ki-method-read` is the confirmation.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule.
+
+### 5.1 The Bootstrap report's layout
+
+The layout step 8 of [4.1](#41-bootstrap) gives the Bootstrap report. The reply is trigger T2 in the [coordinator reply format](standard-report-forms.md#412-triggers).
+
+- **Form line:** `**Bootstrap at <local time> · last mark <local time>**`.
+- **`## Done`:** ends with `Rename thread: /rename <thread line>`, the thread line being `<role glyph> 🔑 <work-id>`, written `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>` with no role yet.
 
 [Back to contents](#contents)
