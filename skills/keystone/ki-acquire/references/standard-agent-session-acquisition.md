@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:31:37Z
 ki-status: in force
 ---
 
@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-How a Claude or Codex agent session is acquired whole, as an owner-selected exception, under [the common acquisition standard](standard-acquisition.md). The sources behind these rules are in [the sources file](sources.md).
+How a Claude or Codex agent session is acquired whole, as an owner-selected exception, under [the common acquisition standard](standard-acquisition.md). It is an exception because ordinary learning is carried forward by durable repository guidance and reviewed knowledge ([4.1](#41-selection)); a whole session is captured only for a named need for source evidence. Read the common standard first: this one adds only what is specific to Claude and Codex sessions. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -70,17 +70,33 @@ Use durable repository guidance and reviewed knowledge to carry ordinary learnin
 
 ### 4.2 Source and capture
 
-Use the existing `mcp-housekeeping-claude` and `mcp-housekeeping-chatgpt` session-source surfaces as shared read-only adapters. Discovery and lists establish identity and provenance; they are not faithful transcript exports. A checkpoint is source-change evidence, never a capture, harvest or retirement receipt. Keep opaque ChatGPT store evidence separate from readable Codex or Claude content.
+Use the existing `mcp-housekeeping-claude` and `mcp-housekeeping-chatgpt` session-source surfaces as shared read-only adapters.
 
-For an authorised full-session exception, read the selected complete payload through a proven provider route. Preserve the selected scope faithfully under the common acquisition contract; do not silently substitute a preview, a digest, another provider or an unrelated repository. Include required descendants and material assets where the selected provider contract requires them, or retain an explicit incomplete obligation. Unavailable or unreadable source stays unavailable; it is not an empty successful capture.
+- Discovery and lists establish identity and provenance; they are not faithful transcript exports.
+- A checkpoint is source-change evidence, never a capture, harvest or retirement receipt.
+- Keep opaque ChatGPT store evidence separate from readable Codex or Claude content.
 
-The read-only adapter does not write capture packages or KI checkpoints. Executable importers live in their owning repository, such as Harbour's `ki-muninn` for the `ki-acquire-granola` and `ki-acquire-chatgpt` routes, none of them in the backpack: establish the current supported adapter and coverage before advertising or invoking it. Where no complete route is proven, report the limitation rather than inventing an importer or weakening the promised scope.
+For an authorised full-session exception, read the selected complete payload through a proven provider route.
+
+- Preserve the selected scope faithfully under the common acquisition contract; do not silently substitute a preview, a digest, another provider or an unrelated repository.
+- Include required descendants and material assets where the selected provider contract requires them, or retain an explicit incomplete obligation.
+- Unavailable or unreadable source stays unavailable; it is not an empty successful capture.
+
+The read-only adapter does not write capture packages or KI checkpoints.
+
+- Executable importers live in their owning repository, such as Harbour's `ki-muninn` for the `ki-acquire-granola` and `ki-acquire-chatgpt` routes, none of them in the backpack: establish the current supported adapter and coverage before advertising or invoking it.
+- Where no complete route is proven, report the limitation rather than inventing an importer or weakening the promised scope.
 
 [Back to contents](#contents)
 
 ### 4.3 Runtime binding: Claude session reads
 
-For Claude, `claude_code_session_read` has two forms: the repository/session form provides the faithful full-session source payload; the legacy project/session form provides only a bounded preview. Select the repository/session form and establish its current schema and completeness from the available read-only adapter before capture; do not treat a successful preview as a complete session.
+For Claude, `claude_code_session_read` has two forms:
+
+- the repository/session form provides the faithful full-session source payload;
+- the legacy project/session form provides only a bounded preview.
+
+Select the repository/session form and establish its current schema and completeness from the available read-only adapter before capture; do not treat a successful preview as a complete session.
 
 [Back to contents](#contents)
 
