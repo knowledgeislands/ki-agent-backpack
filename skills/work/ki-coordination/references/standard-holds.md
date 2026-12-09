@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T02:20:00Z
+ki-revised: 2026-12-09T00:06:17Z
 ki-status: in force
 ---
 
@@ -16,10 +16,14 @@ ki-status: in force
 - [4. Rules](#4-rules)
   - [4.1 Draining and resting a session](#41-draining-and-resting-a-session)
   - [4.2 Standing a seat down](#42-standing-a-seat-down)
+- [5. Reference](#5-reference)
+  - [5.1 Background-only fields](#51-background-only-fields)
 
 ## 1. Introduction
 
-This file holds draining, a session's rest and standing a seat down. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md). Nothing is set aside, as the owner decided on 5 December 2026 (SETASIDE-NONE a): a package is never put on hold, and none of these moves sets work aside.
+This file holds draining, a session's rest and standing a seat down. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how a coordinator stops work cleanly and how a seat rests. Draining is the wrapping up before a handoff, a stand-down or a session's end: nothing is left running or queued, everything is committed, and the package is current, so whoever picks the work up finds it as it really stands. A session's rest is the lighter case, a coordinator simply waiting for a message, and it moves nothing in the package. A stand-down rests the actor seated at a package, to protect the owner's focus, and the seat returns only on the owner's word. In none of these is a package put on hold. Nothing is set aside, as the owner decided on 5 December 2026 (SETASIDE-NONE a): a package is never put on hold, and none of these moves sets work aside.
 
 [Back to contents](#contents)
 
@@ -70,8 +74,14 @@ Drain is the activity before a handoff, a stand-down or a session's end, never a
 **The drain**, in order:
 
 - **Wrapping up:** leave nothing running or queued. Let each agent that will finish within about 15 minutes finish. Stop each other agent at a safe point, recording where it stopped and how to restart it in the change document its work belongs to, with its brief kept open in its run packet. Finish small open items where possible, through a run if needed. Start no new work once the drain begins. Reuse, retain or release every settled Orca worker the work started, under [Closing out Orca workers](standard-mark.md#44-closing-out-orca-workers).
-- **Committing:** in every repository the coordinator or its agents touched, commit your own work by explicit path under the repository's gate and `ki-git`. Pull fast-forward only into a clean checkout, under [Committing the package](standard-coordination.md#481-committing-the-package), and push under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions): stacked commits go with your own and stay out of the report. Never use `--no-verify` or force-push. Name another session's uncommitted file in `## Left over` and leave it alone.
-- **Keeping the package current:** tidy it under the `ki-work-package` [tidy](../../ki-work-package/references/standard-work-package.md#410-the-tidy), strike the mark where the owner asked for one, and leave every open change open in the package, its open questions in the change document's Open section, none moved to a roadmap record or marked parked, and none dropped to make the package look tidy: a change goes only when it is done or the owner cancels it. Carry what is waiting in `_index.md`'s Held, each line naming the open change that waits and what it waits on, and copy into the change document it belongs to anything its agent host or an open run packet keeps that is needed to resume.
+- **Committing:** in every repository the coordinator or its agents touched, commit your own work by explicit path under the repository's gate and `ki-git`.
+  - Pull fast-forward only into a clean checkout, under [Committing the package](standard-coordination.md#481-committing-the-package), and push under [Pushing beneath other sessions](standard-sync.md#42-pushing-beneath-other-sessions): stacked commits go with your own and stay out of the report.
+  - Never use `--no-verify` or force-push.
+  - Name another session's uncommitted file in `## Left over` and leave it alone.
+- **Keeping the package current:** tidy it under the `ki-work-package` [tidy](../../ki-work-package/references/standard-work-package.md#410-the-tidy), and strike the mark where the owner asked for one.
+  - Leave every open change open in the package, its open questions in the change document's Open section, none moved to a roadmap record or marked parked, and none dropped to make the package look tidy: a change goes only when it is done or the owner cancels it.
+  - Carry what is waiting in `_index.md`'s Held, each line naming the open change that waits and what it waits on.
+  - Copy into the change document it belongs to anything its agent host or an open run packet keeps that is needed to resume.
 
 **Other cases:**
 
@@ -99,6 +109,16 @@ A stand-down rests the actor seated at a package, not the package, which stays i
 - **The roster mark** is `ki-presence: stood-down`, with `ki-presence-until` and `ki-presence-said` for a timed return, as the Cairn store's roster holds under STANDDOWN-FIELD a. An indefinite stand-down means no fixed return; it says nothing about how much the work matters.
 - **The guardian is never stood down:** the root's coordinator stays the owner's main conduit. When a stood-down seat's package has a deadline coming up, the guardian tells the owner, who decides whether the seat comes back.
 - **Focus mode:** a pilot group keeps working, today Cairn, Personal and Knowledge Islands, and changes are tried there before they spread; every other seat takes a break. The group is not fixed.
-- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a field of its own, `ki-attention: background-only`, since `ki-presence` stays for stood-down alone. A timed instruction adds `ki-attention-until`, an ISO instant with its zone, and `ki-attention-said`, what the owner asked for in plain words, not the owner's own words. The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster. An area in maintenance, or in an unattended window, already runs its agents in the background under `standard-territory.md`'s [Area kinds](standard-territory.md#area-kinds), which sets attention by its kind, and writes no field for it.
+- **Background only:** the quiet form short of a stand-down. The seat does its agreed work first, then any high-confidence, low-hanging fruit, and the owner does not hear from it for a while; its news reaches the owner only as **Quiet news** in [Work between packages](standard-messages.md#43-work-between-packages) sets. Whether it is working or waiting shows as before, and the background-only instruction shows beside that in a roster field of its own, since `ki-presence` stays for stood-down alone; the fields are in [5.1](#51-background-only-fields). The field is left out when it is not set and never holds a `normal` value; its lasting home is the Cairn store's roster. An area in maintenance, or in an unattended window, already runs its agents in the background under `standard-territory.md`'s [Area kinds](standard-territory.md#area-kinds), which sets attention by its kind, and writes no field for it.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule.
+
+### 5.1 Background-only fields
+
+The background-only instruction is `ki-attention: background-only`. A timed instruction adds `ki-attention-until`, an ISO instant with its zone, and `ki-attention-said`, what the owner asked for in plain words, not the owner's own words.
 
 [Back to contents](#contents)
