@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:51:39Z
+ki-revised: 2026-12-09T00:37:55Z
 ki-status: in force
 ---
 
@@ -82,7 +82,7 @@ All five `install.sh` files are byte-distinct. The two `release/package.sh` file
 
 ### 4.3 Managed delivery profile contract
 
-The supported profiles are:
+The inventory shows five installers that differ byte for byte. A managed delivery profile lets a receiver adopt an installer and release packaging that the skill owns and renders from templates, and the manifest below lets the audit tell whether what sits in the repository is exactly what the skill rendered. The supported profiles are:
 
 - `source-script-v1` — a versioned executable and manual published as separate release assets with `SHA256SUMS`.
 - `archive-sha256-v1` — an executable and manual in one exact-shape archive with `SHA256SUMS`.
@@ -90,17 +90,26 @@ The supported profiles are:
 
 A receiver selects one profile beneath `[skills.ki-repo-tools]` and supplies `tool`, `repository`, `env_prefix`, and `manual_path`. The signed profile also supplies `public_key_path`. Values are data; installer control flow remains in skill-owned templates.
 
-The skill-owned `assets/shared-code/manifest.json` maps each template to one contained destination and records its SHA-256 digest. Rendering replaces only named tokens, records the template digest in the generated file, rejects unresolved tokens, and computes the expected digest of the complete rendered file. Local edits inside a managed file are drift, not an extension mechanism.
+**The manifest.** The skill-owned `assets/shared-code/manifest.json` maps each template to one contained destination and records its SHA-256 digest. Rendering replaces only named tokens, records the template digest in the generated file, rejects unresolved tokens, and computes the expected digest of the complete rendered file. Local edits inside a managed file are drift, not an extension mechanism: the file would no longer match its expected digest.
 
-AUDIT distinguishes missing, exact, modified, non-executable, unsafe, obsolete, and repository-owned extension files. CONFORM may create only missing files and request their executable bits when every parameter and receiver-owned seam is valid, parent directories already exist, all present managed files agree exactly, and no obsolete managed projection remains. It never overwrites modified bytes, creates release directories, removes files, changes signing keys, or selects a profile. Repeating CONFORM after successful projection produces no writes or commands.
+**AUDIT** distinguishes seven states of a file: missing, exact, modified, non-executable, unsafe, obsolete, and repository-owned extension.
+
+**CONFORM** may create only missing files and request their executable bits, and only when all of these hold:
+
+- every parameter and receiver-owned seam is valid;
+- parent directories already exist;
+- all present managed files agree exactly;
+- no obsolete managed projection remains.
+
+It never overwrites modified bytes, creates release directories, removes files, changes signing keys, or selects a profile. Repeating CONFORM after successful projection produces no writes or commands.
 
 [Back to contents](#contents)
 
 ### 4.4 Security and receiver-owned seams
 
-HTTPS-only release downloads, exact version syntax, bounded redirects, checksums, archive member validation, and fail-closed signature verification are profile controls. The signing private key, signing operation, CI release workflow, public-key rotation decision, Homebrew update, source implementation, manual content, and executable build remain receiver-owned.
+The skill renders the installer and its release packaging, so the controls that protect a download are carried by the profiles: HTTPS-only release downloads, exact version syntax, bounded redirects, checksums, archive member validation, and fail-closed signature verification. Everything that belongs to the receiver's own release stays with the receiver, which owns its signing key, release workflow, source and manual: the signing private key, the signing operation, the CI release workflow, the public-key rotation decision, the Homebrew update, the source implementation, the manual content, and the executable build.
 
-The source profile deliberately improves the current raw-download installers by requiring checksums. A receiver must publish the expected checksum assets before adopting it. The signed profile never falls back to checksum-only verification when OpenSSL or its public key is unavailable.
+The source profile deliberately improves the current raw-download installers, which do not verify downloaded bytes, by requiring checksums. A receiver must publish the expected checksum assets before adopting it. The signed profile never falls back to checksum-only verification when OpenSSL or its public key is unavailable.
 
 [Back to contents](#contents)
 
