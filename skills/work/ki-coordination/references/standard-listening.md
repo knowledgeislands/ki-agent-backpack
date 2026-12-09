@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:24:11Z
+ki-revised: 2026-12-09T00:05:37Z
 ki-status: in force
 ---
 
@@ -20,6 +20,8 @@ ki-status: in force
 ## 1. Introduction
 
 This file holds the inbox watch, the two session capabilities and host sync. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It says how a coordinator hears news without spending model time. A listening coordinator keeps one watcher armed: a small detached loop that does nothing until something lands, then ends, so the coordinator wakes, speaks only about what landed and arms it again. The news is a new message in a meeting the session sits in, a run in its group finishing, or a pull that cannot fast-forward. Listening is opt-in: a coordinator listens only on the owner's express word or an agreed role, such as a Rig host sync thread's, and a coordinator never asked does not listen. Host sync is a second capability, in which a coordinator acts as its Mac's sync thread, and it implies listening. Both are recorded as state fields in the package, so a session that is recovered or resumed can tell what it was asked to do. The watcher's exact behaviour is set out in [4.1](#41-inbox-watch) and the capabilities in [4.2](#42-session-capabilities).
 
 [Back to contents](#contents)
 
@@ -81,7 +83,7 @@ The rules, part by part.
 
 - **Open questions:** a shared shell command for the watcher, and each runtime's wake, remain with the owner.
 
-- **Watcher status:** `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default:
+- **Watcher status:** the status field says whether the watcher is armed. `ki-listening-status` is `on` while the watcher is armed and `off` otherwise, which is the default. It is `off`:
   - while draining, from `drain` until the drain ends, because a drain disarms the watcher;
   - after "stop the wake" or "stop listening";
   - where the runtime cannot be woken;
