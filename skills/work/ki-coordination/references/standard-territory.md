@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:59:13Z
+ki-revised: 2026-12-09T00:07:36Z
 ki-status: in force
 ---
 
@@ -274,7 +274,7 @@ A secondary State of play is a node beneath its territory's apex that splits off
 
 ### 4.2 Owner queue
 
-Each piece of Project work is capped at eight records awaiting acceptance and at eight open queries across its package's change documents. The caps stop work piling up faster than the owner can answer it: over either, no new build or planning run starts until the owner catches up.
+Each piece of Project work is capped at eight records awaiting acceptance and at eight open queries across its package's change documents. The caps stop work piling up faster than the owner can answer it: over either, no unrelated new build or planning run starts until the owner catches up.
 
 - Over either cap, launch no new build or planning run until the owner catches up; acceptance fixes and work that clears the backlog stay allowed.
 - Bring acceptance as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles); the banner's counts line shows the records waiting, under [Banner](standard-coordination.md#46-banner).

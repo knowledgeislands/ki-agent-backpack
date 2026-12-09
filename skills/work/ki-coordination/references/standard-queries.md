@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:02:12Z
+ki-revised: 2026-12-09T00:07:36Z
 ki-status: in force
 ---
 
@@ -37,7 +37,7 @@ ki-status: in force
 
 This file holds how queries reach the owner: the interactive and goal-setting passes, blind query review, the defaults query and acceptance bundles. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
-It is about how the owner is asked to decide things once a report has listed them, so that each decision is put briefly, one at a time, and is applied where the work lives. The rules run in this order:
+It is about how the owner is asked to decide things once a report has listed them or the owner asks for them directly, so that each decision is put briefly, one at a time, and is applied where the work lives. The rules run in this order:
 
 1. **Questions and the cap ([4.1](#41-questions), [4.2](#42-query-cap)).** Every question lives in the Open section of its change document, and queries reach the owner in the Summary by default. A reply puts at most three, and a run re-checks them first while more than ten are open ([4.2.1](#421-query-re-check)).
 2. **The passes ([4.3](#43-interactive-pass), [4.4](#44-goal-setting-pass)).** The interactive pass takes the open queries one decision at a time, two replies to a query, so the owner sends nothing between questions. Its quick round answers several at once, and its step pass is the form for reviewing changes to a document. The goal-setting pass walks the work's goals.
@@ -275,7 +275,7 @@ A choice the owner objects to becomes its own tagged query. A decision that is n
 
 ### 4.8 Acceptance bundles
 
-Records awaiting acceptance reach the owner as one bundle per work, and the State of play brings them first. This is how delivered work reaches the owner to be accepted: the owner's answer to the bundle is what lets the records be closed, under `ki-work accept`'s [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
+Records awaiting acceptance reach the owner as one bundle per work, and the State of play brings them first. This is how delivered work reaches the owner to be accepted: where owner acceptance is required, the recorded answer to the bundle provides that authority, under `ki-work accept`'s [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
 
 - **When:** at bootstrap and resume, the State of play's first call on the owner, before any other query, is the territory's `awaiting-review` records. Project work brings its own at each handoff to the owner.
 - **Through the governor:** a territory's delivery sign-offs reach the owner bundled by its governor, never directly from the seat that keeps the record. That seat brings its `awaiting-review` records to the governor, who puts them in the territory's bundle, and only the owning repository then writes `done` or `cancelled`, on the recorded sign-off.

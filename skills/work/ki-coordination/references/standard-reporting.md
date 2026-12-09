@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:57:48Z
+ki-revised: 2026-12-09T00:07:36Z
 ki-status: in force
 ---
 
@@ -128,7 +128,7 @@ Every reply to the owner takes one of three forms.
   Around that:
   - A send that failed, or whose success the session cannot confirm, is a failure the owner hears of in a reply.
   - Orca's chat still shows any text written before the marker, so a footer there is posted for every notice.
-  - Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second. Nor is a run finishing in a chat that coordinates a notice of the first kind: it is a wake answered with its Update under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format).
+  - Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second. A run finishing in a coordinating chat is answered with its Update under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format).
   - A turn that answers, asks or reports anything replies in its form.
   - The Stop hook lets the bare marker through on any turn, leaving that judgement to the session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
 
