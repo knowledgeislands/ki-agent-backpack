@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T11:36:16Z
+ki-revised: 2026-12-09T00:24:19Z
 ki-status: in force
 ---
 
@@ -26,12 +26,19 @@ ki-status: in force
   - [4.10 The Cloudflare guide — dashboard-owned settings](#410-the-cloudflare-guide--dashboard-owned-settings)
   - [4.11 Every domain's www redirects to its apex](#411-every-domains-www-redirects-to-its-apex)
   - [4.12 Boundaries — what is not in scope](#412-boundaries--what-is-not-in-scope)
+- [5. Reference](#5-reference)
+  - [5.1 The minimal `wrangler.jsonc`](#51-the-minimal-wranglerjsonc)
+  - [5.2 The public hosting aliases](#52-the-public-hosting-aliases)
+  - [5.3 Branch-preview API calls](#53-branch-preview-api-calls)
+  - [5.4 The www redirect rule](#54-the-www-redirect-rule)
 
 ## 1. Introduction
 
 The normative, quotable reference for serving a built static site on Cloudflare — what good hosting looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md). See [the source list](sources.md) for provenance.
 
 This skill owns the **deploy/serve delta for the site Worker**. The `dist/` it serves is `ki-repo-website`'s output (the seam); the toolchain is `ki-engineering`'s. Both are referenced here, not restated. **Companion Workers are out of scope.**
+
+The model is simple. A site is one Cloudflare Worker with an `assets` block and no server-side code, which serves the built `dist/` directly at the edge ([4.2](#42-model--workers-static-assets-not-pages)); the build and hosting layers meet only at `dist/` ([4.3](#43-the-dist-seam)). The rules then say what the Worker's configuration holds ([4.4](#44-the-site-wranglerjsonc-shape)), which scripts run it ([4.5](#45-the-script-family)), how it is deployed from git ([4.6](#46-cicd)), how credentials are read ([4.7](#47-credential-access)) and how an account's Zero Trust team is named ([4.8](#48-zero-trust-team-naming)). Branch previews are off unless a site opts in, and [4.9](#49-branch-previews-behind-access) is the procedure for those that do. Settings that only the dashboard can hold are recorded in a repository guide ([4.10](#410-the-cloudflare-guide--dashboard-owned-settings)), every domain's `www` redirects to its apex ([4.11](#411-every-domains-www-redirects-to-its-apex)), and [4.12](#412-boundaries--what-is-not-in-scope) says where everything else belongs. The literal configuration, the alias values, the API calls and the redirect rule are in [5.1](#51-the-minimal-wranglerjsonc) to [5.4](#54-the-www-redirect-rule).
 
 [Back to contents](#contents)
 
@@ -107,20 +114,7 @@ The hosting layer and the build layer meet at exactly one place: the **`dist/` d
 
 ### 4.4 The site `wrangler.jsonc` shape
 
-`wrangler.jsonc` (JSONC — comments encouraged, in the house voice explaining each block). The minimal conformant shape:
-
-```jsonc
-{
-  // <site> — Cloudflare Workers Static Assets deployment.
-  "name": "<site-name>",
-  "compatibility_date": "<YYYY-MM-DD>",
-  // The selected website implementation builds dist/ beside this file.
-  // Path is relative to THIS file.
-  "assets": { "directory": "dist" },
-  // Persist Workers logs in the dashboard (Workers & Pages → <name> → Logs).
-  "observability": { "enabled": true }
-}
-```
+`wrangler.jsonc` (JSONC — comments encouraged, in the house voice explaining each block) is the one file that declares the site Worker. The minimal conformant shape is in [5.1](#51-the-minimal-wranglerjsonc).
 
 Required fields:
 
@@ -132,7 +126,11 @@ Required fields:
 Optional when the site has a custom domain; omission is conformant and leaves the deployment on its workers.dev URL:
 
 - **`routes` with `custom_domain: true`** — the apex only. `www` is never a Workers custom domain: it redirects to the apex under [§4.11](#411-every-domains-www-redirects-to-its-apex). Without a custom domain, the Worker URL is `<name>.<account-subdomain>.workers.dev`, not `<name>.pages.dev`. In the dashboard the operator path is **Workers & Pages → Overview → Worker → Settings → Domains & Routes → Add → Custom Domain**; “Workers & Pages” remains the correct navigation label.
-- **An active zone on the same account** — a custom domain requires the hostname to belong to a zone in the Cloudflare account that owns the Worker, because Cloudflare creates the proxied DNS record and issues the certificate itself rather than reading DNS you host elsewhere. That record is a proxied `AAAA` record to `100::`, read-only and gone when the domain is detached, so a custom domain's readiness is read from the account's Workers domains, not from whether such records exist ([the exemplars](exemplars.md#moving-a-site-to-another-account), step 4). The two zone setups that keep authoritative DNS with another provider — partial (CNAME) setup and subdomain setup — are plan-gated: partial setup needs a Business or Enterprise plan and subdomain setup is Enterprise-only, so where a domain is hosted outside Cloudflare the only Free or Pro route to a custom domain is delegating the whole apex zone to Cloudflare nameservers. Deleting a custom domain does not remove its certificate; retire that separately under SSL/TLS → Edge Certificates. A zone cannot move between accounts; moving a site to another account is the recipe in [the exemplars](exemplars.md#moving-a-site-to-another-account).
+- **An active zone on the same account** — a custom domain requires the hostname to belong to a zone in the Cloudflare account that owns the Worker, because Cloudflare creates the proxied DNS record and issues the certificate itself rather than reading DNS you host elsewhere.
+  - That record is a proxied `AAAA` record to `100::`, read-only and gone when the domain is detached, so a custom domain's readiness is read from the account's Workers domains, not from whether such records exist ([the exemplars](exemplars.md#moving-a-site-to-another-account), step 4).
+  - The two zone setups that keep authoritative DNS with another provider, partial (CNAME) setup and subdomain setup, are plan-gated: partial setup needs a Business or Enterprise plan and subdomain setup is Enterprise-only. So where a domain is hosted outside Cloudflare the only Free or Pro route to a custom domain is delegating the whole apex zone to Cloudflare nameservers.
+  - Deleting a custom domain does not remove its certificate; retire that separately under SSL/TLS → Edge Certificates.
+  - A zone cannot move between accounts; moving a site to another account is the recipe in [the exemplars](exemplars.md#moving-a-site-to-another-account).
 
 Other `assets` keys (`html_handling`, `not_found_handling`, `binding`, `run_worker_first`, `base_path`) are optional and per-site; do not require them.
 
@@ -151,7 +149,7 @@ The selected site's `<site-root>/package.json` owns local operations, and declar
 - **`upload`** → `bunx wrangler versions upload` — create an undeployed Worker version and its Version URL for Workers Builds. It is optional, except that a site with `preview_urls: true` must declare it and its public alias, because its non-production trigger runs `ki:site:upload` ([§4.9](#49-branch-previews-behind-access)). This is a credentialed remote mutation: only an explicitly authorised operator or Workers Builds service may run it. Audits, conformance, local builds, tests, and dry evaluation inspect the manifest without invoking Wrangler.
 - **`clean`** → removes `dist/` and `.wrangler/`; the website core owns the build-output part of that lifecycle.
 
-The repository root owns the public aliases. For the default root these are `"ki:site:deploy": "bun run --cwd apps/site deploy"`, `"ki:site:preview": "bun run --cwd apps/site preview"`, and the upload equivalent, `"ki:site:upload": "bun run --cwd apps/site upload"`, whenever the upload script exists. An explicitly flat site uses `bun run <operation>` instead. This keeps public orchestration stable without duplicating `ki:site:*` names inside the application package.
+The repository root owns the public aliases, `ki:site:deploy`, `ki:site:preview` and, whenever the upload script exists, `ki:site:upload`. For the default root each runs the matching script in `apps/site`; an explicitly flat site runs `bun run <operation>` instead. The values are in [5.2](#52-the-public-hosting-aliases). This keeps public orchestration stable without duplicating `ki:site:*` names inside the application package.
 
 The root `ki:site:build` / `ki:site:dev` aliases and local build/dev operations belong to `ki-repo-website`, not here. `.wrangler/` is gitignored.
 
@@ -186,7 +184,14 @@ A team rename is a change to the Access organisation, which makes it connection-
 
 1. **Restore path first.** Save the current team domain, organisation name and login text, and the identity providers' redirect URLs. To undo a rename while the old name is still unclaimed, put those values back on the account's Access organisation.
 2. **Rename, never delete.** Deleting an organisation locks its name permanently; a rename frees the old name for any account to claim. To move a name between two accounts, free it in one and claim it in the other straight away.
-3. **Dependants.** A team rename is blocked while dashboard SSO is on. Identity providers outside Cloudflare need the new redirect URL; WARP clients must be enrolled again under the new team name; anyone signed in under the old issuer signs in again. A Worker that checks the Access token itself, its `iss` and the certificates from the team domain, is repointed and redeployed in the same step. Browsers keep the old `CF_Authorization` cookie, which the edge passes but a strict Worker rejects, so the Worker clears an invalid cookie and redirects to sign-in, with a plain "please sign in again" page as fallback; visitors are never expected to sign out by hand. A rename leaves the signing keys as they are, so a Worker may keep accepting an old session whose signature verifies, whose audience is its own and which was issued before the rename. The edge itself rejects a bogus cookie, so test a Worker's stale-sign-in path locally, not through the edge. Found moving the personal account's sites on 21 and 22 November 2026.
+3. **Dependants.** What a rename breaks or changes:
+   - A team rename is blocked while dashboard SSO is on.
+   - Identity providers outside Cloudflare need the new redirect URL; WARP clients must be enrolled again under the new team name; anyone signed in under the old issuer signs in again.
+   - A Worker that checks the Access token itself, its `iss` and the certificates from the team domain, is repointed and redeployed in the same step.
+   - Browsers keep the old `CF_Authorization` cookie, which the edge passes but a strict Worker rejects, so the Worker clears an invalid cookie and redirects to sign-in, with a plain "please sign in again" page as fallback; visitors are never expected to sign out by hand.
+   - A rename leaves the signing keys as they are, so a Worker may keep accepting an old session whose signature verifies, whose audience is its own and which was issued before the rename.
+   - The edge itself rejects a bogus cookie, so test a Worker's stale-sign-in path locally, not through the edge.
+   - Found moving the personal account's sites on 21 and 22 November 2026.
 4. **Confirm.** Re-read the organisation and each identity provider's redirect URL, check that the login endpoint answers, and check that every Access application is intact.
 5. **References.** The territory that owns any document or configuration naming the old team domain updates it there.
 
@@ -198,11 +203,11 @@ A team rename is a change to the Access organisation, which makes it connection-
 
 A site that opts in builds every non-production branch into an **undeployed preview version**, reachable only through **Cloudflare Access**. Production keeps serving the version last deployed from `main`; nothing promotes a preview except a push to `main`. The pattern was proven on a live site on 18 October 2026 and changes only dashboard state plus one `wrangler.jsonc` key, so it is safe to adopt and to undo, provided the six points below are followed in order.
 
-1. **Restore path first.** Before any change, save the current state as JSON, each part beside the call that puts it back, with policy email addresses redacted and no token. Read the Worker's tag (`GET /accounts/{account_id}/workers/scripts`), its Builds triggers (`GET /accounts/{account_id}/builds/workers/{worker_tag}/triggers`), each trigger's variables (`GET /accounts/{account_id}/builds/triggers/{trigger_uuid}/environment_variables`), the `workers.dev` and preview flags (`GET /accounts/{account_id}/workers/scripts/{name}/subdomain`), the Access applications and reusable policies, and the live deployment. Test one undo call by writing a saved value back unchanged. Record the restore steps in the guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)): turn preview URLs off and set `preview_urls` false on `main`, delete the non-production trigger, and only then delete the preview Access application.
-2. **Token status and expiry.** Check the token with `GET /user/tokens/verify` before the restore capture, and stop if it is inactive or expires within the run. An expired token stops the run before any change, which is the safe failure.
+1. **Restore path first.** Before any change, save the current state as JSON, each part beside the call that puts it back, with policy email addresses redacted and no token. Read the Worker's tag, its Builds triggers, each trigger's variables, the `workers.dev` and preview flags, the Access applications and reusable policies, and the live deployment (the calls are in [5.3](#53-branch-preview-api-calls)). Test one undo call by writing a saved value back unchanged. Record the restore steps in the guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)): turn preview URLs off and set `preview_urls` false on `main`, delete the non-production trigger, and only then delete the preview Access application.
+2. **Token status and expiry.** Check the token before the restore capture ([5.3](#53-branch-preview-api-calls)), and stop if it is inactive or expires within the run. An expired token stops the run before any change, which is the safe failure.
 3. **Scoped token.** A `wrangler` OAuth session usually cannot read the Builds API, which needs a **user-scoped** API token. Use one with Workers Scripts Edit, Workers Builds Configuration Edit, Access: Apps and Policies Edit, and Account Settings Read, held in a secret store and never written to the repository or the restore capture.
-4. **Non-production trigger and command.** A Worker has at most two Workers Builds triggers: production, on the production branch, and preview, on every other branch. The dashboard shows the preview trigger as **Settings → Build → Branch control → Enable Preview Builds** and its **Preview command**; the API holds it as the second trigger. Create it with `POST /accounts/{account_id}/builds/triggers`, copying the production trigger's `external_script_id`, `repo_connection_uuid` and `build_token_uuid`, with `branch_includes ["*"]`, `branch_excludes ["main"]`, the production build command, and the house `bun run ki:site:upload` as its deploy (Preview) command, which runs `bunx wrangler versions upload`. Never use `wrangler deploy` there: it publishes production from any branch. The undo is to delete the trigger.
-5. **Access before `preview_urls`.** Create a self-hosted Access application for `*-<worker>.<account-subdomain>.workers.dev` plus the bare `<worker>.<account-subdomain>.workers.dev`, and attach the site's reusable allow policy with no bypass. The partial wildcard matches both version URLs and branch-alias URLs, and a hostname application takes precedence over Worker-level and account-level Access. Then turn previews on with `POST /accounts/{account_id}/workers/scripts/{name}/subdomain {"enabled":false,"previews_enabled":true}`, check that a preview URL returns 302 to the team's Access login, and only then commit `preview_urls: true`. Every production deploy re-applies `wrangler.jsonc`, so a false value there switches previews off again.
+4. **Non-production trigger and command.** A Worker has at most two Workers Builds triggers: production, on the production branch, and preview, on every other branch. The dashboard shows the preview trigger as **Settings → Build → Branch control → Enable Preview Builds** and its **Preview command**; the API holds it as the second trigger. Create it with the Builds trigger call in [5.3](#53-branch-preview-api-calls), copying the production trigger's `external_script_id`, `repo_connection_uuid` and `build_token_uuid`, with `branch_includes ["*"]`, `branch_excludes ["main"]`, the production build command, and the house `bun run ki:site:upload` as its deploy (Preview) command, which runs `bunx wrangler versions upload`. Never use `wrangler deploy` there: it publishes production from any branch. The undo is to delete the trigger.
+5. **Access before `preview_urls`.** Create a self-hosted Access application for `*-<worker>.<account-subdomain>.workers.dev` plus the bare `<worker>.<account-subdomain>.workers.dev`, and attach the site's reusable allow policy with no bypass. The partial wildcard matches both version URLs and branch-alias URLs, and a hostname application takes precedence over Worker-level and account-level Access. Then turn previews on with the subdomain call in [5.3](#53-branch-preview-api-calls), which sets `previews_enabled` true, check that a preview URL returns 302 to the team's Access login, and only then commit `preview_urls: true`. Every production deploy re-applies `wrangler.jsonc`, so a false value there switches previews off again.
 6. **Gotchas.** `preview_urls: false` silently gives branch uploads no URL, and turning `workers_dev` off does not turn previews off. A branch cut before the upload script exists fails its preview build until it is rebased on `main`. Production bypass paths do not carry over to previews. The preview deny page is Cloudflare's default, not the site's own access page. The build log prints both preview URLs — the version URL `<version-prefix>-<worker>.<account-subdomain>.workers.dev` and the branch alias `<branch>-<worker>.<account-subdomain>.workers.dev` — which is the easiest way to find them. A Version URL and its branch alias stop working once version retention deletes that version; an alias does not keep its version alive.
 
 This section uses **Version URLs**, created by `wrangler versions upload`. Cloudflare's newer **Worker Previews**, created by `wrangler preview`, are a separate model: new Workers default to it, and an existing Worker's switch to it is one-way, after which a custom Preview command must invoke `wrangler preview`. Do not make that switch under this section; a site that opts in while its Worker is already on Worker Previews is a recorded gap until the house standard adopts that model.
@@ -223,22 +228,14 @@ The split rule: **`wrangler.jsonc` owns everything it can express; the guide rec
 
 Every domain's `www` host answers with a 301 redirect to its apex, and no app or site is served there. This is a fixed rule for every domain.
 
-The model is knowledgeislands.info's. The redirect is a dynamic redirect rule on the zone, recorded in the Cloudflare guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)) as the exact values an operator enters:
-
-| Field | Value |
-| --- | --- |
-| When incoming requests match | `http.host eq "www.<zone>"` |
-| Type | Dynamic |
-| URL | `wildcard_replace(http.request.full_uri, r"http*://www.<zone>/*", r"https://<zone>/${2}")` |
-| Status code | `301` |
-| Preserve query string | Off (`preserve_query_string: false`); the wildcard replacement already carries the path and query |
+The model is knowledgeislands.info's. The redirect is a dynamic redirect rule on the zone, recorded in the Cloudflare guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)) as the exact values an operator enters; the rule is set out in [5.4](#54-the-www-redirect-rule): it matches requests to `www.<zone>` and answers each with a 301 to the apex.
 
 The `www` DNS record is a proxied `AAAA` record to `100::`, which only gives the proxy a request for the rule to answer; it is not a Workers custom domain, and the site Worker's `routes` name the apex alone ([§4.4](#44-the-site-wranglerjsonc-shape)).
 
 Two lessons from putting the model in place on 22 November 2026:
 
 - **Token scope.** A token that edits redirect rules also needs Zone Read on the zone, not the redirect-rules permission alone.
-- **Checking a new hostname.** Check a new `www` host against 1.1.1.1 with the address pinned, such as `curl -sI --resolve www.<zone>:443:<address> https://www.<zone>/`, after reading the address with `dig @1.1.1.1 www.<zone> AAAA`. The local resolver may have cached the name's earlier absence, and that negative cache lasts up to 30 minutes.
+- **Checking a new hostname.** Check a new `www` host against 1.1.1.1 with the address pinned, after reading the address from 1.1.1.1 (the commands are in [5.4](#54-the-www-redirect-rule)). The local resolver may have cached the name's earlier absence, and that negative cache lasts up to 30 minutes.
 
 [Back to contents](#contents)
 
@@ -251,5 +248,72 @@ This standard governs **only the site Worker** — the one that serves `dist/`. 
 - **General Cloudflare/Workers/wrangler usage** — `wrangler dev` mechanics, general Access mechanics, binding configuration, secret management, deploy flags, runtime APIs → the `cloudflare` / `wrangler` skills.
 - **Building the `dist/`** → `ki-repo-website` plus exactly one of `ki-repo-website-content` or `ki-repo-website-interactive`.
 - **The toolchain** (Bun, lint/deps, tsconfig/biome) → `ki-engineering`.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 The minimal `wrangler.jsonc`
+
+The minimal conformant shape of the site Worker's configuration, as [4.4](#44-the-site-wranglerjsonc-shape) sets it.
+
+```jsonc
+{
+  // <site> — Cloudflare Workers Static Assets deployment.
+  "name": "<site-name>",
+  "compatibility_date": "<YYYY-MM-DD>",
+  // The selected website implementation builds dist/ beside this file.
+  // Path is relative to THIS file.
+  "assets": { "directory": "dist" },
+  // Persist Workers logs in the dashboard (Workers & Pages → <name> → Logs).
+  "observability": { "enabled": true }
+}
+```
+
+[Back to contents](#contents)
+
+### 5.2 The public hosting aliases
+
+The values of the root aliases of [4.5](#45-the-script-family).
+
+| Alias | Default root (`apps/site`) | Explicitly flat site |
+| --- | --- | --- |
+| `ki:site:deploy` | `bun run --cwd apps/site deploy` | `bun run deploy` |
+| `ki:site:preview` | `bun run --cwd apps/site preview` | `bun run preview` |
+| `ki:site:upload` | `bun run --cwd apps/site upload` | `bun run upload` |
+
+[Back to contents](#contents)
+
+### 5.3 Branch-preview API calls
+
+The calls that the numbered points of [4.9](#49-branch-previews-behind-access) make, with the point that uses each.
+
+| Point | Purpose | Call |
+| --- | --- | --- |
+| 1 | Read the Worker's tag | `GET /accounts/{account_id}/workers/scripts` |
+| 1 | Read the Builds triggers | `GET /accounts/{account_id}/builds/workers/{worker_tag}/triggers` |
+| 1 | Read each trigger's variables | `GET /accounts/{account_id}/builds/triggers/{trigger_uuid}/environment_variables` |
+| 1 | Read the `workers.dev` and preview flags | `GET /accounts/{account_id}/workers/scripts/{name}/subdomain` |
+| 2 | Verify the token | `GET /user/tokens/verify` |
+| 4 | Create the non-production trigger | `POST /accounts/{account_id}/builds/triggers` |
+| 5 | Turn previews on | `POST /accounts/{account_id}/workers/scripts/{name}/subdomain {"enabled":false,"previews_enabled":true}` |
+
+[Back to contents](#contents)
+
+### 5.4 The www redirect rule
+
+The dynamic redirect rule of [4.11](#411-every-domains-www-redirects-to-its-apex), as the values an operator enters.
+
+| Field | Value |
+| --- | --- |
+| When incoming requests match | `http.host eq "www.<zone>"` |
+| Type | Dynamic |
+| URL | `wildcard_replace(http.request.full_uri, r"http*://www.<zone>/*", r"https://<zone>/${2}")` |
+| Status code | `301` |
+| Preserve query string | Off (`preserve_query_string: false`); the wildcard replacement already carries the path and query |
+
+The commands for checking a new `www` host: read the address with `dig @1.1.1.1 www.<zone> AAAA`, then check it with the address pinned, `curl -sI --resolve www.<zone>:443:<address> https://www.<zone>/`.
 
 [Back to contents](#contents)
