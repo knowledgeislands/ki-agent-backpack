@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T22:17:00Z
+ki-revised: 2026-12-09T00:40:38Z
 ki-status: in force
 ---
 
@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard defines Activity notes: the operational record of intentional automation, scheduling, agentic behaviour, and recurring manual processes adopted by a Knowledge Islands base.
+This standard defines Activity notes: the operational record of intentional automation, scheduling, agentic behaviour, and recurring manual processes adopted by a Knowledge Islands base. Each behaviour has one note, so a reader finds what a base runs, when and why in one collection. The rules say where the collection sits, how it is configured and indexed ([4.1](#41-collection)), what a note's frontmatter declares ([4.2](#42-frontmatter)), where an Activity lives in the work model ([4.3](#43-home)), the realization values and what the audit does with them ([4.4](#44-realization)), the optional recurring-work profile ([4.5](#45-recurring-work-profile)) and the judgment a note and its index are held to ([4.6](#46-judgment)).
 
 The sources behind it are in [the sources file](sources.md).
 
@@ -69,9 +69,16 @@ The collection, frontmatter, home, realization, recurring-work profile and judgm
 
 ### 4.1 Collection
 
-The default collection is `admin/operations/activities/`. One note named `<Activity Name>.md` describes one behaviour, and the collection's `_index.md` folder page indexes it. A same-name `Activities.md` is the old form of that page: ACT-S-1 warns on it and reads no note from it, and CONFORM creates no `_index.md` beside it.
+The default collection is `admin/operations/activities/`. One note named `<Activity Name>.md` describes one behaviour, and the collection's `_index.md` folder page indexes it. A same-name `Activities.md` is the old form of that page: the check (ACT-S-1) warns on it and reads no note from it, and CONFORM creates no `_index.md` beside it.
 
-A base may declare a different relative collection path with `activities_dir` under `[skills.ki-repo-kb]`. The path must remain beneath the base and must not traverse a symbolic link. The optional `backpack` key names a backpack root, absolute or relative to the base, used only to resolve declared skill names at `skills/<name>/SKILL.md`. `harness` is its old name: AUDIT still reads it when `backpack` is absent and warns that it should be renamed. The `[skills.ki-repo-kb]` table's other keys belong to the [knowledge-base standard](standard-knowledge-base.md#47-zone-aliases-and-the-skillski-repo-kb-config-table), which warns on any key it does not know. A `[skills.ki-repo-kb-activities]` table is retired: `ki-repo`'s STRUCT-2 warns on it until it is removed.
+A base declares its settings under `[skills.ki-repo-kb]`:
+
+- **`activities_dir`** declares a different relative collection path. The path must remain beneath the base and must not traverse a symbolic link.
+- **`backpack`** is optional and names a backpack root, absolute or relative to the base, used only to resolve declared skill names at `skills/<name>/SKILL.md`.
+- **`harness`** is the old name of `backpack`: AUDIT still reads it when `backpack` is absent and warns that it should be renamed.
+- **The table's other keys** belong to the [knowledge-base standard](standard-knowledge-base.md#47-zone-aliases-and-the-skillski-repo-kb-config-table), which warns on any key it does not know.
+
+A `[skills.ki-repo-kb-activities]` table is retired: `ki-repo`'s check (STRUCT-2) warns on it until it is removed.
 
 When activity notes exist, `_index.md` lists every note. A repository-standard Obsidian wikilink, with or without an alias, or a Markdown link satisfies index coverage; link-shaped text inside a fenced code block does not. CONFORM may safely create a missing index or append missing entries to a regular index file. It must not create the collection directory, replace a non-regular index entry, follow a symbolic link, or write directly; it prepares one proposal for the host.
 
@@ -95,7 +102,9 @@ An active Activity may also name a `ki-theme` and, for a Project's own recurring
 
 Under the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md), an Activity's home is its territory's regular work, `<territory>.regular`: the territory's recurring work, defined here in the Activity notes. An Activity needs no key to say so. A Project's own recurring check, needed only while the Project runs, stays with that Project instead and names it in a top-level `ki-project` key, a slug in the territory's [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 
-An Activity may carry an optional top-level `ki-theme`, a territory theme slug. A theme is a label, not a home: it holds no work. An Activity with a housekeeping profile may name the theme in the profile's `theme` instead, which its runs inherit; when both are present they agree. The former `ki-initiative` at the top level, or `initiative` in the profile, is the thread-model name for the theme: AUDIT warns on it until 7 November 2026 and fails it from that day, or earlier once a scan finds no residue. Two themes that disagree still warn. Paused and retired Activities are not checked.
+An Activity may carry an optional top-level `ki-theme`, a territory theme slug. A theme is a label, not a home: it holds no work. An Activity with a housekeeping profile may name the theme in the profile's `theme` instead, which its runs inherit; when both are present they agree, and two themes that disagree warn.
+
+**The former name.** The former `ki-initiative` at the top level, or `initiative` in the profile, is the thread-model name for the theme: AUDIT warns on it until 7 November 2026 and fails it from that day, or earlier once a scan finds no residue. Paused and retired Activities are not checked.
 
 Regular work is self-coordinating. An occurrence starts by its schedule or by whoever needs it, with no coordinating session; the territory's apex may discuss regular work but does not necessarily dispatch it. The link points upwards only: neither a theme page nor a Project note lists its Activities.
 
