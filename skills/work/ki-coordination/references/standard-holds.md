@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:06:17Z
+ki-revised: 2026-12-09T00:12:48Z
 ki-status: in force
 ---
 
@@ -23,7 +23,7 @@ ki-status: in force
 
 This file holds draining, a session's rest and standing a seat down. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
-It says how a coordinator stops work cleanly and how a seat rests. Draining is the wrapping up before a handoff, a stand-down or a session's end: nothing is left running or queued, everything is committed, and the package is current, so whoever picks the work up finds it as it really stands. A session's rest is the lighter case, a coordinator simply waiting for a message, and it moves nothing in the package. A stand-down rests the actor seated at a package, to protect the owner's focus, and the seat returns only on the owner's word. In none of these is a package put on hold. Nothing is set aside, as the owner decided on 5 December 2026 (SETASIDE-NONE a): a package is never put on hold, and none of these moves sets work aside.
+It says how a coordinator stops work cleanly and how a seat rests. Draining is the wrapping up before a handoff, a stand-down or a session's end: nothing is left running or queued, the session's own work is committed, and the package is current, so whoever picks the work up finds it as it really stands. A session's rest is the lighter case, a coordinator simply waiting for a message, and it moves nothing in the package. A stand-down rests the actor seated at a package, to protect the owner's focus, and the seat returns only on the owner's word. In none of these is a package put on hold. Nothing is set aside, as the owner decided on 5 December 2026 (SETASIDE-NONE a): a package is never put on hold, and none of these moves sets work aside.
 
 [Back to contents](#contents)
 
