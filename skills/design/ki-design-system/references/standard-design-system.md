@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T02:28:40Z
+ki-revised: 2026-12-09T00:36:18Z
 ki-status: in force
 ---
 
@@ -28,6 +28,11 @@ ki-status: in force
   - [4.11 Projections](#411-projections)
   - [4.12 Configuration](#412-configuration)
   - [4.13 Judgment boundary](#413-judgment-boundary)
+- [5. Reference](#5-reference)
+  - [5.1 The design system folder layout](#51-the-design-system-folder-layout)
+  - [5.2 A view's index](#52-a-views-index)
+  - [5.3 The configuration block and keys](#53-the-configuration-block-and-keys)
+  - [5.4 Worked evidence for the floor](#54-worked-evidence-for-the-floor)
 
 ## 1. Introduction
 
@@ -109,18 +114,7 @@ Each app or package repository holds one design system, in one folder, `docs/des
 
 **The repository comes first**. An app's or website's repository is created before any work on its design system begins, even when the design system is its first content, so design work never waits in a holding place: not a principal repository, a sources folder, a roster folder or a meeting room. The design system is one of a new app's first iterations, starting from what the app is and its goals.
 
-```text
-<site repository>/
-  .ki.toml                              [skills.ki-design-system]: tokens, guide, checks
-  <runtime token file>                  where the code reads it, such as apps/site/src/assets/css/tokens.css
-  docs/guides/developer/site-design.md  the design guide, with the other guides; names the folder
-  docs/design/design-system/            the one home of the site's design system
-    <token source or export>
-    <the components document>
-    <the design book: its design document and boards, by level>
-    projections/<name>/                 each view's copy, as last published or exported
-      index.json                        url, type, account, source revision, when and by whom
-```
+The folder's layout, with the files that sit beside it, is drawn in [5.1](#51-the-design-system-folder-layout).
 
 - **What the folder holds**: the tokens' source, or their export; [the components document](#44-the-component-library); [the design book](standard-design-levels.md#45-the-design-book), its design document and final boards together; and each view's copy under `projections/<name>/`, as [Projections](#411-projections) sets. Names inside the folder other than `projections/` are the repository's to choose.
 - **The runtime token file** stays where the code reads it, declared as `tokens`. Where the tokens are generated, as Tessera's `tokens.json` writes CSS, their source sits in the folder and the runtime file is its build. Where the runtime CSS is itself the source, the folder holds its export, refreshed from it and never edited, so each value is stated once.
@@ -262,7 +256,7 @@ Every design system that adopts this standard meets four requirements, whatever 
 3. **Meaning is never carried by colour alone.** Each meaningful colour has a second carrier: a word, a code, a shape or a line style.
 4. **Keyboard parity.** Everything a pointer can do, a keyboard can do, with visible focus.
 
-Met in practice on the Cairn Wayfinder and its marks: a mark's second tone meets 3:1 against every ground it sits on, white and the page tint alike (store `412dc33b`, `e3123d2d`); a tinted edge is a non-text mark too, and a chip edge at 35% of its link colour failed 3:1 where 55% passed (Wayfinder `700360ad` to `ae0e3a9d`); and where hues already carry categories round the whole wheel, a magnitude such as heat is shown as lightness, not as another hue (Wayfinder `a6c7153b`).
+Met in practice on the Cairn Wayfinder and its marks: a mark's second tone meets 3:1 against every ground it sits on, white and the page tint alike; a tinted edge is a non-text mark too, and a chip edge at 35% of its link colour failed 3:1 where 55% passed; and where hues already carry categories round the whole wheel, a magnitude such as heat is shown as lightness, not as another hue. The commits that show each case are listed in [5.4](#54-worked-evidence-for-the-floor).
 
 [Back to contents](#contents)
 
@@ -276,9 +270,9 @@ Every view published outside the repository is a projection: a cloud artifact, a
 
 The guide names each projection of the design system. Every view records its url, type, publishing account and the source revision it was last refreshed from, so the guide holds no state that dates: a view of the design system in its copy's index, as below, and a view of another artifact in the same record beside that artifact's files. A projection that disagrees with its source, the token source, the artifact's files or what the interface draws, is stale, whatever its date.
 
-**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and when and by whom it was last published. Where the view came from a design tool's export, the index extends that export's own record, such as the canvas, export time, author and each board's SHA-256.
+**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and when and by whom it was last published, so that a reader can tell which account may republish it and which source it was last refreshed from. Where the view came from a design tool's export, the index extends that export's own record, as [5.2](#52-a-views-index) lists.
 
-**Who republishes a view**:
+**Who republishes a view**. A view belongs to one account and the files are the one source, so only a seat in the view's own account republishes it, and every other seat works through the files:
 
 - Every seat, in any agent host and any account, works from the design system's files, never from an artifact in another account.
 - A view is republished only by a seat in the account its index names. Every other seat changes the files and asks that seat to republish.
@@ -297,7 +291,46 @@ Never publish an artifact for another account to read: a seat in another account
 
 ### 4.12 Configuration
 
-A repository declares the skill and its locations in `.ki.toml`:
+A repository declares the skill and its locations in `.ki.toml`, under `[skills.ki-design-system]`, so that the audit knows where its design values, guide and checks are. The three keys are `tokens`, the token source files, repository-relative, at least one; `guide`, the design guide, a Markdown file below `docs/guides/<audience>/`; and `checks`, the files that hold design checks, at least one. All three keys are required, and no other key is recognised. [The design system folder](#411-the-design-system-folder) takes no key: the audit finds it by its path, `docs/design/design-system/`. An example block and the key table are in [5.3](#53-the-configuration-block-and-keys).
+
+[Back to contents](#contents)
+
+### 4.13 Judgment boundary
+
+The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws. Review asks those questions, page by page and rule by rule.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 The design system folder layout
+
+The layout that [4.1.1](#411-the-design-system-folder) sets, with the files that sit beside the folder:
+
+```text
+<site repository>/
+  .ki.toml                              [skills.ki-design-system]: tokens, guide, checks
+  <runtime token file>                  where the code reads it, such as apps/site/src/assets/css/tokens.css
+  docs/guides/developer/site-design.md  the design guide, with the other guides; names the folder
+  docs/design/design-system/            the one home of the site's design system
+    <token source or export>
+    <the components document>
+    <the design book: its design document and boards, by level>
+    projections/<name>/                 each view's copy, as last published or exported
+      index.json                        url, type, account, source revision, when and by whom
+```
+
+[Back to contents](#contents)
+
+### 5.2 A view's index
+
+Each `projections/<name>/index.json` records the view's url, type, publishing account, source revision, and when and by whom it was last published. Where the view came from a design tool's export, the index extends that export's own record, such as the canvas, export time, author and each board's SHA-256.
+
+[Back to contents](#contents)
+
+### 5.3 The configuration block and keys
+
+An example declaration:
 
 ```toml
 [skills.ki-design-system]
@@ -312,12 +345,14 @@ checks = ["apps/site/scripts/check-contrast.ts", "apps/site/tests/calendars.test
 | `guide`  | path             | The design guide, a Markdown file below `docs/guides/<audience>/`       |
 | `checks` | list of paths    | Files that hold design checks; at least one                             |
 
-All three keys are required, and no other key is recognised. [The design system folder](#411-the-design-system-folder) takes no key: the audit finds it by its path, `docs/design/design-system/`.
-
 [Back to contents](#contents)
 
-### 4.13 Judgment boundary
+### 5.4 Worked evidence for the floor
 
-The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws. Review asks those questions, page by page and rule by rule.
+The commits behind the examples in [4.10](#410-the-floor):
+
+- a mark's second tone meets 3:1 against white and the page tint alike: store `412dc33b`, `e3123d2d`;
+- a chip edge at 35% of its link colour failed 3:1 where 55% passed: Wayfinder `700360ad` to `ae0e3a9d`;
+- a magnitude such as heat shown as lightness, not as another hue: Wayfinder `a6c7153b`.
 
 [Back to contents](#contents)
