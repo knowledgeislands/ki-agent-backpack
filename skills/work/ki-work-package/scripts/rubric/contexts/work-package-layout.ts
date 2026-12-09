@@ -44,6 +44,14 @@ export const BARRED_DRAFT_WORDS = [
  * document.
  */
 export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
+/** The folder of landed evidence directly in a package, beside its change documents. */
+export const DONE_FOLDER = 'done'
+/** A landed-evidence file in `done/`, `NN-<slug>.md`; the first group is the `NN-<slug>` stem of its change document. */
+export const DONE_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.md$`)
+/** The size above which a change document is flagged for a tidy, about 30 KB, in bytes. */
+export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
+/** The size above which an `_index.md` is flagged for a tidy, about 15 KB, in bytes. */
+export const INDEX_WARN_BYTES = 15 * 1024
 /** A stand-alone HTML page, `<name>.html`, admitted only where a Markdown page beside it links it. */
 export const HTML_PAGE = /\.html$/
 /** A territory folder's name, and a sub-package folder's slug. */
@@ -76,6 +84,8 @@ export type FolderOutcomes = {
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
+  /** Change documents and entry files past their size, still carrying landed evidence that belongs in `done/`. */
+  readonly landed: readonly AuditOutcome[]
   readonly clauses: readonly AuditOutcome[]
   /** Change documents set aside by their status, or removed while open. */
   readonly aside: readonly AuditOutcome[]
@@ -106,6 +116,7 @@ const plainFile = (entry: Dirent): boolean => entry.isFile() && !entry.isSymboli
 const isSubPackage = (folder: string, entry: Dirent): boolean =>
   entry.isDirectory() &&
   !entry.isSymbolicLink() &&
+  entry.name !== DONE_FOLDER &&
   SLUG.test(entry.name) &&
   physicalFile(join(folder, entry.name, ENTRY_FILE))
 
@@ -259,9 +270,28 @@ const admittedLinked = (
 }
 
 /**
+ * What a `done/` folder holds outside its closed list, named relative to the package: any entry but a plain
+ * `NN-<slug>.md` file whose change document `NN-<slug>.change.md` stands in the package, or the folder itself when it
+ * is empty.
+ */
+const doneStray = (folder: string, listed: readonly Dirent[]): readonly string[] => {
+  const held = entries(join(folder, DONE_FOLDER))
+  if (held.length === 0) return [`${DONE_FOLDER}/`]
+  const changes = new Set(
+    listed.filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name)).map((entry) => entry.name)
+  )
+  return held.flatMap((entry) => {
+    const stem = plainFile(entry) ? DONE_FILE.exec(entry.name)?.[1] : undefined
+    if (stem && changes.has(`${stem}.change.md`)) return []
+    return [`${DONE_FOLDER}/${entry.name}${entry.isDirectory() && !entry.isSymbolicLink() ? '/' : ''}`]
+  })
+}
+
+/**
  * Entries of a package folder outside its closed list: anything but `_index.md`, change documents, each change
  * document's one draft file beside it, each HTML page and review image a Markdown page beside it links, the
- * review-image folder named by a change document's slug, and sub-packages, each named relative to the package.
+ * review-image folder named by a change document's slug, a `done/` folder of landed evidence each file of which has its
+ * change document beside it, and sub-packages, each named relative to the package.
  */
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
@@ -272,6 +302,7 @@ export const packageStray = (folder: string): readonly string[] => {
     if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
     if (drafts.has(entry.name) || linked.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
+    if (entry.name === DONE_FOLDER && entry.isDirectory() && !entry.isSymbolicLink()) return doneStray(folder, listed)
     if (reviewFolders.has(entry.name)) return reviewImageStray(folder, entry.name)
     return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
   })
@@ -819,12 +850,40 @@ const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     ]
   })
 
+const LANDED_GUIDANCE =
+  'move its landed evidence in one commit to `done/NN-<slug>.md` beside its change document, nothing deleted, keeping the model, open steps, open questions and latest decisions'
+
+const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
+
+/** Change documents past about 30 KB and an `_index.md` past about 15 KB, each warned for its landed evidence to move. */
+const landedOutcomes = (folder: PackageFolder): AuditOutcome[] => {
+  const over = (name: string, limit: number, what: string): AuditOutcome[] => {
+    const file = join(folder.path, name)
+    if (!physicalFile(file)) return []
+    const bytes = lstatSync(file).size
+    if (bytes <= limit) return []
+    return [
+      {
+        status: 'VIOLATION' as const,
+        level: 'WARN' as const,
+        message: `this ${what} is ${kilobytes(bytes)}, past about ${kilobytes(limit)}; ${LANDED_GUIDANCE}`,
+        subject: join(folder.subject, name)
+      }
+    ]
+  }
+  return [
+    ...over(ENTRY_FILE, INDEX_WARN_BYTES, 'entry file'),
+    ...changeDocuments(folder.path).flatMap((name) => over(name, CHANGE_DOCUMENT_WARN_BYTES, 'change document'))
+  ]
+}
+
 export const folderOutcomes = (root: string, layout = workLayout(root)): FolderOutcomes => {
   const absent = layout ? undefined : 'No `work/` folder is present.'
   const closed: AuditOutcome[] = []
   const finished: AuditOutcome[] = []
   const changes: AuditOutcome[] = []
   const tidy: AuditOutcome[] = []
+  const landed: AuditOutcome[] = []
   const clauses: AuditOutcome[] = []
   const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root)] : []
   const parked: AuditOutcome[] = []
@@ -832,6 +891,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const supervisor: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
+    landed.push(...landedOutcomes(folder))
     clauses.push(...clauseOutcomes(folder))
     aside.push(...changeStatusOutcomes(folder))
     parked.push(...parkedQuestionOutcomes(folder))
@@ -841,7 +901,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, and sub-packages of the same shape; outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, a \`done/\` folder of landed evidence, one \`NN-<slug>.md\` for each change document \`NN-<slug>.change.md\` beside it, and sub-packages of the same shape (no empty folder, \`done/\` included); outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
     closed.push(...reviewImageSizeOutcomes(folder))
@@ -874,6 +934,11 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     tidy: one(
       tidy,
       `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no Decided section.`,
+      absent
+    ),
+    landed: one(
+      landed,
+      'Every change document keeps within about 30 KB and every entry file within about 15 KB.',
       absent
     ),
     clauses: one(

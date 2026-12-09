@@ -174,6 +174,29 @@ describe('a store in the standard shape', () => {
         expect({ code, outcomes: statuses(run(family as never, code, found)) }).toEqual({ code, outcomes: ['PASS'] })
   })
 
+  test('a done/ folder of landed evidence is no sub-package, stray folder or record, and passes every mechanical item', () => {
+    const root = store()
+    write(root, 'work/ki/ki.pilot/done/10-pilot.md', '# Pilot\n\nLanded.\n')
+    const found = context(root)
+    for (const [family, codes] of [
+      [STRUCTURE, ['STRUCTURE-1', 'STRUCTURE-2']],
+      [RECORD, ['RECORD-1', 'RECORD-2', 'RECORD-4']],
+      [LIFECYCLE, ['LIFECYCLE-1', 'LIFECYCLE-3']],
+      [FOLDER, ['FOLDER-1', 'FOLDER-4', 'FOLDER-8', 'FOLDER-9', 'FOLDER-15']],
+      [BOUNDARY, ['BOUNDARY-1']]
+    ] as const)
+      for (const code of codes)
+        expect({ code, outcomes: statuses(run(family as never, code, found)) }).toEqual({ code, outcomes: ['PASS'] })
+  })
+
+  test('a done/ file with no change document fails FOLDER-1, naming it', () => {
+    const root = store()
+    write(root, 'work/ki/ki.pilot/done/20-gone.md', '# Gone\n')
+    const outcomes = run(FOLDER, 'FOLDER-1', context(root))
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
+    expect(messages(outcomes)).toContain('done/20-gone.md')
+  })
+
   test('an optional one-line Values after Scope is admitted', () => {
     const root = store()
     write(

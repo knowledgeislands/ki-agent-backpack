@@ -5,9 +5,11 @@ import { join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import {
   BARRED_DRAFT_WORDS,
+  CHANGE_DOCUMENT_WARN_BYTES,
   CHANGE_WORD_LIMIT,
   changeTidy,
   folderOutcomes,
+  INDEX_WARN_BYTES,
   packageStray,
   REVIEW_IMAGE_FAIL_BYTES,
   REVIEW_IMAGE_WARN_BYTES,
@@ -317,6 +319,122 @@ describe('FOLDER-1 closed list', () => {
     const outcomes = folderOutcomes(root).closed
     expect(outcomes.map((outcome) => outcome.subject)).toEqual(['work/ki/ki.pilot/viewer'])
     expect(outcomes[0]?.message).toContain('one or more change documents')
+  })
+})
+
+describe('FOLDER-1 done/ folder of landed evidence', () => {
+  test('a done/ file with its change document beside it passes', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    write(root, join(PACKAGE, 'done', '10-pilot.md'), '# Pilot\n\nLanded.\n')
+    expect(packageStray(folder)).toEqual([])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+    expect(workLayout(root)?.packages.map((entry) => entry.name)).toEqual(['ki.pilot'])
+  })
+
+  test('done/ in a sub-package passes too', () => {
+    const root = fixture()
+    const folder = pkg(root, ['10-pilot.change.md', 'viewer/'])
+    write(root, join(PACKAGE, 'viewer', '_index.md'), '# ki.pilot+viewer\n\n## Changes\n\n- [x](20-view.change.md)\n')
+    write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
+    write(root, join(PACKAGE, 'viewer', 'done', '20-view.md'), '# View\n')
+    expect(packageStray(join(folder, 'viewer'))).toEqual([])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+  })
+
+  test('a done/ file with no change document, another name or a subfolder fails, naming it', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    write(root, join(PACKAGE, 'done', '10-pilot.md'), '# Pilot\n')
+    write(root, join(PACKAGE, 'done', '20-gone.md'), '# Gone\n')
+    write(root, join(PACKAGE, 'done', 'notes.md'), '# Notes\n')
+    write(root, join(PACKAGE, 'done', '10-pilot.change.md'), '# Copy\n')
+    write(root, join(PACKAGE, 'done', 'old', '10-pilot.md'), '# Old\n')
+    expect(packageStray(folder)).toEqual(['done/10-pilot.change.md', 'done/20-gone.md', 'done/notes.md', 'done/old/'])
+    const outcomes = folderOutcomes(root).closed
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
+    expect(outcomes[0]?.message).toContain('done/20-gone.md')
+  })
+
+  test('done/ with a number or slug differing from its change document fails', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    write(root, join(PACKAGE, 'done', '11-pilot.md'), '# x\n')
+    write(root, join(PACKAGE, 'done', '10-other.md'), '# x\n')
+    expect(packageStray(folder)).toEqual(['done/10-other.md', 'done/11-pilot.md'])
+  })
+
+  test('an empty done/ follows the no-empty-folders rule, and a done file is not a folder', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    mkdirSync(join(folder, 'done'))
+    expect(packageStray(folder)).toEqual(['done/'])
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['VIOLATION'])
+    rmSync(join(folder, 'done'), { recursive: true })
+    write(root, join(PACKAGE, 'done'), 'x')
+    expect(packageStray(folder)).toEqual(['done'])
+  })
+
+  test('a symlinked done/ fails', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    mkdirSync(join(root, 'elsewhere'))
+    symlinkSync(join(root, 'elsewhere'), join(folder, 'done'))
+    expect(packageStray(folder)).toEqual(['done'])
+  })
+
+  test('done/ is never a sub-package, even holding an _index.md, and that file fails', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    write(root, join(PACKAGE, 'done', '_index.md'), '# done\n')
+    expect(workLayout(root)?.packages.map((entry) => entry.name)).toEqual(['ki.pilot'])
+    expect(packageStray(folder)).toEqual(['done/_index.md'])
+  })
+})
+
+describe('FOLDER-15 landed evidence size warnings', () => {
+  const pad = (bytes: number): string => `# Pilot\n\n${'x'.repeat(bytes - 10)}\n`
+
+  test('a change document or entry file at its limit passes', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, '10-pilot.change.md'), pad(CHANGE_DOCUMENT_WARN_BYTES))
+    write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(100)}`)
+    expect(CHANGE_DOCUMENT_WARN_BYTES).toBe(30 * 1024)
+    expect(INDEX_WARN_BYTES).toBe(15 * 1024)
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+  })
+
+  test('a change document over about 30 KB warns, naming it', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, '10-pilot.change.md'), pad(CHANGE_DOCUMENT_WARN_BYTES + 1))
+    const outcomes = folderOutcomes(root).landed
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
+    expect(outcomes[0]?.message).toContain('done/NN-<slug>.md')
+    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+  })
+
+  test('an _index.md over about 15 KB warns, and sub-packages are read too', () => {
+    const root = fixture()
+    pkg(root, ['10-pilot.change.md', 'viewer/'])
+    write(
+      root,
+      join(PACKAGE, 'viewer', '_index.md'),
+      `${'x'.repeat(INDEX_WARN_BYTES + 1)}\n\n## Changes\n\n- [x](20-view.change.md)\n`
+    )
+    write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
+    const outcomes = folderOutcomes(root).landed
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/viewer/_index.md')
+  })
+
+  test('a done/ file is never warned for its size', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, 'done', '10-pilot.md'), pad(CHANGE_DOCUMENT_WARN_BYTES * 2))
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
   })
 })
 
