@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:57:17Z
+ki-revised: 2026-12-09T22:16:03Z
 ki-status: in force
 ---
 
@@ -239,7 +239,7 @@ The state lives in `_index.md`: its state fields, at most five Now lines, Held a
 **The body of the state.**
 
 - **Now** holds at most five lines: what is running, what lies with whom, since when. It holds the present only.
-- **Held** holds work waiting on a named decision or event, one line each naming the open change that waits and its release condition, never a date. Dates are tested under [dated waits](#dated-waits), which, where the work needs something that will not exist until then, send it to a roadmap checkpoint. A Held line points at the change and sets nothing aside. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). Ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`. Neither stays in Held.
+- **Held** holds work waiting on a named decision or event, one line each naming the open change that waits and its release condition, never a date. Dates are tested under [dated waits](#dated-waits), which, where the work needs something that will not exist until then, send it to a roadmap checkpoint. A Held line points at the change and sets nothing aside. Held also carries work the package's holder owes another bot that can wait, one line naming its receiver, kept until the holder sends it as one Orca mail when the session drains or a run of work ends, then removed; a deadline, a decision or a blocker is sent at once and never held, under `ki-coordination`'s [sender holds](../../ki-coordination/references/standard-messages.md#sender-holds) (SENDER-HOLDS a, Kris, 9 December 2026). Nothing is written into another bot's package. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). Ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`. Neither stays in Held.
 - **Workers** are the live seats, one entry each; a seat that has ended leaves the list.
 
 **Pitfall: an `_index.md` summary goes stale fast** (Bastion's lesson, `ki.cairn`'s Overnight UI (52), steps 53 to 55). A Now line or a Changes summary written at one move is wrong by the next. So the session that makes a move rewrites every line it touched in the same commit, and a reader checks the change document before acting on a summary.

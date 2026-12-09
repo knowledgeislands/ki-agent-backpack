@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:06:54Z
+ki-revised: 2026-12-09T22:16:03Z
 ki-status: in force
 ---
 
@@ -125,7 +125,9 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
 
 - **Owner feedback on a document** reaches the work that produced it along the tree: its holder records each point in the change document the point reaches, as what is to change rather than the owner's words, under the `ki-work-package` [Messages](../../ki-work-package/references/standard-work-package.md#48-messages); a package holds no feedback files.
 
-- **Urgent work:** a unit is urgent only when it carries a stated deadline or rolls out a process change other work must follow; not everything is an escalation. Urgent work never waits in a package:
+- <a id="sender-holds"></a>**Work that can wait is held by the sender** (SENDER-HOLDS a, Kris, 9 December 2026, amending QUIET-MAIL a): work for another bot that can wait, with no deadline, decision or blocker, stays in the sender's own package, as a line in `_index.md`'s Held list naming its receiver, so it survives a session ending, and goes to each receiver as one Orca mail when the sender drains or ends a run of work, its Held lines then removed. A deadline, a decision or a blocker goes at once, under Urgent work below. No bot writes into another bot's package, and there is no inbox folder or message file, which would bring the retired queue back.
+
+- **Urgent work:** a unit is urgent only when it carries a stated deadline, needs a decision or is a blocker, or rolls out a process change other work must follow; not everything is an escalation. Urgent work never waits in a package:
   1. The sender tells the owner at once, and reaches the owning work's holder by Orca mail, or, where it is outside Orca, through its agent host's messaging or a meeting they both sit in.
   2. Only where no one is live, nor reachable by Orca mail, which wakes an idle session in Orca, and the unit lies within the sender's own authority, the sender does it through a detached run and tells the owner, naming the run and its commits. Outside the sender's authority it goes to the owner as a blocking query.
 
