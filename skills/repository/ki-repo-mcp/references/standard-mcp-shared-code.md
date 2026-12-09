@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:42:50Z
 ki-status: in force
 ---
 
@@ -19,7 +19,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-The contract for the optional managed shared-code profiles a server may declare, and the order they are piloted and migrated in. The inventory of shared utility code it rests on, a dated finding, is the [24 September 2026 inventory report](report-20260924-mcp-shared-code-inventory.md). The sources behind it are in [the sources file](sources.md).
+The contract for the optional managed shared-code profiles a server may declare, and the order they are piloted and migrated in.
+
+MCP servers need the same small utility code: an access gate, annotation presets and result envelopes. Left to be copied by hand, each copy drifts from the others. A server may therefore declare a profile, and the skill then projects (copies in) whole files from its own assets. Each such file is complete, carries a visible profile and version marker, and has its digest (a SHA-256 checksum) recorded in a manifest that ships with the skill, so any local edit shows as a mismatch with the manifest. Behaviour that is particular to one repository, such as redaction, stays in separate files, called seams, that the profile requires but does not manage. CONFORM, the skill's step that writes changes, may create managed files only under the safety conditions in 4.1. The inventory of shared utility code it rests on, a dated finding, is the [24 September 2026 inventory report](report-20260924-mcp-shared-code-inventory.md). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -64,7 +66,15 @@ The skill-owned `assets/shared-code/manifest.json` maps every profile source to 
 
 Profile adoption is optional and explicit. An undeclared repository remains governed by the existing source-shape rubric without vendoring findings. A declared profile makes missing, modified, partial, unsafe, or obsolete managed files visible and reports unmarked utility files as preserved local extensions.
 
-CONFORM may create only missing managed files when all destinations are contained beneath the repository, every parent directory is physical, every required local seam is a regular file, all present managed files match exactly, and no obsolete managed projection remains. It never overwrites modified bytes or removes files. Repeating CONFORM after a successful projection produces no writes.
+CONFORM may create only missing managed files, and only when all of these hold:
+
+- all destinations are contained beneath the repository;
+- every parent directory is physical;
+- every required local seam is a regular file;
+- all present managed files match exactly;
+- no obsolete managed projection remains.
+
+CONFORM never overwrites modified bytes or removes files. Repeating CONFORM after a successful projection produces no writes.
 
 `audit-log.ts` remains a required repository-owned seam in both profiles. Its rotation and callback shape are reusable, but redaction, server identity, previews, and error extraction are security policy. A later managed audit engine must accept those policies through separate repository-owned files before it can enter either profile.
 
