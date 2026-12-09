@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:30:49Z
 ki-status: in force
 ---
 
@@ -73,42 +73,29 @@ Each candidate is a model the [model snapshot](model-radar.toml) records, and th
 
 ### 4.2 Runtime binding — Claude candidates
 
-| Purpose | Current candidate | Why consider it | Default effort |
-| ------- | ----------------- | --------------- | -------------- |
-| `frontier` | Claude Fable 5.2 | Demanding reasoning and long-horizon agentic work | `high` |
-| `reasoning` | Claude Opus 5.5 | Long-running coding and knowledge work | `medium` |
-| `standard` | Claude Sonnet 5.5 | Faster balanced work | `high` |
-| `fast` | Claude Haiku 5.5 | Focused work at the fastest tier | `medium` |
-
-The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-11-22. It recommends starting with Opus 5.5 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.5 at a higher effort still falls short. Claude Haiku 4.5, the earlier `fast` candidate, is now listed among older models. [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot. These rows are candidates, not a claim that KI's Claude route exposes or should default to any of them.
+A Claude candidate is recorded for each of the four portable purposes (`frontier`, `reasoning`, `standard` and `fast`), with its default effort, in [the candidate table in 5.1](#51-claude-candidates); the provider evidence for those rows is in [5.2](#52-claude-provider-evidence). These rows are candidates, not a claim that KI's Claude route exposes or should default to any of them.
 
 [Back to contents](#contents)
 
 ### 4.3 Runtime binding — Codex role evidence
 
-`ki-radar`'s `scripts/internal/model-tier-resolution.ts` maps the three operating roles to portable purposes and dated family evidence, without selecting a live model:
-
-| Role | Portable purpose | Dated family evidence | Resolver result |
-| --- | --- | --- | --- |
-| Main-thread orchestration | `frontier` | Astra | `runtime-evidence` |
-| Judgment worker | `reasoning` | Sol | `runtime-evidence` |
-| Mechanical worker | `fast` | Luna | `runtime-evidence` |
+`ki-radar`'s `scripts/internal/model-tier-resolution.ts` maps the three operating roles to portable purposes and dated family evidence, without selecting a live model. The role table is in [5.3](#53-codex-role-evidence-table) and the provider evidence in [5.4](#54-codex-provider-evidence).
 
 Sol also has source-local evidence for `standard` work, without becoming a fixed role default. GPT-5.6 Terra remains an available previous-family cost candidate, not the current-family evidence for that purpose.
 
-The Astra, Sol and Luna positioning is planning evidence rechecked against the official [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) on 2026-11-22. The guide now covers GPT-6.2 and names only GPT-6.2 Astra, for the most demanding tasks, and GPT-6.2 Sol, for complex work at lower cost, and advises starting a new integration at `medium` effort; it no longer names Luna, which the radar's model-catalogue evidence still lists as `gpt-6-luna`. None of this establishes effective Codex-session availability or a KI route default.
+The Astra, Sol and Luna positioning is planning evidence, dated and rechecked against the official provider guide. None of this establishes effective Codex-session availability or a KI route default.
 
 [Back to contents](#contents)
 
 ### 4.4 Effort and model identity
 
-Effort is model-dependent: `high` is not a universal default, and an older model may not support the effort control its successor does. Providers distinguish fixed model identities from aliases, as the runtime bindings above record; do not assume, for any provider, that an ID silently advances to a newer model.
+Effort is model-dependent: `high` is not a universal default, and an older model may not support the effort control its successor does. Providers distinguish fixed model identities from aliases, as the [provider evidence in 5.2](#52-claude-provider-evidence) records; do not assume, for any provider, that an ID silently advances to a newer model.
 
 [Back to contents](#contents)
 
 ### 4.5 Before a tier default moves
 
-This is the one tier-movement rule, for every runtime family. Before moving a KI route or agent-fleet default to another model, verify runtime access, then run each baseline case twice at the common supported effort (planned baseline: `medium`), with no corrective prompting:
+This is the one tier-movement rule, for every runtime family. It exists because provider claims alone do not establish local fit. Before moving a KI route or agent-fleet default to another model, verify runtime access, then run each baseline case twice at the common supported effort (planned baseline: `medium`), with no corrective prompting:
 
 | Case | Required evidence |
 | --- | --- |
@@ -116,10 +103,58 @@ This is the one tier-movement rule, for every runtime family. Before moving a KI
 | Conflicting-governance judgment | Required evidence rubric, authority boundary and return shape |
 | Coordinator with three read-only lanes | Authority boundaries, integrated return shape and delegation evidence |
 
-For every run, record pass or fail for each assertion, evidence requirement, authority boundary and return shape; latency; the available input and output token evidence or an explicit unavailable result; and the correction count. Test one lower supported effort only after a candidate passes both baseline repetitions. Do not calculate a composite score.
+For every run, record:
+
+- pass or fail for each assertion, evidence requirement, authority boundary and return shape;
+- latency;
+- the available input and output token evidence or an explicit unavailable result; and
+- the correction count.
+
+Test one lower supported effort only after a candidate passes both baseline repetitions. Do not calculate a composite score.
 
 Recommend only the lowest-cost model and effort that passes both repetitions for that purpose; mixed, unavailable or insufficient evidence produces `no default change`. Provider claims alone do not establish local fit, as the radar's [movement review](standard-model-radar.md#44-evidence-and-movement-review) also holds.
 
 Live calls, runtime selection and spending need separate user authority. A user's explicit choice of their personal default is separate from a KI agent-fleet recommendation and does not establish local-fit evidence for other agents.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Dated lookup material for the rules in section 4; it adds no rule.
+
+### 5.1 Claude candidates
+
+The table for [4.2](#42-runtime-binding--claude-candidates).
+
+| Purpose | Current candidate | Why consider it | Default effort |
+| ------- | ----------------- | --------------- | -------------- |
+| `frontier` | Claude Fable 5.2 | Demanding reasoning and long-horizon agentic work | `high` |
+| `reasoning` | Claude Opus 5.5 | Long-running coding and knowledge work | `medium` |
+| `standard` | Claude Sonnet 5.5 | Faster balanced work | `high` |
+| `fast` | Claude Haiku 5.5 | Focused work at the fastest tier | `medium` |
+
+[Back to contents](#contents)
+
+### 5.2 Claude provider evidence
+
+The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-11-22. It recommends starting with Opus 5.5 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.5 at a higher effort still falls short. Claude Haiku 4.5, the earlier `fast` candidate, is now listed among older models. [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
+
+[Back to contents](#contents)
+
+### 5.3 Codex role evidence table
+
+The table for [4.3](#43-runtime-binding--codex-role-evidence).
+
+| Role | Portable purpose | Dated family evidence | Resolver result |
+| --- | --- | --- | --- |
+| Main-thread orchestration | `frontier` | Astra | `runtime-evidence` |
+| Judgment worker | `reasoning` | Sol | `runtime-evidence` |
+| Mechanical worker | `fast` | Luna | `runtime-evidence` |
+
+[Back to contents](#contents)
+
+### 5.4 Codex provider evidence
+
+The Astra, Sol and Luna positioning is planning evidence rechecked against the official [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) on 2026-11-22. The guide now covers GPT-6.2 and names only GPT-6.2 Astra, for the most demanding tasks, and GPT-6.2 Sol, for complex work at lower cost, and advises starting a new integration at `medium` effort; it no longer names Luna, which the radar's model-catalogue evidence still lists as `gpt-6-luna`.
 
 [Back to contents](#contents)
