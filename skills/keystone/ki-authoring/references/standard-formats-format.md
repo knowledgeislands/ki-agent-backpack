@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:40:00Z
+ki-revised: 2026-12-09T03:38:19Z
 ki-status: in force
 ---
 
@@ -96,6 +96,7 @@ ki-revised: 2026-11-17T00:55:00Z
 - **`ki-document-type`** always names the kind of document a file is, and adds `@` and a version when that kind has a format standard: here, the format standard the document follows, at the version it follows. There is no separate format field. A document whose kind has no format standard, such as a resource's `ki-document-type: actor`, names its kind alone, and a reader takes the part before `@` as the kind, so the field has one sense everywhere. A knowledge graph's card keeps its own `type`, which names its card type, such as `type: term`.
 - **`ki-revised`** is the date and time, in UTC to the second, of the document's last change of substance. It must be accurate: it moves with every change of substance, and not with a mechanical edit. A date survives a repository's history being squashed, where a commit would not.
 - **A mechanical commit** says so with a trailer of its own, `Revised-Unchanged: true`, in its message's last paragraph beside any other trailer, such as `Co-Authored-By`. A commit that sweeps a field's name, reformats or regenerates carries it and leaves every `ki-revised` where it was; a commit that changes any document's substance in the same commit does not carry it, so a sweep goes in a commit of its own.
+- **A format standard's `ki-revised` is its version,** the time a version ref in [4.3](#43-version-refs) names, so it moves only when one of the standard's rules changes. A rewrite that changes no rule, such as one for readability, keeps its `ki-revised` and its commit carries the `Revised-Unchanged: true` trailer above; a commit that changes a rule moves the `ki-revised` to the time of that commit.
 - **The title** is the document's name alone; when it stands is in `ki-revised`.
 - **Every top-level front matter field KI defines is `ki-` and kebab case,** in every repository, project repositories and Knowledge Bases alike: the `ki-` prefix, then lower-case words joined by hyphens, so that no other tool reads or misreads it. Each format standard names its fields in this form, and [5.1](#51-fields-ki-defines) gives examples. A skill document's fields and a Knowledge Base note's stay two vocabularies, a document's `ki-document-type` and `ki-revised` beside a note's `ki-note-type`, `ki-updated` and `ki-reviewed`, since their values differ.
 - **A field an outside tool defines keeps that tool's name,** from one tracked list: the language-neutral data file [`assets/outside-fields.json`](../assets/outside-fields.json), which the shared module [`ki-authoring:outside-fields`](../scripts/shared/outside-fields.ts) restates, a test failing when the two drift. The checks read that list, and so does the one-time migration script, so no file carries both an outside field and a `ki-` copy of it. A field joins the list in the data file and the module together, never in a check of its own, and a tool outside the backpack reads the data file. [5.2](#52-fields-outside-tools-define) names the tools and their fields. A knowledge graph's card keeps its own `type`, and the `<kind>:` that opens a typed id's value, as in `actor:wayland`, is part of the value, not a field, and is unchanged.
@@ -107,6 +108,7 @@ ki-revised: 2026-11-17T00:55:00Z
 ### 4.3 Version refs
 
 - **Times or commits.** Either kind of version ref may be used where it fits. A commit is exact but has to be checked against its repository; a time is simple and usually enough, and is given to the second, since minutes can collide.
+- **A format standard's version is its `ki-revised`.** A time version ref names that time. A change to one of the standard's rules moves its `ki-revised`, and so brings every document that follows it out of date, as below; a rewrite that changes no rule leaves it, and so brings none out of date.
 - **Out of date.** A document whose `ki-document-type` names an older version of its format standard than the current one is out of date. It need not be revised at once: when it is next changed, it is brought into line and its `ki-document-type` moves up.
 
 [Back to contents](#contents)
