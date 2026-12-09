@@ -192,6 +192,27 @@ const FOLDER_14: RubricItem<FolderOutcomes> = {
   }
 }
 
+const FOLDER_15: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-15',
+  title: 'a change document keeps what the work needs and its landed evidence is in done/',
+  description:
+    'A change document keeps its model, open steps, open questions and latest decisions, and its landed evidence moves in one commit to `done/NN-<slug>.md` beside it, nothing deleted (LIGHT-START a, Kris, 9 December 2026). A change stays about 30 KB or less and an `_index.md` about 15 KB or less. `done/` holds only `NN-<slug>.md` files of the same number and slug as a change document, no open step, question or decision, and is read only when asked. Lines the owner named must-not-lose stay in the change document.',
+  sources: [`${SOURCE}#landed-evidence`, `${SOURCE}#done-folder`, `${SOURCE}#410-the-tidy`],
+  judgment: {
+    scope: 'Each change document and `_index.md` in the packages the audit names, and any `done/` folder beside them.',
+    prompt:
+      'Is any change document over about 30 KB or `_index.md` over about 15 KB while it still carries landed evidence, does a `done/` file hold anything but landed evidence, such as an open step, question or decision, or have a different name from a change document, and was any landed evidence deleted rather than moved?',
+    outcomes: [
+      'conforming',
+      'move the landed evidence to done/',
+      'restore deleted evidence from Git',
+      'escalate to owner'
+    ],
+    guidance:
+      'Move landed evidence in one commit to `done/NN-<slug>.md` beside its change document, keeping the model, open steps, open questions and latest decisions in the change, and restore evidence deleted outright from Git; keep owner-named must-not-lose lines in the change document.'
+  }
+}
+
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
   code: 'FOLDER',
   title: 'Work-package closed list and tidy',
@@ -199,5 +220,5 @@ export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
     'Each package holds only its closed list and links all of its work, and what is due for close-out or a tidy is listed, so packages stay pruned without relying on memory.',
   standard: SOURCE,
   selectContext: (context) => context.folder,
-  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12, FOLDER_13, FOLDER_14]
+  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12, FOLDER_13, FOLDER_14, FOLDER_15]
 }

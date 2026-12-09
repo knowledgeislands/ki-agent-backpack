@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:29:34Z
+ki-revised: 2026-12-09T21:57:17Z
 ki-status: in force
 ---
 
@@ -160,8 +160,9 @@ A package is its entry file and its change documents, each with at most one draf
 - **A change document may have one draft file beside it,** holding only the draft of its result, under [4.6](#draft-file).
 - **A stand-alone HTML page may sit beside the Markdown page that links it,** where Markdown cannot serve, under [4.6](#html-page).
 - <a id="review-images"></a>**Review images may sit beside the Markdown page that links them while a decision is pending,** so the owner can open them from his phone. A PNG, JPEG, WebP, GIF or SVG image is admitted while the package's `_index.md`, a change document or a draft file in the same folder links it by its bare name, as `![Banner on a phone](90-profile-banner.phone.png)`. A change document's larger review set may instead go in a folder named by its slug, `<slug>/` beside `NN-<slug>.change.md`, holding only image files. Each image is kept small, the checker warning on one above 1 MB and failing one above 5 MB. Once the decision is taken the images move to their permanent home, going with the page that links them or with their folder (IMAGES-HOME, 29 November 2026). The store still keeps large binary files out of Git; review images are a narrow exception because the owner must review them beside their material, so they stay only while the decision is pending. An image no Markdown page beside it links, outside such a folder, falls outside the closed list.
+- <a id="done-folder"></a>**A `done/` folder may sit beside the change documents,** holding only `NN-<slug>.md` files, the landed evidence of the change documents of the same number and slug, under [4.6](#landed-evidence) (LIGHT-START a, Kris, 9 December 2026).
 - **There are no other package files:** no `state.md`, `decisions.md`, `discussions.md` or `messages.md`, and no focus folders, run reports, briefs, findings or feedback files. The words focus and theme are not used for sub-packages: theme belongs to roadmaps, and focus suggests what is looked at first.
-- **No empty folders.**
+- **No empty folders,** `done/` included.
 - **Temporary output** belongs in the run's temporary directory, `$TMPDIR/ki-agents/<run>/<name>/`, outside every repository, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet). Scripts, screenshots other than review images, `scratch/` folders and the output of tools never enter a package.
 
 [Back to contents](#contents)
@@ -262,6 +263,7 @@ Change documents carry the work. A package's agreed outline, its steps and its o
 - **Naming and numbering.** Each is `NN-<slug>.change.md`, under `ki-authoring`'s [change format](../../../keystone/ki-authoring/references/standard-formats-change.md), its slug lower-case kebab case. They are numbered in tens by group, in the order they are taken, with gaps for new ones.
 - **They are called by name, not number.** The number is only a change document's priority; its name is the slug after the number, in sentence case. Wherever one is mentioned, in a file or a reply, it is called by that name, with its number in brackets after it if at all, as "Case website (70)", never "change 70" or "70" alone, and a link to it takes the same text, as `[Case website (70)](70-case-website.change.md)`. Replies follow `ki-coordination`'s [Links and wording](../../ki-coordination/references/standard-reporting.md#43-links-and-wording).
 - **Decisions are applied to the change document they belong to.** When the owner decides, the decision is applied to the change document's outline or Steps and its question removed from the Open section, and then the work acts on it. The output, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. No change document or `_index.md` keeps a decision log, a `Decided` section or the owner's words; Git history is the only trace. Review and graduation are `ki-work design`'s.
+- <a id="landed-evidence"></a>**A change document keeps only what the work still needs, and its landed evidence moves to `done/`** (LIGHT-START a, Kris, 9 December 2026). A change keeps its model, its open steps, its open questions and its latest decisions applied to the outline or Steps. What a landed step leaves behind, its evidence, findings and results, moves in one commit to `done/NN-<slug>.md` beside it, with the number and slug of the change it came from, as `done/70-case-website.md` for `70-case-website.change.md`; nothing is deleted, and the moved text is plain Markdown with no front matter, headed by the change's name. A `done/` file is read only when someone asks, so no wake, bootstrap or re-anchor reads it by default. A change document stays about 30 KB or less, and an `_index.md` about 15 KB or less, the tidy moving landed evidence out when either is passed. Lines the owner has named must-not-lose, such as `tn.apex`'s, stay in the change document. The file is evidence, never state: it holds no open step, question or decision, and the change document is still deleted once its work has landed, its `done/` file going with it in the same commit.
 - **A change document that runs past about 1,500 words or holds a `Decided` section is due a tidy,** which applies its decided points to the outline or Steps, removes them, and deletes the document once its work has landed.
 - <a id="no-follow-up-steps"></a>**A change document never carries a step that only waits to check on something later,** as the owner set on 2 December 2026. A step such as "in a week, check the sync has held" would keep the document open after its work has landed. Such a check becomes a follow-up roadmap record, or a record held `waiting-for` with a `review` date, under `ki-work-roadmap`'s [hold](../../ki-work-roadmap/references/standard-work-item-format.md#48-hold), and the change document is deleted once the rest of its work has landed.
 - <a id="draft-file"></a>**A change document may have one draft file beside it,** `NN-<slug>.<word>.md`. Its number and slug are the change document's own, and its word is one lower-case word naming what it drafts, never `change` nor a word naming a file kind the closed list bars (state, decisions, discussions, messages, brief, report, findings or feedback), as `20-site-layout.layout.md` beside `20-site-layout.change.md`. It holds only the draft of the change's result, the text that will land in the output's own home, and nothing the change document carries: no outline, Steps, open points or decisions. It is a file, not the `draft` status a change document carries while its outline is agreed. It is not a change document, so the length and `Decided` check does not read it and the Changes section need not link it. It is deleted with its change document, and a draft with no change document beside it, or a second draft of one change document, falls outside the closed list.
@@ -334,7 +336,7 @@ Every writer is named, and every other party only reads. This standing contract 
 
 ### 4.10 The tidy
 
-The tidy is the pass each package receives to reach the shape, and to keep it. It is what stops a package turning into an archive: only what is current stays. The pass has eleven parts:
+The tidy is the pass each package receives to reach the shape, and to keep it. It is what stops a package turning into an archive: only what is current stays, landed evidence going to `done/` and read only when asked. The pass has twelve parts:
 
 1. **The shape.** The entry file is `_index.md`; the state folds into it, live decisions are applied to the change document they belong to, and open points move into its Open section.
 2. **Consolidate.** Keep only what is current. Delete anything whose outcome has a lasting home: a commit, a record, a standard or `AGENTS.md`. Git keeps the history.
@@ -347,6 +349,7 @@ The tidy is the pass each package receives to reach the shape, and to keep it. I
 9. **The roster is current.** The package is registered under its current id, with nothing left under an old id.
 10. **Earlier copies listed.** Any copy left elsewhere after a move or rename is listed, and removed only on its owner's word.
 11. **Review images go home.** Once a decision is taken, its review images move to their permanent home, and the copies in the package, beside the page that links them or in a change document's `<slug>/` folder, go in the same commit as the change document, as its draft file does.
+12. **Landed evidence goes to `done/`.** A change document over about 30 KB, or an `_index.md` over about 15 KB, has its landed evidence moved to `done/NN-<slug>.md` under [4.6](#landed-evidence), keeping its model, open steps, open questions and latest decisions.
 
 Each tidy ends with a check against the work-package rubric and a short report: what changed, what was deleted and why, and what needs the owner.
 
@@ -528,6 +531,7 @@ The layout that [4.3](#43-the-shape) describes. A package holds its entry file a
   _index.md              entry: purpose, repositories, state for recovery, links to its changes and sub-packages
   NN-<slug>.change.md    the work: its agreed outline and Steps, open points in its Open section
   NN-<slug>.<word>.md    optional: the draft of that change's result, deleted with it
+  done/                  optional: landed evidence, one NN-<slug>.md per change, read only when asked
   <name>.html            optional: a view Markdown cannot serve, linked from a Markdown page beside it
   <name>.png             optional: a review image, linked from a Markdown page beside it, while a decision is pending
   <slug>/                optional: that change's review images, only while its decision is pending
