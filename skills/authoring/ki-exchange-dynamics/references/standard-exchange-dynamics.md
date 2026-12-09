@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:38:19Z
+ki-revised: 2026-12-09T00:44:54Z
 ki-status: in force
 ---
 
@@ -128,7 +128,7 @@ One analysis is one JSON document conforming to [`assets/eda-analysis.schema.jso
 
 Each event carries a tension band that follows its score, as [5.2](#52-tension-bands) sets out.
 
-[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract and its cross-references, so that every conclusion traces to events and every quotation to the source, as [5.3](#53-what-the-validator-checks) lists. An analysis that fails is repaired before it is rendered.
+[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract and its cross-references, so that it checks event references and, where a source or cited messages are supplied, checks quotations against them, as [5.3](#53-what-the-validator-checks) lists. An analysis that fails is repaired before it is rendered.
 
 [Back to contents](#contents)
 
