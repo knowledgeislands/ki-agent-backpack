@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-09T00:44:27Z
 ki-status: in force
 ---
 
@@ -136,9 +136,23 @@ Before activation, the installer compares the receipt fields with the staged sou
 
 ### 4.7 Audit and conformance
 
-`ki-repo-mcp` keeps invalid package versions, missing build scripts, unsafe or untracked lockfiles, invalid GitHub repository identity, invalid HEAD commits, and malformed release markers at WARN. An otherwise valid development HEAD with no matching `v<SemVer>` tag is neutral INFO: it is valid development source but not installable release evidence. A matching lightweight tag remains WARN because it appears to mark a release without satisfying the annotated-tag contract. PASS release evidence still requires the matching annotated tag at HEAD.
+The audit gives each case one of three levels:
 
-CONFORM may apply existing deterministic package entry-point repairs. It must not choose or change a version, create or move a tag, publish or designate a release, change an origin or visibility, authenticate to GitHub, generate a duplicative descriptor, or rewrite a release workflow. Those actions require repository-owner judgment. When to release follows the `ki-repo-tools` release-on-demand policy, which applies to MCP servers as to command-line tools.
+- **WARN:** `ki-repo-mcp` keeps invalid package versions, missing build scripts, unsafe or untracked lockfiles, invalid GitHub repository identity, invalid HEAD commits, and malformed release markers at WARN. A matching lightweight tag also remains WARN, because it appears to mark a release without satisfying the annotated-tag contract.
+- **INFO:** an otherwise valid development HEAD with no matching `v<SemVer>` tag is neutral INFO: it is valid development source but not installable release evidence.
+- **PASS:** release evidence still requires the matching annotated tag at HEAD.
+
+CONFORM may apply existing deterministic package entry-point repairs. It must not do any of the following, because each requires repository-owner judgment:
+
+- choose or change a version;
+- create or move a tag;
+- publish or designate a release;
+- change an origin or visibility;
+- authenticate to GitHub;
+- generate a duplicative descriptor;
+- rewrite a release workflow.
+
+When to release follows the `ki-repo-tools` release-on-demand policy, which applies to MCP servers as to command-line tools.
 
 Official MCP Registry metadata, `server.json`, release assets, npm publication, MCPB bundles, and compiled executables remain optional discovery or optimisation surfaces. None is a prerequisite for source installation.
 
