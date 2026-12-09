@@ -1,5 +1,5 @@
 {
-  "description": "Test vectors for standard-review-record.md. For each object entry, canonical is the canonical JSON of object and fingerprint is the SHA-256 of its UTF-8 bytes. For each file entry, sha256 is of the exact bytes of text. Replay cases (R1 onward) and placement cases (P1 onward) are self-contained: a reader recomputes every fingerprint and operation from the data and must reach each expected verdict. Fictional.",
+  "description": "Test vectors for standard-review-record.md. For each object entry, canonical is the canonical JSON of object and fingerprint is the SHA-256 of its UTF-8 bytes. For each file entry, sha256 is of the exact bytes of text. Replay cases (R1 onward) and placement cases (P1 onward) are self-contained: a reader recomputes every fingerprint and operation from the data and must reach each expected verdict. Bulk replays B1 to B6 follow R1 to R24; the exclusions, lifecycle and advice sets give each case its expected verdict. Fictional.",
   "objects": [
     {
       "id": "V1",
@@ -363,6 +363,22 @@
         ],
         "section": "S04"
       }
+    },
+    {
+      "id": "V13",
+      "canonical": "{\"context\":\"paid £100 on 1 May\",\"core\":{\"end\":9,\"start\":5},\"doc\":\"fx-2026-01\",\"kind\":\"passage\",\"para\":\"P005\",\"para_fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\"}",
+      "fingerprint": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90",
+      "object": {
+        "context": "paid £100 on 1 May",
+        "core": {
+          "end": 9,
+          "start": 5
+        },
+        "doc": "fx-2026-01",
+        "kind": "passage",
+        "para": "P005",
+        "para_fp": "sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1"
+      }
     }
   ],
   "files": [
@@ -378,8 +394,8 @@
     },
     {
       "id": "V10",
-      "text": "{\"review\":4,\"doc\":\"fx-2026-01\",\"record\":\"0123456789abcdef0123456789abcdef01234567\",\"path\":\"plan/review/fx-2026-01/index.md\",\"answered_by\":\"Kris\",\"first_at\":\"2026-12-09T09:00:00Z\",\"last_at\":\"2026-12-09T09:10:00Z\"}\n{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"scope\":\"comment\",\"at\":{\"context\":\"paid £100 on 1 May\",\"core\":{\"start\":5,\"end\":9}},\"text\":\"Where does the £100 come from?\"}\n{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"scope\":\"comment\",\"text\":\"The paragraph reads clearly.\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"reopen\"}\n{\"key\":\"S04\",\"fp\":\"sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9\",\"scope\":\"sign-off\"}\n{\"key\":\"doc\",\"scope\":\"accept-rest\",\"items\":[{\"key\":\"X1\",\"fp\":\"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c\",\"scope\":\"accept\"},{\"key\":\"X2\",\"fp\":\"sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd\",\"scope\":\"select\",\"option\":\"b\",\"option_fp\":\"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4\"}]}\n",
-      "sha256": "sha256:774cd44e84c5a2337fac08734df3597bb29bb86f8265d8a7863af84d01b9c29b"
+      "text": "{\"review\":4,\"doc\":\"fx-2026-01\",\"record\":\"0123456789abcdef0123456789abcdef01234567\",\"path\":\"plan/review/fx-2026-01/index.md\",\"answered_by\":\"Kris\",\"first_at\":\"2026-12-09T09:00:00Z\",\"last_at\":\"2026-12-09T09:10:00Z\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"comment\",\"at\":{\"context\":\", subject to approval\",\"core\":{\"start\":2,\"end\":21}},\"text\":\"Is approval likely?\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"comment\",\"text\":\"The paragraph reads clearly.\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"reopen\"}\n{\"key\":\"S04\",\"fp\":\"sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9\",\"scope\":\"sign-off\"}\n{\"key\":\"doc\",\"scope\":\"accept-rest\",\"items\":[{\"key\":\"X1\",\"fp\":\"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c\",\"scope\":\"accept\"},{\"key\":\"X5\",\"fp\":\"sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7\",\"scope\":\"accept\"},{\"key\":\"X7\",\"fp\":\"sha256:0562ae72f52691b6ff8c8ceb8ed95cb890b6e4fc68d50d8d887aa83f5b22756a\",\"scope\":\"select\",\"option\":\"b\",\"option_fp\":\"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4\"}],\"excluded\":[{\"key\":\"X6\",\"fp\":\"sha256:37f6ae63bd317e9104f7cc6ff704fadb09d0c38e459003661dcf3f064d6ca703\",\"why\":\"overlapping-comment\"},{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"why\":\"open-deltas\"},{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"why\":\"commented\"}]}\n",
+      "sha256": "sha256:c730d4c000572c3c14823c428849f72e73b616a5fc7f94e11480b6d6145592f1"
     }
   ],
   "replays": {
@@ -4425,6 +4441,323 @@
           ]
         },
         "expected": "answer-locator-conflict:c-ans2:2"
+      },
+      {
+        "id": "B1",
+        "description": "A successful bulk line: one accept-rest line lists X1, X5, X6 and X7 (select b, no text). They are independent: X1 and X5 sit in different contexts, X6 and X7 elsewhere. The simulation passes, and the commit holds four receipts naming line 2, steps 1 to 4, each base the previous result. The same final text as R1.",
+        "chosen_set": null,
+        "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £100 in cash on 2 May and kept the receipt.\n\nThe hearing is on 9 June.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X5",
+                "fp": "sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7",
+                "scope": "accept"
+              },
+              {
+                "key": "X6",
+                "fp": "sha256:37f6ae63bd317e9104f7cc6ff704fadb09d0c38e459003661dcf3f064d6ca703",
+                "scope": "accept"
+              },
+              {
+                "key": "X7",
+                "fp": "sha256:0562ae72f52691b6ff8c8ceb8ed95cb890b6e4fc68d50d8d887aa83f5b22756a",
+                "scope": "select",
+                "option": "b",
+                "option_fp": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:fb323dd1c9211b3777aebc777a2215d1f656c8ecaddcc56041d96950e7600ca0",
+              "result": "sha256:f2733808bffa51255b2f3eb71d22b6bed67481158e666b00d950acd33baf2b17",
+              "step": 1
+            }
+          },
+          {
+            "id": "X5",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:f2733808bffa51255b2f3eb71d22b6bed67481158e666b00d950acd33baf2b17",
+              "result": "sha256:80f191019d2e3145c097e9884484684d5ae8b05eed7299d7ab3ece8911cbaf66",
+              "step": 2
+            }
+          },
+          {
+            "id": "X6",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:80f191019d2e3145c097e9884484684d5ae8b05eed7299d7ab3ece8911cbaf66",
+              "result": "sha256:aa1c883e3fa3c1acca440c3c3083e7d3a0dc459939196cd9e88df7c8dd296edf",
+              "step": 3
+            }
+          },
+          {
+            "id": "X7",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:aa1c883e3fa3c1acca440c3c3083e7d3a0dc459939196cd9e88df7c8dd296edf",
+              "result": "sha256:aa1c883e3fa3c1acca440c3c3083e7d3a0dc459939196cd9e88df7c8dd296edf",
+              "step": 4
+            }
+          }
+        ],
+        "expected": "valid"
+      },
+      {
+        "id": "B2",
+        "description": "The failing version of B1: the main file reads £200 where X5's context needs £100, so the second item is stale. The simulation fails at X5 and the whole line is ineffective: no receipts, no blocks, the file unchanged, although X1 alone would have applied.",
+        "chosen_set": null,
+        "parent_main": "The tenant paid £200 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £200 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X5",
+                "fp": "sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7",
+                "scope": "accept"
+              },
+              {
+                "key": "X6",
+                "fp": "sha256:37f6ae63bd317e9104f7cc6ff704fadb09d0c38e459003661dcf3f064d6ca703",
+                "scope": "accept"
+              },
+              {
+                "key": "X7",
+                "fp": "sha256:0562ae72f52691b6ff8c8ceb8ed95cb890b6e4fc68d50d8d887aa83f5b22756a",
+                "scope": "select",
+                "option": "b",
+                "option_fp": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [],
+        "expected": "bulk-failed:X5"
+      },
+      {
+        "id": "B3",
+        "description": "A duplicate item: X1 is listed twice. The whole line is ineffective and nothing applies.",
+        "chosen_set": null,
+        "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X5",
+                "fp": "sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7",
+                "scope": "accept"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [],
+        "expected": "bulk-duplicate:X1"
+      },
+      {
+        "id": "B4",
+        "description": "A missing receipt: the line is effective, but the commit holds receipts for X1 and X5 only. The members are shown unverified and none is trusted.",
+        "chosen_set": null,
+        "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £100 in cash on 2 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X5",
+                "fp": "sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7",
+                "scope": "accept"
+              },
+              {
+                "key": "X6",
+                "fp": "sha256:37f6ae63bd317e9104f7cc6ff704fadb09d0c38e459003661dcf3f064d6ca703",
+                "scope": "accept"
+              },
+              {
+                "key": "X7",
+                "fp": "sha256:0562ae72f52691b6ff8c8ceb8ed95cb890b6e4fc68d50d8d887aa83f5b22756a",
+                "scope": "select",
+                "option": "b",
+                "option_fp": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:fb323dd1c9211b3777aebc777a2215d1f656c8ecaddcc56041d96950e7600ca0",
+              "result": "sha256:f2733808bffa51255b2f3eb71d22b6bed67481158e666b00d950acd33baf2b17",
+              "step": 1
+            }
+          },
+          {
+            "id": "X5",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:f2733808bffa51255b2f3eb71d22b6bed67481158e666b00d950acd33baf2b17",
+              "result": "sha256:80f191019d2e3145c097e9884484684d5ae8b05eed7299d7ab3ece8911cbaf66",
+              "step": 2
+            }
+          }
+        ],
+        "expected": "bulk-partial:X6"
+      },
+      {
+        "id": "B5",
+        "description": "An interrupted bulk: the answers are committed and nothing is written. The whole line is pending, no member applied, none shown accepted.",
+        "chosen_set": null,
+        "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              },
+              {
+                "key": "X5",
+                "fp": "sha256:2333a7aba18ef860e24194d74f63b0b07e9e3b987c2e5c1e8e0f8702955b59a7",
+                "scope": "accept"
+              },
+              {
+                "key": "X6",
+                "fp": "sha256:37f6ae63bd317e9104f7cc6ff704fadb09d0c38e459003661dcf3f064d6ca703",
+                "scope": "accept"
+              },
+              {
+                "key": "X7",
+                "fp": "sha256:0562ae72f52691b6ff8c8ceb8ed95cb890b6e4fc68d50d8d887aa83f5b22756a",
+                "scope": "select",
+                "option": "b",
+                "option_fp": "sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [],
+        "expected": "unit-incomplete:X1"
+      },
+      {
+        "id": "B6",
+        "description": "A bulk line beside a set replacement: the line must wait, so a receipt for one of its items in the replacement's commit is invalid.",
+        "chosen_set": "B",
+        "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "committed_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+        "answers": [
+          {
+            "line": 2,
+            "key": "doc",
+            "scope": "choose-set",
+            "set": "B",
+            "replaces": "A",
+            "plan_fp": "sha256:ed777569bfa545f6169f606f6a9eb2817482a36ec2eb28a2030beff834478605"
+          },
+          {
+            "line": 3,
+            "key": "doc",
+            "scope": "accept-rest",
+            "items": [
+              {
+                "key": "X1",
+                "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+                "scope": "accept"
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "receipts": [
+          {
+            "id": "X1",
+            "accepted_by": {
+              "commit": "c-ans",
+              "line": 2
+            },
+            "applied": {
+              "base": "sha256:fb323dd1c9211b3777aebc777a2215d1f656c8ecaddcc56041d96950e7600ca0",
+              "result": "sha256:f2733808bffa51255b2f3eb71d22b6bed67481158e666b00d950acd33baf2b17",
+              "step": 1
+            }
+          }
+        ],
+        "expected": "bulk-in-replacement:X1"
       }
     ],
     "placements": [
@@ -4491,5 +4824,929 @@
         ]
       }
     ]
-  }
+  },
+  "exclusions": [
+    {
+      "id": "N1",
+      "description": "Selected-word feedback on '1 May' overlaps X1's context. X1 cannot be bulk-accepted through its own id.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005",
+        "P006"
+      ],
+      "deltas": [
+        "X1"
+      ],
+      "answers": [
+        {
+          "key": "P005",
+          "scope": "comment",
+          "at": {
+            "context": "on 1 May and",
+            "core": {
+              "start": 3,
+              "end": 8
+            }
+          },
+          "text": "n"
+        },
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X1",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expected": "bulk-excluded-item:X1"
+    },
+    {
+      "id": "N1b",
+      "description": "The same as N1 with the lines the other way round: the result does not depend on order.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005",
+        "P006"
+      ],
+      "deltas": [
+        "X1"
+      ],
+      "answers": [
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X1",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        },
+        {
+          "key": "P005",
+          "scope": "comment",
+          "at": {
+            "context": "on 1 May and",
+            "core": {
+              "start": 3,
+              "end": 8
+            }
+          },
+          "text": "n"
+        }
+      ],
+      "expected": "bulk-excluded-item:X1"
+    },
+    {
+      "id": "N2",
+      "description": "A whole-paragraph comment on P005 leaves out every delta in it, X5 included.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005",
+        "P006"
+      ],
+      "deltas": [
+        "X5"
+      ],
+      "answers": [
+        {
+          "key": "P005",
+          "scope": "comment",
+          "text": "n"
+        },
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X5",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expected": "bulk-excluded-item:X5"
+    },
+    {
+      "id": "N3",
+      "description": "A comment on 'kept the receipt' overlaps neither X1 nor X5. Both stay in the list, and P005 is left out as commented on, shown in excluded. Valid.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005"
+      ],
+      "deltas": [
+        "X1",
+        "X5"
+      ],
+      "answers": [
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X1",
+              "scope": "accept"
+            },
+            {
+              "key": "X5",
+              "scope": "accept"
+            }
+          ],
+          "excluded": [
+            {
+              "key": "P005",
+              "why": "commented"
+            }
+          ]
+        },
+        {
+          "key": "P005",
+          "scope": "comment",
+          "at": {
+            "context": "kept the receipt.",
+            "core": {
+              "start": 0,
+              "end": 16
+            }
+          },
+          "text": "n"
+        }
+      ],
+      "expected": "valid"
+    },
+    {
+      "id": "N4",
+      "description": "A reopen on P006 leaves out X6, which sits in it.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005",
+        "P006"
+      ],
+      "deltas": [
+        "X6"
+      ],
+      "answers": [
+        {
+          "key": "P006",
+          "scope": "reopen"
+        },
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X6",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expected": "bulk-excluded-item:X6"
+    },
+    {
+      "id": "N5",
+      "description": "A delta whose context runs from P005 into P006 is affected by a whole-paragraph comment on P006, though its core is in P005.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [
+        "P005",
+        "P006"
+      ],
+      "deltas": [
+        "XM"
+      ],
+      "answers": [
+        {
+          "key": "P006",
+          "scope": "comment",
+          "text": "n"
+        },
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "XM",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expected": "bulk-excluded-item:XM",
+      "extra_deltas": [
+        {
+          "object": {
+            "kind": "delta",
+            "doc": "fx-2026-01",
+            "id": "XM",
+            "item": "change",
+            "target": {
+              "para": "P005",
+              "heading": null,
+              "n": null,
+              "context": "receipt.\n\nThe hearing",
+              "core": {
+                "start": 0,
+                "end": 7
+              }
+            },
+            "set": null,
+            "before": "receipt",
+            "after": "receipts",
+            "options": [],
+            "depends_on": [],
+            "basis": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "description": "X5 is unresolved and in neither list: the line is ineffective.",
+      "parent_main": "The tenant paid £100 on 1 May and kept the receipt.\n\nThe hearing is on 9 June, subject to approval.\n",
+      "para_ids": [],
+      "deltas": [
+        "X1",
+        "X5"
+      ],
+      "answers": [
+        {
+          "key": "doc",
+          "scope": "accept-rest",
+          "items": [
+            {
+              "key": "X1",
+              "scope": "accept"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expected": "bulk-list-mismatch:X5"
+    }
+  ],
+  "lifecycle": [
+    {
+      "id": "L1",
+      "description": "Reopen invalidates durably. Accept the paragraph; final is valid. Reopen it; final is refused as reopened. Reassess with the text identical; the old acceptance does not come back, so final is refused as unreviewed. A fresh accept-paragraph makes final valid.",
+      "events": [
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "final",
+          "expect": "valid"
+        },
+        {
+          "do": "reopen",
+          "on": "paragraph"
+        },
+        {
+          "do": "final",
+          "expect": "refused:reopened"
+        },
+        {
+          "do": "reassess",
+          "text": "same"
+        },
+        {
+          "do": "final",
+          "expect": "refused:unreviewed-paragraph"
+        },
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "final",
+          "expect": "valid"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "description": "Reopening a paragraph clears its section's sign-off, and reassessment does not restore it. Sign-off is valid again only after a fresh accept-paragraph and a fresh sign-off.",
+      "events": [
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "sign-off",
+          "expect": "valid"
+        },
+        {
+          "do": "reopen",
+          "on": "paragraph"
+        },
+        {
+          "do": "state",
+          "expect": {
+            "signed_off": null,
+            "paragraph_reviewed": null
+          }
+        },
+        {
+          "do": "reassess",
+          "text": "same"
+        },
+        {
+          "do": "sign-off",
+          "expect": "invalid:unreviewed-paragraph"
+        },
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "sign-off",
+          "expect": "valid"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "description": "An accepted delta that covers the paragraph. Reopening the delta takes its coverage away and refuses final. After reassessment the acceptance counts again and final is valid, but the paragraph's own reviewed value stays null: that is not restored.",
+      "events": [
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "accept-delta-covering"
+        },
+        {
+          "do": "reopen",
+          "on": "delta"
+        },
+        {
+          "do": "final",
+          "expect": "refused:reopened"
+        },
+        {
+          "do": "reassess",
+          "text": "same"
+        },
+        {
+          "do": "state",
+          "expect": {
+            "paragraph_reviewed": null
+          }
+        },
+        {
+          "do": "final",
+          "expect": "valid"
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "description": "Reopening a section clears the sign-off and the reviewed value of every paragraph in it. After reassessment final is refused until each paragraph is answered afresh.",
+      "events": [
+        {
+          "do": "accept-paragraph"
+        },
+        {
+          "do": "sign-off",
+          "expect": "valid"
+        },
+        {
+          "do": "reopen",
+          "on": "section"
+        },
+        {
+          "do": "state",
+          "expect": {
+            "signed_off": null,
+            "paragraph_reviewed": null
+          }
+        },
+        {
+          "do": "reassess",
+          "text": "same"
+        },
+        {
+          "do": "final",
+          "expect": "refused:unreviewed-paragraph"
+        }
+      ]
+    }
+  ],
+  "advice": [
+    {
+      "id": "A1",
+      "description": "Current advice.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "note",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "medium"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "low"
+          }
+        ]
+      },
+      "expected": "current"
+    },
+    {
+      "id": "A2",
+      "description": "The delta was re-proposed, so its fingerprint differs from the advice's.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "note",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "medium"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "low"
+          }
+        ]
+      },
+      "expected": "delta-stale"
+    },
+    {
+      "id": "A3",
+      "description": "The paragraph changed after the advice was written, so the passage's fingerprint, which holds the paragraph's, no longer matches.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 2 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "note",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "medium"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "low"
+          }
+        ]
+      },
+      "expected": "passage-mismatch"
+    },
+    {
+      "id": "A4",
+      "description": "A decision whose advice has an entry for option a only.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "decision",
+      "options": [
+        "a",
+        "b"
+      ],
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "options": [
+          {
+            "letter": "a",
+            "move": {
+              "from": "weak",
+              "to": "sound"
+            },
+            "neutralises": true,
+            "confidence": {
+              "level": "medium",
+              "reasons": [
+                "r"
+              ]
+            },
+            "readings": [
+              {
+                "perspective": "owner",
+                "verdict": "note",
+                "confidence": "high"
+              },
+              {
+                "perspective": "maintainer",
+                "verdict": "fine",
+                "confidence": "medium"
+              },
+              {
+                "perspective": "user",
+                "verdict": "fine",
+                "confidence": "low"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "options-missing:b"
+    },
+    {
+      "id": "A5",
+      "description": "A reading for the user perspective is missing.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "high"
+          }
+        ]
+      },
+      "expected": "readings-missing:user"
+    },
+    {
+      "id": "A6",
+      "description": "A reading for an undeclared perspective and a duplicate.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "judge",
+            "verdict": "fine",
+            "confidence": "high"
+          }
+        ]
+      },
+      "expected": "readings-extra"
+    },
+    {
+      "id": "A7",
+      "description": "The move starts from Sound but the passage is Weak.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "sound",
+          "to": "strong"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "r"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "note",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "medium"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "low"
+          }
+        ]
+      },
+      "expected": "move-from-mismatch"
+    },
+    {
+      "id": "A8",
+      "description": "The advice is replaced with a different confidence and readings. The answer's fingerprint is the delta's, which advice is not in, so the earlier answer still applies.",
+      "declared": [
+        "owner",
+        "maintainer",
+        "user"
+      ],
+      "doc": "fx-2026-01",
+      "paragraph": {
+        "id": "P005",
+        "text": "The tenant paid £100 on 1 May and kept the receipt."
+      },
+      "passage": {
+        "n": 1,
+        "context": "paid £100 on 1 May",
+        "core": {
+          "start": 5,
+          "end": 9
+        },
+        "strength": "weak"
+      },
+      "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "delta_kind": "change",
+      "advice": {
+        "fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+        "passage": {
+          "para": "P005",
+          "n": 1,
+          "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
+        },
+        "move": {
+          "from": "weak",
+          "to": "sound"
+        },
+        "neutralises": true,
+        "confidence": {
+          "level": "low",
+          "reasons": [
+            "new"
+          ]
+        },
+        "readings": [
+          {
+            "perspective": "owner",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "maintainer",
+            "verdict": "fine",
+            "confidence": "high"
+          },
+          {
+            "perspective": "user",
+            "verdict": "fine",
+            "confidence": "high"
+          }
+        ]
+      },
+      "expected": "current",
+      "answer_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
+      "answer_still_applies": true
+    }
+  ]
 }
