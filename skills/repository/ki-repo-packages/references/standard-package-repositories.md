@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-06T15:16:24Z
+ki-revised: 2026-12-09T00:22:04Z
 ki-status: in force
 ---
 
@@ -32,10 +32,15 @@ ki-status: in force
   - [4.16 Folding back](#416-folding-back)
   - [4.17 Parity](#417-parity)
   - [4.18 The toolkit catalogue](#418-the-toolkit-catalogue)
+- [5. Reference](#5-reference)
+  - [5.1 Repository layout](#51-repository-layout)
+  - [5.2 Lock file forms](#52-lock-file-forms)
 
 ## 1. Introduction
 
 A **package repository** is the canonical source of one or more source trees that other repositories copy whole into themselves and build from: they **vendor** them. It ships no binary, installer, formula or registry package, and no consumer's build ever fetches it. [`packages-stoa`](https://github.com/knowledgeislands/packages-stoa), the source of the Stoa units the Knowledge Islands sites share, is the reference repository. A package of custom elements that any page uses by its tag, as Stoa's `<stoa-header>` and `<stoa-command-bar>` are, is a **web component library**: `ki-design-system` owns how a component library is designed, and this standard how it is packaged and shared. The [generated rubric](rubric.md) holds the checkable criteria and [the sources](sources.md) the evidence. While [the migration overlay](migration-package-repositories.md) exists, it lists the temporary adjustments to this final-state standard.
+
+The model is a two-way contract. The package repository owns the code and publishes releases; each consumer owns a whole copy of a release, pinned by a lock file, so that no consumer's build fetches it. A change is made upstream first and comes back to a consumer only by re-vendoring, so a vendored copy is never edited in place. The rules follow that shape. [4.1](#41-how-it-differs-from-a-tool-repository) sets a package repository beside a tool repository. [4.2](#42-layout) to [4.5](#45-the-custom-elements-manifest) say how the repository is laid out and what it publishes: its packages, Storybook and manifest. [4.6](#46-the-vendoring-contract) to [4.8](#48-consumers) say how a consumer copies, locks and renders from a package. [4.9](#49-versions-and-releases) to [4.11](#411-generic-units) cover releases, changes and keeping units generic, and [4.12](#412-code-form-and-the-engineering-standard) and [4.13](#413-declaration) the code form and the declaration. [4.14](#414-the-consumer-standard) to [4.17](#417-parity) are the consumer standard, what every consumer must keep, and [4.18](#418-the-toolkit-catalogue) covers the toolkit catalogue. The directory layout and the lock file forms are in [5.1](#51-repository-layout) and [5.2](#52-lock-file-forms).
 
 [Back to contents](#contents)
 
@@ -98,19 +103,7 @@ A `tools-*` repository under `ki-repo-tools` ships one command that users instal
 
 ### 4.2 Layout
 
-```text
-packages-<name>/
-├── packages/
-│   ├── <package>/          # a vendored tree: the units, their styles, tests, the vendoring tools and the unit manifest
-│   ├── <package>-<layer>/  # optional further vendored trees, one per layer, such as the tokens alone
-│   └── <check>/            # optional repository-only workspaces, such as a boundary proof; never vendored
-├── apps/
-│   └── storybook/          # every unit on its own with editable inputs, built to static files
-├── CHANGELOG.md            # one section per release, breaking changes marked
-├── AGENTS.md               # the change and release rules and each package's sync paragraph
-├── package.json            # private workspace root, never released
-└── .ki.toml                # [skills.ki-repo-packages] packages = ["<package>", ...]
-```
+A package repository holds its vendored packages under `packages/`, its Storybook under `apps/storybook/`, and a private workspace root; the tree is in [5.1](#51-repository-layout). Besides the vendored packages, a repository may hold repository-only workspaces, such as a boundary proof, which are never vendored. Its `CHANGELOG.md` has one section per release, with breaking changes marked, and its `AGENTS.md` holds the change and release rules and each package's sync paragraph.
 
 The root `package.json` sets `"private": true` even when the repository is public, because the root is never released, and `ki-repo`'s PKG-1 exempts it.
 
@@ -144,7 +137,9 @@ Each package of web components publishes its manifest: `custom-elements.json` in
 
 ### 4.6 The vendoring contract
 
-A consumer copies each package it takes, `packages/<package>/`, whole and records the release in a lock file at its root, `<package>-lock.json`, with a SHA-256 hash of the copied tree. A lock of version 1 holds one flat `files` map for `packages/<package>/`. A lock of version 2 serves a package family vendored as several folders at one release: it lists its `packages`, the folders vendored, and groups `files` by package, and a folder under `packages/` named for the lock or `<lock>-*` that it does not list is an error. The vendoring tools ship inside the vendored tree, so every consumer runs the same version of them, and each consumer exposes them as package scripts named `self:<package>:<verb>`:
+A consumer copies each package it takes, `packages/<package>/`, whole and records the release in a lock file at its root, `<package>-lock.json`, with a SHA-256 hash of the copied tree. The lock is what lets the consumer prove that its copy is the release it says it is. The lock has two forms, set out in [5.2](#52-lock-file-forms): version 1 for one vendored folder, and version 2 for a package family vendored as several folders at one release. Under a version 2 lock, a folder under `packages/` named for the lock or `<lock>-*` that the lock does not list is an error.
+
+The vendoring tools ship inside the vendored tree, so every consumer runs the same version of them, and each consumer exposes them as package scripts named `self:<package>:<verb>`:
 
 - `verify` fails the consumer's build on any local edit to the vendored copy.
 - `drift` shows what upstream has changed since the locked release.
@@ -157,7 +152,14 @@ A change the consumer needs is made upstream first and then re-vendored; the ven
 
 ### 4.7 The sync paragraph
 
-The package repository's `AGENTS.md` publishes one paragraph for each vendored package, as a block quotation under its own heading, that every consumer of that package carries word for word in its `AGENTS.md`. Packages that share a paragraph may publish one, whose path glob, such as `packages/tessera*/`, covers every package it serves. A paragraph belongs to the package whose `packages/<name>/` path, or glob, it names first; a later path, such as a package it needs beside it, does not make it that package's. A consumer matches each root `<package>-lock.json` to that package's paragraph, so one that vendors several packages, each under its own lock, carries one paragraph for each, while one lock listing several package folders needs only the one paragraph, since the lock is the unit, and the audit and conform read and place each by its own package. It names the vendored path and the lock, forbids local edits, routes changes upstream, and names `verify`, `drift`, `sync` and `defer`. Changing it is a release: consumers take the new wording when they next re-vendor.
+The sync paragraph is how every consumer of a package learns, in the place an agent reads first, that the copy is vendored and how to treat it. The package repository's `AGENTS.md` publishes one paragraph for each vendored package, as a block quotation under its own heading, that every consumer of that package carries word for word in its `AGENTS.md`. The paragraph names the vendored path and the lock, forbids local edits, routes changes upstream, and names `verify`, `drift`, `sync` and `defer`. Changing it is a release: consumers take the new wording when they next re-vendor.
+
+Which paragraph belongs to which package, and which a consumer carries:
+
+- Packages that share a paragraph may publish one, whose path glob, such as `packages/tessera*/`, covers every package it serves.
+- A paragraph belongs to the package whose `packages/<name>/` path, or glob, it names first; a later path, such as a package it needs beside it, does not make it that package's.
+- A consumer matches each root `<package>-lock.json` to that package's paragraph. One that vendors several packages, each under its own lock, carries one paragraph for each.
+- One lock listing several package folders needs only the one paragraph, since the lock is the unit, and the audit and conform read and place each by its own package.
 
 [Back to contents](#contents)
 
@@ -167,7 +169,7 @@ The package repository keeps no list of its consumers and makes no reference out
 
 A consumer that renders from a layered design package is held to the same contract as one that builds from it. A consuming site vendors each layer of a layered design package that it uses whole, under a lock, and renders from that copy; it never renders from a sibling checkout or a fetch, so its offline build stays. The copy stays whole so its hash stays honest, and a symbol that is proposed rather than agreed is withheld by filtering it at render time, never by leaving it out of the copy. A site that renders from a sibling checkout, or trims the copy to hide proposed symbols, has no lock for the scan to find and falls outside the contract until it vendors the layers (`PKG-J6`).
 
-Four points settle the detail:
+Four points settle the detail of that contract: where assets come from, how tooling treats the copy, when rendering happens and where filtering happens.
 
 - **Assets no layer carries.** Brand art and other assets of the brand the package itself exists to express, such as its own painting or hero image, or the mark, logo or favicon of the organisation whose design language it is, reach a site only through a layer under a lock. No consumer organisation's name or brand enters a layer, under 4.11: a site's own mark is the site's. A package without an art or assets layer grows one, locked and carrying the vendoring tools like any other layer under 4.3; a copy pinned separately outside a layer is not allowed. Material a site draws from its own data, such as a chart of its own figures, is the site's own and sits outside this section.
 - **Tooling.** A vendored layer copy is checked in the package repository, under 4.10 and 4.12, and in the consumer only verified against its lock, under 4.6. The consumer excludes it from its own lint, format, typecheck, unused-code and dependency checks, beyond what its own imports pull in, and from its workspace globs where they would pick it up.
@@ -224,7 +226,13 @@ A package repository declares `repo_type = "project"`, `primary_shape = "ki-repo
 packages = ["stoa"]
 ```
 
-`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned. `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, or from a root `<name>-lock.json` beside a `packages/<name>/` folder, and requires this declaration once it does. A repository that only consumes packages declares the table without keys, since its locks name what it takes, and the package repository's criteria do not apply to it. The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
+`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned.
+
+Who declares, and how the overlay is found:
+
+- `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, or from a root `<name>-lock.json` beside a `packages/<name>/` folder, and requires this declaration once it does.
+- A repository that only consumes packages declares the table without keys, since its locks name what it takes, and the package repository's criteria do not apply to it.
+- The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
 
 [Back to contents](#contents)
 
@@ -244,7 +252,9 @@ The audit fails only what is exact: a missing or reworded paragraph, a missing `
 
 ### 4.15 The release window and deferrals
 
-The window is read from the package's own checkout, its release tags and their dates. The audit finds the checkout without searching the disk: at the lock's `source`, read as a path from the consumer; else where the local `ki` registry lists the repository of that name; else at the path in the checkout variable the vendored tool reads, such as `STOA_CHECKOUT`. A consumer is **within the window** while its locked release is no more than three releases behind the newest, or the oldest release it has not taken is no more than 14 days old. Those two numbers are a working default, taken from the owner's example when the window was agreed; the audit reads them from one place, and a change to them changes this section with it. Outside the window, the consumer takes the release with `sync`, or declines it with `defer`, which records in the lock's `deferred` list the release, a reason, who decided and when, and, where the deferral covers only one snapshot of the package, its revision.
+The window is read from the package's own checkout, its release tags and their dates. The audit finds the checkout without searching the disk, in this order: at the lock's `source`, read as a path from the consumer; else where the local `ki` registry lists the repository of that name; else at the path in the checkout variable the vendored tool reads, such as `STOA_CHECKOUT`. A consumer is **within the window** while its locked release is no more than three releases behind the newest, or the oldest release it has not taken is no more than 14 days old. Those two numbers are a working default, taken from the owner's example when the window was agreed; the audit reads them from one place, and a change to them changes this section with it.
+
+Outside the window, the consumer takes the release with `sync`, or declines it with `defer`, which records in the lock's `deferred` list the release, a reason, who decided and when, and, where the deferral covers only one snapshot of the package, its revision.
 
 A **deferral on record** is an entry in the lock's `deferred` list for a release newer than the locked one, with a reason. It keeps the consumer in order until more than two releases follow the deferred one; then it becomes a query to the owner, under [4.9](#49-versions-and-releases). Where the package's checkout is absent, the release cannot be read, and the audit warns rather than fails.
 
@@ -265,5 +275,40 @@ No fold-back or roll-forward may drop a feature a consumer needs or bring back a
 ### 4.18 The toolkit catalogue
 
 A package that a catalogue reader shows, a toolkit package, ships `catalogue.json` at its root, listed in `package.json` `exports` and `files`, so that its lock hashes it. Each toolkit repository vendors the canonical schema, `catalogue.schema.json` in this skill's `references/`, at `docs/design/catalogue.schema.json`, kept byte-identical under a drift check. The shape, the reasons for it, versioning and validation are in [the toolkit catalogue standard](standard-toolkit-catalogue.md), and [PKG-8](rubric.md) checks the placement.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+
+### 5.1 Repository layout
+
+The layout of a package repository, as [4.2](#42-layout) sets it.
+
+```text
+packages-<name>/
+├── packages/
+│   ├── <package>/          # a vendored tree: the units, their styles, tests, the vendoring tools and the unit manifest
+│   ├── <package>-<layer>/  # optional further vendored trees, one per layer, such as the tokens alone
+│   └── <check>/            # optional repository-only workspaces, such as a boundary proof; never vendored
+├── apps/
+│   └── storybook/          # every unit on its own with editable inputs, built to static files
+├── CHANGELOG.md            # one section per release, breaking changes marked
+├── AGENTS.md               # the change and release rules and each package's sync paragraph
+├── package.json            # private workspace root, never released
+└── .ki.toml                # [skills.ki-repo-packages] packages = ["<package>", ...]
+```
+
+[Back to contents](#contents)
+
+### 5.2 Lock file forms
+
+The two forms of a consumer's `<package>-lock.json`, as [4.6](#46-the-vendoring-contract) sets them.
+
+| Version | Used for | Holds |
+| --- | --- | --- |
+| 1 | One vendored folder, `packages/<package>/` | One flat `files` map |
+| 2 | A package family vendored as several folders at one release | `packages`, the folders vendored, and `files` grouped by package |
 
 [Back to contents](#contents)
