@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:40:38Z
+ki-revised: 2026-12-09T00:44:54Z
 ki-status: in force
 ---
 
@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard defines Activity notes: the operational record of intentional automation, scheduling, agentic behaviour, and recurring manual processes adopted by a Knowledge Islands base. Each behaviour has one note, so a reader finds what a base runs, when and why in one collection. The rules say where the collection sits, how it is configured and indexed ([4.1](#41-collection)), what a note's frontmatter declares ([4.2](#42-frontmatter)), where an Activity lives in the work model ([4.3](#43-home)), the realization values and what the audit does with them ([4.4](#44-realization)), the optional recurring-work profile ([4.5](#45-recurring-work-profile)) and the judgment a note and its index are held to ([4.6](#46-judgment)).
+This standard defines Activity notes: the operational record of intentional automation, scheduling, agentic behaviour, and recurring manual processes adopted by a Knowledge Islands base. Each note describes one behaviour, so a reader finds what a base runs, when and why in one collection. The rules say where the collection sits, how it is configured and indexed ([4.1](#41-collection)), what a note's frontmatter declares ([4.2](#42-frontmatter)), where an Activity lives in the work model ([4.3](#43-home)), the realization values and what the audit does with them ([4.4](#44-realization)), the optional recurring-work profile ([4.5](#45-recurring-work-profile)) and the judgment a note and its index are held to ([4.6](#46-judgment)).
 
 The sources behind it are in [the sources file](sources.md).
 
@@ -102,9 +102,11 @@ An active Activity may also name a `ki-theme` and, for a Project's own recurring
 
 Under the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md), an Activity's home is its territory's regular work, `<territory>.regular`: the territory's recurring work, defined here in the Activity notes. An Activity needs no key to say so. A Project's own recurring check, needed only while the Project runs, stays with that Project instead and names it in a top-level `ki-project` key, a slug in the territory's [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 
+These theme checks apply only to active Activities; paused and retired Activities are not checked.
+
 An Activity may carry an optional top-level `ki-theme`, a territory theme slug. A theme is a label, not a home: it holds no work. An Activity with a housekeeping profile may name the theme in the profile's `theme` instead, which its runs inherit; when both are present they agree, and two themes that disagree warn.
 
-**The former name.** The former `ki-initiative` at the top level, or `initiative` in the profile, is the thread-model name for the theme: AUDIT warns on it until 7 November 2026 and fails it from that day, or earlier once a scan finds no residue. Paused and retired Activities are not checked.
+**The former name.** The former `ki-initiative` at the top level, or `initiative` in the profile, is the thread-model name for the theme: AUDIT warns on it until 7 November 2026 and fails it from that day, or earlier once a scan finds no residue.
 
 Regular work is self-coordinating. An occurrence starts by its schedule or by whoever needs it, with no coordinating session; the territory's apex may discuss regular work but does not necessarily dispatch it. The link points upwards only: neither a theme page nor a Project note lists its Activities.
 
