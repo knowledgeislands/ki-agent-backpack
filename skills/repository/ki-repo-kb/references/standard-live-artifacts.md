@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:30:01Z
+ki-revised: 2026-12-09T00:36:00Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A Live Artifact is an intentionally mutable operational document. Its Markdown source is the authoritative text and its HTML render is the readable page paired with it, so the two are kept together and the render must not drift from the source. This is the contract for Live Artifacts in a Knowledge Islands base: where they live, their Markdown source and HTML render, their frontmatter and index, how fresh a render must be, and what the checker may repair. The sources behind it are in [the sources file](sources.md).
+A Live Artifact is an intentionally mutable operational document. Its Markdown source is the authoritative text and its HTML render is the readable page paired with it, so the two are kept together and the render is kept current within a freshness threshold. This is the contract for Live Artifacts in a Knowledge Islands base: where they live, their Markdown source and HTML render, their frontmatter and index, how fresh a render must be, and what the checker may repair. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -94,7 +94,7 @@ When artifact sources exist, the collection's `_index.md` indexes them with a us
 
 ### 4.4 Render freshness
 
-The HTML render must not lag its Markdown source by more than the configured threshold, so that readers of the render are not left with text the source has since changed. The threshold is `sync_threshold_hours` under `[skills.ki-repo-kb]`, which defaults to 24 hours.
+The HTML render must not lag its Markdown source by more than the configured threshold, which limits how long text the source has since changed stays visible to readers of the render. The threshold is `sync_threshold_hours` under `[skills.ki-repo-kb]`, which defaults to 24 hours.
 
 [Back to contents](#contents)
 
