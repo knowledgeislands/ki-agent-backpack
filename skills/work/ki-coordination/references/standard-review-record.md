@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-08T23:53:46Z
+ki-revised: 2026-12-09T04:30:00Z
 ki-status: in force
 ---
 
@@ -25,6 +25,7 @@ ki-status: in force
   - [4.9 Agreements made before the record](#49-agreements-made-before-the-record)
   - [4.10 How the step-pass safeguards are met](#410-how-the-step-pass-safeguards-are-met)
   - [4.11 Domain profile (optional)](#411-domain-profile-optional)
+  - [4.12 Reading the record: modes and toggles](#412-reading-the-record-modes-and-toggles)
 - [5. Reference](#5-reference)
   - [5.1 Files and fields](#51-files-and-fields)
   - [5.2 Fingerprints](#52-fingerprints)
@@ -45,6 +46,7 @@ A review record is a sidecar that sits beside any Markdown file and adds to it: 
 - [4.4](#44-a-round-answering-and-applying) takes a round: the owner's answers are committed first, checked against what the owner saw and then applied, each with a receipt a reader can replay.
 - [4.5](#45-cutting-a-release) to [4.8](#48-finalising) cover cutting a release, the perspectives, what each answer means and when the owner may declare the document final.
 - [4.9](#49-agreements-made-before-the-record) to [4.11](#411-domain-profile-optional) cover earlier agreements, how the step-pass safeguards are met and the optional domain profile.
+- [4.12](#412-reading-the-record-modes-and-toggles) is guidance on how a viewer may show all of this. It adds nothing to the data.
 
 Section 5 holds the precise detail a builder or reader needs: fields, fingerprints, the answers file, test vectors and replay. The rules cite it by number.
 
@@ -61,7 +63,8 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 - The sidecar's files and how they sit beside the main file.
 - Anchors that locate a paragraph or passage from outside the file.
 - Deltas, accepted or proposed, and how each is applied, blocked or cut.
-- The perspectives a review declares and the analysis of each section for each.
+- The perspectives a review declares and the analysis of each section for each, the analysis of every paragraph and of the passages in it, and the strength each carries.
+- Suggestions and the advice that comes with them: the move, the confidence and each perspective's reading.
 - Fingerprints, answer scopes, the rules that keep answers from meaning more than they say, finalisation and agreements made in a step pass.
 - Test vectors that let two implementations check each other.
 
@@ -71,7 +74,7 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 
 - How the owner is taken through a pass and the page shape: [Step pass](standard-queries.md#432-step-pass).
 - What any one kind of document or reader needs: a domain skill declares its perspectives and readings, for example `lgl-track-review`'s legal set in `tn-agent-backpack`.
-- How a surface draws the record: layout, panes, colour and controls.
+- How a surface draws the record: layout, panes, colour and controls, beyond the short guidance in [4.12](#412-reading-the-record-modes-and-toggles).
 - Git itself. Versions, history and earlier states are Git's.
 
 [Back to contents](#contents)
@@ -87,7 +90,10 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 | **Cut** | Releasing the document as a clean baseline by deleting the accepted deltas. **Standard:** this one, [4.5](#45-cutting-a-release) |
 | **Perspective** | One named way of reading the document, declared by the review. **Standard:** this one, [4.6](#46-perspectives-and-analysis) |
 | **Fingerprint** | A SHA-256 that identifies exact wording. It is not a version number. **Standard:** this one, [5.2](#52-fingerprints) |
-| **Answer scope** | What one answers line means: accept, select, accept-paragraph, change, comment, confirm-account, accept-unverified, withdraw, choose-set, cut or final. **Standard:** this one, [4.7](#47-answers-and-what-each-one-means) |
+| **Passage** | A few words or a sentence inside a paragraph that its analysis points at. **Standard:** this one, [4.6](#46-perspectives-and-analysis) |
+| **Strength** | How well a passage stands as it is now: Strong, Sound or Weak. **Standard:** this one, [4.6](#46-perspectives-and-analysis) |
+| **Advice** | What comes with a suggestion: its move, its confidence with the reasons, and each perspective's reading. It is not part of what the owner agrees to. **Standard:** this one, [4.6](#46-perspectives-and-analysis) |
+| **Answer scope** | What one answers line means: accept, select, accept-paragraph, accept-rest, sign-off, change, comment, reopen, confirm-account, accept-unverified, withdraw, choose-set, cut or final. **Standard:** this one, [4.7](#47-answers-and-what-each-one-means) |
 
 [Back to contents](#contents)
 
@@ -146,6 +152,7 @@ Every change the review knows of is a delta, its own file in the sidecar. A delt
 - **Every delta has two spans.** The context span is the stretch of text the change is read in, because a word is only right within its context. It has a start and an end and can be any size: a word, a phrase, a sentence, a paragraph or a section. The sizes are not named and get no special handling. The core change is the actual change inside that span, with its own start and end.
 - **Accepting attests the whole context span as shown.** The span counts as reviewed, and nothing outside it does. A paragraph is fully reviewed only when its spans cover it, or through an accept-paragraph answer, or by being listed as unreviewed in the final answer ([4.8](#48-finalising)); the list is never bypassed.
 - **Successive acceptances on one passage.** If one delta changes A to B and a later one changes B to C, the viewer shows the composed result: C in green, with the passage's chain A, B, C available. The first delta is shown as superseded by the second, never as broken. Each delta keeps its own receipt and still means exactly what its answer said. Two accepted deltas on different words of one paragraph are both shown green, each in its own place.
+- **Alternatives for one point are one decision delta.** A viewer may call it a "Choose one" box: its options are the decision's options (A, B and so on, the recommended one first) and the owner picks one with `select`. This is the explicit set model already here, not a second one: independent points are separate deltas (a "Separate point"), and alternatives are never written as several change deltas over the same words. The document-wide alternative sets of [4.4](#44-a-round-answering-and-applying) step 10 are a different thing, a choice between two whole readings of the document.
 - **Every proposal is its own delta.** A grouped choice is split. A delta may depend on another; its fingerprint then includes the other's, so a change to what it depends on makes every answer to it stale.
 
 [Back to contents](#contents)
@@ -165,7 +172,7 @@ A round shows the owner the proposed deltas, takes the owner's answers, and appl
     - For a decision the bound context and range are checked, the selected option and its fingerprint are validated, and that option's "after" is applied, a null "after" leaving the text unchanged.
 4. **Apply as one write per review unit.**
     - The new main file, the deltas and the review status for the acceptances the owner made together in one review unit, such as a section or a set, are written together and committed together.
-    - The unit is every effective accept or select line in the answers file whose delta was not yet resolved at the parent commit; in a set replacement it is instead the steps of the plan.
+    - The unit is every effective accept or select line in the answers file whose delta was not yet resolved at the parent commit, an `accept-rest` line counting as the lines in its list, in list order; in a set replacement it is instead the steps of the plan.
     - Each ends the commit accepted with a receipt, or blocked with its reason; none is left over.
     - One commit may carry several acceptances; each keeps its own receipt inside it, so it stays attributable though it is not separately revertible.
     - No acceptance is left uncommitted at the end of a review unit or a session.
@@ -183,7 +190,7 @@ A round shows the owner the proposed deltas, takes the owner's answers, and appl
     - **The receipts.** One commit, steps in plan order: first the reverts, newest acceptance first, each restoring the original core substring over its span's core range. That substring is taken from the bound context, so a decision, whose `before` is null, is reverted as exactly as a change; a decision whose selected option has no text edits nothing, keeps its original range and has a revert with base equal to result; then the applies. A revert is recorded on the old delta as `superseded`; its `accepted_by` and `applied` stay as they were. The new deltas get ordinary receipts naming the `choose-set` line.
     - **Going back.** A superseded delta is never accepted again, and its record is never rewritten. Returning to the old set needs a fresh proposal of its changes, under new ids, accepted through a new replacement. The reader finds each replacement's receipts by the `applied` and `superseded` records written in that commit, never by the first commit in which a delta was accepted.
     - **What is kept.** Only the plan's spans change. Common changes and any later edit outside those spans stay byte for byte. Restoring an old whole-file version is not allowed. The earlier wording stays in Git, and the two readings are never combined.
-11. **The analysis is redone** on the new text ([4.6](#46-perspectives-and-analysis)), and the answers file starts again for the next round.
+11. **The analysis is redone** on the new text ([4.6](#46-perspectives-and-analysis)), and the answers file starts again for the next round. A unit the owner reopened ([4.7](#47-answers-and-what-each-one-means)) is assessed again in this step, and the tool clears its `reopened` mark in the commit that records the new analysis.
 
 [Back to contents](#contents)
 
@@ -211,7 +218,33 @@ A review declares the perspectives it reads the document from, so that each sect
 
 - **Declared in the index** as `perspectives: [{id, label}, ...]`, in the order shown, labels unique. A domain skill may declare a named set and a review copy its entries; the copy in the index is the one that applies. Examples: a change record read by the owner, the maintainer and the user; a proposal read by the client, delivery and finance; a design read by one independent reader.
 - **One assessment per perspective per section,** in the declared order, in `analysis.md`. Changing the declared perspectives is an edit to the index; Git has the earlier set, and an analysis that does not carry exactly the declared labels is out of date.
-- **Current or out of date.** For each section the analysis names the fingerprints of the paragraphs it was written on. It is current for a section only if those equal the paragraphs now, its status is exactly `complete`, it has one bullet for each declared perspective and no other, and it is well-formed. A `partial` analysis is shown as partial. A malformed or missing one is shown as pending with its reason, and `current` is never a status in the file. An out-of-date analysis stays visibly out of date until it is redone.
+- **Current or out of date.** For each section the analysis names the fingerprints of the paragraphs it was written on. It is current for a section only if those equal the paragraphs now, its status is exactly `complete`, it has one bullet for each declared perspective and no other, every paragraph of the section that is not exempt has an entry whose fingerprint equals the paragraph now and whose passages each occur once in it, and it is well-formed. A `partial` analysis is shown as partial. A malformed or missing one is shown as pending with its reason, and `current` is never a status in the file. An out-of-date analysis stays visibly out of date until it is redone.
+
+**Three levels, and every paragraph.** The analysis runs from the section to the paragraph to the passage, and each level frames the next.
+
+- **Section.** The assessment for each declared perspective, as above. It is the frame its paragraphs are read in.
+- **Paragraph.** Mandatory for every paragraph, headings aside. A paragraph that is only an identifier, such as a case number, may be marked exempt with that reason. The entry holds the paragraph's strength as it stands, the confidence in it, the deciding reason, and what would change it. It describes the paragraph as it stands and nothing else: what to do about it is a suggestion.
+- **Passage.** A few words or a sentence inside the paragraph that matter, each with its own strength, confidence and note. Only passages that matter are marked; plain text stays plain. A passage is located by its context span and core range inside the paragraph, as a delta is ([5.1](#51-files-and-fields)), and is numbered from 1 within the paragraph.
+- **Nothing is worked out from another level.** A unit's strength is its own judgement. A viewer never derives a paragraph's strength from its passages, or a section's from its paragraphs.
+- **The analysis part stays optional.** A sidecar with no analysis is valid ([4.1](#41-the-sidecar-and-the-main-file)). The rule is that an analysis which claims `complete` leaves no paragraph out, so a paragraph with no entry makes it `partial` and the viewer shows that paragraph as awaiting analysis.
+
+**Strength.** Each unit has one of three current strengths.
+
+- **Strong:** hard for the other side to answer, so likely to be accepted.
+- **Sound:** a good argument that can still be answered.
+- **Weak:** exposed, and likely to be challenged.
+
+A viewer shows it as a word, a mark and a number together, for example "Sound ◐ 2", where the number is the passage's own number, so that the mark and the note can be matched. Colour may be added, but never carries the strength alone. The set is closed: a review does not add strengths.
+
+**Suggestions and their advice.** A suggestion is a change or decision delta ([4.3](#43-deltas-and-what-a-viewer-shows)). It carries advice, kept beside its wording and outside its fingerprint ([5.2](#52-fingerprints)), because the owner agrees to wording and not to advice. The advice holds three things.
+
+- **A move,** from one strength to another, which only goes forward. The `to` strength is above the `from` strength, with one exception: a suggestion for a Strong passage moves to Strong, because it makes a strong passage stronger without changing its band. A move that goes backward is malformed and is not offered.
+- **A confidence** (high, medium or low) with the reasons for it.
+- **A reading from each declared perspective,** in the declared order: Fine, Note or Risk, with High, Medium or Low confidence, and optionally a sentence. There is no Avoid verdict and no suggestion that tells the owner to leave a passage alone. A risk from outside the document is shown on the text, as a Weak passage with its note.
+
+**Every weak passage gets a neutralising suggestion.** A change, or a decision option, whose advice names the passage and moves it from Weak, by rewording or restructuring only and adding no new fact. If neutralising it would need a fact the document lacks, the suggestion is not neutralising: the fact is its own fact delta ([4.3](#43-deltas-and-what-a-viewer-shows)) that the suggestion depends on. A weak passage with no such suggestion is shown as weak with no suggestion, and keeps the analysis from being `complete`.
+
+**Advice can be out of date and the delta still answerable.** Advice names the fingerprint of the delta it was written on and is current only while that equals the delta's fingerprint now. Advice that is out of date, or does not carry exactly the declared perspectives, is shown as such, and the delta can still be answered, since an answer binds the wording.
 
 [Back to contents](#contents)
 
@@ -222,7 +255,15 @@ The owner answers each delta, paragraph or section on its own. Each answer says 
 - **accept** accepts one change delta as shown. **select** chooses one option of a decision delta, by letter and the option's own fingerprint, never inferred from which option was recommended.
 - **accept-paragraph** accepts one paragraph as it stands, and is valid only where no proposed, open or blocked delta is anchored in it. It marks the whole paragraph reviewed. Accepting a delta marks only that delta's context span.
 - **withdraw** is the owner's deliberate, explicit act of dropping one delta of any kind. It is once-only on that delta, and conflicts with a resolution of it. A withdrawn change or decision is neither applied nor counted and is listed by name in the final answer; a withdrawn required fact still blocks ([4.8](#48-finalising)). A delta that merely disappears is never a withdrawal.
-- **change** and **comment** resolve nothing. A change with no text, or only whitespace, is not an answer and is ignored and reported. The owner's exact words are kept.
+- **accept-rest** is the one explicit "I have read it: accept everything I have not changed or commented on". It sits on `doc` and carries a list, `items`, of the ordinary answer lines it stands for: `accept` for change deltas, `select` for decisions with the option and its fingerprint named, and `accept-paragraph` for paragraphs.
+  - **The list is explicit and never inferred.** The tool builds it at the moment the owner answers and shows every item. A unit not in the list is not accepted. A decision is in it only with the option the owner was shown, which may be the recommended one, because the recommended option is never assumed.
+  - **What it leaves out.** Facts, because a generic agree never settles a fact. Anything blocked or stale. Any target the owner has changed, commented on, reopened or withdrawn in the same answers file, and any target that already has its own accept, select or accept-paragraph line.
+  - **Each item is judged on its own,** as if written alone, against the record as it stands before the line. So a paragraph holding a proposed delta cannot be listed for `accept-paragraph`, though that delta can be listed for `accept`.
+  - **It is all or nothing.** If any item fails, or sits in a conflict, the whole line is ineffective and the reason is shown, as the final answer's list is. It never chooses a set, cuts or declares final.
+- **sign-off** closes one section. It is valid only when every paragraph of the section is reviewed ([4.8](#48-finalising)) at its current fingerprint, no delta anchored in the section is proposed, open or blocked, and no reopen is pending in it. It resolves nothing and marks nothing reviewed: it records that the owner has finished the section as it stands, at the section's fingerprint, and it stops counting the moment any paragraph in the section changes.
+- **reopen** asks for what is already answered, or merely read, to be assessed again. It can sit on any delta, paragraph or section, and it undoes nothing: an applied change stays applied ([4.4](#44-a-round-answering-and-applying), step 7). While the reopen is pending, the unit does not count as attested: a reopened paragraph is not reviewed, a reopened section is not signed off, an accepted delta's span covers nothing, and the final answer is refused with the reason `reopened`. The next round assesses the unit again, and then the accepted delta's acceptance counts as it did; a paragraph or section needs a fresh accept-paragraph or sign-off.
+- **comment** is the owner's note on a delta, a paragraph or a section. On a paragraph it may carry `at`, the selected words it is about, located by context span and core range inside the paragraph as a delta's target is ([5.1](#51-files-and-fields)). Feedback on selected words and feedback on a whole paragraph are both comments.
+- **change** and **comment** resolve nothing. A change with no text, or only whitespace, is not an answer and is ignored and reported. The owner's exact words are kept. A comment whose `at` no longer matches the paragraph is shown as not applicable to the current text, with the original quotation, and is never dropped.
 - **confirm-account** records that a fact is the owner's own account. It is never evidence that the fact is true, and a generic agree never settles a fact.
 - **accept-unverified** is a separate, explicit waiver for one fact, bound to its fingerprint.
   - It is neither a resolution nor a check of evidence.
@@ -234,11 +275,28 @@ The owner answers each delta, paragraph or section on its own. Each answer says 
   - a second line with the same target and once-only scope;
   - a `select` of one option beside another;
   - a resolution beside a `change` on the same target;
+  - a `reopen` beside a resolution, a `sign-off` or a `change` on the same target;
+  - an `accept-rest` item whose target has its own line or is excluded as above, each item counting as a line of its own scope on its target;
   - a `cut` beside a `final`.
 
 **In a conflict** every line is ineffective, none enters the resolved set or permits final, the target stays unresolved and the reason is shown. There is no first-wins, last-wins or order rule. Ineffective is not deleted: the owner's words stay in the record, and a `change` in a conflict is returned to the owner.
 
-- **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording" or "Agree: select option b", and the label and the line record the same scope.
+- **The control says what is accepted.** A control names its target in its label, for example "Agree: this wording" or "Agree: select option b", and the label and the line record the same scope. A viewer's Agree is `accept` on a change, `select` on a Choose one, and `accept-paragraph` on a paragraph.
+- **Silence is never acceptance.** A unit with no effective line is not accepted, not reviewed and not signed off. Only two answers accept anything the owner did not answer one by one, `accept-rest` and the final answer's `unreviewed` list, and each names every unit by key and fingerprint.
+
+**What each answer attests.** Each says this much and no more.
+
+| Answer | It attests | It does not |
+| --- | --- | --- |
+| `accept` | The whole context span of that delta, as shown, is right. The span counts as reviewed; the paragraph is "changes agreed" at most. | Anything outside the span. |
+| `select` | The same for one chosen option, named by letter and fingerprint. | The recommended option, unless it is the one named. |
+| `accept-paragraph` | The paragraph as it stands is right, and is reviewed. | The advice or analysis about it. |
+| `accept-rest` | Each listed item exactly as its own line would, with the receipt naming this line. | Anything not listed, any fact, any set choice, cut or final. |
+| `sign-off` | The section is finished as it stands, at its fingerprint. | Any acceptance; it adds no coverage. |
+| `change`, `comment` | What the owner said, kept verbatim. | A resolution of anything. |
+| `reopen` | The owner wants the unit assessed again. | A reversal; applied stays applied. |
+
+Receipts, per-unit commits and the "changes agreed" label keep their meaning: an item of an `accept-rest` line is applied in the same unit commit as the other acceptances, with its own receipt naming the line, and attests only what its own scope would.
 
 [Back to contents](#contents)
 
@@ -255,9 +313,11 @@ The owner declares the document final with the `final` answer. It is valid only 
   - One that is owner-confirmed only or contested blocks until the owner has also recorded the `accept-unverified` waiver, and then goes final listed by name with its state.
   - A domain makes contested a flag rather than a block by declaring `fact_policy: {contested: flag}` in the index; the default is to block.
 - **Every paragraph is reviewed.**
-  - A paragraph is reviewed when the owner has accepted it as it stands with an accept-paragraph answer, and the review's record of that matches the paragraph's text now. Accepting a delta covers only its own context span.
+  - A paragraph is reviewed when the owner has accepted it as it stands with an accept-paragraph answer, alone or as an item of `accept-rest`, and the review's record of that matches the paragraph's text now. Accepting a delta covers only its own context span.
   - The `final` answer lists every remaining unreviewed paragraph explicitly, with its text and count, under the words "this accepts these paragraphs as they stand, unreviewed".
   - The list is never filled in silently, and a paragraph that changed since the list was made is not covered: `final` is then invalid with the reason `unreviewed-paragraph`.
+- **No reopen is pending.** A delta, paragraph or section the owner reopened and that has not been assessed again makes `final` invalid with the reason `reopened` ([4.7](#47-answers-and-what-each-one-means)).
+- **Sign-off is not needed and does not stand in.** `final` is judged on the rules above; a section's sign-off adds no coverage to it.
 - **Counts of answers never decide it.** Only the above does. A response is not a resolution.
 
 Final means the working document is agreed. The owner is shown the clean main file and the accepted deltas before any separate approval to sign, send or file.
@@ -284,6 +344,7 @@ Agreements the owner gave in a step pass before the record existed are brought i
 | Answers are revision-bound | Every answer names the Git commit and path the owner saw and the fingerprint of the delta or paragraph; it applies to that wording and no other. |
 | Panes are logical | The record is a set of files with no layout. Contents, document and call-outs are views of the same deltas, answers and analyses. |
 | The document between rounds is a candidate | The main file is the working document, not a filed or signed one. Analysis out of date stays visibly so, and a stale dependant is shown stale. |
+| Silence is not acceptance | A unit with no effective line stays unaccepted. `accept-rest` and the final answer's list each name every unit by key and fingerprint, and a bulk line is all or nothing. |
 | Consent is narrow | An answer resolves one delta at one fingerprint; accepting edits the working document and never approves signing, sending, filing or release. |
 | Conflict-aware application | Applying checks the paragraph, quotation and context the owner saw, stops and returns the delta if they differ, and never forces it. |
 | Durable transaction | The answers are committed first; the main file, deltas and status for one review unit are written as one commit, each acceptance with its own receipt, and an interrupted apply is finished or blocked on the next run. |
@@ -307,6 +368,18 @@ A domain skill may add a profile. It adds to the core and never changes it; a re
 
 [Back to contents](#contents)
 
+### 4.12 Reading the record: modes and toggles
+
+This is guidance, not a rule. A viewer may draw the record in other ways, and nothing here changes a file, a fingerprint or what an answer means.
+
+- **Two layouts.** Free flow, the default, reads as the document itself would: each paragraph's analysis floats in the margin beside it, and a click on a highlighted passage opens its suggestions over the text. Grid sets three ruled columns, Document, Suggestions and Analysis, with one row for each paragraph and a heading row for each section, and each column has Collapse all and Expand all. Nothing folds by itself as the reader scrolls.
+- **Three toggles,** Suggestions, Analysis and Highlights, in both layouts. With all three off the viewer is plain: the document and nothing else, the same as with no sidecar.
+- **As it stands, and as it would read.** The first is the main file as it is, with accepted changes marked. The second is a clean preview: the accepted changes as they are, and every change not yet answered applied, a decision with its recommended option. One quiet line says how many recommended changes are applied that the owner has not agreed. The preview is never an answer. It agrees nothing, attests nothing and is never presented as the main file; it does not make the recommended option the owner's choice.
+- **Strength is always shown with a word and a mark as well as any colour** ([4.6](#46-perspectives-and-analysis)).
+- **Later work, not specified here:** facts underlined in the text, with the source and certainty a click shows. The fact delta's `basis` already holds the source and [4.11](#411-domain-profile-optional) the ladder of certainty, so it needs no new field.
+
+[Back to contents](#contents)
+
 ## 5. Reference
 
 The precise detail a builder or reader needs. The rules in section 4 cite it by number.
@@ -324,7 +397,7 @@ The precise detail a builder or reader needs. The rules in section 4 cite it by 
 **`index.md` front matter:**
 
 ```text
-review: 3                    contract version
+review: 4                    contract version: 4, or 3 for a record without the fields marked (4) below
 doc: <doc-id>                stable kebab-case id, such as d11-2026-12
 title: "..."
 document: <name>.md          the main file
@@ -334,9 +407,9 @@ perspectives:                declared perspectives, in order
 sets: []                     alternative sets, each { id, label }
 fact_policy: { contested: block }    optional
 sections:
-  - { id: S03, heading: "Boxes 1 to 3" }
+  - { id: S03, heading: "Boxes 1 to 3", signed_off: null, reopened: null }      (4) signed_off, reopened
 paragraphs:                  the anchors; one entry for each paragraph
-  - { id: P005, section: S03, n: 2, fp: "sha256:...", reviewed: "sha256:..." }
+  - { id: P005, section: S03, n: 2, fp: "sha256:...", reviewed: "sha256:...", reopened: null }      (4) reopened
 ```
 
 **The target.** `para` is the paragraph id; with no index it is `null` and `heading` and `n` (the heading and the paragraph's position under it, counted from 1) locate the paragraph instead, and with an index they are `null`. All five keys are always present. `context` is the context span: the exact Markdown source of a stretch of the paragraph, of any size. `core` is the range of the core change inside the context, `{start, end}`, counted in Unicode code points from the start of the context, which is 0. `start` is included and `end` is not, and `0 <= start <= end <= length`. Lines, UTF-16 units and graphemes are not counted. The words in the range are the delta's `before`, and an empty range is an insertion: its `start` and `end` are equal and mark the point where the "after" words go. The range is never found by searching for the words, so a context holding the same words twice is still exact.
@@ -347,7 +420,7 @@ paragraphs:                  the anchors; one entry for each paragraph
 
 **After acceptance.** The attested span is the context with the "after" words in place of the range: `context[:start] + after + context[end:]`. For a decision, "after" is that of the selected option, and a null one leaves the span as it was, with the original core range kept; no length is taken of a null. A text-changing decision's range is `{start, start + length(selected after)}`. Its core range is `{start, start + length(after)}`; for a deletion it is empty and marks the point where the words were. The receipt's replay finds this span once in the file it produced ([5.5](#55-binding-transactions-and-layers)). If the span is empty, as when a deletion's whole context is its core, no position can be derived from it: the delta is shown unplaced and keeps its receipt, and nothing is guessed from an empty string.
 
-`reviewed` is the paragraph fingerprint at the time the owner accepted the paragraph as it stands, or null; it counts only while it equals `fp`, and accepting a delta never sets it, since it covers only its own context span. Domain fields, such as the case or the sensitivity of the document, may be added.
+`reviewed` is the paragraph fingerprint at the time the owner accepted the paragraph as it stands, or null; it counts only while it equals `fp`, and accepting a delta never sets it, since it covers only its own context span. (4) `signed_off` is the section fingerprint ([5.2](#52-fingerprints)) at the time of a sign-off, or null, and counts only while it equals the section's fingerprint now. `reopened` is `{commit, line}` of a pending reopen answer, or null, and is cleared when the unit is assessed again ([4.4](#44-a-round-answering-and-applying), step 11). A record at `review: 3` carries none of the (4) fields and stays valid; a reader of 4 reads it as having no advice, no paragraph or passage analysis, no sign-off, no reopen and none of the new answer scopes. Domain fields, such as the case or the sensitivity of the document, may be added.
 
 **`deltas/<id>.md` front matter**, with the context and reasoning as plain prose in the body:
 
@@ -371,9 +444,41 @@ superseded: null             { by: { commit, line }, plan_fp, base, result, step
 withdrawn_by: null           { commit, line } of the withdraw answer
 accepted_by: null            { commit, line } of the answer that accepted it, or { step_pass: { file, commit, answer_line, passage, accepts: { item, option } }, wording_fp }
 against: <40-hex>            the Git commit of the main file the delta was made against
+reopened: null               (4) { commit, line } of a pending reopen answer
+advice: null                 (4) the suggestion's advice, below; outside the fingerprint
 ```
 
-**`analysis.md`:** front matter `doc`, `built`, `status` (`complete` or `partial`), `perspectives` (the labels it carries, in order) and `sections` (a list of `{section, heading, covers}`, `covers` being the fingerprints of the section's paragraphs it was written on, in order). The body has one `## S03` block for each section with one bullet for each perspective, `- <label>: text`.
+**`advice`** (4), for a change or decision delta, kept in the front matter and never hashed:
+
+```text
+advice:
+  fp: "sha256:..."            the delta's fingerprint when the advice was written; current only while equal
+  passage: { para: P005, n: 2 }   the passage it concerns, or null
+  move: { from: weak, to: sound }  strong | sound | weak; to is above from, or both strong
+  neutralises: true           true where it answers a weak passage by rewording or restructuring only
+  confidence: { level: medium, reasons: ["..."] }    high | medium | low
+  readings:                   one for each declared perspective, in the declared order
+    - { perspective: owner, verdict: note, confidence: high, text: "..." }      fine | note | risk; text optional
+```
+
+A decision delta holds the same `move`, `neutralises`, `confidence` and `readings` once for each option, as `options: [{ letter, move, neutralises, confidence, readings }]` in place of the flat keys; `fp` and `passage` stay at the top.
+
+**`analysis.md`:** front matter `doc`, `built`, `status` (`complete` or `partial`), `perspectives` (the labels it carries, in order) and `sections` (a list of `{section, heading, covers}`, `covers` being the fingerprints of the section's paragraphs it was written on, in order). The body has one `## S03` block for each section with one bullet for each perspective, `- <label>: text`. (4) A `paragraphs` list holds one entry for each paragraph that is not a heading:
+
+```text
+paragraphs:
+  - para: P005
+    fp: "sha256:..."           the paragraph's fingerprint it was written on
+    strength: sound           strong | sound | weak; null where exempt
+    confidence: medium        high | medium | low
+    because: "the deciding reason"
+    would_change: "what would change it"
+    exempt: null              "identifier" for a paragraph that is only an identifier
+    passages:
+      - { n: 1, context: "paid £100 on 1 May", core: { start: 5, end: 9 }, strength: weak, confidence: high, note: "..." }
+```
+
+A passage's `context` occurs once in the paragraph and `core` is counted as in [the target](#51-files-and-fields). The `strength` and `confidence` values are lower-case words.
 
 [Back to contents](#contents)
 
@@ -405,9 +510,15 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 {"key":"S03","fp":"sha256:...","scope":"comment","text":"the owner's exact words"}
 {"key":"doc","scope":"choose-set","set":"B","replaces":"A","plan_fp":"sha256:..."}
 {"key":"doc","scope":"final","set":"A","unreviewed":[{"key":"P012","fp":"sha256:..."}]}
+{"key":"P005","fp":"sha256:...","scope":"comment","at":{"context":"paid £100 on 1 May","core":{"start":5,"end":9}},"text":"selected words"}
+{"key":"P006","fp":"sha256:...","scope":"reopen"}
+{"key":"S04","fp":"sha256:...","scope":"sign-off"}
+{"key":"doc","scope":"accept-rest","items":[{"key":"X1","fp":"sha256:...","scope":"accept"}]}
 ```
 
-- **Key order** for a line is `key, fp, scope, set, replaces, plan_fp, unreviewed, option, option_fp, text`, only the keys that apply. Lines on `doc` carry no `fp`.
+The last four are the (4) scopes; a header with `review: 3` takes none of them.
+
+- **Key order** for a line is `key, fp, scope, set, replaces, plan_fp, unreviewed, items, option, option_fp, at, text`, only the keys that apply. Lines on `doc` carry no `fp`. Each item of `items` is a line of its own in the same key order, with scope `accept`, `select` or `accept-paragraph` and no other.
 
 - **The commit and the fingerprint together** bind an answer: the file at that commit and path holds the delta or paragraph named, and its fingerprint is the one given. An answer is checked against that, then for applicability to the current record. For a paragraph or section the same fingerprint applies. For a delta the fingerprint is recomputed from the delta as it now stands, so it must still carry the same context span, core range, set, words and dependencies. An `accept` or `select` also needs the delta's `bind.context_fp` to equal the hash of its `target.context`, that span to occur once in the main file and hash to it, and the set to be the common document or the chosen set. A different fingerprint or a failed check is shown as "not applicable to the current text" with the original quotation, and is never silently applied or discarded.
 
@@ -415,14 +526,14 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 
   | Target | Repeatable | Once-only |
   | --- | --- | --- |
-  | Change delta | `comment` | `change`, `accept`, `withdraw` |
-  | Decision delta | `comment` | `change`, `select`, `withdraw` |
-  | Fact delta | `comment` | `confirm-account`, `accept-unverified`, `withdraw` |
-  | Paragraph | `comment` | `change`, `accept-paragraph` |
-  | Section | `comment` | none |
-  | `doc` | none | `choose-set`, `cut`, `final` |
+  | Change delta | `comment` | `change`, `accept`, `withdraw`, `reopen` |
+  | Decision delta | `comment` | `change`, `select`, `withdraw`, `reopen` |
+  | Fact delta | `comment` | `confirm-account`, `accept-unverified`, `withdraw`, `reopen` |
+  | Paragraph | `comment` | `change`, `accept-paragraph`, `reopen` |
+  | Section | `comment` | `sign-off`, `reopen` |
+  | `doc` | none | `choose-set`, `accept-rest`, `cut`, `final` |
 
-  Any other scope for a target is rejected.
+  Any other scope for a target is rejected. `at` is allowed only on a comment on a paragraph. A section's fingerprint for `sign-off` is that of [the section object](#52-fingerprints).
 
 - **Verbatim.** The `text` of a change or comment is a JSON string holding exactly what the owner typed, so the copied block, the file and the stored answer are the same bytes.
 
@@ -430,7 +541,7 @@ JSON Lines, UTF-8, one object per line, keys in the order shown, `\n` between li
 
 ### 5.4 Test vectors and examples
 
-All fictional. Each vector shows the canonical bytes, one line without a trailing newline, and the fingerprint. [The vector file](standard-review-record.vectors.json) holds the same values for a builder or reader to run: it recomputes each fingerprint from its `object` and fails on any mismatch. It also holds the replay cases R1 to R24 and placement cases P1 to P3 of E23 to E25. They are self-contained, with each delta as its full object, and a reader recomputes every fingerprint and operation and must reach each `expected` verdict. The declared perspectives in these examples are Owner, Maintainer and User.
+All fictional. Each vector shows the canonical bytes, one line without a trailing newline, and the fingerprint. [The vector file](standard-review-record.vectors.json) holds the same values for a builder or reader to run: it recomputes each fingerprint from its `object` and fails on any mismatch. It also holds the replay cases R1 to R24 and placement cases P1 to P3 of E23 to E25, and the (4) answers file V10 with its two supporting fingerprints. They are self-contained, with each delta as its full object, and a reader recomputes every fingerprint and operation and must reach each `expected` verdict. The declared perspectives in these examples are Owner, Maintainer and User.
 
 **V1 Paragraph**, before the change is accepted, and **V1-after**, once it is.
 
@@ -514,6 +625,19 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 {"key":"doc","scope":"final","set":"A"}
 ```
 
+**V10 Answers file with the (4) scopes.** A comment on selected words and one on the whole paragraph, a reopen, a sign-off of section S04 and an accept-rest line. The sign-off's `fp` is the section fingerprint `sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9`, over the one paragraph P009, "Both parties keep a copy.", `sha256:9ff267a7b4bb9e59a30ab83f44b4a09796e2e3e10c5878b78acd5846dc42f85a`. File SHA-256: `sha256:774cd44e84c5a2337fac08734df3597bb29bb86f8265d8a7863af84d01b9c29b`.
+
+```text
+{"review":4,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"Kris","first_at":"2026-12-09T09:00:00Z","last_at":"2026-12-09T09:10:00Z"}
+{"key":"P005","fp":"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1","scope":"comment","at":{"context":"paid £100 on 1 May","core":{"start":5,"end":9}},"text":"Where does the £100 come from?"}
+{"key":"P005","fp":"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1","scope":"comment","text":"The paragraph reads clearly."}
+{"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"reopen"}
+{"key":"S04","fp":"sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9","scope":"sign-off"}
+{"key":"doc","scope":"accept-rest","items":[{"key":"X1","fp":"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c","scope":"accept"},{"key":"X2","fp":"sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd","scope":"select","option":"b","option_fp":"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"}]}
+```
+
+**Advice leaves the fingerprint alone.** Adding or changing a suggestion's `advice` does not change V2's fingerprint, `sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c`, because advice is not in the object of [5.2](#52-fingerprints); the earlier answer still applies.
+
 **E7 Final line with an unreviewed list**, one line ending `\n`. SHA-256 of those bytes: `sha256:7df067d281eefb509e9c36dacaa90e23d414011395844102b00ee10dbf975dc9`.
 
 ```text
@@ -556,7 +680,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 **Replay.** A reader replays a commit that made deltas accepted. It starts from the main file's actual bytes at the commit's parent, and for each receipt in `step` order it:
 
 1. checks that `applied.base` is the hash of the bytes so far, which for step 1 means the parent's file;
-2. finds the answer line named by `accepted_by` and checks that it is effective, that its key is this delta, its scope is `accept` for a change or `select` for a decision, and its `fp` equals the delta's recomputed fingerprint, so its context span, core range and set are those the owner saw; for a `select` the `option` and `option_fp` must also be those of an option of the delta;
+2. finds the answer line named by `accepted_by` and checks that it is effective, that its key is this delta, its scope is `accept` for a change or `select` for a decision, and its `fp` equals the delta's recomputed fingerprint (for an `accept-rest` line, that the delta appears in its `items` with that scope and fingerprint, and that the line as a whole is effective), so its context span, core range and set are those the owner saw; for a `select` the `option` and `option_fp` must also be those of an option of the delta;
 3. checks that the delta's set is common or the chosen set, that its context occurs once in the bytes so far and hashes to `bind.context_fp`, and, for a change delta only, that the words in the core range equal `before`;
 4. computes the operation: a replacement, insertion or deletion edits the range, and a decision applies the selected option's "after", a null one leaving the bytes as they were;
 5. checks that the computed bytes hash to `applied.result`, a no-text choice having a result equal to its base, and carries them to the next step.
@@ -565,7 +689,7 @@ The last result must equal the main file in that commit. Each effective accept o
 
 **Placement.** The attested span ([5.1](#51-files-and-fields)) is found once in the bytes the replay produced, and that position is the delta's placement. A viewer carries the placement forward through each later commit: through the receipts of a verified chain by their operations, and through any other edit only if the span's text is still there once and unchanged. If the span is changed or ambiguous at any later commit, the delta is unplaced for good. A later phrase that happens to match the span, or the "after" words, never restores placement; the delta stays unplaced and nothing is painted green or counted as covered.
 
-**Reviewed coverage.** The paragraph is reviewed where the placed accepted context spans, as transformed by their receipts and the verified chain after them, taken together, cover all of its text as it stands; an unplaced span covers nothing; otherwise by `accept-paragraph` or the final answer's list.
+**Reviewed coverage.** The paragraph is reviewed where the placed accepted context spans, as transformed by their receipts and the verified chain after them, taken together, cover all of its text as it stands; an unplaced span covers nothing, as does the span of a delta with a pending `reopened` mark; otherwise by `accept-paragraph`, alone or as an item of `accept-rest`, or the final answer's list.
 
 **Writer lock.** `<name>.review/lock` holds `{holder, since}` while a transaction is open. A writer that finds one waits, or breaks it only after confirming the holder has ended, and then re-reads everything. The main-file write also checks that the file still hashes to the plan's base.
 
@@ -586,3 +710,11 @@ The last result must equal the main file in that commit. Each effective accept o
 - **E23 Replay and its failures.** The vectors replay a commit of four acceptances (replace, insert, delete, no-text choice) and these broken ones: R2 swapped attribution, R3 a missing operation, R4 an extra one, R5 a wrong first base, R6 several no-op receipts on changes that edit text, R7 a last result that is not the committed file, R8 steps swapped without rebasing, R9 a gap in the steps, R10 a delta of a set that was not chosen, R11 a changed context, and R12 an interruption after the answers commit, where the answers are committed, nothing is applied and every delta stays pending, never shown accepted. R13 is a valid deletion with an empty attested span, and R13b a select without its option fingerprint.
 - **E25 Set replacement replays.** R14 replaces set A by set B in one commit while a common edit and a later edit outside the spans survive. R15 goes on to A again, with a fresh X4.A2, leaving the superseded X4.A as it was. R16 and R17 overwrite X4.A's revert record and its acceptance, R18 has a main file that changed after the plan was shown, R19 an edit inside the reverted span, R20 an old whole-file version restored in place of the span revert, and R21 a missing apply step. R22 replaces with decisions, one reverted from the bound context and one with a no-text option, R23 rejects a plan step with its option missing, and R24 rejects two different answers at one locator. R15 cites a new answer commit, c-ans3, for the return to A.
 - **E24 A later matching phrase.** The placement cases P1 and P2 run it: the span is placed, lost by a rewrite or by ambiguity, and then the phrase comes back by coincidence. P3 is the empty span. X1's span is placed at its receipt. A later unrecorded edit rewrites those words and, in a later commit, another paragraph happens to contain the same phrase. The span stays unplaced: placement was lost at the edit and is not found again by the phrase, so nothing is painted green and nothing counts as covered.
+
+**Strength, advice and the new answers.**
+
+- **E26 A weak passage and its suggestion.** P005 is Sound with confidence medium. Its passage 1, "paid £100 on 1 May", is Weak, because the receipt is not cited. A suggestion X6, which puts the sentence in the order "The tenant kept the receipt and paid £100 on 1 May.", has advice naming `{para: P005, n: 1}`, moving it Weak to Sound with `neutralises: true`, and a reading from each of Owner, Maintainer and User, such as Owner Note (high). X6 only restructures and adds no fact; had it needed a new fact, that would be its own fact delta that X6 depends on. If P005's passage 1 had no such suggestion it would be shown weak with no suggestion, and the section's analysis could not be `complete`. A move Sound to Weak is malformed and is not offered; Strong to Strong is allowed.
+- **E27 Choose one.** X2 is one decision with options a and b, a recommended. In a viewer it is one "Choose one" box. A second, unrelated point is X5, its own delta, a "Separate point". Two change deltas offered as alternatives over the same words are not valid as alternatives: the second is stale once the first applies.
+- **E28 Accept the rest.** After answering a few items one by one, the owner presses the accept-the-rest control, which shows a list: X1 accept, X2 select b, and paragraphs P006 and P010 for accept-paragraph, leaving out the fact X3, P005 (commented on) and P011 (reopened). The line is V10's last line in shape. X1 and X2 apply in one unit commit, in list order, each with a receipt naming this line, and P006 and P010 are reviewed. If P011 had also been listed, the whole line would be ineffective and nothing applied. A decision absent from the list stays unanswered, however clearly its option a is recommended.
+- **E29 Sign-off, reopen and the preview.** S04 is signed off while all its paragraphs are reviewed and none of its deltas is open. The owner later reopens P009: S04's sign-off stops counting, `final` is refused as `reopened`, and the next round assesses P009 again. The viewer's "as it would read" shows the clean text with X2's recommended option applied and one line saying one recommended change is applied but not yet agreed; no answer has been given for X2, and the preview recorded nothing.
+- **E30 Selected words.** `P005 comment at core 5 to 9` is feedback on "£100". If P005 is later edited, the comment is shown as not applicable to the current text, with the original words, and is kept.

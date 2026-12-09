@@ -339,6 +339,30 @@
           "sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419"
         ]
       }
+    },
+    {
+      "id": "V12",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"id\":\"P009\",\"kind\":\"paragraph\",\"text\":\"Both parties keep a copy.\"}",
+      "fingerprint": "sha256:9ff267a7b4bb9e59a30ab83f44b4a09796e2e3e10c5878b78acd5846dc42f85a",
+      "object": {
+        "doc": "fx-2026-01",
+        "id": "P009",
+        "kind": "paragraph",
+        "text": "Both parties keep a copy."
+      }
+    },
+    {
+      "id": "V12b",
+      "canonical": "{\"doc\":\"fx-2026-01\",\"kind\":\"section\",\"paras\":[\"sha256:9ff267a7b4bb9e59a30ab83f44b4a09796e2e3e10c5878b78acd5846dc42f85a\"],\"section\":\"S04\"}",
+      "fingerprint": "sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9",
+      "object": {
+        "doc": "fx-2026-01",
+        "kind": "section",
+        "paras": [
+          "sha256:9ff267a7b4bb9e59a30ab83f44b4a09796e2e3e10c5878b78acd5846dc42f85a"
+        ],
+        "section": "S04"
+      }
     }
   ],
   "files": [
@@ -351,6 +375,11 @@
       "id": "E7",
       "text": "{\"key\":\"doc\",\"scope\":\"final\",\"set\":\"A\",\"unreviewed\":[{\"key\":\"P021\",\"fp\":\"sha256:8294953c87717b94095e62309d92866285ae3f5d797072b06d00d0c9b9d12131\"}]}\n",
       "sha256": "sha256:7df067d281eefb509e9c36dacaa90e23d414011395844102b00ee10dbf975dc9"
+    },
+    {
+      "id": "V10",
+      "text": "{\"review\":4,\"doc\":\"fx-2026-01\",\"record\":\"0123456789abcdef0123456789abcdef01234567\",\"path\":\"plan/review/fx-2026-01/index.md\",\"answered_by\":\"Kris\",\"first_at\":\"2026-12-09T09:00:00Z\",\"last_at\":\"2026-12-09T09:10:00Z\"}\n{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"scope\":\"comment\",\"at\":{\"context\":\"paid £100 on 1 May\",\"core\":{\"start\":5,\"end\":9}},\"text\":\"Where does the £100 come from?\"}\n{\"key\":\"P005\",\"fp\":\"sha256:546fa4e1313191e8fad75992e6ae651e650194304053998614d0decad1616ee1\",\"scope\":\"comment\",\"text\":\"The paragraph reads clearly.\"}\n{\"key\":\"P006\",\"fp\":\"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419\",\"scope\":\"reopen\"}\n{\"key\":\"S04\",\"fp\":\"sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9\",\"scope\":\"sign-off\"}\n{\"key\":\"doc\",\"scope\":\"accept-rest\",\"items\":[{\"key\":\"X1\",\"fp\":\"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c\",\"scope\":\"accept\"},{\"key\":\"X2\",\"fp\":\"sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd\",\"scope\":\"select\",\"option\":\"b\",\"option_fp\":\"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4\"}]}\n",
+      "sha256": "sha256:774cd44e84c5a2337fac08734df3597bb29bb86f8265d8a7863af84d01b9c29b"
     }
   ],
   "replays": {
