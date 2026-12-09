@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:28:57Z
+ki-revised: 2026-12-09T00:29:12Z
 ki-status: in force
 ---
 
@@ -81,7 +81,7 @@ Choose the packet’s intake handling under the receiver’s local governance. T
 
 ### 4.3 Receiver authority
 
-The receiver owns a delivered packet, and its authority is bounded in both directions: it may not write back to the acquire port, and triage gives it no wider reach than the packet itself.
+The receiver owns a delivered packet, within the limits below.
 
 - **Nothing goes back to the acquire port.** Write nothing back into the acquire port. Handle a misdelivered packet case by case under receiver authority; there is no `returned <reason>` mark or automatic return route.
 - **Dispositions are recorded beside the package, not in it.** Record session dispositions and their evidence in a labelled receiver-triage section of the package’s existing README or capture document under the common rule; do not alter preserved source text, provenance, filenames or original bytes.
