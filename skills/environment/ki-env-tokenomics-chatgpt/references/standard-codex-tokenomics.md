@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:00:00Z
+ki-revised: 2026-12-09T00:45:22Z
 ki-status: in force
 ---
 
@@ -19,10 +19,14 @@ ki-status: in force
   - [4.3 Model-tier evidence](#43-model-tier-evidence)
   - [4.4 Changes](#44-changes)
   - [4.5 Session logs for a snapshot](#45-session-logs-for-a-snapshot)
+- [5. Reference](#5-reference)
+  - [5.1 Session-log fields](#51-session-log-fields)
 
 ## 1. Introduction
 
-The Codex delta to `ki-env-tokenomics`'s portable policy: which Codex evidence the adapter may observe in the selected repository, and what stays unavailable. The sources behind it are in [the sources file](sources.md).
+The Codex delta to `ki-env-tokenomics`'s portable policy: which Codex evidence the adapter may observe in the selected repository, and what stays unavailable.
+
+The adapter audits files in the selected repository. Files can show which Codex configuration is present, but not what a live session loaded, spent or was billed, so those facts are reported as unavailable rather than inferred (4.2). The one exception is a token snapshot the owner has asked for, which reads Codex's session logs for totals only (4.5). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -70,7 +74,20 @@ Use only documented Codex sources bounded to the selected repository: trusted pr
 
 ### 4.2 Unavailable state
 
-The standard does not infer effective model/profile, loaded instruction hierarchy, active MCP tools or server instructions, trust, memory use, billing, exact token counts, tool-schema weight, compaction, or transcript state. Each is explicitly NOT_APPLICABLE to the filesystem audit. The one separately authorised session-evidence contract is a token snapshot the owner has asked for, which reads the session logs for totals only ([4.5](#45-session-logs-for-a-snapshot)).
+A filesystem audit cannot establish what a live session did, so the standard does not infer any of these facts:
+
+- effective model or profile;
+- loaded instruction hierarchy;
+- active MCP tools or server instructions;
+- trust;
+- memory use;
+- billing;
+- exact token counts;
+- tool-schema weight;
+- compaction;
+- transcript state.
+
+Each is explicitly NOT_APPLICABLE to the filesystem audit: the result for a fact the adapter has no authorised evidence for. The one separately authorised session-evidence contract is a token snapshot the owner has asked for, which reads the session logs for totals only ([4.5](#45-session-logs-for-a-snapshot)).
 
 [Back to contents](#contents)
 
@@ -82,7 +99,7 @@ Dated Codex model-tier evidence and the role resolver live in `ki-radar`'s [mode
 
 ### 4.4 Changes
 
-Configuration and artifact changes are report-only. No safe item-owned write is currently proven.
+Configuration and artifact changes are report-only, because no safe item-owned write is currently proven.
 
 [Back to contents](#contents)
 
@@ -91,9 +108,20 @@ Configuration and artifact changes are report-only. No safe item-owned write is 
 A token snapshot, asked for by the owner or on a cadence the owner has set, reads Codex's session logs read-only on the machine that holds them, under `ki-env-tokenomics`' [snapshot standard](../../ki-env-tokenomics/references/standard-snapshot.md). It keeps totals only.
 
 - **Files:** the rollout `.jsonl` files under `~/.codex/sessions/`, at any depth.
-- **Model:** the latest `turn_context` event's `payload.model` names the model for the events after it.
-- **Usage:** each `event_msg` event whose `payload.type` is `token_count` carries `payload.info.last_token_usage`: fresh input is `input_tokens` less `cached_input_tokens`, cache read is `cached_input_tokens`, and output is `output_tokens`. Codex records no cache write, so cache write is 0.
-- **Deduplication:** skip an event whose `payload.info.total_token_usage` equals the one before it in the same file, since the same usage is reported again.
+- **Model and usage:** each usage record is attributed to the model the log last named before it; [5.1](#51-session-log-fields) gives the fields and how each token figure is derived. Codex records no cache write, so cache write is 0.
+- **Deduplication:** an event that reports the same usage again is counted once; [5.1](#51-session-log-fields) gives the test.
 - **No wakes:** Codex logs are reported by machine, model and session, with no kinds of wake and no subagent split.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Session-log fields
+
+The literal fields the rules in 4.5 read.
+
+- **Model:** the latest `turn_context` event's `payload.model` names the model for the events after it.
+- **Usage:** each `event_msg` event whose `payload.type` is `token_count` carries `payload.info.last_token_usage`: fresh input is `input_tokens` less `cached_input_tokens`, cache read is `cached_input_tokens`, and output is `output_tokens`.
+- **Repeated usage:** an event whose `payload.info.total_token_usage` equals the one before it in the same file reports the same usage again.
 
 [Back to contents](#contents)
