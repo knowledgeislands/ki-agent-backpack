@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:25:18Z
+ki-revised: 2026-12-09T00:34:20Z
 ki-status: in force
 ---
 
@@ -137,7 +137,7 @@ The rendered block proves only that text exists in `MEMORY.md`; it does not prov
 
 3. Only after the ID, content, scope, and database are confirmed, delete that record (the `delete` command is in [5.4](#54-headroom-commands)).
 
-Use `--force` only after the preceding `show`; omitting it keeps Headroom's interactive confirmation. Repeat `memory show` and the scoped `memory list` query against the same explicit database to confirm the ID is absent, then use `ki-env-housekeeping-claude` CONFORM to clear the already-rendered stale line. After the next configured learn sweep writes its output, rerun `ki-env-housekeeping-claude` AUDIT and require that the Headroom learned entries do not leave the repository again (IDX-6). If that sweep is invoked manually with `headroom learn`, include `--project <repo> --apply` and confirm its target first — `headroom learn` without `--apply` is a dry run. Re-learning in the correct repository may be appropriate when the pattern itself is useful there, but it does not substitute for deleting a globally scoped stale source that keeps leaking elsewhere.
+Use `--force` only after the preceding `show`; omitting it keeps Headroom's interactive confirmation. Repeat `memory show` and the scoped `memory list` query against the same explicit database to confirm the ID is absent, then use `ki-env-housekeeping-claude` CONFORM to clear the already-rendered stale line. After the next configured learn sweep writes its output, rerun `ki-env-housekeeping-claude` AUDIT and require that the stale cross-repository learned entry does not reappear (IDX-6), which warns of a foreign absolute repository-rooted entry in this repository's selected memory; relative sibling references remain valid. If that sweep is invoked manually with `headroom learn`, include `--project <repo> --apply` and confirm its target first — `headroom learn` without `--apply` is a dry run. Re-learning in the correct repository may be appropriate when the pattern itself is useful there, but it does not substitute for deleting a globally scoped stale source that keeps leaking elsewhere.
 
 [Back to contents](#contents)
 
@@ -218,9 +218,16 @@ metadata:
 
 The commands of the repair in [4.4](#44-repairing-a-regenerated-cross-repo-learned-pattern), run against an explicit database.
 
+Locate and inspect the record:
+
 ```bash
 headroom memory list --db-path /absolute/path/to/memory.db --scope USER --search 'distinctive text'
 headroom memory show --db-path /absolute/path/to/memory.db <id>
+```
+
+Delete it only after the confirmation step in [4.4](#44-repairing-a-regenerated-cross-repo-learned-pattern):
+
+```bash
 headroom memory delete --db-path /absolute/path/to/memory.db <id> --force
 ```
 
