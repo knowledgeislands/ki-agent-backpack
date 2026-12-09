@@ -84,7 +84,7 @@ export type FolderOutcomes = {
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
-  /** Change documents and entry files past their size, still carrying landed evidence that belongs in `done/`. */
+  /** Change documents past their size that hold a ticked step, and entry files past theirs, each to check for landed evidence. */
   readonly landed: readonly AuditOutcome[]
   readonly clauses: readonly AuditOutcome[]
   /** Change documents set aside by their status, or removed while open. */
@@ -850,30 +850,61 @@ const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     ]
   })
 
-const LANDED_GUIDANCE =
-  'move its landed evidence in one commit to `done/NN-<slug>.md` beside its change document, nothing deleted, keeping the model, open steps, open questions and latest decisions'
+/** A ticked step, `- [x] …`, the cheap sign that a change document still carries a landed step's evidence. */
+const TICKED_STEP = /^\s*(?:[-*+]|\d+[.)])\s+\[[xX]\]/
+
+/** Whether a change document holds a ticked step outside fenced code, front matter and HTML comments. */
+export const hasTickedStep = (file: string): boolean =>
+  proseLines(readFileSync(file, 'utf8')).some((line) => TICKED_STEP.test(line))
+
+const MUST_NOT_LOSE =
+  'lines the owner named must-not-lose stay in the change document, and nothing is deleted, the moved text going in one commit'
 
 const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
 
-/** Change documents past about 30 KB and an `_index.md` past about 15 KB, each warned for its landed evidence to move. */
+/**
+ * Change documents past about 30 KB that hold a ticked step, and an `_index.md` past about 15 KB, each warned. Size
+ * alone proves no landed evidence, so a change document warns only with a ticked step present, and its warning is
+ * conditional: check what landed, move only that. An `_index.md` has no `done/` file of its own, so its warning names
+ * the change documents holding ticked steps whose evidence would move, or else says to slim its state section.
+ */
 const landedOutcomes = (folder: PackageFolder): AuditOutcome[] => {
-  const over = (name: string, limit: number, what: string): AuditOutcome[] => {
+  const oversize = (name: string, limit: number): number | undefined => {
     const file = join(folder.path, name)
-    if (!physicalFile(file)) return []
+    if (!physicalFile(file)) return undefined
     const bytes = lstatSync(file).size
-    if (bytes <= limit) return []
-    return [
-      {
-        status: 'VIOLATION' as const,
-        level: 'WARN' as const,
-        message: `this ${what} is ${kilobytes(bytes)}, past about ${kilobytes(limit)}; ${LANDED_GUIDANCE}`,
-        subject: join(folder.subject, name)
-      }
-    ]
+    return bytes > limit ? bytes : undefined
   }
+  const warn = (name: string, message: string): AuditOutcome => ({
+    status: 'VIOLATION' as const,
+    level: 'WARN' as const,
+    message,
+    subject: join(folder.subject, name)
+  })
+  const changes = changeDocuments(folder.path).flatMap((name): AuditOutcome[] => {
+    const bytes = oversize(name, CHANGE_DOCUMENT_WARN_BYTES)
+    if (bytes === undefined || !hasTickedStep(join(folder.path, name))) return []
+    const stem = name.replace(/\.change\.md$/, '')
+    return [
+      warn(
+        name,
+        `this change document is ${kilobytes(bytes)}, past about ${kilobytes(CHANGE_DOCUMENT_WARN_BYTES)}, and holds ticked steps; check whether it still carries landed evidence, meaning ticked steps or sections of a landed step's evidence, and move only that, in one commit, to \`done/${stem}.md\`, keeping its model, open steps, open questions and latest decisions; ${MUST_NOT_LOSE}`
+      )
+    ]
+  })
+  const indexBytes = oversize(ENTRY_FILE, INDEX_WARN_BYTES)
+  if (indexBytes === undefined) return changes
+  const owners = changeDocuments(folder.path).filter((name) => hasTickedStep(join(folder.path, name)))
+  const advice =
+    owners.length > 0
+      ? `check whether it still carries landed evidence; where it does, the evidence belongs to the change document that owns it, ${owners.map((name) => `\`${name}\``).join(', ')} holding ticked steps, and moves from there to \`done/<that change's NN-slug>.md\`, since an \`${ENTRY_FILE}\` has no \`done/\` file of its own; ${MUST_NOT_LOSE}`
+      : `no change document in this package holds ticked steps to name, so slim its state section instead; lines the owner named must-not-lose stay`
   return [
-    ...over(ENTRY_FILE, INDEX_WARN_BYTES, 'entry file'),
-    ...changeDocuments(folder.path).flatMap((name) => over(name, CHANGE_DOCUMENT_WARN_BYTES, 'change document'))
+    warn(
+      ENTRY_FILE,
+      `this entry file is ${kilobytes(indexBytes)}, past about ${kilobytes(INDEX_WARN_BYTES)}; ${advice}`
+    ),
+    ...changes
   ]
 }
 

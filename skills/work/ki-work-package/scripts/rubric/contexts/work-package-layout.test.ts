@@ -393,30 +393,75 @@ describe('FOLDER-1 done/ folder of landed evidence', () => {
 })
 
 describe('FOLDER-15 landed evidence size warnings', () => {
-  const pad = (bytes: number): string => `# Pilot\n\n${'x'.repeat(bytes - 10)}\n`
+  /** A change document of exactly `bytes` bytes (or its head, when larger) holding the given steps. */
+  const pad = (bytes: number, steps = '- [x] Landed step.\n'): string => {
+    const head = `# Pilot\n\n## Steps\n\n${steps}\n`
+    return head + 'x'.repeat(Math.max(0, bytes - head.length))
+  }
+  const change = (root: string, text: string): string => write(root, join(PACKAGE, '10-pilot.change.md'), text)
 
-  test('a change document or entry file at its limit passes', () => {
-    const root = fixture()
-    pkg(root)
-    write(root, join(PACKAGE, '10-pilot.change.md'), pad(CHANGE_DOCUMENT_WARN_BYTES))
-    write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(100)}`)
+  test('constants are about 30 KB and 15 KB', () => {
     expect(CHANGE_DOCUMENT_WARN_BYTES).toBe(30 * 1024)
     expect(INDEX_WARN_BYTES).toBe(15 * 1024)
+  })
+
+  test('a change document at its limit passes', () => {
+    const root = fixture()
+    pkg(root)
+    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES))
     expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
   })
 
-  test('a change document over about 30 KB warns, naming it', () => {
+  test('a change document over 30 KB with ticked steps warns conditionally, naming its done/ file and must-not-lose', () => {
     const root = fixture()
     pkg(root)
-    write(root, join(PACKAGE, '10-pilot.change.md'), pad(CHANGE_DOCUMENT_WARN_BYTES + 1))
+    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100))
     const outcomes = folderOutcomes(root).landed
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
-    expect(outcomes[0]?.message).toContain('done/NN-<slug>.md')
+    expect(outcomes[0]?.message).toContain('check whether it still carries landed evidence')
+    expect(outcomes[0]?.message).toContain('move only that')
+    expect(outcomes[0]?.message).toContain('done/10-pilot.md')
+    expect(outcomes[0]?.message).toContain('must-not-lose stay in the change document')
     expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
   })
 
-  test('an _index.md over about 15 KB warns, and sub-packages are read too', () => {
+  test('a change document over 30 KB with no ticked step does not warn, nor does a ticked step in code or a small file', () => {
+    const root = fixture()
+    pkg(root)
+    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100, '- [ ] Open step.\n'))
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100, '```\n- [x] in code\n```\n'))
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+    change(root, pad(1000))
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+  })
+
+  test('an _index.md over 15 KB names the change document with ticked steps, not a done/ file of its own', () => {
+    const root = fixture()
+    pkg(root)
+    change(root, '# Pilot\n\n- [x] Landed.\n')
+    write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(INDEX_WARN_BYTES)}`)
+    const outcomes = folderOutcomes(root).landed
+    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/_index.md')
+    expect(outcomes[0]?.message).toContain('`10-pilot.change.md`')
+    expect(outcomes[0]?.message).toContain('no `done/` file of its own')
+    expect(outcomes[0]?.message).toContain('must-not-lose')
+  })
+
+  test('an _index.md over 15 KB with no change document to name says to slim its state section', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(INDEX_WARN_BYTES)}`)
+    expect(statuses(folderOutcomes(root).landed)).toEqual(['WARN'])
+    change(root, '# Pilot\n\n- [ ] Open.\n')
+    const outcomes = folderOutcomes(root).landed
+    expect(outcomes[0]?.message).toContain('slim its state section')
+    expect(outcomes[0]?.message).not.toContain('done/')
+  })
+
+  test('sub-packages are read too', () => {
     const root = fixture()
     pkg(root, ['10-pilot.change.md', 'viewer/'])
     write(

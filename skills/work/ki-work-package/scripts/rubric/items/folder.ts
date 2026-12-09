@@ -197,7 +197,7 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-15',
   title: 'a change document keeps what the work needs and its landed evidence is in done/',
   description:
-    'A change document keeps its model, open steps, open questions and latest decisions, and its landed evidence moves in one commit to `done/NN-<slug>.md` beside it, nothing deleted (LIGHT-START a, Kris, 9 December 2026). A change stays about 30 KB or less and an `_index.md` about 15 KB or less. `done/` holds only `NN-<slug>.md` files of the same number and slug as a change document, no open step, question or decision, and is read only when asked. Lines the owner named must-not-lose stay in the change document.',
+    'A change document keeps its model, open steps, open questions and latest decisions, and its landed evidence moves in one commit to `done/NN-<slug>.md` beside it, nothing deleted (LIGHT-START a, Kris, 9 December 2026). A change stays about 30 KB or less and an `_index.md` about 15 KB or less; over the limit, the audit warns, a change document only when it also holds ticked steps, and size alone proves no landed evidence. `done/` holds only `NN-<slug>.md` files of the same number and slug as a change document, no open step, question or decision, and is read only when asked. Lines the owner named must-not-lose stay in the change document.',
   sources: [`${SOURCE}#landed-evidence`, `${SOURCE}#done-folder`, `${SOURCE}#410-the-tidy`],
   mechanical: {
     level: 'WARN',
@@ -205,7 +205,7 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Move the landed evidence of the change document or `_index.md` named in one commit to `done/NN-<slug>.md` beside it, keeping its model, open steps, open questions and latest decisions. Fix only your own work's package; tell other work by a message."
+        "Where the warning names a change document, check whether it still carries landed evidence, meaning ticked steps or sections of a landed step's evidence, and move only that in one commit to `done/NN-<slug>.md` beside it, keeping its model, open steps, open questions and latest decisions. Lines the owner named must-not-lose stay in the change document. Where it names an `_index.md`, which has no `done/` file of its own, move the landed evidence from the change document that owns it, or, with none to name, slim the state section. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ landed }) => landed }
   },
