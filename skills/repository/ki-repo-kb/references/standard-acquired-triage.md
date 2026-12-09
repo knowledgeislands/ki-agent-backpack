@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:29:12Z
+ki-revised: 2026-12-09T00:36:00Z
 ki-status: in force
 ---
 
@@ -84,7 +84,7 @@ Choose the packet’s intake handling under the receiver’s local governance. T
 The receiver owns a delivered packet, within the limits below.
 
 - **Nothing goes back to the acquire port.** Write nothing back into the acquire port. Handle a misdelivered packet case by case under receiver authority; there is no `returned <reason>` mark or automatic return route.
-- **Dispositions are recorded beside the package, not in it.** Record session dispositions and their evidence in a labelled receiver-triage section of the package’s existing README or capture document under the common rule; do not alter preserved source text, provenance, filenames or original bytes.
+- **Dispositions go in the receiver-triage section.** Record session dispositions and their evidence in a labelled receiver-triage section of the package’s existing README or capture document under the common rule; do not alter preserved source text, provenance, filenames or original bytes.
 - **A parked packet needs nothing more.** A parked packet needs no extra marker or document, and may remain unreviewed with its gaps visible.
 - **Triage is not permission to destroy or send on.** Triage does not grant permission to delete originals, rewrite preserved source material or dispatch into another repository. Any later trade follows its own authority and intake rules.
 
