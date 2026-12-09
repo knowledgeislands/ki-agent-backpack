@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:07:49Z
+ki-revised: 2026-12-09T21:51:53Z
 ki-status: in force
 ---
 
@@ -104,6 +104,7 @@ These definitions are what every figure in a snapshot is counted by.
 - **Model call:** each billed call counted once, however many log entries repeat it; the adapter says how it deduplicates.
 - **Context of a call:** fresh input plus cache write plus cache read.
 - **Main chat and subagent:** a session's own chat is its main chat; the work it hands to subagents or runs is counted apart, and is not attributed back to the wake that started it.
+- **Background run and its job:** each subagent run, counted by the model it ran on and by its job, `review`, `build`, `research` or `other`, so that a change of model for a kind of job, such as code review moving off the strongest model (ONE-REVIEW-LADDER a, Kris, 9 December 2026), shows in the weighted tokens. The collector sets the job locally from the run's recorded agent type and a keyword match on its description, and keeps only the class, never the description or any prompt text.
 - **Wake:** a prompt that is not a tool result, arriving after the agent has answered, starts a wake; prompts with no answer between them are one wake. A wake's cost is every main-chat call until the next wake.
   - Wakes are counted under the kinds of wake [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake) sets, by [4.7](#47-data-format)'s keys, and only where the host runs bots; elsewhere a snapshot reports by session.
   - A merged wake takes the first of `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other` that it holds.
@@ -126,6 +127,7 @@ A snapshot's report carries these tables, each from the data file alone:
 5. **Fixed reload:** per agent, the median first-turn context, median context per call in main chats and in subagents, wakes, the median context of a wake's first call, cold wakes, and the first calls' weighted cost and share.
 6. **Heaviest sessions:** the ten heaviest by weighted cost, with calls, compactions and first and last call.
 7. **Other runtimes:** each other runtime's totals per machine and model.
+8. **Background runs by model and job:** per job and model, runs, calls, components and weighted total, with each job's share on the strongest model, and the change since `previous`.
 
 [Back to contents](#contents)
 
@@ -203,7 +205,7 @@ The fields of the data file, version `token-economics/1`, which [4.7](#47-data-f
 | `window` | `{start, end}` in UTC. |
 | `weights` | `{i, cc, cr, o}`, the weights of [4.3](#43-components-and-cost-weights). |
 | `machines.<machine>` | `{files, api_calls, sessions}` scanned on that machine. |
-| `bots.<slug>` | One agent: `machine`, `account`, `total` and the token blocks by `models.<model>` and by `kinds.main` and `kinds.sub`; `wakes.<kind>` as `{n, w, tok, noreply, noreply_w}`; `first_call` as `{n, cold, cache_write_tokens, ctx_median, weighted}`; `ctx_median`, `ctx_median_main`, `ctx_median_sub`, `ctx_p90`, `first_turn_ctx_median` and `first_turn_ctx_n`; `daily`, weighted tokens per UTC day; and, optionally, `memory_lines`, the lines in its memory index at collection. `account` is the seat, by account alias, it was on at collection. |
+| `bots.<slug>` | One agent: `machine`, `account`, `total` and the token blocks by `models.<model>` and by `kinds.main` and `kinds.sub`; `wakes.<kind>` as `{n, w, tok, noreply, noreply_w}`; `first_call` as `{n, cold, cache_write_tokens, ctx_median, weighted}`; `ctx_median`, `ctx_median_main`, `ctx_median_sub`, `ctx_p90`, `first_turn_ctx_median` and `first_turn_ctx_n`; `runs.<job>.<model>` as token blocks plus `n`, the background runs of [4.4](#44-measures); `daily`, weighted tokens per UTC day; and, optionally, `memory_lines`, the lines in its memory index at collection. `account` is the seat, by account alias, it was on at collection. |
 | `top_sessions` | The ten heaviest sessions: `session` (a short prefix), `bot`, `machine`, `kind` (`main` or `sub`), `project_class` (`home` for an agent's own folder, otherwise the class of folder), `t` and `w`, `compactions`, `first` and `last` call, and calls by `models`. |
 | `codex.<machine>` | Codex totals: `files`, token blocks by `by_model.<model>`, and its `sessions`, each `{session, model, t, w}`. Unlike Claude, Codex records no cache write, so `cc` is 0 and cached input is `cr`. |
 | `changes` | What landed since `previous`, one `{at, what, ref}` each: the date, one line, and a reference in the store. |
