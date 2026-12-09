@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:15:00Z
+ki-revised: 2026-12-09T00:44:54Z
 ki-status: in force
 ---
 
@@ -17,6 +17,8 @@ ki-status: in force
   - [4.1 The native Codex surface](#41-the-native-codex-surface)
   - [4.2 Comparison](#42-comparison)
   - [4.3 Partial-update recovery](#43-partial-update-recovery)
+- [5. Reference](#5-reference)
+  - [5.1 The supported snapshot subset](#51-the-supported-snapshot-subset)
 
 ## 1. Introduction
 
@@ -66,7 +68,14 @@ The target is `~/.codex/config.toml` and its `[mcp_servers.*]` entries. This is 
 
 ### 4.2 Comparison
 
-For comparison, a command containing `/` matches only the exact source value. A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never executes a configured command or accepts basename equivalence. Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion. Environment keys are exact, literal values are exact, and an `{ op: ... }` source requires the same key with a non-empty rendered string without reading or comparing its secret value. URLs remain exact. Unrelated native servers are outside comparison scope.
+The comparison asks whether a native Codex definition says what the canonical source says. It is read-only: it never executes a configured command and never reads or compares a secret value. The matching rules are:
+
+- A command containing `/` matches only the exact source value.
+- A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never accepts basename equivalence.
+- Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion.
+- Environment keys are exact and literal values are exact. An `{ op: ... }` source requires the same key with a non-empty rendered string, without reading or comparing its secret value.
+- URLs remain exact.
+- Unrelated native servers are outside comparison scope.
 
 [Back to contents](#contents)
 
@@ -74,8 +83,21 @@ For comparison, a command containing `/` matches only the exact source value. A 
 
 `codex mcp` has no transaction for a replacement. Before replacing an existing KI-managed entry, the renderer reads `codex mcp get <name> --json` and accepts a snapshot only when it can replay every configured field with `codex mcp add`.
 
-The supported snapshot subset is an enabled stdio server with only `command`, `args`, and literal `env`, or an enabled streamable-HTTP server with only `url`. `cwd`, environment-variable indirection, headers, bearer-token references, timeouts, tool filters, disabled state, and unknown native fields are not replayable by this renderer. It must stop before `remove` for any such record.
+Because there is no transaction, a failed replacement can be undone only by replaying the old entry. A snapshot is therefore supported only within the subset set out in [5.1](#51-the-supported-snapshot-subset), and the renderer must stop before `remove` for any record outside it.
 
 After a supported snapshot is captured, the renderer removes the old entry, adds the canonical entry, and reads it again to verify the expected supported shape. If the add or verification fails after a successful removal, it makes one native replay attempt from the captured snapshot. The result reports the primary and recovery outcome, never serialises native JSON or command failures into findings, and never calls a native command in `--check` mode.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 The supported snapshot subset
+
+The subset a snapshot may be taken from, as 4.3 requires:
+
+- An enabled stdio server with only `command`, `args`, and literal `env`.
+- An enabled streamable-HTTP server with only `url`.
+
+Not replayable by this renderer: `cwd`, environment-variable indirection, headers, bearer-token references, timeouts, tool filters, disabled state, and unknown native fields.
 
 [Back to contents](#contents)
