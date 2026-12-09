@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:25:00Z
+ki-revised: 2026-12-09T21:17:12Z
 ki-status: in force
 ---
 
@@ -44,7 +44,7 @@ The review of any reviewable document or skill, from who reads it to where its o
 - Who reviews, and who decides.
 - What a thing is reviewed against.
 - How a finding is anchored, and its shape.
-- The two outcomes, and where each is recorded.
+- The two outcomes, the four faults that hold a change back, and where each outcome is recorded.
 - The one review perspective across every kind.
 - What a kind's own skill may add.
 
@@ -69,7 +69,7 @@ The review of any reviewable document or skill, from who reads it to where its o
 | **Owner** | The one who decides a review's outcome, such as `ki-owner` on a design or the owner of a work package. **Standard:** this one, [4.1](#41-who-reviews) |
 | **Finding** | One reviewer's point on one anchored thing, in the shape [4.4](#44-a-findings-shape) sets. **Standard:** this one, [4.4](#44-a-findings-shape) |
 | **Anchor** | The one thing a finding names, exactly, which a reader can open. **Standard:** this one, [4.3](#43-anchors) |
-| **Blocking finding** | A finding that must be settled before the thing is approved. **Standard:** this one, [4.4](#44-a-findings-shape) |
+| **Blocking finding** | A finding about one of the four faults in [4.5](#45-the-outcome), which holds the thing back until it is settled. **Standard:** this one, [4.4](#44-a-findings-shape) |
 | **Outcome** | The owner's decision on a review, Approve or Accept with changes, recorded where the thing changes. **Standard:** this one, [4.5](#45-the-outcome) |
 | **Review perspective** | One list of everything awaiting its owner's review, whatever its kind. **Standard:** this one, [4.6](#46-one-review-perspective) |
 
@@ -129,7 +129,7 @@ Every finding has the same five parts, in this order, so that an owner can scan 
    - `question`: something the reviewer cannot settle without the maker or the owner;
    - `note`: something to know, asking nothing;
    - `praise`: something to keep.
-3. **Whether it blocks:** `blocking` or `non-blocking`. Only an issue or a question can block, and a blocking finding must be settled before the thing is approved.
+3. **Whether it blocks:** `blocking` or `non-blocking`. Only an issue or a question can block, and only for one of the four faults in [4.5](#45-the-outcome); a blocking finding must be settled before the thing is approved, and every other finding is non-blocking.
 4. **What to change:** for an issue or a suggestion, the change asked for, concrete enough to act on; for a question, the answer needed. A note or praise may leave it out.
 5. **Confidence:** high, medium or low, and, when below high, what would raise it, such as a check run, a source read, a render seen or the owner's word.
 
@@ -137,17 +137,20 @@ Every finding has the same five parts, in this order, so that an owner can scan 
 
 A finding is written as one list item, as [5.1](#51-a-finding-written-out) shows. A review gives its findings in the order of their anchors, then its line of what was not checked.
 
+**Screenshot evidence is light mode, at the width the change is for.** Dark mode and the other width are added only when the change touches colours, theme or layout. One spot check of dark mode across the apps is made each week.
+
 [Back to contents](#contents)
 
 ### 4.5 The outcome
 
 The outcome is where a review becomes a decision, and it is always the owner's.
 
-1. **Two outcomes, both the owner's.** **Approve:** accepted as it stands. **Accept with changes:** accepted, with the open findings turned into new work in a change document, or wherever the kind's skill routes its work, and the thing approved at once rather than rewritten, as the record format sets for a record. There is no third outcome: a thing whose blocking findings are open stays awaiting review.
-2. **Recorded where the thing changes,** in the field its format already gives it: a record's `ki-review`; a change document's `ki-status`, from `review` to `agreed`; and a design or standard through the change document that moves it. No review field is added to a document that has none.
-3. **Findings go to the change document.** Where a change document moves the thing, its review is that change's review: blocking findings become its questions, the other issues and suggestions its gaps or notes, and notes and praise need nothing.
-4. **Setting a thing aside is not a review outcome.** Shelving, replacing or withdrawing goes through the thing's own life cycle, by a change document.
-5. **An approval covers the version the owner saw.** A change of substance to an approved thing sets it back to awaiting review, and the owner reviews what changed since the version approved, as the record format sets for a record, whose theme record changes as its theme's work lands; a design or standard changes only through a change document, which takes its own review.
+1. **Two outcomes, both the owner's.** **Approve:** accepted as it stands. **Accept with changes:** accepted, with the open findings turned into new work in a change document, or wherever the kind's skill routes its work, and the thing approved at once rather than rewritten, as the record format sets for a record. There is no third outcome.
+2. **A change lands on its first review.** The thing is approved or accepted with changes at once, and its findings go to its maker as the next change on top. A review holds a change back only for one of four faults: it loses or corrupts data; it gets legal text or figures wrong; it breaks an install or a running app; or it exposes something private. A thing held back for one of them stays awaiting review until it is put right.
+3. **Recorded where the thing changes,** in the field its format already gives it: a record's `ki-review`; a change document's `ki-status`, from `review` to `agreed`; and a design or standard through the change document that moves it. No review field is added to a document that has none.
+4. **Findings go to the change document.** Where a change document moves the thing, its review is that change's review: a blocking finding becomes its question, the other issues and suggestions its gaps or notes, and notes and praise need nothing.
+5. **Setting a thing aside is not a review outcome.** Shelving, replacing or withdrawing goes through the thing's own life cycle, by a change document.
+6. **An approval covers the version the owner saw.** A change of substance to an approved thing sets it back to awaiting review, and the owner reviews what changed since the version approved, as the record format sets for a record, whose theme record changes as its theme's work lands; a design or standard changes only through a change document, which takes its own review.
 
 [Back to contents](#contents)
 
@@ -178,7 +181,7 @@ Precise detail that the rules above point to.
 The shape [4.4](#44-a-findings-shape) sets, as one list item:
 
 ```markdown
-- **§2.3 · issue · blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at phone width would raise it.
+- **§2.3 · issue · non-blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at phone width would raise it.
 ```
 
 [Back to contents](#contents)

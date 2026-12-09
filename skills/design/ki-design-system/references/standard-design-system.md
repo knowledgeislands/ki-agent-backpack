@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:36:18Z
+ki-revised: 2026-12-09T21:17:12Z
 ki-status: in force
 ---
 
@@ -241,7 +241,7 @@ A design rule that a machine can check has a check, and the guide's merge sectio
 - **Token checks** - contrast for every text and non-text pair in every theme and mode, hue held across modes, every colour mix measured or recorded with a reason, every categorical slot covered, and no theme or mode changing layout, which `ki-repo-website-content` already requires of a content site.
 - **Content checks** - the page's facts and links are present without script; a registry and its rendered pages agree.
 - **Behaviour checks** - keyboard operation, focus handling and an automated accessibility scan of each view.
-- **Visual checks** - screenshots of key pages across themes, modes and widths, compared on change.
+- **Visual checks** - screenshots of key pages across themes, modes and widths, compared on change; evidence for one change is light mode at the width the change is for, and the rest only as the [review standard](../../../keystone/ki-authoring/references/standard-review.md#44-a-findings-shape) sets.
 
 A repository declares the files that hold its design checks. A check that cannot run in the repository's own test or check commands is a review step, not a check.
 

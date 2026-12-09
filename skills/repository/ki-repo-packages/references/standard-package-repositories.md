@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:34:18Z
+ki-revised: 2026-12-09T21:17:12Z
 ki-status: in force
 ---
 
@@ -268,7 +268,7 @@ Local code or style that two or more consumers of a package carry belongs in a p
 
 ### 4.17 Parity
 
-No fold-back or roll-forward may drop a feature a consumer needs or bring back a rendering problem that took effort to fix. Before and after screenshots of the affected pages are taken, compared and kept with the run report, and any visible difference needs the owner's approval, recorded there, before it lands (`CONSUMER-J3`).
+No fold-back or roll-forward may drop a feature a consumer needs or bring back a rendering problem that took effort to fix. Before and after screenshots of the affected pages, in light mode at the width each page is for unless the run touches colours, theme or layout, as the [review standard](../../../keystone/ki-authoring/references/standard-review.md#44-a-findings-shape) sets, are taken, compared and kept with the run report, and any visible difference needs the owner's approval, recorded there, before it lands (`CONSUMER-J3`).
 
 [Back to contents](#contents)
 

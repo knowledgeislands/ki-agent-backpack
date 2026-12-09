@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:15:42Z
+ki-revised: 2026-12-09T21:17:12Z
 ki-status: in force
 ---
 
@@ -139,7 +139,7 @@ The owner may record a quick lane for a territory: a decision on a stated scope,
 1. **What the governor may accept.** An `awaiting-review` record of the territory, only when every one of these holds, each checked afresh against the record as it will be committed:
    1. **Evidence:** its done-means is met, with the evidence in its six-part review packet, as [4.1](#41-resolve-the-record-and-closure-evidence) requires.
    2. **Checks:** every governing check and audit passes.
-   3. **Independent review:** a review by an agent that did not deliver it agreed, with no open finding.
+   3. **Independent review:** a review by an agent that did not deliver it agreed, finding none of the four faults that [hold a change back](../../ki-authoring/references/standard-review.md#45-the-outcome); its other findings go to the builder as the next change.
    4. **Git can undo it:** nothing was published, released, sent or deleted outside Git.
    5. **The path test:** it touches no `SKILL.md`, nothing under a skill's `references/`, `assets/`, `templates/` or `knowledge/`, no `AGENTS.md`, `CLAUDE.md` or other agent instructions, no agent roster or authority file, no Charter, governance note or Decision Record, no CI, release or site-publishing setup, and no check change that fails work which passed before; so it is tooling, checks, tests, plain documentation or record housekeeping, and never skill or standard text.
    6. **No risk flag:** nothing public-facing beyond documentation, no security, secrets or credentials, no money, accounts, legal matter or outside party, nothing crossing territories, and no other seat's open objection.
@@ -157,7 +157,7 @@ Append the terminal closure evidence required by the selected local adapter and 
 
 For delivery, append `## Done` against the six-part Review packet. For a quick-lane acceptance, `## Done` names the governor as the one who accepted, for the owner, under the lane by its recorded scope and date, and `Discussion` records the path-test result and that the other six conditions held. For cancellation, set `ki-status: cancelled`, the approved `ki-resolution` and any required `ki-resolution-target`, and insert `## Cancelled` immediately before `## Discussion`: who approved it and when, why, and any outstanding changes it leaves. Where the replacing work lives in another repository, name that repository and describe the work in plain words, with no identifier or link, so the evidence survives pruning. Keep `ki-baseline-ref` as it stands and do not fabricate delivery evidence or adoption.
 
-A failed review sets an `awaiting-review` record back to `in-progress` with the findings recorded in `Discussion`; it is not a terminal transition.
+A failed review is one that finds a fault the [review standard](../../ki-authoring/references/standard-review.md#45-the-outcome) holds a change back for, and no other finding fails it. It sets an `awaiting-review` record back to `in-progress` with the findings recorded in `Discussion`; it is not a terminal transition.
 
 Retain the terminal record as recoverable history. Do not delete it as part of closure.
 
