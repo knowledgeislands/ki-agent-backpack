@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T10:08:03Z
+ki-revised: 2026-12-09T00:40:12Z
 ki-status: in force
 ---
 
@@ -19,6 +19,9 @@ ki-status: in force
   - [4.3 How a round runs](#43-how-a-round-runs)
   - [4.4 Seeing what was drawn](#44-seeing-what-was-drawn)
   - [4.5 The design book](#45-the-design-book)
+- [5. Reference](#5-reference)
+  - [5.1 Fitting a board's PNG to its page](#51-fitting-a-boards-png-to-its-page)
+  - [5.2 The design book's folder layout](#52-the-design-books-folder-layout)
 
 ## 1. Introduction
 
@@ -103,7 +106,7 @@ Whoever draws may be able to check only the markup, not the picture: an agent th
 
 **The reviewer takes the PNG**. The reviewer who renders a board for review takes its PNG in the same pass, with the repository's own browser automation, and commits it beside the board; the drawing session never does. A board carrying store data is rendered on the caller's side, as `ki-meeting`'s [Git and private data](../../../work/ki-meeting/references/standard-meeting.md#412-git-and-private-data) sets.
 
-**Fitting the PNG to the page.** The board's page writes its own content height to an attribute once it has laid out; headless Chrome's `--dump-dom` reads that attribute back, and the screenshot is then taken at that height, so the PNG holds the whole board and no blank tail (store `c9853881`). A board's README names only files committed beside it: a mock's README that named its generator and render scripts, kept elsewhere, sent readers to nothing (store `c9853881`).
+**Fitting the PNG to the page.** The board's page writes its own content height to an attribute once it has laid out, and the render reads that attribute back and takes the screenshot at that height, so the PNG holds the whole board and no blank tail; the browser step is in [5.1](#51-fitting-a-boards-png-to-its-page). A board's README names only files committed beside it: a mock's README that named its generator and render scripts, kept elsewhere, sent readers to nothing.
 
 [Back to contents](#contents)
 
@@ -113,14 +116,7 @@ A visual design's document and its final boards together make its **design book*
 
 The book keeps the current design and also every proposed, shelved or replaced design and every option not chosen, each listed in the repository's design catalogue with its standing, rather than retired with the working material. Only a change document makes a proposed design current or sets it aside, and setting a design aside changes its standing and never deletes it or leaves it only in Git history, as `ki-design`'s [rule on where a design lives](../../../keystone/ki-design/references/standard-design.md#44-where-a-design-is-written-down) sets.
 
-```text
-docs/design/design-system/
-  wayfinder.design.md
-  wayfinder/
-    ia-<subject>.html      ia-<subject>.png
-    wire-<subject>.html    wire-<subject>.png
-    mock-<subject>.html    mock-<subject>.png
-```
+Where the files sit is shown in [5.2](#52-the-design-books-folder-layout), and the rules for them follow.
 
 - **In a folder named by the design's slug,** beside its document, with its screenshots.
 - **Named by level, not round:** `ia-`, `wire-` and `mock-`. The round number stays on working boards in a meeting, and Git keeps which round a final board came from.
@@ -134,5 +130,28 @@ docs/design/design-system/
 3. **2.3 Mock-ups,** by [the component library's levels](standard-design-system.md#44-the-component-library) from the outside in: pages, templates, organisms, molecules, atoms, then tokens, each level naming its parts as the components document does and showing each in every state.
 
 The levels named here are the component library's, which follows atomic design as the house's choice: a different taxonomy later changes that one table and the books sorted by it, not this standard.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Fitting a board's PNG to its page
+
+The step [4.4](#44-seeing-what-was-drawn) relies on: headless Chrome's `--dump-dom` reads back the attribute in which the board's page wrote its own content height, and the screenshot is then taken at that height. The evidence for the fit, and for a README that names only files committed beside the board, is in the store at `c9853881`.
+
+[Back to contents](#contents)
+
+### 5.2 The design book's folder layout
+
+The layout of the design book that [4.5](#45-the-design-book) describes:
+
+```text
+docs/design/design-system/
+  wayfinder.design.md
+  wayfinder/
+    ia-<subject>.html      ia-<subject>.png
+    wire-<subject>.html    wire-<subject>.png
+    mock-<subject>.html    mock-<subject>.png
+```
 
 [Back to contents](#contents)
