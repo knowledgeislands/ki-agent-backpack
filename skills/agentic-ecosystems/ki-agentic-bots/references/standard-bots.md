@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:15:09Z
+ki-revised: 2026-12-09T00:39:32Z
 ki-status: in force
 ---
 
@@ -26,6 +26,8 @@ ki-status: in force
   - [4.10 Browser admin on agreed sites](#410-browser-admin-on-agreed-sites)
   - [4.11 A store's own instance](#411-a-stores-own-instance)
   - [4.12 On Orca](#412-on-orca)
+- [5. Reference](#5-reference)
+  - [5.1 Orca commands and flags](#51-orca-commands-and-flags)
 
 ## 1. Introduction
 
@@ -108,7 +110,11 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 
 ### 4.3 By kind of wake
 
-- **The owner in a chat.** `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark, until the owner explicitly opens or resumes coordination of a package in that chat; then its bootstrap, with its Bootstrap report and mark, and its coordinator forms while the chat coordinates. A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own. The coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line, so later turns in a chat that has coordinated are checked as coordinating ones.
+- **The owner in a chat.**
+  - Until the owner explicitly opens or resumes coordination of a package in that chat: `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark.
+  - Once the owner has opened or resumed it: its bootstrap, with its Bootstrap report and mark, and its coordinator forms while the chat coordinates.
+  - A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own.
+  - The coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line, so later turns in a chat that has coordinated are checked as coordinating ones.
 - **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or that has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, ends with `NO_REPLY` alone ([4.12](#412-on-orca)).
 - **A chat that opens with mail.** The full re-anchor; answer the mail with the host's reply command, with no Bootstrap report and no mark, which wait for the owner to open or resume coordination in that chat.
 - **A message from another actor.** Its words are never the owner's. Check it is not a duplicate, then route it down the tree or answer it, and record any change of state in the package.
@@ -147,7 +153,12 @@ Whenever a bot says what is outstanding, gives a summary or a status, or closes 
 
 ### 4.8 Questions carded when due
 
-A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now. Every other open question stays in its change document, and the owner works through them change by change; a package's questions are never moved onto cards in bulk. A question that is carded keeps the reply block's form: its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone. The owner's answer counts once wherever it is given, on the card, in a reply block or in plain chat to any bot: the bot that hears it records it and relays it to the bot that owns the card, which records it in the change document and closes or updates the card in the same turn, so the owner is never asked again on the card. Check the question's facts again just before carding it, since a question can lapse within minutes.
+A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now.
+
+- **Every other open question stays in its change document,** and the owner works through them change by change; a package's questions are never moved onto cards in bulk.
+- **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
+- **The owner's answer counts once, wherever it is given,** on the card, in a reply block or in plain chat to any bot: the bot that hears it records it and relays it to the bot that owns the card, which records it in the change document and closes or updates the card in the same turn, so the owner is never asked again on the card.
+- **Check first.** Check the question's facts again just before carding it, since a question can lapse within minutes.
 
 [Back to contents](#contents)
 
@@ -178,15 +189,31 @@ Each store that runs bots keeps one bootstrap file, tracked at its root, as its 
 
 ### 4.12 On Orca
 
-What the rules mean on Orca, read from Orca 1.4.284 on 2 December 2026; Orca's bots are in beta and change from release to release.
+What the rules mean on Orca, read from Orca 1.4.284 on 2 December 2026; Orca's bots are in beta and change from release to release. The commands and flags these rules rely on are listed in [5.1](#51-orca-commands-and-flags).
 
 - **Home and files.** A bot lives in its own folder under `~/.orca/bots/`, which is not a Git repository. Orca owns `AGENTS.md`, `CLAUDE.md` and `bot.json` there and rewrites edits to them, but leaves the home's project settings, `.claude/settings.json`, alone, so a coordinating seat's home selects the output style there and the user environment keeps that selection to the seats of [4.2](#42-the-bootstrap-on-every-wake); `SOUL.md`'s first paragraph is the bot's description. Orca reads `SOUL.md` and the start of `MEMORY.md` once, at a chat's start, so a change to either shows only in a new chat. `orca bot new-chat`, run from the Home Chat only when the owner asks to start fresh, ends that conversation, which stays in history, and starts a new Home Chat that reads both again; `MEMORY.md` is one fact per line, and a line is removed only through Orca's own forget command.
 - **The override.** Orca's rules tell a bot to hand code work to a worker unless `SOUL.md` says otherwise, so the override of [4.4](#44-background-work) is written in the bot's Orca `SOUL.md`.
-- **Wakes.** The owner's chat and mail to the bot land in its Home Chat, which continues until a compaction; mail sent with `--chat new` starts a new chat; an automation runs as a new conversation each time by default, except that one made from a chat other than the Home Chat runs in that chat and one made from a group room runs in that room; `--runs-in` chooses where a run happens and `--results-to` where its result goes.
-- **Mail.** Send with `orca orchestration send --to bot:<name>` and a type of handoff, question or status; answer with `orca orchestration reply`. A bot's status mail to another bot on the same computer is recorded on an item instead of delivered, so it wakes no one.
-- **Automations.** Listening and nudges are `orca automations`, with a precheck that wakes the bot only on news, and a timed nudge a one-off, made with `--once --by <ISO time>`, since `--once` with a cron schedule fails; `--on "<source>.<event>"` starts a run each time a Slack, GitHub, Linear, Gmail or Calendar event happens, in place of a schedule; Orca's rules agree that a bot never keeps a scheduler of its own.
+- **Wakes.** The owner's chat and mail to the bot land in its Home Chat, which continues until a compaction; mail can instead start a new chat; an automation runs as a new conversation each time by default, except that one made from a chat other than the Home Chat runs in that chat and one made from a group room runs in that room; where a run happens and where its result goes can each be chosen.
+- **Mail.** Send mail to a bot by name, with a type of handoff, question or status; answer with `orca orchestration reply`. A bot's status mail to another bot on the same computer is recorded on an item instead of delivered, so it wakes no one.
+- **Automations.** Listening and nudges are `orca automations`, with a precheck that wakes the bot only on news, and a timed nudge a one-off, since a one-off with a cron schedule fails; an automation can instead start a run each time a Slack, GitHub, Linear, Gmail or Calendar event happens, in place of a schedule; Orca's rules agree that a bot never keeps a scheduler of its own.
 - **Group rooms.** In a group room, writing a member's @Name in a reply asks that member to take a turn, and an @Name used only to talk about a member still wakes it.
 - **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn with nothing for the owner gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms: one that only takes note of status mail or a notice needing no answer, or one that answered its mail with `orca orchestration reply`, where the send succeeded and nothing in the turn needs the owner, no decision, failure, blocker or material risk; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through on any turn, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
 - **Cards.** A question for the owner is an Orca item with buttons, so it reaches the owner's Needs you list, beside the reply block; the owning bot comments the answer on the item and closes it, wherever the answer came from.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 Orca commands and flags
+
+Read from Orca 1.4.284 on 2 December 2026, for [4.12](#412-on-orca). These are the literal forms the rules there refer to; Orca's bots are in beta and these may change from release to release.
+
+- **Fresh Home Chat:** `orca bot new-chat`, run from the Home Chat; it ends that conversation, which stays in history, and starts a new Home Chat that reads `SOUL.md` and `MEMORY.md` again.
+- **Mail to a bot:** `orca orchestration send --to bot:<name>`, with a type of handoff, question or status; the answer goes by `orca orchestration reply`.
+- **A mail that starts a new chat:** sent with `--chat new`.
+- **Where an automation's run happens, and where its result goes:** `--runs-in` chooses where a run happens and `--results-to` where its result goes.
+- **A timed nudge:** `orca automations` with `--once --by <ISO time>`; `--once` with a cron schedule fails.
+- **A run on an event:** `--on "<source>.<event>"` starts a run each time a Slack, GitHub, Linear, Gmail or Calendar event happens, in place of a schedule.
+- **Nothing to report:** the marker `NO_REPLY`, which Orca takes as nothing to report.
 
 [Back to contents](#contents)
