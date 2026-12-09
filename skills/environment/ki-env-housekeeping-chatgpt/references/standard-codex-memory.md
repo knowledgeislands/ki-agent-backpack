@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:43:50Z
+ki-revised: 2026-12-09T00:51:33Z
 ki-status: in force
 ---
 
@@ -94,7 +94,7 @@ The check is a read-only audit of settings, and a static audit cannot prove what
 
 ### 4.4 Reconciliation
 
-Reconciliation reports which memory files exist; it does not itself change them. [OpenAI's memory documentation](https://learn.chatgpt.com/docs/customization/memories) says a fresh home uses `memories_v2/`, an existing `memories/` store stays in use, and during the migration a chat can write to both; for that reason both directories are inspected.
+Reconciliation reports which stores hold memory files and how many regular files each holds, with no inventory of file names; it does not itself change them. [OpenAI's memory documentation](https://learn.chatgpt.com/docs/customization/memories) says a fresh home uses `memories_v2/`, an existing `memories/` store stays in use, and during the migration a chat can write to both; for that reason both directories are inspected.
 
 - Inspect only the selected Codex home's `memories/` and `memories_v2/` directories.
 - The checker counts regular files in each without reading content or following symlinks, and reports each store that holds files.
