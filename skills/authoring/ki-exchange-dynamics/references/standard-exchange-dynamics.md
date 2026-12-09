@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T07:20:54Z
+ki-revised: 2026-12-09T00:38:19Z
 ki-status: in force
 ---
 
@@ -20,6 +20,10 @@ ki-status: in force
   - [4.4 The analysis contract](#44-the-analysis-contract)
   - [4.5 Workflow](#45-workflow)
   - [4.6 Privacy](#46-privacy)
+- [5. Reference](#5-reference)
+  - [5.1 The parts of an analysis](#51-the-parts-of-an-analysis)
+  - [5.2 Tension bands](#52-tension-bands)
+  - [5.3 What the validator checks](#53-what-the-validator-checks)
 
 ## 1. Introduction
 
@@ -120,22 +124,11 @@ Ten mandatory principles hold for every analysis:
 
 ### 4.4 The analysis contract
 
-One analysis is one JSON document conforming to [`assets/eda-analysis.schema.json`](../assets/eda-analysis.schema.json), `schema_version` 1. It is written before any rendering and is the only thing a renderer reads. Its parts:
+One analysis is one JSON document conforming to [`assets/eda-analysis.schema.json`](../assets/eda-analysis.schema.json), `schema_version` 1. It is written before any rendering and is the only thing a renderer reads, which is how an exchange is analysed once and rendered many ways. It describes the exchange, its participants, an optional index of the source's messages, the events, the phases, the takeaways, the overall read, and optional requests for renderings; the fields of each part are set out in [5.1](#51-the-parts-of-an-analysis).
 
-| Part | Holds |
-| --- | --- |
-| `exchange` | Id, title, source kind, span, language, completeness, missing context, sensitivity and, where the source sits beside it, the source's relative path |
-| `participants` | Stable id, display name, initials, avatar reference only where supplied, tone, role, assertiveness, trajectory, the events that show them, alternative readings and confidence |
-| `messages` | Optional index of the source: id, speaker, timestamp and text |
-| `events` | Sequence id from 1, speaker, timestamp, verbatim quotation, context, interpretation, contribution, sentiment with label, score and basis, tension with score, band and basis, tags, phase, the message ids it rests on, confidence, and an optional marked inference |
-| `phases` | Id, label, first and last event, description |
-| `takeaways` | Each conclusion with the events that support it |
-| `overall` | Character, sources of tension, turning points, degree of resolution, uncertainties and alternative readings |
-| `rendering` | Optional requests: the outputs wanted, the layout and whether scores are shown |
+Each event carries a tension band that follows its score, as [5.2](#52-tension-bands) sets out.
 
-The tension band follows the score: green 0 to 2, yellow 3 to 4, amber 5 to 7, red 8 to 10.
-
-[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract and its cross-references: ids are unique and events run 1, 2, 3 in order; every event's speaker is a participant and its phase exists; phases cover the events in order with no gap or overlap and every event sits in the phase that contains it; bands match scores; every takeaway, participant reading and turning point cites existing events; every event's message ids exist where messages are indexed; and every quotation appears in the source, or in its cited messages, where either is supplied. An analysis that fails is repaired before it is rendered.
+[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract and its cross-references, so that every conclusion traces to events and every quotation to the source, as [5.3](#53-what-the-validator-checks) lists. An analysis that fails is repaired before it is rendered.
 
 [Back to contents](#contents)
 
@@ -160,5 +153,40 @@ Steps 1 to 10 make an analysis; step 11 can be repeated for any number of render
 ### 4.6 Privacy
 
 The analysis inherits its source's privacy: it is kept where the source is kept, in the territory's private store when the source is private. A rendering meant for anyone outside the exchange names no real person without their consent; it uses consistent invented names or role labels instead, and an anonymised example is kept apart from its private source material. Worked examples published with this skill are wholly invented. A real exchange's original rendering stays in its private capture and is never copied into a public repository.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 The parts of an analysis
+
+| Part | Holds |
+| --- | --- |
+| `exchange` | Id, title, source kind, span, language, completeness, missing context, sensitivity and, where the source sits beside it, the source's relative path |
+| `participants` | Stable id, display name, initials, avatar reference only where supplied, tone, role, assertiveness, trajectory, the events that show them, alternative readings and confidence |
+| `messages` | Optional index of the source: id, speaker, timestamp and text |
+| `events` | Sequence id from 1, speaker, timestamp, verbatim quotation, context, interpretation, contribution, sentiment with label, score and basis, tension with score, band and basis, tags, phase, the message ids it rests on, confidence, and an optional marked inference |
+| `phases` | Id, label, first and last event, description |
+| `takeaways` | Each conclusion with the events that support it |
+| `overall` | Character, sources of tension, turning points, degree of resolution, uncertainties and alternative readings |
+| `rendering` | Optional requests: the outputs wanted, the layout and whether scores are shown |
+
+[Back to contents](#contents)
+
+### 5.2 Tension bands
+
+The tension band follows the score: green 0 to 2, yellow 3 to 4, amber 5 to 7, red 8 to 10.
+
+[Back to contents](#contents)
+
+### 5.3 What the validator checks
+
+- Ids are unique and events run 1, 2, 3 in order.
+- Every event's speaker is a participant and its phase exists.
+- Phases cover the events in order with no gap or overlap, and every event sits in the phase that contains it.
+- Bands match scores.
+- Every takeaway, participant reading and turning point cites existing events.
+- Every event's message ids exist where messages are indexed.
+- Every quotation appears in the source, or in its cited messages, where either is supplied.
 
 [Back to contents](#contents)
