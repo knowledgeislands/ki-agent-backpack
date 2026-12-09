@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:43:21Z
+ki-revised: 2026-12-09T00:51:33Z
 ki-status: in force
 ---
 
@@ -24,7 +24,7 @@ ki-status: in force
 
 This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. Every other skill that names hook registration points here: `ki-repo-dotfiles-chezmoi`, `ki-git` and `ki-repo-backpack`.
 
-In short, a hook reaches a runtime in three parts: the backpack ships the hook's script, `ki` installs and checks it, and the user-environment manager, here chezmoi, registers it in the runtime's settings. This standard covers the third part, so that a registration is generated from data rather than edited by hand in a settings file, and so that turning a hook off removes its registration. 4.1 sets out the three parts; the literal file names, object shape and install path are collected in the [Reference](#5-reference).
+In short, a backpack hook reaches a runtime in three parts: the backpack ships the hook's script, `ki` installs and checks it, and the user-environment manager, here chezmoi, registers it in the runtime's settings. This standard covers the third part, so that a registration is generated from data rather than edited by hand in a settings file, and so that turning a hook off removes its registration. 4.1 sets out the three parts; the literal file names, object shape and install path are collected in the [Reference](#5-reference).
 
 The [generated rubric](rubric.md) has no hook criterion yet, so a reviewer reads this standard beside it; the sources behind it are in [the sources file](sources.md).
 
