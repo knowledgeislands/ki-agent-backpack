@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T19:15:00Z
+ki-revised: 2026-12-09T23:30:19Z
 ki-status: in force
 ---
 
@@ -109,6 +109,7 @@ A graph that fails these is read as one layer.
 Each repository keeps its own knowledge graph, and graphs join as layers of one space rather than by copying. The canonical graph sits above; a graph still forming sits below, holding what is still being captured and curated and pointing up for what is settled. Each island keeps authority over its own cards. Here a cross-layer link runs from a shadow node below to the attachment point it shadows above, and those two nodes are its anchors.
 
 - **Attachment point.** A graph declares the cards it is fully confident will not move, which other graphs may pin to. Declaring one promises a stable id, with a deprecation pointer rather than removal if it ever has to change.
+  - **How it is declared (a trial, Kris, 9 December 2026, ATTACH-DECLARE a).** A card is an attachment point when its front matter says `attachment: true`; nothing else declares one, and a card without the field is not offered. It marks where one layer joins another, a graph and its subgraphs or any two layers wherever the ground is solid, alongside shadow nodes and not only for them. The flag is a trial: the design of attachment points, shadow nodes and layers is to be looked at again as a whole, with Kris, from 12 December 2026 (KI-HARNESS-GOV-300).
 - **Shadow node.** A lower graph brings an attachment point in as a shadow node: a read-only pointer that records the card it shadows, where that card lives, and when it was last checked. The lower graph hangs its own cards off the shadow, and nobody edits the shadow's subject through it.
 - **Promotion.** When a lower graph's card settles, it is promoted to the graph above, by dispatch, and its place below becomes a shadow node.
 

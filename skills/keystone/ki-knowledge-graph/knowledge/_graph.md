@@ -48,7 +48,7 @@ This graph holds the concepts the knowledge-graph standard relies on, so the sta
 | `territory` | The territory the knowledge belongs to | `knowledge-islands` | Every card |
 | `island` | The island that owns the knowledge | `ki-principal`, or `ki-agent-backpack` for this card | Every card |
 | `pillar` | The Principal's pillar the card was staged under | `Philosophy` | Every card but this one |
-| `attachment` | Whether the card is offered as an attachment point | `proposed` | Optional |
+| `attachment` | Whether the card is offered as an attachment point between layers, where another graph or subgraph may join it | `true`, in trial from 9 December 2026 | Optional |
 | `links` | Typed links, keyed by reference label | A predicate from the vocabulary above | Optional |
 | `origin` | Where the card came from, in one line | Text | Optional |
 | `sensitive`, `sensitivity` | A mark weighed before the card is used outside its island | `true`, with a reason | Optional |
