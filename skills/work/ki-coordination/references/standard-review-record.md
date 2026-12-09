@@ -241,7 +241,7 @@ A viewer shows it as a word, a mark and a number together, for example "Sound â—
 
 **Suggestions and their advice.** A suggestion is a change or decision delta ([4.3](#43-deltas-and-what-a-viewer-shows)). It carries advice, kept beside its wording and outside its fingerprint ([5.2](#52-fingerprints)), because the owner agrees to wording and not to advice. The advice holds three things.
 
-- **A move,** from one strength to another, which only goes forward. The `to` strength is above the `from` strength, with one exception: a suggestion for a Strong passage moves to Strong, because it makes a strong passage stronger without changing its band. A move that goes backward is malformed and is not offered.
+- **A move,** from one strength to another, which never goes backward. The `to` strength is the same as or above the `from` strength, so a suggestion may leave a passage in its band while it improves it, as when it makes a Strong passage stronger. A move to a lower strength is malformed and is not offered. This governs new advice only: every pass-1 decision keeps its original record, even one that moved backward, and is never hidden or rewritten.
 - **A confidence** (high, medium or low) with the reasons for it.
 - **A reading from each declared perspective,** in the declared order: Fine, Note or Risk, with High, Medium or Low confidence, and optionally a sentence. There is no Avoid verdict and no suggestion that tells the owner to leave a passage alone. A risk from outside the document is shown on the text, as a Weak passage with its note.
 
@@ -251,7 +251,7 @@ A viewer shows it as a word, a mark and a number together, for example "Sound â—
 
 - Its `fp` equals the delta's fingerprint now.
 - It has exactly one anchor. A passage suggestion's `passage` names an analysed passage whose fingerprint ([5.2](#52-fingerprints)), which includes the paragraph's own fingerprint and the passage's exact context and range, equals the recomputed one, and the passage's strength equals the move's `from`. A paragraph suggestion, one not tied to a highlighted passage, has `passage` null and a `paragraph` anchor whose `fp` equals the paragraph's fingerprint now, and the paragraph's analysed strength equals the move's `from`. Advice with neither anchor, or both, is unanchored and shown as such, never as current.
-- Every move goes forward, as above, and a decision's entries name each option letter once.
+- No move goes backward, as above, and a decision's entries name each option letter once.
 - A decision's advice has exactly one entry for each option letter, and no other.
 - Each entry has exactly one reading for each declared perspective, in the declared order, and none for another.
 
@@ -475,7 +475,7 @@ advice:
   fp: "sha256:..."            the delta's fingerprint when the advice was written; current only while equal (see 4.6 for all the conditions)
   passage: { para: P005, n: 2, fp: "sha256:..." }   the passage it concerns; fp is the passage fingerprint ([5.2](#52-fingerprints))
   paragraph: null            used instead when passage is null: { para: P005, fp: "sha256:..." }, the paragraph's fingerprint; exactly one of passage and paragraph is set
-  move: { from: weak, to: sound }  strong | sound | weak; to is above from, or both strong
+  move: { from: weak, to: sound }  strong | sound | weak; to is the same as or above from
   neutralises: true           true where it answers a weak passage by rewording or restructuring only
   confidence: { level: medium, reasons: ["..."] }    high | medium | low
   readings:                   one for each declared perspective, in the declared order

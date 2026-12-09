@@ -351,7 +351,7 @@ function lifecycle(c: any): string[] {
 }
 
 const rank: Record<string, number> = { weak: 1, sound: 2, strong: 3 }
-const forward = (m: any) => rank[m.to] > rank[m.from] || (m.from === 'strong' && m.to === 'strong')
+const forward = (m: any) => rank[m.to] >= rank[m.from]
 
 function adviceVerdict(c: any): string {
   const a = c.advice

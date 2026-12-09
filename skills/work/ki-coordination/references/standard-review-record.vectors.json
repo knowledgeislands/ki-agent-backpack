@@ -6204,7 +6204,7 @@
     },
     {
       "id": "A10",
-      "description": "A move that does not go forward: Weak to Weak.",
+      "description": "A move that does not go forward: Sound to Weak.",
       "declared": [
         "owner",
         "maintainer",
@@ -6222,7 +6222,7 @@
           "start": 5,
           "end": 9
         },
-        "strength": "weak"
+        "strength": "sound"
       },
       "delta_fp": "sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c",
       "delta_kind": "change",
@@ -6234,7 +6234,7 @@
           "fp": "sha256:b04076d56937964b2f3562dbcd362dfe9efb4f6eede27d3af4a1e0d60d92bc90"
         },
         "move": {
-          "from": "weak",
+          "from": "sound",
           "to": "weak"
         },
         "neutralises": true,
