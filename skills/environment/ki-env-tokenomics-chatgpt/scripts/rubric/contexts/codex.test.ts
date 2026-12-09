@@ -35,9 +35,13 @@ describe('Codex tokenomics context', () => {
         true
       )
       expect(evidence?.cap).toEqual([])
-      writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(13 * 1024))
+      // The override replaces AGENTS.md in its directory, so a large AGENTS.md beside it adds nothing.
+      writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(40 * 1024))
+      const shadowed = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
+      expect(shadowed.subjects[0]?.context().codex.cap).toEqual([])
+      writeFileSync(join(repo, 'AGENTS.override.md'), 'x'.repeat(33 * 1024))
       const large = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
-      expect(large.subjects[0]?.context().codex.cap.map((item) => item.subject)).toEqual(['AGENTS.md'])
+      expect(large.subjects[0]?.context().codex.cap.map((item) => item.subject)).toEqual(['AGENTS.override.md'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

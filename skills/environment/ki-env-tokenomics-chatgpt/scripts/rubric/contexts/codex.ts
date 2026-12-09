@@ -41,16 +41,19 @@ const instructionFiles = (root: string): { surfaces: AuditOutcome[]; cap: AuditO
   const surfaces: AuditOutcome[] = []
   const cap: AuditOutcome[] = []
   let total = 0
+  let loaded = false
   for (const name of ['AGENTS.override.md', 'AGENTS.md']) {
     const path = join(root, name)
     if (!physical(path) || !lstatSync(path).isFile()) {
       surfaces.push(result('NOT_APPLICABLE', `Selected repository ${name} is absent or non-physical.`, name))
       continue
     }
-    const bytes = statSync(path).size
-    total += bytes
+    // An override file replaces AGENTS.md in its directory, so only the first present file counts toward the cap.
+    const counted = !loaded
+    if (counted) total += statSync(path).size
+    loaded = true
     surfaces.push(result('PASS', `Selected repository ${name} is a directly observed physical source.`, name))
-    if (total > PROJECT_DOC_MAX_BYTES)
+    if (counted && total > PROJECT_DOC_MAX_BYTES)
       cap.push(
         result(
           'VIOLATION',

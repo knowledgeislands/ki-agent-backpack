@@ -22,7 +22,7 @@ const SURF_2: RubricItem<CodexEvidenceContext> = {
   code: 'CODEX-SURF-2',
   title: 'Instruction files fit the project-doc cap',
   description:
-    "`AGENTS.override.md` and `AGENTS.md` together stay within Codex's default `project_doc_max_bytes` of 32 KiB; instruction text beyond it is not loaded.",
+    "The project instruction file Codex loads, `AGENTS.override.md` where present and otherwise `AGENTS.md`, stays within Codex's default `project_doc_max_bytes` of 32 KiB; instruction text beyond it is not loaded.",
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
