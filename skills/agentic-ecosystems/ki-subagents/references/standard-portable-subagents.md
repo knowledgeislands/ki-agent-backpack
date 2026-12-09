@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-09T00:31:15Z
 ki-status: in force
 ---
 
@@ -92,7 +92,13 @@ Any other projection with the same `name` corresponds to the primary and never e
 
 ### 4.4 Boundary
 
-Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`. Codex standalone TOML and its fields are owned by `ki-subagents-chatgpt`. Activation, effective settings, and runtime execution are host/runtime questions. The `ki` host has no subagent publisher and gets none: roles reach a host only through the install run in [Register and install](#45-register-and-install), and neither adapter may claim a role is installed or active from its source alone.
+The role and its runtime adapters each own a separate part:
+
+- Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`.
+- Codex standalone TOML and its fields are owned by `ki-subagents-chatgpt`.
+- Activation, effective settings, and runtime execution are host/runtime questions.
+
+The `ki` host has no subagent publisher and gets none, because roles reach a host only through the install run in [Register and install](#45-register-and-install). Neither adapter may claim a role is installed or active from its source alone.
 
 [Back to contents](#contents)
 
@@ -100,14 +106,26 @@ Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`. Cod
 
 There is no `ki` tool surface for subagent roles, and none is to be added. Roles are installed by hand, through an automated agent run rather than a tool, and every role is registered so that the install run picks it up.
 
-**The register.** Each backpack's `subagents/_index.md` is its role register, the folder's own page, as every folder opens on `_index.md` under the Cairn apex's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages). It links every role source under `subagents/`, with the role's lane, and every link resolves to a source; a role that is not linked is not registered, and the install run does not see it. A folder page, `_index.md` or `README.md`, is never a role source. REGISTER-1 checks this mechanically. Until a backpack renames it, a `subagents/README.md` register is read in its place and warned on, and one left beside `_index.md` is warned on and not read.
+**The register.** Each backpack's `subagents/_index.md` is its role register, the folder's own page, as every folder opens on `_index.md` under the Cairn apex's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages).
 
-The register is the folder's own page rather than a `[skills.ki-subagents]` list in a territory's `.ki.toml` for three reasons. The roles are authored in the backpack, so the register sits beside them and a new role and its registration are reviewed in one commit. The install run already reads the backpack it installs from, which is the territory's own. And a `.ki.toml` property is validated by the `ki` host, so it would need the tool-side change this section rules out, and would repeat the list in each repository that declares the skill.
+- It links every role source under `subagents/`, with the role's lane, and every link resolves to a source.
+- A role that is not linked is not registered, and the install run does not see it.
+- A folder page, `_index.md` or `README.md`, is never a role source.
+- REGISTER-1 checks this mechanically.
+- Until a backpack renames it, a `subagents/README.md` register is read in its place and warned on, and one left beside `_index.md` is warned on and not read.
+
+The register is the folder's own page rather than a `[skills.ki-subagents]` list in a territory's `.ki.toml` for three reasons:
+
+1. The roles are authored in the backpack, so the register sits beside them and a new role and its registration are reviewed in one commit.
+2. The install run already reads the backpack it installs from, which is the territory's own.
+3. A `.ki.toml` property is validated by the `ki` host, so it would need the tool-side change this section rules out, and would repeat the list in each repository that declares the skill.
 
 **The install run.** An agent run installs the roles into one host. The owner asks for it, or a coordinating session starts it under `ki-delegation`, after a role is added, changed or removed:
 
 1. Read the register and resolve each link to its role source. If REGISTER-1 finds an unregistered source, a nameless source or a dangling link, stop and report it rather than guess.
-2. Place each registered role with the host's adapter. For Claude Code, `ki-subagents-claude`'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file. For Codex, `ki-subagents-chatgpt` places a TOML projection only where the backpack has authored one; none exists yet.
+2. Place each registered role with the host's adapter:
+   - For Claude Code, `ki-subagents-claude`'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file.
+   - For Codex, `ki-subagents-chatgpt` places a TOML projection only where the backpack has authored one; none exists yet.
 3. Remove each link the run placed earlier, one pointing into a backpack's `subagents/`, whose role the register no longer lists. Leave every other agent file alone, because the run did not place it.
 4. Report each role as placed, unchanged or removed, per host. The host listing the role is the installation evidence; source conformance alone is not.
 
