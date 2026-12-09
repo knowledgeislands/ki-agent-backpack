@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:26:17Z
+ki-revised: 2026-12-09T00:34:20Z
 ki-status: in force
 ---
 
@@ -34,7 +34,7 @@ This standard adds Granola's completeness and capability rules to the `ki-acquir
 
 Acquisition keeps no ledger, checkpoint, journal or flagged-identity file. The committed capture is the only record: its front matter carries the source identity, account binding, hashes and folder memberships, and Git history holds earlier bytes. An interrupted run is simply repeated.
 
-In short, acquisition reads a principal's own Granola meeting notes through Granola's official remote MCP and writes each as a capture package in the receiving repository, without changing anything in Granola. Two later steps are separate and need explicit confirmation each time: marking a meeting as dealt with, by adding it to a folder, and moving it from a Triaged to a Captured folder. The rules run in that order. [4.1](#41-owned-notes-and-source-boundary) sets which notes are in and what the source is; [4.2](#42-complete-identity-enumeration) and [4.3](#43-folder-routing) say how to find every owned note and decide where it belongs; [4.4](#44-capture-packages) to [4.6](#46-acquisition-fidelity) say what a capture holds, where it lands, how a repeat run treats it and how faithful it must be; [4.7](#47-acquired-marker) and [4.8](#48-triaged-to-captured-moves) set the two confirmed marking steps; and [4.9](#49-source-retirement) says why retiring a meeting from Granola stays a human act. The read tools and their limits, the capture paths and the `capture_moves` declaration are in [5.1](#51-read-tools-and-limits) to [5.3](#53-the-capture_moves-table).
+In short, acquisition reads a principal's own Granola meeting notes through Granola's official remote MCP and writes each as a capture package in the receiving repository, without changing anything in Granola. Acquisition may be followed by one selected optional marking operation, which needs explicit confirmation each time: adding the meeting to an Acquired folder, or moving it from a Triaged to a Captured folder. The two are alternatives, and a repository declares one, never both. The rules run in that order. [4.1](#41-owned-notes-and-source-boundary) sets which notes are in and what the source is; [4.2](#42-complete-identity-enumeration) and [4.3](#43-folder-routing) say how to find every owned note and decide where it belongs; [4.4](#44-capture-packages) to [4.6](#46-acquisition-fidelity) say what a capture holds, where it lands, how a repeat run treats it and how faithful it must be; [4.7](#47-acquired-marker) and [4.8](#48-triaged-to-captured-moves) set the two alternative confirmed marking operations; and [4.9](#49-source-retirement) says why retiring a meeting from Granola stays a human act. The read tools and their limits, the capture paths and the `capture_moves` declaration are in [5.1](#51-read-tools-and-limits) to [5.3](#53-the-capture_moves-table).
 
 The sources behind these rules are in [the sources file](sources.md).
 
@@ -155,7 +155,7 @@ What a capture holds: front matter carries identity, provenance, every folder me
 
 ### 4.5 Repeat runs and amendments
 
-A repeat run must not redo or overwrite work already done, and must not treat a skip as a claim about the source.
+An ordinary repeat run must not redo or overwrite work already done, and must not treat a skip as a claim about the source. The exceptions are a recent-changes read and a deliberate refreshing import, which may rewrite an existing capture as the rules below set out.
 
 - Over an explicit date window, members of the Acquired folder, or of any declared Captured folder, are skipped on membership alone, before any content read.
 - A recent-changes window, `ki-muninn`'s default, may instead read Captured members, so that a meeting filed straight into Captured is captured and one Granola has updated since its capture is refreshed.
@@ -238,7 +238,7 @@ The read tools of [4.1](#41-owned-notes-and-source-boundary) and the limits of [
 
 | Read | Tool or setting | Limit |
 | --- | --- | --- |
-| Owned-note browsing by date window | `search_meetings`, without `query` or `keywords`, with `from_date`, `to_date` and `captured_by_me_only` | `limit` at most 100; at most two concurrent calls across the account |
+| Owned-note browsing by date window | `search_meetings`, without `query` or `keywords`, with `from_date`, `to_date` and `captured_by_me_only` | `limit` 100, its cap; at most two concurrent calls across the account |
 | Continuing a browse | `next_cursor`, with the same filters | A cursor expires after 15 minutes |
 | Folder browsing | `folder_id` | Overlap boundaries by one date |
 | Meeting details | Batched reads | At most ten in a batch |
