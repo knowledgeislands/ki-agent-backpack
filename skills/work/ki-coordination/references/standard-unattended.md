@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-07T02:20:00Z
+ki-revised: 2026-12-09T00:00:33Z
 ki-status: in force
 ---
 
@@ -18,10 +18,22 @@ ki-status: in force
   - [4.2 Unattended windows](#42-unattended-windows)
   - [4.3 Headless passes](#43-headless-passes)
   - [4.4 Usage-limit stops](#44-usage-limit-stops)
+- [5. Reference](#5-reference)
+  - [5.1 Keeping the machine awake](#51-keeping-the-machine-awake)
+  - [5.2 Headless pass job settings](#52-headless-pass-job-settings)
 
 ## 1. Introduction
 
 This file holds away grants, unattended windows, scheduled wakes, headless passes and usage-limit stops. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+
+It is about work that goes on while the owner is away. The owner grants an unattended window, a period for work to go on without them, and the grant is the only authority the window has. The rules run in this order:
+
+1. **Away grants and scheduled wakes ([4.1](#41-away-grants-and-scheduled-wakes)).** What the grant records: its end, the work, the permitted actions, any records it lets the window pull and any item of the default deny list it lifts. A scheduled wake, which wakes the work on a timetable, needs its own request or the grant.
+2. **Unattended windows ([4.2](#42-unattended-windows)).** The window from entry to return: the clock, entry, keeping the machine awake, the work the grant allows and how it is delivered in frozen waves, sync, questions put to the owner, expiry and the return report the owner reads on coming back.
+3. **Headless passes ([4.3](#43-headless-passes)).** The durable wake: a machine scheduler starts one bounded coordinator turn, with no live session, for a work whose grant or standing decision names passes. A pass does only what that package already authorises.
+4. **Usage-limit stops ([4.4](#44-usage-limit-stops)).** Who resumes a bot or run that a usage limit has stopped, and how it is reported until then.
+
+Section 5 holds the machine settings the rules point to. It adds no rule.
 
 [Back to contents](#contents)
 
@@ -84,7 +96,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 - **Clock:** every window end is recorded as local time with its zone and as UTC. Where the owner's words are ambiguous, such as a clock time spoken across a clock change, take the earlier instant and say so in the read-back.
 
-- **Grant:** recorded in the Steps under **Away grants**, naming any deny-list item it lifts. Force-push and `--no-verify` are never lifted.
+- **Grant:** recorded in the Steps under **Away grants**, naming any deny-list item it lifts; the grant is the window's authority, and a unit still needing a decision stays open. Force-push and `--no-verify` are never lifted.
 
 - **Entry:** before the owner leaves:
   - unpack packed queries under the [split rule](standard-queries.md#45-query-review) and strike the mark;
@@ -92,7 +104,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
   - record each repository's `origin/main` and local `main` revisions in the window's entry;
   - give an entry report that shows the plan and says how the session and its machine are kept awake, then start without confirmation.
 
-- **Awake:** the window keeps the leading chat session alive and its machine awake. On macOS, start `caffeinate -dims -w <session pid>` detached at entry, a power assertion tied to the session's process; elsewhere use the platform's equivalent, such as `systemd-inhibit` on Linux. Release it at expiry, an explicit return or "stop the wake"; it ends with the session anyway. Where the machine cannot be kept awake, the entry report says so and the window promises less.
+- **Awake:** the window keeps the leading chat session alive and its machine awake. The command that does it, on macOS and elsewhere, is in [5.1](#51-keeping-the-machine-awake); it starts detached at entry. Release it at expiry, an explicit return or "stop the wake"; it ends with the session anyway. Where the machine cannot be kept awake, the entry report says so and the window promises less.
 
 - **Banner:** while the window runs, the banner carries `- 🪟 until <end> · stop the wake`, its glyph from the [table of glyphs](standard-coordination.md#46-banner).
 
@@ -128,7 +140,12 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 A headless pass is one bounded coordinator turn without a live session: a machine scheduler starts it, it reads one package, does only what that package already authorises, commits and exits. It is the durable wake a session-only schedule cannot give, since that fires only while the session is idle and dies with it. Rig, chezmoi and tools-ki own the job's design and install, under the `ki-delegation` [dotfiles and software](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#4610-dotfiles-and-software) rule; this standard sets what a pass may do and installs nothing. Doorbells and extra liveness fields stay deferred, and nothing here says the job has shipped.
 
-- **Trigger:** the job is shell-only and spends no model time. For each work it watches it asks: has the package or a meeting it sits in changed since the job's last stamp; has one of the work's runs finished; has a deadline the package records passed, such as a window's end, a change's release date or a dated next step? If none, it writes its stamp and exits; if one, it starts one pass for that work. Firings missed while a Mac slept coalesce into one under launchd's `StartCalendarInterval`.
+- **Trigger:** the job is shell-only and spends no model time. For each work it watches it asks:
+  - has the package or a meeting it sits in changed since the job's last stamp;
+  - has one of the work's runs finished;
+  - has a deadline the package records passed, such as a window's end, a change's release date or a dated next step?
+
+  If none, it writes its stamp and exits; if one, it starts one pass for that work. How firings missed while a Mac slept are handled is in [5.2](#52-headless-pass-job-settings).
 
 - **Which work:** only work that names passes: an open [unattended window](#42-unattended-windows) whose grant names headless passes, or a standing decision in one of the work's own change documents naming them and what they may do. Other work is stamped and left alone, its change waiting for the next attended wake. A pass never runs for Finished work.
 
@@ -147,14 +164,23 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - The confidential and connection-critical rules hold unchanged.
   - A pass that finds its grant expired does only the receive bookkeeping, copying queries and recording finished runs, and launches nothing.
 
-- **Model budget:** a pass runs on the coordination-purpose model `ki-env-tokenomics` recommends, `fast` or `standard` at low reasoning effort; the runs it launches take theirs under the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), Sonnet by default. It spends model time only when the trigger found something new, keeps to the five-tool-call turn, and stops when the queue is acted on, at the job's wall-clock limit or at ten turns, whichever is first. What it has not reached waits for the next firing; it never retries within a firing.
+- **Model budget:**
+  - A pass runs on the coordination-purpose model `ki-env-tokenomics` recommends, `fast` or `standard` at low reasoning effort; the runs it launches take theirs under the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), Sonnet by default.
+  - It spends model time only when the trigger found something new.
+  - It keeps to the tool-call limit of a turn, and stops when the queue is acted on, at the job's wall-clock limit or at the turn limit, whichever is first; the limits are in [5.2](#52-headless-pass-job-settings).
+  - What it has not reached waits for the next firing; it never retries within a firing.
 
 - **Overlapping passes:** at most one pass per work at a time; the job holds a lock per work and stamps and skips a firing while that work's pass runs.
   - A pass never runs for work whose coordinator session is live. Until the job's liveness test is designed, a live coordinator stops the job for its work with "stop the wake".
   - Passes for different works run together only in different repositories; passes writing one repository are serialised under the `ki-git` write window.
   - Before writing, a pass re-reads any package file whose last commit is newer than its read, under the stale-edit rule, and keeps the other writer's change.
 
-- **Unavailable capacity:** when the model cannot be reached, through a usage limit, a provider outage or failed authentication, the pass exits without acting, writes the reason to the job's log and leaves its stamp unchanged, so the same trigger fires the next pass. It retries only at the next scheduled firing and never backs off further. A usage limit is no exception to [Usage-limit stops](#44-usage-limit-stops): the next firing is the job's ordinary schedule, not a retry built for the limit, and nothing adds or brings forward a firing to wait the limit out. When its agent host has no worker capacity, the pass leaves the unit for its next pass under the `ki-delegation` [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rules and does not wait. Each stop is a miss the next attended report lists; a trigger is not processed work.
+- **Unavailable capacity:**
+  - When the model cannot be reached, through a usage limit, a provider outage or failed authentication, the pass exits without acting, writes the reason to the job's log and leaves its stamp unchanged, so the same trigger fires the next pass.
+  - It retries only at the next scheduled firing and never backs off further.
+  - A usage limit is no exception to [Usage-limit stops](#44-usage-limit-stops): the next firing is the job's ordinary schedule, not a retry built for the limit, and nothing adds or brings forward a firing to wait the limit out.
+  - When its agent host has no worker capacity, the pass leaves the unit for its next pass under the `ki-delegation` [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rules and does not wait.
+  - Each stop is a miss the next attended report lists; a trigger is not processed work.
 
 - **Report:** a pass sends nothing to the owner and writes no report.
   - Its record is the change document whose grant or decision names the passes: one dated entry per pass that moved anything, naming the lines acted on, runs received and units launched, in the commit that carries them. A pass that found nothing writes nothing.
@@ -168,5 +194,30 @@ A headless pass is one bounded coordinator turn without a live session: a machin
 ### 4.4 Usage-limit stops
 
 A bot or run stopped by a usage limit is not restarted by the bot itself, and no bot builds its own retry loop for one. Resuming it belongs to account switching, under the Cairn apex's [Account switching (02)](https://github.com/krisb/ki-cairn-store/blob/e6677a92ff7d0a6bd5be0e1b8f83f12bf0f55918/work/cairn/cairn.summit/02-account-switching.change.md) (LIMIT-RETRY a, 3 December 2026). Until that resumes it, the stopped work is reported as stopped at the limit, naming what remains; in a [window](#42-unattended-windows) or a [headless pass](#43-headless-passes) it is one of the misses the next report lists.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+Precise detail the rules in section 4 point to. It adds no rule; read each part where a rule cites it.
+
+### 5.1 Keeping the machine awake
+
+The assertion [4.2](#42-unattended-windows) names under **Awake**.
+
+| Platform | How the machine is kept awake |
+| --- | --- |
+| macOS | Start `caffeinate -dims -w <session pid>` detached at entry, a power assertion tied to the session's process |
+| Elsewhere | Use the platform's equivalent, such as `systemd-inhibit` on Linux |
+
+### 5.2 Headless pass job settings
+
+The settings [4.3](#43-headless-passes) points to.
+
+| Setting | Value | Rule it serves |
+| --- | --- | --- |
+| Firings missed while a Mac slept | Coalesce into one under launchd's `StartCalendarInterval` | **Trigger** |
+| Tool calls in a turn | Five | **Model budget** |
+| Turns before a pass stops | Ten turns, or the job's wall-clock limit, whichever is first, or earlier when the queue is acted on | **Model budget** |
 
 [Back to contents](#contents)
