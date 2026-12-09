@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-18T04:15:00Z
+ki-revised: 2026-12-09T00:42:20Z
 ki-status: in force
 ---
 
@@ -21,9 +21,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative standard behind [the generated rubric](rubric.md); the sources behind it are in [the sources file](sources.md). It governs one thing only: **rendering the canonical MCP single source through chezmoi** so the file-editable surfaces are generated from it rather than maintained by hand.
+The normative standard behind [the generated rubric](rubric.md); the sources behind it are in [the sources file](sources.md). It governs one thing only: **rendering the canonical MCP single source through chezmoi**. MCP (Model Context Protocol) servers are declared once, in one canonical source, and chezmoi generates from it the configuration files that clients read, so those files are generated rather than maintained by hand. A hand-written copy drifts from the source (4.4); generating the files keeps one place to change.
 
-This is a **governance skill** and a **composition skill** in the sense of `ADR-KI-HARNESS-SKILLS-004`. It composes two siblings and adds a renderer-specific delta; it does not import or re-implement either sibling.
+The skill composes two siblings, `ki-repo-dotfiles-chezmoi` and `ki-env-binding`, and adds only the renderer-specific part: the link from the render data, through the partial and a target template, to the reviewed apply. It does not import or re-implement either sibling (a governance skill and a composition skill in the sense of `ADR-KI-HARNESS-SKILLS-004`).
 
 [Back to contents](#contents)
 
@@ -77,7 +77,7 @@ AUDIT runs the two sibling audits in that order, then this skill's rubric. Findi
    - **Data-merge pattern:** `.chezmoidata/` contains one MCP YAML input with the portable canonical schema, merged into template data by chezmoi.
    - **Managed-source pattern:** a plain, non-templated `mcp-servers.yaml` is applied to the canonical XDG path and read from the chezmoi source tree by the render partial.
 3. **The render partial exists.** The sole `.chezmoitemplates/mcp-servers-json` partial (optionally suffixed `.tmpl`) expands client-targeted data into a surface's `mcpServers` representation.
-4. **At least one target is wired.** A physical target `.tmpl` calls the chosen partial by its exact name with `template`, or includes the selected managed source; substrings and comments do not count.
+4. **At least one target is wired.** A physical target `.tmpl` calls the chosen partial by its exact name with `template`, or includes the selected managed source; substrings and comments do not count, because a mention of the name does not show that the target renders from the partial.
 5. **Render, apply, activation, and health remain separate.** `chezmoi diff` is reviewed before `chezmoi apply`, but source structure cannot claim a render, applied target, client activation, or runtime health. Those require separately authorised, secret-safe evidence.
 
 [Back to contents](#contents)
