@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T09:10:00Z
+ki-revised: 2026-12-09T00:37:27Z
 ki-status: draft
 ---
 
@@ -19,6 +19,8 @@ ki-status: draft
   - [4.3 Body](#43-body)
   - [4.4 Capabilities](#44-capabilities)
   - [4.5 Evidence and dates](#45-evidence-and-dates)
+- [5. Reference](#5-reference)
+  - [5.1 The capability rows](#51-the-capability-rows)
 
 ## 1. Introduction
 
@@ -109,7 +111,24 @@ A product card's sources sit on the card, not in [the sources](sources.md), so n
    - `partial`: a source says it does it in preview, beta or experimentally, only in part, or only through a separate adapter, the Detail saying which;
    - `no`: a source says it does not;
    - `unknown`: no source read says either way. Absence from a vendor's documentation is `unknown`, never `no`.
-3. **Every row, in this order,** so cards line up in the matrix:
+3. **Every row, in the order [5.1](#51-the-capability-rows) lists them,** so cards line up in the matrix. The table is a card's questions to the product, one for each term or specification card it links. A new row is added to that list first, then to every card, `unknown` until checked.
+
+[Back to contents](#contents)
+
+### 4.5 Evidence and dates
+
+1. **Every fact is sourced,** from a page read on the date the Sources table gives, the maker's own documentation, changelog, repository or announcement first. A card holds no fact from memory.
+2. **The maker's claim, unless observed.** A fact read from the maker's own pages is the maker's claim. One the card's author saw for themselves, such as a command's help on a rig, says "observed" in its Detail or item.
+3. **Nothing is invented.** Where no source settles a question, the card says `unknown`; a guess is never written as a fact.
+4. **Dated,** by `reviewed` for the card and by each state-of-play item and source for its own fact. Re-checking a card updates `reviewed`, the Read dates of the sources re-read, and any value that changed, with a state-of-play item saying so.
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 The capability rows
+
+The rows every card carries, in this order, as [4.4](#44-capabilities) requires. Each row's term card is the one the row is about; Asks is the question the row answers.
 
 | Row | Term card | Asks |
 | --- | --- | --- |
@@ -130,16 +149,5 @@ A product card's sources sit on the card, not in [the sources](sources.md), so n
 | 15 | [AHP](../knowledge/specs/ahp/spec.ahp.md) | Whether it speaks the Agent Host Protocol |
 | 16 | [A2A](../knowledge/specs/a2a/spec.a2a.md) | Whether it speaks Agent2Agent |
 | 17 | [Bot](../knowledge/system/system.bot.md) | Whether it keeps a durable, named agent with its own memory and processes, woken by schedules or events |
-
-A new row is added here first, then to every card, `unknown` until checked.
-
-[Back to contents](#contents)
-
-### 4.5 Evidence and dates
-
-1. **Every fact is sourced,** from a page read on the date the Sources table gives, the maker's own documentation, changelog, repository or announcement first. A card holds no fact from memory.
-2. **The maker's claim, unless observed.** A fact read from the maker's own pages is the maker's claim. One the card's author saw for themselves, such as a command's help on a rig, says "observed" in its Detail or item.
-3. **Nothing is invented.** Where no source settles a question, the card says `unknown`; a guess is never written as a fact.
-4. **Dated,** by `reviewed` for the card and by each state-of-play item and source for its own fact. Re-checking a card updates `reviewed`, the Read dates of the sources re-read, and any value that changed, with a state-of-play item saying so.
 
 [Back to contents](#contents)
