@@ -1,6 +1,7 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T03:38:19Z
+ki-revised: 2026-12-09T09:39:18Z
+ki-version: 0.x.x
 ki-status: in force
 ---
 
@@ -25,7 +26,7 @@ ki-status: in force
   - [5.1 Fields KI defines](#51-fields-ki-defines)
   - [5.2 Fields outside tools define](#52-fields-outside-tools-define)
   - [5.3 Nested keys and old forms](#53-nested-keys-and-old-forms)
-  - [5.4 The substance check](#54-the-substance-check)
+  - [5.4 Version lines](#54-version-lines)
 
 ## 1. Introduction
 
@@ -64,9 +65,9 @@ The parts every type of document shares.
 | **Format standard** | The standard that sets how one type of document looks, named `standard-formats-<type>.md`. **Standard:** this one, [4.1](#41-document-types) |
 | **Front matter** | The YAML block at the top of a document, holding what is about it rather than in it. **Standard:** this one, [4.2](#42-front-matter) |
 | **KI field** | A top-level front matter field KI defines, written with the `ki-` prefix and in kebab case after it, as against a field an outside tool defines, such as `title`. **Standard:** this one, [4.2](#42-front-matter) |
-| **Version ref** | What follows an `@`: an ISO 8601 date and time in UTC to the second, such as `2026-11-09T08:12:34Z`, or a Git ref, such as a commit hash. **Standard:** this one, [4.3](#43-version-refs) |
-| **Change of substance** | An edit that alters what a document says, as against a mechanical one such as reformatting or renaming a field. **Standard:** this one, [4.2](#42-front-matter) |
-| **Mechanical commit** | A commit that changes no document's substance, marked with the `Revised-Unchanged: true` trailer. **Standard:** this one, [4.2](#42-front-matter) |
+| **Version ref** | What follows an `@`: for a format standard, the version line the document follows, such as `0.x.x`; for anything else, an ISO 8601 date and time in UTC to the second, such as `2026-11-09T08:12:34Z`, or a Git ref, such as a commit hash. **Standard:** this one, [4.3](#43-version-refs) |
+| **Significant change** | An edit the author judges to alter what a document says in a way a reader would want to know of, as against a minor one such as reformatting or renaming a field; it moves `ki-revised`. **Standard:** this one, [4.2](#42-front-matter) |
+| **Version line** | A semantic version, `<major>.<minor>.<patch>`, in which `x` marks any part still moving, as `0.x.x`; a formalised standard's `ki-version`. **Standard:** this one, [4.2](#42-front-matter) |
 
 [Back to contents](#contents)
 
@@ -84,7 +85,7 @@ The rules, part by part.
 
 ### 4.2 Front matter
 
-Front matter is the short block at the top of a document that says what the document is and when it last changed in substance, so that tools and readers can tell without reading the body. Every document opens with it, then its title. Every type carries at least:
+Front matter is the short block at the top of a document that says what the document is and when it last changed significantly, so that tools and readers can tell without reading the body. Every document opens with it, then its title. Every type carries at least:
 
 ```yaml
 ---
@@ -94,9 +95,8 @@ ki-revised: 2026-11-17T00:55:00Z
 ```
 
 - **`ki-document-type`** always names the kind of document a file is, and adds `@` and a version when that kind has a format standard: here, the format standard the document follows, at the version it follows. There is no separate format field. A document whose kind has no format standard, such as a resource's `ki-document-type: actor`, names its kind alone, and a reader takes the part before `@` as the kind, so the field has one sense everywhere. A knowledge graph's card keeps its own `type`, which names its card type, such as `type: term`.
-- **`ki-revised`** is the date and time, in UTC to the second, of the document's last change of substance. It must be accurate: it moves with every change of substance, and not with a mechanical edit. A date survives a repository's history being squashed, where a commit would not.
-- **A mechanical commit** says so with a trailer of its own, `Revised-Unchanged: true`, in its message's last paragraph beside any other trailer, such as `Co-Authored-By`. A commit that sweeps a field's name, reformats or regenerates carries it and leaves every `ki-revised` where it was; a commit that changes any document's substance in the same commit does not carry it, so a sweep goes in a commit of its own.
-- **A format standard's `ki-revised` is its version,** the time a version ref in [4.3](#43-version-refs) names, so it moves only when one of the standard's rules changes. A rewrite that changes no rule, such as one for readability, keeps its `ki-revised` and its commit carries the `Revised-Unchanged: true` trailer above; a commit that changes a rule moves the `ki-revised` to the accurate UTC time of the rule change.
+- **`ki-revised`** is the date and time, in UTC to the second, of the document's last significant change. It is a timestamp, set by judgement: the author moves it when a change matters to a reader, and leaves it for a minor one such as reformatting, renaming a field or a sweep. Nothing checks it against the file's commits. A date survives a repository's history being squashed, where a commit would not.
+- **`ki-version`** is carried only by a formalised standard that other documents follow, such as a format standard, and by no other document, which carries `ki-revised` alone. It is a version line, a semantic version in which `x` marks any part still moving, as `0.x.x`: a part stays `x` while it is still moving, and is fixed when it settles. The format standards start at `0.x.x`. [5.4](#54-version-lines) gives the reading.
 - **The title** is the document's name alone; when it stands is in `ki-revised`.
 - **Every top-level front matter field KI defines is `ki-` and kebab case,** in every repository, project repositories and Knowledge Bases alike: the `ki-` prefix, then lower-case words joined by hyphens, so that no other tool reads or misreads it. Each format standard names its fields in this form, and [5.1](#51-fields-ki-defines) gives examples. A skill document's fields and a Knowledge Base note's stay two vocabularies, a document's `ki-document-type` and `ki-revised` beside a note's `ki-note-type`, `ki-updated` and `ki-reviewed`, since their values differ.
 - **A field an outside tool defines keeps that tool's name,** from one tracked list: the language-neutral data file [`assets/outside-fields.json`](../assets/outside-fields.json), which the shared module [`ki-authoring:outside-fields`](../scripts/shared/outside-fields.ts) restates, a test failing when the two drift. The checks read that list, and so does the one-time migration script, so no file carries both an outside field and a `ki-` copy of it. A field joins the list in the data file and the module together, never in a check of its own, and a tool outside the backpack reads the data file. [5.2](#52-fields-outside-tools-define) names the tools and their fields. A knowledge graph's card keeps its own `type`, and the `<kind>:` that opens a typed id's value, as in `actor:wayland`, is part of the value, not a field, and is unchanged.
@@ -107,9 +107,10 @@ ki-revised: 2026-11-17T00:55:00Z
 
 ### 4.3 Version refs
 
-- **Times or commits.** Either kind of version ref may be used where it fits. A commit is exact but has to be checked against its repository; a time is simple and usually enough, and is given to the second, since minutes can collide.
-- **A format standard's version is its `ki-revised`.** A time version ref names that time. A change to one of the standard's rules moves its `ki-revised`, and so brings every document that follows it out of date, as below; a rewrite that changes no rule leaves it, and so brings none out of date.
-- **Out of date.** A document whose `ki-document-type` names an older version of its format standard than the current one is out of date. It need not be revised at once: when it is next changed, it is brought into line and its `ki-document-type` moves up.
+- **Lines, times or commits.** A format standard is followed by its version line. Elsewhere, a version ref is a time or a commit, where it fits: a commit is exact but has to be checked against its repository; a time is simple and usually enough, and is given to the second, since minutes can collide. A document written before the version lines names the time it followed; that is left to review, and moves to a version line when the document is next changed.
+- **A format standard's version is its `ki-version`.** A document's version ref names the version line it follows, as `standard@0.x.x`, the line the standard carried when the document was written or last brought into line. A commit ref, or a time, the older form, is not a version line and is left to review.
+- **Out of date.** A document is out of date only when a fixed part of the line it follows, a part that is not `x`, differs from the standard's current `ki-version`; a line still `x` in a part is never out of date in that part. It need not be revised at once: when it is next changed, it is brought into line and its `ki-document-type` moves up to the current line.
+- **A version change is decided as part of a set of changes,** on its change document, never alone: the change document that makes a format's rules move says which part of its `ki-version` moves, or is fixed, and why.
 
 [Back to contents](#contents)
 
@@ -140,7 +141,7 @@ A name is in lowercase kebab case, such as `formats-change`, with no spaces or u
 A format standard says, for its type:
 
 1. its type word, and which naming pattern it uses;
-2. its front matter, adding to `ki-document-type` and `ki-revised`, each field it adds `ki-` and kebab case;
+2. its front matter, adding to `ki-document-type` and `ki-revised`, and for a format standard `ki-version`, each field it adds `ki-` and kebab case;
 3. its sections and their order;
 4. anything it adds to or replaces from this standard;
 5. what a validator checks beyond [4.7](#47-validation).
@@ -153,9 +154,9 @@ A format standard is itself a standard, so it follows the standard format as wel
 
 A validator of any format checks:
 
-1. **Front matter:** `ki-document-type` and `ki-revised` are present, `ki-document-type` names a format standard that exists, and `ki-revised` is no earlier than the file's last Git commit of substance ([5.4](#54-the-substance-check) gives the command), by more than a few minutes, since `ki-revised` is often set just before committing. A `ki-revised` behind its commit warns and never fails, since an unmarked mechanical edit rightly leaves it where it is; a file not in Git, in a repository with no commits yet, or with no `ki-revised`, is not compared.
+1. **Front matter:** `ki-document-type` and `ki-revised` are present, and `ki-document-type` names a format standard that exists. `ki-revised` is set by judgement and is not compared with the file's commits; `ki-version` is required of no document.
 2. **The prefix:** every top-level field is `ki-` and kebab case, or on the outside list; one in an old form is warned on and not read.
-3. **Format version:** the version ref in `ki-document-type` is the current one; if not, the document is reported out of date.
+3. **Format version:** the version line in `ki-document-type` has no fixed part that differs from the format standard's `ki-version`; if one does, the document is reported out of date.
 4. **Name:** the file name follows its format's pattern, or the place says why it differs.
 5. **Shape:** Contents, numbered sections and Back to contents links are present.
 
@@ -192,14 +193,16 @@ These keep their tools' names and are on the outside list:
 
 [Back to contents](#contents)
 
-### 5.4 The substance check
+### 5.4 Version lines
 
-The last Git commit of substance, the one the `ki-revised` check compares against, is found with:
+A version line has three parts, `<major>.<minor>.<patch>`, each a number or `x`. Compared with the standard's current `ki-version`, only the line a document follows has fixed parts that count:
 
-```sh
-git log -1 --invert-grep --grep='^Revised-Unchanged: true$' --format=%cI -- <file>
-```
-
-A `ki-revised` behind that commit warns and never fails; the rule is in [4.7](#47-validation).
+| Document follows | Standard is at | Standing |
+| --- | --- | --- |
+| `0.x.x` | `0.x.x`, `0.3.x` or `0.4.2` | current |
+| `0.x.x` | `1.x.x` | out of date |
+| `0.2.x` | `0.3.x` | out of date |
+| `0.2.x` | `0.x.x` | out of date |
+| `0.4.x` | `0.3.x` | later than the standard; names no version of it |
 
 [Back to contents](#contents)

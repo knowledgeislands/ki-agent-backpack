@@ -1,6 +1,7 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
 ki-revised: 2026-12-08T21:44:40Z
+ki-version: 0.x.x
 ki-status: in force
 ---
 

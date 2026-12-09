@@ -18,7 +18,7 @@ export type SkillFormatsRubricContext = {
   /** The formats are a convention of the `ki-*` set, as the reference vocabulary is. */
   knowledgeIslandsSkill: boolean
   files: readonly SkillFileFormatEvidence[]
-  /** Each skill file format's current version, its standard's `ki-revised`, keyed by type word. */
+  /** Each skill file format's current version, its standard's `ki-version`, keyed by type word. */
   standards: ReadonlyMap<string, string>
   /** Whether `ki-document-type` is the field after `name` in `SKILL.md`; absent when it is missing. */
   documentTypeFollowsName?: boolean
@@ -42,8 +42,8 @@ export const inspectSkillFormatStandards = (
   for (const word of SKILL_FILE_WORDS) {
     const path = join(directory, `standard-formats-${word}.md`)
     if (!existsSync(path)) continue
-    const revised = field(FRONTMATTER.exec(readFileSync(path, 'utf8'))?.[1] ?? '', 'ki-revised')
-    if (revised) standards.set(word, revised)
+    const version = field(FRONTMATTER.exec(readFileSync(path, 'utf8'))?.[1] ?? '', 'ki-version')
+    if (version) standards.set(word, version)
   }
   return standards
 }

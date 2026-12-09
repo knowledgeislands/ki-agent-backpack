@@ -1,6 +1,7 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
 ki-revised: 2026-11-17T00:55:00Z
+ki-version: 0.x.x
 ki-status: in force
 ---
 
@@ -92,7 +93,7 @@ A mode file uses the prefix pattern, `mode-<verb>.md`, in the skill's `reference
 Beyond the format format's checks, as this standard replaces them, a validator checks:
 
 1. **The field:** `ki-document-type` is present and is `mode@<ref>`.
-2. **The version:** its time ref is this standard's current `ki-revised`; an older one is out of date.
+2. **The version:** its version line has no fixed part that differs from this standard's `ki-version`; one that does is out of date.
 3. **The shape:** the H1 names the mode, preconditions come before the steps, and the steps are numbered.
 
 The first two are `ki-skills`' SKILL-FMT rubric items, run by `ki repo audit --skill ki-skills`, and warn, never fail, while the skills are swept; the shape is checked by SKILL-FMT-4's review. The name is checked by KI-SHAPE-6.

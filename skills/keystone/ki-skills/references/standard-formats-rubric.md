@@ -1,6 +1,7 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
 ki-revised: 2026-11-17T00:55:00Z
+ki-version: 0.x.x
 ki-status: in force
 ---
 
@@ -65,7 +66,7 @@ ki-document-type: rubric@<version ref of standard-formats-rubric.md>
 ```
 
 - **The generator writes it:** `ki dev skill rubric <skill> --write` writes `ki-document-type` as `rubric@` and the version of this format it renders, and the field is never edited by hand.
-- **The version moves with the generator:** when this format changes, its `ki-revised` and the generator's version move together, and every rubric is regenerated.
+- **The version moves with the generator:** when this format changes, its `ki-version` and the generator's version move together, and every rubric is regenerated.
 - **No `ki-revised`.** This standard replaces the format format's `ki-revised`: the file's bytes are fixed by its catalogue, which a date would make depend on when it was generated, and the catalogue's history is in Git.
 
 [Back to contents](#contents)
@@ -96,7 +97,7 @@ The file is `rubric.md` in the skill's `references/`, one to a governance skill,
 Beyond the format format's checks, as this standard replaces them, a validator checks:
 
 1. **The field:** `ki-document-type` is present and is `rubric@<ref>`.
-2. **The version:** its time ref is this standard's current `ki-revised`; an older one is out of date, and is mended by regenerating.
+2. **The version:** its version line has no fixed part that differs from this standard's `ki-version`; one that does is out of date, and is mended by regenerating.
 3. **The bytes:** the file is exactly what the generator renders from the catalogue.
 
 The first two are `ki-skills`' SKILL-FMT rubric items, which warn, never fail, while the rubrics are regenerated; the bytes are each skill's RUBRIC-1 parity check, which fails.

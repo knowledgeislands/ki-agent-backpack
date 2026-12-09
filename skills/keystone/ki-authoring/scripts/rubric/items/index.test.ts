@@ -544,17 +544,19 @@ test('FMT checks typed documents against the format standards beside the rubric'
   const standards = temporaryRepository()
   writeFileSync(
     join(standards, 'standard-formats-sources.md'),
-    '---\nki-document-type: standard@x\nki-revised: 2026-11-16T16:58:00Z\n---\n'
+    '---\nki-document-type: standard@x\nki-revised: 2026-11-16T16:58:00Z\nki-version: 0.2.x\n---\n'
   )
   writeFileSync(
     join(standards, 'standard-formats-change.md'),
-    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\n---\n'
+    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\nki-version: 0.x.x\n---\n'
   )
   mkdirSync(join(repository, 'docs'))
   const documents: Record<string, string> = {
-    'docs/current.md': '---\nki-document-type: sources@2026-11-16T16:58:00Z\nki-revised: 2026-11-16T17:00:00Z\n---\n',
-    'docs/older.md': '---\nki-document-type: sources@2026-11-15T00:17:25Z\nki-revised: 2026-11-15T00:22:04Z\n---\n',
-    'docs/ahead.md': '---\nki-document-type: change@2026-11-14T03:00:00Z\nki-revised: 2026-11-14T03:00:00Z\n---\n',
+    'docs/current.md': '---\nki-document-type: sources@0.2.x\nki-revised: 2026-11-16T17:00:00Z\n---\n',
+    'docs/moving.md': '---\nki-document-type: sources@0.x.x\nki-revised: 2026-11-16T17:00:00Z\n---\n',
+    'docs/older.md': '---\nki-document-type: sources@0.1.x\nki-revised: 2026-11-15T00:22:04Z\n---\n',
+    'docs/legacy.md': '---\nki-document-type: sources@2026-11-15T00:17:25Z\nki-revised: 2026-11-15T00:22:04Z\n---\n',
+    'docs/ahead.md': '---\nki-document-type: change@1.x.x\nki-revised: 2026-11-14T03:00:00Z\n---\n',
     'docs/commit.md': '---\nki-document-type: change@61229e2d5\nki-revised: 2026-11-16T10:25:00Z\n---\n',
     'docs/unknown.md': '---\nki-document-type: record@2026-11-16T17:10:00Z\nki-revised: 2026-11-16T17:10:00Z\n---\n',
     'docs/unrevised.md': '---\nki-document-type: change@2026-11-09T21:36:32Z\n---\n',
@@ -577,6 +579,8 @@ test('FMT checks typed documents against the format standards beside the rubric'
     'docs/ahead.md',
     'docs/commit.md',
     'docs/current.md',
+    'docs/legacy.md',
+    'docs/moving.md',
     'docs/older.md',
     'docs/unknown.md',
     'docs/unrevised.md'
@@ -598,131 +602,16 @@ test('FMT checks typed documents against the format standards beside the rubric'
   ).toEqual(['NOT_APPLICABLE'])
 })
 
-test("FMT-type warns when `revised` is behind the file's last commit, and skips a file Git cannot date", () => {
-  const repository = temporaryRepository()
-  const standards = temporaryRepository()
-  writeFileSync(
-    join(standards, 'standard-formats-change.md'),
-    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\n---\n'
-  )
-  const typed = (revised: string) => `---\nki-document-type: change@2026-11-09T21:36:32Z\n${revised}---\n`
-  const documents: Record<string, string> = {
-    'behind.md': typed('ki-revised: 2026-11-16T10:00:00Z\n'),
-    'tolerated.md': typed('ki-revised: 2026-11-16T11:57:00Z\n'),
-    'ahead.md': typed('ki-revised: 2026-11-16T12:30:00Z\n'),
-    'quoted.md': typed("ki-revised: '2026-11-16T10:00:00Z'\n"),
-    'day.md': typed('ki-revised: 2026-11-16\n'),
-    'unrevised.md': typed(''),
-    'untracked.md': typed('ki-revised: 2026-11-01T00:00:00Z\n')
-  }
-  for (const [path, content] of Object.entries(documents)) writeFileSync(join(repository, path), content)
-  const git = (...args: string[]) =>
-    spawnSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], {
-      cwd: repository,
-      encoding: 'utf8',
-      env: {
-        PATH: process.env.PATH ?? '',
-        HOME: tmpdir(),
-        GIT_CONFIG_NOSYSTEM: '1',
-        GIT_AUTHOR_DATE: '2026-11-16T12:00:00Z',
-        GIT_COMMITTER_DATE: '2026-11-16T13:00:00+01:00'
-      }
-    })
-  expect(git('init', '-q').status).toBe(0)
-  const audit = () => {
-    const session = createAuthoringSession(
-      { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
-      () => ({ clean: true }),
-      standards
-    )
-    const formats = session.subjects[1]?.context()?.formats as NonNullable<
-      ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
-    >['formats']
-    const type = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-type')
-    expect(type?.mechanical?.level).toBe('WARN')
-    return type?.mechanical?.audit.run(formats).map(({ subject, message }) => [subject, message])
-  }
-  expect(audit()).toEqual([['unrevised.md', 'typed document has no `ki-revised`']])
-  expect(git('add', '--', ...Object.keys(documents).filter((path) => path !== 'untracked.md')).status).toBe(0)
-  expect(git('commit', '-q', '-m', 'fixture').status).toBe(0)
-  expect(audit()).toEqual([
-    [
-      'behind.md',
-      "`ki-revised` 2026-11-16T10:00:00Z is behind the file's last commit, 2026-11-16T12:00:00Z: move it if that commit changed the substance, or mark a mechanical commit `Revised-Unchanged: true`"
-    ],
-    [
-      'quoted.md',
-      "`ki-revised` 2026-11-16T10:00:00Z is behind the file's last commit, 2026-11-16T12:00:00Z: move it if that commit changed the substance, or mark a mechanical commit `Revised-Unchanged: true`"
-    ],
-    ['unrevised.md', 'typed document has no `ki-revised`']
-  ])
-})
-
-test('FMT-type passes over a commit carrying the Revised-Unchanged trailer', () => {
-  const repository = temporaryRepository()
-  const standards = temporaryRepository()
-  writeFileSync(
-    join(standards, 'standard-formats-change.md'),
-    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\n---\n'
-  )
-  const git = (date: string, ...args: string[]) =>
-    spawnSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], {
-      cwd: repository,
-      encoding: 'utf8',
-      env: {
-        PATH: process.env.PATH ?? '',
-        HOME: tmpdir(),
-        GIT_CONFIG_NOSYSTEM: '1',
-        GIT_AUTHOR_DATE: date,
-        GIT_COMMITTER_DATE: date
-      }
-    })
-  const document = (body: string) =>
-    `---\nki-document-type: change@2026-11-09T21:36:32Z\nki-revised: 2026-11-16T12:00:00Z\n---\n\n${body}\n`
-  expect(git('2026-11-16T12:00:00Z', 'init', '-q').status).toBe(0)
-  for (const path of ['mechanical.md', 'substance.md']) writeFileSync(join(repository, path), document('First.'))
-  expect(git('2026-11-16T12:00:00Z', 'add', '--', 'mechanical.md', 'substance.md').status).toBe(0)
-  expect(git('2026-11-16T12:00:00Z', 'commit', '-q', '-m', 'first').status).toBe(0)
-  writeFileSync(join(repository, 'mechanical.md'), document('Renamed.'))
-  expect(git('2026-11-16T14:00:00Z', 'add', '--', 'mechanical.md').status).toBe(0)
-  expect(
-    git(
-      '2026-11-16T14:00:00Z',
-      'commit',
-      '-q',
-      '-m',
-      'sweep\n\nRename.\n\nRevised-Unchanged: true\nCo-Authored-By: T <t@example.com>'
-    ).status
-  ).toBe(0)
-  writeFileSync(join(repository, 'substance.md'), document('Changed.'))
-  expect(git('2026-11-16T15:00:00Z', 'add', '--', 'substance.md').status).toBe(0)
-  expect(git('2026-11-16T15:00:00Z', 'commit', '-q', '-m', 'change\n\nRevised-Unchanged: false').status).toBe(0)
-  const session = createAuthoringSession(
-    { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
-    () => ({ clean: true }),
-    standards
-  )
-  const formats = session.subjects[1]?.context()?.formats as NonNullable<
-    ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
-  >['formats']
-  expect(formats.documents.map((entry) => [entry.path, entry.committed])).toEqual([
-    ['mechanical.md', '2026-11-16T12:00:00Z'],
-    ['substance.md', '2026-11-16T15:00:00Z']
-  ])
-  const type = formatsModule.FORMATS.items.find((item) => item.code === 'FMT-type')
-  expect(type?.mechanical?.audit.run(formats).map(({ subject }) => subject)).toEqual(['substance.md'])
-})
-
 test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, never reading them', () => {
   const repository = temporaryRepository()
   const standards = temporaryRepository()
   writeFileSync(
     join(standards, 'standard-formats-change.md'),
-    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\n---\n'
+    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\nki-version: 0.x.x\n---\n'
   )
   writeFileSync(
     join(standards, 'standard-formats-sources.md'),
-    '---\ntype: standard@x\nrevised: 2026-11-09T21:36:32Z\n---\n'
+    '---\ntype: standard@x\nrevised: 2026-11-09T21:36:32Z\nversion: 0.x.x\n---\n'
   )
   const documents: Record<string, string> = {
     'older.md': '---\ntype: change@2026-11-09T21:36:32Z\nrevised: 2026-11-10T00:00:00Z\nstatus: draft\ntitle: T\n---\n',
@@ -742,8 +631,8 @@ test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, nev
   const formats = session.subjects[1]?.context()?.formats as NonNullable<
     ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
   >['formats']
-  // A standard whose version is in the old-form `revised` has no current version.
-  expect(formats.standards).toEqual([{ word: 'change', revised: '2026-11-09T21:36:32Z' }, { word: 'sources' }])
+  // A standard whose version field is in an old form has no current version.
+  expect(formats.standards).toEqual([{ word: 'change', version: '0.x.x' }, { word: 'sources' }])
   // The old `type` names no typed document, and the old `revised` is never read as `ki-revised`.
   expect(formats.documents.map((entry) => [entry.path, entry.revisedAt])).toEqual([
     ['current.md', '2026-11-10T00:00:00Z'],
@@ -956,7 +845,7 @@ test('FMT reads the real format standards beside the rubric', () => {
     'sources',
     'standard'
   ])
-  expect(context?.formats.standards.every((standard) => Boolean(standard.revised))).toBe(true)
+  expect(context?.formats.standards.every((standard) => Boolean(standard.version))).toBe(true)
 })
 
 test('PAGE-index warns on a README.md folder page below the root and a same-name folder note', () => {

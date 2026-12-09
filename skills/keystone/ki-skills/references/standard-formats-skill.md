@@ -1,6 +1,7 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
 ki-revised: 2026-11-17T00:55:00Z
+ki-version: 0.x.x
 ki-status: in force
 ---
 
@@ -116,7 +117,7 @@ The file is `SKILL.md` at the skill's root, the name the Agent Skills specificat
 Beyond the format format's checks, as this standard replaces them, a validator checks:
 
 1. **The field:** `ki-document-type` is present and is `skill@<ref>`, and `ki-document-type` follows `name`.
-2. **The version:** its time ref is this standard's current `ki-revised`; an older one is out of date.
+2. **The version:** its version line has no fixed part that differs from this standard's `ki-version`; one that does is out of date.
 3. **The prefix:** every top-level field is a specification field or a KI field; one of the older bare names is read under its `ki-` name and warned on.
 4. **The shape:** an H1 follows the front matter, and the body links every reference.
 

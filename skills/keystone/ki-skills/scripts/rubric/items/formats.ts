@@ -2,8 +2,29 @@ import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric
 import { type KiSkillsRubricContext, selectKiSkillsContext } from '../contexts/contexts.ts'
 import type { SkillFormatsRubricContext } from '../contexts/formats.ts'
 
-// A version ref is a UTC time to the second or a Git ref; only a time can be compared with a format's `ki-revised`.
-const TIME_REF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+// A format's version is a semantic version in which `x` marks any part still moving, as `0.x.x`; a file's version ref
+// names the line it follows. An older ref, a UTC time or a Git ref, is not a version line and is left to review.
+const VERSION_LINE = /^(?:\d+|x)\.(?:\d+|x)\.(?:\d+|x)$/
+
+/**
+ * How a followed version line stands against the format's current one: out of date only when a fixed part of the line
+ * followed, one that is not `x`, differs from the current version, and ahead when a fixed part is later than the
+ * current one. A ref or a current version that is not a version line is not compared.
+ */
+const versionStanding = (followed: string, current: string): 'current' | 'out-of-date' | 'ahead' | undefined => {
+  if (!VERSION_LINE.test(followed) || !VERSION_LINE.test(current)) return undefined
+  const mine = followed.split('.')
+  const theirs = current.split('.')
+  let standing: 'current' | 'out-of-date' | 'ahead' = 'current'
+  for (let index = 0; index < 3; index++) {
+    const part = mine[index] ?? 'x'
+    const now = theirs[index] ?? 'x'
+    if (part === 'x' || part === now) continue
+    if (now !== 'x' && Number(part) > Number(now)) return 'ahead'
+    standing = 'out-of-date'
+  }
+  return standing
+}
 const TYPED = /^([a-z][a-z0-9-]*)@(\S+)$/
 
 const notKnowledgeIslands = (context: SkillFormatsRubricContext): readonly AuditOutcome[] | undefined =>
@@ -27,7 +48,7 @@ const SKILL_FMT_1: RubricItem<SkillFormatsRubricContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add `ki-document-type: <word>@<the format standard’s ki-revised>` as the file’s front matter, after `name` in `SKILL.md`, in a mechanical commit carrying the `Revised-Unchanged: true` trailer; regenerate a rubric with `ki dev skill rubric <skill> --write` instead of editing it.'
+        'Add `ki-document-type: <word>@<the format standard’s ki-version line>` as the file’s front matter, after `name` in `SKILL.md`; regenerate a rubric with `ki dev skill rubric <skill> --write` instead of editing it.'
     },
     audit: {
       phase: 'INSPECT',
@@ -66,7 +87,7 @@ const SKILL_FMT_2: RubricItem<SkillFormatsRubricContext> = {
   code: 'SKILL-FMT-2',
   title: 'each skill file follows its format at its current version',
   description:
-    "The version ref in a skill file's `ki-document-type` is its format standard's current version, the standard's `ki-revised`. An older time is reported out of date, to be brought into line when the file is next changed, or for a rubric when it is next regenerated; a later one names no version of the format. A commit ref is left to review.",
+    "The version ref in a skill file's `ki-document-type` names the version line of its format standard, the standard's `ki-version`, a semantic version in which `x` marks any part still moving. The file is out of date only when a fixed part of the line it follows differs from the current version, to be brought into line when the file is next changed, or for a rubric when it is next regenerated; a fixed part later than the current one names no version of the format. A time or a commit ref, the older forms, is left to review.",
   sources: ['standard-formats-skill.md#45-validation', 'standard-formats-rubric.md#44-validation'],
   mechanical: {
     level: 'WARN',
@@ -84,12 +105,13 @@ const SKILL_FMT_2: RubricItem<SkillFormatsRubricContext> = {
           const typed = TYPED.exec(file.documentType ?? '')
           const version = context.standards.get(file.word)
           const ref = typed?.[2]
-          if (!typed || typed[1] !== file.word || !version || !ref || !TIME_REF.test(ref) || ref === version) return []
+          const standing = version && ref ? versionStanding(ref, version) : undefined
+          if (!typed || typed[1] !== file.word || !version || !ref || !standing || standing === 'current') return []
           return [
             {
               status: 'VIOLATION' as const,
               message:
-                ref < version
+                standing === 'out-of-date'
                   ? `${file.path} is out of date: follows ${file.word}@${ref}, the format is now at ${version}`
                   : `${file.path} names ${file.word}@${ref}, later than the format's current version, ${version}`
             }
@@ -97,7 +119,12 @@ const SKILL_FMT_2: RubricItem<SkillFormatsRubricContext> = {
         })
         return findings.length > 0
           ? findings
-          : [{ status: 'PASS', message: 'every skill file with a time ref follows its format at its current version' }]
+          : [
+              {
+                status: 'PASS',
+                message: 'every skill file with a version line follows its format at its current version'
+              }
+            ]
       }
     }
   }
@@ -114,7 +141,7 @@ const SKILL_FMT_3: RubricItem<SkillFormatsRubricContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Rename `requires`, `contributes` and `owns` to `ki-requires`, `ki-contributes` and `ki-owns` in a mechanical commit carrying the `Revised-Unchanged: true` trailer; set any other new field in the Knowledge Islands standard first, with the prefix, or remove it.'
+        'Rename `requires`, `contributes` and `owns` to `ki-requires`, `ki-contributes` and `ki-owns` set any other new field in the Knowledge Islands standard first, with the prefix, or remove it.'
     },
     audit: {
       phase: 'INSPECT',

@@ -11,8 +11,8 @@ import {
 import { parseFrontmatter } from '../contexts/frontmatter.ts'
 import { SKILL_FORMATS } from './formats.ts'
 
-const T = '2026-11-17T01:00:00Z'
-const OLD = '2026-11-01T00:00:00Z'
+const T = '0.2.x'
+const OLD = '0.1.x'
 const standards = new Map([
   ['skill', T],
   ['mode', T],
@@ -46,6 +46,7 @@ const typed = `---\nname: ki-example\nki-document-type: skill@${T}\nki-kind: pro
 test('the formats standards beside the rubric give each word its current version', () => {
   const found = inspectSkillFormatStandards()
   expect([...found.keys()].sort()).toEqual(['exemplars', 'mode', 'rubric', 'skill'])
+  expect([...found.values()]).toEqual(['0.x.x', '0.x.x', '0.x.x', '0.x.x'])
 })
 
 test('a skill whose files all name their format at the current version passes', () => {
@@ -81,6 +82,16 @@ test('an older version is out of date', () => {
   const context = skill(typed.replace(T, OLD))
   expect(audit('SKILL-FMT-2', context).map((outcome) => outcome.message)).toEqual([
     `SKILL.md is out of date: follows skill@${OLD}, the format is now at ${T}`
+  ])
+})
+
+test('a moving line, a time ref or a later line is judged by its fixed parts only', () => {
+  expect(audit('SKILL-FMT-2', skill(typed.replace(T, '0.x.x'))).map((outcome) => outcome.status)).toEqual(['PASS'])
+  expect(
+    audit('SKILL-FMT-2', skill(typed.replace(T, '2026-11-01T00:00:00Z'))).map((outcome) => outcome.status)
+  ).toEqual(['PASS'])
+  expect(audit('SKILL-FMT-2', skill(typed.replace(T, '0.3.x'))).map((outcome) => outcome.message)).toEqual([
+    `SKILL.md names skill@0.3.x, later than the format's current version, ${T}`
   ])
 })
 

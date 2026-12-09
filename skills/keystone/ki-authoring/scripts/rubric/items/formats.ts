@@ -4,25 +4,34 @@ import {
   type AuthoringRubricContext,
   type FormatsRubricContext,
   forwardField,
-  type RecordEvidence,
-  type TypedDocumentEvidence
+  type RecordEvidence
 } from '../contexts/authoring.ts'
 
-// A version ref is a UTC time to the second or a Git ref; only a time can be compared without the repository's history.
-const TIME_REF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
-
-// `ki-revised` is often set just before committing, so a commit this soon after it is not behind.
-const REVISED_TOLERANCE_MS = 5 * 60 * 1000
+// A format's version is a semantic version in which `x` marks any part still moving, as `0.x.x`; a document's version
+// ref names the line it follows. An older ref, a UTC time or a Git ref, is not a version line and is left to review.
+const VERSION_LINE = /^(?:\d+|x)\.(?:\d+|x)\.(?:\d+|x)$/
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
 const DAY_MS = 24 * 60 * 60 * 1000
+const TIME_REF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
-// Whether a document's `ki-revised` is earlier than its last commit of substance by more than the tolerance; a date with
-// no time is read as the end of that day, and a `ki-revised` that is not a time, or a file with no commit, is not compared.
-const revisedBehind = (document: TypedDocumentEvidence): boolean => {
-  if (!document.revisedAt || !document.committed) return false
-  const revised = Date.parse(document.revisedAt) + (DATE_ONLY.test(document.revisedAt) ? DAY_MS : 0)
-  const committed = Date.parse(document.committed)
-  return !Number.isNaN(revised) && !Number.isNaN(committed) && committed - revised > REVISED_TOLERANCE_MS
+/**
+ * How a followed version line stands against the format's current one: a document is out of date only when a fixed
+ * part of the line it follows, one that is not `x`, differs from the current version, and ahead when a fixed part is
+ * later than the current one. A ref that is not a version line, or a current version that is not, is not compared.
+ */
+const versionStanding = (followed: string, current: string): 'current' | 'out-of-date' | 'ahead' | undefined => {
+  if (!VERSION_LINE.test(followed) || !VERSION_LINE.test(current)) return undefined
+  const mine = followed.split('.')
+  const theirs = current.split('.')
+  let standing: 'current' | 'out-of-date' | 'ahead' = 'current'
+  for (let index = 0; index < 3; index++) {
+    const part = mine[index] ?? 'x'
+    const now = theirs[index] ?? 'x'
+    if (part === 'x' || part === now) continue
+    if (now !== 'x' && Number(part) > Number(now)) return 'ahead'
+    standing = 'out-of-date'
+  }
+  return standing
 }
 
 // Whether a document carries a required `ki-` field's old form, which FMT-prefix warns on in place of the missing field.
@@ -36,9 +45,9 @@ const noStandards = (context: FormatsRubricContext) =>
 
 const FMT_TYPE: RubricItem<FormatsRubricContext> = {
   code: 'FMT-type',
-  title: 'a typed document names a format standard that exists and keeps `ki-revised` up with its commits',
+  title: 'a typed document names a format standard that exists and carries `ki-revised`',
   description:
-    "A Markdown document whose front matter `ki-document-type` is `<type>@<version ref>` names a format standard, `standard-formats-<type>.md`, that exists in `ki-authoring`, and carries `ki-revised`, or else its old form, which FMT-prefix warns on, which is no earlier than the file's last Git commit by more than five minutes, a commit carrying the `Revised-Unchanged: true` trailer being passed over; a `ki-revised` behind its commit warns, since a mechanical edit leaves it where it is, and a file not in Git or with no commits is not compared. A kind with no `@` has no format standard, a knowledge graph card's own `type` names its card type, and a skill's own files, `skill`, `mode`, `exemplars` and `rubric`, follow `ki-skills`' formats, which its SKILL-FMT items check; none is checked here.",
+    "A Markdown document whose front matter `ki-document-type` is `<type>@<version ref>` names a format standard, `standard-formats-<type>.md`, that exists in `ki-authoring`, and carries `ki-revised`, or else its old form, which FMT-prefix warns on; its value is set by judgement, with no check against the file's commits. A kind with no `@` has no format standard, a knowledge graph card's own `type` names its card type, and a skill's own files, `skill`, `mode`, `exemplars` and `rubric`, follow `ki-skills`' formats, which its SKILL-FMT items check; none is checked here.",
   sources: ['standard-formats-format.md#42-front-matter', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',
@@ -61,18 +70,7 @@ const FMT_TYPE: RubricItem<FormatsRubricContext> = {
               ]),
           ...(document.revised || hasOldForm(document, 'ki-revised')
             ? []
-            : [
-                { status: 'VIOLATION' as const, message: 'typed document has no `ki-revised`', subject: document.path }
-              ]),
-          ...(revisedBehind(document)
-            ? [
-                {
-                  status: 'VIOLATION' as const,
-                  message: `\`ki-revised\` ${document.revisedAt} is behind the file's last commit, ${document.committed}: move it if that commit changed the substance, or mark a mechanical commit \`Revised-Unchanged: true\``,
-                  subject: document.path
-                }
-              ]
-            : [])
+            : [{ status: 'VIOLATION' as const, message: 'typed document has no `ki-revised`', subject: document.path }])
         ])
         return findings.length > 0
           ? findings
@@ -126,7 +124,7 @@ const FMT_VERSION: RubricItem<FormatsRubricContext> = {
   code: 'FMT-version',
   title: 'a typed document follows its format at its current version',
   description:
-    "The version ref in a typed document's `ki-document-type` is its format standard's current version, the standard's `ki-revised`. An older time is reported out of date, to be brought into line when the document is next changed; a later one names no version of the format. A commit ref is left to review.",
+    "The version ref in a typed document's `ki-document-type` names the version line of its format standard, the standard's `ki-version`, a semantic version in which `x` marks any part still moving, as `0.x.x`. The document is out of date only when a fixed part of the line it follows, one that is not `x`, differs from the current version, to be brought into line when it is next changed; a fixed part later than the current one names no version of the format. A time or a commit ref, the older forms, is left to review.",
   sources: ['standard-formats-format.md#43-version-refs', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',
@@ -140,15 +138,16 @@ const FMT_VERSION: RubricItem<FormatsRubricContext> = {
       run: (context) => {
         const skipped = noStandards(context)
         if (skipped) return skipped
-        const current = new Map(context.standards.map((standard) => [standard.word, standard.revised]))
+        const current = new Map(context.standards.map((standard) => [standard.word, standard.version]))
         const findings = context.documents.flatMap((document) => {
           const version = current.get(document.word)
-          if (!version || !TIME_REF.test(document.ref) || document.ref === version) return []
+          const standing = version ? versionStanding(document.ref, version) : undefined
+          if (!version || !standing || standing === 'current') return []
           return [
             {
               status: 'VIOLATION' as const,
               message:
-                document.ref < version
+                standing === 'out-of-date'
                   ? `out of date: follows ${document.word}@${document.ref}, the format is now at ${version}`
                   : `names ${document.word}@${document.ref}, later than the format's current version, ${version}`,
               subject: document.path
@@ -160,7 +159,7 @@ const FMT_VERSION: RubricItem<FormatsRubricContext> = {
           : [
               {
                 status: 'PASS',
-                message: 'every typed document with a time ref follows its format at its current version'
+                message: 'every typed document with a version line follows its format at its current version'
               }
             ]
       }
@@ -271,7 +270,7 @@ const inOrder = (headings: readonly string[], sections: readonly string[]) =>
 // following a version of the format before New since may leave it out.
 const themeSections = (record: RecordEvidence): boolean => {
   const [first, second, ...rest] = record.headings
-  const earlier = record.version !== undefined && record.version < NEW_SINCE_FROM
+  const earlier = record.version !== undefined && TIME_REF.test(record.version) && record.version < NEW_SINCE_FROM
   return first === 'What stands today' && second !== undefined && NEW_SINCE.test(second)
     ? inOrder(rest, ['Left open', 'History'])
     : earlier && inOrder(record.headings, ['What stands today', 'Left open', 'History'])
@@ -280,7 +279,7 @@ const themeSections = (record: RecordEvidence): boolean => {
 // What a dated record's sections break: a consolidated review's three parts and pinned originals, or a batch record's.
 const datedProblems = (record: RecordEvidence, slug: string): readonly string[] => {
   if (!slug.startsWith('review-')) {
-    const earlier = record.version !== undefined && record.version < LESSONS_FROM
+    const earlier = record.version !== undefined && TIME_REF.test(record.version) && record.version < LESSONS_FROM
     return inOrder(record.headings, BATCH_SECTIONS) ||
       (earlier && inOrder(record.headings, EARLIER_BATCH_SECTIONS)) ||
       inOrder(record.headings, REVIEW_SECTIONS)
