@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-02T08:37:50Z
+ki-revised: 2026-12-09T00:43:50Z
 ki-status: in force
 ---
 
@@ -21,7 +21,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-The Codex delta to the native-memory policy every agent host shares in `ki-env-housekeeping`: how a repository declares its Codex local-memory policy, how readable Codex settings are compared with it, and how retained memory files are reconciled. The sources behind it are in [the sources file](sources.md).
+The Codex delta to the native-memory policy every agent host shares in `ki-env-housekeeping`: how a repository declares its Codex local-memory policy, how readable Codex settings are compared with it, and how retained memory files are reconciled.
+
+Codex can keep memory files of its own in its home directory. That store is generated state, not reviewed knowledge, and it is shared: it cannot show which repository a memory file came from (4.1, 4.2). The standard therefore treats it as generated state to be reconciled, never as the repository's record, and the checks it sets are read-only: they count files and read settings but do not read memory contents or change anything. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -79,14 +81,26 @@ The shared Codex home store cannot establish which repository owns a memory file
 
 ### 4.3 Runtime settings
 
-The checker reads the selected `$CODEX_HOME` or default `~/.codex` and the repository's `.codex/config.toml`, without reading memory contents. It compares readable user and project `[features] memories` values, with project configuration taking precedence. It does not change either file. A project-level enable is required for an `enabled` declaration; a user-wide enable alone is insufficient. The checked project file must actually load in a trusted project. [OpenAI's configuration precedence](https://learn.chatgpt.com/docs/config-file/config-basic) also includes command-line overrides, profiles, cloud-managed and system defaults; desktop and per-chat controls can change the live state. Therefore a static audit is not proof of effective session memory. Verify an approved opt-in or disablement in the active client before relying on it.
+The check is a read-only audit of settings, and a static audit cannot prove what a live session does. Its rules:
 
-An untrusted project skips its project configuration. If trust or an override cannot be established from available evidence, do not claim a verified project opt-in. Keep chezmoi-managed user settings under separate review rather than changing them as a checker repair.
+- The checker reads the selected `$CODEX_HOME` or default `~/.codex` and the repository's `.codex/config.toml`, without reading memory contents. It does not change either file.
+- It compares readable user and project `[features] memories` values, with project configuration taking precedence.
+- A project-level enable is required for an `enabled` declaration; a user-wide enable alone is insufficient.
+- The checked project file must actually load in a trusted project. An untrusted project skips its project configuration, and if trust or an override cannot be established from available evidence, do not claim a verified project opt-in.
+
+[OpenAI's configuration precedence](https://learn.chatgpt.com/docs/config-file/config-basic) also includes command-line overrides, profiles, cloud-managed and system defaults; desktop and per-chat controls can change the live state. Therefore a static audit is not proof of effective session memory. Verify an approved opt-in or disablement in the active client before relying on it. Keep chezmoi-managed user settings under separate review rather than changing them as a checker repair.
 
 [Back to contents](#contents)
 
 ### 4.4 Reconciliation
 
-Inspect only the selected Codex home's `memories/` and `memories_v2/` directories. [OpenAI's memory documentation](https://learn.chatgpt.com/docs/customization/memories) says a fresh home uses `memories_v2/`, an existing `memories/` store stays in use, and during the migration a chat can write to both. The checker counts regular files in each without reading content or following symlinks, and reports each store that holds files. Files under an unset or disabled policy warn for review, and `transition` warns even if the store is empty. Do not create empty memory files, delete existing files, or copy unreviewed memory into Git. The KB's tracked `Admin/MEMORY.md` is repository knowledge, not Codex local memory.
+Reconciliation looks at which memory files exist and acts on nothing without review. [OpenAI's memory documentation](https://learn.chatgpt.com/docs/customization/memories) says a fresh home uses `memories_v2/`, an existing `memories/` store stays in use, and during the migration a chat can write to both; for that reason both directories are inspected.
+
+- Inspect only the selected Codex home's `memories/` and `memories_v2/` directories.
+- The checker counts regular files in each without reading content or following symlinks, and reports each store that holds files.
+- Files under an unset or disabled policy warn for review, and `transition` warns even if the store is empty.
+- Do not create empty memory files, delete existing files, or copy unreviewed memory into Git.
+
+The KB's tracked `Admin/MEMORY.md` is repository knowledge, not Codex local memory.
 
 [Back to contents](#contents)
