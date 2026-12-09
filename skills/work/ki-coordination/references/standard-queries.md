@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:07:36Z
+ki-revised: 2026-12-09T21:26:19Z
 ki-status: in force
 ---
 
@@ -15,6 +15,7 @@ ki-status: in force
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
   - [4.1 Questions](#41-questions)
+    - [4.1.1 A good question](#411-a-good-question)
   - [4.2 Query cap](#42-query-cap)
     - [4.2.1 Query re-check](#421-query-re-check)
   - [4.3 Interactive pass](#43-interactive-pass)
@@ -32,6 +33,7 @@ ki-status: in force
   - [5.4 Applying an accepted change](#54-applying-an-accepted-change)
   - [5.5 The first-reply template](#55-the-first-reply-template)
   - [5.6 A trimmed example](#56-a-trimmed-example)
+  - [5.7 A good and a bad question](#57-a-good-and-a-bad-question)
 
 ## 1. Introduction
 
@@ -99,6 +101,26 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 **Where a question lives.** Every question for the owner lives in the Open section of the change document it belongs to, and the owner's answer is applied there. An Orca item, or any host's equivalent, is only a pointer: a doorbell that links to one question or step in a change document, holds no question, answer or work of its own, and closes once answered, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places). A question card asks a question; it never holds one.
 
 **Choosing the recommended option.** Do not recommend the cautious option only because it is cautious when its downside can be undone; recommend what the evidence favours. Protections go only where the owner has drawn a line: a new one, such as a further check, a hold or a gate, goes to the owner as a question first and is not added on the agent's own judgement.
+
+[Back to contents](#contents)
+
+#### 4.1.1 A good question
+
+Every question for the owner, in any channel or app (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries four labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule). A question missing a part is not asked: it goes back to its writer. A decision taken for the owner to overturn carries the same four parts.
+
+1. **Context.** What the matter is, in plain words, with every tag, identifier and term explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
+2. **Recommendation.** The option recommended, listed first.
+3. **Confidence.** `high`, `medium` or `low`, with what the level means here and what would raise it:
+   - **high:** the evidence is clear and the other options have no real case.
+   - **medium:** a real case for another option, which the Reasoning names.
+   - **low:** a close call, or a fact is missing; name the fact, and what would raise the confidence.
+4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
+
+Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation.
+
+**A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
+
+A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-question).
 
 [Back to contents](#contents)
 
@@ -364,6 +386,39 @@ Query 4 of 10 · SPEC-AGREE: agree the specification cards
 1. **Make every correction, and agree the MCP, ACP and A2A cards now** _(recommended, high confidence, reviewed)_. … _Why:_ the facts are checked, and an agreed card is easy to revise.
 2. **Make the corrections, but leave the cards as proposals.** _Why:_ the facts are fixed now while agreement waits for the redraw.
 3. **Leave them as they are.** _Why:_ nothing changes until you have read the cards yourself.
+```
+
+### 5.7 A good and a bad question
+
+The pair [4.1.1](#411-a-good-question) points to, illustrative.
+
+The bad question:
+
+```markdown
+## ALIAS-END: end the tolerance window on 18 December?
+
+a) Yes (recommended)
+b) No
+```
+
+It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence and no reasoning, and its options lead nowhere. The good question:
+
+```markdown
+## ALIAS-END: stop accepting the old territory ids on 18 December
+
+**Context.** Until 18 December 2026 the audit accepts a record's old "summit" owner id (such as `work/ki.summit`) as an alias for its new "apex" id (`work/ki.apex`), so records not yet moved still pass. After that date the audit flags them. Some records still carry old ids; their owners have been asked to move them. Nothing else waits on the date. If you extend, the audit stays quiet for longer; if not, any record still on an old id fails an audit from 19 December.
+
+**Recommendation.** a) Keep 18 December.
+
+**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday. Seeing every record moved by 15 December would make it high.
+
+**Reasoning.** The move is a one-line edit and can be undone, so a failing audit costs little and prompts the move. A week's extension costs a week of old ids in the estate.
+
+**Options.**
+
+- a) **Keep 18 December** (recommended): audits flag old ids from 19 December.
+- b) **Extend to 25 December:** the alias stays a week longer; the audit stays quiet.
+- c) **Drop the alias now:** every record on an old id fails an audit today.
 ```
 
 [Back to contents](#contents)

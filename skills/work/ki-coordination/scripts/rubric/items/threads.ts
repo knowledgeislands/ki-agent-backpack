@@ -113,6 +113,23 @@ const COORD_13: RubricItem<CoordinationRubricContext> = {
   }
 }
 
+const COORD_14: RubricItem<CoordinationRubricContext> = {
+  code: 'COORD-14',
+  title: 'every question for the owner carries context, recommendation, confidence and reasoning',
+  description:
+    'Every question for the owner, in any channel or app, carries four labelled parts and stands on its own: Context (what the matter is in plain words with every tag and term explained, why it is asked now and what waits on it, what is already decided, and what follows from each answer), Recommendation (listed first), Confidence (`high`, `medium` or `low`, with what it means and what would raise it) and Reasoning (the evidence, the trade-off, the cost of being wrong and whether it can be undone). Each option says what it leads to, and a wording change shows the passage with deleted and inserted words labelled in place, then the proposed wording. A question missing a part is not asked.',
+  sources: [`${QUERIES}#411-a-good-question`],
+  judgment: {
+    scope:
+      'Questions in coordinator summaries, change documents, Outbox cards and chat that the owner selects for review.',
+    prompt:
+      'Does each question carry labelled Context, Recommendation, Confidence and Reasoning, does its Context explain every tag and term in plain words, say why it is asked now and what waits on it, state what is already decided and say what follows from each answer, is the recommendation listed first, does the confidence say what it means and what would raise it, does the Reasoning give the evidence, the trade-off, the cost of being wrong and whether it can be undone, does each option say what it leads to, and does a wording change show the passage with deleted and inserted words labelled and not only coloured, then the proposed wording?',
+    outcomes: ['conforming', 'send back to its writer', 'escalate to owner'],
+    guidance:
+      'Hold a question missing a part back from the owner and send it to its writer to complete; explain each tag and term in the Context, list the recommendation first, give the confidence with its meaning and what would raise it, and show a wording change marked in place before the proposed wording.'
+  }
+}
+
 export const COORD: RubricFamily<CoordinationRubricContext, CoordinationRubricContext> = {
   code: 'COORD',
   title: 'Coordinating work',
@@ -120,5 +137,5 @@ export const COORD: RubricFamily<CoordinationRubricContext, CoordinationRubricCo
     'The coordinator binding a repository shows, and the responsiveness, reporting and currency of the coordinators who work there.',
   standard: SOURCE,
   selectContext: (context) => context,
-  items: [COORD_8, COORD_4, COORD_5, COORD_6, COORD_13]
+  items: [COORD_8, COORD_4, COORD_5, COORD_6, COORD_13, COORD_14]
 }
