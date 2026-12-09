@@ -5,13 +5,13 @@ title: Skills review leftovers
 ki-theme: foundations
 ki-priority: medium
 ki-size: l
-ki-assignee: work/ki.summit
+ki-assignee: work/ki.apex
 ki-status: triage
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:16:49Z
-ki-updated-at: 2026-12-02T08:16:49Z
+ki-updated-at: 2026-12-09T21:10:48Z
 ---
 
 # Skills review leftovers

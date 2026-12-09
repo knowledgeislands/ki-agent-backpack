@@ -6,13 +6,13 @@ ki-theme: model
 ki-component: keystone
 ki-priority: medium
 ki-size: m
-ki-assignee: work/cairn.summit
+ki-assignee: work/cairn.apex
 ki-status: triage
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T06:04:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-09T21:10:48Z
 ---
 
 # Last naming pass

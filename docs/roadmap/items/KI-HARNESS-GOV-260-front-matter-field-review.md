@@ -6,13 +6,13 @@ ki-theme: foundations
 ki-component: keystone
 ki-priority: medium
 ki-size: m
-ki-assignee: work/ki.summit
+ki-assignee: work/ki.apex
 ki-status: triage
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:16:02Z
-ki-updated-at: 2026-12-02T08:16:02Z
+ki-updated-at: 2026-12-09T21:10:48Z
 ---
 
 # Front-matter field review
