@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-04T22:05:00Z
+ki-revised: 2026-12-09T00:28:57Z
 ki-status: in force
 ---
 
@@ -59,7 +59,11 @@ The rules, part by part.
 
 ### 4.1 Delivery
 
-A delivery to a territory principal is accepted on delivery. The acquire port delivers straight into the Capital's Harbour area, `+/_harbour/`, as one folder per delivery named `<YYYY-MM-DD>-<slug>`: the date of delivery, then a kebab-case slug, all in lower case, as `+/_harbour/2026-12-04-board-meeting/`. The folder is the whole delivery and holds no subfolder: it contains one whole capture package, its files side by side, preserving original names and bytes without an extra manifest, dispatch ID or ledger. Several packages delivered together are several delivery folders, one each. Nothing is delivered to a Capital until that Capital's lower-case `+/_harbour/` is in place. The acquire port alone delivers packets; the receiver starts triage from that folder and owns what happens to their local copies afterwards.
+A delivery to a territory principal is accepted on delivery: the acquire port hands the packet over, and from then on the receiver starts triage from the delivered folder and owns what happens to its local copies. The acquire port alone delivers packets.
+
+- **Where it goes.** The acquire port delivers straight into the Capital's Harbour area, `+/_harbour/`, as one folder per delivery. Nothing is delivered to a Capital until that Capital's lower-case `+/_harbour/` is in place.
+- **How it is named.** `<YYYY-MM-DD>-<slug>`: the date of delivery, then a kebab-case slug, all in lower case, as `+/_harbour/2026-12-04-board-meeting/`.
+- **What it holds.** The folder is the whole delivery and holds no subfolder: it contains one whole capture package, its files side by side, preserving original names and bytes without an extra manifest, dispatch ID or ledger. Several packages delivered together are several delivery folders, one each.
 
 AUDIT warns, under PRINCIPAL-6, on a folder directly in `+/_harbour/` not named `<YYYY-MM-DD>-<slug>` in lower case, and on a delivery folder that holds a subfolder; it reads only folder names and moves nothing.
 
@@ -77,6 +81,11 @@ Choose the packet’s intake handling under the receiver’s local governance. T
 
 ### 4.3 Receiver authority
 
-Write nothing back into the acquire port. Handle a misdelivered packet case by case under receiver authority; there is no `returned <reason>` mark or automatic return route. Record session dispositions and their evidence in a labelled receiver-triage section of the package’s existing README or capture document under the common rule; do not alter preserved source text, provenance, filenames or original bytes. A parked packet needs no extra marker or document, and may remain unreviewed with its gaps visible. Triage does not grant permission to delete originals, rewrite preserved source material or dispatch into another repository. Any later trade follows its own authority and intake rules.
+The receiver owns a delivered packet, and its authority is bounded in both directions: it may not write back to the acquire port, and triage gives it no wider reach than the packet itself.
+
+- **Nothing goes back to the acquire port.** Write nothing back into the acquire port. Handle a misdelivered packet case by case under receiver authority; there is no `returned <reason>` mark or automatic return route.
+- **Dispositions are recorded beside the package, not in it.** Record session dispositions and their evidence in a labelled receiver-triage section of the package’s existing README or capture document under the common rule; do not alter preserved source text, provenance, filenames or original bytes.
+- **A parked packet needs nothing more.** A parked packet needs no extra marker or document, and may remain unreviewed with its gaps visible.
+- **Triage is not permission to destroy or send on.** Triage does not grant permission to delete originals, rewrite preserved source material or dispatch into another repository. Any later trade follows its own authority and intake rules.
 
 [Back to contents](#contents)
