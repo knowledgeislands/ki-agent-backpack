@@ -10,7 +10,7 @@ const message = (name: string, fields: Record<string, string>): Message => ({
 
 const now = new Date(Date.UTC(2026, 10, 22, 20, 0))
 const ask = message('20261121T1000Z-voice-which-way.md', {
-  from: 'actor:natter',
+  from: 'actor:parley',
   subject: 'Which way?',
   type: 'question'
 })

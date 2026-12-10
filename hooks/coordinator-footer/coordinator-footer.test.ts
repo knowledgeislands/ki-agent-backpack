@@ -31,11 +31,11 @@ const actor = (id: string, name?: string): void => {
   mkdirSync(join(store, 'roster', 'actors', id), { recursive: true })
   writeFileSync(join(store, 'roster', 'actors', id, '_index.md'), `---\nki-id: actor:${id}\n${name ? `ki-name: ${name}\n` : ''}ki-kind: agent\n---\n`)
 }
-seat('cairn', 'cairn.apex', 'guardian', [['actor:kitteth', 'guardian'], ['actor:natter', 'voice']])
+seat('cairn', 'cairn.apex', 'guardian', [['actor:kitteth', 'guardian'], ['actor:parley', 'voice']])
 seat('ki', 'ki.guilds', 'steward', [['actor:moss', 'steward']])
 seat('ki', 'ki.cairn', 'lead', [['actor:quire', 'information-architect']])
 actor('kitteth', 'Kitteth')
-actor('natter', 'Natter')
+actor('parley', 'Parley')
 actor('moss')
 actor('quire', '"Quire"')
 mkdirSync(ordinary, { recursive: true })
