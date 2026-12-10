@@ -44,7 +44,7 @@ The reference repositories and the reports drawn from them.
 
 ## 3. Last review
 
-The latest review, on 22 November 2026, confirmed that `packages-stoa` no longer keeps `consumers.json5` and that its workbench has moved to `apps/storybook/` with a `custom-elements.json`, as the standard asks. The in-house sources were last read on 17 November 2026, when `packages-stoa`'s decision record on its consuming sites and `packages-tessera`'s `AGENTS.md` both confirmed that a release sends no notice. No outside specification governs the standard.
+On 10 December 2026 the release rule took Kris's direction to break shared contracts deliberately rather than keep compatibility fields, given through Scree after the Atrium 0.81.0 and 0.82.0 header and feedback breaks. The previous review, on 22 November 2026, confirmed that `packages-stoa` no longer keeps `consumers.json5` and that its workbench has moved to `apps/storybook/` with a `custom-elements.json`, as the standard asks. The in-house sources were last read on 17 November 2026, when `packages-stoa`'s decision record on its consuming sites and `packages-tessera`'s `AGENTS.md` both confirmed that a release sends no notice. No outside specification governs the standard.
 
 **Watching:** a second package repository, which would test rules drawn from one case; a second layered repository, which would test whether several packages release together; and `packages-stoa`'s own `[skills.ki-repo-packages]` declaration, still to come.
 

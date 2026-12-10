@@ -190,6 +190,8 @@ A release:
 
 A release sends no notice. Each consumer finds a new release with its own `drift`, then takes it with `sync` or sets it aside with `defer` and a reason; its changelog says what a consumer must change, and each consumer judges that for itself, as `packages-stoa`'s ADR-STOA-057 and `packages-tessera`'s `AGENTS.md` set. A consumer whose deferral is older than two releases, found in its lock when the estate is scanned, becomes a query to the owner. The release is published by the push of its tag; nothing is built or uploaded.
 
+**Breaking deliberately.** When a shared contract is wrong, the release puts it right outright. A removed field, option or type is removed, so each consumer's type check or tests fail until it migrates; it is not kept as an optional compatibility field, and the migration is not drawn out over several releases (Kris, 10 December 2026). The `CHANGELOG.md` section marks the break and gives a migration line saying what each consumer changes. A break never excuses a delivered app that stops working, or one that loses a person's drafts, notes or answers: an intermediate build may break, but a consumer migrates before it delivers and keeps the data people made and the behaviour they rely on. When a contract was agreed for several consumers, their owners roll the release through all of them together rather than deferring it.
+
 [Back to contents](#contents)
 
 ### 4.10 Changing the package
