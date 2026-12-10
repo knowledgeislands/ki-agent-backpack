@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-status: in force
 ---
 
@@ -94,7 +94,7 @@ The rules, part by part.
 
 ### 4.5 Plain English
 
-- **A delivered document is in plain English** and makes sense without knowing the bots' system, under the [plain English rule](standard-authoring.md#47-plain-english-for-readers): no invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand, and a link, where one helps, on plain words.
+- **A delivered document is in plain English** and makes sense without knowing the bots' system, under the [plain English rule](standard-authoring.md#47-plain-english-for-readers): no invented terms, tags, decision labels, change or step numbers or bot shorthand. A record or form that has a code is named by its title in plain words with its full code in brackets after it, never by the code alone or a shortened one, and a link, where one helps, sits on the plain words.
 - **Outside references are cited in full and correctly,** such as a court rule, practice direction, form, statute, case or standard, each explained in plain words on first use with why it matters.
 - **A filed court document keeps the court's form,** and the explanation goes in a short companion note; the document is not ready until the note is.
 - **The check includes it:** the producer reads the result for system language and unexplained references before it goes, and every brief carries this rule too.

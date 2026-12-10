@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-status: in force
 ---
 
@@ -310,7 +310,7 @@ A reply shows its state in rich text, under the note's Banner section:
 
 Every coordinator renders the heading block and banner the same way, whether just bootstrapped or running for days: the examples are the shapes, and a banner that differs from them is wrong.
 
-**Plain words beside the tokens.** The tokens the footer hook and `ki work banner` read, the glyphs, state heading, counts line, `do` and `defer`, release forms and thread line, stay exactly as written. Everything else in a banner or Summary is plain English that names the work in words, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): a tag is only the handle the owner answers with and a change number only a link target, and neither stands alone for the work.
+**Plain words beside the tokens.** The tokens the footer hook and `ki work banner` read, the glyphs, state heading, counts line, `do` and `defer`, release forms and thread line, stay exactly as written. Everything else in a banner or Summary is plain English that names the work in words, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): a tag is only the handle the owner answers with and a change number only a link target, and neither stands alone for the work; a record is named by its title with its full code in brackets after it, never by the code alone or a shortened one.
 
 **When it appears.** The banner is F2 to F9 of the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format), and the reply's structure sets whether it appears: every Summary, Status, Bootstrap, run report, Stop and Position closes with it, and the footer hook enforces it. The [triggers](standard-report-forms.md#412-triggers) choose the structure, and with it the banner's depth, never a judgement of whether a reply answers where the work stands.
 
@@ -732,7 +732,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 - At every send, receive and mark, rewrite `_index.md`'s state, Now and Held and commit the package with the move in its subject.
 - Commit by explicit path after every finished change and sync at least every 15 minutes, fast-forward only, never forced or `--no-verify`, never stashing, rebasing or resetting, under [Committing the package](../skills/work/ki-coordination/references/standard-coordination.md#481-committing-the-package).
 - Take what reached the work along the tree at bootstrap, each owner message and each wake.
-- Name records in plain words, linked to their local files.
+- Name records by their title in plain words with the full code in brackets after it, linked to their local files; never by the code alone or a shortened one.
 - At bootstrap follow [Refreshing this guidance](../skills/work/ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance); after a compaction, [Re-anchoring after compaction](../skills/work/ki-coordination/references/standard-bootstrap.md#43-re-anchoring-after-compaction), re-reading this file, `output-styles/ki-coordinator.md`, from disk.
 
 ## Where the rest is

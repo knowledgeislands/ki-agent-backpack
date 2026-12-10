@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-status: in force
 ---
 
@@ -108,7 +108,7 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 Every question for the owner, in any channel or app (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries four labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule). A question missing a part is not asked: it goes back to its writer. A decision taken for the owner to overturn carries the same four parts.
 
-1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, code, tag, record identifier or change or step number, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
+1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
 2. **Recommendation.** The option recommended, listed first.
 3. **Confidence.** `high`, `medium` or `low`, with what the level means here and what would raise it:
    - **high:** the evidence is clear and the other options have no real case.

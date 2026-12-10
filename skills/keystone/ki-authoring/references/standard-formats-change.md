@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-version: 0.x.x
 ki-status: in force
 ---
@@ -73,7 +73,7 @@ The rules, part by part.
 ```yaml
 ---
 ki-document-type: change@<version ref of standard-formats-change.md>
-ki-revised: 2026-12-02T14:21:11Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-status: <one of the values below>
 ki-inputs:
   - <organisation>/<repository>@<version ref>
@@ -138,7 +138,7 @@ The items below run from the sections themselves, through the links and tables t
     - An open step may name what it waits on, such as a query tag, and a step begun but not finished says so with its date, as "Begun 14 November".
 13. **The Introduction carries the context, once.** It says why the change matters and links to fuller context, such as the work, record or discussion behind it; Scope then bounds it, and nothing else in the document says it again. An older change takes this up when it is next worked on.
 14. **Questions and gaps inherit that context.** Each question's Context and each gap adds only the facts it needs to stand alone, such as addresses, revisions, current values and links, so it can be discussed without a round trip; it never restates why the change matters. An older change takes this up when it is next worked on.
-15. **Plain words lead.** A change document is written for its owner, so each title, lead-in, question and step opens in plain English under the [plain English rule](standard-authoring.md#47-plain-english-for-readers), and a tag, number or record identifier is a handle or a link on plain words, never the lead and never alone. This changes none of the mechanical structure above: the section numbers, call-out openers, Changes numbers and question tags stay as they are.
+15. **Plain words lead.** A change document is written for its owner, so each title, lead-in, question and step opens in plain English under the [plain English rule](standard-authoring.md#47-plain-english-for-readers), and a tag or number is a handle or a link target, never the lead and never alone. A record is named by its title with its full code in brackets after it, never by the code alone or a shortened one. This changes none of the mechanical structure above: the section numbers, call-out openers, Changes numbers and question tags stay as they are.
 
 [Back to contents](#contents)
 

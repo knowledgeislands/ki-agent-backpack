@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T01:44:54Z
 ki-status: in force
 ---
 
@@ -44,7 +44,7 @@ It is about the owner's side of the conversation: what every reply from a sessio
 
 1. **Reply forms ([4.1](#41-reply-forms)).** Every reply takes one of three forms: a plain conversational reply by default, the owner report when a unit of work ends, and the coordinator forms while coordinating a package. Every reply opens with its id, so the owner can refer to it, often by voice, and a reply that asks the owner to decide anything ends with the reply block, so the owner can answer by sending it back. This part also says how a session weighs what to do alone, what it puts to the node above, and how steer and feedback move along the tree of work packages.
 2. **The owner report ([4.2](#42-owner-report)).** One shape for every report: Done, In Progress and Queries, with Findings only on request. Each query carries its tag, its context, one question and lettered options with one recommendation and its confidence, so the owner can decide without reading anything else, and a report puts at most three queries to the owner. Answers, quiet tools and tags follow from it ([4.2.1](#421-answers), [4.2.2](#422-quiet-tools), [4.2.3](#423-tags)).
-3. **Links and wording ([4.3](#43-links-and-wording), [4.4](#44-linking-records)).** A record is named by its full identifier and linked where the owner reads, because a link that will not open there is no use to them.
+3. **Links and wording ([4.3](#43-links-and-wording), [4.4](#44-linking-records)).** A record is named by its title in plain words with its full code in brackets after it, and linked where the owner reads, because a link that will not open there is no use to them.
 4. **Sources ([4.5](#45-report-rule-sources)).** The run-report and footer-report texts that the generated surfaces copy.
 
 Section 5 holds the templates, examples, link routes and verbatim source texts that the rules point to. It adds no rule.
@@ -255,11 +255,11 @@ The label is written `Outstanding - no action requested now` and the query headi
 
 - **Posting outside:** a recommendation to post anything in the owner's name outside the owner's own repositories and services, an issue, comment, reaction, pull request, discussion, review or message on another owner's repository or service such as an upstream issue tracker, is a query, never an action. Its **Context** or option carries the exact text proposed and where it would go, and nothing is posted until the owner answers that query; a broader grant, an earlier answer or a recommended option never stands in for it. `ki-delegation` owns the ban under its [external-posting rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers).
 
-- **Plain English:** everything in a report, reply or summary is in plain English and makes sense without knowing the bots' system, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): no invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand. Work is named in plain words first. A link sits on plain words, never on an identifier, and a query's tag is only the handle the owner answers with, given a plain gloss. A technical term appears only where needed and is explained in plain words the first time. Outside references, such as a rule, form, statute or standard, are cited in full and explained in plain words on first use. Say it once, briefly.
+- **Plain English:** everything in a report, reply or summary is in plain English and makes sense without knowing the bots' system, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): no invented terms, tags, decision labels, change or step numbers or bot shorthand. Work is named in plain words first, and anything that has a code, such as a work record, roadmap item or form, is named by its title with its full code in brackets after it, as "Decide Orca adoption (PERSONAL-DOTFILES-UE-107)", never by the code alone and never by a shortened code such as "UE-107". A link sits on the plain words, never on a code alone, and a query's tag is only the handle the owner answers with, given a plain gloss. A technical term appears only where needed and is explained in plain words the first time. Outside references, such as a rule, form, statute or standard, are cited in full and explained in plain words on first use. Say it once, briefly.
 
 - **Headings:** the sections are `##` headings and each query a `###` heading, so a report nests the same way wherever it appears, under the one `#` report heading. Sub-headings in `Done`, where a long report groups outcomes by topic, and the banner heading are `###` too.
 
-- **Links:** every record, package file, Project, theme, decision, receipt and evidence artefact is linked under [Linking records](#44-linking-records), a pruned record as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, or with plain words for the text in what the owner reads.
+- **Links:** every record, package file, Project, theme, decision, receipt and evidence artefact is linked under [Linking records](#44-linking-records), a pruned record as `[<title> (<FULL-ID>) (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, the title in plain words and the full code in brackets.
 
 - **Levels:** the owner's personal instructions set a communication level, `quiet`, `standard` or `detailed`, which this standard does not restate. The shape is the same at every level; the level sets only depth.
   - `quiet`: the status-line cadence during work is unchanged, this report replaces the end-of-unit report, done items are one line each, in-progress items name only the work and what it waits on, and a query carries just enough context to be answered cold.
@@ -298,7 +298,7 @@ Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or
 
 ### 4.3 Links and wording
 
-- **Links:** every record a report names is named in plain words and linked on those words under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
+- **Links:** every record a report names is named by its title in plain words with its full code in brackets after it, and linked on those words under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
 - **Change documents:** a change document is named in plain words, its slug in sentence case, as "Case website" or "Site ia", and its number is only a link target, never shown alone and never "change 70": the number is only its priority. A link to one sits on those plain words. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
 - **Wording:** plain language; "background agents" for the worker processes and "runs" for their groups, never "helpers". When the owner must paste a message into another session, give it in a code block ready to copy.
 
@@ -306,11 +306,11 @@ Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or
 
 ### 4.4 Linking records
 
-Whenever a session or report mentions a roadmap or work record, a package file, a theme, a Project, a decision, a receipt or an evidence artefact, it names it in plain words that say what it is, and puts the link on those words. In the files that hold records, and wherever a check reads it, a record keeps its full identifier, such as `KI-HARNESS-GOV-144` rather than `GOV-144`, because area codes repeat across repositories, and uses it as the link text; but in what the owner reads, the identifier is never the text and never stands alone.
+Whenever a session or report mentions a roadmap or work record, a package file, a theme, a Project, a decision, a receipt or an evidence artefact, it names it by its title in plain words that say what it is, followed by its full code in brackets, as "Decide Orca adoption (PERSONAL-DOTFILES-UE-107)", and puts the link on the title. The code is always the full one, such as `KI-HARNESS-GOV-144` rather than `GOV-144`, because area codes repeat across repositories; in what the owner reads it never stands alone and is never shortened. In the files that hold records, and wherever a check reads it, a record keeps its full identifier.
 
 - **Target:** link each where the owner reads, under [Where the owner reads](#441-where-the-owner-reads): on the Mac holding it, its local file by absolute path, so it opens in the owner's editor, resolving the repository through the KI registry (`ki registry`) where available; elsewhere, or where there is no local copy, its verified canonical remote URL. A query heading links to its record where one exists.
 - **Never invented:** when a target cannot be resolved, the text says so.
-- **Pruned records:** a pruned record has no local file, so it is linked as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, with plain words in place of the identifier in text the owner reads. The link text is always the identifier or the plain words followed by `(pruned)`, and the last revision is the last commit in which the file existed, usually the parent of the prune commit. A live record keeps its local-file link; a pruned record is never pointed at the Project note that carries it, nor left as a bare identifier.
+- **Pruned records:** a pruned record has no local file, so it is linked as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, with the title in plain words in front of the bracketed full code. The link text is always the title followed by its full code in brackets and `(pruned)`, and the last revision is the last commit in which the file existed, usually the parent of the prune commit. A live record keeps its local-file link; a pruned record is never pointed at the Project note that carries it, nor left as a bare identifier.
 - **Scope:** status lines, reports, recaps and package files alike, a background agent's report included.
 - **No file check:** no rubric item reads reports for links any more; COORD-5 reviews linking as judgement. That every record identifier in a record is a link is the record's owner's rule: the Cairn store's contract and its [change 20](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record).
 
@@ -328,7 +328,7 @@ Which links to give for each kind of thing:
 
 - **A Cairn-level thing,** a work package or its change document, a meeting or its file, a record or an actor in the Cairn store: one link takes the owner into the Cairn Wayfinder, given first, by the route forms in [5.3](#53-link-routes-and-forms), and in a reply as its clickable twin, `http://localhost:1677/open/<route>`, under **Everything a reply names** below. Beside it go the file's own links, its local path on the Mac and its GitHub link where the owner may be elsewhere. On the phone the GitHub link stands alone.
 - **A file in a repository:** its local path on the Mac holding it; its GitHub link on `main` once pushed, where the owner may be elsewhere or where it is shared.
-- **A roadmap or work record:** by its full identifier, under [Linking records](#44-linking-records).
+- **A roadmap or work record:** by its title with its full identifier in brackets after it, under [Linking records](#44-linking-records).
 - **A page or artifact in an app:** that app's own link, only where the owner reads in that app's sign-in.
 
 **Everything a reply names.** On a Mac, in an agent host running there, as [Runtime binding](#442-runtime-binding) names them, every reply links each Cairn-store thing it names into the Wayfinder: a package, a change document, its section, step, Agreed row or open question, a tag or work record, a store record, a meeting, an actor, a territory and a repository. A table links each row. The routes are the catalogue in Cairn's [routing design, 2.6](https://github.com/knowledgeislands/apps-cairn.local/blob/main/docs/design/design-system/routing.design.md#26-deep-links-and-their-clickable-twin).
@@ -345,7 +345,7 @@ Which links to give for each kind of thing:
 
 **More than one link.** Where a thing has more than one sensible view, such as the Wayfinder to look around, the file to edit and GitHub from elsewhere, give them on one line: the thing's name links to the main view and short links follow it, compact words or icons, each of which opens where the owner reads. [5.3](#53-link-routes-and-forms) shows a change document read on sol and the same read on the phone.
 
-- **Link text** names the thing, its full identifier or title, never "here", "link" or a bare address, and the same target keeps the same text.
+- **Link text** names the thing, its title with any full code in brackets after it, never "here", "link" or a bare address, and the same target keeps the same text.
 - **Never invented:** a link whose target cannot be resolved, or that would not open where the owner reads, is left out and the text says so.
 - **In files** this rule does not apply: a relative link stays within its repository's root, as `ki-authoring` sets.
 
