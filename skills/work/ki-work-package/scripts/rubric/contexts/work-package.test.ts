@@ -117,6 +117,7 @@ const entry = ({ id, fields = [], drop = [], body, changes = ['10-pilot.change.m
 const MAIN = entry({
   id: 'ki.summit',
   drop: ['parent'],
+  fields: ['territory-mode: delivery'],
   changes: []
 }).replace('level: regular', 'level: territory')
 
@@ -849,56 +850,46 @@ describe('RECORD-2 schema', () => {
 })
 
 describe('RECORD-4 territory mode', () => {
-  const MAINTENANCE = MAIN.replace('level: territory', 'level: territory\nki-territory-mode: maintenance')
-
-  for (const mode of ['maintenance', 'rollout-only'])
-    test(`a ${mode} summit passes both RECORD-2 and RECORD-4`, () => {
+  for (const form of ['apex', 'summit']) {
+    for (const mode of ['delivery', 'maintenance', 'unattended'])
+      test(`an explicit ${mode} ${form} passes`, () => {
+        const root = store()
+        if (form === 'summit') {
+          write(root, 'work/ki/ki.summit/_index.md', MAIN.replace('mode: delivery', `mode: ${mode}`))
+        } else {
+          rmSync(join(root, 'work/ki/ki.summit'), { recursive: true })
+          write(
+            root,
+            'work/ki/ki.apex/_index.md',
+            MAIN.replaceAll('ki.summit', 'ki.apex').replace('mode: delivery', `mode: ${mode}`)
+          )
+        }
+        expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
+      })
+  }
+  for (const value of [null, 'quiet', 'rollout-only', 'null', 'true', '7', '[]'])
+    test(`missing or invalid kind ${String(value)} fails rather than defaulting`, () => {
       const root = store()
-      write(root, 'work/ki/ki.summit/_index.md', MAINTENANCE.replace('mode: maintenance', `mode: ${mode}`))
-      const found = context(root)
-      expect(statuses(run(RECORD, 'RECORD-2', found))).toEqual(['PASS'])
-      expect(statuses(run(RECORD, 'RECORD-4', found))).toEqual(['PASS'])
+      write(
+        root,
+        'work/ki/ki.summit/_index.md',
+        value === null
+          ? MAIN.replace('ki-territory-mode: delivery\n', '')
+          : MAIN.replace('mode: delivery', `mode: ${value}`)
+      )
+      expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['FAIL'])
     })
 
-  const departures: readonly [string, (root: string) => void, string][] = [
-    [
-      'a value other than maintenance or rollout-only',
-      (root) => write(root, 'work/ki/ki.summit/_index.md', MAINTENANCE.replace('mode: maintenance', 'mode: quiet')),
-      'territory-mode is maintenance, or its older value rollout-only, or absent where the territory is in delivery'
-    ],
-    [
-      'the field on a package that is not a summit',
-      (root) =>
-        write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: maintenance'] })),
-      "territory-mode stands only on a territory's apex, <territory>.apex"
-    ],
-    [
-      'the field on the root',
-      (root) =>
-        write(
-          root,
-          'work/cairn/cairn.summit/_index.md',
-          entry({ id: 'cairn.summit', drop: ['parent'], changes: [], fields: ['territory-mode: maintenance'] })
-            .replace('level: regular', 'level: root')
-            .replace('role: warden', 'role: guardian')
-        ),
-      "territory-mode stands only on a territory's apex, <territory>.apex"
-    ]
-  ]
-  for (const [name, change, expected] of departures)
-    test(`${name} warns, never fails`, () => {
-      const root = store()
-      change(root)
-      const found = context(root)
-      const outcomes = run(RECORD, 'RECORD-4', found)
-      expect(statuses(outcomes)).toEqual(['WARN'])
-      expect(messages(outcomes)).toContain(expected)
-      expect(messages(run(RECORD, 'RECORD-2', found))).not.toContain('territory-mode')
-    })
+  test('regular packages need no kind, and a misplaced field fails', () => {
+    const root = store()
+    expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
+    write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot', fields: ['territory-mode: delivery'] }))
+    expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['FAIL'])
+  })
 
-  test('RECORD-4 is a warning item naming its anchors', () => {
+  test('RECORD-4 is a failure item naming both owning anchors', () => {
     const item = RECORD.items.find(({ code }) => code === 'RECORD-4')
-    expect(item?.mechanical?.level).toBe('WARN')
+    expect(item?.mechanical?.level).toBe('FAIL')
     expect(item?.sources).toContain('standard-work-package.md#44-the-entry-file')
     expect(item?.sources).toContain('../../ki-coordination/references/standard-territory.md#maintenance')
   })
@@ -912,7 +903,12 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
       .replace('role: warden', 'role: guardian')
   /** A territory's top in a given form, `<territory>.summit` or `<territory>.apex`, carrying the `website` sub-package. */
   const topEntry = (id: string, fields: readonly string[] = []): string =>
-    entry({ id, drop: ['parent'], changes: ['website/'], fields }).replace('level: regular', 'level: territory')
+    entry({
+      id,
+      drop: ['parent'],
+      changes: ['website/'],
+      fields: fields.length ? fields : ['territory-mode: delivery']
+    }).replace('level: regular', 'level: territory')
   /**
    * A territory written in one form: its top, a regular package naming the top as its parent in `parentForm`, and a
    * sub-package of the top naming its parent in `parentForm` too.
@@ -973,18 +969,18 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
     passesEveryItem(root)
   })
 
-  test('a maintenance apex passes RECORD-4, as does the older rollout-only, and the field on the apex root warns', () => {
+  test('every explicit apex kind passes RECORD-4, and the field on the root fails', () => {
     const root = fixture()
     write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex'))
     territory(root, 'ki', 'apex')
-    for (const mode of ['maintenance', 'rollout-only']) {
+    for (const mode of ['delivery', 'maintenance', 'unattended']) {
       write(root, 'work/ki/ki.apex/_index.md', topEntry('ki.apex', [`territory-mode: ${mode}`]))
       expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
       expect(statuses(run(RECORD, 'RECORD-4', context(root)))).toEqual(['PASS'])
     }
     write(root, 'work/cairn/cairn.apex/_index.md', rootEntry('cairn.apex', ['territory-mode: maintenance']))
     const outcomes = run(RECORD, 'RECORD-4', context(root))
-    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(statuses(outcomes)).toEqual(['FAIL'])
     expect(messages(outcomes)).toContain(
       "territory-mode stands only on a territory's apex, <territory>.apex or <territory>.summit"
     )

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:30:14Z
+ki-revised: 2026-12-10T22:44:46Z
 ki-status: in force
 ---
 
@@ -176,7 +176,7 @@ A package's entry file is `_index.md`, so it sorts first. It holds two things: t
 The definition fields fall into four groups.
 
 - **Identity:** `ki-id`, `ki-level`, `ki-label` and `ki-project` say what the node is. `ki-id` is the work's dotted id and agrees with its folder; a sub-package's is `<parent id>+<slug>`. `ki-level` is root, territory, regular or project; the root is `cairn.apex` alone, and a sub-package takes its parent's level, or regular beneath the root or an apex. The optional `ki-label` is a title with an inventory host or category requirement suffix, never a session seat. `ki-project` is required at project level and absent otherwise, and is the Project note's slug, the node's own slug in its id.
-- **Place in the tree:** `ki-parent` names a node of the same territory, `cairn.apex` for a `cairn.*` node, or a sub-package's parent package. It is required on every node except the root and a territory's apex, which carry none. `ki-territory-mode` is optional, on a territory's apex alone, absent where the territory is in delivery; its one value, `maintenance`, says the apex takes only ways-of-working rollouts, the territory's own work and questions on its roadmap items, under `ki-coordination`'s [maintenance territories](../../ki-coordination/references/standard-territory.md#maintenance). The older value `rollout-only` is read the same, and the check RECORD-4 warns on any other value or place.
+- **Place in the tree:** `ki-parent` names a node of the same territory, `cairn.apex` for a `cairn.*` node, or a sub-package's parent package. It is required on every node except the root and a territory's apex, which carry none. `ki-territory-mode` is required on every territory apex and forbidden on every other package. Its value is exactly `delivery`, `maintenance` or `unattended`, chosen by the owner and stored explicitly. No missing value defaults to delivery; no retired value is translated silently. RECORD-4 fails missing, invalid and misplaced fields. The kind governs work under [Area kinds](../../ki-coordination/references/standard-territory.md#area-kinds); an unattended kind does not replace the required grant and window.
 - **Who holds it:** `ki-worker` and `ki-supervisor` are each a holder. `ki-role` is the package's role, one role from [the role catalogue](standard-roles.md#43-role-catalogue); a package without one is warned on under [the role migration file](migration-roles.md).
 - **Where and when:** `ki-repositories` lists the repositories the package mainly works in, each named `<territory folder>/<repository>`, and is empty where it works in none. `ki-records` is optional and lists the records the package was pulled from, under the [three places](#three-places), each by its full record id, never a short one; each links to its record by the id's prefix through the ki registry, and the record's state is never copied. `ki-created-at` is optional, the UTC time the package was created, no later than `ki-since`.
 
@@ -585,7 +585,7 @@ ki-workers:
 | `ki-created-at` | optional | UTC time the package was created, no later than `ki-since` |
 | `ki-repositories` | required | a list of the repositories the package mainly works in, each named `<territory folder>/<repository>`, as `ki/apps-cairn.local` or `cairn/ki-cairn-store`, empty where it works in none |
 | `ki-records` | optional | a list of the records the package was pulled from, under the [three places](#three-places), each by its full record id, as `KI-HARNESS-GOV-152`, never a short one; each links to its record by the id's prefix through the ki registry, and the record's state is never copied |
-| `ki-territory-mode` | optional, on a territory's apex alone; absent where the territory is in delivery | `maintenance` where the apex takes only ways-of-working rollouts, the territory's own work and questions on its roadmap items, under `ki-coordination`'s [maintenance territories](../../ki-coordination/references/standard-territory.md#maintenance), the older value `rollout-only` read the same; and RECORD-4 warns on any other value or place |
+| `ki-territory-mode` | required on every territory apex, forbidden elsewhere | exactly `delivery`, `maintenance` or `unattended`, explicitly chosen; no default or obsolete alias; RECORD-4 fails missing, invalid or misplaced values under [Area kinds](../../ki-coordination/references/standard-territory.md#area-kinds) |
 
 [Back to contents](#contents)
 

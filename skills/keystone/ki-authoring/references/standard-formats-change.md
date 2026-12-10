@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:44:54Z
+ki-revised: 2026-12-10T22:45:27Z
 ki-version: 0.x.x
 ki-status: in force
 ---
@@ -73,7 +73,7 @@ The rules, part by part.
 ```yaml
 ---
 ki-document-type: change@<version ref of standard-formats-change.md>
-ki-revised: 2026-12-10T01:44:54Z
+ki-revised: 2026-12-10T22:45:27Z
 ki-status: <one of the values below>
 ki-inputs:
   - <organisation>/<repository>@<version ref>
@@ -136,6 +136,15 @@ The items below run from the sections themselves, through the links and tables t
     - Each step carries a GitHub task checkbox straight after its number, `1. [x]` once carried out and `1. [ ]` until then.
     - A ticked step names when it was done and its proof, as "(13:14 GMT, `9b6d36c6`)", with the date where it is not plain.
     - An open step may name what it waits on, such as a query tag, and a step begun but not finished says so with its date, as "Begun 14 November".
+    - **Optional evidence clauses** sit on the step after its plain-language lead and before any trailing Defer, Blocked or Do clause. Each occurs at most once on an outcome, with the bold label and colon exactly as shown. The separator inside a clause is the middle dot, ` · `; it is not a new table or a second status store:
+      - `**Outcome:** <id>`: a document-local lower-case kebab-case id, such as `theme-picker`. It is unique in that change and stays the same when the step is renumbered or its title changes. A reference names both the change document and this id; the step number alone is not the identity. Do not reuse a retired id for different work.
+      - `**Who:** <holder>`: one accountable holder, using the store's actor id (`actor:<id>`), `work/<package-id>`, or `owner` for the human owner. Other contributors belong in the prose. Missing Who means unknown, not the last person mentioned.
+      - `**Check:** <name> · <result> · <evidence>`: a named check, result `running`, `passed` or `failed`, and a link to its evidence. Passed means only that check passed; it never means approved. An explicit approval remains a separate linked decision naming its decider and scope.
+      - `**Landed:** <app-or-output> · <repository> · <full-commit>`: the exact source outcome and its repository commit, not an assertion of delivery. Match this identity against each host's own receipt to say installed or running, retaining the receipt time, outcome, mismatches and failures. Source acceptance never proves installation.
+      - `**Released:** <app-or-output> · <version> · <evidence>`: the version actually released and a link to its release evidence. A delivery tag is optional metadata, never required proof; absence of this clause does not prove unreleased.
+    - **Split only where holders or states differ.** Keep one step for one outcome until its outcomes have different accountable holders or states. Then replace it with separate, normally numbered steps, each with its own Outcome id, checkbox and applicable clauses. Record the old-to-new identity mapping in the change; keep an existing id for an unchanged outcome and give new outcomes new ids. Never split a step's sentences automatically, introduce lettered step numbers or maintain a parallel hand-written table.
+    - Clauses are optional, not permission to guess missing data. Preserve older steps without these clauses until their author works them; a reader shows unknown or unclassified rather than manufacturing a holder, activity, approval, release or installed state.
+
 13. **The Introduction carries the context, once.** It says why the change matters and links to fuller context, such as the work, record or discussion behind it; Scope then bounds it, and nothing else in the document says it again. An older change takes this up when it is next worked on.
 14. **Questions and gaps inherit that context.** Each question's Context and each gap adds only the facts it needs to stand alone, such as addresses, revisions, current values and links, so it can be discussed without a round trip; it never restates why the change matters. Each question also carries the four labelled parts of [a good question](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question), Context, Recommendation, Confidence and Reasoning, and one missing a part is not asked. An older change takes this up when it is next worked on.
 15. **Plain words lead.** A change document is written for its owner, so each title, lead-in, question and step opens in plain English under the [plain English rule](standard-authoring.md#47-plain-english-for-readers), and a tag or number is a handle or a link target, never the lead and never alone. A record is named by its title with its full code in brackets after it, never by the code alone or a shortened one. This changes none of the mechanical structure above: the section numbers, call-out openers, Changes numbers and question tags stay as they are.

@@ -94,12 +94,8 @@ const STATE_FIELDS: readonly string[] = [
   ...CAPABILITY_FIELDS
 ]
 const ENTRY_FIELDS: ReadonlySet<string> = new Set([...DEFINITION_FIELDS, ...STATE_FIELDS])
-/**
- * The territory's mode, `territory-mode`, on its apex alone: `maintenance` where the apex takes only ways-of-working
- * rollouts, its own work on its roadmap items, with `rollout-only` its older value read the same; absent where the
- * territory is in delivery.
- */
-const TERRITORY_MODES: readonly unknown[] = ['maintenance', 'rollout-only']
+/** The owner's explicitly stored territory kind; no absent value or obsolete alias is accepted. */
+const TERRITORY_MODES: readonly unknown[] = ['delivery', 'maintenance', 'unattended']
 /**
  * The raised-interrupt field, `raised`: a list of entries, each only a query's tag and the UTC time it was raised, carried
  * by a guardian's package alone for now and absent when nothing is raised.
@@ -540,18 +536,21 @@ const stateChecks = (record: ParsedRecord, fields: Readonly<Record<string, unkno
 }
 
 /**
- * The territory's mode: `maintenance`, or its older value `rollout-only`, on a territory's apex alone, `<territory>.apex` at the top of the tree, each
- * departure warned on.
+ * Every territory apex explicitly stores its kind. Missing, obsolete and misplaced values fail; none is defaulted.
  */
 const territoryModeChecks = (item: Package, fields: Readonly<Record<string, unknown>>, evidence: Evidence): void => {
-  if (!('territory-mode' in fields)) return
-  const warn = (message: string): void => {
-    evidence.mode.push({ status: 'VIOLATION', level: 'WARN', message, subject: item.entry.path })
-  }
   const summit = !item.folder.parent && isSummit(item.folder.expectedId)
-  if (!TERRITORY_MODES.includes(fields['territory-mode']))
-    warn('territory-mode is maintenance, or its older value rollout-only, or absent where the territory is in delivery')
-  if (!summit) warn(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
+  const present = 'territory-mode' in fields
+  const fail = (message: string): void => {
+    evidence.mode.push({ status: 'VIOLATION', level: 'FAIL', message, subject: item.entry.path })
+  }
+  if (!summit) {
+    if (present) fail(`territory-mode stands only on a territory's apex, ${SUMMIT_FORMS}`)
+    return
+  }
+  if (!present) fail('territory-mode is required on every territory apex; no kind is assumed')
+  else if (!TERRITORY_MODES.includes(fields['territory-mode']))
+    fail('territory-mode must be delivery, maintenance or unattended; no other value is accepted')
 }
 
 /**
@@ -1000,7 +999,11 @@ export const createWorkPackageSession = ({
     records: {
       identity: one(evidence.identity, 'Every package and sub-package has one consistent identity.', absent),
       schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
-      mode: one(evidence.mode, 'Every territory mode is maintenance or rollout-only, on an apex, or is absent.', absent)
+      mode: one(
+        evidence.mode,
+        'Every territory apex stores delivery, maintenance or unattended, and no other package carries the field.',
+        absent
+      )
     },
     lifecycle: {
       mechanical: one(evidence.lifecycle, 'Every package keeps its timestamps in order.', absent),
