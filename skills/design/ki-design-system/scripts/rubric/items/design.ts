@@ -254,13 +254,13 @@ const DSYS_10: RubricItem<DesignRubricContext> = {
   code: 'DSYS-10',
   title: 'design rounds run through the three levels',
   description:
-    'Interface design is drawn as information architecture, then wireframes, then mock-ups in every state, each level agreed before the next; new names stay proposals until the owner agrees them, a board nobody has seen rendered says so, and an agreed design keeps its final boards in its design book, named `ia-`, `wire-` and `mock-`, each self-contained with its PNG and coded as the annotated board is.',
-  sources: [LEVELS],
+    'Interface design is drawn as information architecture, then wireframes, then mock-ups in every state, each level agreed before the next; new names stay proposals until the owner agrees them, a board nobody has seen rendered says so, and an agreed design keeps its final boards in its design book, named `ia-`, `wire-` and `mock-`, each self-contained with its PNG and coded as the annotated board is. An Atrium page or feature is built only after the owner agrees mock-ups at 1280 and 1600 px, and the actual build is checked point by point against that agreed revision.',
+  sources: [LEVELS, WORK],
   judgment: {
     scope:
       'The current or most recent design round: its boards, their file names, names and review notes; and each agreed design’s book.',
     prompt:
-      'Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
+      'For an Atrium app, were the 1280 and 1600 px mock-ups agreed by the owner before building, and was the actual build compared point by point with that revision, with differences and unknowns recorded? Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
     outcomes: ['conforming', 'redraw at a coarser level', 'gap'],
     guidance:
       'Return to the coarsest level that is not agreed and settle it with the owner; add the missing states; mark unagreed names as proposals; say which boards nobody has seen rendered; and move an agreed design’s final boards into its book, renamed by level, each with its PNG.'
