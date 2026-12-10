@@ -188,7 +188,7 @@ An interface is designed from its shells inwards, like an onion, and each shell 
 1. the window;
 2. what belongs to the whole window, such as a top bar and a tab strip;
 3. a frame for each open tab, one kind for each kind of tab;
-4. the page frame: side navigation, page header, page body, footer and side tray;
+4. the page frame: side navigation, page header, page bar, page body, footer and side tray;
 5. then the organisms inside the body, their molecules and their atoms.
 
 A website's onion is shallower: the page's chrome, then the page frame, then its content. Two rules follow from the onion:

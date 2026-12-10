@@ -94,7 +94,7 @@ The rules, part by part.
 - **Same state.** Screenshots and measurements come from the same browser, viewport and state, such as the stored preference that collapses a panel. Desktop artboards are 1440 pixels wide and phone artboards 390; the height grows with the content up to about 2400 pixels.
 - **Chrome regions.** For each shell, the collector measures the whole shell and its named landmarks: such as the brand, the toggles, each `nav` group by its `aria-label`, a status line, resize handles, and a tray's panels by their `summary`.
 - **Page regions.** In the content root, the collector measures blocks such as `section, article, details, nav, form, table, figure, header, h1` and the interface's own card, panel and grid classes, keeping at most two nesting levels and about 20 regions per artboard.
-- **Labels.** A region is labelled by its `aria-label`, then its first `h1` to `h3` or `summary`, then its class name. Generic blocks get plain names from the plan, such as Page title, Eyebrow, Page header or Toolbar.
+- **Labels.** A region is labelled by its `aria-label`, then its first `h1` to `h3` or `summary`, then its class name. Generic blocks get plain names from the plan, such as Page title, Eyebrow, Page header, Page bar or Toolbar.
 - **Limits.** Very small boxes are skipped, and boxes are clipped to the screenshot.
 - **Check.** Before publishing, one or two artboards are opened in their local preview to check that the boxes line up and that no badge hides anything.
 
