@@ -11,6 +11,7 @@ const WORK = 'standard-design-system.md#48-design-work-from-brief-to-rule'
 const PROJECTIONS = 'standard-design-system.md#411-projections'
 const CONFIGURATION = 'standard-design-system.md#412-configuration'
 const COMPONENTS = 'standard-design-system.md#44-the-component-library'
+const CAPTURE = 'standard-design-system.md#441-capture-overlays'
 const SHELLS = 'standard-design-system.md#45-shells-and-their-state'
 const LEVELS = 'standard-design-levels.md'
 
@@ -300,11 +301,28 @@ const DSYS_11: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_12: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-12',
+  title: 'a capture overlay opens at once, sends only when safe and records its timings',
+  description:
+    'A capture overlay opens without waiting for bot discovery, shows Send as unavailable with its reason until a target is known and chosen, checks the target against a fresh listing as it sends, logs the time of each stage with no image or text content, and reports its speed from measured timings with what remains unexplained.',
+  sources: [CAPTURE],
+  judgment: {
+    scope:
+      'Each capture overlay, its opening path and Send control, its stage-timing log line, and any report on its opening speed.',
+    prompt:
+      'Does the overlay open before discovery returns, even when discovery is slow or fails? Is Send unavailable, with a reason, until a target is known and chosen, and is the target checked afresh as it sends? Does the log line hold stage names and milliseconds only? Does the speed report give timings before and after from a real click on an installed build, and say how much of the delay stays unexplained?',
+    outcomes: ['conforming', 'fix opening', 'fix Send', 'add timings', 'state uncertainty'],
+    guidance:
+      'Start the picture and the listing together and open on the picture; keep Send unavailable with its reason until a chosen target is confirmed against a fresh listing; log stage names and milliseconds only; and state in the report what the measurements do not explain.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
   description: "A repository's design knowledge sits in its homes and stays true through checks.",
   standard: PLACEMENT,
   selectContext: (context) => context,
-  items: [DSYS_1, DSYS_2, DSYS_3, DSYS_4, DSYS_5, DSYS_6, DSYS_7, DSYS_8, DSYS_9, DSYS_10, DSYS_11]
+  items: [DSYS_1, DSYS_2, DSYS_3, DSYS_4, DSYS_5, DSYS_6, DSYS_7, DSYS_8, DSYS_9, DSYS_10, DSYS_11, DSYS_12]
 }

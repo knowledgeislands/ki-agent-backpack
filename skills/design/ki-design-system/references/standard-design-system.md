@@ -19,6 +19,7 @@ ki-status: in force
   - [4.2 The token source](#42-the-token-source)
   - [4.3 The design guide](#43-the-design-guide)
   - [4.4 The component library](#44-the-component-library)
+    - [4.4.1 Capture overlays](#441-capture-overlays)
   - [4.5 Shells and their state](#45-shells-and-their-state)
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
@@ -77,6 +78,7 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Design guide** | The ordinary guide holding the rules a maintainer follows to design or change a page. **Standard:** this one, [4.3](#43-the-design-guide) |
 | **Component library** | The set of reusable parts an interface is built from, sorted by atomic design into six levels. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Components document** | The one document per library with a row for each component: its signature, what it owns and does not own, and its hand-offs. **Standard:** this one, [4.4](#44-the-component-library) |
+| **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
 | **The floor** | The four requirements every adopting design system meets. **Standard:** this one, [4.10](#410-the-floor) |
 | **Projection** | A view published outside the repository, of the design system or of any other artifact or canvas, refreshed from its files and never edited as the source. **Standard:** this one, [4.11](#411-projections) |
@@ -178,6 +180,19 @@ These levels are used everywhere a component library is described or built.
 Each library keeps one **components document**, with a table for each level and one row for each component: its **signature**, what it **owns**, what it **does not own**, and its **hand-offs**, the parts it gives work to or takes work from. A signature is the contract later work builds to: names may be added, but not change meaning. The Wayfinder's [component library](https://github.com/knowledgeislands/apps-cairn.local/blob/main/docs/design/design-system/wayfinder-components.design.md) is the model. The document lives in [the design system folder](#411-the-design-system-folder), and the design guide's Components section names it.
 
 The names in the components document are the code's names, and every design board names the same parts at the same levels, as [the design levels](standard-design-levels.md#42-names) set out. A part that fits no level, or two, is a question for the owner, recorded in the components document until it is answered.
+
+[Back to contents](#contents)
+
+#### 4.4.1 Capture overlays
+
+A **capture overlay** takes a picture or text from the page and sends it on, as the Wayfinder's Mark up does. It must open fast and must never send to the wrong place. Four rules follow.
+
+1. **Open without waiting for discovery.** Asking for the picture and finding the places it can go (bot discovery) run side by side. The overlay opens as soon as the picture is ready. A slow or failed listing never delays or blocks the opening, and the overlay may show an empty list for a moment.
+2. **Send is available only when it is safe.** Until the listing has given at least one target and one is chosen, Send is shown as unavailable and says why. The target is checked against a fresh listing at the moment of sending. A target that is gone stops the send and says so. Copy and Cancel stay available throughout.
+3. **Record the stage timings.** Each opening writes one log line with the time of each stage, from the request to a usable overlay: picture taken, listing returned, overlay shown. The line holds stage names and milliseconds only, never image or text content.
+4. **Say what is not known.** A report on opening speed gives the measured stage timings before and after a change, from a real click on an installed build. It says plainly how much of the delay the numbers explain. Headless runs and source review do not count as the real click.
+
+Atrium's own capture component is designed by its owner and is not set here.
 
 [Back to contents](#contents)
 
@@ -297,7 +312,7 @@ A repository declares the skill and its locations in `.ki.toml`, under `[skills.
 
 ### 4.13 Judgment boundary
 
-The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws. Review asks those questions, page by page and rule by rule.
+The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws, or that a capture overlay opens without waiting for discovery, offers Send only when safe, logs payload-free stage timings and reports its speed with honest limits. Review asks those questions, page by page and rule by rule.
 
 [Back to contents](#contents)
 
