@@ -58,10 +58,10 @@ const COORD_5: RubricItem<CoordinationRubricContext> = {
   judgment: {
     scope: 'Coordinator transcripts, status lines, reports, summaries and work files the owner selects for review.',
     prompt:
-      "Were side topics noted without derailing the work and later taken up or cancelled by the owner, does every mention of a record, work file, theme or Project carry its full identifier and a local link, and are the owner's primary checkouts current, with dirty or diverged ones reported rather than altered? Were completed package changes committed promptly, was the 15-minute sync floor met, and did any conflict run stay within those ownership and authority boundaries?",
+      "Were side topics noted without derailing the work and later taken up or cancelled by the owner, does every mention of a record, work file, theme or Project is named in plain words with a local link, never by an identifier alone, and are the owner's primary checkouts current, with dirty or diverged ones reported rather than altered? Were completed package changes committed promptly, was the 15-minute sync floor met, and did any conflict run stay within those ownership and authority boundaries?",
     outcomes: ['conforming', 'note or take up tangents', 'fix references', 'refresh checkouts', 'escalate to owner'],
     guidance:
-      'Move tangents into a new change document for their area or their proper home, replace short or unlinked references with full identifiers and local paths, and fast-forward only clean checkouts; report a dirty or diverged checkout to the owner instead of repairing it.'
+      'Move tangents into a new change document for their area or their proper home, replace bare or unlinked identifiers with plain words linked to local paths, and fast-forward only clean checkouts; report a dirty or diverged checkout to the owner instead of repairing it.'
   }
 }
 

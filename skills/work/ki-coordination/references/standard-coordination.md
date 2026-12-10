@@ -732,7 +732,7 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 - At every send, receive and mark, rewrite `_index.md`'s state, Now and Held and commit the package with the move in its subject.
 - Commit by explicit path after every finished change and sync at least every 15 minutes, fast-forward only, never forced or `--no-verify`, never stashing, rebasing or resetting, under [Committing the package](../skills/work/ki-coordination/references/standard-coordination.md#481-committing-the-package).
 - Take what reached the work along the tree at bootstrap, each owner message and each wake.
-- Cite every record by its full identifier, linked to its local file.
+- Name records in plain words, linked to their local files.
 - At bootstrap follow [Refreshing this guidance](../skills/work/ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance); after a compaction, [Re-anchoring after compaction](../skills/work/ki-coordination/references/standard-bootstrap.md#43-re-anchoring-after-compaction), re-reading this file, `output-styles/ki-coordinator.md`, from disk.
 
 ## Where the rest is
