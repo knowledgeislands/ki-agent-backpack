@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:26:19Z
+ki-revised: 2026-12-10T01:30:14Z
 ki-status: in force
 ---
 
@@ -108,7 +108,7 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 Every question for the owner, in any channel or app (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries four labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule). A question missing a part is not asked: it goes back to its writer. A decision taken for the owner to overturn carries the same four parts.
 
-1. **Context.** What the matter is, in plain words, with every tag, identifier and term explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
+1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, code, tag, record identifier or change or step number, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
 2. **Recommendation.** The option recommended, listed first.
 3. **Confidence.** `high`, `medium` or `low`, with what the level means here and what would raise it:
    - **high:** the evidence is clear and the other options have no real case.
@@ -116,7 +116,7 @@ Every question for the owner, in any channel or app (a chat, a change document's
    - **low:** a close call, or a fact is missing; name the fact, and what would raise the confidence.
 4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
 
-Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation.
+Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation: it is only the handle the owner answers with, with a plain gloss.
 
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
 

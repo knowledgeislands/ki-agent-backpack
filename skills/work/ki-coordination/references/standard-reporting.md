@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:07:36Z
+ki-revised: 2026-12-10T01:30:14Z
 ki-status: in force
 ---
 
@@ -250,16 +250,16 @@ The label is written `Outstanding - no action requested now` and the query headi
   - **Cap:** a reply or report puts at most three queries to the owner, the most critical first, then one line saying how many more are open and where they are held, as in `A further 7 are held in the package's change documents.`, under the [query cap](standard-queries.md#42-query-cap). The reply block carries the same three and no others.
   - **Reply block:** every reply or report that asks the owner to decide anything closes with the reply block, ready for the owner to copy, change and send, whatever its form: a coordinator's reply, a run report and a conversational session's report after their queries, and a conversational reply after its prose. It is one fenced `text` block holding exactly the text to send back, with nothing to strip out. A reply that asks nothing carries none.
     - **Groups:** the queries are grouped by priority under numbered headings, the most pressing first, each heading `<n> · <what the group is>`, adding `, can run while you're away` where the group's work can go ahead while the owner is away, with a blank line between groups. The block opens with its `1 ·` heading, even where there is one group.
-    - **Lines:** under its heading, one line per query, its tag, the recommended option's letter and that option's confidence in brackets, as `<TAG> a (high)`, `(medium)` or `(low)`, then a short gloss after a colon, as `<TAG> a (high): what it does`. Each tag appears once, carrying only the recommended option: the block never offers alternatives, which stay in the query's **Options**. The Stop hook holds back a line without its confidence or gloss, a line giving `?` in place of the recommended option's letter and a tag given twice.
+    - **Lines:** under its heading, one line per query, its tag, the recommended option's letter and that option's confidence in brackets, as `<TAG> a (high)`, `(medium)` or `(low)`, then a short plain-English gloss after a colon, as `<TAG> a (high): what it does`, the tag being only the handle the owner answers with. Each tag appears once, carrying only the recommended option: the block never offers alternatives, which stay in the query's **Options**. The Stop hook holds back a line without its confidence or gloss, a line giving `?` in place of the recommended option's letter and a tag given twice.
     - **Example:** a reply block and a query with its options are shown at [5.2](#52-a-reply-block) and [5.1](#51-a-query-and-its-options).
 
 - **Posting outside:** a recommendation to post anything in the owner's name outside the owner's own repositories and services, an issue, comment, reaction, pull request, discussion, review or message on another owner's repository or service such as an upstream issue tracker, is a query, never an action. Its **Context** or option carries the exact text proposed and where it would go, and nothing is posted until the owner answers that query; a broader grant, an earlier answer or a recommended option never stands in for it. `ki-delegation` owns the ban under its [external-posting rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers).
 
-- **Plain English:** a query's Context, Query and options, and the report's other explanations, are in plain English. A technical term appears only where needed and is explained in plain words the first time. Links to records are kept under **Links**.
+- **Plain English:** everything in a report, reply or summary is in plain English and makes sense without knowing the bots' system, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): no invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand. Work is named in plain words first. A link sits on plain words, never on an identifier, and a query's tag is only the handle the owner answers with, given a plain gloss. A technical term appears only where needed and is explained in plain words the first time. Outside references, such as a rule, form, statute or standard, are cited in full and explained in plain words on first use. Say it once, briefly.
 
 - **Headings:** the sections are `##` headings and each query a `###` heading, so a report nests the same way wherever it appears, under the one `#` report heading. Sub-headings in `Done`, where a long report groups outcomes by topic, and the banner heading are `###` too.
 
-- **Links:** every record, package file, Project, theme, decision, receipt and evidence artefact is linked under [Linking records](#44-linking-records), a pruned record as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`.
+- **Links:** every record, package file, Project, theme, decision, receipt and evidence artefact is linked under [Linking records](#44-linking-records), a pruned record as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, or with plain words for the text in what the owner reads.
 
 - **Levels:** the owner's personal instructions set a communication level, `quiet`, `standard` or `detailed`, which this standard does not restate. The shape is the same at every level; the level sets only depth.
   - `quiet`: the status-line cadence during work is unchanged, this report replaces the end-of-unit report, done items are one line each, in-progress items name only the work and what it waits on, and a query carries just enough context to be answered cold.
@@ -292,25 +292,25 @@ Every session and every background agent runs its tools quietly and reports what
 
 #### 4.2.3 Tags
 
-Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or `PUSH`, never a bare number, so the owner can answer "BOT-1 do it". The tag heads the query in a report and labels the same item in the change documents' open tags, the banner and a Summary's status table: it is the one vocabulary for open items. A tag is stable: it keeps its meaning across reports until the item is resolved and is never reused. Queries are never numbered.
+Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or `PUSH`, never a bare number, so the owner can answer "BOT-1 do it". The tag heads the query in a report and labels the same item in the change documents' open tags, the banner and a Summary's status table: it is the one vocabulary for open items, a handle the owner answers with and never the name of the matter: the plain words come first, and a tag alone never stands for it in what the owner reads. A tag is stable: it keeps its meaning across reports until the item is resolved and is never reused. Queries are never numbered.
 
 [Back to contents](#contents)
 
 ### 4.3 Links and wording
 
-- **Links:** every record a report names is linked by its full identifier under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
-- **Change documents:** a change document is named by its name, the slug after its number in sentence case, with its number in brackets after it if at all, as "Case website (70)" or "Site ia (96)", never "change 70" or "70" alone: the number is only its priority. A link to one takes the same text. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
+- **Links:** every record a report names is named in plain words and linked on those words under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
+- **Change documents:** a change document is named in plain words, its slug in sentence case, as "Case website" or "Site ia", and its number is only a link target, never shown alone and never "change 70": the number is only its priority. A link to one sits on those plain words. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
 - **Wording:** plain language; "background agents" for the worker processes and "runs" for their groups, never "helpers". When the owner must paste a message into another session, give it in a code block ready to copy.
 
 [Back to contents](#contents)
 
 ### 4.4 Linking records
 
-Whenever a session or report mentions a roadmap or work record, a package file, a theme, a Project, a decision, a receipt or an evidence artefact, it cites the full identifier, such as `KI-HARNESS-GOV-144` rather than `GOV-144`, because area codes repeat across repositories, and uses it as the link text.
+Whenever a session or report mentions a roadmap or work record, a package file, a theme, a Project, a decision, a receipt or an evidence artefact, it names it in plain words that say what it is, and puts the link on those words. In the files that hold records, and wherever a check reads it, a record keeps its full identifier, such as `KI-HARNESS-GOV-144` rather than `GOV-144`, because area codes repeat across repositories, and uses it as the link text; but in what the owner reads, the identifier is never the text and never stands alone.
 
 - **Target:** link each where the owner reads, under [Where the owner reads](#441-where-the-owner-reads): on the Mac holding it, its local file by absolute path, so it opens in the owner's editor, resolving the repository through the KI registry (`ki registry`) where available; elsewhere, or where there is no local copy, its verified canonical remote URL. A query heading links to its record where one exists.
 - **Never invented:** when a target cannot be resolved, the text says so.
-- **Pruned records:** a pruned record has no local file, so it is linked as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`. The link text is always the full identifier followed by `(pruned)`, and the last revision is the last commit in which the file existed, usually the parent of the prune commit. A live record keeps its local-file link; a pruned record is never pointed at the Project note that carries it, nor left as a bare identifier.
+- **Pruned records:** a pruned record has no local file, so it is linked as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, with plain words in place of the identifier in text the owner reads. The link text is always the identifier or the plain words followed by `(pruned)`, and the last revision is the last commit in which the file existed, usually the parent of the prune commit. A live record keeps its local-file link; a pruned record is never pointed at the Project note that carries it, nor left as a bare identifier.
 - **Scope:** status lines, reports, recaps and package files alike, a background agent's report included.
 - **No file check:** no rubric item reads reports for links any more; COORD-5 reviews linking as judgement. That every record identifier in a record is a link is the record's owner's rule: the Cairn store's contract and its [change 20](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record).
 

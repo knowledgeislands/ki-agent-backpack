@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:09:59Z
+ki-revised: 2026-12-10T01:30:14Z
 ki-status: in force
 ---
 
@@ -309,6 +309,8 @@ A reply shows its state in rich text, under the note's Banner section:
 - the owner appears as 👤 everywhere, and every other handoff target, other work, a run or a person, as 🎯: `→ 🎯 Handoff to <target>`, the target's name saying which.
 
 Every coordinator renders the heading block and banner the same way, whether just bootstrapped or running for days: the examples are the shapes, and a banner that differs from them is wrong.
+
+**Plain words beside the tokens.** The tokens the footer hook and `ki work banner` read, the glyphs, state heading, counts line, `do` and `defer`, release forms and thread line, stay exactly as written. Everything else in a banner or Summary is plain English that names the work in words, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): a tag is only the handle the owner answers with and a change number only a link target, and neither stands alone for the work.
 
 **When it appears.** The banner is F2 to F9 of the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format), and the reply's structure sets whether it appears: every Summary, Status, Bootstrap, run report, Stop and Position closes with it, and the footer hook enforces it. The [triggers](standard-report-forms.md#412-triggers) choose the structure, and with it the banner's depth, never a judgement of whether a reply answers where the work stands.
 
