@@ -53,15 +53,15 @@ const PLAIN: RubricItem<AuthoringRubricContext> = {
   code: 'DLV-plain',
   title: 'documents a person reads are in plain English',
   description:
-    'Everything a bot writes that a person reads is in plain English and makes sense without knowing the bots’ system: no invented terms, tags, decision labels, change or step numbers or bot shorthand, and each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one; outside references cited in full and explained in plain words on first use; a filed court document keeps the court’s form with a short companion note.',
+    'Everything a bot writes that a person reads is in plain English and makes sense without knowing the bots’ system: no invented terms, tags, decision labels, change or step numbers or bot shorthand (a field’s own correct terms of art, whether legal, medical, financial or technical, stay in the word the rule, form or authority uses and are explained in plain words, never swapped for an everyday word), and each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one; outside references cited in full and explained in plain words on first use; a filed court document keeps the court’s form with a short companion note.',
   sources: ['standard-authoring.md#47-plain-english-for-readers', 'standard-delivered-documents.md#45-plain-english'],
   judgment: {
     scope: 'Documents an agent or its runs write for a person to read, and those going out.',
     prompt:
-      'Does the document make sense to a reader who does not know the bots’ system, with no invented terms, tags or numbers, is each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and is every outside reference cited in full and explained in plain words?',
+      'Does the document make sense to a reader who does not know the bots’ system, with no invented terms, tags or numbers, is each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, is every correct term of art kept and explained rather than swapped for an everyday word, and is every outside reference cited in full and explained in plain words?',
     outcomes: ['conforming', 'revision required', 'not applicable'],
     guidance:
-      'Replace system language with plain words, name each record by its title with its full code in brackets after it, put any link on the plain words, cite and explain each outside reference, and give a filed court document a short companion note.'
+      'Replace system language with plain words, name each record by its title with its full code in brackets after it, keep each correct term of art and explain it in plain words (a reviewer fails a correct term swapped for an everyday word), put any link on the plain words, cite and explain each outside reference, and give a filed court document a short companion note.'
   }
 }
 
