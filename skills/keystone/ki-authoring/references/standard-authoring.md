@@ -157,6 +157,7 @@ Everything a bot writes that a person reads, in a session or going out (court do
 - **Faithful, not fluffed.** Plain wording is as accurate, and as careful in tone, as the original: never padded with synonyms, never softened, never stronger. Anything rewritten into plain English, legal text above all, is then reviewed strongly, point by point against the original, so that every point of the original is still covered and none is lost or changed.
 - **A filed court document keeps the court's form.** Its wording cannot carry the explanation, so a short companion note explains every reference and term in it, and the document is not ready until the note is.
 - **Concise, not padded.** Say it once, briefly.
+- **A question for the owner is one a reader can answer alone.** It carries labelled Context, Recommendation, Confidence and Reasoning, and a wording change is shown marked in place. A question missing a part is not asked. The rule is in [the queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
 - **Checked before it goes.** A document going out is read for system language and unexplained references before it goes, and any found is fixed, never passed on.
 
 [Back to contents](#contents)

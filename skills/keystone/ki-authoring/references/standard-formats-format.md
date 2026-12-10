@@ -79,6 +79,7 @@ The rules, part by part.
 
 - **Each type has one word,** such as `standard`, `change` or `sources`, used in its `ki-document-type` field and its file name.
 - **Each type has one format standard,** `standard-formats-<type>.md`, in `ki-authoring`'s `references/`, but for a skill's own files, whose formats sit in `ki-skills`' `references/`, beside the rubric that checks them.
+- **A type is also a viewer's profile.** A viewer draws every document on one shared base and adds a profile for a type such as `change`; a type with no profile reads on the base alone. How is in [the reading and review standard](standard-reading-review.md#41-one-base-with-profiles).
 - **A format standard not yet agreed** stands at its final path as a draft, with `ki-status: draft`, so that documents of its type have something to name; the agreed standard later replaces it at the same path.
 
 [Back to contents](#contents)

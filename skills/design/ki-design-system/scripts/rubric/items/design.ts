@@ -13,6 +13,7 @@ const CONFIGURATION = 'standard-design-system.md#412-configuration'
 const COMPONENTS = 'standard-design-system.md#44-the-component-library'
 const CAPTURE = 'standard-design-system.md#441-capture-overlays'
 const SHELLS = 'standard-design-system.md#45-shells-and-their-state'
+const CHROME = 'standard-design-system.md#451-page-chrome'
 const LEVELS = 'standard-design-levels.md'
 
 const DSYS_1: RubricItem<DesignRubricContext> = {
@@ -318,11 +319,27 @@ const DSYS_12: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_13: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-13',
+  title: 'a page header holds only the title and button bank, and the page bar holds the rest',
+  description:
+    "Every page's header shows only its title or marker and its button bank, at the height of the navigation header. Metadata, status, counts and viewing controls sit in a separate page bar beneath it, with actions and overflow kept, nothing shown twice and nothing only hidden. The shared component library draws both and no app draws its own.",
+  sources: [CHROME],
+  judgment: {
+    scope: "Each page's header and page bar, the shared header interface, and the screens offered as evidence.",
+    prompt:
+      'Does the header show the title or marker and the button bank and nothing else, at the navigation header height? Do metadata, status, counts and viewing controls sit in the page bar, with actions and overflow kept, none duplicated and none merely hidden? Does the page use the shared header and bar, not its own? Is there a light-mode screen of the page itself, not only a release or install?',
+    outcomes: ['conforming', 'fix header', 'move to page bar', 'use shared component', 'add screen'],
+    guidance:
+      'Keep the title and the buttons in the header; move every other field into the page bar; draw both from the shared library; show the page on its own screen in light mode.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
   description: "A repository's design knowledge sits in its homes and stays true through checks.",
   standard: PLACEMENT,
   selectContext: (context) => context,
-  items: [DSYS_1, DSYS_2, DSYS_3, DSYS_4, DSYS_5, DSYS_6, DSYS_7, DSYS_8, DSYS_9, DSYS_10, DSYS_11, DSYS_12]
+  items: [DSYS_1, DSYS_2, DSYS_3, DSYS_4, DSYS_5, DSYS_6, DSYS_7, DSYS_8, DSYS_9, DSYS_10, DSYS_11, DSYS_12, DSYS_13]
 }

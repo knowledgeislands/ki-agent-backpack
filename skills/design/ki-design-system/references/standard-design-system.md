@@ -21,6 +21,7 @@ ki-status: in force
   - [4.4 The component library](#44-the-component-library)
     - [4.4.1 Capture overlays](#441-capture-overlays)
   - [4.5 Shells and their state](#45-shells-and-their-state)
+    - [4.5.1 Page chrome](#451-page-chrome)
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
@@ -79,6 +80,7 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Component library** | The set of reusable parts an interface is built from, sorted by atomic design into six levels. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Components document** | The one document per library with a row for each component: its signature, what it owns and does not own, and its hand-offs. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
+| **Page chrome** | The page header and the page bar of the page frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
 | **The floor** | The four requirements every adopting design system meets. **Standard:** this one, [4.10](#410-the-floor) |
 | **Projection** | A view published outside the repository, of the design system or of any other artifact or canvas, refreshed from its files and never edited as the source. **Standard:** this one, [4.11](#411-projections) |
@@ -212,6 +214,19 @@ A website's onion is shallower: the page's chrome, then the page frame, then its
 - **Each shell says what state it owns:** the window, a tab or a page. That decides what survives switching tabs, leaving a page and restarting.
 
 Shells are templates in the component library. On [the annotated board](standard-annotated-board.md#42-region-codes) they take the `S` codes, numbered from the outside in.
+
+[Back to contents](#contents)
+
+#### 4.5.1 Page chrome
+
+The **page chrome** is the page header and the page bar of the page frame. The owner set it on 9 December 2026 (PAGE-CHROME a, PAGE-BAR a, in the Cairn change document [Page chrome (82)](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/82-page-chrome.change.md)).
+
+1. **The header holds only the title and the button bank.** Every page's header shows its title or marker and its group of action buttons, and nothing else, at the same height as the navigation header.
+2. **The page bar holds the rest.** Metadata, status and counts, and viewing controls such as a change selector and reading options, sit in a separate bar beneath the header. Actions and overflow are kept. Nothing is shown twice, and nothing is only hidden.
+3. **One definition.** The shared component library draws the header and the page bar, and an app uses them and never draws its own. The header's interface takes no line or status fields, so an app that still sets them fails to build and must migrate on purpose.
+4. **Evidence is a screen.** A migrated page is shown in light mode with its header the height of the navigation header. A release or an install is not evidence of a page.
+
+What a document puts in its own title is set in [the format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter).
 
 [Back to contents](#contents)
 
