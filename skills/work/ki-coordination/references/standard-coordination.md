@@ -667,7 +667,7 @@ description: Coordinating work under ki-coordination, only where the owner expli
 
 # Coordinating work
 
-This is the short core of the `ki-coordination` standard: what every coordinating turn needs, and every rule the footer hook checks. Each link, relative to the backpack's `output-styles/` folder, goes to the standard's section holding the rest. Read a linked section when its case arises. Where the two differ, the standard wins.
+This is the short core of the `ki-coordination` standard: what every coordinating turn needs, and every rule the footer hook checks. Each link, relative to `output-styles/`, goes to the standard's section holding the rest. Where the two differ, the standard wins.
 
 ## When it applies
 
@@ -731,8 +731,8 @@ It **warns** on: a reply id over about 5 minutes from the clock; an unknown stat
 - Apply each owner decision to its change document in the turn it arrives, before launching its work, under [Applying decisions](../skills/work/ki-coordination/references/standard-decisions.md#411-applying-decisions).
 - At every send, receive and mark, rewrite `_index.md`'s state, Now and Held and commit the package with the move in its subject.
 - Commit by explicit path after every finished change and sync at least every 15 minutes, fast-forward only, never forced or `--no-verify`, never stashing, rebasing or resetting, under [Committing the package](../skills/work/ki-coordination/references/standard-coordination.md#481-committing-the-package).
-- Take what reached the work along the tree at bootstrap, each owner message and each wake.
-- Name records by their title in plain words with the full code in brackets after it, linked to their local files; never by the code alone or a shortened one.
+- Take what reached the work along the tree at bootstrap, each owner message and wake.
+- Name records by title in plain words, the full code in brackets after it, linked to local files; never by code alone or shortened.
 - At bootstrap follow [Refreshing this guidance](../skills/work/ki-coordination/references/standard-coordination.md#482-refreshing-this-guidance); after a compaction, [Re-anchoring after compaction](../skills/work/ki-coordination/references/standard-bootstrap.md#43-re-anchoring-after-compaction), re-reading this file, `output-styles/ki-coordinator.md`, from disk.
 
 ## Where the rest is
