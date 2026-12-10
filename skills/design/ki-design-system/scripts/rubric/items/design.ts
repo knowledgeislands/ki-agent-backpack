@@ -8,6 +8,7 @@ const GUIDE = 'standard-design-system.md#43-the-design-guide'
 const CHECKS = 'standard-design-system.md#49-checks'
 const FLOOR = 'standard-design-system.md#410-the-floor'
 const WORK = 'standard-design-system.md#48-design-work-from-brief-to-rule'
+const FORM_FACTORS = 'standard-design-system.md#481-supported-form-factors'
 const PROJECTIONS = 'standard-design-system.md#411-projections'
 const CONFIGURATION = 'standard-design-system.md#412-configuration'
 const COMPONENTS = 'standard-design-system.md#44-the-component-library'
@@ -376,6 +377,23 @@ const DSYS_15: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_16: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-16',
+  title: 'design and screen evidence keep to the supported form factors',
+  description:
+    'The product declares the form factors and widths it supports, and every board, mock-up, screenshot and review of it is made only at those; an Atrium app is desktop only, from 1280 px up, so no phone or narrow-width view of it is made.',
+  sources: [FORM_FACTORS],
+  judgment: {
+    scope:
+      'The design guide or design document that declares the form factors, and the boards, screenshots and reviews of the current design work.',
+    prompt:
+      'Does the product declare the form factors and widths it supports? Was any board, screenshot or review made at a width the product does not support, such as a phone view of an Atrium app?',
+    outcomes: ['conforming', 'declare form factors', 'remove unsupported view'],
+    guidance:
+      'Declare the supported form factors and widths in the guide’s Layout section or the design document that sets them, and remove any board, screenshot or finding made at an unsupported width rather than fixing what it shows.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
@@ -397,6 +415,7 @@ export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
     DSYS_12,
     DSYS_13,
     DSYS_14,
-    DSYS_15
+    DSYS_15,
+    DSYS_16
   ]
 }

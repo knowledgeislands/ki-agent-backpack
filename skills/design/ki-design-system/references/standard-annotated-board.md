@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:29:34Z
+ki-revised: 2026-12-10T21:30:00Z
 ki-status: in force
 ---
 
@@ -72,7 +72,7 @@ The rules, part by part.
   - `0.x` is the shell, the chrome on every page, such as `0.1` Navigation and `0.2` a tray; a later shell takes the next number;
   - `1` is home;
   - then one number for each navigation group, with its views under it, such as `2.1` and `2.2`.
-- **Shells.** A shell's page shows the whole shell in each state worth discussing, such as expanded, contracted and at phone width for a navigation rail, or open and contracted for a tray. Where the interface nests [shells like an onion](standard-design-system.md#45-shells-and-their-state), one artboard shows them all at once, each boxed with its `S` code, its atomic level and the state it owns.
+- **Shells.** A shell's page shows the whole shell in each state worth discussing, such as expanded, contracted and, where the product supports phones, at phone width for a navigation rail, or open and contracted for a tray. Where the interface nests [shells like an onion](standard-design-system.md#45-shells-and-their-state), one artboard shows them all at once, each boxed with its `S` code, its atomic level and the state it owns.
 - **Components.** Under a **Components** title on each shell's page, one artboard per part of the shell, numbered beneath it (`0.1.1` Brand, `0.2.2` a panel), shows that part in every state side by side, such as expanded and contracted, open and contracted, or graph and list. These are crisp element screenshots, so each part's behaviour can be seen apart from the rest, and scrolling content appears at its full height.
 - **Artboards.** Where a page has several artboards, each takes a letter (`2.1a`, `2.1b`). With the region codes this makes every reference unique.
 - **Notes.** Each page opens with a short note saying what the page is for, and the date and source revision it was last refreshed from.
@@ -91,7 +91,7 @@ The rules, part by part.
 
 ### 4.3 Measuring
 
-- **Same state.** Screenshots and measurements come from the same browser, viewport and state, such as the stored preference that collapses a panel. Desktop artboards are 1440 pixels wide and phone artboards 390; the height grows with the content up to about 2400 pixels.
+- **Same state.** Screenshots and measurements come from the same browser, viewport and state, such as the stored preference that collapses a panel. Artboards are taken only at the product's [supported form factors](standard-design-system.md#481-supported-form-factors): desktop artboards are 1440 pixels wide, and phone artboards 390 only for a product that supports phones, never for an Atrium app; the height grows with the content up to about 2400 pixels.
 - **Chrome regions.** For each shell, the collector measures the whole shell and its named landmarks: such as the brand, the toggles, each `nav` group by its `aria-label`, a status line, resize handles, and a tray's panels by their `summary`.
 - **Page regions.** In the content root, the collector measures blocks such as `section, article, details, nav, form, table, figure, header, h1` and the interface's own card, panel and grid classes, keeping at most two nesting levels and about 20 regions per artboard.
 - **Labels.** A region is labelled by its `aria-label`, then its first `h1` to `h3` or `summary`, then its class name. Generic blocks get plain names from the plan, such as Page title, Eyebrow, Page header, Page bar or Toolbar.

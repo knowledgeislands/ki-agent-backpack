@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T02:04:00Z
+ki-revised: 2026-12-10T21:30:00Z
 ki-status: in force
 ---
 
@@ -25,6 +25,7 @@ ki-status: in force
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
+    - [4.8.1 Supported form factors](#481-supported-form-factors)
   - [4.9 Checks](#49-checks)
   - [4.10 The floor](#410-the-floor)
   - [4.11 Projections](#411-projections)
@@ -81,6 +82,7 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Components document** | The one document per library with a row for each component: its signature, what it owns and does not own, and its hand-offs. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
 | **Page chrome** | The page header and the page bar of the page frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
+| **Supported form factor** | A kind of screen, such as desktop or phone, with the widths a product declares it is designed for. **Standard:** this one, [4.8.1](#481-supported-form-factors) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
 | **The floor** | The four requirements every adopting design system meets. **Standard:** this one, [4.10](#410-the-floor) |
 | **Projection** | A view published outside the repository, of the design system or of any other artifact or canvas, refreshed from its files and never edited as the source. **Standard:** this one, [4.11](#411-projections) |
@@ -225,9 +227,9 @@ The **page chrome** is the page header and the page bar of the page frame. Keepi
 2. **The page bar holds the rest.** Metadata, status and counts, freshness text, lenses, filters, selectors and viewing controls, including reading options, sit in a separate bar beneath the header. Nothing is shown twice, and nothing is merely hidden to make the header conform.
 3. **One definition.** The shared component library draws the header and the page bar, and an app uses them and never draws its own. The header's interface takes no line or status fields, so an app that still sets them fails to build and must migrate on purpose.
 4. **Changing content refits.** Late or changing titles, metadata and controls cause the header and bar to refit at the current width, without losing controls, their state or keyboard focus. A fit made before content arrives is not enough.
-5. **Narrow layouts keep every control available.** Overflow and More preserve the actions and controls that no longer fit, with keyboard access and visible focus. The title row keeps its height; clipping or hiding a control without an available route to it is a gap.
+5. **The narrowest supported width keeps every control available.** Overflow and More preserve the actions and controls that no longer fit, with keyboard access and visible focus. The title row keeps its height; clipping or hiding a control without an available route to it is a gap.
 6. **Every state keeps the contract.** Empty, loading and error pages, and pages shown in a sheet, follow the same header and bar rules. Unrelated actions remain available as content changes state.
-7. **Evidence covers every page.** A migration review lists every page in each app and records its own rendered result, including a title-subtext audit. Light-mode screens show the header beside the navigation header at the reviewed widths; checks and interaction evidence cover late content, narrow overflow, keyboard focus and the states above. The guide names the mechanical checks for deterministic rules under [4.9](#49-checks); source review or one representative page cannot stand for every page.
+7. **Evidence covers every page.** A migration review lists every page in each app and records its own rendered result, including a title-subtext audit. Light-mode screens show the header beside the navigation header at the supported widths reviewed; checks and interaction evidence cover late content, narrow overflow, keyboard focus and the states above. The guide names the mechanical checks for deterministic rules under [4.9](#49-checks); source review or one representative page cannot stand for every page.
 8. **Release, migration and delivery are separate facts.** The review identifies the shared library release, the app revision and dependency that migrated, and the version actually delivered or installed and shown in the evidence. A shared release does not prove app adoption, and an app build or install does not prove its pages conform. Unseen pages, untested states and an unknown installed version stay explicitly unverified.
 
 What a document puts in its own title is set in [the format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter).
@@ -268,6 +270,14 @@ A design question about the shape of a Project or a model that several repositor
 
 [Back to contents](#contents)
 
+#### 4.8.1 Supported form factors
+
+A product declares the form factors it supports, such as desktop or phone, with the widths each covers, in its design guide's Layout section or the design document that sets them. Every design and every piece of screen evidence for it, whether a board, mock-up, screenshot or review, is made only at those form factors and widths. A width the product does not support is not drawn, captured or reviewed, and its absence is not a gap.
+
+**Atrium apps are desktop only.** The Cairn Wayfinder, Compass, Beacon and every other app built on Atrium are designed, built, checked, screenshotted and reviewed at desktop widths from 1280 px up, such as 1280 and 1600 px, and no phone or narrow-width view of one is made. The source is Atrium's [app design document](https://github.com/knowledgeislands/packages-atrium/blob/main/docs/design/app-ia.design.md#1-introduction), ATRIUM-DESKTOP a and ATRIUM-MIN-WIDTH a. Stoa sites stay responsive.
+
+[Back to contents](#contents)
+
 ### 4.9 Checks
 
 A design rule that a machine can check has a check, and the guide's merge section names it. Rules that need a person are listed there as review steps. Checks fall into four groups:
@@ -275,7 +285,7 @@ A design rule that a machine can check has a check, and the guide's merge sectio
 - **Token checks** - contrast for every text and non-text pair in every theme and mode, hue held across modes, every colour mix measured or recorded with a reason, every categorical slot covered, and no theme or mode changing layout, which `ki-repo-website-content` already requires of a content site.
 - **Content checks** - the page's facts and links are present without script; a registry and its rendered pages agree.
 - **Behaviour checks** - keyboard operation, focus handling and an automated accessibility scan of each view.
-- **Visual checks** - screenshots of key pages across themes, modes and widths, compared on change; evidence for one change is light mode at the width the change is for, and the rest only as the [review standard](../../../keystone/ki-authoring/references/standard-review.md#44-a-findings-shape) sets.
+- **Visual checks** - screenshots of key pages across themes, modes and [supported widths](#481-supported-form-factors), compared on change; evidence for one change is light mode at the width the change is for, and the rest only as the [review standard](../../../keystone/ki-authoring/references/standard-review.md#44-a-findings-shape) sets.
 
 A repository declares the files that hold its design checks. A check that cannot run in the repository's own test or check commands is a review step, not a check.
 
@@ -331,7 +341,7 @@ A repository declares the skill and its locations in `.ki.toml`, under `[skills.
 
 ### 4.13 Judgment boundary
 
-The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws, or that a capture overlay opens without waiting for discovery, offers Send only when safe, logs payload-free stage timings and reports its speed with honest limits. Review asks those questions, page by page and rule by rule.
+The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws, or that design work and its screen evidence keep to the product's supported form factors, or that a capture overlay opens without waiting for discovery, offers Send only when safe, logs payload-free stage timings and reports its speed with honest limits. Review asks those questions, page by page and rule by rule.
 
 [Back to contents](#contents)
 

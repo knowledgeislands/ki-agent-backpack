@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:54:37Z
+ki-revised: 2026-12-10T21:30:00Z
 ki-status: in force
 ---
 
@@ -138,7 +138,7 @@ Every finding has the same five parts, in this order, so that an owner can scan 
 
 A finding is written as one list item, as [5.1](#51-a-finding-written-out) shows. A review gives its findings in the order of their anchors, then its line of what was not checked.
 
-**Screenshot evidence is light mode, at the width the change is for.** Dark mode and the other width are added only when the change touches colours, theme or layout. One spot check of dark mode across the apps is made each week.
+**Screenshot evidence is light mode, at the width the change is for.** Dark mode and the other supported widths are added only when the change touches colours, theme or layout. Only widths the product supports are captured, as `ki-design-system`'s [supported form factors](../../../design/ki-design-system/references/standard-design-system.md#481-supported-form-factors) set: an Atrium app is desktop only, from 1280 px up. One spot check of dark mode across the apps is made each week.
 
 [Back to contents](#contents)
 
@@ -182,7 +182,7 @@ Precise detail that the rules above point to.
 The shape [4.4](#44-a-findings-shape) sets, as one list item:
 
 ```markdown
-- **§2.3 · issue · non-blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at phone width would raise it.
+- **§2.3 · issue · non-blocking.** The empty state is not drawn for the list. **Change:** add it beside the loaded state. **Confidence:** medium; a render at the narrowest supported width would raise it.
 ```
 
 [Back to contents](#contents)

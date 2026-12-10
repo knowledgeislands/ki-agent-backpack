@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:40:12Z
+ki-revised: 2026-12-10T21:30:00Z
 ki-status: in force
 ---
 
@@ -73,7 +73,7 @@ The rules, part by part.
 | --- | --- | --- | --- | --- |
 | Information architecture | What is there, what is it called, and who owns it? | The site map, routes, the kind and shape of navigation, [the shells](standard-design-system.md#45-shells-and-their-state), and the inventory of parts with their names and [the component library's levels](standard-design-system.md#44-the-component-library) | Layout, colour and real content | `rN-ia-<subject>` |
 | Wireframe | Where does each part sit, and how do you get about? | Grey boxes with real labels and real structure, the same coded regions on every frame, and something to click where movement matters | Final type, colour and icons | `rN-wire-<subject>` |
-| Mock-up | What does it look like, in each state? | Each screen in the design language, with the real tokens and icons, in every theme and mode, and every state side by side: resting, hover, focus, reading, empty and failed | Nothing: it is what is built from | `rN-<subject>` |
+| Mock-up | What does it look like, in each state? | Each screen in the design language, with the real tokens and icons, in every theme and mode, at each [supported form factor](standard-design-system.md#481-supported-form-factors), and every state side by side: resting, hover, focus, reading, empty and failed | Nothing: it is what is built from | `rN-<subject>` |
 
 `N` is the round's number, on working boards only: the boards an agreed design keeps are named by level alone, in [its design book](#45-the-design-book). A subject that already has an agreed architecture, such as a new view inside a settled frame, may start at the wireframe; nothing starts at the mock-up.
 
