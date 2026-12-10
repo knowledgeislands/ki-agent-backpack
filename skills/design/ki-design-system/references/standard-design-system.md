@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:17:12Z
+ki-revised: 2026-12-10T02:04:00Z
 ki-status: in force
 ---
 
@@ -219,12 +219,16 @@ Shells are templates in the component library. On [the annotated board](standard
 
 #### 4.5.1 Page chrome
 
-The **page chrome** is the page header and the page bar of the page frame. The owner set it on 9 December 2026 (PAGE-CHROME a, PAGE-BAR a, in the Cairn change document [Page chrome (82)](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/82-page-chrome.change.md)).
+The **page chrome** is the page header and the page bar of the page frame. Keeping the title row separate from the page's changing information gives every page the same frame.
 
-1. **The header holds only the title and the button bank.** Every page's header shows its title or marker and its group of action buttons, and nothing else, at the same height as the navigation header.
-2. **The page bar holds the rest.** Metadata, status and counts, and viewing controls such as a change selector and reading options, sit in a separate bar beneath the header. Actions and overflow are kept. Nothing is shown twice, and nothing is only hidden.
+1. **The header holds only the title and the button bank.** Every page's header shows its title or marker and its group of action buttons, and nothing else, in one row at the same height as the navigation header. There is no page-title subtext.
+2. **The page bar holds the rest.** Metadata, status and counts, freshness text, lenses, filters, selectors and viewing controls, including reading options, sit in a separate bar beneath the header. Nothing is shown twice, and nothing is merely hidden to make the header conform.
 3. **One definition.** The shared component library draws the header and the page bar, and an app uses them and never draws its own. The header's interface takes no line or status fields, so an app that still sets them fails to build and must migrate on purpose.
-4. **Evidence is a screen.** A migrated page is shown in light mode with its header the height of the navigation header. A release or an install is not evidence of a page.
+4. **Changing content refits.** Late or changing titles, metadata and controls cause the header and bar to refit at the current width, without losing controls, their state or keyboard focus. A fit made before content arrives is not enough.
+5. **Narrow layouts keep every control available.** Overflow and More preserve the actions and controls that no longer fit, with keyboard access and visible focus. The title row keeps its height; clipping or hiding a control without an available route to it is a gap.
+6. **Every state keeps the contract.** Empty, loading and error pages, and pages shown in a sheet, follow the same header and bar rules. Unrelated actions remain available as content changes state.
+7. **Evidence covers every page.** A migration review lists every page in each app and records its own rendered result, including a title-subtext audit. Light-mode screens show the header beside the navigation header at the reviewed widths; checks and interaction evidence cover late content, narrow overflow, keyboard focus and the states above. The guide names the mechanical checks for deterministic rules under [4.9](#49-checks); source review or one representative page cannot stand for every page.
+8. **Release, migration and delivery are separate facts.** The review identifies the shared library release, the app revision and dependency that migrated, and the version actually delivered or installed and shown in the evidence. A shared release does not prove app adoption, and an app build or install does not prove its pages conform. Unseen pages, untested states and an unknown installed version stay explicitly unverified.
 
 What a document puts in its own title is set in [the format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter).
 

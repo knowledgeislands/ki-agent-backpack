@@ -323,15 +323,56 @@ const DSYS_13: RubricItem<DesignRubricContext> = {
   code: 'DSYS-13',
   title: 'a page header holds only the title and button bank, and the page bar holds the rest',
   description:
-    "Every page's header shows only its title or marker and its button bank, at the height of the navigation header. Metadata, status, counts and viewing controls sit in a separate page bar beneath it, with actions and overflow kept, nothing shown twice and nothing only hidden. The shared component library draws both and no app draws its own.",
+    "Page-chrome clauses 1–3: every page's header shows only its title or marker and action button bank in one row at the navigation header height, with no title subtext. Metadata, status, counts, freshness, lenses, filters, selectors and viewing controls sit in the separate page bar beneath, without duplication or merely hiding fields. The shared library owns both components and removes line and status fields from the header interface.",
   sources: [CHROME],
   judgment: {
-    scope: "Each page's header and page bar, the shared header interface, and the screens offered as evidence.",
+    scope:
+      "Every page's rendered header and page bar, its shared-component integration and the shared header interface.",
     prompt:
-      'Does the header show the title or marker and the button bank and nothing else, at the navigation header height? Do metadata, status, counts and viewing controls sit in the page bar, with actions and overflow kept, none duplicated and none merely hidden? Does the page use the shared header and bar, not its own? Is there a light-mode screen of the page itself, not only a release or install?',
-    outcomes: ['conforming', 'fix header', 'move to page bar', 'use shared component', 'add screen'],
+      'Does every page keep a single title-and-actions row at the navigation header height, with no title subtext? Are freshness, lenses, filters, selectors and all other metadata and viewing controls in the separate page bar? Are any fields duplicated or merely hidden? Do consumers use the shared components, and does the header interface reject the removed line and status fields?',
+    outcomes: ['conforming', 'fix header', 'move to page bar', 'use shared component', 'fix interface'],
     guidance:
-      'Keep the title and the buttons in the header; move every other field into the page bar; draw both from the shared library; show the page on its own screen in light mode.'
+      'Apply clauses 1–3 on every page: keep only the title or marker and actions in the header, move the other fields to the bar, and use the shared library and its migrated interface.'
+  }
+}
+
+const DSYS_14: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-14',
+  title: 'page chrome refits without losing controls or focus',
+  description:
+    'Page-chrome clauses 4–6: late and changing content refits at the current width without losing controls, their state or focus. Narrow overflow and More keep every action and control available by keyboard with visible focus, while the title row keeps its height. Empty, loading, error and sheet states obey the same contract.',
+  sources: [CHROME, FLOOR, CHECKS],
+  judgment: {
+    scope:
+      'Each page at supported narrow and ordinary widths, before and after late content arrives or changes, including empty, loading, error and sheet states; its overflow interactions and declared checks.',
+    prompt:
+      'After a late title, metadata update or changed control, does the layout refit without clipping, losing a control or its state, or dropping keyboard focus? Can every overflowed control be reached through More or the offered overflow route with visible focus? Do empty, loading, error and sheet states retain the same layout and unrelated actions? Which deterministic rules have declared checks, and which interactions remain untested?',
+    outcomes: ['conforming', 'fix refit', 'restore control access', 'preserve focus', 'cover states', 'add check'],
+    guidance:
+      'Apply clauses 4–6 to the shared components and their consumers. Reproduce the changing-content and narrow-width cases, keep each control reachable and focus stable, and add the deterministic checks the guide names. Record any untested state rather than claiming it passed.'
+  }
+}
+
+const DSYS_15: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-15',
+  title: 'page review proves the app candidate and covers every page',
+  description:
+    'Page-chrome clauses 7–8: each app has a page-by-page rendered review and title-subtext audit, with light-mode screens, reviewed widths and interaction evidence. Evidence distinguishes the shared release, the app migration revision and dependency, and the delivered or installed version actually shown. Missing pages, states or version evidence remain unverified.',
+  sources: [CHROME, CHECKS],
+  judgment: {
+    scope:
+      'The migration review for every adopting app: its page inventory, title-subtext results, screens, checks and interaction evidence, shared release, app revision and dependency, and delivered or installed candidate identity.',
+    prompt:
+      'Does each app list every page and its own rendered title-subtext result, with light-mode evidence comparing header and navigation height at the reviewed widths? Are late content, overflow, focus and all required states evidenced? Can the screens be tied to the delivered or installed candidate, separately from the shared release and app migration? Is any build, install, source review or representative page being treated as proof for unseen pages?',
+    outcomes: [
+      'conforming',
+      'complete page audit',
+      'add interaction evidence',
+      'identify candidate',
+      'state uncertainty'
+    ],
+    guidance:
+      'Apply clauses 7–8: complete the page inventory and screen audit for each app, tie evidence to its actual candidate, and record release, migration and delivery separately. Keep the final cross-app quality review open until the actual app candidates pass; label every remaining evidence gap unverified.'
   }
 }
 
@@ -341,5 +382,21 @@ export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   description: "A repository's design knowledge sits in its homes and stays true through checks.",
   standard: PLACEMENT,
   selectContext: (context) => context,
-  items: [DSYS_1, DSYS_2, DSYS_3, DSYS_4, DSYS_5, DSYS_6, DSYS_7, DSYS_8, DSYS_9, DSYS_10, DSYS_11, DSYS_12, DSYS_13]
+  items: [
+    DSYS_1,
+    DSYS_2,
+    DSYS_3,
+    DSYS_4,
+    DSYS_5,
+    DSYS_6,
+    DSYS_7,
+    DSYS_8,
+    DSYS_9,
+    DSYS_10,
+    DSYS_11,
+    DSYS_12,
+    DSYS_13,
+    DSYS_14,
+    DSYS_15
+  ]
 }
