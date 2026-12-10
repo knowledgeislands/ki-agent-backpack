@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:17:12Z
+ki-revised: 2026-12-10T01:54:37Z
 ki-status: in force
 ---
 
@@ -100,6 +100,7 @@ A review is not a matter of taste: it measures a thing against what it was meant
 4. **Precedent:** the agreed documents and decision records it sits beside. A departure from precedent is a finding unless the thing says why.
 5. **Coarser first.** Where a kind is made at levels, a coarser level is reviewed and agreed before the finer one is.
 6. **Not taste.** Every finding ties to the brief, a standard or precedent, and says which.
+7. **A plain rewrite is checked against its original.** Text rewritten into plain English, legal text above all, is reviewed point by point against the original, and a point lost, softened or changed is a finding ([faithful, not fluffed](standard-authoring.md#47-plain-english-for-readers)).
 
 [Back to contents](#contents)
 

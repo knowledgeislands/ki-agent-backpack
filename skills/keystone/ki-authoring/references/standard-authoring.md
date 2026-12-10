@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:53:13Z
+ki-revised: 2026-12-10T01:54:37Z
 ki-status: in force
 ---
 
@@ -153,7 +153,8 @@ Everything a bot writes that a person reads, in a session or going out (court do
 
 - **No system language.** No invented terms, tags, decision labels, change or step numbers or bot shorthand. A work record, roadmap item, form or question has a code, and it is named by its title in plain words with its full code in brackets after it, as "Decide Orca adoption (PERSONAL-DOTFILES-UE-107)", never by the code alone and never by a shortened code such as "UE-107". Where a link helps, it sits on the plain words. In a reply block the tag stays only as the handle the owner answers with, with a plain gloss beside it.
 - **Terms of art stay.** Plain English stays correct. A field's own term of art, whether legal, medical, financial or technical, is kept, using the word the rule, form or authority itself uses, and is explained in plain words for a lay reader on first use. Only our own internal words (invented terms, tags, codes used as handles, bot shorthand) are replaced, and a correct term is never swapped for an everyday word that says something different or less.
-- **Outside references are cited in full and explained.** A court rule, practice direction, form, statute, case or standard is cited in full and correctly, and on first use is explained in plain words with why it matters here, as in "Practice Direction 12J, the court's guidance on cases involving domestic abuse".
+- **Outside references are cited by plain title first, formal reference in brackets.** A court rule, practice direction, form, statute, case or standard is named by its plain title, with its full and correct formal reference in brackets after it, and on first use is explained in plain words with why it matters here, as in "the court's guidance on cases involving domestic abuse (Practice Direction 12J, paragraph 4)". This is the same shape as a record named by title with its code in brackets.
+- **Faithful, not fluffed.** Plain wording is as accurate, and as careful in tone, as the original: never padded with synonyms, never softened, never stronger. Anything rewritten into plain English, legal text above all, is then reviewed strongly, point by point against the original, so that every point of the original is still covered and none is lost or changed.
 - **A filed court document keeps the court's form.** Its wording cannot carry the explanation, so a short companion note explains every reference and term in it, and the document is not ready until the note is.
 - **Concise, not padded.** Say it once, briefly.
 - **Checked before it goes.** A document going out is read for system language and unexplained references before it goes, and any found is fixed, never passed on.
