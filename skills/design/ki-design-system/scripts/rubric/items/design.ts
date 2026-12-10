@@ -260,7 +260,7 @@ const DSYS_10: RubricItem<DesignRubricContext> = {
     scope:
       'The current or most recent design round: its boards, their file names, names and review notes; and each agreed design’s book.',
     prompt:
-      'For an Atrium app, were the 1280 and 1600 px mock-ups agreed by the owner before building, and was the actual build compared point by point with that revision, with differences and unknowns recorded? Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
+      'For an Atrium app, were the 1280 and 1600 px mock-ups agreed by the owner before building, and was the actual build compared point by point with that revision, with differences and unknowns recorded? Did the app-feature build reach the owner quickly with the checks needed for safe delivery, with full tests written after agreement on the working result and retained as follow-through work? Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
     outcomes: ['conforming', 'redraw at a coarser level', 'gap'],
     guidance:
       'Return to the coarsest level that is not agreed and settle it with the owner; add the missing states; mark unagreed names as proposals; say which boards nobody has seen rendered; and move an agreed design’s final boards into its book, renamed by level, each with its PNG.'
