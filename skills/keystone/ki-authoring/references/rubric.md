@@ -16,6 +16,7 @@ Line-by-line criteria for auditing ki-authoring. Classifications are derived fro
 - [FMT — Document formats](#fmt--document-formats)
 - [PAGE — Folder pages](#page--folder-pages)
 - [MD — Markdown authoring](#md--markdown-authoring)
+- [READ — Reading and review](#read--reading-and-review)
 - [OWN — Owned authoring configuration](#own--owned-authoring-configuration)
 - [TOML — TOML formatting](#toml--toml-formatting)
 - [WP — Industry white papers](#wp--industry-white-papers)
@@ -109,6 +110,33 @@ The mechanical Markdown gate and reviewer-applied Markdown conventions.
   - _Conforming guidance:_ Use a supported concise alert for a genuine aside, rewrite the content as ordinary prose, or remove the callout.
 - **MD-hook [M] — package-less commit gate checks staged Markdown** — Where a repository commits `.githooks/pre-commit` and has no `package.json`, the hook runs `rumdl check` over the staged Markdown, listed by `git diff --cached`, check-only and without `--fix`. A package-backed hook reaches rumdl through lint-staged under `ki-engineering` `SCR-11`, so this criterion is not applicable there or without a hook. (standard-authoring.md#44-commit-gate)
   - _Remediation:_ diagnostic — Copy the canonical pre-commit for the repository shape from its `assets/githooks/no-package/`.
+
+## READ — Reading and review
+
+→ [standard](standard-reading-review.md)
+
+How a Markdown page is read and reviewed: one base, profiles, two modes, stable IDs and structured forms.
+
+- **READ-modes [J] — reading and review are separate modes on one base** — A viewer draws every page on one shared base, adds a profile such as a change record on top, and offers reading and review as independent modes. Reading is the default; review is chosen, works on any ordinary document through its sidecar, and does not rewrite the source. (standard-reading-review.md#41-one-base-with-profiles, standard-reading-review.md#42-reading-and-review-are-two-modes, standard-reading-review.md#43-the-review-sidecar)
+  - _Evidence scope:_ A viewer or its record that draws Markdown pages.
+  - _Review prompt:_ Does the viewer use one base rendering with profiles on top, default to reading, offer review on any ordinary document through an optional sidecar without rewriting the source, and keep one note store?
+  - _Outcomes:_ conforming; correction required; exclusion
+  - _Conforming guidance:_ Move profile structure onto the shared base, make review a chosen mode on any document, enter it without editing the source, and reuse the existing note store.
+- **READ-stable [J] — reading shows no generated numbers and keeps IDs, notes and links** — Normal reading draws no generated block numbers. Numbers the author wrote, heading and note anchors, question tags and links are kept in both modes and across edits elsewhere in the document. (standard-reading-review.md#44-numbers-ids-and-links)
+  - _Evidence scope:_ A viewer, and a document read in both modes after an edit.
+  - _Review prompt:_ Does reading mode omit generated block numbers, and do authored numbering, anchors, note anchors, tags and links survive a change of mode and an edit elsewhere?
+  - _Outcomes:_ conforming; correction required; exclusion
+  - _Conforming guidance:_ Remove generated numbers from reading and keep every authored number, ID, note and link stable.
+- **READ-tables [J] — tables and wide blocks stay readable** — Columns balance by content, headings, short terms, identifiers and numbers never break mid-word, wide blocks may use spare width before the Sections rail while prose keeps its measure, and a wide table scrolls inside itself on a narrow screen. (standard-reading-review.md#45-tables-and-wide-blocks)
+  - _Evidence scope:_ The summary, Terms and definitions, and Changes tables, and any wide block, as a viewer draws them.
+  - _Review prompt:_ Do columns balance by content, avoid mid-word breaks in headings, short terms, identifiers and numbers, use spare width without losing the prose measure, and scroll inside the table when narrow?
+  - _Outcomes:_ conforming; correction required; exclusion
+  - _Conforming guidance:_ Balance columns by content, stop mid-word breaks, and keep overflow inside the table.
+- **READ-states [J] — questions, actions and completed records are drawn as separate forms** — A viewer draws Questions, actions and completed or answered records as three forms. State is read only from a tick or a labelled state field that opens a line, outside fences and quotes, and Agreed does not complete an action. It keeps every authored word and invents no recommendation or state. (standard-reading-review.md#46-structured-questions-actions-and-completed-forms)
+  - _Evidence scope:_ Change documents as a viewer draws their Steps and Open sections.
+  - _Review prompt:_ Are questions, actions and completed records distinct, is state read only from a tick or labelled field outside fences and quotes, is an open question never shown answered, and are context, recommendation, confidence, reasoning, wording and provenance kept without invention?
+  - _Outcomes:_ conforming; correction required; exclusion
+  - _Conforming guidance:_ Separate the three forms, read state only from ticks and labelled fields, and show authored text unchanged.
 
 ## OWN — Owned authoring configuration
 

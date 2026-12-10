@@ -26,6 +26,7 @@ ki-status: in force
   - [4.10 How the step-pass safeguards are met](#410-how-the-step-pass-safeguards-are-met)
   - [4.11 Domain profile (optional)](#411-domain-profile-optional)
   - [4.12 Reading the record: modes and toggles](#412-reading-the-record-modes-and-toggles)
+  - [4.13 Review on any ordinary document](#413-review-on-any-ordinary-document)
 - [5. Reference](#5-reference)
   - [5.1 Files and fields](#51-files-and-fields)
   - [5.2 Fingerprints](#52-fingerprints)
@@ -397,6 +398,20 @@ This is guidance, not a rule. A viewer may draw the record in other ways, and no
 - **Strength is always shown with a word and a mark as well as any colour** ([4.6](#46-perspectives-and-analysis)).
 - **Advice that does not fit is shown as such.** Advice that is unanchored (no passage and no paragraph), missing, or mismatched with the text now is labelled so with its reason, never shown as current and never dropped; a suggestion tied to a paragraph rather than a passage is shown at the paragraph.
 - **Later work, not specified here:** facts underlined in the text, with the source and certainty a click shows. The fact delta's `basis` already holds the source and [4.11](#411-domain-profile-optional) the ladder of certainty, so it needs no new field.
+
+[Back to contents](#contents)
+
+### 4.13 Review on any ordinary document
+
+Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown document can be viewed in review mode through an optional sidecar. These rules sit on [4.1](#41-the-sidecar-and-the-main-file) and add no second store. The page rules are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md).
+
+- **Profile and mode are independent.** A document's profile, such as a change record, says what structure it has. Its mode, reading or review, says how it is viewed. Either can be combined with the other.
+- **Entering review never rewrites the document.** The main file stays as written. Review notes live in the sidecar only, as [4.1](#41-the-sidecar-and-the-main-file) says.
+- **One note store.** A viewer that already keeps notes, such as the Wayfinder, uses that store as the sidecar's notes. It does not keep a second, conflicting annotation store beside it.
+- **Binding and provenance are kept.** Each note keeps what it is bound to, who wrote it and when, and the protections of [5.5](#55-binding-transactions-and-layers) still apply.
+- **Reading mode shows no review layer.** It draws no generated block numbers and no note marks. The paragraph ids of [4.2](#42-anchors-that-live-outside-the-file) stay in the sidecar and show only in review.
+- **Existing notes survive the move.** Notes made before a viewer adopts the sidecar form are carried over with their binding and provenance, never dropped.
+- **Gap.** The sidecar's exact file shape for an ordinary document is not yet decided. Until it is, a viewer reuses its current note store and the layout of [5.1](#51-files-and-fields).
 
 [Back to contents](#contents)
 

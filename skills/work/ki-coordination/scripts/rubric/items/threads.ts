@@ -130,6 +130,38 @@ const COORD_14: RubricItem<CoordinationRubricContext> = {
   }
 }
 
+const COORD_15: RubricItem<CoordinationRubricContext> = {
+  code: 'COORD-15',
+  title: 'questions, actions and completed records are drawn as separate forms',
+  description:
+    'A page that shows a change document draws questions, actions and completed or answered records as three forms. A question keeps its Context, recommendation, confidence and reasoning as written; an action is complete only when ticked or labelled Done or Executed, never Agreed; state is read only from a tick or a labelled field that opens a line, outside fences and quotes; an open question never shows as answered; and nothing authored is dropped or invented.',
+  sources: [`${QUERIES}#412-questions-actions-and-completed-forms`],
+  judgment: {
+    scope: 'Change documents and the pages and cards that draw their Steps and Open sections.',
+    prompt:
+      'Are questions, actions and completed records distinct forms, is state read only from a tick or labelled field outside fences and quotes, does Agreed leave an action open, does an open question keep its answer controls, and are context, recommendation, confidence, reasoning, wording and provenance kept without invention?',
+    outcomes: ['conforming', 'correction required', 'escalate to owner'],
+    guidance:
+      'Draw the three forms apart, read state only from ticks and labelled fields, keep an open question open, and show the authored text unchanged.'
+  }
+}
+
+const COORD_16: RubricItem<CoordinationRubricContext> = {
+  code: 'COORD-16',
+  title: 'review on any ordinary document uses its sidecar and no second store',
+  description:
+    'Any ordinary document can be viewed in review mode through an optional sidecar. Profile and mode are independent, entering review never rewrites the document, the viewer reuses one note store, notes keep their binding and provenance, reading mode shows no review layer, and existing notes carry over.',
+  sources: ['standard-review-record.md#413-review-on-any-ordinary-document'],
+  judgment: {
+    scope: 'Viewers and review records that open review on an ordinary document.',
+    prompt:
+      'Does review open on the document without rewriting it, keep notes in one store with their binding and provenance, show no review layer in reading mode, and carry existing notes over?',
+    outcomes: ['conforming', 'correction required', 'escalate to owner'],
+    guidance:
+      'Keep notes in the sidecar or the existing note store only, leave the source untouched, and carry earlier notes over with their binding and provenance.'
+  }
+}
+
 export const COORD: RubricFamily<CoordinationRubricContext, CoordinationRubricContext> = {
   code: 'COORD',
   title: 'Coordinating work',
@@ -137,5 +169,5 @@ export const COORD: RubricFamily<CoordinationRubricContext, CoordinationRubricCo
     'The coordinator binding a repository shows, and the responsiveness, reporting and currency of the coordinators who work there.',
   standard: SOURCE,
   selectContext: (context) => context,
-  items: [COORD_8, COORD_4, COORD_5, COORD_6, COORD_13, COORD_14]
+  items: [COORD_8, COORD_4, COORD_5, COORD_6, COORD_13, COORD_14, COORD_15, COORD_16]
 }

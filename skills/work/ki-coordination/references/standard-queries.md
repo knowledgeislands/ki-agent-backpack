@@ -16,6 +16,7 @@ ki-status: in force
 - [4. Rules](#4-rules)
   - [4.1 Questions](#41-questions)
     - [4.1.1 A good question](#411-a-good-question)
+    - [4.1.2 Questions, actions and completed forms](#412-questions-actions-and-completed-forms)
   - [4.2 Query cap](#42-query-cap)
     - [4.2.1 Query re-check](#421-query-re-check)
   - [4.3 Interactive pass](#43-interactive-pass)
@@ -121,6 +122,18 @@ Each option says what it leads to, not only its name. A tag stands for the quest
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
 
 A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-question).
+
+[Back to contents](#contents)
+
+### 4.1.2 Questions, actions and completed forms
+
+Set by the owner on 9 December 2026 (MD-QUESTIONS a). A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
+
+- **Question.** A point still to be settled, held in Open. It shows all four parts of [a good question](#411-a-good-question) as written: Context, the recommendation, its confidence and its reasoning, with the options and their wording. A viewer never adds a recommendation the author did not write.
+- **Action.** Work to be done, held in Steps. It shows what is done, where, and what it waits on. Only a ticked step, or a line whose labelled state is Done or Executed, counts as complete. Agreed, proposed and answered do not.
+- **Completed or answered.** A settled record shows its answer, the wording agreed and where it came from, beside the question it settled. A question that is still open never shows as answered, and its answer controls stay.
+- **Where state is read from.** Only from a tick or a labelled state field that opens a line. Words inside a code fence or a quote, a heading that asks "answered?", and an example in the text never set a state.
+- **Nothing is dropped.** The page keeps the author's context, recommendation, confidence, reasoning, wording and provenance, and never invents a state.
 
 [Back to contents](#contents)
 

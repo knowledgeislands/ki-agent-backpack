@@ -19,6 +19,7 @@ import catalogue, * as indexModule from './index.ts'
 import * as markdownModule from './markdown.ts'
 import * as ownedModule from './owned.ts'
 import * as pagesModule from './pages.ts'
+import * as readingModule from './reading.ts'
 import * as synchronisationModule from './sync.ts'
 import * as tomlModule from './toml.ts'
 import * as whitepapersModule from './whitepapers.ts'
@@ -41,6 +42,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
   expect(Object.keys(markdownModule)).toEqual(['MARKDOWN'])
   expect(Object.keys(ownedModule)).toEqual(['OWNED'])
   expect(Object.keys(pagesModule)).toEqual(['FOLDER_PAGES'])
+  expect(Object.keys(readingModule)).toEqual(['READING'])
   expect(Object.keys(tomlModule)).toEqual(['TOML'])
   expect(Object.keys(whitepapersModule)).toEqual(['WHITEPAPERS'])
   expect(Object.keys(deliveredModule)).toEqual(['DELIVERED'])
@@ -50,6 +52,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT',
     'PAGE',
     'MD',
+    'READ',
     'OWN',
     'TOML',
     'WP',
@@ -78,6 +81,10 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'MD-cell-prose',
     'MD-callout',
     'MD-hook',
+    'READ-modes',
+    'READ-stable',
+    'READ-tables',
+    'READ-states',
     'OWN-1',
     'OWN-2',
     'TOML-values',
