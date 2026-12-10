@@ -189,6 +189,22 @@ const FMT_SHAPE: RubricItem<FormatsRubricContext> = {
   }
 }
 
+const FMT_TITLE: RubricItem<FormatsRubricContext> = {
+  code: 'FMT-title',
+  title: 'a typed document puts its title alone in the page header',
+  description:
+    "No status, date, count or other metadata line stands between a typed document's title and its Contents. The front matter holds that detail, and a reader app draws it in its status bar beneath a header that carries only the title and the button bank.",
+  sources: ['standard-formats-format.md#42-front-matter', 'standard-formats-format.md#47-validation'],
+  judgment: {
+    scope: 'Every Markdown document whose `ki-document-type` names a format, as listed by FMT-type.',
+    prompt:
+      "Assess whether any line between each typed document's title and its Contents carries metadata that the front matter holds.",
+    outcomes: ['conforming', 'metadata line to remove', 'difference justified'],
+    guidance:
+      'Move the status, date or count into the front matter when the document is next changed, or record why a line stays.'
+  }
+}
+
 const FMT_REFERENCE: RubricItem<FormatsRubricContext> = {
   code: 'FMT-reference',
   title: "a standard's main text keeps precise machine detail in its reference part",
@@ -399,5 +415,5 @@ export const FORMATS: RubricFamily<AuthoringRubricContext, FormatsRubricContext>
   description: 'Typed documents follow the format standard their `ki-document-type` names, at its current version.',
   standard: 'standard-formats-format.md#47-validation',
   selectContext: (context: AuthoringRubricContext) => context.formats,
-  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_REFERENCE, FMT_PLAIN]
+  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN]
 }

@@ -277,6 +277,7 @@ This section sets out the parts of the banner and heading block that need more t
   - **One link, the whole heading.** Nothing stands outside the link, and the link is the package's `_index.md`; it never links a repository, a README, a folder, a theme page or a Project note.
   - **Every level alike.** An apex, a node, a Project and regular or ad hoc work take the same form; the heading adds no theme, title or `State of play`, and never mixes ` > ` with ` › `.
   - No rule stands before the heading, so it is the first line and H1 of every saved report.
+  - **The heading is the page title.** Where the Wayfinder shows a saved report, this H1 is the title in its page header, alone with the button bank. The form line, the times and the state stay in the body and the status bar, never as a line under the title, under Page chrome (PAGE-CHROME a) in [Page chrome (82)](https://github.com/knowledgeislands/ki-cairn-store/blob/main/work/cairn/cairn.apex/82-page-chrome.change.md).
 - **Form line:** a blank line, then H2 under [Part content](#414-part-content), with no state.
 - **Times:** each time has its own words. `<Structure> at <time>` is when the reply was given. `last mark <time>` is the mark the reply's window opens at; `mark <time>` is not used, and a Stop gives `last mark <mark time>`. In the banner, the heading's `at <time>` is when the work entered the state shown, and each item's `at <time>` is when it took its place.
 - **Rule after:** a blank line, one `---`, a blank line, then the body.
