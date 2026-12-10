@@ -49,6 +49,22 @@ const AUTHORSHIP: RubricItem<AuthoringRubricContext> = {
   }
 }
 
+const PLAIN: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-plain',
+  title: 'documents a person reads are in plain English',
+  description:
+    'Everything a bot writes that a person reads is in plain English and makes sense without knowing the bots’ system: no invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand; outside references cited in full and explained in plain words on first use; a filed court document keeps the court’s form with a short companion note.',
+  sources: ['standard-authoring.md#47-plain-english-for-readers', 'standard-delivered-documents.md#45-plain-english'],
+  judgment: {
+    scope: 'Documents an agent or its runs write for a person to read, and those going out.',
+    prompt:
+      'Does the document make sense to a reader who does not know the bots’ system, with no invented terms, codes, tags, numbers or identifiers, and is every outside reference cited in full and explained in plain words?',
+    outcomes: ['conforming', 'revision required', 'not applicable'],
+    guidance:
+      'Replace system language with plain words, put any link on plain words, cite and explain each outside reference, and give a filed court document a short companion note.'
+  }
+}
+
 const CHECK: RubricItem<AuthoringRubricContext> = {
   code: 'DLV-check',
   title: 'document briefs carry the rules and results are checked',
@@ -69,5 +85,5 @@ export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricCont
   description: 'Judgment for externally facing documents an agent produces, not internal or historic records.',
   standard: 'standard-delivered-documents.md',
   selectContext: (context) => context,
-  items: [CURRENT, SOURCES, AUTHORSHIP, CHECK]
+  items: [CURRENT, SOURCES, AUTHORSHIP, PLAIN, CHECK]
 }

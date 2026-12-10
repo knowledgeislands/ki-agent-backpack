@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:19:51Z
+ki-revised: 2026-12-10T01:30:14Z
 ki-status: in force
 ---
 
@@ -20,6 +20,7 @@ ki-status: in force
   - [4.4 Commit gate](#44-commit-gate)
   - [4.5 Hosted conform safety](#45-hosted-conform-safety)
   - [4.6 Synchronisation](#46-synchronisation)
+  - [4.7 Plain English for readers](#47-plain-english-for-readers)
 
 ## 1. Introduction
 
@@ -40,6 +41,7 @@ The mechanical side of authoring, across document formats.
 - The Markdown gate and the commit gate.
 - Safe hosted conform execution.
 - Keeping the standards, rubric catalogue, generated rubric and source record in step.
+- Writing everything a person reads in plain English, whoever or whatever wrote it.
 
 [Back to contents](#contents)
 
@@ -47,6 +49,7 @@ The mechanical side of authoring, across document formats.
 
 - The judgment choices inside Markdown: the [Markdown authoring standard](standard-markdown.md).
 - TOML presentation: the [TOML formatting standard](standard-toml.md).
+- What an externally facing document may carry beyond plain English: the [delivered documents standard](standard-delivered-documents.md).
 - The commit hook's existence, frame and canonical text: `ki-repo`.
 
 [Back to contents](#contents)
@@ -141,5 +144,17 @@ AUDIT never exposes draft capabilities, CONFORM never writes directly from the s
 ### 4.6 Synchronisation
 
 The authored standards, structured rubric catalogue, generated `rubric.md` publication, and `sources.md` refresh record describe the same conventions. A convention change updates the applicable standard and catalogue item, regenerates the publication, and reconciles the source record when provenance or refresh state changed.
+
+[Back to contents](#contents)
+
+### 4.7 Plain English for readers
+
+Everything a bot writes that a person reads, in a session or going out (court documents and forms, emails, letters, reports, published pages), is in plain English and makes sense to a reader who does not know the bots' system. A reader who has to learn that system to follow a document has not been served by it.
+
+- **No system language.** No invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand. Where a link helps, it sits on plain words. In a reply block the tag stays only as the handle the owner answers with, with a plain gloss beside it.
+- **Outside references are cited in full and explained.** A court rule, practice direction, form, statute, case or standard is cited in full and correctly, and on first use is explained in plain words with why it matters here, as in "Practice Direction 12J, the court's guidance on cases involving domestic abuse".
+- **A filed court document keeps the court's form.** Its wording cannot carry the explanation, so a short companion note explains every reference and term in it, and the document is not ready until the note is.
+- **Concise, not padded.** Say it once, briefly.
+- **Checked before it goes.** A document going out is read for system language and unexplained references before it goes, and any found is fixed, never passed on.
 
 [Back to contents](#contents)

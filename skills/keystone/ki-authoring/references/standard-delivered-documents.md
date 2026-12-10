@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-03T16:47:37Z
+ki-revised: 2026-12-10T01:30:14Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Archived and superseded documents](#42-archived-and-superseded-documents)
   - [4.3 Comments and authorship](#43-comments-and-authorship)
   - [4.4 Briefs and the check](#44-briefs-and-the-check)
+  - [4.5 Plain English](#45-plain-english)
 
 ## 1. Introduction
 
@@ -88,5 +89,14 @@ The rules, part by part.
 
 - **Every brief that produces a document carries these rules,** so that a run never has to infer them.
 - **The producer checks the result before passing it on,** body, comments, tracked-change authors and properties included, and corrects any breach first. A document that fails the check is not delivered.
+
+[Back to contents](#contents)
+
+### 4.5 Plain English
+
+- **A delivered document is in plain English** and makes sense without knowing the bots' system, under the [plain English rule](standard-authoring.md#47-plain-english-for-readers): no invented terms, codes, tags, decision labels, change or step numbers, record identifiers or bot shorthand, and a link, where one helps, on plain words.
+- **Outside references are cited in full and correctly,** such as a court rule, practice direction, form, statute, case or standard, each explained in plain words on first use with why it matters.
+- **A filed court document keeps the court's form,** and the explanation goes in a short companion note; the document is not ready until the note is.
+- **The check includes it:** the producer reads the result for system language and unexplained references before it goes, and every brief carries this rule too.
 
 [Back to contents](#contents)

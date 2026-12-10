@@ -84,7 +84,7 @@ The house conventions sit on top of external tools and specs (CommonMark, rumdl,
 
 Each set is a self-contained reference, loaded on demand. Read the one relevant to what you are writing.
 
-- **[Authoring enforcement](references/standard-authoring.md)** — wholly owned configuration, the Markdown formatter/linter gate, and the safe hosted conform boundary.
+- **[Authoring enforcement](references/standard-authoring.md)** — wholly owned configuration, the Markdown formatter/linter gate, the safe hosted conform boundary, and the plain English rule for everything a person reads.
 - **[Markdown authoring](references/standard-markdown.md)** — wide tables → footnotes (with the marker series), link style, and what to leave to the linter. The footnote-marker series, in order, is `†` `‡` `§` `¶` `‖` (then doubled: `††` `‡‡` `§§` `¶¶` `‖‖`), reset per table — omitting `*`, which collides with markdown emphasis; where one table needs two footnote categories, a visually distinct second series `※` `❡` `¤` `¥` separates them. (Stated here so it is reachable without opening the reference; the worked example, gotchas, and rationale stay in the reference.)
 - **[TOML formatting](references/standard-toml.md)** — value quoting, short arrays, comments, neighbourhood banners, and compact dotted child keys; `ki-repo` owns key and table semantics.
 - **[README composition](references/standard-readme.md)** — purpose-first entry points, proportional navigation and examples, discoverable user routes, explicit library-template exclusions, and every folder below the root opening on its `_index.md`, in both repository shapes.
