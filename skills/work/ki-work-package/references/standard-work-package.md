@@ -299,6 +299,8 @@ Change documents carry the work. A package's agreed outline, its steps and its o
 
 Who moves what (WORK-OWNERS a): the package's coordinator adds each row and puts the owner's feedback against it as he gives it; the builder sets Built, the reviewer Checked and the housekeeper Released when it installs; the coordinator sets With you and Signed off on the owner's word, and moves a task's stage. Each writer commits the file by path. A change document says what was decided and how it rolls out; the work document says where each delivered item stands. The Work focus shows every work document across the packages.
 
+The work document is the hub for a piece of work (WORK-DOC b, Kris, 11 December 2026): design documents, mock-ups and evidence hang off its rows through the Links column, so it may become a central concept; not expanded yet.
+
 [Back to contents](#contents)
 
 ### 4.7 Sub-packages
