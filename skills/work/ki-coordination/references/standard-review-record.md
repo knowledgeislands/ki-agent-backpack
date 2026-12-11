@@ -426,7 +426,7 @@ Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown docume
 - **Under review, the review page.** A document actively under review is drawn as [4.12](#412-reading-the-record-modes-and-toggles) sets; reading stays the default.
 - **Reading mode shows no review layer.** It draws no generated block numbers and no note marks. The paragraph ids of [4.2](#42-anchors-that-live-outside-the-file) stay in the sidecar and show only in review.
 - **Existing notes survive the move.** Notes made before a viewer adopts the sidecar form are carried over with their binding and provenance, never dropped.
-- **Gap.** The sidecar's exact file shape for an ordinary document is not yet decided. Until it is, a viewer reuses its current note store and the layout of [5.1](#51-files-and-fields).
+- **The sidecar's file shape.** There is no separate sidecar file for an ordinary document (COMPASS-NOTES-STORE a, Kitteth for Kris, 10 December 2026). Its review notes are appended as records to the document's existing answers store, each carrying its round, its block id and digest, its author and its time, in the layout of [5.1](#51-files-and-fields). Existing binding, provenance and protections are reused.
 
 [Back to contents](#contents)
 
