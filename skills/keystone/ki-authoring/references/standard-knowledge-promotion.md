@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:31:04Z
+ki-revised: 2026-12-11T00:38:12Z
 ki-status: in force
 ---
 
@@ -108,7 +108,7 @@ Transitional rule: an existing `.design.md` design note whose `ki-document-type`
 5. Reconcile the source layer: remove a duplicate, replace it with a pointer, or explicitly retain it only when it serves a different audience.
 6. Revisit the placement when its scope changes; promotion is not a reason to preserve obsolete lower-layer copies.
 
-**Owner niggles.** A niggle, a small correction the owner has to make to delivered work, is always captured at step 1, with its cause, where the corrected work is recorded under the [record format](standard-formats-record.md#43-a-batch-record): a batch record's Lessons, or the theme record's entry for that work. A cause that an earlier lesson already names has recurred, which is the promotion evidence: it goes through steps 2 to 5 to its owner as a rule or a check, rather than being logged again.
+**Owner niggles.** A niggle, a small correction the owner has to make to delivered work, is always captured at step 1, with its cause, where the corrected work is recorded under the [record format](standard-formats-record.md#43-a-batch-record): a batch record's Lessons, or the theme record's entry for that work. Every occurrence is recorded, repeats included. A cause that an earlier lesson already names has recurred, which is the promotion evidence: it goes through steps 2 to 5 to its owner as a rule or a check, and the repeat's line links that rule or check.
 
 [Back to contents](#contents)
 
