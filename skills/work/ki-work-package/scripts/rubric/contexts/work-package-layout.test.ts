@@ -87,6 +87,13 @@ describe('FOLDER-1 closed list', () => {
     expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
   })
 
+  test('a work document is admitted', () => {
+    const root = fixture()
+    const folder = pkg(root)
+    write(root, join(PACKAGE, '20-feature-status.work.md'), '# x\n')
+    expect(packageStray(folder)).toEqual([])
+  })
+
   test('the retired package files and folders fail', () => {
     const root = fixture()
     const folder = pkg(root)
@@ -174,7 +181,9 @@ describe('FOLDER-1 closed list', () => {
   test('a draft whose word names a barred file kind fails', () => {
     const root = fixture()
     const folder = pkg(root)
-    const names = BARRED_DRAFT_WORDS.filter((word) => word !== 'change').map((word) => `10-pilot.${word}.md`)
+    const names = BARRED_DRAFT_WORDS.filter((word) => word !== 'change' && word !== 'work').map(
+      (word) => `10-pilot.${word}.md`
+    )
     for (const name of names) write(root, join(PACKAGE, name), '# x\n')
     expect([...packageStray(folder)].sort()).toEqual(names.sort())
   })

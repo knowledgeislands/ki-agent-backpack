@@ -26,9 +26,12 @@ export const ENTRY_FILE = '_index.md'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /** A change document, `NN-<slug>.change.md`, numbered in tens by group. */
 export const CHANGE_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.change\\.md$`)
-/** The words a draft file never takes: `change`, and the file kinds the closed list bars. */
+/** A work document, `NN-<slug>.work.md`: the work being delivered, one row per item (WORK-DOC a). */
+export const WORK_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.work\\.md$`)
+/** The words a draft file never takes: `change`, `work`, and the file kinds the closed list bars. */
 export const BARRED_DRAFT_WORDS = [
   'change',
+  'work',
   'state',
   'decisions',
   'discussions',
@@ -299,7 +302,11 @@ export const packageStray = (folder: string): readonly string[] => {
   const linked = admittedLinked(folder, listed, drafts)
   const reviewFolders = new Set(reviewImageFolders(folder, listed))
   return listed.flatMap((entry) => {
-    if (plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name))) return []
+    if (
+      plainFile(entry) &&
+      (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name) || WORK_DOCUMENT.test(entry.name))
+    )
+      return []
     if (drafts.has(entry.name) || linked.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
     if (entry.name === DONE_FOLDER && entry.isDirectory() && !entry.isSymbolicLink()) return doneStray(folder, listed)
@@ -932,7 +939,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, a \`done/\` folder of landed evidence, one \`NN-<slug>.md\` for each change document \`NN-<slug>.change.md\` beside it, and sub-packages of the same shape (no empty folder, \`done/\` included); outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, work documents \`NN-<slug>.work.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, a \`done/\` folder of landed evidence, one \`NN-<slug>.md\` for each change document \`NN-<slug>.change.md\` beside it, and sub-packages of the same shape (no empty folder, \`done/\` included); outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
     closed.push(...reviewImageSizeOutcomes(folder))
