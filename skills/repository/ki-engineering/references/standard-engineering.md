@@ -192,6 +192,8 @@ The testing capability (§4.10) governs how a suite is exposed and what its evid
 
 Evidence gathering and automation leave the user's active session undisturbed. Use unobtrusive capture methods; do not steal focus, open extra visible applications, restart software or interrupt work merely to collect evidence. Installation and restart follow the policy agreed for the work. No screenshot or process-monitoring framework is required by this principle.
 
+The exception is a specific bug or issue, recorded in the work record, that headless tests have been tried on and cannot see, such as the Electron drag-region flicker (BUG-TEST a, Kris, 11 December 2026). Then an agent may run the real app, drive it with a real pointer and take screenshots or a screen recording, on a machine the user is not using (terra by default, once the agent has checked it is idle), or on the user's own machine only while the user has said in the current thread that they are away from it, stopping at the first sign of input. Installing the build under test follows the agreed policy above. Afterwards the agent quits only what it started, changes no setting, permission or account without approval, restores the app's own data and moves its captures off the machine once they are filed as evidence.
+
 [Back to contents](#contents)
 
 #### 4.2.7 Domain views render from data
