@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:31:04Z
+ki-revised: 2026-12-11T00:38:12Z
 ki-status: in force
 ---
 
@@ -168,8 +168,8 @@ Select one of four approaches from repository policy, the requested review bound
 
 - **Main, in the primary checkout:** fixes, cosmetics, wording, docs and data refreshes in a few files that nothing shared loads. When unsure, use `main`. Work packages and meeting rooms always stay on the Cairn store's `main`; a large structural move there is named to Kris first.
 - **A worktree:** a change others load, such as skills, hooks, shared packages, schemas, a lockfile, build or CI; work that needs several commits; or a risky change, touching data, security or what the Cairn reads. Count the cost of the worktree's own dependency install.
-- **One unit, one branch:** independent units of work that each pass this test for a worktree take a branch and worktree each, never one branch carrying several, and run in parallel within the limits below and `ki-delegation`'s [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rule. Each branch's whole diff against `origin/main` is reviewed before it lands under [4.4.2](#442-worktree-run-self-integration). Units that pass the test for `main` stay on `main`: the test, not the number of units, decides a branch.
-- **Limits:** at most one worktree run beside main work per repository. Skill and hook changes in a worktree are not loaded live, so the report says how they were tested. A cross-machine handoff names any unpushed branch.
+- **One unit, one branch:** independent units of work that each pass this test for a worktree take a branch and worktree each, never one branch carrying several, so that they can run in parallel; `ki-delegation`'s [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rule says which run at once. Each branch's whole diff against `origin/main` is reviewed before it lands under [4.4.2](#442-worktree-run-self-integration). Units that pass the test for `main` stay on `main`: the test, not the number of units, decides a branch.
+- **Limits:** one actor at a time works in the primary checkout, main work or a landing; beside it, one worktree for each independent unit, under **One unit, one branch**. Skill and hook changes in a worktree are not loaded live, so the report says how they were tested. A cross-machine handoff names any unpushed branch.
 
 Worktree runs were adopted on 22 November 2026. They lift the pause of 7 November on worktrees and take the eight points that were high after blind review, with the review's amendments, in the Cairn apex's change 70.
 

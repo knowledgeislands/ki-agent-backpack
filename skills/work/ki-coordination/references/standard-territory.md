@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T22:44:46Z
+ki-revised: 2026-12-11T00:38:12Z
 ki-status: in force
 ---
 
@@ -195,7 +195,7 @@ The State of play's duties:
   - Nothing is closed or held automatically to meet the cap. Where a territory is over it, the owner chooses which package to drain, finish or cancel, one at a time.
   - Exceeding the cap needs the owner's explicit agreement beforehand; the coordinator cannot raise it alone. Until then, queue the next piece.
   - Keep the ordered queue in the apex's change documents, each piece with its title and opener, and show in the apex's `_index.md` what is active, in Now, and what waits, in Held. Open the next queued piece when an active one finishes.
-  - Within one package, one unit is in flight at a time, plus at most its independent review, under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
+  - Within one package, independent units run in parallel and units that touch the same files one after another, each with at most its independent review, under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - **Acceptance first:** at bootstrap and resume, its first call on the owner, before any other query, is the territory's records awaiting acceptance, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles).
 - **Seeding:** before Project work opens, the State of play creates or reconciles its package and gives the owner its [opener](standard-opening.md#43-opening-work), so the session opens with one message.
   - A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, under the `ki-work-package` [writers](../../ki-work-package/references/standard-work-package.md#49-writers): `_index.md` Handoff to worker, `ki-state: handoff-to-worker`, the first step as the top line of its Now, and a first change document only if there is a change to carry. Others ask the keyholder in a meeting or a conversation.
@@ -328,7 +328,7 @@ Precise detail the rules in section 4 point to. It adds no rule; read each part 
 - A part-done change document is carried forward.
 - A finished change document is closed once anything left over sits on a record.
 - A question not due this week is deferred, its [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) naming its holder and its release, a change document or, for a wait outside the store, plain text, never a date; a release that cannot be written so is put to the owner in step 4.
-- The package keeps within its work-in-progress guidance, the territory's **Cap** under [Territory work](#411-territory-work) and one unit in flight under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
+- The package keeps within its work-in-progress guidance, the territory's **Cap** under [Territory work](#411-territory-work) and runs in parallel only units independent of each other under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - The leader proposes closing any sub-package with no work in hand.
 
 ### 5.3 The regroup Summary's four parts

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:44:54Z
+ki-revised: 2026-12-11T00:38:12Z
 ki-status: in force
 ---
 
@@ -223,7 +223,7 @@ The coordinator stays responsive, so the owner never has to remind it to delegat
   - With the supervisor or in handoff there is no heartbeat; only the inbox watch is armed, where the coordinator listens. While a session rests, only the inbox watch is armed, where the coordinator listens, under [a session rest](standard-holds.md#41-draining-and-resting-a-session).
   - When the coordinator session has ended or gone quiet while its runs go on, nothing wakes the work: out-of-session runs wait for the owner to send the work back, and the durable wake is a [headless pass](standard-unattended.md#43-headless-passes).
   - Session wakes are best effort and promise no unattended service. Pursue the agreed completion-watcher direction first; a durable wake outside the session is a [headless pass](standard-unattended.md#43-headless-passes); doorbells and extra liveness fields stay deferred. Nothing here says the watcher or the pass job has shipped.
-- **Concurrency:** as a trial, one unit of work is in flight per work package at a time, plus at most one independent review of that same unit. The review works on a fixed version of the change, and a unit is never a bundle of separate changes. A unit's own runs are chained where they touch the same files, each started only once the one before has finished under [Coordination](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#48-coordination), so no two edit a file at once. Every other unit waits in priority order and starts once the one in flight has finished, whatever repositories it touches, under [Concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency).
+- **Concurrency:** independent units of work run in parallel, each on its own reviewed branch and worktree, while units that touch the same files are chained and landing is one writer at a time, under `ki-delegation`'s [Concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency), which owns the rule. A unit is never a bundle of separate changes, and its independent review works on a fixed version of the change.
 
 The five hard rules remain authoritative here. Their one-paragraph form, which other places carry word for word, is in [5.1](#51-the-hard-rules-in-one-paragraph).
 

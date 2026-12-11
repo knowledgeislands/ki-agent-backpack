@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:14:43Z
+ki-revised: 2026-12-11T00:38:12Z
 ki-status: in force
 ---
 
@@ -221,13 +221,13 @@ The **adoption gate**, from an idea or a triage record to upcoming work, passes 
 4. it is not `ki-size: xl`, which is split before adoption under the work-item format's [priority and size](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size); and
 5. it goes on at `now` or `next`, under the roadmap standard's **Upcoming only** in [Status and horizon](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#43-status-and-horizon).
 
-The adoption gate admits `s`, `m` and `l` alike and has no small-only test: the size rules stand, and one unit in flight per package keeps the work small. It checks for no room either: upcoming records have no cap until a cap is needed.
+The adoption gate admits `s`, `m` and `l` alike and has no small-only test: the size rules stand, and a unit is never a bundle of separate changes, which keeps the work small. It checks for no room either: upcoming records have no cap until a cap is needed.
 
 The **start gate**, from upcoming work to active work, passes when:
 
 1. the record is ready to pull, `ready` under [the readiness procedure](standard-plan-lifecycle.md#ready-to-pull), or a `draft` that passes the test and is approved at the pull;
 2. nothing it needs is missing: every `ki-blocked-by` record is done, and it is not held; and
-3. there is room, where the work runs in a work package: the package has no other unit in flight, beyond at most that unit's own independent review, and the package is within its territory's cap of three active packages, both trials `ki-coordination` sets in [Coordinator responsiveness](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness) and [Territory work](../../../work/ki-coordination/references/standard-territory.md#411-territory-work).
+3. there is room, where the work runs in a work package: the unit touches no file another unit in flight in the package touches, under `ki-coordination`'s [Coordinator responsiveness](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness), and the package is within its territory's cap of three active packages, the trial `ki-coordination` sets in [Territory work](../../../work/ki-coordination/references/standard-territory.md#411-territory-work).
 
 Work starts only through the pull, under `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull), and only on a record that passes the start gate.
 
