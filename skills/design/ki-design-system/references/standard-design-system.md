@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:13:22Z
+ki-revised: 2026-12-11T00:26:01Z
 ki-status: in force
 ---
 
@@ -23,6 +23,8 @@ ki-status: in force
   - [4.5 Shells and their state](#45-shells-and-their-state)
     - [4.5.1 Page chrome](#451-page-chrome)
     - [4.5.2 Side trays](#452-side-trays)
+    - [4.5.3 Settings cards](#453-settings-cards)
+    - [4.5.4 Hover cards](#454-hover-cards)
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
@@ -244,8 +246,31 @@ An Atrium app uses the shared tray layout rather than building a second inset or
 1. **Only shared slots.** Put tray content in Atrium's body and section slots, and action bars in its footer slot. The app supplies content and controls; it does not append an alternative action bar beside or below the body.
 2. **One shared inset.** Head, body, sections and footer share Atrium's horizontal inset. No app-set padding, margin, negative offset or local inset override substitutes for it, even using a copied library token. Content's own internal spacing does not move the slot's outer edge.
 3. **Every use is covered.** Keep an app-owned inventory of every tray factory and fill site, including shared wrappers, with each site's content, actions, applicable states and test. A single example or an audit of the factory alone does not establish that all fills conform. A site without evidence stays unverified.
-4. **Run the shared check where it can run.** Render each fill fixture and run Atrium's shared tray DOM checker in the app's own tests. It reports direct app content, actions outside the footer, inset overrides and missing slots; the app does not reimplement those rules. Record the checker release, fixture and runnable command for every inventory row. If the required checker is not yet released or the app cannot run it, name that gap rather than reporting a pass.
+4. **Run the shared check where it can run.** Render each fill fixture and run the shared DOM checker documented by the adopted Atrium release in the app's own tests, following that release's tray contract. Verify the export exists in the adopted release before naming an import or claiming it ran. It reports direct app content, actions outside the footer, inset overrides and missing slots; the app does not reimplement those rules. Record the checker release, fixture and runnable command for every inventory row. If the required checker is not yet released or the app cannot run it, name that gap rather than reporting a pass.
 5. **Check what the DOM cannot prove.** At 1280 and 1600 px, compare the actual head, body and footer content edges, including a tray with actions, scrolling content and a resized or pinned tray where supported. Source scans or a check limited to inline styles cannot prove absence of stylesheet overrides or correct computed alignment. Late content and page changes keep the same slot contract; unsupported widths are not tested.
+
+[Back to contents](#contents)
+
+#### 4.5.3 Settings cards
+
+Every Settings page uses Atrium's shared sectioned settings card, including its own app-specific settings. The app supplies the content and owns saved values; the library owns the card's layout and paint.
+
+- **One shell:** one raised surface with a thin boundary, a header containing a bold title and short explanation, distinct padded body sections separated by rules, and a quiet footer note only where needed. Reuse the library's surface, rule, boundary, ink, muted ink, accent, radius, spacing and type tokens; never approximate the card with an app-owned dark panel or different padding.
+- **One gap:** neighbouring cards use the shared 18 px spacing token, `--atrium-space-9`, without per-page variations.
+- **Legible controls:** keep readable control edges and a clear primary action. Section headings and explanations belong in the card, never as page-title subtext.
+- **Conformance:** inventory every Settings page and compare its actual cards with the agreed reference at 1280 and 1600 px. Check the shared surface, section boundaries, insets, gap and control legibility point by point under [the build comparison](#48-design-work-from-brief-to-rule). Include Atrium’s Day and Night colour modes when colour, theme or layout changes. One correct Appearance card does not prove the rest of Settings conform.
+
+[Back to contents](#contents)
+
+#### 4.5.4 Hover cards
+
+The shared pattern is a **hover card**, not a rich tooltip. Every header item and every named entity uses the appropriate Atrium hover-card variant, rather than an app-specific floating panel or an ordinary tooltip with controls in it.
+
+- **Shared shell:** use Atrium's `createPopover`, interactive mode where it contains links or controls, and its raised surface, boundary, shadow, radius, type and spacing tokens. Interactive cards have a named group. Keep the card within the viewport at both supported desktop widths.
+- **Named entities:** the agreed entity variant is about 320 px wide, with a small pointer towards its trigger. The header gives the full name and actual source kind; an entity category may be secondary but does not replace the kind. One short sentence explains it. Label Holder and State, showing unknowns honestly; a ruled footer holds the Open link bound to that entity's stable identity. A change and a work record are different objects and are named accordingly.
+- **Header usage meters:** retain the same shared shell and behaviour but allow the meter's width and gauge/account-row layout. A trigger click goes directly to Accounts when that perspective is enabled. A card containing focusable actions is interactive.
+- **Reachable content:** open on keyboard focus, stay open while the pointer crosses from trigger to card, let focus reach Open or other controls, and close with Escape. A hover card does not disappear while its own content is being used.
+- **Conformance:** inventory the header items and named-entity renderers, check the appropriate variant and binding for each, and exercise pointer transfer, keyboard focus and Escape. Compare the rendered shell, wrapping and edge placement at 1280 and 1600 px, adding Atrium’s Day and Night colour modes when colour, theme or layout changes. A still picture alone does not prove the interaction.
 
 [Back to contents](#contents)
 
@@ -273,7 +298,7 @@ A design question that changes what readers see is shaped as every design is, by
 
 0. **Review.** Before the brief, the owner reviews the interface on its [annotated board](standard-annotated-board.md), a projection refreshed from the running interface, and quotes its labelled regions. The findings become the brief.
 1. **Options at three levels.** The options are drawn at [three levels](standard-design-levels.md), information architecture, wireframe and mock-up, each agreed before the next, on the real tokens and the real data, and placed on the board beside the screenshot they answer. `ki-design-inspiration` may supply references. The owner's choice and its reasons are recorded in the work record's Discussion.
-2. **Build.** Before any page or feature in an Atrium app is built, show its design as mock-ups at both 1280 and 1600 px and obtain the owner's agreement. Keep that agreed mock-up revision as the acceptance reference. Build the chosen design in the repository, then compare the actual build against the agreed mock-ups point by point at both widths, recording each match, difference and unverified point. A source review, a passing test or the builder's statement is not this comparison; a changed design goes back to the owner before it is treated as agreed. For app features, build quickly to the agreed mock-up and get the working result right with the owner first. Before that agreement, run only the checks needed for safe delivery; required legal, privacy, data-integrity and installer checks remain in force. Write the full tests after the owner agrees the working result, and track that follow-through in the work's steps until it is finished. Full-test authoring does not delay the first reviewable build. This rule lives here, not in bot bootstrap or identity files.
+2. **Build.** Before any page or feature in an Atrium app is built, show its design as mock-ups at both 1280 and 1600 px and obtain the owner's agreement. Keep that agreed mock-up revision as the acceptance reference. Draw mock-ups from the app's real components, tokens and chrome, including Atrium wherever available, recording the app and library revisions. Mark anything not yet implemented as a proposal; do not hand-draw an approximation and then present it as proof of the existing component. Build the chosen design in the repository, then compare the actual build against the agreed mock-ups point by point at both widths, recording each match, difference and unverified point. A source review, a passing test or the builder's statement is not this comparison; a changed design goes back to the owner before it is treated as agreed. For app features, build quickly to the agreed mock-up and get the working result right with the owner first. Before that agreement, run only the checks needed for safe delivery; required legal, privacy, data-integrity and installer checks remain in force. Write the full tests after the owner agrees the working result, and track that follow-through in the work's steps until it is finished. Full-test authoring does not delay the first reviewable build. Before calling an app page or feature done, keep side-by-side mock-up/build images at both 1280 and 1600 px, a point-by-point difference list, and explicit sign-off by the independent visual reviewer named in the work record, who did not build the candidate. Identify the agreed mock-up revision, actual app candidate and shared-library revision, theme and state. A library harness is not the consuming app; a full-app renderer with a stand-in bridge is labelled as such and is not native installed evidence. Any remaining difference is fixed or has an explicit owner-agreed exception recorded before sign-off; unseen pages stay unverified. Source acceptance and a passing test do not grant this visual sign-off. This rule lives here, not in bot bootstrap or identity files.
 3. **Consolidate.** The outcome moves to its homes: new values to the token source, new rules to the design guide, new stable behaviour to a Specification, a new or changed decision to a Decision Record, and every new checkable rule to a check.
 4. **Retire.** The brief, rounds, canvases and screenshots are working material. The option boards are not: each option not chosen goes into [the design book](standard-design-levels.md#45-the-design-book) with its standing, such as proposed, alternative or discounted, and stays listed in the repository's design catalogue, as `ki-design`'s [rule on where a design lives](../../../keystone/ki-design/references/standard-design.md#44-where-a-design-is-written-down) sets; setting it aside never deletes it. Once consolidated, the rest of the working material is not kept as documents: the work record that summarised it is pruned with the rest of the roadmap, and Git history keeps it. The final boards of the chosen design are not working material: they move, renamed by level, into [its design book](standard-design-levels.md#45-the-design-book), beside its design document. The annotated board itself stays, because it is a projection rather than working material; its next refresh shows the built design, and the mock-ups leave it.
 

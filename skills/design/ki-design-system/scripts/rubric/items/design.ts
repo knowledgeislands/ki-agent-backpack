@@ -261,7 +261,7 @@ const DSYS_10: RubricItem<DesignRubricContext> = {
     scope:
       'The current or most recent design round: its boards, their file names, names and review notes; and each agreed design’s book.',
     prompt:
-      'For an Atrium app, were the 1280 and 1600 px mock-ups agreed by the owner before building, and was the actual build compared point by point with that revision, with differences and unknowns recorded? Did the app-feature build reach the owner quickly with the checks needed for safe delivery, with full tests written after agreement on the working result and retained as follow-through work? Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
+      'For an Atrium app, were the 1280 and 1600 px mock-ups agreed by the owner before building, and was the actual build compared point by point with that revision, with differences and unknowns recorded? Did the app-feature build reach the owner quickly with the checks needed for safe delivery, with full tests written after agreement on the working result and retained as follow-through work? Were the mock-ups drawn from the app’s real components, tokens and chrome wherever available? Are paired mock-up/actual-app images at 1280 and 1600, a point-by-point difference list, candidate identities and the independent visual reviewer’s explicit sign-off (from someone who did not build it) present before a done claim, with each exception agreed by the owner? Was the architecture agreed before wireframes, and wireframes before mock-ups? Do the mock-ups show loading, empty and failed states? Is any new name or icon used as if agreed? Was each board reviewed by a second reader, and seen rendered or marked as not seen?',
     outcomes: ['conforming', 'redraw at a coarser level', 'gap'],
     guidance:
       'Return to the coarsest level that is not agreed and settle it with the owner; add the missing states; mark unagreed names as proposals; say which boards nobody has seen rendered; and move an agreed design’s final boards into its book, renamed by level, each with its PNG.'
@@ -412,6 +412,46 @@ const DSYS_17: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_18: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-18',
+  title: 'every Settings page uses the shared sectioned card',
+  description:
+    'All Settings pages use Atrium’s raised sectioned card, shared insets and 18 px card gap, with legible controls; actual pages have the paired reference/build evidence and named visual sign-off.',
+  sources: ['standard-design-system.md#453-settings-cards', WORK],
+  judgment: {
+    scope:
+      'Every Settings page, the adopted shared card, the agreed mock-up revision and the actual-app comparison evidence.',
+    prompt:
+      'Does each Settings page use the shared raised card with its header explanation, ruled padded sections and optional footer note? Are the gap, edges and controls consistent, with no app-owned dark panels or padding overrides? Is each page compared at both desktop widths and signed off by the named visual reviewer rather than inferred from Appearance alone?',
+    outcomes: ['conforming', 'migrate Settings card', 'missing visual sign-off'],
+    guidance:
+      'Adopt the shared card on every page, correct the differences or record an owner-agreed exception, and retain paired evidence and the named reviewer’s verdict before claiming done.'
+  }
+}
+
+const DSYS_19: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-19',
+  title: 'header items and named entities use the shared hover card',
+  description:
+    'Every header item and named entity uses its appropriate shared hover-card variant, with truthful source kind and binding, reachable interactive content and rendered evidence.',
+  sources: ['standard-design-system.md#454-hover-cards', WORK],
+  judgment: {
+    scope:
+      'The complete header-item and named-entity renderer inventory, card variants, entity bindings, interaction checks and paired desktop evidence.',
+    prompt:
+      'Is the card built from Atrium’s shared popover and tokens, with the entity’s full name, actual kind, explanation, Holder, State and correctly bound Open where applicable? Does the usage-meter variant keep its shared shell? Can pointer and keyboard users reach the card’s controls and dismiss it with Escape? Are viewport fit, wrapping and the named visual sign-off checked at both desktop widths?',
+    outcomes: [
+      'conforming',
+      'adopt shared hover card',
+      'wrong entity binding',
+      'interaction gap',
+      'missing visual sign-off'
+    ],
+    guidance:
+      'Use the shared variant rather than a custom panel or interactive tooltip, correct the source metadata and Open target, and prove pointer transfer, focus and Escape alongside the visual comparison.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
@@ -435,6 +475,8 @@ export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
     DSYS_14,
     DSYS_15,
     DSYS_16,
-    DSYS_17
+    DSYS_17,
+    DSYS_18,
+    DSYS_19
   ]
 }
