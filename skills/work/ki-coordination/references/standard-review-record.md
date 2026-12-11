@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-11T12:00:00Z
+ki-revised: 2026-12-11T01:07:25Z
 ki-status: in force
 ---
 
@@ -73,7 +73,7 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 
 ### 2.2 Out of scope
 
-- How the owner is taken through a pass and the page shape: [Step pass](standard-queries.md#432-step-pass).
+- How the owner is taken through a pass: [Step pass](standard-queries.md#432-step-pass).
 - What any one kind of document or reader needs: a domain skill declares its perspectives and readings, for example `lgl-track-review`'s legal set in `tn-agent-backpack`.
 - How a surface lays out a document that is not under review: layout, panes, colour and controls. The review page for a document under review is set in [4.12](#412-reading-the-record-modes-and-toggles), and the shared chrome, cards and tokens it uses are the [design system standard](../../../design/ki-design-system/references/standard-design-system.md)'s.
 - Git itself. Versions, history and earlier states are Git's.
