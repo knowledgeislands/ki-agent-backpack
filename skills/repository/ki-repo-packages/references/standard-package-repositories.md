@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:17:12Z
+ki-revised: 2026-12-11T00:31:04Z
 ki-status: in force
 ---
 
@@ -263,6 +263,8 @@ A **deferral on record** is an entry in the lock's `deferred` list for a release
 [Back to contents](#contents)
 
 ### 4.16 Folding back
+
+A capability that more than one consumer would use, such as a component, a slot or a checker for Atrium's apps, is built once, in the package layer that owns it, and never as a temporary copy in one consumer. A consumer that needs it before the package has it gets the change made upstream first, where its brief allows, under [4.10](#410-changing-the-package), or names the gap as a record on the package's roadmap and waits for the release; it never forks the unit meanwhile.
 
 Local code or style that two or more consumers of a package carry belongs in a package. It goes upstream as a record on the package's roadmap, naming the consumers that carry it; the package's owner shapes it as a generic unit, under [4.11](#411-generic-units), so no consumer's brand enters the package; the owner decides the release; and each consumer then re-vendors and deletes its copy. A consumer's brand and content stay in the consumer. The audit counts the code and style files a consumer shares byte for byte with another consumer among the checkouts the local `ki` registry lists, as evidence for the review.
 

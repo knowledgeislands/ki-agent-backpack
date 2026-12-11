@@ -347,7 +347,7 @@ const CONSUMER_J1: RubricItem<PackagesContext> = {
     scope:
       'The repository’s own code and style beside each vendored package, and the same in the other consumers of that package.',
     prompt:
-      'Does this repository carry code or style, identical or a close variant, that another consumer of the package also carries, and is each such unit raised on the package’s roadmap?',
+      'Does this repository carry code or style, identical or a close variant, that another consumer of the package also carries, or a temporary copy of a capability the package should own, and is each such unit raised on the package’s roadmap?',
     outcomes: ['conforming', 'fold-back record required', 'site-specific'],
     guidance:
       'Raise a record on the package’s roadmap for each unit two consumers carry, naming them; once released, re-vendor and delete the local copy. Keep a site’s brand and content in the site.'
