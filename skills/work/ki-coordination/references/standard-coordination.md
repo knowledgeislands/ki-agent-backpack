@@ -466,7 +466,7 @@ This is the selected coordinator's own check. The hook reads no packages or meth
 
 #### 4.8.3 Recording times
 
-Every time a session records, in a report, a log, a message or a record, comes from `date -u` read at the moment of writing, or from Git, never from memory, an estimate or an earlier reading; any other time is marked "about". The [reply id](standard-reporting.md#41-reply-forms) follows the same rule.
+Every time a session records, in a report, a log, a message or a record, comes from `date -u` read at the moment of writing, or from Git, never from memory, an estimate or an earlier reading; any other time is marked "about". The [reply id](standard-reporting.md#41-reply-forms) follows the same rule. Two checks back it: the footer hook holds a reply whose id is more than 2 minutes off the clock, and the `decision-time` hook refuses a commit that adds a decision line timed later than the commit itself (DELIVER-TIME a).
 
 [Back to contents](#contents)
 

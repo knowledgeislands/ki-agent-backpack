@@ -910,8 +910,8 @@ opened. The complete license is preserved in
         <text x="392" y="256" class="t-frontend" font-size="7" text-anchor="middle">R– · C0 · F1</text>
         </g>
 
-        <g id="node-ki-design-system" data-node-id="ki-design-system" data-node-label="ki-design-system" tabindex="0" role="button" aria-label="Focus ki-design-system, design · opt-in, Design · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="design · opt-in" data-node-tag="R20 · CM · F10" data-node-context="Design · 3 skills">
-          <title>ki-design-system · design · opt-in · Design · 3 skills · R20 · CM · F10</title>
+        <g id="node-ki-design-system" data-node-id="ki-design-system" data-node-label="ki-design-system" tabindex="0" role="button" aria-label="Focus ki-design-system, design · opt-in, Design · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="design · opt-in" data-node-tag="R20 · CL · F10" data-node-context="Design · 3 skills">
+          <title>ki-design-system · design · opt-in · Design · 3 skills · R20 · CL · F10</title>
           <rect x="32" y="188" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="32" y="188" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(38 194) scale(0.6875)">
@@ -920,7 +920,7 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="136" y="224" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ki-design-system</text>
         <text x="136" y="240" class="t-muted" font-size="10.5" text-anchor="middle">design · opt-in</text>
-        <text x="136" y="256" class="t-database" font-size="7" text-anchor="middle">R20 · CM · F10</text>
+        <text x="136" y="256" class="t-database" font-size="7" text-anchor="middle">R20 · CL · F10</text>
         </g>
 
         <!-- Connection labels -->

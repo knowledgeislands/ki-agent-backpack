@@ -30,6 +30,7 @@ Each hook has its own folder, `hooks/<hook>/`, holding its script `<hook>.sh` an
 | `coordinator-reminder/coordinator-reminder.sh` | Claude Code and Codex | `UserPromptSubmit`; `SessionStart` | none; `compact` | 5 s |
 | `coordinator-footer/coordinator-footer.sh` | Claude Code | `Stop` | `*` | 10 s |
 | `agent-opus-effort/agent-opus-effort.sh` | Claude Code | `PreToolUse` | `Agent\|Task` | 5 s |
+| `decision-time/decision-time.sh` | Claude Code | `PreToolUse` | `Bash` | 10 s |
 
 <!-- hooks:payload:end -->
 
@@ -44,6 +45,8 @@ Each hook has its own folder, `hooks/<hook>/`, holding its script `<hook>.sh` an
 The same hook checks the reply block in every session, coordinating or not, against `ki-coordination`'s owner report. Its `Stop` registration has the `*` matcher and runs for every session; only its banner checks are confined to coordinating replies, by the reply's own form and the session's earlier thread line as above. Where the reply holds a top-level fenced `text` block, it reads each such block, passing over every other fence, including a `text` block quoted inside a longer one. A block holding a `<TAG> <letter>` line, the tag two or more capitals, digits and hyphens and the letter, or a `?`, followed by the line's end, a space or a colon, is a decision request: the hook returns `decision: block`, naming what is wrong, unless the block's first line is its `1 ·` group heading, every such line reads `<TAG> <letter> (high)`, `(medium)` or `(low)` followed by `: <gloss>`, so no line gives a `?` in place of the recommended option's letter, and no tag stands on more than one line, since the block carries only each query's recommended option, never its alternatives. A block with no such line, such as the art or a quoted log, and a reply with no `text` block are left alone. While `stop_hook_active` is set it warns instead, as the banner checks do.
 
 `agent-opus-effort.sh` runs at `PreToolUse` on `Agent` and `Task`. It refuses, with a reason that names the fix, a launch whose `model` names opus and whose `effort` is not `high` (MODEL-TIER b, Kris, 11 December 2026): a run launched from a Sonnet parent otherwise inherits medium effort. A launch naming no model or another model, another tool, and unreadable input pass silently.
+
+`decision-time.sh` runs at `PreToolUse` on `Bash`. For a `git commit` it reads the added lines of the staged diff (the tracked working tree, under `-a`) and refuses the commit when a decision line carries a time in the written form `11 December 2026, 11:27 UTC` more than a minute later than the UTC clock (DELIVER-TIME a, Kris, 11 December 2026), since such a time was written from memory or an estimate. Other commands, other tools and unreadable input pass silently.
 
 The lock guard is best-effort recovery in a trusted user account. It rechecks candidate type, physical parent containment, and process state immediately before each removal, but portable shell cannot combine that parent proof and unlink into one descriptor-relative operation. It therefore does not claim to defend against a same-UID adversary concurrently replacing Git-administration path components.
 
