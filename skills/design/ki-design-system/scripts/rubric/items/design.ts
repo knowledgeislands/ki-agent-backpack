@@ -15,6 +15,7 @@ const COMPONENTS = 'standard-design-system.md#44-the-component-library'
 const CAPTURE = 'standard-design-system.md#441-capture-overlays'
 const SHELLS = 'standard-design-system.md#45-shells-and-their-state'
 const CHROME = 'standard-design-system.md#451-page-chrome'
+const TRAYS = 'standard-design-system.md#452-side-trays'
 const LEVELS = 'standard-design-levels.md'
 
 const DSYS_1: RubricItem<DesignRubricContext> = {
@@ -394,6 +395,23 @@ const DSYS_16: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_17: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-17',
+  title: 'every tray fill uses the shared slots and inset',
+  description:
+    'Atrium apps use the library body and section slots and the footer slot for actions, without app-owned outer padding or inset overrides. Every tray fill is inventoried and covered by the shared DOM checker where runnable, with rendered alignment evidence for what that checker cannot prove.',
+  sources: [TRAYS],
+  judgment: {
+    scope:
+      'The app’s complete tray-factory and fill inventory, each fixture and test command, the adopted Atrium checker, and rendered body/footer alignment at supported desktop widths.',
+    prompt:
+      'Does every fill use only Atrium slots, with actions in the footer and the shared outer inset? Does every inventory row name its shared-checker fixture and runnable command, or an explicit gap? Does rendered evidence check computed alignment and stylesheet overrides rather than treating a source scan, inline-style check or one example as proof for all trays?',
+    outcomes: ['conforming', 'migrate tray fill', 'missing automated check', 'unverified rendered alignment'],
+    guidance:
+      'Migrate app padding and action rows into the library slots, run the shared checker across every fill, and keep missing coverage or unavailable checks explicit. Fix shared layout upstream; never fork its CSS or checker in an app.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
@@ -416,6 +434,7 @@ export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
     DSYS_13,
     DSYS_14,
     DSYS_15,
-    DSYS_16
+    DSYS_16,
+    DSYS_17
   ]
 }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T22:59:19Z
+ki-revised: 2026-12-11T00:13:22Z
 ki-status: in force
 ---
 
@@ -22,6 +22,7 @@ ki-status: in force
     - [4.4.1 Capture overlays](#441-capture-overlays)
   - [4.5 Shells and their state](#45-shells-and-their-state)
     - [4.5.1 Page chrome](#451-page-chrome)
+    - [4.5.2 Side trays](#452-side-trays)
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
@@ -233,6 +234,18 @@ The **page chrome** is the page header and the page bar of the page frame. Keepi
 8. **Release, migration and delivery are separate facts.** The review identifies the shared library release, the app revision and dependency that migrated, and the version actually delivered or installed and shown in the evidence. A shared release does not prove app adoption, and an app build or install does not prove its pages conform. Unseen pages, untested states and an unknown installed version stay explicitly unverified.
 
 What a document puts in its own title is set in [the format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter).
+
+[Back to contents](#contents)
+
+#### 4.5.2 Side trays
+
+An Atrium app uses the shared tray layout rather than building a second inset or action row around it. The library's [tray contract](https://github.com/knowledgeislands/packages-atrium/blob/main/packages/atrium/README.md) owns the slots, footer option, inset token and DOM checker; apps adopt that release rather than copying its CSS or checker.
+
+1. **Only shared slots.** Put tray content in Atrium's body and section slots, and action bars in its footer slot. The app supplies content and controls; it does not append an alternative action bar beside or below the body.
+2. **One shared inset.** Head, body, sections and footer share Atrium's horizontal inset. No app-set padding, margin, negative offset or local inset override substitutes for it, even using a copied library token. Content's own internal spacing does not move the slot's outer edge.
+3. **Every use is covered.** Keep an app-owned inventory of every tray factory and fill site, including shared wrappers, with each site's content, actions, applicable states and test. A single example or an audit of the factory alone does not establish that all fills conform. A site without evidence stays unverified.
+4. **Run the shared check where it can run.** Render each fill fixture and run Atrium's shared tray DOM checker in the app's own tests. It reports direct app content, actions outside the footer, inset overrides and missing slots; the app does not reimplement those rules. Record the checker release, fixture and runnable command for every inventory row. If the required checker is not yet released or the app cannot run it, name that gap rather than reporting a pass.
+5. **Check what the DOM cannot prove.** At 1280 and 1600 px, compare the actual head, body and footer content edges, including a tray with actions, scrolling content and a resized or pinned tray where supported. Source scans or a check limited to inline styles cannot prove absence of stylesheet overrides or correct computed alignment. Late content and page changes keep the same slot contract; unsupported widths are not tested.
 
 [Back to contents](#contents)
 

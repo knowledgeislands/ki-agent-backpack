@@ -26,7 +26,8 @@ test('the catalogue exposes the ordered Design System criteria', () => {
     'DSYS-13',
     'DSYS-14',
     'DSYS-15',
-    'DSYS-16'
+    'DSYS-16',
+    'DSYS-17'
   ])
 })
 
@@ -66,7 +67,8 @@ test('presence fails, guide drift warns, and placement, floor and retirement are
     'DSYS-13',
     'DSYS-14',
     'DSYS-15',
-    'DSYS-16'
+    'DSYS-16',
+    'DSYS-17'
   ]) {
     expect(items.find((item) => item.code === code)?.mechanical).toBeUndefined()
     expect(items.find((item) => item.code === code)?.judgment?.prompt).toBeString()
