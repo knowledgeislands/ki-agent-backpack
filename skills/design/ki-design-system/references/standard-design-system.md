@@ -29,6 +29,7 @@ ki-status: in force
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
     - [4.8.1 Supported form factors](#481-supported-form-factors)
+    - [4.8.2 The review checklist](#482-the-review-checklist)
   - [4.9 Checks](#49-checks)
   - [4.10 The floor](#410-the-floor)
   - [4.11 Projections](#411-projections)
@@ -86,6 +87,7 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
 | **Page chrome** | The page header and the page bar of the page frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
 | **Supported form factor** | A kind of screen, such as desktop or phone, with the widths a product declares it is designed for. **Standard:** this one, [4.8.1](#481-supported-form-factors) |
+| **Review checklist** | The numbered standing rules from the owner's mark-ups, run before Checked. **Standard:** this one, [4.8.2](#482-the-review-checklist) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
 | **The floor** | The four requirements every adopting design system meets. **Standard:** this one, [4.10](#410-the-floor) |
 | **Projection** | A view published outside the repository, of the design system or of any other artifact or canvas, refreshed from its files and never edited as the source. **Standard:** this one, [4.11](#411-projections) |
@@ -324,6 +326,23 @@ A product declares the form factors it supports, such as desktop or phone, with 
 
 [Back to contents](#contents)
 
+#### 4.8.2 The review checklist
+
+Every point the owner marks up that states a general expectation, rather than a one-off fix, becomes a named standing rule (REVIEW-RULES a, Kris, 11 December 2026). The builder fixes it where marked and, as the pattern rule above sets, in its owner, then sweeps every page that owner serves, adds it below as the next numbered rule, and gives it a check under [4.9](#49-checks) wherever a machine can test it, such as in the app's headless walk; otherwise it stays a review step. The coordinator records the owner's mark-up and sees that the rule is written.
+
+The independent visual reviewer runs every rule on every page the row changes before setting Checked; for a quick fix, the batch check runs them. A failure on a page the row changes returns the row to Built, and a failure on a page it does not change becomes a new row. Except for a quick fix, a change reaches the owner only when it passes every rule.
+
+Each rule is one line: a bold name, the rule, how it is checked, and where it came from. Rules are numbered in the order they are added, never renumbered or reused. A rule the owner retires is struck through, with the reason and date added to its Source cell. The rules below are the seed set for Atrium apps; a repository's own guide holds any further ones that are only its own.
+
+| Rule | Check | Source |
+| --- | --- | --- |
+| 1. **Skeleton first.** Every page that waits for data shows its skeleton at once, on first load, reload and in-app refresh. | Load and reload the page with its data held back; the skeleton shows at once. | Kris's mark-up, 11 December 2026 |
+| 2. **Steady overlays.** Toolbar popovers and [hover cards](#454-hover-cards) hold steady from every approach: no blink, jump or re-render as the pointer moves onto or across them. | Move the pointer onto and across each from every side; the overlay neither blinks nor jumps. | Kris's mark-up, 11 December 2026 |
+| 3. **No repeated title.** No card title or first section title repeats the page title. | Compare the page title with each card title and the first section title; none repeats it, whole or as its opening words. | Kris's mark-up, 11 December 2026 |
+| 4. **Sections on cards.** Every section of the page body sits on a card; no heading or content sits bare on the page ground above or between cards. Page chrome is not a section. | Look at the page body; every section is on a card and nothing sits bare above one. | Kris's mark-up, 11 December 2026 |
+
+[Back to contents](#contents)
+
 ### 4.9 Checks
 
 A design rule that a machine can check has a check, and the guide's merge section names it. Rules that need a person are listed there as review steps. Checks fall into four groups:
@@ -387,7 +406,7 @@ A repository declares the skill and its locations in `.ki.toml`, under `[skills.
 
 ### 4.13 Judgment boundary
 
-The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws, or that design work and its screen evidence keep to the product's supported form factors, or that a capture overlay opens without waiting for discovery, offers Send only when safe, logs payload-free stage timings and reports its speed with honest limits. Review asks those questions, page by page and rule by rule.
+The checker can prove that the declared files exist, that the guide names its token sources, that the guide repeats no literal colour value, that the design system folder exists, and that each view's copy under it has an index naming its account. It cannot prove that knowledge sits in its right home, that the component library sorts its parts by level with one row for each, that each shell owns its state, that the floor holds on every page, that every checkable rule has a check, that working material has been consolidated and retired and a chosen design's final boards kept in its book, that no view was edited as the source, that a view was republished only from its own account, that an artifact's files left its account only through the disk, or that the annotated board shows the interface as it now draws, or that design work and its screen evidence keep to the product's supported form factors, or that every page passed the review checklist before Checked, or that a capture overlay opens without waiting for discovery, offers Send only when safe, logs payload-free stage timings and reports its speed with honest limits. Review asks those questions, page by page and rule by rule.
 
 [Back to contents](#contents)
 
