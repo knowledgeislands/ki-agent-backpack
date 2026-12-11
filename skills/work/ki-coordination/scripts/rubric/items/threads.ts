@@ -148,17 +148,20 @@ const COORD_15: RubricItem<CoordinationRubricContext> = {
 
 const COORD_16: RubricItem<CoordinationRubricContext> = {
   code: 'COORD-16',
-  title: 'review on any ordinary document uses its sidecar and no second store',
+  title: 'review on any ordinary document uses its sidecar, no second store and the review page',
   description:
-    'Any ordinary document can be viewed in review mode through an optional sidecar. Profile and mode are independent, entering review never rewrites the document, the viewer reuses one note store, notes keep their binding and provenance, reading mode shows no review layer, and existing notes carry over.',
-  sources: ['standard-review-record.md#413-review-on-any-ordinary-document'],
+    'Any ordinary document can be viewed in review mode through an optional sidecar. Profile and mode are independent, entering review never rewrites the document, the viewer reuses one note store, notes keep their binding and provenance, reading mode shows no review layer, existing notes carry over, and a document actively under review is drawn on the review page: Free flow or Grid, the four toggles, highlights whose strength never rests on colour alone, facts with an honest source, certainty and binding and no case-specific content, the shared hover card, a popover or Suggestions row on click with keyboard equivalents and focus return, and the shared page chrome.',
+  sources: [
+    'standard-review-record.md#412-reading-the-record-modes-and-toggles',
+    'standard-review-record.md#413-review-on-any-ordinary-document'
+  ],
   judgment: {
     scope: 'Viewers and review records that open review on an ordinary document.',
     prompt:
-      'Does review open on the document without rewriting it, keep notes in one store with their binding and provenance, show no review layer in reading mode, and carry existing notes over?',
+      'Does review open on the document without rewriting it, keep notes in one store with their binding and provenance, show no review layer in reading mode, carry existing notes over, and draw a document under review on the review page with its layouts, toggles, highlights, facts, hover, click and chrome as set, each fact showing its source, certainty and binding honestly and the rule holding no case-specific content?',
     outcomes: ['conforming', 'correction required', 'escalate to owner'],
     guidance:
-      'Keep notes in the sidecar or the existing note store only, leave the source untouched, and carry earlier notes over with their binding and provenance.'
+      'Keep notes in the sidecar or the existing note store only, leave the source untouched, carry earlier notes over with their binding and provenance, and draw every document under review on the review page without changing a file, a fingerprint or what an answer means.'
   }
 }
 

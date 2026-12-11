@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-10T00:30:00Z
-ki-revised: 2026-12-10T00:30:00Z
+ki-revised: 2026-12-11T12:00:00Z
 ki-status: in force
 ---
 
@@ -75,6 +75,7 @@ The rules, part by part.
 ### 4.2 Reading and review are two modes
 
 - **Reading is the default.** Review is chosen, never forced on a record by its type.
+- Once review is chosen, the document is drawn on the [review page](../../../work/ki-coordination/references/standard-review-record.md#412-reading-the-record-modes-and-toggles).
 - The two modes are independent of the profile. A change record can be read or reviewed. So can an ordinary document.
 - Entering review does not rewrite the source.
 - Reading mode has no generated block numbers and no review marks.

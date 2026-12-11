@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-08T21:44:40Z
-ki-revised: 2026-12-09T06:00:00Z
+ki-revised: 2026-12-11T12:00:00Z
 ki-status: in force
 ---
 
@@ -47,7 +47,7 @@ A review record is a sidecar that sits beside any Markdown file and adds to it: 
 - [4.4](#44-a-round-answering-and-applying) takes a round: the owner's answers are committed first, checked against what the owner saw and then applied, each with a receipt a reader can replay.
 - [4.5](#45-cutting-a-release) to [4.8](#48-finalising) cover cutting a release, the perspectives, what each answer means and when the owner may declare the document final.
 - [4.9](#49-agreements-made-before-the-record) to [4.11](#411-domain-profile-optional) cover earlier agreements, how the step-pass safeguards are met and the optional domain profile.
-- [4.12](#412-reading-the-record-modes-and-toggles) is guidance on how a viewer may show all of this. It adds nothing to the data.
+- [4.12](#412-reading-the-record-modes-and-toggles) sets the review page a viewer draws for a document under review. It adds nothing to the data.
 
 Section 5 holds the precise detail a builder or reader needs: fields, fingerprints, the answers file, test vectors and replay. The rules cite it by number.
 
@@ -75,7 +75,7 @@ The sidecar record of one reviewed Markdown file: what it holds, how its entries
 
 - How the owner is taken through a pass and the page shape: [Step pass](standard-queries.md#432-step-pass).
 - What any one kind of document or reader needs: a domain skill declares its perspectives and readings, for example `lgl-track-review`'s legal set in `tn-agent-backpack`.
-- How a surface draws the record: layout, panes, colour and controls, beyond the short guidance in [4.12](#412-reading-the-record-modes-and-toggles).
+- How a surface lays out a document that is not under review: layout, panes, colour and controls. The review page for a document under review is set in [4.12](#412-reading-the-record-modes-and-toggles), and the shared chrome, cards and tokens it uses are the [design system standard](../../../design/ki-design-system/references/standard-design-system.md)'s.
 - Git itself. Versions, history and earlier states are Git's.
 
 [Back to contents](#contents)
@@ -390,14 +390,19 @@ A domain skill may add a profile. It adds to the core and never changes it; a re
 
 ### 4.12 Reading the record: modes and toggles
 
-This is guidance, not a rule. A viewer may draw the record in other ways, and nothing here changes a file, a fingerprint or what an answer means.
+Every document actively under review is drawn on the review page these rules set: once its owner has chosen review ([reading and review](../../../keystone/ki-authoring/references/standard-reading-review.md#42-reading-and-review-are-two-modes)), a review-aware viewer shows it this way. A document only being read is not, and its layout is not set here. Nothing here changes a file, a fingerprint or what an answer means.
 
-- **Two layouts.** Free flow, the default, reads as the document itself would: each paragraph's analysis floats in the margin beside it, and a click on a highlighted passage opens its suggestions over the text. Grid sets three ruled columns, Document, Suggestions and Analysis, with one row for each paragraph and a heading row for each section, and each column has Collapse all and Expand all. Nothing folds by itself as the reader scrolls.
-- **Three toggles,** Suggestions, Analysis and Highlights, in both layouts. With all three off the viewer is plain: the document and nothing else, the same as with no sidecar.
+- **Two layouts.** Free flow, the default, is the continuous document, with each paragraph's analysis in a margin beside it. Grid sets three columns aligned by paragraph, Document at 40 per cent of the width and Suggestions and Analysis at 30 each, with one row for each paragraph and a heading row for each section. Each column has its own Expand all and Collapse all, and nothing folds by itself as the reader scrolls.
+- **Four toggles,** Suggestions, Analysis, Highlights and Facts, in both layouts. With all four off the page is plain: the document and nothing else, the same as with no sidecar.
+- **Highlights.** A highlighted passage carries a tint and a solid border. Its strength is shown as a word, a mark and a number, Strong, Sound or Weak, never by colour alone ([4.6](#46-perspectives-and-analysis)). An arrow in a chip marks a passage with a suggestion that would improve it.
+- **Facts** stand level with highlights. A fact anchor is underlined in the text. Its panel shows what the fact rests on: for an amount, its derivation and source document; for an item of evidence, its document, date, page and a short extract; for a cited rule, its plain title and its exact official wording, taken from the source and never composed. Each fact shows its source, its binding and one certainty word, verified, derived, owner account or untraced, and a fact whose source cannot be traced is shown untraced. Owner account is the page's word for the format's value recording an account the owner gave; the file keeps that value as it is. This certainty is for display only: it is not the check ladder of [4.11](#411-domain-profile-optional), it verifies no evidence, and it changes no delta or answer and waives no finalisation guard ([4.7](#47-answers-and-what-each-one-means), [4.8](#48-finalising)).
+- **The fact sidecar** is one file for each document and round, `plan/review/<doc>/facts-<round>.json`, in the fact format Kinward is to own in `tn-principal`. **Drafting placeholder: that format is planned and not yet released; its path and commit are to be filled in once it is committed.** This standard defines no schema of its own for it.
+- **Hover** on a highlighted passage or a fact anchor shows a one-line summary in the shared [hover card](../../../design/ki-design-system/references/standard-design-system.md#454-hover-cards).
+- **Click.** In Free flow a click on a highlighted passage opens its suggestions in a popover over the text, built from Atrium's layer tokens in the [token source](../../../design/ki-design-system/references/standard-design-system.md#42-the-token-source). In Grid it shows and moves to that passage's row in the Suggestions column. A click on a fact anchor opens its fact panel. Hover and click each have a keyboard equivalent; the popover and the panel close with Escape or a click outside them, and focus returns to the passage or anchor.
+- **Top bar.** The page keeps the [page chrome](../../../design/ki-design-system/references/standard-design-system.md#451-page-chrome): its actions sit in the title and action bank, and the layout, the toggles and the rest of the view state sit in the separate view-controls bar beneath it. No header design beyond that contract is set here, and a mock-up's header is not one.
+- **Perspectives** shown are the ones the review declares; a domain's stay owned by its profile ([4.11](#411-domain-profile-optional)).
 - **As it stands, and as it would read.** The first is the main file as it is, with accepted changes marked. The second is a clean preview: the accepted changes as they are, and every change not yet answered applied, a decision with its recommended option. One quiet line says how many recommended changes are applied that the owner has not agreed. The preview is never an answer. It agrees nothing, attests nothing and is never presented as the main file; it does not make the recommended option the owner's choice.
-- **Strength is always shown with a word and a mark as well as any colour** ([4.6](#46-perspectives-and-analysis)).
 - **Advice that does not fit is shown as such.** Advice that is unanchored (no passage and no paragraph), missing, or mismatched with the text now is labelled so with its reason, never shown as current and never dropped; a suggestion tied to a paragraph rather than a passage is shown at the paragraph.
-- **Later work, not specified here:** facts underlined in the text, with the source and certainty a click shows. The fact delta's `basis` already holds the source and [4.11](#411-domain-profile-optional) the ladder of certainty, so it needs no new field.
 
 [Back to contents](#contents)
 
@@ -409,6 +414,7 @@ Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown docume
 - **Entering review never rewrites the document.** The main file stays as written. Review notes live in the sidecar only, as [4.1](#41-the-sidecar-and-the-main-file) says.
 - **One note store.** A viewer that already keeps notes, such as the Wayfinder, uses that store as the sidecar's notes. It does not keep a second, conflicting annotation store beside it.
 - **Binding and provenance are kept.** Each note keeps what it is bound to, who wrote it and when, and the protections of [5.5](#55-binding-transactions-and-layers) still apply.
+- **Under review, the review page.** A document actively under review is drawn as [4.12](#412-reading-the-record-modes-and-toggles) sets; reading stays the default.
 - **Reading mode shows no review layer.** It draws no generated block numbers and no note marks. The paragraph ids of [4.2](#42-anchors-that-live-outside-the-file) stay in the sidecar and show only in review.
 - **Existing notes survive the move.** Notes made before a viewer adopts the sidecar form are carried over with their binding and provenance, never dropped.
 - **Gap.** The sidecar's exact file shape for an ordinary document is not yet decided. Until it is, a viewer reuses its current note store and the layout of [5.1](#51-files-and-fields).
