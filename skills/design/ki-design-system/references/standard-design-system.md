@@ -87,7 +87,7 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
 | **Page chrome** | The page header and the page bar of the page frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
 | **Supported form factor** | A kind of screen, such as desktop or phone, with the widths a product declares it is designed for. **Standard:** this one, [4.8.1](#481-supported-form-factors) |
-| **Review checklist** | The numbered standing rules from the owner's mark-ups, run before Checked. **Standard:** this one, [4.8.2](#482-the-review-checklist) |
+| **Review checklist** | The numbered standing rules from the owner's mark-ups and rulings, run before Checked. **Standard:** this one, [4.8.2](#482-the-review-checklist) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
 | **The floor** | The four requirements every adopting design system meets. **Standard:** this one, [4.10](#410-the-floor) |
 | **Projection** | A view published outside the repository, of the design system or of any other artifact or canvas, refreshed from its files and never edited as the source. **Standard:** this one, [4.11](#411-projections) |
@@ -259,7 +259,7 @@ Every Settings page uses Atrium's shared sectioned settings card, including its 
 
 - **One shell:** one raised surface with a thin boundary, a header containing a bold title and short explanation, distinct padded body sections separated by rules, and a quiet footer note only where needed. Reuse the library's surface, rule, boundary, ink, muted ink, accent, radius, spacing and type tokens; never approximate the card with an app-owned dark panel or different padding.
 - **One gap:** neighbouring cards use the shared 18 px spacing token, `--atrium-space-9`, without per-page variations.
-- **Legible controls:** keep readable control edges and a clear primary action. Section headings and explanations belong in the card, never as page-title subtext.
+- **Legible controls:** keep readable control edges and a clear primary action. Section headings and explanations belong in the card, never as page-title subtext, which no Settings page carries ([review checklist](#482-the-review-checklist), rule 5).
 - **Conformance:** inventory every Settings page and compare its actual cards with the agreed reference at 1280 and 1600 px. Check the shared surface, section boundaries, insets, gap and control legibility point by point under [the build comparison](#48-design-work-from-brief-to-rule). Include Atrium’s Day and Night colour modes when colour, theme or layout changes. One correct Appearance card does not prove the rest of Settings conform.
 
 [Back to contents](#contents)
@@ -328,7 +328,7 @@ A product declares the form factors it supports, such as desktop or phone, with 
 
 #### 4.8.2 The review checklist
 
-Every point the owner marks up that states a general expectation, rather than a one-off fix, becomes a named standing rule (REVIEW-RULES a, Kris, 11 December 2026). The builder fixes it where marked and, as the pattern rule above sets, in its owner, then sweeps every page that owner serves, adds it below as the next numbered rule, and gives it a check under [4.9](#49-checks) wherever a machine can test it, such as in the app's headless walk; otherwise it stays a review step. The coordinator records the owner's mark-up and sees that the rule is written.
+Every point the owner marks up or rules on that states a general expectation, rather than a one-off fix, becomes a named standing rule (REVIEW-RULES a, Kris, 11 December 2026). The builder fixes it where marked and, as the pattern rule above sets, in its owner, then sweeps every page that owner serves, adds it below as the next numbered rule, and gives it a check under [4.9](#49-checks) wherever a machine can test it, such as in the app's headless walk; otherwise it stays a review step. The coordinator records the owner's mark-up and sees that the rule is written.
 
 The independent visual reviewer runs every rule on every page the row changes before setting Checked; for a quick fix, the batch check runs them. A failure on a page the row changes returns the row to Built, and a failure on a page it does not change becomes a new row. Except for a quick fix, a change reaches the owner only when it passes every rule.
 
@@ -340,6 +340,7 @@ Each rule is one line: a bold name, the rule, how it is checked, and where it ca
 | 2. **Steady overlays.** Toolbar popovers and [hover cards](#454-hover-cards) hold steady from every approach: no blink, jump or re-render as the pointer moves onto or across them. | Move the pointer onto and across each from every side; the overlay neither blinks nor jumps. | Kris's mark-up, 11 December 2026 |
 | 3. **No repeated title.** No card title or first section title repeats the page title. | Compare the page title with each card title and the first section title; none repeats it, whole or as its opening words. | Kris's mark-up, 11 December 2026 |
 | 4. **Sections on cards.** Every section of the page body sits on a card; no heading or content sits bare on the page ground above or between cards. Page chrome is not a section. | Look at the page body; every section is on a card and nothing sits bare above one. | Kris's mark-up, 11 December 2026 |
+| 5. **No [Settings](#453-settings-cards) subhead.** No Settings page carries page-title subtext, a line of explanation under the page title outside any card, as on every page (4.5.1); each explanation sits in its card's header or section. | Open every Settings page; between the page header and the first card there is nothing but the page bar, if the page has one. | SETTINGS-SUBHEAD a, Kris, 11 December 2026 |
 
 [Back to contents](#contents)
 
