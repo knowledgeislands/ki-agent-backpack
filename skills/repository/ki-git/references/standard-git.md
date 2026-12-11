@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:17:15Z
+ki-revised: 2026-12-11T00:31:04Z
 ki-status: in force
 ---
 
@@ -168,6 +168,7 @@ Select one of four approaches from repository policy, the requested review bound
 
 - **Main, in the primary checkout:** fixes, cosmetics, wording, docs and data refreshes in a few files that nothing shared loads. When unsure, use `main`. Work packages and meeting rooms always stay on the Cairn store's `main`; a large structural move there is named to Kris first.
 - **A worktree:** a change others load, such as skills, hooks, shared packages, schemas, a lockfile, build or CI; work that needs several commits; or a risky change, touching data, security or what the Cairn reads. Count the cost of the worktree's own dependency install.
+- **One unit, one branch:** independent units of work that each pass this test for a worktree take a branch and worktree each, never one branch carrying several, and run in parallel within the limits below and `ki-delegation`'s [concurrency](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#49-concurrency) rule. Each branch's whole diff against `origin/main` is reviewed before it lands under [4.4.2](#442-worktree-run-self-integration). Units that pass the test for `main` stay on `main`: the test, not the number of units, decides a branch.
 - **Limits:** at most one worktree run beside main work per repository. Skill and hook changes in a worktree are not loaded live, so the report says how they were tested. A cross-machine handoff names any unpushed branch.
 
 Worktree runs were adopted on 22 November 2026. They lift the pause of 7 November on worktrees and take the eight points that were high after blind review, with the review's amendments, in the Cairn apex's change 70.
@@ -195,7 +196,7 @@ Verify the proposed combined result against the current destination before advan
 A background run that works in a linked worktree holds standing authority to fast-forward its own branch into the local primary checkout's `main` once its gates pass on the rebased range; this is the default `worktrees-with-local-integration` grant for runs, and the run is its own integration owner. Its life as a branch holder:
 
 1. **Base:** branch `<actor>/<slug>` from a freshly fetched `origin/main`, in a [worktree location](#443-worktree-location) the purpose test allows. Keep it short-lived and unpushed until it lands, since a pushed branch cannot be rebased without a force-push.
-2. **Rebase in the worktree:** fetch again and rebase the branch onto the fresh `origin/main` inside the worktree, never in the primary checkout, then run the repository's gates on the rebased range.
+2. **Rebase in the worktree:** fetch again and rebase the branch onto the fresh `origin/main` inside the worktree, never in the primary checkout, then run the repository's gates on the rebased range and review the branch's whole diff against `origin/main`, under the purpose test's **One unit, one branch**.
 3. **Land in the primary:** take the [write boundary](#441-local-integration-write-boundary) so that one writer at a time advances the shared checkout, bring its `main` level with `origin/main`, `git merge --ff-only <branch>` there, confirm the commits are reachable from `main`, and push under [the estate push rule](#431-the-estate-push-rule). A refused fast-forward goes back to the worktree to rebase again, never to a merge in the primary.
 4. **Remove in the same pass:** the creator proves the tip is in `origin/main`, or in local `main` where a recorded push exception bars its push, and that nothing is uncommitted, then removes the worktree by its literal absolute path and deletes the branch with `git branch -d`. A worktree whose removal a permission prompt blocks is removed at its owner's next turn, or goes to Kris by name after about a day.
 

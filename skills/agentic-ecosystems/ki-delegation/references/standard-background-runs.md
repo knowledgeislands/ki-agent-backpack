@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T21:17:12Z
+ki-revised: 2026-12-11T00:31:04Z
 ki-status: in force
 ---
 
@@ -416,7 +416,7 @@ Any change to a firewall or to the configuration of a service critical for conne
 
 Keep agents moving. A session never waits for a whole batch to finish before starting the next piece of work.
 
-- **Concurrency:** as a trial, a work package has one unit of work in flight at a time, plus at most one independent review of that same unit working on a fixed version of the change, in place of the earlier limit of about three running per thread; `ki-coordination`'s [Coordinator responsiveness](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness) sets the rule. A unit's own runs that touch the same files run one after another, and a unit is never a bundle of separate changes. The session keeps the rest of its ready briefs in its own order and starts the next unit once the one in flight has finished.
+- **Concurrency:** as a trial, a work package has one unit of work in flight at a time, plus at most one independent review of that same unit working on a fixed version of the change, in place of the earlier limit of about three running per thread; `ki-coordination`'s [Coordinator responsiveness](../../../work/ki-coordination/references/standard-coordination.md#43-coordinator-responsiveness) sets the rule. A unit's own runs that touch the same files run one after another, and a unit is never a bundle of separate changes: independent units each take their own branch and review where the `ki-git` [purpose test](../../../repository/ki-git/references/standard-git.md#44-working-copy-and-review-approaches) calls for a worktree. The session keeps the rest of its ready briefs in its own order and starts the next unit once the one in flight has finished.
 - **One build per repository:** by default a repository has one background build running at a time, and the owner's feedback that arrives while it runs is folded into that build by message rather than started as a second build.
 - **Gates:** an agent that depends on another starts only once that agent has finished, under [Coordination](#48-coordination).
 - **Waking:** the agent host's notice that an agent has finished, failed or is blocked is the session's wake. The session reads it at its next turn, reports it to the owner and starts what it unblocks; it never waits, polls or relays in the foreground, under [Coordinating work](#43-coordinating-work). Where an agent host gives no notice of its own, its `wait` verb is the wake: a coordinator keeps exactly one detached waiter at a time, whatever the agent host, bounded at five minutes and re-armed after each wake, and an agent host's `wait` is proved for each runtime before anyone relies on it. Session wakes are best effort and cannot promise an unattended service. The durable wake is the `ki-coordination` [headless pass](../../../work/ki-coordination/references/standard-unattended.md#43-headless-passes); Orca automations are not wakes. Where a headless coordinator runs is still open.
