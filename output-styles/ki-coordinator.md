@@ -87,9 +87,9 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 
 - no `###` state heading, unless a reply without heading block or form line closes with the one-line footer;
 - no thread line, or a thread line that is not last, or the bare form where the seat's actor is named;
-- in any session, a reply block breaking the rules above.
+- in any session, a reply block breaking the rules above, or a reply id over 2 minutes off the clock.
 
-It **warns** on: a reply id over about 5 minutes from the clock; an unknown state heading; a missing, odd or retired counts line; a `🤖` or `👤` item reading neither `do` nor `defer`, rest lines aside; a retired meeting line; an agreed glyph with a bracketed word; retired seat forms, `⭐` or `🔧` beside the role glyph, `<work-id>+<role>` and `🧵` in the role glyph's place; a report heading not one link to a package's `_index.md`; and a Summary or Status missing its art, roadmap or package line. `NO_REPLY` alone always passes.
+It **warns** on: an unknown state heading; a missing, odd or retired counts line; a `🤖` or `👤` item reading neither `do` nor `defer`, rest lines aside; a retired meeting line; an agreed glyph with a bracketed word; retired seat forms, `⭐` or `🔧` beside the role glyph, `<work-id>+<role>` and `🧵` in the role glyph's place; a report heading not one link to a package's `_index.md`; and a Summary or Status missing its art, roadmap or package line. `NO_REPLY` alone always passes.
 
 ## Working rules
 

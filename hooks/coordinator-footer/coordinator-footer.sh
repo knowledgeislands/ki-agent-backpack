@@ -28,7 +28,7 @@
 # with a `1 · ` group heading and every such line reads <TAG> <letter> (high|medium|low)
 # followed by `: <gloss>`, each tag on one line only, the recommended option's; a line giving
 # ? in place of the letter carries no recommendation and is held back. In every session too, a first line **Reply HH:MM** more than
-# about 5 minutes from the clock's UTC time warns. A reply that is NO_REPLY alone, whitespace
+# 2 minutes from the clock's UTC time is held back, once, and then warns. A reply that is NO_REPLY alone, whitespace
 # aside, which Orca takes as nothing to report, passes on any turn; a last line NO_REPLY after
 # other text is set aside and the rest checked as usual. Otherwise quiet for
 # conversational replies; never blocks twice in a row, only warning then; fails open on
@@ -82,11 +82,12 @@ case ${trail#"${trail%%[![:space:]]*}"} in
     ;;
 esac
 
-# The reply id, in every session: a first line **Reply HH:MM** more than about 5 minutes from the
-# clock's UTC time warns and never holds the reply back. The gap is taken round the
-# clock face, so an id at 23:58 read at 00:01 is 3 minutes out, and the leeway covers a reply that
-# was slow to write.
+# The reply id, in every session: a first line **Reply HH:MM** more than 2 minutes from the
+# clock's UTC time is held back once, and let through with a warning the second time, since the hook never
+# holds a reply back twice in a row (MODEL-TIER b). The gap is taken round the clock face, so an id at 23:59
+# read at 00:01 is 2 minutes out, and the 2 minutes cover a reply that was slow to write.
 idwarn=
+idhold=
 idline=$(printf '%s\n' "$reply" | LC_ALL=C awk 'NF { sub(/\r$/, ""); print; exit }')
 id_re='^\*\*Reply ([01][0-9]|2[0-3]):([0-5][0-9])\*\*'
 clock_re='^([01][0-9]|2[0-3]):([0-5][0-9])$'
@@ -97,8 +98,8 @@ if [[ $idline =~ $id_re ]]; then
   if [[ $now =~ $clock_re ]]; then
     gap=$(((10#${BASH_REMATCH[1]} * 60 + 10#${BASH_REMATCH[2]} - at + 1440) % 1440))
     [ "$gap" -le 720 ] || gap=$((1440 - gap))
-    [ "$gap" -le 5 ] ||
-      idwarn="Reply id check: this reply's id, Reply $id, is $gap minutes from the clock's $now UTC. Read it with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule; it was let through."
+    [ "$gap" -le 2 ] ||
+      idhold="Reply id check: this reply's id, Reply $id, is $gap minutes from the clock's $now UTC. Read it with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule"
   fi
 fi
 
@@ -437,11 +438,14 @@ if [ "$active" = true ]; then
   fi
   [ -z "$blockfix" ] || blockwarn="Reply block check: this reply's reply block $blockfix; $shape. It was let through, since the hook never holds a reply back twice in a row."
   blockfix=
+  # A reply id still off the clock is let through the second time, with its note.
+  [ -z "$idhold" ] || idwarn="$idhold; it was let through, since the hook never holds a reply back twice in a row."
+  idhold=
 fi
-[ -n "$missing$unusual$blockfix$blockwarn$idwarn" ] || exit 0
+[ -n "$missing$unusual$blockfix$blockwarn$idwarn$idhold" ] || exit 0
 
 if [ "$form" = summary ]; then what="Summary's footer"; else what="reply's banner"; fi
-if [ -n "$missing$blockfix" ]; then
+if [ -n "$missing$blockfix$idhold" ]; then
   reason=
   fix='with the reply block put right'
   if [ -n "$missing" ]; then
@@ -460,7 +464,17 @@ if [ -n "$missing$blockfix" ]; then
     note="$note; keep that only where the owner asked for it."
   fi
   [ -z "$idwarn" ] || note="$note $idwarn"
-  jq -cn --arg reason "$reason Give the reply again in full $fix, since the last text is what the owner reads.$note" \
+  if [ -n "$idhold" ]; then
+    if [ -z "$missing$blockfix" ]; then
+      reason="$idhold. Read the clock and give the reply again in full with the right id, since the last text is what the owner reads."
+      fix=
+    else
+      reason="$reason $idhold."
+      fix="$fix and the id read from the clock"
+    fi
+  fi
+  [ -z "$fix" ] || reason="$reason Give the reply again in full $fix, since the last text is what the owner reads."
+  jq -cn --arg reason "$reason$note" \
     '{decision: "block", reason: $reason}' 2>/dev/null || exit 0
 else
   message=

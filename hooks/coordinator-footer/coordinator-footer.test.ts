@@ -925,41 +925,46 @@ test('a reply closing its footer before NO_REPLY still makes the session a coord
   expect(run(stop('Still going.', quietly)).reason).toContain('the thread line')
 })
 
-// The hook warns, never holds back, when a reply's id is more than about 5 minutes from the clock's UTC time.
+// The hook holds a reply back once when its id is more than 2 minutes from the clock's UTC time (MODEL-TIER b), and warns the second time.
 const clockBin = join(root, 'clock')
 mkdirSync(clockBin, { recursive: true })
 writeFileSync(join(clockBin, 'date'), '#!/bin/sh\nprintf "%s\\n" "$KI_TEST_UTC"\n', { mode: 0o755 })
 const at = (utc: string): Record<string, string> => ({ PATH: `${clockBin}:${process.env.PATH ?? ''}`, KI_TEST_UTC: utc })
 
-test('a reply id within about 5 minutes of the clock passes, across midnight too', () => {
+test('a reply id within 2 minutes of the clock passes, across midnight too', () => {
   for (const [id, utc] of [
     ['13:27', '13:27'],
-    ['13:27', '13:32'],
-    ['13:27', '13:22'],
-    ['23:58', '00:02'],
-    ['00:01', '23:58']
+    ['13:27', '13:29'],
+    ['13:27', '13:25'],
+    ['23:59', '00:01'],
+    ['00:01', '23:59']
   ])
     expect(run(stop(`**Reply ${id}**\n\nDone.`, plain), at(utc))).toEqual(silent)
   const now = new Date().toISOString().slice(11, 16)
   expect(run(stop(`**Reply ${now}**\n\nDone.`, plain))).toEqual(silent)
 })
 
-test('a reply id more than 5 minutes from the clock warns and is let through', () => {
-  expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('13:33')).warning).toBe(
-    "Reply id check: this reply's id, Reply 13:27, is 6 minutes from the clock's 13:33 UTC. Read it with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule; it was let through."
+test('a reply id more than 2 minutes from the clock is held back, and let through with a warning the second time', () => {
+  expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('13:30')).reason).toBe(
+    "Reply id check: this reply's id, Reply 13:27, is 3 minutes from the clock's 13:30 UTC. Read it with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule. Read the clock and give the reply again in full with the right id, since the last text is what the owner reads."
   )
-  expect(run(stop('**Reply 23:50**\n\nDone.', plain), at('00:02')).warning).toContain('is 12 minutes from')
-  expect(run(stop('**Reply 00:10**\n\nDone.', plain), at('23:55')).warning).toContain('is 15 minutes from')
-  expect(run(stop('\n**Reply 09:00** · a late one\n\nDone.', plain), at('21:00')).warning).toContain('is 720 minutes from')
-  expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('13:40'), '/bin/bash').warning).toContain('is 13 minutes from')
+  expect(run(stop('**Reply 23:50**\n\nDone.', plain), at('00:02')).reason).toContain('is 12 minutes from')
+  expect(run(stop('**Reply 00:10**\n\nDone.', plain), at('23:55')).reason).toContain('is 15 minutes from')
+  expect(run(stop('\n**Reply 09:00** · a late one\n\nDone.', plain), at('21:00')).reason).toContain('is 720 minutes from')
+  expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('13:40'), '/bin/bash').reason).toContain('is 13 minutes from')
+  const again = run(stop('**Reply 13:27**\n\nDone.', plain, coordinating, { stop_hook_active: true }), at('13:40'))
+  expect(again.reason).toBeUndefined()
+  expect(again.warning).toContain('is 13 minutes from')
+  expect(again.warning).toContain('never holds a reply back twice in a row')
   // Only the first line counts, and only in the id's own form; an unreadable clock says nothing.
   expect(run(stop('Done.\n\n**Reply 09:00**', plain), at('13:40'))).toEqual(silent)
   expect(run(stop('**Reply 9:00**\n\nDone.', plain), at('13:40'))).toEqual(silent)
   expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('soon'))).toEqual(silent)
   // Beside a footer that is held back, the id's note rides along in the reason.
   expect(run(stop('**Reply 13:27**\n\nStill going.', coordinated('and now?')), at('14:00')).reason).toContain("Reply id check: this reply's id, Reply 13:27, is 33 minutes")
+  expect(run(stop('**Reply 14:00**\n\nStill going.', coordinated('and now?')), at('14:00')).reason).not.toContain('Reply id check')
   // Beside other warnings, it joins them.
-  const warned = run(stop(`**Reply 13:27**\n\n${summary(heading, counts, roadmap, pkg, items, listening, thread)}`, plain), at('14:00')).warning
+  const warned = run(stop(`**Reply 13:27**\n\n${summary(heading, counts, roadmap, pkg, items, listening, thread)}`, plain, coordinating, { stop_hook_active: true }), at('14:00')).warning
   expect(warned).toContain('no Knowledge Islands art')
   expect(warned).toContain('is 33 minutes from')
 })
