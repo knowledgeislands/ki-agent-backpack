@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:38:12Z
+ki-revised: 2026-12-11T02:45:34Z
 ki-status: in force
 ---
 
@@ -466,7 +466,7 @@ This is the selected coordinator's own check. The hook reads no packages or meth
 
 #### 4.8.3 Recording times
 
-Every time a session records, in a report, a log, a message or a record, comes from `date -u` or from Git, never from memory; any other time is marked "about".
+Every time a session records, in a report, a log, a message or a record, comes from `date -u` or from Git, read at the moment of writing, never from memory, an estimate or an earlier reading; any other time is marked "about". The [reply id](standard-reporting.md#41-reply-forms) follows the same rule.
 
 [Back to contents](#contents)
 
