@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:38:12Z
+ki-revised: 2026-12-12T00:40:00Z
 ki-status: in force
 ---
 
@@ -245,6 +245,7 @@ Never stash in a shared working tree, directly or through Git's autostash: a sta
 
 - A `pull.autostash` or `rebase.autoStash` setting of `true` conflicts with this rule, because a plain `git pull` then stashes and reapplies another session's uncommitted work; on 3 November 2026 such a pull in a shared checkout autostashed another session's uncommitted line and conflicted.
 - Treat either setting, at any configuration level, as a finding; the audit reads the repository's, the user's global and the XDG Git configuration, following their includes where it can decide the condition, and fails on each one it finds.
+- **Never let a pull rebase or stash in a working tree another session may use** (SYNC-NO-REBASE a, Kris, 12 December 2026): no `git pull --rebase`, no `git pull --autostash`, and no plain `git pull` where `pull.rebase` or `branch.<name>.rebase` is set. Sync as the next bullet sets. Where `git merge --ff-only @{u}` refuses because the branches diverged, commit this session's own work and run `git merge --no-edit @{u}`; on any conflict run `git merge --abort` once and report, so no checkout is left mid-merge. This syncs a checkout with its upstream; landing a worktree branch stays fast-forward only under [4.4.2](#442-worktree-run-self-integration). On 12 December 2026 several bots synced the Cairn store at once and an autostash pull left it stuck mid-rebase, blocking the others.
 - Sync without `git pull`: run `git fetch`, then `git merge --ff-only @{u}`, then push fast-forward only. `git pull --ff-only` refuses where `branch.<name>.rebase` is `true` ("Cannot rebase onto multiple branches") and in a checkout where other sessions have uncommitted files, while a fast-forward merge touches only the paths the incoming commits change; where a pull would rebase by configuration, commit first, fetch, and check ahead and behind with `git rev-list --left-right --count @{u}...HEAD` before pushing. Three runs found this on 22 November 2026 (store records `20261122T0710Z-personal-inbox-overnight-push` and `20261122T0704Z-personal.tower-overnight-push`, and the Cairn designer's night).
 - Commit hooks run `lint-staged` with `--no-stash` under the same rule.
 
