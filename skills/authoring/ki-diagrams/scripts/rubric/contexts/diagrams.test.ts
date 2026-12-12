@@ -197,7 +197,7 @@ test('the manifest names an optional SVG form, absent meaning dual', () => {
     expect(parsed.entries[0]?.svgForm).toBe(form)
   }
   expect(parseManifest(`${base}svg_form = "auto"\n`).issues).toEqual([
-    'architecture: svg_form must be one of dual, light, dark, ki, ki-night'
+    'architecture: svg_form must be one of dual, light, dark, ki, ki-dark, ki-night'
   ])
 })
 

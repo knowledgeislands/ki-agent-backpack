@@ -223,7 +223,7 @@ Each diagram has up to five forms under `docs/diagrams/`:
   - `light`: Archify's own `light` export, the light theme alone, its stylesheet and fonts inlined as in `dual`;
   - `dark`: Archify's own `dark` export, the dark theme alone, likewise;
   - `ki`: a static form painted from Tessera's light role, wash and font tokens, the `tessera-tokens` package the backpack vendors, with every paint resolved to a plain attribute, no `<style>`, no CSS variable and no `@font-face`, and each node icon whose meaning a KI symbol carries drawn as that symbol's glyph, so it renders the same in any SVG viewer, `rsvg-convert` included, for a design report or a page in the Knowledge Islands look;
-  - `ki-night`: the `ki` form in Tessera's night palette, since a static SVG carries one palette and the KI theme maps both the night and day themes.
+  - `ki-dark`: the `ki` form in Tessera's dark appearance, since a static SVG carries one palette and the KI theme maps both the dark and light appearances. `ki-night` is its deprecated alias, accepted for one release so no repository declaring it breaks; use `ki-dark`.
 
   A design report uses `ki` or `light`, committed beside the subject's Project note as `ki-work design` sets.
 
@@ -344,9 +344,9 @@ The SVG exporter, `export-svg.ts`, wraps Archify's own SVG export, which Archify
 - The `dual`, `light` and `dark` forms are its `auto`, `light` and `dark` exports, written as Archify writes them; Archify refuses an existing output file, so the exporter has it write into a fresh folder and moves the result into place.
 - It fails closed: a result that is not an SVG, or one carrying an external reference, is refused rather than written.
 
-The exporter keeps only the forms Archify's command does not offer: `ki` and `ki-night`, painted in the Tessera palette. For each:
+The exporter keeps only the forms Archify's command does not offer: `ki` and `ki-dark` (and the deprecated `ki-night` alias), painted in the Tessera palette. For each:
 
-- it first takes Archify's `dual` export as above, then opens that file in the same browser under the form's Archify theme, light for `ki` and dark for `ki-night`, with the Archify theme variables set from the Tessera tokens;
+- it first takes Archify's `dual` export as above, then opens that file in the same browser under the form's Archify theme, light for `ki` and dark for `ki-dark`, with the Archify theme variables set from the Tessera tokens;
 - it draws each node icon whose meaning a KI symbol carries with that symbol's glyph, scaled from the glyph's 24-unit grid to Archify's 16, as [5.3](#53-ki-symbols-for-node-icons) lists; every other icon stays as Archify draws it;
 - it then writes every computed paint, stroke and text property as a plain attribute, drops the stylesheet, classes, inline styles and hidden elements, and sets the font family to the Tessera monospace stack;
 - it refuses a result that still carries a `<style>` element, a `var(` reference or an `@font-face` rule.
@@ -359,7 +359,7 @@ For the painting the exporter drives the browser itself, found and launched the 
 - the browser runs headless with a throwaway profile, speaking the DevTools Protocol over its remote-debugging pipe;
 - the browser is closed under the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment) (HEADLESS-CLOSE a): pid recorded, closed in `finally` and on exit and signals, profile deleted;
 - the exporter carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command;
-- its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-night` output with it.
+- its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-dark` output with it.
 
 [Back to contents](#contents)
 
@@ -395,7 +395,7 @@ The fields of each table in `docs/diagrams/diagrams.toml`, which [4.5](#45-the-m
 | `regenerate`   | The prompt an agent with the Archify skill is given to rebuild the diagram from repository evidence        |
 | `last_checked` | The commit the diagram was last traced or confirmed against                                                |
 | `commit_html`  | Optional; `true` commits the diagram's `<slug>.html` and its receipt, and absent or `false` keeps it local |
-| `svg_form`     | Optional; the [SVG form](#44-committed-forms), one of `dual`, `light`, `dark`, `ki`, `ki-night`, absent meaning `dual` |
+| `svg_form`     | Optional; the [SVG form](#44-committed-forms), one of `dual`, `light`, `dark`, `ki`, `ki-dark` (`ki-night`, deprecated), absent meaning `dual` |
 
 [Back to contents](#contents)
 
@@ -432,6 +432,6 @@ bun <ki-diagrams>/scripts/build-html.ts [--repo <dir>] [--work <id>] [--svg | --
 
 ### 5.3 KI symbols for node icons
 
-The node icons the `ki` and `ki-night` exporter draws as a KI symbol's glyph ([4.8.3](#483-the-svg-exporter)): database as the library, calendar as the calendar, decision as the council hall, external as the port, security as the customs house and message bus as the current. Every other icon stays as Archify draws it.
+The node icons the `ki` and `ki-dark` exporter draws as a KI symbol's glyph ([4.8.3](#483-the-svg-exporter)): database as the library, calendar as the calendar, decision as the council hall, external as the port, security as the customs house and message bus as the current. Every other icon stays as Archify draws it.
 
 [Back to contents](#contents)

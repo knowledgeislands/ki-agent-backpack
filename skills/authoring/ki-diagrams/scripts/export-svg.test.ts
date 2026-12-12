@@ -37,13 +37,13 @@ test('the arguments name one finalized HTML input, one SVG output and an optiona
     ['--form', 'auto', 'a.html', 'a.svg'],
     ['a.html', 'a.svg', '--form']
   ])
-    expect(() => parseArguments(argv)).toThrow(/--form must be one of dual, light, dark, ki, ki-night/)
+    expect(() => parseArguments(argv)).toThrow(/--form must be one of dual, light, dark, ki, ki-dark, ki-night/)
 })
 
-test("dual, light and dark are Archify's own export themes, and only ki and ki-night are painted here", () => {
+test("dual, light and dark are Archify's own export themes, and only ki, ki-dark and the ki-night alias are painted here", () => {
   expect(ARCHIFY_THEMES).toEqual({ dual: 'auto', light: 'light', dark: 'dark' })
   expect(SVG_FORMS.filter(isArchifyForm)).toEqual(['dual', 'light', 'dark'])
-  expect(SVG_FORMS.filter((form) => !isArchifyForm(form))).toEqual(['ki', 'ki-night'])
+  expect(SVG_FORMS.filter((form) => !isArchifyForm(form))).toEqual(['ki', 'ki-dark', 'ki-night'])
 })
 
 test("Archify's own export command is found where Archify is, and refused where it is missing or too old", () => {
@@ -90,7 +90,7 @@ test('each KI form flattens under its theme, palette and font stack', () => {
 })
 
 test('the KI forms draw the node icons a KI symbol carries with its glyph', () => {
-  for (const form of ['ki', 'ki-night'] as const) {
+  for (const form of ['ki', 'ki-dark', 'ki-night'] as const) {
     const { glyphs, glyphScale } = flatteningFor(form)
     expect(Object.keys(glyphs).sort()).toEqual(Object.keys(KI_GLYPHS).sort())
     expect(glyphs.database).toBe(KI_GLYPHS.database.body)
@@ -144,7 +144,7 @@ test('help is asked for with -h or --help, prints without a browser, and names t
   })
   expect(result.exitCode).toBe(0)
   expect(result.stdout.toString()).toContain(
-    'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>'
+    'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-dark|ki-night] <input.html> <output.svg>'
   )
   expect(result.stdout.toString()).toContain(`Verified against Archify ${VERIFIED_ARCHIFY}`)
 })

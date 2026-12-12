@@ -6,7 +6,7 @@
  * Boundary: Reads one finalized Archify HTML file and writes one SVG; needs the installed Archify skill and a system
  * Google Chrome or Chromium, launched headless against local files only, and never edits a diagram source.
  *
- * Usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>
+ * Usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-dark|ki-night] <input.html> <output.svg>
  *
  * Archify 3.3 ships its own SVG export, `bin/export-svg.mjs <input.html> <output.svg> [auto|light|dark]`, which opens
  * the finalized HTML in headless Chrome and keeps the file the viewer's Export menu downloads. The `dual`, `light` and
@@ -14,7 +14,7 @@
  * default and light under `prefers-color-scheme: light`, `light` and `dark` one theme each, fonts inlined. Archify
  * refuses an existing output file, so it writes into a fresh folder and the result is moved into place.
  *
- * The exporter keeps only what Archify's command does not offer: the Tessera-painted `ki` and `ki-night` forms. It
+ * The exporter keeps only what Archify's command does not offer: the Tessera-painted `ki` and `ki-dark` forms (`ki-night` is a deprecated alias of `ki-dark`, kept for one release). It
  * takes Archify's `dual` export, then flattens it in Chrome under the Tessera day or night palette: every computed
  * fill, stroke, opacity and text style is written as a plain attribute, colours as hex, the font becomes the Tessera
  * monospace stack, and the stylesheet, custom properties, font data and animation are dropped, so any previewer,
@@ -37,10 +37,10 @@ import { Chrome, findChrome, NO_CHROME } from './internal/chrome.ts'
 import { KI_GLYPH_GRID, kiGlyphBodies } from './internal/ki-design-glyphs.ts'
 import { kiMonoStack, kiThemeVariables } from './internal/tessera-tokens.ts'
 
-const USAGE = 'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-night] <input.html> <output.svg>'
+const USAGE = 'usage: bun scripts/export-svg.ts [--form dual|light|dark|ki|ki-dark|ki-night] <input.html> <output.svg>'
 
 /** The committed SVG forms: Archify's own dual, light or dark export, or one Tessera-painted static palette. */
-export const SVG_FORMS = ['dual', 'light', 'dark', 'ki', 'ki-night'] as const
+export const SVG_FORMS = ['dual', 'light', 'dark', 'ki', 'ki-dark', 'ki-night'] as const
 export type SvgForm = (typeof SVG_FORMS)[number]
 
 /** The forms Archify's own `export-svg` writes, each with the theme argument that command takes for it. */
@@ -298,7 +298,7 @@ const exportThroughArchify = async (
 const HELP = `${USAGE}
 
 Export the SVG of a finalized Archify diagram through Archify's own export-svg command: dual, the default, is
-its dual-theme export, and light and dark its single-theme ones. --form ki or ki-night flattens the dual export
+its dual-theme export, and light and dark its single-theme ones. --form ki or ki-dark (ki-night, deprecated) flattens the dual export
 into a static SVG under the Tessera day or night palette, with no stylesheet, custom properties or embedded
 fonts, drawing the node icons a KI symbol carries with its glyph.
 Needs the installed Archify skill, found at ARCHIFY_HOME, otherwise under ~/.claude/skills/archify or
@@ -314,6 +314,8 @@ const main = async (argv: readonly string[]): Promise<void> => {
     return
   }
   const { source, target, form } = parseArguments(argv)
+  if (form === 'ki-night')
+    console.error('ki-night is deprecated: use ki-dark (same output); the alias goes after one release')
   if (!(await Bun.file(source).exists())) throw new Refusal(`no such file: ${source}`)
 
   const chromePath = locateChrome()
