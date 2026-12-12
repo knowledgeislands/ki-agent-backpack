@@ -159,3 +159,7 @@ A plan for a site with a navigation rail and one tray:
 ```
 
 [Back to contents](#contents)
+
+## Headless browsers close
+
+Collecting regions or taking screenshots starts a headless browser. It follows the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment) (HEADLESS-CLOSE a): a throwaway profile, the pid recorded, closed in `finally` or `afterAll` and on exit and signals, dying with its parent, the profile deleted, and a test proving none is left.

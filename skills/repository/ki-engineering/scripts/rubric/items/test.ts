@@ -106,6 +106,25 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
         guidance:
           'Move an internal-unit test up to the nearest supported boundary, remove an export or seam that exists only for a test, add or strengthen an observable-contract case, remove or refactor away unsupported unreachable code, replace an unexplained annotation with one that names its reason, or document why a necessary interface-level fault injection cannot be exercised through the ordinary public entrypoint.'
       }
+    },
+    {
+      code: 'TEST-8',
+      title: 'Browser-launching code cleans up its headless browser',
+      description:
+        'Any test, script or tool that starts a headless browser uses a throwaway profile, records its pid, closes it in finally or afterAll and on exit and signals, ties it to its parent and deletes the profile, and a test proves no process or profile is left after the suite.',
+      sources: [
+        'standard-engineering.md#426-the-users-working-environment',
+        'standard-engineering.md#410-testing-capability-the-repo-ships-tests'
+      ],
+      judgment: {
+        scope:
+          'Code that launches a browser: search for `--headless`, `puppeteer`, `playwright`, `chrome-launcher`, `remote-debugging` and spawns of Chrome, Chromium or Firefox, with each launcher, its cleanup paths and the suite’s no-leftover test.',
+        prompt:
+          'Does each launcher use a throwaway profile, record the pid, close in a finally or afterAll and on exit, SIGINT and SIGTERM, die with its parent rather than run detached, and delete its profile? Does a test or final step prove no browser process or profile is left after the suite, including after a failing test?',
+        outcomes: ['conforming', 'missing cleanup path', 'detached or no pid', 'no leftover test'],
+        guidance:
+          'Add the missing cleanup path, launch the browser tied to its parent, record the pid, and add a test that fails when a process or profile remains. The housekeepers’ 30-minute reaper is a safety net, not the fix.'
+      }
     }
   ]
 }
