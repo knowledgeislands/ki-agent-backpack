@@ -10,7 +10,7 @@
  */
 
 /** The `tessera-tokens` release these values were copied from, as its lock records it. */
-export const TESSERA_TOKENS_RELEASE = '0.4.0'
+export const TESSERA_TOKENS_RELEASE = '0.5.0'
 
 /** The vendored token file the values come from, relative to the repository root. */
 export const TESSERA_TOKENS_PATH = 'packages/tessera-tokens/tokens.json'
@@ -27,28 +27,28 @@ export const TESSERA_TOKENS = {
   'color.role.light.bad': '#9b2c1c',
   'color.role.light.rule': '#d4c9b4',
   'color.role.light.boundary': '#9a8358',
-  'color.role.night.paper': '#0f2440',
-  'color.role.night.ink': '#f5efe0',
-  'color.role.night.muted': '#a9b4c4',
-  'color.role.night.accent': '#9fbbd8',
-  'color.role.night.ok': '#8fc4a0',
-  'color.role.night.teal': '#7fc2c0',
-  'color.role.night.warn': '#c8963c',
-  'color.role.night.bad': '#f0947a',
-  'color.role.night.rule': '#24476e',
-  'color.role.night.boundary': '#5f7896',
+  'color.role.dark.paper': '#0f2440',
+  'color.role.dark.ink': '#f5efe0',
+  'color.role.dark.muted': '#a9b4c4',
+  'color.role.dark.accent': '#9fbbd8',
+  'color.role.dark.ok': '#8fc4a0',
+  'color.role.dark.teal': '#7fc2c0',
+  'color.role.dark.warn': '#c8963c',
+  'color.role.dark.bad': '#f0947a',
+  'color.role.dark.rule': '#24476e',
+  'color.role.dark.boundary': '#5f7896',
   'color.wash.light.ok': '#ddddcc',
   'color.wash.light.warn': '#f1e8d3',
   'color.wash.light.bad': '#ead8c8',
-  'color.wash.night.ok': '#1e374c',
-  'color.wash.night.warn': '#1e2d40',
-  'color.wash.night.bad': '#2a3147',
+  'color.wash.dark.ok': '#1e374c',
+  'color.wash.dark.warn': '#1e2d40',
+  'color.wash.dark.bad': '#2a3147',
   'color.core.mist': '#eef1f5',
   'font.mono': ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
 } as const
 
 type TokenPath = keyof typeof TESSERA_TOKENS
-type Theme = 'light' | 'night'
+type Theme = 'light' | 'dark'
 
 /** Archify's theme variables, each painted from a Tessera role, wash or core token in the given theme. */
 const PAINT: Record<string, (theme: Theme) => TokenPath> = {

@@ -33,7 +33,7 @@ test.skipIf(tokens === undefined)('the values match the vendored tessera-tokens 
 
 test('every theme variable is painted from a Tessera token in both themes', () => {
   const values = new Set<string>(Object.values(TESSERA_TOKENS).filter((value) => typeof value === 'string'))
-  for (const theme of ['light', 'night'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
     const variables = kiThemeVariables(theme)
     expect(Object.keys(variables)).toContain('--bg')
     for (const value of Object.values(variables)) expect(values.has(value)).toBe(true)

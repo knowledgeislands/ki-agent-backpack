@@ -115,7 +115,7 @@ export const flatteningFor = (
   readonly glyphScale: number
 } => ({
   theme: form === 'ki' ? 'light' : 'dark',
-  variables: kiThemeVariables(form === 'ki' ? 'light' : 'night'),
+  variables: kiThemeVariables(form === 'ki' ? 'light' : 'dark'),
   font: kiMonoStack(),
   glyphs: kiGlyphBodies(),
   glyphScale: 16 / KI_GLYPH_GRID
