@@ -29,6 +29,7 @@ The floor follows one specification, and the house's own documentation standards
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | [Page chrome (82)](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/82-page-chrome.change.md), owner agreement of 9–10 December 2026 | The title-and-action header, separate page bar, dynamic refit and page-by-page candidate evidence | 2026-12-10 |
+| [Wayfinder interface rulings (85)](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/85-wayfinder-general-availability.change.md), 11 and 12 December 2026 | PAGE-BAR b and PAGE-BAR-LINES a remove the page bar; HEADER-ORDER a, NAV-CASE a and ACCOUNTS-CONTROLS a; review checklist rules 8 to 11 | 2026-12-12 |
 | Atrium's [app design document](https://github.com/knowledgeislands/packages-atrium/blob/main/docs/design/app-ia.design.md#1-introduction), ATRIUM-DESKTOP a and ATRIUM-MIN-WIDTH a, change 68 of the Cairn store, 6 December 2026, placed in this skill at Kris's direction of 10 December 2026 | Supported form factors, and Atrium apps as desktop only from 1280 px | 2026-12-10 |
 | WCAG — [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | The floor: 1.4.1 Use of Color, 1.4.3 and 1.4.11 contrast, 2.1.1 Keyboard, 2.4.7 Focus Visible | 2026-11-23 |
 | [The Guides standard](../../../authoring/ki-guides/references/standard-guides.md) | The design guide's home and form | 2026-11-23 |
