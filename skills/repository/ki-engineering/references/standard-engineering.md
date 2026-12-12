@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:29:34Z
+ki-revised: 2026-12-12T00:16:00Z
 ki-status: in force
 ---
 
@@ -183,6 +183,7 @@ These apply where the software has a user-facing surface, and are judged against
 
 - **Deliver small, useful increments.** Build early and ship often through the agreed delivery channel. Keep each change coherent and independently useful. Reuse unchanged build artefacts where practical rather than rebuilding the same candidate for each activity. Report what is usable and what remains.
 - **Keep verification proportionate.** Match checks to the phase of work, the change and its consequences: a short feedback loop while iterating, and broader checks at an agreed cadence or for a clearly identified need. Do not automatically repeat a full suite for every small change. State what was and was not checked; a focused check is not a full pass.
+- **Push only a green suite** (REGRESSION-GATE a, Kris, 12 December 2026). This sets what "its gates passed" means in the estate push rule of `ki-git` §4.3.1 for a code repository. Nobody, person or agent, pushes to the main branch with a red suite. Before every push they run, uncached and against the merged result, the repository's local gate: its type-check where it has one (each affected workspace in a monorepo) and the suites whose inputs the pushed commits touch, or the whole suite where that cannot be shown; a repository with neither runs its audit. A failure the pushed commits did not cause, shown by the same failure on the main branch before them, is reported and does not block; an intermittent test is fixed or quarantined with its reason beside it, never retried until green. A failure that cannot be fixed is reported to the owner with its output, and the commits stay local and are named in the pending handoff. A pre-push hook running the same gate meets this rule, and CI on the main branch stays the authority.
 
 The testing capability (§4.10) governs how a suite is exposed and what its evidence must prove, not how often it runs.
 

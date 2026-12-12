@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T02:45:34Z
+ki-revised: 2026-12-12T00:16:00Z
 ki-status: in force
 ---
 
@@ -342,6 +342,7 @@ Each rule is one line: a bold name, the rule, how it is checked, and where it ca
 | 4. **Sections on cards.** Every section of the page body sits on a card; no heading or content sits bare on the page ground above or between cards. Page chrome is not a section. | Look at the page body; every section is on a card and nothing sits bare above one. | Kris's mark-up, 11 December 2026 |
 | 5. **No [Settings](#453-settings-cards) subhead.** No Settings page carries page-title subtext, a line of explanation under the page title outside any card, as on every page (4.5.1); each explanation sits in its card's header or section. | Open every Settings page; between the page header and the first card there is nothing but the page bar, if the page has one. | SETTINGS-SUBHEAD a, Kris, 11 December 2026 |
 | 6. **One header rule.** The navigation header and the [page header](#451-page-chrome) end on one bottom line in the lighter rule colour: the same colour, weight and style, at the same height, with no shadow. An app that recolours or restyles one header's rule alone fails. | Compare the computed bottom borders of the two headers on every page and see that they sit at one height with no shadow. From Atrium 0.115.1, `checkPageStructure` reports a head-rule problem when the borders' width, style or colour differ, in a browser only; confirm the vendored release exports it, and treat shadow and height as a review step. | HEAD-RULE a, Kris, 11 December 2026 |
+| 7. **Shots before and after.** Every app change carries pair evidence, as [a visual claim names its evidence](#48-design-work-from-brief-to-rule) sets, for every page in its reach: every page for a change to Atrium, tokens, the shell or global styles, otherwise every page that imports a changed component or stylesheet, and every page where the reach cannot be shown. The reviewer compares the pairs with the agreed mock-up for the pages the row designs and with the page's signed baseline for every other page, before setting Checked; a difference the row did not intend returns it to Built. Each page has a **layout pin test**, a test in the app's headless walk that captures it at 1280 and 1600 px in a named fixture and fails on any pixel difference from its signed baseline, the shots taken when its row last reached Signed off. | List the pages in reach and how they were found; match each to a before shot (the last released revision, same fixture) and an after shot; confirm a pin test exists for each page signed off from 12 December 2026, a page signed off earlier without one being listed as owed, not failed. | REGRESSION-SHOTS a, Kris, 12 December 2026 |
 
 [Back to contents](#contents)
 
