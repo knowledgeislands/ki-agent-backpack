@@ -357,7 +357,7 @@ For the painting the exporter drives the browser itself, found and launched the 
 
 - `ARCHIFY_CHROME` names the executable when set, otherwise the platform's fixed install paths are tried before the commands on `PATH`;
 - the browser runs headless with a throwaway profile, speaking the DevTools Protocol over its remote-debugging pipe;
-- the browser is closed under the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment) (HEADLESS-CLOSE a): pid recorded, closed in `finally` and on exit and signals, profile deleted;
+- the browser is closed under the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment) (HEADLESS-CLOSE a): pid recorded, closed in `finally` and on exit and signals, profile deleted; on sol a bot runs it one at a time under the shared `lockf` lock on `/tmp/sol-browser.lock`, and a large run goes to terra (BROWSER-SHARED a);
 - the exporter carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command;
 - its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-dark` output with it.
 

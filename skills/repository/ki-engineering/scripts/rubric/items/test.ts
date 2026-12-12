@@ -120,10 +120,16 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
         scope:
           'Code that launches a browser: search for `--headless`, `puppeteer`, `playwright`, `chrome-launcher`, `remote-debugging` and spawns of Chrome, Chromium or Firefox, with each launcher, its cleanup paths and the suite’s no-leftover test.',
         prompt:
-          'Does each launcher use a throwaway profile, record the pid, close in a finally or afterAll and on exit, SIGINT and SIGTERM, die with its parent rather than run detached, and delete its profile? Does a test or final step prove no browser process or profile is left after the suite, including after a failing test?',
-        outcomes: ['conforming', 'missing cleanup path', 'detached or no pid', 'no leftover test'],
+          'Does each launcher use a throwaway profile, record the pid, close in a finally or afterAll and on exit, SIGINT and SIGTERM, die with its parent rather than run detached, and delete its profile? Does a test or final step prove no browser process or profile is left after the suite, including after a failing test? On sol, does the suite run serial and headless under the shared lock (`lockf /tmp/sol-browser.lock`), with screenshots taken only through the shared Obscura browser (BROWSER-SHARED a)?',
+        outcomes: [
+          'conforming',
+          'missing cleanup path',
+          'detached or no pid',
+          'no leftover test',
+          'not serial or not under the lock'
+        ],
         guidance:
-          'Add the missing cleanup path, launch the browser tied to its parent, record the pid, and add a test that fails when a process or profile remains. The housekeepers’ 30-minute reaper is a safety net, not the fix.'
+          'Add the missing cleanup path, launch the browser tied to its parent, record the pid, and add a test that fails when a process or profile remains. Run the suite serially under the shared lock. The housekeepers’ 30-minute reaper is a safety net, not the fix.'
       }
     }
   ]

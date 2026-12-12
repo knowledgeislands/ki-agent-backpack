@@ -163,3 +163,5 @@ A plan for a site with a navigation rail and one tray:
 ## Headless browsers close
 
 Collecting regions or taking screenshots starts a headless browser. It follows the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment) (HEADLESS-CLOSE a): a throwaway profile, the pid recorded, closed in `finally` or `afterAll` and on exit and signals, dying with its parent, the profile deleted, and a test proving none is left.
+
+On sol (BROWSER-SHARED a) screenshots go through the shared Obscura browser, one page at a time and closed after; a large refresh runs on terra, and any browser suite runs headless, serial and under the shared `lockf` lock. See [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment).

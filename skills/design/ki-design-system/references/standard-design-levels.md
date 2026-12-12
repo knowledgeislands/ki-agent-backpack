@@ -146,7 +146,7 @@ The levels named here are the component library's, which follows atomic design a
 
 ### 5.1 Fitting a board's PNG to its page
 
-The step [4.4](#44-seeing-what-was-drawn) relies on: headless Chrome's `--dump-dom` reads back the attribute in which the board's page wrote its own content height, and the screenshot is then taken at that height. The evidence for the fit, and for a README that names only files committed beside the board, is in the store at `c9853881`.
+The step [4.4](#44-seeing-what-was-drawn) relies on (on sol only through the shared Obscura browser, BROWSER-SHARED a): headless Chrome's `--dump-dom` reads back the attribute in which the board's page wrote its own content height, and the screenshot is then taken at that height. The evidence for the fit, and for a README that names only files committed beside the board, is in the store at `c9853881`.
 
 [Back to contents](#contents)
 
