@@ -458,6 +458,32 @@ const DSYS_19: RubricItem<DesignRubricContext> = {
   }
 }
 
+const DSYS_20: RubricItem<DesignRubricContext> = {
+  code: 'DSYS-20',
+  title: 'every deviation from Canon is a recorded exception or a correction',
+  description:
+    'An app or site that uses Canon records each difference from it as an approved exception in its own guide, or has it open as a correction to Canon; an unrecorded difference is a defect.',
+  sources: [
+    'standard-design-system.md#414-canon-the-common-design-system',
+    'standard-design-system.md#482-the-review-checklist'
+  ],
+  judgment: {
+    scope:
+      'The app guide’s exception rows, the open corrections to Canon, and the differences from Canon found in the app’s pages, controls, names and wording.',
+    prompt:
+      'Does each difference from Canon appear either as an approved exception row in the app’s guide (what, override, reason, approver, date, status approved) or as an open correction fed back to Canon? Is any difference neither recorded nor open, or recorded without a reason or approver? Where this skill and Canon disagree, is the disagreement in Canon’s open issues rather than settled by the app?',
+    outcomes: [
+      'conforming',
+      'record the exception',
+      'feed back to Canon',
+      'unrecorded difference',
+      'exception missing reason or approver'
+    ],
+    guidance:
+      'Decide for each difference whether it is unique to the app, and then record it as an approved exception, or a correction to Canon, and then remove the deviation; leave no third case.'
+  }
+}
+
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
   code: 'DSYS',
   title: 'design system',
@@ -483,6 +509,7 @@ export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {
     DSYS_16,
     DSYS_17,
     DSYS_18,
-    DSYS_19
+    DSYS_19,
+    DSYS_20
   ]
 }
