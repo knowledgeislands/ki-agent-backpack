@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T21:30:00Z
+ki-revised: 2026-12-12T11:33:27Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Names](#42-names)
   - [4.3 How a round runs](#43-how-a-round-runs)
   - [4.4 Seeing what was drawn](#44-seeing-what-was-drawn)
+    - [4.4.1 Visual choices](#441-visual-choices)
   - [4.5 The design book](#45-the-design-book)
 - [5. Reference](#5-reference)
   - [5.1 Fitting a board's PNG to its page](#51-fitting-a-boards-png-to-its-page)
@@ -109,6 +110,14 @@ Whoever draws may be able to check only the markup, not the picture: an agent th
 **Fitting the PNG to the page.** The board's page writes its own content height to an attribute once it has laid out, and the render reads that attribute back and takes the screenshot at that height, so the PNG holds the whole board and no blank tail; the browser step is in [5.1](#51-fitting-a-boards-png-to-its-page). A board's README names only files committed beside it: a mock's README that named its generator and render scripts, kept elsewhere, sent readers to nothing.
 
 [Back to contents](#contents)
+
+#### 4.4.1 Visual choices
+
+Ask one visual question per board. Show A, B and any useful C or D as pictures of the options in place. Use the same page region, appearance and scale across the options so the decision is visible. Show enough of the surrounding page to identify the part and the job it does. Keep each caption to one line.
+
+Open every rendered picture before sending the board. Each picture must contain the part and the treatment its caption names. When two options look the same, combine them or redraw the comparison so the difference is visible in the picture itself. A caption can name the difference after it is visible. Put a separate decision on a separate board.
+
+Below the pictures, give the recommended letter, high, medium or low confidence, and one sentence explaining why. The owner can agree to the recommendation, choose a letter, or name the parts of two options to combine. For delivery in the Wayfinder, use an indexed, self-contained board with its pictures inlined and check its open link.
 
 ### 4.5 The design book
 
