@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-12T00:40:00Z
+ki-revised: 2026-12-12T04:30:00Z
 ki-status: in force
 ---
 
@@ -104,6 +104,8 @@ Use Conventional Commit subject lines in the form `type(scope): summary`, or `ty
 The current portable type vocabulary is `chore`, `docs`, `feat`, `fix`, `refactor`, and `test`.
 
 Use a lowercase kebab-case scope that names the changed concern when one helps, and write a short imperative summary without terminal punctuation.
+
+A scope taken from a work package id has its dots turned to hyphens, so the package `cairn.apex` is the scope `cairn-apex` and the commit `docs(cairn-apex): tick step 6`; a dotted scope is refused by the commit gate as not kebab-case (SCOPE-DOTS a, Kris via Kitteth, 12 December 2026). The type is still one of the vocabulary above, never `work`.
 
 Choose the narrowest type that describes the committed unit rather than combining unrelated changes.
 
