@@ -323,18 +323,24 @@ const DSYS_12: RubricItem<DesignRubricContext> = {
 
 const DSYS_13: RubricItem<DesignRubricContext> = {
   code: 'DSYS-13',
-  title: 'a page header holds only the title and button bank, and the page bar holds the rest',
+  title: 'a page header holds the title and every control, with no page bar',
   description:
-    "Page-chrome clauses 1–3: every page's header shows only its title or marker and action button bank in one row at the navigation header height, with no title subtext. Metadata, status, counts, freshness, lenses, filters, selectors and viewing controls sit in the separate page bar beneath, without duplication or merely hiding fields. The shared library owns both components and removes line and status fields from the header interface.",
+    "Page-chrome clauses 1–3: every page's header holds its title or marker and every action, lens, filter, selector and viewing control, including reading options, in one row at the navigation header height, ordered by review rule 8, with no title subtext or separate page bar. Remove text-only description and freshness lines rather than moving them; metadata, status and counts the reader needs belong in a card in the page body. Nothing is duplicated or merely hidden. The shared library draws the header, offers no page bar and rejects line and status fields in the header interface.",
   sources: [CHROME],
   judgment: {
-    scope:
-      "Every page's rendered header and page bar, its shared-component integration and the shared header interface.",
+    scope: "Every page's rendered header and body, its shared-component integration and the shared header interface.",
     prompt:
-      'Does every page keep a single title-and-actions row at the navigation header height, with no title subtext? Are freshness, lenses, filters, selectors and all other metadata and viewing controls in the separate page bar? Are any fields duplicated or merely hidden? Do consumers use the shared components, and does the header interface reject the removed line and status fields?',
-    outcomes: ['conforming', 'fix header', 'move to page bar', 'use shared component', 'fix interface'],
+      'Does every page keep its title and every control in one header row at the navigation header height, ordered by review rule 8, with no title subtext or page bar beneath it? Are text-only description and freshness lines removed, and needed metadata, status and counts in a card in the body? Are any fields duplicated or merely hidden? Do consumers use the shared header, does the library offer no page bar, and does its header interface reject line and status fields?',
+    outcomes: [
+      'conforming',
+      'fix header',
+      'remove page bar',
+      'fix body metadata',
+      'use shared component',
+      'fix interface'
+    ],
     guidance:
-      'Apply clauses 1–3 on every page: keep only the title or marker and actions in the header, move the other fields to the bar, and use the shared library and its migrated interface.'
+      'Apply clauses 1–3 on every page: put the title and every control in the shared header in review rule 8 order, remove the page bar and text-only description and freshness lines, place needed metadata in a body card, and migrate the header interface without hiding or duplicating fields.'
   }
 }
 
