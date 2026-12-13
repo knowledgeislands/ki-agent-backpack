@@ -2,7 +2,6 @@ import { afterEach, expect, test } from 'bun:test'
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -12,6 +11,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import { collectKbAuditEvidence, digestReadme, type KbRubricContext, ZONES } from '../contexts/kb.ts'
 import catalogue from './index.ts'
@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 const createBase = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-kb-session-'))
+  const repository = tempDir('ki-repo-kb-session-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n')
   writeFileSync(join(repository, 'AGENTS.md'), '# Base guidance\n\nLoad admin/MEMORY.md before work.\n')
@@ -266,7 +266,7 @@ test('source mirror auditing skips external symlinked Markdown without following
     join(repository, '.ki.toml'),
     '[skills.ki-repo]\nstore_roles = ["notes", "sources"]\n\n[skills.ki-repo-kb]\n'
   )
-  const outside = mkdtempSync(join(tmpdir(), 'ki-mirror-outside-'))
+  const outside = tempDir('ki-mirror-outside-')
   temporaryDirectories.push(outside)
   writeFileSync(join(outside, 'Private.md'), '---\nki-mirrors: ../secret.pdf\n---\n')
   symlinkSync(join(outside, 'Private.md'), join(repository, 'resources', 'Linked.md'))
@@ -378,7 +378,7 @@ test('a declared KB can restore the retained session-digest scaffold', () => {
 
 test('a zone alias through an intermediate symlink produces no unsafe proposal', () => {
   const repository = createBase()
-  const outside = mkdtempSync(join(tmpdir(), 'ki-repo-kb-outside-'))
+  const outside = tempDir('ki-repo-kb-outside-')
   temporaryDirectories.push(outside)
   mkdirSync(join(outside, 'resources', 'linked'), { recursive: true })
   symlinkSync(outside, join(repository, 'linked'))
@@ -397,7 +397,7 @@ test('a zone alias through an intermediate symlink produces no unsafe proposal',
 
 test('ZONE-1 accepts a readable zone symlink resolving to a directory', () => {
   const repository = createBase()
-  const outside = mkdtempSync(join(tmpdir(), 'ki-repo-kb-resources-'))
+  const outside = tempDir('ki-repo-kb-resources-')
   temporaryDirectories.push(outside)
   rmSync(join(repository, 'resources'), { recursive: true })
   symlinkSync(outside, join(repository, 'resources'))
@@ -1171,7 +1171,7 @@ test('the settled layout passes ZONE-1, ADMIN-1, ADMIN-4 and ADMIN-5 without a w
 })
 
 test('an unmigrated Capital warns on its old names and never fails on them', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-kb-old-layout-'))
+  const repository = tempDir('ki-repo-kb-old-layout-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\n')
   for (const zone of ['Admin', 'Calendar', 'Pillars', 'Resources']) write(repository, `${zone}/_index.md`)
@@ -1212,7 +1212,7 @@ test('ZONE-1 keeps the four zones at the top level and the root to its fixed lis
 
 test('ZONE-1 reads a zone symlinked from a shared repository as a zone, not a root file', () => {
   const repository = settledLayout()
-  const shared = mkdtempSync(join(tmpdir(), 'ki-repo-kb-shared-'))
+  const shared = tempDir('ki-repo-kb-shared-')
   temporaryDirectories.push(shared)
   rmSync(join(repository, 'resources'), { recursive: true })
   symlinkSync(shared, join(repository, 'resources'))

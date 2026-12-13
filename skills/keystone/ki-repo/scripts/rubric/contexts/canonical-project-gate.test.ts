@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { canonicalHooks, type HookVariant } from './canonical-hooks.ts'
 
 const roots: string[] = []
@@ -13,7 +13,7 @@ afterEach(() => {
 // A Project gate is check-only and offline: staged lints only, no `ki` at all. The fixture puts `ki` and every provider command on PATH as
 // recorders that fail loudly, so any call shows up.
 const fixture = (stage: boolean, variant: HookVariant = 'no-package', lintExit = 0) => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-canonical-project-'))
+  const root = tempDir('ki-canonical-project-')
   roots.push(root)
   const bin = join(root, 'bin')
   mkdirSync(bin)

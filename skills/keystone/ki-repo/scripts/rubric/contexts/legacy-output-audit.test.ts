@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { collectAuditFindings } from './audit.ts'
 
 const roots: string[] = []
@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 test('audit exposes a physical .ki tree even when a stale rule ignores it', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-legacy-audit-'))
+  const root = tempDir('ki-legacy-audit-')
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
   writeFileSync(join(root, '.gitignore'), '.ki/\n')

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { ServerEntry } from '../../shared/binding.ts'
 import type { RubricFamily } from '../../shared/rubric.ts'
 import { type ClaudeBindingContext, createClaudeBindingSession, targetMatches } from '../contexts/claude.ts'
@@ -40,8 +40,8 @@ test('Claude binding changes remain diagnostic apart from rubric publication', (
 })
 
 test('the Claude target needs explicit URL transport and full definition equality', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-claude-repository-'))
-  const home = mkdtempSync(join(tmpdir(), 'ki-binding-claude-home-'))
+  const repository = tempDir('ki-binding-claude-repository-')
+  const home = tempDir('ki-binding-claude-home-')
   temporaryDirectories.push(repository, home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
@@ -64,8 +64,8 @@ test('the Claude target needs explicit URL transport and full definition equalit
 })
 
 test('the Claude target compares literals exactly without reading rendered secret values', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-claude-repository-'))
-  const home = mkdtempSync(join(tmpdir(), 'ki-binding-claude-home-'))
+  const repository = tempDir('ki-binding-claude-repository-')
+  const home = tempDir('ki-binding-claude-home-')
   temporaryDirectories.push(repository, home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source

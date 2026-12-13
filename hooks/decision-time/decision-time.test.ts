@@ -1,12 +1,12 @@
 import { afterAll, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 // PreToolUse on Bash refuses a git commit that adds a decision line timed later than the commit (DELIVER-TIME a).
 const script = join(import.meta.dir, 'decision-time.sh')
-const root = mkdtempSync(join(tmpdir(), 'decision-time-'))
+const root = tempDir('decision-time-')
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 const git = (cwd: string, ...args: string[]): void => {

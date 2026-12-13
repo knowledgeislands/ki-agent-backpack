@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createChangeManagementSession } from './change-management.ts'
 import {
   activated,
@@ -21,7 +21,7 @@ afterEach(() => {
 })
 
 const directory = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-work-closeout-'))
+  const root = tempDir('ki-work-closeout-')
   roots.push(root)
   return root
 }

@@ -1,18 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectAssembled, parseAssembled } from './assembled.ts'
 
 const temporary: string[] = []
@@ -20,7 +10,7 @@ afterEach(() => {
   for (const path of temporary.splice(0)) rmSync(path, { recursive: true, force: true })
 })
 const directory = (): string => {
-  const path = mkdtempSync(join(tmpdir(), 'assembled-test-'))
+  const path = tempDir('assembled-test-')
   temporary.push(path)
   return path
 }

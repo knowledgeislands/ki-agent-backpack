@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { type NativeCodexCommand, parseRenderCodexArgs, runRenderCodex } from './render-codex.ts'
 
 const temporaryDirectories: string[] = []
@@ -23,7 +23,7 @@ const urlSource = `mcpServers:
 `
 
 const fixture = (config: string, sourceContents = stdioSource): { home: string; source: string } => {
-  const home = mkdtempSync(join(tmpdir(), 'ki-env-binding-chatgpt-'))
+  const home = tempDir('ki-env-binding-chatgpt-')
   temporaryDirectories.push(home)
   mkdirSync(join(home, '.codex'), { recursive: true })
   writeFileSync(join(home, '.codex', 'config.toml'), config)

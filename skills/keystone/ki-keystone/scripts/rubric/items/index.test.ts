@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
 import { createKeystoneContext, type KeystoneContext } from '../contexts/keystone.ts'
 import definition from './index.ts'
@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 const repository = (skills: Record<string, string[]>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-keystone-audit-'))
+  const root = tempDir('ki-keystone-audit-')
   roots.push(root)
   for (const [path, lines] of Object.entries(skills)) {
     mkdirSync(join(root, 'skills', path), { recursive: true })

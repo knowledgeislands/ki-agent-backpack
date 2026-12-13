@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import catalogue from '../items/index.ts'
 import { createDecisionRecordsSession, type DecisionRecordsRubricContext } from './decision-records.ts'
@@ -62,7 +63,7 @@ const fixture = (
   filename: string,
   options: { metadata?: string; legacyDate?: string; extra?: ReadonlyArray<{ file: string; content: string }> } = {}
 ) => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-'))
+  const root = tempDir('ki-decision-records-')
   temporaryRoots.push(root)
   const directory = join(root, 'docs', 'decisions')
   writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
@@ -113,7 +114,7 @@ const rootFixture = ({
   files: ReadonlyArray<{ file: string; id: string; title: string }>
   indexIds: readonly string[]
 }) => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-root-'))
+  const root = tempDir('ki-decision-records-root-')
   temporaryRoots.push(root)
   const directory = join(root, 'docs', 'decisions')
   writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
@@ -213,7 +214,7 @@ ki-decision-type_url: https://knowledgeislands.info/specifications/decision-reco
   })
 
   test('adds only missing decision-type fields to a record with no old-form field, preserving the body', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-conform-'))
+    const root = tempDir('ki-decision-records-conform-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     const file = 'ADR-EXAMPLE-001-decide-the-record-shape.md'
@@ -256,7 +257,7 @@ ki-decision-type_url: https://knowledgeislands.info/specifications/decision-reco
   })
 
   test('is idempotent for canonical decision metadata', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-idempotent-'))
+    const root = tempDir('ki-decision-records-idempotent-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
@@ -276,7 +277,7 @@ ki-decision-type_url: https://knowledgeislands.info/specifications/decision-reco
   })
 
   test('refuses malformed, conflicting, and symlinked frontmatter sources', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-refuse-'))
+    const root = tempDir('ki-decision-records-refuse-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
@@ -396,7 +397,7 @@ describe('contiguous serial series', () => {
 
 describe('decision-record index links', () => {
   test('reports unordered or stale decision-record links', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-index-links-'))
+    const root = tempDir('ki-decision-records-index-links-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
@@ -425,7 +426,7 @@ describe('decision-record index links', () => {
   })
 
   test('repairs only canonical ordered entries while preserving every other index line idempotently', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-index-conform-'))
+    const root = tempDir('ki-decision-records-index-conform-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
@@ -512,7 +513,7 @@ The decision remains readable. ${note}
     files: ReadonlyArray<{ file: string; id: string; title: string; dependsOn: string; note?: string }>,
     indexIds: readonly string[]
   ) => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-decision-records-depends-'))
+    const root = tempDir('ki-decision-records-depends-')
     temporaryRoots.push(root)
     const directory = join(root, 'docs', 'decisions')
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-decision-records]\n')
@@ -649,7 +650,7 @@ describe('self-contained collection', () => {
     const root = context as DecisionRecordsRubricContext
     expect(audit('FILENAME-4', root)?.map((outcome) => outcome.subject)).toEqual(['evidence.json'])
 
-    const nested = mkdtempSync(join(tmpdir(), 'ki-decision-records-refs-'))
+    const nested = tempDir('ki-decision-records-refs-')
     temporaryRoots.push(nested)
     const directory = join(nested, 'docs', 'decisions')
     writeFileSync(join(nested, '.ki.toml'), '[skills.ki-decision-records]\n')

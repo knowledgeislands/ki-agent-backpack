@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import {
   isEnforcingTerritoryRepository,
   loadProjectRegistry,
@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 const temporary = (prefix: string): string => {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  const directory = tempDir(prefix)
   temporaryDirectories.push(directory)
   return directory
 }

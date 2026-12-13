@@ -1,11 +1,11 @@
 import { afterAll, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { comparePairs, report } from './compare-pairs.ts'
 
-const root = mkdtempSync(join(tmpdir(), 'compare-pairs-'))
+const root = tempDir('compare-pairs-')
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 const hasMagick = spawnSync('magick', ['-version']).status === 0
 const make = (dir: string, name: string, size: string, color: string, patch = false): void => {

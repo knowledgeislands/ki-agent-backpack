@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { gitignoreUnmanagedHeader, inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 
 const runtimeRules = ['.claude/skills/*', '.agents/skills/*', '!.agents/skills/ki-self/', '!.agents/skills/ki-self/**']
@@ -65,7 +65,7 @@ custom-output/
   })
 
   test("ignores every reports/ folder, an earlier package copy's included", () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-gitignore-'))
+    const root = tempDir('ki-gitignore-')
     try {
       const { content } = inspectGitignore('', managedGitignoreBlocks(['ki-repo'], runtimeRules))
       writeFileSync(join(root, '.gitignore'), content)

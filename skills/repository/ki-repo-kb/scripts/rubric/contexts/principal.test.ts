@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { PRINCIPAL } from '../items/principal.ts'
 import { createPrincipalSession } from './principal.ts'
 
@@ -9,7 +10,7 @@ import { createPrincipalSession } from './principal.ts'
 // apply whenever the base is its territory's Capital.
 const REPOSITORY = 'https://github.com/example/capital'
 const capital = (prefix: string, self = true): string => {
-  const repository = mkdtempSync(join(tmpdir(), prefix))
+  const repository = tempDir(prefix)
   writeFileSync(
     join(repository, '.ki.toml'),
     `[skills.ki-repo]\nrepository = "${REPOSITORY}"\ncapital = "${self ? REPOSITORY : 'https://github.com/example/other'}"\n`

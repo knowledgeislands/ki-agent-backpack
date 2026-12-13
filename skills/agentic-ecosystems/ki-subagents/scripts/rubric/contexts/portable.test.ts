@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { REGISTER } from '../items/register.ts'
 import { createPortableSession } from './portable.ts'
 
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const repository = (files: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-subagents-register-'))
+  const root = tempDir('ki-subagents-register-')
   roots.push(root)
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(root, path, '..'), { recursive: true })

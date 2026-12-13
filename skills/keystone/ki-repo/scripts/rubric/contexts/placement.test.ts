@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { canonicalHooks } from './canonical-hooks.ts'
 
 // HOOK-7: the placement check that ends every canonical pre-commit and makes up every canonical pre-push. It acts
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const temporary = (prefix: string): string => {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  const directory = tempDir(prefix)
   directories.push(directory)
   return directory
 }

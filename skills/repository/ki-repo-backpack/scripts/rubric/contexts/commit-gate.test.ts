@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectCommitGate } from './commit-gate.ts'
 
 const roots: string[] = []
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const repository = (hook?: string): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-backpack-gate-'))
+  const root = tempDir('ki-repo-backpack-gate-')
   roots.push(root)
   if (hook !== undefined) {
     mkdirSync(join(root, '.githooks'))

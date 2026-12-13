@@ -1,8 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricEmitter, RubricFamily } from '../../shared/rubric.ts'
 import {
   BUN_RUNTIME,
@@ -196,7 +197,7 @@ test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', asyn
   const item = family.items.find((candidate) => candidate.code === 'BUN-3')
   expect(item?.mechanical?.remediation.class).toBe('automatic')
   const conform = async (bunfig?: string) => {
-    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    const repository = tempDir('ki-engineering-')
     temporaryDirectories.push(repository)
     writeFileSync(join(repository, 'package.json'), '{"name":"example"}\n')
     if (bunfig !== undefined) writeFileSync(join(repository, 'bunfig.toml'), bunfig)
@@ -219,7 +220,7 @@ test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', asyn
 })
 
 test('BUN-2 finds tracked mjs files without reporting untracked files', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   execFileSync('git', ['init', '--quiet', repository])
   writeFileSync(join(repository, 'script.mjs'), 'export default {}\n')
@@ -230,7 +231,7 @@ test('BUN-2 finds tracked mjs files without reporting untracked files', async ()
 })
 
 test('BUN-2 sets apart tracked mjs files inside a vendored copy its root lock declares', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   execFileSync('git', ['init', '--quiet', repository])
   for (const path of ['packages/demo/tooling', 'packages/demo-extra', 'packages/local', 'nested', 'packages/package'])
@@ -278,7 +279,7 @@ test('ENV-5 names real environment files, examples and samples alone excepted', 
 })
 
 test('ENV-5 finds tracked real environment files at any depth without reporting untracked ones', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   execFileSync('git', ['init', '--quiet', repository])
   mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
@@ -297,7 +298,7 @@ test('ENV-5 finds tracked real environment files at any depth without reporting 
 })
 
 test('ENV-5 asks the root .gitignore, not another excludes file, to cover .env and .env.local', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   execFileSync('git', ['init', '--quiet', repository])
   expect(await uncoveredEnvironmentProbes(repository)).toEqual(['.env', '.env.local'])
@@ -311,8 +312,8 @@ test('ENV-5 asks the root .gitignore, not another excludes file, to cover .env a
 })
 
 test('SCR-10 finds relative node_modules execution in root and safe workspace scripts only', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
-  const outside = mkdtempSync(join(tmpdir(), 'ki-engineering-external-'))
+  const repository = tempDir('ki-engineering-')
+  const outside = tempDir('ki-engineering-external-')
   temporaryDirectories.push(repository, outside)
   mkdirSync(join(repository, 'apps/site'), { recursive: true })
   writeFileSync(
@@ -874,7 +875,7 @@ test('each family module exports one complete family', async () => {
 })
 
 test('the session keeps stable focused context and coalesces package drafts', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(
     join(repository, 'package.json'),
@@ -909,7 +910,7 @@ test('the session keeps stable focused context and coalesces package drafts', as
 })
 
 test('SCR-2 proposes removal for any whole-repository or focused native governance wrapper', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(
     join(repository, 'package.json'),
@@ -937,7 +938,7 @@ test('SCR-2 proposes removal for any whole-repository or focused native governan
 
 test('SCR-3 conform writes the recursive update and keeps an existing Bun pin for its mise.toml pair', async () => {
   const conformed = async (packageJson: Record<string, unknown>): Promise<Record<string, unknown>> => {
-    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    const repository = tempDir('ki-engineering-')
     temporaryDirectories.push(repository)
     writeFileSync(join(repository, 'package.json'), `${JSON.stringify(packageJson)}\n`)
     const session = await createEngineeringSession(
@@ -961,7 +962,7 @@ test('SCR-3 conform writes the recursive update and keeps an existing Bun pin fo
 
 test('conform keeps the MISE-2 pair together whichever half already names the Bun pin', async () => {
   const proposal = async (files: Record<string, string>, code: string, family: string) => {
-    const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+    const repository = tempDir('ki-engineering-')
     temporaryDirectories.push(repository)
     for (const [name, content] of Object.entries(files)) writeFileSync(join(repository, name), content)
     const session = await createEngineeringSession(
@@ -1026,7 +1027,7 @@ const writeHooks = (repository: string, hooks: Readonly<Record<string, string>>)
 }
 
 test('SCR-5 conform binds the committed hooks and keeps the boundary install where its install root exists', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'tooling', 'depcruise'), { recursive: true })
   writeFileSync(join(repository, 'tooling', 'depcruise', 'package.json'), '{"private":true}\n')
@@ -1060,7 +1061,7 @@ test('SCR-5 accepts one prepare form and names the retired Husky forms', () => {
 })
 
 const conformPrepare = async (prepare: string, hooks: Readonly<Record<string, string>>): Promise<string> => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeHooks(repository, hooks)
   writeFileSync(join(repository, 'package.json'), JSON.stringify({ scripts: { prepare } }))
@@ -1087,7 +1088,7 @@ test('SCR-5 conform keeps a Husky prepare only until both committed hooks exist'
 })
 
 test('a converted repository passes SCR-5 and SCR-11, and Husky content warns until it moves', () => {
-  const converted = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const converted = tempDir('ki-engineering-')
   temporaryDirectories.push(converted)
   writeHooks(converted, {
     '.githooks/pre-commit': PRE_COMMIT,
@@ -1101,7 +1102,7 @@ test('a converted repository passes SCR-5 and SCR-11, and Husky content warns un
     'PASS'
   ])
 
-  const legacy = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const legacy = tempDir('ki-engineering-')
   temporaryDirectories.push(legacy)
   writeHooks(legacy, {
     '.husky/pre-commit': 'bunx lint-staged || exit 1\nbunx syncpack format --check || exit 1\n',
@@ -1114,7 +1115,7 @@ test('a converted repository passes SCR-5 and SCR-11, and Husky content warns un
   )
   expect(findings[1]?.subject).toBe('.githooks/pre-commit')
 
-  const drifted = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const drifted = tempDir('ki-engineering-')
   temporaryDirectories.push(drifted)
   writeHooks(drifted, { '.githooks/pre-commit': `${FRAME}bunx lint-staged || exit 1\n` })
   expect(inspectCommitGate(drifted, undefined)[1]?.level).toBe('FAIL')
@@ -1156,7 +1157,7 @@ test('the pre-commit baseline refuses lint-staged with its backup stash, and con
 })
 
 test('SCR-11 conform repairs committed hook content while preserving repository checks', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, 'package.json'), '{}\n')
   writeHooks(repository, {
@@ -1183,7 +1184,7 @@ test('SCR-11 conform repairs committed hook content while preserving repository 
 })
 
 test('SCR-11 conform never creates a hook, writes into .husky/ or rewrites an unframed hook', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, 'package.json'), '{}\n')
   writeHooks(repository, {
@@ -1205,7 +1206,7 @@ test('SCR-11 conform never creates a hook, writes into .husky/ or rewrites an un
 })
 
 test('PKG-7 reports a conformed but uninstalled toolchain until its packages are present', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   const declared = {
     '@biomejs/biome': '^2.5.15',
@@ -1281,7 +1282,7 @@ test('PKG-7 reports a conformed but uninstalled toolchain until its packages are
 })
 
 test('SCR-11 conform leaves unsafe hook paths untouched', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, '.githooks'), { recursive: true })
   writeFileSync(join(repository, 'package.json'), '{}\n')
@@ -1305,7 +1306,7 @@ test('SCR-11 conform leaves unsafe hook paths untouched', async () => {
 })
 
 test('guarded remedies do not expose unsafe command conform actions', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, 'package.json'), '{}\n')
   const session = await createEngineeringSession(
@@ -1328,7 +1329,7 @@ test('guarded remedies do not expose unsafe command conform actions', async () =
 })
 
 test('conform never replaces a symlinked contributed package file', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   const source = join(repository, 'package-source.json')
   writeFileSync(source, '{}\n')
@@ -1344,7 +1345,7 @@ test('conform never replaces a symlinked contributed package file', async () => 
 })
 
 test('knip export coverage is audited without offering a repair', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, 'package.json'), '{}\n')
   const session = await createEngineeringSession(
@@ -1373,7 +1374,7 @@ test('knip export coverage is audited without offering a repair', async () => {
 // was attached could not be defended. The inspector is recorded rather than asserted on
 // directly, because the emitter must also reach the evidence gathering, not just the session.
 test('a recording emitter changes no outcome and still observes the evidence stage', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-'))
+  const repository = tempDir('ki-engineering-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, 'package.json'), '{"name":"example"}\n')
 

@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { DSYS } from '../items/design.ts'
 import { createDesignSession, type DesignRubricContext, literalColours, parseDeclaration } from './design.ts'
 
@@ -24,7 +25,7 @@ const DECLARATION = {
 
 /** A repository with one conforming design system. */
 const repository = (guide = GUIDE): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-design-system-'))
+  const root = tempDir('ki-design-system-')
   for (const directory of ['src/css', 'docs/guides/developer', 'docs/design/design-system', 'scripts'])
     mkdirSync(join(root, directory), { recursive: true })
   writeFileSync(join(root, 'src/css/tokens.css'), ':root { --primary: oklch(0.5 0.1 224); }\n')
@@ -153,7 +154,7 @@ test('DSYS-11 warns without the folder and for each view whose index names no ac
     'docs/design/design-system/projections/empty/index.json is missing',
     'docs/design/design-system/projections/nameless/index.json does not name its account'
   ])
-  const bare = mkdtempSync(join(tmpdir(), 'ki-design-system-bare-'))
+  const bare = tempDir('ki-design-system-bare-')
   expect(run('DSYS-11', context(bare))).toEqual([
     expect.objectContaining({ status: 'VIOLATION', subject: 'docs/design/design-system/ is missing' })
   ])

@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { createPackagesSession, type PackagesContext } from '../contexts/packages.ts'
 import { PKG } from './package.ts'
@@ -22,7 +23,7 @@ const write = (path: string, content: string) => {
 
 /** A toolkit repository: the canonical schema copied, one package shipping a matching catalogue. */
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-packages-catalogue-'))
+  const repository = tempDir('ki-repo-packages-catalogue-')
   temporaryDirectories.push(repository)
   write(join(repository, 'docs', 'design', 'catalogue.schema.json'), readFileSync(CANONICAL, 'utf8'))
   write(

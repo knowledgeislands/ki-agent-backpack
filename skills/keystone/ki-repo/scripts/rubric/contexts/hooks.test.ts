@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { canonicalHooks } from './canonical-hooks.ts'
 import { hookEvidence } from './hooks.ts'
 
@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-hooks-'))
+  const root = tempDir('ki-repo-hooks-')
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
   return root
@@ -94,7 +94,7 @@ test('HOOK-2 reads a worktree-scoped override from the audited working tree', ()
   addHook(root)
   git(root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '--quiet', '-m', 'test: hook')
   git(root, 'config', 'core.hooksPath', '.githooks')
-  const worktree = join(mkdtempSync(join(tmpdir(), 'ki-repo-hooks-worktree-')), 'linked')
+  const worktree = join(tempDir('ki-repo-hooks-worktree-'), 'linked')
   roots.push(worktree)
   git(root, 'worktree', 'add', '--quiet', worktree)
   expect(hookEvidence(worktree, undefined, local).hook2[0]?.status).toBe('PASS')

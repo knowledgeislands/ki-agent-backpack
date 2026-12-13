@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { type AutostashEvidence, autostashEvidence, autostashOutcomes, gitTrue, parseGitConfig } from './git-config.ts'
 
 const roots: string[] = []
@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 const fixture = () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-git-config-'))
+  const root = tempDir('ki-git-config-')
   roots.push(root)
   const home = join(root, 'home')
   const repository = join(root, 'repository')

@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createEngineeringSession, type EngineeringRubricContext } from './engineering.ts'
 
 test('a newly scaffolded Knip configuration reads both committed hooks immediately', async () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-knip-scaffold-'))
+  const repository = tempDir('ki-knip-scaffold-')
   try {
     mkdirSync(join(repository, '.githooks'))
     writeFileSync(join(repository, '.githooks/pre-commit'), '#!/bin/sh\nlint-staged --quiet\nsyncpack format --check\n')

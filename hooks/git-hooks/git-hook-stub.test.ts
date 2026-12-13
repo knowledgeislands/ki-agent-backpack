@@ -1,8 +1,8 @@
 import { afterAll, afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 const repositoryRoot = resolve(import.meta.dir, '..', '..')
 const temporaryDirectories: string[] = []
@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 // A stand-in `ki` on PATH, so the pre-commit refusal does not depend on the host install.
-const stubBin = mkdtempSync(join(tmpdir(), 'ki-git-hook-bin-'))
+const stubBin = tempDir('ki-git-hook-bin-')
 afterAll(() => rmSync(stubBin, { recursive: true, force: true }))
 
 const executable = (path: string, body: string): void => {
@@ -38,7 +38,7 @@ const git = (cwd: string, ...args: string[]) =>
 // A primary checkout carrying the committed hooks, bound the way `prepare` binds it, plus a
 // linked worktree that has never been installed.
 const repositoryWithWorktree = () => {
-  const base = mkdtempSync(join(tmpdir(), 'ki-git-hook-stub-'))
+  const base = tempDir('ki-git-hook-stub-')
   temporaryDirectories.push(base)
   const primary = join(base, 'primary')
   mkdirSync(join(primary, '.githooks'), { recursive: true })

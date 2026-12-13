@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 // Exercises the "After a separate-index commit" sequence in references/standard-git.md.
 
@@ -41,7 +41,7 @@ const git = (root: string, args: string[], extraEnv: Record<string, string> = {}
   execFileSync('git', args, { cwd: root, env: { ...isolatedEnv, ...extraEnv }, encoding: 'utf8' })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-git-separate-index-'))
+  const root = tempDir('ki-git-separate-index-')
   roots.push(root)
   git(root, ['init', '--quiet'])
   writeFileSync(join(root, 'modified.txt'), 'original\n')

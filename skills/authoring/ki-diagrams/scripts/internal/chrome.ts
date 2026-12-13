@@ -28,6 +28,9 @@ export const STARTUP_TIMEOUT = 90_000
 
 /** How long any later protocol call or awaited event may take. */
 export const PROTOCOL_TIMEOUT = 30_000
+/** How long a closing browser has to exit on `Browser.close`, then on SIGTERM, before it is killed. */
+const CLOSE_GRACE = 5_000
+const KILL_GRACE = 10_000
 
 type Platform = 'darwin' | 'win32' | 'linux'
 
@@ -388,7 +391,6 @@ export class Chrome {
   }
 
   private async finishClose(): Promise<void> {
-    this.protocol.failAll(new Error('export finished'))
     try {
       if (this.child.exitCode === null && this.child.signalCode === null)
         await new Promise<void>((done) => {
@@ -401,13 +403,20 @@ export class Chrome {
             done()
           }
           this.child.once('exit', finish)
-          this.child.kill('SIGTERM')
+          // Ask the browser to close itself first, so it removes its own temporary files; stop it by signal only when it
+          // does not (this child's own pid, never a pattern).
+          this.protocol.send('Browser.close', {}, undefined, CLOSE_GRACE).catch(() => {})
+          const term = setTimeout(() => {
+            if (this.child.exitCode === null && this.child.signalCode === null) this.child.kill('SIGTERM')
+          }, CLOSE_GRACE)
           const timer = setTimeout(() => {
             if (this.child.exitCode === null && this.child.signalCode === null) this.child.kill('SIGKILL')
             finish()
-          }, 1500)
+          }, CLOSE_GRACE + KILL_GRACE)
+          this.child.once('exit', () => clearTimeout(term))
         })
     } finally {
+      this.protocol.failAll(new Error('export finished'))
       for (const stream of [this.child.stderr, this.child.stdio[3], this.child.stdio[4]])
         if (stream && !stream.destroyed) stream.destroy()
     }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectAgenticRadar as inspectRadar, readCardIds } from './agentic-radar.ts'
 import { createRadarSession } from './radar.ts'
 
@@ -151,7 +151,7 @@ describe('agentic radar inspection', () => {
   })
 
   test('finds card ids recursively in knowledge/ and rejects a card the graph lacks', () => {
-    const graph = mkdtempSync(join(tmpdir(), 'radar-cards-'))
+    const graph = tempDir('radar-cards-')
     try {
       mkdirSync(join(graph, 'specs', 'protocol-a'), { recursive: true })
       writeFileSync(join(graph, '_graph.md'), '---\nid: graph\n---\n')

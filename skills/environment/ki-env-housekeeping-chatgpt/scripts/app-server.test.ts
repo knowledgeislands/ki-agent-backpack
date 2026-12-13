@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtempSync, realpathSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { realpathSync } from 'node:fs'
+import { tempDir } from '#temp-dir'
 import { type AppServerClient, buildInventory, deleteReviewed, protocolFingerprint } from './app-server.ts'
 
 type Call = { method: string; params: Record<string, unknown> }
 
-const repository = realpathSync(mkdtempSync(join(tmpdir(), 'ki-env-housekeeping-chatgpt-')))
+const repository = realpathSync(tempDir('ki-env-housekeeping-chatgpt-'))
 const version = 'codex-cli 1.2.3'
 
 const thread = (id: string, overrides: Record<string, unknown> = {}) => ({

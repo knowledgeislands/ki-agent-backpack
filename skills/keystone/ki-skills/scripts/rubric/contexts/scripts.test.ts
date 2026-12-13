@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { scriptHelpEvidence } from './scripts.ts'
 
 const roots: string[] = []
 
 const skill = (source: string): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-skills-scripts-'))
+  const root = tempDir('ki-skills-scripts-')
   roots.push(root)
   const scripts = join(root, 'skill', 'scripts')
   mkdirSync(scripts, { recursive: true })

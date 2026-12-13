@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
 import { type CalendarsContext, createCalendarsSession, inspectCalendars } from '../contexts/calendars.ts'
 import catalogue from './index.ts'
@@ -88,7 +89,7 @@ const configuration = (): Record<string, unknown> => ({
 })
 
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-calendars-'))
+  const repository = tempDir('ki-calendars-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'calendars'), { recursive: true })
   mkdirSync(join(repository, 'Items', 'Home'), { recursive: true })

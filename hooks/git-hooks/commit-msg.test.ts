@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 const repositoryRoot = resolve(import.meta.dir, '..', '..')
 const hook = join(repositoryRoot, '.githooks', 'commit-msg')
 
 const check = (message: string): boolean => {
-  const directory = mkdtempSync(join(tmpdir(), 'ki-commit-msg-'))
+  const directory = tempDir('ki-commit-msg-')
   const messageFile = join(directory, 'message')
   writeFileSync(messageFile, `${message}\n`)
   try {

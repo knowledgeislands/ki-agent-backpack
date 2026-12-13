@@ -1,17 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  utimesSync,
-  writeFileSync
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { FILES } from '../items/files.ts'
 import definition from '../items/index.ts'
@@ -82,7 +73,7 @@ afterEach(() => {
 })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-session-'))
+  const root = tempDir('ki-repo-session-')
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
   return root
@@ -1612,7 +1603,7 @@ coverage-guides = false
   })
 
   test('fails a selected local target rather than falling back to GitHub content', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-repo-broken-local-'))
+    const root = tempDir('ki-repo-broken-local-')
     roots.push(root)
     writeFileSync(join(root, '.git'), 'not a git directory\n')
 
@@ -1624,7 +1615,7 @@ coverage-guides = false
 
 describe('docs/ folder page', () => {
   const docsRoot = (files: readonly string[]): string => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-repo-docs-'))
+    const root = tempDir('ki-repo-docs-')
     roots.push(root)
     for (const file of files) {
       mkdirSync(dirname(join(root, file)), { recursive: true })
@@ -1749,7 +1740,7 @@ describe('file names', () => {
     writeFileSync(join(root, 'Untracked Note.md'), '# B\n')
     execFileSync('git', ['-C', root, 'add', 'Tracked Note.md'])
     expect(trackedFiles(root)).toEqual(['Tracked Note.md'])
-    const plain = mkdtempSync(join(tmpdir(), 'ki-repo-no-git-'))
+    const plain = tempDir('ki-repo-no-git-')
     roots.push(plain)
     expect(trackedFiles(plain)).toBeUndefined()
   })
@@ -1775,7 +1766,7 @@ describe('folder names', () => {
     writeFileSync(join(root, 'Untracked', 'b.md'), '# B\n')
     execFileSync('git', ['-C', root, 'add', 'Docs'])
     expect(trackedFolders(root)).toEqual(['Docs', 'Docs/Notes'])
-    const plain = mkdtempSync(join(tmpdir(), 'ki-repo-no-git-'))
+    const plain = tempDir('ki-repo-no-git-')
     roots.push(plain)
     expect(trackedFolders(plain)).toBeUndefined()
     expect(trackedGraphFolders(plain)).toBeUndefined()

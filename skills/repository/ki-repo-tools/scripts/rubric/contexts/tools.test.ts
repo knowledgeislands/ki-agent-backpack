@@ -1,8 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { ASSEMBLE } from '../items/assembled.ts'
 import { CONFIG } from '../items/config.ts'
@@ -19,7 +20,7 @@ afterEach(() => {
 })
 
 const temporaryDirectory = (prefix: string): string => {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  const directory = tempDir(prefix)
   temporaryDirectories.push(directory)
   return directory
 }

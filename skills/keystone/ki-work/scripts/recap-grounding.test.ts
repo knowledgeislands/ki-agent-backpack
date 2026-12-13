@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tempDir } from '#temp-dir'
 
 const helper = join(dirname(fileURLToPath(import.meta.url)), 'recap-grounding.ts')
-const fixture = () => mkdtempSync(join(tmpdir(), 'ki-work-recap-'))
+const fixture = () => tempDir('ki-work-recap-')
 const claudeToolUse = (name: string, input: unknown) =>
   JSON.stringify({ message: { content: [{ type: 'tool_use', name, input }] } })
 const claudeToolResult = (text: string) =>

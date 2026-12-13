@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { FRONTMATTER } from '../items/frontmatter.ts'
 import { INDEX } from '../items/indexing.ts'
@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 const userHome = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-env-housekeeping-claude-session-'))
+  const root = tempDir('ki-env-housekeeping-claude-session-')
   roots.push(root)
   return root
 }

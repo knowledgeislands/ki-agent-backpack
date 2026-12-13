@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createExchangeDynamicsSession } from '../contexts/exchange-dynamics.ts'
 import { ANALYSIS } from './analysis.ts'
 import { CONFIG } from './configuration.ts'
@@ -30,7 +30,7 @@ const auditAnalyses = (repository: string) => {
 }
 
 const withRepository = (run: (repository: string) => void) => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-exchange-dynamics-'))
+  const repository = tempDir('ki-exchange-dynamics-')
   try {
     run(repository)
   } finally {

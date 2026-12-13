@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { createDesignSession, type DesignContext } from '../contexts/design.ts'
 import { CATALOGUE_ITEMS } from './catalogue.ts'
@@ -12,7 +13,7 @@ afterEach(() => {
 })
 
 const repository = (files: Record<string, string | object>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-design-catalogue-'))
+  const root = tempDir('ki-design-catalogue-')
   roots.push(root)
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })

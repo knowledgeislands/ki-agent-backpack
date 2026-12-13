@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { parkedQuestionFindings } from '../contexts/set-aside.ts'
 import {
   BARRED_DRAFT_WORDS,
@@ -29,7 +29,7 @@ const PACKAGE = join('work', 'ki', 'ki.reg.held')
 
 describe('FOLDER family levels', () => {
   test('every outcome level is one its item declares', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-levels-'))
+    const root = tempDir('ki-folder-levels-')
     roots.push(root)
     write(root, join(PACKAGE, '_index.md'), '---\nid: ki.reg.held\nstate: finished\n---\n# ki.reg.held\n')
     write(root, join(PACKAGE, '10-held.change.md'), '# Held\n\n## Decided\n')
@@ -79,7 +79,7 @@ describe('FOLDER-1 text', () => {
 
 describe('FOLDER-10 Defer clauses', () => {
   const findings = (text: string, others: readonly string[] = []): readonly string[] => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-defer-'))
+    const root = tempDir('ki-folder-defer-')
     roots.push(root)
     write(root, join(PACKAGE, '33-query-priority.change.md'), text)
     for (const other of others) write(root, other, '# Other\n')
@@ -218,7 +218,7 @@ describe('FOLDER-10 Defer clauses', () => {
   })
 
   test('FOLDER-10 warns through the folder outcomes, and names its anchor', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-defer-'))
+    const root = tempDir('ki-folder-defer-')
     roots.push(root)
     write(
       root,
@@ -238,7 +238,7 @@ describe('FOLDER-10 Defer clauses', () => {
 
 describe('FOLDER-10 Blocked clauses', () => {
   const findings = (text: string, others: readonly string[] = []): readonly string[] => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-blocked-'))
+    const root = tempDir('ki-folder-blocked-')
     roots.push(root)
     write(root, join(PACKAGE, '33-query-priority.change.md'), text)
     for (const other of others) write(root, other, '# Other\n')
@@ -354,7 +354,7 @@ describe('FOLDER-10 Blocked clauses', () => {
   })
 
   test('FOLDER-10 warns through the folder outcomes on a Blocked clause out of form', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-blocked-'))
+    const root = tempDir('ki-folder-blocked-')
     roots.push(root)
     write(
       root,
@@ -387,7 +387,7 @@ const failing = (outcomes: ReturnType<typeof asideOf>) => outcomes.filter((outco
 
 describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
   const setup = (): string => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-aside-'))
+    const root = tempDir('ki-folder-aside-')
     roots.push(root)
     write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
     return root
@@ -524,7 +524,7 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     gitIn(source, 'commit', '-q', '-m', 'add')
     gitIn(source, 'rm', '-q', join(PACKAGE, '10-open.change.md'))
     gitIn(source, 'commit', '-q', '-m', 'remove')
-    const clone = mkdtempSync(join(tmpdir(), 'ki-folder-shallow-'))
+    const clone = tempDir('ki-folder-shallow-')
     roots.push(clone)
     execFileSync('git', ['clone', '-q', '--depth', '1', `file://${source}`, join(clone, 'store')], { stdio: 'ignore' })
     expect(failing(asideOf(join(clone, 'store')))).toEqual([])
@@ -556,7 +556,7 @@ describe('FOLDER-12 no question is parked or set aside', () => {
   })
 
   test('the audit item fails the change document that holds one', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-parked-'))
+    const root = tempDir('ki-folder-parked-')
     roots.push(root)
     write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
     write(root, join(PACKAGE, '10-q.change.md'), change('draft', 'Q', '1. **[parked] TAG a:** later?'))
@@ -607,7 +607,7 @@ describe('FOLDER-13 no open change waits on a date', () => {
   })
 
   test('warns for an open change and not for a closed one', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-dated-'))
+    const root = tempDir('ki-folder-dated-')
     roots.push(root)
     write(root, join(PACKAGE, '_index.md'), '---\nki-id: ki.reg.held\n---\n# ki.reg.held\n')
     const body = (status: string): string =>
@@ -653,7 +653,7 @@ describe('FOLDER-14 a supervisor state means the owner has something to do now',
   })
 
   test('warns on a supervisor-state package with nothing for the owner, and on no other', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ki-folder-supervisor-'))
+    const root = tempDir('ki-folder-supervisor-')
     roots.push(root)
     const index = (state: string): string => `---\nki-id: x\nki-state: ${state}\n---\n# x\n`
     const change = (open: string): string => `---\nki-status: agreed\n---\n# C\n\n## Open\n\n${open}\n`

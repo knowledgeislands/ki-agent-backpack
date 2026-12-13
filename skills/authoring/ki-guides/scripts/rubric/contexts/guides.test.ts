@@ -1,13 +1,14 @@
 import { expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { GUIDE } from '../items/guides.ts'
 import { createGuidesSession } from './guides.ts'
 
 const LEAD = 'x'.repeat(120)
 
-const temporaryRepository = (): string => mkdtempSync(join(tmpdir(), 'ki-guides-'))
+const temporaryRepository = (): string => tempDir('ki-guides-')
 
 test('the session identifies the controlled root, guides, and retired roots', () => {
   const repository = temporaryRepository()

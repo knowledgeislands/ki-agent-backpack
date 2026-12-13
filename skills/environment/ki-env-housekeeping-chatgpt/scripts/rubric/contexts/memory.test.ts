@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { codexMemoryContext } from './memory.ts'
 
@@ -9,7 +9,7 @@ const roots: string[] = []
 const originalCodexHome = process.env.CODEX_HOME
 const fixture = (auto_memory?: string): RubricContextOptions => {
   delete process.env.CODEX_HOME
-  const root = mkdtempSync(join(tmpdir(), 'ki-codex-memory-'))
+  const root = tempDir('ki-codex-memory-')
   roots.push(root)
   const repository = join(root, 'repository')
   const userHome = join(root, 'home')

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricContextOptions } from '../../shared/rubric.ts'
 import { WCF } from '../items/wcf.ts'
 import { createWebsiteCloudflareSession, type WebsiteCloudflareRubricContext } from './website-cloudflare.ts'
@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 const makeRoot = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-website-cloudflare-'))
+  const root = tempDir('ki-repo-website-cloudflare-')
   roots.push(root)
   return root
 }

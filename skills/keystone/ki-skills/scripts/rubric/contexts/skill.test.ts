@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { KI_CHECKER } from '../items/ki-checker.ts'
 import { KI_SHAPE } from '../items/ki-shape.ts'
 import { OPTIONAL } from '../items/optional.ts'
@@ -46,7 +46,7 @@ Describe this local boundary.
 `
 
 const createSkill = (relativeDirectory: string, frontmatter = ''): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-skills-local-governance-'))
+  const root = tempDir('ki-skills-local-governance-')
   temporaryDirectories.push(root)
   const directory = join(root, relativeDirectory)
   mkdirSync(directory, { recursive: true })
@@ -58,7 +58,7 @@ const createSkill = (relativeDirectory: string, frontmatter = ''): string => {
 }
 
 const sourceSkill = (owner: string, options: { declaresBackpack?: boolean; refreshOwner?: string } = {}): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-skills-source-backpack-'))
+  const root = tempDir('ki-skills-source-backpack-')
   temporaryDirectories.push(root)
   writeFileSync(
     join(root, '.ki.toml'),
@@ -205,7 +205,7 @@ describe('compatible backpack refresh ownership', () => {
 
   test('reads the compatible owner from the source of an installed copy', () => {
     const source = sourceSkill('hnr-agent-backpack')
-    const consumer = mkdtempSync(join(tmpdir(), 'ki-skills-installed-copy-'))
+    const consumer = tempDir('ki-skills-installed-copy-')
     temporaryDirectories.push(consumer)
     const installed = join(consumer, '.agents', 'skills', 'ki-example')
     mkdirSync(join(consumer, '.agents', 'skills'), { recursive: true })

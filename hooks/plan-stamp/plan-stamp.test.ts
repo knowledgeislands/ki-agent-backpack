@@ -1,22 +1,10 @@
 #!/usr/bin/env bun
 /** Run-based security and behaviour tests for `plan-stamp.sh`. */
 import { spawnSync } from 'node:child_process'
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tempDir } from '#temp-dir'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'plan-stamp.sh')
 
@@ -30,7 +18,7 @@ function check(label: string, cond: boolean): void {
 }
 
 function environment(): { root: string; home: string; plans: string; state: string } {
-  const root = mkdtempSync(join(tmpdir(), 'ki-work-plan-stamp-'))
+  const root = tempDir('ki-work-plan-stamp-')
   const home = join(root, 'home')
   const plans = join(home, '.claude', 'plans')
   const state = join(plans, '.state')

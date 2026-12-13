@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricItem } from '../../shared/rubric.ts'
 import { BOUNDARY } from '../items/boundary.ts'
 import { RECORD } from '../items/records.ts'
@@ -14,7 +15,7 @@ const mechanical = <Context>(family: { items: readonly RubricItem<Context>[] }, 
 }
 
 test('fresh agent can reconstruct a portable hand-off without transcript or runtime state', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-work-package-handoff-'))
+  const repository = tempDir('ki-work-package-handoff-')
   const folder = join(repository, 'work', 'ki', 'ki.remote-agent-proof')
 
   try {

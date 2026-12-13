@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
 import {
   inspectSkillFormatStandards,
@@ -33,7 +33,7 @@ const audit = (code: string, context: SkillFormatsRubricContext): readonly Audit
 }
 
 const skill = (skillMd: string, references: Record<string, string> = {}, current = standards) => {
-  const root = mkdtempSync(join(tmpdir(), 'skill-formats-'))
+  const root = tempDir('skill-formats-')
   roots.push(root)
   writeFileSync(join(root, 'SKILL.md'), skillMd)
   mkdirSync(join(root, 'references'))
@@ -130,7 +130,7 @@ test('the older bare KI fields and unknown fields warn, and the bare names are s
 })
 
 test('a skill outside the ki-* set is not applicable', () => {
-  const root = mkdtempSync(join(tmpdir(), 'skill-formats-'))
+  const root = tempDir('skill-formats-')
   roots.push(root)
   const content = '---\nname: other\n---\n'
   writeFileSync(join(root, 'SKILL.md'), content)

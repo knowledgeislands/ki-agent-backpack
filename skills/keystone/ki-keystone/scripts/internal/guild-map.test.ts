@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { guilds, guildTitle, MAP_END, MAP_START, readCollection, renderGuildMap, spliceGuildMap } from './guild-map.ts'
 
 const roots: string[] = []
@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 const collection = (skills: Record<string, Record<string, string>>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-keystone-'))
+  const root = tempDir('ki-keystone-')
   roots.push(root)
   for (const [path, fields] of Object.entries(skills)) {
     mkdirSync(join(root, 'skills', path), { recursive: true })
@@ -36,7 +36,7 @@ test('membership is read from frontmatter, never from the folder', () => {
 })
 
 test('a repository without a skill collection reads as empty', () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-keystone-'))
+  const root = tempDir('ki-keystone-')
   roots.push(root)
   expect(readCollection(root)).toEqual([])
 })

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { collectAuditFindings } from './audit.ts'
 
 const roots: string[] = []
@@ -17,7 +17,7 @@ const publicRepository = async (
   packagesDeclared: boolean,
   vendored: 'source' | 'consumer' = 'source'
 ): Promise<readonly string[]> => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-pkg-workspace-'))
+  const root = tempDir('ki-pkg-workspace-')
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
   mkdirSync(join(root, 'packages', 'demo', 'tooling'), { recursive: true })

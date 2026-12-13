@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import {
   BARRED_DRAFT_WORDS,
@@ -25,7 +25,7 @@ afterEach(() => {
 })
 
 const fixture = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-work-package-'))
+  const root = tempDir('ki-work-package-')
   roots.push(root)
   return root
 }

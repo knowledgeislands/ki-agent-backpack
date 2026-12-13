@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { projectGate } from './hooks.ts'
 
 // HOOK-6, taken in from ki-repo-project GATE-1.
@@ -10,7 +10,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 const fixture = (text?: string): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-project-gate-'))
+  const root = tempDir('ki-project-gate-')
   roots.push(root)
   mkdirSync(join(root, '.githooks'))
   if (text !== undefined) writeFileSync(join(root, '.githooks/pre-commit'), text)
@@ -18,7 +18,7 @@ const fixture = (text?: string): string => {
 }
 test('missing Project hook defers existence to HOOK-1', () => {
   expect(projectGate(fixture(), 'ki-repo-project')[0]?.status).toBe('NOT_APPLICABLE')
-  const bare = mkdtempSync(join(tmpdir(), 'ki-project-gate-'))
+  const bare = tempDir('ki-project-gate-')
   roots.push(bare)
   expect(projectGate(bare, 'ki-repo-project')[0]?.status).toBe('NOT_APPLICABLE')
 })
@@ -48,7 +48,7 @@ test('Project gate refuses a symlinked hook or hook directory without following 
   writeFileSync(outside, 'lint-staged --quiet || exit 1')
   symlinkSync(outside, join(root, '.githooks/pre-commit'))
   expect(projectGate(root, 'ki-repo-project')[0]?.status).toBe('VIOLATION')
-  const linked = mkdtempSync(join(tmpdir(), 'ki-project-gate-'))
+  const linked = tempDir('ki-project-gate-')
   roots.push(linked)
   symlinkSync(join(root, '.githooks'), join(linked, '.githooks'))
   expect(projectGate(linked, 'ki-repo-project')[0]?.status).toBe('VIOLATION')

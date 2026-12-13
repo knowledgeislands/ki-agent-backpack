@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createClaudeSession } from './claude.ts'
 
 describe('Claude tokenomics context', () => {
   test('observes only selected repository sources and writes nothing', () => {
-    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    const root = tempDir('claude-tokenomics-')
     try {
       mkdirSync(join(root, '.claude', 'rules'), { recursive: true })
       writeFileSync(join(root, 'CLAUDE.md'), '@./notes.md\n```\n@./ignored.md\n```\n')
@@ -30,7 +30,7 @@ describe('Claude tokenomics context', () => {
   })
 
   test('observes CLAUDE.local.md and AGENTS.md as standing surfaces', () => {
-    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    const root = tempDir('claude-tokenomics-')
     try {
       writeFileSync(join(root, 'CLAUDE.local.md'), 'Local.\n')
       writeFileSync(join(root, 'AGENTS.md'), 'Agents.\n')
@@ -50,7 +50,7 @@ describe('Claude tokenomics context', () => {
   })
 
   test('caps the import walk at four hops', () => {
-    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    const root = tempDir('claude-tokenomics-')
     try {
       writeFileSync(join(root, 'CLAUDE.md'), '@./h1.md\n')
       for (let hop = 1; hop <= 5; hop++)
@@ -70,7 +70,7 @@ describe('Claude tokenomics context', () => {
   })
 
   test('rejects importer-relative escape and malformed project sources', () => {
-    const root = mkdtempSync(join(tmpdir(), 'claude-tokenomics-'))
+    const root = tempDir('claude-tokenomics-')
     try {
       writeFileSync(join(root, 'CLAUDE.md'), '@../outside.md\n')
       mkdirSync(join(root, '.claude'), { recursive: true })

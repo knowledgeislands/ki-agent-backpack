@@ -1,8 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily } from '../../shared/rubric.ts'
 import {
   type ChezmoiRubricContext,
@@ -22,7 +23,7 @@ afterEach(() => {
 })
 
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-dotfiles-chezmoi-'))
+  const repository = tempDir('ki-repo-dotfiles-chezmoi-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, '.chezmoidata'))
   mkdirSync(join(repository, 'bin'))

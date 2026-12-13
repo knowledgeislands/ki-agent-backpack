@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
 import { createPackagesSession, type PackagesContext, publishesSyncParagraph } from '../contexts/packages.ts'
 import catalogue from './index.ts'
@@ -19,7 +20,7 @@ const SYNC = `## The sync rule
 `
 
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-repo-packages-'))
+  const repository = tempDir('ki-repo-packages-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'packages', 'demo'), { recursive: true })
   mkdirSync(join(repository, 'apps', 'storybook'), { recursive: true })

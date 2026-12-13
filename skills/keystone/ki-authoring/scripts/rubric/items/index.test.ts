@@ -1,17 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT } from '../contexts/authoring.ts'
 import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
@@ -31,7 +23,7 @@ afterEach(() => {
 })
 
 const temporaryRepository = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-authoring-'))
+  const repository = tempDir('ki-authoring-')
   temporaryDirectories.push(repository)
   return repository
 }

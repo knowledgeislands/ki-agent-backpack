@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createChangeManagementSession } from './change-management.ts'
 
 const temporaryDirectories: string[] = []
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const audit = (config: string) => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-work-'))
+  const repository = tempDir('ki-work-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), config)
   return createChangeManagementSession({
@@ -77,7 +77,7 @@ test('does not resolve adapters against an unsupported explicit repository kind'
 })
 
 test("reports a Capital's Project registry close-out under PROJ", () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-work-'))
+  const repository = tempDir('ki-work-')
   temporaryDirectories.push(repository)
   const capital = 'https://github.com/example/capital'
   writeFileSync(

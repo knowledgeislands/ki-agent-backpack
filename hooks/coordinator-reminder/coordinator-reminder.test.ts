@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { markedBlock } from '../../skills/work/ki-coordination/scripts/generate/index.ts'
+import { tempDir } from '#temp-dir'
 
 const script = resolve(import.meta.dir, 'coordinator-reminder.sh')
 const line = markedBlock(
@@ -16,7 +16,7 @@ const pointer = markedBlock(
   'source',
   'hook-pointer'
 ).body
-const root = mkdtempSync(join(tmpdir(), 'ki-coordinator-reminder-'))
+const root = tempDir('ki-coordinator-reminder-')
 const coordinating = join(root, 'capital')
 const undeclared = join(root, 'undeclared')
 const ordinary = join(root, 'ordinary')

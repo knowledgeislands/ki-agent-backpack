@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { HYGIENE } from '../items/hygiene.ts'
 import { isPushRule, parsePushException, pushEvidence, pushOutcomes } from './push.ts'
 
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const repository = (files: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-git-push-'))
+  const root = tempDir('ki-git-push-')
   roots.push(root)
   for (const [name, text] of Object.entries(files)) writeFileSync(join(root, name), text)
   return root

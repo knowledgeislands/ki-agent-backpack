@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { DecisionRecordsRubricContext } from '../contexts/decision-records.ts'
 import catalogue from './index.ts'
@@ -101,7 +102,7 @@ test('each family module exports one complete family', async () => {
 })
 
 test('the session keeps one index draft and proposes all missing entries once', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-session-'))
+  const repository = tempDir('ki-decision-records-session-')
   temporaryDirectories.push(repository)
   const directory = join(repository, 'docs', 'decisions')
   mkdirSync(directory, { recursive: true })
@@ -168,7 +169,7 @@ The decision is available.
 })
 
 test('repository-root Markdown is not treated as decision records', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-no-directory-'))
+  const repository = tempDir('ki-decision-records-no-directory-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-decision-records]\n')
   writeFileSync(join(repository, 'README.md'), '# Repository\n')
@@ -186,7 +187,7 @@ test('repository-root Markdown is not treated as decision records', () => {
 })
 
 test('a scope may begin with a digit when the segment carries a letter', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-digit-scope-'))
+  const repository = tempDir('ki-decision-records-digit-scope-')
   temporaryDirectories.push(repository)
   const directory = join(repository, 'docs', 'decisions')
   mkdirSync(directory, { recursive: true })
@@ -241,7 +242,7 @@ One identifier serves the roadmap and the records.
 })
 
 test('a declared Decision Record scope is a finding, because the scope is always repo_code', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-scope-'))
+  const repository = tempDir('ki-decision-records-scope-')
   temporaryDirectories.push(repository)
   const family = families.find((candidate) => candidate.code === 'ROOT')
   const item = family?.items.find((candidate) => candidate.code === 'ROOT-2')
@@ -288,7 +289,7 @@ The repository adopts it.
 The decision remains readable.
 `
   const audit = (toml: string, ids: readonly string[]) => {
-    const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-record-scope-'))
+    const repository = tempDir('ki-decision-records-record-scope-')
     temporaryDirectories.push(repository)
     const directory = join(repository, 'docs', 'decisions')
     mkdirSync(directory, { recursive: true })
@@ -341,7 +342,7 @@ The decision remains readable.
 // or beside it, and is never read.
 test('the decision index is _index.md in both shapes, an old-position page warning and never read', () => {
   const index1 = (pages: readonly string[], kb = false, old = false) => {
-    const repository = mkdtempSync(join(tmpdir(), 'ki-decision-records-landing-'))
+    const repository = tempDir('ki-decision-records-landing-')
     temporaryDirectories.push(repository)
     const kbPath = old ? ['Admin', 'Governance', 'Decisions'] : ['admin', 'governance', 'decisions']
     const directory = join(repository, ...(kb ? kbPath : ['docs', 'decisions']))

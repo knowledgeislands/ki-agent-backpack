@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createDelegationSession } from './delegation.ts'
 
 const roots: string[] = []
 
 const repository = (packet: string, folder: readonly string[] = ['docs', 'roadmap', 'items']): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-delegation-'))
+  const root = tempDir('ki-delegation-')
   roots.push(root)
   const roadmap = join(root, ...folder)
   mkdirSync(roadmap, { recursive: true })

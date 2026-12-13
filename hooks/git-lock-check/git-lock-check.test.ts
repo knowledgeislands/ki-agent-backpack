@@ -1,21 +1,10 @@
 #!/usr/bin/env bun
 /** Run-based safety and behaviour tests for `git-lock-check.sh`. */
 import { spawnSync } from 'node:child_process'
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tempDir } from '#temp-dir'
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'git-lock-check.sh')
 
@@ -50,7 +39,7 @@ function run(cwd: string, input = '', extraEnv: Record<string, string> = {}): Re
 }
 
 function temporaryRoot(label: string): string {
-  return mkdtempSync(join(tmpdir(), `ki-git-lock-${label}-`))
+  return tempDir(`ki-git-lock-${label}-`)
 }
 
 function processInspectionWrappers(root: string): string {

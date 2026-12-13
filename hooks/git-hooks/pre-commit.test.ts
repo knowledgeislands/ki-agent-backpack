@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 const temporaryDirectories: string[] = []
 const repositoryRoot = resolve(import.meta.dir, '..', '..')
@@ -27,7 +27,7 @@ const executable = (repository: string, path: string, body: string): void => {
 // stand-ins that record their arguments. Nothing else is needed: the gate is check-only and
 // never calls `ki`; the full audit runs in CI.
 const fixture = (lintExit = 0) => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-pre-commit-'))
+  const repository = tempDir('ki-pre-commit-')
   temporaryDirectories.push(repository)
   const capture = join(repository, 'calls')
   for (const tool of ['lint-staged', 'syncpack', 'biome', 'rumdl'])

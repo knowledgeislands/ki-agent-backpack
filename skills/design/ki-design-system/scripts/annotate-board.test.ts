@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { annotate, parseArguments } from './annotate-board.ts'
 import { PlanError } from './internal/board.ts'
 
@@ -40,7 +40,7 @@ test('the arguments name a verb, its files and, for annotate, the source revisio
 })
 
 test('annotate writes the coded board and one preview per artboard, and nothing else', () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-board-'))
+  const root = tempDir('ki-board-')
   try {
     mkdirSync(join(root, 'shots'))
     writeFileSync(join(root, 'shots/home.png'), png(1440, 900))

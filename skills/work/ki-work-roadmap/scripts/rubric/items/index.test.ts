@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import { oldFormMessage } from '../contexts/record-fields.ts'
 import type { RoadmapRubricContext } from '../contexts/roadmap.ts'
@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 const createFixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-work-roadmap-flat-'))
+  const repository = tempDir('ki-work-roadmap-flat-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
   writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')

@@ -1,14 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { NAME } from '../items/name.ts'
 import { createKiSkillsSession } from './subjects.ts'
 
 const temporaryDirectories: string[] = []
 
 const createRepository = (name = 'ki-example'): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-skills-session-'))
+  const repository = tempDir('ki-skills-session-')
   temporaryDirectories.push(repository)
   const skillDirectory = join(repository, 'skills', name)
   mkdirSync(skillDirectory, { recursive: true })

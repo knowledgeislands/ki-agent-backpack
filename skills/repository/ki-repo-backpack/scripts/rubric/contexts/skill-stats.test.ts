@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { buildSkillArea } from './skill-areas.ts'
 import { readSkillGraphNodes } from './skill-graph.ts'
 import { codeBucket, publishedRuleCount, readSkillStats, statsTag } from './skill-stats.ts'
@@ -20,7 +20,7 @@ describe('stable skill-area stats', () => {
   })
 
   test('physical source snapshot is deterministic and preserves labels, links and layout', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gov202-fixture-'))
+    const root = tempDir('gov202-fixture-')
     try {
       const path = 'skills/governance/ki-example/SKILL.md'
       const home = join(root, 'skills/governance/ki-example')

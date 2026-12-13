@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { parseHousekeepingJobsFromText } from './audit.ts'
 import {
   type HousekeepingInput,
@@ -54,7 +54,7 @@ describe('housekeeping declaration', () => {
 
 describe('jobs register', () => {
   test('a missing or malformed register is not a failure', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'house-'))
+    const dir = tempDir('house-')
     try {
       const missing = readJobsRegister({ KI_JOBS_REGISTER: join(dir, 'none.json') }, dir)
       expect(missing.register).toBeUndefined()
@@ -72,7 +72,7 @@ describe('jobs register', () => {
 
 describe('repository identity', () => {
   test('is territory/name under ~/kis, and undefined elsewhere', () => {
-    const home = mkdtempSync(join(tmpdir(), 'house-id-'))
+    const home = tempDir('house-id-')
     try {
       mkdirSync(join(home, 'kis', 'cairn', 'ki-cairn-store'), { recursive: true })
       mkdirSync(join(home, 'elsewhere', 'x'), { recursive: true })
@@ -96,7 +96,7 @@ describe('cadence gap', () => {
 })
 
 describe('the status command', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'house-status-'))
+  const dir = tempDir('house-status-')
   const stub = (name: string, body: string) => {
     const path = join(dir, name)
     writeFileSync(path, `#!/bin/sh\n${body}\n`)

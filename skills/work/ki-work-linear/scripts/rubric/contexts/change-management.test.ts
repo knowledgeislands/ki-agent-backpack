@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createLinearSession } from './change-management.ts'
 
 const temporaryDirectories: string[] = []
@@ -11,7 +12,7 @@ afterEach(() => {
 })
 
 const sessionFor = (content: string) => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-linear-adapter-'))
+  const repository = tempDir('ki-linear-adapter-')
   temporaryDirectories.push(repository)
   writeFileSync(join(repository, '.ki.toml'), content)
   return createLinearSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })

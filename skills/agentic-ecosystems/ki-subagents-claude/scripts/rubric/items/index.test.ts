@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricItem } from '../../shared/rubric.ts'
 import type { ClaudeContext } from '../contexts/agents.ts'
 import catalogue from './index.ts'
@@ -13,7 +14,7 @@ afterEach(() => {
   })
 })
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-subagents-claude-'))
+  const repository = tempDir('ki-subagents-claude-')
   temporary.push(repository)
   mkdirSync(join(repository, 'subagents'), { recursive: true })
   writeFileSync(

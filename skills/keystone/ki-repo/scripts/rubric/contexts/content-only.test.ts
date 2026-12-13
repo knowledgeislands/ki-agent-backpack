@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 const roots: string[] = []
 afterEach(() => {
@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 const fixture = (hosted: boolean, offline = false, flags: readonly string[] = []) => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-content-only-'))
+  const root = tempDir('ki-content-only-')
   roots.push(root)
   const repository = join(root, 'repository')
   const bin = join(root, 'bin')

@@ -8,9 +8,10 @@
     "skills/*/*/scripts/shared/*.ts",
     "skills/*/*/scripts/**/*.test.ts",
     "evals/**/*.test.ts",
-    "hooks/**/*.test.ts"
+    "hooks/**/*.test.ts",
+    "tests/**/*.test.ts"
   ],
-  "project": ["skills/*/*/scripts/**/*.ts", "evals/**/*.ts", "hooks/**/*.ts"],
+  "project": ["skills/*/*/scripts/**/*.ts", "evals/**/*.ts", "hooks/**/*.ts", "tests/**/*.ts"],
   "ignore": [".claude/skills/**", ".agents/skills/**"],
   "ignoreBinaries": ["codex", "op"],
   "ignoreExportsUsedInFile": true,

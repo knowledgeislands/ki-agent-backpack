@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { readSource, type ServerEntry } from '../../shared/binding.ts'
 import type { RubricFamily } from '../../shared/rubric.ts'
 import { type BindingRubricContext, createBindingSession, mcporterMatches } from '../contexts/binding.ts'
@@ -41,8 +41,8 @@ test('criteria declare complete v1 remediation and review metadata', () => {
   expect(judgment?.guidance).not.toBeEmpty()
 })
 test('the session compares a selected mcporter target against canonical definitions', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   mkdirSync(join(userHome, '.config', 'ki'), { recursive: true })
   writeFileSync(
@@ -66,8 +66,8 @@ test('the session compares a selected mcporter target against canonical definiti
 })
 
 test('the session honours an explicit MCP source override', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   writeFileSync(source, 'mcpServers:\n  - name: ki-example\n    clients: [mcporter]\n    command: node\n')
@@ -84,8 +84,8 @@ test('the session honours an explicit MCP source override', () => {
   expect(context.sourceState).toMatchObject({ kind: 'valid' })
 })
 test('the closed schema rejects misplaced or unsupported fields and missing URL client transport', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
@@ -146,8 +146,8 @@ test('the closed schema rejects misplaced or unsupported fields and missing URL 
   expect(context.sourceState).toMatchObject({ kind: 'invalid', message: expect.stringContaining('headers') })
 })
 test('definitions accept typed headers and bounded lifecycle overrides', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
@@ -175,8 +175,8 @@ test('definitions accept typed headers and bounded lifecycle overrides', () => {
   })
 })
 test('a YAML source accepts oauth auth on a URL entry for several clients', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
@@ -203,8 +203,8 @@ test('mcporter comparison keeps an absent source auth absent', () => {
   expect(mcporterMatches(entry, { url: 'https://example.invalid/mcp', auth: 'oauth' })).toBe(false)
 })
 test('BIND-1 compares OAuth markers on a baseUrl mcporter target', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   const target = join(userHome, 'mcporter.json')
@@ -263,8 +263,8 @@ test('mcporter comparison verifies resolved headers and explicit lifecycle overr
   expect(mcporterMatches(entry, { url: 'https://example.invalid/mcp', lifecycle: 'ephemeral' })).toBe(false)
 })
 test('missing selected targets stay unavailable and wrong definitions violate', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-repository-'))
-  const userHome = mkdtempSync(join(tmpdir(), 'ki-binding-home-'))
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
   temporaryDirectories.push(repository, userHome)
   const source = join(userHome, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
@@ -307,7 +307,7 @@ test.each([
     'invalid'
   ]
 ] as const)('the closed schema checks %s', (_label, definition, kind) => {
-  const directory = mkdtempSync(join(tmpdir(), 'ki-binding-auth-'))
+  const directory = tempDir('ki-binding-auth-')
   temporaryDirectories.push(directory)
   const source = join(directory, 'mcp-servers.yaml')
   writeFileSync(source, JSON.stringify({ mcpServers: [{ name: 'ki-url', clients: ['mcporter'], ...definition }] }))
@@ -317,7 +317,7 @@ test.each([
 })
 
 test('mcporter comparison preserves URL OAuth and detects missing or unexpected markers', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'ki-binding-auth-'))
+  const directory = tempDir('ki-binding-auth-')
   temporaryDirectories.push(directory)
   const target = join(directory, 'mcporter.json')
   const entry = {

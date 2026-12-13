@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectWebsiteOverlay, inspectWebsiteSelection } from './site-selection.ts'
 
 const roots: string[] = []
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-website-selection-'))
+  const root = tempDir('ki-website-selection-')
   roots.push(root)
   return root
 }

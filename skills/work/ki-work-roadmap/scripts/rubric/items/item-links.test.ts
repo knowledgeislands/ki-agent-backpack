@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectRoadmap } from '../contexts/roadmap-evidence.ts'
 import catalogue from './index.ts'
 
@@ -38,7 +38,7 @@ ${discussion}
 ]
 
 const fixture = (...records: [string, string][]): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-work-roadmap-links-'))
+  const repository = tempDir('ki-work-roadmap-links-')
   directories.push(repository)
   mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
   writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')

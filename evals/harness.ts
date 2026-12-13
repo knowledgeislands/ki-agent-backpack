@@ -27,7 +27,7 @@
  * (advisory); a regression is reported, not failed.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { scenarios as websitesScenarios } from './scenarios/ki-repo-website.ts'
@@ -181,6 +181,10 @@ if (scenarios.length === 0) {
 }
 
 const cwd = mkdtempSync(join(tmpdir(), 'ki-eval-'))
+// Remove the isolated folder by its exact path however the run ends (CLEAN-UP a).
+const removeCwd = (): void => rmSync(cwd, { recursive: true, force: true })
+process.on('exit', removeCwd)
+for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]] as const) process.on(signal, () => process.exit(code))
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : -1)
 const fmt = (x: number): string => (runs === 1 ? String(x) : x.toFixed(1))
 

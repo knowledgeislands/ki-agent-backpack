@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createHousekeepingSession } from './housekeeping.ts'
 
 const temporaryDirectories: string[] = []
@@ -11,7 +12,7 @@ afterEach(() => {
 })
 
 const temporaryDirectory = (): string => {
-  const directory = mkdtempSync(join(tmpdir(), 'ki-work-recurring-'))
+  const directory = tempDir('ki-work-recurring-')
   temporaryDirectories.push(directory)
   return directory
 }

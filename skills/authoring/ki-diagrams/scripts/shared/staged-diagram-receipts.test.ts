@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { diagramReceipt } from './diagram-receipts.ts'
 import { inspectStagedDiagramReceipts } from './staged-diagram-receipts.ts'
 
@@ -16,7 +16,7 @@ const git = (root: string, ...args: string[]) => {
   return result.stdout
 }
 const fixture = () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-staged-receipts-'))
+  const root = tempDir('ki-staged-receipts-')
   roots.push(root)
   git(root, 'init', '-q')
   const directory = join(root, 'docs/diagrams')

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
 import { digest } from '../contexts/consumer.ts'
 import { createPackagesSession, type PackagesContext, placeSyncParagraph } from '../contexts/packages.ts'
@@ -120,7 +120,7 @@ const consumer = (estate: string, options: ConsumerOptions = {}): string => {
 }
 
 const estate = (): string => {
-  const path = mkdtempSync(join(tmpdir(), 'ki-repo-packages-estate-'))
+  const path = tempDir('ki-repo-packages-estate-')
   temporaryDirectories.push(path)
   return path
 }

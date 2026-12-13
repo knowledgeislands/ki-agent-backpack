@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
 import { BOUNDARY } from '../items/boundary.ts'
 import { CONFIG } from '../items/configuration.ts'
@@ -15,7 +16,7 @@ const roots: string[] = []
 
 /** The audit reads pulled records through the local ki registry, so every test starts from an empty one. */
 const registryHome = process.env.KI_STATE_HOME
-const emptyRegistry = mkdtempSync(join(tmpdir(), 'ki-registry-'))
+const emptyRegistry = tempDir('ki-registry-')
 beforeAll(() => {
   process.env.KI_STATE_HOME = emptyRegistry
 })
@@ -31,7 +32,7 @@ afterEach(() => {
 })
 
 const fixture = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-work-package-'))
+  const root = tempDir('ki-work-package-')
   roots.push(root)
   return root
 }

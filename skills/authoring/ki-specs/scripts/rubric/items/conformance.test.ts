@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricItem } from '../../shared/rubric.ts'
 import { createSpecsSession } from '../contexts/specs.ts'
 import { CONFORMANCE } from './conformance.ts'
@@ -13,7 +14,7 @@ afterEach(() => {
 })
 
 const repositoryWith = (body: string): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-specs-conformance-'))
+  const repository = tempDir('ki-specs-conformance-')
   temporaryDirectories.push(repository)
   const directory = join(repository, 'docs', 'specs')
   mkdirSync(directory, { recursive: true })

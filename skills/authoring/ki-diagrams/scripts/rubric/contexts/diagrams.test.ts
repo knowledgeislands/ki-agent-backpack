@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { SVG_FORMS } from '../../export-svg.ts'
 import { DIAG } from '../items/diagrams.ts'
 import {
@@ -40,7 +41,7 @@ const git = (repository: string, ...args: string[]): string =>
 
 /** A repository with one conforming architecture diagram, optionally under Git with its `last_checked` at HEAD. */
 const repository = (options: { git?: boolean } = {}): { root: string; head: string } => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-diagrams-'))
+  const root = tempDir('ki-diagrams-')
   mkdirSync(join(root, 'docs/diagrams'), { recursive: true })
   mkdirSync(join(root, 'src'), { recursive: true })
   writeFileSync(join(root, 'src/main.ts'), 'export {}\n')
@@ -221,7 +222,7 @@ test("the manifest's type admits Archify's ten diagram types and no other", () =
 })
 
 test('DIAG-1 fails without a manifest or diagrams directory and reports every schema problem', () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-diagrams-'))
+  const root = tempDir('ki-diagrams-')
   expect(statuses('DIAG-1', root)).toEqual(['VIOLATION'])
   mkdirSync(join(root, 'docs/diagrams'), { recursive: true })
   expect(run('DIAG-1', context(root)).map((outcome) => outcome.subject)).toEqual([

@@ -55,7 +55,7 @@
     "self:tessera-tokens:drift": "bun packages/tessera-tokens/tooling/tessera.ts drift",
     "self:tessera-tokens:sync": "bun packages/tessera-tokens/tooling/tessera.ts sync",
     "self:tessera-tokens:verify": "bun packages/tessera-tokens/tooling/tessera.ts verify",
-    "test": "bun run self:tessera-tokens:verify && bun test --isolate --max-concurrency=1 ./skills ./hooks ./evals"
+    "test": "bun run self:tessera-tokens:verify && bun test --isolate --max-concurrency=1 ./skills ./hooks ./evals ./tests"
   },
   "type": "module"
 }

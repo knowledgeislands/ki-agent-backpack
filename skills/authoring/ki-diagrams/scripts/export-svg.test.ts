@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 import {
   ARCHIFY_THEMES,
   acceptExport,
@@ -47,7 +47,7 @@ test("dual, light and dark are Archify's own export themes, and only ki, ki-dark
 })
 
 test("Archify's own export command is found where Archify is, and refused where it is missing or too old", () => {
-  const home = mkdtempSync(join(tmpdir(), 'ki-diagrams-export-home-'))
+  const home = tempDir('ki-diagrams-export-home-')
   try {
     expect(() => locateArchifyExport({}, home)).toThrow(/Archify is not installed/)
     const root = join(home, '.agents/skills/archify')
@@ -121,7 +121,7 @@ test('without a Chrome or Chromium the export refuses with Archify’s message a
   expect(() => locateChrome({ ARCHIFY_CHROME: '/nonexistent/chrome' })).toThrow(
     'Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.'
   )
-  const dir = mkdtempSync(join(tmpdir(), 'ki-diagrams-export-test-'))
+  const dir = tempDir('ki-diagrams-export-test-')
   try {
     writeFileSync(join(dir, 'a.html'), '<!doctype html><title>a</title>')
     const result = Bun.spawnSync(['bun', `${import.meta.dir}/export-svg.ts`, join(dir, 'a.html'), join(dir, 'a.svg')], {

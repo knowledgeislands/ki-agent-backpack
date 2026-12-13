@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectConsistencyReviewEvidence } from './review-evidence.ts'
 
 const temporaryDirectories: string[] = []
@@ -15,7 +15,7 @@ const git = (repository: string, arguments_: readonly string[]): string =>
   execFileSync('git', arguments_, { cwd: repository, encoding: 'utf8' }).trim()
 
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-engineering-review-'))
+  const repository = tempDir('ki-engineering-review-')
   temporaryDirectories.push(repository)
   git(repository, ['init', '--quiet'])
   git(repository, ['config', 'user.name', 'KI test'])

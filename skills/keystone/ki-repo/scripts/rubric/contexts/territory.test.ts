@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { TERR } from '../items/territory.ts'
 import { createRepoSession } from './repository.ts'
@@ -18,7 +18,7 @@ let stateHome = ''
 const previous = process.env.KI_STATE_HOME
 
 beforeEach(() => {
-  stateHome = mkdtempSync(join(tmpdir(), 'ki-repo-territory-state-'))
+  stateHome = tempDir('ki-repo-territory-state-')
   roots.push(stateHome)
   process.env.KI_STATE_HOME = stateHome
 })
@@ -30,7 +30,7 @@ afterEach(() => {
 })
 
 const checkout = (config: string): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-territory-'))
+  const root = tempDir('ki-repo-territory-')
   roots.push(root)
   writeFileSync(join(root, '.ki.toml'), config)
   return root

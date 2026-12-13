@@ -1,17 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import catalogue from '../items/index.ts'
 import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext } from './kb.ts'
 
@@ -22,7 +14,7 @@ afterEach(() => {
 })
 
 const temporary = (prefix: string): string => {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  const directory = tempDir(prefix)
   temporaryDirectories.push(directory)
   return directory
 }

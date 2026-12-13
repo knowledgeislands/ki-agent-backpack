@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { defaultAssetsDirectory, footerOutcomes, GRANT_NAMES } from './footers.ts'
 
 const copy = (): string => {
-  const directory = mkdtempSync(join(tmpdir(), 'ki-delegation-footers-'))
+  const directory = tempDir('ki-delegation-footers-')
   for (const tier of ['none', 'push', 'prune', 'release'])
     cpSync(join(defaultAssetsDirectory, `rules-${tier}.md`), join(directory, `rules-${tier}.md`))
   for (const grant of GRANT_NAMES)

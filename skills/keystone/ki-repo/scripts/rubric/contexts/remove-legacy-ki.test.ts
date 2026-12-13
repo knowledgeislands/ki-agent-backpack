@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tempDir } from '#temp-dir'
 
 const roots: string[] = []
 const script = fileURLToPath(new URL('../../internal/remove-legacy-ki.ts', import.meta.url))
@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-legacy-cleanup-'))
+  const root = tempDir('ki-legacy-cleanup-')
   roots.push(root)
   execFileSync('git', ['init', '--quiet', root])
   return root

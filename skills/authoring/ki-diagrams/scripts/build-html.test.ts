@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 import {
   archifyRenderer,
   buildPaths,
@@ -68,7 +68,7 @@ test('each diagram builds under +/diagrams/<slug>/ with a fresh report directory
 })
 
 test('Archify is found at ARCHIFY_HOME first, then as an installed skill, or the build refuses', () => {
-  const home = mkdtempSync(join(tmpdir(), 'ki-diagrams-home-'))
+  const home = tempDir('ki-diagrams-home-')
   expect(() => locateArchify({}, home)).toThrow(/Archify is not installed/)
   mkdirSync(join(home, '.agents/skills/archify/bin'), { recursive: true })
   writeFileSync(join(home, '.agents/skills/archify/bin/archify.mjs'), '')
@@ -80,7 +80,7 @@ test('Archify is found at ARCHIFY_HOME first, then as an installed skill, or the
 })
 
 test("a receipt names the renderer from Archify's package.json and holds file names only", () => {
-  const home = mkdtempSync(join(tmpdir(), 'ki-diagrams-archify-'))
+  const home = tempDir('ki-diagrams-archify-')
   mkdirSync(join(home, 'bin'), { recursive: true })
   expect(() => archifyRenderer(join(home, 'bin/archify.mjs'))).toThrow(/no readable package.json/)
   writeFileSync(join(home, 'package.json'), '{"name":"archify","version":"3.2.0"}\n')
@@ -119,7 +119,7 @@ test("a receipt is refused when Archify's delivery receipt vouches for other byt
 })
 
 test('--check needs no Archify and fails when a committed viewer changed after its receipt', () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-diagrams-check-'))
+  const root = tempDir('ki-diagrams-check-')
   mkdirSync(join(root, 'docs/diagrams'), { recursive: true })
   const write = (name: string, text: string): void => writeFileSync(join(root, 'docs/diagrams', name), text)
   write(

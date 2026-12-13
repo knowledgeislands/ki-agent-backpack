@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { createCodexSession } from './codex.ts'
 
 describe('Codex tokenomics context', () => {
   test('reports only selected repository structural sources and unavailable session facts', () => {
-    const home = mkdtempSync(join(tmpdir(), 'codex-tokenomics-'))
+    const home = tempDir('codex-tokenomics-')
     try {
       const repo = join(home, 'repo')
       mkdirSync(join(repo, '.agents', 'skills', 'local'), { recursive: true })
@@ -23,7 +23,7 @@ describe('Codex tokenomics context', () => {
   })
 
   test('observes AGENTS.override.md and applies the 32 KiB project-doc cap', () => {
-    const home = mkdtempSync(join(tmpdir(), 'codex-tokenomics-'))
+    const home = tempDir('codex-tokenomics-')
     try {
       const repo = join(home, 'repo')
       mkdirSync(repo, { recursive: true })
@@ -48,7 +48,7 @@ describe('Codex tokenomics context', () => {
   })
 
   test('fails malformed trusted project configuration', () => {
-    const home = mkdtempSync(join(tmpdir(), 'codex-tokenomics-'))
+    const home = tempDir('codex-tokenomics-')
     try {
       const repo = join(home, 'repo')
       mkdirSync(join(repo, '.codex'), { recursive: true })

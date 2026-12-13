@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectRoadmap, issueLedger, rootRoadmap } from './roadmap-evidence.ts'
 
 const directories: string[] = []
@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 const findingsFor = (taskLinks: string): string[] => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-task-links-'))
+  const repository = tempDir('ki-task-links-')
   directories.push(repository)
   mkdirSync(join(repository, 'docs', 'roadmap', 'items'), { recursive: true })
   writeFileSync(join(repository, 'docs', 'roadmap', 'items', '_index.md'), '# Roadmap records\n')

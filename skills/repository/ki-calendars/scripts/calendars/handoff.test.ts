@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { Declaration } from './declaration.ts'
 import { dateText, readSources } from './handoff.ts'
 
@@ -38,7 +38,7 @@ const declaration: Declaration = {
 } as unknown as Declaration
 
 const read = (dateLine: string) => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-calendars-handoff-'))
+  const repository = tempDir('ki-calendars-handoff-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, 'Items'))
   writeFileSync(join(repository, 'Items', 'Lease.md'), `---\nitem_id: lease\ntitle: Lease\n${dateLine}\n---\n\nBody.\n`)

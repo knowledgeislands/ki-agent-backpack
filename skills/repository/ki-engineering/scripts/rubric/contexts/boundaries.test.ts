@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { inspectBoundaries, junitReport, provesBoundaryFailure } from './boundaries.ts'
 
 const temporary: string[] = []
@@ -14,7 +14,7 @@ afterEach(() => {
   for (const path of temporary.splice(0)) rmSync(path, { recursive: true, force: true })
 })
 const fixture = () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-boundary-fixture-'))
+  const root = tempDir('ki-boundary-fixture-')
   temporary.push(root)
   for (const path of ['src/tests', 'node_modules', 'tooling/depcruise/node_modules/dependency-cruiser'])
     mkdirSync(join(root, path), { recursive: true })
@@ -439,7 +439,7 @@ test('workspace members are cruised and proved under their own bare Vitest entry
 
 test('workspace links in the private snapshot resolve to the copy, installed packages to the real install', async () => {
   const root = workspaceFixture()
-  const outside = mkdtempSync(join(tmpdir(), 'ki-boundary-installed-'))
+  const outside = tempDir('ki-boundary-installed-')
   temporary.push(outside)
   mkdirSync(join(root, 'apps/site/node_modules/@scope'), { recursive: true })
   symlinkSync('../../../notes', join(root, 'apps/site/node_modules/@scope/notes'))

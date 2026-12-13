@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { ServerEntry } from '../../shared/binding.ts'
 import type { RubricFamily } from '../../shared/rubric.ts'
 import { type CodexBindingContext, createCodexBindingSession, mismatches } from '../contexts/codex.ts'
@@ -33,8 +33,8 @@ test('the Codex criteria expose complete v1 remediation and review metadata', ()
 })
 
 test('the Codex target compares complete definitions rather than names', () => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-binding-chatgpt-repository-'))
-  const home = mkdtempSync(join(tmpdir(), 'ki-binding-chatgpt-home-'))
+  const repository = tempDir('ki-binding-chatgpt-repository-')
+  const home = tempDir('ki-binding-chatgpt-home-')
   temporaryDirectories.push(repository, home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source

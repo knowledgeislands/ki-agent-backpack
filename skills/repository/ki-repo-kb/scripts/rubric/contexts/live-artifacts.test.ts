@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { LA_FRONTMATTER } from '../items/live-artifacts-frontmatter.ts'
 import { LA_STRUCTURE } from '../items/live-artifacts-structure.ts'
@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 const repository = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-repo-kb-live-artifacts-session-'))
+  const root = tempDir('ki-repo-kb-live-artifacts-session-')
   roots.push(root)
   return root
 }

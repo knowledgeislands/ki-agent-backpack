@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { CONFIG } from '../items/configuration.ts'
 import { LEARN } from '../items/learning.ts'
@@ -14,7 +14,7 @@ afterAll(() => {
 })
 
 const repository = (files: Record<string, string>) => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-dodecakrisis-'))
+  const root = tempDir('ki-dodecakrisis-')
   roots.push(root)
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(root, path, '..'), { recursive: true })

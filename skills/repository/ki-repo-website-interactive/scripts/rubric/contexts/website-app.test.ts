@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { APP } from '../items/app.ts'
 import { createWebsiteAppSession } from './website-app.ts'
@@ -13,7 +13,7 @@ afterEach(() =>
   })
 )
 const root = (): string => {
-  const path = mkdtempSync(join(tmpdir(), 'ki-website-app-'))
+  const path = tempDir('ki-website-app-')
   roots.push(path)
   return path
 }

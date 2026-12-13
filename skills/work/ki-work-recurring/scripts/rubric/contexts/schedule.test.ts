@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { evaluateHousekeepingSchedule, type HousekeepingSchedule } from './schedule.ts'
 
 const roots: string[] = []
@@ -10,7 +10,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 const temp = () => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-env-housekeeping-schedule-'))
+  const root = tempDir('ki-env-housekeeping-schedule-')
   roots.push(root)
   return root
 }

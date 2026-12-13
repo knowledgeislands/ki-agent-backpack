@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 
 const script = resolve(import.meta.dir, 'coordinator-footer.sh')
-const root = mkdtempSync(join(tmpdir(), 'ki-coordinator-footer-'))
+const root = tempDir('ki-coordinator-footer-')
 // A coordinating checkout with a roadmap, one without, and an ordinary directory.
 const coordinating = join(root, 'harness')
 const roadless = join(root, 'capital')

@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { RubricFamily } from '../../shared/rubric.ts'
 import { type BindingChezMoiContext, createBindingChezMoiSession } from '../contexts/binding-chezmoi.ts'
 import catalogue from './index.ts'
@@ -16,7 +17,7 @@ afterEach(() => {
 })
 
 const fixture = (): string => {
-  const repository = mkdtempSync(join(tmpdir(), 'ki-env-binding-chezmoi-'))
+  const repository = tempDir('ki-env-binding-chezmoi-')
   temporaryDirectories.push(repository)
   mkdirSync(join(repository, '.chezmoidata'), { recursive: true })
   mkdirSync(join(repository, '.chezmoitemplates'), { recursive: true })
@@ -93,7 +94,7 @@ test('the session prepares stable render evidence once and remains report-only',
 
 test('the session reports symlinked evidence without traversing it', () => {
   const repository = fixture()
-  const outside = mkdtempSync(join(tmpdir(), 'ki-binding-chezmoi-outside-'))
+  const outside = tempDir('ki-binding-chezmoi-outside-')
   temporaryDirectories.push(outside)
   writeFileSync(join(outside, 'mcp-servers.yaml'), 'mcpServers: []\n')
   symlinkSync(outside, join(repository, 'linked-mcp-source'))

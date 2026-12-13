@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { generate } from '../../../work/ki-coordination/scripts/generate/index.ts'
 
 const root = resolve(import.meta.dir, '../../../..')
@@ -18,7 +18,7 @@ test('report generation keeps the authored run prompt and every other output unc
   for (const surface of surfaces) expect(surface.content).toBe(read(surface.path))
 
   // Exercise an actual stale report replacement, retaining all other authored prompt bytes.
-  const fixture = mkdtempSync(join(tmpdir(), 'ki-run-prompt-'))
+  const fixture = tempDir('ki-run-prompt-')
   for (const path of [...standardPaths, ...surfaces.map((surface) => surface.path)]) {
     const target = join(fixture, path)
     mkdirSync(dirname(target), { recursive: true })

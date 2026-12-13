@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { type CoordinationRubricContext, createCoordinationSession } from '../contexts/coordination.ts'
 import { COORD } from './threads.ts'
@@ -14,7 +14,7 @@ afterEach(() => {
 
 /** A repository with user settings present but no binding, so every binding check reports. */
 const unbound = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'ki-coordination-levels-'))
+  const root = tempDir('ki-coordination-levels-')
   roots.push(root)
   mkdirSync(join(root, '.claude'), { recursive: true })
   writeFileSync(join(root, '.claude', 'settings.json'), '{}')
