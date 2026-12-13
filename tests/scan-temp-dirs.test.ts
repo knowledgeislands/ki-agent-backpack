@@ -18,6 +18,8 @@ const OWNERS: Record<string, RegExp[]> = {
   'skills/authoring/ki-diagrams/scripts/internal/chrome.test.ts': [/--user-data-dir=\/tmp\/profile/],
   'skills/repository/ki-engineering/scripts/rubric/contexts/boundaries.ts': [/rm\(snapshot, \{ recursive: true/],
   'skills/repository/ki-repo-tools/scripts/rubric/contexts/assembled.ts': [/rmSync\(temporary, \{ recursive: true/],
+  // Vendored from packages-tessera (drift-checked), so it is not edited here; it removes its base in afterAll.
+  'packages/tessera-tokens/tooling/tooling.test.ts': [/afterAll\(\(\) => rmSync\(base, \{ recursive: true/],
   'packages/tessera-tokens/tooling/tessera.ts': [/rmSync\(staging, \{ recursive: true/]
 }
 const TOP = ['skills', 'hooks', 'evals', 'packages', 'tests']

@@ -5,7 +5,17 @@
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   changelogSince,
@@ -18,7 +28,6 @@ import {
   stagingDir
 } from './lock.ts'
 import { defer, deferredRevision, diff, drift, main, ownPackage, recoverStaging, sync, verify } from './tessera.ts'
-import { tempDir } from '#temp-dir'
 
 Object.assign(process.env, {
   GIT_CONFIG_GLOBAL: '/dev/null',
@@ -38,7 +47,7 @@ const NAME = 'tessera-example'
 const OTHER = 'tessera-other'
 const DIR = packageDir(NAME)
 
-const base = tempDir('tessera-tooling-')
+const base = mkdtempSync(join(tmpdir(), 'tessera-tooling-'))
 const upstream = join(base, 'packages-tessera')
 const site = join(base, 'site')
 
