@@ -21,7 +21,8 @@ export function removeAllTempDirs(): void {
   made.clear()
 }
 
-// Registered when the helper loads, which is while a test file loads, so it runs after that file's tests.
+// Registered when the helper loads, which is while a test file loads, so it runs after that file's tests. With
+// `--isolate` that is every file; without it the preload below covers the files that load after the first.
 afterAll(removeAllTempDirs)
 
 function hook(): void {

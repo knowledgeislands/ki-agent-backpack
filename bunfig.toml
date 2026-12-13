@@ -2,3 +2,7 @@
 # adoption window: Bun takes no release younger than 14 days.
 [install]
 minimumReleaseAge = 1209600 # 14 days, in seconds
+
+# Every test file's temporary folders are removed when it ends (CLEAN-UP a).
+[test]
+preload = ["./tests/preload.ts"]
