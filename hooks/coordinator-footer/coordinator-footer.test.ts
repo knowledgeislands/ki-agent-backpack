@@ -692,7 +692,7 @@ test('a conversational reply with a well-formed reply block passes, glosses and 
     '',
     '2 · Later',
     '04-RULE2 a (medium): the second rule'
-  )
+  ).replace('whether to keep the old hook.', 'whether to keep the old hook. To raise confidence on the second rule: read the standard.')
   expect(run(stop(block, conversation, ordinary))).toEqual(silent)
   expect(run(stop(block, conversation))).toEqual(silent)
   expect(run(stop(block, join(root, 'gone.jsonl'), join(root, 'missing')))).toEqual(silent)
@@ -766,7 +766,48 @@ test('a ? line in place of a recommendation is held back, naming the line', () =
 
 // Only a ? where the letter goes is held back: a gloss may still ask a question.
 test('a gloss holding a ? passes', () => {
-  expect(run(stop(decision('1 · Now', 'NAME a (high): is Cairn the name?', 'PUSH a (medium): push now?'), conversation, ordinary))).toEqual(silent)
+  expect(run(stop(decision('1 · Now', 'NAME a (high): is Cairn the name?', 'PUSH a (high): push now?'), conversation, ordinary))).toEqual(silent)
+})
+
+// A medium or low confidence, in a reply-block line or a query's recommended option, needs To raise confidence text
+// somewhere in the reply; its absence warns and never holds the reply back.
+const raise =
+  "To raise confidence check: this reply gives a medium or low confidence but no To raise confidence text, which says what check, fact, document or answer would move the confidence up a level. It was let through; ki-coordination's queries standard, 4.1.1, asks for it with every medium or low confidence, and with a high one wherever anything would raise it."
+
+test('a medium or low reply-block line without To raise confidence text warns', () => {
+  for (const line of ['PUSH a (medium): push now', 'HOOK-KEEP a (low): keep the old hook'])
+    expect(run(stop(decision('1 · Now', 'NAME a (high): call it Cairn', line), conversation, ordinary))).toMatchObject({ status: 0, warning: raise })
+  // Warns the same on a second stop in a row, since it never held the reply back.
+  expect(run(stop(decision('1 · Now', 'PUSH a (medium): push now'), conversation, ordinary, { stop_hook_active: true })).warning).toBe(raise)
+})
+
+test('a medium or low recommended option without To raise confidence text warns', () => {
+  for (const option of [
+    'a) (recommended, confidence medium - a real case for waiting) keep 18 December',
+    'a) (recommended, confidence low - a fact is missing) keep 18 December',
+    '1. **Keep it** _(recommended, medium confidence)_. Why: it can be undone.',
+    'a) (Recommended, Low confidence - a close call) keep it'
+  ])
+    expect(run(stop(`${replyId}\n\n${option}`, conversation, ordinary)).warning).toBe(raise)
+})
+
+test('To raise confidence text anywhere in the reply keeps the warning quiet', () => {
+  expect(run(stop(`${decision('1 · Now', 'PUSH a (medium): push now')}\n\n**To raise confidence:** read the log.`, conversation, ordinary))).toEqual(silent)
+  expect(run(stop(`${replyId}\n\na) (recommended, confidence medium - a real case for waiting) keep it\n\nTo raise the confidence: ask the owner.`, conversation, ordinary))).toEqual(silent)
+  expect(run(stop(`${replyId}\n\na) (recommended, confidence low - a fact is missing) keep it\n\nto raise confidence, check the log.`, conversation, ordinary))).toEqual(silent)
+})
+
+test('high confidence, and other uses of the words, do not warn', () => {
+  expect(run(stop(decision('1 · Now', 'PUSH a (high): push now'), conversation, ordinary))).toEqual(silent)
+  expect(run(stop(`${replyId}\n\na) (recommended, confidence high - the patch is on main) push it\n\nThe medium and low confidence levels are explained in the standard.`, conversation, ordinary))).toEqual(silent)
+})
+
+test('the To raise confidence warning joins a reply block warning but never holds a reply back', () => {
+  const outcome = run(stop(decision('1 · Now', 'PUSH a (medium)'), conversation, ordinary, { stop_hook_active: true }))
+  expect(outcome.warning).toStartWith("Reply block check: this reply's reply block has a line without : <gloss>")
+  expect(outcome.warning).toEndWith(raise)
+  // A reply held back for its block is held on the block alone; the re-given reply is then checked for this too.
+  expect(run(stop(decision('1 · Now', 'PUSH a (medium)'), conversation, ordinary)).reason).not.toContain('To raise confidence')
 })
 
 test('a tag given twice is held back when one of its lines is a ? line', () => {

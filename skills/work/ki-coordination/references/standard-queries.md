@@ -107,21 +107,22 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 #### 4.1.1 A good question
 
-Every question for the owner, in any channel or app (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries four labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule). A question missing a part is not asked: it goes back to its writer. A decision taken for the owner to overturn carries the same four parts.
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule; widened Kris, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
 
 1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
 2. **Recommendation.** The option recommended, listed first.
-3. **Confidence.** `high`, `medium` or `low`, with what the level means here and what would raise it:
+3. **Confidence.** `high`, `medium` or `low`, with what the level means here:
    - **high:** the evidence is clear and the other options have no real case.
    - **medium:** a real case for another option, which the Reasoning names.
-   - **low:** a close call, or a fact is missing; name the fact, and what would raise the confidence.
+   - **low:** a close call, or a fact is missing; the fifth part names the fact.
 4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
+5. **To raise confidence.** What check, fact, document or answer would move the confidence up a level, named so the owner or the session can go and get it. It is required for `medium` and `low`, and for `high` wherever anything would raise it; a `high` that nothing could raise may leave it out. The Stop hook warns on a reply that gives a `medium` or `low` confidence with no To raise confidence text.
 
 Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation: it is only the handle the owner answers with, with a plain gloss.
 
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
 
-**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the four parts above in short form (Kris's rule). The board checks and the Wayfinder delivery are recorded in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices).
+**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (Kris's rule). The board checks and the Wayfinder delivery are recorded in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices).
 
 A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-question).
 
@@ -131,7 +132,7 @@ A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-q
 
 Set by the owner on 9 December 2026 (MD-QUESTIONS a). A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
 
-- **Question.** A point still to be settled, held in Open. It shows all four parts of [a good question](#411-a-good-question) as written: Context, the recommendation, its confidence and its reasoning, with the options and their wording. A viewer never adds a recommendation the author did not write.
+- **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](#411-a-good-question) as written: Context, the recommendation, its confidence, its reasoning and what would raise the confidence, with the options and their wording. A viewer never adds a recommendation the author did not write.
 - **Action.** Work to be done, held in Steps. It shows what is done, where, and what it waits on. Only a ticked step, or a line whose labelled state is Done or Executed, counts as complete. Agreed, proposed and answered do not.
 - **Completed or answered.** A settled record shows its answer, the wording agreed and where it came from, beside the question it settled. A question that is still open never shows as answered, and its answer controls stay.
 - **Where state is read from.** Only from a tick or a labelled state field that opens a line. Words inside a code fence or a quote, a heading that asks "answered?", and an example in the text never set a state.
@@ -181,7 +182,7 @@ The steps:
 2. **Second reply.** Woken by the timer, the reply holds only the card, through the runtime's question tool, such as `AskUserQuestion`:
    - **Title:** one line, the counter and the plain question, as in `Query 2 of 5: Release the held work now?`.
    - **Options:** each a short label, the real choices first with the recommended one leading, its label carrying `(recommended, <confidence> confidence)`, then the two [discussion options](#the-discussion-options). A card holds at most four options, so it carries at most two real choices; a query with more is asked in the plain fallback's chat form, or split into separately tagged parts.
-   - **Descriptions:** one or two sentences for each real option: what it changes, then `Why:` and its justification, why someone would choose it, so every option carries its own case and not only the recommended one, whose label also carries its confidence.
+   - **Descriptions:** one or two sentences for each real option: what it changes, then `Why:` and its justification, why someone would choose it, so every option carries its own case and not only the recommended one, whose label also carries its confidence and whose description, below `high`, ends with `To raise confidence:` and what would raise it.
    - **Own words:** the card's free-text box takes the owner's own words, so no option offers them.
    - **Pairs:** two related questions may share one card, each with a short header and its own two discussion options; otherwise one question per card.
 
@@ -192,7 +193,7 @@ The steps:
 <a id="where-things-stand"></a>**Where things stand** is a few short bullets, enough to decide without scrolling back, each opening with a short bold lead-in naming its part, such as where things stand, why this comes to you, what the review found and what it unblocks.
 
 - **The parts:** typically why it comes to the owner, where it stands, what was found, what a review found and what an answer unblocks. Only the parts that apply are used, each named in the owner's terms, such as **A second review tonight**, and none is padded out to fill a slot.
-- **The options:** numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying its confidence, as the [plain fallback](#plain-fallback) sets.
+- **The options:** numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying its confidence, as the [plain fallback](#plain-fallback) sets, then a **To raise confidence:** line below `high`.
 - **In the written report:** a query's **Context** paragraph in [the owner report](standard-reporting.md#42-owner-report) may take the same lead-ins, as short bold-led sentences or bullets, where the matter has several parts.
 
 A trimmed example of a query in the pass is at [5.6](#56-a-trimmed-example).
@@ -416,7 +417,7 @@ a) Yes (recommended)
 b) No
 ```
 
-It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence and no reasoning, and its options lead nowhere. The good question:
+It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
 
 ```markdown
 ## ALIAS-END: stop accepting the old territory ids on 18 December
@@ -425,9 +426,11 @@ It explains no term (what is tolerated, by what?), says nothing of why now or wh
 
 **Recommendation.** a) Keep 18 December.
 
-**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday. Seeing every record moved by 15 December would make it high.
+**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday.
 
 **Reasoning.** The move is a one-line edit and can be undone, so a failing audit costs little and prompts the move. A week's extension costs a week of old ids in the estate.
+
+**To raise confidence.** Seeing every record moved by 15 December, which a search of the store for old ids would show, would make it high.
 
 **Options.**
 

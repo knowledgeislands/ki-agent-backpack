@@ -115,18 +115,19 @@ const COORD_13: RubricItem<CoordinationRubricContext> = {
 
 const COORD_14: RubricItem<CoordinationRubricContext> = {
   code: 'COORD-14',
-  title: 'every question for the owner carries context, recommendation, confidence and reasoning',
+  title:
+    'every recommendation for the owner carries context, recommendation, confidence, reasoning and what would raise it',
   description:
-    'Every question for the owner, in any channel or app, carries four labelled parts and stands on its own: Context (what the matter is in plain words with every tag and term explained and each record named by its title with its full code in brackets after it, why it is asked now and what waits on it, what is already decided, and what follows from each answer), Recommendation (listed first), Confidence (`high`, `medium` or `low`, with what it means and what would raise it) and Reasoning (the evidence, the trade-off, the cost of being wrong and whether it can be undone). Each option says what it leads to, and a wording change shows the passage with deleted and inserted words labelled in place, then the proposed wording. A question missing a part is not asked.',
+    'Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not a formal question, carries five labelled parts and stands on its own: Context (what the matter is in plain words with every tag and term explained and each record named by its title with its full code in brackets after it, why it is asked now and what waits on it, what is already decided, and what follows from each answer), Recommendation (listed first), Confidence (`high`, `medium` or `low`, with what it means), Reasoning (the evidence, the trade-off, the cost of being wrong and whether it can be undone) and To raise confidence (what check, fact, document or answer would move the confidence up a level, required for medium and low, and for high wherever anything would raise it). Each option says what it leads to, and a wording change shows the passage with deleted and inserted words labelled in place, then the proposed wording. A recommendation missing a part is not given.',
   sources: [`${QUERIES}#411-a-good-question`],
   judgment: {
     scope:
       'Questions in coordinator summaries, change documents, Outbox cards and chat that the owner selects for review.',
     prompt:
-      'Does each question carry labelled Context, Recommendation, Confidence and Reasoning, does its Context explain every tag and term in plain words and name each record by its title with its full code in brackets after it, say why it is asked now and what waits on it, state what is already decided and say what follows from each answer, is the recommendation listed first, does the confidence say what it means and what would raise it, does the Reasoning give the evidence, the trade-off, the cost of being wrong and whether it can be undone, does each option say what it leads to, and does a wording change show the passage with deleted and inserted words labelled and not only coloured, then the proposed wording?',
+      'Does each recommendation carry labelled Context, Recommendation, Confidence, Reasoning and To raise confidence, does its Context explain every tag and term in plain words and name each record by its title with its full code in brackets after it, say why it is asked now and what waits on it, state what is already decided and say what follows from each answer, is the recommendation listed first, does the confidence say what it means, does the Reasoning give the evidence, the trade-off, the cost of being wrong and whether it can be undone, does To raise confidence name what would move it up a level for every medium or low and for a high wherever anything would, does each option say what it leads to, and does a wording change show the passage with deleted and inserted words labelled and not only coloured, then the proposed wording?',
     outcomes: ['conforming', 'send back to its writer', 'escalate to owner'],
     guidance:
-      'Hold a question missing a part back from the owner and send it to its writer to complete; explain each tag and term in the Context, list the recommendation first, give the confidence with its meaning and what would raise it, and show a wording change marked in place before the proposed wording.'
+      'Hold a recommendation missing a part back from the owner and send it to its writer to complete; explain each tag and term in the Context, list the recommendation first, give the confidence with its meaning, add what would raise it, and show a wording change marked in place before the proposed wording.'
   }
 }
 

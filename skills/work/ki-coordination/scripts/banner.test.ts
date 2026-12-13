@@ -649,7 +649,7 @@ test('the output style carries the report heading and the With worker banner byt
 // grows back into a copy of the standard. The standard test resolves each of its links.
 test('the output style is a short core stating every footer-hook rule and pointing to the standard', () => {
   const words = outputStyle.split(/\s+/).filter(Boolean).length
-  expect(words).toBeLessThan(2000)
+  expect(words).toBeLessThan(2050)
   for (const rule of [
     '`**Reply HH:MM**`',
     '`### <glyph state> · at <local time>`',
