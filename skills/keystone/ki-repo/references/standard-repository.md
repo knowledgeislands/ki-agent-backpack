@@ -471,7 +471,7 @@ A repository that goes public, or returns to it, first has all three cleaned fro
 
 ### 4.10 Island maturity
 
-Each island, each repository, declares its own maturity, so a reader such as the Observatory takes it from the island's declaration rather than inferring it from commit age. The declaration lives in its `.ki.toml`, and its subjectivity is accepted. The key is `maturity` in `[skills.ki-repo]`, and its value is one level of this fixed, ordinal scale, lowest first:
+Each island, each repository, declares its own maturity, so a reader such as the Wayfinder takes it from the island's declaration rather than inferring it from commit age. The declaration lives in its `.ki.toml`, and its subjectivity is accepted. The key is `maturity` in `[skills.ki-repo]`, and its value is one level of this fixed, ordinal scale, lowest first:
 
 | Level | Meaning |
 | --- | --- |

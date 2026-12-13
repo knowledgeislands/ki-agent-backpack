@@ -25,7 +25,7 @@ The Knowledge Islands tools share one naming theme: **KI** followed by a short w
 
 - [KIRI][kiri] is the engine library underneath the others, which interprets cards into the [Knowledge Graph][graph].
 - KIG is the command line over KIRI.
-- [KIV][kiv] is the viewer, a working name for the local viewer prototype.
+- [KIV][kiv] was the viewer, a working name for the local viewer prototype; it was deleted, with the Observatory, from `apps-cairn.local` on 13 December 2026 and survives only at its `legacy-final` tag.
 - **KITE** is a name wanted for later use, perhaps for a Knowledge Islands Telemetry Explorer. What it would be is open, and no tool carries it yet.
 
 [Semantic Markdown][semantic-markdown], the card format, is a candidate member: it wants a short name in the family, such as KISM or KIMD, not yet chosen.
