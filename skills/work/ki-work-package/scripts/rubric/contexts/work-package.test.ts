@@ -63,6 +63,7 @@ const BASE_FIELDS = (id: string): Record<string, string> => ({
   role: 'role: warden',
   'created-at': 'created-at: 2026-11-01T10:00:00Z',
   repositories: 'repositories:\n  - ki-agent-backpack',
+  'primary-repository': 'primary-repository: ki-agent-backpack',
   state: 'state: with-worker',
   since: 'since: 2026-11-09T10:00:00Z'
 })
@@ -398,7 +399,13 @@ describe('RECORD-1 identity', () => {
 
 describe('RECORD-2 schema', () => {
   const failing: readonly [string, Partial<Entry>, string][] = [
-    ['a missing repositories', { drop: ['repositories'] }, 'missing: ki-repositories'],
+    ['a missing repositories', { drop: ['repositories', 'primary-repository'] }, 'missing: ki-repositories'],
+    ['a missing primary repository', { drop: ['primary-repository'] }, 'missing: ki-primary-repository'],
+    [
+      'a primary repository outside the list',
+      { drop: ['primary-repository'], fields: ['primary-repository: ki-elsewhere'] },
+      'primary-repository must be one entry of repositories'
+    ],
     [
       'repositories that is not a list',
       { drop: ['repositories'], fields: ['repositories: harness'] },

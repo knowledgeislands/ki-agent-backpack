@@ -70,6 +70,7 @@ const DEFINITION_FIELDS: readonly string[] = [
   'project',
   'parent',
   'role',
+  'primary-repository',
   'created-at',
   'records',
   'territory-mode'
@@ -469,6 +470,12 @@ const definitionChecks = (
     (!Array.isArray(fields.repositories) || fields.repositories.some((name) => !singleLine(name)))
   )
     fail(evidence.schema, 'repositories must be a list of repository names, empty where the package works in none')
+  const listed = Array.isArray(fields.repositories) ? fields.repositories : []
+  const primary = fields['primary-repository']
+  if (listed.length > 0 && primary === undefined)
+    fail(evidence.schema, 'missing: ki-primary-repository, required whenever ki-repositories is not empty')
+  else if (primary !== undefined && (!singleLine(primary) || !listed.includes(primary)))
+    fail(evidence.schema, 'primary-repository must be one entry of repositories, the package main repository')
   if (
     'records' in fields &&
     (!Array.isArray(fields.records) || fields.records.some((id) => typeof id !== 'string' || !RECORD_ID.test(id)))
