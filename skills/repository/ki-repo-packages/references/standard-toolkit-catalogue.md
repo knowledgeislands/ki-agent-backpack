@@ -89,6 +89,7 @@ The schema stays general. A package's own drift test may require more, as [4.11]
 - **Levels.** `appLevel` is one of nine levels of an application model: `window-shell`, `scope`, `destination`, `navigation`, `page`, `local-views`, `content-template`, `tray` and `overlays`. It is optional because a website component serves no application level; `atomicLevel` carries the atom-to-page layering for those.
 - **Entry.** `entry` says how to load a unit: an import specifier and export, or a custom-element tag.
 - **Elements.** `elements[]` lists every custom-element tag name a unit defines. A unit map without a `status` or `summary` is given them by its owner, and any field of the map the schema does not name goes under the component's `extensions`.
+- **Concept and preview.** `concept` is a lower-case kebab-case name by which kits that spell a thing alike are matched. `preview` is `visual`, `composition` or `none`. `none` needs `previewReason`, one line saying why; `composition` needs `previewDemo`, the id of a demo; `previewEntry` (`specifier` and `export`, no other keys) is allowed only with `visual`. Any of the three `preview*` companions needs `preview`. The schema holds these rules and the shapes; whether a `specifier` resolves to an export or a `previewDemo` names a real demo is the generator's check in each library, not the schema's.
 
 [Back to contents](#contents)
 
@@ -192,7 +193,9 @@ Precise detail that the rules in section 4 point to. It adds no rule; each part 
 | `ki-document-type` | yes | `toolkit-catalogue` |
 | `catalogue` | yes | The catalogue major, `1` |
 | `package` | yes | `name`, `version`, `repository`, `charter`, and optionally `doesNotOwn` and `siblings` |
-| `components[]` | no | `id`, `name`, `kind`, `summary`, `status`, and optionally `appLevel`, `atomicLevel`, `entry`, `customElements`, `elements`, `states`, `tokens`, `docs`, `story`, `previews`, `since`, `deprecation` |
+| `components[]` | no | `id`, `name`, `kind`, `summary`, `status`, and optionally `appLevel`, `atomicLevel`, `entry`, `customElements`, `elements`, `states`, `tokens`, `docs`, `story`, `previews`, `since`, `deprecation`, `concept`, `preview`, `previewReason`, `previewDemo`, `previewEntry` |
+| `noPart[]` | no | Concepts the package has no part for: `concept`, `reason` |
+| `uncatalogued[]` | no | Parts that exist without a unit: `concept`, `name`, `atomicLevel`, `where` |
 | `tokens` | no | `files[]` (path, format, prefix, themes, digest) and `items[]` (DTCG tokens) |
 | `glyphs` | no | `sets[]` (id, name, kind, source, format, prefix, `viewBox` or `size`, names, count) and `items[]` |
 | `tiles` | no | `contract`, `lattice` and `sets[]` |
