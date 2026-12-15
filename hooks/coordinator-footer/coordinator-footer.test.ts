@@ -107,7 +107,11 @@ const transcript = (turns: readonly Turn[]): string => {
 const coordinated = (owner: Turn['owner'], meta = false): string =>
   transcript([{ owner: 'Open ki.prj.demo', reply: rebootstrap(shortBanner) }, { owner, meta }])
 
-const stop = (reply: string | undefined, path: string, cwd = coordinating, extra: Record<string, unknown> = {}): string =>
+// Every reply to the owner opens with its id, so a test reply that is not about the id gets the clock's own id put in front;
+// a reply that is NO_REPLY alone, or has no text, stays as it is. Pass `bare` to send a reply exactly as given.
+const withId = (reply: string): string =>
+  /^\s*(\*\*Reply |NO_REPLY\s*$)/.test(reply) ? reply : `**Reply ${new Date().toISOString().slice(11, 16)}**\n\n${reply}`
+const stop = (reply: string | undefined, path: string, cwd = coordinating, extra: Record<string, unknown> = {}, bare = false): string =>
   JSON.stringify({
     session_id: 'abc123',
     transcript_path: path,
@@ -115,7 +119,7 @@ const stop = (reply: string | undefined, path: string, cwd = coordinating, extra
     permission_mode: 'default',
     hook_event_name: 'Stop',
     stop_hook_active: false,
-    ...(reply === undefined ? {} : { last_assistant_message: reply }),
+    ...(reply === undefined ? {} : { last_assistant_message: bare ? reply : withId(reply) }),
     ...extra
   })
 
@@ -488,9 +492,9 @@ test('a session already continuing from a Stop hook is never held back again, on
 })
 
 test('without the reply text the hook reads the last reply from the transcript', () => {
-  const path = transcript([{ owner: 'summary', reply: summary(art, heading, counts, items, listening, thread) }])
+  const path = transcript([{ owner: 'summary', reply: withId(summary(art, heading, counts, items, listening, thread)) }])
   expect(run(stop(undefined, path)).warning).toContain('no 🗺️ roadmap line and no 📦 package line')
-  expect(run(stop(undefined, transcript([{ owner: 'summary', reply: fullSummary }])))).toEqual(silent)
+  expect(run(stop(undefined, transcript([{ owner: 'summary', reply: withId(fullSummary) }])))).toEqual(silent)
   expect(run(stop(undefined, join(root, 'gone.jsonl')))).toEqual(silent)
   expect(run(stop('', plain))).toEqual(silent)
 })
@@ -997,9 +1001,9 @@ test('a reply id more than 2 minutes from the clock is held back, and let throug
   expect(again.reason).toBeUndefined()
   expect(again.warning).toContain('is 13 minutes from')
   expect(again.warning).toContain('never holds a reply back twice in a row')
-  // Only the first line counts, and only in the id's own form; an unreadable clock says nothing.
-  expect(run(stop('Done.\n\n**Reply 09:00**', plain), at('13:40'))).toEqual(silent)
-  expect(run(stop('**Reply 9:00**\n\nDone.', plain), at('13:40'))).toEqual(silent)
+  // Only the first line counts, and only in the id's own form; an id anywhere else, or in another form, is no id. An unreadable clock says nothing.
+  expect(run(stop('Done.\n\n**Reply 09:00**', plain, coordinating, {}, true), at('13:40')).reason).toContain('has no **Reply HH:MM** id opening it')
+  expect(run(stop('**Reply 9:00**\n\nDone.', plain, coordinating, {}, true), at('13:40')).reason).toContain('has no **Reply HH:MM** id opening it')
   expect(run(stop('**Reply 13:27**\n\nDone.', plain), at('soon'))).toEqual(silent)
   // Beside a footer that is held back, the id's note rides along in the reason.
   expect(run(stop('**Reply 13:27**\n\nStill going.', coordinated('and now?')), at('14:00')).reason).toContain("Reply id check: this reply's id, Reply 13:27, is 33 minutes")
@@ -1008,4 +1012,23 @@ test('a reply id more than 2 minutes from the clock is held back, and let throug
   const warned = run(stop(`**Reply 13:27**\n\n${summary(heading, counts, roadmap, pkg, items, listening, thread)}`, plain, coordinating, { stop_hook_active: true }), at('14:00')).warning
   expect(warned).toContain('no Knowledge Islands art')
   expect(warned).toContain('is 33 minutes from')
+})
+
+test('a reply to the owner with no id opening it is held back, and let through with a warning the second time', () => {
+  const missing =
+    "Reply id check: this reply has no **Reply HH:MM** id opening it. Every reply to the owner opens with its id as a bold first line, the UTC time read with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule. Read the clock and give the reply again in full with the right id, since the last text is what the owner reads."
+  expect(run(stop('Done.', plain, coordinating, {}, true)).reason).toBe(missing)
+  expect(run(stop('Done.', plain, coordinating, {}, true), {}, '/bin/bash').reason).toBe(missing)
+  expect(run(stop('Done.', coordinated('and now?'), coordinating, {}, true)).reason).toContain('has no **Reply HH:MM** id opening it')
+  const again = run(stop('Done.', plain, coordinating, { stop_hook_active: true }, true))
+  expect(again.reason).toBeUndefined()
+  expect(again.warning).toContain('has no **Reply HH:MM** id opening it')
+  expect(again.warning).toContain('never holds a reply back twice in a row')
+})
+
+test('a bare NO_REPLY, a turn with no text, a correct id and an id read at the clock pass', () => {
+  expect(run(stop('NO_REPLY', plain, coordinating, {}, true))).toEqual(silent)
+  expect(run(stop(undefined, plain, coordinating, {}, true))).toEqual(silent)
+  expect(run(stop('**Reply 13:27**\n\nDone.', plain, coordinating, {}, true), at('13:28'))).toEqual(silent)
+  expect(run(stop('**Reply 13:27**\n\nDone.', plain, coordinating, {}, true), at('13:31')).reason).toContain('is 4 minutes from')
 })

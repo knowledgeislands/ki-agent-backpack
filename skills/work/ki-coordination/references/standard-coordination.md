@@ -432,7 +432,7 @@ Edit the text here, never in a rendered file. A hook source holds no single quot
 - **Renders nothing:** its checks read the shape those two sections set, so a change to the footer's parts there changes the hook and its test in the same commit.
 - **Checks** every Summary, Status, Bootstrap and Stop, every reply that opens a banner, and every other reply in a coordinating session, one in a checkout declaring `[skills.ki-coordination]` that has already closed a reply with its thread line in either form, whatever the owner's last message, a wake's Update and a plain Answer included. A conversational session, which has closed no reply with a thread line, is never held to the banner. It cannot tell every trigger a reply met; the banner's depth stays the coordinator's judgement.
 - **Checks the reply block in every session,** coordinating or not: a reply holding a fenced `text` block with `<TAG> <letter>` lines is asking for a decision, and is held back unless the block opens with its `1 ·` group heading, every such line carries `(high)`, `(medium)` or `(low)` after the recommended option's letter, never a `?` in its place, and a `: <gloss>` after that, and each tag appears on one line only, its recommended option's, never offering alternatives, under the owner report's **Reply block**. A reply with no such block is never touched by it, and the banner checks stay coordinating only.
-- **Checks the reply id in every session:** a first line `**Reply HH:MM**` more than 2 minutes from the clock's UTC time is held back once and then warns, never held back twice in a row (MODEL-TIER b), the gap read round the clock face so a reply across UTC midnight reads true and a reply slow to write is allowed for.
+- **Checks the reply id in every session:** a reply with no `**Reply HH:MM**` first line, or one more than 2 minutes from the clock's UTC time, is held back once and then warns, a reply that is `NO_REPLY` alone and a turn with no text passing, never held back twice in a row (MODEL-TIER b), the gap read round the clock face so a reply across UTC midnight reads true and a reply slow to write is allowed for.
 - **Lets a turn end quietly:** a last line `NO_REPLY`, which Orca takes as nothing to report, is set aside and the rest checked as usual, so it may follow a well-formed footer, though Orca's chat still shows that footer. A reply that is `NO_REPLY` alone, whitespace aside, shows nothing, and is the one reply of a turn that only takes note of status mail or a notice needing no answer, under [Reply forms](standard-reporting.md#41-reply-forms). It passes on any turn in every session, with no other check: whether the turn needed a reply stays the session's judgement under that rule, never the hook's. Any other text, the marker dressed or worded round included, is read as the reply.
 - The [hooks README](../../../../hooks/_index.md) gives its decision rules and the payload's registrations.
 
@@ -466,7 +466,7 @@ This is the selected coordinator's own check. The hook reads no packages or meth
 
 #### 4.8.3 Recording times
 
-Every time a session records, in a report, a log, a message or a record, comes from `date -u` read at the moment of writing, or from Git, never from memory, an estimate or an earlier reading; any other time is marked "about". The [reply id](standard-reporting.md#41-reply-forms) follows the same rule. Two checks back it: the footer hook holds a reply whose id is more than 2 minutes off the clock, and the `decision-time` hook refuses a commit that adds a decision line timed later than the commit itself (DELIVER-TIME a).
+Every time a session records, in a report, a log, a message or a record, comes from `date -u` read at the moment of writing, or from Git, never from memory, an estimate or an earlier reading; any other time is marked "about". The [reply id](standard-reporting.md#41-reply-forms) follows the same rule. Two checks back it: the footer hook holds a reply with no id or whose id is more than 2 minutes off the clock, and the `decision-time` hook refuses a commit that adds a decision line timed later than the commit itself (DELIVER-TIME a).
 
 [Back to contents](#contents)
 
@@ -723,7 +723,7 @@ A Full or Medium reply closes, after its reply block, with the glyph banner; a P
 
 - no `###` state heading, unless a reply without heading block or form line closes with the one-line footer;
 - no thread line, or a thread line that is not last, or the bare form where the seat's actor is named;
-- in any session, a reply block breaking the rules above, or a reply id over 2 minutes off the clock.
+- in any session, a reply block breaking the rules above, or a reply with no id or an id over 2 minutes off the clock.
 
 It **warns** on: an unknown state heading; a missing, odd or retired counts line; a `🤖` or `👤` item reading neither `do` nor `defer`, rest lines aside; a retired meeting line; an agreed glyph with a bracketed word; retired seat forms, `⭐` or `🔧` beside the role glyph, `<work-id>+<role>` and `🧵` in the role glyph's place; a report heading not one link to a package's `_index.md`; and a Summary or Status missing its art, roadmap or package line. `NO_REPLY` alone always passes.
 

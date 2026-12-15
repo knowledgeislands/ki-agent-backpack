@@ -30,7 +30,7 @@
 # ? in place of the letter carries no recommendation and is held back. In every session too, a reply that gives a medium or low
 # confidence, in a reply-block line or a query's recommended option, without the words To raise confidence anywhere in it
 # warns, never holds back. In every session too, a first line **Reply HH:MM** more than
-# 2 minutes from the clock's UTC time is held back, once, and then warns. A reply that is NO_REPLY alone, whitespace
+# 2 minutes from the clock's UTC time, or a reply with no such first line, is held back, once, and then warns. A reply that is NO_REPLY alone, whitespace
 # aside, which Orca takes as nothing to report, passes on any turn; a last line NO_REPLY after
 # other text is set aside and the rest checked as usual. Otherwise quiet for
 # conversational replies; never blocks twice in a row, only warning then; fails open on
@@ -84,8 +84,8 @@ case ${trail#"${trail%%[![:space:]]*}"} in
     ;;
 esac
 
-# The reply id, in every session: a first line **Reply HH:MM** more than 2 minutes from the
-# clock's UTC time is held back once, and let through with a warning the second time, since the hook never
+# The reply id, in every session: a reply with no first line **Reply HH:MM**, or one more than
+# 2 minutes from the clock's UTC time, is held back once, and let through with a warning the second time, since the hook never
 # holds a reply back twice in a row (MODEL-TIER b). The gap is taken round the clock face, so an id at 23:59
 # read at 00:01 is 2 minutes out, and the 2 minutes cover a reply that was slow to write.
 idwarn=
@@ -103,6 +103,8 @@ if [[ $idline =~ $id_re ]]; then
     [ "$gap" -le 2 ] ||
       idhold="Reply id check: this reply's id, Reply $id, is $gap minutes from the clock's $now UTC. Read it with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule"
   fi
+else
+  idhold="Reply id check: this reply has no **Reply HH:MM** id opening it. Every reply to the owner opens with its id as a bold first line, the UTC time read with date -u +%H:%M as the reply is written, under ki-coordination's reply id rule"
 fi
 
 # The reply block, in every session: read only where the reply has a fenced text block.
