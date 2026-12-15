@@ -65,6 +65,23 @@ const PLAIN: RubricItem<AuthoringRubricContext> = {
   }
 }
 
+const TITLES: RubricItem<AuthoringRubricContext> = {
+  code: 'DLV-titles',
+  title: 'titles and headings are names, never explainers',
+  description:
+    'Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder’s menu does (Inbox, Outbox, Escalations), and never explains or argues: “Contact”, not “Why contact should continue”; a name for what a group holds, not “Needs your attention”. An absolute rule (NOUN-TITLES a) that applies everywhere, above all in court documents and statements, change documents, reports, chats and apps; the explaining goes in the text beneath.',
+  sources: ['standard-authoring.md#47-plain-english-for-readers', 'standard-delivered-documents.md#45-plain-english'],
+  judgment: {
+    scope:
+      'Every title, heading, menu item, page, section, group, button and label in a document, chat or app a person reads.',
+    prompt:
+      'Does every title, heading, menu item, page, section, group, button and label name its subject with a noun or noun phrase, with none that explains, argues, asks or instructs, and does the explaining sit in the text beneath?',
+    outcomes: ['conforming', 'revision required', 'not applicable'],
+    guidance:
+      'Rename each explainer title with a noun or noun phrase naming its subject (“Contact”, not “Why contact should continue”; a name for what a group holds, not “Needs your attention”) and move the explaining into the text beneath it.'
+  }
+}
+
 const CHECK: RubricItem<AuthoringRubricContext> = {
   code: 'DLV-check',
   title: 'document briefs carry the rules and results are checked',
@@ -85,5 +102,5 @@ export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricCont
   description: 'Judgment for externally facing documents an agent produces, not internal or historic records.',
   standard: 'standard-delivered-documents.md',
   selectContext: (context) => context,
-  items: [CURRENT, SOURCES, AUTHORSHIP, PLAIN, CHECK]
+  items: [CURRENT, SOURCES, AUTHORSHIP, PLAIN, TITLES, CHECK]
 }

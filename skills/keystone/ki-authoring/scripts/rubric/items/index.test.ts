@@ -89,6 +89,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'DLV-sources',
     'DLV-authorship',
     'DLV-plain',
+    'DLV-titles',
     'DLV-check',
     'SYNC-1'
   ])
