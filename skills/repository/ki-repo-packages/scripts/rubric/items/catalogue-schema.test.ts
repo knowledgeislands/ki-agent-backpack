@@ -36,7 +36,11 @@ const rejects = (name: string, extra: Record<string, unknown>) =>
 
 const entry = { specifier: 'src/badge.js', export: 'renderBadge' }
 
-accepts('a unit with none of the preview fields', {})
+accepts('a unit with none of the new fields', {})
+
+test('accepts a minimal catalogue with no components', () => {
+  expect(validate(catalogue([])), JSON.stringify(validate.errors)).toBe(true)
+})
 accepts('a kebab-case concept', { concept: 'status-badge' })
 rejects('a concept that is not kebab-case', { concept: 'StatusBadge' })
 rejects('a concept with a trailing hyphen', { concept: 'badge-' })
@@ -49,6 +53,9 @@ accepts('preview none with a previewReason', { preview: 'none', previewReason: '
 rejects('an unknown preview value', { preview: 'live' })
 
 rejects('preview none without a previewReason', { preview: 'none' })
+rejects('a whitespace-only previewReason', { preview: 'none', previewReason: '   ' })
+rejects('a previewReason of only spaces and a tab', { preview: 'none', previewReason: ' \t ' })
+accepts('a previewReason with a leading space and content', { preview: 'none', previewReason: ' has content' })
 rejects('a multi-line previewReason', { preview: 'none', previewReason: 'one\ntwo' })
 rejects('an empty previewReason', { preview: 'none', previewReason: '' })
 rejects('previewReason with preview visual', { preview: 'visual', previewReason: 'why' })
@@ -61,6 +68,12 @@ rejects('previewReason without preview', { previewReason: 'why' })
 
 rejects('preview composition without a previewDemo', { preview: 'composition' })
 rejects('previewDemo with preview none', { preview: 'none', previewReason: 'why', previewDemo: 'page-demo' })
+accepts('previewDemo with preview visual', { preview: 'visual', previewDemo: 'page-demo' })
+accepts('previewDemo and previewEntry with preview visual', {
+  preview: 'visual',
+  previewDemo: 'page-demo',
+  previewEntry: entry
+})
 rejects('an empty previewDemo', { preview: 'composition', previewDemo: '' })
 rejects('previewDemo without preview', { previewDemo: 'page-demo' })
 

@@ -409,13 +409,13 @@
           ]
         },
         "previewReason": {
-          "description": "Why the unit has no preview. Required when `preview` is `none`, and allowed only then.",
+          "description": "Why the unit has no preview: one line with some non-whitespace content. Required when `preview` is `none`, and allowed only then.",
           "type": "string",
           "minLength": 1,
-          "pattern": "^[^\\r\\n]+$"
+          "pattern": "^(?=.*\\S)[^\\r\\n]+$"
         },
         "previewDemo": {
-          "description": "The id of the demo (`demos.items[].id`) that shows the unit in composition. Required when `preview` is `composition`; not allowed when it is `none`. Whether the id exists is checked by the library's generator, not here.",
+          "description": "The id of the demo (`demos.items[].id`) that shows the unit in composition. Required when `preview` is `composition`; not allowed when it is `none`; allowed with `visual`, where a standalone builder may also name a related composition demo. Whether the id exists is checked by the library's generator, not here.",
           "type": "string",
           "minLength": 1
         },
