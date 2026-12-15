@@ -440,6 +440,37 @@
             }
           },
           "additionalProperties": false
+        },
+        "previewSheets": {
+          "description": "The package-relative stylesheets a consumer must load to draw the preview, exactly those and no others: each not empty, no leading slash, no `..` segment, ending in `.css`. Allowed only when `preview` is `visual` or `composition`. Whether each sheet exists and is exported is checked by the library's generator, not here.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+\\.css$"
+          }
+        },
+        "previewSize": {
+          "description": "The natural frame of the specimen in pixels, which a reader sizes the preview to. Allowed only when `preview` is `visual` or `composition`.",
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "description": "Width in pixels.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "description": "Height in pixels.",
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
         }
       },
       "dependentRequired": {
@@ -450,6 +481,12 @@
           "preview"
         ],
         "previewEntry": [
+          "preview"
+        ],
+        "previewSheets": [
+          "preview"
+        ],
+        "previewSize": [
           "preview"
         ]
       },
@@ -507,6 +544,35 @@
             "required": [
               "previewDemo"
             ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "previewSheets"
+                ]
+              },
+              {
+                "required": [
+                  "previewSize"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "preview"
+            ],
+            "properties": {
+              "preview": {
+                "enum": [
+                  "visual",
+                  "composition"
+                ]
+              }
+            }
           }
         },
         {

@@ -105,6 +105,42 @@ accepts('a previewEntry specifier with dots in a file name', {
   previewEntry: { ...entry, specifier: 'src/badge..min.js' }
 })
 
+const sheets = ['src/badge.css']
+accepts('previewSheets with preview visual', { preview: 'visual', previewSheets: sheets })
+accepts('previewSheets with preview composition', {
+  preview: 'composition',
+  previewDemo: 'page-demo',
+  previewSheets: ['src/tokens.css', 'src/badge.css']
+})
+rejects('an empty previewSheets array', { preview: 'visual', previewSheets: [] })
+rejects('duplicate previewSheets', { preview: 'visual', previewSheets: ['src/badge.css', 'src/badge.css'] })
+rejects('an absolute previewSheets path', { preview: 'visual', previewSheets: ['/src/badge.css'] })
+rejects('a previewSheets path that climbs with ..', { preview: 'visual', previewSheets: ['src/../../badge.css'] })
+rejects('a non-css previewSheets entry', { preview: 'visual', previewSheets: ['src/badge.js'] })
+rejects('an empty previewSheets entry', { preview: 'visual', previewSheets: [''] })
+rejects('previewSheets with preview none', { preview: 'none', previewReason: 'why', previewSheets: sheets })
+rejects('previewSheets without preview', { previewSheets: sheets })
+accepts('previewSize with preview visual', { preview: 'visual', previewSize: { width: 320, height: 200 } })
+accepts('previewSize with preview composition', {
+  preview: 'composition',
+  previewDemo: 'page-demo',
+  previewSize: { width: 1, height: 1 }
+})
+rejects('a previewSize width of 0', { preview: 'visual', previewSize: { width: 0, height: 200 } })
+rejects('a previewSize height of 0', { preview: 'visual', previewSize: { width: 320, height: 0 } })
+rejects('a non-integer previewSize', { preview: 'visual', previewSize: { width: 320.5, height: 200 } })
+rejects('a previewSize without a height', { preview: 'visual', previewSize: { width: 320 } })
+rejects('a previewSize with an extra property', {
+  preview: 'visual',
+  previewSize: { width: 320, height: 200, depth: 1 }
+})
+rejects('previewSize with preview none', {
+  preview: 'none',
+  previewReason: 'why',
+  previewSize: { width: 1, height: 1 }
+})
+rejects('previewSize without preview', { previewSize: { width: 320, height: 200 } })
+
 test('accepts noPart and uncatalogued as Stoa writes them', () => {
   const document = catalogue([unit()], {
     noPart: [{ concept: 'button', reason: 'Buttons are plain elements.' }],
