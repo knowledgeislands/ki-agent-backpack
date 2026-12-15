@@ -17,6 +17,15 @@ bun run ki:harness:eval --runs 3               # repeat 3× and average — stea
 
 It drives your local `claude` CLI (no API key needed), so each run spends a little of your normal quota. The summary prints the rough cost.
 
+## Skill reach check
+
+A separate, read-only gate, the SKILL-REACH a check for change 86: it confirms every Orca bot loads the skills the rule map moves rules into, plus `ki-authoring`, `ki-git`, `ki-meeting` and `ki-work-package`. It exits non-zero when any bot misses one. Run it at each weekly pass.
+
+```bash
+bun run ki:skill-reach:check                      # table by bot; store defaults to ~/kis/cairn/ki-cairn-store
+bun run ki:skill-reach:check <store> --json       # another store path, JSON output
+```
+
 ## How it works
 
 For each scenario it asks the same question twice, in a throwaway directory:

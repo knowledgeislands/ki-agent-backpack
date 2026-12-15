@@ -48,6 +48,7 @@
     "clean": "rm -rf node_modules",
     "ki:deps:update": "bun update --latest --recursive",
     "ki:harness:eval": "bun evals/harness.ts",
+    "ki:skill-reach:check": "bun evals/skill-reach-check.ts",
     "prepare": "git config core.hooksPath .githooks",
     "self:diagrams:html": "bun skills/authoring/ki-diagrams/scripts/build-html.ts",
     "self:tessera-tokens:defer": "bun packages/tessera-tokens/tooling/tessera.ts defer",
