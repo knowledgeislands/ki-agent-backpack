@@ -23,6 +23,7 @@ ki-status: in force
     - [4.2.5 Small increments and proportionate verification](#425-small-increments-and-proportionate-verification)
     - [4.2.6 The user's working environment](#426-the-users-working-environment)
     - [4.2.7 Domain views render from data](#427-domain-views-render-from-data)
+    - [4.2.8 Portable shell commands](#428-portable-shell-commands)
   - [4.3 Change-aware consistency review](#43-change-aware-consistency-review)
   - [4.4 Repo shapes — flat vs monorepo (core)](#44-repo-shapes--flat-vs-monorepo-core)
     - [4.4.1 Mechanical boundary evidence](#441-mechanical-boundary-evidence)
@@ -145,6 +146,7 @@ Performance budgets, supported devices and dimensions, delivery channels and ver
 #### 4.2.1 Agreed intent and explicit data handling
 
 - **Build to agreed intent.** Trace each requirement to the agreed brief and record its source. Distinguish requirements, implementation decisions and proposals. Engineering judgement chooses a proportionate implementation within that intent; an additional guarantee or a material change of scope needs agreement, and a review finding does not create a requirement by itself. When direction changes, withdraw the rules it supersedes.
+- **Read why a setting exists before judging it.** Before treating a flag, option or configured value as deliberate, or as drift to remove, read the comments beside it and its history (`git blame`, or `git log -L` for a moved line): the introducing commit usually says why, and an unexplained setting is a question for its owner, not a rule to preserve or a mistake to undo.
 - **Make data handling explicit.** Read the sources the task needs and preserve their meaning. Filtering, exclusion, access restriction and other policy behaviour follow explicit requirements; they are never introduced incidentally through implementation or review. A filter the user selects expresses the user's current task, not a standing policy.
 
 [Back to contents](#contents)
@@ -218,6 +220,12 @@ Where an application shows domain entities and their relationships, such as terr
 - **Decide by judgement and evidence.** Compliance is a review judgement resting on the trace and the change. A search for SVG or for literal entity names finds candidates, but cannot decide compliance.
 
 `DESIGN-3` carries this principle into the rubric as a review prompt.
+
+[Back to contents](#contents)
+
+#### 4.2.8 Portable shell commands
+
+A command that may run on both macOS and Linux uses the form both accept, since BSD and GNU tools differ in small ways that fail quietly. The common case is in-place editing: macOS's BSD `sed -i` takes the next argument as a backup suffix, so it needs an explicit empty one, `sed -i '' 's/a/b/' <file>`, where GNU `sed -i` takes none; a command meant for both attaches a suffix, `sed -i.bak`, and removes the backup, or uses `perl -pi -e`.
 
 [Back to contents](#contents)
 
