@@ -188,7 +188,7 @@ const INDEX_7: RubricItem<IndexRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Rewrite the gloss to state what the record decides, record a named Gap, or record an explicit exclusion.'
   },
-  verdict: 'mechanical-unbuilt'
+  verdict: 'judgment'
 }
 
 const INDEX_8: RubricItem<IndexRubricContext> = {
