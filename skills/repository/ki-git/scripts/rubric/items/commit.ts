@@ -14,7 +14,8 @@ const COMMIT_1: RubricItem<GitRubricContext> = {
     outcomes: ['conforming', 'split required', 'message revision required'],
     guidance:
       'Split unrelated changes into separately reviewable commits, then revise the Conventional Commit type, scope, or imperative summary to describe the completed unit.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COMMIT_2: RubricItem<GitRubricContext> = {
@@ -38,7 +39,8 @@ const COMMIT_2: RubricItem<GitRubricContext> = {
     ],
     guidance:
       'Commit the verified unit to the authorised branch rather than leaving it dirty; flag a commit only where the repository gates commits or the branch is wrong. A bounded unattended workflow may publish its task branch and draft pull request. Review, approval, merge, and auto-merge require separately named capabilities with actor, repository, ref, domain, gate, and revocation scope.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const COMMIT: RubricFamily<GitRubricContext, GitRubricContext> = {

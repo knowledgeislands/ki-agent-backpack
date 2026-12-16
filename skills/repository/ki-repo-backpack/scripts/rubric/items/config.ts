@@ -99,7 +99,8 @@ const CONFIG_3: RubricItem<BackpackConfigContext> = {
     outcomes: ['conforming', 'configuration revision', 'not applicable'],
     guidance:
       'Add or correct the declaration only through the repository owner’s configuration decision; do not infer activation scope from shelf contents alone.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const CONFIG_4: RubricItem<BackpackConfigContext> = {

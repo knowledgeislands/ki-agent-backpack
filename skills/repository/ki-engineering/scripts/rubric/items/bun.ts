@@ -20,7 +20,8 @@ export const BUN: RubricFamily<EngineeringRubricContext, BunRubricContext> = {
         prompt: 'Where `.env` is loaded, does the loader call `process.loadEnvFile()` safely?',
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance: 'Add the guarded Node parity call, record a named Gap, or record an explicit capability exclusion.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'BUN-2',

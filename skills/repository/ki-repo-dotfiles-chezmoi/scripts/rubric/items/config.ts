@@ -14,7 +14,8 @@ const CONFIG_J1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'writer revision required', 'test evidence required'],
     guidance:
       'Use a format-preserving API, define safe absent-file and path behaviour, fail closed, and add evidence for syntax preservation and idempotence.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const CONFIG: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

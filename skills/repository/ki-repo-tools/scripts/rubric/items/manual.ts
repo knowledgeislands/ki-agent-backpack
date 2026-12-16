@@ -67,7 +67,8 @@ const MAN_INSTALL = {
     outcomes: ['conforming', 'installer revision required', 'distribution decision required'],
     guidance:
       'Align the installer and link behaviour with the shipped manual, or record the release-distribution decision that changes the supported path.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 } satisfies RubricItem<ManualToolsContext>
 
 const MAN_SURFACE = {
@@ -83,7 +84,8 @@ const MAN_SURFACE = {
     outcomes: ['conforming', 'manual revision required', 'CLI vocabulary decision required'],
     guidance:
       'Revise the manual or CLI help so the SYNOPSIS and command vocabulary agree, or record the governing vocabulary decision.'
-  }
+  },
+  verdict: 'judgment'
 } satisfies RubricItem<ManualToolsContext>
 
 const MAN_GUIDANCE = {
@@ -99,7 +101,8 @@ const MAN_GUIDANCE = {
     outcomes: ['conforming', 'guidance revision required', 'ownership decision required'],
     guidance:
       'Update the manual’s supported installation and completion guidance while retaining the shell-startup ownership boundary.'
-  }
+  },
+  verdict: 'judgment'
 } satisfies RubricItem<ManualToolsContext>
 
 const manualSpacingViolations = (source: string): readonly number[] => {

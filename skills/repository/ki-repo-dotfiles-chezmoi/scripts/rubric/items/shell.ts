@@ -14,7 +14,8 @@ const SHELL_J1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'shell configuration revision required', 'generator evidence required'],
     guidance:
       'Make paths idempotent and ordered, guard optional integrations, and regenerate tracked completions through their documented upstream CLI generator.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const SHELL: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

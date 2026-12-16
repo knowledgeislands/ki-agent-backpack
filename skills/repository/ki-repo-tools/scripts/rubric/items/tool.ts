@@ -1,4 +1,4 @@
-import type { AuditOutcome, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
+import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import type { ToolBinary, ToolRepositoryContext, ToolsRubricContext } from '../contexts/tools.ts'
 
 const STANDARD = 'standard-tool-repositories.md'
@@ -27,7 +27,12 @@ const mechanical = (
   }
 })
 
-const judgment = (code: string, title: string, description: string): RubricItem<ToolRepositoryContext> => ({
+const judgment = (
+  code: string,
+  title: string,
+  description: string,
+  verdict: JudgmentVerdict
+): RubricItem<ToolRepositoryContext> => ({
   code,
   title,
   description,
@@ -38,7 +43,8 @@ const judgment = (code: string, title: string, description: string): RubricItem<
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict
 })
 
 const notApplicable = (context: ToolRepositoryContext): readonly AuditOutcome[] | null =>
@@ -135,17 +141,20 @@ const TOOL_EXEC: RubricItem<ToolRepositoryContext> = {
 const TOOL_SCOPE = judgment(
   'TOOL-SCOPE',
   'One command',
-  "The repository contains genuinely one tool rather than distinct commands, or one tool family behind a front command under the standard's 4.1 exception."
+  "The repository contains genuinely one tool rather than distinct commands, or one tool family behind a front command under the standard's 4.1 exception.",
+  'judgment'
 )
 const TOOL_XDG = judgment(
   'TOOL-XDG',
   'XDG storage',
-  'The tool follows the XDG Base Directory specification for config, state, and cache.'
+  'The tool follows the XDG Base Directory specification for config, state, and cache.',
+  'judgment'
 )
 const TOOL_SCHEMA = judgment(
   'TOOL-SCHEMA',
   'Input and output contracts',
-  'New user-authored configuration omits schema metadata; only recognised legacy shapes are read or explicitly repaired. Generated public contracts each identify v1 before 1.0, while private persisted-state migrations retain their needed markers.'
+  'New user-authored configuration omits schema metadata; only recognised legacy shapes are read or explicitly repaired. Generated public contracts each identify v1 before 1.0, while private persisted-state migrations retain their needed markers.',
+  'judgment'
 )
 
 const TOOL_INSTALL: RubricItem<ToolRepositoryContext> = {
@@ -188,19 +197,22 @@ const TOOL_INSTALL: RubricItem<ToolRepositoryContext> = {
 const TOOL_INSTALL_QUALITY = judgment(
   'TOOL-INSTALL-QUALITY',
   'Installer quality',
-  'The installer is POSIX-ish, honours overrides, verifies downloads, and is idempotent.'
+  'The installer is POSIX-ish, honours overrides, verifies downloads, and is idempotent.',
+  'judgment'
 )
 
 const TOOL_VERSION = judgment(
   'TOOL-VERSION',
   'Version flag',
-  "The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool."
+  "The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool.",
+  'judgment'
 )
 
 const TOOL_VERSION_SOURCE = judgment(
   'TOOL-VERSION-SOURCE',
   'Version source',
-  'The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.'
+  'The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.',
+  'mechanical-unbuilt'
 )
 
 const TOOL_RELEASE_MARKERS = mechanical(
@@ -283,19 +295,22 @@ const TOOL_DEVELOPER_GUIDES = mechanical(
 const TOOL_GUIDE_ALIGNMENT = judgment(
   'TOOL-GUIDE-ALIGNMENT',
   'Developer guide alignment',
-  'The local definition of done and release guide name the shared readiness checklists and retain executable tool-specific commands, destinations, risks and handoffs. AGENTS.md and guides route common policy to its skill owner rather than duplicate it, and other local documents link to one canonical verification command list.'
+  'The local definition of done and release guide name the shared readiness checklists and retain executable tool-specific commands, destinations, risks and handoffs. AGENTS.md and guides route common policy to its skill owner rather than duplicate it, and other local documents link to one canonical verification command list.',
+  'judgment'
 )
 
 const TOOL_CHANGELOG_FORMAT = judgment(
   'TOOL-CHANGELOG-FORMAT',
   'Changelog format',
-  'Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries.'
+  'Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries.',
+  'mechanical-unbuilt'
 )
 
 const TOOL_CLI = judgment(
   'TOOL-CLI',
   'Shared CLI conventions',
-  'Root help [command], completion <shell>, share-safe diag, and read-only doctor keep their distinct roles. Diagnostics share factual execution context with proven or unknown installation provenance; doctor reports checked scope, verdict and pass/warn/fail/skipped counts without implying package freshness. Tables adapt to terminals while preserving values and plain redirected output. Owned repair is preview-first with an explicit write path; init and bootstrap appear only where meaningful. Help, completion, manual, README, guides, changelog, errors, and exit status agree, with isolated native tests covering diagnostic redaction, provenance, health counts, table layout and repeatable command relationships.'
+  'Root help [command], completion <shell>, share-safe diag, and read-only doctor keep their distinct roles. Diagnostics share factual execution context with proven or unknown installation provenance; doctor reports checked scope, verdict and pass/warn/fail/skipped counts without implying package freshness. Tables adapt to terminals while preserving values and plain redirected output. Owned repair is preview-first with an explicit write path; init and bootstrap appear only where meaningful. Help, completion, manual, README, guides, changelog, errors, and exit status agree, with isolated native tests covering diagnostic redaction, provenance, health counts, table layout and repeatable command relationships.',
+  'judgment'
 )
 
 const TOOL_CI = mechanical(
@@ -326,7 +341,12 @@ const TOOL_CI = mechanical(
   }
 )
 
-const TOOL_TAP = judgment('TOOL-TAP', 'Companion formula', 'A companion Homebrew formula exists in the governed tap.')
+const TOOL_TAP = judgment(
+  'TOOL-TAP',
+  'Companion formula',
+  'A companion Homebrew formula exists in the governed tap.',
+  'mechanical-unbuilt'
+)
 
 const TOOL_TESTS = mechanical(
   'TOOL-TESTS',
@@ -355,17 +375,20 @@ const TOOL_TESTS = mechanical(
 const TOOL_ENGINEERING = judgment(
   'TOOL-ENGINEERING',
   'Engineering declaration',
-  'A package.json-bearing repository declares ki-engineering.'
+  'A package.json-bearing repository declares ki-engineering.',
+  'mechanical-unbuilt'
 )
 const TOOL_LANGUAGE = judgment(
   'TOOL-LANGUAGE',
   'Other-language toolchain',
-  'A non-shell, non-JavaScript tool wires its own lint and test toolchain into CI.'
+  'A non-shell, non-JavaScript tool wires its own lint and test toolchain into CI.',
+  'judgment'
 )
 const TOOL_RELEASE_CHECK = judgment(
   'TOOL-RELEASE-CHECK',
   'Release alignment',
-  'Version markers, tags, and releases agree; a pre-1.0 changelog baseline reflects the current surface, and a 1.0+ dated entry names the release.'
+  'Version markers, tags, and releases agree; a pre-1.0 changelog baseline reflects the current surface, and a 1.0+ dated entry names the release.',
+  'mechanical-unbuilt'
 )
 
 export const TOOL: RubricFamily<ToolsRubricContext, ToolRepositoryContext> = {

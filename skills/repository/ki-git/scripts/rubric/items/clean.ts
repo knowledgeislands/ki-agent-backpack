@@ -64,7 +64,8 @@ const CLEAN_1: RubricItem<GitCleanEvidence> = {
       'Is there any open pull request? Each one is a finding, reported with its branch, author, draft state, and age, for its owner to merge, update, or close.',
     outcomes: ['conforming', 'open pull request', 'provider evidence unavailable'],
     guidance: `Report each open pull request for its owner to merge, update, or close. ${APPROVAL}`
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CLEAN_2: RubricItem<GitCleanEvidence> = {

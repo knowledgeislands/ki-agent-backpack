@@ -123,7 +123,8 @@ const ZONE_8: RubricItem<KbZoneContext> = {
     outcomes: ['conforming', 'graph review required', 'plain folder wrongly held to graph rules'],
     guidance:
       'Run ki-knowledge-graph over each graph folder; leave a plain Markdown folder as it is, adding `_graph.md` only when its owner chooses to make it a graph.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const ZONE: RubricFamily<KbRubricContext, KbZoneContext> = {

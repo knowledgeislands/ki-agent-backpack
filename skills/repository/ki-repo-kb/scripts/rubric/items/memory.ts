@@ -13,7 +13,8 @@ const MEM_1: RubricItem<KbMemoryContext> = {
     prompt: 'Does the memory index accurately list active Pillars?',
     outcomes: ['conforming', 'memory revision', 'not applicable'],
     guidance: 'Update the owned memory index from current base evidence; do not infer active status.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MEM_2: RubricItem<KbMemoryContext> = {

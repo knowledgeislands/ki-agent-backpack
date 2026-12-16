@@ -1,4 +1,4 @@
-import type { RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
+import type { JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import {
   auditEvidence,
   type EngineeringEvidence,
@@ -50,13 +50,15 @@ const judgment = (
   description: string,
   scope: string,
   prompt: string,
-  guidance: string
+  guidance: string,
+  verdict: JudgmentVerdict
 ): RubricItem<ScriptsRubricContext> => ({
   code,
   title,
   description,
   sources: ['standard-engineering.md'],
-  judgment: { scope, prompt, outcomes: ['conforming', 'gap', 'exclusion'], guidance }
+  judgment: { scope, prompt, outcomes: ['conforming', 'gap', 'exclusion'], guidance },
+  verdict
 })
 
 export const SCRIPTS: RubricFamily<EngineeringRubricContext, ScriptsRubricContext> = {
@@ -125,7 +127,8 @@ export const SCRIPTS: RubricFamily<EngineeringRubricContext, ScriptsRubricContex
       'Repo-specific scripts beyond the governance surface are valid only when an owning skill publishes their exact claim or they are exactly excluded as user-owned external tooling; they do not shadow a governed entrypoint.',
       'Every repo-specific script outside the governed lifecycle and `ki:` surface.',
       'Do repo-specific scripts have a clear owner and avoid divergent shadows of governed entrypoints?',
-      'Assign the script to an owning capability, remove a divergent shadow, record a named Gap, or record an explicit exclusion.'
+      'Assign the script to an owning capability, remove a divergent shadow, record a named Gap, or record an explicit exclusion.',
+      'judgment'
     ),
     judgment(
       'SCR-9',
@@ -133,7 +136,8 @@ export const SCRIPTS: RubricFamily<EngineeringRubricContext, ScriptsRubricContex
       'Repository-footprint replacements cut directly to the intended contract, remove the superseded implementation, and verify the result without compatibility code that exists only for an intermediate state.',
       'Every current or recently completed repository-footprint replacement.',
       'Did the cutover reach and verify the correct clean end state without retaining transitional compatibility code?',
-      'Complete the clean cutover, record a named Gap with its owner, or record an explicit exclusion.'
+      'Complete the clean cutover, record a named Gap with its owner, or record an explicit exclusion.',
+      'judgment'
     ),
     mechanical(
       'SCR-10',

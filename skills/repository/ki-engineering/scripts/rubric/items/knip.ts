@@ -75,7 +75,8 @@ export const KNIP: RubricFamily<EngineeringRubricContext, KnipRubricContext> = {
         outcomes: ['conforming', 'gap', 'exception'],
         guidance:
           'Name finite command entries, include authored script trees, verify dynamic skill and catalogue callers, and remove obsolete entries or code after checking supported external use. Keep managed projections excluded.'
-      }
+      },
+      verdict: 'judgment'
     }
   ]
 }

@@ -28,7 +28,8 @@ const CAP_1: RubricItem<CapabilitiesContext> = {
     outcomes: ['conforming', 'inventory revision', 'route to owning standard'],
     guidance:
       'Revise the inventory or route the concern to its owning standard; do not alter a capability’s runtime semantics from this container-level review.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CAP_2: RubricItem<CapabilitiesContext> = {

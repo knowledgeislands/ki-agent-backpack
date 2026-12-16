@@ -15,7 +15,8 @@ const ROUTE_1: RubricItem<KbRoutingContext> = {
     outcomes: ['conforming', 'move note', 'routing clarification'],
     guidance:
       'Move a note only through the base owner’s routing decision; preserve staged records and established owners.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const ROUTE: RubricFamily<KbRubricContext, KbRoutingContext> = {

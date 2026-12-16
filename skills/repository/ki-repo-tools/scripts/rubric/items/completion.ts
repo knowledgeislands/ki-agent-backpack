@@ -16,7 +16,8 @@ const COMPLETION_SURFACE = {
     outcomes: ['conforming', 'surface revision required', 'compatibility decision required'],
     guidance:
       'Revise the documented completion surface and its validation tests, or record the owning compatibility decision before changing command behaviour.'
-  }
+  },
+  verdict: 'judgment'
 } satisfies RubricItem<ToolRepositoryContext>
 
 const COMPLETION_INTEGRATION = {
@@ -32,7 +33,8 @@ const COMPLETION_INTEGRATION = {
     outcomes: ['conforming', 'definition revision required', 'test evidence required'],
     guidance:
       'Correct the emitted definition and add or update the shell integration evidence without changing user persistence ownership.'
-  }
+  },
+  verdict: 'judgment'
 } satisfies RubricItem<ToolRepositoryContext>
 
 const COMPLETION_OWNERSHIP = {
@@ -48,7 +50,8 @@ const COMPLETION_OWNERSHIP = {
     outcomes: ['conforming', 'ownership correction required', 'integration decision required'],
     guidance:
       'Keep persistent shell configuration outside the tool installer and route any integration change to its owning shell or configuration layer.'
-  }
+  },
+  verdict: 'judgment'
 } satisfies RubricItem<ToolRepositoryContext>
 
 export const COMPLETION: RubricFamily<ToolsRubricContext, ToolRepositoryContext> = {

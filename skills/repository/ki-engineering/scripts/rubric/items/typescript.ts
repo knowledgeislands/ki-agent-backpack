@@ -49,7 +49,8 @@ export const TYPESCRIPT: RubricFamily<EngineeringRubricContext, TypescriptRubric
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance:
           'Restore the required strictness flags, record a named Gap, or record an explicit capability exclusion.'
-      }
+      },
+      verdict: 'mechanical-unbuilt'
     }
   ] satisfies readonly RubricItem<TypescriptRubricContext>[]
 }

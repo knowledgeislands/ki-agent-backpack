@@ -68,7 +68,8 @@ const PRINCIPAL_3: RubricItem<PrincipalContext> = {
     outcomes: ['conforming', 'declaration reconciliation required', 'owner decision required'],
     guidance:
       'Reconcile the authored declarations through the territorial owner; record unresolved differences without inferring authority from registry, repository selection, or company state.'
-  }
+  },
+  verdict: 'judgment'
 }
 const PRINCIPAL_4: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-4',
@@ -83,7 +84,8 @@ const PRINCIPAL_4: RubricItem<PrincipalContext> = {
     outcomes: ['conforming', 'relationship clarification required', 'owner decision required'],
     guidance:
       'Clarify relationship sections or labels and authority references; keep local locations in the registry and adoption decisions with the receiver.'
-  }
+  },
+  verdict: 'judgment'
 }
 const PRINCIPAL_5: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-5',

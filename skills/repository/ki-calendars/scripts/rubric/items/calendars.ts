@@ -165,7 +165,8 @@ const CAL_J1: RubricItem<CalendarsContext> = {
   sources: [`${STANDARD}#42-dated-items-and-one-home`],
   judgment: judgment(
     'Is every date the repository shows or publishes written once, in a declared source, with no undeclared copy and none inferred from prose?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const CAL_J2: RubricItem<CalendarsContext> = {
@@ -176,7 +177,8 @@ const CAL_J2: RubricItem<CalendarsContext> = {
   sources: [`${STANDARD}#41-what-this-skill-owns-and-what-stoa-owns`],
   judgment: judgment(
     'Does the site pass the hand-off to Stoa unchanged and validate it with its own copy of Stoa, with no local copy of a Stoa check, feed rule or view?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const CAL: RubricFamily<CalendarsContext, CalendarsContext> = {

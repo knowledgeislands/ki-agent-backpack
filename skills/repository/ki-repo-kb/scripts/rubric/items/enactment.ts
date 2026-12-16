@@ -30,7 +30,8 @@ const ENACT_2: RubricItem<EnactmentRubricContext> = {
     prompt: 'Is the anchor a genuine imperative directive with the appropriate exemptions?',
     outcomes: ['conforming', 'directive revision required', 'exception decision required'],
     guidance: 'Rewrite the anchor as a clear imperative directive and document only the process-approved exemptions.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 // The one Enactment gate: ki-repo-kb-streams' GATE family, renamed so it does not clash with the commit

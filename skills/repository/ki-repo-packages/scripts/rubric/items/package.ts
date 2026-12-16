@@ -325,7 +325,8 @@ const PKG_J1: RubricItem<PackagesContext> = {
     outcomes: ['conforming', 'generalisation required', 'owner decision required'],
     guidance:
       'Move the consumer-specific detail behind configuration, a slot, a custom property or the consumer’s adapter, and remove any consumer name from the vendored tree.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const PKG_J2: RubricItem<PackagesContext> = {
@@ -341,7 +342,8 @@ const PKG_J2: RubricItem<PackagesContext> = {
     outcomes: ['conforming', 'release correction required', 'owner query required'],
     guidance:
       'Bring the version locations, changelog and tag into agreement; drop any notice step or consumer list; raise stale deferrals with the owner.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const PKG_J3: RubricItem<PackagesContext> = {
@@ -354,7 +356,8 @@ const PKG_J3: RubricItem<PackagesContext> = {
     prompt: 'Does each changed unit carry tests, and does every unit in the manifest have exactly one Storybook story?',
     outcomes: ['conforming', 'test coverage required', 'story required'],
     guidance: 'Add the missing tests beside the unit and the missing story to the Storybook.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const PKG_J5: RubricItem<PackagesContext> = {
@@ -370,7 +373,8 @@ const PKG_J5: RubricItem<PackagesContext> = {
     outcomes: ['conforming', 'manifest required', 'not a web component package'],
     guidance:
       'Generate the manifest with the analyser as part of the package’s checks, name it in `package.json` under `customElements`, and point the Storybook at it.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const PKG_J4: RubricItem<PackagesContext> = {
@@ -386,7 +390,8 @@ const PKG_J4: RubricItem<PackagesContext> = {
     outcomes: ['conforming', 'toolchain revision required', 'engineering exception to record'],
     guidance:
       'Enable `allowJs` and `checkJs`, rename `.mjs` to `.js`, keep fixed-name configurations in TypeScript and use the house script names; record any exception where it is raised.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const PKG_J6: RubricItem<PackagesContext> = {
@@ -403,7 +408,8 @@ const PKG_J6: RubricItem<PackagesContext> = {
     outcomes: ['conforming', 'vendoring required', 'filter belongs at render time', 'not a rendering consumer'],
     guidance:
       'Vendor each layer whole and lock it, take package assets only through a locked layer, exclude the copy from the site’s own checks, render from it at sync or build time with no network or outside checkout, and withhold proposed symbols only in rendered data or templates so the copy and its snapshots stay whole.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const PKG: RubricFamily<PackagesContext, PackagesContext> = {

@@ -87,7 +87,8 @@ const NOTE_2: RubricItem<KbNoteContext> = {
     prompt: 'Do note names follow the base-specific naming convention?',
     outcomes: ['conforming', 'rename note', 'convention revision'],
     guidance: 'Apply the base owner’s naming convention without inventing a new taxonomy.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const NOTE_3: RubricItem<KbNoteContext> = {
@@ -101,7 +102,8 @@ const NOTE_3: RubricItem<KbNoteContext> = {
     prompt: 'Are facts sourced and analysis labelled according to the base convention?',
     outcomes: ['conforming', 'note revision', 'convention revision'],
     guidance: 'Add evidence or labels according to the base convention; do not manufacture sources.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const NOTE_4: RubricItem<KbNoteContext> = {

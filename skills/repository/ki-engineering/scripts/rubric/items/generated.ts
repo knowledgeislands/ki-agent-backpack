@@ -44,7 +44,8 @@ export const GENERATED: RubricFamily<EngineeringRubricContext, GeneratedRubricCo
         ],
         guidance:
           'Fix a repository-owned producer so it emits the normal form, for example by formatting its output during generation, rather than excluding the path or changing formatter configuration; narrow or justify an exclusion; or record the classification decision the owner must make.'
-      }
+      },
+      verdict: 'judgment'
     }
   ]
 }

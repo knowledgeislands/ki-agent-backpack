@@ -13,7 +13,8 @@ const PATTERN_J1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'pattern revision required', 'ownership decision required'],
     guidance:
       'Select the pattern that matches the file’s template ownership, native lifecycle visibility, and app-owned scope, then document the ownership boundary.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const PATTERN_J2: RubricItem<ReviewContext> = {
@@ -29,7 +30,8 @@ const PATTERN_J2: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'binding declaration required', 'adoption boundary revision required'],
     guidance:
       'Declare the canonical source, target, selector, ownership, removal policy, and safe-adoption boundary without importing secrets or undeclared application state.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const PATTERN: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

@@ -14,7 +14,8 @@ const LAYER_J1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'relocation required', 'scope decision required'],
     guidance:
       'Move guidance to its skill, repository, or personal owner; remove duplicates and report when unavailable personal evidence prevents a portability conclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const LAYER: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

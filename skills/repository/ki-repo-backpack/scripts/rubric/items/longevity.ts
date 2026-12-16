@@ -12,7 +12,8 @@ const LONG_1: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'refresh-path revision', 'source review required'],
     guidance:
       'Update the documented refresh path or complete its source review through the canonical backpack; do not invent a review result without source evidence.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const LONG: RubricFamily<BackpackRubricContext, BackpackReviewContext> = {

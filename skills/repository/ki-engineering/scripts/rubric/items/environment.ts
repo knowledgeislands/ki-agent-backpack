@@ -49,7 +49,8 @@ export const ENVIRONMENT: RubricFamily<EngineeringRubricContext, EnvironmentRubr
         prompt: 'Are real environment files ignored and is the loader Node-parity-safe?',
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance: 'Protect the files and loader, record a named Gap, or record an explicit capability exclusion.'
-      }
+      },
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'ENV-4',
@@ -63,7 +64,8 @@ export const ENVIRONMENT: RubricFamily<EngineeringRubricContext, EnvironmentRubr
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance:
           'Use the matching XDG variable before its specification default, record a named Gap, or record an explicit exclusion.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'ENV-5',

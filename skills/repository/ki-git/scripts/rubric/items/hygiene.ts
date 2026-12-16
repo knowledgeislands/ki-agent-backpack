@@ -28,7 +28,8 @@ const HYGIENE_1: RubricItem<GitRubricContext> = {
     ],
     guidance:
       'Maintain a thread-local touched-path set, re-check status, `HEAD`, touched diffs, and staged paths before committing, and use `git add -- <path>...` only for enumerated uncontested paths. Inspect the actual commit after hooks and coordinate recovery of unrelated captured changes before rebuilding a commit this session has not pushed. Never use `git add -A`, `git add .`, `git add -u`, `git commit -a`, `git commit -am`, or broad wildcard pathspecs in a shared tree. Leave contested and unrelated work untouched, and serialize only the shared-index and commit window.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const HYGIENE_2: RubricItem<GitRubricContext> = {
@@ -45,7 +46,8 @@ const HYGIENE_2: RubricItem<GitRubricContext> = {
     outcomes: ['conforming', 'new commit required', 'rewritten commit recovery required'],
     guidance:
       'Inside the write window, compare `HEAD` with the commit this session recorded and check `git branch -r --contains HEAD`; amend only when both show its own unpushed commit, and otherwise make a new commit. Report a rewritten commit of another actor for its owner to recover rather than rewriting history again.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const HYGIENE_3: RubricItem<GitRubricContext> = {

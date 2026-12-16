@@ -14,7 +14,8 @@ const CLAUDE_1: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'orientation revision', 'not applicable'],
     guidance:
       'Revise the orientation with owner-approved current source facts; do not infer shelf status from an unverified payload.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CLAUDE_2: RubricItem<BackpackReviewContext> = {
@@ -28,7 +29,8 @@ const CLAUDE_2: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'orientation revision', 'source evidence required'],
     guidance:
       'Update the orientation only from current source evidence and preserve the distinction between source shelves and installed payload.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CLAUDE_3: RubricItem<BackpackReviewContext> = {
@@ -42,7 +44,8 @@ const CLAUDE_3: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'orientation revision', 'route to owner'],
     guidance:
       'Add concise routing guidance without duplicating the owning standard or claiming another skill’s authority.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CLAUDE_4: RubricItem<BackpackReviewContext> = {
@@ -58,7 +61,8 @@ const CLAUDE_4: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'orientation revision', 'tooling clarification required'],
     guidance:
       'Document only verified current commands; route a toolchain or host change to its owning capability rather than inventing an alias.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CLAUDE_5: RubricItem<BackpackReviewContext> = {
@@ -75,7 +79,8 @@ const CLAUDE_5: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'orientation revision', 'evidence required'],
     guidance:
       'Correct only evidence-backed claims and leave unresolved host or payload facts for their owning authority.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 export const CLAUDE: RubricFamily<BackpackRubricContext, BackpackReviewContext> = {

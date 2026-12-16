@@ -48,7 +48,8 @@ const HEADER_J1: RubricItem<HeaderContext> = {
     outcomes: ['conforming', 'header revision required', 'history evidence required'],
     guidance:
       'Rewrite the first line and description in plain English, keeping a good existing explanation below as notes; trace callers before writing `by hand`; take Created from Git history.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const HEADER: RubricFamily<ChezmoiRubricContext, HeaderContext> = {

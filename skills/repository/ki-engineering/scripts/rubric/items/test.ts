@@ -89,7 +89,8 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
           'Are test files where the profile puts them, and does coverage reached through supported interfaces substantiate the 100% claim?',
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance: 'Move or strengthen the tests, record a named Gap, or record an explicit capability exclusion.'
-      }
+      },
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'TEST-7',
@@ -105,7 +106,8 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
         outcomes: ['conforming', 'gap', 'exception'],
         guidance:
           'Move an internal-unit test up to the nearest supported boundary, remove an export or seam that exists only for a test, add or strengthen an observable-contract case, remove or refactor away unsupported unreachable code, replace an unexplained annotation with one that names its reason, or document why a necessary interface-level fault injection cannot be exercised through the ordinary public entrypoint.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'TEST-8',
@@ -130,7 +132,8 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
         ],
         guidance:
           'Add the missing cleanup path, launch the browser tied to its parent, record the pid, and add a test that fails when a process or profile remains. Run the suite serially under the shared lock. The housekeepers’ 30-minute reaper is a safety net, not the fix.'
-      }
+      },
+      verdict: 'judgment'
     }
   ]
 }

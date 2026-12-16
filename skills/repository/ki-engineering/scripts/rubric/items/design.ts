@@ -22,7 +22,8 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
         outcomes: ['conforming', 'gap', 'exception'],
         guidance:
           'Split a mixed-responsibility module at a domain seam, simplify or name an obscuring abstraction, or retain documented local duplication where it makes the domain clearer. Where consumers repeat core layout, state or behaviour, raise the missing shared boundary or extension point upstream; no duplication count or line threshold decides this, a wrapper is not a fault in itself, and no extra consumer is manufactured to prove a boundary. Measure a representative flow before proposing a performance budget, and give each distinct state its own explanation and next action.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'DESIGN-2',
@@ -64,7 +65,8 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
         outcomes: ['conforming', 'gap', 'not applicable'],
         guidance:
           'Layout algorithms and SVG produced at run time are valid; a fixed entity list or a stale snapshot fails. Record the trace and the add, move and removal evidence for each view: a search for SVG or literal entity names finds candidates but cannot decide compliance. Use not applicable only where the software shows no domain entities or relationships.'
-      }
+      },
+      verdict: 'judgment'
     }
   ]
 }

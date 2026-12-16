@@ -1,4 +1,4 @@
-import type { AuditOutcome, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
+import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import type { WebsiteContext } from '../contexts/website.ts'
 
 const SOURCE = 'standard-eleventy-site.md'
@@ -57,7 +57,13 @@ const mechanical = (
       }
 }
 
-const judgment = (code: string, title: string, description: string, prompt: string): RubricItem<WebsiteContext> => ({
+const judgment = (
+  code: string,
+  title: string,
+  description: string,
+  prompt: string,
+  verdict: JudgmentVerdict
+): RubricItem<WebsiteContext> => ({
   code,
   title,
   description,
@@ -68,7 +74,8 @@ const judgment = (code: string, title: string, description: string, prompt: stri
     outcomes: ['conforming', 'revision required', 'design decision required'],
     guidance:
       'Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.'
-  }
+  },
+  verdict
 })
 
 const one = (condition: boolean, pass: string, violation: string, subject?: string): readonly AuditOutcome[] => [
@@ -167,14 +174,16 @@ const WEB_4 = judgment(
   'WEB-4',
   'Nunjucks template engine',
   'Nunjucks is the HTML and Markdown template engine; content is Markdown and template logic is Nunjucks.',
-  'Does the configuration use Nunjucks and keep content and template logic in their intended forms?'
+  'Does the configuration use Nunjucks and keep content and template logic in their intended forms?',
+  'mechanical-unbuilt'
 )
 
 const WEB_5 = judgment(
   'WEB-5',
   'Lucide icon source',
   'Lucide is delivered by passthrough and initialized client-side.',
-  'Is Lucide the icon source and is it wired through the intended passthrough/client pattern?'
+  'Is Lucide the icon source and is it wired through the intended passthrough/client pattern?',
+  'judgment'
 )
 
 const WEB_6 = mechanical(
@@ -256,14 +265,16 @@ const WEB_10 = judgment(
   'WEB-10',
   'Local script ownership',
   'The selected site workspace uses the content skill local script names without root `script_exclusions`, while the repository root owns public `ki:site:*` aliases.',
-  'Does the selected site package keep the exact local script contract while the root exposes only the public `ki:site:*` seam?'
+  'Does the selected site package keep the exact local script contract while the root exposes only the public `ki:site:*` seam?',
+  'mechanical-unbuilt'
 )
 
 const WEB_11 = judgment(
   'WEB-11',
   'Typed structure data',
   'Navigation and ordering live in a typed `_data/*.ts` source.',
-  'Does typed `_data` own navigation and ordering rather than repeated template literals?'
+  'Does typed `_data` own navigation and ordering rather than repeated template literals?',
+  'mechanical-unbuilt'
 )
 
 const WEB_12 = configRule(
@@ -320,7 +331,8 @@ const WEB_17 = judgment(
   'WEB-17',
   'Configuration helpers',
   'Filters and ordered collections use the documented patterns where needed.',
-  'Where the content needs them, do filters and ordered collections use the documented patterns?'
+  'Where the content needs them, do filters and ordered collections use the documented patterns?',
+  'judgment'
 )
 
 const WEB_18 = mechanical('WEB-18', 'Config-less Tailwind', 'No `tailwind.config.*` exists.', 'FAIL', (context) => {
@@ -386,35 +398,40 @@ const WEB_21 = judgment(
   'WEB-21',
   'Semantic design tokens',
   'Semantic palette and self-hosted fonts follow the standard.',
-  'Do semantic tokens and self-hosted fonts follow the standard rather than embedding arbitrary presentation values?'
+  'Do semantic tokens and self-hosted fonts follow the standard rather than embedding arbitrary presentation values?',
+  'judgment'
 )
 
 const WEB_22 = judgment(
   'WEB-22',
   'Template token use',
   'Templates consume semantic tokens without hard-coded hex values.',
-  'Do templates consume semantic tokens without hard-coded hex colours?'
+  'Do templates consume semantic tokens without hard-coded hex colours?',
+  'mechanical-unbuilt'
 )
 
 const WEB_23 = judgment(
   'WEB-23',
   'Markdown content',
   'Pages are Markdown with YAML front matter and sensible content folders.',
-  'Are pages Markdown with YAML front matter and grouped into sensible content folders?'
+  'Are pages Markdown with YAML front matter and grouped into sensible content folders?',
+  'judgment'
 )
 
 const WEB_24 = judgment(
   'WEB-24',
   'Folder data cascade',
   'Cascade files own repeated folder-level front matter.',
-  'Do cascade data files own repeated folder-level front matter?'
+  'Do cascade data files own repeated folder-level front matter?',
+  'judgment'
 )
 
 const WEB_25 = judgment(
   'WEB-25',
   'JSON5 validation',
   'Structured JSON5 is validated during the build.',
-  'Where structured JSON5 exists, is it validated during the build and does invalid data stop the build?'
+  'Where structured JSON5 exists, is it validated during the build and does invalid data stop the build?',
+  'judgment'
 )
 
 const WEB_26 = mechanical(
@@ -436,21 +453,24 @@ const WEB_27 = judgment(
   'WEB-27',
   'Site-wide SEO metadata',
   '`base.njk` includes the SEO partial.',
-  'Does base.njk include seo-meta so all pages receive canonical, Open Graph, and Twitter metadata?'
+  'Does base.njk include seo-meta so all pages receive canonical, Open Graph, and Twitter metadata?',
+  'mechanical-unbuilt'
 )
 
 const WEB_28 = judgment(
   'WEB-28',
   'Noindex metadata',
   '`noindex` front matter emits robots metadata.',
-  'Does noindex front matter emit robots metadata on intentionally non-indexed pages?'
+  'Does noindex front matter emit robots metadata on intentionally non-indexed pages?',
+  'mechanical-unbuilt'
 )
 
 const WEB_29 = judgment(
   'WEB-29',
   'Public site discovery assets',
   'Public sites ship scoped discovery and application assets.',
-  'Where the site is public, does it ship and scope the required discovery and application assets?'
+  'Where the site is public, does it ship and scope the required discovery and application assets?',
+  'judgment'
 )
 
 const WEB_30 = mechanical(
@@ -539,35 +559,40 @@ const WEB_34 = judgment(
   'WEB-34',
   'Portable generated links',
   'Built HTML contains portable relative internal links.',
-  'Does the built HTML actually contain portable relative internal links?'
+  'Does the built HTML actually contain portable relative internal links?',
+  'judgment'
 )
 
 const WEB_35 = judgment(
   'WEB-35',
   'Generated dist boundary',
   '`dist/` is fully generated and never hand-edited.',
-  'Is dist treated as fully generated build output and never hand-edited?'
+  'Is dist treated as fully generated build output and never hand-edited?',
+  'mechanical-unbuilt'
 )
 
 const WEB_36 = judgment(
   'WEB-36',
   'Hosting seam handoff',
   'The exact `<site-root>/dist` output is consumed by the separately selected hosting projection without claiming deployment or runtime success.',
-  'Does the selected hosting projection consume `<site-root>/dist`, with parsed configuration and runtime/deployment evidence kept separate?'
+  'Does the selected hosting projection consume `<site-root>/dist`, with parsed configuration and runtime/deployment evidence kept separate?',
+  'judgment'
 )
 
 const WEB_37 = judgment(
   'WEB-37',
   'Volatile facts have one home',
   'Volatile versions and idioms have one canonical home.',
-  'Do volatile facts live in package metadata or the standard rather than being scattered through implementation?'
+  'Do volatile facts live in package metadata or the standard rather than being scattered through implementation?',
+  'judgment'
 )
 
 const WEB_38 = judgment(
   'WEB-38',
   'Current standard',
   'Mode REFRESH has recently confirmed the cited sources.',
-  'Has Mode REFRESH confirmed the cited sources and updated the review record recently enough?'
+  'Has Mode REFRESH confirmed the cited sources and updated the review record recently enough?',
+  'judgment'
 )
 
 const WEB_39 = mechanical(

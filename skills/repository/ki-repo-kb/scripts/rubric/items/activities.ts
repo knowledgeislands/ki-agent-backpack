@@ -653,7 +653,8 @@ const ACT_J_1: RubricItem<ActivitiesContext> = {
     outcomes: ['conforming', 'narrative revision required', 'rationale required'],
     guidance:
       'Add a concise explanation of behaviour, trigger or cadence, and adoption rationale while retaining the note’s operational focus.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ACT_J_2: RubricItem<ActivitiesContext> = {
@@ -667,7 +668,8 @@ const ACT_J_2: RubricItem<ActivitiesContext> = {
     outcomes: ['conforming', 'index revision required', 'organisation decision required'],
     guidance:
       'Revise ordering and descriptions to aid a reader, or record the organisation decision that explains a non-obvious index structure.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ACT_J_3: RubricItem<ActivitiesContext> = {
@@ -681,7 +683,8 @@ const ACT_J_3: RubricItem<ActivitiesContext> = {
     outcomes: ['conforming', 'rationale required', 'status correction required'],
     guidance:
       'Record why the activity was retired and the relevant replacement or cessation context, or correct a status that does not reflect retirement.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ACT_J_4: RubricItem<ActivitiesContext> = {
@@ -695,7 +698,8 @@ const ACT_J_4: RubricItem<ActivitiesContext> = {
     outcomes: ['conforming', 'documentation link required', 'trigger guidance required'],
     guidance:
       'Link the activity to its authoritative skill documentation or add clear trigger guidance that explains how it is invoked.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ACT_J_5: RubricItem<ActivitiesContext> = {
@@ -709,7 +713,8 @@ const ACT_J_5: RubricItem<ActivitiesContext> = {
     outcomes: ['conforming', 'cadence required', 'outcome required'],
     guidance:
       'State the scheduler cadence and the expected observable outcome so operators can distinguish normal execution from drift.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 // The Activity checks came from ki-repo-kb-activities, keeping their codes.

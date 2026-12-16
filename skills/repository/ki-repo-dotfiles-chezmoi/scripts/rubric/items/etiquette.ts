@@ -12,7 +12,8 @@ const ETIQ_J1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'reporting correction required', 'change deferral required'],
     guidance:
       'Report the affected file, concise problem, and available options before proposing or applying a change; defer action where that evidence is absent.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const ETIQ: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

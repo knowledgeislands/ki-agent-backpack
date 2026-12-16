@@ -76,7 +76,8 @@ const LA_J_1: RubricItem<LiveArtifactsStructureContext> = {
     prompt: 'Does the index accurately list every active artifact with a useful one-line description?',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Correct the index, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const LA_J_2: RubricItem<LiveArtifactsStructureContext> = {
@@ -89,7 +90,8 @@ const LA_J_2: RubricItem<LiveArtifactsStructureContext> = {
     prompt: 'Is each Markdown artifact authoritative, with no essential content present only in its HTML render?',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Restore Markdown authority, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const LA_J_3: RubricItem<LiveArtifactsStructureContext> = {
@@ -102,7 +104,8 @@ const LA_J_3: RubricItem<LiveArtifactsStructureContext> = {
     prompt: 'Do archived artifacts retain a clear when-and-why rationale rather than disappearing silently?',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Add the retained rationale, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const LA_J_4: RubricItem<LiveArtifactsStructureContext> = {
@@ -116,7 +119,8 @@ const LA_J_4: RubricItem<LiveArtifactsStructureContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Rename only with responsible-owner approval and preserve links; otherwise record a gap or explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const LA_STRUCTURE: RubricFamily<KbRubricContext, LiveArtifactsStructureContext> = {

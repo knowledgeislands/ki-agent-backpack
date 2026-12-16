@@ -24,7 +24,8 @@ const BRANCH_1: RubricItem<GitRubricContext> = {
     ],
     guidance:
       'Use the primary checkout for ordinary interactive work. Isolate unattended implementation. When delivery is local-only, independently review the candidate and integrate through the authorised serialised write boundary without requiring a push or pull request.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const BRANCH_3: RubricItem<GitRubricContext> = {
@@ -41,7 +42,8 @@ const BRANCH_3: RubricItem<GitRubricContext> = {
     outcomes: ['conforming', 'relocate worktree root', 'define runtime ownership', 'collision risk'],
     guidance:
       'Use one runtime-owned application-state or XDG root with repository and task identity. Do not place working files inside the repository, under `.git`, or in an estate-scanned workspace tree.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const BRANCH_2: RubricItem<GitRubricContext> = {
@@ -58,7 +60,8 @@ const BRANCH_2: RubricItem<GitRubricContext> = {
     outcomes: ['conforming', 'integrate worktree', 'dispose worktree', 'ownership decision required'],
     guidance:
       'Inspect before removal. Integrate coherent authorised work; dispose only confirmed unwanted work. Delete a branch only after proving reachability or no remaining diff, prune stale metadata, and retain only intentionally active worktrees.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const BRANCH: RubricFamily<GitRubricContext, GitRubricContext> = {

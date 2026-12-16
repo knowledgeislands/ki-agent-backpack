@@ -14,7 +14,8 @@ const LOCK_1: RubricItem<GitRubricContext> = {
     outcomes: ['conforming', 'safe removal authorised', 'leave untouched', 'investigation required'],
     guidance:
       'Remove only a clearly stale regular lock within the current physical worktree after process checks; otherwise leave it untouched and investigate through the repository owner.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const LOCK: RubricFamily<GitRubricContext, GitRubricContext> = {

@@ -12,7 +12,8 @@ const SYNC_1: RubricItem<ReviewContext> = {
     outcomes: ['conforming', 'synchronisation required', 'standard review required'],
     guidance:
       'Update the affected standard, item, test, and generated publication together, or record the unresolved standard-review question.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const SYNC: RubricFamily<ChezmoiRubricContext, ReviewContext> = {

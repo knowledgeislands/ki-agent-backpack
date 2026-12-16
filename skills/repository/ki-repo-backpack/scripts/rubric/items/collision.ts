@@ -14,7 +14,8 @@ const COLL_1: RubricItem<BackpackReviewContext> = {
     outcomes: ['conforming', 'boundary revision', 'route to owner'],
     guidance:
       'Clarify the boundary or route the concern to its owner; do not claim another capability’s execution or content semantics.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const COLL: RubricFamily<BackpackRubricContext, BackpackReviewContext> = {

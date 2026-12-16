@@ -139,7 +139,8 @@ const CHEZMOI_J1: RubricItem<ChezmoiShapeContext> = {
     outcomes: ['conforming', 'documentation required', 'negation revision required'],
     guidance:
       'Document the intentional exception beside the negation, narrow or remove accidental patterns, and preserve only the intended managed path.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const CHEZMOI: RubricFamily<ChezmoiRubricContext, ChezmoiShapeContext> = {

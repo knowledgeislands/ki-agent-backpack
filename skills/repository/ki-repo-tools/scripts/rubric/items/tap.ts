@@ -241,7 +241,8 @@ const TAP_7: RubricItem<TapContext> = {
   sources: SOURCE,
   judgment: judgment(
     "Does each formula pass Homebrew's style and strict audit, checked by an isolated opt-in `brew style` and `brew audit --strict` run outside this static audit?"
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const TAP_HOOK: RubricItem<TapContext> = {
@@ -265,7 +266,8 @@ const TAP_J1: RubricItem<TapContext> = {
   title: 'tap naming',
   description: 'The repository name follows Homebrew tap naming conventions.',
   sources: SOURCE,
-  judgment: judgment('Does the repository name follow the `homebrew-<name>` convention without an unsafe rename?')
+  judgment: judgment('Does the repository name follow the `homebrew-<name>` convention without an unsafe rename?'),
+  verdict: 'mechanical-unbuilt'
 }
 const TAP_J2: RubricItem<TapContext> = {
   code: 'TAP-J2',
@@ -274,35 +276,40 @@ const TAP_J2: RubricItem<TapContext> = {
   sources: SOURCE,
   judgment: judgment(
     'Does each formula test run the installed binary on its basic job with a meaningful assertion, not only `--version` or `--help`?'
-  )
+  ),
+  verdict: 'judgment'
 }
 const TAP_J3: RubricItem<TapContext> = {
   code: 'TAP-J3',
   title: 'install correctness',
   description: 'Each install block installs the artefact the tool actually ships.',
   sources: SOURCE,
-  judgment: judgment('Does each `def install` block install the artefact the tool actually ships?')
+  judgment: judgment('Does each `def install` block install the artefact the tool actually ships?'),
+  verdict: 'judgment'
 }
 const TAP_J4: RubricItem<TapContext> = {
   code: 'TAP-J4',
   title: 'source integrity',
   description: 'Checksums and release tags correspond to the declared source archive.',
   sources: SOURCE,
-  judgment: judgment('Do each source URL, version, and checksum correspond to the intended release archive?')
+  judgment: judgment('Do each source URL, version, and checksum correspond to the intended release archive?'),
+  verdict: 'judgment'
 }
 const TAP_J5: RubricItem<TapContext> = {
   code: 'TAP-J5',
   title: 'fresh README entries',
   description: 'README formula rows have accurate descriptions and source links.',
   sources: SOURCE,
-  judgment: judgment('Are README formula rows complete, current, and accurate?')
+  judgment: judgment('Are README formula rows complete, current, and accurate?'),
+  verdict: 'judgment'
 }
 const TAP_J6: RubricItem<TapContext> = {
   code: 'TAP-J6',
   title: 'CI Homebrew coverage',
   description: 'Tap CI runs `brew test-bot` when local Homebrew is unavailable.',
   sources: SOURCE,
-  judgment: judgment('When local Homebrew is unavailable, does CI run the appropriate Homebrew test-bot checks?')
+  judgment: judgment('When local Homebrew is unavailable, does CI run the appropriate Homebrew test-bot checks?'),
+  verdict: 'judgment'
 }
 export const TAP: RubricFamily<ToolsRubricContext, TapContext> = {
   code: 'TAP',
