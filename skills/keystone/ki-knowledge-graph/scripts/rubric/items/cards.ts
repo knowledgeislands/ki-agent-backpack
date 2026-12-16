@@ -1,5 +1,18 @@
-import { judgment, type RubricFamily } from '../../shared/rubric.ts'
+import { type AuditOutcome, judgment, type RubricFamily } from '../../shared/rubric.ts'
+import type { GraphEvidence } from '../contexts/graphs.ts'
 import type { KnowledgeGraphContext } from '../contexts/knowledge-graph.ts'
+
+/** Prefixes every graph may use: SKOS, the default, and `ki:` for what no declared vocabulary has. */
+const STANDARD_PREFIXES = new Set(['skos', 'ki'])
+
+/** A predicate is declared when its prefix is SKOS, `ki:` or a prefix the Link vocabulary table declares, or the section names it. */
+const declaredPredicate = (predicate: string, vocabulary: NonNullable<GraphEvidence['vocabulary']>): boolean => {
+  const prefix = predicate.match(/^([A-Za-z][\w.-]*):\S+$/)?.[1]
+  if (prefix === undefined) return false
+  return (
+    STANDARD_PREFIXES.has(prefix) || vocabulary.prefixes.includes(prefix) || vocabulary.predicates.includes(predicate)
+  )
+}
 
 export const CARD = {
   code: 'CARD',
@@ -25,10 +38,56 @@ export const CARD = {
       description:
         'A front-matter links entry pairs a reference with a predicate from a vocabulary the root definition declares, SKOS by default and ki: only where no declared vocabulary has the term; unannotated links stay navigational, and link definitions hold only destinations at the bottom of the card.',
       sources: ['standard-knowledge-graph.md#44-links', 'standard-knowledge-graph.md#42-the-root-definition'],
+      mechanical: {
+        level: 'WARN',
+        heuristic: true,
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Declare the predicate’s vocabulary in the root definition’s Link vocabulary table, or replace the predicate with one a declared vocabulary has.'
+        },
+        audit: {
+          phase: 'INSPECT',
+          run: ({ graphs }) => {
+            const found = graphs()
+            if (found.length === 0)
+              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
+            return found.flatMap(({ definition, vocabulary, cards }): AuditOutcome[] => {
+              if (vocabulary === null)
+                return [
+                  {
+                    status: 'NOT_APPLICABLE',
+                    subject: definition,
+                    message: 'the root definition has no Link vocabulary section to check predicates against (GRAPH-5)'
+                  }
+                ]
+              const undeclared = cards.flatMap(({ path, predicates }) =>
+                predicates
+                  .filter(({ predicate }) => !declaredPredicate(predicate, vocabulary))
+                  .map(
+                    ({ label, predicate }): AuditOutcome => ({
+                      status: 'VIOLATION',
+                      subject: path,
+                      message: `link \`${label}\` uses \`${predicate}\`, which no vocabulary in ${definition} declares`
+                    })
+                  )
+              )
+              return undeclared.length > 0
+                ? undeclared
+                : [
+                    {
+                      status: 'PASS',
+                      subject: definition,
+                      message: 'every card’s link predicates come from a declared vocabulary'
+                    }
+                  ]
+            })
+          }
+        }
+      },
       judgment: judgment(
-        'Does every predicate express an intended assertion from a declared vocabulary, using ki: only where SKOS and the other declared vocabularies lack the term, with no invented predicate on a navigational link?'
-      ),
-      verdict: 'mechanical-unbuilt'
+        'Does every predicate express an intended assertion, using ki: only where SKOS and the other declared vocabularies lack the term, with no invented predicate on a navigational link and link definitions holding only destinations at the bottom of the card?'
+      )
     },
     {
       code: 'CARD-3',
@@ -69,10 +128,36 @@ export const CARD = {
       description:
         'A link points at a whole card, never at an anchor inside one; a card that others need in part is split so each part linked to is a card of its own.',
       sources: ['standard-knowledge-graph.md#44-links'],
-      judgment: judgment(
-        'Does every link between cards target a whole card file, with any card that is needed in part split into cards of their own?'
-      ),
-      verdict: 'mechanical-unbuilt'
+      mechanical: {
+        level: 'WARN',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Point the link at the whole card, and where the part is what readers need, split it into a card of its own and link that.'
+        },
+        audit: {
+          phase: 'INSPECT',
+          run: ({ graphs }) => {
+            const found = graphs()
+            if (found.length === 0)
+              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
+            return found.flatMap(({ definition, cards }): AuditOutcome[] => {
+              const partial = cards
+                .filter(({ fragmentLinks }) => fragmentLinks.length > 0)
+                .map(
+                  ({ path, fragmentLinks }): AuditOutcome => ({
+                    status: 'VIOLATION',
+                    subject: path,
+                    message: `links into part of a card: ${fragmentLinks.map((link) => `\`${link}\``).join(', ')}`
+                  })
+                )
+              return partial.length > 0
+                ? partial
+                : [{ status: 'PASS', subject: definition, message: 'no card links into part of another card' }]
+            })
+          }
+        }
+      }
     },
     {
       code: 'CARD-7',

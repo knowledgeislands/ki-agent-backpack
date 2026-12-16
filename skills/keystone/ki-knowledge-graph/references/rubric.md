@@ -38,9 +38,10 @@ Cards are judged on supplied card evidence; each says what one thing is, in the 
   - _Review prompt:_ Does every card in the supplied evidence carry id, title, type and status, with a status from the closed list, a declared card type and every property its root definition requires?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **CARD-2 [J] — links are typed only where an assertion is meant** — A front-matter links entry pairs a reference with a predicate from a vocabulary the root definition declares, SKOS by default and ki: only where no declared vocabulary has the term; unannotated links stay navigational, and link definitions hold only destinations at the bottom of the card. (standard-knowledge-graph.md#44-links, standard-knowledge-graph.md#42-the-root-definition)
+- **CARD-2 [M-heuristic + J] — links are typed only where an assertion is meant** — A front-matter links entry pairs a reference with a predicate from a vocabulary the root definition declares, SKOS by default and ki: only where no declared vocabulary has the term; unannotated links stay navigational, and link definitions hold only destinations at the bottom of the card. (standard-knowledge-graph.md#44-links, standard-knowledge-graph.md#42-the-root-definition)
+  - _Remediation:_ diagnostic — Declare the predicate’s vocabulary in the root definition’s Link vocabulary table, or replace the predicate with one a declared vocabulary has.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does every predicate express an intended assertion from a declared vocabulary, using ki: only where SKOS and the other declared vocabularies lack the term, with no invented predicate on a navigational link?
+  - _Review prompt:_ Does every predicate express an intended assertion, using ki: only where SKOS and the other declared vocabularies lack the term, with no invented predicate on a navigational link and link definitions holding only destinations at the bottom of the card?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **CARD-3 [J] — one authoritative definition per concept within a graph** — Other cards give short context and link to the defining card rather than repeat it, and no card is made for every noun. (standard-knowledge-graph.md#43-cards, standard-knowledge-graph.md#472-tending)
@@ -58,11 +59,8 @@ Cards are judged on supplied card evidence; each says what one thing is, in the 
   - _Review prompt:_ Is every card file named from its front-matter id, is each id readable, unique and prefixed with its subgraph where the graph has subgraphs, does no front-matter link depend on a folder, and where the graph has folders, does each card sit in the folder of its subgraph?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **CARD-6 [J] — no link reaches into part of a card** — A link points at a whole card, never at an anchor inside one; a card that others need in part is split so each part linked to is a card of its own. (standard-knowledge-graph.md#44-links)
-  - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does every link between cards target a whole card file, with any card that is needed in part split into cards of their own?
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **CARD-6 [M] — no link reaches into part of a card** — A link points at a whole card, never at an anchor inside one; a card that others need in part is split so each part linked to is a card of its own. (standard-knowledge-graph.md#44-links)
+  - _Remediation:_ diagnostic — Point the link at the whole card, and where the part is what readers need, split it into a card of its own and link that.
 - **CARD-7 [J] — every card carries a citation** — Every claim is a card with a citation naming the source it rests on in the graph, in the property the root definition declares; a card with no citation is a reported gap. (standard-knowledge-graph.md#482-citations)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does every card in the supplied evidence carry a citation in the declared property, naming a source in the graph that its claim rests on?
@@ -112,7 +110,8 @@ A graph’s root definition, subgraphs, staging and layers are judged on supplie
   - _Review prompt:_ Were pruned shadows in untended areas only, and does every live area keep one shadow node where it touches the layer above?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRAPH-5 [J] — the graph defines itself at its root** — The root folder, any folder carrying `_graph.md` such as a skill’s `knowledge/`, holds `_graph.md`, of card type graph, whose sections declare in order the card types, link vocabulary, properties, constraints, subgraphs, and extent and limitations, none left out. (standard-knowledge-graph.md#42-the-root-definition)
+- **GRAPH-5 [M + J] — the graph defines itself at its root** — The root folder, any folder carrying `_graph.md` such as a skill’s `knowledge/`, holds `_graph.md`, of card type graph, whose sections declare in order the card types, link vocabulary, properties, constraints, subgraphs, and extent and limitations, none left out. (standard-knowledge-graph.md#42-the-root-definition)
+  - _Remediation:_ diagnostic — Give the `_graph.md` front matter `type: graph` and the H2 sections Card types, Link vocabulary, Properties, Constraints, Subgraphs, and Extent and limitations in that order, writing "None" in a section with nothing to declare.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the graph’s `_graph.md` declare every card type, vocabulary, property, constraint and subgraph its cards use, and state its extent, limitations and pending cards?
   - _Outcomes:_ conforming; gap; exclusion

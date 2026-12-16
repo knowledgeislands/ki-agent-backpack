@@ -1,6 +1,38 @@
 import { judgment, type RubricFamily } from '../../shared/rubric.ts'
 import type { KnowledgeGraphContext } from '../contexts/knowledge-graph.ts'
 
+/** The root definition's required sections, in the order the standard sets. */
+const ROOT_SECTIONS = [
+  'Card types',
+  'Link vocabulary',
+  'Properties',
+  'Constraints',
+  'Subgraphs',
+  'Extent and limitations'
+]
+
+/** What a root definition lacks: its graph type, and each required section missing or out of order; extras are allowed. */
+const rootDefinitionProblems = (type: string | null, headings: readonly string[]): string[] => {
+  const problems: string[] = []
+  if (type !== 'graph')
+    problems.push(`front matter type is ${type === null ? 'missing' : `\`${type}\``}, not \`graph\``)
+  const present = headings.map((heading) => heading.trim().toLowerCase())
+  let cursor = 0
+  for (const section of ROOT_SECTIONS) {
+    const at = present.indexOf(section.toLowerCase(), cursor)
+    if (at >= 0) {
+      cursor = at + 1
+      continue
+    }
+    problems.push(
+      present.includes(section.toLowerCase())
+        ? `section "${section}" is out of order`
+        : `section "${section}" is missing`
+    )
+  }
+  return problems
+}
+
 export const GRAPH = {
   code: 'GRAPH',
   title: 'Root definition, subgraphs, layers and tending',
@@ -60,10 +92,35 @@ export const GRAPH = {
       description:
         'The root folder, any folder carrying `_graph.md` such as a skill’s `knowledge/`, holds `_graph.md`, of card type graph, whose sections declare in order the card types, link vocabulary, properties, constraints, subgraphs, and extent and limitations, none left out.',
       sources: ['standard-knowledge-graph.md#42-the-root-definition'],
+      mechanical: {
+        level: 'FAIL',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Give the `_graph.md` front matter `type: graph` and the H2 sections Card types, Link vocabulary, Properties, Constraints, Subgraphs, and Extent and limitations in that order, writing "None" in a section with nothing to declare.'
+        },
+        audit: {
+          phase: 'INSPECT',
+          run: ({ graphs }) => {
+            const found = graphs()
+            if (found.length === 0)
+              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
+            return found.map(({ definition, type, headings }) => {
+              const problems = rootDefinitionProblems(type, headings)
+              return problems.length === 0
+                ? {
+                    status: 'PASS' as const,
+                    subject: definition,
+                    message: 'the root definition is of type graph with its six sections in order'
+                  }
+                : { status: 'VIOLATION' as const, subject: definition, message: problems.join('; ') }
+            })
+          }
+        }
+      },
       judgment: judgment(
         'Does the graph’s `_graph.md` declare every card type, vocabulary, property, constraint and subgraph its cards use, and state its extent, limitations and pending cards?'
-      ),
-      verdict: 'mechanical-unbuilt'
+      )
     },
     {
       code: 'GRAPH-6',
