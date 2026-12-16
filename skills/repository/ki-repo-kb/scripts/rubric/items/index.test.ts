@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync
@@ -1257,4 +1258,32 @@ test('ADMIN-4 warns on an old-capital fixed folder beneath admin/, leaving subje
     'admin/governance/Decisions/',
     'admin/operations/Live Artifacts/'
   ])
+})
+
+test('a required capitalised name counts only in its exact case, read from the listing rather than a stat', () => {
+  const repository = settledLayout()
+  rmSync(join(repository, 'admin', 'MEMORY.md'))
+  rmSync(join(repository, 'AGENTS.md'))
+  write(repository, 'admin/memory.md', '# MEMORY\n')
+  write(repository, 'agents.md', '# Base guidance\n\nLoad admin/MEMORY.md before work.\n')
+  write(repository, 'admin/governance/charter.md')
+  write(repository, 'admin/governance/conformance.md')
+  rmSync(join(repository, digestReadme.path))
+  write(repository, '-/_digests/readme.md', digestReadme.content)
+  const level = (code: string) => findingsFor(repository, code).map((finding) => finding.level)
+  // A case-insensitive file system, as macOS's, opens each lowercase file under its capitalised name; none counts.
+  expect(level('ADMIN-2')).toEqual(['WARN'])
+  expect(level('ADMIN-3')).toEqual(['WARN'])
+  expect(level('ZONE-3')).toEqual(['FAIL'])
+  expect(level('ZONE-6')).toEqual(['FAIL'])
+  expect(level('MEM-2')).toEqual(['WARN'])
+  for (const [from, to] of [
+    ['admin/memory.md', 'admin/MEMORY.md'],
+    ['agents.md', 'AGENTS.md'],
+    ['admin/governance/charter.md', 'admin/governance/Charter.md'],
+    ['admin/governance/conformance.md', 'admin/governance/Conformance.md'],
+    ['-/_digests/readme.md', digestReadme.path]
+  ] as const)
+    renameSync(join(repository, from), join(repository, to))
+  for (const code of ['ADMIN-2', 'ADMIN-3', 'ZONE-3', 'ZONE-6', 'MEM-2']) expect(level(code)).toEqual(['PASS'])
 })

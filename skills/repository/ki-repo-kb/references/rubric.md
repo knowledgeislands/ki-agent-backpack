@@ -91,9 +91,9 @@ Admin subdivisions, their lowercase fixed folders, the templates home and the go
 
 - **ADMIN-1 [M] — Admin subdivisions** — admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent subdivision warns, since a base may not yet need it, and so does one spelt in the old capitals, as `Governance/`, the one-time migration renaming it. Any other folder directly in admin/ warns, since it moves into governance/ or operations/, or to a Pillar. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
-- **ADMIN-2 [M] — governance charter** — An active admin/governance/ directory carries Charter.md. (standard-knowledge-base.md)
+- **ADMIN-2 [M] — governance charter** — An active admin/governance/ directory carries Charter.md, in that exact case, read from the folder listing so a case-insensitive file system agrees with Git. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
-- **ADMIN-3 [M] — governance conformance record** — An active admin/governance/ directory carries Conformance.md. (standard-knowledge-base.md)
+- **ADMIN-3 [M] — governance conformance record** — An active admin/governance/ directory carries Conformance.md, in that exact case, read from the folder listing so a case-insensitive file system agrees with Git. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
 - **ADMIN-4 [M] — the fixed Admin folders are lowercase** — The fixed folders directly beneath admin/governance/ and admin/operations/, `decisions/`, `conventions/` and `policies/`, and `processes/`, `activities/` and `live-artifacts/`, are lowercase, a space in an old name standing for the hyphen, as in `Live Artifacts/`; one spelt in the old capitals warns, the one-time migration renaming it. Any other folder beneath them is a subject folder and keeps its case; `MEMORY.md` stays as it is. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the required Admin evidence or correct its local structure, then rerun the audit.
@@ -315,7 +315,7 @@ Required metadata on Markdown artifact sources.
 
 A Capital's governance surfaces, managed working-area folders, Harbour area, and authored territorial relationships.
 
-- **PRINCIPAL-1 [M] — principal governance surface exists** — A principal base carries the required governance, memory, and Enactment Process entry points; a required folder page standing as its old same-name note warns. (standard-principal.md)
+- **PRINCIPAL-1 [M] — principal governance surface exists** — A principal base carries the required governance, memory, and Enactment Process entry points, each in its exact case as read from its folder listing, so `charter.md` is not `Charter.md` even on a case-insensitive file system; a required folder page standing as its old same-name note warns. (standard-principal.md)
   - _Remediation:_ diagnostic — Create or restore the missing principal governance entry point through the principal owner.
 - **PRINCIPAL-3 [J] — territorial declarations agree** — Charter and Known Lands agree on the territory, its one Capital, canonical repository identities, and governed membership; registry location, repository selection, company binding, or a passing audit does not appoint a principal or grant exchange rights. (standard-principal.md#43-territorial-declaration)
   - _Evidence scope:_ The Charter, internal Known Lands inventory, and their cited authority declarations.

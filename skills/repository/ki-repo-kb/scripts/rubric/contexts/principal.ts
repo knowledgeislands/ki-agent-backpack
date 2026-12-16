@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
-import { oldPageName, spelledPath } from './layout.ts'
+import { exactFile, oldPageName, spelledPath } from './layout.ts'
 
 /**
  * A folder directly in `+/` or `-/` a Capital no longer keeps: any underscore folder other than the two managed ones,
@@ -156,8 +156,10 @@ export const createPrincipalSession = ({
   const capital = isCapital(root)
   // Each entry point is read where it stands: a base not yet migrated keeps `Admin/Governance/`, on which ZONE-1,
   // ADMIN-1 and ADMIN-4 warn, and the entry point is no less present for it.
+  // Each is present only in its exact case, read from the folder's listing: `charter.md` is not `Charter.md`, though a
+  // case-insensitive file system would open the one for the other.
   const stands = REQUIRED.map((path) => spelledPath(root, path.split('/')))
-  const absent = stands.filter((path) => !regular(join(root, path)))
+  const absent = stands.filter((path) => !exactFile(root, path))
   const oldPage = (page: string): string | undefined => {
     if (basename(page) !== FOLDER_PAGE) return undefined
     const note = oldPageName(join(root, dirname(page)))
@@ -172,7 +174,7 @@ export const createPrincipalSession = ({
     capital,
     missing: absent.filter((path) => !oldPage(path)),
     oldPages,
-    empty: stands.filter((path) => regular(join(root, path)) && !readFileSync(join(root, path), 'utf8').trim()),
+    empty: stands.filter((path) => exactFile(root, path) && !readFileSync(join(root, path), 'utf8').trim()),
     oldHarbour: oldHarbour(root),
     badDeliveries: capital ? badDeliveries(root) : [],
     plainProject: capital ? plainProject(root) : [],

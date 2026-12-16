@@ -11,7 +11,7 @@ const PRINCIPAL_1: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-1',
   title: 'principal governance surface exists',
   description:
-    'A principal base carries the required governance, memory, and Enactment Process entry points; a required folder page standing as its old same-name note warns.',
+    'A principal base carries the required governance, memory, and Enactment Process entry points, each in its exact case as read from its folder listing, so `charter.md` is not `Charter.md` even on a case-insensitive file system; a required folder page standing as its old same-name note warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

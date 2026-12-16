@@ -32,13 +32,13 @@ const ADMIN_1 = mechanical(
 const ADMIN_2 = mechanical(
   'ADMIN-2',
   'governance charter',
-  'An active admin/governance/ directory carries Charter.md.',
+  'An active admin/governance/ directory carries Charter.md, in that exact case, read from the folder listing so a case-insensitive file system agrees with Git.',
   (context) => context.charter
 )
 const ADMIN_3 = mechanical(
   'ADMIN-3',
   'governance conformance record',
-  'An active admin/governance/ directory carries Conformance.md.',
+  'An active admin/governance/ directory carries Conformance.md, in that exact case, read from the folder listing so a case-insensitive file system agrees with Git.',
   (context) => context.conformance
 )
 const ADMIN_4 = mechanical(

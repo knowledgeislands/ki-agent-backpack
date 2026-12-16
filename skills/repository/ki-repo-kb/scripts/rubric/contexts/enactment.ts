@@ -5,6 +5,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { AuditOutcome, ViolationLevel } from '../../shared/rubric.ts'
+import { exactFile } from './layout.ts'
 
 const ROADMAP_ITEMS = 'docs/roadmap/items'
 
@@ -41,8 +42,6 @@ export const auditEvidence = (
   })
 
 const directory = (path: string): boolean => existsSync(path) && lstatSync(path).isDirectory()
-const regularFile = (path: string): boolean =>
-  existsSync(path) && lstatSync(path).isFile() && !lstatSync(path).isSymbolicLink()
 
 /** The Enactment gate's anchor for one base. */
 export const enactmentEvidence = (repository: string): EnactmentRubricContext => {
@@ -52,7 +51,8 @@ export const enactmentEvidence = (repository: string): EnactmentRubricContext =>
   const hasRoadmapRecords =
     directory(items) &&
     readdirSync(items, { withFileTypes: true }).some((entry) => entry.isFile() && entry.name.endsWith('.md'))
-  const anchorFiles = ['CLAUDE.md', 'AGENTS.md'].filter((name) => regularFile(join(root, name)))
+  // Each anchor is read in its exact case from the root's listing, so a case-insensitive file system agrees with Git.
+  const anchorFiles = ['CLAUDE.md', 'AGENTS.md'].filter((name) => exactFile(root, name))
   const anchored = anchorFiles.some((name) => {
     const content = readFileSync(join(root, name), 'utf8')
     return /Enactment Process|docs\/roadmap/i.test(content) && /Roadmap|canonical/i.test(content)

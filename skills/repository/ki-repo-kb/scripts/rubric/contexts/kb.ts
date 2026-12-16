@@ -26,6 +26,7 @@ import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } 
 import {
   ADMIN_FIXED,
   ADMIN_FOLDERS,
+  exactFile,
   OLD_ZONE_NAMES,
   oldPageName,
   sameFolder,
@@ -750,11 +751,12 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   }
   const admin = zoneOf('admin')
   if (isDirectory(join(root, admin))) {
-    const memory = join(root, admin, 'MEMORY.md')
+    // A required name is present only in its exact case, read from the folder's listing, so macOS agrees with Linux.
+    const memory = exactFile(root, `${admin}/MEMORY.md`)
     add(
-      isFile(memory) ? 'PASS' : 'FAIL',
+      memory ? 'PASS' : 'FAIL',
       'ZONE-3',
-      isFile(memory) ? 'Root memory index is present.' : 'Root memory index is missing.',
+      memory ? 'Root memory index is present.' : 'Root memory index is missing.',
       `${admin}/MEMORY.md`
     )
     // `admin/` always holds governance/, operations/ and templates/, lowercase, whether or not anything is in them.
@@ -827,11 +829,11 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       ['ADMIN-2', 'Charter.md', 'Governance charter is present.'],
       ['ADMIN-3', 'Conformance.md', 'Governance conformance record is present.']
     ] as const) {
-      const path = join(governance, name)
+      const present = exactFile(root, `${admin}/${governanceName}/${name}`)
       add(
-        !isDirectory(governance) ? 'NOT_APPLICABLE' : isFile(path) ? 'PASS' : 'WARN',
+        !isDirectory(governance) ? 'NOT_APPLICABLE' : present ? 'PASS' : 'WARN',
         code,
-        isFile(path) ? message : `${name} is absent.`,
+        present ? message : `${name} is absent.`,
         `${admin}/${governanceName}/${name}`
       )
     }
@@ -848,12 +850,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${folder}/`
     )
   }
-  const digestDirectory = join(root, zoneOf('-'), digestFolderName(join(root, zoneOf('-'))))
+  const digestFolder = `${zoneOf('-')}/${digestFolderName(join(root, zoneOf('-')))}`
+  const digestDirectory = join(root, digestFolder)
   const digestPath = join(digestDirectory, 'README.md')
   if (!config) add('NOT_APPLICABLE', 'ZONE-6', 'ki-repo-kb is not declared; no digest scaffold is required.')
   else if (!isDirectory(digestDirectory))
     add('FAIL', 'ZONE-6', 'The session-digest directory is absent or unsafe.', digestReadme.path)
-  else if (!isFile(digestPath))
+  else if (!exactFile(root, `${digestFolder}/README.md`))
     add('FAIL', 'ZONE-6', 'The session-digest README is absent or unsafe.', digestReadme.path)
   else
     add(
@@ -864,7 +867,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         : 'The session-digest README differs from canonical ki-repo-kb orientation.',
       digestReadme.path
     )
-  const anchor = ['CLAUDE.md', 'AGENTS.md'].find((name) => isFile(join(root, name)))
+  const anchor = ['CLAUDE.md', 'AGENTS.md'].find((name) => exactFile(root, name))
   if (!anchor) add('WARN', 'MEM-2', 'No root CLAUDE.md or AGENTS.md anchors the memory cascade.')
   else {
     const text = readFileSync(join(root, anchor), 'utf8')

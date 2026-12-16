@@ -7,7 +7,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
-import { spelledPath } from './layout.ts'
+import { exactFile, spelledPath } from './layout.ts'
 
 const DEFAULT_ACTIVITIES_DIRECTORY = 'admin/operations/activities'
 const ACTIVITIES_INDEX = FOLDER_PAGE
@@ -264,7 +264,7 @@ export const createActivitiesSession = ({
             backpack: {
               path: backpack,
               hasSkill: (name: string) =>
-                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && isFile(join(backpack, 'skills', name, 'SKILL.md'))
+                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && exactFile(backpack, `skills/${name}/SKILL.md`)
             }
           }
         : {}),

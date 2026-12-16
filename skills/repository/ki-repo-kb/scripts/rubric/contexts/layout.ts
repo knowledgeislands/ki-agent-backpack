@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { lstatSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 /** The four zones, lowercase, at a base's top level and never inside a wrapper folder. */
@@ -40,6 +40,28 @@ export const spelledChild = (directory: string, name: string): string | undefine
     return undefined
   }
   return names.includes(name) ? name : names.find((entry) => sameFolder(entry, name))
+}
+
+/**
+ * A regular file at a base-relative path whose every segment stands in its folder's listing in exactly that case, so a
+ * case-insensitive file system, as macOS's, agrees with Git and with Linux: `charter.md` is not `Charter.md`. A name is
+ * read from the listing, never from a stat of the path, which such a file system would resolve in any case.
+ */
+export const exactFile = (root: string, path: string): boolean => {
+  let cursor = root
+  for (const segment of path.split('/').filter(Boolean)) {
+    try {
+      if (!readdirSync(cursor).includes(segment)) return false
+    } catch {
+      return false
+    }
+    cursor = join(cursor, segment)
+  }
+  try {
+    return lstatSync(cursor).isFile()
+  } catch {
+    return false
+  }
 }
 
 /**

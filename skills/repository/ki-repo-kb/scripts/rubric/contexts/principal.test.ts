@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
@@ -56,6 +56,29 @@ test('the principal checker distinguishes a missing surface from a complete or e
   const complete = context()
   expect(complete).toMatchObject({ missing: [], empty: [] })
   expect(surface?.mechanical?.audit.run(complete as never)).toMatchObject([{ status: 'PASS' }])
+})
+
+test('a principal entry point counts only in its exact case, even where the file system ignores case', () => {
+  const repository = capital('ki-repo-kb-principal-case-')
+  const context = () =>
+    createPrincipalSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }).subjects[1]?.context()
+  for (const path of REQUIRED) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path.replace('Charter.md', 'charter.md')), '# Record\n')
+  }
+  // On a case-insensitive file system, as macOS's, a stat of Charter.md opens charter.md; the listing still says no.
+  const caseInsensitive = existsSync(join(repository, 'admin/governance/Charter.md'))
+  expect(readdirSync(join(repository, 'admin/governance'))).not.toContain('Charter.md')
+  const lowercase = context()
+  expect(lowercase).toMatchObject({ missing: ['admin/governance/Charter.md'], empty: [] })
+  expect(surface?.mechanical?.audit.run(lowercase as never)).toMatchObject([
+    { status: 'VIOLATION', subject: 'admin/governance/Charter.md' }
+  ])
+  if (caseInsensitive) expect(lowercase?.missing).toContain('admin/governance/Charter.md')
+  renameSync(join(repository, 'admin/governance/charter.md'), join(repository, 'admin/governance/Charter.md'))
+  const exact = context()
+  expect(exact).toMatchObject({ missing: [], empty: [] })
+  expect(surface?.mechanical?.audit.run(exact as never)).toMatchObject([{ status: 'PASS' }])
 })
 
 test("a Capital's Conventions page standing as its old same-name note warns once and is not missing", () => {
