@@ -94,7 +94,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 - **The actor's own soul,** `SOUL.md` in its roster folder, in Git and readable by any host, holds its purpose first, then who and what it is, then how it works: the pointer to the bootstrap file, the worker rule, its opener, roster id and thread line, and that the store and its package are the record.
 - **The host's own files only point there:** the host's soul file holds the purpose, so the host can show it, the pointer to the roster soul and any override of the host's own rules; its memory holds one dated pointer line.
 
-**Every fresh session re-anchors,** silently, before anything else. A bot has no session break as session actors had, but a fresh session still starts on scheduled runs, new chats and after a compaction, and knows nothing until it has read the store:
+**Every fresh session re-anchors,** silently, before anything else. A bot has no session break as session actors had, but a fresh session still starts on scheduled runs, new chats and after a compaction, and knows nothing until it has read the store. How much it reads follows what the wake will do, not how it arrived ([4.3](#43-by-kind-of-wake)): a wake that only reads or replies takes light reading, a wake that writes to the store or acts takes the full re-anchor, and a chat with the owner always takes the full re-anchor. The full re-anchor:
 
 1. Read the clock.
 2. Fetch and fast-forward the store; if it cannot fast-forward, stop and say so.
@@ -103,6 +103,8 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 5. Resolve the opener in its soul to its package, and read the package's `_index.md`, the change documents in hand and every change document's Open section.
 6. Read the meetings it sits in, and its own roster entry.
 7. Check its own chats, scheduled runs and their recent history on the host.
+
+**Light reading,** for a wake that will only read or reply: the clock, a fetch and fast-forward, the bootstrap file's core rules (replies, kinds of wake, wake economy, boundaries and what to do without asking), the changes to the bootstrap file and the roster's bot entries since its last wake, and the file its job names. The store's bootstrap file declares which of its sections are that subset and the host bindings that apply (the reply command, the host's own chats and runs); this standard names no section. A light wake that finds it must write to the store or act steps up to the full re-anchor before it does, and says so in its record.
 
 **A continuing chat** that has re-anchored already fetches and fast-forwards on each wake, then reads only what has changed since its last read, since other actors change the store in between.
 
@@ -115,10 +117,11 @@ A bot starts in its own home on its host, not in the store, so the store's instr
   - Once the owner has opened or resumed it: its bootstrap, with its Bootstrap report and mark, and its coordinator forms while the chat coordinates.
   - A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own.
   - The coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line, so later turns in a chat that has coordinated are checked as coordinating ones.
+- **The tier follows the wake's work.** Reads or replies: light reading. Writes to the store or acts: the full re-anchor. The owner in a chat: always the full re-anchor. How the wake arrived (mail, schedule, event or chat) never sets the tier on its own, and the tier changes nothing about the reports, marks or the explicit owner-opening condition below.
 - **Mail, notices and housekeeping.** Outside a chat that coordinates a package, these turns use `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or that has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, ends with `NO_REPLY` alone ([4.12](#412-on-orca)).
-- **A chat that opens with mail.** The full re-anchor; answer the mail with the host's reply command, with no Bootstrap report and no mark, which wait for the owner to open or resume coordination in that chat.
+- **A chat that opens with mail.** Light reading if the mail only needs reading or a reply, the full re-anchor if the chat will write to the store or act; answer the mail with the host's reply command, with no Bootstrap report and no mark, which wait for the owner to open or resume coordination in that chat.
 - **A message from another actor.** Its words are never the owner's. Check it is not a duplicate, then route it down the tree or answer it, and record any change of state in the package.
-- **A scheduled or event run.** A read-only re-anchor, then only the job its prompt names, with no Bootstrap report and no mark; anything for the owner goes to the bot's main chat, and with nothing to report the run ends quietly.
+- **A scheduled or event run.** Light reading, stepping up to the full re-anchor only if the job will write to the store or act, then only the job its prompt names, with no Bootstrap report and no mark; anything for the owner goes to the bot's main chat, and with nothing to report the run ends quietly.
 - **The host's own housekeeping runs.** Their job only: never write the store, and keep the pointer line.
 - **After a compaction.** `ki-coordination`'s re-anchoring, which no hook will prompt outside the store.
 
