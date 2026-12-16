@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, relative, sep } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 
 /** Where the rendered jobs register sits by default (JOBS-READ, chezmoi `docs/specs/jobs-register.md`). */
@@ -45,11 +45,35 @@ export const parseHousekeepingJobs = (table: unknown): readonly string[] => {
   return jobs.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '').map((e) => e.trim())
 }
 
-/** The repository as the register names it, `<territory>/<name>` under the repositories root, the `kis` folder of the home folder; undefined for a checkout elsewhere. */
-export const repositoryIdentity = (path: string, home: string = homedir()): string | undefined => {
+/** The local KI registry file: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`, `registry.toml` (REGISTRY-PATHS a). */
+export const kiRegistryPath = (
+  env: Record<string, string | undefined> = process.env,
+  home: string = homedir()
+): string => join(env.KI_STATE_HOME || join(env.XDG_STATE_HOME || join(home, '.local', 'state'), 'ki'), 'registry.toml')
+
+/**
+ * The repository as the register names it, `<territory>/<name>`: found by matching the checkout against the `path` of
+ * a `[repositories.<name>]` table in the local KI registry, the territory being the folder that holds the registered
+ * checkout. Undefined for a checkout the registry does not hold, or when the registry cannot be read.
+ */
+export const repositoryIdentity = (
+  path: string,
+  env: Record<string, string | undefined> = process.env,
+  home: string = homedir()
+): string | undefined => {
   try {
-    const parts = relative(realpathSync(join(home, 'kis')), realpathSync(path)).split(sep)
-    return parts.length === 2 && parts[0] && parts[1] && parts[0] !== '..' ? `${parts[0]}/${parts[1]}` : undefined
+    const registry = kiRegistryPath(env, home)
+    if (!existsSync(registry)) return undefined
+    const parsed = Bun.TOML.parse(readFileSync(registry, 'utf8')) as {
+      repositories?: Record<string, { path?: unknown }>
+    }
+    const here = realpathSync(path)
+    for (const [name, entry] of Object.entries(parsed.repositories ?? {})) {
+      if (typeof entry?.path !== 'string' || !existsSync(entry.path)) continue
+      const registered = realpathSync(entry.path)
+      if (registered === here) return `${basename(dirname(registered))}/${name}`
+    }
+    return undefined
   } catch {
     return undefined
   }
@@ -156,7 +180,7 @@ const notChecked = (path: string): readonly AuditOutcome[] => [
 export type HousekeepingInput = {
   /** The register ids under `[skills.ki-repo.housekeeping]`. */
   declared: readonly string[]
-  /** The repository as the register names it, or undefined for a checkout outside the repositories root. */
+  /** The repository as the register names it, or undefined for a checkout the KI registry does not hold. */
   repository: string | undefined
   source: RegisterSource
   lastRun: LastRunReader
@@ -218,7 +242,7 @@ export const housekeepingRowOutcomes = (input: HousekeepingInput): readonly Audi
       status: 'PASS',
       message: repository
         ? 'declared housekeeping and the register rows naming this repository agree'
-        : "every declared housekeeping job has a row in the jobs register (the checkout is outside the repositories root, so the rows' repository is not compared)"
+        : "every declared housekeeping job has a row in the jobs register (the checkout is not in the KI registry, so the rows' repository is not compared)"
     }
   ]
 }

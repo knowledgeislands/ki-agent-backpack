@@ -69,16 +69,24 @@ describe('jobs register', () => {
 })
 
 describe('repository identity', () => {
-  test('is territory/name under the repositories root, and undefined elsewhere', () => {
-    const home = tempDir('house-id-')
+  test('is territory/name from the KI registry, and undefined for an unregistered checkout', () => {
+    const root = tempDir('house-id-')
     try {
-      mkdirSync(join(home, 'kis', 'cairn', 'ki-cairn-store'), { recursive: true })
-      mkdirSync(join(home, 'elsewhere', 'x'), { recursive: true })
-      expect(repositoryIdentity(join(home, 'kis', 'cairn', 'ki-cairn-store'), home)).toBe(REPO)
-      expect(repositoryIdentity(join(home, 'elsewhere', 'x'), home)).toBeUndefined()
-      expect(repositoryIdentity(join(home, 'kis', 'cairn'), home)).toBeUndefined()
+      const store = join(root, 'cairn', 'ki-cairn-store')
+      mkdirSync(store, { recursive: true })
+      mkdirSync(join(root, 'elsewhere', 'x'), { recursive: true })
+      mkdirSync(join(root, 'state', 'ki'), { recursive: true })
+      writeFileSync(
+        join(root, 'state', 'ki', 'registry.toml'),
+        `schema = 1\n\n[repositories."ki-cairn-store"]\npath = "${store}"\n\n[repositories."gone"]\npath = "${join(root, 'gone')}"\n`
+      )
+      const env = { KI_STATE_HOME: join(root, 'state', 'ki') }
+      expect(repositoryIdentity(store, env, root)).toBe(REPO)
+      expect(repositoryIdentity(join(root, 'elsewhere', 'x'), env, root)).toBeUndefined()
+      expect(repositoryIdentity(store, { KI_STATE_HOME: join(root, 'none') }, root)).toBeUndefined()
+      expect(repositoryIdentity(store, { XDG_STATE_HOME: join(root, 'state') }, root)).toBe(REPO)
     } finally {
-      rmSync(home, { recursive: true, force: true })
+      rmSync(root, { recursive: true, force: true })
     }
   })
 })
@@ -139,7 +147,7 @@ describe('HOUSE-1 outcomes', () => {
     ])
     expect(out.every((o) => o.status === 'VIOLATION')).toBe(true)
   })
-  test('declaration and rows agreeing passes; outside the repositories root only the rows are compared by id', () => {
+  test('declaration and rows agreeing passes; outside the KI registry only the rows are compared by id', () => {
     const all = ['store-layout', 'sync-drift', 'index-rebuild', 'daily']
     expect(housekeepingRowOutcomes(input(all))[0]?.status).toBe('PASS')
     expect(housekeepingRowOutcomes(input(['store-layout', 'elsewhere'], { repository: undefined }))[0]?.status).toBe(
