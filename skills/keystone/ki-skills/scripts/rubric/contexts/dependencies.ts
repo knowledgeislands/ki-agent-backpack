@@ -117,6 +117,7 @@ export const KI_FRONT_MATTER_FIELDS: ReadonlySet<string> = new Set([
   'ki-presence',
   'ki-presence-said',
   'ki-presence-until',
+  'ki-primary-repository',
   'ki-priority',
   'ki-project',
   'ki-purpose',

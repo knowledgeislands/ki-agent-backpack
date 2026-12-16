@@ -38,6 +38,10 @@ describe('skillMentions', () => {
       'A note carries `ki-note-type` and `ki-updated`; the ledger `ki-last-id` and `ki-areas`; a Project `ki-slug`.'
     expect(skillMentions(body)).toEqual([])
   })
+
+  test('ignores the work package primary-repository field', () => {
+    expect(skillMentions('`ki-repositories` with its `ki-primary-repository`')).toEqual([])
+  })
 })
 
 describe('findDependencyCycle', () => {
