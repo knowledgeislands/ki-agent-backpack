@@ -37,7 +37,8 @@ const EXEC_2: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'gap', 'plan or progress in the record', 'exclusion'],
     guidance:
       'Add or refine only the detail supported by the work; carry any plan or progress into the package and take it out of the record; otherwise record a gap or explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const EXEC_3: RubricItem<RoadmapAuditContext> = {
@@ -52,7 +53,8 @@ const EXEC_3: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Select or confirm lifecycle transitions with the owning authority; otherwise record a gap or explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const EXEC_5: RubricItem<RoadmapAuditContext> = {
@@ -108,7 +110,8 @@ const EXEC_7: RubricItem<RoadmapAuditContext> = {
     outcomes: ['ready to pull', 'not yet ready', 'exclusion'],
     guidance:
       'Return a record that fails the test to `draft` under the replan move, naming what it lacks in its Pull section; never pull it until it passes.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const EXEC: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {

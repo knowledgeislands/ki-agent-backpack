@@ -16,7 +16,8 @@ export const RETIRE = {
       sources: ['standard-chatgpt-acquisition.md#45-source-retirement'],
       judgment: judgment(
         'Does proposed retirement refuse stale or incomplete evidence and stop for explicit human approval?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<ChatGPTRubricContext, ChatGPTRubricContext>

@@ -17,7 +17,8 @@ export const PORTABLE: RubricFamily<PortableContext, PortableContext> = {
       sources: ['standard-portable-subagents.md#42-required-semantic-evidence'],
       judgment: review(
         'The role has a stable identity and concrete selection cues without describing a native serialization.'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'PORTABLE-2',
@@ -26,7 +27,8 @@ export const PORTABLE: RubricFamily<PortableContext, PortableContext> = {
       sources: ['standard-portable-subagents.md#42-required-semantic-evidence'],
       judgment: review(
         'Core instructions bound the lane, require grounding before action, and name explicit hand-offs.'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'PORTABLE-3',
@@ -35,7 +37,8 @@ export const PORTABLE: RubricFamily<PortableContext, PortableContext> = {
       sources: ['standard-portable-subagents.md#42-required-semantic-evidence'],
       judgment: review(
         'Orchestration intent is bounded and representative outcome evidence justifies selecting the role.'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 }

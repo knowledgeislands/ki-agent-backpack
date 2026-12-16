@@ -17,7 +17,8 @@ export const MAILBOX = {
       sources: ['standard-mailbox.md#41-queues-and-tags'],
       judgment: judgment(
         'Does the server’s label or folder list show exactly the numbered outcomes and `Rules/<id>` provenance labels under the root, each topic under its outcome with no Topic level between, each Microsoft 365 message carrying its `D12/<box>` status category, and no archive folder used as Deposit?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'MAILBOX-2',
@@ -27,7 +28,8 @@ export const MAILBOX = {
       sources: ['standard-mailbox.md#42-protected-labels', 'standard-dodecakrisis.md#44-writes-and-approvals'],
       judgment: judgment(
         'Does the server report protection on with its list, does no rule, sweep or route target an entry on it, and did each refused call stop its run and appear in the report?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'MAILBOX-3',
@@ -37,7 +39,8 @@ export const MAILBOX = {
       sources: ['standard-dodecakrisis.md#44-writes-and-approvals', 'standard-mailbox.md#43-sweeps'],
       judgment: judgment(
         'Does every mailbox write and every scheduled sweep cite its approval and a matching dry-run count, with Trash reached only through the Delete sweep and no unprefixed filter or rule changed?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<DodecakrisisContext, DodecakrisisContext>

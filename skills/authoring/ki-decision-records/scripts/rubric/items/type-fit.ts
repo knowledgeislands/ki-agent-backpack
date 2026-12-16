@@ -14,7 +14,8 @@ const TYPE_FIT_1: RubricItem<RecordsRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Agree the canonical classification with the responsible human, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const TYPE_FIT: RubricFamily<DecisionRecordsRubricContext, RecordsRubricContext> = {

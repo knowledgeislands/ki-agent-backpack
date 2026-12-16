@@ -49,7 +49,8 @@ const VERIFY_2: RubricItem<SpecVerificationContext> = {
       'Assess whether each `_Verify:_` hook names a concrete built-output assertion, test, or source symbol rather than restating the requirement.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Record the result as a requirement improvement, a named Gap, or an explicit area-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const VERIFY: RubricFamily<SpecsRubricContext, SpecVerificationContext> = {

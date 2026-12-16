@@ -52,7 +52,8 @@ export const ANALYSIS = {
       sources: ['standard-exchange-dynamics.md#41-method'],
       judgment: judgment(
         'Does each selected event change the exchange, and is any contribution that turned it left out?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ANALYSIS-3',
@@ -62,7 +63,8 @@ export const ANALYSIS = {
       sources: ['standard-exchange-dynamics.md#42-the-four-layers'],
       judgment: judgment(
         'Is every possible motive marked as inference, and is what was said kept apart from what it is taken to mean?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ANALYSIS-4',
@@ -72,7 +74,8 @@ export const ANALYSIS = {
       sources: ['standard-exchange-dynamics.md#41-method'],
       judgment: judgment(
         'Does every sentiment and tension score carry a basis that justifies it, without one axis being derived from the other?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ANALYSIS-5',
@@ -82,7 +85,8 @@ export const ANALYSIS = {
       sources: ['standard-exchange-dynamics.md#41-method', 'standard-exchange-dynamics.md#43-safeguards'],
       judgment: judgment(
         'Do the phase boundaries match shifts in the material, and does each cited event actually support the conclusion that cites it?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<ExchangeDynamicsContext, ExchangeDynamicsContext>

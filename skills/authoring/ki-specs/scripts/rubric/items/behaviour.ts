@@ -16,7 +16,8 @@ const BEHAVIOUR_1: RubricItem<SpecJudgmentContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Rewrite or reclassify a requirement, move its reasoning or procedure to the appropriate artifact, or record an explicit area-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const BEHAVIOUR: RubricFamily<SpecsRubricContext, SpecJudgmentContext> = {

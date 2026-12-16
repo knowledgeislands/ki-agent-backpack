@@ -37,7 +37,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'revise prompt', 'escalate to owner'],
         guidance:
           'Revise a prompt only within the authority its cited decision grants, the push tier resting on the remit the owner gave on the change documents the task cites, for high-confidence or reversible work; escalate to the owner when the work needs the prune or release tier, cannot be undone by more work, or needs a decision that does not exist yet.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-3',
@@ -58,7 +59,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         ],
         guidance:
           "Consolidate in-force decisions into their durable owner, apply missing decisions to their change documents before further launches, and replace a bare decision number with what it decided and the date, and home each report's outcomes and queries before removing its run packet by literal path, keeping a packet whose outcome has no clear home; escalate when the durable owner is unclear."
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-4',
@@ -73,7 +75,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'reshape the report', 'retag queries', 'escalate to owner'],
         guidance:
           'Restore the report heading and its glyph form line, the three owner-report sections and the glyph banner in full, give the reply block its numbered priority groups and each line its confidence, and give each query a stable mnemonic tag, a Context, a one-sentence Query, lettered Options with a) marked recommended and no bullets, and links.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-5',
@@ -88,7 +91,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'add the mark', 'remove a committed mark', 'escalate to owner'],
         guidance:
           "Add the missing mark from the run's brief or the session that wrote the file, take a mark out of any committed receipt or report, and ask the owner before moving or deleting an unmarked file whose writer is unknown."
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-6',
@@ -104,7 +108,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'warn the bot', 'escalate to owner'],
         guidance:
           "Report each flagged turn as a warning naming the bot, the turn and the work it did itself, and point the bot to the Main chats dispatch only rule; a borderline turn, such as one small commit with its reads, is conforming. Change no bot's soul or configuration from the audit; escalate to the owner where a host's defaults keep the main chat working."
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-7',
@@ -119,7 +124,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'name the model', 'restart on the named model', 'escalate to owner'],
         guidance:
           'Add the model to the brief and start the run again on it; Opus without a stated reason is revised to Sonnet; escalate where a run is too weak on Sonnet and the brief gives no reason to go one step up.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'RUN-8',
@@ -134,7 +140,8 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
         outcomes: ['conforming', 'add the cap to the brief', 'start a fresh run from the state', 'escalate to owner'],
         guidance:
           'Add the cap and where the state goes to the brief, name each over-long run with its call count, and continue its work from its state in a fresh run; escalate where a run needs more than the cap for a reason the brief should have split.'
-      }
+      },
+      verdict: 'judgment'
     }
   ]
 }

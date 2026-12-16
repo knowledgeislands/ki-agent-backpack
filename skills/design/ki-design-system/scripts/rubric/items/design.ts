@@ -199,7 +199,8 @@ const DSYS_6: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'move', 'gap'],
     guidance:
       'Move each misplaced statement to its home, preserving the conclusion before removing the source, and route a missing Specification to `ki-specs` and a missing decision to `ki-decision-records`. Do not change what the interface does.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_7: RubricItem<DesignRubricContext> = {
@@ -215,7 +216,8 @@ const DSYS_7: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'gap'],
     guidance:
       'Record each floor failure as a gap against the page and the rule. For each checkable rule without a check, add the check or list the rule as a review step in the guide.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_8: RubricItem<DesignRubricContext> = {
@@ -232,7 +234,8 @@ const DSYS_8: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'retire', 'refresh'],
     guidance:
       'Confirm the outcome is consolidated and every unchosen option is in the design book with its standing, then remove the rest of the working material; Git history keeps it. Refresh a stale projection from its source and record the date and revision on it; the annotated board stays as a projection rather than being retired.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_9: RubricItem<DesignRubricContext> = {
@@ -248,7 +251,8 @@ const DSYS_9: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'move', 'gap', 'owner question'],
     guidance:
       'Move a part to the level its test puts it at, add the missing rows or columns to the one components document, and record a part that fits no level, or two, as a question for the owner in that document.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_10: RubricItem<DesignRubricContext> = {
@@ -265,7 +269,8 @@ const DSYS_10: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'redraw at a coarser level', 'gap'],
     guidance:
       'Return to the coarsest level that is not agreed and settle it with the owner; add the missing states; mark unagreed names as proposals; say which boards nobody has seen rendered; and move an agreed design’s final boards into its book, renamed by level, each with its PNG.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_11: RubricItem<DesignRubricContext> = {
@@ -318,7 +323,8 @@ const DSYS_12: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'fix opening', 'fix Send', 'add timings', 'state uncertainty'],
     guidance:
       'Start the picture and the listing together and open on the picture; keep Send unavailable with its reason until a chosen target is confirmed against a fresh listing; log stage names and milliseconds only; and state in the report what the measurements do not explain.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_13: RubricItem<DesignRubricContext> = {
@@ -341,7 +347,8 @@ const DSYS_13: RubricItem<DesignRubricContext> = {
     ],
     guidance:
       'Apply clauses 1–3 on every page: put the title and every control in the shared header in review rule 8 order, remove the page bar and text-only description and freshness lines, place needed metadata in a body card, and migrate the header interface without hiding or duplicating fields.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_14: RubricItem<DesignRubricContext> = {
@@ -358,7 +365,8 @@ const DSYS_14: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'fix refit', 'restore control access', 'preserve focus', 'cover states', 'add check'],
     guidance:
       'Apply clauses 4–6 to the shared components and their consumers. Reproduce the changing-content and narrow-width cases, keep each control reachable and focus stable, and add the deterministic checks the guide names. Record any untested state rather than claiming it passed.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_15: RubricItem<DesignRubricContext> = {
@@ -381,7 +389,8 @@ const DSYS_15: RubricItem<DesignRubricContext> = {
     ],
     guidance:
       'Apply clauses 7–8: complete the page inventory and screen audit for each app, tie evidence to its actual candidate, and record release, migration and delivery separately. Keep the final cross-app quality review open until the actual app candidates pass; label every remaining evidence gap unverified.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_16: RubricItem<DesignRubricContext> = {
@@ -398,7 +407,8 @@ const DSYS_16: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'declare form factors', 'remove unsupported view'],
     guidance:
       'Declare the supported form factors and widths in the guide’s Layout section or the design document that sets them, and remove any board, screenshot or finding made at an unsupported width rather than fixing what it shows.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_17: RubricItem<DesignRubricContext> = {
@@ -415,7 +425,8 @@ const DSYS_17: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'migrate tray fill', 'missing automated check', 'unverified rendered alignment'],
     guidance:
       'Migrate app padding and action rows into the library slots, run the shared checker across every fill, and keep missing coverage or unavailable checks explicit. Fix shared layout upstream; never fork its CSS or checker in an app.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_18: RubricItem<DesignRubricContext> = {
@@ -432,7 +443,8 @@ const DSYS_18: RubricItem<DesignRubricContext> = {
     outcomes: ['conforming', 'migrate Settings card', 'missing visual sign-off'],
     guidance:
       'Adopt the shared card on every page, correct the differences or record an owner-agreed exception, and retain paired evidence and the named reviewer’s verdict before claiming done.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_19: RubricItem<DesignRubricContext> = {
@@ -455,7 +467,8 @@ const DSYS_19: RubricItem<DesignRubricContext> = {
     ],
     guidance:
       'Use the shared variant rather than a custom panel or interactive tooltip, correct the source metadata and Open target, and prove pointer transfer, focus and Escape alongside the visual comparison.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_20: RubricItem<DesignRubricContext> = {
@@ -481,7 +494,8 @@ const DSYS_20: RubricItem<DesignRubricContext> = {
     ],
     guidance:
       'Decide for each difference whether it is unique to the app, and then record it as an approved exception, or a correction to Canon, and then remove the deviation; leave no third case.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DSYS_21: RubricItem<DesignRubricContext> = {
@@ -506,7 +520,8 @@ const DSYS_21: RubricItem<DesignRubricContext> = {
     ],
     guidance:
       'Name the part, the apps it appears in and how far it departs from Canon, and send it to the design-system maintainers; they decide whether it joins the kit library, stays an exception or goes. Until they answer it stays an approved exception.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const DSYS: RubricFamily<DesignRubricContext, DesignRubricContext> = {

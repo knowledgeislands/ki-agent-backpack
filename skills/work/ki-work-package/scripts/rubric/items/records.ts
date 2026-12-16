@@ -70,7 +70,8 @@ const RECORD_3: RubricItem<RecordContext> = {
     ],
     guidance:
       "Put an unasked pull to the owner now; reseed a change document that does not trace to its record's Pull section; close work the owner no longer wants pulled as a cancelled change, its open questions withdrawn with it. Never edit the record to match the package: nothing keeps the two in step once it is pulled."
-  }
+  },
+  verdict: 'judgment'
 }
 
 const RECORD_4: RubricItem<RecordContext> = {

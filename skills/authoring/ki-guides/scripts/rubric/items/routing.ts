@@ -44,7 +44,8 @@ const ROUTE_2: RubricItem<GuidesRubricContext> = {
     outcomes: ['conforming', 'guide revision', 'reclassify material'],
     guidance:
       'Revise the index or guide for its intended reader and outcome, rename or regroup an audience folder that names a topic rather than a reader, move a guide to its primary reader, or move rationale, behaviour, and future work to their owning record. Do not invent a fixed directory taxonomy, relocate authored guides through CONFORM, or infer a documentation or product decision from the check alone.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ROUTE_3: RubricItem<GuidesRubricContext> = {
@@ -61,7 +62,8 @@ const ROUTE_3: RubricItem<GuidesRubricContext> = {
     outcomes: ['conforming', 'guide revision', 'reclassify material'],
     guidance:
       'State the substance the record decided, in the guide, in terms of what the reader does — or move the material to a guide whose reader can reach it. Do not infer audience from a directory name alone where the guide itself says otherwise, and do not mechanically fail a named identifier: whether a reader can reach it is a judgment about that reader.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ROUTE_4: RubricItem<GuidesRubricContext> = {
@@ -77,7 +79,8 @@ const ROUTE_4: RubricItem<GuidesRubricContext> = {
     outcomes: ['conforming', 'guide revision'],
     guidance:
       'State the fact in the guide and keep the link as a citation of it, or drop the link. Do not mechanically fail a phrase: a phrase list refuses honest sentences and passes dishonest ones, so whether link text carries a fact is a judgment about the sentence.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const ROUTE: RubricFamily<GuidesRubricContext, GuidesRubricContext> = {

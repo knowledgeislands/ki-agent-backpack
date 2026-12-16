@@ -68,7 +68,8 @@ const CODEXBIND_J1: RubricItem<CodexBindingContext> = {
     outcomes: ['conforming', 'activation unavailable', 'owner decision required'],
     guidance:
       'Route repository selection and hosted activation to the coordinator; configuration evidence alone never proves activation or runtime health.'
-  }
+  },
+  verdict: 'judgment'
 }
 export const CODEXBIND: RubricFamily<CodexBindingContext, CodexBindingContext> = {
   code: 'CODEXBIND',

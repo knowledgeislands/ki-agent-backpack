@@ -44,7 +44,8 @@ const LIFECYCLE_2: RubricItem<LifecycleContext> = {
     outcomes: ['conforming', 'explicit update required', 'promote durable fact'],
     guidance:
       'Promote facts through their owning lifecycle and update or remove a package only with explicit authority.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const LIFECYCLE_3: RubricItem<LifecycleContext> = {
@@ -83,7 +84,8 @@ const LIFECYCLE_4: RubricItem<LifecycleContext> = {
     outcomes: ['conforming', 'move to a roadmap record', 'escalate to user'],
     guidance:
       "Name each such step; at the package's next update its keyholder replaces it with a follow-up roadmap record, or a record held until a review date, and removes it from the change document."
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const LIFECYCLE: RubricFamily<WorkPackageRubricContext, LifecycleContext> = {

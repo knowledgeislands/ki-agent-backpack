@@ -31,7 +31,8 @@ const CLASSIFICATION_2: RubricItem<RadarOutcomeContext> = {
   sources: ['standard-agentic-radar.md#45-structural-distinctions'],
   judgment: judgment(
     'Are control loops, delegation hierarchy, executable control flow, semantic knowledge, and evidence lineage kept distinct wherever structural subjects are described?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const CLASSIFICATION: RubricFamily<RadarRubricContext, RadarOutcomeContext> = {

@@ -83,7 +83,8 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance:
           'Rewrite the Goal or Context, record a named gap, or record an explicit exclusion in the item discussion.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'ITEM-5',
@@ -125,7 +126,8 @@ export const ITEM: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance:
           'Reconcile against repository and task evidence, correct only verified links in the designated primary checkout, or record the unresolved association as a named gap.'
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'ITEM-7',

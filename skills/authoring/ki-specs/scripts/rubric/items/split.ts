@@ -15,7 +15,8 @@ const SPLIT_1: RubricItem<SpecJudgmentContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Split independently verifiable behaviours into new requirements, record a named Gap, or record an explicit area-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const SPLIT: RubricFamily<SpecsRubricContext, SpecJudgmentContext> = {

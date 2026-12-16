@@ -32,7 +32,8 @@ const EVIDENCE_2: RubricItem<RadarOutcomeContext> = {
   ],
   judgment: judgment(
     'Does each consequential classification, recommendation or movement have applicable, sufficiently independent evidence with local fit, uncertainty and counter-evidence preserved?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const EVIDENCE: RubricFamily<RadarRubricContext, RadarOutcomeContext> = {

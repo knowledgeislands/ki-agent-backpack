@@ -16,7 +16,8 @@ export const FIDELITY = {
       sources: ['standard-chatgpt-acquisition.md#44-fidelity'],
       judgment: judgment(
         'Does the capture keep source statements and interpretation distinct without fabricating dates, messages, or URLs, and preserve or list every attachment?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<ChatGPTRubricContext, ChatGPTRubricContext>

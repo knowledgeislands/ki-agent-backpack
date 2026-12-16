@@ -16,7 +16,8 @@ export const ACQUIRE = {
       sources: ['standard-granola-acquisition.md#42-complete-identity-enumeration'],
       judgment: judgment(
         'Does the evidence prove every global and folder window paged to the end, complete rather than incomplete, and deduplicated, with no list_meetings call?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-2',
@@ -26,7 +27,8 @@ export const ACQUIRE = {
       sources: ['standard-granola-acquisition.md#46-acquisition-fidelity'],
       judgment: judgment(
         'Does evidence reconcile attachment counts and UUIDs, validate transcripts and image bytes, and preserve hashes, provenance, and omissions?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-3',
@@ -36,7 +38,8 @@ export const ACQUIRE = {
       sources: ['standard-granola-acquisition.md#45-repeat-runs-and-amendments'],
       judgment: judgment(
         'Were existing captures found by UUID and kept or deliberately refreshed in place, with duplicate or foreign-account captures reported and no ledger written?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-4',
@@ -46,7 +49,8 @@ export const ACQUIRE = {
       sources: ['standard-granola-acquisition.md#47-acquired-marker'],
       judgment: judgment(
         'Was each marker explicitly confirmed, checked against its single committed capture, and read back with every original membership intact?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-5',
@@ -56,7 +60,8 @@ export const ACQUIRE = {
       sources: ['standard-granola-acquisition.md#48-triaged-to-captured-moves'],
       judgment: judgment(
         'Was each move confirmed from exactly one Triaged folder into its private Captured pair, with both read-backs exact and no note left in neither folder?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<GranolaRubricContext, GranolaRubricContext>

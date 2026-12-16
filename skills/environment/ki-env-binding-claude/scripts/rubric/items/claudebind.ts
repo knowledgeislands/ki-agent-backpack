@@ -70,7 +70,8 @@ const CLAUDEBIND_J1: RubricItem<ClaudeBindingContext> = {
     outcomes: ['conforming', 'documentation revision', 'route to binding owner'],
     guidance:
       'Clarify the convention or route a claimed renderer to its owning binding; do not invent a local web configuration surface.'
-  }
+  },
+  verdict: 'judgment'
 }
 export const CLAUDEBIND: RubricFamily<ClaudeBindingContext, ClaudeBindingContext> = {
   code: 'CLAUDEBIND',

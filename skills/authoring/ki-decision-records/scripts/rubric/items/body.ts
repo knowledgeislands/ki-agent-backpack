@@ -114,7 +114,8 @@ const BODY_5: RubricItem<RecordsRubricContext> = {
     prompt: 'Assess whether Context states value-neutral forces rather than advocacy.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Revise the context to describe observed forces, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const BODY_6: RubricItem<RecordsRubricContext> = {
@@ -127,7 +128,8 @@ const BODY_6: RubricItem<RecordsRubricContext> = {
     prompt: 'Assess whether Decision uses active voice.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Rewrite the decision in active voice, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const BODY_7: RubricItem<RecordsRubricContext> = {
@@ -140,7 +142,8 @@ const BODY_7: RubricItem<RecordsRubricContext> = {
     prompt: 'Assess whether every required section contains real, non-placeholder substance.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Add substantive content, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const BODY_8: RubricItem<RecordsRubricContext> = {
@@ -154,7 +157,8 @@ const BODY_8: RubricItem<RecordsRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Tighten or expand the body while preserving the decision, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const BODY_9: RubricItem<RecordsRubricContext> = {
@@ -167,7 +171,8 @@ const BODY_9: RubricItem<RecordsRubricContext> = {
     prompt: 'Assess whether the title is a short noun phrase rather than a question or full sentence.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Rewrite the title as a concise noun phrase, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const BODY_10: RubricItem<RecordsRubricContext> = {
@@ -183,7 +188,8 @@ const BODY_10: RubricItem<RecordsRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Move lifecycle narration to its appropriate record, revise to present state, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#)/i

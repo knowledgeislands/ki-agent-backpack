@@ -14,7 +14,8 @@ const DR_LINK_1: RubricItem<SpecJudgmentContext> = {
       'Assess whether requirements governed by a recorded decision cite it, preserving the audit trail from why to what.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Add the governing Decision Record link, record a named Gap, or record an explicit area-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const DR_LINK: RubricFamily<SpecsRubricContext, SpecJudgmentContext> = {

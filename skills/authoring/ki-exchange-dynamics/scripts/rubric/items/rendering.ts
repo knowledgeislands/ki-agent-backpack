@@ -14,7 +14,8 @@ export const RENDER = {
       description:
         'Every quotation, score, phase and conclusion shown comes from the analysis; a change of reading is made in the analysis and rendered afresh.',
       sources: ['standard-exchange-dynamics.md#45-workflow', 'standard-exchange-dynamics-rendering.md'],
-      judgment: judgment('Does the rendering show anything the analysis does not hold, or differ from it anywhere?')
+      judgment: judgment('Does the rendering show anything the analysis does not hold, or differ from it anywhere?'),
+      verdict: 'judgment'
     },
     {
       code: 'RENDER-2',
@@ -24,7 +25,8 @@ export const RENDER = {
       sources: ['standard-exchange-dynamics-rendering.md#42-colour'],
       judgment: judgment(
         'Is colour used only for tension on the standard scale, paired with a text label and legible in both themes?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'RENDER-3',
@@ -37,7 +39,8 @@ export const RENDER = {
       ],
       judgment: judgment(
         'Are participants shown without invented likenesses, and could another model reproduce the rendering from its design-decisions record?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<ExchangeDynamicsContext, ExchangeDynamicsContext>

@@ -41,7 +41,8 @@ const COORD_4: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'delegate longer work', 'escalate to owner'],
     guidance:
       'Move longer coordinator work into background agents and note the drift in the Now of `_index.md`; escalate to territory work when a direction touches more than one Project.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_5: RubricItem<CoordinationRubricContext> = {
@@ -62,7 +63,8 @@ const COORD_5: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'note or take up tangents', 'fix references', 'refresh checkouts', 'escalate to owner'],
     guidance:
       'Move tangents into a new change document for their area or their proper home, replace bare, shortened or unlinked codes with the title in plain words and the full code in brackets, linked to local paths, and fast-forward only clean checkouts; report a dirty or diverged checkout to the owner instead of repairing it.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_6: RubricItem<CoordinationRubricContext> = {
@@ -94,7 +96,8 @@ const COORD_6: RubricItem<CoordinationRubricContext> = {
     ],
     guidance:
       "Apply missing decisions to their change documents and give missing read-backs before further launches; open each report with the report heading, the package's name linked whole to its entry file `_index.md`, and its glyph form line, at the shared heading levels, give each query its Context, Query and lettered Options, each with its justification, a) recommended with its confidence and reason, and close each with the glyph banner and its closing thread line as the standard prints, restate anything that said see earlier, add the missing status-table rows and open queries to a Summary; restore the mark in `_index.md` and summarise from it; delete each change document whose work has landed, and home the outcomes and queries of each received report before removing its run packet, keeping any whose home is unclear; and re-read this standard, update the noted revision and tell the owner what changed."
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_13: RubricItem<CoordinationRubricContext> = {
@@ -110,7 +113,8 @@ const COORD_13: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'review the query', 'show both views', 'escalate to owner'],
     guidance:
       'Hold an unreviewed query back from the owner until one blind review run has seen it, then mark it reviewed with its lifted confidence, or with its unchanged confidence and `reviewed, precedent only` where the agreement rests only on precedent or framing, or show both views, and show any challenge at the end of the Context with an option to revisit it; never raise a destructive course resting on claims not verified directly to high.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_14: RubricItem<CoordinationRubricContext> = {
@@ -128,7 +132,8 @@ const COORD_14: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'send back to its writer', 'escalate to owner'],
     guidance:
       'Hold a recommendation missing a part back from the owner and send it to its writer to complete; explain each tag and term in the Context, list the recommendation first, give the confidence with its meaning, add what would raise it, and show a wording change marked in place before the proposed wording.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_15: RubricItem<CoordinationRubricContext> = {
@@ -144,7 +149,8 @@ const COORD_15: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'correction required', 'escalate to owner'],
     guidance:
       'Draw the three forms apart, read state only from ticks and labelled fields, keep an open question open, and show the authored text unchanged.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const COORD_16: RubricItem<CoordinationRubricContext> = {
@@ -163,7 +169,8 @@ const COORD_16: RubricItem<CoordinationRubricContext> = {
     outcomes: ['conforming', 'correction required', 'escalate to owner'],
     guidance:
       'Keep notes in the sidecar or the existing note store only, leave the source untouched, carry earlier notes over with their binding and provenance, and draw every document under review on the review page without changing a file, a fingerprint or what an answer means.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const COORD: RubricFamily<CoordinationRubricContext, CoordinationRubricContext> = {

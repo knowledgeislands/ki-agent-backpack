@@ -69,7 +69,8 @@ export const LEARN = {
       sources: ['standard-learning.md#43-drafting-rules', 'standard-learning.md#44-stated-rules'],
       judgment: judgment(
         'Does every `learnt` or `stated` rule cite an approval that is the owner’s answer or the owner’s own `D12-RULE` words, with the dry-run count shown before it went live, and did any rule past 5% corrections drop back to suggest?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<DodecakrisisContext, DodecakrisisContext>

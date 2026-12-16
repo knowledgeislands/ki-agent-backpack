@@ -238,7 +238,8 @@ const DIAG_5: RubricItem<DiagramsRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Without Archify, record the review as unevaluated with the Rig install instruction. A failing gate or a mismatched type is a gap for Mode REFRESH.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DIAG_7: RubricItem<DiagramsRubricContext> = {

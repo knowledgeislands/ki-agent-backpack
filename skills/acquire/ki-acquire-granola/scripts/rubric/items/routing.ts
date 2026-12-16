@@ -16,7 +16,8 @@ export const ROUTING = {
       sources: ['standard-granola-acquisition.md#43-folder-routing'],
       judgment: judgment(
         'Does the routing evidence distinguish provider fields from query-derived folder and unfoldered inference?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ROUTING-2',
@@ -26,7 +27,8 @@ export const ROUTING = {
       sources: ['standard-granola-acquisition.md#43-folder-routing'],
       judgment: judgment(
         'Are unmatched, overlapping, excluded, and conflicting identities visible without silent precedence or duplication?'
-      )
+      ),
+      verdict: 'judgment'
     },
 
     {
@@ -37,7 +39,8 @@ export const ROUTING = {
       sources: ['standard-granola-acquisition.md#43-folder-routing'],
       judgment: judgment(
         'Are flagged identities reported on each run without detail or transcript reads, implicit routing, or acquired-content claims?'
-      )
+      ),
+      verdict: 'judgment'
     },
 
     {
@@ -48,7 +51,8 @@ export const ROUTING = {
       sources: ['standard-granola-acquisition.md#44-capture-packages'],
       judgment: judgment(
         'Does each UUID have one safe capture package with every observed membership, explicit territory mapping, and no silent choice between multiple territories?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<GranolaRubricContext, GranolaRubricContext>

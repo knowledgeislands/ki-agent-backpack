@@ -15,7 +15,8 @@ export const HOST: RubricFamily<PortableContext, PortableContext> = {
       sources: ['standard-portable-subagents.md#44-boundary'],
       judgment: judgment(
         'The role and adapters do not report source conformance as installation, publication, activation, effective settings, or execution.'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 }

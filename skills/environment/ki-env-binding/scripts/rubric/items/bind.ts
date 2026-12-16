@@ -114,7 +114,8 @@ const BIND_J1: RubricItem<BindingRubricContext> = {
     outcomes: ['conforming', 'target adjustment required', 'authority decision required'],
     guidance:
       'Adjust the canonical clients set to the least-surprising intended availability, or record the owning authority decision before changing exposure.'
-  }
+  },
+  verdict: 'judgment'
 }
 const BIND_J2: RubricItem<BindingRubricContext> = {
   code: 'BIND-J2',
@@ -129,7 +130,8 @@ const BIND_J2: RubricItem<BindingRubricContext> = {
     outcomes: ['conforming', 'route repair required', 'authority decision required'],
     guidance:
       "Route the runtime to its host's bridge, or report the missing bridge or grant as a prerequisite; record an exposure decision before crossing hosts."
-  }
+  },
+  verdict: 'judgment'
 }
 export const BIND: RubricFamily<BindingRubricContext, BindingRubricContext> = {
   code: 'BIND',

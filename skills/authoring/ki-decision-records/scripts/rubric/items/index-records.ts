@@ -172,7 +172,8 @@ const INDEX_6: RubricItem<IndexRubricContext> = {
     prompt: 'Assess whether index entries form a sensible from-scratch reveal order with roots before dependents.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Reorder the index to improve the reading path, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const INDEX_7: RubricItem<IndexRubricContext> = {
@@ -185,7 +186,8 @@ const INDEX_7: RubricItem<IndexRubricContext> = {
     prompt: "Compare every index gloss with its decision record's heading title, excluding the ID prefix.",
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Align the gloss with its record heading, record a named Gap, or record an explicit exclusion.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const INDEX_8: RubricItem<IndexRubricContext> = {

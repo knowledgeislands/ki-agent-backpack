@@ -16,7 +16,8 @@ export const STATE = {
       sources: ['../SKILL.md#chatgpt-session-acquisition'],
       judgment: judgment(
         'Does the runtime evidence prove path containment, opaque handling, and content-minimised discovery?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'STATE-2',
@@ -24,7 +25,8 @@ export const STATE = {
       description:
         'The provider exposes only discover, list, read, and checkpoint; KI staging and any later archive/delete decision remain separate.',
       sources: ['../SKILL.md#chatgpt-session-acquisition'],
-      judgment: judgment('Does the provider preserve its no-decrypt, no-write, no-delete boundary?')
+      judgment: judgment('Does the provider preserve its no-decrypt, no-write, no-delete boundary?'),
+      verdict: 'judgment'
     },
     {
       code: 'STATE-3',
@@ -34,7 +36,8 @@ export const STATE = {
       sources: ['standard-codex-state.md#41-repository-identity', 'standard-codex-state.md#42-inventory'],
       judgment: judgment(
         'Does the Codex provider prove exact repository identity and complete, content-minimised inventory?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'STATE-4',
@@ -42,7 +45,8 @@ export const STATE = {
       description:
         'Permanent deletion requires a reviewed artifact, exact selection, destructive confirmation, complete revalidation, and partial-execution reporting.',
       sources: ['standard-codex-state.md#43-deletion'],
-      judgment: judgment('Does Codex deletion preserve the reviewed selection and every pre-delete safety gate?')
+      judgment: judgment('Does Codex deletion preserve the reviewed selection and every pre-delete safety gate?'),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<HousekeepingRubricContext, HousekeepingRubricContext>

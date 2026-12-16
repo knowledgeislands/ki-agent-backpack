@@ -9,7 +9,8 @@ const HOUSE_1: RubricItem<HousekeepingContext> = {
   sources: ['standard-housekeeping.md#41-native-memory-policy'],
   judgment: judgment(
     'Is the native-memory policy explicit, any transition being closed, and any enabled memory approved and opted in?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const HOUSE_2: RubricItem<HousekeepingContext> = {
@@ -18,7 +19,8 @@ const HOUSE_2: RubricItem<HousekeepingContext> = {
   description:
     "Durable learning goes to the home `ki-authoring`'s placement ladder gives it, never to native memory, and no repair creates or deletes a memory.",
   sources: ['standard-housekeeping.md#42-durable-learning'],
-  judgment: judgment('Has durable learning been routed into reviewed guidance rather than kept in native memory?')
+  judgment: judgment('Has durable learning been routed into reviewed guidance rather than kept in native memory?'),
+  verdict: 'judgment'
 }
 
 const HOUSE_3: RubricItem<HousekeepingContext> = {
@@ -29,7 +31,8 @@ const HOUSE_3: RubricItem<HousekeepingContext> = {
   sources: ['standard-housekeeping.md#43-session-sources'],
   judgment: judgment(
     'Did housekeeping keep to a content-minimised inventory, leaving capture and retirement to their own authority?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const HOUSE_4: RubricItem<HousekeepingContext> = {
@@ -40,7 +43,8 @@ const HOUSE_4: RubricItem<HousekeepingContext> = {
   sources: ['standard-housekeeping.md#44-bounded-evidence-and-authority'],
   judgment: judgment(
     'Was evidence read only from its selected location, and did every deletion have its own explicit authority?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const HOUSE: RubricFamily<HousekeepingContext, HousekeepingContext> = {

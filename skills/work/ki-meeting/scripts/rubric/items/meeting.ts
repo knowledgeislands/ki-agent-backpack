@@ -9,7 +9,8 @@ const MEETING_1: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#41-when-to-meet', 'standard-meeting.md#42-who-calls-keeps-and-owns-a-meeting'],
   judgment: judgment(
     'Did the meeting serve a seat outside Orca or a shared workbench, rather than stand in for Orca mail, and was it called at one node by the session holding it or one above it?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_2: RubricItem<MeetingContext> = {
@@ -20,7 +21,8 @@ const MEETING_2: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#44-where-a-meeting-is-kept', 'standard-meeting.md#45-the-entry-file'],
   judgment: judgment(
     'Does the folder hold the standard parts, and does `_index.md` carry a current front matter block followed by its six parts in order?'
-  )
+  ),
+  verdict: 'mechanical-unbuilt'
 }
 
 const MEETING_3: RubricItem<MeetingContext> = {
@@ -31,7 +33,8 @@ const MEETING_3: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#46-routes'],
   judgment: judgment(
     "Is each participant's route stated, and is exchange mode used only where no other route reaches the folder?"
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_4: RubricItem<MeetingContext> = {
@@ -42,7 +45,8 @@ const MEETING_4: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#47-sittings-and-the-roll-call', 'standard-meeting.md#414-minutes'],
   judgment: judgment(
     'Did each sitting open with its agenda and, unless asynchronous, a full roll call, and end with short minutes giving every action an owner and a deadline, and a resume note where it was adjourned?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_5: RubricItem<MeetingContext> = {
@@ -53,7 +57,8 @@ const MEETING_5: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#48-messages', 'standard-meeting.md#417-pruning'],
   judgment: judgment(
     "Is every message a single unedited file, named from the clock and its sender's actor id, opening with its front matter block and saying what it asks, and were messages pruned by the script as the standard sets?"
-  )
+  ),
+  verdict: 'mechanical-unbuilt'
 }
 
 const MEETING_6: RubricItem<MeetingContext> = {
@@ -64,7 +69,8 @@ const MEETING_6: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#49-listening-and-check-ins'],
   judgment: judgment(
     'Did the caller listen to the whole folder, did the agenda state each interval, and were check-ins sent as the standard sets?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_7: RubricItem<MeetingContext> = {
@@ -75,7 +81,8 @@ const MEETING_7: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#412-git-and-private-data'],
   judgment: judgment(
     "Was every file committed by its writer or by the caller for one without Git, and did store data stay in the folder and on the caller's side?"
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_8: RubricItem<MeetingContext> = {
@@ -86,7 +93,8 @@ const MEETING_8: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#413-decisions', 'standard-meeting.md#414-minutes'],
   judgment: judgment(
     'Is every decision the meeting led to held in a change document, with every choice left to the owner carried there with its recommendation?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_9: RubricItem<MeetingContext> = {
@@ -97,7 +105,8 @@ const MEETING_9: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#415-closing'],
   judgment: judgment(
     'Was the meeting closed by a message naming each outcome and its change document, with listening ended and the record written?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const MEETING_10: RubricItem<MeetingContext> = {
@@ -108,7 +117,8 @@ const MEETING_10: RubricItem<MeetingContext> = {
   sources: ['standard-meeting.md#417-pruning', 'standard-meeting.md#48-messages'],
   judgment: judgment(
     'Did each prune remove every message that asks nothing and was posted 24 hours or more before it, acknowledged or not, and does every message that asks stay until it is answered?'
-  )
+  ),
+  verdict: 'mechanical-unbuilt'
 }
 
 export const MEETING: RubricFamily<MeetingContext, MeetingContext> = {

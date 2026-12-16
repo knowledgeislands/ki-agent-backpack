@@ -16,7 +16,8 @@ export const RETIRE = {
       sources: ['standard-granola-acquisition.md#49-source-retirement'],
       judgment: judgment(
         'Does the proposed retirement refuse every missing or stale gate and fall back to a manual manifest when no safe API exists?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<GranolaRubricContext, GranolaRubricContext>

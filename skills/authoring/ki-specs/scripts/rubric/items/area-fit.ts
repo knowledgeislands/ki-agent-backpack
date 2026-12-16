@@ -15,7 +15,8 @@ const AREA_FIT_1: RubricItem<SpecJudgmentContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Record the selected outcome and allocate a new requirement identifier where a behaviour belongs to another area.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const AREA_FIT: RubricFamily<SpecsRubricContext, SpecJudgmentContext> = {

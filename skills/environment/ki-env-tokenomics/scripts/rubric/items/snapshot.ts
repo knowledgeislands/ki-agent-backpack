@@ -10,7 +10,8 @@ const SNAP_1: RubricItem<TokenomicsRubricContext> = {
   sources: [`${SOURCE}#41-authority-and-privacy`],
   judgment: judgment(
     'Was the snapshot authorised by the owner, collected read-only on each machine, and does it hold totals only, with no message text, machine paths or secrets?'
-  )
+  ),
+  verdict: 'judgment'
 }
 const SNAP_2: RubricItem<TokenomicsRubricContext> = {
   code: 'SNAP-2',
@@ -20,7 +21,8 @@ const SNAP_2: RubricItem<TokenomicsRubricContext> = {
   sources: [`${SOURCE}#48-a-good-snapshot`],
   judgment: judgment(
     'Does the snapshot state its seven-day window and UTC end, cover every machine running agents or state the gap, and record its cost weights?'
-  )
+  ),
+  verdict: 'judgment'
 }
 const SNAP_3: RubricItem<TokenomicsRubricContext> = {
   code: 'SNAP-3',
@@ -30,7 +32,8 @@ const SNAP_3: RubricItem<TokenomicsRubricContext> = {
   sources: [`${SOURCE}#47-data-format`],
   judgment: judgment(
     'Does the data file follow the declared format version, store each figure once with derived totals left to the reader, and reconcile per agent?'
-  )
+  ),
+  verdict: 'mechanical-unbuilt'
 }
 const SNAP_4: RubricItem<TokenomicsRubricContext> = {
   code: 'SNAP-4',
@@ -40,7 +43,8 @@ const SNAP_4: RubricItem<TokenomicsRubricContext> = {
   sources: [`${SOURCE}#49-findings-and-their-owners`],
   judgment: judgment(
     'Does the report open with the change since the previous snapshot, state its gaps, and route each finding to its lever’s owner with a labelled estimate and confidence?'
-  )
+  ),
+  verdict: 'judgment'
 }
 export const SNAP: RubricFamily<TokenomicsRubricContext, TokenomicsRubricContext> = {
   code: 'SNAP',

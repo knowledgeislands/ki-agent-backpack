@@ -37,7 +37,8 @@ const ROAD_2: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Confirm placement with the owning authority, record a gap, or record an explicit exclusion; do not move work automatically.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ROAD_3: RubricItem<RoadmapAuditContext> = {
@@ -51,7 +52,8 @@ const ROAD_3: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Split, retain, close, or exclude work only after an owner confirms the intended record; otherwise record a gap.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 const ROAD_4: RubricItem<RoadmapAuditContext> = {
@@ -87,7 +89,8 @@ const ROAD_5: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Confirm the lifecycle move with its owner, record a gap, or record an explicit exclusion; never choose the move automatically.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ROAD_6: RubricItem<RoadmapAuditContext> = {
@@ -158,7 +161,8 @@ const ROAD_8: RubricItem<RoadmapAuditContext> = {
     ],
     guidance:
       'Combine lifecycle changes with the planning, implementation, review, or closure unit they describe. Before pruning, land each selected record as done; then remove one or more eligible records in a dedicated prune-only commit under the standardised message; `ki repo roadmap prune` makes that commit by default unless run with `--no-commit`. Git history is the archive; pruned records are not restored.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const ROAD_9: RubricItem<RoadmapAuditContext> = {
@@ -174,7 +178,8 @@ const ROAD_9: RubricItem<RoadmapAuditContext> = {
     outcomes: ['conforming', 'idea kept as a triage record', 'returned record names no idea home', 'exclusion'],
     guidance:
       "Move an idea held as a `triage` record to the territory's ideation, the Capital's Harbour area, `+/_harbour/`, or, while it has none, the estate Harbour's ideas area, naming the Project or theme it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move."
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const ROAD: RubricFamily<RoadmapRubricContext, RoadmapAuditContext> = {

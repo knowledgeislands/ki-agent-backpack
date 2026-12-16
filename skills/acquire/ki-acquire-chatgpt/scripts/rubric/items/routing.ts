@@ -14,7 +14,8 @@ export const ROUTING = {
       description:
         'Project names and conversation evidence inform the route; unknown or conflicting routes remain open for review rather than defaulting.',
       sources: ['standard-chatgpt-acquisition.md#43-routing'],
-      judgment: judgment('Was the route evidenced, with any unknown or conflicting route left visible for review?')
+      judgment: judgment('Was the route evidenced, with any unknown or conflicting route left visible for review?'),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<ChatGPTRubricContext, ChatGPTRubricContext>

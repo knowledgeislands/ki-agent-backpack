@@ -177,7 +177,8 @@ const BINDCHEZ_6: RubricItem<BindingChezMoiContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Revise the source data or templates through the responsible owner, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const BINDCHEZ_7: RubricItem<BindingChezMoiContext> = {
@@ -192,7 +193,8 @@ const BINDCHEZ_7: RubricItem<BindingChezMoiContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Reconcile the authoritative documents with their owners, record a named gap, or record an explicit justified exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const BINDCHEZ: RubricFamily<BindingChezMoiContext, BindingChezMoiContext> = {
