@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, lstatSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { check, formatTable, linkMissing, RULEMAP_PATH } from './skill-reach-check.ts'
+import { CORE, check, formatTable, RULEMAP_PATH, syncLinks } from './skill-reach-check.ts'
 
 const link = (name: string) => `[${name}](https://example.org/skills/work/${name}/SKILL.md)`
 
@@ -13,6 +13,7 @@ const RULEMAP = `# Maps
 | Source | Rule | Home | Disposition |
 | --- | --- | --- | --- |
 | B001 · [line 1](https://x/y) | A rule | ${link('ki-coordination')} | Move |
+| B002 · [line 2](https://x/y) | A rule | ${link('ki-git')} | Move |
 
 ## Soul rules and their proposed homes
 
@@ -33,11 +34,12 @@ function fixture() {
   const root = tempDir('skill-reach-')
   const store = join(root, 'store')
   const home = join(root, 'home')
+  const repos = join(root, 'repos')
   mkdirSync(join(store, 'work/cairn/cairn.apex'), { recursive: true })
   writeFileSync(join(store, RULEMAP_PATH), RULEMAP)
   writeFileSync(
     join(store, 'work/cairn/cairn.apex/_index.md'),
-    '---\nki-workers:\n  - id: actor:alpha\n    role: guardian\n---\n# x\n'
+    '---\nki-primary-repository: fo/app\nki-repositories:\n  - fo/app\n  - fo/other\nki-workers:\n  - id: actor:alpha\n    role: guardian\n---\n# x\n'
   )
   for (const [bot, agent] of [
     ['alpha', 'claude'],
@@ -46,100 +48,119 @@ function fixture() {
     mkdirSync(join(home, '.orca/bots', bot), { recursive: true })
     writeFileSync(join(home, '.orca/bots', bot, 'bot.json'), JSON.stringify({ name: bot, agent }))
   }
-  return { root, store, home }
+  // Shared backpack with the core skills and some others.
+  for (const name of [...CORE, 'ki-repo', 'ki-work-roadmap', 'ki-extra', 'ki-coordination'])
+    skill(repos, 'ki/ki-agent-backpack/skills/group', name)
+  skill(repos, 'tn/tn-agent-backpack/skills', 'lgl-track-review')
+  skill(repos, 'tn/tn-agent-backpack/skills', 'lgl-unused') // in the backpack but never declared
+  mkdirSync(join(repos, 'fo/app'), { recursive: true })
+  writeFileSync(
+    join(repos, 'fo/app/.ki.toml'),
+    '[repo]\nbackpacks = [\n  "knowledgeislands/ki-agent-backpack",\n  "https://github.com/krisb/tn-agent-backpack",\n]\n\n[skills.ki-repo]\n[skills.ki-work-roadmap.areas]\n[skills.lgl-track-review]\n[skills.app-own]\n[skills.ki-undeclared-anywhere]\n'
+  )
+  skill(repos, 'fo/app/.agents/skills', 'app-own')
+  mkdirSync(join(repos, 'fo/other'), { recursive: true })
+  writeFileSync(join(repos, 'fo/other/.ki.toml'), '[skills.ki-extra]\n') // secondary: adds nothing
+  return { root, store, home, repos }
 }
 
 describe('skill-reach-check', () => {
-  test('reports missing skills per bot, following symlinks and the right agent folders', () => {
-    const { root, store, home } = fixture()
-    const real = skill(root, 'elsewhere', 'ki-git')
-    mkdirSync(join(home, '.claude/skills'), { recursive: true })
-    symlinkSync(real, join(home, '.claude/skills/ki-git'))
-    skill(home, '.claude/skills', 'ki-authoring')
-    skill(home, '.orca/bots/alpha/.claude/skills', 'ki-coordination')
-    mkdirSync(join(home, '.claude/skills/ki-meeting'), { recursive: true }) // no SKILL.md: not loaded
-    skill(home, '.agents/skills', 'ki-git')
-
-    const report = check(store, home)
+  test('computes core plus the primary repository declarations only, and reports unresolved names', () => {
+    const { store, home, repos } = fixture()
+    const report = check(store, home, repos)
     const alpha = report.bots.find((b) => b.bot === 'alpha')
     const beta = report.bots.find((b) => b.bot === 'beta')
-    expect(alpha?.agent).toBe('claude')
-    expect(alpha?.packages).toEqual(['cairn/cairn.apex'])
-    expect(alpha?.loaded).toEqual(['ki-authoring', 'ki-coordination', 'ki-git'])
-    expect(alpha?.missing).toEqual(['ki-acquire', 'ki-delegation', 'ki-meeting', 'ki-work-package'])
-    expect(beta?.agent).toBe('codex')
-    expect(beta?.loaded).toEqual(['ki-git'])
-    expect(beta?.missing).toEqual(['ki-authoring', 'ki-coordination', 'ki-meeting', 'ki-work-package'])
-    expect(report.unmatchedActors).toEqual(['ghost'])
-    expect(report.ok).toBe(false)
+    expect(alpha?.primaries).toEqual(['fo/app'])
+    expect(alpha?.required).toEqual(
+      [...CORE, 'app-own', 'ki-repo', 'ki-undeclared-anywhere', 'ki-work-roadmap', 'lgl-track-review'].sort()
+    )
+    expect(alpha?.required).not.toContain('ki-extra') // secondary repository
+    expect(alpha?.required).not.toContain('lgl-unused') // not every backpack skill
+    expect(alpha?.unresolved).toEqual(['ki-undeclared-anywhere'])
+    expect(alpha?.sources['app-own']).toContain('fo/app/.agents/skills/app-own')
+    expect(alpha?.sources['lgl-track-review']).toContain('tn-agent-backpack')
+    expect(beta?.required).toEqual([...CORE].sort()) // no package
+    expect(report.setsOk).toBe(false)
     expect(formatTable(report)).toContain('FAIL')
   })
 
-  test('passes when every bot loads its required set', () => {
-    const { store, home } = fixture()
-    for (const name of [
-      'ki-authoring',
-      'ki-git',
-      'ki-meeting',
-      'ki-work-package',
-      'ki-coordination',
-      'ki-acquire',
-      'ki-delegation'
-    ]) {
-      skill(home, '.claude/skills', name)
-      skill(home, '.agents/skills', name)
-    }
-    const report = check(store, home)
-    expect(report.ok).toBe(true)
-    expect(formatTable(report)).toContain('PASS')
+  test('counts host-wide skills as loaded and follows symlinks and the right agent folders', () => {
+    const { root, store, home, repos } = fixture()
+    const real = skill(root, 'elsewhere', 'ki-git')
+    mkdirSync(join(home, '.claude/skills'), { recursive: true })
+    symlinkSync(real, join(home, '.claude/skills/ki-git'))
+    skill(home, '.agents/skills', 'ki-work-package')
+    mkdirSync(join(home, '.claude/skills/ki-authoring'), { recursive: true }) // no SKILL.md: not loaded
+    const report = check(store, home, repos)
+    expect(report.bots.find((b) => b.bot === 'alpha')?.loaded).toEqual(['ki-git'])
+    expect(report.bots.find((b) => b.bot === 'beta')?.loaded).toEqual(['ki-work-package'])
+    expect(report.bots.find((b) => b.bot === 'beta')?.missing).toEqual(['ki-agentic-bots', 'ki-authoring', 'ki-git'])
   })
 
-  test('adds skills from package repositories and territory backpacks, warns on missing ones, and links them', () => {
-    const { root, store, home } = fixture()
-    const repos = join(root, 'repos')
-    writeFileSync(
-      join(store, 'work/cairn/cairn.apex/_index.md'),
-      '---\nki-workers:\n  - id: actor:alpha\n    role: guardian\nki-repositories:\n  - fo/app\n  - fo/nowhere\n  - fo/bare\n---\n# x\n'
-    )
-    mkdirSync(join(repos, 'fo/app'), { recursive: true })
-    writeFileSync(
-      join(repos, 'fo/app/.ki.toml'),
-      '[repo]\nbackpacks = [\n  "knowledgeislands/ki-agent-backpack",\n  "https://github.com/krisb/tn-agent-backpack",\n]\n\n[skills.ki-repo]\n[skills.ki-work-roadmap.areas]\n[skills.ki-undeclared-anywhere]\n'
-    )
-    mkdirSync(join(repos, 'fo/bare'), { recursive: true })
-    const sharedRepo = skill(repos, 'ki/ki-agent-backpack/skills/group', 'ki-repo')
-    skill(repos, 'ki/ki-agent-backpack/skills/group', 'ki-work-roadmap')
-    skill(repos, 'tn/tn-agent-backpack/skills', 'lgl-track-review')
-    skill(repos, 'ki/ki-agent-backpack/skills/group', 'ki-git') // never a territory skill
-    mkdirSync(join(home, '.claude/skills'), { recursive: true })
-    mkdirSync(join(home, '.orca/bots/alpha/.claude/skills'), { recursive: true })
-    mkdirSync(join(home, '.orca/bots/alpha/skills'), { recursive: true })
-    mkdirSync(join(home, '.orca/bots/alpha/.agents'), { recursive: true })
-    symlinkSync(join(home, '.orca/bots/alpha/skills'), join(home, '.orca/bots/alpha/.agents/skills'))
-    skill(home, '.orca/bots/alpha/.claude/skills', 'ki-repo') // existing name is never overwritten
+  test('reports rule targets outside the computed sets as their own failure', () => {
+    const { store, home, repos } = fixture()
+    const report = check(store, home, repos)
+    const gap = (skill: string) => report.ruleTargetsOutside.find((g) => g.skill === skill)
+    expect(gap('ki-coordination')).toEqual({ skill: 'ki-coordination', rules: 1, bots: ['alpha', 'beta'] })
+    expect(gap('ki-acquire')?.bots).toEqual(['alpha']) // the alpha soul rule only
+    expect(gap('ki-delegation')?.bots).toEqual(['alpha'])
+    expect(gap('ki-git')).toBeUndefined() // core
+    expect(formatTable(report)).toContain('rule targets outside bot sets')
+
+    // Every bot's set satisfied but a rule target outside it: the check still fails, apart from setsOk.
+    syncLinks(report, home, repos)
+    const after = check(store, home, repos)
+    expect(after.bots.find((b) => b.bot === 'beta')?.missing).toEqual([])
+    expect(after.ruleTargetsOutside.length).toBeGreaterThan(0)
+    expect(after.ok).toBe(false)
+  })
+
+  test('sync adds the set, removes backpack links outside it and keeps every other entry', () => {
+    const { root, store, home, repos } = fixture()
+    const botHome = join(home, '.orca/bots/alpha')
+    const own = join(botHome, 'skills')
+    mkdirSync(join(botHome, '.claude'), { recursive: true })
+    mkdirSync(join(botHome, '.agents'), { recursive: true })
+    mkdirSync(own, { recursive: true })
+    symlinkSync(own, join(botHome, '.claude/skills')) // both agent folders share one real folder
+    symlinkSync(own, join(botHome, '.agents/skills'))
+    const shared = join(repos, 'ki/ki-agent-backpack/skills/group')
+    symlinkSync(join(shared, 'ki-extra'), join(own, 'ki-extra')) // backpack link outside the set
+    symlinkSync(join(repos, 'fo/other'), join(own, 'ki-stale')) // a repository's folder, not a skills folder: kept
+    const ownSkill = skill(botHome, 'private', 'bank-statements')
+    symlinkSync(ownSkill, join(own, 'bank-statements')) // non-backpack link
+    const elsewhere = skill(root, 'elsewhere', 'foreign')
+    symlinkSync(elsewhere, join(own, 'foreign'))
+    skill(own, 'real-dir-skill') // a real directory
+    skill(own, 'ki-git') // a real directory sharing a set name is never replaced
+    skill(home, '.claude/skills', 'ki-authoring') // host-wide: counts as loaded, so no link is made
 
     const report = check(store, home, repos)
-    const alpha = report.bots.find((b) => b.bot === 'alpha')
-    expect(Object.keys(alpha?.packageSkills ?? {}).sort()).toEqual([
+    expect(report.bots.find((b) => b.bot === 'alpha')?.drift).toEqual(['ki-extra'])
+    const [alpha] = syncLinks(report, home, repos)
+    expect(alpha?.removed.map((r) => r.skill)).toEqual(['ki-extra'])
+    expect(alpha?.added.map((a) => a.skill).sort()).toEqual([
+      'app-own',
+      'ki-agentic-bots',
       'ki-repo',
-      'ki-undeclared-anywhere',
+      'ki-work-package',
       'ki-work-roadmap',
       'lgl-track-review'
     ])
-    expect(alpha?.packageSkills['lgl-track-review']).toEqual(['tn-agent-backpack'])
-    expect(report.warnings.some((w) => w.includes('fo/nowhere not found'))).toBe(true)
-    expect(report.warnings.some((w) => w.includes('fo/bare has no .ki.toml'))).toBe(true)
+    expect(existsSync(join(own, 'ki-extra'))).toBe(false)
+    expect(lstatSync(join(own, 'ki-stale')).isSymbolicLink()).toBe(true)
+    expect(readlinkSync(join(own, 'bank-statements'))).toBe(ownSkill)
+    expect(readlinkSync(join(own, 'foreign'))).toBe(elsewhere)
+    expect(lstatSync(join(own, 'real-dir-skill')).isDirectory()).toBe(true)
+    expect(lstatSync(join(own, 'ki-git')).isSymbolicLink()).toBe(false)
+    expect(existsSync(join(own, 'ki-authoring'))).toBe(false)
+    expect(readlinkSync(join(own, 'app-own'))).toContain('fo/app/.agents/skills/app-own')
 
-    const results = linkMissing(report, home, repos)
-    const result = results.find((r) => r.bot === 'alpha')
-    expect(result?.unfound).toContain('ki-undeclared-anywhere')
-    expect(result?.unfound).not.toContain('ki-work-roadmap')
-    const claude = join(home, '.orca/bots/alpha/.claude/skills')
-    const agents = join(home, '.orca/bots/alpha/skills')
-    expect(lstatSync(join(claude, 'ki-work-roadmap')).isSymbolicLink()).toBe(true)
-    expect(existsSync(join(agents, 'lgl-track-review/SKILL.md'))).toBe(true)
-    expect(lstatSync(join(claude, 'ki-repo')).isSymbolicLink()).toBe(false)
-    expect(existsSync(join(agents, 'ki-repo'))).toBe(false) // loaded already, so not missing
-    expect(sharedRepo).toContain('ki-agent-backpack')
+    const after = check(store, home, repos)
+    const a = after.bots.find((b) => b.bot === 'alpha')
+    expect(a?.missing).toEqual([])
+    expect(a?.drift).toEqual([])
+    expect(a?.unresolved).toEqual(['ki-undeclared-anywhere'])
+    expect(syncLinks(after, home, repos)[0]).toEqual({ bot: 'alpha', added: [], removed: [] }) // idempotent
   })
 })
