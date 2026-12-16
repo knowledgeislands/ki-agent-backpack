@@ -94,7 +94,7 @@ Any other projection with the same `name` corresponds to the primary and never e
 
 The role and its runtime adapters each own a separate part:
 
-- Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`.
+- Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`, the counterpart of `ki-subagents-chatgpt` for Codex.
 - Codex standalone TOML and its fields are owned by `ki-subagents-chatgpt`.
 - Activation, effective settings, and runtime execution are host/runtime questions.
 
@@ -124,7 +124,7 @@ The register is the folder's own page rather than a `[skills.ki-subagents]` list
 
 1. Read the register and resolve each link to its role source. If REGISTER-1 finds an unregistered source, a nameless source or a dangling link, stop and report it rather than guess.
 2. Place each registered role with the host's adapter:
-   - For Claude Code, `ki-subagents-claude`'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file.
+   - As a runtime-specific binding for Claude Code, `ki-subagents-claude`'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file.
    - For Codex, `ki-subagents-chatgpt` places a TOML projection only where the backpack has authored one; none exists yet.
 3. Remove each link the run placed earlier, one pointing into a backpack's `subagents/`, whose role the register no longer lists. Leave every other agent file alone, because the run did not place it.
 4. Report each role as placed, unchanged or removed, per host. The host listing the role is the installation evidence; source conformance alone is not.

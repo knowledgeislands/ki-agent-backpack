@@ -36,7 +36,7 @@ ki-status: in force
 - [5. Reference](#5-reference)
   - [5.1 The exact numbers](#51-the-exact-numbers)
   - [5.2 Claude-Code-only frontmatter fields](#52-claude-code-only-frontmatter-fields)
-  - [5.3 Claude Code dynamic context injection and substitutions](#53-claude-code-dynamic-context-injection-and-substitutions)
+  - [5.3 Runtime binding: Claude Code dynamic context injection and substitutions](#53-runtime-binding-claude-code-dynamic-context-injection-and-substitutions)
 
 ## 1. Introduction
 
@@ -207,7 +207,7 @@ These check the skill against **time** — they matter most once it ships into a
 
 - **※1 `name` required vs optional.** Open spec: required, must match the directory. Claude Code: optional (defaults to directory name). For portable skills, always state it and match the directory.
 - **※2 Description length.** Authoring cap is **1024 chars** (spec, BP). Claude Code's _runtime_ listing truncates `description` + `when_to_use` at **1,536 chars** (configurable; budget scales ~1% of context). Author to 1024; the larger number is a display limit, not an authoring target.
-- **※3 CC-only frontmatter.** Many Claude Code fields aren't in the open spec. Claude Code accepts them as well as the spec's `license`, `compatibility` and `metadata`, and ignores a field it doesn't recognise without reporting an error. claude.ai skill uploads (including enabling a personal skill for the account, as Cowork and cloud sessions need), the Skills API, and packaging with `package_skill.py` allow only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail with a hard error ("Unexpected key(s) in SKILL.md frontmatter") on any other key. CC also adds non-frontmatter extensions: dynamic context injection, which runs shell commands whose output is inlined before Claude sees the skill, and string substitutions, with their syntax in [5.3](#53-claude-code-dynamic-context-injection-and-substitutions). These are CC runtime features, not part of the open spec. (CC)
+- **※3 CC-only frontmatter.** Many Claude Code fields aren't in the open spec. Claude Code accepts them as well as the spec's `license`, `compatibility` and `metadata`, and ignores a field it doesn't recognise without reporting an error. claude.ai skill uploads (including enabling a personal skill for the account, as Cowork and cloud sessions need), the Skills API, and packaging with `package_skill.py` allow only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail with a hard error ("Unexpected key(s) in SKILL.md frontmatter") on any other key. CC also adds non-frontmatter extensions: dynamic context injection, which runs shell commands whose output is inlined before Claude sees the skill, and string substitutions, with their syntax in [5.3](#53-runtime-binding-claude-code-dynamic-context-injection-and-substitutions). These are CC runtime features, not part of the open spec. (CC)
 - **※4 Commands → skills.** In Claude Code, `.claude/commands/*.md` and `.claude/skills/<name>/SKILL.md` both yield `/<name>`; skills are the recommended form. Suggest migrating old command files.
 - **※5 Budgets are soft.** "< 500 lines" and "< 5,000 tokens" are performance recommendations, not enforced — the linter reports them as WARN, never FAIL. The reference validator (`skills-ref validate`) checks frontmatter/naming only.
 
@@ -221,7 +221,7 @@ Codex initially lists each skill's name, description, and file path within at mo
 
 ### 4.6 Exact numbers
 
-The table in [5.1](#51-the-exact-numbers) gives each number, whether it is a hard limit, a soft recommendation, information only, a recommendation or a runtime's own limit, and its source. The line and token budgets for the `SKILL.md` body are soft: the linter reports them as WARN, never FAIL (see ※5), and the Claude Code listing limit is a display limit, configurable, distinct from the portable authoring cap of 1024 characters (see ※2).
+The table in [5.1](#51-the-exact-numbers) gives each number, whether it is a hard limit, a soft recommendation, information only, a recommendation or a runtime's own limit, and its source. The line and token budgets for the `SKILL.md` body are soft: the linter reports them as WARN, never FAIL (see ※5), and the runtime-specific Claude Code listing limit is a display limit, configurable, distinct from the portable authoring cap of 1024 characters (see ※2).
 
 [Back to contents](#contents)
 
@@ -259,7 +259,7 @@ The fields [4.3.5](#435-frontmatter-optional-fields) calls Claude-Code-only, bey
 
 [Back to contents](#contents)
 
-### 5.3 Claude Code dynamic context injection and substitutions
+### 5.3 Runtime binding: Claude Code dynamic context injection and substitutions
 
 What ※3 in [4.5.1](#451-claude-code-differences-and-moving-targets) refers to:
 
