@@ -105,13 +105,13 @@ const HOOK_6: RubricItem<HooksRubricContext> = {
 const HOOK_7: RubricItem<HooksRubricContext> = {
   code: 'HOOK-7',
   title: 'Committed placement gate',
-  description: `A tracked, executable \`${PRE_PUSH_HOOK}\` exists wherever a commit gate is. With the placement check that ends the pre-commit, it refuses private material in a repository whose \`.ki.toml\` declares \`visibility = "public"\`: a \`*.report.md\`, anything under \`+/_WORK/\` and a name from another territory's private list, read only from the Cairn store. Present in a private repository too, it guards one that turns public from its first push.`,
+  description: `A tracked, executable \`${PRE_PUSH_HOOK}\` exists wherever a commit gate is. With the placement check that ends the pre-commit, it refuses private material in a repository whose \`.ki.toml\` declares \`visibility = "public"\`: a \`*.report.md\`, anything under \`+/_WORK/\` and a name from another territory's private list, read only from the Cairn store. Required in a private repository too, Capitals included, where it lets every push through: it guards a repository that turns public from its first public push, keeps one canonical hook set per shape, and \`ki repo conform\` writes it.`,
   sources: ['standard-repository.md#49-visibility'],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: `Copy the shape's canonical \`pre-push\` from its \`assets/githooks/\`, mark it executable and commit it, with the canonical \`pre-commit\` that carries the same check, then rerun the audit.`
+      guidance: `Run \`ki repo conform\`, which writes the shape's canonical \`pre-push\` executable beside the canonical \`pre-commit\` that carries the same check, or copy it from the shape's \`assets/githooks/\`; commit it, then rerun the audit.`
     },
     audit: { phase: 'INSPECT', run: (context) => context.hook7 }
   }

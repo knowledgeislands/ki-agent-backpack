@@ -94,7 +94,7 @@ const messageHook = (target: string): readonly AuditOutcome[] =>
 const pushHook = (target: string): readonly AuditOutcome[] =>
   trackedExecutable(target, PRE_PUSH_HOOK, {
     status: 'VIOLATION',
-    message: `no committed ${PRE_PUSH_HOOK}; a public repository refuses private material at push time there`,
+    message: `no committed ${PRE_PUSH_HOOK}, the placement gate every gated repository carries, private ones too; \`ki repo conform\` writes it`,
     subject: PRE_PUSH_HOOK
   })
 
