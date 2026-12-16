@@ -11,7 +11,6 @@ import { WORK } from '../items/working-areas.ts'
 import {
   COVERAGE_REQUIRED_BY,
   collectAuditFindings,
-  declaredCheckFromText,
   detectedCoverageSkills,
   KI_CONFIGURATION_HEADER,
   localTreePaths,
@@ -1729,24 +1728,6 @@ describe('file names', () => {
     ])
   })
 
-  test('a declared note-name convention counts the zone names in one INFO note and reads the rest', () => {
-    const files = ['pillars/Travel/Trip Notes.md', 'admin/Working Note.md', 'docs/Roadmap Notes.md', 'Top Note.md']
-    const outcomes = fileNameOutcomes(files, project, [], [], true)
-    expect(outcomes.filter(({ status }) => status === 'VIOLATION').map(({ subject }) => subject)).toEqual([
-      'docs/Roadmap Notes.md',
-      'Top Note.md'
-    ])
-    const info = outcomes.filter(({ status }) => status === 'INFO')
-    expect(info).toHaveLength(1)
-    expect(info[0]?.message).toContain('2 note name(s)')
-    expect(
-      fileNameOutcomes(['pillars/Trip Notes.md', 'docs/ok-name.md'], project, [], [], true).map(({ status }) => status)
-    ).toEqual(['PASS', 'INFO'])
-    const nothingKept = fileNameOutcomes(['pillars/trip-notes.md'], project, [], [], true)
-    expect(nothingKept.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
-    expect(nothingKept[1]?.message).toContain('drop the declaration')
-  })
-
   test('leaves the names a sibling skill fixes: a base’s entry points and its decision records', () => {
     const kbSource = '[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\n'
     const kb = parseRepositoryConfiguration(kbSource)
@@ -1759,7 +1740,7 @@ describe('file names', () => {
       'admin/governance/Outward Sharing.md'
     ]
     const flaggedIn = (source: string): (string | undefined)[] =>
-      fileNameOutcomes(files, kb, [], [], false, siblingFixedPaths(source, kb))
+      fileNameOutcomes(files, kb, [], [], siblingFixedPaths(source, kb))
         .filter(({ status }) => status === 'VIOLATION')
         .map(({ subject }) => subject)
     // A non-exempt Title Case name beside them is still warned.
@@ -1776,11 +1757,6 @@ describe('file names', () => {
       'admin/operations/processes/Enactment Process.md',
       'admin/governance/Outward Sharing.md'
     ])
-  })
-
-  test('reads the declaration from the checks table', () => {
-    expect(declaredCheckFromText('[skills.ki-repo.checks]\nkebab-note-names = false\n', 'kebab-note-names')).toBe(false)
-    expect(declaredCheckFromText('[skills.ki-repo]\nrepo_type = "kb"\n', 'kebab-note-names')).toBeUndefined()
   })
 
   test('names at most twenty files and counts the rest', () => {

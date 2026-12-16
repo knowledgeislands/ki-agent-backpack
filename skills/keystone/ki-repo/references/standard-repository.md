@@ -215,8 +215,6 @@ Some names are not read, because a tool, a standard or a record fixes them:
 
 **Existing names migrate, and are tolerated meanwhile.** A name already in a repository that is not lowercase kebab-case, such as `Working note.md`, stays valid until its territory migrates it: `FOLDER-2` warns on it and never fails it, and every reader of a file name, `ki` included, reads the old form and the new. Each territory's lead migrates its own repositories over time, one repository at a time, renaming no file without updating the links and wiki-links that point at it, and the window closes for a territory when `FOLDER-2` passes in all its repositories. Conform renames nothing, since a rename breaks links; it only reports. A case-only rename on a case-insensitive file system, such as macOS's, goes through a temporary name with `git mv`, since a direct rename is a no-op there.
 
-**A knowledge base may declare its note names while they migrate.** A repository whose notes beneath the knowledge zones (`admin/`, `journal/`, `pillars/`, `resources/` and their old capitalised names) are named in Title Case, as an Obsidian vault's often are, may declare `kebab-note-names = false` in `[skills.ki-repo.checks]`, commented with why ([4.11](#411-per-repo-overrides)). `FOLDER-2` then counts those names in one INFO note rather than warning on each, still warns on every other name, and says when nothing is left to keep, so the declaration is dropped once the zones are migrated. The key sits in `ki-repo`'s table because `FOLDER-2` is `ki-repo`'s check; `OVR-J1` judges its reason like any override.
-
 **The note-name migration route.** A territory migrates a repository's names in batches, each one commit that leaves no link broken:
 
 1. List the names from `FOLDER-2` in `ki repo audit`. Each new name is the old one in lowercase kebab-case, spaces and underscores becoming single hyphens and other punctuation dropped; the title a reader sees stays in the note's heading or `title`.
@@ -534,15 +532,12 @@ The rest are **overridable**: a repo flips one for itself with a single boolean 
 | `secret-scanning`   | on          | _(public)_ secret scanning enabled.                 |
 | `push-protection`   | on          | _(public)_ secret-scanning push protection enabled. |
 | `structure`         | on          | Declares at least one repo-structure table §.       |
-| `kebab-note-names`  | on          | `FOLDER-2` warns on each zone note name ¶.          |
 
 † `topics` requires a non-empty topic set that agrees with `package.json` `"keywords"` (modulo GitHub normalisation) where keywords exist — see the topics rule above.
 
 ‡ When enforced, `branch-protection` requires: a PR (0 approvals), the `build` status check, linear history; no force-push/deletion; admins not enforced.
 
 § `structure` WARNs (never FAILs) — see the cardinality rule below. Set `structure = false` for a repo that genuinely carries no repo-structure table (e.g. a dotfiles/config repo).
-
-¶ `kebab-note-names = false` keeps a knowledge base's existing note names while they migrate; `FOLDER-2` counts them in one INFO note. See [4.1.4](#414-file-names).
 
 - "Org default **on**" means the check fails unless satisfied — the standard's normal behaviour — and a repo sets the key `false` to step out of it (e.g. `wiki = false` to keep a Wiki). `branch-protection` is the one check that's **off** by default; a repo sets it `true` to protect `main`.
 - The required status check for `branch-protection` is **`build`** — the single job in each repo's `.github/workflows/ci.yml` (workflow "CI"). A repo that turns it on but lacks that job can't satisfy the check; add the CI job first.
