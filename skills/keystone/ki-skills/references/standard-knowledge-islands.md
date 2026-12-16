@@ -196,7 +196,7 @@ Do not use these boundaries to preserve incidental historical wording: move or r
 
 A skill holds only the general method. Anything that names one owner's setup stays in the Cairn store, in `BOTS.md` or a roster soul, and never in `skills/**`: a home or repository path, a machine name, an actor from the store's roster, or dated state. So:
 
-- A location resolves through the local KI registry; a skill names a repository by its registered name and says to resolve it through the registry, never by a literal path, home folder or repositories root. A product's own documented paths are product facts and stay.
+- A location resolves through the local KI registry; a skill names a repository by its registered name and says to resolve it with `ki repo path <name>`, never by a literal path, home folder or repositories root. A product's own documented paths are product facts and stay.
 - Use role words in prose (the owner, the coordinator, the machine housekeeper) and placeholders in examples (`<bot>`, `<machine>`); test fixtures use neutral sample names.
 - Decision provenance is the decision id alone, such as `SETUP-STAYS a`; the dated decision lives in its change document.
 - The backpack's `tests/private-names.test.ts` fails on a home path, a machine name or a roster actor in `skills/**`. It reads the roster from the store when the registry holds it and otherwise uses a fixed list in the test; a genuine product fact, such as an OpenAI model family's name, is allowed in the test by its exact form.

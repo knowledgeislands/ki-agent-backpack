@@ -497,7 +497,7 @@ Every repository's `AGENTS.md` carries one short orientation section near the to
 ```markdown
 ## Orientation
 
-This repository is part of Knowledge Islands and is worked under the Cairn work model. It serves the work package `<work id>` in the Cairn store, `work/<territory>/<work id>/` (resolve the store through the KI registry lookup), which holds its direction, remit and state; the `ki-work-package` and `ki-coordination` skills say how sessions work together. Read the package first when you can reach it. When you cannot, work from this file within the last remit you were given, keep a note in the repository of what would have gone up, and re-coordinate with the guardian once the store is back.
+This repository is part of Knowledge Islands and is worked under the Cairn work model. It serves the work package `<work id>` in the Cairn store, `work/<territory>/<work id>/` (resolve the store with `ki repo path <name>`), which holds its direction, remit and state; the `ki-work-package` and `ki-coordination` skills say how sessions work together. Read the package first when you can reach it. When you cannot, work from this file within the last remit you were given, keep a note in the repository of what would have gone up, and re-coordinate with the guardian once the store is back.
 ```
 
 It stops there: no package state, remit or open points, which are the package's; no account of how sessions coordinate, which is the skills'; and nothing about other repositories. Everything else in the file is the repository's own rules. An `AGENTS.md` that already goes further is trimmed back to this by its node's session when its package comes in from its legacy.

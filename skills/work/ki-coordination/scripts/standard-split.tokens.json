@@ -314,7 +314,7 @@
     "ki",
     "ki bootstrap",
     "ki dev skill generate ki-coordination",
-    "ki registry",
+    "ki repo path <name>",
     "ki repo roadmap summary",
     "ki work status",
     "ki work status --format json",
