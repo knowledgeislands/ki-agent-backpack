@@ -19,6 +19,8 @@ argument-hint: 'audit [project] | conform [project] | help | educate [project] |
 
 This adapter composes `ki-env-binding` and owns only the native Codex TOML surface. `~/.codex/config.toml` is a live application file, so its merge boundary is Codex's own `codex mcp add` command, never a whole-file template or direct TOML rewrite.
 
+Read [the Codex binding standard](references/standard-codex-binding.md) before auditing or rendering; [the generated rubric](references/rubric.md) lists every criterion, and [sources](references/sources.md) record provenance for REFRESH.
+
 ## Operating modes
 
 ### Mode AUDIT

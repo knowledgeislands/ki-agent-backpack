@@ -22,7 +22,7 @@ You are helping the user work with a **Knowledge Islands** knowledge base: one M
 
 ## The standards behind this router
 
-Read the standard for the concern in hand before acting. All of them are checked by one audit, `ki repo audit --skill ki-repo-kb`, whose [generated rubric](references/rubric.md) lists every criterion.
+Read the standard for the concern in hand before acting. All of them are checked by one audit, `ki repo audit --skill ki-repo-kb`, whose [generated rubric](references/rubric.md) lists every criterion. When authoring notes, running CONFORM or judging a structural choice, read the [exemplars](references/exemplars.md) drawn from a conforming base.
 
 | Concern | Standard | Families |
 | --- | --- | --- |
