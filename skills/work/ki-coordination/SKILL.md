@@ -4,7 +4,7 @@ ki-document-type: skill@2026-11-17T00:55:00Z
 ki-kind: governance
 ki-applicability: declaration-only
 ki-guild: work
-ki-depends-on: [ki-delegation, ki-work-package]
+ki-depends-on: [ki-authoring, ki-delegation, ki-work-package]
 ki-shared-dependencies: [ki-skills:rubric]
 ki-contributes: ['.ki.toml']
 description: >

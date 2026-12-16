@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:54:37Z
+ki-revised: 2026-12-16T03:20:00Z
 ki-status: in force
 ---
 
@@ -21,6 +21,9 @@ ki-status: in force
   - [4.5 Hosted conform safety](#45-hosted-conform-safety)
   - [4.6 Synchronisation](#46-synchronisation)
   - [4.7 Plain English for readers](#47-plain-english-for-readers)
+  - [4.8 A question for the owner](#48-a-question-for-the-owner)
+- [5. Reference](#5-reference)
+  - [5.1 A good and a bad question](#51-a-good-and-a-bad-question)
 
 ## 1. Introduction
 
@@ -158,7 +161,69 @@ Everything a bot writes that a person reads, in a session or going out (court do
 - **A filed court document keeps the court's form.** Its wording cannot carry the explanation, so a short companion note explains every reference and term in it, and the document is not ready until the note is.
 - **Titles are names, never explainers (NOUN-TITLES a).** Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder's menu does (Inbox, Outbox, Escalations), and never explains or argues. Write "Contact", not "Why contact should continue"; write a name for what a group holds, not "Needs your attention". It is an absolute rule and applies everywhere, above all in legal work: court documents and statements, change documents, reports, chats and the apps. Naming well is the hard part, and the explaining goes in the text beneath.
 - **Concise, not padded.** Say it once, briefly.
-- **A question for the owner is one a reader can answer alone.** It carries labelled Context, Recommendation, Confidence and Reasoning, and a wording change is shown marked in place. A question missing a part is not asked. The rule is in [the queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
+- **A question for the owner is one a reader can answer alone.** It carries the five parts in [4.8](#48-a-question-for-the-owner), and a question missing a part is not asked.
 - **Checked before it goes.** A document going out is read for system language and unexplained references before it goes, and any found is fixed, never passed on.
+
+[Back to contents](#contents)
+
+### 4.8 A question for the owner
+
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, a card), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, the owner, 9 December 2026, an absolute rule; widened the owner, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
+
+1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
+2. **Recommendation.** The option recommended, listed first.
+3. **Confidence.** `high`, `medium` or `low`, with what the level means here:
+   - **high:** the evidence is clear and the other options have no real case.
+   - **medium:** a real case for another option, which the Reasoning names.
+   - **low:** a close call, or a fact is missing; the fifth part names the fact.
+4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
+5. **To raise confidence.** What check, fact, document or answer would move the confidence up a level, named so the owner or the session can go and get it. It is required for `medium` and `low`, and for `high` wherever anything would raise it; a `high` that nothing could raise may leave it out.
+
+Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation: it is only the handle the owner answers with, with a plain gloss.
+
+**A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole.
+
+**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (the owner's rule).
+
+Where a question is delivered, how many are asked at once and how a reply is checked belong to the app or skill that delivers them, such as `ki-coordination`'s [queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
+
+[Back to contents](#contents)
+
+## 5. Reference
+
+### 5.1 A good and a bad question
+
+The worked pair for [4.8](#48-a-question-for-the-owner), illustrative.
+
+The bad question:
+
+```markdown
+## ALIAS-END: end the tolerance window on 18 December?
+
+a) Yes (recommended)
+b) No
+```
+
+It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
+
+```markdown
+## ALIAS-END: stop accepting the old territory ids on 18 December
+
+**Context.** Until 18 December 2026 the audit accepts a record's old "summit" owner id (such as `work/ki.summit`) as an alias for its new "apex" id (`work/ki.apex`), so records not yet moved still pass. After that date the audit flags them. Some records still carry old ids; their owners have been asked to move them. Nothing else waits on the date. If you extend, the audit stays quiet for longer; if not, any record still on an old id fails an audit from 19 December.
+
+**Recommendation.** a) Keep 18 December.
+
+**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday.
+
+**Reasoning.** The move is a one-line edit and can be undone, so a failing audit costs little and prompts the move. A week's extension costs a week of old ids in the estate.
+
+**To raise confidence.** Seeing every record moved by 15 December, which a search of the store for old ids would show, would make it high.
+
+**Options.**
+
+- a) **Keep 18 December** (recommended): audits flag old ids from 19 December.
+- b) **Extend to 25 December:** the alias stays a week longer; the audit stays quiet.
+- c) **Drop the alias now:** every record on an old id fails an audit today.
+```
 
 [Back to contents](#contents)

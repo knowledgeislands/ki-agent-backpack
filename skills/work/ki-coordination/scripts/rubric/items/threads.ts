@@ -119,7 +119,7 @@ const COORD_14: RubricItem<CoordinationRubricContext> = {
     'every recommendation for the owner carries context, recommendation, confidence, reasoning and what would raise it',
   description:
     'Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not a formal question, carries five labelled parts and stands on its own: Context (what the matter is in plain words with every tag and term explained and each record named by its title with its full code in brackets after it, why it is asked now and what waits on it, what is already decided, and what follows from each answer), Recommendation (listed first), Confidence (`high`, `medium` or `low`, with what it means), Reasoning (the evidence, the trade-off, the cost of being wrong and whether it can be undone) and To raise confidence (what check, fact, document or answer would move the confidence up a level, required for medium and low, and for high wherever anything would raise it). Each option says what it leads to, and a wording change shows the passage with deleted and inserted words labelled in place, then the proposed wording. A recommendation missing a part is not given.',
-  sources: [`${QUERIES}#411-a-good-question`],
+  sources: ['../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner'],
   judgment: {
     scope:
       'Questions in coordinator summaries, change documents, Outbox cards and chat that the owner selects for review.',

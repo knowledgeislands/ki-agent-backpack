@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:44:54Z
+ki-revised: 2026-12-16T03:20:00Z
 ki-status: in force
 ---
 
@@ -107,24 +107,11 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 #### 4.1.1 A good question
 
-Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, the owner, 9 December 2026, an absolute rule; widened the owner, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, carries the five labelled parts, the marked wording-change form and the visual-question rule that `ki-authoring` owns in [A question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) (QUESTION-QUALITY a); a worked pair is in [its 5.1](../../../keystone/ki-authoring/references/standard-authoring.md#51-a-good-and-a-bad-question). This file adds only the coordination flow:
 
-1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
-2. **Recommendation.** The option recommended, listed first.
-3. **Confidence.** `high`, `medium` or `low`, with what the level means here:
-   - **high:** the evidence is clear and the other options have no real case.
-   - **medium:** a real case for another option, which the Reasoning names.
-   - **low:** a close call, or a fact is missing; the fifth part names the fact.
-4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
-5. **To raise confidence.** What check, fact, document or answer would move the confidence up a level, named so the owner or the session can go and get it. It is required for `medium` and `low`, and for `high` wherever anything would raise it; a `high` that nothing could raise may leave it out. The Stop hook warns on a reply that gives a `medium` or `low` confidence with no To raise confidence text.
-
-Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation: it is only the handle the owner answers with, with a plain gloss.
-
-**A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
-
-**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (the owner's rule). The board checks and the Wayfinder delivery are recorded in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices).
-
-A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-question).
+- Where a question is delivered: a change document's Open section, the Wayfinder's Outbox, Compass. The Wayfinder's delivery of a visual question and the board checks are in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices). Compass's To review step marks a wording change with `diffOf` in `src/renderer/dom/to-review-step.ts`.
+- A question missing a part goes back to its writer, and the query cap, query review and interactive pass below apply to every question.
+- The Stop hook warns on a reply that gives a `medium` or `low` confidence with no To raise confidence text.
 
 [Back to contents](#contents)
 
@@ -132,7 +119,7 @@ A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-q
 
 Set by the owner on 9 December 2026 (MD-QUESTIONS a). A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
 
-- **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](#411-a-good-question) as written: Context, the recommendation, its confidence, its reasoning and what would raise the confidence, with the options and their wording. A viewer never adds a recommendation the author did not write.
+- **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) as written: Context, the recommendation, its confidence, its reasoning and what would raise the confidence, with the options and their wording. A viewer never adds a recommendation the author did not write.
 - **Action.** Work to be done, held in Steps. It shows what is done, where, and what it waits on. Only a ticked step, or a line whose labelled state is Done or Executed, counts as complete. Agreed, proposed and answered do not.
 - **Completed or answered.** A settled record shows its answer, the wording agreed and where it came from, beside the question it settled. A question that is still open never shows as answered, and its answer controls stay.
 - **Where state is read from.** Only from a tick or a labelled state field that opens a line. Words inside a code fence or a quote, a heading that asks "answered?", and an example in the text never set a state.
@@ -406,37 +393,6 @@ Query 4 of 10 · SPEC-AGREE: agree the specification cards
 
 ### 5.7 A good and a bad question
 
-The pair [4.1.1](#411-a-good-question) points to, illustrative.
-
-The bad question:
-
-```markdown
-## ALIAS-END: end the tolerance window on 18 December?
-
-a) Yes (recommended)
-b) No
-```
-
-It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
-
-```markdown
-## ALIAS-END: stop accepting the old territory ids on 18 December
-
-**Context.** Until 18 December 2026 the audit accepts a record's old "summit" owner id (such as `work/ki.summit`) as an alias for its new "apex" id (`work/ki.apex`), so records not yet moved still pass. After that date the audit flags them. Some records still carry old ids; their owners have been asked to move them. Nothing else waits on the date. If you extend, the audit stays quiet for longer; if not, any record still on an old id fails an audit from 19 December.
-
-**Recommendation.** a) Keep 18 December.
-
-**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday.
-
-**Reasoning.** The move is a one-line edit and can be undone, so a failing audit costs little and prompts the move. A week's extension costs a week of old ids in the estate.
-
-**To raise confidence.** Seeing every record moved by 15 December, which a search of the store for old ids would show, would make it high.
-
-**Options.**
-
-- a) **Keep 18 December** (recommended): audits flag old ids from 19 December.
-- b) **Extend to 25 December:** the alias stays a week longer; the audit stays quiet.
-- c) **Drop the alias now:** every record on an old id fails an audit today.
-```
+The worked pair is in `ki-authoring`'s [A good and a bad question](../../../keystone/ki-authoring/references/standard-authoring.md#51-a-good-and-a-bad-question).
 
 [Back to contents](#contents)

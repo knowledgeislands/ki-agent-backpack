@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "c6a005c8b44164f2d93a82db3e5942a860a9653d"
+      "revision": "573ba18a3ca24992eb4f96bd8b17cb8ab083895d"
     },
     "legend": {
       "mode": "auto",
@@ -33,26 +33,6 @@
   },
   "components": [
     {
-      "id": "ki-agentic-bots",
-      "type": "frontend",
-      "label": "ki-agentic-bots",
-      "sublabel": "agentic ecosystems · command",
-      "sources": [
-        {
-          "path": "skills/agentic-ecosystems/ki-agentic-bots/SKILL.md"
-        }
-      ],
-      "tag": "R– · C0 · F2",
-      "pos": [
-        32,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
       "id": "ki-work",
       "type": "database",
       "label": "ki-work",
@@ -63,6 +43,26 @@
         }
       ],
       "tag": "R9 · CL · F16",
+      "pos": [
+        32,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
+      "id": "ki-agentic-bots",
+      "type": "frontend",
+      "label": "ki-agentic-bots",
+      "sublabel": "agentic ecosystems · command",
+      "sources": [
+        {
+          "path": "skills/agentic-ecosystems/ki-agentic-bots/SKILL.md"
+        }
+      ],
+      "tag": "R– · C0 · F2",
       "pos": [
         352,
         64
@@ -84,7 +84,7 @@
       ],
       "tag": "R9 · CL · F19",
       "pos": [
-        32,
+        544,
         268
       ],
       "size": [
@@ -104,7 +104,7 @@
       ],
       "tag": "R9 · CM · F4",
       "pos": [
-        544,
+        288,
         268
       ],
       "size": [
@@ -164,8 +164,28 @@
       ],
       "tag": "R23 · CL · F5",
       "pos": [
-        288,
+        32,
         268
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
+      "id": "ki-authoring",
+      "type": "security",
+      "label": "ki-authoring",
+      "sublabel": "keystone · always on",
+      "sources": [
+        {
+          "path": "skills/keystone/ki-authoring/SKILL.md"
+        }
+      ],
+      "tag": "R4 · CL · F19",
+      "pos": [
+        32,
+        596
       ],
       "size": [
         208,
@@ -176,6 +196,14 @@
   "boundaries": [
     {
       "kind": "region",
+      "label": "Work and delivery · 1 skill",
+      "wraps": [
+        "ki-work"
+      ],
+      "pad": 32
+    },
+    {
+      "kind": "region",
       "label": "Agentic ecosystems · 1 skill",
       "wraps": [
         "ki-agentic-bots"
@@ -184,9 +212,9 @@
     },
     {
       "kind": "region",
-      "label": "Work and delivery · 1 skill",
+      "label": "Fundamentals · Repository and writing",
       "wraps": [
-        "ki-work"
+        "ki-authoring"
       ],
       "pad": 32
     },
@@ -220,6 +248,12 @@
       "id": "ki-agentic-bots--ki-work-package",
       "from": "ki-agentic-bots",
       "to": "ki-work-package",
+      "variant": "default"
+    },
+    {
+      "id": "ki-coordination--ki-authoring",
+      "from": "ki-coordination",
+      "to": "ki-authoring",
       "variant": "default"
     },
     {
@@ -268,7 +302,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "5 skills, 0 outside prerequisites, 2 outside dependents, 7 composition and 1 optional edges, read from SKILL.md frontmatter.",
+        "5 skills, 1 outside prerequisite, 2 outside dependents, 8 composition and 1 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

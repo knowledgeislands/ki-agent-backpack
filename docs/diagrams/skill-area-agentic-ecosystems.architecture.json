@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "c6a005c8b44164f2d93a82db3e5942a860a9653d"
+      "revision": "573ba18a3ca24992eb4f96bd8b17cb8ab083895d"
     },
     "legend": {
       "mode": "auto",
@@ -133,6 +133,26 @@
       ]
     },
     {
+      "id": "ki-authoring",
+      "type": "security",
+      "label": "ki-authoring",
+      "sublabel": "keystone · always on",
+      "sources": [
+        {
+          "path": "skills/keystone/ki-authoring/SKILL.md"
+        }
+      ],
+      "tag": "R4 · CL · F19",
+      "pos": [
+        32,
+        596
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-coordination",
       "type": "database",
       "label": "ki-coordination",
@@ -144,7 +164,7 @@
       ],
       "tag": "R9 · CL · F19",
       "pos": [
-        32,
+        352,
         596
       ],
       "size": [
@@ -164,7 +184,7 @@
       ],
       "tag": "R9 · CM · F4",
       "pos": [
-        288,
+        608,
         596
       ],
       "size": [
@@ -184,7 +204,7 @@
       ],
       "tag": "R23 · CL · F5",
       "pos": [
-        544,
+        864,
         596
       ],
       "size": [
@@ -199,6 +219,14 @@
       "label": "Fundamentals · Skills and backpack",
       "wraps": [
         "ki-repo-backpack"
+      ],
+      "pad": 32
+    },
+    {
+      "kind": "region",
+      "label": "Fundamentals · Repository and writing",
+      "wraps": [
+        "ki-authoring"
       ],
       "pad": 32
     },
@@ -225,6 +253,12 @@
     }
   ],
   "connections": [
+    {
+      "id": "ki-agentic-bots--ki-authoring",
+      "from": "ki-agentic-bots",
+      "to": "ki-authoring",
+      "variant": "default"
+    },
     {
       "id": "ki-agentic-bots--ki-coordination",
       "from": "ki-agentic-bots",
@@ -277,7 +311,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 3 outside prerequisites, 1 outside dependent, 6 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "4 skills, 4 outside prerequisites, 1 outside dependent, 7 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

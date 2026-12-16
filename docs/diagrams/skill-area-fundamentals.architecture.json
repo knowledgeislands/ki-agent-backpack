@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "c6a005c8b44164f2d93a82db3e5942a860a9653d"
+      "revision": "573ba18a3ca24992eb4f96bd8b17cb8ab083895d"
     },
     "legend": {
       "mode": "auto",
@@ -33,6 +33,26 @@
   },
   "components": [
     {
+      "id": "ki-coordination",
+      "type": "database",
+      "label": "ki-coordination",
+      "sublabel": "work · opt-in",
+      "sources": [
+        {
+          "path": "skills/work/ki-coordination/SKILL.md"
+        }
+      ],
+      "tag": "R9 · CL · F19",
+      "pos": [
+        44,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-work",
       "type": "database",
       "label": "ki-work",
@@ -44,7 +64,7 @@
       ],
       "tag": "R9 · CL · F16",
       "pos": [
-        44,
+        364,
         64
       ],
       "size": [
@@ -64,7 +84,27 @@
       ],
       "tag": "R9 · CM · F3",
       "pos": [
-        364,
+        684,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
+      "id": "ki-agentic-bots",
+      "type": "frontend",
+      "label": "ki-agentic-bots",
+      "sublabel": "agentic ecosystems · command",
+      "sources": [
+        {
+          "path": "skills/agentic-ecosystems/ki-agentic-bots/SKILL.md"
+        }
+      ],
+      "tag": "R– · C0 · F2",
+      "pos": [
+        1004,
         64
       ],
       "size": [
@@ -356,6 +396,14 @@
   "boundaries": [
     {
       "kind": "region",
+      "label": "Coordination · 1 skill",
+      "wraps": [
+        "ki-coordination"
+      ],
+      "pad": 32
+    },
+    {
+      "kind": "region",
       "label": "Work and delivery · 1 skill",
       "wraps": [
         "ki-work"
@@ -367,6 +415,14 @@
       "label": "Repository types · Single-type repositories",
       "wraps": [
         "ki-repo-dotfiles-chezmoi"
+      ],
+      "pad": 32
+    },
+    {
+      "kind": "region",
+      "label": "Agentic ecosystems · 1 skill",
+      "wraps": [
+        "ki-agentic-bots"
       ],
       "pad": 32
     },
@@ -454,6 +510,18 @@
   ],
   "connections": [
     {
+      "id": "ki-agentic-bots--ki-authoring",
+      "from": "ki-agentic-bots",
+      "to": "ki-authoring",
+      "variant": "default"
+    },
+    {
+      "id": "ki-coordination--ki-authoring",
+      "from": "ki-coordination",
+      "to": "ki-authoring",
+      "variant": "default"
+    },
+    {
       "id": "ki-repo--ki-authoring",
       "from": "ki-repo",
       "to": "ki-authoring",
@@ -523,7 +591,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "11 skills, 3 outside prerequisites, 2 outside dependents, 7 composition and 2 optional edges, read from SKILL.md frontmatter.",
+        "11 skills, 3 outside prerequisites, 4 outside dependents, 9 composition and 2 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }
