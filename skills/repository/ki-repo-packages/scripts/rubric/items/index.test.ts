@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
-import { createPackagesSession, type PackagesContext, publishesSyncParagraph } from '../contexts/packages.ts'
+import {
+  createPackagesSession,
+  listDeclaration,
+  type PackagesContext,
+  publishesSyncParagraph
+} from '../contexts/packages.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -189,6 +194,84 @@ test('the single package key is a legacy form that CONFIG-3 warns about, and the
   expect(run(repository, { package: 'demo' }).statuses('CONFIG-1')).toEqual(['PASS'])
   expect(run(repository, { package: 'demo' }).statuses('CONFIG-3')).toEqual(['VIOLATION'])
   expect(run(repository, { packages: ['demo'] }).statuses('CONFIG-3')).toEqual(['PASS'])
+})
+
+const LEGACY_CONFIG = `# Repository configuration
+
+[skills.ki-repo]
+repo_type = "project" # kept
+
+[skills.ki-repo-packages]
+# The one vendored package.
+package = "demo"  # legacy form
+
+# -----------------------------------------------------------------------------
+# Governance and runtime
+# -----------------------------------------------------------------------------
+
+[skills.ki-git]
+`
+
+const conformConfig = (repository: string, configuration: Record<string, unknown>) => {
+  const { context, session } = run(repository, configuration)
+  for (const family of catalogue.families as readonly RubricFamily<PackagesContext, PackagesContext>[])
+    for (const item of family.items)
+      if (item.code === 'CONFIG-3' && item.mechanical && 'conform' in item.mechanical && item.mechanical.conform)
+        item.mechanical.conform.run(family.selectContext(context))
+  return session.proposal().writes
+}
+
+test('CONFIG-3 conform rewrites the legacy key as the list, keeping every other line, and is idempotent', () => {
+  const repository = fixture()
+  writeFileSync(join(repository, '.ki.toml'), LEGACY_CONFIG)
+  const writes = conformConfig(repository, { package: 'demo' })
+  expect(writes).toEqual([
+    { path: '.ki.toml', content: LEGACY_CONFIG.replace('package = "demo"', 'packages = ["demo"]') }
+  ])
+  writeFileSync(join(repository, '.ki.toml'), writes[0]?.content ?? '')
+  const table = (Bun.TOML.parse(writes[0]?.content ?? '') as { skills: Record<string, Record<string, unknown>> })
+    .skills['ki-repo-packages']
+  expect(table).toEqual({ packages: ['demo'] })
+  const again = run(repository, table)
+  expect(again.statuses('CONFIG-3')).toEqual(['PASS'])
+  expect(conformConfig(repository, table)).toEqual([])
+})
+
+test('CONFIG-3 conform keeps line endings, quotes and a quoted table name', () => {
+  expect(listDeclaration("[skills.ki-repo-packages]\r\npackage = 'demo'\r\n", 'demo')).toBe(
+    "[skills.ki-repo-packages]\r\npackages = ['demo']\r\n"
+  )
+  expect(listDeclaration('[ skills."ki-repo-packages" ]\n  package="demo"\n', 'demo')).toBe(
+    '[ skills."ki-repo-packages" ]\n  packages=["demo"]\n'
+  )
+})
+
+test('CONFIG-3 conform leaves a declaration it cannot edit safely untouched', () => {
+  const untouched = [
+    // Both keys, which CONFIG-1 reports, or a list already.
+    '[skills.ki-repo-packages]\npackage = "demo"\npackages = ["demo"]\n',
+    '[skills.ki-repo-packages]\npackages = ["demo"]\n',
+    // A name that is not one folder.
+    '[skills.ki-repo-packages]\npackage = "../demo"\n',
+    // Dotted keys and inline tables are not edited as text.
+    '[skills]\n"ki-repo-packages".package = "demo"\n',
+    'skills = { "ki-repo-packages" = { package = "demo" } }\n',
+    // Two headers for the table, which TOML rejects.
+    '[skills.ki-repo-packages]\n[skills.ki-repo-packages]\npackage = "demo"\n',
+    // A key in another table, or a multi-line string that would hide the line.
+    '[skills.ki-repo]\npackage = "demo"\n[skills.ki-repo-packages]\n',
+    '[skills.ki-repo-packages]\npackage = "demo"\nnote = """\npackage = "demo"\n"""\n',
+    // Not TOML.
+    '[skills.ki-repo-packages\npackage = "demo"\n'
+  ]
+  for (const text of untouched) expect(listDeclaration(text, 'demo')).toBeNull()
+  expect(listDeclaration('[skills.ki-repo-packages]\npackage = "demo"\n', 'other')).toBeNull()
+  // Without a .ki.toml, or where it disagrees with the configuration read, conform proposes nothing.
+  const repository = fixture()
+  expect(conformConfig(repository, { package: 'demo' })).toEqual([])
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-packages]\npackages = ["demo"]\n')
+  expect(conformConfig(repository, { package: 'demo' })).toEqual([])
+  expect(conformConfig(repository, { package: 'demo', packages: ['demo'] })).toEqual([])
 })
 
 test('CONFIG-4 flags a folder that ships a lock tool but is not listed, and ignores repository-only workspaces and consumers', () => {

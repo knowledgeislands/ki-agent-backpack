@@ -27,8 +27,8 @@ The overlay declaration that names the vendored packages.
   - _Remediation:_ diagnostic — Set `packages` in `[skills.ki-repo-packages]` to the folders under `packages/` that consumers copy.
 - **CONFIG-2 [M] — the declaration has no unknown keys** — Every key in `[skills.ki-repo-packages]` other than `package` and `packages` is unknown and surfaced. (standard-package-repositories.md#413-declaration)
   - _Remediation:_ diagnostic — Remove the unknown key; `package` or `packages` is the only setting.
-- **CONFIG-3 [M] — the declaration uses the packages list** — The canonical declaration is `packages = [...]`, even for one package; the single `package` key is a legacy form that is still read. (standard-package-repositories.md#413-declaration)
-  - _Remediation:_ diagnostic — Replace `package = "<name>"` with `packages = ["<name>"]` in `[skills.ki-repo-packages]`.
+- **CONFIG-3 [M] — the declaration uses the packages list** — The canonical declaration is `packages = [...]`, even for one package; the single `package` key is a legacy form that is still read. CONFORM rewrites the `package = "<name>"` line in `.ki.toml` as `packages = ["<name>"]`, keeping comments and every other line, where the file is plain enough to edit safely. (standard-package-repositories.md#413-declaration)
+  - _Remediation:_ automatic
 - **CONFIG-4 [M] — the declaration lists every vendored folder** — Every folder under `packages/` that ships its own lock tool is a vendored tree and appears in the declaration; repository-only workspaces carry no lock tool and are not listed. (standard-package-repositories.md#413-declaration)
   - _Remediation:_ diagnostic — Add each vendored folder to `packages` in `[skills.ki-repo-packages]`, or remove a lock tool from a folder that is not vendored.
 

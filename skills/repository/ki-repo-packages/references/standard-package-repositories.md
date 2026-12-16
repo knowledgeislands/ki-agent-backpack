@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:31:04Z
+ki-revised: 2026-12-16T08:23:47Z
 ki-status: in force
 ---
 
@@ -228,7 +228,7 @@ A package repository declares `repo_type = "project"`, `primary_shape = "ki-repo
 packages = ["stoa"]
 ```
 
-`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`. Every other key is unknown and warned.
+`packages` lists the folders under `packages/` that consumers vendor, one per layer and even when there is only one, such as `packages = ["tessera", "tessera-tokens"]`. A folder is vendored when it ships its own lock tool, so the list names every such folder and leaves out repository-only workspaces, which carry none. The earlier single `package = "stoa"` is the legacy form: it is still read, with a warning, and never together with `packages`, and CONFORM rewrites it as `packages = ["stoa"]`. Every other key is unknown and warned.
 
 Who declares, and how the overlay is found:
 

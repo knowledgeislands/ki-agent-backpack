@@ -1,4 +1,4 @@
-import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { AUTOMATIC_REMEDIATION, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
 import type { PackagesContext } from '../contexts/packages.ts'
 
 const SOURCE = 'standard-package-repositories.md#413-declaration'
@@ -44,14 +44,11 @@ const CONFIG_3: RubricItem<PackagesContext> = {
   code: 'CONFIG-3',
   title: 'the declaration uses the packages list',
   description:
-    'The canonical declaration is `packages = [...]`, even for one package; the single `package` key is a legacy form that is still read.',
+    'The canonical declaration is `packages = [...]`, even for one package; the single `package` key is a legacy form that is still read. CONFORM rewrites the `package = "<name>"` line in `.ki.toml` as `packages = ["<name>"]`, keeping comments and every other line, where the file is plain enough to edit safely.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
-    remediation: {
-      class: 'diagnostic',
-      guidance: 'Replace `package = "<name>"` with `packages = ["<name>"]` in `[skills.ki-repo-packages]`.'
-    },
+    remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: ({ legacySingle }) =>
@@ -59,11 +56,16 @@ const CONFIG_3: RubricItem<PackagesContext> = {
           ? [
               {
                 status: 'VIOLATION',
-                message: 'The legacy `package` key is in use; declare `packages = ["<name>"]` instead.',
+                message:
+                  'The legacy `package` key is in use; conform rewrites it as `packages = ["<name>"]` in `[skills.ki-repo-packages]`.',
                 subject: '.ki.toml'
               }
             ]
           : [{ status: 'PASS', message: 'The declaration uses the packages list.' }]
+    },
+    conform: {
+      phase: 'PRIMARY',
+      run: ({ conformDeclarationList }) => conformDeclarationList()
     }
   }
 }

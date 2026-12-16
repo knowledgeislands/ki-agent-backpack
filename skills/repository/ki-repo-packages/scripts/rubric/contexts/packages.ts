@@ -31,6 +31,8 @@ const CANONICAL_SCHEMA = join(
 const SCHEMA_COPY = 'docs/design/catalogue.schema.json'
 
 const KNOWN_KEYS = new Set(['package', 'packages'])
+const CONFIG_FILE = '.ki.toml'
+const TABLE = 'ki-repo-packages'
 // A consumer register in any of the formats a package repository has used; consumers are found by lock instead.
 const REGISTERS = ['consumers.json5', 'consumers.json', 'consumers.yaml', 'consumers.yml', 'consumers.toml'] as const
 
@@ -117,6 +119,8 @@ export type PackagesContext = {
   readonly conformVerifyInTest: (name: string) => void
   /** CONFORM: list the lock in `turbo.json`'s `globalDependencies`. */
   readonly conformTurboEntry: (name: string) => void
+  /** CONFORM: rewrite the legacy `package = "<name>"` in `.ki.toml` as `packages = ["<name>"]`. */
+  readonly conformDeclarationList: () => void
 }
 
 const validName = (name: unknown): name is string =>
@@ -357,6 +361,13 @@ export const createPackagesSession = ({
       if (text === null) return
       const placed = addGlobalDependency(text, entry.lockFile)
       if (placed !== null) pending.set('turbo.json', placed)
+    },
+    conformDeclarationList: () => {
+      if (declaration.state !== 'named' || typeof configuration.package !== 'string') return
+      const text = current(CONFIG_FILE)
+      if (text === null) return
+      const listed = listDeclaration(text, configuration.package)
+      if (listed !== null) pending.set(CONFIG_FILE, listed)
     }
   }
   // A repository that only consumes packages is not held to the package repository's shape.
@@ -416,4 +427,70 @@ export const placeSyncParagraph = (guidance: string, name: string, text: string)
     return `${blocks.join('\n\n')}\n`
   }
   return `${blocks.join('\n\n')}\n\n## Vendored packages\n\n${quotation}\n`
+}
+
+const TABLE_HEADER = new RegExp(
+  `^\\s*\\[\\s*skills\\s*\\.\\s*(?:${TABLE}|"${TABLE}"|'${TABLE}')\\s*\\](?:\\s*#.*)?\\s*$`
+)
+const ANY_HEADER = /^\s*\[/
+const LEGACY_LINE = /^(\s*)package(\s*=\s*)(["'])([^"'\\]*)\3(\s*(?:#.*)?)$/
+
+const parseToml = (text: string): Record<string, unknown> | null => {
+  try {
+    const value = Bun.TOML.parse(text) as unknown
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+const packagesTable = (document: Record<string, unknown>): Record<string, unknown> | null => {
+  const skills = document.skills
+  if (!skills || typeof skills !== 'object' || Array.isArray(skills)) return null
+  const table = (skills as Record<string, unknown>)[TABLE]
+  return table && typeof table === 'object' && !Array.isArray(table) ? (table as Record<string, unknown>) : null
+}
+
+/**
+ * `.ki.toml` with the legacy `package = "<name>"` in `[skills.ki-repo-packages]` rewritten as `packages = ["<name>"]`,
+ * edited as text on that one line so comments, layout and every other table stay. `null`, so the finding stays for a
+ * hand edit, unless the file parses to that table holding `package = "<name>"` and no `packages`, the table has one
+ * `[skills.ki-repo-packages]` header with one plain `package` line in it, and the edited file parses to the same
+ * document with only that key changed.
+ */
+export const listDeclaration = (text: string, name: string): string | null => {
+  if (!validName(name)) return null
+  const document = parseToml(text)
+  const table = document && packagesTable(document)
+  if (!document || !table || table.package !== name || table.packages !== undefined) return null
+  const lines = text.split('\n')
+  const headers = lines.flatMap((line, index) => (TABLE_HEADER.test(line.replace(/\r$/, '')) ? [index] : []))
+  if (headers.length !== 1) return null
+  const start = (headers[0] ?? 0) + 1
+  const next = lines.findIndex((line, index) => index >= start && ANY_HEADER.test(line))
+  const end = next < 0 ? lines.length : next
+  const matches = lines
+    .slice(start, end)
+    .flatMap((line, offset) => (LEGACY_LINE.test(line.replace(/\r$/, '')) ? [start + offset] : []))
+  if (matches.length !== 1) return null
+  const index = matches[0] ?? 0
+  const line = lines[index] ?? ''
+  const ending = line.endsWith('\r') ? '\r' : ''
+  const match = LEGACY_LINE.exec(line.replace(/\r$/, ''))
+  if (!match || match[4] !== name) return null
+  const [, indent, assign, quote, value, rest] = match
+  lines[index] = `${indent}packages${assign}[${quote}${value}${quote}]${rest}${ending}`
+  const edited = lines.join('\n')
+  // The edit changes the one key and nothing else the file declares, or nothing is written.
+  const expected = {
+    ...document,
+    skills: {
+      ...(document.skills as Record<string, unknown>),
+      [TABLE]: Object.fromEntries(
+        Object.entries(table).map(([key, entry]) => (key === 'package' ? ['packages', [entry]] : [key, entry]))
+      )
+    }
+  }
+  const reparsed = parseToml(edited)
+  return reparsed !== null && Bun.deepEquals(reparsed, expected, true) ? edited : null
 }
