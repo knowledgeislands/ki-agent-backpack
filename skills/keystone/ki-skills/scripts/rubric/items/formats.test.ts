@@ -126,8 +126,8 @@ test('the older bare KI fields and unknown fields warn, and the bare names are s
     typed.replace('ki-kind: process\n', "ki-kind: process\nowns: []\ncontributes: ['.ki.toml']\nfoo: bar\n")
   )
   expect(audit('SKILL-FMT-3', context).map((outcome) => outcome.message)).toEqual([
-    'SKILL.md: fields without the `ki-` prefix, read under their `ki-` names: owns, contributes',
-    'SKILL.md: fields neither the specification, a runtime nor Knowledge Islands defines: foo'
+    'SKILL.md: fields without the `ki-` prefix, read under their `ki-` names: owns, contributes; CONFORM renames each whose `ki-` form is absent',
+    'SKILL.md: fields neither the specification, a runtime nor Knowledge Islands defines: foo; set each in the Knowledge Islands standard first, prefix it, or remove it'
   ])
 })
 
@@ -190,5 +190,42 @@ test('SKILL-FMT-1 conform inserts only missing fields, at the current version, a
   expect(audit('SKILL-FMT-1', session('audit').context).map((outcome) => outcome.message)).toEqual([
     'references/mode-other.md names `exemplars@0.x.x`; its format is `mode@<version>`, to correct by hand',
     'references/rubric.md has no `ki-document-type`; regenerate it with `ki dev skill rubric <skill> --write`'
+  ])
+})
+
+test('SKILL-FMT-3 conform renames the older KI fields in place, keeps a present ki- form, and is idempotent', () => {
+  const repository = tempDir('ki-skills-fmt-3-')
+  roots.push(repository)
+  const directory = join(repository, 'skills/ki-example')
+  mkdirSync(directory, { recursive: true })
+  const skillFile = join(directory, 'SKILL.md')
+  const original =
+    "---\nname: ki-example\nki-kind: process\nowns:\n  - a.md\ncontributes: ['.ki.toml']\nrequires: [x]\nki-requires: [y]\nfoo: bar\ndescription: Use for fixture work.\n---\n\n# Example\nowns: body text\n"
+  writeFileSync(skillFile, original)
+  const fmt3 = item('SKILL-FMT-3')
+  const session = (mode: 'audit' | 'conform') => {
+    const created = createKiSkillsSession({
+      mode,
+      repository,
+      userHome: tmpdir(),
+      configuration: {},
+      packageScriptClaims: []
+    })
+    const subject = created.subjects.find((candidate) => candidate.families.includes('SKILL-FMT'))
+    return { created, context: SKILL_FORMATS.selectContext(subject?.context() ?? {}) }
+  }
+  const first = session('conform')
+  expect(fmt3.mechanical?.remediation.class).toBe('automatic')
+  fmt3.mechanical?.conform?.run(first.context)
+  const [write, ...rest] = first.created.proposal().writes
+  expect(rest).toEqual([])
+  expect(write?.content).toBe(original.replace('owns:\n', 'ki-owns:\n').replace('contributes:', 'ki-contributes:'))
+  writeFileSync(skillFile, write?.content ?? '')
+  const second = session('conform')
+  fmt3.mechanical?.conform?.run(second.context)
+  expect(second.created.proposal()).toEqual({ writes: [] })
+  expect(audit('SKILL-FMT-3', session('audit').context).map((outcome) => outcome.status)).toEqual([
+    'VIOLATION',
+    'VIOLATION'
   ])
 })

@@ -152,11 +152,7 @@ const SKILL_FMT_3: RubricItem<SkillFormatsRubricContext> = {
   sources: ['standard-formats-skill.md#42-fields', 'standard-formats-skill.md#45-validation'],
   mechanical: {
     level: 'WARN',
-    remediation: {
-      class: 'diagnostic',
-      guidance:
-        'Rename `requires`, `contributes` and `owns` to `ki-requires`, `ki-contributes` and `ki-owns` set any other new field in the Knowledge Islands standard first, with the prefix, or remove it.'
-    },
+    remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: (context) => {
@@ -167,7 +163,7 @@ const SKILL_FMT_3: RubricItem<SkillFormatsRubricContext> = {
             ? [
                 {
                   status: 'VIOLATION' as const,
-                  message: `SKILL.md: fields without the \`ki-\` prefix, read under their \`ki-\` names: ${context.unprefixed.join(', ')}`
+                  message: `SKILL.md: fields without the \`ki-\` prefix, read under their \`ki-\` names: ${context.unprefixed.join(', ')}; CONFORM renames each whose \`ki-\` form is absent`
                 }
               ]
             : []),
@@ -175,7 +171,7 @@ const SKILL_FMT_3: RubricItem<SkillFormatsRubricContext> = {
             ? [
                 {
                   status: 'VIOLATION' as const,
-                  message: `SKILL.md: fields neither the specification, a runtime nor Knowledge Islands defines: ${context.unknown.join(', ')}`
+                  message: `SKILL.md: fields neither the specification, a runtime nor Knowledge Islands defines: ${context.unknown.join(', ')}; set each in the Knowledge Islands standard first, prefix it, or remove it`
                 }
               ]
             : [])
@@ -183,6 +179,13 @@ const SKILL_FMT_3: RubricItem<SkillFormatsRubricContext> = {
         return findings.length > 0
           ? findings
           : [{ status: 'PASS', message: "SKILL.md's KI fields carry the `ki-` prefix" }]
+      }
+    },
+    conform: {
+      phase: 'NORMALISE',
+      // Renames only the three older KI fields, keeping their values; a field whose `ki-` form exists is left alone.
+      run: ({ knowledgeIslandsSkill, unprefixed, prefixFields }) => {
+        if (knowledgeIslandsSkill && unprefixed.length > 0) prefixFields?.(unprefixed)
       }
     }
   }

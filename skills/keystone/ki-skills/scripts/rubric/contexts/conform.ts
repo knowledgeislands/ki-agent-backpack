@@ -76,6 +76,17 @@ export const createSkillConformState = (
             : replaceFrontmatterScalar(block, 'argument-hint', `${current} | ${missing.join(' | ')}`)
         })
       },
+      prefixFields: (names) => {
+        updateFrontmatter((block) =>
+          names.reduce(
+            (current, name) =>
+              frontmatterLine(current, `ki-${name}`) !== null
+                ? current
+                : current.replace(new RegExp(`^${name}:`, 'm'), `ki-${name}:`),
+            block
+          )
+        )
+      },
       addDocumentType: (path, value) => {
         const line = `ki-document-type: ${value}`
         if (path === 'SKILL.md') {

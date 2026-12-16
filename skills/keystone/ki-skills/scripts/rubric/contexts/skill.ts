@@ -80,6 +80,8 @@ export type SkillWritableCapabilities = {
   addArgumentHintVerbs?: (verbs: readonly string[]) => void
   /** Insert `ki-document-type: <value>` into a skill file that has none, by its path relative to the skill. */
   addDocumentType?: (path: string, value: string) => void
+  /** Rename each named top-level `SKILL.md` field to its `ki-` form where that form is not already present. */
+  prefixFields?: (names: readonly string[]) => void
 }
 
 type SkillRubricContext = {
@@ -577,7 +579,8 @@ export const createSkillRubricContext = (
       size: { bodyLines: body.split(/\r?\n/).length, bodyTokens: estimateTokens(body) },
       formats: {
         ...inspectSkillFormats(directory, content, frontmatter, (name ?? '').startsWith('ki-')),
-        ...(capabilities.addDocumentType ? { addDocumentType: capabilities.addDocumentType } : {})
+        ...(capabilities.addDocumentType ? { addDocumentType: capabilities.addDocumentType } : {}),
+        ...(capabilities.prefixFields ? { prefixFields: capabilities.prefixFields } : {})
       }
     }
   }

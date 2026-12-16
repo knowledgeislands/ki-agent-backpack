@@ -28,6 +28,8 @@ export type SkillFormatsRubricContext = {
   unknown: readonly string[]
   /** CONFORM only: insert `ki-document-type: <value>` into the skill file at `path`, never replacing one it has. */
   addDocumentType?: (path: string, value: string) => void
+  /** CONFORM only: rename each named top-level `SKILL.md` field to its `ki-` form, unless that form is present. */
+  prefixFields?: (names: readonly string[]) => void
 }
 
 /** The format standards that sit beside this rubric, in `ki-skills`' own `references/`. */
