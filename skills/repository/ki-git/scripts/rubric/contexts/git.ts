@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import type { RubricContextOptions, RubricMode, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { type AutostashEvidence, autostashEvidence } from './git-config.ts'
 import { type PushEvidence, pushEvidence } from './push.ts'
+import { type WorktreeEvidence, worktreeEvidence } from './worktrees.ts'
 
 /** The clean-down stale threshold the standard fixes, in days. */
 export const STALE_DAYS = 30
@@ -46,6 +47,8 @@ export type GitRubricContext = {
   autostash: AutostashEvidence
   /** Push-rule sentences in the root agent instructions, and any owner-granted exception in `.ki.toml`. */
   push: PushEvidence
+  /** The primary working tree, Git common directory and linked worktree paths. */
+  worktrees: WorktreeEvidence
 }
 
 /** Host options, with the optional estate overview the `ki` host may compose from `mgit overview --json`. */
@@ -163,7 +166,8 @@ export const createGitSession = ({
     mode,
     clean: cleanEvidence(gitOverview, root),
     autostash: autostashEvidence(root, userHome, environment),
-    push: pushEvidence(root)
+    push: pushEvidence(root),
+    worktrees: worktreeEvidence(root)
   }
   return {
     subjects: [

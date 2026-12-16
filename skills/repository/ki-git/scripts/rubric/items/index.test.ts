@@ -43,6 +43,7 @@ test('the Git catalogue exposes the complete session contract', () => {
     }[]
   ).flatMap((family) => family.items)
   expect(semanticItems.filter((item) => item.mechanical !== undefined).map((item) => item.code)).toEqual([
+    'BRANCH-3',
     'HYGIENE-3',
     'HYGIENE-4',
     'CLEAN-2',

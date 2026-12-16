@@ -1,5 +1,6 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { GitRubricContext } from '../contexts/git.ts'
+import { auditWorktreeLocation } from '../contexts/worktrees.ts'
 
 const BRANCH_1: RubricItem<GitRubricContext> = {
   code: 'BRANCH-1',
@@ -34,16 +35,24 @@ const BRANCH_3: RubricItem<GitRubricContext> = {
   description:
     'Linked working files stay outside the primary working tree and Git common directory under a collision-safe runtime-owned root.',
   sources: ['standard-git.md#443-worktree-location'],
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Finish or retire the work, then move the linked worktree out with `git worktree move` to a runtime-owned root outside the repository and its Git common directory, or remove it once its work is integrated or disposed.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => auditWorktreeLocation(context.worktrees) }
+  },
   judgment: {
     scope:
-      'Every linked worktree path, the repository primary working tree, Git common directory, estate discovery roots, and the runtime that owns creation and retirement.',
+      'Every linked worktree path, estate discovery roots, and the runtime that owns creation and retirement; containment inside the primary working tree and Git common directory is audited mechanically.',
     prompt:
-      'Is each linked worktree contained under an explicit runtime-owned root outside the repository and its Git common directory, excluded from estate discovery, and uniquely keyed to avoid collisions?',
+      'Is each linked worktree under an explicit runtime-owned root rather than a sibling of the repository or `/private/tmp`, excluded from estate discovery, and uniquely keyed to avoid collisions?',
     outcomes: ['conforming', 'relocate worktree root', 'define runtime ownership', 'collision risk'],
     guidance:
       'Use one runtime-owned application-state or XDG root with repository and task identity. Do not place working files inside the repository, under `.git`, or in an estate-scanned workspace tree.'
-  },
-  verdict: 'mechanical-unbuilt'
+  }
 }
 
 const BRANCH_2: RubricItem<GitRubricContext> = {

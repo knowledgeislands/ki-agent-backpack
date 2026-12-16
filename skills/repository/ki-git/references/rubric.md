@@ -61,9 +61,10 @@ Working-copy topology and review flow follow local protection, review, and concu
   - _Review prompt:_ For each finished linked worktree, is its work deliberately integrated or explicitly disposed before the worktree and any proven-redundant local branch are removed?
   - _Outcomes:_ conforming; integrate worktree; dispose worktree; ownership decision required
   - _Conforming guidance:_ Inspect before removal. Integrate coherent authorised work; dispose only confirmed unwanted work. Delete a branch only after proving reachability or no remaining diff, prune stale metadata, and retain only intentionally active worktrees.
-- **BRANCH-3 [J] — linked worktrees use a safe runtime-owned root** — Linked working files stay outside the primary working tree and Git common directory under a collision-safe runtime-owned root. (standard-git.md#443-worktree-location)
-  - _Evidence scope:_ Every linked worktree path, the repository primary working tree, Git common directory, estate discovery roots, and the runtime that owns creation and retirement.
-  - _Review prompt:_ Is each linked worktree contained under an explicit runtime-owned root outside the repository and its Git common directory, excluded from estate discovery, and uniquely keyed to avoid collisions?
+- **BRANCH-3 [M + J] — linked worktrees use a safe runtime-owned root** — Linked working files stay outside the primary working tree and Git common directory under a collision-safe runtime-owned root. (standard-git.md#443-worktree-location)
+  - _Remediation:_ diagnostic — Finish or retire the work, then move the linked worktree out with `git worktree move` to a runtime-owned root outside the repository and its Git common directory, or remove it once its work is integrated or disposed.
+  - _Evidence scope:_ Every linked worktree path, estate discovery roots, and the runtime that owns creation and retirement; containment inside the primary working tree and Git common directory is audited mechanically.
+  - _Review prompt:_ Is each linked worktree under an explicit runtime-owned root rather than a sibling of the repository or `/private/tmp`, excluded from estate discovery, and uniquely keyed to avoid collisions?
   - _Outcomes:_ conforming; relocate worktree root; define runtime ownership; collision risk
   - _Conforming guidance:_ Use one runtime-owned application-state or XDG root with repository and task identity. Do not place working files inside the repository, under `.git`, or in an estate-scanned workspace tree.
 
