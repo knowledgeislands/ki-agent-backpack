@@ -11,10 +11,9 @@ ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers, ki-
 ki-contributes: ['.ki.toml']
 description: >
   Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide
-  what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept`
-  to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design`
-  to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter:
-  the local roadmap, in either repository shape, or Linear.
+  what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or
+  cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit or choose a
+  repository's forward-work adapter (local roadmap or Linear).
 argument-hint: 'accept <work> | accept prune [<record-or-glob>...] | audit <repo> | conform <repo> | design start <subject> | design resume <id> | educate <repo> | help | implement <work> | next [--review] | next defer <item> <horizon> | plan <work>... | recap [--runtime <runtime>] [--transcript <session-file>] | refresh'
 ---
 

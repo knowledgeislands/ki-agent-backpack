@@ -6,11 +6,10 @@ ki-applicability: invocation-only
 ki-guild: agentic-ecosystems
 ki-depends-on: [ki-authoring, ki-coordination, ki-delegation, ki-work-package]
 description: >
-  Work as a bot actor on an agent host: bootstrap from a tracked file on every wake, send background work to the bot's
-  own subagents, mail other bots by name, keep the host's memory a working aid, count the work package as outstanding
-  work and card questions only when due. Use when setting up, running or reviewing a bot, or writing a store's own
-  bootstrap file for its bots; `ki-agentic-ecosystems` says what a bot is, `ki-coordination` owns the coordinating work
-  and `ki-delegation` the background runs.
+  Work as a bot actor on an agent host: bootstrap on every wake from a tracked file, keep background work with the bot's
+  own subagents, mail other bots by name, count the work package as outstanding work and card questions only when due.
+  Use when setting up, running or reviewing a bot, or writing a store's bootstrap file for its bots;
+  `ki-agentic-ecosystems` defines what a bot is.
 argument-hint: help
 ---
 

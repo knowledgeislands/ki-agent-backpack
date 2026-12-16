@@ -8,10 +8,10 @@ ki-leads: keystone
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Lead the Keystone guild, the guild of guilds: the guild map of every KI skill by guild and lead, where a session
-  starts in a repository, and the rule for joining Keystone. Use to find which guild and lead skill own a piece of
-  work, to audit a skill collection's guild tree, or for `bootstrap`: first-time KI setup and activation through the
-  `ki` CLI, or setup and audit-activation problems. `ki-skills` owns the guild rules and skill shape.
+  Lead the Keystone guild, the guild of guilds: the guild map of every KI skill, where a session starts in a repository,
+  and the rule for joining Keystone. Use to find which guild and lead skill own a piece of work, to audit a skill
+  collection's guild tree, or for `bootstrap`, first-time KI setup and activation through the `ki` CLI; `ki-skills` owns
+  guild rules and skill shape.
 argument-hint: 'audit <repo> | bootstrap | conform <repo> | educate <repo> | help | refresh'
 ---
 

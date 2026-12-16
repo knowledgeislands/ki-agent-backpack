@@ -12,10 +12,9 @@ ki-owns: ['.editorconfig', '.rumdl.toml']
 ki-contributes: ['.githooks/pre-commit']
 description: >
   Lead the Authoring guild and govern KI document formats, the one review shape, Markdown, TOML, README composition,
-  industry white papers, delivered documents, and durable knowledge placement. Use to format, review or audit authored
-  documents, shape a README, decide where learning belongs, or find the skill for decision records, diagrams,
-  specifications or guides; use `ki-skills` for SKILL.md quality, `ki-repo` for repository contracts, and
-  `ki-engineering` for code toolchains.
+  white papers and durable knowledge placement. Use to format, review or audit authored documents, shape a README,
+  decide where learning belongs, or find the skill for decision records, diagrams, specifications or guides; `ki-skills`
+  owns SKILL.md quality.
 argument-hint: 'audit <path> | conform <path> | educate <target> | help | refresh'
 ---
 

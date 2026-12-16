@@ -8,12 +8,9 @@ ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers]
 ki-contributes: ['.ki.toml']
 description: >
-  Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn store: its `_index.md`, holding the
-  definition with its routing description, goals, scope and repositories and the state for recovery, its
-  `NN-<slug>.change.md` change documents, carrying the agreed change and its open points, and sub-packages of the same shape,
-  plus the closed list, the writers and the tidy. Use to create, update, resume, audit, tidy or remove a package, or to
-  pick work up without a transcript or vendor session; Git is the logbook, messages go by Orca mail, and durable
-  knowledge stays with its owners.
+  Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn store: its `_index.md` (definition
+  and state for recovery), its `NN-<slug>.change.md` change documents and its sub-packages. Use to create, update,
+  resume, audit, tidy or remove a package, or to pick work up without a transcript or vendor session.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh | remove <id> | resume <id> | update <id>'
 ---
 

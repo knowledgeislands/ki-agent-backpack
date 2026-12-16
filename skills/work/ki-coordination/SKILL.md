@@ -8,15 +8,10 @@ ki-depends-on: [ki-authoring, ki-delegation, ki-work-package]
 ki-shared-dependencies: [ki-skills:rubric]
 ki-contributes: ['.ki.toml']
 description: >
-  Govern coordinating work under the Knowledge Islands work model: the responsive coordinator and its turn budget, the
-  work levels and forms with their ids, openers and bootstrap, the six states and the receive words, the mark and the one
-  Summary with its status table and footer, the reply format, the closing glyph banner and thread line, draining and a
-  session's rest, the Stop that closes Finished work, the work package, route receipt along the tree and the inbox watch,
-  re-anchoring after compaction, decision classes and their life cycle, change documents, Finished, the working rules, and
-  the three reply forms every session uses. Use while coordinating
-  any explicitly opened work package to give a summary or banner or strike the mark, to decide how any session replies,
-  or when an area's lead is told "regroup" or "regroup your area for delivery", "for maintenance" or "for unattended";
-  `ki-delegation` owns the background runs the coordinator launches.
+  Govern coordinating work under the Knowledge Islands work model: the responsive coordinator, work levels and ids,
+  openers and bootstrap, the six states, the mark, the Summary and banner, and the reply forms. Use while coordinating
+  an opened work package, to give a summary, banner or mark, to decide how a session replies, or when an area's lead is
+  told "regroup your area"; `ki-delegation` owns background runs.
 argument-hint: 'audit <repo> | conform <repo> | drain | educate <repo> | help | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]'
 ---
 

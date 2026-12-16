@@ -7,10 +7,10 @@ ki-guild: agentic-ecosystems
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Govern agent delegation: routine background runs on the agent host's own subagents (run packet, prompt
-  shape, authority footers, applying decisions, coordination, concurrency, monitoring) and durable packets for
-  approved high-risk handoffs. Use when delegating to background agents or writing a delegation brief;
-  `ki-coordination` governs the coordinating work that starts them.
+  Govern agent delegation: routine background runs on the agent host's own subagents (run packet, prompt shape,
+  authority footers, applying decisions, concurrency, monitoring) and durable packets for approved high-risk handoffs.
+  Use when delegating to background agents or writing a delegation brief; `ki-coordination` governs the coordinating
+  work.
 argument-hint: 'audit <repo> | conform <repo> | educate <work-item> | help | refresh'
 ---
 
