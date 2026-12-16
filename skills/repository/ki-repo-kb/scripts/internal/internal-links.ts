@@ -86,9 +86,11 @@ export const unresolvedInternalLinks = (
       const target = localTarget(raw)
       if (target === null || !target) continue
       const destination = rootRelative(target)
-      const path = destination.startsWith('/')
+      const joined = destination.startsWith('/')
         ? posix.normalize(destination.slice(1))
         : posix.join(dirname(note), destination)
+      // A link to a folder may end in a slash, as `docs/roadmap/` does; the inventory names folders without one.
+      const path = joined.replace(/\/+$/, '') || '.'
       if (!paths.has(path)) failures.push(`${note}: ${raw} (missing or wrong case)`)
     }
     for (const match of text.matchAll(/!?\[\[([^\]\n]+)\]\]/g)) {
