@@ -98,6 +98,8 @@ export type FolderOutcomes = {
   readonly dated: readonly AuditOutcome[]
   /** Packages in a supervisor state with nothing for the owner to do now. */
   readonly supervisor: readonly AuditOutcome[]
+  /** Held lines that run past one line, carry a date or parking words, or link a change that is missing or closed. */
+  readonly waiting: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -835,6 +837,64 @@ const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]
   ]
 }
 
+const HELD_HEADING = /^Held\b/i
+/** An ISO date, or a day and month written out, anywhere in a Held line. A heuristic: it can miss other wordings. */
+const HELD_DATE = new RegExp(
+  `\\d{4}-\\d{2}-\\d{2}|\\b\\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS})\\b|\\b(?:${MONTHS}) \\d{1,2}\\b`
+)
+/** Words that say a Held line is parked or set aside. A heuristic: it reads words, not meaning. */
+const HELD_PARKING = /\b(?:parked|set[ -]aside|on hold)\b/i
+const HELD_CHANGE_LINK = /\]\(([^)\s#]+\.change\.md)(?:#[^)\s]*)?\)/g
+
+/**
+ * What is wrong with the lines of an `_index.md` Held section, read only from what the entry file's form supplies: a
+ * line that runs to more than one line of text, a date in it, the words parked, set aside or on hold, and a link to a
+ * change document in the package that is missing or closed. Fenced code and inline code are not read. A line with no
+ * link is not checked for its release condition or its receiver, which the format does not mark.
+ */
+export const heldFindings = (text: string, folder: string): readonly string[] => {
+  const findings: string[] = []
+  let level: number | undefined
+  const items: string[][] = []
+  for (const line of proseLines(text)) {
+    const heading = SECTION_HEADING.exec(line)
+    if (heading) {
+      const depth = heading[1]?.length ?? 0
+      if (level !== undefined && depth <= level) level = undefined
+      if (level === undefined && HELD_HEADING.test(heading[2] ?? '')) level = depth
+      continue
+    }
+    if (level === undefined || !line.trim()) continue
+    if (LIST_ITEM.test(line)) items.push([line])
+    else items.at(-1)?.push(line)
+  }
+  for (const lines of items) {
+    const item = lines.map((line) => line.replace(/`[^`]*`/g, '')).join(' ')
+    const quote = (lines[0] ?? '').replace(LIST_ITEM, '').trim().slice(0, 60)
+    if (lines.length > 1) findings.push(`a Held line runs over ${lines.length} lines: "${quote}"`)
+    if (HELD_DATE.test(item)) findings.push(`a Held line carries a date: "${quote}"`)
+    if (HELD_PARKING.test(item)) findings.push(`a Held line says parked, set aside or on hold: "${quote}"`)
+    for (const [, target = ''] of item.matchAll(HELD_CHANGE_LINK)) {
+      const path = join(folder, target)
+      if (!physicalFile(path)) findings.push(`a Held line links a change document that does not exist: "${target}"`)
+      else if (CLOSED_STATUSES.includes(changeIdentity(readFileSync(path, 'utf8')).status ?? ''))
+        findings.push(`a Held line links a change document that is closed: "${target}"`)
+    }
+  }
+  return findings
+}
+
+const waitingOutcomes = (folder: PackageFolder): AuditOutcome[] => {
+  const path = join(folder.path, ENTRY_FILE)
+  if (!physicalFile(path)) return []
+  return heldFindings(readFileSync(path, 'utf8'), folder.path).map((finding) => ({
+    status: 'VIOLATION' as const,
+    level: 'WARN' as const,
+    message: `this entry file holds ${finding}; a Held line is one line, names the open change it waits on or the work it owes, holds no date and sets nothing aside (waiting work), so rewrite it in one line without a date, send work owed to another actor that can wait and remove its line, and put an item waiting on a trigger where dated waits and kinds of work send it`,
+    subject: join(folder.subject, ENTRY_FILE)
+  }))
+}
+
 const TIDY_GUIDANCE =
   'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work has landed'
 
@@ -927,6 +987,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const parked: AuditOutcome[] = []
   const dated: AuditOutcome[] = []
   const supervisor: AuditOutcome[] = []
+  const waiting: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
     landed.push(...landedOutcomes(folder))
@@ -935,6 +996,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     parked.push(...parkedQuestionOutcomes(folder))
     dated.push(...datedWaitOutcomes(folder))
     supervisor.push(...supervisorOutcomes(folder, layout?.packages ?? []))
+    waiting.push(...waitingOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
@@ -987,6 +1049,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
     aside: one(aside, 'Every change document is open, done or cancelled, and none was removed while open.', absent),
     parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent),
     dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent),
-    supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent)
+    supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent),
+    waiting: one(waiting, 'Every Held line is one line without a date, and links only open change documents.', absent)
   }
 }

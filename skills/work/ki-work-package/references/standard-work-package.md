@@ -34,6 +34,7 @@ ki-status: in force
   - [4.17 Audit and conform boundary](#417-audit-and-conform-boundary)
   - [4.18 A repository stands on its own](#418-a-repository-stands-on-its-own)
   - [4.19 Kinds of work](#419-kinds-of-work)
+  - [4.20 Waiting work](#420-waiting-work)
 - [5. Reference](#5-reference)
   - [5.1 The package layout](#51-the-package-layout)
   - [5.2 The entry file's front matter](#52-the-entry-files-front-matter)
@@ -239,7 +240,7 @@ The state lives in `_index.md`: its state fields, at most five Now lines, Held a
 **The body of the state.**
 
 - **Now** holds at most five lines: what is running, what lies with whom, since when. It holds the present only.
-- **Held** holds work waiting on a named decision or event, one line each naming the open change that waits and its release condition, never a date. Dates are tested under [dated waits](#dated-waits), which, where the work needs something that will not exist until then, send it to a roadmap checkpoint. A Held line points at the change and sets nothing aside. Held also carries work the package's holder owes another bot that can wait, one line naming its receiver, kept until the holder sends it as one Orca mail when the session drains or a run of work ends, then removed; a deadline, a decision or a blocker is sent at once and never held, under `ki-coordination`'s [sender holds](../../ki-coordination/references/standard-messages.md#sender-holds) (SENDER-HOLDS a). Nothing is written into another bot's package. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). Ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`. Neither stays in Held.
+- **Held** holds work waiting on a named decision or event, one line each naming the open change that waits and its release condition, never a date. Dates are tested under [dated waits](#dated-waits), which, where the work needs something that will not exist until then, send it to a roadmap checkpoint. A Held line points at the change and sets nothing aside. Held also carries work the package's holder owes another actor that can wait, as [waiting work](#420-waiting-work) sets. Deferred deliverable work becomes an unadopted triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work). Ideas go to the territory's [ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), naming the Project they would serve, to the Inbox, or to a record through `ki-work next`. Neither stays in Held.
 - **Workers** are the live seats, one entry each; a seat that has ended leaves the list.
 
 **Pitfall: an `_index.md` summary goes stale fast** (a lesson from an overnight run, `ki.cairn`'s Overnight UI (52), steps 53 to 55). A Now line or a Changes summary written at one move is wrong by the next. So the session that makes a move rewrites every line it touched in the same commit, and a reader checks the change document before acting on a summary.
@@ -338,7 +339,7 @@ Every writer is named, and every other party only reads. This standing contract 
 | --- | --- | --- |
 | The package's keyholder† | `_index.md`, its change documents with their draft files, its work documents, and sub-packages, and tidy deletions | Another package |
 | The builder, reviewer and housekeeper on a row | That row's Stage in a work document, as [work documents](#work-documents) sets | Any other cell or row |
-| A background run, design runs and `ki-work design` included | A change document in the package its brief names, and that change document's draft file | Any other kind, its report included |
+| A background run, design runs and `ki-work design` included, or a seat working to the keyholder's brief | The change document its brief names in the package the brief names, and that change document's draft file | Any other kind, its report included, and any other document or package; the brief grants no keys |
 
 † The keyholder is the actor seated at the package, as its `ki-workers` name it. A package with no seat, or only a vacant one, is held by its parent node's keyholder, an apex's by the guardian since it has no parent, under the rule that [work cascades down](#cascade-down), who writes in it as its keyholder until a seat is taken. Where its vacant seat names a carrier in `carried_by`, that actor holds it instead and writes everything in it but the seat entry and `carried_by`: the parent node's keyholder keeps those, setting, changing and removing them, and seats the role. An escalation from a carried package goes to the carrier, then up the path to the parent node's keyholder. Every other party writes nothing in a package: it asks the keyholder in a meeting or a conversation.
 
@@ -533,6 +534,31 @@ The mapping in use:
 | A release waiting on a tool's next version | A roadmap checkpoint on the release record, naming the tool's release | The record's owner; pulled when the tool ships |
 | A repository's nightly housekeeping | The repository's `.ki.toml` declares it, with one jobs-register row; the machine housekeeper or CI runs it | The repository's owning bot, on a failure |
 | A bot's morning digest | An Orca automation on that bot's seat, with one jobs-register row | The bot whose seat it serves |
+
+### 4.20 Waiting work
+
+<a id="waiting-work"></a>
+
+Work that waits has one home, chosen by what it waits on and by who owes the next move. Its sender stays responsible for it until its receiver has taken it, and waiting never takes work out of sight.
+
+| What waits | Home | How it moves |
+| --- | --- | --- |
+| Work the package can move now | An open step in a change document | The package's own steps |
+| A step or question waiting on other work or an outside condition that is not a date | Stays open in its change, with a Defer clause ([4.6](#defer-clause)) | Released when the condition lands |
+| An item that cannot move | The same item, with a Blocked clause ([4.6](#blocked-clause)) | The clause is removed when the block clears |
+| A question or action for the owner | The change document's Open section; an owner action carries a Do clause or its action marker ([4.6](#46-change-documents)) | Delivered to the owner as `ki-coordination` sets |
+| A change waiting on a decision or dependency that is itself legitimately open | A Held line naming the open change and its release condition, never a date ([4.5](#45-the-state)) | Released when the condition lands |
+| Work the holder owes another actor, with no deadline, decision or blocker | One Held line in the sender's own package ([4.5](#45-the-state)) | One mail to each receiver when the sender drains or ends a run of work; the line is then removed |
+| Work for another actor that carries a deadline, needs a decision or is a blocker | Nowhere: it is not held | Sent at once, as rule 3 says |
+| Work waiting on a trigger: a date, a session or an outside event | Exactly as [dated waits](#dated-waits) and [kinds of work](#419-kinds-of-work) set: beyond a day or with no armed wake, it leaves the package by its kind, to a roadmap checkpoint or the Harbour; within a day with an armed wake, a Defer clause keeps the step with the worker | Under those sections |
+| What the holder is doing now, what lies with whom, and a difference or evidence another actor may read | Now, at most five lines | Never mail |
+
+1. **The sender owns what it owes.** A unit owed to another actor stays in the sender's package until the sender has mailed it. The receiver then records it in its own package, under `ki-coordination`'s [Work between packages](../../ki-coordination/references/standard-messages.md#messages-between-work). A sent Held line is removed, never edited into a history. A Now line that records a difference or evidence is status; any actual unit owed to another actor follows this rule, a Held line and one mail.
+2. **Only authorised writers write a package.** The writers are those [4.9](#49-writers) names: the package's keyholder, including the parent node's keyholder or carrier for a package with no seat and the seeding of a new package, and a run or a seat working to the keyholder's brief, which writes only the change document the brief names, and its draft file, and no other file or package and with no keys. That is authorised work, not a cross-package write. A line or file written unasked into another package is not authorised: the sender mails that package's keyholder, who records it. No inbox folder or message file is made. A repository's own writer limits and private briefs stay with that repository.
+3. **What cannot wait is delivered at once.** A deadline, a decision someone else is waiting on and a blocker are never held, batched or left for a drain. Each goes at once to the actor who can act, through the conduit the repository's bootstrap declares for reaching that actor, and to the owner as `ki-coordination`'s [Urgent work](../../ki-coordination/references/standard-messages.md#urgent-work) sets. Pacing, batching or rounds that a bootstrap sets for ordinary owner questions never delay an urgent blocker. An urgent item found in a Held line is a defect.
+4. **Held work is durable.** A Held line is one line, holds no date and no history, and is written to the package before the session can end, restart or hand over, so any session can act on it. A Held line for a waiting change summarises a decision or dependency that is itself open in a change document; it is never a way round [dated waits](#dated-waits) or [kinds of work](#419-kinds-of-work). A quiet seat, with no work item waiting, nothing running and nothing for the owner, is a seat's rest shown by its mode line, not waiting work, and has no Held line.
+5. **Waiting does not set work aside.** An item that waits keeps its clause in its open change. No change, question or package is parked or put on hold, as [no setting aside](#no-setting-aside) sets. A supervisor state means the owner has something to do now.
+6. **Local bindings narrow, never weaken.** A repository's bootstrap may bind who each receiver is and how it is mailed, the conduit to the owner, where an owner action is recorded, the hosts and wakes in use, and the limits of what a bot may do alone. A binding cannot hold urgent work, write into another package outside rule 2, park a waiting item or grant authority.
 
 [Back to contents](#contents)
 

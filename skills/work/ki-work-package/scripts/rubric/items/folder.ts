@@ -224,6 +224,45 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
   }
 }
 
+const FOLDER_16: RubricItem<FolderOutcomes> = {
+  code: 'FOLDER-16',
+  title: 'waiting work sits in its one home, and a Held line is one dateless line',
+  description:
+    'Work that waits has one home chosen by what it waits on, and its sender stays responsible for it until its receiver has taken it (waiting work). An `_index.md` Held line is one line, holds no date and no parked, set-aside or on-hold wording, and where it links a change document in the package, that change exists and is open. The audit reads only these properties of the entry file, as a heuristic: a date in another wording or a parking word in another phrase can be missed, a line with no link is not checked for its release condition, and an owed-work line has no marked receiver, so receivers are not checked. Fenced code and inline code are not read. Sender ownership, which writers wrote a package, prompt delivery of a deadline, a decision or a blocker, the use of each declared conduit and whether a quiet seat is shown rightly are not visible in the files and are judged, not mechanically proved.',
+  sources: [
+    `${SOURCE}#waiting-work`,
+    `${SOURCE}#45-the-state`,
+    `${SOURCE}#49-writers`,
+    `${SOURCE}#dated-waits`,
+    `${SOURCE}#no-setting-aside`
+  ],
+  mechanical: {
+    level: 'WARN',
+    heuristic: true,
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Rewrite the Held line as one line without a date, send work owed to another actor that can wait and remove its line, send urgent work at once, and point a link at an open change document; put an item waiting on a trigger where dated waits and kinds of work send it. Fix only your own work's package; tell other work by a message."
+    },
+    audit: { phase: 'INSPECT', run: ({ waiting }) => waiting }
+  },
+  judgment: {
+    scope:
+      "Each `_index.md` Held and Now, each open change's Defer, Blocked and Do clauses, and the Git history of the packages the audit names, read with the repository's declared conduits.",
+    prompt:
+      "Does each waiting item sit in the one home its kind sets? Is anything with a deadline, a decision someone is waiting on or a blocker held in Held or left for a drain? Was any package written by someone other than its keyholder or a writer 4.9 names, as distinct from work done in the change document a brief names? Would a fresh session find owed work in the package? Is a quiet seat treated as a seat's rest and not as waiting work, and is an outside-event wait handled as dated waits and kinds of work set?",
+    outcomes: [
+      'conforming',
+      'move the item to its home',
+      'send urgent work now and remove it from Held',
+      'restore from Git',
+      'escalate to owner'
+    ],
+    guidance:
+      'Send urgent work now and remove it from Held; ask the keyholder to record what belongs in another package; fix only your own package. Judgment findings rest on Git authorship against `ki-workers` and the declared conduits, and are not claimed as mechanically proved.'
+  }
+}
+
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
   code: 'FOLDER',
   title: 'Work-package closed list and tidy',
@@ -231,5 +270,17 @@ export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {
     'Each package holds only its closed list and links all of its work, and what is due for close-out or a tidy is listed, so packages stay pruned without relying on memory.',
   standard: SOURCE,
   selectContext: (context) => context.folder,
-  items: [FOLDER_1, FOLDER_4, FOLDER_8, FOLDER_9, FOLDER_10, FOLDER_11, FOLDER_12, FOLDER_13, FOLDER_14, FOLDER_15]
+  items: [
+    FOLDER_1,
+    FOLDER_4,
+    FOLDER_8,
+    FOLDER_9,
+    FOLDER_10,
+    FOLDER_11,
+    FOLDER_12,
+    FOLDER_13,
+    FOLDER_14,
+    FOLDER_15,
+    FOLDER_16
+  ]
 }

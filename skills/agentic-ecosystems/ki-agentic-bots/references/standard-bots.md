@@ -145,7 +145,7 @@ Mail is quiet, so that no wake is spent without need:
 
 - **Mail a bot only for a decision, a blocker or work it must do.** What a bot is doing, and where it stands, goes in its own work package's Now line, which the owner's tools show, never in mail; a host's status mail type is not used for it.
 - **A status mail that arrives gets no reply, and neither does a handoff that needs nothing back.** A bot that is only noting a status or a notice answers nothing and, on a host that posts a turn's last message, ends quietly ([4.3](#43-by-kind-of-wake)).
-- **Work that can wait is held by its sender,** in the sender's own package, and sent as one mail per receiver when the sender drains or ends a run of work, under `ki-coordination`'s [sender-holds rule](../../../work/ki-coordination/references/standard-messages.md#sender-holds). Items ready together for one bot go as one mail. A deadline, a decision or a blocker goes at once, and no bot writes into another bot's package.
+- **Work that can wait is held by its sender,** under `ki-work-package`'s [waiting work](../../../work/ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver, immediate delivery of a deadline, a decision or a blocker, and the rule that no package is written unasked.
 - **A change for every bot reaches them through the tracked bootstrap file,** written there with the date it takes effect and read at each bot's next wake, never sent as mail to every bot; only a rule a bot must act on at once goes to that bot at once.
 
 [Back to contents](#contents)
