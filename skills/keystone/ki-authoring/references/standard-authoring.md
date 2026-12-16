@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T03:20:00Z
+ki-revised: 2026-12-16T11:02:00Z
 ki-status: in force
 ---
 
@@ -62,6 +62,7 @@ The mechanical side of authoring, across document formats.
 | Term | Definition |
 | --- | --- |
 | **Owned file** | A file the `ki-authoring` skill wholly owns: `.editorconfig` and `.rumdl.toml`. **Standard:** this one, [4.1](#41-owned-configuration) |
+| **Declared exclusion** | A repository-relative folder or file, holding generated or imported Markdown that its own tooling validates, which a repository declares in `rumdl_exclude` so that the managed `.rumdl.toml` and the Markdown audits leave it out. **Standard:** this one, [4.1](#41-owned-configuration) |
 | **Evidenced exception** | The narrow safety valve for a repository whose regular owned file must remain non-canonical, declared in `owned_file_exceptions`. **Standard:** this one, [4.1](#41-owned-configuration) |
 
 [Back to contents](#contents)
@@ -73,6 +74,24 @@ The rules, part by part.
 ### 4.1 Owned configuration
 
 The `ki-authoring` skill wholly owns `.editorconfig` and `.rumdl.toml`. AUDIT compares each regular file with its canonical template, and CONFORM scaffolds a missing file or replaces a drifted regular file.
+
+A repository whose generated or imported Markdown is written to a fixed shape and checked by its own validation, such as a knowledge graph's importer output, declares those folders under the owning skill's table rather than editing `.rumdl.toml` by hand:
+
+```toml
+[skills.ki-authoring]
+# The knowledge graph's cards: written by its import to a fixed shape and
+# checked by its own validation.
+rumdl_exclude = [
+  "knowledge/graph",
+]
+```
+
+A declared exclusion has these effects:
+
+- The expected `.rumdl.toml` is the house template with the declared entries appended to its `[global] exclude` list, sorted and without duplicates or the template's own entries, after one fixed comment line. AUDIT compares the file with that expected content, so the declared entries pass and any other drift still warns; CONFORM writes the template with them, and a repository that declares none expects the template exactly.
+- The Markdown audits that run in process, front matter, typed documents and folder pages, leave the declared folders out as `rumdl` does, even before CONFORM has rendered them.
+- Each entry is a repository-relative path or glob in forward slashes. An entry that is not a string, is empty or padded, is absolute, escapes the repository with `..`, is not normalised, or names the whole repository is a warning, as is a table form; while any entry is malformed, CONFORM leaves `.rumdl.toml` as it is.
+- The declaration owns the folder's exclusion; the reason belongs in a comment above the key, and the folder's own validation must exist.
 
 An evidenced exception is the narrow safety valve for a repository whose regular owned file must remain non-canonical. It is an array of exact currently owned filenames under the owning skill's table, with each reason as a comment on the line above its entry:
 

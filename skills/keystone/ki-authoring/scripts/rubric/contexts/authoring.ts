@@ -70,6 +70,26 @@ style = "underscore"
 style = "asterisk"
 `
 
+/** The comment that opens a repository's declared entries in a rendered `.rumdl.toml` exclude list. */
+export const RUMDL_DECLARED_COMMENT = '# Declared in .ki.toml, [skills.ki-authoring] rumdl_exclude.'
+
+/**
+ * The `.rumdl.toml` a repository should hold: the house template, with the repository's declared `rumdl_exclude`
+ * entries, sorted and without the template's own, appended to its exclude list after one fixed comment. With no
+ * declared entries it is the template exactly.
+ */
+export const renderRumdl = (declared: readonly string[] = []): string => {
+  const template = RUMDL_DEFAULT.match(/^exclude = \[\n((?: {2}"[^"\n]*",?\n)+)\]$/m)?.[1] ?? ''
+  const own = new Set([...template.matchAll(/"([^"\n]*)"/g)].map((match) => match[1]))
+  const entries = [...new Set(declared)].filter((entry) => !own.has(entry)).sort()
+  if (entries.length === 0) return RUMDL_DEFAULT
+  const lines = entries.map((entry) => `  ${JSON.stringify(entry)}`).join(',\n')
+  return RUMDL_DEFAULT.replace(
+    `${template}]`,
+    `${template.replace(/\n$/, ',\n')}  ${RUMDL_DECLARED_COMMENT}\n${lines}\n]`
+  )
+}
+
 export const EDITORCONFIG_DEFAULT = `root = true
 
 [*]
@@ -137,10 +157,17 @@ export type RetiredFileEvidence = {
   present: boolean
   remove?: () => void
 }
+/** A repository's declared `rumdl_exclude`: the well-formed entries, and each malformed one with what is wrong. */
+export type DeclaredExclusions = {
+  entries: readonly string[]
+  issues: readonly { entry: string; issue: string }[]
+}
 export type OwnedRubricContext = {
   targetExists: boolean
   files: readonly OwnedFileEvidence[]
   exceptions: readonly OwnedFileException[]
+  /** The repository's declared Markdown exclusions; absent where it declares none. */
+  declaredExclusions?: DeclaredExclusions
   retired: readonly RetiredFileEvidence[]
 }
 export type TomlRubricContext = Record<string, never>
@@ -250,6 +277,43 @@ const canonical: Record<OwnedFile, string> = {
   '.rumdl.toml': RUMDL_DEFAULT
 }
 
+/** What is wrong with one declared exclusion, or nothing: a relative path or glob inside the repository. */
+const exclusionIssue = (entry: unknown): string | undefined => {
+  if (typeof entry !== 'string') return 'must be a repository-relative path string'
+  if (entry.trim() === '') return 'must not be empty'
+  if (entry !== entry.trim()) return 'must not carry surrounding whitespace'
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what the check refuses
+  if (/[\u0000-\u001f\u007f]/.test(entry)) return 'must not carry control characters'
+  if (entry.includes('\\')) return 'must use forward slashes'
+  if (/^(?:\/|~|[A-Za-z]:)/.test(entry)) return 'must be relative to the repository root, not absolute'
+  const segments = entry.replace(/\/$/, '').split('/')
+  if (segments.includes('..')) return 'must not escape the repository with ".."'
+  if (segments.some((segment) => segment === '' || segment === '.')) return 'must be a normalised path'
+  if (/^[*?/]+$/.test(entry)) return 'must name a folder or file, not the whole repository'
+  return undefined
+}
+
+/** Reads `rumdl_exclude` under `[skills.ki-authoring]`: the folders a repository's generated or imported Markdown fills. */
+export const declaredExclusions = (
+  configuration: Readonly<Record<string, unknown>>
+): DeclaredExclusions | undefined => {
+  const declared = configuration.rumdl_exclude
+  if (declared === undefined) return undefined
+  if (!Array.isArray(declared))
+    return {
+      entries: [],
+      issues: [
+        { entry: 'rumdl_exclude', issue: 'must be an array of repository-relative paths under [skills.ki-authoring]' }
+      ]
+    }
+  const issues = declared.flatMap((entry) => {
+    const issue = exclusionIssue(entry)
+    return issue ? [{ entry: String(entry), issue }] : []
+  })
+  const entries = declared.filter((entry): entry is string => exclusionIssue(entry) === undefined)
+  return { entries: [...new Set(entries)].sort(), issues }
+}
+
 const sha256 = (content: string): string => createHash('sha256').update(content).digest('hex')
 
 const FRONTMATTER_IGNORED_DIRECTORIES = new Set(['.git', 'dist', 'node_modules'])
@@ -264,15 +328,19 @@ const YAML_SIGNIFICANT_SCALARS = /^(?:true|false|null|y|n|yes|no|on|off|\.nan|\.
 const BARE_SAFE_SCALAR = /^[A-Za-z_][A-Za-z0-9_-]*$/
 
 /** Repository Markdown exclusions also protect the direct frontmatter proposals, not only rumdl commands. */
-const markdownExclusions = (repository: string): readonly { glob: Bun.Glob; component: boolean }[] => {
+const markdownExclusions = (
+  repository: string,
+  declared: readonly string[] = []
+): readonly { glob: Bun.Glob; component: boolean }[] => {
   const config = join(repository, '.rumdl.toml')
-  if (!existsSync(config)) return []
-  const parsed = Bun.TOML.parse(readFileSync(config, 'utf8')) as { global?: { exclude?: unknown } }
-  const patterns = parsed.global?.exclude
-  if (patterns === undefined) return []
+  const parsed = existsSync(config)
+    ? (Bun.TOML.parse(readFileSync(config, 'utf8')) as { global?: { exclude?: unknown } })
+    : {}
+  const patterns = parsed.global?.exclude ?? []
   if (!Array.isArray(patterns) || patterns.some((pattern) => typeof pattern !== 'string'))
     throw new Error('.rumdl.toml global.exclude must be an array of strings')
-  return patterns.map((pattern: string) => ({
+  // A declared `rumdl_exclude` entry protects its folder even before CONFORM has rendered it into `.rumdl.toml`.
+  return [...new Set([...(patterns as string[]), ...declared])].map((pattern: string) => ({
     glob: new Bun.Glob(pattern.replace(/\/$/, '')),
     component: !pattern.includes('/')
   }))
@@ -331,8 +399,12 @@ const normaliseFrontmatter = (content: string): { content: string; count: number
     : { content: `${frontmatter[1]}${fields}${frontmatter[3]}${content.slice(frontmatter[0].length)}`, count }
 }
 
-const createFrontmatterDrafts = (repository: string, mutable: boolean): readonly FrontmatterFileDraft[] =>
-  markdownFiles(repository, markdownExclusions(repository)).flatMap((path) => {
+const createFrontmatterDrafts = (
+  repository: string,
+  mutable: boolean,
+  declared: readonly string[]
+): readonly FrontmatterFileDraft[] =>
+  markdownFiles(repository, markdownExclusions(repository, declared)).flatMap((path) => {
     const original = readFileSync(join(repository, path), 'utf8')
     const normalised = normaliseFrontmatter(original)
     if (normalised.count === 0) return []
@@ -590,13 +662,13 @@ export const inspectOldFolderPages = (
   })
 }
 
-const inspectOwnedFile = (repository: string, name: OwnedFile): OwnedFileState => {
+const inspectOwnedFile = (repository: string, name: OwnedFile, expected: string): OwnedFileState => {
   const path = join(repository, name)
   if (!existsSync(path)) return 'missing'
   const metadata = lstatSync(path)
   if (!metadata.isFile() || metadata.isSymbolicLink()) return 'unsafe'
   const original = readFileSync(path, 'utf8')
-  return sha256(original) === sha256(canonical[name]) ? 'canonical' : 'drifted'
+  return sha256(original) === sha256(expected) ? 'canonical' : 'drifted'
 }
 
 /**
@@ -650,11 +722,14 @@ const createOwnedFileDraft = (
   repository: string,
   name: OwnedFile,
   mutable: boolean,
-  exception?: string
+  expected: string,
+  exception?: string,
+  withheld = false
 ): OwnedFileDraft => {
-  const state = inspectOwnedFile(repository, name)
+  const state = inspectOwnedFile(repository, name, expected)
   let requested = false
-  const protectedDrift = state === 'drifted' && Boolean(exception)
+  // A malformed declaration withholds the write as well: its intent is unclear, so CONFORM leaves the file as it is.
+  const protectedDrift = (state === 'drifted' && Boolean(exception)) || withheld
   return {
     evidence: {
       name,
@@ -672,7 +747,7 @@ const createOwnedFileDraft = (
       requested && state !== 'canonical'
         ? {
             path: name,
-            content: canonical[name],
+            content: expected,
             ...(state === 'missing' ? { create: true } : {})
           }
         : undefined
@@ -761,10 +836,20 @@ export const createAuthoringSession = (
       ? readFileSync(configurationPath, 'utf8')
       : ''
   )
+  const declared = declaredExclusions(configuration)
+  const excluded = declared?.entries ?? []
+  const expected: Record<OwnedFile, string> = { ...canonical, '.rumdl.toml': renderRumdl(excluded) }
   const ownedDrafts = (Object.keys(canonical) as OwnedFile[]).map((name) =>
-    createOwnedFileDraft(target, name, mutable, exceptions.find((exception) => exception.name === name)?.reason)
+    createOwnedFileDraft(
+      target,
+      name,
+      mutable,
+      expected[name],
+      exceptions.find((exception) => exception.name === name)?.reason,
+      name === '.rumdl.toml' && (declared?.issues.length ?? 0) > 0
+    )
   )
-  const frontmatterDrafts = targetExists ? createFrontmatterDrafts(target, mutable) : []
+  const frontmatterDrafts = targetExists ? createFrontmatterDrafts(target, mutable, excluded) : []
   const removals = new Set<string>()
   const retired: readonly RetiredFileEvidence[] = RETIRED_FILES.map((name) => {
     const present = targetExists && existsSync(join(target, name))
@@ -780,7 +865,7 @@ export const createAuthoringSession = (
         : {})
     }
   })
-  const typedPaths = targetExists ? markdownFiles(target, markdownExclusions(target)) : []
+  const typedPaths = targetExists ? markdownFiles(target, markdownExclusions(target, excluded)) : []
   const context: AuthoringRubricContext = {
     rubric: { publication },
     formats: {
@@ -810,6 +895,7 @@ export const createAuthoringSession = (
       targetExists,
       files: ownedDrafts.map((draft) => draft.evidence),
       exceptions,
+      ...(declared ? { declaredExclusions: declared } : {}),
       retired
     },
     toml: {},

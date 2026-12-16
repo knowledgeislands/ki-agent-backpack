@@ -4,7 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, wr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT } from '../contexts/authoring.ts'
+import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT, renderRumdl } from '../contexts/authoring.ts'
 import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
@@ -417,6 +417,114 @@ test('owned-file exception declarations reject unknown, unexplained, stale, and 
     message:
       'owned_file_exceptions["owned_file_exceptions"] must be an array of owned filenames under [skills.ki-authoring], each with its reason as a comment on the line above',
     subject: 'owned_file_exceptions'
+  })
+})
+
+/** Runs OWN-1 over a fresh session and returns its outcomes, the context, and the session. */
+const ownedRun = (repository: string, mode: 'audit' | 'conform', configuration: Record<string, unknown>) => {
+  const session = createAuthoringSession({ mode, repository, userHome: tmpdir(), configuration }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<
+    ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
+  >
+  const owned = ownedModule.OWNED.items[0]
+  return { session, context, outcomes: owned?.mechanical?.audit.run(context.owned) ?? [], owned }
+}
+
+test('a declared rumdl_exclude is rendered into .rumdl.toml, kept by conform, and honoured by the Markdown audits', () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(join(repository, '.rumdl.toml'), RUMDL_DEFAULT)
+  mkdirSync(join(repository, 'knowledge', 'graph'), { recursive: true })
+  writeFileSync(join(repository, 'knowledge', 'graph', 'card.md'), '---\nki-kind: "card"\n---\n\n#Imported card\n')
+  const configuration = { rumdl_exclude: ['knowledge/graph', 'imports/feed', 'knowledge/graph', 'node_modules'] }
+
+  const before = ownedRun(repository, 'conform', configuration)
+  expect(before.outcomes).toContainEqual({
+    status: 'VIOLATION',
+    message:
+      '.rumdl.toml has drifted from the house template — run "ki repo conform --skill ki-authoring" to correct it',
+    subject: '.rumdl.toml'
+  })
+  // The declared folder is out of the in-process audits before CONFORM has rendered it.
+  expect(before.context.markdown.frontmatter.files).toEqual([])
+  before.owned?.mechanical?.conform?.run(before.context.owned)
+  const write = before.session.proposal().writes.find((entry) => entry.path === '.rumdl.toml')
+  expect(write?.content).toBe(renderRumdl(['imports/feed', 'knowledge/graph']))
+  const parsed = Bun.TOML.parse(write?.content ?? '') as { global: { exclude: string[] } }
+  // Sorted, without duplicates, and without restating a template entry.
+  expect(parsed.global.exclude.slice(-2)).toEqual(['imports/feed', 'knowledge/graph'])
+  expect(parsed.global.exclude.filter((entry) => entry === 'node_modules')).toHaveLength(1)
+  writeFileSync(join(repository, '.rumdl.toml'), write?.content ?? '')
+
+  const after = ownedRun(repository, 'conform', configuration)
+  expect(after.outcomes).toContainEqual({
+    status: 'PASS',
+    message: '.rumdl.toml matches the house template',
+    subject: '.rumdl.toml'
+  })
+  expect(after.outcomes).toContainEqual({
+    status: 'INFO',
+    message: '.rumdl.toml excludes the declared "imports/feed", "knowledge/graph", "node_modules"',
+    subject: 'rumdl_exclude'
+  })
+  after.owned?.mechanical?.conform?.run(after.context.owned)
+  expect(after.session.proposal().writes).toEqual([])
+
+  // rumdl itself reads the rendered exclusion.
+  const result = spawnSync('bunx', ['rumdl', 'check', '.'], { cwd: repository, encoding: 'utf8' })
+  expect(result.status).toBe(0)
+})
+
+test('without a declaration the rendered exclusion is drift, and a hand edit beside a declaration is still drift', () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(join(repository, '.rumdl.toml'), renderRumdl(['knowledge/graph']))
+  const undeclared = ownedRun(repository, 'conform', {})
+  expect(undeclared.outcomes).toContainEqual({
+    status: 'VIOLATION',
+    message:
+      '.rumdl.toml has drifted from the house template — run "ki repo conform --skill ki-authoring" to correct it',
+    subject: '.rumdl.toml'
+  })
+  undeclared.owned?.mechanical?.conform?.run(undeclared.context.owned)
+  expect(undeclared.session.proposal().writes).toEqual([{ path: '.rumdl.toml', content: RUMDL_DEFAULT }])
+
+  writeFileSync(join(repository, '.rumdl.toml'), `${renderRumdl(['knowledge/graph'])}\n[MD041]\nenabled = false\n`)
+  const edited = ownedRun(repository, 'audit', { rumdl_exclude: ['knowledge/graph'] })
+  expect(edited.context.owned.files.find((file) => file.name === '.rumdl.toml')?.state).toBe('drifted')
+})
+
+test('a malformed or escaping rumdl_exclude is a violation and conform leaves .rumdl.toml alone', () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(join(repository, '.rumdl.toml'), '# local\n')
+  const declared = ['knowledge/graph', '/etc', '../sibling', 'a/../../b', '', ' padded', 'C:/x', 'a\\b', './x', '**', 3]
+  const { outcomes, context, owned, session } = ownedRun(repository, 'conform', { rumdl_exclude: declared })
+  const messages = outcomes.filter((outcome) => outcome.subject === 'rumdl_exclude').map((outcome) => outcome.message)
+  const note = ' — CONFORM leaves .rumdl.toml as it is until it is corrected'
+  expect(messages).toEqual([
+    `rumdl_exclude["/etc"] must be relative to the repository root, not absolute${note}`,
+    `rumdl_exclude["../sibling"] must not escape the repository with ".."${note}`,
+    `rumdl_exclude["a/../../b"] must not escape the repository with ".."${note}`,
+    `rumdl_exclude[""] must not be empty${note}`,
+    `rumdl_exclude[" padded"] must not carry surrounding whitespace${note}`,
+    `rumdl_exclude["C:/x"] must be relative to the repository root, not absolute${note}`,
+    `rumdl_exclude["a\\\\b"] must use forward slashes${note}`,
+    `rumdl_exclude["./x"] must be a normalised path${note}`,
+    `rumdl_exclude["**"] must name a folder or file, not the whole repository${note}`,
+    `rumdl_exclude["3"] must be a repository-relative path string${note}`
+  ])
+  expect(outcomes.every((outcome) => outcome.subject !== 'rumdl_exclude' || outcome.status === 'VIOLATION')).toBe(true)
+  owned?.mechanical?.conform?.run(context.owned)
+  expect(session.proposal().writes.some((write) => write.path === '.rumdl.toml')).toBe(false)
+
+  const table = ownedRun(repository, 'audit', { rumdl_exclude: { 'knowledge/graph': true } })
+  expect(table.outcomes).toContainEqual({
+    status: 'VIOLATION',
+    message: 'rumdl_exclude must be an array of repository-relative paths under [skills.ki-authoring]',
+    subject: 'rumdl_exclude'
   })
 })
 
