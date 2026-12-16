@@ -14,7 +14,8 @@ import type { RubricContextOptions, RubricPublicationContext, RubricSession } fr
 export type GuildMapEvidence =
   | { readonly state: 'absent' }
   | { readonly state: 'invalid'; readonly path: string; readonly problem: string }
-  | { readonly state: 'in-sync' | 'stale'; readonly path: string }
+  | { readonly state: 'in-sync'; readonly path: string }
+  | { readonly state: 'stale'; readonly path: string; readonly rendered: string }
 
 export type KeystoneContext = {
   readonly rubric: RubricPublicationContext
@@ -24,6 +25,8 @@ export type KeystoneContext = {
   readonly organised: boolean
   readonly guilds: readonly Guild[]
   readonly map: GuildMapEvidence
+  /** CONFORM only: write the rendered guild map between the lead's existing markers when it is stale. */
+  readonly writeMap?: () => void
 }
 
 const mapEvidence = (repository: string, skills: readonly GuildSkill[]): GuildMapEvidence => {
@@ -37,31 +40,45 @@ const mapEvidence = (repository: string, skills: readonly GuildSkill[]): GuildMa
   }
   const spliced = spliceGuildMap(text, skills)
   if ('error' in spliced) return { state: 'invalid', path: lead.path, problem: spliced.error }
-  return { state: spliced.text === text ? 'in-sync' : 'stale', path: lead.path }
+  return spliced.text === text
+    ? { state: 'in-sync', path: lead.path }
+    : { state: 'stale', path: lead.path, rendered: spliced.text }
 }
 
-export const createKeystoneContext = (repository: string, publication?: RubricPublicationContext['publication']) => {
+export const createKeystoneContext = (
+  repository: string,
+  publication?: RubricPublicationContext['publication'],
+  writeMap?: (path: string, content: string) => void
+) => {
   const skills = readCollection(repository)
+  const map = mapEvidence(repository, skills)
   const context: KeystoneContext = {
     rubric: { publication },
     skills,
     organised: skills.some((skill) => skill.guild !== undefined || skill.leads !== undefined),
     guilds: guilds(skills),
-    map: mapEvidence(repository, skills)
+    map,
+    ...(writeMap && map.state === 'stale' ? { writeMap: () => writeMap(map.path, map.rendered) } : {})
   }
   return context
 }
 
 export const createKeystoneSession = ({
+  mode,
   repository,
   publication
 }: RubricContextOptions): RubricSession<KeystoneContext> => {
-  const context = createKeystoneContext(repository, publication)
+  const writes = new Map<string, string>()
+  const context = createKeystoneContext(
+    repository,
+    publication,
+    mode === 'conform' ? (path, content) => writes.set(path, content) : undefined
+  )
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => context },
       { families: ['KEYSTONE'], context: () => context }
     ],
-    proposal: () => ({ writes: [] })
+    proposal: () => ({ writes: [...writes].map(([path, content]) => ({ path, content })) })
   }
 }

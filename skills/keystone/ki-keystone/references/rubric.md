@@ -35,7 +35,7 @@ A skill collection is grouped into guilds, each led by one lead in Keystone, and
 - **KEYSTONE-2 [M] — every guild has one lead, a member of Keystone** — Every guild a skill declares or leads has exactly one lead, which declares `ki-leads: <guild>`, and every lead is a member of Keystone, `ki-guild: keystone`. (standard-keystone.md#42-one-lead-for-each-guild, ../../ki-skills/references/standard-guilds.md#41-what-a-guild-is)
   - _Remediation:_ diagnostic — Give each guild one lead skill named after it, declaring `ki-guild: keystone` and `ki-leads: <guild>`, and remove `ki-leads` from any second lead, then rerun the audit.
 - **KEYSTONE-3 [M] — the guild map is generated from frontmatter** — Where a skill leads Keystone, its SKILL.md holds one guild map between the `ki-keystone:guild-map` markers, and the map is exactly the one rendered from every skill’s `ki-guild` and `ki-leads`. (standard-keystone.md#43-the-guild-map)
-  - _Remediation:_ diagnostic — Regenerate the guild map with `ki dev skill generate ki-keystone`, or restore the one pair of markers it is written between, then rerun the audit.
+  - _Remediation:_ automatic
 - **KEYSTONE-4 [J] — Keystone holds only leads and what every guild rests on** — Each member of Keystone other than its lead is either a guild’s lead or something every guild rests on, as `ki-skills` and `ki-knowledge-graph` are; a skill that serves one guild belongs to that guild. (standard-keystone.md#41-the-joining-rule, ../../ki-skills/references/standard-guilds.md#42-keystone)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Is every member of Keystone a guild’s lead or something every guild rests on, or does one serve a single guild and belong there?

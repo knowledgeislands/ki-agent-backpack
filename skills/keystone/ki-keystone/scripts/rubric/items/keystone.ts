@@ -1,5 +1,6 @@
 import { KEYSTONE as KEYSTONE_GUILD } from '../../internal/guild-map.ts'
 import {
+  AUTOMATIC_REMEDIATION,
   type AuditOutcome,
   judgment,
   type RubricFamily,
@@ -104,11 +105,7 @@ const KEYSTONE_3: RubricItem<KeystoneContext> = {
   sources: [MAP],
   mechanical: {
     level: 'FAIL',
-    remediation: {
-      class: 'diagnostic',
-      guidance:
-        'Regenerate the guild map with `ki dev skill generate ki-keystone`, or restore the one pair of markers it is written between, then rerun the audit.'
-    },
+    remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'DERIVED',
       run: (context) => {
@@ -118,11 +115,22 @@ const KEYSTONE_3: RubricItem<KeystoneContext> = {
         if (map.state === 'absent')
           return [{ status: 'NOT_APPLICABLE', message: 'no skill in the collection leads Keystone' }]
         if (map.state === 'invalid')
-          return [{ status: 'VIOLATION', message: `the guild map ${map.problem}`, subject: map.path }]
+          return [
+            {
+              status: 'VIOLATION',
+              message: `the guild map ${map.problem}; restore the one pair of markers, then rerun CONFORM`,
+              subject: map.path
+            }
+          ]
         return map.state === 'in-sync'
           ? [{ status: 'PASS', message: 'the guild map matches the skills’ frontmatter', subject: map.path }]
           : [{ status: 'VIOLATION', message: 'the guild map differs from the skills’ frontmatter', subject: map.path }]
       }
+    },
+    conform: {
+      phase: 'DERIVED',
+      // Writes only between the lead's one existing pair of markers; an invalid map is left for an author.
+      run: ({ writeMap }) => writeMap?.()
     }
   }
 }

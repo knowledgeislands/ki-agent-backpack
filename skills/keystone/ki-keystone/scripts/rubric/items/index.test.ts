@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
@@ -105,4 +105,39 @@ test('a second lead for one guild fails', () => {
   expect(run('KEYSTONE-2', context).map((outcome) => outcome.message)).toEqual([
     'guild keystone has more than one lead: ki-keystone, ki-other'
   ])
+})
+
+test('KEYSTONE-3 conform writes a stale map between the existing markers, idempotently, and never an invalid one', () => {
+  const root = repository({
+    'keystone/ki-keystone': ['name: ki-keystone', 'ki-guild: keystone', 'ki-leads: keystone'],
+    'work/ki-work-roadmap': ['name: ki-work-roadmap', 'ki-guild: work']
+  })
+  const item = items.find((candidate) => candidate.code === 'KEYSTONE-3')
+  expect(item?.mechanical?.remediation.class).toBe('automatic')
+  const conform = () => {
+    const session = definition.createSession({
+      mode: 'conform',
+      repository: root,
+      userHome: root,
+      configuration: {},
+      packageScriptClaims: []
+    })
+    for (const subject of session.subjects.filter((candidate) => candidate.families.includes('KEYSTONE')))
+      item?.mechanical?.conform?.run(subject.context())
+    return session.proposal().writes
+  }
+  const lead = join(root, 'skills/keystone/ki-keystone/SKILL.md')
+  const before = readFileSync(lead, 'utf8')
+  const [write, ...rest] = conform()
+  expect(rest).toEqual([])
+  expect(write?.path).toBe('skills/keystone/ki-keystone/SKILL.md')
+  expect(write?.content.startsWith(before.slice(0, before.indexOf('<!--')))).toBe(true)
+  expect(write?.content).toContain('ki-work-roadmap')
+  writeFileSync(lead, write?.content ?? '')
+  expect(statuses('KEYSTONE-3', createKeystoneContext(root))).toEqual(['PASS'])
+  expect(conform()).toEqual([])
+
+  writeFileSync(lead, before.replace('<!-- ki-keystone:guild-map:end -->\n', ''))
+  expect(statuses('KEYSTONE-3', createKeystoneContext(root))).toEqual(['VIOLATION'])
+  expect(conform()).toEqual([])
 })
