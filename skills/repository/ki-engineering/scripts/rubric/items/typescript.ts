@@ -41,16 +41,25 @@ export const TYPESCRIPT: RubricFamily<EngineeringRubricContext, TypescriptRubric
     {
       code: 'TSC-3',
       title: 'Strictness is not weakened',
-      description: 'No repo loosens `strict` or the `noUnused*` and `noImplicit*` flags.',
+      description:
+        'No repo loosens `strict` or the `noUnused*` and `noImplicit*` flags: no tracked `tsconfig*.json` sets `strict`, a `strict*` member, or a `noUnused*` or `noImplicit*` flag to a literal `false`.',
       sources: ['standard-engineering.md'],
+      mechanical: {
+        level: 'FAIL',
+        remediation: {
+          class: 'diagnostic',
+          guidance:
+            'Remove the `false` setting or restore it to `true`, then fix the type errors it was hiding; record a named Gap if the repository cannot yet hold the flag.'
+        },
+        audit: { phase: 'INSPECT', run: (context) => auditEvidence(context.tsc3, 'FAIL') }
+      },
       judgment: {
         scope: 'The effective root and workspace TypeScript configurations.',
         prompt: 'Does the effective TypeScript configuration preserve the required strictness flags?',
         outcomes: ['conforming', 'gap', 'exclusion'],
         guidance:
           'Restore the required strictness flags, record a named Gap, or record an explicit capability exclusion.'
-      },
-      verdict: 'mechanical-unbuilt'
+      }
     }
   ] satisfies readonly RubricItem<TypescriptRubricContext>[]
 }

@@ -10,6 +10,7 @@ import {
   BUNFIG_TOML,
   classifyBunRuntime,
   collectPackageScriptSources,
+  collectStrictnessEvidence,
   collectTrackedEnvironment,
   collectTrackedEnvironmentFiles,
   collectTrackedMjs,
@@ -29,6 +30,7 @@ import {
   inspectKiPinDeclaration,
   inspectLintStaged,
   inspectManagedSurfaceExclusions,
+  inspectStrictnessFlags,
   inspectToolchainActivation,
   inspectTurborepo,
   isEnvironmentExample,
@@ -49,7 +51,8 @@ import {
   type EngineeringRubricContext,
   type KnipRubricContext,
   type PackageRubricContext,
-  type ScriptsRubricContext
+  type ScriptsRubricContext,
+  type TypescriptRubricContext
 } from '../contexts/engineering.ts'
 import {
   acceptedPrepare,
@@ -252,6 +255,58 @@ test('BUN-2 sets apart tracked mjs files inside a vendored copy its root lock de
     authored: ['packages/demo-extra/tool.mjs', 'packages/local/tool.mjs', 'packages/package/tool.mjs'],
     vendored: ['packages/demo/tooling/sync.mjs']
   })
+})
+
+test('TSC-3 fails each strictness flag a tsconfig sets to false and ignores commented ones', () => {
+  expect(inspectStrictnessFlags('tsconfig.json', '{"compilerOptions":{"strict":true,"noUnusedLocals":true}}')).toEqual([
+    { level: 'PASS', message: 'tsconfig.json sets no strictness flag to false', subject: 'tsconfig.json' }
+  ])
+  const loosened = `{
+  // "strict": false,
+  "compilerOptions": {
+    "strictPropertyInitialization": false /* FIXME */,
+    "noUnusedLocals": false,
+    "noImplicitUseStrict": false,
+    "allowJs": false,
+    "description": "\\"noImplicitAny\\": false"
+  }
+}`
+  expect(inspectStrictnessFlags('apps/site/tsconfig.build.json', loosened).map((finding) => finding.message)).toEqual([
+    'apps/site/tsconfig.build.json sets strictPropertyInitialization: false, loosening TypeScript strictness',
+    'apps/site/tsconfig.build.json sets noUnusedLocals: false, loosening TypeScript strictness'
+  ])
+})
+
+test('TSC-3 audits tracked tsconfig files only and does not apply where none is tracked', async () => {
+  const repository = tempDir('ki-engineering-')
+  temporaryDirectories.push(repository)
+  execFileSync('git', ['init', '--quiet', repository])
+  writeFileSync(join(repository, 'package.json'), '{"name":"example"}\n')
+  const family = catalogue.families.find((candidate) => candidate.code === 'TSC') as RubricFamily<
+    EngineeringRubricContext,
+    TypescriptRubricContext
+  >
+  const item = family.items.find((entry) => entry.code === 'TSC-3')
+  expect(item?.judgment).toBeDefined()
+  expect(item?.verdict).toBeUndefined()
+  const audit = async () => {
+    const evidence = await collectStrictnessEvidence(repository)
+    const session = await createEngineeringSession(
+      { mode: 'audit', repository, userHome: tmpdir(), configuration: {}, packageScriptClaims: [] },
+      () => evidence.map((finding) => ({ ...finding, code: 'TSC-3' }))
+    )
+    const root = session.subjects[1]?.context() as EngineeringRubricContext
+    return item?.mechanical?.audit.run(family.selectContext(root)).map((outcome) => outcome.status)
+  }
+
+  expect(await audit()).toEqual(['NOT_APPLICABLE'])
+  mkdirSync(join(repository, 'apps/site'), { recursive: true })
+  writeFileSync(join(repository, 'apps/site/tsconfig.json'), '{"compilerOptions":{"noImplicitAny":false}}\n')
+  expect(await audit()).toEqual(['NOT_APPLICABLE'])
+  execFileSync('git', ['-C', repository, 'add', '--', 'apps/site/tsconfig.json'])
+  expect(await audit()).toEqual(['VIOLATION'])
+  writeFileSync(join(repository, 'apps/site/tsconfig.json'), '{"compilerOptions":{"noImplicitAny":true}}\n')
+  expect(await audit()).toEqual(['PASS'])
 })
 
 test('ENV-5 names real environment files, examples and samples alone excepted', () => {

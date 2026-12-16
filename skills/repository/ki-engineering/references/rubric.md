@@ -147,7 +147,8 @@ The TypeScript gate and universal strict compiler invariants.
   - _Remediation:_ diagnostic — Resolve the reported TypeScript errors in the affected project, then rerun the type-check.
 - **TSC-2 [M] — Universal TypeScript invariants** — `tsconfig.json` exists with strict, NodeNext, noEmit, isolatedModules, esModuleInterop, and skipLibCheck invariants. (standard-engineering.md)
   - _Remediation:_ automatic
-- **TSC-3 [J] — Strictness is not weakened** — No repo loosens `strict` or the `noUnused*` and `noImplicit*` flags. (standard-engineering.md)
+- **TSC-3 [M + J] — Strictness is not weakened** — No repo loosens `strict` or the `noUnused*` and `noImplicit*` flags: no tracked `tsconfig*.json` sets `strict`, a `strict*` member, or a `noUnused*` or `noImplicit*` flag to a literal `false`. (standard-engineering.md)
+  - _Remediation:_ diagnostic — Remove the `false` setting or restore it to `true`, then fix the type errors it was hiding; record a named Gap if the repository cannot yet hold the flag.
   - _Evidence scope:_ The effective root and workspace TypeScript configurations.
   - _Review prompt:_ Does the effective TypeScript configuration preserve the required strictness flags?
   - _Outcomes:_ conforming; gap; exclusion

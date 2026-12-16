@@ -76,6 +76,7 @@ export type BunRubricContext = {
 export type TypescriptRubricContext = {
   tsc1: EngineeringEvidence
   tsc2: EngineeringEvidence
+  tsc3: EngineeringEvidence
   scaffold?: () => void
 }
 export type BiomeRubricContext = {
@@ -461,6 +462,7 @@ export const createEngineeringSession = async (
     typescript: {
       tsc1: evidence('TSC-1'),
       tsc2: evidence('TSC-2'),
+      tsc3: evidence('TSC-3'),
       ...(mutable ? { scaffold: () => requestScaffold('tsconfig.json') } : {})
     },
     biome: {

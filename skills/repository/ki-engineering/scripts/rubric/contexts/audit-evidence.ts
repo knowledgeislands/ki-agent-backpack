@@ -191,6 +191,29 @@ const stripJsonComments = (source: string): string => {
   return result
 }
 
+/**
+ * The strictness flags TSC-3 protects: `strict` and its `strict*` members, and every `noUnused*` and
+ * `noImplicit*` flag. `noImplicitUseStrict` is excluded: it governs emitted `"use strict"`, not checking.
+ */
+const STRICTNESS_FLAG = /"((?:strict|noUnused|noImplicit)[A-Za-z]*)"\s*:\s*false\b/g
+
+/** TSC-3: each strictness flag one tracked tsconfig sets to a literal `false`, read as JSONC. */
+export const inspectStrictnessFlags = (
+  path: string,
+  source: string
+): readonly Pick<EngineeringEvidenceFinding, 'level' | 'message' | 'subject'>[] => {
+  const loosened = [...stripJsonComments(source).matchAll(STRICTNESS_FLAG)]
+    .map((match) => match[1] ?? '')
+    .filter((flag) => flag !== 'noImplicitUseStrict')
+  return loosened.length
+    ? loosened.map((flag) => ({
+        level: 'FAIL',
+        message: `${path} sets ${flag}: false, loosening TypeScript strictness`,
+        subject: path
+      }))
+    : [{ level: 'PASS', message: `${path} sets no strictness flag to false`, subject: path }]
+}
+
 type TurborepoInspection = {
   workspaces: readonly string[]
   packageSources: readonly PackageScriptSource[]
@@ -594,6 +617,7 @@ const mechanicalEngineeringCheckIds = new Set([
   'BUN-3',
   'TSC-1',
   'TSC-2',
+  'TSC-3',
   'BIO-1',
   'BIO-2',
   'KNIP-1',
@@ -1249,6 +1273,14 @@ const trackedFiles = async (repository: string, pathspec: string): Promise<reado
     return []
   }
 }
+
+/** TSC-3 evidence over every tracked `tsconfig*.json`; none tracked yields none, so the item does not apply. */
+export const collectStrictnessEvidence = async (
+  repository: string
+): Promise<readonly Pick<EngineeringEvidenceFinding, 'level' | 'message' | 'subject'>[]> =>
+  (await trackedFiles(repository, ':(glob)**/tsconfig*.json')).flatMap((path) =>
+    inspectStrictnessFlags(path, readFileSync(join(repository, path), 'utf8'))
+  )
 
 /**
  * The vendored copies a repository declares under `ki-repo-packages`' vendoring contract: each tracked root
@@ -2020,6 +2052,10 @@ export const collectAuditEvidence = async (
         ? add('PASS', 'TSC-2', label, STD, 'tsconfig.json')
         : add('FAIL', 'TSC-2', `tsconfig.json missing universal invariant: ${label}`, STD, 'tsconfig.json')
   }
+
+  // ── core: no tracked tsconfig loosens strictness (TSC-3) ──
+  for (const finding of await collectStrictnessEvidence(repo))
+    add(finding.level, 'TSC-3', finding.message, STD, finding.subject)
 
   // ── core: biome.json (shared FIELDS, not byte-identical — files globs vary) ───
   const biome = read('biome.json')
