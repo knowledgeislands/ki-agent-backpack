@@ -70,38 +70,49 @@ function fixture() {
   skill(repos, 'fo/app/.agents/skills', 'app-own')
   mkdirSync(join(repos, 'fo/other'), { recursive: true })
   writeFileSync(join(repos, 'fo/other/.ki.toml'), '[skills.ki-extra]\n') // secondary: adds nothing
-  return { root, store, home, repos }
+  const registry = new Map([
+    ['ki-agent-backpack', join(repos, 'ki/ki-agent-backpack')],
+    ['tn-agent-backpack', join(repos, 'tn/tn-agent-backpack')],
+    ['app', join(repos, 'fo/app')],
+    ['other', join(repos, 'fo/other')]
+  ])
+  return { root, store, home, repos, registry }
 }
 
 describe('skill-reach-check', () => {
-  test('resolves repository ids through the local registry, falling back to the repos root', () => {
-    const { root, store, home, repos } = fixture()
+  test('resolves repository ids through the local registry alone and reports an unregistered id', () => {
+    const { root, store, home, registry } = fixture()
     const elsewhere = join(root, 'elsewhere/app')
     mkdirSync(join(root, 'elsewhere'), { recursive: true })
-    renameSync(join(repos, 'fo/app'), elsewhere)
-    expect(check(store, home, repos).bots.find((b) => b.bot === 'alpha')?.required).toEqual([...CORE].sort())
+    renameSync(registry.get('app') as string, elsewhere)
+    const none = new Map([...registry].filter(([name]) => name !== 'app'))
+    const unregistered = check(store, home, none)
+    expect(unregistered.bots.find((b) => b.bot === 'alpha')?.required).toEqual([...CORE].sort())
+    expect(unregistered.warnings.join('\n')).toContain('fo/app is not in the KI registry')
     const file = join(root, 'state/ki/registry.toml')
     mkdirSync(join(root, 'state/ki'), { recursive: true })
     writeFileSync(
       file,
       `schema = 1\n\n[repositories."app"]\nrepository = "https://github.com/fo/app"\npath = "${elsewhere}"\n`
     )
-    const registry = readRegistry(file)
-    expect(registry.get('app')).toBe(elsewhere)
-    expect(resolveRepo(repos, 'fo/app', registry)).toBe(elsewhere)
-    expect(resolveRepo(repos, 'fo/unknown', registry)).toBe(join(repos, 'fo/unknown'))
+    const read = readRegistry(file)
+    expect(read.get('app')).toBe(elsewhere)
+    expect(resolveRepo('fo/app', read)).toBe(elsewhere)
+    expect(resolveRepo('https://github.com/fo/app/', read)).toBe(elsewhere)
+    expect(resolveRepo('fo/unknown', read)).toBeUndefined()
     expect(readRegistry(join(root, 'none.toml')).size).toBe(0)
     expect(registryPath({ XDG_STATE_HOME: '/s' }, '/h')).toBe('/s/ki/registry.toml')
     expect(registryPath({ KI_STATE_HOME: '/k' }, '/h')).toBe('/k/registry.toml')
     expect(registryPath({}, '/h')).toBe('/h/.local/state/ki/registry.toml')
-    const alpha = check(store, home, repos, registry).bots.find((b) => b.bot === 'alpha')
+    const moved = new Map([...registry, ['app', elsewhere]])
+    const alpha = check(store, home, moved).bots.find((b) => b.bot === 'alpha')
     expect(alpha?.required).toContain('ki-repo')
     expect(alpha?.sources['app-own']).toBe(join(elsewhere, '.agents/skills/app-own'))
   })
 
   test('computes core plus the primary repository declarations only, and reports unresolved names', () => {
-    const { store, home, repos } = fixture()
-    const report = check(store, home, repos)
+    const { store, home, registry } = fixture()
+    const report = check(store, home, registry)
     const alpha = report.bots.find((b) => b.bot === 'alpha')
     const beta = report.bots.find((b) => b.bot === 'beta')
     expect(alpha?.primaries).toEqual(['fo/app'])
@@ -119,21 +130,21 @@ describe('skill-reach-check', () => {
   })
 
   test('counts host-wide skills as loaded and follows symlinks and the right agent folders', () => {
-    const { root, store, home, repos } = fixture()
+    const { root, store, home, registry } = fixture()
     const real = skill(root, 'elsewhere', 'ki-git')
     mkdirSync(join(home, '.claude/skills'), { recursive: true })
     symlinkSync(real, join(home, '.claude/skills/ki-git'))
     skill(home, '.agents/skills', 'ki-work-package')
     mkdirSync(join(home, '.claude/skills/ki-authoring'), { recursive: true }) // no SKILL.md: not loaded
-    const report = check(store, home, repos)
+    const report = check(store, home, registry)
     expect(report.bots.find((b) => b.bot === 'alpha')?.loaded).toEqual(['ki-git'])
     expect(report.bots.find((b) => b.bot === 'beta')?.loaded).toEqual(['ki-work-package'])
     expect(report.bots.find((b) => b.bot === 'beta')?.missing).toEqual(['ki-agentic-bots', 'ki-authoring', 'ki-git'])
   })
 
   test('reports rule targets outside the computed sets as their own failure', () => {
-    const { store, home, repos } = fixture()
-    const report = check(store, home, repos)
+    const { store, home, registry } = fixture()
+    const report = check(store, home, registry)
     const gap = (skill: string) => report.ruleTargetsOutside.find((g) => g.skill === skill)
     expect(gap('ki-coordination')).toEqual({ skill: 'ki-coordination', rules: 1, bots: ['alpha', 'beta'] })
     expect(gap('ki-acquire')?.bots).toEqual(['alpha']) // the alpha soul rule only
@@ -142,15 +153,15 @@ describe('skill-reach-check', () => {
     expect(formatTable(report)).toContain('rule targets outside bot sets')
 
     // Every bot's set satisfied but a rule target outside it: the check still fails, apart from setsOk.
-    syncLinks(report, home, repos)
-    const after = check(store, home, repos)
+    syncLinks(report, home, registry)
+    const after = check(store, home, registry)
     expect(after.bots.find((b) => b.bot === 'beta')?.missing).toEqual([])
     expect(after.ruleTargetsOutside.length).toBeGreaterThan(0)
     expect(after.ok).toBe(false)
   })
 
   test('sync adds the set, removes backpack links outside it and keeps every other entry', () => {
-    const { root, store, home, repos } = fixture()
+    const { root, store, home, repos, registry } = fixture()
     const botHome = join(home, '.orca/bots/alpha')
     const own = join(botHome, 'skills')
     mkdirSync(join(botHome, '.claude'), { recursive: true })
@@ -169,9 +180,9 @@ describe('skill-reach-check', () => {
     skill(own, 'ki-git') // a real directory sharing a set name is never replaced
     skill(home, '.claude/skills', 'ki-authoring') // host-wide: counts as loaded, so no link is made
 
-    const report = check(store, home, repos)
+    const report = check(store, home, registry)
     expect(report.bots.find((b) => b.bot === 'alpha')?.drift).toEqual(['ki-extra'])
-    const [alpha] = syncLinks(report, home, repos)
+    const [alpha] = syncLinks(report, home, registry)
     expect(alpha?.removed.map((r) => r.skill)).toEqual(['ki-extra'])
     expect(alpha?.added.map((a) => a.skill).sort()).toEqual([
       'app-own',
@@ -190,11 +201,11 @@ describe('skill-reach-check', () => {
     expect(existsSync(join(own, 'ki-authoring'))).toBe(false)
     expect(readlinkSync(join(own, 'app-own'))).toContain('fo/app/.agents/skills/app-own')
 
-    const after = check(store, home, repos)
+    const after = check(store, home, registry)
     const a = after.bots.find((b) => b.bot === 'alpha')
     expect(a?.missing).toEqual([])
     expect(a?.drift).toEqual([])
     expect(a?.unresolved).toEqual(['ki-undeclared-anywhere'])
-    expect(syncLinks(after, home, repos)[0]).toEqual({ bot: 'alpha', added: [], removed: [] }) // idempotent
+    expect(syncLinks(after, home, registry)[0]).toEqual({ bot: 'alpha', added: [], removed: [] }) // idempotent
   })
 })

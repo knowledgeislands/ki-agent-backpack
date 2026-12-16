@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:18:41Z
+ki-revised: 2026-12-16T02:54:10Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Skill shape](#42-skill-shape)
   - [4.3 Cross-skill collision](#43-cross-skill-collision)
   - [4.4 Runtime portability](#44-runtime-portability)
+  - [4.5 General method only](#45-general-method-only)
 - [5. Reference](#5-reference)
   - [5.1 Frontmatter keys](#51-frontmatter-keys)
 
@@ -188,6 +189,19 @@ A portable contract describes behaviour without assuming one vendor, agent runti
 - A same-line comparison may name two or more runtimes to describe their difference.
 
 Do not use these boundaries to preserve incidental historical wording: move or rewrite a genuine portable rule until it has no vendor-specific premise. (KI)
+
+[Back to contents](#contents)
+
+### 4.5 General method only
+
+A skill holds only the general method. Anything that names one owner's setup stays in the Cairn store, in `BOTS.md` or a roster soul, and never in `skills/**`: a home or repository path, a machine name, an actor from the store's roster, or dated state. So:
+
+- A location resolves through the local KI registry; a skill names a repository by its registered name and says to resolve it through the registry, never by a literal path, home folder or repositories root. A product's own documented paths are product facts and stay.
+- Use role words in prose (the owner, the coordinator, the machine housekeeper) and placeholders in examples (`<bot>`, `<machine>`); test fixtures use neutral sample names.
+- Decision provenance is the decision id alone, such as `SETUP-STAYS a`; the dated decision lives in its change document.
+- The backpack's `tests/private-names.test.ts` fails on a home path, a machine name or a roster actor in `skills/**`. It reads the roster from the store when the registry holds it and otherwise uses a fixed list in the test; a genuine product fact, such as an OpenAI model family's name, is allowed in the test by its exact form.
+
+(SETUP-STAYS a; REGISTRY-PATHS a)
 
 [Back to contents](#contents)
 
