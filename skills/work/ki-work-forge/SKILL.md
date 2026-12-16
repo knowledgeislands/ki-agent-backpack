@@ -6,11 +6,9 @@ ki-applicability: invocation-only
 ki-guild: work
 ki-depends-on: [ki-coordination, ki-work-package]
 description: >
-  Hold the forge, Knowledge Islands' agentic factory of actors, work packages, machines and automations, and its
-  reboot: a hard or soft shutdown of every actor but the guardian, then a startup down the work tree, housekeepers,
-  the estate's own actors and each territory in turn, until the forge runs on its own again. Use to reboot the forge
-  or run a drill, shut it down, bring the estate or one territory back, or reconcile a returning actor's packages;
-  `ki-work-package` owns the package and its WIP reset, and `ki-coordination` holds, marks and stand-downs.
+  Hold the forge, Knowledge Islands' agentic factory of actors, packages, machines and automations, and its reboot: a
+  hard or soft shutdown of every actor but the guardian, then a startup down the work tree. Use to reboot the forge or
+  run a drill, shut it down, bring the estate or one territory back, or reconcile a returning actor's packages.
 argument-hint: 'help | shutdown hard | shutdown soft | startup | startup <territory>'
 ---
 

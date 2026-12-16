@@ -7,12 +7,10 @@ ki-guild: keystone
 ki-leads: agentic-ecosystems
 ki-depends-on: []
 description: >
-  Lead the Agentic ecosystems guild and define the words of agentic systems as a knowledge graph: industry cards from
-  model, agent harness, agent, session, subagent and skill to environment, machine, agent host and client, with
-  Anthropic's, OpenAI's, Google's and Microsoft's own words in vendor subgraphs linked to them. Use to learn what an
-  agentic term means, which sense a vendor name such as Claude or Codex carries, how vendors' words compare, or which
-  card to link instead of redefining a term; `ki-radar` owns maturity and stance, and `ki-subagents` how to run
-  subagents.
+  Lead the Agentic ecosystems guild and define agentic terms as a knowledge graph: industry cards (model, agent harness,
+  agent, session, subagent, skill, agent host) and vendor subgraphs. Use to learn what an agentic term means, which
+  sense a vendor name such as Claude or Codex carries, how vendors' words compare, or which card to link instead of
+  redefining a term; `ki-radar` owns maturity.
 argument-hint: 'educate <term> | help | refresh'
 ---
 

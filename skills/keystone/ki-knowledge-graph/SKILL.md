@@ -7,10 +7,9 @@ ki-guild: keystone
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_graph.md` root definition, typed links
-  with SKOS by default, subgraphs, graph-first sourcing with cited cards, layered graphs with anchors and shadow nodes, staging graphs and tending. Use to
-  define, layer or tend a graph; `ki-acquire` owns capture, Harbour curation and dispatch, `ki-dodecakrisis` sorting
-  and `ki-repo-kb` knowledge-base structure.
+  Govern knowledge graphs: Semantic Markdown cards with readable ids, a `_graph.md` root definition, typed SKOS links,
+  subgraphs, layered graphs with anchors and shadow nodes, and tending. Use to define, layer or tend a graph;
+  `ki-acquire` owns capture and `ki-repo-kb` knowledge-base structure.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | tend <area> | help | refresh'
 ---
 

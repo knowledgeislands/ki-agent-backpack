@@ -7,11 +7,10 @@ ki-guild: work
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Call, hold and close a meeting: a room at one node of the work tree where named participants, each reaching it by
-  the first route that works, make, review or look back on something together, in sittings with a roll call, one file
-  per message, check-ins and minutes, while decisions go to a change document. Use to call a meeting, open, adjourn
-  or join a sitting, or close one, and to choose a workshop, review, retrospective or standing room; use
-  `ki-coordination` for coordinating work and its reports, and `ki-work-package` for the package a meeting serves.
+  Call, hold and close a meeting: a room at one node of the work tree where named participants make, review or look back
+  on something together, in sittings with a roll call, check-ins and minutes; decisions go to a change document. Use to
+  call a meeting, open, adjourn or join a sitting, close one, or choose a workshop, review, retrospective or standing
+  room.
 argument-hint: 'adjourn <meeting> | call <node id> <slug> | close <meeting> | help | join <meeting> | sit <meeting>'
 ---
 

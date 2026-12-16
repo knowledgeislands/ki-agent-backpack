@@ -7,10 +7,10 @@ ki-guild: agentic-ecosystems
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Maintain one evidence-backed radar, reviewed monthly, for agentic protocols, interfaces, organisations,
-  architectures, research and vendor terms, and for models and model-agent routes with their dated model-tier
-  candidates. Use for maturity, interoperability, stance, model comparison, benchmark relevance, tiers or retirements;
-  `ki-agentic-ecosystems` defines terms, `ki-acquire pulse` discovers signals, and `ki-work next` owns follow-on work.
+  Maintain one evidence-backed radar, reviewed monthly, for agentic protocols, interfaces, organisations, architectures
+  and research, and for models and model-agent routes with dated tier candidates. Use for maturity, interoperability,
+  stance, model comparison, benchmark relevance, tiers or retirements; `ki-agentic-ecosystems` defines terms and
+  `ki-acquire pulse` discovers signals.
 argument-hint: "audit | conform | educate | help | refresh"
 ---
 

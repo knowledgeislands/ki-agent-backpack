@@ -9,10 +9,9 @@ ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Lead the Acquire guild and govern source-independent knowledge capture: supplied scope, honest coverage, faithful
-  lean preservation, verified destinations and staging in a port, with the transient capture package as the only
-  record. Use for common acquisition rules, and for `pulse`: capture a submitted link, scan bounded public sources for
-  what changed, or triage signals. ki-acquire-chatgpt and ki-acquire-granola own their provider contracts; Harbour
-  owns curation and dispatch.
+  preservation, verified destinations and staging in a port. Use for common acquisition rules, and for `pulse`: capture
+  a submitted link, scan bounded public sources for what changed, or triage signals; `ki-acquire-chatgpt` and
+  `ki-acquire-granola` own their providers' contracts.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse capture <source> | pulse scan <query> | pulse triage | refresh'
 ---
 

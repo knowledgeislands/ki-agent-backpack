@@ -13,10 +13,9 @@ ki-owns: ['.gitignore']
 ki-contributes: ['.ki.toml']
 ki-requires: ['.githooks/pre-commit']
 description: >
-  Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`, including
-  setup, GitHub settings, and the top-level `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to find the skill
-  for a kind of repository; specialised `ki-repo-*`, `ki-engineering`, and `ki-work-roadmap` skills own their narrower
-  structures.
+  Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`: setup,
+  GitHub settings and the `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to
+  find the skill for a kind of repository; specialised `ki-repo-*` and `ki-engineering` skills own narrower structures.
 argument-hint: 'audit | conform <repo> | educate <repo> | help | refresh | review [scope] | review close <REV-NNN>'
 ---
 

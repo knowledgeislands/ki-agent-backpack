@@ -8,11 +8,9 @@ ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 ki-contributes: ['.ki.toml']
 description: >
-  Create, audit or refresh how a repository keeps its user-interface design: the token source, the design guide,
-  the component library sorted by atomic design, shells and their state, design Specifications and Decision Records,
-  the checks, the annotated board, and design work from brief to rule, drawn as information architecture, wireframes
-  and mock-ups. Use for visual design method; use `ki-design` for design of any kind, `ki-design-inspiration` for
-  visual references, and `ki-repo-packages` for packaging a web component library.
+  Create, audit or refresh how a repository keeps its user-interface design: token source, design guide, component
+  library sorted by atomic design, the annotated board, and design work from brief to wireframe and mock-up. Use for
+  visual design method; `ki-design` covers design of any kind and `ki-design-inspiration` visual references.
 argument-hint: 'audit [dir] | conform [dir] | help | educate [dir] | refresh'
 ---
 
@@ -29,7 +27,7 @@ You are applying the **Knowledge Islands Design System standard** - one way to k
 5. **The floor** - four requirements every adopting design system meets: one home for values, readable contrast, meaning never by colour alone, and keyboard parity.
 6. **The mechanical checker** - `ki repo audit --skill ki-design-system` checks the `.ki.toml` declaration, that the token sources, design guide and design checks exist, that the guide names its token sources, and that the guide repeats no literal colour value, and warns where the design system folder is missing or a view's copy names no publishing account.
 
-A repository's own design guide, tokens and decisions stay with that repository. The formats of guides, Specifications, Decision Records and work records stay with `ki-guides`, `ki-specs`, `ki-decision-records` and `ki-work-roadmap`; token build mechanics for content sites stay with `ki-repo-website-content`.
+A repository's own design guide, tokens and decisions stay with that repository. The formats of guides, Specifications, Decision Records and work records stay with `ki-guides`, `ki-specs`, `ki-decision-records` and `ki-work-roadmap`; token build mechanics for content sites stay with `ki-repo-website-content`. Design of any kind stays with `ki-design`, visual references with `ki-design-inspiration`, and packaging a web component library with `ki-repo-packages`.
 
 ## Operating modes
 

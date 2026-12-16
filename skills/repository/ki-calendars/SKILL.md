@@ -7,10 +7,10 @@ ki-guild: repository
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Govern a repository's dated items, its key dates, due dates and milestones: one editable home per date, declared
-  registry or frontmatter sources, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders
-  and publishes, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds
-  and views, `ki-repo-kb` the `journal/` period notes, and booking meetings is the provider's.
+  Govern a repository's dated items (key dates, due dates, milestones): one editable home per date, calendar sets with
+  an audience, and the committed hand-off Stoa's Calendar renders, private sets unpublished. Use to declare, audit or
+  regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `journal/` period notes, and booking
+  meetings is the provider's.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 

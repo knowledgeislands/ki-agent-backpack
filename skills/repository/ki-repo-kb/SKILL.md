@@ -10,10 +10,9 @@ ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
 ki-owns: ['-/_digests/README.md']
 ki-contributes: ['.githooks/pre-commit']
 description: >
-  Create, query, update, distil, or audit a KI knowledge base: the lowercase admin, journal, pillars and resources zones
-  beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact
-  pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance;
-  `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
+  Create, query, update, distil or audit a KI knowledge base: its admin, journal, pillars and resources zones, the
+  Enactment gate, Activity notes, Live Artifact pairs and a Capital's principal governance. Use for notes, session
+  digests, search or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` document style.
 argument-hint: 'audit | conform | digest | extract | help | improve | educate | query <question> | refresh | save | update <note>'
 ---
 
@@ -37,7 +36,7 @@ Read the standard for the concern in hand before acting. All of them are checked
 | Sources stores, wherever `sources` is declared | [Source mirror standard](references/standard-source-mirrors.md) | NOTE |
 | Optional bounded retrieval for QUERY | [Derived search contract](references/standard-search.md) | none |
 
-The principal standard applies whenever the base is its territory's Capital, which the audit works out from `[skills.ki-repo].capital` naming the base itself; a base that is not its Capital skips it. These standards came from four skills folded or split here; the roadmap records in `docs/roadmap/items/` belong to `ki-work-roadmap`, and a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/` to `ki-work`. Decision Records stay with `ki-decision-records`, and an Activity's recurring-work profile with `ki-work-recurring`.
+The principal standard applies whenever the base is its territory's Capital, which the audit works out from `[skills.ki-repo].capital` naming the base itself; a base that is not its Capital skips it. These standards came from four skills folded or split here; the roadmap records in `docs/roadmap/items/` belong to `ki-work-roadmap`, and a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/` to `ki-work`. Decision Records stay with `ki-decision-records`, and an Activity's recurring-work profile with `ki-work-recurring`. General document style stays with `ki-authoring`.
 
 ## The Knowledge Islands structure
 

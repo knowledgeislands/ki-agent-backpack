@@ -10,10 +10,9 @@ ki-owns: [mise.toml, tsconfig.json, biome.json, knip.json, commitlint.config.ts]
 ki-contributes: ['.ki.toml', '.gitignore', package.json, '.githooks/pre-commit', '.githooks/commit-msg']
 ki-requires: ['tooling/depcruise/package.json']
 description: >
-  Audit or conform KI engineering: language-neutral principles for agreed intent, data handling, modularity,
-  reuse, shared components, change review and proportionate verification, plus the TypeScript/Bun profile:
-  boundary testing, package scripts, tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository
-  configuration, `ki-authoring` for documents, and `ki-repo-mcp` for MCP specifics.
+  Audit or conform KI engineering: language-neutral principles (intent, data handling, modularity, reuse, change review,
+  proportionate verification) and the TypeScript/Bun profile: boundary testing, package scripts, tsconfig, Biome,
+  toolchain consistency. Use `ki-repo` for repository configuration and `ki-repo-mcp` for MCP specifics.
 argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 ---
 

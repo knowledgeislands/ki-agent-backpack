@@ -8,10 +8,8 @@ ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole, and each consumer of one:
-  the vendored packages, one per layer, the Storybook, the custom elements manifest, locks and vendoring tools, sync
-  paragraphs, the release and re-vendor rule, and the consumer standard of release window, extension points and
-  fold-back. Use `ki-repo-tools` for installed CLIs, `ki-engineering` for
-  the toolchain, `ki-design-system` for component design, and `ki-repo` for universal files.
+  locks, vendoring tools, Storybook, custom elements manifest, sync paragraphs, release and re-vendor rule, and the
+  consumer standard. Use `ki-repo-tools` for installed CLIs and `ki-design-system` for component design.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 
