@@ -1,4 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { AUTOMATIC_REMEDIATION } from '../../shared/rubric.ts'
 import { type KiSkillsRubricContext, selectKiSkillsContext } from '../contexts/contexts.ts'
 import type { SkillFormatsRubricContext } from '../contexts/formats.ts'
 
@@ -44,11 +45,7 @@ const SKILL_FMT_1: RubricItem<SkillFormatsRubricContext> = {
   ],
   mechanical: {
     level: 'WARN',
-    remediation: {
-      class: 'diagnostic',
-      guidance:
-        'Add `ki-document-type: <word>@<the format standard’s ki-version line>` as the file’s front matter, after `name` in `SKILL.md`; regenerate a rubric with `ki dev skill rubric <skill> --write` instead of editing it.'
-    },
+    remediation: AUTOMATIC_REMEDIATION,
     audit: {
       phase: 'INSPECT',
       run: (context) => {
@@ -59,7 +56,10 @@ const SKILL_FMT_1: RubricItem<SkillFormatsRubricContext> = {
             return [
               {
                 status: 'VIOLATION' as const,
-                message: `${file.path} has no \`ki-document-type\`; its format is \`${file.word}\``
+                message:
+                  file.word === 'rubric'
+                    ? `${file.path} has no \`ki-document-type\`; regenerate it with \`ki dev skill rubric <skill> --write\``
+                    : `${file.path} has no \`ki-document-type\`; its format is \`${file.word}\``
               }
             ]
           const word = TYPED.exec(file.documentType)?.[1]
@@ -68,15 +68,30 @@ const SKILL_FMT_1: RubricItem<SkillFormatsRubricContext> = {
             : [
                 {
                   status: 'VIOLATION' as const,
-                  message: `${file.path} names \`${file.documentType}\`; its format is \`${file.word}@<version>\``
+                  message: `${file.path} names \`${file.documentType}\`; its format is \`${file.word}@<version>\`, to correct by hand`
                 }
               ]
         })
         if (context.documentTypeFollowsName === false)
-          findings.push({ status: 'VIOLATION', message: 'SKILL.md: `ki-document-type` is not the field after `name`' })
+          findings.push({
+            status: 'VIOLATION',
+            message: 'SKILL.md: `ki-document-type` is not the field after `name`; move it there'
+          })
         return findings.length > 0
           ? findings
           : [{ status: 'PASS', message: `${context.files.length} skill files name their format` }]
+      }
+    },
+    conform: {
+      phase: 'NORMALISE',
+      // Inserts only a missing field, never replacing a word a file names; a generated rubric is regenerated instead.
+      run: (context) => {
+        if (!context.knowledgeIslandsSkill) return
+        for (const file of context.files) {
+          const version = context.standards.get(file.word)
+          if (file.documentType || file.word === 'rubric' || !version) continue
+          context.addDocumentType?.(file.path, `${file.word}@${version}`)
+        }
       }
     }
   }

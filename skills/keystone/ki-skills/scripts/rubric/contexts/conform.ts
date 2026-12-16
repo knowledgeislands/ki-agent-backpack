@@ -35,8 +35,18 @@ export const createConformDocumentState = (file: string, repository: string): Co
   }
 }
 
-/** Add item-owned frontmatter transformations to the shared SKILL.md draft. */
-export const createSkillConformState = (directory: string, repository: string): SkillConformState => {
+const DOCUMENT_TYPE_LINE = /^ki-document-type:/m
+const LEADING_FRONTMATTER = /^---\r?\n([\s\S]*?\r?\n)?---(?:\r?\n|$)/
+
+/**
+ * Add item-owned frontmatter transformations to the shared SKILL.md draft; `referenceDocument` gives the shared draft
+ * of one of the skill's other files, by its path relative to the skill.
+ */
+export const createSkillConformState = (
+  directory: string,
+  repository: string,
+  referenceDocument: (path: string) => ConformDocumentState | undefined = () => undefined
+): SkillConformState => {
   const document = createConformDocumentState(join(directory, 'SKILL.md'), repository)
   const updateFrontmatter = (update: (block: string) => string): void => {
     const content = document.read()
@@ -65,6 +75,23 @@ export const createSkillConformState = (directory: string, repository: string): 
             ? block
             : replaceFrontmatterScalar(block, 'argument-hint', `${current} | ${missing.join(' | ')}`)
         })
+      },
+      addDocumentType: (path, value) => {
+        const line = `ki-document-type: ${value}`
+        if (path === 'SKILL.md') {
+          updateFrontmatter((block) => {
+            const name = frontmatterLine(block, 'name')
+            return DOCUMENT_TYPE_LINE.test(block) || !name ? block : block.replace(name, `${name}\n${line}`)
+          })
+          return
+        }
+        const reference = referenceDocument(path)
+        if (!reference) return
+        const content = reference.read()
+        const frontmatter = LEADING_FRONTMATTER.exec(content)
+        if (!frontmatter) reference.write(`---\n${line}\n---\n\n${content}`)
+        else if (!DOCUMENT_TYPE_LINE.test(frontmatter[1] ?? ''))
+          reference.write(`---\n${line}\n${content.slice(content.indexOf('\n') + 1)}`)
       }
     }
   }

@@ -26,6 +26,8 @@ export type SkillFormatsRubricContext = {
   unprefixed: readonly string[]
   /** `SKILL.md`'s top-level fields that neither the specification, a runtime nor Knowledge Islands defines. */
   unknown: readonly string[]
+  /** CONFORM only: insert `ki-document-type: <value>` into the skill file at `path`, never replacing one it has. */
+  addDocumentType?: (path: string, value: string) => void
 }
 
 /** The format standards that sit beside this rubric, in `ki-skills`' own `references/`. */

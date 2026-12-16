@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
@@ -9,6 +10,7 @@ import {
   type SkillFormatsRubricContext
 } from '../contexts/formats.ts'
 import { parseFrontmatter } from '../contexts/frontmatter.ts'
+import { createKiSkillsSession } from '../contexts/subjects.ts'
 import { SKILL_FORMATS } from './formats.ts'
 
 const T = '0.2.x'
@@ -71,9 +73,9 @@ test('a missing, misplaced or wrong field warns', () => {
     'mode-audit.md': '# Mode AUDIT\n'
   })
   expect(audit('SKILL-FMT-1', context).map((outcome) => outcome.message)).toEqual([
-    `SKILL.md names \`mode@${T}\`; its format is \`skill@<version>\``,
+    `SKILL.md names \`mode@${T}\`; its format is \`skill@<version>\`, to correct by hand`,
     'references/mode-audit.md has no `ki-document-type`; its format is `mode`',
-    'SKILL.md: `ki-document-type` is not the field after `name`'
+    'SKILL.md: `ki-document-type` is not the field after `name`; move it there'
   ])
   expect(item('SKILL-FMT-1').mechanical?.level).toBe('WARN')
 })
@@ -136,4 +138,57 @@ test('a skill outside the ki-* set is not applicable', () => {
   writeFileSync(join(root, 'SKILL.md'), content)
   const context = inspectSkillFormats(root, content, parseFrontmatter(content), false, standards)
   expect(audit('SKILL-FMT-1', context).map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+})
+
+test('SKILL-FMT-1 conform inserts only missing fields, at the current version, and is idempotent', () => {
+  const repository = tempDir('ki-skills-fmt-1-')
+  roots.push(repository)
+  const directory = join(repository, 'skills/ki-example')
+  mkdirSync(join(directory, 'references'), { recursive: true })
+  const files: Record<string, string> = {
+    'SKILL.md': '---\nname: ki-example\nki-kind: process\ndescription: Use for fixture work.\n---\n\n# Example\n',
+    'references/mode-audit.md': '# Mode AUDIT\n',
+    'references/exemplars.md': '---\nki-revised: 2026-01-01\n---\n\n# Exemplars\n',
+    'references/mode-other.md': '---\nki-document-type: exemplars@0.x.x\n---\n\n# Mode OTHER\n',
+    'references/rubric.md': '# Rubric\n'
+  }
+  for (const [path, text] of Object.entries(files)) writeFileSync(join(directory, path), text)
+  const fmt1 = item('SKILL-FMT-1')
+  const session = (mode: 'audit' | 'conform') => {
+    const created = createKiSkillsSession({
+      mode,
+      repository,
+      userHome: tmpdir(),
+      configuration: {},
+      packageScriptClaims: []
+    })
+    const subject = created.subjects.find((candidate) => candidate.families.includes('SKILL-FMT'))
+    return { created, context: SKILL_FORMATS.selectContext(subject?.context() ?? {}) }
+  }
+  const version = (word: string) => inspectSkillFormatStandards().get(word)
+
+  const first = session('conform')
+  expect(fmt1.mechanical?.remediation.class).toBe('automatic')
+  fmt1.mechanical?.conform?.run(first.context)
+  const writes = first.created.proposal().writes
+  expect(
+    Object.fromEntries(writes.map((write) => [write.path.replace('skills/ki-example/', ''), write.content]))
+  ).toEqual({
+    'SKILL.md': files['SKILL.md']?.replace(
+      'name: ki-example\n',
+      `name: ki-example\nki-document-type: skill@${version('skill')}\n`
+    ),
+    'references/mode-audit.md': `---\nki-document-type: mode@${version('mode')}\n---\n\n# Mode AUDIT\n`,
+    'references/exemplars.md': `---\nki-document-type: exemplars@${version('exemplars')}\nki-revised: 2026-01-01\n---\n\n# Exemplars\n`
+  })
+  for (const write of writes) writeFileSync(join(repository, write.path), write.content)
+
+  const second = session('conform')
+  fmt1.mechanical?.conform?.run(second.context)
+  expect(second.created.proposal()).toEqual({ writes: [] })
+  expect(readFileSync(join(directory, 'references/mode-other.md'), 'utf8')).toBe(files['references/mode-other.md'])
+  expect(audit('SKILL-FMT-1', session('audit').context).map((outcome) => outcome.message)).toEqual([
+    'references/mode-other.md names `exemplars@0.x.x`; its format is `mode@<version>`, to correct by hand',
+    'references/rubric.md has no `ki-document-type`; regenerate it with `ki dev skill rubric <skill> --write`'
+  ])
 })

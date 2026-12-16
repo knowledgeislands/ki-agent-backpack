@@ -193,9 +193,13 @@ export const createKiSkillsSession = ({
   )
 
   for (const skillDirectory of skillDirectories) {
+    // Each of the skill's other Markdown files has one shared draft in CONFORM, keyed by its absolute path.
+    const skillDocuments = new Map<string, ConformDocumentState>()
     const conform =
       mode === 'conform' && isSafeSkillSource(reportTarget, skillDirectory)
-        ? createSkillConformState(skillDirectory, reportTarget)
+        ? createSkillConformState(skillDirectory, reportTarget, (path) =>
+            skillDocuments.get(join(skillDirectory, path))
+          )
         : undefined
     const skill = createSkillRubricContext(skillDirectory, conform?.capabilities, publication, dependencyGraph)
     const skillSubject = relative(reportTarget, skillDirectory) || '.'
@@ -223,7 +227,10 @@ export const createKiSkillsSession = ({
             ? conform?.document
             : createConformDocumentState(file, reportTarget)
           : undefined
-      if (document && document !== conform?.document) documents.push(document)
+      if (document && document !== conform?.document) {
+        documents.push(document)
+        skillDocuments.set(file, document)
+      }
       subjects.push(
         markdownSubject({
           file,

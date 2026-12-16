@@ -78,6 +78,8 @@ export type SkillWritableCapabilities = {
   readContent?: () => string
   setName?: (name: string) => void
   addArgumentHintVerbs?: (verbs: readonly string[]) => void
+  /** Insert `ki-document-type: <value>` into a skill file that has none, by its path relative to the skill. */
+  addDocumentType?: (path: string, value: string) => void
 }
 
 type SkillRubricContext = {
@@ -573,7 +575,10 @@ export const createSkillRubricContext = (
         addArgumentHintVerbs: capabilities.addArgumentHintVerbs
       }),
       size: { bodyLines: body.split(/\r?\n/).length, bodyTokens: estimateTokens(body) },
-      formats: inspectSkillFormats(directory, content, frontmatter, (name ?? '').startsWith('ki-'))
+      formats: {
+        ...inspectSkillFormats(directory, content, frontmatter, (name ?? '').startsWith('ki-')),
+        ...(capabilities.addDocumentType ? { addDocumentType: capabilities.addDocumentType } : {})
+      }
     }
   }
 }
