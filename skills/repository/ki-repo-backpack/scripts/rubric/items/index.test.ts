@@ -100,7 +100,7 @@ const rootCapabilitySummaryItem = () => {
 test('the catalogue preserves the current compatible-backpack criteria', () => {
   expect(catalogue.contract).toBe(1)
   expect(catalogue.name).toBe('ki-repo-backpack')
-  expect(catalogue.packageScripts).toEqual(['ki:harness:eval'])
+  expect(catalogue.packageScripts).toEqual(['ki:harness:eval', 'ki:skill-reach:check'])
   expect(catalogue.createSession).toBeFunction()
   expect(catalogue.families.map((family) => family.code)).toEqual([
     'CAP',
@@ -112,6 +112,7 @@ test('the catalogue preserves the current compatible-backpack criteria', () => {
     'LONG',
     'COLL',
     'GATE',
+    'REACH',
     'RUBRIC'
   ])
   const codes = catalogue.families.flatMap((family) => family.items.map((item) => item.code))
@@ -142,6 +143,7 @@ test('the catalogue preserves the current compatible-backpack criteria', () => {
     'COLL-1',
     'GATE-1',
     'GATE-2',
+    'REACH-1',
     'RUBRIC-1'
   ])
   expect(new Set(codes).size).toBe(codes.length)

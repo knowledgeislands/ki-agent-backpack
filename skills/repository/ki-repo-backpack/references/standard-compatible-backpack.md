@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:24:59Z
+ki-revised: 2026-12-16T07:34:15Z
 ki-status: in force
 ---
 
@@ -24,6 +24,7 @@ ki-status: in force
   - [4.7 Backpack declaration](#47-backpack-declaration)
   - [4.8 Commit gate](#48-commit-gate)
   - [4.9 Ownership boundaries](#49-ownership-boundaries)
+  - [4.10 Bot skill reach](#410-bot-skill-reach)
 
 ## 1. Introduction
 
@@ -44,6 +45,7 @@ A Knowledge Islands source backpack, the container its skills, subagents, evals 
 - The source-backpack layout, skill capability identity, root orientation and root roadmap.
 - The backpack declaration and its capability prefix, and the backpack commit gate.
 - The ownership boundaries between this standard and the skills it selects.
+- The bot skill reach the shared backpack checks on a machine holding bot homes.
 
 [Back to contents](#contents)
 
@@ -244,5 +246,15 @@ This standard governs the source container and compatible-payload boundary. Cont
 | Backpack install, activation, and CLI runtime | `tools-ki`       |
 
 Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills`, `ki-subagents`, `ki-decision-records`, and `ki-work-roadmap`. Coverage selects `ki-repo-mcp`, `ki-engineering`, and `ki-repo` separately when their concerns apply. This standard adds only the container and publication delta defined here.
+
+[Back to contents](#contents)
+
+### 4.10 Bot skill reach
+
+Every bot holds a minimal, computed skill set (SKILL-MINIMAL a), and the shared backpack, the registered `ki-agent-backpack` checkout, checks that its skills reach each bot exactly so (SKILL-REACH a). A bot's computed set is the core skills, `ki-agentic-bots`, `ki-work-package`, `ki-authoring` and `ki-git`, plus the skills each of its work packages' primary repositories declares as `[skills.<name>]` tables: never every skill of a backpack, and nothing from a secondary repository. Each name resolves in the shared backpack, then in the backpacks the repository lists, then in the repository's own skills folder.
+
+`REACH-1` fails when a bot misses a skill of its set, links a backpack or repository skill outside it, or declares a skill that resolves nowhere, and when a target of the store's rule map lies outside the set of a bot the rule applies to. It reads bot homes and the store read-only, through the local KI registry, and is not applicable where the registry, the rule map or the bot homes are absent, as in CI, or in any other repository. This is the one place a source-backpack audit reads a runtime home, as an observation alongside [4.1](#41-source-and-installed-boundaries), not as evidence of a verified installed payload.
+
+The correction is diagnostic. `bun run ki:skill-reach:check` prints the per-bot table over the same engine, and its `--sync` relinks the bot homes to their sets; that writes outside the repository, so it is the owner's explicit step and never a conform action.
 
 [Back to contents](#contents)

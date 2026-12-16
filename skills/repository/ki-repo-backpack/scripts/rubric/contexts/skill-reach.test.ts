@@ -1,0 +1,111 @@
+import { describe, expect, test } from 'bun:test'
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
+import type { RubricFamily } from '../../shared/rubric.ts'
+import catalogue from '../items/index.ts'
+import type { BackpackReachContext, BackpackRubricContext } from './backpack.ts'
+import { CORE, inspectSkillReach, RULEMAP_PATH, reachOutcomes } from './skill-reach.ts'
+
+const RULEMAP = `# Maps
+
+## BOTS.md rule-to-skill map
+
+| Source | Rule | Home | Disposition |
+| --- | --- | --- | --- |
+| B001 · [line 1](https://example.org) | A rule | [ki-git](https://example.org/skills/work/ki-git/SKILL.md) | Move |
+`
+
+const fixture = () => {
+  const root = tempDir('skill-reach-rubric-')
+  const backpack = join(root, 'repos/ki-agent-backpack')
+  const store = join(root, 'store')
+  const home = join(root, 'home')
+  for (const name of CORE) {
+    mkdirSync(join(backpack, 'skills/group', name), { recursive: true })
+    writeFileSync(join(backpack, 'skills/group', name, 'SKILL.md'), `---\nname: ${name}\n---\n`)
+  }
+  mkdirSync(join(store, 'work/cairn/cairn.apex'), { recursive: true })
+  writeFileSync(join(store, RULEMAP_PATH), RULEMAP)
+  mkdirSync(join(home, '.orca/bots/alpha/.claude/skills'), { recursive: true })
+  writeFileSync(join(home, '.orca/bots/alpha/bot.json'), JSON.stringify({ name: 'alpha', agent: 'claude' }))
+  for (const name of CORE)
+    symlinkSync(join(backpack, 'skills/group', name), join(home, '.orca/bots/alpha/.claude/skills', name))
+  mkdirSync(join(root, 'state'))
+  writeFileSync(
+    join(root, 'state/registry.toml'),
+    `[repositories."ki-agent-backpack"]\npath = "${backpack}"\n\n[repositories."store"]\npath = "${store}"\n`
+  )
+  const environment = { KI_STATE_HOME: join(root, 'state') }
+  return { root, backpack, store, home, environment }
+}
+
+describe('REACH-1 evidence', () => {
+  test('passes when every bot holds exactly its computed set', () => {
+    const { backpack, home, environment } = fixture()
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcomes.map((o) => o.status)).toEqual(['PASS', 'PASS'])
+    expect(outcomes[0]?.message).toBe('every bot holds exactly its computed skill set (1 bot)')
+  })
+
+  test('fails a bot that misses a skill and a rule target outside a set', () => {
+    const { backpack, home, environment } = fixture()
+    rmSync(join(home, '.orca/bots/alpha/.claude/skills/ki-git'))
+    const missing = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(missing[0]).toEqual({ status: 'VIOLATION', message: 'bot alpha misses ki-git' })
+
+    const gap = reachOutcomes({
+      store: '',
+      bots: [],
+      unmatchedActors: ['ghost'],
+      ruleCount: 1,
+      ruleTargetsOutside: [{ skill: 'ki-extra', rules: 1, bots: ['alpha'] }],
+      warnings: ['pkg: no ki-primary-repository'],
+      setsOk: true,
+      ok: false
+    })
+    expect(gap.map((o) => o.status)).toEqual(['PASS', 'VIOLATION', 'INFO', 'INFO'])
+    expect(gap[1]?.message).toBe('rule-map target ki-extra lies outside the computed set of alpha (1 rule)')
+  })
+
+  test('does not apply outside the shared backpack, without the store or without bot homes', () => {
+    const { root, backpack, store, home, environment } = fixture()
+    const elsewhere = inspectSkillReach({ repository: root, userHome: home, environment })
+    expect(elsewhere.map((o) => o.status)).toEqual(['NOT_APPLICABLE'])
+    const noRegistry = inspectSkillReach({ repository: backpack, userHome: home, environment: { KI_STATE_HOME: home } })
+    expect(noRegistry.map((o) => o.status)).toEqual(['NOT_APPLICABLE'])
+    rmSync(join(home, '.orca'), { recursive: true })
+    expect(inspectSkillReach({ repository: backpack, userHome: home, environment })[0]?.message).toBe(
+      'this machine has no Orca bot homes'
+    )
+    rmSync(join(store, RULEMAP_PATH))
+    expect(inspectSkillReach({ repository: backpack, userHome: home, environment })[0]?.status).toBe('NOT_APPLICABLE')
+  })
+
+  test('fails closed on an unreadable bot manifest', () => {
+    const { backpack, home, environment } = fixture()
+    writeFileSync(join(home, '.orca/bots/alpha/bot.json'), '{')
+    const [outcome] = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcome?.status).toBe('VIOLATION')
+    expect(outcome?.message).toStartWith('the bot skill reach could not be read')
+  })
+
+  test('REACH-1 is a diagnostic FAIL item reading the lazily prepared outcomes', () => {
+    const family = catalogue.families.find((f) => f.code === 'REACH') as
+      | RubricFamily<BackpackRubricContext, BackpackReachContext>
+      | undefined
+    const item = family?.items[0]
+    expect(item?.code).toBe('REACH-1')
+    expect(item?.mechanical?.level).toBe('FAIL')
+    expect(item?.mechanical?.remediation.class).toBe('diagnostic')
+    let reads = 0
+    const context: BackpackReachContext = {
+      outcomes: () => {
+        reads++
+        return [{ status: 'NOT_APPLICABLE', message: 'n/a' }]
+      }
+    }
+    expect(item?.mechanical?.audit.run(context)).toEqual([{ status: 'NOT_APPLICABLE', message: 'n/a' }])
+    expect(reads).toBe(1)
+  })
+})

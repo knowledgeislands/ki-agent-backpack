@@ -21,6 +21,7 @@ Line-by-line criteria for auditing ki-repo-backpack. Classifications are derived
 - [LONG — Longevity](#long--longevity)
 - [COLL — Capability boundary](#coll--capability-boundary)
 - [GATE — Commit gate](#gate--commit-gate)
+- [REACH — Bot skill reach](#reach--bot-skill-reach)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## CAP — Capability publication
@@ -164,6 +165,15 @@ What a backpack commit gate runs.
   - _Remediation:_ diagnostic — Copy the canonical pre-commit from `assets/githooks/`, then rerun the audit.
 - **GATE-2 [M] — Staged diagram viewer receipts** — For a staged repository declaring ki-diagrams, every commit_html viewer has a receipt matching the exact staged source and HTML; missing or unsafe staged files and unreadable snapshots fail closed. Unstaged bytes never supply or repair this evidence. (standard-compatible-backpack.md)
   - _Remediation:_ diagnostic — Rebuild the viewer and receipt, stage their matching source, HTML and receipt, then rerun the focused audit.
+
+## REACH — Bot skill reach
+
+→ [standard](standard-compatible-backpack.md#410-bot-skill-reach)
+
+Whether the shared backpack's skills reach each bot as its computed set.
+
+- **REACH-1 [M] — Bots hold their computed skill sets** — In the registered shared backpack, on a machine whose registry holds the Cairn store's rule map and whose home holds Orca bot homes, every bot loads exactly its computed set: the core skills plus the skills its packages' primary repositories declare, with no backpack or repository-skill link outside the set and no declared skill that resolves nowhere; and every rule-map target lies inside the set of each bot the rule applies to. Where the store, the bot homes or the registered checkout are absent, as in CI, the criterion does not apply. (standard-compatible-backpack.md#410-bot-skill-reach)
+  - _Remediation:_ diagnostic — Run `bun run ki:skill-reach:check` for the per-bot table, then correct the primary repository's `[skills.<name>]` declarations or the rule map, or relink the bot homes with its `--sync`, which writes outside the repository and so is never a conform action.
 
 ## RUBRIC — Generated rubric publication
 

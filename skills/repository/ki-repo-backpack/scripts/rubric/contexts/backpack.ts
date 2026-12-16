@@ -15,6 +15,7 @@ import {
 import { type BackpackGateContext, inspectCommitGate } from './commit-gate.ts'
 import { prepareRootCapabilitySummary, type RootCapabilitySummaryDraft } from './root-capability-summary.ts'
 import { prepareSkillDiagram, SKILL_DIAGRAMS, type SkillDiagramDraft } from './skill-diagrams.ts'
+import { inspectSkillReach } from './skill-reach.ts'
 import { readSkillStats } from './skill-stats.ts'
 
 export const BACKPACK_PARTS = ['skills', 'subagents', 'evals', 'hooks'] as const
@@ -111,6 +112,11 @@ export type BackpackProvenanceContext = {
   payload: readonly AuditOutcome[]
 }
 
+export type BackpackReachContext = {
+  /** REACH-1's outcomes, read once on first use: bot homes and the store are read only when the family runs. */
+  outcomes: () => readonly AuditOutcome[]
+}
+
 export type BackpackRubricContext = {
   rubric: RubricPublicationContext
   capabilityPublication: BackpackCapabilityPublicationContext
@@ -122,6 +128,7 @@ export type BackpackRubricContext = {
   review: BackpackReviewContext
   gate: BackpackGateContext
   provenance: BackpackProvenanceContext
+  reach: BackpackReachContext
 }
 
 const pathState = (path: string): PathState => {
@@ -241,6 +248,7 @@ const backpackPrefix = (toml: string | null): string | null => {
 export const createBackpackSession = ({
   mode,
   repository,
+  userHome,
   publication
 }: RubricContextOptions): RubricSession<BackpackRubricContext> => {
   const root = resolve(repository)
@@ -336,6 +344,7 @@ export const createBackpackSession = ({
       : draft
   })
   const skillDiagramsRequested = new Set<string>()
+  let reachOutcomes: readonly AuditOutcome[] | undefined
   const parts = BACKPACK_PARTS.map((name) => {
     const partState = state === 'physical' ? pathState(join(root, name)) : 'missing'
     return {
@@ -436,12 +445,18 @@ export const createBackpackSession = ({
           subject: root
         }
       ]
+    },
+    reach: {
+      outcomes: () => {
+        reachOutcomes ??= inspectSkillReach({ repository: root, userHome })
+        return reachOutcomes
+      }
     }
   }
   return {
     subjects: [
       {
-        families: ['CAP', 'PAYLOAD', 'LAY', 'CLAUDE', 'CONFIG', 'SKILLS', 'LONG', 'COLL', 'GATE'],
+        families: ['CAP', 'PAYLOAD', 'LAY', 'CLAUDE', 'CONFIG', 'SKILLS', 'LONG', 'COLL', 'GATE', 'REACH'],
         context: () => context,
         subject: root
       },

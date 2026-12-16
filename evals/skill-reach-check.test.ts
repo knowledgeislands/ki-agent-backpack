@@ -5,13 +5,12 @@ import { tempDir } from '#temp-dir'
 import {
   CORE,
   check,
-  formatTable,
   RULEMAP_PATH,
   readRegistry,
   registryPath,
-  resolveRepo,
-  syncLinks
-} from './skill-reach-check.ts'
+  resolveRepo
+} from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
+import { formatTable, syncLinks } from './skill-reach-check.ts'
 
 const link = (name: string) => `[${name}](https://example.org/skills/work/${name}/SKILL.md)`
 
