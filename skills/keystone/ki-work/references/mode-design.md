@@ -12,7 +12,7 @@ Read [the design-loop standard](standard-work-design.md) before acting. Start ea
 
 ## When to use it
 
-Use the loop when the owner has a proposal for something whose shape is still open and wrong choices would be costly to unwind: a new Project or theme, a model several skills or repositories must share, or a migration across the estate. Kris starts it by name, for example `/ki-work design start techne`.
+Use the loop when the owner has a proposal for something whose shape is still open and wrong choices would be costly to unwind: a new Project or theme, a model several skills or repositories must share, or a migration across the estate. The owner starts it by name, for example `/ki-work design start techne`.
 
 Do not use it for work that already has a clear shape. A finite change with a known goal goes straight to `ki-work next` for capture and `ki-work plan` for readiness; an open question with one obvious answer is a Discussion entry on its record.
 

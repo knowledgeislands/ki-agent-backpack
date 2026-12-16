@@ -102,7 +102,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
   - unpack packed queries under the [split rule](standard-queries.md#45-query-review) and strike the mark;
   - write the plan into that change document's Steps: the units in order, each with its repository, authority, tier, what it waits on and its size, then the excluded units with their reasons; park, rather than plan, a unit whose authority still needs a decision;
   - record each repository's `origin/main` and local `main` revisions in the window's entry;
-  - say, for each Mac, whether the owner has put it in unattended mode (APPLY-OPEN b), and name any open app that writes back state of its own; that app stays running until it can be asked to save its state before it is quit (DELIVER-RESTART a, Kris, 11 December 2026);
+  - say, for each Mac, whether the owner has put it in unattended mode (APPLY-OPEN b), and name any open app that writes back state of its own; that app stays running until it can be asked to save its state before it is quit (DELIVER-RESTART a, the owner, 11 December 2026);
   - give an entry report that shows the plan and says how the session and its machine are kept awake, then start without confirmation.
 
 - **Awake:** the window keeps the leading chat session alive and its machine awake. The command that does it, on macOS and elsewhere, is in [5.1](#51-keeping-the-machine-awake); it starts detached at entry. Release it at expiry, an explicit return or "stop the wake"; it ends with the session anyway. Where the machine cannot be kept awake, the entry report says so and the window promises less.

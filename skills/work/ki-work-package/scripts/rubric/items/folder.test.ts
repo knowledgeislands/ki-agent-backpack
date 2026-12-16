@@ -91,9 +91,9 @@ describe('FOLDER-10 Defer clauses', () => {
       '# Query priority',
       '',
       '1. **CAPITAL-INOUT - what goes in and out?** Context. **Defer:** owner · after [Repository shapes (11)](../../cairn/cairn.summit/11-repository-shapes.change.md)',
-      '2. [ ] **Bump rumdl to 0.3.5** with its MD076 reformat. **Defer:** Gilder · until 2026-12-02 16:30 UTC',
+      '2. [ ] **Bump rumdl to 0.3.5** with its MD076 reformat. **Defer:** Alder · until 2026-12-02 16:30 UTC',
       '3. [ ] **Tidy.** **Defer:** run/tidy-pass · until 2026-12-04',
-      '4. [ ] **Land it.** **Defer:** Ferris · after [Ready to pull (31)](31-ready-to-pull.change.md) step 4',
+      '4. [ ] **Land it.** **Defer:** Birch · after [Ready to pull (31)](31-ready-to-pull.change.md) step 4',
       '5. [ ] **Do it now.**',
       '',
       'The clause reads `**Defer:** owner · after later`, an example in inline code.',
@@ -114,9 +114,9 @@ describe('FOLDER-10 Defer clauses', () => {
     expect(
       findings(
         [
-          "1. [ ] **Merge it.** **Defer:** Moss · after the HnR team merges hnr-backend's pull request",
+          "1. [ ] **Merge it.** **Defer:** Cedar · after the HnR team merges hnr-backend's pull request",
           '2. [ ] **Await file.** **Defer:** owner · after a person sends `report.pdf` or https://example.com/x',
-          '3. [ ] **Await site.** **Defer:** Gilder · after <https://example.com/release> lands (see notes)',
+          '3. [ ] **Await site.** **Defer:** Alder · after <https://example.com/release> lands (see notes)',
           '4. [ ] **Upload the banner image.** **Do:** owner',
           '5. **Which banner?** Context. **Do:** owner',
           '6. [ ] **Long step.** Words that run on',
@@ -134,7 +134,7 @@ describe('FOLDER-10 Defer clauses', () => {
         '1. [ ] **A.** **Defer:** owner · after the notes [here](notes.md) land',
         '2. [ ] **B.** **Defer:** owner · after the review (12)',
         '3. [ ] **C.** **Defer:** owner · after [Gone](gone.md)',
-        '4. [ ] **D.** **Do:** Gilder',
+        '4. [ ] **D.** **Do:** Alder',
         '5. [ ] **E.** **Do:** owner **Do:** owner',
         '6. [ ] **F.** **Do:** owner **Defer:** owner · after the merge',
         '7. [ ] **G.** **Blocked:** owner · on the merge **Do:** owner',
@@ -156,7 +156,7 @@ describe('FOLDER-10 Defer clauses', () => {
     const found = findings(
       [
         '1. [ ] **A.** **Defer:** owner · later',
-        '2. [ ] **B.** **Defer:** kris · until 2026-12-04',
+        '2. [ ] **B.** **Defer:** alder · until 2026-12-04',
         '3. [ ] **C.** **Defer:** owner · until 4 December',
         '4. [ ] **D.** **Defer:** owner · until 2026-12-04 then more',
         '5. [ ] **E.** **Defer:** owner · until 2026-12-04 **Defer:** owner · until 2026-12-05',
@@ -179,7 +179,7 @@ describe('FOLDER-10 Defer clauses', () => {
       '',
       '   - a. One option, nested.',
       '2. [ ] **Next.** Lazy continuation',
-      'ending with its clause. **Defer:** Gilder · until 2026-12-31 23:59 UTC'
+      'ending with its clause. **Defer:** Alder · until 2026-12-31 23:59 UTC'
     ].join('\n')
     expect(findings(passing)).toEqual([])
     const found = findings(
@@ -250,9 +250,9 @@ describe('FOLDER-10 Blocked clauses', () => {
       '# Query priority',
       '',
       '1. **CAPITAL-INOUT - what goes in and out?** Context. **Blocked:** owner · since 2026-12-02 · on [Repository shapes (11)](../../cairn/cairn.summit/11-repository-shapes.change.md)',
-      "2. [ ] **Bump rumdl to 0.3.5** with its MD076 reformat. **Blocked:** Gilder · since 2026-12-02 16:30 UTC · on rumdl's 0.3.5 release",
+      "2. [ ] **Bump rumdl to 0.3.5** with its MD076 reformat. **Blocked:** Alder · since 2026-12-02 16:30 UTC · on rumdl's 0.3.5 release",
       '3. [ ] **Tidy.** **Blocked:** run/tidy-pass · since 2026-12-04 · on the store being locked',
-      '4. [ ] **Land it.** **Blocked:** Ferris · since 2026-12-01 · on [Ready to pull (31)](31-ready-to-pull.change.md) step 4',
+      '4. [ ] **Land it.** **Blocked:** Birch · since 2026-12-01 · on [Ready to pull (31)](31-ready-to-pull.change.md) step 4',
       '5. [ ] **Do it now.**',
       '',
       'The clause reads `**Blocked:** owner · since later`, an example in inline code.',
@@ -273,7 +273,7 @@ describe('FOLDER-10 Blocked clauses', () => {
     const found = findings(
       [
         '1. [ ] **A.** **Blocked:** owner · on the release',
-        '2. [ ] **B.** **Blocked:** kris · since 2026-12-04 · on the release',
+        '2. [ ] **B.** **Blocked:** alder · since 2026-12-04 · on the release',
         '3. [ ] **C.** **Blocked:** owner · since 4 December · on the release',
         '4. [ ] **D.** **Blocked:** owner · since 2026-12-04 · on see [the notes](notes.md)',
         '5. [ ] **E.** **Blocked:** owner · since 2026-12-04 · on X **Blocked:** owner · since 2026-12-05 · on Y',
@@ -296,14 +296,14 @@ describe('FOLDER-10 Blocked clauses', () => {
     expect(
       findings(
         [
-          '1. [ ] **A.** **Blocked:** Gilder · since 2026-12-02 · on `rumdl` 0.3.5',
+          '1. [ ] **A.** **Blocked:** Alder · since 2026-12-02 · on `rumdl` 0.3.5',
           '2. [ ] **B.** **Blocked:** owner · since 2026-12-03 · on `ki-territory-mode`',
           '3. [ ] **C.** **Blocked:** owner · since 2026-12-03 · on <https://example.com/release> and https://example.com/notes'
         ].join('\n')
       )
     ).toEqual([])
-    expect(findings('1. [ ] **A.** **Blocked:** Gilder · since 2026-12-32 · on `rumdl` 0.3.5')).toEqual([
-      'a Blocked clause whose date names no real moment: "**Blocked:** Gilder · since 2026-12-32 · on `rumdl` 0.3.5"'
+    expect(findings('1. [ ] **A.** **Blocked:** Alder · since 2026-12-32 · on `rumdl` 0.3.5')).toEqual([
+      'a Blocked clause whose date names no real moment: "**Blocked:** Alder · since 2026-12-32 · on `rumdl` 0.3.5"'
     ])
   })
 
@@ -315,7 +315,7 @@ describe('FOLDER-10 Blocked clauses', () => {
       '',
       '   - a. One option, nested.',
       '2. [ ] **Next.** Lazy continuation',
-      'ending with its clause. **Blocked:** Gilder · since 2026-12-31 23:59 UTC · on the freeze'
+      'ending with its clause. **Blocked:** Alder · since 2026-12-31 23:59 UTC · on the freeze'
     ].join('\n')
     expect(findings(passing)).toEqual([])
     const found = findings(

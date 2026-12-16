@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard says **how an agent reaches a credential** in Kris's managed environment, once a task has separately authorised it to: 1Password through the managed cached reader and Cloudflare through `~/bin/cf-token`. It is the one home of both rules. The 1Password rule came from `ki-delegation`'s authority tiers and the Cloudflare rule from `ki-repo-website-cloudflare`'s hosting standard; both now point here.
+This standard says **how an agent reaches a credential** in the owner's managed environment, once a task has separately authorised it to: 1Password through the managed cached reader and Cloudflare through `~/bin/cf-token`. It is the one home of both rules. The 1Password rule came from `ki-delegation`'s authority tiers and the Cloudflare rule from `ki-repo-website-cloudflare`'s hosting standard; both now point here.
 
 These are access rules, never authority. Whether a run may read a credential or change a provider token at all is `ki-delegation`'s [authority tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers), and its [provider tokens](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#464-provider-tokens) rule stays the authority on how a token's permissions may change. The rubric has no credential criterion; the sources are in [the sources file](sources.md).
 
@@ -62,7 +62,7 @@ One rule for each provider, then the invariants both keep.
 
 ### 4.1 1Password through the cached reader
 
-When a task separately authorises a 1Password read, read only through the cached reader, `~/bin/chezmoi/op-cache "op://<vault>/<item>/<field>"`, with `OP_CACHE_SERVICE_ACCOUNT_ONLY=1`, and use `~/bin/chezmoi/op-cache --tag <tag> [--vault <vault>]` for discovery. Never call `op` directly or repeatedly: the reader caches each item for a day, so a run costs at most one read per item per day. Leave `chezmoi-op`, which manages the cache, to Kris. If the helper cannot read without a desktop prompt, stop and report; do not fall back to interactive access.
+When a task separately authorises a 1Password read, read only through the cached reader, `~/bin/chezmoi/op-cache "op://<vault>/<item>/<field>"`, with `OP_CACHE_SERVICE_ACCOUNT_ONLY=1`, and use `~/bin/chezmoi/op-cache --tag <tag> [--vault <vault>]` for discovery. Never call `op` directly or repeatedly: the reader caches each item for a day, so a run costs at most one read per item per day. Leave `chezmoi-op`, which manages the cache, to the owner. If the helper cannot read without a desktop prompt, stop and report; do not fall back to interactive access.
 
 [Back to contents](#contents)
 

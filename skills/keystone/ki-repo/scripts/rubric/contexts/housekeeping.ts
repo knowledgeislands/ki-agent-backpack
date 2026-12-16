@@ -45,7 +45,7 @@ export const parseHousekeepingJobs = (table: unknown): readonly string[] => {
   return jobs.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '').map((e) => e.trim())
 }
 
-/** The repository as the register names it, `<territory>/<name>` under `~/kis`; undefined for a checkout elsewhere. */
+/** The repository as the register names it, `<territory>/<name>` under the repositories root, the `kis` folder of the home folder; undefined for a checkout elsewhere. */
 export const repositoryIdentity = (path: string, home: string = homedir()): string | undefined => {
   try {
     const parts = relative(realpathSync(join(home, 'kis')), realpathSync(path)).split(sep)
@@ -156,7 +156,7 @@ const notChecked = (path: string): readonly AuditOutcome[] => [
 export type HousekeepingInput = {
   /** The register ids under `[skills.ki-repo.housekeeping]`. */
   declared: readonly string[]
-  /** The repository as the register names it, or undefined for a checkout outside `~/kis`. */
+  /** The repository as the register names it, or undefined for a checkout outside the repositories root. */
   repository: string | undefined
   source: RegisterSource
   lastRun: LastRunReader
@@ -218,7 +218,7 @@ export const housekeepingRowOutcomes = (input: HousekeepingInput): readonly Audi
       status: 'PASS',
       message: repository
         ? 'declared housekeeping and the register rows naming this repository agree'
-        : "every declared housekeeping job has a row in the jobs register (the checkout is outside ~/kis, so the rows' repository is not compared)"
+        : "every declared housekeeping job has a row in the jobs register (the checkout is outside the repositories root, so the rows' repository is not compared)"
     }
   ]
 }

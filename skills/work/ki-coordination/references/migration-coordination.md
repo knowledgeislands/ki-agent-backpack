@@ -35,7 +35,7 @@ This file holds temporary adjustments to [the coordinating-work standard](standa
 
 ## Thread model
 
-The model replaced the thread model of 13 to 17 October. Kris agreed it on 18 October and launched its migration the same day; the harness half is [KI-HARNESS-GOV-210 (pruned)](https://github.com/knowledgeislands/ki-agent-backpack/blob/08468196/docs/roadmap/KI-HARNESS-GOV-210-work-model-write-in.md). The old words map to the new:
+The model replaced the thread model of 13 to 17 October. the owner agreed it on 18 October and launched its migration the same day; the harness half is [KI-HARNESS-GOV-210 (pruned)](https://github.com/knowledgeislands/ki-agent-backpack/blob/08468196/docs/roadmap/KI-HARNESS-GOV-210-work-model-write-in.md). The old words map to the new:
 
 | Thread model | Work model |
 | --- | --- |
@@ -51,7 +51,7 @@ The model replaced the thread model of 13 to 17 October. Kris agreed it on 18 Oc
 | hold | none: nothing is put on hold, and a session may simply rest |
 | `+/_DESIGN/<subject>/`, `Streams/**/design/` | `work/<territory>/<id>/design/` in the Cairn store |
 
-**The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue, as Kris chose THEME-CLOSE's dated cutover on 25 October 2026; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
+**The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue, as the owner chose THEME-CLOSE's dated cutover on 25 October 2026; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
 
 ## Queries file in the DISCUSSIONS tolerance window
 
@@ -65,7 +65,7 @@ An old-shape checkpoint's REST reads as Handoff to supervisor or With supervisor
 
 These adjust how a reader takes the banner of a past report under [Banner](standard-coordination.md#46-banner):
 
-- The block-letter frames retired with the model; a report written before 18 October keeps its frame, a report written before GLYPH-OWNER keeps 🧑 for Kris and 👤 for a target, and anything that reads past reports accepts every one of these.
+- The block-letter frames retired with the model; a report written before 18 October keeps its frame, a report written before GLYPH-OWNER keeps 🧑 for the owner and 👤 for a target, and anything that reads past reports accepts every one of these.
 - A report written before FOOTER-LAYOUT keeps its bracketed heading, such as `🤖 With worker (draining → ⏸️ On hold)`, and anything that reads past reports accepts it.
 - A report written before SNOOZE, on 6 November 2026, may read `⏸️ On hold · more expected` or a banner heading ending `· since <time>`, and anything that reads past reports accepts them.
 - A report written before BANNER-TRIM keeps its `[handoff]`, `[committed]`, `[uncommitted]`, `[recovered]`, `[unlogged]` and `[behind]` items, and anything that reads past reports accepts them.
@@ -84,7 +84,7 @@ A report written before 2026-10-14 keeps its earlier heading, and anything that 
 
 ## Single-paragraph queries before 26 October
 
-A query in a report written before 26 October 2026, when Kris chose FORM-VS-RUMDL a), keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
+A query in a report written before 26 October 2026, when the owner chose FORM-VS-RUMDL a), keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
 
 ## Handoffs outstanding until done
 
@@ -110,7 +110,7 @@ These adjust the **Mode lines** under [Banner detail](standard-report-forms.md#4
 
 - A report written between REPORT-FORMS-TIDY and SNOOZE, both on 6 November 2026, may carry `👂 listening · a message releases the hold`, and anything that reads past reports accepts it.
 - A report written before SYNC-LINE-OFF may carry a `🔄 syncing for <host>` or `🔄 not syncing for <host>` line, and anything that reads past reports accepts it.
-- A report written before FOOTER-LAYOUT keeps its one listening line, such as `👂 listening · not the sync thread for terra`, and one written before FOOTER-NOT-LISTENING may carry a `🔇` line on a thread that never listened; anything that reads past reports accepts both.
+- A report written before FOOTER-LAYOUT keeps its one listening line, such as `👂 listening · not the sync thread for alpha`, and one written before FOOTER-NOT-LISTENING may carry a `🔇` line on a thread that never listened; anything that reads past reports accepts both.
 - A report written before LISTEN-LINE, on 16 November 2026, may carry `👂 listening` or `🔇 not listening`, and anything that reads past reports accepts it; in a new reply the [footer check](standard-coordination.md#47-generated-surfaces) warns on it. Delete this line once the output styles in use render the meeting line.
 - A report written between LISTEN-LINE and FOOTER-DELEGATES, 16 to 19 November 2026, may carry `👂 in <meeting>`, with no `· with <names>`, and anything that reads past reports accepts it; in a new reply the [footer check](standard-coordination.md#47-generated-surfaces) warns on it. Delete this line once the output styles in use render `🤝 in <meeting> · with <names>`.
 

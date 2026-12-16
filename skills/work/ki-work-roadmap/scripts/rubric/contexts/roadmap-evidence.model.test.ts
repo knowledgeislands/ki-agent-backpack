@@ -170,14 +170,14 @@ test('an assignee takes a holder value; an open record without one warns and a c
     )
   for (const holder of [
     'owner',
-    'work/personal.reg.household-terra',
+    'work/personal.reg.household',
     'work/ki.tools+stoa',
     'run/roadmap-assignee',
     'person/krisb',
     'repo/tools-ki'
   ])
     expect(failures(assigned(`ki-assignee: ${holder}`))).toEqual([])
-  for (const holder of ['Kris', 'run/a+b', 'work/+stoa'])
+  for (const holder of ['Alder', 'run/a+b', 'work/+stoa'])
     expect(failures(assigned(`ki-assignee: ${holder}`))).toContainEqual(
       expect.objectContaining({
         area: 'ITEM-2',
@@ -257,7 +257,7 @@ test('an unassigned upcoming draft is left out of the warnings and still fails a
   expect(failures(upcoming('ki-horizon: future\nki-priority: urgent'))).toContainEqual(
     expect.objectContaining({ area: 'ITEM-2', msg: 'ki-priority must be high, medium or low' })
   )
-  const assigned = upcoming('ki-horizon: future\nki-assignee: person/kris')
+  const assigned = upcoming('ki-horizon: future\nki-assignee: person/ada')
   expect(failures(assigned)).toEqual([])
   expect(warnings(assigned)).toEqual([
     'an adopted record must not be size xl; split it before adoption',
@@ -421,7 +421,7 @@ test('a pre-empted hold is valid, and a parked hold reason or horizon fails unti
 
 test('a stale in-progress hold warns', () => {
   const repository = createRepository(
-    `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: Kris resumes it.\nki-status: in-progress\nki-baseline-ref: ${BASE}`,
+    `ki-kind: deliver\nki-horizon: hold\nki-hold:\n  reason: pre-empted\n  condition: The owner resumes it.\nki-status: in-progress\nki-baseline-ref: ${BASE}`,
     EXECUTION
   )
   expect(warnings(repository).some((message) => message.startsWith('in-progress hold has not been updated'))).toBe(
@@ -430,7 +430,7 @@ test('a stale in-progress hold warns', () => {
 })
 
 test('a cancelled record needs a resolution, a local target and a terminal Cancelled section', () => {
-  const cancelled = (fields: string, body = '## Cancelled\n\nApproved by Kris Brown on 2026-10-07.\n\n') =>
+  const cancelled = (fields: string, body = '## Cancelled\n\nApproved by the owner on 2026-10-07.\n\n') =>
     createRepository(`ki-status: cancelled\n${fields}\nki-baseline-ref: null`, body)
   expect(failures(cancelled('ki-resolution: obsolete'))).toEqual([])
   // Returned work went back to ideas; ## Cancelled names where it waits, and it takes no target.
@@ -474,7 +474,7 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
     failures(
       cancelled(
         'ki-resolution: obsolete',
-        `${EXECUTION}## Review\n\nNothing delivered.\n\n## Cancelled\n\nApproved by Kris Brown.\n\n`
+        `${EXECUTION}## Review\n\nNothing delivered.\n\n## Cancelled\n\nApproved by the owner.\n\n`
       )
     )
   ).toContainEqual(

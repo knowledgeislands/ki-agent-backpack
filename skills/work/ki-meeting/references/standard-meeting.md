@@ -127,7 +127,7 @@ So a meeting can change its transport, as when a tool or Orca mail takes over fr
 3. **Any actor may join.** Any actor, a session in Orca or a seat outside it, may join a running meeting when it has something to bring, such as questions to put to the owner, by posting in the room, and reads its own answers there during a sitting. It acts only on answers to its own questions and records those decisions itself in its change document, so no other actor relays an answer it has read for itself. A seat outside Orca, one Orca mail cannot reach, such as a desktop design session or a voice client, works through the room; a session in Orca may instead talk to the caller by Orca mail, and the caller brings it what the room needs.
 4. **The caller keeps it.** It makes the folder, writes and keeps the entry file, opens and adjourns each sitting, keeps the open asks and the minutes, and closes the meeting.
 5. **A chair who need not hold the package.** The caller chairs the meeting. The chair need not hold the work package the meeting serves; the owner may start a session to chair it. The entry file names the owning package and its change document; the package's holder takes part from outside the room by Orca mail, or in it. The chair puts each outcome and each choice left to the owner in the minutes and sends them to the holder, who records them in its change documents, since only the session bound to a package changes it; while no session holds the package, the root's guardian does.
-6. **The voice client facilitates.** In a sitting held with a voice client, the voice client, Parley today, is its facilitator: it keeps the sitting to its agenda, gives the owner the roll call ([4.7](#47-sittings-and-the-roll-call)), brings participants in through the chair, and captures each decision and each action, with its owner and deadline, for its handover. It decides nothing; the owner's word decides, and the chair keeps the room and writes the minutes.
+6. **The voice client facilitates.** In a sitting held with a voice client, the voice client is its facilitator: it keeps the sitting to its agenda, gives the owner the roll call ([4.7](#47-sittings-and-the-roll-call)), brings participants in through the chair, and captures each decision and each action, with its owner and deadline, for its handover. It decides nothing; the owner's word decides, and the chair keeps the room and writes the minutes.
 
 [Back to contents](#contents)
 
@@ -191,7 +191,7 @@ How participants reach each other, four levels, the first that works:
 1. **Orca mail.** Every session in Orca reaches another by Orca mail, running or idle, on the same Mac or across the bridge to the other, with no meeting needed for it, under `ki-coordination`'s [messages standard](../../ki-coordination/references/standard-messages.md#42-orca-mail-and-the-cairn-beacon). Never type into another agent's terminal.
 2. **The agent host's own messaging,** only for a session outside Orca that its own host can reach ([4.16](#416-runtime-binding)).
 3. **A meeting folder.** Otherwise, chiefly for a seat outside Orca, they are brought together in a meeting. Each participant must reach the repository that holds the folder, by whatever route its runtime gives. Most reach it on the file system, where each sees what another writes at once, and still commits, pulls and pushes. One that cannot reaches it through its own connector to the repository's host, such as a GitHub connector. The agenda gives each participant's route.
-4. **Exchange mode, the exception.** Only when an agent is too limited to reach the repository at all, or the owner chooses to manage the exchange in person, does the owner carry prompts both ways. The caller writes each prompt as a message ending in one block to paste; the owner pastes it across and brings the answer back; the caller files the answer as that participant's message, marked as carried by the owner, such as "carried by Kris".
+4. **Exchange mode, the exception.** Only when an agent is too limited to reach the repository at all, or the owner chooses to manage the exchange in person, does the owner carry prompts both ways. The caller writes each prompt as a message ending in one block to paste; the owner pastes it across and brings the answer back; the caller files the answer as that participant's message, marked as carried by the owner, such as "carried by the owner".
 
 **Between machines.** Sessions on different machines reach each other by Orca mail across the bridge between the paired Orca hosts, sent with `--on <host>`, with replies coming back to the sender's own mailbox; no room is needed for it. This replaces the standing room, which was the route between rigs while an agent host's own remote messaging did not reach sessions hosted in Orca ([4.16](#416-runtime-binding)).
 
@@ -205,7 +205,7 @@ How participants reach each other, four levels, the first that works:
 4. **A sitting starts fast.** When a sitting is asked for, the chair confirms within about two minutes that it is listening, without waiting to be prompted, and brings in the participant that holds the topic. That participant's first message gives enough context in the room to begin, never only a link or a path to another repository, so the chair need not ask twice or go elsewhere to start.
 5. **Each new session is named and told to delegate.** The opener or brief that starts a participant in a new agent session:
    - names the session line it is to take and tells it to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <line>` in Claude Code);
-   - gives the line itself: a participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Quire (📐 ki.cairn@information-architect)` and `Kitteth (🪨 🔑 cairn.apex)`, under the same thread line rule; an unnamed one keeps the bare line;
+   - gives the line itself: a participant working in the package without its keys, as a maker in a meeting does, takes `<role glyph> <package>@<role>`, as in `📐 ki.cairn@information-architect`: the glyph and name of its role in `ki-work-package`'s role catalogue and the id of the package the meeting serves, `<package>+<slug>` where it serves a sub-package, under that skill's [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line). The holder of the package keeps its own line, with 🔑. A participant whose actor is named puts the name first and its line in brackets, as in `Cedar (📐 ki.cairn@information-architect)` and `Alder (🪨 🔑 cairn.apex)`, under the same thread line rule; an unnamed one keeps the bare line;
    - tells the participant to delegate its work to its agent host's own subagents, to stay responsive to the meeting's messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it, under [4.11](#411-doing-the-work).
 6. **Roll call.** Each sitting opens with one, and it is explicit. Every participant checks in with its clock, from `date -u`, its role, and the sitting's goal in its own words, so all work to one time and one aim. The roll call then says who is present and who has confirmed it is listening. In a sitting with a facilitator, the facilitator gives the roll call to the owner, and the chair and the participants report their availability in the room for the facilitator to relay; in a sitting without one, the chair posts it in the room.
 7. **Joins and leaves are announced.** A participant that joins a sitting under way checks in, and one that leaves says so in the room. Each join and leave is announced as it happens, by the facilitator to the owner where there is one and otherwise by the chair in the room, and the chair keeps `ki-participants` to match ([4.5](#45-the-entry-file)).
@@ -221,20 +221,20 @@ How participants reach each other, four levels, the first that works:
 
 1. **One file per message** in `messages/`, never edited once written.
 
-2. **Named** `<YYYYMMDD>T<HHMM>Z-<actor id>-<subject>.md` from `date -u`, so the folder lists in order and two messages in one minute stay distinct. `<actor id>` is the sender's actor id, the `<id>` of the `actor:<id>` its entry under `ki-participants` carries ([4.5](#45-the-entry-file)), exactly, as in `20261116T1342Z-wayland-boards-committed.md` or `20261116T1400Z-ki.cairn@information-architect-levels-ready.md`, since tools match who posted when to its participant from the name alone; a message the owner carries keeps the actor id of the participant it is from. Messages posted before this naming rule keep their names, which carry the sender's role.
+2. **Named** `<YYYYMMDD>T<HHMM>Z-<actor id>-<subject>.md` from `date -u`, so the folder lists in order and two messages in one minute stay distinct. `<actor id>` is the sender's actor id, the `<id>` of the `actor:<id>` its entry under `ki-participants` carries ([4.5](#45-the-entry-file)), exactly, as in `20261116T1342Z-alder-boards-committed.md` or `20261116T1400Z-ki.cairn@information-architect-levels-ready.md`, since tools match who posted when to its participant from the name alone; a message the owner carries keeps the actor id of the participant it is from. Messages posted before this naming rule keep their names, which carry the sender's role.
 
 3. **Each opens with a front matter block of Orca mail's fields,** so that what a session says by Orca mail it says the same way in a room. The fields use Orca's words, each with the `ki-` prefix:
 
    ```yaml
    ---
    ki-document-type: message
-   ki-from: actor:hob-sol              # required: the sender's actor id, as in the file's name
-   ki-to: [actor:hob-terra]            # required: a list of actor ids, or all
-   ki-subject: "Cairn install on terra" # required; a reply's is "Re: <subject>"
+   ki-from: actor:housekeeper-a              # required: the sender's actor id, as in the file's name
+   ki-to: [actor:housekeeper-b]            # required: a list of actor ids, or all
+   ki-subject: "Cairn install on host-b" # required; a reply's is "Re: <subject>"
    ki-type: question                   # status, the default | question | handoff | escalation | heartbeat | decision_gate
    ki-priority: normal                 # normal, the default | high | urgent
-   ki-answers: 20261119T1012Z-hob-terra-cairn-install-blocked.md # the message it answers; none by default
-   ki-thread: 20261119T1012Z-hob-terra-cairn-install-blocked.md  # the thread's first message; by default the parent's thread, or this file
+   ki-answers: 20261119T1012Z-housekeeper-b-cairn-install-blocked.md # the message it answers; none by default
+   ki-thread: 20261119T1012Z-housekeeper-b-cairn-install-blocked.md  # the thread's first message; by default the parent's thread, or this file
    ki-files: []                        # the files it points to, by their path in the folder; none by default
    ---
    ```
@@ -348,8 +348,8 @@ How the rules above fall on the agent hosts in use when the standard was written
 - **Agent host messaging:** Claude Code's SendMessage reaches only running Claude Code sessions on one Mac; it is used only for a session outside Orca.
 - **In the room on the file system:** Claude Design in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, each reading and writing the folder directly and committing its own files.
 - **Through a connector:** ChatGPT's voice mode, which cannot reach the file system, through its own GitHub connector.
-- **Between machines:** Claude Code's Remote Control was the remote messaging tried between a session on sol and one on terra. It does not reach the sessions in use, which run Claude Code as their harness inside Orca as their host, since Remote Control comes only with Claude Code's own interface, so rigs reached each other through a standing room. Orca mail across the bridge between the paired Orca hosts now carries it, as Hob Sol and Hob Terra used it on 20 November 2026, and the housekeepers' standing room closed.
-- **Seats outside Orca,** which keep a room: the voice client in ChatGPT's voice mode, Parley, which facilitates the voice room's sittings; on 20 November 2026 also a Claude Design session and a Claude chat in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, while each stays outside Orca.
+- **Between machines:** Claude Code's Remote Control was the remote messaging tried between a session on one machine and one on another. It does not reach the sessions in use, which run Claude Code as their harness inside Orca as their host, since Remote Control comes only with Claude Code's own interface, so rigs reached each other through a standing room. Orca mail across the bridge between the paired Orca hosts now carries it, as the machine housekeepers used it, and their standing room closed.
+- **Seats outside Orca,** which keep a room: the voice client in ChatGPT's voice mode, which facilitates the voice room's sittings; on 20 November 2026 also a Claude Design session and a Claude chat in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, while each stays outside Orca.
 - **Sharing outputs:** Claude Design shares its boards as its own artifacts, which is what the owner expects there, and in a meeting puts them in the project or design system they belong to, not in the room; the graphic designer works in its own app and puts what it makes there too, and does not send the owner to GitHub.
 - **Without Git:** Claude Design works in a sandboxed shell that cannot delete Git's lock files and has no checkout or push of its own, so it is a participant without Git, and the chair commits its files.
 - **Listening:** the caller runs a shell watcher on the folder; Claude Desktop, which cannot keep a shell loop open between turns, listens by scheduled wake-ups. In the first sitting the caller checked every 30 seconds and Claude Design every two minutes until a set time.
@@ -391,12 +391,12 @@ ki-document-type: meeting
 ki-name: Wayfinder designs              # optional, a human label, never a copy of the id
 ki-kind: workshop                       # workshop | review | retrospective | standing-room
 ki-sitting: C                           # the current or last sitting
-ki-chair: actor:wayland                 # the chair's actor id; the caller's, unless the owner started another session to chair
+ki-chair: actor:alder                 # the chair's actor id; the caller's, unless the owner started another session to chair
 ki-status: open                         # open | adjourned | closed, the meeting closed after its last sitting
 ki-opened: 2026-11-13T22:29Z            # when this sitting opened, from date -u
 ki-closed:                              # when this sitting was adjourned or the meeting closed
 ki-participants:                        # those who have checked in this sitting and not since left
-  - id: actor:wayland                   # the participant's actor id, naming its roster file
+  - id: actor:alder                   # the participant's actor id, naming its roster file
     route: folder                       # orca | host | folder | exchange, as 4.6 numbers them
   - id: actor:ki.cairn@information-architect
     route: folder

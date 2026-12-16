@@ -55,7 +55,7 @@ Advisory sources inform local judgment conventions but are not specifications, m
 | [The Rust RFC book][rfc] and [Oxide's RFD 1][rfd] | [The outcome](standard-review.md#45-the-outcome): a stated disposition, held in the document's own state | 2026-11-23 |
 | [Scaling architecture conversationally][advice] | [Who reviews](standard-review.md#41-who-reviews): the advice process, whoever decides consulting first and the advice recorded | 2026-11-23 |
 | [Nielsen Norman Group's design critiques][nng] | [Not taste](standard-review.md#42-what-it-is-reviewed-against): every comment tied to the goals | 2026-11-23 |
-| [Pandoc's slide shows][pandoc] and [Marpit's heading divider][marpit] | [The presentation format](standard-formats-presentation.md#43-slides): slides split at a heading level, `::: notes` carried into speaker notes, and one source exported to `.pptx`, reveal.js and beamer; checked against pandoc 3.14 on sol | 2026-11-23 |
+| [Pandoc's slide shows][pandoc] and [Marpit's heading divider][marpit] | [The presentation format](standard-formats-presentation.md#43-slides): slides split at a heading level, `::: notes` carried into speaker notes, and one source exported to `.pptx`, reveal.js and beamer; checked against pandoc 3.14 | 2026-11-23 |
 
 [cm]: https://spec.commonmark.org/
 [ru]: https://rumdl.dev/rules

@@ -56,7 +56,7 @@ This graph holds the concepts the knowledge-graph standard relies on, so the sta
 ## Constraints
 
 - The cards hold what the method relies on, never the method itself, which stays in the standard.
-- A card's status stays `proposal` or `future-concept` until Kris agrees it; `knowledge-folder` is agreed.
+- A card's status stays `proposal` or `future-concept` until the owner agrees it; `knowledge-folder` is agreed.
 
 ## Subgraphs
 

@@ -37,7 +37,7 @@ Invoked as `help` / `-h` / `?`, it explains this boundary and stops.
 
 Run `ki repo audit --skill ki-delegation --repo <repo>`.
 
-The native rubric checks that this skill's authority footers exist, grant exactly their tier and carry the rule that confidential is never made public and the rule that nothing is posted in Kris's name outside his own repositories without his express permission for that post, which no brief can grant and over which no brief's body prevails, that each grant lifts only its own ban and that the machine grant never installs new software, then reviews run prompts against the background-run standard.
+The native rubric checks that this skill's authority footers exist, grant exactly their tier and carry the rule that confidential is never made public and the rule that nothing is posted in the owner's name outside their own repositories without their express permission for that post, which no brief can grant and over which no brief's body prevails, that each grant lifts only its own ban and that the machine grant never installs new software, then reviews run prompts against the background-run standard.
 
 For durable packets, a roadmap record opts in by carrying `## Delegation` with both `### Locked decisions` and `### Escalate` sections plus a worker brief. The rubric checks the mechanically legible packet shape, then reviews whether packet activation, locked decisions, authority, isolation, escalation boundaries, return contract, and verification gates are actually sound.
 
@@ -69,12 +69,12 @@ Read [the sources](references/sources.md), compare delegation practice and its s
 
 ### Mode HELP
 
-Explain the two contracts and when a packet is added to a run, delegating to the agent host's own subagents, coordinating work and its bootstrap in `ki-coordination`, the work package in `ki-work-package`, Orca workers, when Kris asks for them, in Orca's own `orchestration` skill, subagent roles in `ki-subagents`, and model-purpose policy in `ki-env-tokenomics`.
+Explain the two contracts and when a packet is added to a run, delegating to the agent host's own subagents, coordinating work and its bootstrap in `ki-coordination`, the work package in `ki-work-package`, Orca workers, when the owner asks for them, in Orca's own `orchestration` skill, subagent roles in `ki-subagents`, and model-purpose policy in `ki-env-tokenomics`.
 
 ## Notes
 
 - A packet makes a high-risk runtime handoff durable, authority-bounded, and reviewable; it is not a separate execution lifecycle.
 - An agent writes its report into its run packet, `$TMPDIR/ki-agents/<run>/`, beside the run's brief and outside every repository, or returns it as its final message, and the session that started it homes each outcome in the change document it reaches in the package of the reporting work named in the brief, or in a record, and each query in that change document's Open section; `ki-work-package` owns the package's closed list, entry points and tidy rules, and whatever the agent host keeps of the run is runtime only. A run report carrying a query closes its queries with the `ki-coordination` reply block, grouped by priority with each line's confidence, and closes with the glyph banner. Neither the packet nor the package is a Decision Record: in-force decisions are consolidated into their durable owner, and a prompt or record describes a decision by what it decided and its date, never by its number.
-- Work lands, then is reviewed: within a remit from change documents worked through together, high-confidence or reversible work lands on `main` without waiting for Kris, a pull request only where something major is at stake and destructive work only on his word, and the work each unattended run or batch lands goes into its theme record, under [Landing, then review](references/standard-background-runs.md#462-landing-then-review).
+- Work lands, then is reviewed: within a remit from change documents worked through together, high-confidence or reversible work lands on `main` without waiting for the owner, a pull request only where something major is at stake and destructive work only on their word, and the work each unattended run or batch lands goes into its theme record, under [Landing, then review](references/standard-background-runs.md#462-landing-then-review).
 - Coordinating work's Summary, recap since the mark and full summary are `ki-coordination`'s forms; each is an owner report in `ki-coordination`'s shape, and `ki-work recap` stays the single-session summary.
 - The local rubric is the materialised domain contract; generic execution, reporting, transaction safety, and publication remain owned by `ki`.

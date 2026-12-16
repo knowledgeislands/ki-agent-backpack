@@ -124,21 +124,21 @@ const idea = (
   capital: string,
   slug: string,
   initiative: string,
-  outcome = 'Kris decides whether to adopt it.'
+  outcome = 'Alder decides whether to adopt it.'
 ): void => {
   writeFileSync(
     join(capital, 'docs', 'roadmap', 'projects', `${slug}.md`),
-    `---\nki-note-type: streams/project\nki-slug: ${slug}\nki-outcome: ${outcome}\nki-initiative: ${initiative}\nki-lifecycle: planned\nki-lead: Kris Brown\n---\n\n# ${slug}\n\n## Outcome\n\nA decision.\n\n## Notes\n`
+    `---\nki-note-type: streams/project\nki-slug: ${slug}\nki-outcome: ${outcome}\nki-initiative: ${initiative}\nki-lifecycle: planned\nki-lead: Alder Reed\n---\n\n# ${slug}\n\n## Outcome\n\nA decision.\n\n## Notes\n`
   )
 }
 
 test('an idea-stage Project is planned with a decision its lead takes as its outcome', () => {
-  const planned = { lifecycle: 'planned', lead: 'Kris Brown' }
-  expect(isIdeaStage({ ...planned, outcome: 'Kris decides how hosts are named.' })).toBe(true)
-  expect(isIdeaStage({ ...planned, outcome: 'Kris Brown decides how hosts are named.' })).toBe(true)
+  const planned = { lifecycle: 'planned', lead: 'Alder Reed' }
+  expect(isIdeaStage({ ...planned, outcome: 'Alder decides how hosts are named.' })).toBe(true)
+  expect(isIdeaStage({ ...planned, outcome: 'Alder Reed decides how hosts are named.' })).toBe(true)
   expect(isIdeaStage({ ...planned, outcome: 'The territory records work under the model.' })).toBe(false)
-  expect(isIdeaStage({ ...planned, outcome: 'Kristen decides it.' })).toBe(false)
-  expect(isIdeaStage({ ...planned, lifecycle: 'paused', outcome: 'Kris decides it.' })).toBe(false)
+  expect(isIdeaStage({ ...planned, outcome: 'Alderman decides it.' })).toBe(false)
+  expect(isIdeaStage({ ...planned, lifecycle: 'paused', outcome: 'Alder decides it.' })).toBe(false)
 })
 
 test('an idea-stage Project named by an open record, or past a cap, is warned', () => {

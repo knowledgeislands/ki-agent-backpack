@@ -488,7 +488,7 @@ const DSYS_21: RubricItem<DesignRubricContext> = {
   code: 'DSYS-21',
   title: 'a large or repeated deviation is flagged as a candidate kit component',
   description:
-    'An app that builds something differing a lot from Canon, or a difference found in more than one app, is flagged as a candidate to become a component in the kit library and goes to Ferris and Limner for a decision rather than staying app-local.',
+    'An app that builds something differing a lot from Canon, or a difference found in more than one app, is flagged as a candidate to become a component in the kit library and goes to the design-system maintainers for a decision rather than staying app-local.',
   sources: [
     'standard-design-system.md#414-canon-the-common-design-system',
     'standard-design-system.md#482-the-review-checklist'
@@ -497,15 +497,15 @@ const DSYS_21: RubricItem<DesignRubricContext> = {
     scope:
       'The app guide’s exception rows and the exception rows of the other apps, with the parts the app drew itself that Canon or the kits do not offer.',
     prompt:
-      'Does the app build something that departs a lot from Canon, or does the same exception appear in the guides of more than one app? If so, is it flagged as a candidate kit component and handed to Ferris and Limner for a decision, or left app-local with nobody asked?',
+      'Does the app build something that departs a lot from Canon, or does the same exception appear in the guides of more than one app? If so, is it flagged as a candidate kit component and handed to the design-system maintainers for a decision, or left app-local with nobody asked?',
     outcomes: [
       'no candidate',
       'flag as candidate',
-      'candidate already with Ferris and Limner',
+      'candidate already with the design-system maintainers',
       'left app-local unflagged'
     ],
     guidance:
-      'Name the part, the apps it appears in and how far it departs from Canon, and send it to Ferris and Limner; they decide whether it joins the kit library, stays an exception or goes. Until they answer it stays an approved exception.'
+      'Name the part, the apps it appears in and how far it departs from Canon, and send it to the design-system maintainers; they decide whether it joins the kit library, stays an exception or goes. Until they answer it stays an approved exception.'
   }
 }
 

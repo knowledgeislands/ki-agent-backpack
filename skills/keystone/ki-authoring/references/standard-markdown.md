@@ -158,7 +158,7 @@ If a visually distinct **second series** is needed — e.g. to separate "caveats
 
 † Migration ran cleanly; post-deploy smoke check still pending review.
 
-‡ Failing on the new schema validator — tracked in LIN-1423, owner @kris.
+‡ Failing on the new schema validator — tracked in LIN-1423, owner @alder.
 ```
 
 [Back to contents](#contents)

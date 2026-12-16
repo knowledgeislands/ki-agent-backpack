@@ -29,7 +29,7 @@ The leaders have no formal word: Anthropic's "surface" covers agent host and cli
 
 ## Our conventions
 
-On terra, Orca's runtime lives inside the Orca app; `orca serve` runs the same runtime headless, as on sol.
+On a desktop, Orca's runtime lives inside the Orca app; `orca serve` runs the same runtime headless, as on a server.
 
 Knowledge Islands names an agent host by one of six values: `orca`; `claude-desktop`; `chatgpt-desktop`; `chatgpt-voice`, the ChatGPT app in voice mode; `terminal`, a harness run by itself; and `ide`, an editor extension. The Cairn store's roster records each agent [actor][system.actor]'s agent host as `ki-host`, beside its agent harness as `ki-harness`, so the two are never folded into one: Claude Code inside Orca is `orca` with `claude-code`, and Claude Code alone in a terminal is `terminal` with `claude-code`.
 

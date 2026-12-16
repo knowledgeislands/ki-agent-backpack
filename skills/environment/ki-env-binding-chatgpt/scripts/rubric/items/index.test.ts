@@ -57,7 +57,7 @@ test('the Codex target compares complete definitions rather than names', () => {
 const codexMismatches = (
   entry: ServerEntry,
   server: Record<string, unknown>,
-  home = '/Users/example',
+  home = '/home/example',
   extras: Record<string, Record<string, unknown>> = {}
 ) =>
   mismatches(
@@ -74,7 +74,7 @@ const codexStdio = (command = 'node'): ServerEntry => ({
 })
 
 test('the Codex target accepts only the safe rendered stdio projections', () => {
-  const home = '/Users/example'
+  const home = '/home/example'
   const entry = codexStdio()
   const commands = new Set(['node', Bun.which('node'), join(home, '.local', 'share', 'mise', 'shims', 'node')])
 
@@ -98,7 +98,7 @@ test('the Codex target accepts only the safe rendered stdio projections', () => 
 })
 
 test('the Codex target rejects unsafe command, argument, and environment equivalence', () => {
-  const home = '/Users/example'
+  const home = '/home/example'
   const entry = codexStdio()
   const command = join(home, '.local', 'share', 'mise', 'shims', 'node')
   const valid = {
@@ -135,7 +135,7 @@ test('the Codex target keeps URL comparison exact and ignores unrelated native s
   } as unknown as Extract<ServerEntry, { url: string }>
 
   expect(
-    codexMismatches(entry, { url: entry.url }, '/Users/example', { unrelated: { url: 'https://other.invalid' } })
+    codexMismatches(entry, { url: entry.url }, '/home/example', { unrelated: { url: 'https://other.invalid' } })
   ).toEqual([])
   expect(codexMismatches(entry, { url: 'https://wrong.invalid/mcp' })).toEqual([entry])
   expect(
@@ -143,7 +143,7 @@ test('the Codex target keeps URL comparison exact and ignores unrelated native s
       { kind: 'valid', entries: [entry] },
       {
         kind: 'valid',
-        path: '/Users/example/.codex/config.toml',
+        path: '/home/example/.codex/config.toml',
         servers: { unrelated: { url: entry.url } }
       }
     )

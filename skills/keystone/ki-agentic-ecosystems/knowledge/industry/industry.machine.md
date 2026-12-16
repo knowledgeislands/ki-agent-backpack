@@ -19,7 +19,7 @@ Networking calls a machine a host, and OpenAI and Google write "host" or "host m
 
 ## Our conventions
 
-A [rig][system.rig], Knowledge Islands' word for a machine it manages through Rig, such as terra or sol, maps onto a machine.
+A [rig][system.rig], Knowledge Islands' word for a machine it manages through Rig, such as a laptop or a desktop, maps onto a machine.
 
 ## Next
 

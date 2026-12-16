@@ -34,7 +34,7 @@ The machine, the execution environment and the agent host are recorded apart, ea
 - `container`: a container;
 - `vendor-sandbox`: a sandbox the vendor provides, as for a cloud session.
 
-`null` means unknown, never `none`. Location stays in `ki-rig`: the machine's name, a virtual machine counting as a machine, or `cloud` for a vendor's machines that cannot be identified. "Remote" is not stored, since it depends on where one looks from. The compact display shows the machine, then the environment unless it is `none`, then the agent host, as `sol · orca` or `sol · container · orca`.
+`null` means unknown, never `none`. Location stays in `ki-rig`: the machine's name, a virtual machine counting as a machine, or `cloud` for a vendor's machines that cannot be identified. "Remote" is not stored, since it depends on where one looks from. The compact display shows the machine, then the environment unless it is `none`, then the agent host, as `<machine> · orca` or `<machine> · container · orca`.
 
 Orca's own "environment", a paired remote Orca runtime, is not an execution environment; [its card][orca.environment] relates it to this one.
 

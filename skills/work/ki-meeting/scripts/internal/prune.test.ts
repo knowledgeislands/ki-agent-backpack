@@ -10,17 +10,17 @@ const message = (name: string, fields: Record<string, string>): Message => ({
 
 const now = new Date(Date.UTC(2026, 10, 22, 20, 0))
 const ask = message('20261121T1000Z-voice-which-way.md', {
-  from: 'actor:parley',
+  from: 'actor:cedar',
   subject: 'Which way?',
   type: 'question'
 })
-const reply = message('20261121T1005Z-kitteth-this-way.md', {
-  from: 'actor:kitteth',
+const reply = message('20261121T1005Z-alder-this-way.md', {
+  from: 'actor:alder',
   subject: 'Re: Which way?',
   answers: '20261121T1000Z-voice-which-way.md'
 })
-const openAsk = message('20261122T1900Z-kitteth-turn-on.md', { subject: 'Turn on?', type: 'question' })
-const status = message('20261122T1910Z-kitteth-landed.md', { subject: '"Step 4 landed"' })
+const openAsk = message('20261122T1900Z-alder-turn-on.md', { subject: 'Turn on?', type: 'question' })
+const status = message('20261122T1910Z-alder-landed.md', { subject: '"Step 4 landed"' })
 
 describe('prune at an adjournment or close', () => {
   test('prunes answered asks and plain messages, and keeps an open ask', () => {
@@ -49,7 +49,7 @@ describe('prune in a sitting that runs on', () => {
   })
 
   test('prunes a no-ask message exactly 24 hours after it was posted, and not a minute before', () => {
-    const plain = message('20261121T2000Z-kitteth-checking-in.md', { subject: 'Checking in' })
+    const plain = message('20261121T2000Z-alder-checking-in.md', { subject: 'Checking in' })
     const at = (minute: number) => new Date(Date.UTC(2026, 10, 22, 20, minute))
     expect(decide([plain], 'running', { now: at(0) })[0]?.prune).toBe(true)
     expect(decide([plain], 'running', { now: new Date(at(0).getTime() - 60_000) })[0]?.prune).toBe(false)
@@ -66,7 +66,7 @@ describe('prune in a sitting that runs on', () => {
 
   test('prunes an answered ask only once it is 24 hours old', () => {
     const fresh = message('20261122T1000Z-voice-which-now.md', { subject: 'Which now?', type: 'question' })
-    const answer = message('20261122T1005Z-kitteth-this-now.md', { answers: fresh.name })
+    const answer = message('20261122T1005Z-alder-this-now.md', { answers: fresh.name })
     const decisions = decide([fresh, answer], 'running', { now })
     expect(decisions.map(({ prune }) => prune)).toEqual([false, false])
     expect(decisions[0]?.reason).toBe('not yet 24 hours old')

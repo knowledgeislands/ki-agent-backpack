@@ -18,12 +18,12 @@ import {
 
 const REPO = 'cairn/ki-cairn-store'
 const register = new Map([
-  ['store-layout', { runner: 'orca-automation', owner: 'Kitteth', enabled: true, repository: REPO }],
+  ['store-layout', { runner: 'orca-automation', owner: 'Alder', enabled: true, repository: REPO }],
   ['sync-drift', { runner: 'rig-job', owner: 'not named', enabled: true, repository: REPO }],
-  ['index-rebuild', { runner: 'rig-job', owner: 'Hob Sol', enabled: false, repository: REPO }],
-  ['elsewhere', { runner: 'rig-job', owner: 'Hob Sol', enabled: true, repository: 'ki/other' }],
-  ['no-repo', { runner: 'rig-job', owner: 'Hob Sol', enabled: true }],
-  ['daily', { runner: 'rig-job', owner: 'Hob Sol', enabled: true, repository: REPO, cadence: { interval: 86400 } }]
+  ['index-rebuild', { runner: 'rig-job', owner: 'Birch', enabled: false, repository: REPO }],
+  ['elsewhere', { runner: 'rig-job', owner: 'Birch', enabled: true, repository: 'ki/other' }],
+  ['no-repo', { runner: 'rig-job', owner: 'Birch', enabled: true }],
+  ['daily', { runner: 'rig-job', owner: 'Birch', enabled: true, repository: REPO, cadence: { interval: 86400 } }]
 ])
 const NOW = new Date('2026-12-08T12:00:00Z')
 const ran = (at: string | null, status: string | null, source = 'rig-state'): LastRun => ({
@@ -60,10 +60,8 @@ describe('jobs register', () => {
       expect(missing.register).toBeUndefined()
       writeFileSync(join(dir, 'bad.json'), '{')
       expect(readJobsRegister({ KI_JOBS_REGISTER: join(dir, 'bad.json') }, dir).register).toBeUndefined()
-      writeFileSync(join(dir, 'ok.json'), JSON.stringify({ jobs: { a: { owner: 'Kitteth', enabled: true } } }))
-      expect(readJobsRegister({ KI_JOBS_REGISTER: join(dir, 'ok.json') }, dir).register?.get('a')?.owner).toBe(
-        'Kitteth'
-      )
+      writeFileSync(join(dir, 'ok.json'), JSON.stringify({ jobs: { a: { owner: 'Alder', enabled: true } } }))
+      expect(readJobsRegister({ KI_JOBS_REGISTER: join(dir, 'ok.json') }, dir).register?.get('a')?.owner).toBe('Alder')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -71,7 +69,7 @@ describe('jobs register', () => {
 })
 
 describe('repository identity', () => {
-  test('is territory/name under ~/kis, and undefined elsewhere', () => {
+  test('is territory/name under the repositories root, and undefined elsewhere', () => {
     const home = tempDir('house-id-')
     try {
       mkdirSync(join(home, 'kis', 'cairn', 'ki-cairn-store'), { recursive: true })
@@ -141,7 +139,7 @@ describe('HOUSE-1 outcomes', () => {
     ])
     expect(out.every((o) => o.status === 'VIOLATION')).toBe(true)
   })
-  test('declaration and rows agreeing passes; outside ~/kis only the rows are compared by id', () => {
+  test('declaration and rows agreeing passes; outside the repositories root only the rows are compared by id', () => {
     const all = ['store-layout', 'sync-drift', 'index-rebuild', 'daily']
     expect(housekeepingRowOutcomes(input(all))[0]?.status).toBe('PASS')
     expect(housekeepingRowOutcomes(input(['store-layout', 'elsewhere'], { repository: undefined }))[0]?.status).toBe(

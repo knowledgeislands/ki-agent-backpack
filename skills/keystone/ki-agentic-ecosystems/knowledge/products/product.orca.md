@@ -21,7 +21,7 @@ links:
 
 # Orca (Stably AI)
 
-Orca lets one person run many coding agents side by side, each in its own git worktree: "the agent development environment", "a desktop IDE for running multiple AI coding agents side by side" ([S1], [S2]). Stably AI makes it, backed by Y Combinator, in the `stablyai` GitHub organisation ([S1], [S2]). It is an [agent host][industry.agent-host] for other makers' agent CLIs and a [client][industry.client] onto their sessions: an Electron desktop app for macOS, Windows and Linux, a phone companion, remote Orca servers, SSH machines and cloud VMs, and the `orca` CLI ([S1], [S2], S10). It is MIT open source and free; its agents run on "the Claude Code or Codex you already pay for" ([S1], [S2]). The latest release seen is v1.4.269, of 21 November 2026, the version installed on sol ([S7], S10). Its maker's own words for it are on the vendor cards [Orca app (Orca)][orca.app] and [Orca runtime (Orca)][orca.runtime].
+Orca lets one person run many coding agents side by side, each in its own git worktree: "the agent development environment", "a desktop IDE for running multiple AI coding agents side by side" ([S1], [S2]). Stably AI makes it, backed by Y Combinator, in the `stablyai` GitHub organisation ([S1], [S2]). It is an [agent host][industry.agent-host] for other makers' agent CLIs and a [client][industry.client] onto their sessions: an Electron desktop app for macOS, Windows and Linux, a phone companion, remote Orca servers, SSH machines and cloud VMs, and the `orca` CLI ([S1], [S2], S10). It is MIT open source and free; its agents run on "the Claude Code or Codex you already pay for" ([S1], [S2]). The latest release seen is v1.4.269, of 21 November 2026, the version installed on the primary workstation ([S7], S10). Its maker's own words for it are on the vendor cards [Orca app (Orca)][orca.app] and [Orca runtime (Orca)][orca.runtime].
 
 ## Contents
 
@@ -70,7 +70,7 @@ Orca lets one person run many coding agents side by side, each in its own git wo
 | [S7] | Stably AI, release v1.4.269 | 2026-11-22 |
 | [S8] | Stably AI, release v1.4.268 | 2026-11-22 |
 | [S9] | Stably AI, release v1.4.223 | 2026-11-22 |
-| S10 | Orca CLI 1.4.269 help, read on sol: `orca --help`, `skills list`, `agent launch --help`, `orchestration send --help`, `claude-teams --help`, no URL | 2026-11-22 |
+| S10 | Orca CLI 1.4.269 help, read on the primary workstation: `orca --help`, `skills list`, `agent launch --help`, `orchestration send --help`, `claude-teams --help`, no URL | 2026-11-22 |
 
 [industry.model]: ../industry/industry.model.md
 [industry.session]: ../industry/industry.session.md

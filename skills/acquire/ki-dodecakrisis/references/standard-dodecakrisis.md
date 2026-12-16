@@ -98,7 +98,7 @@ The outcomes a rule can name are the seven queues and the two exits, each with i
 | # | Outcome | Kind | Meaning |
 | --- | --- | --- | --- |
 | 3 | Determine | queue | The rules cannot place it, so a person does |
-| 4 | Decide | queue | Kris acts |
+| 4 | Decide | queue | The owner acts |
 | 5 | Discuss | queue | Talk it through at the next contact |
 | 6 | Delegate | queue | Someone else acts |
 | 7 | Defer | queue | Back into the rules on a date |
@@ -148,7 +148,7 @@ The rules file is TOML in the declaring repository, holding three arrays of tabl
 - A Deposit rule names a declared Deposit route.
 - A short-lived rule sets `age`, in whole days, after which the Short-lived sweep places what the rule matched in Delete; a rule without `age` is not short-lived.
 
-The mode decides how far a rule acts alone: `automatic` takes the item out of the inbox, while `suggest` labels it and leaves it for Kris to confirm or move. The origin records where a rule came from: `stated` (Kris said it), `learnt` (drafted from corrections) or `decision` (from a decision in a work package).
+The mode decides how far a rule acts alone: `automatic` takes the item out of the inbox, while `suggest` labels it and leaves it for the owner to confirm or move. The origin records where a rule came from: `stated` (the owner said it), `learnt` (drafted from corrections) or `decision` (from a decision in a work package).
 
 Rules:
 
@@ -164,7 +164,7 @@ Rules:
 
 Every mode reads first. A write is anything that changes a mailbox (a label, folder, category, filter, rule or message) or the rules file or corrections log. A write happens only when all of these hold:
 
-- **It cites its approval.** The approval is Kris's answer or a logged decision that names the run, the rule, the sweep or its schedule. Silence and a recommended option are never approval. Scheduling a sweep or the learning loop is its own approval each time.
+- **It cites its approval.** The approval is the owner's answer or a logged decision that names the run, the rule, the sweep or its schedule. Silence and a recommended option are never approval. Scheduling a sweep or the learning loop is its own approval each time.
 - **It was dry-run first.** The dry run reports the count for each rule, sweep or label, and a run whose live count differs from the approved one stops.
 - **It is D12's own.** D12 manages only what carries its prefix: labels or folders under the root, and filters or rules whose name begins with `D12`. It adds or deletes those as needed and never changes an unprefixed filter, rule or label, which belong to whoever made them. Platform filters and rules are optional helpers: D12 runs without them.
 - **It touches nothing protected.** The run reads the protected list from the server before it starts, never targets a protected label, folder or category, and stops at the first refusal, reporting it. A refusal is never worked around.
@@ -210,9 +210,9 @@ The rules array of [4.3](#43-the-rules-file) takes these fields.
 | `mailbox` | yes | A declared mailbox |
 | `query` | yes | The match, in the provider's search syntax, from headers only |
 | `outcome` | yes | One of the nine outcomes above |
-| `mode` | yes | `automatic` takes the item out of the inbox; `suggest` labels it and leaves it for Kris to confirm or move |
+| `mode` | yes | `automatic` takes the item out of the inbox; `suggest` labels it and leaves it for the owner to confirm or move |
 | `confidence` | yes | `high`, `medium` or `low` |
-| `origin` | yes | `stated` (Kris said it), `learnt` (drafted from corrections) or `decision` (from a decision in a work package) |
+| `origin` | yes | `stated` (the owner said it), `learnt` (drafted from corrections) or `decision` (from a decision in a work package) |
 | `approval` | yes | The decision or answer that put it live, such as a `D12-RULE` line or a query tag |
 | `guards` | for Delete, Digest and any rule that sets `age` | The guard ids the query excludes; must include the mailbox's evidential guard |
 | `route` | for Deposit | A declared Deposit route |

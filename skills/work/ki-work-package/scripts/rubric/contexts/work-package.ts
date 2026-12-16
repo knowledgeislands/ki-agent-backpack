@@ -114,7 +114,7 @@ const ENTRY_REQUIRED: readonly string[] = [...DEFINITION_REQUIRED, ...STATE_REQU
 /** The body of `_index.md`: the id H1, then these sections, with an optional `## Values` after Scope. */
 const BODY_BEFORE_VALUES = ['Goals', 'Scope'] as const
 const VALUES_HEADING = 'Values'
-/** Optional `## Focus` on a territory's apex alone, after Scope and any Values: the bot focus chain and Kitteth's mode. */
+/** Optional `## Focus` on a territory's apex alone, after Scope and any Values: the bot focus chain and the apex coordinator's mode. */
 const FOCUS_HEADING = 'Focus'
 const BODY_AFTER_VALUES = ['Now', 'Held', 'Changes'] as const
 /** Scope's Signposts line, plain or bold; its absence warns. */
@@ -142,7 +142,7 @@ const WORKER_RETIRED_FIELDS: ReadonlySet<string> = new Set([
   'actor'
 ])
 /**
- * An actor's typed id, `actor:<id>`: a name such as `wayland`, or for an actor with no name its seat's id,
+ * An actor's typed id, `actor:<id>`: a name such as `alder`, or for an actor with no name its seat's id,
  * `<package>@<role>` or `<package>+<slug>@<role>` in a sub-package, such as `ki.cairn@information-architect`.
  */
 const ACTOR_ID = new RegExp(`^actor:(?:${KEBAB}(?:\\.${KEBAB})*(?:\\+${KEBAB})*@${KEBAB}|[a-z0-9][a-z0-9.-]*)$`)

@@ -78,10 +78,10 @@ The rules, part by part.
 
 ### 4.1 Prime directive
 
-Every institution in this model exists to serve its purpose and the people it serves, never to protect its members' standing. The word for this is **ethical**: ethical guilds, as distinct from guilds, as the [role-catalogue brief](https://github.com/krisb/dotfiles/blob/2fe13be/+/_WORK/personal.reg.household-terra/housekeeping/role-catalogue.brief.md) puts it. The test of any rule or role here is that Kris, or a new seat on its first day, can read it, understand it and challenge it without an intermediary.
+Every institution in this model exists to serve its purpose and the people it serves, never to protect its members' standing. The word for this is **ethical**: ethical guilds, as distinct from guilds, as the [role-catalogue brief](https://github.com/krisb/dotfiles/blob/2fe13be/+/_WORK/personal.reg.household-terra/housekeeping/role-catalogue.brief.md) puts it. The test of any rule or role here is that the owner, or a new seat on its first day, can read it, understand it and challenge it without an intermediary.
 
 - **Radical simplicity.** Every rule, role and standard is written so that it can be read, understood and challenged without an intermediary. If a seat cannot understand the rule it is held to, the rule is at fault, and complexity only the incumbent can navigate is a defect.
-- **External accountability.** No tier polices itself alone. The guildmaster defines roles but is not their only judge: Kris, and the council for anything crossing territories, may review and overturn. Decisions and their reasons are recorded where anyone can read them, in change documents, standards, messages and Git.
+- **External accountability.** No tier polices itself alone. The guildmaster defines roles but is not their only judge: the owner, and the council for anything crossing territories, may review and overturn. Decisions and their reasons are recorded where anyone can read them, in change documents, standards, messages and Git.
 - **Open entry.** A seat is admitted for its demonstrated fit to a role's stated standard, never for seniority, incumbency or sponsorship. An objection in an admission vote names the part of the role's standard that is not met; an objection without a reason does not count.
 - **Purpose review.** Every role states its purpose and is reviewed against it. The capture signs are rules that grow, entry that gets harder without the work getting harder, roles that persist with nothing to do and decisions that only favour incumbents. Reserved roles stay reserved until the work calls for them.
 
@@ -91,9 +91,9 @@ Every institution in this model exists to serve its purpose and the people it se
 
 | Tier | Decides | Reports to | Default role | Specialised roles |
 | --- | --- | --- | --- | --- |
-| leaders | Within their territory; matters that cross territories go to the leaders together | Kris, with queries | councillor | guardian, governor |
+| leaders | Within their territory; matters that cross territories go to the leaders together | The owner, with queries | councillor | guardian, governor |
 | managers | Within standing grants; exceptions go up to the territory's leaders | The territory's leaders | warden | guildmaster, quartermaster, librarian, harbourmaster, housekeeper |
-| makers | Within the hand-off they were given | The seat that handed the work over, never Kris directly | journeyman | voice, technical-architect, information-architect, graphic-designer |
+| makers | Within the hand-off they were given | The seat that handed the work over, never the owner directly | journeyman | voice, technical-architect, information-architect, graphic-designer |
 
 Each tier has one default role, and every other role in the tier is a specialisation of it: the governor is the leader at the head of one territory, the housekeeper is the warden of a machine, the harbourmaster of what comes in and goes out, the librarian of the library, the guildmaster of the standards and skills and the quartermaster of the island's tools. The leaders' default is the councillor, not the governor, since the governor is specifically the head of a territory; every territory's apex is still seated by its governor.
 
@@ -109,20 +109,20 @@ The rows run tier by tier in the tiers' order, leaders, managers, makers, and wi
 
 | Role | Tier | Rank | Glyph | Owns | Never does |
 | --- | --- | --- | --- | --- | --- |
-| guardian | leaders | 1 | 🪨 | The state of every work package in the Cairn store, from `cairn.apex`, the estate package, which stands apart from the territories' trees | Does a package's own work, which is its seat's, or acts on a change document before Kris's word |
-| governor | leaders | 2 | 🏛️ | Heads one territory: its State of play, priorities, dispatch, the admission of its managers and the queries it brings to Kris; convenes its council | Outranks another territory's governor, decides for another territory, or does its managers' or makers' work |
+| guardian | leaders | 1 | 🪨 | The state of every work package in the Cairn store, from `cairn.apex`, the estate package, which stands apart from the territories' trees | Does a package's own work, which is its seat's, or acts on a change document before the owner's word |
+| governor | leaders | 2 | 🏛️ | Heads one territory: its State of play, priorities, dispatch, the admission of its managers and the queries it brings to the owner; convenes its council | Outranks another territory's governor, decides for another territory, or does its managers' or makers' work |
 | councillor | leaders | 3 | 🗳️ | A further leader's share of one territory's decisions, by its governor's grant, and its vote in the council and in admissions | Heads the territory, acts outside it, or decides alone what the council holds |
-| guildmaster | managers | 1 | ⚖️ | This catalogue and the skills that capture how we work | Judges roles alone, since Kris and the council may overturn it, or builds the tools and does the work its skills govern |
-| quartermaster | managers | 2 | 🧰 | The island's tools and MCP servers, kept working, released and accounted for, from its own package, `ki.tools` | Decides how a tool must behave, which is the guild's, heads the territory, or releases without Kris |
+| guildmaster | managers | 1 | ⚖️ | This catalogue and the skills that capture how we work | Judges roles alone, since the owner and the council may overturn it, or builds the tools and does the work its skills govern |
+| quartermaster | managers | 2 | 🧰 | The island's tools and MCP servers, kept working, released and accounted for, from its own package, `ki.tools` | Decides how a tool must behave, which is the guild's, heads the territory, or releases without the owner |
 | librarian | managers | 3 | 📚 | The library: what knowledge is kept, where, and how it is found | Owns the work the knowledge comes from, or keeps what has a durable home elsewhere |
-| harbourmaster | managers | 4 | 🦉 | What comes in and goes out: capture, intake, mail and the packs prepared for Kris | Decides what it carries, or sends anything in Kris's name without his word |
-| housekeeper | managers | 5 | 🏠 | One machine's health and its match with the declared setup: applies, drift, doctor findings and the installs Kris decides | Changes another machine, or changes the tooling and standards it applies |
+| harbourmaster | managers | 4 | 🦉 | What comes in and goes out: capture, intake, mail and the packs prepared for the owner | Decides what it carries, or sends anything in the owner's name without the owner's word |
+| housekeeper | managers | 5 | 🏠 | One machine's health and its match with the declared setup: applies, drift, doctor findings and the installs the owner decides | Changes another machine, or changes the tooling and standards it applies |
 | warden | managers | 6 | ⚒️ | One place in the work tree, standing work or a Project: its package, records, runs and queue, its standing work within its standing grants, and a Project's delivery from Ready to awaiting acceptance | Sets priority across Projects, takes up territory dispatch, accepts its own delivery, acts past its grants instead of taking the exception up, or works outside its place |
-| voice | makers | 1 | 🦜 | Kris's spoken word carried to and from the seat that holds a package, as messages in its meeting, quoting him exactly | Decides anything, writes anything but messages, or carries as Kris's word what he did not say |
-| technical-architect | makers | 2 | 🏗️ | Technical architecture: the components, data, interfaces and technology choices of a handed-off piece | Takes work no seat handed it, or reports to Kris directly |
-| information-architect | makers | 3 | 📐 | Information architecture and functional design: the structure, naming, navigation and models of a handed-off piece, how it interacts, moves and flows, and the structural approaches and skills it is held to; a floating maker, seated in the Cairn | Takes work no seat handed it, or reports to Kris directly |
-| graphic-designer | makers | 4 | 🎨 | Visual design and its artefacts for a handed-off piece, in whatever style it calls for, grounded in the design skill or the site's own design system, illustration included; a floating maker, seated in the Cairn | Takes work no seat handed it, or reports to Kris directly |
-| journeyman | makers | 5 | 🐝 | A handed-off unit of general making, reported to the seat that handed it over | Takes work no seat handed it, or reports to Kris directly |
+| voice | makers | 1 | 🦜 | The owner's spoken word carried to and from the seat that holds a package, as messages in its meeting, quoting the owner exactly | Decides anything, writes anything but messages, or carries as the owner's word what the owner did not say |
+| technical-architect | makers | 2 | 🏗️ | Technical architecture: the components, data, interfaces and technology choices of a handed-off piece | Takes work no seat handed it, or reports to the owner directly |
+| information-architect | makers | 3 | 📐 | Information architecture and functional design: the structure, naming, navigation and models of a handed-off piece, how it interacts, moves and flows, and the structural approaches and skills it is held to; a floating maker, seated in the Cairn | Takes work no seat handed it, or reports to the owner directly |
+| graphic-designer | makers | 4 | 🎨 | Visual design and its artefacts for a handed-off piece, in whatever style it calls for, grounded in the design skill or the site's own design system, illustration included; a floating maker, seated in the Cairn | Takes work no seat handed it, or reports to the owner directly |
+| journeyman | makers | 5 | 🐝 | A handed-off unit of general making, reported to the seat that handed it over | Takes work no seat handed it, or reports to the owner directly |
 
 The two architects are two makers because their responsibilities differ: the information architect shapes how a piece is organised and found, the technical architect how it is built, as `ki-design`'s [design standard](../../../keystone/ki-design/references/standard-design.md#41-what-design-covers) draws them. Their seats read `ki.cairn@information-architect` and `ki.cairn@technical-architect`; the one `architect` they replace is read under [the role migration file](migration-roles.md).
 
@@ -130,7 +130,7 @@ The two architects are two makers because their responsibilities differ: the inf
 
 - **Seat:** one seat each, in `cairn.apex`'s `ki-workers`, tier makers; the estate keeps one of each.
 - **Jobs:** each serves any package whose keyholder asks for it by Orca mail, works the job in the asking package without its keys, taking that package's keyless form, `<package>@information-architect` or `<package>@graphic-designer`, and homes the job's questions in that package's change documents.
-- **No package of its own** until a job needs one; it reports to the keyholder who asked, never to Kris directly.
+- **No package of its own** until a job needs one; it reports to the keyholder who asked, never to the owner directly.
 
 The voice is a maker because it speaks for the seat that holds the package and reports to it: its seat reads `<package>@voice`, such as `cairn.apex@voice`, and the store's `VOICE.md` sets how it works.
 
@@ -189,7 +189,7 @@ It holds no titles: where an actor sits is read from the tree's `ki-workers` ent
 
 An agent actor's presence is six fields, each holding one plain value so that each can be filtered on by itself, never folded into a compound value. Each is `null` where it is not known. They are its host, harness, rig, execution environment, model and the time it was last seen, and [5.2](#52-an-agent-actors-presence-fields) gives what each holds.
 
-Location stays in `ki-rig` and isolation in `ki-environment`; "remote" is not stored, since it depends on where one looks from, and `null` in `ki-environment` means unknown, never `none`. The compact display shows the machine, then the environment unless it is `none`, then the agent host, joined by ` · `, as `sol · orca` or `sol · container · orca`; the stored values stay separate.
+Location stays in `ki-rig` and isolation in `ki-environment`; "remote" is not stored, since it depends on where one looks from, and `null` in `ki-environment` means unknown, never `none`. The compact display shows the machine, then the environment unless it is `none`, then the agent host, joined by ` · `, as `laptop · orca` or `laptop · container · orca`; the stored values stay separate.
 
 Whether a session is listening is in neither: it is read from meetings alone, a session listening while it is a participant of an open meeting with a sitting under way, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md#45-the-entry-file). The seat's thread line is never stored: it is derived from its role's glyph and the work id, with its role for a seat without the keys and its actor's name in front where the actor is named, as the [thread line](#46-thread-line) sets out. An entry carries no session address or vendor session id, under the work-package standard's [prohibited payloads](standard-work-package.md#416-prohibited-payloads-and-claims). A reader that needs to find a seat's live session, such as Cairn, reads the uncommitted machine-local thread binding `~/.local/state/ki/threads/<repository>/<slug>.json`, never the package. The `ki-work-package` rubric's RECORD-2 checks every value against this catalogue, reading the table in [4.3](#43-role-catalogue) at audit time, so the checker holds no copy of it.
 
@@ -214,7 +214,7 @@ work-id     = the authoritative id from _index.md, a sub-package's being <parent
 
 Examples: `⚖️ 🔑 ki.reg.guilds`, `🏛️ 🔑 ki.apex`, `🏠 🔑 personal.reg.household-sol`, `🦉 🔑 personal.reg.inbox-terra`. The role glyph standing ahead of the work id says the role, so the work id stays the package's own id. A background run closes its report with `🧵 <work-id>` of the work it reports to.
 
-Where the seat's actor is named, the name comes first and the seat's form in brackets, as in `Kitteth (🪨 🔑 cairn.apex)`, `Eugene (🏛️ 🔑 5ge.apex)` and `Quire (📐 ki.cairn@information-architect)`. The name is the `ki-name` of the actor the seat's `ki-workers` entry points at, read from its roster file in the Cairn store under [4.5](#45-role-fields) and written exactly as it stands there. A seat whose actor has no `ki-name`, or that no actor holds, keeps the bare form, as `⚖️ 🔑 ki.guilds`, and `🧵 <work-id>` never takes a name. The name is read afresh, never stored in the package.
+Where the seat's actor is named, the name comes first and the seat's form in brackets, as in `Alder (🪨 🔑 cairn.apex)`, `Birch (🏛️ 🔑 5ge.apex)` and `Cedar (📐 ki.cairn@information-architect)`. The name is the `ki-name` of the actor the seat's `ki-workers` entry points at, read from its roster file in the Cairn store under [4.5](#45-role-fields) and written exactly as it stands there. A seat whose actor has no `ki-name`, or that no actor holds, keeps the bare form, as `⚖️ 🔑 ki.guilds`, and `🧵 <work-id>` never takes a name. The name is read afresh, never stored in the package.
 
 Only the keyholder carries 🔑. A seat working inside a package without holding its keys, such as a maker in a meeting or a role handed work in the package, takes the keyless form: its catalogue glyph, no key, and its seat's id, `<package>@<role>`, or `<package>+<slug>@<role>` in a sub-package, as in `📐 ki.cairn@information-architect`, `🎨 ki.cairn@graphic-designer` and `🏗️ hnr.apex+website@technical-architect`. The package is the one it works in. In an id, `.` builds a package's name, `+` adds a strand and `@` names a seat; the seat's id replaces what the Cairn store called a title, `<work id>+<role>`, which [the role migration file](migration-roles.md) reads.
 
@@ -223,9 +223,9 @@ The same string appears on each surface:
 | Surface | Form |
 | --- | --- |
 | Banner's closing line | `<thread line>` |
-| Session name | `claude --name "<thread line>"` at launch, as in `claude --name "Kitteth (🪨 🔑 cairn.apex)"`, or `/rename <thread line>` as the session's first act when its opener names it, its `Session:` line naming the same |
+| Session name | `claude --name "<thread line>"` at launch, as in `claude --name "Alder (🪨 🔑 cairn.apex)"`, or `/rename <thread line>` as the session's first act when its opener names it, its `Session:` line naming the same |
 | Bootstrap and re-bootstrap report | `Rename thread: /rename <thread line>`, the last line of `## Done` |
-| Message sender | `<label> (<thread line>):`, as in `KI > Guilds (⚖️ 🔑 ki.guilds):` for an unnamed seat and `Cairn > SoP (Kitteth (🪨 🔑 cairn.apex)):` for a named one |
+| Message sender | `<label> (<thread line>):`, as in `KI > Guilds (⚖️ 🔑 ki.guilds):` for an unnamed seat and `Cairn > SoP (Alder (🪨 🔑 cairn.apex)):` for a named one |
 | Run report | `🧵 <work-id>` of the work it reports to |
 
 Every brief or opener that starts a new agent session names the thread line it is to take and tells the session to rename itself to that line as its first act, by its agent host's rename (runtime-specific: `/rename <thread line>` in Claude Code). `ki-coordination`'s [Opening work](../../ki-coordination/references/standard-opening.md#43-opening-work) carries it for openers. A background run starts no session and needs none.
@@ -238,7 +238,7 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 
 1. Only a seat with a role in this catalogue may join Cairn; Cairn tells an unrecognised session the path in: take a role, or ask the tier above.
 2. Cairn members put being available for messages before doing work themselves, and hand work down to makers or their own pack.
-3. Admission goes one tier up within scope: a maker asks its package's managers, a manager its territory's leaders. Quorum is no objection and at least 75% of that tier's live members voting; one live member is a quorum alone; a vote short of quorum after about two hours goes to Kris.
+3. Admission goes one tier up within scope: a maker asks its package's managers, a manager its territory's leaders. Quorum is no objection and at least 75% of that tier's live members voting; one live member is a quorum alone; a vote short of quorum after about two hours goes to the owner.
 4. Authority follows the [tiers](#42-tiers).
 5. A package's keyholder creates the seats it needs and ends them when they are no longer needed, even mid-work. A carrier named in `carried_by` does not: the parent node's keyholder keeps the seat entry and `carried_by`, and seats the role.
 6. Naming migrates incrementally: a seat corrects its name the next time it takes up its role, and each governor brings its territory's packages into line, under [the role migration file](migration-roles.md).
@@ -247,7 +247,7 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 9. The guildmaster owns the role model as skills; `ki.cairn` builds the admission gate and vote into Cairn; the guildmaster and the librarian together carry islands, guilds and the library into the Knowledge Islands concept.
 10. There is one library, `ki.reg.library`; a territory gets its own only if it needs one.
 11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.apex`'s governor only convenes and records.
-12. "Assistant" and "liaison" are not roles: whatever Kris is talking to is his point of contact in that capacity.
+12. "Assistant" and "liaison" are not roles: whatever the owner is talking to is the owner's point of contact in that capacity.
 
 [Back to contents](#contents)
 
@@ -263,7 +263,7 @@ Precise detail that the rules in section 4 point to. It adds no rule; each part 
 | --- | --- | --- |
 | `role` | required | One catalogue role |
 | `tier` | required | The catalogue tier of that role: `leaders`, `managers` or `makers` |
-| `id` | optional | The typed id of the actor holding the seat, `actor:<id>`, naming its roster file, as `actor:wayland`, or `actor:<package>@<role>` for an actor with no name; absent while no actor holds it |
+| `id` | optional | The typed id of the actor holding the seat, `actor:<id>`, naming its roster file, as `actor:alder`, or `actor:<package>@<role>` for an actor with no name; absent while no actor holds it |
 | `since` | optional | UTC time the seat took the package up; absent on a vacant seat |
 | `status` | optional | `active`, `idle` or `vacant` |
 | `carried_by` | optional, on a vacant seat only | The typed id of the actor who carries the vacant seat, `actor:<id>`, where that is not the nearest filled seat above; absent, the nearest filled seat above carries it |
@@ -278,7 +278,7 @@ Precise detail that the rules in section 4 point to. It adds no rule; each part 
 | --- | --- |
 | `ki-host` | Its [agent host](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-host.md#our-conventions), the application or process that owns its sessions, such as `orca` or `chatgpt-voice` |
 | `ki-harness` | Its [agent harness](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.agent-harness.md#our-conventions), the engine that runs the loop, such as `claude-code` or `codex` |
-| `ki-rig` | Where it runs: the machine's name, a virtual machine counting as a machine, such as `sol`, or `cloud` for a vendor's machines that cannot be identified |
+| `ki-rig` | Where it runs: the machine's name, a virtual machine counting as a machine, such as `laptop`, or `cloud` for a vendor's machines that cannot be identified |
 | `ki-environment` | Its [execution environment](../../../keystone/ki-agentic-ecosystems/knowledge/industry/industry.environment.md#our-conventions)'s isolation only: `none`, checked and running directly on the rig within what its configuration allows; `harness-sandbox`, the agent harness's own sandbox; `container`; or `vendor-sandbox`, a sandbox the vendor provides |
 | `ki-model` | The model id its latest session runs, exactly as its harness records it, such as `claude-opus-5-5` |
 | `ki-last-seen` | UTC time it was last seen, with milliseconds |

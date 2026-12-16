@@ -1548,7 +1548,7 @@ coverage-guides = false
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-work-package]\n')
     writeFileSync(
       join(root, 'AGENTS.md'),
-      '# Example\n\n## Orientation\n\nThis repository is part of Knowledge Islands and is worked under the Cairn work model. It serves\nthe work package `tc.summit` in the Cairn store, `~/kis/cairn/ki-cairn-store/work/tc/tc.summit/`, which holds its direction.\n'
+      '# Example\n\n## Orientation\n\nThis repository is part of Knowledge Islands and is worked under the Cairn work model. It serves\nthe work package `tc.summit` in the Cairn store, `work/tc/tc.summit/`, which holds its direction.\n'
     )
 
     expect(

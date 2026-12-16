@@ -27,7 +27,7 @@ Each footnote must be separated from its neighbours by a blank line — otherwis
 
 † Migration ran cleanly; post-deploy smoke check passed on 2026-06-20.
 
-‡ Failing on the new schema validator — tracked in LIN-1423, assigned to @kris, ETA end of cycle.
+‡ Failing on the new schema validator — tracked in LIN-1423, assigned to @alder, ETA end of cycle.
 
 § Branch `dev` is intentional: this repo ships on its own release cadence and the board has approved the divergence.
 ```

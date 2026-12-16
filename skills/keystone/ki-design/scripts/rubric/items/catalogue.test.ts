@@ -53,7 +53,7 @@ const entry = (id: string, extra: object = {}) => ({
   file: `${id}.png`,
   kind: 'board',
   standing: 'current',
-  maker: 'actor:limner',
+  maker: 'actor:alder',
   benefits: ['owner/repo'],
   ...extra
 })
@@ -217,7 +217,7 @@ test('DESIGN-8 reads prose locations and store pointers as descriptions, not pat
   const root = repository({
     'docs/design/_index.md': '# Design\n',
     'docs/design/_index.json': catalogue([
-      entry('pending', { file: undefined, source: 'sol, ~/.local/state/limner/: local only' }),
+      entry('pending', { file: undefined, source: 'a workstation, its local state folder: local only' }),
       entry('master', { file: undefined, source: { store: 'sources', path: 'identity/master.psd' } })
     ])
   })
@@ -238,7 +238,7 @@ test('DESIGN-9 flags duplicate ids, missing required fields and unknown standing
       ],
       {
         includes: [{ path: 'boards/index.json', defaults: { privacy: 'estate' } }],
-        overlays: { legacy: { kind: 'board', standing: 'current', maker: 'actor:quire', benefits: [] } }
+        overlays: { legacy: { kind: 'board', standing: 'current', maker: 'actor:birch', benefits: [] } }
       }
     ),
     'docs/design/boards/index.json': { pages: [{ id: 'old', boards: [{ file: 'legacy.html' }] }] }

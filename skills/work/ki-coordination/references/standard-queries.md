@@ -107,7 +107,7 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 #### 4.1.1 A good question
 
-Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, Kris, 9 December 2026, an absolute rule; widened Kris, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, the Wayfinder's Outbox, Compass), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, the owner, 9 December 2026, an absolute rule; widened the owner, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
 
 1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
 2. **Recommendation.** The option recommended, listed first.
@@ -122,7 +122,7 @@ Each option says what it leads to, not only its name. A tag stands for the quest
 
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole, as Compass's To review step does (`diffOf` in `src/renderer/dom/to-review-step.ts`).
 
-**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (Kris's rule). The board checks and the Wayfinder delivery are recorded in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices).
+**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (the owner's rule). The board checks and the Wayfinder delivery are recorded in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices).
 
 A worked pair, a bad question and a good one, is in [5.7](#57-a-good-and-a-bad-question).
 

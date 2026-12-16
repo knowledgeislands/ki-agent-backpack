@@ -1,6 +1,6 @@
 # Role migration
 
-This file holds the tolerance for the forms [the role standard](standard-roles.md) replaces, so that the standard describes only the final state, as Kris set under MIGRATION-OVERLAY on 7 November 2026. Each form below is read as shown and warned on, never failed. The standard wins wherever the two differ. Delete this file whole, with the checker's migration warnings, once every territory's governor has brought its packages into line.
+This file holds the tolerance for the forms [the role standard](standard-roles.md) replaces, so that the standard describes only the final state, as set under MIGRATION-OVERLAY. Each form below is read as shown and warned on, never failed. The standard wins wherever the two differ. Delete this file whole, with the checker's migration warnings, once every territory's governor has brought its packages into line.
 
 | Old form | Read as | Where it is warned on |
 | --- | --- | --- |

@@ -164,8 +164,8 @@ Selection uses both fields, together with others, to order work in one sequence,
 
 `ki-assignee` names who holds the record: whose it is to take forward. It takes one of the work model's holder values, under the `ki-work-package` [state fields](../../ki-work-package/references/standard-work-package.md#45-the-state):
 
-- `owner` - Kris, the supervisor;
-- `work/<id>` - a piece of work, by its work id, such as `work/personal.reg.household-terra`, or a sub-package's `<parent id>+<slug>`, such as `work/ki.tools+stoa`;
+- `owner` - the owner, the supervisor;
+- `work/<id>` - a piece of work, by its work id, such as `work/personal.reg.household`, or a sub-package's `<parent id>+<slug>`, such as `work/ki.tools+stoa`;
 - `run/<name>` - a background run;
 - `person/<handle>` - a named person;
 - `repo/<name>` - a repository, for work its own sessions pick up.

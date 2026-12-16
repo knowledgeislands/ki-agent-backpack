@@ -290,7 +290,7 @@ This section sets out the parts of the banner and heading block that need more t
 **Mode lines.** The mode lines, F8, sit below the list and any heading-for line and above the thread line, each with a blank line before it. They say how the session is running, and each shows only on its condition: the meeting line, in any reply that closes with the banner while the session is in a meeting, and nowhere else; then the reading line, while the owner reads anywhere but the session's rig; then the account line, where the hook has given the account. The rest line and the quiet-seat line come under the same conditions as in [Part content](#414-part-content). Their literal forms are in [5.2](#52-the-forms-of-the-parts).
 
 - **Meeting line:** names each meeting the session is in by its folder's name and, after `· with`, the other participants it works with there by their roster names, or a seat's id where it has none. The owner is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list. It is a meeting line, not a listening line. In no meeting the line is left off and nothing shows in its place. The [inbox watcher](standard-listening.md#41-inbox-watch) has no line; the earlier `👂 listening`, `🔇 not listening` and `👂 in <meeting>` are gone, and the `ki-listening-enabled` and `ki-listening-status` fields still record the watcher.
-- **Reading line:** the place is `phone`, `sol` or `terra`, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); its links follow that place. At the default, the owner on the session's rig, it is left off and nothing shows in its place.
+- **Reading line:** the place is `phone` or a machine's name, read from the Cairn store's `roster/reading.md`, under **Where the owner is reading** in [the core](standard-coordination.md#46-banner); its links follow that place. At the default, the owner on the session's rig, it is left off and nothing shows in its place.
 - **Quiet-seat line:** shown while the seat is a quiet seat: With worker with no work in hand, nothing running and nothing for the owner, so the counts read zero. The package stays open, and the line goes the moment work arrives. It follows the rest line where both show, and is not `💤 waiting for a message`, which only a resting session shows. The footer hook accepts it in a banner, and in a one-line footer after the glyph state, and warns on it under any other state.
 - **Account line:** the alias of the account the session runs on, from `cswap status --json` through the hook's context, `unknown` where there is none, last of the mode lines, after a blank line; under **Which account the session runs on** in [the core](standard-coordination.md#46-banner). The footer hook accepts it present or absent.
 - There is no sync line.
@@ -381,7 +381,7 @@ The literal form of each part, with the rules for what it counts. [Part content]
 
 **Footer block.**
 
-- **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `SOL  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
+- **F1 Art:** the Knowledge Islands drawing, whose scroll's title is KNOWLEDGE ISLANDS with four lines beneath it, each centred in the 54-character space between the scroll's `|` marks with any odd space to the right: the host and state in capitals, as `MAC  ·  WITH YOU`, or `ALL CLEAR` when nothing waits, a blank line, the counts in words, and the day, date and local time, under **The footer** in [The Summary](#417-the-summary); `ki work banner` (KI-TOOL-KI-CLI-182 in `tools-ki`) renders it. Unless the owner asked for `no art`.
 - **F2 Banner heading:** `### <glyph state> · at <time the work entered this state>`, from the [one table of states](standard-coordination.md#46-banner).
 - **F3 Counts line:** `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, every count written even when zero, each actor's glyph once before its do count and its defer count after it, adding `· 📥 <n> to accept` last in Project work only while 1 or more records await the owner's acceptance. For a robot do replaces running, for the owner do replaces with you, and queued is no longer a view.
   - `👤 <n> do · <n> defer` counts every open query with the owner, not only the three at most that B5 shows, a query carrying a Defer clause under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause) counting as defer.
@@ -397,16 +397,16 @@ The literal form of each part, with the rules for what it counts. [Part content]
   - `- 👤 defer · <what> · owner · <release>`
   - then `- <glyph> <what> · <holder> · at <time>` for every other item, a blocked item's holder and time read from its Blocked clause, its time the clause's `since`.
   - **Plain words:** `<what>` is plain English that says the thing itself, never a tag, number or bot shorthand alone; the mechanical tokens around it, the glyph, `do` or `defer`, the holder, `at <time>` and the release forms below, stay exactly as written, the release's `(<n>)` being the change's number kept for the check beside its plain title.
-  - Each of the four piles lists at most three items: runs and then the oldest steps for `🤖 do`, and the queries B5 shows for `👤 do` with the steps carrying a `**Do:** owner` clause. Then one rest line counts the others with their holders, as `- 🤖 15 more in the change documents · Kitteth` or `- 👤 7 more in the change documents · owner`, the counts staying full.
+  - Each of the four piles lists at most three items: runs and then the oldest steps for `🤖 do`, and the queries B5 shows for `👤 do` with the steps carrying a `**Do:** owner` clause. Then one rest line counts the others with their holders, as `- 🤖 15 more in the change documents · Alder` or `- 👤 7 more in the change documents · owner`, the counts staying full.
   - Each deferred item names its release: `after <change title> (<n>)`, a change outside the package named `after <package id> <change title> (<n>)`, a wait outside the store `after <plain text>`, a dated release written as a plain date, `after Saturday 12 December 2026`, or the legacy `until <date>` for a clause written before `ki-work-package`'s [dated waits](../../ki-work-package/references/standard-work-package.md#dated-waits), as `- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)`.
   - Each line opens with its agreed glyph alone, never with a bracketed state word, under **Glyph banner** in [the core](standard-coordination.md#46-banner); where no agreed glyph names its state, a provisional glyph with its state word in brackets, or the bracketed word alone, under **Provisional glyphs and bracketed words** there. Every glyph is in the core's [table of glyphs](standard-coordination.md#46-banner). It carries no awaiting-ACK items. Finished lists `🏁`.
 - **F7 Heading-for line:** `↪️ <draining or finishing> → <target>`, only while the work is heading for a handoff, under **Heading for a handoff** in [the core](standard-coordination.md#46-banner).
 - **F8 Mode lines:** the meeting line, the rest line, the quiet-seat line, then the reading line, each only on its condition and each after a blank line.
-  - The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner`.
+  - The meeting line is `🤝 in <meeting> · with <names>` while the session is in a meeting, naming each meeting it is in by its folder's name, the id its entry file's `ki-id` carries after `meeting:`, and, after `· with`, who the session works with there: the other participants under the entry file's `ki-participants`, each by the name its roster file gives, or its seat's id where it has none, joined by `, `, as in `🤝 in cairn.wayfinder.designs · with Elm, Fir`. The owner, who is at every meeting, is not named, and with no other participant the `· with <names>` part is left off. Two or more meetings are joined by `, `, each with its own list, as in `🤝 in cairn.apex.voice · with Alder, cairn.wayfinder.designs · with Elm, Fir`.
   - The rest line is `💤 waiting for a message`. The quiet-seat line is `💤 waiting for work`. The two 💤 lines differ: the rest line is the session's, the quiet-seat line the package's.
-  - The reading line is `📍 reading on <where>`, `phone`, `sol` or `terra`, read from the Cairn store's `roster/reading.md`.
+  - The reading line is `📍 reading on <where>`, `phone` or a machine's name, read from the Cairn store's `roster/reading.md`.
   - The account line, `💳 <alias>`, comes last of them, after a blank line, where the hook has given the account.
-- **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Kitteth (🪨 🔑 cairn.apex)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `, after `📍 reading on <where>` and its own ` · ` while the reading line shows, and after `💳 <alias>` and its own ` · ` while the account shows, as `🤖 With worker · 💳 work · Gilder (⚖️ 🔑 ki.guilds)`.
+- **F9 Thread line:** `<role glyph> 🔑 <work-id>`, `<role glyph> <package>@<role>` for a seat without the keys, each written `<Name> (<that form>)` where the seat's actor is named, as in `Alder (🪨 🔑 cairn.apex)`, or `🧵 <work-id>`, always last, under **Thread line** in [the core](standard-coordination.md#46-banner). In the one-line footer it follows the glyph state after ` · `, after `📍 reading on <where>` and its own ` · ` while the reading line shows, and after `💳 <alias>` and its own ` · ` while the account shows, as `🤖 With worker · 💳 work · Rowan (⚖️ 🔑 ki.guilds)`.
 
 [Back to contents](#contents)
 
@@ -584,7 +584,7 @@ Findings open: <n>, <TAG>, <TAG>.   (only while a finding is open)
 <glyph state> · <thread line>
 ```
 
-As `🤖 With worker · Kitteth (🪨 🔑 cairn.apex)`, `👤 With supervisor · Wayland (⚒️ 🔑 ki.cairn)`, or `🤖 With worker · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it. While the owner reads anywhere but the session's rig, `📍 reading on <where>` stands between the two, as `👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`. A quiet seat writes `💤 waiting for work` after the glyph state, and the account part follows it where the hook gives one, as `🤖 With worker · 💤 waiting for work · 💳 <account> · <thread line>`.
+As `🤖 With worker · Alder (🪨 🔑 cairn.apex)`, `👤 With supervisor · Hazel (⚒️ 🔑 ki.cairn)`, or `🤖 With worker · 🧵 <work-id>` for a session with no role yet, each other state written as its banner heading writes it. While the owner reads anywhere but the session's rig, `📍 reading on <where>` stands between the two, as `👤 With supervisor · 📍 reading on phone · Hazel (⚒️ 🔑 ki.cairn)`. A quiet seat writes `💤 waiting for work` after the glyph state, and the account part follows it where the hook gives one, as `🤖 With worker · 💤 waiting for work · 💳 <account> · <thread line>`.
 
 [Back to contents](#contents)
 
@@ -597,7 +597,7 @@ Opening a Summary:
 <!-- ki-coordination:block heading-example -->
 
 ```markdown
-# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md)
+# [KI › ways-of-working](<store>/work/ki/ki.ways-of-working/_index.md)
 
 **Summary at 23:52 BST · last mark 22:34 BST**
 
@@ -618,14 +618,14 @@ An apex opening a Bootstrap whose last mark was the day before:
 ## Done
 ```
 
-A host sync thread on sol, whose seat Hob Sol holds, sitting in one meeting while the owner reads on the phone, closes its banner with the mode lines:
+A host sync thread on a Mac, whose seat Cedar holds, sitting in one meeting while the owner reads on the phone, closes its banner with the mode lines:
 
 ```text
-🤝 in cairn.apex.voice · with Kitteth
+🤝 in cairn.apex.voice · with Alder
 
 📍 reading on phone
 
-Hob Sol (🏠 🔑 personal.rig.sol)
+Cedar (🏠 🔑 personal.rig.alpha)
 ```
 
 With worker, closing a Summary while runs are out:
@@ -643,12 +643,12 @@ With worker, closing a Summary while runs are out:
 
 - 🤖 do · work-model · run/work-model · at 23:20
 - 🤖 do · tools-burndown fix · run/tools-burndown · at 23:05
-- 🤖 do · Name the work routes · Kitteth · at 21:30
-- 🤖 4 more in the change documents · Kitteth
-- 🤖 defer · Bump rumdl to 0.3.5 · Kitteth · after Rumdl release (12)
+- 🤖 do · Name the work routes · Alder · at 21:30
+- 🤖 4 more in the change documents · Alder
+- 🤖 defer · Bump rumdl to 0.3.5 · Alder · after Rumdl release (12)
 - 👤 do · WORK-HOME · owner · at 22:58
 - 👤 defer · WORK-ROUTES · owner · after Work model (20)
-- ⛔ Name the store's owner · Kitteth · at 22:40
+- ⛔ Name the store's owner · Alder · at 22:40
 
 ⚒️ 🔑 ki.ways-of-working
 ```
@@ -669,7 +669,7 @@ Handoff to supervisor, closing a Summary that sends the work to the owner:
 - 👤 do · WORK-MODEL · owner · at 23:52
 - 👤 do · WORK-HOME · owner · at 22:58
 
-🤝 in cairn.wayfinder.designs · with Quire, Limner
+🤝 in cairn.wayfinder.designs · with Elm, Fir
 
 ⚒️ 🔑 ki.ways-of-working
 ```
@@ -684,7 +684,7 @@ With worker, a Position while draining towards a handoff after `drain`, with one
 🤖 2 do · 0 defer · 👤 1 do · 0 defer · ⛔ 0 blocked
 
 - 🤖 do · work-model · run/work-model · at 23:20
-- 🤖 do · work-model step 3 · Kitteth · at 22:10
+- 🤖 do · work-model step 3 · Alder · at 22:10
 - 👤 do · WORK-HOME · owner · at 22:58
 
 ↪️ draining → 👤 Handoff to supervisor
@@ -733,7 +733,7 @@ Finished, closing the Stop at [Finishing Project work](standard-mark.md#45-finis
 Opening a run report:
 
 ```markdown
-# [KI › ways-of-working](/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md) › migrate-phase1
+# [KI › ways-of-working](<store>/work/ki/ki.ways-of-working/_index.md) › migrate-phase1
 
 **Run report at 20:40 BST · last mark 14:54 BST**
 

@@ -536,7 +536,7 @@ describe('RECORD-2 schema', () => {
   test('Focus is allowed on a territory apex, after Scope and Values', () => {
     const root = store()
     const body = (id: string, values: string): string =>
-      `# ${id}\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n${values}## Focus\n\n- Kitteth: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n`
+      `# ${id}\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n${values}## Focus\n\n- Alder: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n`
     write(
       root,
       'work/ki/ki.apex/_index.md',
@@ -559,7 +559,7 @@ describe('RECORD-2 schema', () => {
         id: 'cairn.apex',
         drop: ['parent'],
         changes: [],
-        body: '# cairn.apex\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n## Focus\n\n- Kitteth: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
+        body: '# cairn.apex\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n## Focus\n\n- Alder: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
       })
         .replace('level: regular', 'level: root')
         .replace('role: warden', 'role: guardian')
@@ -710,8 +710,8 @@ describe('RECORD-2 schema', () => {
     ['a worker listening', { fields: ['workers:\n  - role: warden\n    tier: managers\n    listening: off'] }],
     ['a leftover covers', { fields: ['covers: []'] }],
     ['a leftover theme', { fields: ['theme: model'] }],
-    ['a worker name', { fields: ['workers:\n  - name: Wayland\n    role: warden\n    tier: managers'] }],
-    ['a worker actor', { fields: ['workers:\n  - actor: wayland\n    role: warden\n    tier: managers'] }],
+    ['a worker name', { fields: ['workers:\n  - name: Alder\n    role: warden\n    tier: managers'] }],
+    ['a worker actor', { fields: ['workers:\n  - actor: alder\n    role: warden\n    tier: managers'] }],
     [
       'a seat id in the earlier + form',
       {
@@ -743,7 +743,7 @@ describe('RECORD-2 schema', () => {
     })
 
   test("a worker binding with its actor's typed id passes", () => {
-    const binding = 'workers:\n  - id: actor:wayland\n    role: warden\n    tier: managers\n    status: active'
+    const binding = 'workers:\n  - id: actor:alder\n    role: warden\n    tier: managers\n    status: active'
     expect(statuses(run(RECORD, 'RECORD-2', context(store({ fields: [binding] }))))).toEqual(['PASS'])
   })
 
@@ -763,7 +763,7 @@ describe('RECORD-2 schema', () => {
   })
 
   test('a vacant seat with an id or since fails', () => {
-    for (const extra of ['id: actor:wayland', 'since: 2026-11-20T13:11:00Z']) {
+    for (const extra of ['id: actor:alder', 'since: 2026-11-20T13:11:00Z']) {
       const binding = `workers:\n  - role: guildmaster\n    tier: managers\n    status: vacant\n    ${extra}`
       expect(messages(run(RECORD, 'RECORD-2', context(store({ fields: [binding] }))))).toContain(
         'is a vacant seat and carries no id or since'
@@ -772,16 +772,16 @@ describe('RECORD-2 schema', () => {
   })
 
   test('an actor named in more than one seat across the store warns', () => {
-    const binding = 'workers:\n  - id: actor:lupin\n    role: warden\n    tier: managers'
+    const binding = 'workers:\n  - id: actor:birch\n    role: warden\n    tier: managers'
     const root = store({ fields: [binding] })
     write(
       root,
       'work/ki/ki.summit/_index.md',
-      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:lupin\n    role: governor\n    tier: leaders\nki-state:')
+      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:birch\n    role: governor\n    tier: leaders\nki-state:')
     )
     const outcomes = run(RECORD, 'RECORD-2', context(root))
     expect(statuses(outcomes)).toEqual(['WARN', 'WARN'])
-    expect(messages(outcomes)).toContain('actor:lupin holds 2 seats, at ki.pilot, ki.summit')
+    expect(messages(outcomes)).toContain('actor:birch holds 2 seats, at ki.pilot, ki.summit')
   })
 
   test('an acting place, a vacant seat under the carrying node, passes', () => {
@@ -790,41 +790,41 @@ describe('RECORD-2 schema', () => {
     write(
       root,
       'work/ki/ki.summit/_index.md',
-      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:lupin\n    role: governor\n    tier: leaders\nki-state:')
+      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:birch\n    role: governor\n    tier: leaders\nki-state:')
     )
     expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
   })
 
   test("a vacant seat naming its carrier passes, and the carrier's own seat elsewhere is not a second", () => {
-    const vacant = 'workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: actor:lupin'
+    const vacant = 'workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: actor:birch'
     const root = store({ fields: [vacant] })
     write(
       root,
       'work/ki/ki.summit/_index.md',
-      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:lupin\n    role: governor\n    tier: leaders\nki-state:')
+      MAIN.replace('ki-state:', 'ki-workers:\n  - id: actor:birch\n    role: governor\n    tier: leaders\nki-state:')
     )
     expect(statuses(run(RECORD, 'RECORD-2', context(root)))).toEqual(['PASS'])
   })
 
   test('carried_by on a seat that is not vacant warns', () => {
     for (const status of ['status: active', 'status: idle']) {
-      const binding = `workers:\n  - id: actor:wayland\n    role: warden\n    tier: managers\n    ${status}\n    carried_by: actor:lupin`
+      const binding = `workers:\n  - id: actor:alder\n    role: warden\n    tier: managers\n    ${status}\n    carried_by: actor:birch`
       const outcomes = run(RECORD, 'RECORD-2', context(store({ fields: [binding] })))
       expect(statuses(outcomes)).toEqual(['WARN'])
       expect(messages(outcomes)).toContain('only a vacant seat may carry')
     }
-    const unstated = 'workers:\n  - role: warden\n    tier: managers\n    carried_by: actor:lupin'
+    const unstated = 'workers:\n  - role: warden\n    tier: managers\n    carried_by: actor:birch'
     expect(statuses(run(RECORD, 'RECORD-2', context(store({ fields: [unstated] }))))).toEqual(['WARN'])
   })
 
   test('in the store, carried_by naming an actor the roster does not know warns', () => {
     const vacant = (carrier: string) =>
       `workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: ${carrier}`
-    const known = store({ fields: [vacant('actor:lupin')] })
-    mkdirSync(join(known, 'roster', 'actors', 'lupin'), { recursive: true })
+    const known = store({ fields: [vacant('actor:birch')] })
+    mkdirSync(join(known, 'roster', 'actors', 'birch'), { recursive: true })
     expect(statuses(run(RECORD, 'RECORD-2', context(known)))).toEqual(['PASS'])
     const unknown = store({ fields: [vacant('actor:nobody')] })
-    mkdirSync(join(unknown, 'roster', 'actors', 'lupin'), { recursive: true })
+    mkdirSync(join(unknown, 'roster', 'actors', 'birch'), { recursive: true })
     const outcomes = run(RECORD, 'RECORD-2', context(unknown))
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(messages(outcomes)).toContain('actor:nobody, an actor the roster does not know')
@@ -833,7 +833,7 @@ describe('RECORD-2 schema', () => {
   })
 
   test('carried_by that is not a typed actor id warns', () => {
-    for (const value of ['lupin', 'Wayland', '42']) {
+    for (const value of ['birch', 'Alder', '42']) {
       const binding = `workers:\n  - role: warden\n    tier: managers\n    status: vacant\n    carried_by: ${value}`
       const outcomes = run(RECORD, 'RECORD-2', context(store({ fields: [binding] })))
       expect(statuses(outcomes)).toEqual(['WARN'])
@@ -842,7 +842,7 @@ describe('RECORD-2 schema', () => {
   })
 
   test('a worker id that is not a typed actor id fails', () => {
-    const binding = 'workers:\n  - id: wayland\n    role: warden\n    tier: managers'
+    const binding = 'workers:\n  - id: alder\n    role: warden\n    tier: managers'
     expect(messages(run(RECORD, 'RECORD-2', context(store({ fields: [binding] }))))).toContain(
       "id must be the actor's typed id"
     )
@@ -1065,10 +1065,10 @@ describe('the apex beside the summit, under Summit to Apex (20)', () => {
     write(root, `work/ki/ki.rig.${form}/10-pilot.change.md`, '# Rig\n')
     write(
       root,
-      'work/ki/ki.rig.sol/_index.md',
-      entry({ id: 'ki.rig.sol', drop: ['parent'], fields: [`parent: ki.rig.${parentForm}`] })
+      'work/ki/ki.rig.alpha/_index.md',
+      entry({ id: 'ki.rig.alpha', drop: ['parent'], fields: [`parent: ki.rig.${parentForm}`] })
     )
-    write(root, 'work/ki/ki.rig.sol/10-pilot.change.md', '# Sol\n')
+    write(root, 'work/ki/ki.rig.alpha/10-pilot.change.md', '# Alpha\n')
   }
 
   test('a node named for its own summit resolves as its parent in either form', () => {

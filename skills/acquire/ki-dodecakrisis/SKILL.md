@@ -50,7 +50,7 @@ Run the age-based sweeps for one declared mailbox through `ki-muninn d12 sweep`,
 
 ### Mode LEARN
 
-Read one mailbox's corrections through `ki-muninn d12 learn`, append correction lines to the corrections log, and draft rules from agreeing corrections as queries for Kris. Log a rule Kris states in his own words, dry-run it and show its count. A drafted rule goes into the rules file only on Kris's answer, and a stated rule once its count matches what he expects.
+Read one mailbox's corrections through `ki-muninn d12 learn`, append correction lines to the corrections log, and draft rules from agreeing corrections as queries for the owner. Log a rule the owner states in the owner's own words, dry-run it and show its count. A drafted rule goes into the rules file only on the owner's answer, and a stated rule once its count matches what the owner expects.
 
 ### Mode REFRESH
 

@@ -8,7 +8,7 @@
 export type PruneMode = 'adjourn' | 'close' | 'running'
 
 export type Message = {
-  /** The file's name in `messages/`, as `20261116T1342Z-wayland-boards-committed.md`. */
+  /** The file's name in `messages/`, as `20261116T1342Z-alder-boards-committed.md`. */
   name: string
   /** The message file's text, front matter and body. */
   text: string

@@ -30,7 +30,7 @@ An instance diagram that shows how the terms nest, with real examples: sessions 
 - **Figure:** [agentic-terms-by-example.svg][svg], with the [interactive viewer][html].
 - **Source and regeneration:** [its Archify source][src] and its table in the backpack's [diagram manifest][manifest], which holds the question it answers, what it is traced from, when it goes stale and how to regenerate it.
 
-sol's session and the cloud row are illustrative.
+the workstation's session and the cloud row are illustrative.
 
 [industry.machine]: ../industry/industry.machine.md
 [industry.environment]: ../industry/industry.environment.md

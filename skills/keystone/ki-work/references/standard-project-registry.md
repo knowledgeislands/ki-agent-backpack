@@ -111,7 +111,7 @@ title: Baseline rollout
 ki-outcome: One sentence stating the finite outcome and its test.
 ki-theme: platform-foundations
 ki-lifecycle: active
-ki-lead: Kris Brown
+ki-lead: Alder Reed
 ki-target: 2026-12-31
 ---
 ```
@@ -142,7 +142,7 @@ The note tracks state with `ki-lifecycle` alone. It carries no dated `## Update`
 An idea-stage Project holds the ideas, philosophies and approaches that bear on a decision its lead must take before anyone is ready to commit to delivering them. It is the one exception to [ideas living only in ideation](#48-rooting): while it stays at the idea stage, the ideas that bear on its decision, such as `Idea:` bullets, live in its `## Notes`, and the exception ends when it leaves the stage. It is an ordinary Project at its earliest stage, not a separate kind, so it takes no type field: inception is the idea-stage pattern, never a new kind of Project. It is a planned Project whose Outcome is a decision, with its ideas in Notes, no records and no Project work, at most one per theme and three across the territory.
 
 - `ki-lifecycle` is `planned`.
-- `ki-outcome` is a decision its lead takes. It opens with the lead's name, or their first name, followed by "decides", as in "Kris decides whether Delta earns a bounded trial ...", and its test is that the decision is taken and routed to its durable owner. This form is what marks the stage: a `planned` Project with a delivery outcome is an ordinary [Project](#42-project-note), not yet delivering, either before its roadmap or after stepping back.
+- `ki-outcome` is a decision its lead takes. It opens with the lead's name, or their first name, followed by "decides", as in "Alder decides whether Delta earns a bounded trial ...", and its test is that the decision is taken and routed to its durable owner. This form is what marks the stage: a `planned` Project with a delivery outcome is an ordinary [Project](#42-project-note), not yet delivering, either before its roadmap or after stepping back.
 - `## Notes` holds the ideas that bear on its decision, beside its context and links. A new capture made for the decision folds into its Notes; an idea already in the territory's ideation stays there, naming the Project, and is never pulled back into the note.
 - No work record names it, and no Project work runs for it.
 - A territory holds at most one idea-stage Project per theme and three in all, and the territory work reviews them at each mark. A further one waits until another graduates or folds, or its lead lifts the cap.

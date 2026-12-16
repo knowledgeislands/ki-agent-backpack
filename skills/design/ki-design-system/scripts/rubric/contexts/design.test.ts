@@ -144,7 +144,7 @@ test('DSYS-11 warns without the folder and for each view whose index names no ac
   for (const name of ['canvas', 'empty', 'broken', 'nameless']) mkdirSync(join(projections, name), { recursive: true })
   writeFileSync(
     join(projections, 'canvas/index.json'),
-    JSON.stringify({ url: 'https://example.test', account: 'kris' })
+    JSON.stringify({ url: 'https://example.test', account: 'owner' })
   )
   writeFileSync(join(projections, 'broken/index.json'), '{')
   writeFileSync(join(projections, 'nameless/index.json'), JSON.stringify({ url: 'https://example.test' }))

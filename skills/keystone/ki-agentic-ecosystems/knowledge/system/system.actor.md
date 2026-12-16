@@ -27,7 +27,7 @@ An agent actor runs as one of two types: a **session actor**, run as an agent ho
 
 ## Our conventions
 
-- **One roster file each:** every actor has one file in the store's roster, named by its id. It opens `ki-id: actor:<id>`, then `ki-document-type: actor`, an optional human `ki-name`, then `ki-kind`, the actor's type: `agent` for a session actor, `bot` for a bot actor, or `character` for one that never runs, as `ki-id: actor:wayland` with `ki-name: Wayland` and `ki-kind: bot` (the store contract's `ki-` fields).
+- **One roster file each:** every actor has one file in the store's roster, named by its id. It opens `ki-id: actor:<id>`, then `ki-document-type: actor`, an optional human `ki-name`, then `ki-kind`, the actor's type: `agent` for a session actor, `bot` for a bot actor, or `character` for one that never runs, as `ki-id: actor:<id>` with `ki-name: <Name>` and `ki-kind: bot` (the store contract's `ki-` fields).
 - **An actor with no name of its own** takes the id of its role in its [work package][system.work-package], `<package>@<role>`, as `actor:ki.cairn@information-architect`, its roster file named the same.
 - **Ids, never copies:** a work package's `workers` entry points at its actor by `id: actor:<id>`, and a meeting's participant carries only its actor id and how it is reached, so no file repeats another's fields.
 - **Presence lives in the roster file:** an agent actor's [agent host][industry.agent-host] and [agent harness][industry.agent-harness], as `ki-host` and `ki-harness`, and the [rig][system.rig] it runs on are its roster file's; who acts where is the work tree's.

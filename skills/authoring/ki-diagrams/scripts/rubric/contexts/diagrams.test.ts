@@ -264,7 +264,7 @@ test('DIAG-2 fails for a local absolute path or a file URL, and leaves an email 
   const { root } = repository()
   writeFileSync(
     join(root, 'docs/diagrams/architecture.architecture.json'),
-    '{"source":"/Users/someone/repo/src/main.ts"}\n'
+    '{"source":"/home/someone/repo/src/main.ts"}\n'
   )
   expect(run('DIAG-2', context(root))).toEqual([
     expect.objectContaining({

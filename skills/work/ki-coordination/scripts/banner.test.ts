@@ -36,7 +36,7 @@ const hook = readFileSync(resolve(backpackRoot, 'hooks', 'coordinator-reminder',
  * The package's entry file in the Cairn store, the one link a report heading carries: never a repository, README or
  * theme page. The whole heading, the package's name, links to it.
  */
-const PACKAGE_INDEX = '/Users/me/cairn-store/work/ki/ki.ways-of-working/_index.md'
+const PACKAGE_INDEX = '<store>/work/ki/ki.ways-of-working/_index.md'
 /** The report heading opening a Summary, as the standard and the output style draw it. */
 const HEADING_EXAMPLE = [
   `# [KI › ways-of-working](${PACKAGE_INDEX})`,
@@ -153,7 +153,7 @@ const TERRITORY_THREAD_LINE = '🧵 ki.sop.main'
 const SEAT_FORM = String.raw`[^\s!-~]+ 🔑 [a-z0-9-]+(?:\.[a-z0-9-]+){0,2}|[^\s!-~]+ [a-z0-9-]+(?:\.[a-z0-9-]+){1,3}(?:\+[a-z0-9-]+)?@[a-z]+(?:-[a-z]+)*`
 /**
  * A seat whose actor is named puts the actor's roster `ki-name` first and the
- * seat's form in brackets, as `Kitteth (🪨 🔑 cairn.apex)`; `🧵 <work-id>` never takes a name.
+ * seat's form in brackets, as `Alder (🪨 🔑 cairn.apex)`; `🧵 <work-id>` never takes a name.
  */
 const THREAD_LINE = new RegExp(
   String.raw`^(?:🧵 [a-z0-9-]+(?:\.[a-z0-9-]+){0,2}|${SEAT_FORM}|[A-Za-z][A-Za-z0-9.-]*(?: [A-Za-z][A-Za-z0-9.-]*)* \((?:${SEAT_FORM})\))$`,
@@ -173,7 +173,7 @@ const ONE_MEETING = `${MEETING_ID}(?: · with ${PARTICIPANT}(?:, ${PARTICIPANT})
 /** The meeting line: each meeting the session is in, with its own list, joined by `, `. */
 const MEETING_LINE = new RegExp(`^🤝 in ${ONE_MEETING}(?:, ${ONE_MEETING})*$`, 'u')
 /** The reading line: where the owner reads while it is not the session's rig, from the Cairn store's `roster/reading.md`. */
-const READING_LINE = /^📍 reading on (?:phone|sol|terra)$/u
+const READING_LINE = /^📍 reading on (?:(?:phone|[a-z][a-z0-9-]*))$/u
 /** The listening line naming meetings, before the meeting line replaced it, read only in past reports. */
 const LISTEN_MEETING_LINE = /^👂 in [a-z0-9-]+(?:\.[a-z0-9-]+)*(?:, [a-z0-9-]+(?:\.[a-z0-9-]+)*)*$/u
 /** The listening line while the inbox watcher was armed, before the listening line named meetings, read only in past reports. */
@@ -289,8 +289,8 @@ test('each holder line opens with its state glyph alone, never a bracketed state
     '- 👤 do · Ten decisions from the window · owner · at 07:47',
     '- 👤 defer · CAPITAL-INOUT · owner · after Repository shapes (11)',
     '- 🤖 do · work-model · run/work-model · at 23:20',
-    '- 🤖 defer · RIG-RELEASE-GOV · Ferris · until 4 December',
-    '- 🤖 15 more in the change documents · Kitteth',
+    '- 🤖 defer · RIG-RELEASE-GOV · Ash · until 4 December',
+    '- 🤖 15 more in the change documents · Alder',
     '- 👤 7 more in the change documents · owner',
     '- ⛔ work-model stuck · run/work-model · at 23:20',
     '- 🏁 14 work items accepted',
@@ -395,12 +395,12 @@ test('the form line names the reply structure, the local time and the last mark,
     expect(`**${retired} at 09:05 GMT · last mark 08:54 GMT**`).not.toMatch(FORM_LINE)
   expect('**Summary at 2026-10-14T17:03:02Z · last mark 14:54 BST**').not.toMatch(FORM_LINE)
   expect('# [Cairn › apex](/s/work/cairn/cairn.apex/_index.md)').toMatch(HEADING_LINE)
-  expect('# [Personal › rig › sol](/s/work/personal/personal.rig.sol/_index.md)').toMatch(HEADING_LINE)
+  expect('# [Personal › rig › alpha](/s/work/personal/personal.rig.alpha/_index.md)').toMatch(HEADING_LINE)
   expect('# [KI › ways-of-working › x](/a/b.md)').not.toMatch(HEADING_LINE)
   expect('# [Inbox](/s/work/personal/personal.inbox/_index.md)').not.toMatch(HEADING_LINE)
   expect('# Model › [Ways of working](/s/work/ki/ki.ways-of-working/_index.md)').not.toMatch(HEADING_LINE)
   expect('# [Cairn](/s/work/cairn/cairn.apex/_index.md) › State of play').not.toMatch(HEADING_LINE)
-  expect('# [ki-agent-backpack](/Users/me/ki-agent-backpack)').not.toMatch(HEADING_LINE)
+  expect('# [ki-agent-backpack](/work/ki-agent-backpack)').not.toMatch(HEADING_LINE)
   expect('# [KI › tools](/a/README.md)').not.toMatch(HEADING_LINE)
 })
 
@@ -451,9 +451,9 @@ test('With worker names the handoff it is heading for in its own line below the 
 // left off in none; nothing says a session is not listening, and the inbox watcher keeps its status fields and has no
 // line. The sync line is gone from the banner entirely, as Cairn keeps machines in sync.
 test('the meeting line names the meetings the session is in and who it works with there, is left off in none, and there is no sync line', () => {
-  expect('🤝 in cairn.wayfinder.designs · with Quire, Limner').toMatch(MEETING_LINE)
-  expect('🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner').toMatch(MEETING_LINE)
-  expect('🤝 in cairn.wayfinder.designs · with Hob Sol, ki.cairn@information-architect').toMatch(MEETING_LINE)
+  expect('🤝 in cairn.wayfinder.designs · with Elm, Fir').toMatch(MEETING_LINE)
+  expect('🤝 in cairn.apex.voice · with Alder, cairn.wayfinder.designs · with Elm, Fir').toMatch(MEETING_LINE)
+  expect('🤝 in cairn.wayfinder.designs · with Cedar, ki.cairn@information-architect').toMatch(MEETING_LINE)
   expect('🤝 in cairn.apex.voice').toMatch(MEETING_LINE)
   expect('👂 in cairn.wayfinder.designs').toMatch(LISTEN_MEETING_LINE)
   for (const line of [
@@ -463,7 +463,7 @@ test('the meeting line names the meetings the session is in and who it works wit
     '🤝 in',
     '🤝 not in a meeting',
     '🤝 in cairn.wayfinder.designs · with',
-    '🤝 in cairn.wayfinder.designs · Quire, Limner',
+    '🤝 in cairn.wayfinder.designs · Elm, Fir',
     '🤝 in cairn.apex.voice,cairn.wayfinder.designs',
     '🧵 ki.sop.main'
   ])
@@ -476,26 +476,23 @@ test('the meeting line names the meetings the session is in and who it works wit
     '- 🤖 do · host pass · run/host-pass · at 08:58',
     '',
     ...closing.flatMap((line) => [line, '']),
-    '🧵 personal.reg.rig-sol'
+    '🧵 personal.reg.rig-alpha'
   ]
   expectBanner(banner([]))
   expectBanner(banner(['↪️ draining → ⏸️ On hold']))
-  expectBanner(banner(['🤝 in cairn.apex.voice · with Kitteth']))
+  expectBanner(banner(['🤝 in cairn.apex.voice · with Alder']))
   expectBanner(banner(['📍 reading on phone']))
-  expectBanner(banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.apex.voice · with Kitteth', '📍 reading on terra']))
+  expectBanner(banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.apex.voice · with Alder', '📍 reading on beta']))
   expectBanner(
-    banner([
-      '↪️ draining → ⏸️ On hold',
-      '🤝 in cairn.apex.voice · with Kitteth, cairn.wayfinder.designs · with Quire, Limner'
-    ])
+    banner(['↪️ draining → ⏸️ On hold', '🤝 in cairn.apex.voice · with Alder, cairn.wayfinder.designs · with Elm, Fir'])
   )
   for (const closing of [
     ['👂 listening'],
     ['🔇 not listening'],
     ['👂 in cairn.apex.voice'],
-    ['🤝 in cairn.apex.voice · with Kitteth', '🔄 syncing for sol'],
-    ['📍 reading on phone', '🤝 in cairn.apex.voice · with Kitteth'],
-    ['📍 reading on rig']
+    ['🤝 in cairn.apex.voice · with Alder', '🔄 syncing for alpha'],
+    ['📍 reading on phone', '🤝 in cairn.apex.voice · with Alder'],
+    ['📍 reading on The Rig']
   ])
     expect(() => expectBanner(banner(closing))).toThrow()
   expect(() =>
@@ -504,7 +501,7 @@ test('the meeting line names the meetings the session is in and who it works wit
       '',
       '- 🏁 3 work items accepted',
       '',
-      '🤝 in cairn.apex.voice · with Kitteth',
+      '🤝 in cairn.apex.voice · with Alder',
       '',
       '🧵 ki.prj.demo'
     ])
@@ -516,14 +513,14 @@ test('the meeting line names the meetings the session is in and who it works wit
     ).toBe(false)
   }
   const [withWorker, handoff, draining, hold, snoozing] = banners(standard)
-  expect(handoff?.at(-3)).toBe('🤝 in cairn.wayfinder.designs · with Quire, Limner')
+  expect(handoff?.at(-3)).toBe('🤝 in cairn.wayfinder.designs · with Elm, Fir')
   for (const lines of [withWorker, draining, hold, snoozing])
     expect(lines?.some((line) => line.startsWith('🤝') || line.startsWith('👂'))).toBe(false)
   expect(standard).toContain('**Mode lines.**')
   expect(standard).toContain('- **Inbox watch:**')
   for (const text of [standard]) {
     expect(text).toContain('`🤝 in <meeting> · with <names>`')
-    expect(text).toContain('as in `🤝 in cairn.wayfinder.designs · with Quire, Limner`')
+    expect(text).toContain('as in `🤝 in cairn.wayfinder.designs · with Elm, Fir`')
     expect(text).toContain('nothing shows in its place')
     expect(text).toContain('a sitting under way')
     expect(withoutSources(text)).not.toMatch(/^🔄 /mu)
@@ -547,7 +544,7 @@ test('the meeting line names the meetings the session is in and who it works wit
 test("the reading line shows where the owner reads, only while it is not the session's rig", () => {
   expect(standard).toContain("| `📍` | Where the owner is reading, while it is not the session's rig |")
   expect(standard).toContain('**Where the owner is reading.**')
-  expect(standard).toContain('`👤 With supervisor · 📍 reading on phone · Wayland (⚒️ 🔑 ki.cairn)`')
+  expect(standard).toContain('`👤 With supervisor · 📍 reading on phone · Hazel (⚒️ 🔑 ki.cairn)`')
   for (const text of [standard]) {
     expect(text).toContain('`📍 reading on <where>`')
     expect(text).toContain('`roster/reading.md`')
@@ -578,7 +575,7 @@ test('a session may hold listening and host sync, and the banner shows only the 
   expect(standard).toContain('Host sync implies listening.')
   for (const text of [standard]) {
     expect(text).toContain('until the Mac and GitHub are clean and level')
-    expect(text).not.toContain('`🔄 syncing for sol`')
+    expect(text).not.toContain('`🔄 syncing for alpha`')
   }
 })
 
@@ -606,7 +603,7 @@ test('the standard carries the With worker, handoff, draining, session-rest, qui
   const [withWorker, handoff, , rest] = found
   expect(withWorker?.[2]).toBe('🤖 7 do · 1 defer · 👤 1 do · 1 defer · ⛔ 1 blocked')
   expect(withWorker).toContain('- 🤖 do · work-model · run/work-model · at 23:20')
-  expect(withWorker).toContain('- 🤖 4 more in the change documents · Kitteth')
+  expect(withWorker).toContain('- 🤖 4 more in the change documents · Alder')
   expect(withWorker).toContain('- 👤 defer · WORK-ROUTES · owner · after Work model (20)')
   expect(found.flat().some((line) => BODY_ITEM.test(line))).toBe(false)
   expect(handoff?.some((line) => line.startsWith('- 🤖'))).toBe(false)
@@ -668,7 +665,7 @@ test('the output style is a short core stating every footer-hook rule and pointi
     'It **holds a reply back** for:',
     'It **warns** on:',
     "retired seat forms, `⭐` or `🔧` beside the role glyph, `<work-id>+<role>` and `🧵` in the role glyph's place",
-    "T1 a gap, Kris's message 30 minutes or more after his last while a query is with him, or 120 minutes without a Full reply",
+    "T1 a gap, the owner's message 30 minutes or more after their last while a query is with them, or 120 minutes without a Full reply",
     '`<glyph state> · 📍 reading on <where> · <thread line>`',
     'read `roster/reading.md` at each wake and before each reply',
     'within the repositories its package names, never another session',
@@ -862,7 +859,7 @@ test('every reply opens with its reply id, and every reply asking a decision end
   expect(outputStyle).toContain(
     'Every reply opens with one bold line, `**Reply HH:MM**`, the UTC time from `date -u +%H:%M`'
   )
-  expect(outputStyle).toContain('or asking Kris to decide anything, closes its body with one fenced `text` block')
+  expect(outputStyle).toContain('or asking the owner to decide anything, closes its body with one fenced `text` block')
   for (const source of [/^line='(.*)'$/m, /^pointer='(.*)'$/m])
     expect(source.exec(hook)?.[1]).toEndWith(
       'Every reply opens with **Reply HH:MM** (date -u); one asking a decision ends with the reply block. A turn only noting status mail gives NO_REPLY alone, without an id.'
@@ -1143,25 +1140,25 @@ test('regular coordination is explicit, capability-checked and uses its real wor
 // `_index.md` in the Cairn store and nothing else, the whole heading being the package's name.
 test('a named seat puts its name first and its form in brackets, an unnamed seat keeps the bare form', () => {
   for (const named of [
-    'Kitteth (🪨 🔑 cairn.apex)',
-    'Eugene (🏛️ 🔑 5ge.apex)',
-    'Hob Sol (🏠 🔑 personal.rig.sol)',
-    'Quire (📐 ki.cairn@information-architect)'
+    'Alder (🪨 🔑 cairn.apex)',
+    'Birch (🏛️ 🔑 5ge.apex)',
+    'Cedar (🏠 🔑 personal.rig.alpha)',
+    'Elm (📐 ki.cairn@information-architect)'
   ])
     expect(named).toMatch(THREAD_LINE)
   for (const bareLine of ['⚖️ 🔑 ki.guilds', '🧵 cairn.apex', '📐 ki.cairn@information-architect'])
     expect(bareLine).toMatch(THREAD_LINE)
   for (const invalid of [
-    '(🪨 🔑 cairn.apex) Kitteth',
-    'Kitteth (🧵 cairn.apex)',
-    'Kitteth (cairn.apex)',
-    'Kitteth 🪨 🔑 cairn.apex',
-    'Kitteth (🪨 🔑 cairn.apex',
-    'Quire (📐 ki.cairn+architect)'
+    '(🪨 🔑 cairn.apex) Alder',
+    'Alder (🧵 cairn.apex)',
+    'Alder (cairn.apex)',
+    'Alder 🪨 🔑 cairn.apex',
+    'Alder (🪨 🔑 cairn.apex',
+    'Elm (📐 ki.cairn+architect)'
   ])
     expect(invalid).not.toMatch(THREAD_LINE)
   for (const text of [standard]) {
-    expect(text).toContain('Kitteth (🪨 🔑 cairn.apex)')
+    expect(text).toContain('Alder (🪨 🔑 cairn.apex)')
   }
 })
 
@@ -1274,7 +1271,7 @@ test('the banner lists no `[awaiting ACK]` item', () => {
     '',
     '- 👤 do · WORK-HOME · owner · at 22:58',
     '',
-    '🤝 in cairn.apex.voice · with Kitteth',
+    '🤝 in cairn.apex.voice · with Alder',
     '',
     '🧵 ki.sop.main'
   ]
@@ -1316,7 +1313,7 @@ test("a Full reply's footer carries the roadmap and package lines beneath its co
       '',
       '- 👤 do · WORK-HOME · owner · at 22:58',
       '',
-      '🤝 in cairn.apex.voice · with Kitteth',
+      '🤝 in cairn.apex.voice · with Alder',
       '',
       '🧵 ki.sop.main'
     ])
@@ -1419,7 +1416,7 @@ test('each count covers its listed lines, and the banner call passes --do, --def
     expect(text).not.toContain('listed and not counted')
     expect(text).not.toContain('listed but not counted')
     expect(text).not.toContain('does not add to them and is listed ahead of the steps')
-    expect(text).toContain('`- 🤖 15 more in the change documents · Kitteth`')
+    expect(text).toContain('`- 🤖 15 more in the change documents · Alder`')
     expect(text).toContain('`--do "<what> · run/<name> · at <time>"`')
     expect(text).toContain('`--defer "<what> · <holder> · <release>"`')
     expect(text).toContain('`--ask <TAG>`')

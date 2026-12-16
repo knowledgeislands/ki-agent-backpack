@@ -75,7 +75,7 @@ All agreed, the last four on 19 November 2026, AHP's against its version 1.1.0:
 Knowledge Islands' own words, in the `system/` subgraph, each mapped onto the industry's terms:
 
 - [Guild](knowledge/system/system.guild.md): a set of skills that belong together and work together, led by one lead skill; Keystone is the guild of guilds.
-- [Rig](knowledge/system/system.rig.md): a machine Knowledge Islands manages through Rig, such as sol or terra; its word for a machine.
+- [Rig](knowledge/system/system.rig.md): a machine Knowledge Islands manages through Rig, such as a laptop or a desktop; its word for a machine.
 - [Actor](knowledge/system/system.actor.md): whoever acts at a node of the work tree, a person or an agent, persisting across sessions, with one roster file, `actor:<id>`.
 - [Work package](knowledge/system/system.work-package.md): the folder for one piece of work above a work item, a node of the work tree, `<territory>.<slug>`, its strands `<parent id>+<slug>`.
 - [Backpack](knowledge/system/system.backpack.md): a territory's installable bundle of skills, subagent definitions, evals and hooks; Knowledge Islands' plugin.

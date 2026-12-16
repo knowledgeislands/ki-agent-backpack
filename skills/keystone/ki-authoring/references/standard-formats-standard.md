@@ -116,7 +116,7 @@ Beyond the format format's checks, a validator checks:
 
 ### 4.6 Written for people
 
-A standard is read by Kris and by other capable people, as well as by agents, and it is written first for the people. It is not simplified: every rule stays exact. It is written so that a reader who knows the field but not this system can follow the model and the reasons from the main text alone.
+A standard is read by the owner and by other capable people, as well as by agents, and it is written first for the people. It is not simplified: every rule stays exact. It is written so that a reader who knows the field but not this system can follow the model and the reasons from the main text alone.
 
 1. **The main text explains.** Sections 1 to 4 say what the model is, what each rule requires and why, in sentences and short lists a person reads once. A rule that exists for a reason gives the reason.
 2. **Machine detail goes to the reference part.** Schemas, field-by-field lists, hash and identifier formats, test vectors, long examples and similar precise detail that a tool needs and a person only looks up sit in section 5, [Reference](#42-shape). The main text names the detail and points to it; it does not repeat it.

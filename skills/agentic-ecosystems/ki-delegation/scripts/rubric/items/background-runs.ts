@@ -12,7 +12,7 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
       code: 'RUN-1',
       title: 'authority footers grant exactly their tier and grants lift only their own ban',
       description:
-        'Each shipped authority footer exists, carries the shared prohibitions, the confidential rule and the external-posting rule among them, keeps the cached-reader wording in full and cites the credential access standard in `ki-env-binding` as the home of that rule, with its ban on a brief granting a post and its precedence over the body of the brief, includes every grant of its tier and below, and grants nothing above it; each shipped grant section exists, is approved, lifts exactly its own ban, keeps its limits and carries no tier grant, the machine grant keeping its ban on installing new software and its judgement check before a dotfile edit, which direct approval of the described diff by Kris satisfies.',
+        'Each shipped authority footer exists, carries the shared prohibitions, the confidential rule and the external-posting rule among them, keeps the cached-reader wording in full and cites the credential access standard in `ki-env-binding` as the home of that rule, with its ban on a brief granting a post and its precedence over the body of the brief, includes every grant of its tier and below, and grants nothing above it; each shipped grant section exists, is approved, lifts exactly its own ban, keeps its limits and carries no tier grant, the machine grant keeping its ban on installing new software and its judgement check before a dotfile edit, which direct approval of the described diff by the owner satisfies.',
       sources: ['standard-background-runs.md'],
       mechanical: {
         level: 'FAIL',
@@ -36,7 +36,7 @@ export const RUN: RubricFamily<DelegationRubricContext, DelegationRubricContext[
           'Does each prompt cite a real owner decision by what it decided and its date, name every remote call it relies on, use the lowest sufficient authority tier, and give a detached agent with no hidden context enough to finish, verify and report? Was the complete current concrete brief written and checked for unresolved templates before the agent started? Is the brief lean, pointing to files rather than pasting them, and was the run started fresh rather than forked unless it needed that context, with its model named?',
         outcomes: ['conforming', 'revise prompt', 'escalate to owner'],
         guidance:
-          'Revise a prompt only within the authority its cited decision grants, the push tier resting on the remit Kris gave on the change documents the task cites, for high-confidence or reversible work; escalate to the owner when the work needs the prune or release tier, cannot be undone by more work, or needs a decision that does not exist yet.'
+          'Revise a prompt only within the authority its cited decision grants, the push tier resting on the remit the owner gave on the change documents the task cites, for high-confidence or reversible work; escalate to the owner when the work needs the prune or release tier, cannot be undone by more work, or needs a decision that does not exist yet.'
       }
     },
     {

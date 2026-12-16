@@ -33,7 +33,7 @@ export const LEARN = {
   title: 'Learning loop',
   standard: 'standard-learning.md',
   description:
-    'Corrections are logged from headers only, and a learnt or stated rule goes live only with Kris’s answer or his own words.',
+    'Corrections are logged from headers only, and a learnt or stated rule goes live only with the owner’s answer or the owner’s own words.',
   selectContext: (context) => context,
   items: [
     {
@@ -63,12 +63,12 @@ export const LEARN = {
     },
     {
       code: 'LEARN-2',
-      title: 'learnt and stated rules go live only with Kris’s word',
+      title: 'learnt and stated rules go live only with the owner’s word',
       description:
-        'A learnt rule was drafted from three agreeing corrections and went into the rules file only on Kris’s answer to its query; a stated rule is logged in his words as a `D12-RULE` line, was dry-run with its count shown back, and outranks a learnt one.',
+        'A learnt rule was drafted from three agreeing corrections and went into the rules file only on the owner’s answer to its query; a stated rule is logged in the owner’s words as a `D12-RULE` line, was dry-run with its count shown back, and outranks a learnt one.',
       sources: ['standard-learning.md#43-drafting-rules', 'standard-learning.md#44-stated-rules'],
       judgment: judgment(
-        'Does every `learnt` or `stated` rule cite an approval that is Kris’s answer or his own `D12-RULE` words, with the dry-run count shown before it went live, and did any rule past 5% corrections drop back to suggest?'
+        'Does every `learnt` or `stated` rule cite an approval that is the owner’s answer or the owner’s own `D12-RULE` words, with the dry-run count shown before it went live, and did any rule past 5% corrections drop back to suggest?'
       )
     }
   ]

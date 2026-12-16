@@ -183,7 +183,7 @@ This checklist is the one path from a fresh machine to a working coordinator. It
    - `🧵 <work-id>` while the work has no role yet.
    - `<role glyph> <package>@<role>`, its seat's id, for a seat working in a package without its keys.
 
-   Where the seat's actor is named in the Cairn store's roster, its name comes first and the form in brackets, as in `claude --name "Kitteth (🪨 🔑 cairn.apex)"`; an unnamed seat keeps the bare form.
+   Where the seat's actor is named in the Cairn store's roster, its name comes first and the form in brackets, as in `claude --name "Alder (🪨 🔑 cairn.apex)"`; an unnamed seat keeps the bare form.
 
    The opener names the same line in its `Session:` line and tells the session to rename itself to it as its first act. It also tells the session to delegate its work to its agent host's own subagents, stay responsive while they run and check what they return before posting it. Start the session in the actual package-home checkout under that name and paste the explicitly owner-approved opener, including regular/ad hoc work without changing its level; `ki-coordination`'s Bootstrap takes it from there.
 

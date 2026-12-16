@@ -86,7 +86,7 @@ A review is only worth having if the reader is fresh and the decision is clearly
 1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review, because a fresh reader can spot a gap between what was intended and what is actually there.
 2. **Each reviewer reads independently.** A reviewer writes its findings before it reads any other reviewer's, so the first view is its own; where findings differ, both stand and the owner decides.
 3. **The reviewer reads; it does not change** the thing under review, so that every finding is about the same thing. What changes is asked for in a finding and made by the maker or through a change document.
-4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when Kris reviews a session's record.
+4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when the owner reviews a session's record.
 5. **One named reviewer, one pass.** The brief for each change names one reviewer, who makes one pass over the source. A second reviewer is added only for a named legal, privacy, data-integrity or installer concern that the brief names. A deployment may name specialist gates that always apply to a kind of work, such as a multi-viewpoint legal review or a blind review of a question to the owner, and keeps them with its own bindings; they stay exceptions to the one pass and do not widen it.
 
 [Back to contents](#contents)

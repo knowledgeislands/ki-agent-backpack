@@ -426,7 +426,7 @@ Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown docume
 - **Under review, the review page.** A document actively under review is drawn as [4.12](#412-reading-the-record-modes-and-toggles) sets; reading stays the default.
 - **Reading mode shows no review layer.** It draws no generated block numbers and no note marks. The paragraph ids of [4.2](#42-anchors-that-live-outside-the-file) stay in the sidecar and show only in review.
 - **Existing notes survive the move.** Notes made before a viewer adopts the sidecar form are carried over with their binding and provenance, never dropped.
-- **The sidecar's file shape.** There is no separate sidecar file for an ordinary document (COMPASS-NOTES-STORE a, Kitteth for Kris, 10 December 2026). Its review notes are appended as records to the document's existing answers store, each carrying its round, its block id and digest, its author and its time, in the layout of [5.1](#51-files-and-fields). Existing binding, provenance and protections are reused.
+- **The sidecar's file shape.** There is no separate sidecar file for an ordinary document (COMPASS-NOTES-STORE a, Alder for the owner, 10 December 2026). Its review notes are appended as records to the document's existing answers store, each carrying its round, its block id and digest, its author and its time, in the layout of [5.1](#51-files-and-fields). Existing binding, provenance and protections are reused.
 
 [Back to contents](#contents)
 
@@ -670,7 +670,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 **V6 Answers file.** The comment's text is `first line`, a newline, `second line, with trailing spaces` and three spaces, a newline, an empty line, a tab, `third, after a blank line and a tab "quoted" \ back\slash é`, a newline; it round-trips unchanged. File SHA-256: `sha256:340fa1663082a59ace5aff45b4a85535e13d339cd6f35da684ac2ff73d27f06f`.
 
 ```text
-{"review":3,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"Kris","first_at":"2026-12-08T16:00:00Z","last_at":"2026-12-08T16:05:00Z"}
+{"review":3,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"the owner","first_at":"2026-12-08T16:00:00Z","last_at":"2026-12-08T16:05:00Z"}
 {"key":"X1","fp":"sha256:cca0434181c11137b94520f38a6ec782a8a7b8f6709070d450cc56f2c6facd4c","scope":"accept"}
 {"key":"X2","fp":"sha256:ed09f9fd7b8a5a4a4020f57f571e32161d64d03870ade95c5f0aa23b2ae010fd","scope":"select","option":"b","option_fp":"sha256:ac4e1dc5e03536a45e24b6df0c10a3338c93af735189ea92edabc45494739ca4"}
 {"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"accept-paragraph"}
@@ -684,7 +684,7 @@ Fingerprint: `sha256:6fd351d72c2e33ad17429f5e623fa888a9759a5836c2e889aa7a568fc7c
 **V10 Answers file with the (4) scopes.** On P006, a comment on selected words ("subject to approval", which overlaps X6's context), a comment on the whole paragraph and a reopen; a sign-off of section S04; and an accept-rest line over two independent change proposals and one decision, X1, X5 and X7 (select b, no text), each in its own context. X6 is left out because the comment overlaps it, P005 because it holds proposed deltas, and P006 because it is commented on and reopened, and the line says so. The sign-off's `fp` is the section fingerprint `sha256:1fcd9bf677b8e8a829147a3a63cc1800e6a2837c0801c92f42a1fb89b4cb79f9`, over the one paragraph P009, "Both parties keep a copy.", `sha256:9ff267a7b4bb9e59a30ab83f44b4a09796e2e3e10c5878b78acd5846dc42f85a`. File SHA-256: `sha256:c730d4c000572c3c14823c428849f72e73b616a5fc7f94e11480b6d6145592f1`.
 
 ```text
-{"review":4,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"Kris","first_at":"2026-12-09T09:00:00Z","last_at":"2026-12-09T09:10:00Z"}
+{"review":4,"doc":"fx-2026-01","record":"0123456789abcdef0123456789abcdef01234567","path":"plan/review/fx-2026-01/index.md","answered_by":"the owner","first_at":"2026-12-09T09:00:00Z","last_at":"2026-12-09T09:10:00Z"}
 {"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"comment","at":{"context":", subject to approval","core":{"start":2,"end":21}},"text":"Is approval likely?"}
 {"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"comment","text":"The paragraph reads clearly."}
 {"key":"P006","fp":"sha256:4448c75fa8f3f6b4f4f58bcedfd43d2aa41bb53ae11c8b894dee5b40e1c46419","scope":"reopen"}

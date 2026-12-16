@@ -168,7 +168,7 @@ test('cancels a replacement held in another repository with no target, named in 
             resolution,
             replacementRepository: 'tools-ki',
             cancellationEvidence:
-              'Approved by Kris. The work-item parser change now lives in tools-ki, as its own work.'
+              'Approved by Alder. The work-item parser change now lives in tools-ki, as its own work.'
           })
         })
       )

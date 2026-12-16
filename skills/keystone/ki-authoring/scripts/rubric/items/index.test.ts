@@ -562,7 +562,7 @@ test('FMT checks typed documents against the format standards beside the rubric'
     'docs/commit.md': '---\nki-document-type: change@61229e2d5\nki-revised: 2026-11-16T10:25:00Z\n---\n',
     'docs/unknown.md': '---\nki-document-type: record@2026-11-16T17:10:00Z\nki-revised: 2026-11-16T17:10:00Z\n---\n',
     'docs/unrevised.md': '---\nki-document-type: change@2026-11-09T21:36:32Z\n---\n',
-    'docs/resource.md': '---\nki-id: actor:wayland\nki-document-type: actor\n---\n',
+    'docs/resource.md': '---\nki-id: actor:alder\nki-document-type: actor\n---\n',
     'docs/card.md': '---\nid: industry.tool\ntype: term\n---\n',
     'docs/SKILL.md':
       '---\nname: ki-example\nki-document-type: skill@2026-11-17T01:00:00Z\ndescription: An example.\n---\n',

@@ -24,7 +24,7 @@ const SHARED_PROHIBITIONS = [
   '~/bin/chezmoi/op-cache',
   'ki-env-binding/references/standard-credential-access.md',
   'marked confidential is never made public',
-  "Nothing is posted in Kris's name outside his own repositories and services",
+  "Nothing is posted in the owner's name outside their own repositories and services",
   'express permission for that specific post',
   'A brief cannot grant such a post',
   'recorded in its change document before the run',

@@ -72,13 +72,13 @@ Judged on read-only evidence from each declared mailbox’s server and on run re
 
 → [standard](standard-learning.md)
 
-Corrections are logged from headers only, and a learnt or stated rule goes live only with Kris’s answer or his own words.
+Corrections are logged from headers only, and a learnt or stated rule goes live only with the owner’s answer or the owner’s own words.
 
 - **LEARN-1 [M] — correction lines carry headers only** — Every line of the corrections log is one JSON object with exactly `date`, `mailbox`, `kind`, `rule`, `sender_domain`, `subject_pattern`, `from` and `to`, so no message body, snippet or full address is kept. (standard-learning.md#42-the-corrections-log)
   - _Remediation:_ diagnostic — Use the finding and this criterion to make the appropriate local change, then rerun the audit.
-- **LEARN-2 [J] — learnt and stated rules go live only with Kris’s word** — A learnt rule was drafted from three agreeing corrections and went into the rules file only on Kris’s answer to its query; a stated rule is logged in his words as a `D12-RULE` line, was dry-run with its count shown back, and outranks a learnt one. (standard-learning.md#43-drafting-rules, standard-learning.md#44-stated-rules)
+- **LEARN-2 [J] — learnt and stated rules go live only with the owner’s word** — A learnt rule was drafted from three agreeing corrections and went into the rules file only on the owner’s answer to its query; a stated rule is logged in the owner’s words as a `D12-RULE` line, was dry-run with its count shown back, and outranks a learnt one. (standard-learning.md#43-drafting-rules, standard-learning.md#44-stated-rules)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does every `learnt` or `stated` rule cite an approval that is Kris’s answer or his own `D12-RULE` words, with the dry-run count shown before it went live, and did any rule past 5% corrections drop back to suggest?
+  - _Review prompt:_ Does every `learnt` or `stated` rule cite an approval that is the owner’s answer or the owner’s own `D12-RULE` words, with the dry-run count shown before it went live, and did any rule past 5% corrections drop back to suggest?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 
