@@ -60,7 +60,7 @@ Each zone opens on its `_index.md` folder page. The page body lists sub-areas as
 ## Contents
 
 - [[admin/MEMORY|MEMORY]] — root memory index: the island's active Admin content.
-- [[admin/governance/Charter|Charter]] — island identity and adoption position.
+- [[admin/governance/charter|Charter]] — island identity and adoption position.
 - [[admin/governance/_index|Governance]] — governance arm index.
 - [[admin/operations/_index|Operations]] — operations arm index.
 - [[admin/governance/decisions/_index|Decisions]] — the island's Decision Records.
@@ -107,7 +107,7 @@ Internal links use the shortest unique Obsidian wikilink path, while contents li
 ```markdown
 <!-- Internal — shortest unique wikilink or full path with an alias -->
 
-See [[Charter]] for the island identity. See [[pillars/Philosophy/Knowledge Islands|Knowledge Islands]] for the portable model.
+See [[charter|Charter]] for the island identity. See [[pillars/Philosophy/knowledge-islands|Knowledge Islands]] for the portable model.
 
 <!-- External — descriptive anchor text -->
 
@@ -115,7 +115,7 @@ See the [Agent Skills standard](https://agentskills.io/) for the published spec.
 
 <!-- Wrong — relative markdown paths are not the base's internal-note convention -->
 
-See [Charter](Governance/Charter.md) for the island identity.
+See [Charter](governance/charter.md) for the island identity.
 ```
 
 The `ki-repo-kb` skill writes Obsidian wikilinks inside the base while keeping its own skill documentation on relative Markdown links.

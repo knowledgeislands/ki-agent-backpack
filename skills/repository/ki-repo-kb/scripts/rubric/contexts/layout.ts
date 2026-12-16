@@ -65,6 +65,40 @@ export const exactFile = (root: string, path: string): boolean => {
 }
 
 /**
+ * The fixed entry points whose names moved to lowercase kebab-case (repository standard 4.1.4, `ki-repo`'s FOLDER-2),
+ * each with its old Title Case name. Both count while names migrate: ki.apex change 70's tolerance window has no date
+ * and closes when every territory's FOLDER-2 passes, when a later change drops the old names here.
+ */
+export const OLD_ENTRY_POINT_NAMES: Readonly<Record<string, string>> = {
+  'charter.md': 'Charter.md',
+  'conformance.md': 'Conformance.md',
+  'known-lands.md': 'Known Lands.md',
+  'enactment-process.md': 'Enactment Process.md'
+}
+
+/**
+ * The forms of a fixed entry point standing at a base-relative path, each in exact case: the kebab-case name first,
+ * then its old Title Case name. Any other spelling, as `CHARTER.md` or `known lands.md`, is neither.
+ */
+export const entryPointForms = (root: string, path: string): string[] => {
+  const slash = path.lastIndexOf('/')
+  const folder = path.slice(0, slash + 1)
+  const name = path.slice(slash + 1)
+  const old = OLD_ENTRY_POINT_NAMES[name]
+  return [name, ...(old ? [old] : [])].map((form) => `${folder}${form}`).filter((form) => exactFile(root, form))
+}
+
+/** An entry point standing under both its names, which a reader cannot choose between. */
+export const bothFormsMessage = (name: string, old: string): string =>
+  `${old} and ${name} both stand: one entry point under two names is ambiguous; merge ${old} into ${name} and remove it.`
+
+/** The note for an absent entry point, naming its old name where it has one. */
+export const absentEntryPointMessage = (path: string, lead: string): string => {
+  const old = OLD_ENTRY_POINT_NAMES[path.slice(path.lastIndexOf('/') + 1)]
+  return old ? `${lead} Its old name, ${old}, also counts while names migrate.` : lead
+}
+
+/**
  * A base-relative path of fixed folder names with each segment spelt as it stands on disk, so a base not yet
  * migrated is read where it is; a segment not found, and those after it, keep their canonical spelling.
  */

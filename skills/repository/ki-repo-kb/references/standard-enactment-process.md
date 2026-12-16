@@ -76,7 +76,7 @@ Substantive changes to `admin/`, `pillars/`, or `resources/` require explicitly 
 
 This is the one Enactment gate in a Knowledge Base. The base's always-loaded root `AGENTS.md` or `CLAUDE.md` anchors it, naming the base's Enactment Process note or `docs/roadmap/`, and routes a change to the appropriate adapter without creating a parallel generic record. The check on the anchor (ENACT-1) applies once the base holds roadmap records; whether canonical changes follow the gate is reviewed (ENACT-2).
 
-A base whose Enactment Process note sits elsewhere than `admin/operations/processes/Enactment Process.md` declares it as `process_note` under `[skills.ki-repo-kb]`; a check (CONFIG-6) confirms that the binding stays inside the base.
+A base whose Enactment Process note sits elsewhere than `admin/operations/processes/enactment-process.md`, or its old name `Enactment Process.md` while names migrate, declares it as `process_note` under `[skills.ki-repo-kb]`; a check (CONFIG-6) confirms that the binding stays inside the base.
 
 [Back to contents](#contents)
 

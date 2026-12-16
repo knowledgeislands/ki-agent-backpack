@@ -1,6 +1,7 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import { oldFolderPageMessage } from '../contexts/fields.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
+import { absentEntryPointMessage, bothFormsMessage } from '../contexts/layout.ts'
 import type { PrincipalContext } from '../contexts/principal.ts'
 
 const SOURCE = 'standard-principal.md'
@@ -11,7 +12,7 @@ const PRINCIPAL_1: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-1',
   title: 'principal governance surface exists',
   description:
-    'A principal base carries the required governance, memory, and Enactment Process entry points, each in its exact case as read from its folder listing, so `charter.md` is not `Charter.md` even on a case-insensitive file system; a required folder page standing as its old same-name note warns.',
+    'A principal base carries the required governance, memory, and Enactment Process entry points, `admin/MEMORY.md`, `admin/governance/charter.md`, `admin/governance/known-lands.md`, `admin/governance/conventions/_index.md` and `admin/operations/processes/enactment-process.md`, each in its exact case as read from its folder listing, so `CHARTER.md` is neither form even on a case-insensitive file system. While names migrate to lowercase kebab-case an entry point\u2019s old Title Case name, as `Charter.md`, `Known Lands.md` or `Enactment Process.md`, also counts, and one standing under both names fails as ambiguous; a required folder page standing as its old same-name note warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -36,8 +37,15 @@ const PRINCIPAL_1: RubricItem<PrincipalContext> = {
           ...context.missing.map(
             (subject): AuditOutcome => ({
               status: 'VIOLATION',
-              message: 'Missing or unsafe principal entry point.',
+              message: absentEntryPointMessage(subject, 'Missing or unsafe principal entry point.'),
               subject
+            })
+          ),
+          ...context.bothForms.map(
+            ({ name, old }): AuditOutcome => ({
+              status: 'VIOLATION',
+              message: bothFormsMessage(name, old),
+              subject: old
             })
           ),
           ...context.empty.map(

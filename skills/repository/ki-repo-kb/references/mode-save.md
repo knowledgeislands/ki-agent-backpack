@@ -10,7 +10,7 @@ _Gate: if the destination is a canonical zone (`Admin`, `Pillars`, `Resources`) 
 
 1. Run pre-flight.
 2. Determine the destination zone using the routing test.
-3. Propose a filename per the base's naming convention (dated for `journal/`; descriptive title elsewhere; follow the [source mirror contract](standard-source-mirrors.md) for declared source extracts).
+3. Propose a filename in lowercase kebab-case, as `ki-repo`'s [repository standard 4.1.4](../../../keystone/ki-repo/references/standard-repository.md#414-file-names) sets (dated for `journal/`; a descriptive title elsewhere, the title itself kept in the `# Heading`; follow the [source mirror contract](standard-source-mirrors.md) for declared source extracts).
 4. Draft per the project's writing standards. Cite every fact to a source path or reference; label analysis explicitly where the base distinguishes fact from analysis.
 5. Confirm, then write.
 
@@ -18,14 +18,14 @@ _Gate: if the destination is a canonical zone (`Admin`, `Pillars`, `Resources`) 
 
 When the note records a behaviour the base has adopted, read [the Activity standard](standard-activities.md) first. The Activity NEW mode folded into SAVE.
 
-1. Prompt for **Name** (the filename and the `# Heading`) and **realization type** from the known list (`slash-command`, `scheduled-task`, `conversational`, `manual`, `workflow`), accepting free text for a new type.
+1. Prompt for **Name** (the `# Heading`, and in lowercase kebab-case the file name, as `weekly-review.md`) and **realization type** from the known list (`slash-command`, `scheduled-task`, `conversational`, `manual`, `workflow`), accepting free text for a new type.
 2. Prompt for the realization's fields: `ki-skill` for `slash-command`; `ki-schedule-name` and `ki-schedule-env` for `scheduled-task`. Default `ki-status` to `active`.
-3. Write `<activities_dir>/<Name>.md` (default `admin/operations/activities/`) from the [activity template](../assets/templates/admin/activity.md), then add it to the collection's `_index.md`, creating that folder page if absent.
+3. Write `<activities_dir>/<name>.md` (default `admin/operations/activities/`) from the [activity template](../assets/templates/admin/activity.md), then add it to the collection's `_index.md`, creating that folder page if absent.
 
 ## A Live Artifact source
 
 When the note is a dashboard, queue, tracker or status board updated in place, read [the Live Artifact standard](standard-live-artifacts.md) first. The Live Artifact NEW mode folded into SAVE.
 
-1. Prompt for **Name** (the file stem and the `# Heading`) and a one-line **description** for the index. Default `ki-status` to `active`.
-2. Write `<artifacts_dir>/<Name>.md` (default `admin/operations/live-artifacts/`) with `ki-status`, `ki-renders: html` and `ki-author` frontmatter and a stub body.
-3. Add it to the collection's `_index.md`, noting it is unpublished until `<Name>.html` is generated; this skill does not render HTML.
+1. Prompt for **Name** (the `# Heading`, and in lowercase kebab-case the file stem) and a one-line **description** for the index. Default `ki-status` to `active`.
+2. Write `<artifacts_dir>/<name>.md` (default `admin/operations/live-artifacts/`) with `ki-status`, `ki-renders: html` and `ki-author` frontmatter and a stub body.
+3. Add it to the collection's `_index.md`, noting it is unpublished until `<name>.html` is generated; this skill does not render HTML.

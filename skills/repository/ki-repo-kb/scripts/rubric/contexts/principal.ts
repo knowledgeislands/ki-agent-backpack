@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
-import { exactFile, oldPageName, spelledPath } from './layout.ts'
+import { entryPointForms, oldPageName, spelledPath } from './layout.ts'
 
 /**
  * A folder directly in `+/` or `-/` a Capital no longer keeps: any underscore folder other than the two managed ones,
@@ -15,12 +15,13 @@ export const retiredAreaFolder = (name: string): boolean => {
   return name.startsWith('_') && !['_harbour', '_digests'].includes(lower)
 }
 
+/** The required entry points under their kebab-case names; each old Title Case name also counts while names migrate. */
 const REQUIRED = [
   'admin/MEMORY.md',
-  'admin/governance/Charter.md',
-  'admin/governance/Known Lands.md',
+  'admin/governance/charter.md',
+  'admin/governance/known-lands.md',
   `admin/governance/conventions/${FOLDER_PAGE}`,
-  'admin/operations/processes/Enactment Process.md'
+  'admin/operations/processes/enactment-process.md'
 ] as const
 
 export type PrincipalContext = {
@@ -31,6 +32,8 @@ export type PrincipalContext = {
   /** Required folder pages standing in their old form, a same-name folder note. */
   readonly oldPages: readonly { readonly old: string; readonly page: string }[]
   readonly empty: readonly string[]
+  /** Entry points standing under both their kebab-case and their old Title Case names. */
+  readonly bothForms: readonly { readonly name: string; readonly old: string }[]
   /** Folders at the Harbour area's old position: `+/harbour/` or a spelling of `+/_harbour/` that is not lowercase. */
   readonly oldHarbour: readonly string[]
   /** Folders in `+/_harbour/` that are not a lower-case `<YYYY-MM-DD>-<slug>` delivery folder, or that hold a subfolder. */
@@ -156,10 +159,15 @@ export const createPrincipalSession = ({
   const capital = isCapital(root)
   // Each entry point is read where it stands: a base not yet migrated keeps `Admin/Governance/`, on which ZONE-1,
   // ADMIN-1 and ADMIN-4 warn, and the entry point is no less present for it.
-  // Each is present only in its exact case, read from the folder's listing: `charter.md` is not `Charter.md`, though a
-  // case-insensitive file system would open the one for the other.
-  const stands = REQUIRED.map((path) => spelledPath(root, path.split('/')))
-  const absent = stands.filter((path) => !exactFile(root, path))
+  // Each is present only in its exact case, read from the folder's listing, under its kebab-case name or its old Title
+  // Case one: `charter.md` or `Charter.md`, never `CHARTER.md`, though a case-insensitive file system would open it.
+  const stands = REQUIRED.map((path) => {
+    const segments = path.split('/')
+    return `${spelledPath(root, segments.slice(0, -1))}/${segments.at(-1)}`
+  })
+  const forms = new Map(stands.map((path) => [path, entryPointForms(root, path)]))
+  const formsOf = (path: string): readonly string[] => forms.get(path) ?? []
+  const absent = stands.filter((path) => formsOf(path).length === 0)
   const oldPage = (page: string): string | undefined => {
     if (basename(page) !== FOLDER_PAGE) return undefined
     const note = oldPageName(join(root, dirname(page)))
@@ -174,7 +182,11 @@ export const createPrincipalSession = ({
     capital,
     missing: absent.filter((path) => !oldPage(path)),
     oldPages,
-    empty: stands.filter((path) => exactFile(root, path) && !readFileSync(join(root, path), 'utf8').trim()),
+    empty: stands.flatMap((path) => formsOf(path).filter((form) => !readFileSync(join(root, form), 'utf8').trim())),
+    bothForms: stands.flatMap((path) => {
+      const [name, old] = formsOf(path)
+      return name && old ? [{ name, old }] : []
+    }),
     oldHarbour: oldHarbour(root),
     badDeliveries: capital ? badDeliveries(root) : [],
     plainProject: capital ? plainProject(root) : [],

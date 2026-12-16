@@ -55,7 +55,7 @@ export const enactmentEvidence = (repository: string): EnactmentRubricContext =>
   const anchorFiles = ['CLAUDE.md', 'AGENTS.md'].filter((name) => exactFile(root, name))
   const anchored = anchorFiles.some((name) => {
     const content = readFileSync(join(root, name), 'utf8')
-    return /Enactment Process|docs\/roadmap/i.test(content) && /Roadmap|canonical/i.test(content)
+    return /Enactment[ -]Process|docs\/roadmap/i.test(content) && /Roadmap|canonical/i.test(content)
   })
   return {
     anchor: [

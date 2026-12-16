@@ -69,7 +69,7 @@ The collection, frontmatter, home, realization, recurring-work profile and judgm
 
 ### 4.1 Collection
 
-The default collection is `admin/operations/activities/`. One note named `<Activity Name>.md` describes one behaviour, and the collection's `_index.md` folder page indexes it. A same-name `Activities.md` is the old form of that page: the check (ACT-S-1) warns on it and reads no note from it, and CONFORM creates no `_index.md` beside it.
+The default collection is `admin/operations/activities/`. One note named `<activity-name>.md`, its name in lowercase kebab-case, describes one behaviour, and the collection's `_index.md` folder page indexes it. A same-name `Activities.md` is the old form of that page: the check (ACT-S-1) warns on it and reads no note from it, and CONFORM creates no `_index.md` beside it.
 
 A base declares its settings under `[skills.ki-repo-kb]`:
 

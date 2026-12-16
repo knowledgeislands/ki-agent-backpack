@@ -26,6 +26,9 @@ import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } 
 import {
   ADMIN_FIXED,
   ADMIN_FOLDERS,
+  absentEntryPointMessage,
+  bothFormsMessage,
+  entryPointForms,
   exactFile,
   OLD_ZONE_NAMES,
   oldPageName,
@@ -825,17 +828,18 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     if (!strayTemplates.length) add('PASS', 'ADMIN-5', `Every templates folder lives at ${admin}/templates/.`)
     const governanceName = stands.get('governance') ?? 'governance'
     const governance = join(root, admin, governanceName)
+    // Each counts under its kebab-case name or, while names migrate, its old Title Case one, in exact case; one standing
+    // under both is ambiguous.
     for (const [code, name, message] of [
-      ['ADMIN-2', 'Charter.md', 'Governance charter is present.'],
-      ['ADMIN-3', 'Conformance.md', 'Governance conformance record is present.']
+      ['ADMIN-2', 'charter.md', 'Governance charter is present.'],
+      ['ADMIN-3', 'conformance.md', 'Governance conformance record is present.']
     ] as const) {
-      const present = exactFile(root, `${admin}/${governanceName}/${name}`)
-      add(
-        !isDirectory(governance) ? 'NOT_APPLICABLE' : present ? 'PASS' : 'WARN',
-        code,
-        present ? message : `${name} is absent.`,
-        `${admin}/${governanceName}/${name}`
-      )
+      const path = `${admin}/${governanceName}/${name}`
+      const [present, old] = entryPointForms(root, path)
+      if (!isDirectory(governance)) add('NOT_APPLICABLE', code, `${name} is absent.`, path)
+      else if (!present) add('WARN', code, absentEntryPointMessage(path, `${name} is absent.`), path)
+      else if (old) add('WARN', code, bothFormsMessage(present, old), old)
+      else add('PASS', code, message, present)
     }
   } else {
     add('NOT_APPLICABLE', 'ZONE-3', 'Admin zone is absent.')

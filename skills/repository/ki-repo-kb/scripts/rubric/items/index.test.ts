@@ -873,6 +873,11 @@ test('ENACT-1 reads the roadmap records in docs/roadmap/items/', () => {
     '# Base\n\nRoute every canonical change through docs/roadmap/ before editing pillars/.\n'
   )
   expect(anchor()).toBe('PASS')
+  // The anchor may name the Enactment Process note by its kebab-case name or its old Title Case one.
+  for (const note of ['admin/operations/processes/enactment-process.md', 'Enactment Process']) {
+    writeFileSync(join(repository, 'AGENTS.md'), `# Base\n\nRoute every canonical change through ${note} first.\n`)
+    expect(anchor()).toBe('PASS')
+  }
 })
 
 test('direct KB digests and other outbound files require ki-note-type', () => {
@@ -1266,24 +1271,44 @@ test('a required capitalised name counts only in its exact case, read from the l
   rmSync(join(repository, 'AGENTS.md'))
   write(repository, 'admin/memory.md', '# MEMORY\n')
   write(repository, 'agents.md', '# Base guidance\n\nLoad admin/MEMORY.md before work.\n')
-  write(repository, 'admin/governance/charter.md')
-  write(repository, 'admin/governance/conformance.md')
+  write(repository, 'admin/governance/CHARTER.md')
+  write(repository, 'admin/governance/CONFORMANCE.md')
   rmSync(join(repository, digestReadme.path))
   write(repository, '-/_digests/readme.md', digestReadme.content)
   const level = (code: string) => findingsFor(repository, code).map((finding) => finding.level)
-  // A case-insensitive file system, as macOS's, opens each lowercase file under its capitalised name; none counts.
+  // A case-insensitive file system, as macOS's, opens each file under its required name; none counts.
   expect(level('ADMIN-2')).toEqual(['WARN'])
   expect(level('ADMIN-3')).toEqual(['WARN'])
+  expect(findingsFor(repository, 'ADMIN-2')[0]?.message).toContain('Its old name, Charter.md, also counts')
   expect(level('ZONE-3')).toEqual(['FAIL'])
   expect(level('ZONE-6')).toEqual(['FAIL'])
   expect(level('MEM-2')).toEqual(['WARN'])
   for (const [from, to] of [
     ['admin/memory.md', 'admin/MEMORY.md'],
     ['agents.md', 'AGENTS.md'],
-    ['admin/governance/charter.md', 'admin/governance/Charter.md'],
-    ['admin/governance/conformance.md', 'admin/governance/Conformance.md'],
+    ['admin/governance/CHARTER.md', 'admin/governance/charter.md'],
+    ['admin/governance/CONFORMANCE.md', 'admin/governance/conformance.md'],
     ['-/_digests/readme.md', digestReadme.path]
   ] as const)
     renameSync(join(repository, from), join(repository, to))
   for (const code of ['ADMIN-2', 'ADMIN-3', 'ZONE-3', 'ZONE-6', 'MEM-2']) expect(level(code)).toEqual(['PASS'])
+  expect(findingsFor(repository, 'ADMIN-2')[0]?.subject).toBe('admin/governance/charter.md')
+})
+
+test('ADMIN-2 and ADMIN-3 accept the old Title Case name while names migrate, and warn on both at once', () => {
+  const repository = settledLayout()
+  write(repository, 'admin/governance/Charter.md')
+  write(repository, 'admin/governance/Conformance.md')
+  const findings = (code: string) => findingsFor(repository, code)
+  expect(findings('ADMIN-2')).toMatchObject([{ level: 'PASS', subject: 'admin/governance/Charter.md' }])
+  expect(findings('ADMIN-3')).toMatchObject([{ level: 'PASS', subject: 'admin/governance/Conformance.md' }])
+  // The two names differ only in case, so both stand at once only where the file system keeps case apart, as Linux CI.
+  write(repository, 'admin/governance/charter.md', '# Charter\n')
+  if (
+    readdirSync(join(repository, 'admin/governance')).filter((name) => name.toLowerCase() === 'charter.md').length > 1
+  )
+    expect(findings('ADMIN-2')).toMatchObject([
+      { level: 'WARN', subject: 'admin/governance/Charter.md', message: expect.stringContaining('both stand') }
+    ])
+  else expect(findings('ADMIN-2')).toMatchObject([{ level: 'PASS' }])
 })

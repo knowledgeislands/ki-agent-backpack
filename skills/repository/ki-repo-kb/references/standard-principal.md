@@ -72,10 +72,12 @@ The required surface, the managed working-area folders, the territorial declarat
 ### 4.1 Required principal surface
 
 - `admin/MEMORY.md` is the root memory anchor.
-- `admin/governance/Charter.md` states the base's scope, stewardship, territory, Capital, and authority boundary.
-- `admin/governance/Known Lands.md` distinguishes the territory's governed internal inventory from external lands known to this island.
+- `admin/governance/charter.md` states the base's scope, stewardship, territory, Capital, and authority boundary.
+- `admin/governance/known-lands.md` distinguishes the territory's governed internal inventory from external lands known to this island.
 - `admin/governance/conventions/_index.md` points to the local authoring and classification conventions. A same-name `Conventions/Conventions.md` is the old form of that folder page and warns.
-- `admin/operations/processes/Enactment Process.md` defines the route from approved forward work to canonical content.
+- `admin/operations/processes/enactment-process.md` defines the route from approved forward work to canonical content.
+
+These names are lowercase kebab-case, as every file name is under `ki-repo`'s [repository standard 4.1.4](../../../keystone/ki-repo/references/standard-repository.md#414-file-names), and new material uses them. While names migrate, each entry point's old Title Case name, `Charter.md`, `Known Lands.md` or `Enactment Process.md`, also counts, and `ki-repo`'s `FOLDER-2` warns on it until its territory renames it. The tolerance window is the one [Lowercase file names](https://github.com/krisb/ki-cairn-store/blob/88c94785d/work/ki/ki.apex/70-lowercase-file-names.change.md) sets: it has no date, and it closes when `FOLDER-2` passes in every territory, when a later change stops accepting the old names. Each name counts only in its exact case, read from the folder's listing, so `CHARTER.md` is neither form even on a case-insensitive file system; an entry point standing under both names at once is ambiguous, and `PRINCIPAL-1` fails on it until the old one is merged into the new and removed.
 
 The Enactment gate itself, and its one check, belong to the [KB change-management routing standard](standard-enactment-process.md#42-canonical-change-gate).
 

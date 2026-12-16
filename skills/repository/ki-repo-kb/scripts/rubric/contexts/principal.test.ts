@@ -58,27 +58,78 @@ test('the principal checker distinguishes a missing surface from a complete or e
   expect(surface?.mechanical?.audit.run(complete as never)).toMatchObject([{ status: 'PASS' }])
 })
 
-test('a principal entry point counts only in its exact case, even where the file system ignores case', () => {
+/** The required entry points under the kebab-case names new material uses. */
+const KEBAB_REQUIRED = [
+  'admin/MEMORY.md',
+  'admin/governance/charter.md',
+  'admin/governance/known-lands.md',
+  'admin/governance/conventions/_index.md',
+  'admin/operations/processes/enactment-process.md'
+]
+
+test('a principal entry point counts under its kebab-case name or its old one, each only in its exact case', () => {
   const repository = capital('ki-repo-kb-principal-case-')
   const context = () =>
     createPrincipalSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }).subjects[1]?.context()
-  for (const path of REQUIRED) {
+  const move = (from: string, to: string) => renameSync(join(repository, from), join(repository, to))
+  for (const path of KEBAB_REQUIRED) {
     mkdirSync(join(repository, path, '..'), { recursive: true })
-    writeFileSync(join(repository, path.replace('Charter.md', 'charter.md')), '# Record\n')
+    writeFileSync(join(repository, path), '# Record\n')
   }
-  // On a case-insensitive file system, as macOS's, a stat of Charter.md opens charter.md; the listing still says no.
-  const caseInsensitive = existsSync(join(repository, 'admin/governance/Charter.md'))
+  // The kebab-case names, which new material uses, pass.
+  const kebab = context()
+  expect(kebab).toMatchObject({ missing: [], empty: [], bothForms: [] })
+  expect(surface?.mechanical?.audit.run(kebab as never)).toMatchObject([{ status: 'PASS' }])
+  // Neither form in another case counts, though a case-insensitive file system, as macOS's, would open it.
+  move('admin/governance/charter.md', 'admin/governance/CHARTER.md')
+  move('admin/governance/known-lands.md', 'admin/governance/known lands.md')
   expect(readdirSync(join(repository, 'admin/governance'))).not.toContain('Charter.md')
-  const lowercase = context()
-  expect(lowercase).toMatchObject({ missing: ['admin/governance/Charter.md'], empty: [] })
-  expect(surface?.mechanical?.audit.run(lowercase as never)).toMatchObject([
-    { status: 'VIOLATION', subject: 'admin/governance/Charter.md' }
+  const wrongCase = context()
+  expect(wrongCase?.missing).toEqual(['admin/governance/charter.md', 'admin/governance/known-lands.md'])
+  const outcomes = surface?.mechanical?.audit.run(wrongCase as never) ?? []
+  expect(outcomes).toMatchObject([
+    { status: 'VIOLATION', subject: 'admin/governance/charter.md' },
+    { status: 'VIOLATION', subject: 'admin/governance/known-lands.md' }
   ])
-  if (caseInsensitive) expect(lowercase?.missing).toContain('admin/governance/Charter.md')
-  renameSync(join(repository, 'admin/governance/charter.md'), join(repository, 'admin/governance/Charter.md'))
-  const exact = context()
-  expect(exact).toMatchObject({ missing: [], empty: [] })
-  expect(surface?.mechanical?.audit.run(exact as never)).toMatchObject([{ status: 'PASS' }])
+  expect(outcomes[0]?.message).toContain('Its old name, Charter.md, also counts')
+  // The old Title Case names, in their exact case, count while names migrate.
+  move('admin/governance/CHARTER.md', 'admin/governance/Charter.md')
+  move('admin/governance/known lands.md', 'admin/governance/Known Lands.md')
+  move('admin/operations/processes/enactment-process.md', 'admin/operations/processes/Enactment Process.md')
+  const old = context()
+  expect(old).toMatchObject({ missing: [], empty: [], bothForms: [] })
+  expect(surface?.mechanical?.audit.run(old as never)).toMatchObject([{ status: 'PASS' }])
+})
+
+test('a principal entry point standing under both its names fails as ambiguous', () => {
+  const repository = capital('ki-repo-kb-principal-both-')
+  const context = () =>
+    createPrincipalSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }).subjects[1]?.context()
+  for (const path of KEBAB_REQUIRED) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# Record\n')
+  }
+  writeFileSync(join(repository, 'admin/governance/Known Lands.md'), '# Old record\n')
+  writeFileSync(join(repository, 'admin/operations/processes/Enactment Process.md'), '# Old record\n')
+  const both = context()
+  expect(both).toMatchObject({
+    missing: [],
+    bothForms: [
+      { name: 'admin/governance/known-lands.md', old: 'admin/governance/Known Lands.md' },
+      {
+        name: 'admin/operations/processes/enactment-process.md',
+        old: 'admin/operations/processes/Enactment Process.md'
+      }
+    ]
+  })
+  const outcomes = surface?.mechanical?.audit.run(both as never) ?? []
+  expect(outcomes).toMatchObject([
+    { status: 'VIOLATION', subject: 'admin/governance/Known Lands.md' },
+    { status: 'VIOLATION', subject: 'admin/operations/processes/Enactment Process.md' }
+  ])
+  // The default level, FAIL, applies: one entry point under two names is ambiguous to every reader.
+  expect(outcomes.every((outcome) => outcome.level === undefined)).toBe(true)
+  expect(outcomes[0]?.message).toContain('both stand')
 })
 
 test("a Capital's Conventions page standing as its old same-name note warns once and is not missing", () => {
