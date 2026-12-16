@@ -63,6 +63,10 @@ export type BackpackConfigContext = {
   state: 'missing' | 'physical' | 'unsafe'
   hasBackpackTable: boolean
   hasRepositoryTable: boolean
+  /** Whether `.ki.toml` declares the `[skills.ki-skills]` governance root. */
+  hasSkillsTable: boolean
+  /** How many skill roots, folders holding a SKILL.md, the `skills/` shelf holds. */
+  skillCount: number
   prefix: string | null
   requestBackpackMarker?: () => void
 }
@@ -418,6 +422,8 @@ export const createBackpackSession = ({
       state: configState,
       hasBackpackTable,
       hasRepositoryTable: configContent !== null && hasTomlTable(configContent, 'ki-repo'),
+      hasSkillsTable: configContent !== null && hasTomlTable(configContent, 'ki-skills'),
+      skillCount: inspectedSkills.skills.length,
       prefix,
       ...(mode === 'conform' && state === 'physical' && configState === 'physical' && !hasBackpackTable
         ? {

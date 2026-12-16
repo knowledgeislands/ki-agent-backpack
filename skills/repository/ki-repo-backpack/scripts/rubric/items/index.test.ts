@@ -211,6 +211,24 @@ test('the backpack declaration requires a valid explicit prefix', () => {
   }
 })
 
+test('a populated skills shelf requires the ki-skills declaration', () => {
+  const repository = fixture()
+  const { family, item } = configItem('CONFIG-3')
+  expect(item.mechanical?.remediation.class).toBe('guarded')
+  expect(item.mechanical?.conform).toBeUndefined()
+  expect('verdict' in item).toBe(false)
+  const audit = () => {
+    const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+    return item.mechanical?.audit.run(family.selectContext(session.subjects[0]?.context() as BackpackRubricContext))
+  }
+  expect(audit()?.[0]?.status).toBe('VIOLATION')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-skills]\n')
+  expect(audit()?.[0]?.status).toBe('PASS')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\n')
+  rmSync(join(repository, 'skills', 'group'), { recursive: true })
+  expect(audit()?.[0]?.status).toBe('NOT_APPLICABLE')
+})
+
 test('published skill names use the declared backpack prefix', () => {
   const repository = fixture()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-backpack]\nprefix = "ki"\n')

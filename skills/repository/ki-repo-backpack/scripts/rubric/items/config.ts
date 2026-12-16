@@ -93,14 +93,45 @@ const CONFIG_3: RubricItem<BackpackConfigContext> = {
   title: 'Skill governance declaration',
   description: 'A source backpack with populated skills declares ki-skills.',
   sources: STANDARD,
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'guarded',
+      guidance:
+        'Declare [skills.ki-skills] in .ki.toml only through the repository owner’s configuration decision, then rerun the audit; do not infer activation scope from shelf contents alone.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ state, hasSkillsTable, skillCount }) => {
+        const skills = `${skillCount} skill${skillCount === 1 ? '' : 's'}`
+        if (state !== 'physical')
+          return [{ status: 'NOT_APPLICABLE', message: 'KI configuration is absent or unsafe.', subject: '.ki.toml' }]
+        if (skillCount === 0)
+          return [{ status: 'NOT_APPLICABLE', message: 'The skills/ shelf holds no SKILL.md.', subject: 'skills' }]
+        return [
+          hasSkillsTable
+            ? {
+                status: 'PASS',
+                message: `The [skills.ki-skills] declaration governs ${skills}.`,
+                subject: '.ki.toml'
+              }
+            : {
+                status: 'VIOLATION',
+                message: `The skills/ shelf holds ${skills} but .ki.toml has no [skills.ki-skills] declaration.`,
+                subject: '.ki.toml'
+              }
+        ]
+      }
+    }
+  },
   judgment: {
     scope: 'The physical .ki.toml and the source backpack skills shelf.',
-    prompt: 'When skills/ is populated, does .ki.toml declare the ki-skills governance root?',
+    prompt:
+      'Where the declaration is missing, is the populated shelf meant to be governed by ki-skills, or does the owner have a recorded reason to leave it undeclared?',
     outcomes: ['conforming', 'configuration revision', 'not applicable'],
     guidance:
       'Add or correct the declaration only through the repository owner’s configuration decision; do not infer activation scope from shelf contents alone.'
-  },
-  verdict: 'mechanical-unbuilt'
+  }
 }
 
 const CONFIG_4: RubricItem<BackpackConfigContext> = {

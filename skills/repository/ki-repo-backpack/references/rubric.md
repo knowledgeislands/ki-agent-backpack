@@ -110,9 +110,10 @@ Knowledge Islands source-backpack governance declarations.
   - _Remediation:_ automatic
 - **CONFIG-2 [M] — Repository governance declaration** — A physical .ki.toml contains the ki-repo root table. (standard-compatible-backpack.md#47-backpack-declaration)
   - _Remediation:_ diagnostic — Declare the ki-repo governance root in the physical configuration, then rerun the audit.
-- **CONFIG-3 [J] — Skill governance declaration** — A source backpack with populated skills declares ki-skills. (standard-compatible-backpack.md#47-backpack-declaration)
+- **CONFIG-3 [M + J] — Skill governance declaration** — A source backpack with populated skills declares ki-skills. (standard-compatible-backpack.md#47-backpack-declaration)
+  - _Remediation:_ guarded — Declare [skills.ki-skills] in .ki.toml only through the repository owner’s configuration decision, then rerun the audit; do not infer activation scope from shelf contents alone.
   - _Evidence scope:_ The physical .ki.toml and the source backpack skills shelf.
-  - _Review prompt:_ When skills/ is populated, does .ki.toml declare the ki-skills governance root?
+  - _Review prompt:_ Where the declaration is missing, is the populated shelf meant to be governed by ki-skills, or does the owner have a recorded reason to leave it undeclared?
   - _Outcomes:_ conforming; configuration revision; not applicable
   - _Conforming guidance:_ Add or correct the declaration only through the repository owner’s configuration decision; do not infer activation scope from shelf contents alone.
 - **CONFIG-4 [M] — Capability prefix declaration** — The ki-repo-backpack table declares one valid capability prefix. (standard-compatible-backpack.md#47-backpack-declaration)
