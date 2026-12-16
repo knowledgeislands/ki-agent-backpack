@@ -1,5 +1,91 @@
-import { judgment, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
-import type { MeetingContext } from '../contexts/meeting.ts'
+import { type AuditOutcome, judgment, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
+import type { FrontMatter, MeetingContext, MeetingEvidence, MeetingMessageEvidence } from '../contexts/meeting.ts'
+
+/** The parts a room holds; anything else in the folder is a work product or a stray. */
+const ROOM_ENTRIES = new Set(['_index.md', 'messages', 'brief', 'notes'])
+
+/** The entry file's sections after its front matter, in the order 4.5 sets. */
+const ENTRY_SECTIONS = ['Summary', 'Brief', 'Agenda', 'Boundaries', 'Open asks', 'Minutes']
+
+const ROOM_FOLDER = /^(\d{4})(\d{2})(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/
+
+/** A KI field read under its `ki-` name, or under its bare name as a reader does until the meetings are swept (4.5). */
+const field = (frontMatter: FrontMatter, key: string): unknown => frontMatter?.[`ki-${key}`] ?? frontMatter?.[key]
+
+const isDay = (year: string, month: string, day: string): boolean => {
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  return date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day)
+}
+
+const roomProblems = ({ segments, entries, index }: MeetingEvidence): string[] => {
+  const problems: string[] = []
+  const [node, room] = segments
+  const shape = room === undefined ? null : ROOM_FOLDER.exec(room)
+  if (segments.length !== 2 || !shape || !isDay(shape[1] as string, shape[2] as string, shape[3] as string))
+    problems.push('the room is not at `meetings/<node id>/<YYYYMMDD>-<slug>/`')
+  if (entries.includes('README.md')) problems.push('the entry file is `_index.md`, never `README.md`')
+  const strays = entries.filter((entry) => !ROOM_ENTRIES.has(entry) && entry !== 'README.md')
+  if (strays.length > 0)
+    problems.push(`the room holds ${strays.map((entry) => `\`${entry}\``).join(', ')}, which is not a part of a room`)
+  if (index === null) return [...problems, 'the room has no `_index.md`']
+  if (index.frontMatter === null) problems.push('`_index.md` does not open with a front matter block')
+  else if (shape && node !== undefined) {
+    const expected = `meeting:${node}.${shape[4]}`
+    const id = field(index.frontMatter, 'id')
+    if (id !== expected)
+      problems.push(`\`ki-id\` is ${typeof id === 'string' ? `\`${id}\`` : 'missing'}, not \`${expected}\``)
+  }
+  const headings = index.headings.map((heading) => heading.trim().toLowerCase())
+  let cursor = 0
+  for (const section of ENTRY_SECTIONS) {
+    const at = headings.indexOf(section.toLowerCase(), cursor)
+    if (at >= 0) cursor = at + 1
+    else
+      problems.push(
+        headings.includes(section.toLowerCase())
+          ? `\`_index.md\` section "${section}" is out of order`
+          : `\`_index.md\` section "${section}" is missing`
+      )
+  }
+  return problems
+}
+
+const MESSAGE_NAME = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z-(.+)\.md$/
+
+/**
+ * Messages stamped before 21 November 2026 predate the front matter block, and keep their opening and their older
+ * names until pruned (4.8 items 2 and 3); the sender is read from the block, so both checks start with it.
+ */
+const FRONT_MATTER_FROM = '20261121'
+
+const present = (value: unknown): boolean =>
+  (typeof value === 'string' && value.trim() !== '') || (Array.isArray(value) && value.length > 0)
+
+const messageProblems = ({ name, folder, frontMatter }: MeetingMessageEvidence): string[] => {
+  if (folder) return ['a folder in `messages/` is not a message; each message is one file']
+  const shape = MESSAGE_NAME.exec(name)
+  if (
+    !shape ||
+    !isDay(shape[1] as string, shape[2] as string, shape[3] as string) ||
+    Number(shape[4]) > 23 ||
+    Number(shape[5]) > 59
+  )
+    return ['the name is not `<YYYYMMDD>T<HHMM>Z-<actor id>-<subject>.md` from `date -u`']
+  const stamp = `${shape[1]}${shape[2]}${shape[3]}`
+  if (stamp < FRONT_MATTER_FROM) return []
+  if (frontMatter === null) return ['the message does not open with a front matter block']
+  const problems = ['from', 'to', 'subject']
+    .filter((key) => !present(field(frontMatter, key)))
+    .map((key) => `the front matter has no \`ki-${key}\``)
+  const from = field(frontMatter, 'from')
+  if (typeof from === 'string' && from.trim() !== '') {
+    const sender = /^actor:(\S+)$/.exec(from.trim())?.[1]
+    if (sender === undefined) problems.push(`\`ki-from\` is \`${from}\`, not an actor id`)
+    else if (!(shape[6] as string).startsWith(`${sender}-`))
+      problems.push(`the name does not carry the sender's actor id \`${sender}\` after its time`)
+  }
+  return problems
+}
 
 const MEETING_1: RubricItem<MeetingContext> = {
   code: 'MEETING-1',
@@ -19,10 +105,35 @@ const MEETING_2: RubricItem<MeetingContext> = {
   description:
     'The meeting lives in its own folder at `meetings/<node id>/<date>-<slug>/`, holding `_index.md`, `messages/`, `brief/` and `notes/` and no designs or other work products, which live in the project or design system they belong to; `_index.md` opens with the front matter block tools read and then gives the summary, brief, agenda, boundaries, open asks and minutes.',
   sources: ['standard-meeting.md#44-where-a-meeting-is-kept', 'standard-meeting.md#45-the-entry-file'],
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Keep the room at `meetings/<node id>/<YYYYMMDD>-<slug>/` with only `_index.md`, `messages/`, `brief/` and `notes/`, moving any work product to its project; give `_index.md`, never `README.md`, its front matter block with `ki-id: meeting:<node id>.<slug>`, then the Summary, Brief, Agenda, Boundaries, Open asks and Minutes sections in that order.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ meetings }) => {
+        const found = meetings()
+        if (found.length === 0)
+          return [{ status: 'NOT_APPLICABLE', message: 'the repository keeps no meeting under `meetings/`' }]
+        return found.map((meeting): AuditOutcome => {
+          const problems = roomProblems(meeting)
+          return problems.length === 0
+            ? {
+                status: 'PASS',
+                subject: meeting.folder,
+                message: 'the room and its entry file keep the standard shape'
+              }
+            : { status: 'VIOLATION', subject: meeting.folder, message: problems.join('; ') }
+        })
+      }
+    }
+  },
   judgment: judgment(
-    'Does the folder hold the standard parts, and does `_index.md` carry a current front matter block followed by its six parts in order?'
-  ),
-  verdict: 'mechanical-unbuilt'
+    'Is the entry file’s front matter block current, and do `brief/` and `notes/` hold only what participants work from and notes, with no design or other work product?'
+  )
 }
 
 const MEETING_3: RubricItem<MeetingContext> = {
@@ -55,10 +166,46 @@ const MEETING_5: RubricItem<MeetingContext> = {
   description:
     "Each message is one file in `messages/`, never edited once written, named from `date -u` with its sender's actor id, and opens with a front matter block of Orca mail's fields, at least from, to and subject, closing with its asks; the caller keeps the open asks in the entry file until each is answered, and prunes messages with `scripts/prune-room.ts` at adjournment, at close and, in a sitting that runs on, as the pruning criterion sets.",
   sources: ['standard-meeting.md#48-messages', 'standard-meeting.md#417-pruning'],
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Post each message as one `<YYYYMMDD>T<HHMM>Z-<actor id>-<subject>.md` file in `messages/`, named from `date -u` with the sender's actor id, opening with a front matter block carrying `ki-from`, `ki-to` and `ki-subject`; a correction is a new message naming the one it corrects."
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ meetings }) => {
+        const found = meetings()
+        if (found.length === 0)
+          return [{ status: 'NOT_APPLICABLE', message: 'the repository keeps no meeting under `meetings/`' }]
+        return found.flatMap((meeting): AuditOutcome[] => {
+          const faults = meeting.messages.flatMap((message) =>
+            messageProblems(message).map(
+              (problem): AuditOutcome => ({
+                status: 'VIOLATION',
+                subject: `${meeting.folder}/messages/${message.name}`,
+                message: problem
+              })
+            )
+          )
+          if (faults.length > 0) return faults
+          return [
+            meeting.messages.length === 0
+              ? { status: 'NOT_APPLICABLE', subject: meeting.folder, message: 'the room holds no messages' }
+              : {
+                  status: 'PASS',
+                  subject: meeting.folder,
+                  message: 'every message is clock-named from its sender with its front matter'
+                }
+          ]
+        })
+      }
+    }
+  },
   judgment: judgment(
-    "Is every message a single unedited file, named from the clock and its sender's actor id, opening with its front matter block and saying what it asks, and were messages pruned by the script as the standard sets?"
-  ),
-  verdict: 'mechanical-unbuilt'
+    'Was every message left unedited once written, does each close with what it asks, and were messages pruned by the script as the standard sets?'
+  )
 }
 
 const MEETING_6: RubricItem<MeetingContext> = {

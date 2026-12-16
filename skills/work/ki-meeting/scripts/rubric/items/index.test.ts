@@ -26,7 +26,7 @@ test('the catalogue and family modules keep their public surfaces narrow', async
   expect(Object.keys(await import('./meeting.ts'))).toEqual(['MEETING'])
 })
 
-test('every Meeting criterion is judgment, reviewed by a reader rather than a script', async () => {
+test('every Meeting criterion is reviewed by judgment, and only the folder and message shapes are also checked', async () => {
   const session = await definition.createSession({
     mode: 'audit',
     repository: tmpdir(),
@@ -38,6 +38,7 @@ test('every Meeting criterion is judgment, reviewed by a reader rather than a sc
   const family = definition.families.find((candidate) => candidate.code === 'MEETING')
   for (const item of family?.items ?? []) {
     expect(item.judgment).toBeDefined()
-    expect('mechanical' in item).toBe(false)
+    expect('mechanical' in item).toBe(item.code === 'MEETING-2' || item.code === 'MEETING-5')
+    if ('mechanical' in item) expect('verdict' in item).toBe(false)
   }
 })
