@@ -208,12 +208,60 @@ const TOOL_VERSION = judgment(
   'judgment'
 )
 
-const TOOL_VERSION_SOURCE = judgment(
-  'TOOL-VERSION-SOURCE',
-  'Version source',
-  'The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.',
-  'mechanical-unbuilt'
-)
+const TOOL_VERSION_SOURCE: RubricItem<ToolRepositoryContext> = {
+  code: 'TOOL-VERSION-SOURCE',
+  title: 'Version source',
+  description:
+    'The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.',
+  sources: SOURCE,
+  mechanical: {
+    level: 'WARN',
+    heuristic: true,
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Release the marked version as its vX.Y.Z tag, or bring package.json back to the latest released tag, through the responsible maintainer; fetch tags first when the local clone may be stale.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: (context) => {
+        const skipped = notApplicable(context)
+        if (skipped) return skipped
+        if (context.releaseVersion === null)
+          return one({
+            status: 'NOT_APPLICABLE',
+            message: 'No root package.json version marker to compare with a tag; judgment reviews other markers.',
+            subject: 'package.json'
+          })
+        const tag = context.latestTag()
+        if (tag === null)
+          return one({
+            status: 'NOT_APPLICABLE',
+            message: 'The local clone has no v* release tag to compare with.',
+            subject: 'package.json'
+          })
+        return tag === `v${context.releaseVersion}`
+          ? one({
+              status: 'PASS',
+              message: `package.json version ${context.releaseVersion} matches the latest tag ${tag}.`,
+              subject: 'package.json'
+            })
+          : one({
+              status: 'VIOLATION',
+              message: `package.json version ${context.releaseVersion} differs from the latest local tag ${tag}.`,
+              subject: 'package.json'
+            })
+      }
+    }
+  },
+  judgment: {
+    scope: 'The tool version marker, its copies and the release tags.',
+    prompt: 'Is the version marker the single source the tool prints, with no second copy that can drift from it?',
+    outcomes: ['conforming', 'gap', 'exclusion'],
+    guidance:
+      'Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.'
+  }
+}
 
 const TOOL_RELEASE_MARKERS = mechanical(
   'TOOL-RELEASE-MARKERS',
@@ -299,12 +347,91 @@ const TOOL_GUIDE_ALIGNMENT = judgment(
   'judgment'
 )
 
-const TOOL_CHANGELOG_FORMAT = judgment(
-  'TOOL-CHANGELOG-FORMAT',
-  'Changelog format',
-  'Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries.',
-  'mechanical-unbuilt'
-)
+const PRE_1_BASELINE = /^pre-1\.0 baseline$/i
+const ZERO_RELEASE = /^\[?v?0\.\d+\.\d+/
+const RELEASE_HEADING = /^\[?v?\d+\.\d+\.\d+/
+const DATED =
+  /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/
+
+const TOOL_CHANGELOG_FORMAT: RubricItem<ToolRepositoryContext> = {
+  code: 'TOOL-CHANGELOG-FORMAT',
+  title: 'Changelog format',
+  description:
+    'Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries.',
+  sources: SOURCE,
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Before 1.0, fold the 0.x release sections into one ## Pre-1.0 baseline; from 1.0 onward, date the top release entry. The maintainer authors the consolidated text.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: (context) => {
+        const skipped = notApplicable(context)
+        if (skipped) return skipped
+        if (context.changelog !== 'physical')
+          return one({
+            status: 'NOT_APPLICABLE',
+            message: 'No readable CHANGELOG.md; TOOL-CHANGELOG owns its presence.',
+            subject: 'CHANGELOG.md'
+          })
+        const marker = context.versionMarker
+        if (marker === null)
+          return one({
+            status: 'NOT_APPLICABLE',
+            message: 'No package.json or <NAME>_VERSION= marker gives the tool version.',
+            subject: 'CHANGELOG.md'
+          })
+        const headings = context.changelogHeadings
+        if (marker.version.startsWith('0.')) {
+          const baselines = headings.filter((heading) => PRE_1_BASELINE.test(heading)).length
+          const releases = headings.filter((heading) => ZERO_RELEASE.test(heading))
+          const problems = [
+            ...(baselines === 1 ? [] : [`${baselines} "## Pre-1.0 baseline" headings, not one`]),
+            ...(releases.length === 0
+              ? []
+              : [`${releases.length} per-release 0.x headings (${releases.slice(0, 3).join('; ')})`])
+          ]
+          return problems.length === 0
+            ? one({
+                status: 'PASS',
+                message: `Pre-1.0 (${marker.version}): one consolidated baseline and no 0.x release sections.`,
+                subject: 'CHANGELOG.md'
+              })
+            : one({
+                status: 'VIOLATION',
+                message: `Pre-1.0 (${marker.version}) changelog has ${problems.join(' and ')}.`,
+                subject: 'CHANGELOG.md'
+              })
+        }
+        const top = headings.find((heading) => RELEASE_HEADING.test(heading))
+        if (top === undefined)
+          return one({
+            status: 'VIOLATION',
+            message: `Version ${marker.version} is 1.0 or later but the changelog has no release entry.`,
+            subject: 'CHANGELOG.md'
+          })
+        return DATED.test(top)
+          ? one({ status: 'PASS', message: `The top release entry "${top}" is dated.`, subject: 'CHANGELOG.md' })
+          : one({
+              status: 'VIOLATION',
+              message: `The top release entry "${top}" carries no date.`,
+              subject: 'CHANGELOG.md'
+            })
+      }
+    }
+  },
+  judgment: {
+    scope: 'The tool CHANGELOG.md against its current command surface.',
+    prompt:
+      'Is the pre-1.0 baseline a consolidated account of the current surface, with no pending work labelled Unreleased or as an in-progress 1.0 release, and do 1.0+ entries group changes in Keep a Changelog style?',
+    outcomes: ['conforming', 'gap', 'exclusion'],
+    guidance:
+      'Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.'
+  }
+}
 
 const TOOL_CLI = judgment(
   'TOOL-CLI',
@@ -372,12 +499,52 @@ const TOOL_TESTS = mechanical(
   }
 )
 
-const TOOL_ENGINEERING = judgment(
-  'TOOL-ENGINEERING',
-  'Engineering declaration',
-  'A package.json-bearing repository declares ki-engineering.',
-  'mechanical-unbuilt'
-)
+const TOOL_ENGINEERING: RubricItem<ToolRepositoryContext> = {
+  code: 'TOOL-ENGINEERING',
+  title: 'Engineering declaration',
+  description: 'A package.json-bearing repository declares ki-engineering.',
+  sources: SOURCE,
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'guarded',
+      guidance:
+        'Declare [skills.ki-engineering] in .ki.toml through the repository owner’s configuration decision, or remove a package.json that is not a TS/Bun toolchain, then rerun the audit.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: (context) => {
+        const skipped = notApplicable(context)
+        if (skipped) return skipped
+        if (context.packageJson === 'missing')
+          return one({
+            status: 'NOT_APPLICABLE',
+            message: 'No root package.json; ki-engineering is not required.',
+            subject: 'package.json'
+          })
+        return context.engineeringDeclared
+          ? one({
+              status: 'PASS',
+              message: 'The package-bearing tool declares [skills.ki-engineering].',
+              subject: '.ki.toml'
+            })
+          : one({
+              status: 'VIOLATION',
+              message: 'A root package.json is present but .ki.toml has no [skills.ki-engineering] declaration.',
+              subject: '.ki.toml'
+            })
+      }
+    }
+  },
+  judgment: {
+    scope: 'The physical .ki.toml and the root package.json.',
+    prompt:
+      'Where the declaration is missing, is the package.json a TS/Bun toolchain the owner means ki-engineering to govern, or incidental metadata to remove?',
+    outcomes: ['conforming', 'configuration revision', 'exclusion'],
+    guidance:
+      'Add the declaration only through the repository owner’s configuration decision; do not infer activation from package.json alone.'
+  }
+}
 const TOOL_LANGUAGE = judgment(
   'TOOL-LANGUAGE',
   'Other-language toolchain',

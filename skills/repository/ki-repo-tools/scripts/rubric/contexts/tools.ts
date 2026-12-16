@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { type Dirent, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import type {
@@ -42,6 +43,16 @@ export type ToolRepositoryContext = {
   readonly primaryText: string
   readonly releaseVersion: string | null
   readonly changelogVersion: string | null
+  /** The tool's version marker: the root package.json version, else a `<NAME>_VERSION=` line in the primary bin. */
+  readonly versionMarker: { readonly version: string; readonly source: string } | null
+  /** The text of each level-two `## ` heading in the root CHANGELOG.md, in order. */
+  readonly changelogHeadings: readonly string[]
+  /** The root package.json state. */
+  readonly packageJson: FileState
+  /** Whether `.ki.toml` declares the `[skills.ki-engineering]` table. */
+  readonly engineeringDeclared: boolean
+  /** The highest `v*` tag by version order in the local clone, `null` with none; read on first use. */
+  readonly latestTag: () => string | null
   readonly install: ExecutableState
   readonly changelog: FileState
   readonly developerDefinitionOfDoneGuide: FileState
@@ -226,6 +237,41 @@ const packageVersion = (source: string | null): string | null => {
   }
 }
 
+/** A shell tool's `<NAME>_VERSION=x.y.z` marker in its primary bin. */
+const shellVersionMarker = (text: string): string | null =>
+  text.match(
+    /^[ \t]*(?:readonly[ \t]+|export[ \t]+)?[A-Z][A-Z0-9_]*_VERSION=["']?(\d+\.\d+\.\d+[0-9A-Za-z.+-]*)/m
+  )?.[1] ?? null
+
+const changelogHeadings = (source: string | null): readonly string[] =>
+  source === null ? [] : [...source.matchAll(/^##[ \t]+(.+?)[ \t]*$/gm)].map((match) => match[1] ?? '')
+
+/** Whether `.ki.toml` declares a `[skills.<name>]` table; malformed TOML declares nothing. */
+const declaresSkill = (content: string | null, name: string): boolean => {
+  if (content === null) return false
+  try {
+    const skills = (Bun.TOML.parse(content) as { readonly skills?: Record<string, unknown> }).skills
+    const table = skills?.[name]
+    return typeof table === 'object' && table !== null && !Array.isArray(table)
+  } catch {
+    return false
+  }
+}
+
+/** The local clone's highest `v*` tag by Git's version order; `null` with no tag or no readable Git metadata. */
+const latestVersionTag = (root: string): string | null => {
+  try {
+    const output = execFileSync('git', ['-C', root, 'tag', '--list', 'v[0-9]*', '--sort=-v:refname'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 15_000
+    })
+    return output.split('\n').find((line) => line.trim() !== '') ?? null
+  } catch {
+    return null
+  }
+}
+
 const changelogVersion = (source: string | null): string | null =>
   source?.match(/^##\s+\[?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\]?/m)?.[1] ?? null
 
@@ -362,7 +408,16 @@ export const createToolsSession = ({
         ? 'physical'
         : 'unsafe'
   const releaseVersion = packageVersion(readableText(join(root, 'package.json')))
-  const changelogRelease = changelog === 'physical' ? changelogVersion(readableText(join(root, 'CHANGELOG.md'))) : null
+  const changelogText = changelog === 'physical' ? readableText(join(root, 'CHANGELOG.md')) : null
+  const changelogRelease = changelogVersion(changelogText)
+  const shellVersion = shellVersionMarker(primaryText)
+  const versionMarker =
+    releaseVersion !== null
+      ? { version: releaseVersion, source: 'package.json' }
+      : shellVersion !== null && primary !== null
+        ? { version: shellVersion, source: primary }
+        : null
+  let latestTag: string | null | undefined
 
   const githubPath = join(root, '.github')
   const githubKind = rootState === 'physical' ? nodeKind(githubPath) : 'missing'
@@ -470,6 +525,14 @@ export const createToolsSession = ({
       primaryText,
       releaseVersion,
       changelogVersion: changelogRelease,
+      versionMarker,
+      changelogHeadings: changelogHeadings(changelogText),
+      packageJson,
+      engineeringDeclared: declaresSkill(configEvidence.content, 'ki-engineering'),
+      latestTag: () => {
+        if (latestTag === undefined) latestTag = rootState === 'physical' ? latestVersionTag(root) : null
+        return latestTag
+      },
       install,
       changelog,
       developerDefinitionOfDoneGuide,

@@ -419,6 +419,65 @@ test('release-marker alignment starts at package version 1.0.0', () => {
   expect(toolItem('TOOL-RELEASE-MARKERS').audit.run(TOOL.selectContext(drifted))[0]?.status).toBe('VIOLATION')
 })
 
+const toolStatus = (repository: string, code: string) => {
+  const context = createToolsSession(options(repository, 'audit')).subjects[0]?.context()
+  if (!context) throw new Error('ki-repo-tools session has no repository context')
+  return toolItem(code).audit.run(TOOL.selectContext(context))[0]?.status
+}
+
+test('TOOL-ENGINEERING requires a package-bearing tool to declare ki-engineering', () => {
+  const { repository, config } = fixture()
+  expect(TOOL.items.find((entry) => entry.code === 'TOOL-ENGINEERING')).not.toHaveProperty('verdict')
+  expect(toolItem('TOOL-ENGINEERING').remediation.class).toBe('guarded')
+  expect(toolStatus(repository, 'TOOL-ENGINEERING')).toBe('NOT_APPLICABLE')
+  writeFileSync(join(repository, 'package.json'), JSON.stringify({ version: '0.1.0' }))
+  expect(toolStatus(repository, 'TOOL-ENGINEERING')).toBe('VIOLATION')
+  writeFileSync(config, '[skills.ki-repo]\n[skills.ki-repo-tools]\n[skills.ki-engineering]\n')
+  expect(toolStatus(repository, 'TOOL-ENGINEERING')).toBe('PASS')
+})
+
+test('TOOL-CHANGELOG-FORMAT keeps one pre-1.0 baseline and dates 1.0+ release entries', () => {
+  const { repository } = fixture()
+  expect(TOOL.items.find((entry) => entry.code === 'TOOL-CHANGELOG-FORMAT')).not.toHaveProperty('verdict')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('NOT_APPLICABLE')
+  // The primary bin is bin/<repository name without tools->; a shell tool carries its <NAME>_VERSION= marker there.
+  writeFileSync(
+    join(repository, 'bin', basename(repository).replace(/^tools-/, '')),
+    '#!/bin/sh\nDEMO_VERSION=0.3.0+dev\n'
+  )
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## Pre-1.0 baseline\n\n- `demo`\n')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('PASS')
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## 0.3.0 (1 December 2026)\n\n## Pre-1.0 baseline\n')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('VIOLATION')
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## Commands\n')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('VIOLATION')
+  writeFileSync(join(repository, 'package.json'), JSON.stringify({ version: '1.2.0' }))
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## [Unreleased]\n\n## [1.2.0] - 2026-10-01\n')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('PASS')
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## [1.2.0]\n\n## [1.1.0] - 2026-09-01\n')
+  expect(toolStatus(repository, 'TOOL-CHANGELOG-FORMAT')).toBe('VIOLATION')
+})
+
+test('TOOL-VERSION-SOURCE compares the package version with the latest local v* tag', () => {
+  const { repository } = fixture()
+  const item = TOOL.items.find((entry) => entry.code === 'TOOL-VERSION-SOURCE')
+  expect(item).not.toHaveProperty('verdict')
+  expect(item?.mechanical?.heuristic).toBe(true)
+  expect(toolStatus(repository, 'TOOL-VERSION-SOURCE')).toBe('NOT_APPLICABLE')
+  writeFileSync(join(repository, 'package.json'), JSON.stringify({ version: '0.2.0' }))
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', repository, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { stdio: 'ignore' })
+  git('init', '-q')
+  git('commit', '-q', '--allow-empty', '-m', 'init')
+  expect(toolStatus(repository, 'TOOL-VERSION-SOURCE')).toBe('NOT_APPLICABLE')
+  git('tag', 'v0.1.0')
+  git('tag', 'v0.10.0')
+  git('tag', 'tool-v9.0.0')
+  expect(toolStatus(repository, 'TOOL-VERSION-SOURCE')).toBe('VIOLATION')
+  writeFileSync(join(repository, 'package.json'), JSON.stringify({ version: '0.10.0' }))
+  expect(toolStatus(repository, 'TOOL-VERSION-SOURCE')).toBe('PASS')
+})
+
 test('a physical manual page requires a mandoc lint workflow gate', () => {
   const { repository } = fixture()
   const beforeManual = createToolsSession(options(repository, 'audit')).subjects[0]?.context()

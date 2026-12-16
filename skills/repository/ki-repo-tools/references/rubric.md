@@ -69,9 +69,10 @@ Layout, executable, distribution, versioning, and judgment criteria.
   - _Review prompt:_ The tool's `--version` runs and prints its version, checked by an isolated opt-in run; this static audit never executes the tool.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
-- **TOOL-VERSION-SOURCE [J] — Version source** — The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too. (standard-tool-repositories.md)
-  - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
-  - _Review prompt:_ The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too.
+- **TOOL-VERSION-SOURCE [M-heuristic + J] — Version source** — The version marker has one source of truth aligned with the latest tag; from 1.0 onward, the first dated changelog entry agrees too. (standard-tool-repositories.md)
+  - _Remediation:_ diagnostic — Release the marked version as its vX.Y.Z tag, or bring package.json back to the latest released tag, through the responsible maintainer; fetch tags first when the local clone may be stale.
+  - _Evidence scope:_ The tool version marker, its copies and the release tags.
+  - _Review prompt:_ Is the version marker the single source the tool prints, with no second copy that can drift from it?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TOOL-RELEASE-MARKERS [M] — Release marker alignment** — From package version 1.0.0 onward, package.json and the first dated CHANGELOG.md release marker agree. (standard-tool-repositories.md)
@@ -85,9 +86,10 @@ Layout, executable, distribution, versioning, and judgment criteria.
   - _Review prompt:_ The local definition of done and release guide name the shared readiness checklists and retain executable tool-specific commands, destinations, risks and handoffs. AGENTS.md and guides route common policy to its skill owner rather than duplicate it, and other local documents link to one canonical verification command list.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
-- **TOOL-CHANGELOG-FORMAT [J] — Changelog format** — Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries. (standard-tool-repositories.md)
-  - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
-  - _Review prompt:_ Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries.
+- **TOOL-CHANGELOG-FORMAT [M + J] — Changelog format** — Before 1.0, the changelog has one consolidated Pre-1.0 command and behaviour baseline, not per-release 0.x entries; from 1.0 onward, it has dated release entries. (standard-tool-repositories.md)
+  - _Remediation:_ diagnostic — Before 1.0, fold the 0.x release sections into one ## Pre-1.0 baseline; from 1.0 onward, date the top release entry. The maintainer authors the consolidated text.
+  - _Evidence scope:_ The tool CHANGELOG.md against its current command surface.
+  - _Review prompt:_ Is the pre-1.0 baseline a consolidated account of the current surface, with no pending work labelled Unreleased or as an in-progress 1.0 release, and do 1.0+ entries group changes in Keep a Changelog style?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TOOL-CLI [J] — Shared CLI conventions** — Root help [command], completion <shell>, share-safe diag, and read-only doctor keep their distinct roles. Diagnostics share factual execution context with proven or unknown installation provenance; doctor reports checked scope, verdict and pass/warn/fail/skipped counts without implying package freshness. Tables adapt to terminals while preserving values and plain redirected output. Owned repair is preview-first with an explicit write path; init and bootstrap appear only where meaningful. Help, completion, manual, README, guides, changelog, errors, and exit status agree, with isolated native tests covering diagnostic redaction, provenance, health counts, table layout and repeatable command relationships. (standard-tool-repositories.md)
@@ -104,11 +106,12 @@ Layout, executable, distribution, versioning, and judgment criteria.
   - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
 - **TOOL-TESTS [M] — Test directory** — A physical `tests/` or `src/tests/` directory is present. (standard-tool-repositories.md)
   - _Remediation:_ diagnostic — Correct the evidenced tool-repository issue through the responsible maintainer; hosted conform does not infer tool, release, or documentation semantics.
-- **TOOL-ENGINEERING [J] — Engineering declaration** — A package.json-bearing repository declares ki-engineering. (standard-tool-repositories.md)
-  - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
-  - _Review prompt:_ A package.json-bearing repository declares ki-engineering.
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Revise the tool repository through its responsible maintainer, record a named gap, or record an explicit justified exclusion.
+- **TOOL-ENGINEERING [M + J] — Engineering declaration** — A package.json-bearing repository declares ki-engineering. (standard-tool-repositories.md)
+  - _Remediation:_ guarded — Declare [skills.ki-engineering] in .ki.toml through the repository owner’s configuration decision, or remove a package.json that is not a TS/Bun toolchain, then rerun the audit.
+  - _Evidence scope:_ The physical .ki.toml and the root package.json.
+  - _Review prompt:_ Where the declaration is missing, is the package.json a TS/Bun toolchain the owner means ki-engineering to govern, or incidental metadata to remove?
+  - _Outcomes:_ conforming; configuration revision; exclusion
+  - _Conforming guidance:_ Add the declaration only through the repository owner’s configuration decision; do not infer activation from package.json alone.
 - **TOOL-LANGUAGE [J] — Other-language toolchain** — A non-shell, non-JavaScript tool wires its own lint and test toolchain into CI. (standard-tool-repositories.md)
   - _Evidence scope:_ The target command-line tool repository and the evidence named by this criterion.
   - _Review prompt:_ A non-shell, non-JavaScript tool wires its own lint and test toolchain into CI.
