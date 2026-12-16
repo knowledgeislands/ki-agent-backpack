@@ -168,7 +168,7 @@ Everything a bot writes that a person reads, in a session or going out (court do
 
 ### 4.8 A question for the owner
 
-Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, a card), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else (QUESTION-QUALITY a, the owner, 9 December 2026, an absolute rule; widened the owner, 13 December 2026, 14:50 UTC). A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, whether or not it is a formal question (a chat, a change document's Open section, a card), carries five labelled parts and stands on its own, so the owner can answer it without opening anything else. This is an absolute rule. A bare recommendation, or a recommendation with only a confidence, is not enough. One missing a part is not given: it goes back to its writer. A decision taken for the owner to overturn carries the same five parts.
 
 1. **Context.** What the matter is, in plain English that needs no knowledge of the bots' system, with no invented term, tag or change or step number, each record or form named by its title with its full code in brackets after it, never by the code alone or a shortened one, and every outside reference cited in full and explained where it first appears; why it is asked now and what waits on it; what is already decided or true that bears on it; and what follows from each answer.
 2. **Recommendation.** The option recommended, listed first.
@@ -183,7 +183,7 @@ Each option says what it leads to, not only its name. A tag stands for the quest
 
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole.
 
-**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high` (the owner's rule).
+**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high`.
 
 Where a question is delivered, how many are asked at once and how a reply is checked belong to the app or skill that delivers them, such as `ki-coordination`'s [queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
 
@@ -193,37 +193,39 @@ Where a question is delivered, how many are asked at once and how a reply is che
 
 ### 5.1 A good and a bad question
 
-The worked pair for [4.8](#48-a-question-for-the-owner), illustrative.
+The worked pair for [4.8](#48-a-question-for-the-owner). It is invented and describes no real record: the subject is a fictional choir, and each title names its subject with a noun phrase, as [the titles rule](#47-plain-english-for-readers) sets.
 
 The bad question:
 
 ```markdown
-## ALIAS-END: end the tolerance window on 18 December?
+## Rehearsal night
+
+Move to Thursday?
 
 a) Yes (recommended)
 b) No
 ```
 
-It explains no term (what is tolerated, by what?), says nothing of why now or what waits, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
+It explains nothing (why move at all, and why Thursday?), says nothing of why it is asked now or what waits on it, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
 
 ```markdown
-## ALIAS-END: stop accepting the old territory ids on 18 December
+## Rehearsal night from January
 
-**Context.** Until 18 December 2026 the audit accepts a record's old "summit" owner id (such as `work/ki.summit`) as an alias for its new "apex" id (`work/ki.apex`), so records not yet moved still pass. After that date the audit flags them. Some records still carry old ids; their owners have been asked to move them. Nothing else waits on the date. If you extend, the audit stays quiet for longer; if not, any record still on an old id fails an audit from 19 December.
+**Context.** The fictional Marlow Street Choir rehearses on Tuesday evenings in the church hall. The hall's new tenant has booked Tuesdays from 11 January, so the choir must move or find another room. Thursday evening is free in the same hall, but three of the twenty singers work late on Thursdays. The spring concert is unaffected by either answer, and the hall must be told by 4 January to hold Thursday. If the choir moves, it keeps its room and may lose those three singers; if not, it must find and pay for another venue.
 
-**Recommendation.** a) Keep 18 December.
+**Recommendation.** a) Move to Thursday.
 
-**Confidence.** Medium: a real case for waiting a week, as owners may be slow in the holiday.
+**Confidence.** Medium: there is a real case for finding another Tuesday venue, which would keep all twenty singers.
 
-**Reasoning.** The move is a one-line edit and can be undone, so a failing audit costs little and prompts the move. A week's extension costs a week of old ids in the estate.
+**Reasoning.** The hall is free, cheap and known, and a move can be undone at the next term. Another venue costs money and time to find and may be no better. Losing three singers is the main risk, and they may yet be able to come.
 
-**To raise confidence.** Seeing every record moved by 15 December, which a search of the store for old ids would show, would make it high.
+**To raise confidence.** Asking the three singers whether they can attend on Thursdays would settle the main risk and make it high.
 
 **Options.**
 
-- a) **Keep 18 December** (recommended): audits flag old ids from 19 December.
-- b) **Extend to 25 December:** the alias stays a week longer; the audit stays quiet.
-- c) **Drop the alias now:** every record on an old id fails an audit today.
+- a) **Move to Thursday** (recommended): the choir keeps its hall and may lose three singers.
+- b) **Find another Tuesday venue:** every singer can stay; it costs money and time to find a room.
+- c) **Pause rehearsals until a room is found:** nothing is decided now; no rehearsals take place meanwhile.
 ```
 
 [Back to contents](#contents)
