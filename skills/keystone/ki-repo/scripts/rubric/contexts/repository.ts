@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
   AuditOutcome,
@@ -593,8 +593,40 @@ const FIXED_FILE_NAMES = new Set([
   'Podfile',
   'Procfile'
 ])
-/** Record folders whose file names are the records' identifiers, such as `ADR-KI-HARNESS-001-...md`, kept as written. */
-const RECORD_FOLDERS = ['docs/roadmap/items', 'docs/decisions', 'docs/housekeeping']
+/**
+ * Record folders whose file names are the records' identifiers, such as `ADR-KI-HARNESS-001-...md`, kept as written:
+ * `ki-decision-records` FILENAME-1 requires the uppercase ID in both its decisions folders, a Project's and a base's.
+ */
+const RECORD_FOLDERS = ['docs/roadmap/items', 'docs/decisions', 'admin/governance/decisions', 'docs/housekeeping']
+/**
+ * A Knowledge Base's entry points whose names `ki-repo-kb` fixes, kept as they are: ADMIN-2's `Charter.md`, ADMIN-3's
+ * `Conformance.md` and PRINCIPAL-1's `Known Lands.md` and Enactment Process note. A base that declares its Enactment
+ * Process note elsewhere, as `process_note`, keeps that name too.
+ */
+const KB_ENTRY_POINTS = [
+  'admin/governance/Charter.md',
+  'admin/governance/Conformance.md',
+  'admin/governance/Known Lands.md',
+  'admin/operations/processes/Enactment Process.md'
+]
+
+/** The paths a sibling skill's rule names exactly in this repository: a Knowledge Base's entry points. */
+export const siblingFixedPaths = (
+  configSource: string,
+  configuration: RepositoryConfiguration | undefined
+): string[] => {
+  if (configuration?.repositoryType !== 'kb') return []
+  let note: unknown
+  try {
+    const toml = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
+    const document = toml.parse(configSource) as { skills?: Record<string, Record<string, unknown> | undefined> }
+    note = document.skills?.['ki-repo-kb']?.process_note
+  } catch {
+    note = undefined
+  }
+  const declared = typeof note === 'string' && note ? [posix.normalize(note.endsWith('.md') ? note : `${note}.md`)] : []
+  return [...KB_ENTRY_POINTS, ...declared]
+}
 /** An ISO 8601 basic timestamp, such as `20261130T2019Z`, keeps its `T` and `Z`. */
 const BASIC_TIMESTAMP = /\d{8}T\d{4,6}Z/gu
 /** Lowercase kebab-case, with any extensions: `change-format.change.md`. */
@@ -632,7 +664,7 @@ const insideKnowledgeZone = (path: string): boolean => {
 
 /**
  * File names are lowercase kebab-case. Names a tool or a standard fixes, hidden files, code source trees, graph folders,
- * the working areas `+/` and `-/` and the record folders are not read. A finding is a warning, never a failure, while
+ * the working areas `+/` and `-/`, the record folders and the paths a sibling skill fixes (`fixedPaths`) are not read. A finding is a warning, never a failure, while
  * the existing names migrate, and conform renames nothing: a rename breaks the links that point at the old name. A
  * repository that declares `kebab-note-names = false` keeps the names beneath its knowledge zones as its declared
  * convention: they are counted in one INFO outcome, never named one by one, and every other name is read as before.
@@ -642,12 +674,17 @@ export const fileNameOutcomes = (
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
   graphs: readonly string[] = [],
-  noteNamesKept = false
+  noteNamesKept = false,
+  fixedPaths: readonly string[] = []
 ): readonly AuditOutcome[] => {
   if (!files)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked files from.', subject: '.' }]
+  const fixed = new Set(fixedPaths)
   const nonKebab = files.filter(
-    (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
+    (path) =>
+      !isKebabFileName(path.split('/').at(-1) ?? '') &&
+      !fixed.has(path) &&
+      !exemptFile(path, configuration, workspaces, graphs)
   )
   const kept = noteNamesKept ? nonKebab.filter(insideKnowledgeZone) : []
   const odd = noteNamesKept ? nonKebab.filter((path) => !insideKnowledgeZone(path)) : nonKebab
@@ -1001,7 +1038,8 @@ export const createRepoSession = async (
         configSource ? parsedRepositoryConfiguration : undefined,
         declaredWorkspaceRoots(target),
         trackedGraphFolders(target) ?? [],
-        configSource ? declaredCheckFromText(configSource, 'kebab-note-names') === false : false
+        configSource ? declaredCheckFromText(configSource, 'kebab-note-names') === false : false,
+        configSource ? siblingFixedPaths(configSource, parsedRepositoryConfiguration) : []
       )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)

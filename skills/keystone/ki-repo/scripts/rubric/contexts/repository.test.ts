@@ -26,6 +26,7 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
+  siblingFixedPaths,
   trackedFiles,
   trackedFolders,
   trackedGraphFolders,
@@ -1744,6 +1745,37 @@ describe('file names', () => {
     const nothingKept = fileNameOutcomes(['pillars/trip-notes.md'], project, [], [], true)
     expect(nothingKept.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
     expect(nothingKept[1]?.message).toContain('drop the declaration')
+  })
+
+  test('leaves the names a sibling skill fixes: a base’s entry points and its decision records', () => {
+    const kbSource = '[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\n'
+    const kb = parseRepositoryConfiguration(kbSource)
+    const files = [
+      'admin/governance/Charter.md',
+      'admin/governance/Conformance.md',
+      'admin/governance/Known Lands.md',
+      'admin/operations/processes/Enactment Process.md',
+      'admin/governance/decisions/GDR-TC-PRINCIPAL-001-adopting-decision-records.md',
+      'admin/governance/Outward Sharing.md'
+    ]
+    const flaggedIn = (source: string): (string | undefined)[] =>
+      fileNameOutcomes(files, kb, [], [], false, siblingFixedPaths(source, kb))
+        .filter(({ status }) => status === 'VIOLATION')
+        .map(({ subject }) => subject)
+    // A non-exempt Title Case name beside them is still warned.
+    expect(flaggedIn(kbSource)).toEqual(['admin/governance/Outward Sharing.md'])
+    // A declared Enactment Process note keeps its name too, with or without its extension.
+    const declared = `${kbSource}\n[skills.ki-repo-kb]\nprocess_note = "admin/operations/Our Process"\n`
+    expect(siblingFixedPaths(declared, kb)).toContain('admin/operations/Our Process.md')
+    // Outside a Knowledge Base no entry point is fixed; the decision-record folder is read the same everywhere.
+    expect(siblingFixedPaths(kbSource, project)).toEqual([])
+    expect(flagged(files)).toEqual([
+      'admin/governance/Charter.md',
+      'admin/governance/Conformance.md',
+      'admin/governance/Known Lands.md',
+      'admin/operations/processes/Enactment Process.md',
+      'admin/governance/Outward Sharing.md'
+    ])
   })
 
   test('reads the declaration from the checks table', () => {
