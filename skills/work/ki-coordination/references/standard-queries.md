@@ -107,7 +107,7 @@ Queries reach the owner in the Summary by default, except that a Summary whose s
 
 #### 4.1.1 A good question
 
-Every recommendation, suggestion or proposed next step for the owner, in any channel or app, carries the five labelled parts, the marked wording-change form and the visual-question rule that `ki-authoring` owns in [A question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) (QUESTION-QUALITY a); a worked pair is in [its 5.1](../../../keystone/ki-authoring/references/standard-authoring.md#51-a-good-and-a-bad-question). This file adds only the coordination flow:
+Every recommendation, suggestion or proposed next step for the owner, in any channel or app, carries the five labelled parts, the marked wording-change form and the visual-question rule that `ki-authoring` owns in [A question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner); a worked pair is in [its 5.1](../../../keystone/ki-authoring/references/standard-authoring.md#51-a-good-and-a-bad-question). This file adds only the coordination flow:
 
 - Where a question is delivered: a change document's Open section, the Wayfinder's Outbox, Compass. The Wayfinder's delivery of a visual question and the board checks are in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices). Compass's To review step marks a wording change with `diffOf` in `src/renderer/dom/to-review-step.ts`.
 - A question missing a part goes back to its writer, and the query cap, query review and interactive pass below apply to every question.
