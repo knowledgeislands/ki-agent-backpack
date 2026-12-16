@@ -116,7 +116,8 @@ const CHECK_DEFAULTS: Record<string, boolean> = {
   'secret-scanning': true, //   (public) secret scanning on
   'push-protection': true, //   (public) secret-scanning push protection on
   structure: true, //           carries no retired shape-skill table
-  'all-runtimes': true //       declares every recognised runtime
+  'all-runtimes': true, //       declares every recognised runtime
+  'kebab-note-names': true //   FOLDER-2 warns on note names beneath the knowledge zones
 }
 const KI_CONFIG = '.ki.toml'
 export const KI_CONFIGURATION_HEADER = `# Knowledge Islands repository configuration.
@@ -441,6 +442,11 @@ function parseKiConfig(text: string): KiConfig | null {
     }
   }
   return out
+}
+
+/** A boolean declared under `[skills.ki-repo.checks]`, or undefined where the table or the key is absent. */
+export function declaredCheckFromText(text: string, id: string): boolean | undefined {
+  return parseKiConfig(text)?.checks[id]
 }
 
 /** The `jobs` list under `[skills.ki-repo.housekeeping]`: register ids of the repository's declared housekeeping. */
@@ -1283,7 +1289,8 @@ async function auditRepo(
     'secret-scanning': 'SEC-1',
     'push-protection': 'SEC-1',
     structure: 'STRUCT-2',
-    'all-runtimes': 'RUNTIMES-7'
+    'all-runtimes': 'RUNTIMES-7',
+    'kebab-note-names': 'FOLDER-2'
   }
   for (const [id, v] of Object.entries(ki?.checks ?? {})) {
     if (id.startsWith('coverage-')) {

@@ -15,6 +15,7 @@ import type {
 } from '../../shared/rubric.ts'
 import {
   collectAuditFindings,
+  declaredCheckFromText,
   declaresRootTable,
   KI_CONFIGURATION_HEADER,
   KNOWN_RUNTIMES,
@@ -623,23 +624,52 @@ const exemptFile = (
   return segments.length > 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
+/** Whether a tracked file lies beneath a knowledge zone, where a knowledge base keeps its notes. */
+const insideKnowledgeZone = (path: string): boolean => {
+  const segments = path.split('/')
+  return segments.length > 1 && KNOWLEDGE_BASE_ZONES.has(segments[0] ?? '')
+}
+
 /**
  * File names are lowercase kebab-case. Names a tool or a standard fixes, hidden files, code source trees, graph folders,
  * the working areas `+/` and `-/` and the record folders are not read. A finding is a warning, never a failure, while
- * the existing names migrate, and conform renames nothing: a rename breaks the links that point at the old name.
+ * the existing names migrate, and conform renames nothing: a rename breaks the links that point at the old name. A
+ * repository that declares `kebab-note-names = false` keeps the names beneath its knowledge zones as its declared
+ * convention: they are counted in one INFO outcome, never named one by one, and every other name is read as before.
  */
 export const fileNameOutcomes = (
   files: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
-  graphs: readonly string[] = []
+  graphs: readonly string[] = [],
+  noteNamesKept = false
 ): readonly AuditOutcome[] => {
   if (!files)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked files from.', subject: '.' }]
-  const odd = files.filter(
+  const nonKebab = files.filter(
     (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
   )
-  if (odd.length === 0) return [{ status: 'PASS', message: 'tracked file names are lowercase kebab-case' }]
+  const kept = noteNamesKept ? nonKebab.filter(insideKnowledgeZone) : []
+  const odd = noteNamesKept ? nonKebab.filter((path) => !insideKnowledgeZone(path)) : nonKebab
+  const declared: AuditOutcome[] = !noteNamesKept
+    ? []
+    : kept.length > 0
+      ? [
+          {
+            status: 'INFO',
+            message: `${kept.length} note name(s) beneath the knowledge zones keep the declared convention (kebab-note-names = false); migrate them by the note-name route, then drop the declaration`,
+            subject: '.'
+          }
+        ]
+      : [
+          {
+            status: 'INFO',
+            message:
+              'kebab-note-names = false keeps no name: every note name beneath the knowledge zones is kebab-case, so drop the declaration',
+            subject: '.'
+          }
+        ]
+  if (odd.length === 0) return [{ status: 'PASS', message: 'tracked file names are lowercase kebab-case' }, ...declared]
   const named = odd.slice(0, FOLDER_FINDING_LIMIT).map(
     (path): AuditOutcome => ({
       status: 'VIOLATION',
@@ -648,12 +678,19 @@ export const fileNameOutcomes = (
     })
   )
   const rest = odd.length - named.length
-  return rest > 0
-    ? [
-        ...named,
-        { status: 'VIOLATION', message: `${rest} more tracked file(s) are not lowercase kebab-case`, subject: '.' }
-      ]
-    : named
+  return [
+    ...named,
+    ...(rest > 0
+      ? [
+          {
+            status: 'VIOLATION',
+            message: `${rest} more tracked file(s) are not lowercase kebab-case`,
+            subject: '.'
+          } satisfies AuditOutcome
+        ]
+      : []),
+    ...declared
+  ]
 }
 
 const canConformWorkingAreaScaffold = (target: string): boolean =>
@@ -963,7 +1000,8 @@ export const createRepoSession = async (
         trackedFiles(target),
         configSource ? parsedRepositoryConfiguration : undefined,
         declaredWorkspaceRoots(target),
-        trackedGraphFolders(target) ?? []
+        trackedGraphFolders(target) ?? [],
+        configSource ? declaredCheckFromText(configSource, 'kebab-note-names') === false : false
       )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)
