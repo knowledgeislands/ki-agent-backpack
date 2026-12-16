@@ -25,7 +25,6 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
-  siblingFixedPaths,
   trackedFiles,
   trackedFolders,
   trackedGraphFolders,
@@ -1728,35 +1727,27 @@ describe('file names', () => {
     ])
   })
 
-  test('leaves the names a sibling skill fixes: a base’s entry points and its decision records', () => {
-    const kbSource = '[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\n'
-    const kb = parseRepositoryConfiguration(kbSource)
+  test('reads a base’s entry points like any name, and leaves the decision records in either decisions folder', () => {
+    const kb = parseRepositoryConfiguration('[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\n')
     const files = [
       'admin/governance/Charter.md',
       'admin/governance/Conformance.md',
       'admin/governance/Known Lands.md',
       'admin/operations/processes/Enactment Process.md',
-      'admin/governance/decisions/GDR-TC-PRINCIPAL-001-adopting-decision-records.md',
-      'admin/governance/Outward Sharing.md'
+      'admin/governance/charter.md',
+      'admin/governance/conformance.md',
+      'admin/governance/known-lands.md',
+      'admin/operations/processes/enactment-process.md',
+      'admin/governance/decisions/GDR-TC-PRINCIPAL-001-adopting-decision-records.md'
     ]
-    const flaggedIn = (source: string): (string | undefined)[] =>
-      fileNameOutcomes(files, kb, [], [], siblingFixedPaths(source, kb))
-        .filter(({ status }) => status === 'VIOLATION')
-        .map(({ subject }) => subject)
-    // A non-exempt Title Case name beside them is still warned.
-    expect(flaggedIn(kbSource)).toEqual(['admin/governance/Outward Sharing.md'])
-    // A declared Enactment Process note keeps its name too, with or without its extension.
-    const declared = `${kbSource}\n[skills.ki-repo-kb]\nprocess_note = "admin/operations/Our Process"\n`
-    expect(siblingFixedPaths(declared, kb)).toContain('admin/operations/Our Process.md')
-    // Outside a Knowledge Base no entry point is fixed; the decision-record folder is read the same everywhere.
-    expect(siblingFixedPaths(kbSource, project)).toEqual([])
-    expect(flagged(files)).toEqual([
-      'admin/governance/Charter.md',
-      'admin/governance/Conformance.md',
-      'admin/governance/Known Lands.md',
-      'admin/operations/processes/Enactment Process.md',
-      'admin/governance/Outward Sharing.md'
-    ])
+    // The Title Case entry points warn so they migrate; their kebab-case names and the decision records pass.
+    const expected = files.slice(0, 4)
+    for (const configuration of [kb, project])
+      expect(
+        fileNameOutcomes(files, configuration)
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ subject }) => subject)
+      ).toEqual(expected)
   })
 
   test('names at most twenty files and counts the rest', () => {
