@@ -155,11 +155,11 @@ Complete, current, and readable decision-record indexes.
   - _Review prompt:_ Assess whether index entries form a sensible from-scratch reveal order with roots before dependents.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Reorder the index to improve the reading path, record a named Gap, or record an explicit exclusion.
-- **INDEX-7 [J] — Index gloss alignment** — An entry's gloss matches the decision record's heading title, excluding the ID prefix. (standard-decision-records.md)
-  - _Evidence scope:_ Every active decision-index entry and its linked record heading.
-  - _Review prompt:_ Compare every index gloss with its decision record's heading title, excluding the ID prefix.
+- **INDEX-7 [J] — Index gloss states the decision** — An entry's gloss is a short statement of what the linked decision record decides. (standard-decision-records.md)
+  - _Evidence scope:_ Every active decision-index entry and its linked decision record.
+  - _Review prompt:_ Assess whether every index gloss briefly and accurately states what its decision record decides, not merely its subject or topic.
   - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Align the gloss with its record heading, record a named Gap, or record an explicit exclusion.
+  - _Conforming guidance:_ Rewrite the gloss to state what the record decides, record a named Gap, or record an explicit exclusion.
 - **INDEX-8 [M] — Ascending serial reveal order** — Within each prefix, serials ascend in reveal order; a higher serial never precedes a lower serial. A violation is fixed by renumbering rather than reordering out of sequence. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Renumber the affected records and citations rather than reordering serials out of sequence.
 

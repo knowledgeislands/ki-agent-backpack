@@ -178,14 +178,15 @@ const INDEX_6: RubricItem<IndexRubricContext> = {
 
 const INDEX_7: RubricItem<IndexRubricContext> = {
   code: 'INDEX-7',
-  title: 'Index gloss alignment',
-  description: "An entry's gloss matches the decision record's heading title, excluding the ID prefix.",
+  title: 'Index gloss states the decision',
+  description: "An entry's gloss is a short statement of what the linked decision record decides.",
   sources: [SOURCE],
   judgment: {
-    scope: 'Every active decision-index entry and its linked record heading.',
-    prompt: "Compare every index gloss with its decision record's heading title, excluding the ID prefix.",
+    scope: 'Every active decision-index entry and its linked decision record.',
+    prompt:
+      'Assess whether every index gloss briefly and accurately states what its decision record decides, not merely its subject or topic.',
     outcomes: ['conforming', 'gap', 'exclusion'],
-    guidance: 'Align the gloss with its record heading, record a named Gap, or record an explicit exclusion.'
+    guidance: 'Rewrite the gloss to state what the record decides, record a named Gap, or record an explicit exclusion.'
   },
   verdict: 'mechanical-unbuilt'
 }
