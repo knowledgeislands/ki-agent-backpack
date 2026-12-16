@@ -45,8 +45,10 @@ test('graphs are read from each _graph.md, with cards owned by the nearest root 
   expect(outer?.headings).toEqual(['Card types', 'Link vocabulary'])
   expect(outer?.vocabulary).toEqual({ prefixes: ['dcterms'], predicates: ['skos:related'] })
   expect(outer?.cards.map(({ path }) => path)).toEqual(['kb/_graph.md', 'kb/alpha.md'])
+  expect(outer?.misnamed).toEqual([{ path: 'kb/notes.md', id: 'something-else' }])
   expect(outer?.cards[1]).toEqual({
     path: 'kb/alpha.md',
+    frontMatter: { id: 'alpha', title: null, type: null, status: null },
     predicates: [
       { label: 'beta', predicate: 'dcterms:isPartOf' },
       { label: 'gamma', predicate: 'skos:related' }
@@ -55,6 +57,63 @@ test('graphs are read from each _graph.md, with cards owned by the nearest root 
   })
   expect(inner?.vocabulary).toBeNull()
   expect(inner?.cards.map(({ path }) => path)).toEqual(['kb/sub/_graph.md', 'kb/sub/beta.md'])
+})
+
+test('the root definition’s card types and declared statuses are read from its tables, outside code', () => {
+  const definition = [
+    '---',
+    'id: kb',
+    "title: The kb's graph",
+    'type: graph',
+    'status: proposal',
+    '---',
+    '',
+    '## Card types',
+    '',
+    '| Type | About |',
+    '| --- | --- |',
+    '| `graph` | This card |',
+    '| `concept`, `term` | An idea |',
+    '| source | A plain-named type |',
+    '',
+    '## Properties',
+    '',
+    '| Property | Meaning | Values | Required for |',
+    '| --- | --- | --- | --- |',
+    '| `id`, `status` | As the standard sets | `status`: `proposal` while the spike runs | `concept` |',
+    '',
+    '## Fact nodes',
+    '',
+    '| Field | Meaning | Values | Required |',
+    '| --- | --- | --- | --- |',
+    '| `status` | The ladder | `extracted`, `checked` | `fact` |',
+    '',
+    '```md',
+    '| Property | Values |',
+    '| --- | --- |',
+    '| `status` | `fenced` |',
+    '```',
+    ''
+  ].join('\n')
+  const [graph] = readGraphs(fixture({ 'kb/_graph.md': definition }))
+  expect(graph?.cardTypes).toEqual(['graph', 'concept', 'term', 'source'])
+  expect(graph?.statuses).toEqual(['proposal', 'extracted', 'checked'])
+  expect(graph?.cards[0]?.frontMatter).toEqual({
+    id: 'kb',
+    title: "The kb's graph",
+    type: 'graph',
+    status: 'proposal'
+  })
+})
+
+test('card types come from list items where the section has no table, and are null without the section', () => {
+  const [listed] = readGraphs(
+    fixture({ 'kb/_graph.md': '---\nid: kb\n---\n\n## Card types\n\n- `graph`: this card\n' })
+  )
+  expect(listed?.cardTypes).toEqual(['graph'])
+  const [none] = readGraphs(fixture({ 'kb/_graph.md': '---\nid: kb\n---\n' }))
+  expect(none?.cardTypes).toBeNull()
+  expect(none?.statuses).toEqual([])
 })
 
 test('a repository without a _graph.md has no graphs', () => {

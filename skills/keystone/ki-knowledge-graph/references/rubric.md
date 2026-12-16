@@ -33,9 +33,10 @@ The method takes its layout from the knowledge base that declares it and accepts
 
 Cards are judged on supplied card evidence; each says what one thing is, in the house card format.
 
-- **CARD-1 [J] — front matter identifies the card and its status** — Every card carries id, title, type and status, with status one of proposal, future-concept or agreed, a type its root definition declares, and the further properties the root definition requires of that type. (standard-knowledge-graph.md#43-cards, standard-knowledge-graph.md#42-the-root-definition)
+- **CARD-1 [M + J] — front matter identifies the card and its status** — Every card carries id, title, type and status, with status one of proposal, future-concept or agreed, a type its root definition declares, and the further properties the root definition requires of that type. (standard-knowledge-graph.md#43-cards, standard-knowledge-graph.md#42-the-root-definition)
+  - _Remediation:_ diagnostic — Give the card id, title, type and status, with a type the root definition’s Card types section declares and a status of proposal, future-concept or agreed or a value its property table declares; or declare the type or status in the root definition.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does every card in the supplied evidence carry id, title, type and status, with a status from the closed list, a declared card type and every property its root definition requires?
+  - _Review prompt:_ Does every card carry every further property its root definition requires of its type, with values the definition allows?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **CARD-2 [M-heuristic + J] — links are typed only where an assertion is meant** — A front-matter links entry pairs a reference with a predicate from a vocabulary the root definition declares, SKOS by default and ki: only where no declared vocabulary has the term; unannotated links stay navigational, and link definitions hold only destinations at the bottom of the card. (standard-knowledge-graph.md#44-links, standard-knowledge-graph.md#42-the-root-definition)
@@ -54,9 +55,10 @@ Cards are judged on supplied card evidence; each says what one thing is, in the 
   - _Review prompt:_ Does every card avoid body origin sections, treat future ideas as future concepts, and leave tending, curation and dispatch method to its owner?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **CARD-5 [J] — a card is named by its readable id** — A card file is `<id>.md`, its id is short and readable, never a UUID, carries its subgraph before a dot where the graph has subgraphs, and is unique in the graph; its folder is never part of its identity, and where the graph has folders the card sits in its subgraph’s folder. (standard-knowledge-graph.md#41-the-graph)
+- **CARD-5 [M + J] — a card is named by its readable id** — A card file is `<id>.md`, its id is short and readable, never a UUID, carries its subgraph before a dot where the graph has subgraphs, and is unique in the graph; its folder is never part of its identity, and where the graph has folders the card sits in its subgraph’s folder. (standard-knowledge-graph.md#41-the-graph)
+  - _Remediation:_ diagnostic — Name each card file `<id>.md` from its front-matter id, give each card an id no other card in the graph has, and replace a UUID with a short readable id, rewriting the links that name it.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Is every card file named from its front-matter id, is each id readable, unique and prefixed with its subgraph where the graph has subgraphs, does no front-matter link depend on a folder, and where the graph has folders, does each card sit in the folder of its subgraph?
+  - _Review prompt:_ Is each id short and readable, prefixed with its subgraph where the graph has subgraphs, does no front-matter link depend on a folder, and where the graph has folders, does each card sit in the folder of its subgraph?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **CARD-6 [M] — no link reaches into part of a card** — A link points at a whole card, never at an anchor inside one; a card that others need in part is split so each part linked to is a card of its own. (standard-knowledge-graph.md#44-links)

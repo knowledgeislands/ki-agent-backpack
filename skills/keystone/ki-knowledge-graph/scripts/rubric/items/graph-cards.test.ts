@@ -1,17 +1,38 @@
 import { expect, test } from 'bun:test'
-import type { GraphEvidence } from '../contexts/graphs.ts'
+import type { GraphCard, GraphEvidence } from '../contexts/graphs.ts'
 import type { KnowledgeGraphContext } from '../contexts/knowledge-graph.ts'
 import { CARD } from './cards.ts'
 import { GRAPH } from './graph.ts'
 
 const SECTIONS = ['Card types', 'Link vocabulary', 'Properties', 'Constraints', 'Subgraphs', 'Extent and limitations']
 
+const card = (
+  path: string,
+  frontMatter: Partial<GraphCard['frontMatter']> = {},
+  rest: Partial<Omit<GraphCard, 'path' | 'frontMatter'>> = {}
+): GraphCard => ({
+  path,
+  frontMatter: {
+    id: path.replace(/^.*\//, '').replace(/\.md$/, ''),
+    title: 'A card',
+    type: 'concept',
+    status: 'agreed',
+    ...frontMatter
+  },
+  predicates: [],
+  fragmentLinks: [],
+  ...rest
+})
+
 const graph = (overrides: Partial<GraphEvidence> = {}): GraphEvidence => ({
   definition: 'knowledge/_graph.md',
   type: 'graph',
   headings: SECTIONS,
   vocabulary: { prefixes: ['skos', 'dcterms'], predicates: ['skos:related', 'ex:listed'] },
-  cards: [{ path: 'knowledge/_graph.md', predicates: [], fragmentLinks: [] }],
+  cardTypes: ['graph', 'concept'],
+  statuses: ['extracted'],
+  cards: [card('knowledge/_graph.md', { id: 'kb', type: 'graph' })],
+  misnamed: [],
   ...overrides
 })
 
@@ -48,7 +69,9 @@ test('GRAPH-5 reports a missing type, a missing section and one out of order', (
 test('the graph criteria are not applicable without a graph', () => {
   for (const [family, code] of [
     [GRAPH, 'GRAPH-5'],
+    [CARD, 'CARD-1'],
     [CARD, 'CARD-2'],
+    [CARD, 'CARD-5'],
     [CARD, 'CARD-6']
   ] as const)
     expect(run(family, code, []).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
@@ -56,27 +79,31 @@ test('the graph criteria are not applicable without a graph', () => {
 
 test('CARD-2 accepts SKOS, ki:, declared prefixes and listed predicates, and reports any other', () => {
   const cards = [
-    {
-      path: 'knowledge/alpha.md',
-      predicates: [
-        { label: 'a', predicate: 'skos:broader' },
-        { label: 'b', predicate: 'ki:part-of' },
-        { label: 'c', predicate: 'dcterms:isPartOf' },
-        { label: 'd', predicate: 'ex:listed' }
-      ],
-      fragmentLinks: []
-    }
+    card(
+      'knowledge/alpha.md',
+      {},
+      {
+        predicates: [
+          { label: 'a', predicate: 'skos:broader' },
+          { label: 'b', predicate: 'ki:part-of' },
+          { label: 'c', predicate: 'dcterms:isPartOf' },
+          { label: 'd', predicate: 'ex:listed' }
+        ]
+      }
+    )
   ]
   expect(run(CARD, 'CARD-2', [graph({ cards })]).map(({ status }) => status)).toEqual(['PASS'])
   const invented = [
-    {
-      path: 'knowledge/beta.md',
-      predicates: [
-        { label: 'x', predicate: 'prov:wasDerivedFrom' },
-        { label: 'y', predicate: 'related' }
-      ],
-      fragmentLinks: []
-    }
+    card(
+      'knowledge/beta.md',
+      {},
+      {
+        predicates: [
+          { label: 'x', predicate: 'prov:wasDerivedFrom' },
+          { label: 'y', predicate: 'related' }
+        ]
+      }
+    )
   ]
   expect(run(CARD, 'CARD-2', [graph({ cards: invented })])).toEqual([
     {
@@ -98,8 +125,84 @@ test('CARD-2 leaves a graph without a Link vocabulary section to GRAPH-5', () =>
 
 test('CARD-6 passes whole-card links and reports a link into part of a card', () => {
   expect(run(CARD, 'CARD-6', [graph()]).map(({ status }) => status)).toEqual(['PASS'])
-  const cards = [{ path: 'knowledge/alpha.md', predicates: [], fragmentLinks: ['./beta.md#part'] }]
+  const cards = [card('knowledge/alpha.md', {}, { fragmentLinks: ['./beta.md#part'] })]
   expect(run(CARD, 'CARD-6', [graph({ cards })])).toEqual([
     { status: 'VIOLATION', subject: 'knowledge/alpha.md', message: 'links into part of a card: `./beta.md#part`' }
+  ])
+})
+
+test('CARD-1 passes cards with id, title, a declared type and a standard or declared status', () => {
+  const cards = [
+    card('knowledge/_graph.md', { id: 'kb', type: 'graph', status: 'proposal' }),
+    card('knowledge/alpha.md'),
+    card('knowledge/beta.md', { status: 'extracted' })
+  ]
+  expect(run(CARD, 'CARD-1', [graph({ cards })])).toEqual([
+    {
+      status: 'PASS',
+      subject: 'knowledge/_graph.md',
+      message: 'every card carries id, title, type and status, with a declared type and status (3 cards)'
+    }
+  ])
+})
+
+test('CARD-1 reports missing front matter, an undeclared type and an undeclared status', () => {
+  const cards = [
+    card('knowledge/_graph.md', { id: 'kb', type: 'graph' }),
+    card('knowledge/alpha.md', { title: null, status: null }),
+    card('knowledge/beta.md', { type: 'Action', status: 'draft' })
+  ]
+  expect(run(CARD, 'CARD-1', [graph({ cards })])).toEqual([
+    { status: 'VIOLATION', subject: 'knowledge/alpha.md', message: 'front matter lacks `title`, `status`' },
+    {
+      status: 'VIOLATION',
+      subject: 'knowledge/beta.md',
+      message:
+        'type `Action` is not a card type the root definition declares; status `draft` is neither proposal, future-concept nor agreed, nor a value the root definition declares'
+    }
+  ])
+})
+
+test('CARD-1 leaves the type unchecked where the root definition has no Card types section', () => {
+  const cards = [card('knowledge/alpha.md', { type: 'anything' })]
+  expect(run(CARD, 'CARD-1', [graph({ cardTypes: null, cards })]).map(({ status }) => status)).toEqual(['PASS'])
+})
+
+test('CARD-5 passes id-named, unique, readable ids', () => {
+  const cards = [card('knowledge/_graph.md', { id: 'kb', type: 'graph' }), card('knowledge/sub/sub.alpha.md')]
+  expect(run(CARD, 'CARD-5', [graph({ cards })])).toEqual([
+    {
+      status: 'PASS',
+      subject: 'knowledge/_graph.md',
+      message: 'every card file is named from its id, each id is unique in the graph and none is a UUID'
+    }
+  ])
+})
+
+test('CARD-5 reports an id that is not the file name, a UUID and a duplicate id', () => {
+  const uuid = '0f8fad5b-d9cb-469f-a165-70867728950e'
+  const cards = [
+    card('knowledge/_graph.md', { id: 'kb', type: 'graph' }),
+    card(`knowledge/${uuid}.md`),
+    card('knowledge/one/alpha.md'),
+    card('knowledge/two/alpha.md')
+  ]
+  const misnamed = [{ path: 'knowledge/actions/C001.md', id: 'action:C001' }]
+  expect(run(CARD, 'CARD-5', [graph({ cards, misnamed })])).toEqual([
+    {
+      status: 'VIOLATION',
+      subject: 'knowledge/actions/C001.md',
+      message: 'front-matter id `action:C001` is not the file name `C001`, so the file is not a card'
+    },
+    {
+      status: 'VIOLATION',
+      subject: `knowledge/${uuid}.md`,
+      message: `id \`${uuid}\` is a UUID, not a short readable id`
+    },
+    {
+      status: 'VIOLATION',
+      subject: 'knowledge/one/alpha.md',
+      message: 'id `alpha` is not unique in the graph: knowledge/one/alpha.md, knowledge/two/alpha.md'
+    }
   ])
 })

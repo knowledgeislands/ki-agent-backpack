@@ -1,7 +1,8 @@
 /**
  * Discover the repository's graphs, each a folder carrying a `_graph.md`, and read the evidence the root-definition
- * and card criteria need: the root definition's type, headings and link vocabulary, and each card's front-matter link
- * predicates and links into part of another card.
+ * and card criteria need: the root definition's type, headings, link vocabulary, card types and declared statuses,
+ * each card's identifying front matter, front-matter link predicates and links into part of another card, and the
+ * files that carry an id other than their file name.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -12,9 +13,18 @@ type BunYamlRuntime = { Bun: { YAML: { parse: (source: string) => unknown } } }
 /** One front-matter `links` entry: its reference label and the predicate it asserts. */
 export type CardPredicate = { readonly label: string; readonly predicate: string }
 
+/** The front-matter properties every card carries, each null where absent or empty. */
+export type CardFrontMatter = {
+  readonly id: string | null
+  readonly title: string | null
+  readonly type: string | null
+  readonly status: string | null
+}
+
 export type GraphCard = {
   /** Repository-relative path of the card file. */
   readonly path: string
+  readonly frontMatter: CardFrontMatter
   readonly predicates: readonly CardPredicate[]
   /** Link destinations that name another card's file with a fragment, as `card.md#section`. */
   readonly fragmentLinks: readonly string[]
@@ -29,8 +39,14 @@ export type GraphEvidence = {
   readonly headings: readonly string[]
   /** The `## Link vocabulary` section's declared prefixes and listed predicates; null where it has no such section. */
   readonly vocabulary: { readonly prefixes: readonly string[]; readonly predicates: readonly string[] } | null
+  /** The card types the `## Card types` section declares; null where it has no such section. */
+  readonly cardTypes: readonly string[] | null
+  /** Status values a root-definition property table declares in its `status` row, beyond the standard's closed list. */
+  readonly statuses: readonly string[]
   /** The graph's cards, its root definition first: each Markdown file whose front-matter `id` equals its file name. */
   readonly cards: readonly GraphCard[]
+  /** Markdown files under the root, other than the root definition, whose front-matter `id` is not their file name. */
+  readonly misnamed: readonly { readonly path: string; readonly id: string }[]
 }
 
 // Copied verbatim from ki-skills scripts/rubric/contexts/skill.ts (its knowledge-card reader); graphs.test.ts holds
@@ -98,14 +114,86 @@ const readVocabulary = (section: string): NonNullable<GraphEvidence['vocabulary'
   predicates: [...new Set([...section.matchAll(/`([A-Za-z][\w.-]*:[^\s`]+)`/g)].map((match) => match[1] as string))]
 })
 
-const predicatesOf = (document: string): CardPredicate[] => {
-  if (!/^links:/m.test(document)) return []
-  let parsed: unknown
-  try {
-    parsed = (globalThis as typeof globalThis & BunYamlRuntime).Bun.YAML.parse(document)
-  } catch {
-    return []
+/** The table rows in a Markdown text, each table's header row first, without separator rows or fenced code. */
+const tablesOf = (text: string): string[][][] => {
+  const tables: string[][][] = []
+  let current: string[][] | null = null
+  for (const line of text.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').split(/\r?\n/)) {
+    if (!line.trim().startsWith('|')) {
+      current = null
+      continue
+    }
+    const cells = line
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((cell) => cell.trim())
+    if (cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue
+    if (current === null) {
+      current = []
+      tables.push(current)
+    }
+    current.push(cells)
   }
+  return tables
+}
+
+const backticked = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((match) => match[1] as string)
+
+/** The card types a Card types section declares: each table row's first cell, or each list item's leading code span. */
+const readCardTypes = (section: string): string[] => {
+  const rows = tablesOf(section).flatMap((table) => table.slice(1))
+  const fromTables = rows.flatMap(([first = '']) => {
+    const named = backticked(first)
+    return named.length > 0 ? named : first ? [first] : []
+  })
+  if (fromTables.length > 0) return [...new Set(fromTables)]
+  return [...new Set([...section.matchAll(/^\s*[-*]\s+\**`([^`]+)`/gm)].map((match) => match[1] as string))]
+}
+
+/**
+ * Status values declared in the `status` row of any table headed Property or Field, such as the Properties table or a
+ * card type's own field table, read from its Values column where it has one.
+ */
+const readStatuses = (text: string): string[] => {
+  const statuses = new Set<string>()
+  for (const [header = [], ...rows] of tablesOf(text)) {
+    if (!/^(propert(y|ies)|fields?)$/i.test(header[0] ?? '')) continue
+    const valuesColumn = header.findIndex((cell) => /^values?$/i.test(cell))
+    for (const row of rows) {
+      if (!backticked(row[0] ?? '').includes('status')) continue
+      const cells = valuesColumn > 0 ? [row[valuesColumn] ?? ''] : row.slice(1)
+      for (const value of cells.flatMap(backticked)) if (value !== 'status') statuses.add(value)
+    }
+  }
+  return [...statuses]
+}
+
+const parseYaml = (document: string): unknown => {
+  try {
+    return (globalThis as typeof globalThis & BunYamlRuntime).Bun.YAML.parse(document)
+  } catch {
+    return undefined
+  }
+}
+
+const scalar = (value: unknown): string | null =>
+  (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') && String(value).trim()
+    ? String(value).trim()
+    : null
+
+/** The identifying front matter, from the parsed YAML or, where it does not parse, from each key's own line. */
+const frontMatterOf = (document: string | undefined, parsed: unknown): CardFrontMatter => {
+  const record =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
+  const value = (key: string): string | null =>
+    record
+      ? scalar(record[key])
+      : (document?.match(new RegExp(`^${key}:[ \\t]*['"]?(.*?)['"]?[ \\t]*$`, 'm'))?.[1]?.trim() ?? '') || null
+  return { id: value('id'), title: value('title'), type: value('type'), status: value('status') }
+}
+
+const predicatesOf = (parsed: unknown): CardPredicate[] => {
   const links = (parsed as { links?: unknown } | null)?.links
   if (!links || typeof links !== 'object' || Array.isArray(links)) return []
   const predicates: CardPredicate[] = []
@@ -117,7 +205,7 @@ const predicatesOf = (document: string): CardPredicate[] => {
   return predicates
 }
 
-type ReadCard = { path: string; predicates: CardPredicate[]; destinations: string[] }
+type ReadCard = { path: string; frontMatter: CardFrontMatter; predicates: CardPredicate[]; destinations: string[] }
 
 /** Each graph under the repository, with its cards; a card belongs to the graph whose root folder is nearest. */
 export const readGraphs = (repository: string): readonly GraphEvidence[] => {
@@ -129,6 +217,7 @@ export const readGraphs = (repository: string): readonly GraphEvidence[] => {
   if (roots.length === 0) return []
   const rootOf = (path: string): string | undefined => roots.find((root) => root === '.' || path.startsWith(`${root}/`))
   const members = new Map<string, ReadCard[]>(roots.map((root) => [root, []]))
+  const misnamed = new Map<string, { path: string; id: string }[]>(roots.map((root) => [root, []]))
   const texts = new Map<string, string>()
   for (const path of files) {
     if (!path.endsWith('.md')) continue
@@ -137,13 +226,23 @@ export const readGraphs = (repository: string): readonly GraphEvidence[] => {
     const text = readFileSync(join(repository, path), 'utf8')
     const document = text.match(FRONT_MATTER)?.[1]
     const isDefinition = basename(path) === GRAPH_FILE && dirname(path) === root
-    if (!isDefinition && frontMatterValue(document, 'id') !== basename(path, '.md')) continue
+    const id = frontMatterValue(document, 'id')
+    if (!isDefinition && id !== basename(path, '.md')) {
+      if (id !== null) misnamed.get(root)?.push({ path, id })
+      continue
+    }
     const body = withoutCode(text.replace(FRONT_MATTER, ''))
     const destinations = [
       ...[...body.matchAll(REFERENCE_DEFINITION)].map((match) => match[2] as string),
       ...[...body.matchAll(INLINE_LINK)].map((match) => match[1] as string)
     ]
-    members.get(root)?.push({ path, predicates: document ? predicatesOf(document) : [], destinations })
+    const parsed = document === undefined ? undefined : parseYaml(document)
+    members.get(root)?.push({
+      path,
+      frontMatter: frontMatterOf(document, parsed),
+      predicates: predicatesOf(parsed),
+      destinations
+    })
     if (isDefinition) texts.set(root, text)
   }
   const cardPaths = new Set([...members.values()].flatMap((cards) => cards.map(({ path }) => path)))
@@ -165,6 +264,7 @@ export const readGraphs = (repository: string): readonly GraphEvidence[] => {
     .map((root): GraphEvidence => {
       const text = texts.get(root) ?? ''
       const vocabulary = sectionOf(text, 'Link vocabulary')
+      const cardTypes = sectionOf(text, 'Card types')
       const cards = (members.get(root) ?? []).sort((left, right) =>
         basename(left.path) === GRAPH_FILE ? -1 : basename(right.path) === GRAPH_FILE ? 1 : 0
       )
@@ -173,11 +273,15 @@ export const readGraphs = (repository: string): readonly GraphEvidence[] => {
         type: frontMatterValue(text.match(FRONT_MATTER)?.[1], 'type'),
         headings: [...withoutCode(text).matchAll(/^##\s+(.+?)\s*#*\s*$/gm)].map((match) => match[1] as string),
         vocabulary: vocabulary === null ? null : readVocabulary(vocabulary),
+        cardTypes: cardTypes === null ? null : readCardTypes(cardTypes),
+        statuses: readStatuses(text),
         cards: cards.map((card) => ({
           path: card.path,
+          frontMatter: card.frontMatter,
           predicates: card.predicates,
           fragmentLinks: fragmentLinks(card)
-        }))
+        })),
+        misnamed: misnamed.get(root) ?? []
       }
     })
     .sort((left, right) => left.definition.localeCompare(right.definition))
