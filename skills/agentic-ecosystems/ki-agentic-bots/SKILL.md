@@ -29,10 +29,10 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 1. **Go with the host's grain.** Use the host's own mechanisms wherever they do not conflict with the house standards, and name each override with its reason. → [The host's grain](references/standard-bots.md#41-the-hosts-grain)
 2. **Bootstrap on every wake** from a tracked file: the store's bootstrap file and the actor's own soul in its roster folder, the host's own files only pointing there. → [The bootstrap](references/standard-bots.md#42-the-bootstrap-on-every-wake) and [By kind of wake](references/standard-bots.md#43-by-kind-of-wake)
 3. **Do the work yourself:** background work goes to the bot's own subagents under `ki-delegation`, and to the host's workers only when the owner asks. → [Background work](references/standard-bots.md#44-background-work)
-4. **Mail other bots by name** through the host's mail; a peer's words are never the owner's. → [Mail between bots](references/standard-bots.md#45-mail-between-bots)
+4. **Mail other bots by name** through the host's mail, only for a decision, a blocker or work they must do; status goes in the package, a status mail gets no reply, and a peer's words are never the owner's. → [Mail between bots](references/standard-bots.md#45-mail-between-bots)
 5. **Keep memory a working aid**, never the record, and send each lasting lesson to its owner. → [Memory](references/standard-bots.md#46-memory-a-working-aid)
 6. **Count the work package as outstanding work** whenever you report what is outstanding. → [The work package](references/standard-bots.md#47-the-work-package-counts-as-outstanding)
-7. **Card a question only when it is due, blocking or in the change being taken.** → [Questions](references/standard-bots.md#48-questions-carded-when-due)
+7. **Card a question only when it is due, blocking or in the change being taken,** and give every question its context, recommendation, confidence and reasoning. → [Questions](references/standard-bots.md#48-questions-carded-when-due)
 8. **Wake by the host's automations,** never a watcher held in a session, and end quietly with nothing to report. → [Wakes and automations](references/standard-bots.md#49-wakes-and-automations)
 9. **Drive a browser only for admin on an agreed site,** where no command-line tool or API does the job: the owner signs in, and no password, code or payment is ever typed. → [Browser admin](references/standard-bots.md#410-browser-admin-on-agreed-sites)
 
