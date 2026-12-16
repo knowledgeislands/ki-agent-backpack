@@ -4,12 +4,12 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-work-and-delivery.architecture.json",
-    "sha256": "3a4d8a53a22511375a8f17b18c3917961f7b93491684c38b5c411e79b62afd94",
+    "sha256": "27d85530cc5b09742ead7e244e0c2001856e838f2ee80a0d9246f67115321cca",
     "bytes": 7293
   },
   "html": {
     "file": "skill-area-work-and-delivery.html",
-    "sha256": "d6d8025c259a788ca6333f033dc202f85ed2ecf9db3e4c0f6402698b6cffda65",
+    "sha256": "3f3ecc7eb8490db7f7c9567e1b8214d8ee46bff16385f704f073aca527067a45",
     "bytes": 953186
   },
   "renderer": {

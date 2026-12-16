@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import { collectKbAuditEvidence, digestReadme, type KbRubricContext, ZONES } from '../contexts/kb.ts'
+import { collectKbAuditEvidence, digestNameForm, digestReadme, type KbRubricContext, ZONES } from '../contexts/kb.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -72,6 +72,7 @@ test('the structured catalogue preserves every KB criterion', () => {
     'ZONE-6',
     'ZONE-7',
     'ZONE-8',
+    'ZONE-9',
     'CONFIG-0',
     'CONFIG-1',
     'CONFIG-2',
@@ -1174,6 +1175,61 @@ test('the settled layout passes ZONE-1, ADMIN-1, ADMIN-4 and ADMIN-5 without a w
   write(repository, 'pillars/Law/_index.md')
   for (const code of ['ZONE-1', 'ADMIN-1', 'ADMIN-4', 'ADMIN-5']) expect(warnings(repository, code)).toEqual([])
   expect(collectKbAuditEvidence(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
+})
+
+test('ZONE-9 reads a session digest name in either form, each in its exact case', () => {
+  // The kebab-case form, an ISO 8601 basic timestamp keeping its T and Z.
+  expect(digestNameForm('20261216T121500Z-fy-workbooks-review-pack.md')).toBe('kebab')
+  // The old form counts while names migrate.
+  expect(digestNameForm('2026-08-19T224536Z FY Workbooks Review Pack.md')).toBe('old')
+  expect(digestNameForm('2026-05-22T003218Z FoF Appeal Filing - Post-Filing Washup.md')).toBe('old')
+  // Neither form: each form only in its exact case, and no mixing of the two.
+  for (const name of [
+    '20261216t121500z-review-pack.md',
+    '20261216T121500Z-Review-Pack.md',
+    '20261216T121500Z review-pack.md',
+    '2026-12-16T121500Z-review-pack.md',
+    '2026-12-16t121500z-review-pack.md',
+    '2026-12-16T121500Z review pack.md',
+    '20261216T1215Z-review-pack.md',
+    'Review Pack.md',
+    'digest.md'
+  ])
+    expect([name, digestNameForm(name)]).toEqual([name, undefined])
+})
+
+test('ZONE-9 passes both forms while names migrate and warns on a digest named in neither', () => {
+  const repository = settledLayout()
+  const level = () => findingsFor(repository, 'ZONE-9').map((finding) => finding.level)
+  expect(findingsFor(repository, 'ZONE-9').map((finding) => finding.message)).toEqual([
+    'The session-digest folder holds no digest.'
+  ])
+  write(repository, '-/_digests/20261216T121500Z-review-pack.md')
+  expect(level()).toEqual(['PASS'])
+  write(repository, '-/_digests/2026-08-19T224536Z FY Workbooks Review Pack.md')
+  write(repository, '-/_digests/.gitkeep', '')
+  expect(level()).toEqual(['PASS'])
+  // A name in neither form warns, read from the listing in its exact case, and never fails.
+  write(repository, '-/_digests/2026-12-16t121500z-review-pack.md')
+  write(repository, '-/_digests/Notes.md')
+  expect(warnings(repository, 'ZONE-9').sort()).toEqual([
+    '-/_digests/2026-12-16t121500z-review-pack.md',
+    '-/_digests/Notes.md'
+  ])
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.level === 'FAIL')).toEqual([])
+  // A base without the folder has nothing to read.
+  rmSync(join(repository, '-', '_digests'), { recursive: true })
+  expect(level()).toEqual(['NOT_APPLICABLE'])
+})
+
+test('ZONE-9 reads the digests where a base still spells the folder -/_DIGESTS/', () => {
+  const repository = settledLayout()
+  rmSync(join(repository, '-', '_digests'), { recursive: true })
+  write(repository, '-/_DIGESTS/README.md', digestReadme.content)
+  write(repository, '-/_DIGESTS/2026-08-19T224536Z FY Workbooks Review Pack.md')
+  expect(findingsFor(repository, 'ZONE-9').map((finding) => finding.level)).toEqual(['PASS'])
+  write(repository, '-/_DIGESTS/fy workbooks.md')
+  expect(warnings(repository, 'ZONE-9')).toEqual(['-/_DIGESTS/fy workbooks.md'])
 })
 
 test('an unmigrated Capital warns on its old names and never fails on them', () => {

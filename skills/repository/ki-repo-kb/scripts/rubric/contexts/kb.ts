@@ -101,6 +101,19 @@ const digestFolderName = (outbound: string): string => {
   return names.find((name) => name.toLowerCase() === '_digests') ?? '_digests'
 }
 
+/** A session digest's name: an ISO 8601 basic UTC timestamp, then its topic in lowercase kebab-case. */
+const DIGEST_NAME = /^\d{8}T\d{6}Z-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u
+/**
+ * The old form, an extended-date timestamp and a space before a Title Case topic, which counts while names migrate
+ * under ki.apex change 70's tolerance window: it has no date, and closes when `ki-repo`'s FOLDER-2, which warns on
+ * this form, passes in every territory, when a later change drops it here.
+ */
+const OLD_DIGEST_NAME = /^\d{4}-\d{2}-\d{2}T\d{6}Z [A-Z0-9][^/]*\.md$/u
+
+/** Which form a session digest's file name takes, read in its exact case, or undefined for neither. */
+export const digestNameForm = (name: string): 'kebab' | 'old' | undefined =>
+  DIGEST_NAME.test(name) ? 'kebab' : OLD_DIGEST_NAME.test(name) ? 'old' : undefined
+
 /** A line that audits, conforms, repairs or rewrites: none belongs at commit time; the full audit runs in CI. */
 const heavy = (line: string): boolean =>
   /\bki repo (?:audit|conform|repair)\b|(?:^|\s)--(?:fix|write)(?=\s|$)|\bquiet_audit\b/.test(line)
@@ -497,6 +510,7 @@ export type KbZoneContext = {
   readonly outboundPlacement: KbCheck
   readonly digestScaffold: KbCheck
   readonly graphFolders: KbCheck
+  readonly digestNames: KbCheck
   readonly scaffoldZoneIndexes?: () => void
   readonly scaffoldMemoryIndex?: () => void
   readonly scaffoldDigestArea?: () => void
@@ -871,6 +885,29 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         : 'The session-digest README differs from canonical ki-repo-kb orientation.',
       digestReadme.path
     )
+  if (!isDirectory(digestDirectory)) add('NOT_APPLICABLE', 'ZONE-9', 'No session-digest folder to read.')
+  else {
+    const digests = readdirSync(digestDirectory, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.') && entry.name !== 'README.md')
+      .map((entry) => entry.name)
+      .sort()
+    const misnamed = digests.filter((name) => digestNameForm(name) === undefined)
+    for (const name of misnamed)
+      add(
+        'WARN',
+        'ZONE-9',
+        `${name} is not a session-digest name: write <YYYYMMDDTHHMMSSZ>-<short-topic>.md, as 20261216T121500Z-review-pack.md.`,
+        `${digestFolder}/${name}`
+      )
+    if (!misnamed.length)
+      add(
+        'PASS',
+        'ZONE-9',
+        digests.length
+          ? `Every session digest is named <timestamp>-<short-topic>.md, or its old form while names migrate (${digests.length}).`
+          : 'The session-digest folder holds no digest.'
+      )
+  }
   const anchor = ['CLAUDE.md', 'AGENTS.md'].find((name) => exactFile(root, name))
   if (!anchor) add('WARN', 'MEM-2', 'No root CLAUDE.md or AGENTS.md anchors the memory cascade.')
   else {
@@ -1319,6 +1356,7 @@ export const createKbSession = (options: RubricContextOptions): RubricSession<Kb
       outboundPlacement: check('ZONE-5'),
       digestScaffold: check('ZONE-6'),
       graphFolders: check('ZONE-7'),
+      digestNames: check('ZONE-9'),
       ...(draft
         ? {
             scaffoldZoneIndexes: draft.scaffoldZoneIndexes,

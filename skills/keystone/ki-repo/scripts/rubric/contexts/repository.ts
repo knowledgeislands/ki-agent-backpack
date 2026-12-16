@@ -567,9 +567,9 @@ export const folderNameOutcomes = (
 }
 
 /**
- * File names whose spelling a tool or a standard fixes, kept as they are: the root and orientation files, the licence
- * and notice files, and the build files tools find by name. A name starting with `_`, such as `_index.md`, is read
- * without its underscore.
+ * File names whose spelling a tool or a standard fixes, kept as they are: the root and orientation files, the agent
+ * entry files bots and Orca read by exact path, the licence and notice files, and the build files tools find by name.
+ * A name starting with `_`, such as `_index.md`, is read without its underscore.
  */
 const FIXED_FILE_NAMES = new Set([
   'README.md',
@@ -579,6 +579,11 @@ const FIXED_FILE_NAMES = new Set([
   'CHANGELOG.md',
   'ROADMAP.md',
   'MEMORY.md',
+  // Agent entry files that bots and Orca read by exact path, as they read AGENTS.md and CLAUDE.md.
+  'BOTS.md',
+  'SOUL.md',
+  'STORE.md',
+  'VOICE.md',
   'LICENSE',
   'LICENSE.md',
   'NOTICE',
@@ -620,16 +625,19 @@ const exemptFile = (
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
   if (graphs.some((root) => insideGraph(path, root))) return true
-  // Inbound and outbound material keeps the name it arrived or leaves under: the name is part of the record.
-  if (top === '+' || top === '-') return true
+  // Inbound and outbound material keeps the name it arrived or leaves under: the name is part of the record. The
+  // session-digest folder is the exception, since the system names each digest it writes; read in any spelling, as
+  // `ki-repo-kb` reads `-/_DIGESTS/`, so its old-form digests warn while names migrate.
+  if (top === '+' || top === '-') return !(top === '-' && segments[1]?.toLowerCase() === '_digests')
   if (RECORD_FOLDERS.some((root) => insideTree(path, root))) return true
   return segments.length > 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
 /**
  * File names are lowercase kebab-case. Names a tool or a standard fixes, hidden files, code source trees, graph folders,
- * the working areas `+/` and `-/` and the record folders are not read. A finding is a warning, never a failure, while
- * the existing names migrate, and conform renames nothing: a rename breaks the links that point at the old name.
+ * the working areas `+/` and `-/`, the session-digest folder `-/_digests/` aside, and the record folders are not read.
+ * A finding is a warning, never a failure, while the existing names migrate, and conform renames nothing: a rename
+ * breaks the links that point at the old name.
  */
 export const fileNameOutcomes = (
   files: readonly string[] | undefined,

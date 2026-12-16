@@ -127,11 +127,29 @@ const ZONE_8: RubricItem<KbZoneContext> = {
   verdict: 'judgment'
 }
 
+const ZONE_9: RubricItem<KbZoneContext> = {
+  code: 'ZONE-9',
+  title: 'session digests are named by their timestamp and topic',
+  description:
+    'Each file in the session-digest folder, its README.md and hidden files aside, is named `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`: an ISO 8601 basic UTC timestamp keeping its `T` and `Z`, then the topic in lowercase kebab-case, as `20261216T121500Z-review-pack.md`. While names migrate, the old form `<YYYY-MM-DDTHHMMSSZ> <Short Topic>.md`, the topic in Title Case, also counts, and `ki-repo`’s FOLDER-2 warns on it; the window closes when FOLDER-2 passes in every territory. Each name is read in its exact case from the folder’s listing, and a name in neither form warns; conform renames nothing.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Name a new digest `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`. Rename an old-form one with its territory’s migration, the timestamp losing its date hyphens and the topic becoming lowercase kebab-case, rewriting the links to it in the same commit; conform never renames.'
+    },
+    audit: { phase: 'INSPECT', run: (context) => context.digestNames }
+  }
+}
+
 export const ZONE: RubricFamily<KbRubricContext, KbZoneContext> = {
   code: 'ZONE',
   title: 'zone layout',
-  description: 'Required zones, indexes, working areas, output placement, retained digest scaffold, and graph folders.',
+  description:
+    'Required zones, indexes, working areas, output placement, retained digest scaffold, graph folders, and digest names.',
   standard: SOURCE,
   selectContext: (context) => context.zones,
-  items: [ZONE_1, ZONE_2, ZONE_3, ZONE_4, ZONE_5, ZONE_6, ZONE_7, ZONE_8]
+  items: [ZONE_1, ZONE_2, ZONE_3, ZONE_4, ZONE_5, ZONE_6, ZONE_7, ZONE_8, ZONE_9]
 }

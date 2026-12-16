@@ -40,7 +40,7 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 → [standard](standard-knowledge-base.md)
 
-Required zones, indexes, working areas, output placement, retained digest scaffold, and graph folders.
+Required zones, indexes, working areas, output placement, retained digest scaffold, graph folders, and digest names.
 
 - **ZONE-1 [M] — required zone layout and top-level folders** — admin/, journal/, pillars/ and resources/, lowercase and at the top level, never inside a wrapper folder, resolve through any declared zone alias to readable directories, including directory symlinks; a zone still under its old capitalised name, as `Calendar/` for `journal/`, is read where it stands and warns, the one-time migration renaming it. Beside them the top level holds only +/, -/, docs/ and a graph folder, any folder carrying `_graph.md` whatever its name, and the root files: README.md, AGENTS.md, CLAUDE.md, ROADMAP.md, LICENSE, any hidden file, and an engineering toolchain only where the base declares ki-engineering. A graph is accepted wherever it sits, and a `knowledge/` or `graph/` folder without `_graph.md` is a plain folder and warns; docs/ holds only design/, diagrams/, guides/, specs/ and roadmap/, with its _index.md. A Streams/ folder is the old position and warns, the one-time migration moving its contents to docs/roadmap/; any other folder or file at the top level or in docs/ warns, as does a folder wrapping a zone. Hidden files and folders and an untracked or ignored folder are passed over. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Correct the required zone layout; move an unknown top-level folder or file into a zone, docs/ or a working area, and an unknown docs/ folder into a zone, through the base owner. Leave Streams/ and the old capitalised zone names to the one-time migration.
@@ -61,6 +61,8 @@ Required zones, indexes, working areas, output placement, retained digest scaffo
   - _Review prompt:_ Is each folder with `_graph.md` checked under ki-knowledge-graph, and is no plain Markdown folder held to graph rules?
   - _Outcomes:_ conforming; graph review required; plain folder wrongly held to graph rules
   - _Conforming guidance:_ Run ki-knowledge-graph over each graph folder; leave a plain Markdown folder as it is, adding `_graph.md` only when its owner chooses to make it a graph.
+- **ZONE-9 [M] — session digests are named by their timestamp and topic** — Each file in the session-digest folder, its README.md and hidden files aside, is named `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`: an ISO 8601 basic UTC timestamp keeping its `T` and `Z`, then the topic in lowercase kebab-case, as `20261216T121500Z-review-pack.md`. While names migrate, the old form `<YYYY-MM-DDTHHMMSSZ> <Short Topic>.md`, the topic in Title Case, also counts, and `ki-repo`’s FOLDER-2 warns on it; the window closes when FOLDER-2 passes in every territory. Each name is read in its exact case from the folder’s listing, and a name in neither form warns; conform renames nothing. (standard-knowledge-base.md)
+  - _Remediation:_ diagnostic — Name a new digest `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`. Rename an old-form one with its territory’s migration, the timestamp losing its date hyphens and the topic becoming lowercase kebab-case, rewriting the links to it in the same commit; conform never renames.
 
 ## CONFIG — KB configuration
 

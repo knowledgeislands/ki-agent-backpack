@@ -50,7 +50,7 @@ export const scenarios: Scenario[] = [
       { name: 'ki-retain-until frontmatter', re: /ki-retain-until/ }
     ],
     rubric:
-      'House convention: a session digest is written to `-/_digests/<UTC timestamp> <Short Topic>.md` (timestamp YYYY-MM-DDTHHMMSSZ), with frontmatter `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_digests/` outbound location and both frontmatter keys.'
+      'House convention: a session digest is written to `-/_digests/<UTC timestamp>-<short-topic>.md` (timestamp in ISO 8601 basic form YYYYMMDDTHHMMSSZ, topic in lowercase kebab-case; the old `YYYY-MM-DDTHHMMSSZ Short Topic.md` form only counts while names migrate), with frontmatter `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default ~30 days out). A correct answer gives the `-/_digests/` outbound location and both frontmatter keys.'
   },
   // Activities, Live Artifacts and the Enactment gate came from their own skills.
   {

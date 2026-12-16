@@ -1727,6 +1727,43 @@ describe('file names', () => {
     ])
   })
 
+  test('leaves the agent entry files bots and Orca read by exact path, and reads their Title Case neighbours', () => {
+    expect(
+      flagged([
+        'BOTS.md',
+        'SOUL.md',
+        'STORE.md',
+        'VOICE.md',
+        'MEMORY.md',
+        'admin/SOUL.md',
+        'Bots.md',
+        'Soul.md',
+        'Store.md',
+        'Voice.md',
+        'Memory.md'
+      ])
+    ).toEqual(['Bots.md', 'Soul.md', 'Store.md', 'Voice.md', 'Memory.md'])
+  })
+
+  test('reads the session-digest folder in -/, whose names the system writes, and warns on an old-form digest', () => {
+    expect(
+      flagged([
+        '-/_digests/README.md',
+        '-/_digests/.gitkeep',
+        '-/_digests/20261216T121500Z-review-pack.md',
+        '-/_digests/2026-08-19T224536Z FY Workbooks Review Pack.md',
+        '-/_DIGESTS/2026-05-22T003218Z FoF Appeal Filing.md',
+        '-/Delivered Note.md',
+        '-/tmx-co-005/Board Pack.pdf',
+        '+/_digests/Stray Digest.md',
+        '+/_harbour/2026-12-05-delivery/Received Note.md'
+      ])
+    ).toEqual([
+      '-/_digests/2026-08-19T224536Z FY Workbooks Review Pack.md',
+      '-/_DIGESTS/2026-05-22T003218Z FoF Appeal Filing.md'
+    ])
+  })
+
   test('reads a base’s entry points like any name, and leaves the decision records in either decisions folder', () => {
     const kb = parseRepositoryConfiguration('[skills.ki-repo]\nrepo_type = "kb"\nprimary_shape = "ki-repo-kb"\n')
     const files = [
