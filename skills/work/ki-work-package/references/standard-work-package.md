@@ -544,13 +544,13 @@ Work that waits has one home, chosen by what it waits on and by who owes the nex
 | What waits | Home | How it moves |
 | --- | --- | --- |
 | Work the package can move now | An open step in a change document | The package's own steps |
-| A step or question waiting on other work or an outside condition that is not a date | Stays open in its change, with a Defer clause ([4.6](#defer-clause)) | Released when the condition lands |
+| A step or question waiting on other work or an outside condition that is not a date, subject to the dated and trigger rules in [4.10](#410-the-tidy) and [4.19](#419-kinds-of-work) | Stays open in its change, with a Defer clause ([4.6](#defer-clause)) | Released when the condition lands |
 | An item that cannot move | The same item, with a Blocked clause ([4.6](#blocked-clause)) | The clause is removed when the block clears |
 | A question or action for the owner | The change document's Open section; an owner action carries a Do clause or its action marker ([4.6](#46-change-documents)) | Delivered to the owner as `ki-coordination` sets |
 | A change waiting on a decision or dependency that is itself legitimately open | A Held line naming the open change and its release condition, never a date ([4.5](#45-the-state)) | Released when the condition lands |
 | Work the holder owes another actor, with no deadline, decision or blocker | One Held line in the sender's own package ([4.5](#45-the-state)) | One mail to each receiver when the sender drains or ends a run of work; the line is then removed |
 | Work for another actor that carries a deadline, needs a decision or is a blocker | Nowhere: it is not held | Sent at once, as rule 3 says |
-| Work waiting on a trigger: a date, a session or an outside event | Exactly as [dated waits](#dated-waits) and [kinds of work](#419-kinds-of-work) set: beyond a day or with no armed wake, it leaves the package by its kind, to a roadmap checkpoint or the Harbour; within a day with an armed wake, a Defer clause keeps the step with the worker | Under those sections |
+| Work waiting on a trigger: a date, a session or an outside event | Exactly as the trigger rule in [the tidy](#410-the-tidy) ([dated waits](#dated-waits)) and [kinds of work](#419-kinds-of-work) set it, to the letter; this row adds no scope | Under those sections |
 | What the holder is doing now, what lies with whom, and a difference or evidence another actor may read | Now, at most five lines | Never mail |
 
 1. **The sender owns what it owes.** A unit owed to another actor stays in the sender's package until the sender has mailed it. The receiver then records it in its own package, under `ki-coordination`'s [Work between packages](../../ki-coordination/references/standard-messages.md#messages-between-work). A sent Held line is removed, never edited into a history. A Now line that records a difference or evidence is status; any actual unit owed to another actor follows this rule, a Held line and one mail.
