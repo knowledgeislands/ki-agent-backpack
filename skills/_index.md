@@ -57,17 +57,17 @@ Govern D12, the Dodecakrisis: the ten sorting rules, mailbox queues and tags, gu
 
 #### `ki-agentic-bots`
 
-Work as a bot actor on an agent host: bootstrap from a tracked file on every wake, send background work to the bot's own subagents, mail other bots by name, keep the host's memory a working aid, count the work package as outstanding work and card questions only when due. Use when setting up, running or reviewing a bot, or writing a store's own bootstrap file for its bots; `ki-agentic-ecosystems` says what a bot is, `ki-coordination` owns the coordinating work and `ki-delegation` the background runs.
+Work as a bot actor on an agent host: bootstrap on every wake from a tracked file, keep background work with the bot's own subagents, mail other bots by name, count the work package as outstanding work and card questions only when due. Use when setting up, running or reviewing a bot, or writing a store's bootstrap file for its bots; `ki-agentic-ecosystems` defines what a bot is.
 
 - **Kind:** Process
 - **Applicability:** Invocation Only
 - **Arguments:** `help`
-- **Dependencies:** `ki-coordination`, `ki-delegation`, `ki-work-package`
+- **Dependencies:** `ki-authoring`, `ki-coordination`, `ki-delegation`, `ki-work-package`
 - **Runtime:** Portable
 
 #### `ki-delegation`
 
-Govern agent delegation: routine background runs on the agent host's own subagents (run packet, prompt shape, authority footers, applying decisions, coordination, concurrency, monitoring) and durable packets for approved high-risk handoffs. Use when delegating to background agents or writing a delegation brief; `ki-coordination` governs the coordinating work that starts them.
+Govern agent delegation: routine background runs on the agent host's own subagents (run packet, prompt shape, authority footers, applying decisions, concurrency, monitoring) and durable packets for approved high-risk handoffs. Use when delegating to background agents or writing a delegation brief; `ki-coordination` governs the coordinating work.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -77,7 +77,7 @@ Govern agent delegation: routine background runs on the agent host's own subagen
 
 #### `ki-radar`
 
-Maintain one evidence-backed radar, reviewed monthly, for agentic protocols, interfaces, organisations, architectures, research and vendor terms, and for models and model-agent routes with their dated model-tier candidates. Use for maturity, interoperability, stance, model comparison, benchmark relevance, tiers or retirements; `ki-agentic-ecosystems` defines terms, `ki-acquire pulse` discovers signals, and `ki-work next` owns follow-on work.
+Maintain one evidence-backed radar, reviewed monthly, for agentic protocols, interfaces, organisations, architectures and research, and for models and model-agent routes with dated tier candidates. Use for maturity, interoperability, stance, model comparison, benchmark relevance, tiers or retirements; `ki-agentic-ecosystems` defines terms and `ki-acquire pulse` discovers signals.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -181,7 +181,7 @@ Find design inspiration for websites, apps and components in curated galleries a
 
 #### `ki-design-system`
 
-Create, audit or refresh how a repository keeps its user-interface design: the token source, the design guide, the component library sorted by atomic design, shells and their state, design Specifications and Decision Records, the checks, the annotated board, and design work from brief to rule, drawn as information architecture, wireframes and mock-ups. Use for visual design method; use `ki-design` for design of any kind, `ki-design-inspiration` for visual references, and `ki-repo-packages` for packaging a web component library.
+Create, audit or refresh how a repository keeps its user-interface design: token source, design guide, component library sorted by atomic design, the annotated board, and design work from brief to wireframe and mock-up. Use for visual design method; `ki-design` covers design of any kind and `ki-design-inspiration` visual references.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -295,7 +295,7 @@ Audit non-secret Claude Code repository evidence—instructions, rules, settings
 
 #### `ki-acquire`
 
-Lead the Acquire guild and govern source-independent knowledge capture: supplied scope, honest coverage, faithful lean preservation, verified destinations and staging in a port, with the transient capture package as the only record. Use for common acquisition rules, and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. ki-acquire-chatgpt and ki-acquire-granola own their provider contracts; Harbour owns curation and dispatch.
+Lead the Acquire guild and govern source-independent knowledge capture: supplied scope, honest coverage, faithful preservation, verified destinations and staging in a port. Use for common acquisition rules, and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals; `ki-acquire-chatgpt` and `ki-acquire-granola` own their providers' contracts.
 
 - **Kind:** Governance
 - **Leads:** Acquire
@@ -306,7 +306,7 @@ Lead the Acquire guild and govern source-independent knowledge capture: supplied
 
 #### `ki-agentic-ecosystems`
 
-Lead the Agentic ecosystems guild and define the words of agentic systems as a knowledge graph: industry cards from model, agent harness, agent, session, subagent and skill to environment, machine, agent host and client, with Anthropic's, OpenAI's, Google's and Microsoft's own words in vendor subgraphs linked to them. Use to learn what an agentic term means, which sense a vendor name such as Claude or Codex carries, how vendors' words compare, or which card to link instead of redefining a term; `ki-radar` owns maturity and stance, and `ki-subagents` how to run subagents.
+Lead the Agentic ecosystems guild and define agentic terms as a knowledge graph: industry cards (model, agent harness, agent, session, subagent, skill, agent host) and vendor subgraphs. Use to learn what an agentic term means, which sense a vendor name such as Claude or Codex carries, how vendors' words compare, or which card to link instead of redefining a term; `ki-radar` owns maturity.
 
 - **Kind:** Knowledge
 - **Leads:** Agentic Ecosystems
@@ -317,7 +317,7 @@ Lead the Agentic ecosystems guild and define the words of agentic systems as a k
 
 #### `ki-authoring`
 
-Lead the Authoring guild and govern KI document formats, the one review shape, Markdown, TOML, README composition, industry white papers, delivered documents, and durable knowledge placement. Use to format, review or audit authored documents, shape a README, decide where learning belongs, or find the skill for decision records, diagrams, specifications or guides; use `ki-skills` for SKILL.md quality, `ki-repo` for repository contracts, and `ki-engineering` for code toolchains.
+Lead the Authoring guild and govern KI document formats, the one review shape, Markdown, TOML, README composition, white papers and durable knowledge placement. Use to format, review or audit authored documents, shape a README, decide where learning belongs, or find the skill for decision records, diagrams, specifications or guides; `ki-skills` owns SKILL.md quality.
 
 - **Kind:** Governance
 - **Leads:** Authoring
@@ -350,7 +350,7 @@ Lead the Environment guild: where agents run, the tools and access bound to them
 
 #### `ki-keystone`
 
-Lead the Keystone guild, the guild of guilds: the guild map of every KI skill by guild and lead, where a session starts in a repository, and the rule for joining Keystone. Use to find which guild and lead skill own a piece of work, to audit a skill collection's guild tree, or for `bootstrap`: first-time KI setup and activation through the `ki` CLI, or setup and audit-activation problems. `ki-skills` owns the guild rules and skill shape.
+Lead the Keystone guild, the guild of guilds: the guild map of every KI skill, where a session starts in a repository, and the rule for joining Keystone. Use to find which guild and lead skill own a piece of work, to audit a skill collection's guild tree, or for `bootstrap`, first-time KI setup and activation through the `ki` CLI; `ki-skills` owns guild rules and skill shape.
 
 - **Kind:** Governance
 - **Leads:** Keystone
@@ -361,7 +361,7 @@ Lead the Keystone guild, the guild of guilds: the guild map of every KI skill by
 
 #### `ki-knowledge-graph`
 
-Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_graph.md` root definition, typed links with SKOS by default, subgraphs, graph-first sourcing with cited cards, layered graphs with anchors and shadow nodes, staging graphs and tending. Use to define, layer or tend a graph; `ki-acquire` owns capture, Harbour curation and dispatch, `ki-dodecakrisis` sorting and `ki-repo-kb` knowledge-base structure.
+Govern knowledge graphs: Semantic Markdown cards with readable ids, a `_graph.md` root definition, typed SKOS links, subgraphs, layered graphs with anchors and shadow nodes, and tending. Use to define, layer or tend a graph; `ki-acquire` owns capture and `ki-repo-kb` knowledge-base structure.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -371,7 +371,7 @@ Govern knowledge graphs: Semantic Markdown cards named by readable ids, a `_grap
 
 #### `ki-repo`
 
-Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`, including setup, GitHub settings, and the top-level `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to find the skill for a kind of repository; specialised `ki-repo-*`, `ki-engineering`, and `ki-work-roadmap` skills own their narrower structures.
+Lead the Repository guild and audit or conform the universal KI repository contract declared by `.ki.toml`: setup, GitHub settings and the `+/`, `-/` and `docs/` folders every repository shares. Use for whole-repository review or to find the skill for a kind of repository; specialised `ki-repo-*` and `ki-engineering` skills own narrower structures.
 
 - **Kind:** Governance
 - **Leads:** Repository
@@ -393,7 +393,7 @@ Create, audit, review, extract, or optimise Agent Skills. Use for SKILL.md scope
 
 #### `ki-work`
 
-Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to make selected work ready to pull, `implement` to deliver one pulled record to review, `accept` to close or cancel records with human approval and prune terminal ones, `recap` for a live-session recap or handoff, and `design` to shape a new Project or model before any record exists; audit or choose a repository's forward-work adapter: the local roadmap, in either repository shape, or Linear.
+Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit or choose a repository's forward-work adapter (local roadmap or Linear).
 
 - **Kind:** Governance
 - **Leads:** Work
@@ -406,7 +406,7 @@ Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to
 
 #### `ki-calendars`
 
-Govern a repository's dated items, its key dates, due dates and milestones: one editable home per date, declared registry or frontmatter sources, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders and publishes, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `journal/` period notes, and booking meetings is the provider's.
+Govern a repository's dated items (key dates, due dates, milestones): one editable home per date, calendar sets with an audience, and the committed hand-off Stoa's Calendar renders, private sets unpublished. Use to declare, audit or regenerate calendar sets; Stoa owns entries, feeds and views, `ki-repo-kb` the `journal/` period notes, and booking meetings is the provider's.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -416,7 +416,7 @@ Govern a repository's dated items, its key dates, due dates and milestones: one 
 
 #### `ki-engineering`
 
-Audit or conform KI engineering: language-neutral principles for agreed intent, data handling, modularity, reuse, shared components, change review and proportionate verification, plus the TypeScript/Bun profile: boundary testing, package scripts, tsconfig, Biome, and toolchain consistency. Use `ki-repo` for repository configuration, `ki-authoring` for documents, and `ki-repo-mcp` for MCP specifics.
+Audit or conform KI engineering: language-neutral principles (intent, data handling, modularity, reuse, change review, proportionate verification) and the TypeScript/Bun profile: boundary testing, package scripts, tsconfig, Biome, toolchain consistency. Use `ki-repo` for repository configuration and `ki-repo-mcp` for MCP specifics.
 
 - **Kind:** Governance
 - **Applicability:** Detected
@@ -456,7 +456,7 @@ Audit or conform KI chezmoi source repositories: source-versus-target editing, a
 
 #### `ki-repo-kb`
 
-Create, query, update, distil, or audit a KI knowledge base: the lowercase admin, journal, pillars and resources zones beside the `+`, `-` and `docs` folders every repository shares, the Enactment gate, Activity notes, Live Artifact pairs, and a Capital's principal governance. Use for notes, session digests, search, or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` general document style.
+Create, query, update, distil or audit a KI knowledge base: its admin, journal, pillars and resources zones, the Enactment gate, Activity notes, Live Artifact pairs and a Capital's principal governance. Use for notes, session digests, search or base conformance; `ki-work-roadmap` owns roadmap records and `ki-authoring` document style.
 
 - **Kind:** Governance
 - **Applicability:** Detected
@@ -476,7 +476,7 @@ Audit or scaffold KI MCP server code for source-release readiness, workspace-MCP
 
 #### `ki-repo-packages`
 
-Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole, and each consumer of one: the vendored packages, one per layer, the Storybook, the custom elements manifest, locks and vendoring tools, sync paragraphs, the release and re-vendor rule, and the consumer standard of release window, extension points and fold-back. Use `ki-repo-tools` for installed CLIs, `ki-engineering` for the toolchain, `ki-design-system` for component design, and `ki-repo` for universal files.
+Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole, and each consumer of one: locks, vendoring tools, Storybook, custom elements manifest, sync paragraphs, release and re-vendor rule, and the consumer standard. Use `ki-repo-tools` for installed CLIs and `ki-design-system` for component design.
 
 - **Kind:** Governance
 - **Applicability:** Detected
@@ -538,17 +538,17 @@ Govern the KI interactive website implementation: one client-side React applicat
 
 #### `ki-coordination`
 
-Govern coordinating work under the Knowledge Islands work model: the responsive coordinator and its turn budget, the work levels and forms with their ids, openers and bootstrap, the six states and the receive words, the mark and the one Summary with its status table and footer, the reply format, the closing glyph banner and thread line, draining and a session's rest, the Stop that closes Finished work, the work package, route receipt along the tree and the inbox watch, re-anchoring after compaction, decision classes and their life cycle, change documents, Finished, the working rules, and the three reply forms every session uses. Use while coordinating any explicitly opened work package to give a summary or banner or strike the mark, to decide how any session replies, or when an area's lead is told "regroup" or "regroup your area for delivery", "for maintenance" or "for unattended"; `ki-delegation` owns the background runs the coordinator launches.
+Govern coordinating work under the Knowledge Islands work model: the responsive coordinator, work levels and ids, openers and bootstrap, the six states, the mark, the Summary and banner, and the reply forms. Use while coordinating an opened work package, to give a summary, banner or mark, to decide how a session replies, or when an area's lead is told "regroup your area"; `ki-delegation` owns background runs.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit <repo> | conform <repo> | drain | educate <repo> | help | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]`
-- **Dependencies:** `ki-delegation`, `ki-work-package`
+- **Dependencies:** `ki-authoring`, `ki-delegation`, `ki-work-package`
 - **Runtime:** Portable
 
 #### `ki-meeting`
 
-Call, hold and close a meeting: a room at one node of the work tree where named participants, each reaching it by the first route that works, make, review or look back on something together, in sittings with a roll call, one file per message, check-ins and minutes, while decisions go to a change document. Use to call a meeting, open, adjourn or join a sitting, or close one, and to choose a workshop, review, retrospective or standing room; use `ki-coordination` for coordinating work and its reports, and `ki-work-package` for the package a meeting serves.
+Call, hold and close a meeting: a room at one node of the work tree where named participants make, review or look back on something together, in sittings with a roll call, check-ins and minutes; decisions go to a change document. Use to call a meeting, open, adjourn or join a sitting, close one, or choose a workshop, review, retrospective or standing room.
 
 - **Kind:** Process
 - **Applicability:** Invocation Only
@@ -558,7 +558,7 @@ Call, hold and close a meeting: a room at one node of the work tree where named 
 
 #### `ki-work-forge`
 
-Hold the forge, Knowledge Islands' agentic factory of actors, work packages, machines and automations, and its reboot: a hard or soft shutdown of every actor but the guardian, then a startup down the work tree, housekeepers, the estate's own actors and each territory in turn, until the forge runs on its own again. Use to reboot the forge or run a drill, shut it down, bring the estate or one territory back, or reconcile a returning actor's packages; `ki-work-package` owns the package and its WIP reset, and `ki-coordination` holds, marks and stand-downs.
+Hold the forge, Knowledge Islands' agentic factory of actors, packages, machines and automations, and its reboot: a hard or soft shutdown of every actor but the guardian, then a startup down the work tree. Use to reboot the forge or run a drill, shut it down, bring the estate or one territory back, or reconcile a returning actor's packages.
 
 - **Kind:** Process
 - **Applicability:** Invocation Only
@@ -578,7 +578,7 @@ Define Linear configuration, lifecycle mapping, hierarchy, dependencies, review,
 
 #### `ki-work-package`
 
-Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn store: its `_index.md`, holding the definition with its routing description, goals, scope and repositories and the state for recovery, its `NN-<slug>.change.md` change documents, carrying the agreed change and its open points, and sub-packages of the same shape, plus the closed list, the writers and the tidy. Use to create, update, resume, audit, tidy or remove a package, or to pick work up without a transcript or vendor session; Git is the logbook, messages go by Orca mail, and durable knowledge stays with its owners.
+Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn store: its `_index.md` (definition and state for recovery), its `NN-<slug>.change.md` change documents and its sub-packages. Use to create, update, resume, audit, tidy or remove a package, or to pick work up without a transcript or vendor session.
 
 - **Kind:** Governance
 - **Applicability:** Detected
