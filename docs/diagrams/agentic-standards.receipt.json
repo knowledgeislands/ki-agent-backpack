@@ -9,11 +9,11 @@
   },
   "html": {
     "file": "agentic-standards.html",
-    "sha256": "065e2861253a4840dae55c1d476cdeec5ec765285ced96936c94b7256d8c4977",
-    "bytes": 856325
+    "sha256": "74629fa5567240f5a303498d7158e995c9377c9227e27a30e4de94a5b6d9ba78",
+    "bytes": 955885
   },
   "renderer": {
     "name": "archify",
-    "version": "3.2.0"
+    "version": "3.3.5"
   }
 }

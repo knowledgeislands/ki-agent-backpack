@@ -9,11 +9,11 @@
   },
   "html": {
     "file": "agentic-terms-by-example.html",
-    "sha256": "4e13ddaf82e2dbb5a1b0358eebe001335f05252b9929954c0847be5be2257c62",
+    "sha256": "a73f49b8a09c36b2c5c462dff718c2c7e0c918568ed1f968b143ea6f6aa550ce",
     "bytes": 964194
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.4"
+    "version": "3.3.5"
   }
 }
