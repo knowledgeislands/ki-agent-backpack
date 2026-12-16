@@ -1,8 +1,17 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, lstatSync, mkdirSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readlinkSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { CORE, check, formatTable, RULEMAP_PATH, syncLinks } from './skill-reach-check.ts'
+import {
+  CORE,
+  check,
+  formatTable,
+  RULEMAP_PATH,
+  readRegistry,
+  registryPath,
+  resolveRepo,
+  syncLinks
+} from './skill-reach-check.ts'
 
 const link = (name: string) => `[${name}](https://example.org/skills/work/${name}/SKILL.md)`
 
@@ -65,6 +74,31 @@ function fixture() {
 }
 
 describe('skill-reach-check', () => {
+  test('resolves repository ids through the local registry, falling back to the repos root', () => {
+    const { root, store, home, repos } = fixture()
+    const elsewhere = join(root, 'elsewhere/app')
+    mkdirSync(join(root, 'elsewhere'), { recursive: true })
+    renameSync(join(repos, 'fo/app'), elsewhere)
+    expect(check(store, home, repos).bots.find((b) => b.bot === 'alpha')?.required).toEqual([...CORE].sort())
+    const file = join(root, 'state/ki/registry.toml')
+    mkdirSync(join(root, 'state/ki'), { recursive: true })
+    writeFileSync(
+      file,
+      `schema = 1\n\n[repositories."app"]\nrepository = "https://github.com/fo/app"\npath = "${elsewhere}"\n`
+    )
+    const registry = readRegistry(file)
+    expect(registry.get('app')).toBe(elsewhere)
+    expect(resolveRepo(repos, 'fo/app', registry)).toBe(elsewhere)
+    expect(resolveRepo(repos, 'fo/unknown', registry)).toBe(join(repos, 'fo/unknown'))
+    expect(readRegistry(join(root, 'none.toml')).size).toBe(0)
+    expect(registryPath({ XDG_STATE_HOME: '/s' }, '/h')).toBe('/s/ki/registry.toml')
+    expect(registryPath({ KI_STATE_HOME: '/k' }, '/h')).toBe('/k/registry.toml')
+    expect(registryPath({}, '/h')).toBe('/h/.local/state/ki/registry.toml')
+    const alpha = check(store, home, repos, registry).bots.find((b) => b.bot === 'alpha')
+    expect(alpha?.required).toContain('ki-repo')
+    expect(alpha?.sources['app-own']).toBe(join(elsewhere, '.agents/skills/app-own'))
+  })
+
   test('computes core plus the primary repository declarations only, and reports unresolved names', () => {
     const { store, home, repos } = fixture()
     const report = check(store, home, repos)

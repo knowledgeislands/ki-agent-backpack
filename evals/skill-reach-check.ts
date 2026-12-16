@@ -2,11 +2,11 @@
  * SKILL-REACH a gate (SKILL-MINIMAL a, change 86): every Orca bot holds a minimal, computed skill set, and its home
  * links match it exactly.
  *
- *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--repos <dir>] [--json] [--sync]
+ *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--repos <dir>] [--registry <file>] [--json] [--sync]
  *
  * The computed set per bot in `<home>/.orca/bots/<bot>/bot.json` is CORE (`ki-agentic-bots`, `ki-work-package`,
  * `ki-authoring`, `ki-git`) plus, for each work package naming the bot in `ki-workers`, the skills the package's
- * `ki-primary-repository` (resolved under `--repos`, default `~/kis`) declares as `[skills.<name>]` tables in its
+ * `ki-primary-repository` (resolved through the local KI registry, `registry.toml` in the KI state folder, else under `--repos`, default `~/kis`) declares as `[skills.<name>]` tables in its
  * `.ki.toml`: only those, never every skill of a backpack and nothing from secondary repositories. Each name resolves
  * in `ki-agent-backpack`, then in the backpacks the repository lists under `backpacks` (`<group>/<name>` checkout),
  * then in the repository's own `.agents/skills` or `.claude/skills`; a name found nowhere is reported as unresolved.
@@ -45,6 +45,34 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 export const CORE = ['ki-agentic-bots', 'ki-work-package', 'ki-authoring', 'ki-git'] as const
 export const RULEMAP_PATH = 'work/cairn/cairn.apex/86-converge-bot-rules-into-skills.rulemaps.md'
 export const SHARED_BACKPACK = 'ki-agent-backpack'
+
+/** Repository key to checkout path, from the local KI registry. */
+export type Registry = Map<string, string>
+
+/** The local KI registry file: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`, `registry.toml`. */
+export function registryPath(env: NodeJS.ProcessEnv = process.env, home: string = homedir()): string {
+  const state = env.KI_STATE_HOME || join(env.XDG_STATE_HOME || join(home, '.local/state'), 'ki')
+  return join(state, 'registry.toml')
+}
+
+/** Reads `[repositories.<key>] path = ...` from the registry; a missing or unreadable file gives an empty registry. */
+export function readRegistry(path: string = registryPath()): Registry {
+  const out: Registry = new Map()
+  if (!existsSync(path)) return out
+  try {
+    const parsed = Bun.TOML.parse(readFileSync(path, 'utf8')) as { repositories?: Record<string, { path?: unknown }> }
+    for (const [key, entry] of Object.entries(parsed.repositories ?? {}))
+      if (typeof entry?.path === 'string') out.set(key, entry.path)
+  } catch {
+    // An unreadable registry falls back to the conventional layout.
+  }
+  return out
+}
+
+/** A repository id such as `personal/chezmoi`: the registry's path for its name (last segment), else `<root>/<id>`. */
+export function resolveRepo(reposRoot: string, id: string, registry: Registry = new Map()): string {
+  return registry.get(id.split('/').pop() as string) ?? join(reposRoot, id)
+}
 
 export type Agent = 'claude' | 'codex'
 
@@ -233,7 +261,8 @@ export function computeSet(
   reposRoot: string,
   packages: string[],
   warnings: string[],
-  shared: Map<string, string>
+  shared: Map<string, string>,
+  registry: Registry = new Map()
 ): Computed {
   const declared: Record<string, Set<string>> = {}
   const sources: Record<string, string> = {}
@@ -252,10 +281,10 @@ export function computeSet(
     }
     if (primaries.includes(primary)) continue
     primaries.push(primary)
-    const repo = join(reposRoot, primary)
+    const repo = resolveRepo(reposRoot, primary, registry)
     const toml = join(repo, '.ki.toml')
     if (!existsSync(repo)) {
-      warnings.push(`${pkg}: primary repository ${primary} not found under ${reposRoot}`)
+      warnings.push(`${pkg}: primary repository ${primary} not found at ${repo}`)
       continue
     }
     if (!existsSync(toml)) {
@@ -298,7 +327,12 @@ export function computeSet(
 }
 
 /** Whether a link target lies in a backpack checkout or a repository's own skills folder under the repositories root. */
-export function isManagedTarget(target: string, reposRoot: string): boolean {
+export function isManagedTarget(target: string, reposRoot: string, registry: Registry = new Map()): boolean {
+  const abs = resolve(target)
+  for (const root of registry.values()) {
+    const rel = relative(resolve(root), abs).split(sep)
+    if (rel[0] === '.agents' || rel[0] === '.claude') if (rel[1] === 'skills' && rel.length > 2) return true
+  }
   const rel = relative(resolve(reposRoot), resolve(target))
   if (rel.startsWith('..')) return false
   const parts = rel.split(sep)
@@ -331,14 +365,19 @@ function botFolders(botHome: string, agent: Agent): string[] {
 }
 
 /** Names of managed symlinks (backpack or repository skills) in a folder. */
-function managedLinks(folder: string, reposRoot: string): string[] {
+function managedLinks(folder: string, reposRoot: string, registry: Registry): string[] {
   if (!existsSync(folder)) return []
   return readdirSync(folder).filter(
-    (n) => isLink(join(folder, n)) && isManagedTarget(linkTarget(join(folder, n)), reposRoot)
+    (n) => isLink(join(folder, n)) && isManagedTarget(linkTarget(join(folder, n)), reposRoot, registry)
   )
 }
 
-export function check(store: string, home: string, reposRoot: string = join(homedir(), 'kis')): Report {
+export function check(
+  store: string,
+  home: string,
+  reposRoot: string = join(homedir(), 'kis'),
+  registry: Registry = new Map()
+): Report {
   const botsDir = join(home, '.orca', 'bots')
   const rules = parseRuleMap(readFileSync(join(store, RULEMAP_PATH), 'utf8'))
   const packages = packagesByActor(store)
@@ -352,7 +391,7 @@ export function check(store: string, home: string, reposRoot: string = join(home
     const agent: Agent =
       (JSON.parse(readFileSync(manifest, 'utf8')) as { agent?: string }).agent === 'codex' ? 'codex' : 'claude'
     const botPackages = packages.get(bot) ?? []
-    const computed = computeSet(store, reposRoot, botPackages, warnings, shared)
+    const computed = computeSet(store, reposRoot, botPackages, warnings, shared, registry)
     const required = [...new Set<string>([...CORE, ...Object.keys(computed.packageSkills)])].sort()
     const loaded = loadedSkills(home, botHome, agent)
     const drift = new Set<string>()
@@ -362,7 +401,7 @@ export function check(store: string, home: string, reposRoot: string = join(home
         .filter((d) => existsSync(d))
         .map((d) => realpathSync(d))
     ))
-      for (const name of managedLinks(folder, reposRoot)) if (!required.includes(name)) drift.add(name)
+      for (const name of managedLinks(folder, reposRoot, registry)) if (!required.includes(name)) drift.add(name)
     bots.push({
       bot,
       agent,
@@ -413,13 +452,18 @@ export interface SyncResult {
 }
 
 /** Rebuilds each home's backpack and repository-skill links to equal the computed set; leaves everything else alone. */
-export function syncLinks(report: Report, home: string, reposRoot: string): SyncResult[] {
+export function syncLinks(
+  report: Report,
+  home: string,
+  reposRoot: string,
+  registry: Registry = new Map()
+): SyncResult[] {
   return report.bots.map((b) => {
     const botHome = join(home, '.orca', 'bots', b.bot)
     const hostWide = new Set(skillsIn(join(home, skillsSub(b.agent))))
     const result: SyncResult = { bot: b.bot, added: [], removed: [] }
     for (const folder of botFolders(botHome, b.agent)) {
-      for (const name of managedLinks(folder, reposRoot))
+      for (const name of managedLinks(folder, reposRoot, registry))
         if (!b.required.includes(name)) {
           unlinkSync(join(folder, name))
           result.removed.push({ skill: name, folder })
@@ -428,7 +472,8 @@ export function syncLinks(report: Report, home: string, reposRoot: string): Sync
         const source = b.sources[skill]
         const target = join(folder, skill)
         if (!source || hostWide.has(skill)) continue
-        if (isLink(target) && !existsSync(target) && isManagedTarget(linkTarget(target), reposRoot)) unlinkSync(target)
+        if (isLink(target) && !existsSync(target) && isManagedTarget(linkTarget(target), reposRoot, registry))
+          unlinkSync(target)
         if (existsSync(target) || isLink(target)) continue
         symlinkSync(source, target)
         result.added.push({ skill, folder })
@@ -480,16 +525,22 @@ if (import.meta.main) {
   const home = homeAt >= 0 ? (args[homeAt + 1] as string) : homedir()
   const reposAt = args.indexOf('--repos')
   const reposRoot = reposAt >= 0 ? (args[reposAt + 1] as string) : join(homedir(), 'kis')
+  const regAt = args.indexOf('--registry')
+  const registry = readRegistry(regAt >= 0 ? (args[regAt + 1] as string) : registryPath())
   const store =
     args.find(
-      (a, i) => !a.startsWith('--') && (homeAt < 0 || i !== homeAt + 1) && (reposAt < 0 || i !== reposAt + 1)
+      (a, i) =>
+        !a.startsWith('--') &&
+        (homeAt < 0 || i !== homeAt + 1) &&
+        (reposAt < 0 || i !== reposAt + 1) &&
+        (regAt < 0 || i !== regAt + 1)
     ) ?? join(homedir(), 'kis/cairn/ki-cairn-store')
   try {
-    let report = check(store, home, reposRoot)
+    let report = check(store, home, reposRoot, registry)
     if (args.includes('--sync')) {
       const before = new Map(report.bots.map((b) => [b.bot, b.loaded.length]))
-      const results = syncLinks(report, home, reposRoot)
-      report = check(store, home, reposRoot)
+      const results = syncLinks(report, home, reposRoot, registry)
+      report = check(store, home, reposRoot, registry)
       for (const r of results) {
         const after = report.bots.find((b) => b.bot === r.bot)?.loaded.length
         const names = (l: SyncResult['added']): string => [...new Set(l.map((x) => x.skill))].join(', ') || '-'
