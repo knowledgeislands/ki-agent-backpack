@@ -333,6 +333,8 @@ Knowledge Islands catalogue, session, and packaging responsibilities.
   - _Remediation:_ diagnostic — Refactor the catalogue index to wiring only and move each rule into the correct semantic family module while preserving criterion order and behaviour.
 - **KI-CHECKER-5 [M] — shared and internal script packaging is explicit** — Private implementation belongs under `scripts/internal/`; cross-skill modules belong under `scripts/shared/`, whose non-test entries must exactly match the modules published through `ki-shared-modules:` or materialised through `ki-shared-dependencies:`. (KI)
   - _Remediation:_ diagnostic — Classify legacy scripts/lib code as private or shared, relocate it, and reconcile scripts/shared/ with the authored module and dependency declarations.
+- **KI-CHECKER-6 [M] — every judgment-only item records its verdict** — Every rubric item with a judgment aspect and no mechanical aspect records a `verdict`: `judgment` where the criterion can never be checked mechanically, or `mechanical-unbuilt` where it is deterministic and its check is not yet built. A hybrid or mechanical item carries none. An item without a verdict is unreviewed and warns, so a later pass reviews only the unreviewed items; a catalogue that does not load, or an unknown or misplaced verdict, also warns. (standard-rubric-authoring.md#45-rubric-families-and-items)
+  - _Remediation:_ diagnostic — Review each named item once: set `verdict: 'judgment'` where no deterministic check could decide it, or `verdict: 'mechanical-unbuilt'` where one could but its criticality does not yet warrant building it; drop any verdict on a mechanical or hybrid item.
 
 ## RUBRIC — Generated rubric publication
 

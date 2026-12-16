@@ -122,6 +122,11 @@ export const judgment = (prompt: string): JudgmentRubric => ({
   guidance: 'Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.'
 })
 
+/** A judgment-only item's review verdict: `judgment` can never be checked mechanically; `mechanical-unbuilt` is deterministic, its check not yet built. */
+export type JudgmentVerdict = 'judgment' | 'mechanical-unbuilt'
+
+export const JUDGMENT_VERDICTS: readonly JudgmentVerdict[] = ['judgment', 'mechanical-unbuilt']
+
 export type RubricItemBase = {
   code: string
   title: string
@@ -134,14 +139,18 @@ export type RubricItem<Context> = RubricItemBase &
     | {
         mechanical: AutomaticMechanicalRubric<Context> | DiagnosticMechanicalRubric<Context>
         judgment?: JudgmentRubric
+        verdict?: never
       }
     | {
         mechanical: GuardedMechanicalRubric<Context>
         judgment: JudgmentRubric
+        verdict?: never
       }
     | {
         mechanical?: never
         judgment: JudgmentRubric
+        /** Required review record: the host loader ignores it; ki-skills KI-CHECKER-6 warns where it is absent. */
+        verdict?: JudgmentVerdict
       }
   )
 

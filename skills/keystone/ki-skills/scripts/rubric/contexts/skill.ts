@@ -1,10 +1,13 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import type { RubricPublication } from '../../shared/rubric.ts'
 import {
   createKiShapeContext,
   createKiShapeFrontmatterEvidence,
+  type JudgmentVerdictEvidence,
   type KiShapeSkillContext,
   type KiSkillsRubricContext,
   type KnowledgeCardEvidence
@@ -16,6 +19,43 @@ import { scriptHelpEvidence } from './scripts.ts'
 import { listMarkdownFiles } from './skill-files.ts'
 import { stripCode } from './text.ts'
 import { estimateTokens } from './tokens.ts'
+
+const VERDICT_PROBE = `const d = (await import(process.argv[1])).default
+const known = ['judgment', 'mechanical-unbuilt']
+let judgmentOnly = 0
+const unreviewed = []
+const invalid = []
+for (const family of d.families) for (const item of family.items) {
+  if (item.mechanical) { if (item.verdict !== undefined) invalid.push(item.code + ' is mechanical and carries a verdict'); continue }
+  judgmentOnly += 1
+  if (item.verdict === undefined) unreviewed.push(item.code)
+  else if (!known.includes(item.verdict)) invalid.push(item.code + ' has the unknown verdict ' + String(item.verdict))
+}
+console.log(JSON.stringify({ judgmentOnly, unreviewed, invalid }))`
+
+/** Load the skill's own catalogue in a separate Bun process and read each judgment-only item's verdict. */
+const judgmentVerdicts = (indexPath: string): JudgmentVerdictEvidence => {
+  if (!existsSync(indexPath)) return { state: 'absent' }
+  const result = spawnSync(process.execPath, ['--eval', VERDICT_PROBE, pathToFileURL(indexPath).href], {
+    encoding: 'utf8',
+    timeout: 60_000
+  })
+  if (result.status !== 0)
+    return {
+      state: 'unloadable',
+      issue: (result.stderr || result.error?.message || 'the catalogue did not load').trim().split('\n')[0] ?? ''
+    }
+  try {
+    const parsed = JSON.parse(result.stdout.trim().split('\n').at(-1) ?? '') as {
+      judgmentOnly: number
+      unreviewed: string[]
+      invalid: string[]
+    }
+    return { state: 'loaded', ...parsed }
+  } catch {
+    return { state: 'unloadable', issue: 'the catalogue probe printed no verdict evidence' }
+  }
+}
 
 export const frontmatterList = (value: string | undefined): string[] => {
   if (!value) return []
@@ -521,6 +561,10 @@ export const createSkillRubricContext = (
           : [],
         rubricModuleExists: existsSync(join(sharedDirectory, 'rubric.ts')),
         structuredRubricRequired: name === 'ki-skills' || sharedDependencies.includes('ki-skills:rubric'),
+        verdicts:
+          name === 'ki-skills' || sharedDependencies.includes('ki-skills:rubric')
+            ? judgmentVerdicts(join(scriptsDirectory, 'rubric', 'items', 'index.ts'))
+            : { state: 'absent' },
         ...familyEvidence
       },
       ...(name === 'ki-skills' ? { rubric: { publication } } : {}),

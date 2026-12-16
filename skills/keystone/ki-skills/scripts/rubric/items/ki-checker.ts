@@ -193,11 +193,56 @@ const KI_CHECKER_5: RubricItem<KiCheckerRubricContext> = {
   }
 }
 
+const KI_CHECKER_6: RubricItem<KiCheckerRubricContext> = {
+  code: 'KI-CHECKER-6',
+  title: 'every judgment-only item records its verdict',
+  description:
+    'Every rubric item with a judgment aspect and no mechanical aspect records a `verdict`: `judgment` where the criterion can never be checked mechanically, or `mechanical-unbuilt` where it is deterministic and its check is not yet built. A hybrid or mechanical item carries none. An item without a verdict is unreviewed and warns, so a later pass reviews only the unreviewed items; a catalogue that does not load, or an unknown or misplaced verdict, also warns.',
+  sources: ['standard-rubric-authoring.md#45-rubric-families-and-items'],
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        "Review each named item once: set `verdict: 'judgment'` where no deterministic check could decide it, or `verdict: 'mechanical-unbuilt'` where one could but its criticality does not yet warrant building it; drop any verdict on a mechanical or hybrid item."
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ structuredRubricRequired, verdicts }) => {
+        if (!structuredRubricRequired || verdicts.state === 'absent')
+          return [{ status: 'NOT_APPLICABLE', message: 'the skill publishes no structured rubric catalogue' }]
+        if (verdicts.state === 'unloadable')
+          return [
+            {
+              status: 'VIOLATION',
+              message: `the rubric catalogue could not be loaded to read its verdicts: ${verdicts.issue}`
+            }
+          ]
+        const findings = [
+          ...(verdicts.unreviewed.length > 0
+            ? [
+                {
+                  status: 'VIOLATION' as const,
+                  message: `${verdicts.unreviewed.length} of ${verdicts.judgmentOnly} judgment-only items are unreviewed, with no verdict: ${verdicts.unreviewed.join(', ')}`
+                }
+              ]
+            : []),
+          ...verdicts.invalid.map((issue) => ({ status: 'VIOLATION' as const, message: issue }))
+        ]
+        const [first, ...rest] = findings
+        return first
+          ? [first, ...rest]
+          : [{ status: 'PASS', message: `all ${verdicts.judgmentOnly} judgment-only items record a verdict` }]
+      }
+    }
+  }
+}
+
 export const KI_CHECKER: RubricFamily<KiSkillsRubricContext, KiCheckerRubricContext> = {
   code: 'KI-CHECKER',
   title: 'Knowledge Islands rubric contract',
   description: 'Knowledge Islands catalogue, session, and packaging responsibilities.',
   standard: 'standard-rubric-authoring.md',
   selectContext: (context: KiSkillsRubricContext) => selectKiSkillsContext(context, 'checker'),
-  items: [KI_CHECKER_1, KI_CHECKER_2, KI_CHECKER_3, KI_CHECKER_4, KI_CHECKER_5]
+  items: [KI_CHECKER_1, KI_CHECKER_2, KI_CHECKER_3, KI_CHECKER_4, KI_CHECKER_5, KI_CHECKER_6]
 }

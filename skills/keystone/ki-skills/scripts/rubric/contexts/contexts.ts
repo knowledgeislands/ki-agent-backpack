@@ -112,7 +112,14 @@ export type KiCheckerRubricContext = {
   itemsIndexExists: boolean
   itemsIndexDefinesRules: boolean
   familyModules: readonly RubricFamilyModule[]
+  /** Each judgment-only item's review verdict, read by loading the skill's own catalogue. */
+  verdicts: JudgmentVerdictEvidence
 }
+
+export type JudgmentVerdictEvidence =
+  | { state: 'absent' }
+  | { state: 'unloadable'; issue: string }
+  | { state: 'loaded'; judgmentOnly: number; unreviewed: readonly string[]; invalid: readonly string[] }
 
 export type RubricPublicationRubricContext = RubricPublicationContext
 

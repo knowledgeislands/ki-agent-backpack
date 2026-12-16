@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:42:49Z
+ki-revised: 2026-12-16T08:00:00Z
 ki-status: in force
 ---
 
@@ -191,7 +191,9 @@ Each rubric item owns:
 
 A hybrid rule remains one item with one stable code rather than duplicating its shared identity and prose across separate entries.
 
-A deterministic check is mechanical even when it has not yet been implemented; absence of implementation is work to finish, not a reason to relabel it as judgment. A judgment aspect carries a concrete review prompt for a later agent or reviewer, and AUDIT and CONFORM MUST NOT claim to evaluate it mechanically.
+Make a criterion mechanical only where there is high confidence that a deterministic check can decide it from trustworthy evidence and the criterion is critical enough to warrant one. Mechanical checks are a solid, quick, regular pass, and a noisy or marginal check costs every run more than it saves. Leave every other criterion as judgment, without spending time trying to mechanise it. A judgment aspect carries a concrete review prompt for a later agent or reviewer, and AUDIT and CONFORM MUST NOT claim to evaluate it mechanically.
+
+Every judgment-only item records its `verdict`, so the decision is made once and kept: `judgment` where no deterministic check could ever decide the criterion, or `mechanical-unbuilt` where one could and its check is not built. A deterministic criterion stays deterministic before it is implemented: `mechanical-unbuilt` marks that work, deferred on criticality or waiting to be built, and is never a reason to call the criterion judgment. A hybrid or mechanical item carries no verdict. `ki-skills` KI-CHECKER-6 loads each catalogue and warns, never fails, on a judgment-only item with no verdict, so a later pass reviews only the unreviewed items and reads the `mechanical-unbuilt` backlog from the source.
 
 The item module owns its rule policy. Helpers, item constants and types used only by one family remain private in that family module, and the module exports only its complete family. Helpers, constants and types used only by one item action or session builder remain private there. Skill-specific behaviour shared by both commands belongs in `scripts/rubric/contexts/`; only behaviour deliberately reusable across other skills belongs in `scripts/shared/`.
 
@@ -221,7 +223,7 @@ The shared rubric model should be small enough to understand from its public typ
 
 The types are given in [5.2](#52-the-rubric-item-and-execution-types) as illustrative TypeScript; the names are illustrative, but their responsibilities are fixed.
 
-An item carries its `code`, `title`, `description` and cited `sources`, and then a mechanical aspect, a judgment aspect or both. A mechanical aspect carries a default violation level, `FAIL` for a required criterion that blocks on failure or `WARN` for a recommended one that does not, and an AUDIT execution. It also carries a remediation class, described below, and may carry an `overrideLevels` list and a `heuristic` flag. The flag is presentation metadata for deterministic evidence with known limits. A mechanical aspect that is `automatic` also carries a conform execution and may carry `conformOn`. A judgment aspect carries only its review `prompt`.
+An item carries its `code`, `title`, `description` and cited `sources`, and then a mechanical aspect, a judgment aspect or both. A mechanical aspect carries a default violation level, `FAIL` for a required criterion that blocks on failure or `WARN` for a recommended one that does not, and an AUDIT execution. It also carries a remediation class, described below, and may carry an `overrideLevels` list and a `heuristic` flag. The flag is presentation metadata for deterministic evidence with known limits. A mechanical aspect that is `automatic` also carries a conform execution and may carry `conformOn`. A judgment aspect carries only its review `prompt`. A judgment-only item also records its `verdict`, `judgment` or `mechanical-unbuilt` ([4.5](#45-rubric-families-and-items)); the type forbids a verdict on a hybrid or mechanical item, and the host loader ignores it.
 
 Every item contains a mechanical aspect, a judgment aspect, or both; it MUST contain at least one.
 
@@ -584,6 +586,8 @@ type JudgmentRubric = {
   prompt: string
 }
 
+type JudgmentVerdict = 'judgment' | 'mechanical-unbuilt'
+
 type RubricItemBase = {
   code: string
   title: string
@@ -601,7 +605,7 @@ type RubricItem<Context> = RubricItemBase &
         mechanical: Extract<MechanicalRubric<Context>, { remediation: { class: 'guarded' } }>
         judgment: JudgmentRubric
       }
-    | { mechanical?: never; judgment: JudgmentRubric }
+    | { mechanical?: never; judgment: JudgmentRubric; verdict?: JudgmentVerdict }
   )
 ```
 
