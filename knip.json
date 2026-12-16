@@ -13,7 +13,7 @@
   ],
   "project": ["skills/*/*/scripts/**/*.ts", "evals/**/*.ts", "hooks/**/*.ts", "tests/**/*.ts"],
   "ignore": [".claude/skills/**", ".agents/skills/**"],
-  "ignoreBinaries": ["codex", "op"],
+  "ignoreBinaries": ["codex", "magick", "op"],
   "ignoreExportsUsedInFile": true,
   "husky": { "config": [".githooks/pre-commit", ".githooks/commit-msg"] }
 }
