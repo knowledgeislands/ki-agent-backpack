@@ -39,6 +39,7 @@ ki-status: in force
   - [4.14 Verifying it](#414-verifying-it)
     - [4.14.1 Running the audit](#4141-running-the-audit)
     - [4.14.2 What is read locally and what is read from GitHub](#4142-what-is-read-locally-and-what-is-read-from-github)
+    - [4.14.3 Greening up a repository](#4143-greening-up-a-repository)
   - [4.15 Conformance](#415-conformance)
   - [4.16 Repository housekeeping](#416-repository-housekeeping)
 - [5. Reference](#5-reference)
@@ -616,6 +617,25 @@ Evidence comes from two distinct sources, and every finding identifies which one
 An organisation or other filesystem-free remote run reads that same file and configuration evidence from the repository's GitHub default branch. This lets a scheduled or sandboxed judgmental run assess a repository without granting it filesystem access. It sees published state, not a developer's checkout.
 
 Live GitHub settings — visibility, default branch, merge and toggle configuration, topics, branch protection, required checks, security, and Actions policy — exist only on the remote and are always read through GitHub. A finding that compares a local manifest or declaration with a live setting identifies both sources.
+
+[Back to contents](#contents)
+
+#### 4.14.3 Greening up a repository
+
+Read the failures first, since a full report buries them among warnings and notes, and widen only once they are cleared:
+
+```zsh
+ki repo audit --concise                                   # one verdict per repository
+ki repo audit --reporter-levels FAIL                      # the failures alone
+ki repo audit --skill <skill> --reporter-levels FAIL,WARN # one skill's failures and warnings
+```
+
+Then work each finding through the same steps:
+
+1. **Judge it both ways.** Ask whether the repository is wrong or the rule is. A rule that misreads a sound, deliberate choice is corrected in its owning skill, or the choice is declared as an override under [4.11](#411-per-repo-overrides), rather than worked around in the repository.
+2. **Fix the failures,** then the warnings that are cheap to clear; a warning that needs real work becomes a recorded follow-up rather than holding up the rest.
+3. **Preview conform** with `ki repo conform --dry-run`, which writes nothing, and agree its proposal with the owner.
+4. **Conform for real** once agreed, then audit again to confirm the repository is green.
 
 [Back to contents](#contents)
 

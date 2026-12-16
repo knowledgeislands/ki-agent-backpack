@@ -60,6 +60,8 @@ Auditing a whole tree or org is a set audit — **bound the context** (the set-a
 3. **Do the judgment pass the mechanical layer cannot** — the `[J]` items in [the rubric](references/rubric.md): does each description actually _match the repo's purpose_ (the mechanical layer checks non-emptiness and `package.json` sync, but not fit); do a public repo's topics describe what it is, applying the common estate topics from [the repository standard](references/standard-repository.md) where they fit; is each per-repo override (a `note` in the output) a warranted decision rather than waved-off drift; and, where `+/` or `-/` exists, whether its generic contents remain temporary directional material rather than becoming a shadow roadmap or uncontrolled archive.
 4. **Report** by `repo · check · fix`, lead with FAILs, surface any **coverage** WARNs (a detected standard with no opt-in table), and call out the overrides (`note`s) you judged warranted.
 
+To green up a repository, read the failures first (`ki repo audit --reporter-levels FAIL`), judge each finding both ways, fix, clear the cheap warnings, then `ki repo conform --dry-run` before the real conform: [the repository standard's 4.14.3](references/standard-repository.md#4143-greening-up-a-repository).
+
 ### Mode CONFORM — bring a repo (or the org) into line
 
 Outward-facing: it changes live GitHub settings and may open PRs. Show the diff and confirm before mutating, unless you are the territory's bot applying within the limits of [the repository standard's 4.13](references/standard-repository.md#413-applying-it), which need no per-change confirmation.
