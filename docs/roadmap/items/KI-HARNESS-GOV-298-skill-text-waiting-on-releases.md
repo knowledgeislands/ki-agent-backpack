@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-298
 ki-area: GOV
-title: Skill text waiting on a publication or a release
+title: Skill text awaiting releases
 ki-theme: foundations
 ki-component: keystone
 ki-priority: low
@@ -12,10 +12,10 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-09T22:40:57Z
-ki-updated-at: 2026-12-09T22:40:57Z
+ki-updated-at: 2026-12-16T12:05:39Z
 ---
 
-# Skill text waiting on a publication or a release
+# Skill text awaiting releases
 
 ## Goal
 
@@ -31,3 +31,9 @@ They came from ki.guilds' Rule changes (50), 5.17 and 5.18, and left that change
 ## Boundary
 
 These two edits only, each when its event has happened.
+
+## Discussion
+
+### Triggers
+
+The first edit waits on a first private calendar set being published; the second on tools-ki shipping the `ki work` writing commands, whose names the edit follows.

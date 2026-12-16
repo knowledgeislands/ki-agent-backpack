@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-300
 ki-area: GOV
-title: A proper look at what the knowledge graph should be
+title: Knowledge graph design review
 ki-horizon: hold
 ki-hold:
   reason: waiting-for
@@ -17,10 +17,10 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-09T23:30:19Z
-ki-updated-at: 2026-12-09T23:30:19Z
+ki-updated-at: 2026-12-16T12:05:39Z
 ---
 
-# A proper look at what the knowledge graph should be
+# Knowledge graph design review
 
 ## Goal
 
