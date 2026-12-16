@@ -17,7 +17,8 @@ export const ACQUIRE = {
       sources: ['standard-acquisition.md#42-scope-and-coverage'],
       judgment: judgment(
         'Does the evidence establish the authorised source scope and coverage without inventing dates or weakening source-specific completeness?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-2',
@@ -27,7 +28,8 @@ export const ACQUIRE = {
       sources: ['standard-acquisition.md#43-identity-and-routing'],
       judgment: judgment(
         'Was an existing capture of the source identity sought before writing, with changed scope linked or refreshed deliberately and unresolved routing left visible?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-3',
@@ -37,7 +39,8 @@ export const ACQUIRE = {
       sources: ['standard-acquisition.md#44-preservation-and-originals'],
       judgment: judgment(
         'Do source and asset evidence prove the promised coverage and required original bytes, with gaps still visible?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-4',
@@ -47,7 +50,8 @@ export const ACQUIRE = {
       sources: ['standard-acquisition.md#45-verification-and-reporting'],
       judgment: judgment(
         'Was the agreed destination read back and compared, and does the report match the actual verified scope and remaining gaps?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'ACQUIRE-5',
@@ -61,7 +65,8 @@ export const ACQUIRE = {
       ],
       judgment: judgment(
         'Is the capture package the only acquisition record, does each complete received session carry an evidenced local disposition with gaps visible, and did every reconciliation, provider mutation or destructive operation stay within its own authority?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<AcquisitionContext, AcquisitionContext>

@@ -63,7 +63,8 @@ const COLL_2: RubricItem<CollisionRubricContext> = {
   sources: ['standard-knowledge-islands.md §4.3', 'ki-agent-backpack README'],
   judgment: judgment(
     'Do adjacent skills have non-overlapping scopes and reciprocal off-ramps where their requests are genuinely adjacent?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const COLL_3: RubricItem<CollisionRubricContext> = {

@@ -14,7 +14,8 @@ const ARGUMENT: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'argument revision required', 'not applicable'],
     guidance:
       'Revise around the audience and decision; use only the history and architecture needed to explain the contribution, without requiring fixed chapters.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const EVIDENCE: RubricItem<AuthoringRubricContext> = {
@@ -30,7 +31,8 @@ const EVIDENCE: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'evidence correction required', 'not applicable'],
     guidance:
       'Calibrate claims and implications to reviewed sources; align figures and terms, verify public citation suitability, and retain restricted provenance in supporting records.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const REVIEW: RubricItem<AuthoringRubricContext> = {
@@ -46,7 +48,8 @@ const REVIEW: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'review required', 'evidence unavailable', 'not applicable'],
     guidance:
       'Record missing review evidence as unknown; assess substantive coverage and changed claims regardless of tool origin, without imposing review counts or page targets.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const WHITEPAPERS: RubricFamily<AuthoringRubricContext, AuthoringRubricContext> = {

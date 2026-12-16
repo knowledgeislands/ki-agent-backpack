@@ -10,7 +10,8 @@ const KI_INVOKE_1: RubricItem<unknown> = {
   sources: ['COMMUNITY', 'ADR-KI-HARNESS-SKILLS-001'],
   judgment: judgment(
     'Does explicit help stop after a generated HELP explanation, while an unclear interactive invocation explains the skill before asking for a mode?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const KI_INVOKE: RubricFamily<KiSkillsRubricContext, KiSkillsRubricContext> = {

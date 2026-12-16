@@ -13,7 +13,8 @@ const DESCFIT_1: RubricItem<DescriptionFitContext> = {
     prompt: 'Read the repository and judge whether its one-sentence description fits its actual purpose.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Update the description, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const DESCFIT: RubricFamily<RepoRubricContext, DescriptionFitContext> = {

@@ -37,7 +37,8 @@ const GH_J1: RubricItem<GhRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Revert or re-run the application within the limits, ask the owner about an unsettled choice, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const GH: RubricFamily<RepoRubricContext, GhRubricContext> = {

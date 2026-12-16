@@ -31,7 +31,8 @@ const TOPICS_2: RubricItem<EvidenceRubricContext> = {
       'Judge whether the topics describe what this repository actually is, and whether any common estate topic applies but is missing.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Adjust the topics and keywords, record a named gap, or record why a common topic does not apply.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const TOPICS: RubricFamily<RepoRubricContext, EvidenceRubricContext> = {

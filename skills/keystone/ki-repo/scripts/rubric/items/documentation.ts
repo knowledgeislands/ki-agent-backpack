@@ -14,7 +14,8 @@ const DOC_1: RubricItem<DocumentationRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Route the material to its owning concern, record a named gap where the required contract is absent, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const DOC_2: RubricItem<DocumentationRubricContext> = {

@@ -186,7 +186,8 @@ const FMT_SHAPE: RubricItem<FormatsRubricContext> = {
     outcomes: ['conforming', 'reshape required', 'difference justified'],
     guidance:
       'Bring the document to its format when it is next changed, or record where the place says why its name or shape differs.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const FMT_TITLE: RubricItem<FormatsRubricContext> = {
@@ -202,7 +203,8 @@ const FMT_TITLE: RubricItem<FormatsRubricContext> = {
     outcomes: ['conforming', 'metadata line to remove', 'difference justified'],
     guidance:
       'Move the status, date or count into the front matter when the document is next changed, or record why a line stays.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const FMT_REFERENCE: RubricItem<FormatsRubricContext> = {
@@ -259,7 +261,8 @@ const FMT_PLAIN: RubricItem<FormatsRubricContext> = {
     outcomes: ['reads plainly', 'prose needs work', 'detail to move to the reference part'],
     guidance:
       "Rewrite the main text to explain the model and the reasons, and move precise detail into the `## 5. Reference` section, when the standard's readability pass reaches it."
-  }
+  },
+  verdict: 'judgment'
 }
 
 const REVIEW_VALUES = new Set(['awaiting', 'approved'])

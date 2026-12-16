@@ -13,7 +13,8 @@ const OVR_J1: RubricItem<OverrideRubricContext> = {
     prompt: 'Review each configured override and confirm that it records a real exception rather than hiding drift.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Remove or justify the override, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const OVR: RubricFamily<RepoRubricContext, OverrideRubricContext> = {

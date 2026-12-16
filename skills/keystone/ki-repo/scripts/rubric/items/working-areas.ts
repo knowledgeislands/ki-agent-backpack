@@ -35,7 +35,8 @@ const WORK_J1: RubricItem<WorkingAreasRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Move material to its canonical store, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const WORK_2: RubricItem<WorkingAreasRubricContext> = {
@@ -117,7 +118,8 @@ const WORK_J2: RubricItem<WorkingAreasRubricContext> = {
       'Review that each entry in `-/` has not yet been delivered, and that delivered ones, with at most a symlink in the downloads folder, have been removed.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Remove the delivered entry, deliver the waiting one, or record a named gap or a keep.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const WORK: RubricFamily<RepoRubricContext, WorkingAreasRubricContext> = {

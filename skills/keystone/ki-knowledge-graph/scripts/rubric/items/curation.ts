@@ -17,7 +17,8 @@ export const CURATE = {
       sources: ['standard-knowledge-graph.md#47-staging-and-tending'],
       judgment: judgment(
         'Did curation keep durable positions and commitments against organisations, and leave ephemeral detail in the capture?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<KnowledgeGraphContext, KnowledgeGraphContext>

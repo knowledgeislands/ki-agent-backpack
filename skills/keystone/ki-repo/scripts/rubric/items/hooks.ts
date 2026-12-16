@@ -128,7 +128,8 @@ const HOOK_J1: RubricItem<HooksRubricContext> = {
       'Compare the checks root orientation says run before a commit with the commands the committed hook runs, including any hook it delegates to.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Align the orientation or the hook, or record why a stated check cannot run at commit time.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const HOOK: RubricFamily<RepoRubricContext, HooksRubricContext> = {

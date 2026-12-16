@@ -51,7 +51,8 @@ const HOUSE_J1: RubricItem<HousekeepingRubricContext> = {
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance:
       'Declare the job under `[skills.ki-repo.housekeeping]` and move it to the housekeeper or CI; where Orca stays the runner, keep the cheap precheck so a bot wakes only on failure; or record a named gap or exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const HOUSE: RubricFamily<RepoRubricContext, HousekeepingRubricContext> = {

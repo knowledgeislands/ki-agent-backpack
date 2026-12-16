@@ -72,7 +72,8 @@ const KI_LINK_3: RubricItem<KiLinkRubricContext> = {
   title: 'other skills are referred to by name',
   description: 'Other skills are referenced by `name`, never by file path.',
   sources: ['ki-agent-backpack README'],
-  judgment: judgment('Are other skills referred to by their public name rather than by a file path?')
+  judgment: judgment('Are other skills referred to by their public name rather than by a file path?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 const KI_LINK_4: RubricItem<KiLinkRubricContext> = {
@@ -80,7 +81,8 @@ const KI_LINK_4: RubricItem<KiLinkRubricContext> = {
   title: 'the house toolchain passes',
   description: 'The house toolchain passes: Biome (TS/JSON), rumdl (markdown).',
   sources: ['ki-agent-backpack README'],
-  judgment: judgment('Does the repository pass its configured Biome and rumdl toolchain?')
+  judgment: judgment('Does the repository pass its configured Biome and rumdl toolchain?'),
+  verdict: 'judgment'
 }
 
 export const KI_LINK: RubricFamily<KiSkillsRubricContext, KiLinkRubricContext> = {

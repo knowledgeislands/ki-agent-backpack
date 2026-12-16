@@ -194,7 +194,8 @@ const FILES_J1: RubricItem<FilesRubricContext> = {
     prompt: 'Read the README and license and assess whether they accurately describe and license this repository.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Correct the document, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const FILES: RubricFamily<RepoRubricContext, FilesRubricContext> = {

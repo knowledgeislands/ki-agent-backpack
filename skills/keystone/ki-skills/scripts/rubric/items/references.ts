@@ -21,7 +21,8 @@ const REF_1: RubricItem<ReferencesRubricContext> = {
   sources: ['BP', 'ENG', 'SPEC'],
   judgment: judgment(
     'Is detailed or rarely used material routed to on-demand files, with mutually exclusive domains split?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const REF_2: RubricItem<ReferencesRubricContext> = {
@@ -29,7 +30,8 @@ const REF_2: RubricItem<ReferencesRubricContext> = {
   title: 'supporting files are referenced from SKILL.md with a loading cue',
   description: 'Every supporting file is referenced from `SKILL.md` with when-to-load — no orphans.',
   sources: ['BP', 'CC', 'SPEC'],
-  judgment: judgment('Is every supporting file referenced from SKILL.md with clear guidance on when to load it?')
+  judgment: judgment('Is every supporting file referenced from SKILL.md with clear guidance on when to load it?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 const REF_3: RubricItem<ReferencesRubricContext> = {
@@ -65,7 +67,8 @@ const REF_4: RubricItem<ReferencesRubricContext> = {
   title: 'script execution intent is explicit',
   description: 'Execution intent is explicit per script (run vs read).',
   sources: ['BP', 'ENG'],
-  judgment: judgment('Is the execution intent for each script explicit: run it or read it?')
+  judgment: judgment('Is the execution intent for each script explicit: run it or read it?'),
+  verdict: 'judgment'
 }
 
 const REF_5: RubricItem<ReferencesRubricContext> = {
@@ -75,7 +78,8 @@ const REF_5: RubricItem<ReferencesRubricContext> = {
   sources: ['BP', 'standard-agent-skills.md §4.4.2'],
   judgment: judgment(
     'Where this skill has many independently invoked modes, does SKILL.md retain the shared model and dispatch while flat mode files hold their procedures?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const REFERENCES: RubricFamily<KiSkillsRubricContext, ReferencesRubricContext> = {

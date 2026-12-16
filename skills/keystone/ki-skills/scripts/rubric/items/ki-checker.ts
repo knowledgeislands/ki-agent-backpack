@@ -13,7 +13,8 @@ const KI_CHECKER_1: RubricItem<KiCheckerRubricContext> = {
   ],
   judgment: judgment(
     'Does the rubric session discover only its governed subjects and represent an absent scope explicitly?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const KI_CHECKER_2: RubricItem<KiCheckerRubricContext> = {

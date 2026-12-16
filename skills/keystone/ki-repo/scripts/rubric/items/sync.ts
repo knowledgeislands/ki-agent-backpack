@@ -13,7 +13,8 @@ const SYNC_1: RubricItem<SynchronisationRubricContext> = {
     prompt: 'Compare the standard, generated rubric, and checker behaviour for semantic drift.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Align the affected source, record a named gap, or record an explicit repository-level exclusion.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const SYNC: RubricFamily<RepoRubricContext, SynchronisationRubricContext> = {

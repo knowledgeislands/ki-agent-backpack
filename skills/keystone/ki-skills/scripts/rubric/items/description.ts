@@ -89,7 +89,8 @@ const DESC_4: RubricItem<DescriptionRubricContext> = {
   title: 'description states what the skill does and when to use it',
   description: 'States **both** what it does **and** when to use it.',
   sources: ['SPEC', 'BP'],
-  judgment: judgment('Does the description state both what this skill does and when it should be used?')
+  judgment: judgment('Does the description state both what this skill does and when it should be used?'),
+  verdict: 'judgment'
 }
 
 const DESC_5: RubricItem<DescriptionRubricContext> = {
@@ -99,7 +100,8 @@ const DESC_5: RubricItem<DescriptionRubricContext> = {
   sources: ['AS', 'BP', 'COMMUNITY'],
   judgment: judgment(
     'Does the description use direct imperative or third person without first/second-person explanation?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const DESC_6: RubricItem<DescriptionRubricContext> = {
@@ -107,7 +109,8 @@ const DESC_6: RubricItem<DescriptionRubricContext> = {
   title: 'description includes concrete trigger phrases',
   description: 'Includes concrete **trigger keywords/phrases** a user would say.',
   sources: ['SPEC', 'BP', 'CC'],
-  judgment: judgment('Does the description include concrete trigger phrases a user would say?')
+  judgment: judgment('Does the description include concrete trigger phrases a user would say?'),
+  verdict: 'judgment'
 }
 
 const DESC_7: RubricItem<DescriptionRubricContext> = {
@@ -117,7 +120,8 @@ const DESC_7: RubricItem<DescriptionRubricContext> = {
   sources: ['ENG', 'COMMUNITY', 'CC'],
   judgment: judgment(
     'Does the description lean toward appropriate selection and front-load its most important trigger?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const DESC_8: RubricItem<DescriptionRubricContext> = {
@@ -125,7 +129,8 @@ const DESC_8: RubricItem<DescriptionRubricContext> = {
   title: 'description avoids vague phrasing',
   description: 'Avoids vague phrasing ("helps with documents").',
   sources: ['SPEC', 'BP'],
-  judgment: judgment('Does the description avoid vague phrases such as "helps with documents"?')
+  judgment: judgment('Does the description avoid vague phrases such as "helps with documents"?'),
+  verdict: 'judgment'
 }
 
 const DESC_9: RubricItem<DescriptionRubricContext> = {
@@ -133,7 +138,8 @@ const DESC_9: RubricItem<DescriptionRubricContext> = {
   title: 'description may state explicit non-triggers where collision is likely',
   description: '_(Advanced)_ Where collision is likely, may end with explicit non-triggers.',
   sources: ['COMMUNITY'],
-  judgment: judgment('Where skill-selection collision is likely, would explicit non-triggers improve routing?')
+  judgment: judgment('Where skill-selection collision is likely, would explicit non-triggers improve routing?'),
+  verdict: 'judgment'
 }
 
 const DESC_10: RubricItem<DescriptionRubricContext> = {
@@ -144,7 +150,8 @@ const DESC_10: RubricItem<DescriptionRubricContext> = {
   sources: ['KI'],
   judgment: judgment(
     'Does the description earn its standing source cost by retaining scope, its primary trigger, and only essential collision guidance while routing mode and workflow detail out?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const DESC: RubricFamily<KiSkillsRubricContext, DescriptionRubricContext> = {

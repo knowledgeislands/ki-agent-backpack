@@ -15,7 +15,8 @@ export const GRAPH = {
       description:
         'Routing cards may link into captures and staged cards, but nothing in a capture links into the routing cards.',
       sources: ['standard-knowledge-graph.md#471-the-staging-graph'],
-      judgment: judgment('Does any capture link into a routing card?')
+      judgment: judgment('Does any capture link into a routing card?'),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-2',
@@ -25,7 +26,8 @@ export const GRAPH = {
       sources: ['standard-layered-graphs.md#45-layers-kept-by-different-graphs'],
       judgment: judgment(
         'Does every shadow node name its subject, where it lives and its last check, and hold no content that should be edited through it?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'GRAPH-3',
@@ -35,7 +37,8 @@ export const GRAPH = {
       sources: ['standard-layered-graphs.md#45-layers-kept-by-different-graphs'],
       judgment: judgment(
         'For each new card, was the layer above checked first, and does no new card duplicate an attachment point or settled card above?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-4',
@@ -48,7 +51,8 @@ export const GRAPH = {
       ],
       judgment: judgment(
         'Were pruned shadows in untended areas only, and does every live area keep one shadow node where it touches the layer above?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-5',
@@ -58,7 +62,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#42-the-root-definition'],
       judgment: judgment(
         'Does the graph’s `_graph.md` declare every card type, vocabulary, property, constraint and subgraph its cards use, and state its extent, limitations and pending cards?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'GRAPH-6',
@@ -68,7 +73,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#45-subgraphs'],
       judgment: judgment(
         'Are synonyms, senses and comparisons expressed as links between subgraph cards rather than as lists in a card’s prose?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-7',
@@ -78,7 +84,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#481-graph-first'],
       judgment: judgment(
         'Is each site or document that draws on the graph generated from its cards, with no knowledge held only in the generated output?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-8',
@@ -88,7 +95,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#41-the-graph'],
       judgment: judgment(
         'Is every graph a folder carrying `_graph.md` beside its `_index.md`, with no folder renamed for the purpose and none without a `_graph.md` held to the graph rules?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'GRAPH-9',
@@ -98,7 +106,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#484-the-nightly-sourcing-check'],
       judgment: judgment(
         'Does a nightly sourcing check cover the graph, and does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'GRAPH-10',
@@ -108,7 +117,8 @@ export const GRAPH = {
       sources: ['standard-knowledge-graph.md#49-seeing-a-graph'],
       judgment: judgment(
         'Is the graph visualised through the KI Wayfinder’s spaces view rather than a structure imposed on it?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<KnowledgeGraphContext, KnowledgeGraphContext>

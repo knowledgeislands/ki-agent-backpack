@@ -193,7 +193,8 @@ const OPT_5: RubricItem<OptionalRubricContext> = {
   title: 'runtime-specific fields are flagged where portability matters',
   description: 'CC-only fields are flagged when cross-platform portability matters (see ※3).',
   sources: ['CC'],
-  judgment: judgment('Where cross-platform portability matters, are runtime-specific fields clearly identified?')
+  judgment: judgment('Where cross-platform portability matters, are runtime-specific fields clearly identified?'),
+  verdict: 'judgment'
 }
 
 const OPT_6: RubricItem<OptionalRubricContext> = {
@@ -204,7 +205,8 @@ const OPT_6: RubricItem<OptionalRubricContext> = {
   sources: ['CC'],
   judgment: judgment(
     'Do side-effecting or manually timed workflows set disable-model-invocation: true where appropriate?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const OPT_7: RubricItem<OptionalRubricContext> = {
@@ -213,7 +215,8 @@ const OPT_7: RubricItem<OptionalRubricContext> = {
   description:
     'A skill with discrete modes sets `argument-hint`; modes are **named** (not lettered) and **alphabetically ordered**.',
   sources: ['CC', 'COMMUNITY'],
-  judgment: judgment('Where the skill has discrete modes, are they named and alphabetically ordered in argument-hint?')
+  judgment: judgment('Where the skill has discrete modes, are they named and alphabetically ordered in argument-hint?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 export const OPTIONAL: RubricFamily<KiSkillsRubricContext, OptionalRubricContext> = {

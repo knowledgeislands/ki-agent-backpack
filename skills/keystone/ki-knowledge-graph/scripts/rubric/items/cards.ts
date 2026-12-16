@@ -16,7 +16,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#43-cards', 'standard-knowledge-graph.md#42-the-root-definition'],
       judgment: judgment(
         'Does every card in the supplied evidence carry id, title, type and status, with a status from the closed list, a declared card type and every property its root definition requires?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'CARD-2',
@@ -26,7 +27,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#44-links', 'standard-knowledge-graph.md#42-the-root-definition'],
       judgment: judgment(
         'Does every predicate express an intended assertion from a declared vocabulary, using ki: only where SKOS and the other declared vocabularies lack the term, with no invented predicate on a navigational link?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'CARD-3',
@@ -36,7 +38,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#43-cards', 'standard-knowledge-graph.md#472-tending'],
       judgment: judgment(
         'Is each concept defined once within its graph, with other cards linking to that definition, and does every card earn its place?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'CARD-4',
@@ -46,7 +49,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#43-cards'],
       judgment: judgment(
         'Does every card avoid body origin sections, treat future ideas as future concepts, and leave tending, curation and dispatch method to its owner?'
-      )
+      ),
+      verdict: 'judgment'
     },
     {
       code: 'CARD-5',
@@ -56,7 +60,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#41-the-graph'],
       judgment: judgment(
         'Is every card file named from its front-matter id, is each id readable, unique and prefixed with its subgraph where the graph has subgraphs, does no front-matter link depend on a folder, and where the graph has folders, does each card sit in the folder of its subgraph?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'CARD-6',
@@ -66,7 +71,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#44-links'],
       judgment: judgment(
         'Does every link between cards target a whole card file, with any card that is needed in part split into cards of their own?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'CARD-7',
@@ -76,7 +82,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#482-citations'],
       judgment: judgment(
         'Does every card in the supplied evidence carry a citation in the declared property, naming a source in the graph that its claim rests on?'
-      )
+      ),
+      verdict: 'mechanical-unbuilt'
     },
     {
       code: 'CARD-8',
@@ -86,7 +93,8 @@ export const CARD = {
       sources: ['standard-knowledge-graph.md#483-owner-direction-citations'],
       judgment: judgment(
         'Is every citation that rests on the owner’s word alone marked as an owner-direction citation, and does none stand beside a document that now supports the claim, or pass for a document?'
-      )
+      ),
+      verdict: 'judgment'
     }
   ]
 } satisfies RubricFamily<KnowledgeGraphContext, KnowledgeGraphContext>

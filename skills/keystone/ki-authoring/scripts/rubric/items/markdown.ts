@@ -84,7 +84,8 @@ const MD_TABLE: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'reshape required', 'exclusion'],
     guidance:
       'Reshape the table into subheadings or a definition list, move a long column to footnotes, or record why genuinely tabular content is excluded.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MD_FOOTNOTE: RubricItem<MarkdownRubricContext> = {
@@ -98,7 +99,8 @@ const MD_FOOTNOTE: RubricItem<MarkdownRubricContext> = {
     prompt: 'Assess whether table footnotes use the documented marker series and paragraph layout.',
     outcomes: ['conforming', 'correction required', 'exclusion'],
     guidance: 'Use the documented marker series and one paragraph per footnote, or record why the table is excluded.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MD_LINK: RubricItem<MarkdownRubricContext> = {
@@ -114,7 +116,8 @@ const MD_LINK: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'correction required', 'scoped exception'],
     guidance:
       'Use descriptive note-relative Markdown links in angle brackets, normalise only encoded spaces in destinations, and record conversion exceptions without failing supported flavours.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MD_CELL_PROSE: RubricItem<MarkdownRubricContext> = {
@@ -128,7 +131,8 @@ const MD_CELL_PROSE: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'move prose required', 'exclusion'],
     guidance:
       'Move descriptive prose to footnotes or surrounding text, reshape the table, or record why the table is excluded.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MD_CALLOUT: RubricItem<MarkdownRubricContext> = {
@@ -144,7 +148,8 @@ const MD_CALLOUT: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'rewrite required', 'remove required'],
     guidance:
       'Use a supported concise alert for a genuine aside, rewrite the content as ordinary prose, or remove the callout.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const MD_HOOK: RubricItem<MarkdownRubricContext> = {

@@ -7,7 +7,8 @@ const PROC_1: RubricItem<unknown> = {
   title: 'the skill was built evaluation-first',
   description: 'Built evaluation-first — ≥ 3 evaluation scenarios against a no-skill baseline before extensive docs.',
   sources: ['BP', 'ENG'],
-  judgment: judgment('Was this skill built evaluation-first with meaningful scenarios against a no-skill baseline?')
+  judgment: judgment('Was this skill built evaluation-first with meaningful scenarios against a no-skill baseline?'),
+  verdict: 'judgment'
 }
 
 const PROC_2: RubricItem<unknown> = {
@@ -15,7 +16,8 @@ const PROC_2: RubricItem<unknown> = {
   title: 'the skill has been tested across intended models and real use',
   description: 'Tested across the models it will run on (Haiku/Sonnet/Opus) and with real usage.',
   sources: ['BP'],
-  judgment: judgment('Has the skill been tested across its intended models and through real usage?')
+  judgment: judgment('Has the skill been tested across its intended models and through real usage?'),
+  verdict: 'judgment'
 }
 
 export const PROCESS: RubricFamily<KiSkillsRubricContext, KiSkillsRubricContext> = {

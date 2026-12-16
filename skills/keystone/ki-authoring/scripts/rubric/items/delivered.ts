@@ -14,7 +14,8 @@ const CURRENT: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'revision required', 'not applicable'],
     guidance:
       'Remove process text and history; state each point as it now stands and leave its history to the working records and Git.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const SOURCES: RubricItem<AuthoringRubricContext> = {
@@ -30,7 +31,8 @@ const SOURCES: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'revision required', 'evidence unavailable', 'not applicable'],
     guidance:
       'Remove anything taken from an archived or superseded document, restate the point from the latest documents, and raise any change or gap with the owner.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const AUTHORSHIP: RubricItem<AuthoringRubricContext> = {
@@ -46,7 +48,8 @@ const AUTHORSHIP: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'revision required', 'not applicable'],
     guidance:
       'Delete agent comments, rename tracked-change authors and properties to the owning organisation, and move any required production attribution to the supporting record.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const PLAIN: RubricItem<AuthoringRubricContext> = {
@@ -62,7 +65,8 @@ const PLAIN: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'revision required', 'not applicable'],
     guidance:
       'Replace system language with plain words, name each record by its title with its full code in brackets after it, keep each correct term of art and explain it in plain words (a reviewer fails a correct term swapped for an everyday word), put any link on the plain words, name each outside reference by plain title with its formal reference in brackets after it and explain it, keep plain wording as accurate and as careful in tone as the original (never padded or softened) and review any rewrite, legal text above all, point by point against the original, and give a filed court document a short companion note.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const TITLES: RubricItem<AuthoringRubricContext> = {
@@ -79,7 +83,8 @@ const TITLES: RubricItem<AuthoringRubricContext> = {
     outcomes: ['conforming', 'revision required', 'not applicable'],
     guidance:
       'Rename each explainer title with a noun or noun phrase naming its subject (“Contact”, not “Why contact should continue”; a name for what a group holds, not “Needs your attention”) and move the explaining into the text beneath it.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const CHECK: RubricItem<AuthoringRubricContext> = {
@@ -93,7 +98,8 @@ const CHECK: RubricItem<AuthoringRubricContext> = {
     prompt: 'Did the brief carry these rules, and was the result checked against them before it was passed on?',
     outcomes: ['conforming', 'check required', 'evidence unavailable', 'not applicable'],
     guidance: 'Add the rules to the brief and check the result before delivery; record a missing check as unknown.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const DELIVERED: RubricFamily<AuthoringRubricContext, AuthoringRubricContext> = {

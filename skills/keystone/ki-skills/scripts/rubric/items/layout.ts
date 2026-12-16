@@ -131,7 +131,8 @@ const LAY_5: RubricItem<LayoutRubricContext> = {
   title: 'reference chains are shallow',
   description: 'Reference files are **one level deep** from `SKILL.md` — no nested chains (SKILL → a → b → c).',
   sources: ['BP', 'SPEC'],
-  judgment: judgment('Are supporting files one level deep from SKILL.md, without nested reference chains?')
+  judgment: judgment('Are supporting files one level deep from SKILL.md, without nested reference chains?'),
+  verdict: 'judgment'
 }
 
 const LAY_6: RubricItem<LayoutRubricContext> = {
@@ -139,7 +140,8 @@ const LAY_6: RubricItem<LayoutRubricContext> = {
   title: 'supporting files are named by their content',
   description: 'Supporting files are named by content (`form-validation-rules.md`, not `doc2.md`).',
   sources: ['BP'],
-  judgment: judgment('Do supporting file names clearly describe their contents?')
+  judgment: judgment('Do supporting file names clearly describe their contents?'),
+  verdict: 'judgment'
 }
 
 export const LAYOUT: RubricFamily<KiSkillsRubricContext, LayoutRubricContext> = {

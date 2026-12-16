@@ -135,7 +135,8 @@ const KEYSTONE_4: RubricItem<KeystoneContext> = {
   sources: [JOINING, `${GUILDS}#42-keystone`],
   judgment: judgment(
     'Is every member of Keystone a guild’s lead or something every guild rests on, or does one serve a single guild and belong there?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const KEYSTONE_5: RubricItem<KeystoneContext> = {
@@ -146,7 +147,8 @@ const KEYSTONE_5: RubricItem<KeystoneContext> = {
   sources: [`${GUILDS}#45-how-a-lead-discloses-its-guild`, START],
   judgment: judgment(
     'Does each lead state its guild’s purpose and name each member with when to use it, and does the Keystone lead name where a session starts?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const KEYSTONE: RubricFamily<KeystoneContext, KeystoneContext> = {

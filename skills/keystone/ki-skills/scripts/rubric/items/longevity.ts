@@ -12,7 +12,8 @@ const LONG_1: RubricItem<unknown> = {
   description:
     '_Volatile facts & a refresh path._ A skill hard-coding facts that drift (model IDs, versions, tool names, dated spec numbers, URLs) must either resolve them at runtime **or** carry a tracked source list with `last reviewed` dates **and** a REFRESH mode that re-anchors them and names what to re-fetch.',
   sources: ['BP', 'COMMUNITY'],
-  judgment: judgment('Do volatile facts resolve at runtime or have a tracked source list and refresh path?')
+  judgment: judgment('Do volatile facts resolve at runtime or have a tracked source list and refresh path?'),
+  verdict: 'judgment'
 }
 
 const LONG_2: RubricItem<unknown> = {
@@ -21,7 +22,8 @@ const LONG_2: RubricItem<unknown> = {
   description:
     "_A cadence, not just a capability._ A skill that ships a refresh path also **declares a cadence** in its `sources.md` `ki-refresh` marker (`<class> · <cadence>`); a refresh capability with no declared cadence is a half-measure. REFRESH runs on demand, or wherever the host chooses to schedule it; no scheduled job is assumed. The cadence has runtime teeth in both directions: overdue → LONG-3 WARN, then FAIL; too-soon → the REFRESH mode's confirm-before-force gate (enforcement framework §5).",
   sources: ['COMMUNITY'],
-  judgment: judgment('Does the refresh path have an appropriate declared cadence?')
+  judgment: judgment('Does the refresh path have an appropriate declared cadence?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 const LONG_3: RubricItem<LongevityRubricContext> = {

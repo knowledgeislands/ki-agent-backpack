@@ -7,7 +7,8 @@ const SCRIPT_1: RubricItem<ScriptsRubricContext> = {
   title: 'scripts handle expected errors',
   description: 'Scripts handle expected errors (missing file, permissions) rather than punt to the agent.',
   sources: ['BP'],
-  judgment: judgment('Do scripts handle expected errors rather than punting them to an agent?')
+  judgment: judgment('Do scripts handle expected errors rather than punting them to an agent?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_2: RubricItem<ScriptsRubricContext> = {
@@ -15,7 +16,8 @@ const SCRIPT_2: RubricItem<ScriptsRubricContext> = {
   title: 'scripts explain configuration values',
   description: 'No unexplained magic numbers — every config value is justified.',
   sources: ['BP'],
-  judgment: judgment('Are configuration values justified rather than unexplained magic numbers?')
+  judgment: judgment('Are configuration values justified rather than unexplained magic numbers?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_3: RubricItem<ScriptsRubricContext> = {
@@ -24,7 +26,8 @@ const SCRIPT_3: RubricItem<ScriptsRubricContext> = {
   description:
     'Required packages are listed/verified for the runtime; MCP tools use fully-qualified `ServerName:tool_name`.',
   sources: ['BP'],
-  judgment: judgment('Are runtime dependencies verified and MCP tools fully qualified?')
+  judgment: judgment('Are runtime dependencies verified and MCP tools fully qualified?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_4: RubricItem<ScriptsRubricContext> = {
@@ -32,7 +35,8 @@ const SCRIPT_4: RubricItem<ScriptsRubricContext> = {
   title: 'deterministic reusable logic is pre-written',
   description: 'Deterministic, frequently-reused logic is pre-written, not regenerated each run.',
   sources: ['BP'],
-  judgment: judgment('Is deterministic, frequently reused logic pre-written rather than regenerated each run?')
+  judgment: judgment('Is deterministic, frequently reused logic pre-written rather than regenerated each run?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_5: RubricItem<ScriptsRubricContext> = {
@@ -40,7 +44,8 @@ const SCRIPT_5: RubricItem<ScriptsRubricContext> = {
   title: 'validation errors are actionable',
   description: 'Validation scripts are verbose — errors name the problem and the valid options.',
   sources: ['BP'],
-  judgment: judgment('Do validation errors name the problem and valid options?')
+  judgment: judgment('Do validation errors name the problem and valid options?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_6: RubricItem<ScriptsRubricContext> = {
@@ -48,7 +53,8 @@ const SCRIPT_6: RubricItem<ScriptsRubricContext> = {
   title: 'batch and destructive work is planned and validated first',
   description: 'Plan-validate-execute for batch/destructive ops.',
   sources: ['BP', 'COMMUNITY'],
-  judgment: judgment('Do batch or destructive operations plan and validate before execution?')
+  judgment: judgment('Do batch or destructive operations plan and validate before execution?'),
+  verdict: 'judgment'
 }
 
 const SCRIPT_7: RubricItem<ScriptsRubricContext> = {
@@ -57,7 +63,10 @@ const SCRIPT_7: RubricItem<ScriptsRubricContext> = {
   description:
     "Scripts installed into a target repo's `scripts/` directory are **copies**, not symlinks or out-of-repo references — the target repo must be autonomous.",
   sources: ['BP'],
-  judgment: judgment('Are target-repository scripts copied rather than symlinked or referenced outside the repository?')
+  judgment: judgment(
+    'Are target-repository scripts copied rather than symlinked or referenced outside the repository?'
+  ),
+  verdict: 'judgment'
 }
 
 const SCRIPT_8: RubricItem<ScriptsRubricContext> = {

@@ -23,7 +23,8 @@ const KI_SHAPE_1: RubricItem<KiShapeRubricContext> = {
   title: 'standard skills resolve base bindings at runtime',
   description: 'A **standard** KI skill resolves base bindings at runtime and hard-codes **no single base**.',
   sources: ['ki-agent-backpack README', '`ki-repo-kb`'],
-  judgment: judgment('Does this standard skill resolve base bindings at runtime without hard-coding one base?')
+  judgment: judgment('Does this standard skill resolve base bindings at runtime without hard-coding one base?'),
+  verdict: 'judgment'
 }
 
 const KI_SHAPE_2: RubricItem<KiShapeRubricContext> = {
@@ -101,7 +102,8 @@ const KI_SHAPE_4: RubricItem<KiShapeRubricContext> = {
   description:
     "A skill that reads the shared `.ki.toml` consumes and **validates only its own `[<skill>]` table** — warns on a key it doesn't recognise, advises dropping one that merely restates a default — and never inspects another skill's table. Validate down, ignore across.",
   sources: ['contract defined by `ki-repo`'],
-  judgment: judgment('Does this skill validate only its own configuration table and ignore unrelated tables?')
+  judgment: judgment('Does this skill validate only its own configuration table and ignore unrelated tables?'),
+  verdict: 'judgment'
 }
 
 const KI_SHAPE_5: RubricItem<KiShapeRubricContext> = {
@@ -110,7 +112,8 @@ const KI_SHAPE_5: RubricItem<KiShapeRubricContext> = {
   description:
     "A **governance skill** (one that holds a standard) exposes the universal modes **AUDIT** + **CONFORM** + **EDUCATE** + **REFRESH**. AUDIT and CONFORM run through the skill's hosted rubric; EDUCATE teaches or creates the governed artifact from that standard; REFRESH re-anchors the standard to its sources. Further modes (`OPTIMISE` to push a compliant artifact from the floor toward excellent, and operational modes like kb's note-ops) are skill-specific. Modes are named, not lettered, and ordered alphabetically in the body and `argument-hint`.",
   sources: ['ki-agent-backpack README'],
-  judgment: judgment('Does this governance skill expose the universal modes with appropriate additional modes only?')
+  judgment: judgment('Does this governance skill expose the universal modes with appropriate additional modes only?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 const KI_SHAPE_6: RubricItem<KiShapeRubricContext> = {
@@ -249,7 +252,8 @@ const KI_SHAPE_10: RubricItem<KiShapeRubricContext> = {
   description:
     "_A skill must not assume personal runtime configuration._ A Knowledge Islands skill is installed by any contributor, not only its author. It must not assume the user has any particular private configuration or imported topic files — plan-mode gates, house style rules, footnote conventions, workflow preferences. Any behaviour a skill requires beyond what the open spec guarantees must be **anchored in always-loaded repo context** (`CLAUDE.md`, `AGENTS.md`, or a KI-SHAPE-7-style companion hook) — not in the author's private config. Where a skill cross-checks a convention that _might_ live in personal config, it must degrade gracefully rather than silently rely on that content being present.",
   sources: ['standard-knowledge-islands.md §4.2'],
-  judgment: judgment('Does the skill avoid assuming private personal configuration?')
+  judgment: judgment('Does the skill avoid assuming private personal configuration?'),
+  verdict: 'judgment'
 }
 
 const KI_SHAPE_11: RubricItem<KiShapeRubricContext> = {

@@ -71,7 +71,8 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
         outcomes: ['conforming', 'created by another seat', 'no idea behind it', 'exclusion'],
         guidance:
           "Ask the territory's governor to confirm or take over a `planned` Project created by another seat; send a Project with no idea behind it back to the territory's ideation as an idea, naming the Project or theme it would serve where one fits."
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'PROJ-5',
@@ -87,7 +88,8 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
         outcomes: ['conforming', 'wrong route', 'route not confirmed', 'exclusion'],
         guidance:
           "Ask Harbour's keeper to propose the route an idea should have taken and the owner to confirm it; move the idea or `planned` Project accordingly, never deleting what the territory has written."
-      }
+      },
+      verdict: 'judgment'
     },
     {
       code: 'PROJ-6',

@@ -13,7 +13,8 @@ const TOML_VALUES: RubricItem<TomlRubricContext> = {
     outcomes: ['conforming', 'reformat required', 'exception required'],
     guidance:
       'Use double-quoted strings, multiline arrays, dotted keys or nested tables instead of inline tables, and comments above, or record the external-contract exception.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const TOML_STRUCTURE: RubricItem<TomlRubricContext> = {
@@ -29,7 +30,8 @@ const TOML_STRUCTURE: RubricItem<TomlRubricContext> = {
     outcomes: ['conforming', 'restructure recommended', 'nested form justified'],
     guidance:
       'Use only needed neighbourhood banners and compact dotted child keys; retain a nested table when comments, length, or further structure make it clearer.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const TOML_COMMENTS: RubricItem<TomlRubricContext> = {
@@ -42,7 +44,8 @@ const TOML_COMMENTS: RubricItem<TomlRubricContext> = {
     prompt: 'Assess whether non-obvious TOML keys carry a preceding rationale comment.',
     outcomes: ['conforming', 'comment required', 'self-evident'],
     guidance: 'Add a preceding rationale comment or record why the key is self-evident in its local context.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const TOML: RubricFamily<AuthoringRubricContext, TomlRubricContext> = {

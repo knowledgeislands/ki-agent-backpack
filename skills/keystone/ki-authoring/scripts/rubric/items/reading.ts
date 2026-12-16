@@ -20,7 +20,8 @@ const READ_MODES: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'correction required', 'exclusion'],
     guidance:
       'Move profile structure onto the shared base, make review a chosen mode on any document, enter it without editing the source, and reuse the existing note store.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const READ_STABLE: RubricItem<MarkdownRubricContext> = {
@@ -35,7 +36,8 @@ const READ_STABLE: RubricItem<MarkdownRubricContext> = {
       'Does reading mode omit generated block numbers, and do authored numbering, anchors, note anchors, tags and links survive a change of mode and an edit elsewhere?',
     outcomes: ['conforming', 'correction required', 'exclusion'],
     guidance: 'Remove generated numbers from reading and keep every authored number, ID, note and link stable.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const READ_TABLES: RubricItem<MarkdownRubricContext> = {
@@ -50,7 +52,8 @@ const READ_TABLES: RubricItem<MarkdownRubricContext> = {
       'Do columns balance by content, avoid mid-word breaks in headings, short terms, identifiers and numbers, use spare width without losing the prose measure, and scroll inside the table when narrow?',
     outcomes: ['conforming', 'correction required', 'exclusion'],
     guidance: 'Balance columns by content, stop mid-word breaks, and keep overflow inside the table.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 const READ_STATES: RubricItem<MarkdownRubricContext> = {
@@ -66,7 +69,8 @@ const READ_STATES: RubricItem<MarkdownRubricContext> = {
     outcomes: ['conforming', 'correction required', 'exclusion'],
     guidance:
       'Separate the three forms, read state only from ticks and labelled fields, and show authored text unchanged.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const READING: RubricFamily<AuthoringRubricContext, MarkdownRubricContext> = {

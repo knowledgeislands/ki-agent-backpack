@@ -70,7 +70,8 @@ const SIZE_3: RubricItem<SizeRubricContext> = {
   title: 'body omits knowledge the agent already has',
   description: 'No token spent on what a competent agent already knows.',
   sources: ['BP'],
-  judgment: judgment('Does the body avoid spending tokens on knowledge a competent agent already has?')
+  judgment: judgment('Does the body avoid spending tokens on knowledge a competent agent already has?'),
+  verdict: 'judgment'
 }
 
 const SIZE_4: RubricItem<SizeRubricContext> = {
@@ -78,7 +79,8 @@ const SIZE_4: RubricItem<SizeRubricContext> = {
   title: 'body is an overview that routes to detail',
   description: '`SKILL.md` reads as an **overview that routes to detail**, not all detail inlined.',
   sources: ['BP', 'SPEC', 'CC'],
-  judgment: judgment('Does the body work as an overview that routes rarely used detail into supporting files?')
+  judgment: judgment('Does the body work as an overview that routes rarely used detail into supporting files?'),
+  verdict: 'judgment'
 }
 
 export const SIZE: RubricFamily<KiSkillsRubricContext, SizeRubricContext> = {

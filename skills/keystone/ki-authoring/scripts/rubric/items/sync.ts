@@ -14,7 +14,8 @@ const SYNC_1: RubricItem<SynchronisationRubricContext> = {
     outcomes: ['conforming', 'synchronisation required', 'review required'],
     guidance:
       'Update the affected canonical source and generated publication together, or record the unresolved source-review question before publishing.'
-  }
+  },
+  verdict: 'judgment'
 }
 
 export const SYNCHRONISATION: RubricFamily<AuthoringRubricContext, SynchronisationRubricContext> = {

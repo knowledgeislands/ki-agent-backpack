@@ -189,7 +189,8 @@ const NAME_7: RubricItem<NameRubricContext> = {
   title: 'name is specific rather than generic',
   description: '`name` is specific, not generic (avoid `helper`, `utils`, `tools`, `data`).',
   sources: ['BP'],
-  judgment: judgment('Is this name concrete and appropriately scoped for the capability it governs?')
+  judgment: judgment('Is this name concrete and appropriately scoped for the capability it governs?'),
+  verdict: 'mechanical-unbuilt'
 }
 
 export const NAME: RubricFamily<KiSkillsRubricContext, NameRubricContext> = {

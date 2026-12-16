@@ -188,7 +188,8 @@ const SKILL_FMT_4: RubricItem<SkillFormatsRubricContext> = {
     prompt: "Assess each skill file's shape against its format standard's Shape section.",
     outcomes: ['conforming', 'reshape required'],
     guidance: 'Bring a file to its format when it is next changed.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 export const SKILL_FORMATS: RubricFamily<KiSkillsRubricContext, SkillFormatsRubricContext> = {

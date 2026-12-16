@@ -8,7 +8,8 @@ const DESIGN_1: RubricItem<DesignContext> = {
   description:
     'A design starts from a written brief that says what it is for, what it must satisfy and what it leaves out, agreed before any option is drawn, with the names already in use read first.',
   sources: ['standard-design.md#42-how-a-design-is-shaped'],
-  judgment: judgment('Did each design start from a written, agreed brief that read the names already in use?')
+  judgment: judgment('Did each design start from a written, agreed brief that read the names already in use?'),
+  verdict: 'judgment'
 }
 
 const DESIGN_2: RubricItem<DesignContext> = {
@@ -17,7 +18,8 @@ const DESIGN_2: RubricItem<DesignContext> = {
   description:
     'A design offers more than one way to meet its brief, each with what it costs, with the recommended one marked, so the owner makes the choice.',
   sources: ['standard-design.md#42-how-a-design-is-shaped'],
-  judgment: judgment("Were real options weighed with their costs, and was the choice the owner's?")
+  judgment: judgment("Were real options weighed with their costs, and was the choice the owner's?"),
+  verdict: 'judgment'
 }
 
 const DESIGN_3: RubricItem<DesignContext> = {
@@ -28,7 +30,8 @@ const DESIGN_3: RubricItem<DesignContext> = {
   sources: ['standard-design.md#42-how-a-design-is-shaped'],
   judgment: judgment(
     'Was the design reviewed by someone who did not draw it, against its brief, standards and precedent, with each finding anchored and shaped alike, what was not checked said, and the outcome taken through its change document?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const DESIGN_4: RubricItem<DesignContext> = {
@@ -37,7 +40,8 @@ const DESIGN_4: RubricItem<DesignContext> = {
   description:
     "A design is drawn at its kind's levels, coarsest first, and each level is agreed before the next is drawn: for visual design, information architecture, then wireframes, then mock-ups; for architecture, system context, containers, then components; for a component, black box, white box, then runtime; for an API, resources, operations, then its contract.",
   sources: ['standard-design.md#43-each-kinds-levels'],
-  judgment: judgment("Was the design drawn at its kind's levels, each coarser level agreed before the finer one?")
+  judgment: judgment("Was the design drawn at its kind's levels, each coarser level agreed before the finer one?"),
+  verdict: 'judgment'
 }
 
 const DESIGN_5: RubricItem<DesignContext> = {
@@ -48,7 +52,8 @@ const DESIGN_5: RubricItem<DesignContext> = {
   sources: ['standard-design.md#44-where-a-design-is-written-down'],
   judgment: judgment(
     "Is each design a design document under `docs/design/`, moved only through change documents, linking its decision records, specifications and diagrams in their Authoring skills' forms?"
-  )
+  ),
+  verdict: 'judgment'
 }
 
 const DESIGN_6: RubricItem<DesignContext> = {
@@ -59,7 +64,8 @@ const DESIGN_6: RubricItem<DesignContext> = {
   sources: ['standard-design.md#44-where-a-design-is-written-down'],
   judgment: judgment(
     'Does each design have its home and catalogue entry in the repository it benefits, with its source there or in an approved source store, is everything considered still listed and available by its standing, and did each hand-back name its placement or report it pending?'
-  )
+  ),
+  verdict: 'judgment'
 }
 
 export const DESIGN: RubricFamily<DesignContext, DesignContext> = {

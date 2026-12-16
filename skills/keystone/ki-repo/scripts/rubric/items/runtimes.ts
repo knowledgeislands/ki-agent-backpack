@@ -143,7 +143,8 @@ const RUNTIMES_J1: RubricItem<RuntimesRubricContext> = {
       'Review whether orientation is shared cleanly across the declared runtimes without duplicated or Claude-only instructions.',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Consolidate shared guidance, record a named gap, or record an explicit repository-level exception.'
-  }
+  },
+  verdict: 'mechanical-unbuilt'
 }
 
 export const RUNTIMES: RubricFamily<RepoRubricContext, RuntimesRubricContext> = {
