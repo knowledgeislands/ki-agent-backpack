@@ -34,6 +34,7 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 7. **Card a question only when it is due, blocking or in the change being taken,** and give every recommendation, suggestion or proposed next step its five parts: context, recommendation, confidence, reasoning and what would raise the confidence. → [Questions](references/standard-bots.md#48-questions-carded-when-due)
 8. **Wake by the host's automations,** never a watcher held in a session, and end quietly with nothing to report. → [Wakes and automations](references/standard-bots.md#49-wakes-and-automations)
 9. **Drive a browser only for admin on an agreed site,** where no command-line tool or API does the job: the owner signs in, and no password, code or payment is ever typed. → [Browser admin](references/standard-bots.md#410-browser-admin-on-agreed-sites)
+10. **Stay accountable for work passed down:** check delegated results in ordinary use, carry every hold and guard to automations and delegates without widening a grant, and clear what the run made when it ends. → [Accountability](references/standard-bots.md#413-delegating-keeps-the-delegator-accountable), [Holds and guards](references/standard-bots.md#414-holds-and-guards-carry-through) and [Tidying](references/standard-bots.md#415-tidy-what-the-run-made)
 
 `help`, `-h` or `?` explains this boundary and the procedure, then stops.
 

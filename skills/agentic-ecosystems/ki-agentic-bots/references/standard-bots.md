@@ -26,6 +26,9 @@ ki-status: in force
   - [4.10 Browser admin on agreed sites](#410-browser-admin-on-agreed-sites)
   - [4.11 A store's own instance](#411-a-stores-own-instance)
   - [4.12 On Orca](#412-on-orca)
+  - [4.13 Delegating keeps the delegator accountable](#413-delegating-keeps-the-delegator-accountable)
+  - [4.14 Holds and guards carry through](#414-holds-and-guards-carry-through)
+  - [4.15 Tidy what the run made](#415-tidy-what-the-run-made)
 - [5. Reference](#5-reference)
   - [5.1 Orca commands and flags](#51-orca-commands-and-flags)
 
@@ -46,6 +49,7 @@ The working practice of a bot actor on any agent host that keeps bots.
 - Background work, mail between bots, memory, the work package as outstanding work, and when a question becomes a card.
 - Browser admin on agreed sites.
 - Wakes and automations, a store's own instance of this practice, and what this means on Orca.
+- Accountability for delegated work, the carrying of holds and guards to automations and delegates, and tidying what a run made.
 
 [Back to contents](#contents)
 
@@ -210,6 +214,41 @@ What the rules mean on Orca, read from Orca 1.4.284 on 2 December 2026; Orca's b
 - **Group rooms.** In a group room, writing a member's @Name in a reply asks that member to take a turn, and an @Name used only to talk about a member still wakes it.
 - **Ending quietly.** A run with nothing to report ends with `NO_REPLY`, which Orca takes as nothing to report. Orca's chat still shows any text written before it, so a turn with nothing for the owner gives `NO_REPLY` alone, with no reply id, footer or other text, under `ki-coordination`'s Reply forms: one that only takes note of status mail or a notice needing no answer, or one that answered its mail with `orca orchestration reply`, where the send succeeded and nothing in the turn needs the owner, no decision, failure, blocker or material risk; a reply that says anything takes its usual form. The backpack's coordinator footer hook lets the bare marker through on any turn, so a bot posts nothing for a notice. Rule notices that need no action reach a bot as one digest when a batch of the owner's decisions closes, never one message per rule; a rule a bot must act on at once still goes at once.
 - **Cards.** A question for the owner is an Orca item with buttons, so it reaches the owner's Needs you list, beside the reply block; the owning bot comments the answer on the item and closes it, wherever the answer came from.
+
+[Back to contents](#contents)
+
+### 4.13 Delegating keeps the delegator accountable
+
+Whoever passes work down, to another bot or to a subagent, stays accountable for it.
+
+- **Say the expected result** in the handoff.
+- **Check the return against that expectation in ordinary use:** open the relevant screen, or read the actual data or file. A receipt, a commit or an install line is not evidence that the work is done, and delegated work is never reported as done on the delegate's word alone.
+- **Settle a discrepancy:** correct it, or send it back to its maker; if it cannot be resolved, put it to the owner.
+- **A reporting mode that sends only problems does not waive the check,** because the check is what brings the problems to light.
+- **A store may define a recorded delivery receipt** for an install, with the explicit cases that still call for a read-back in ordinary use; that binding, its fields and its cases stay in the store's bootstrap file ([4.11](#411-a-stores-own-instance)).
+
+[Back to contents](#contents)
+
+### 4.14 Holds and guards carry through
+
+- **A hold given in chat** goes into every automation prompt it affects.
+- **A tidy never removes an authority or guard line,** from a bootstrap file, a soul, a package or a prompt.
+- **A run's brief carries its grant window's exclusions word for word.**
+- **Whoever passes work on carries every applicable hold, guard, approval boundary and authority limit.** The recipient, another bot or a subagent, inherits the constraints and never a broader grant.
+- **Unattended work lands only what its window's grant permits,** commits and pushes included, under the repository's publication rule; anything outward-facing stays a draft until the authorisation it needs is given.
+- **The authoritative grant or hold stays in its owning record,** never in this skill; the brief points to it or quotes it.
+
+[Back to contents](#contents)
+
+### 4.15 Tidy what the run made
+
+- **When the run ends, clear what it created,** before it reports: its session scratchpad, temporary folders and any other scratch location; browser and app profiles, fixture servers' folders and test repositories; scratch clones, worktrees, dependency installs, builds and caches; and screenshots or outputs already filed elsewhere. Never wait for a restart.
+- **Record every temporary path as the run creates it,** so that it removes exactly those paths: an exact path, never a pattern.
+- **Move what is worth keeping first** to its declared durable home, and keep only what a report links to: deliverables, evidence reported to someone, and linked evidence generally, each placed properly before its scratch copy goes.
+- **Push or hand on unpushed work first.** A scratch clone or worktree holding unpushed work has it pushed or handed on, with the handover recorded, and only then is removed; patches of unsaved work go to their durable home.
+- **Remove only the run's own paths.** Respect a repository's worktree and cleanup guards, and never override a retention requirement or a live-case preservation rule: case material is never deleted while proceedings are live.
+- **At the end of every working session,** check the bot's own scratch location and leave nothing in it older than its live runs.
+- **Resolve every physical destination through the local environment's declared bindings.** This skill invents no source store or filesystem destination, and a store's own exceptions, such as an install receipt it keeps, stay in its bootstrap file.
 
 [Back to contents](#contents)
 
