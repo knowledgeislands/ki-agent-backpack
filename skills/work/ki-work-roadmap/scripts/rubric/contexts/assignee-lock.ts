@@ -8,6 +8,41 @@ import { spawnSync } from 'node:child_process'
 export const ASSIGNEE_RE =
   /^(?:owner|work\/[A-Za-z0-9][A-Za-z0-9._+-]*|(?:run|person|repo)\/[A-Za-z0-9][A-Za-z0-9._-]*)$/
 
+/** A repository's recorded holder renames, old holder value to new, from `assignee_renames` in its `.ki.toml`. */
+export type AssigneeRenames = ReadonlyMap<string, string>
+
+/**
+ * The holder a recorded rename gives `holder`, or undefined when none names it. A rename of a package, `work/<id>`,
+ * also carries its sub-packages, `work/<id>+<slug>`, the longest renamed parent winning.
+ */
+const renamedHolder = (holder: string, renames: AssigneeRenames): string | undefined => {
+  const exact = renames.get(holder)
+  if (exact !== undefined) return exact
+  let parent: string | undefined
+  for (const from of renames.keys())
+    if (from.startsWith('work/') && holder.startsWith(`${from}+`) && from.length > (parent?.length ?? 0)) parent = from
+  return parent === undefined ? undefined : `${renames.get(parent)}${holder.slice(parent.length)}`
+}
+
+/**
+ * Whether a record that started with `locked` may now name `current`: the same holder, or one the repository's
+ * recorded renames reach from it, followed in turn so that successive renames carry it across. Any other change is
+ * unexplained, and the lock still fails it.
+ */
+export const carriesAssignee = (
+  locked: string,
+  current: string | undefined,
+  renames: AssigneeRenames = new Map()
+): boolean => {
+  const seen = new Set<string>()
+  for (let holder: string | undefined = locked; holder !== undefined && !seen.has(holder); ) {
+    if (holder === current) return true
+    seen.add(holder)
+    holder = renamedHolder(holder, renames)
+  }
+  return false
+}
+
 type Version = { readonly status: string | undefined; readonly assignee: string | undefined }
 
 const field = (frontmatter: string, key: string): string | undefined => {

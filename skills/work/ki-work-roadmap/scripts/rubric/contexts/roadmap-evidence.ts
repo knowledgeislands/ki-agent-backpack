@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
-import { ASSIGNEE_RE, lockedAssignee } from './assignee-lock.ts'
+import { ASSIGNEE_RE, type AssigneeRenames, carriesAssignee, lockedAssignee } from './assignee-lock.ts'
 import {
   isEnforcingTerritoryRepository,
   loadProjectRegistry,
@@ -54,6 +54,8 @@ type RoadmapConfiguration = {
   readonly components: ReadonlySet<string>
   /** Set once the territory's Project rollout is done: an open record naming neither Project nor theme then fails. */
   readonly projectRequired: boolean
+  /** Recorded holder renames, old to new, that carry an in-progress record's assignee across under the lock. */
+  readonly assigneeRenames: AssigneeRenames
 }
 
 /** An identifier names a record of this repository: its code and, when configured, one declared area. */
@@ -321,6 +323,23 @@ const parseFrontmatter = (
   return { values, old, body: text.slice(match[0].length) }
 }
 
+/**
+ * The recorded holder renames, `assignee_renames`: a table from an old holder value to the new one, each from the
+ * holder vocabulary and never the same. Returns the map, or the ROAD-6 message for a malformed declaration.
+ */
+const inspectAssigneeRenames = (configured: unknown): AssigneeRenames | string => {
+  const renames = new Map<string, string>()
+  if (configured === undefined) return renames
+  const malformed =
+    'ki-work-roadmap assignee_renames must be a table from an old holder value to a different new one, each owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+  if (typeof configured !== 'object' || configured === null || Array.isArray(configured)) return malformed
+  for (const [from, to] of Object.entries(configured)) {
+    if (typeof to !== 'string' || !ASSIGNEE_RE.test(from) || !ASSIGNEE_RE.test(to) || from === to) return malformed
+    renames.set(from, to)
+  }
+  return renames
+}
+
 const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefined => {
   const config = join(repository, '.ki.toml')
   if (!existsSync(config)) {
@@ -365,6 +384,11 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       const finding = legacyAreaList(repository)
       add(finding.level, 'ROAD-6', finding.msg, STANDARD, '.ki.toml')
     }
+    const assigneeRenames = inspectAssigneeRenames(values?.assignee_renames)
+    if (typeof assigneeRenames === 'string') {
+      add('FAIL', 'ROAD-6', assigneeRenames, STANDARD, '.ki.toml')
+      return undefined
+    }
     const configuredComponents = values?.components
     const components = new Set<string>()
     if (configuredComponents !== undefined) {
@@ -387,7 +411,13 @@ const roadmapConfiguration = (repository: string): RoadmapConfiguration | undefi
       }
       for (const component of configuredComponents) components.add(component)
     }
-    return { repoCode: code, areas, components, projectRequired: values?.project_required === true }
+    return {
+      repoCode: code,
+      areas,
+      components,
+      projectRequired: values?.project_required === true,
+      assigneeRenames
+    }
   } catch {
     add('FAIL', 'ROAD-6', 'cannot parse .ki.toml', STANDARD, '.ki.toml')
     return undefined
@@ -588,16 +618,19 @@ const migrate = (msg: string, file?: string, area = 'ITEM-2'): void =>
 const assigneeWindow = (msg: string, file?: string): void =>
   add('WARN', 'ITEM-2', `assignee window: ${msg}`, STANDARD, file)
 
-/** Once a record is in progress its assignee is fixed; a change since it started fails. */
-const validateAssigneeLock = (root: string, items: readonly WorkItem[]): void => {
+/**
+ * Once a record is in progress its assignee is fixed; a change since it started fails, unless a rename the
+ * repository records in `assignee_renames` carries the holder it started with to the one it names now.
+ */
+const validateAssigneeLock = (root: string, items: readonly WorkItem[], configuration?: RoadmapConfiguration): void => {
   for (const item of items) {
     if (item.status !== 'in-progress') continue
     const locked = lockedAssignee(root, item.file)
-    if (locked !== undefined && locked !== item.assignee)
+    if (locked !== undefined && !carriesAssignee(locked, item.assignee, configuration?.assigneeRenames))
       add(
         'FAIL',
         'ITEM-2',
-        `an in-progress record's assignee is fixed: it started with '${locked}', not '${item.assignee ?? 'none'}'`,
+        `an in-progress record's assignee is fixed: it started with '${locked}', not '${item.assignee ?? 'none'}', and no rename recorded in assignee_renames carries it there`,
         FORMAT,
         item.file
       )
@@ -1402,7 +1435,7 @@ export const inspectRoadmap = (
     ids.add(item.id)
   }
   validateDependencies(items, configuration)
-  validateAssigneeLock(root, items)
+  validateAssigneeLock(root, items, configuration)
   validateClassification(root, items)
   validatePrunedLinks(root, items)
   const store = items.some((item) => item.status === 'in-progress') ? cairnStore(environment) : undefined

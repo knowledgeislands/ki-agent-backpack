@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:20:42Z
+ki-revised: 2026-12-16T10:21:18Z
 ki-status: in force
 ---
 
@@ -174,7 +174,7 @@ Every open record carries one from capture, whatever its status or horizon, so t
 
 Until work starts the assignee changes freely: whoever runs out of work may take a record, and a handover is an assignee change, with no other ceremony. A record pulled into a work package names that package, `work/<id>`, under the roadmap standard's [Records and work packages](standard-repository-roadmaps.md#49-records-and-work-packages).
 
-Once a record is `in-progress`, which `ki-work implement` or a pull into a package sets together with `ki-baseline-ref`, its assignee is fixed: marking work in progress is what locks who holds it. The lock takes the assignee named in the earliest committed version of the record's current in-progress run, so a record that started with none may have one filled in once. The audit reads the record's Git history and fails an in-progress record whose assignee differs from that; where the history is unavailable it cannot check, and says nothing. The assignee grants no authority: delivery still follows the record's lifecycle and the repository's gates.
+Once a record is `in-progress`, which `ki-work implement` or a pull into a package sets together with `ki-baseline-ref`, its assignee is fixed: marking work in progress is what locks who holds it. The lock takes the assignee named in the earliest committed version of the record's current in-progress run, so a record that started with none may have one filled in once. The audit reads the record's Git history and fails an in-progress record whose assignee differs from that; where the history is unavailable it cannot check, and says nothing. A holder renamed in a recorded rename, such as a package whose id changed, is the same holder under its new name: where the repository declares that rename in `assignee_renames`, under the roadmap standard's [canonical shape](standard-repository-roadmaps.md#42-canonical-shape), the record may name the new holder, and the audit still fails any change no recorded rename explains. The assignee grants no authority: delivery still follows the record's lifecycle and the repository's gates.
 
 [Back to contents](#contents)
 

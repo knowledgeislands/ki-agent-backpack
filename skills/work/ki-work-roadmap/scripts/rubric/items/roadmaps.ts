@@ -97,7 +97,7 @@ const ROAD_6: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-6',
   title: 'repository work-item code',
   description:
-    'The ki-repo table declares a valid stable repository code; roadmap configuration declares any identifier areas as a map from code to title and any components as a vocabulary; a bare area list fails in the Knowledge Islands territory and warns elsewhere; retired themes and area-to-theme maps fail.',
+    'The ki-repo table declares a valid stable repository code; roadmap configuration declares any identifier areas as a map from code to title and any components as a vocabulary, and any recorded holder renames, `assignee_renames`, as a table from an old holder value to a different new one; a bare area list fails in the Knowledge Islands territory and warns elsewhere; retired themes and area-to-theme maps fail.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -105,7 +105,7 @@ const ROAD_6: RubricItem<RoadmapAuditContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Correct the configured repository code, areas, or component vocabulary from authoritative repository configuration.'
+        'Correct the configured repository code, areas, component vocabulary or holder renames from authoritative repository configuration.'
     },
     audit: {
       phase: 'INSPECT',

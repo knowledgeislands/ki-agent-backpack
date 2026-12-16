@@ -281,7 +281,7 @@ test("an in-progress record's assignee is fixed from the commit that started it"
   const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
   const lockFailure = expect.objectContaining({
     area: 'ITEM-2',
-    msg: "an in-progress record's assignee is fixed: it started with 'run/first', not 'run/second'"
+    msg: "an in-progress record's assignee is fixed: it started with 'run/first', not 'run/second', and no rename recorded in assignee_renames carries it there"
   })
   git(repository, 'init', '-q')
   git(repository, 'add', '.')
@@ -313,6 +313,81 @@ test("an in-progress record's assignee is fixed from the commit that started it"
       .replace('ki-assignee: owner', 'ki-assignee: run/first')
   )
   expect(failures(ready)).toEqual([])
+})
+
+test("a recorded holder rename carries an in-progress record's assignee across, and nothing else does", () => {
+  const git = (repository: string, ...args: string[]) =>
+    expect(
+      spawnSync('git', ['-C', repository, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args]).status
+    ).toBe(0)
+  const started = (repository: string, assignee: string) => {
+    const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-deliver-the-slice.md')
+    writeFileSync(item, readFileSync(item, 'utf8').replace(/^ki-assignee: .*$/m, `ki-assignee: ${assignee}`))
+    git(repository, 'init', '-q')
+    git(repository, 'add', '.')
+    git(repository, 'commit', '-q', '-m', 'start')
+    return (to: string) =>
+      writeFileSync(item, readFileSync(item, 'utf8').replace(/^ki-assignee: .*$/m, `ki-assignee: ${to}`))
+  }
+  const inProgress = `ki-kind: deliver\nki-horizon: now\nki-status: in-progress\nki-baseline-ref: ${BASE}`
+  const renames = 'assignee_renames = { "work/ki.summit" = "work/ki.apex", "work/ki.apex" = "work/ki.zenith" }\n'
+  const lockFailure = (from: string, to: string) =>
+    expect.objectContaining({
+      area: 'ITEM-2',
+      msg: `an in-progress record's assignee is fixed: it started with '${from}', not '${to}', and no rename recorded in assignee_renames carries it there`
+    })
+
+  // A recorded rename carries the holder across, in turn through successive renames and to a sub-package.
+  const renamed = createRepository(inProgress, EXECUTION, renames)
+  const reassign = started(renamed, 'work/ki.summit')
+  for (const holder of ['work/ki.apex', 'work/ki.zenith']) {
+    reassign(holder)
+    expect(failures(renamed)).toEqual([])
+  }
+  // An unexplained change still fails, and a rename never runs backwards.
+  reassign('work/ki.other')
+  expect(failures(renamed)).toContainEqual(lockFailure('work/ki.summit', 'work/ki.other'))
+  const backwards = createRepository(inProgress, EXECUTION, renames)
+  started(backwards, 'work/ki.apex')('work/ki.summit')
+  expect(failures(backwards)).toContainEqual(lockFailure('work/ki.apex', 'work/ki.summit'))
+
+  // A package's rename carries its sub-packages.
+  const sub = createRepository(inProgress, EXECUTION, renames)
+  const move = started(sub, 'work/ki.summit+slice')
+  move('work/ki.apex+slice')
+  expect(failures(sub)).toEqual([])
+  move('work/ki.apex+other')
+  expect(failures(sub)).toContainEqual(lockFailure('work/ki.summit+slice', 'work/ki.apex+other'))
+
+  // Without a recorded rename the lock is as before.
+  const unrecorded = createRepository(inProgress, EXECUTION)
+  started(unrecorded, 'work/ki.summit')('work/ki.apex')
+  expect(failures(unrecorded)).toContainEqual(lockFailure('work/ki.summit', 'work/ki.apex'))
+})
+
+test('assignee_renames must map a holder value to a different one', () => {
+  const malformed = expect.objectContaining({
+    area: 'ROAD-6',
+    msg: 'ki-work-roadmap assignee_renames must be a table from an old holder value to a different new one, each owner, work/<id>, run/<name>, person/<handle> or repo/<name>'
+  })
+  for (const declaration of [
+    'assignee_renames = ["work/ki.summit"]\n',
+    'assignee_renames = { "work/ki.summit" = "work/ki.summit" }\n',
+    'assignee_renames = { "ki.summit" = "work/ki.apex" }\n',
+    'assignee_renames = { "work/ki.summit" = 1 }\n'
+  ])
+    expect(failures(createRepository('ki-status: triage\nki-baseline-ref: null', '', declaration))).toContainEqual(
+      malformed
+    )
+  expect(
+    failures(
+      createRepository(
+        'ki-status: triage\nki-baseline-ref: null',
+        '',
+        'assignee_renames = { "work/ki.summit" = "work/ki.apex" }\n'
+      )
+    )
+  ).toEqual([])
 })
 
 test('a closed record needs no size and a ready record must not be xl', () => {

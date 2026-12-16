@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:53:13Z
+ki-revised: 2026-12-16T10:21:18Z
 ki-status: in force
 ---
 
@@ -152,6 +152,7 @@ Every repository uses one shape, shown in [5.1](#51-the-roadmap-layout).
 - A bare list of codes (`areas = ["FND", "GOV"]`) is an old form. The checker fails it in a repository listed in Knowledge Islands Principal's canonical `territory_members`, resolved through the repository's Capital, and warns elsewhere.
 - The optional `components` list is the repository's kebab-case vocabulary for which part of the repository a record touches. An item's `ki-component`, when present, must be declared there. Components are repository-owned; Projects and themes are territory-owned and live in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 - The optional `project_required` switch, `true` or `false` and off when absent, says the territory's Project rollout is done for this repository. While it is off, an open record naming neither a `ki-project` nor a `ki-theme` warns; once it is `true`, such a record fails, under the work-item format's [classification](standard-work-item-format.md#46-classification). A value other than a boolean fails. The switch stays off until the territory's leader confirms the rollout is done.
+- The optional `assignee_renames` table records holder renames, each from an old holder value to the new one, as in `assignee_renames = { "work/ki.pilot" = "work/ki.trial" }`. Under the [assignee lock](standard-work-item-format.md#44-assignee), a rename recorded there carries an in-progress record's assignee across, so the record may name the new holder; a rename of a package, `work/<id>`, carries its sub-packages, `work/<id>+<slug>`, too. Each side must be a holder value and the two must differ, or the declaration fails. A rename is declared by the repository whose records it carries, and only once the rename it records is agreed and written down where its owner keeps renames, such as the change document in the Cairn store that made it; nothing else explains a changed assignee.
 - Keep statuses, horizons, lifecycle moves, work-item location, and reporting behaviour universal rather than per-repository configuration.
 - The former repository `theme` grouping is retired. The checker fails a `themes = [...]` list and an area-to-theme map, whose values are theme slugs (`FND = "foundation-tooling"`) rather than titles. A record's `ki-theme` field is a different thing: it names a territory theme from the Project registry.
 
