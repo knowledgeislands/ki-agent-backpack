@@ -56,6 +56,47 @@ prefix = "ki"
 [skills.ki-guides]
 
 [skills.ki-skills]
+# General method only (ki-skills 4.5): the names no skill may carry, checked by GEN-1 and
+# tests/private-names.test.ts. The store roster's live actors join these where the KI registry holds the store;
+# this fixed list keeps the check the same where it does not (CI).
+private_names.actors = [
+  "bastion",
+  "ceiba",
+  "eugene",
+  "evenward",
+  "ferris",
+  "gilder",
+  "hob-sol",
+  "hob-terra",
+  "kinward",
+  "kitteth",
+  "limner",
+  "loreward",
+  "lumen",
+  "lupin",
+  "moss",
+  "parley",
+  "poise",
+  "quire",
+  "rumi",
+  "sage",
+  "scree",
+  "vellum",
+  "wayland",
+  "wicket",
+]
+private_names.owners = [
+  "kris",
+]
+# Matched exactly as written: a vendor's capitalised model family of the same word is a product fact.
+private_names.machines = [
+  "sol",
+  "terra",
+]
+# A repositories root, which a skill resolves through the registry instead.
+private_names.roots = [
+  "~/kis",
+]
 
 [skills.ki-keystone]
 

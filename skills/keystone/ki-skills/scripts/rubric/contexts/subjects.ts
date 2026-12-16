@@ -2,10 +2,12 @@ import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from 'nod
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import type { RubricContextOptions, RubricSession, RubricSubject } from '../../shared/rubric.ts'
 import { type ConformDocumentState, createConformDocumentState, createSkillConformState } from './conform.ts'
-import { createKiShapeContext, type KiSkillsRubricContext } from './contexts.ts'
+import { createKiShapeContext, type KiSkillsRubricContext, type TriggerCaseEvidence } from './contexts.ts'
+import { parseTriggerCases, TRIGGER_CASES_PATH } from './description-trigger.ts'
 import { kiSkillField } from './formats.ts'
 import { parseFrontmatter } from './frontmatter.ts'
 import { createRefreshContext } from './longevity.ts'
+import { filesUnder, type PrivateNames, privateNameHits, readPrivateNames, rosterActors } from './private-names.ts'
 import { createSkillRubricContext, frontmatterList, skillDependencyNode } from './skill.ts'
 import { discoverSkillDirs, listMarkdownFiles } from './skill-files.ts'
 import { stripCode } from './text.ts'
@@ -18,6 +20,7 @@ type KiSkillsSubjectScope =
   | 'markdown'
   | 'reference'
   | 'portability'
+  | 'general'
   | 'longevity'
   | 'collision'
   | 'ownership'
@@ -49,6 +52,7 @@ const KI_SKILLS_SUBJECT_FAMILIES = {
   markdown: ['LAY', 'KI-LINK'],
   reference: ['LAY', 'KI-LINK', 'REF'],
   portability: ['PORT'],
+  general: ['GEN'],
   longevity: ['LONG'],
   collision: ['COLL'],
   ownership: ['KI-SHAPE']
@@ -128,10 +132,23 @@ const isSafeSkillSource = (repository: string, directory: string): boolean => {
   }
 }
 
+/** The repository's trigger cases file, read once: absent, unreadable, or parsed. */
+const readTriggerCases = (repository: string): TriggerCaseEvidence => {
+  const path = join(repository, TRIGGER_CASES_PATH)
+  if (!existsSync(path)) return { state: 'absent' }
+  try {
+    return { state: 'read', cases: parseTriggerCases(readFileSync(path, 'utf8')) }
+  } catch (error) {
+    return { state: 'unreadable', issue: (error as Error).message }
+  }
+}
+
 /** Build one operation-scoped repository session for the generic KI rubric host. */
 export const createKiSkillsSession = ({
   mode,
   repository,
+  userHome,
+  configuration,
   publication
 }: RubricContextOptions): RubricSession<KiSkillsRubricContext> => {
   const reportTarget = repository
@@ -159,6 +176,15 @@ export const createKiSkillsSession = ({
     }
     return { subjects, proposal: () => ({ writes: [] }) }
   }
+
+  const declaredNames = readPrivateNames(configuration ?? {})
+  const roster = rosterActors(process.env, userHome)
+  const privateNames: PrivateNames = {
+    ...declaredNames.names,
+    actors: [...declaredNames.names.actors, ...roster.actors]
+  }
+  const namesDeclared = Object.values(declaredNames.names).some((list) => list.length > 0)
+  const nameRoot = existsSync(target) && statSync(target).isDirectory() ? target : dirname(target)
 
   const dependencyGraph = skillDirectories.map((directory) =>
     skillDependencyNode(parseFrontmatter(readFileSync(join(directory, 'SKILL.md'), 'utf8')))
@@ -215,6 +241,27 @@ export const createKiSkillsSession = ({
       )
     }
 
+    const skillFiles = filesUnder(skillDirectory).flatMap((file) => {
+      try {
+        return [{ file: relative(nameRoot, file), text: readFileSync(file, 'utf8') }]
+      } catch {
+        return []
+      }
+    })
+    subjects.push(
+      rubricSubject(
+        'general',
+        {
+          general: {
+            hits: privateNameHits(skillFiles, privateNames, declaredNames.allowed),
+            namesDeclared,
+            rosterRead: roster.read
+          }
+        },
+        skillSubject
+      )
+    )
+
     const sourcesPath = join(skillDirectory, 'references', 'sources.md')
     if (existsSync(sourcesPath)) {
       const context: KiSkillsRubricContext = { longevity: createRefreshContext(readFileSync(sourcesPath, 'utf8')) }
@@ -227,7 +274,8 @@ export const createKiSkillsSession = ({
       targets: skillDirectories.map((directory) => ({
         name: basename(directory),
         description: parseFrontmatter(readFileSync(join(directory, 'SKILL.md'), 'utf8')).keys.get('description') ?? ''
-      }))
+      })),
+      triggerCases: readTriggerCases(nameRoot)
     }
   }
   subjects.push(rubricSubject('collision', collision))

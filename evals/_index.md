@@ -19,12 +19,16 @@ It drives your local `claude` CLI (no API key needed), so each run spends a litt
 
 ## Skill reach check
 
-A separate, read-only gate, the SKILL-REACH a check for change 86: it confirms every Orca bot loads the skills the rule map moves rules into, plus `ki-authoring`, `ki-git`, `ki-meeting` and `ki-work-package`. It exits non-zero when any bot misses one. Run it at each weekly pass.
+The SKILL-REACH a check for change 86: every Orca bot loads exactly its computed skill set, the core skills plus those its packages' primary repositories declare, and every rule-map target lies inside the set of each bot its rule applies to. `ki repo audit` in this backpack runs it as `ki-repo-backpack` REACH-1 wherever the store and bot homes are present, and reports it not applicable in CI. The command below prints the per-bot table over the same engine, and its `--sync` relinks the bot homes.
 
 ```bash
-bun run ki:skill-reach:check                      # table by bot; store defaults to ~/kis/cairn/ki-cairn-store
+bun run ki:skill-reach:check                      # table by bot; the store resolves through the KI registry
 bun run ki:skill-reach:check <store> --json       # another store path, JSON output
 ```
+
+## Description trigger cases
+
+`description-trigger.toml` holds realistic prompts each skill should win, and near-miss prompts a sibling should win. `ki repo audit` runs them as `ki-skills` COLL-3, a lexical ranking over every description, and `bun test evals/description-trigger.test.ts` asserts the same cases.
 
 ## How it works
 

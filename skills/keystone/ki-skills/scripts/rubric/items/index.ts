@@ -6,6 +6,7 @@ import { COLLISION } from './collision.ts'
 import { DESC } from './description.ts'
 import { SKILL_FORMATS } from './formats.ts'
 import { FRONTMATTER } from './frontmatter.ts'
+import { GENERAL } from './general.ts'
 import { KI_CHECKER } from './ki-checker.ts'
 import { KI_INVOKE } from './ki-invoke.ts'
 import { KI_LINK } from './ki-link.ts'
@@ -40,6 +41,7 @@ export default {
     RUBRIC,
     KI_LINK,
     PORTABILITY,
+    GENERAL,
     KI_SHAPE,
     SKILL_FORMATS,
     KI_INVOKE,

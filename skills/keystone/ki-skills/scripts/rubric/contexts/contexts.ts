@@ -1,9 +1,11 @@
 import type { RubricPublicationContext } from '../../shared/rubric.ts'
 import type { SkillDependencyNode, SkillMention } from './dependencies.ts'
+import type { TriggerCases } from './description-trigger.ts'
 import type { SkillFormatsRubricContext } from './formats.ts'
 import type { ParsedFrontmatter } from './frontmatter.ts'
 import type { RefreshContext } from './longevity.ts'
 import { hintVerbs, isProcessSkill } from './modes.ts'
+import type { PrivateNameHit } from './private-names.ts'
 
 export type DescriptionRubricContext = {
   description: string | undefined
@@ -119,7 +121,22 @@ type CollisionTarget = {
   description: string
 }
 
-export type CollisionRubricContext = { targets: readonly CollisionTarget[] }
+/** The repository's lexical trigger cases, when it keeps them. */
+export type TriggerCaseEvidence =
+  | { state: 'absent' }
+  | { state: 'unreadable'; issue: string }
+  | { state: 'read'; cases: TriggerCases }
+
+export type CollisionRubricContext = { targets: readonly CollisionTarget[]; triggerCases?: TriggerCaseEvidence }
+
+/** One skill's private-name scan: its hits, and which name sources the scan held. */
+export type GeneralMethodRubricContext = {
+  hits: readonly PrivateNameHit[]
+  /** Whether the repository declares `private_names` names. */
+  namesDeclared: boolean
+  /** Whether the store roster was read through the registry. */
+  rosterRead: boolean
+}
 
 export type LongevityRubricContext = RefreshContext
 
@@ -338,6 +355,7 @@ type KiSkillsRubricFacets = {
   rubric: RubricPublicationRubricContext
   link: KiLinkRubricContext
   portability: PortabilityRubricContext
+  general: GeneralMethodRubricContext
   shape: KiShapeRubricContext
   collision: CollisionRubricContext
   longevity: LongevityRubricContext

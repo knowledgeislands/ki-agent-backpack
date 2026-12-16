@@ -25,6 +25,7 @@ Line-by-line criteria for auditing ki-skills. Classifications are derived from i
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 - [KI-LINK — Knowledge Islands linking & portability](#ki-link--knowledge-islands-linking--portability)
 - [PORT — Runtime portability](#port--runtime-portability)
+- [GEN — General method only](#gen--general-method-only)
 - [KI-SHAPE — Knowledge Islands skill shape](#ki-shape--knowledge-islands-skill-shape)
 - [SKILL-FMT — Skill file formats](#skill-fmt--skill-file-formats)
 - [KI-INVOKE — Invocation protocol](#ki-invoke--invocation-protocol)
@@ -372,6 +373,15 @@ Portable contracts make runtime-specific boundaries explicit.
 - **PORT-1 [M] — portable contracts make runtime assumptions explicit** — Portable guidance has no unqualified vendor, runtime, or runtime-home reference. Declare a dedicated runtime-binding skill, use a `Runtime binding` section, attribute source material, as `sources.md` and the graph cards of a knowledge skill do, or compare multiple runtimes explicitly. (KI)
   - _Remediation:_ diagnostic — Decide whether each runtime reference is policy, a binding, source attribution, or comparison, then qualify or relocate it without changing the portable contract.
 
+## GEN — General method only
+
+→ [standard](standard-knowledge-islands.md#45-general-method-only)
+
+A skill holds the general method and names no one owner's setup.
+
+- **GEN-1 [M] — skills name no home path, machine, owner or roster actor** — No file of a skill names one owner's setup: a home path, a repositories root, a machine, the owner, or an actor of the Cairn store's roster. The names are the repository's `[skills.ki-skills] private_names` table, joined with the store roster's actors where the local KI registry holds the store; home paths are checked everywhere. A model id is set aside, and a genuine product fact is allowed by its file and exact text in `private_names.allowed`. (KI)
+  - _Remediation:_ diagnostic — Replace each hit with a role word in prose or a placeholder in an example, resolve a location through `ki repo path <name>`, move the owner's own setup to the Cairn store, or allow a genuine product fact by its exact text in `private_names.allowed`.
+
 ## KI-SHAPE — Knowledge Islands skill shape
 
 → [standard](standard-knowledge-islands.md#42-skill-shape)
@@ -525,6 +535,8 @@ Selection boundaries across a set of skills.
   - _Review prompt:_ Do adjacent skills have non-overlapping scopes and reciprocal off-ramps where their requests are genuinely adjacent?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **COLL-3 [M-heuristic] — description trigger cases rank their skill** — _Lexical trigger cases._ Where the repository keeps cases at `evals/description-trigger.toml`, every skill they name is in the collection, each `yes` prompt ranks its skill in the top three and each `no` near-miss prompt does not rank its skill first, scoring every `name` and `description` by inverse-document-frequency term overlap. A near miss listed in `known_lexical_misses` is reported, not failed, because only meaning routes it. A lexical pass is necessary evidence, not proof, of correct triggering. (standard-knowledge-islands.md §4.3, SKILL-TEXT a)
+  - _Remediation:_ diagnostic — Restore the words that tie the description to its prompts, or separate the sibling scopes it now shares; correct an unrealistic case, and list a near miss only meaning can route under `known_lexical_misses`.
 
 ## LONG — Longevity
 

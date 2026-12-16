@@ -4,16 +4,16 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-work-and-delivery.architecture.json",
-    "sha256": "523f2dabfde150cad59e23e2487a37dd6a039e35f0495d4908182dc4fb598513",
+    "sha256": "3a4d8a53a22511375a8f17b18c3917961f7b93491684c38b5c411e79b62afd94",
     "bytes": 7293
   },
   "html": {
     "file": "skill-area-work-and-delivery.html",
-    "sha256": "72caea49b23d16975ab3d2fb27ec26bc607cecac5f2521f06467f60d98cfd076",
+    "sha256": "d6d8025c259a788ca6333f033dc202f85ed2ecf9db3e4c0f6402698b6cffda65",
     "bytes": 953186
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.4"
+    "version": "3.3.5"
   }
 }
