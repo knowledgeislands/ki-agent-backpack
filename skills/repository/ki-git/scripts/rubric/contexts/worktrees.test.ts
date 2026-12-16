@@ -57,7 +57,7 @@ test('BRANCH-3 does not apply without a linked worktree or a readable .git', () 
 test('BRANCH-3 passes a linked worktree outside the primary tree and its common directory', () => {
   const { parent, primary } = repository()
   const outside = join(parent, 'state', 'primary-task')
-  git(primary, 'worktree', 'add', '--quiet', '-b', 'kris/task', outside)
+  git(primary, 'worktree', 'add', '--quiet', '-b', 'agent/task', outside)
   expect(run(primary)).toEqual([
     {
       status: 'PASS',
@@ -73,8 +73,8 @@ test('BRANCH-3 fails a linked worktree inside the primary tree or under .git', (
   const { primary } = repository()
   const nested = join(primary, '.worktrees', 'task')
   const underGit = join(primary, '.git', 'scratch')
-  git(primary, 'worktree', 'add', '--quiet', '-b', 'kris/nested', nested)
-  git(primary, 'worktree', 'add', '--quiet', '-b', 'kris/under-git', underGit)
+  git(primary, 'worktree', 'add', '--quiet', '-b', 'agent/nested', nested)
+  git(primary, 'worktree', 'add', '--quiet', '-b', 'agent/under-git', underGit)
   const outcomes = run(primary)
   expect(outcomes).toHaveLength(2)
   expect(outcomes).toContainEqual({
