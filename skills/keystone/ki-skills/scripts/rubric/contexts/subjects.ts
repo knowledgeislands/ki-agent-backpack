@@ -9,7 +9,7 @@ import { parseFrontmatter } from './frontmatter.ts'
 import { createRefreshContext } from './longevity.ts'
 import { filesUnder, type PrivateNames, privateNameHits, readPrivateNames, rosterActors } from './private-names.ts'
 import { createSkillRubricContext, frontmatterList, skillDependencyNode } from './skill.ts'
-import { discoverSkillDirs, listMarkdownFiles } from './skill-files.ts'
+import { discoverSkillDirs, listMarkdownFiles, markdownReachableFromSkill } from './skill-files.ts'
 import { stripCode } from './text.ts'
 
 type KiSkillsSubjectScope =
@@ -72,11 +72,13 @@ const rubricSubject = (
 const markdownSubject = ({
   file,
   reportTarget,
-  document
+  document,
+  reachableFromSkill
 }: {
   file: string
   reportTarget: string
   document?: ConformDocumentState
+  reachableFromSkill: boolean | null
 }): KiSkillsSubject => {
   const isSkill = basename(file) === 'SKILL.md'
   const subject = relative(reportTarget, file)
@@ -93,7 +95,7 @@ const markdownSubject = ({
         ...(document ? { writeMarkdown: document.write } : {})
       },
       link: { markdown: text, relativeTargetExists: (target) => existsSync(resolve(dirname(file), target)) },
-      references: { lineCount: markdown.split(/\r?\n/).length, content: markdown }
+      references: { lineCount: markdown.split(/\r?\n/).length, content: markdown, reachableFromSkill }
     },
     subject
   )
@@ -212,6 +214,8 @@ export const createKiSkillsSession = ({
     const knowledgeProposal = (file: string): boolean =>
       knowledgeSkill && dirname(file) === join(skillDirectory, 'references') && basename(file).endsWith('-proposal.md')
 
+    const referencesDirectory = join(skillDirectory, 'references')
+    const reachable = markdownReachableFromSkill(skillDirectory)
     for (const file of listMarkdownFiles(skillDirectory)) {
       const document =
         mode === 'conform'
@@ -220,7 +224,14 @@ export const createKiSkillsSession = ({
             : createConformDocumentState(file, reportTarget)
           : undefined
       if (document && document !== conform?.document) documents.push(document)
-      subjects.push(markdownSubject({ file, reportTarget, document }))
+      subjects.push(
+        markdownSubject({
+          file,
+          reportTarget,
+          document,
+          reachableFromSkill: dirname(file) === referencesDirectory ? reachable.has(file) : null
+        })
+      )
       const subject = relative(reportTarget, file)
       subjects.push(
         rubricSubject(

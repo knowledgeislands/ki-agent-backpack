@@ -44,6 +44,11 @@ export type SizeRubricContext = {
 export type ReferencesRubricContext = {
   lineCount: number
   content: string
+  /**
+   * For a file directly in the skill's `references/` folder, whether `SKILL.md` reaches it through relative Markdown
+   * links, directly or through other skill files; `null` for every other supporting Markdown file.
+   */
+  reachableFromSkill: boolean | null
 }
 
 export type ScriptHelpEvidence = {

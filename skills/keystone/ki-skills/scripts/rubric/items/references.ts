@@ -28,10 +28,28 @@ const REF_1: RubricItem<ReferencesRubricContext> = {
 const REF_2: RubricItem<ReferencesRubricContext> = {
   code: 'REF-2',
   title: 'supporting files are referenced from SKILL.md with a loading cue',
-  description: 'Every supporting file is referenced from `SKILL.md` with when-to-load — no orphans.',
+  description:
+    'Every supporting file is referenced from `SKILL.md` with when-to-load — no orphans. The audit fails a `references/*.md` file that no relative link reaches from `SKILL.md`, directly or through other skill files; whether each reference carries a clear loading cue stays a review judgment.',
   sources: ['BP', 'CC', 'SPEC'],
-  judgment: judgment('Is every supporting file referenced from SKILL.md with clear guidance on when to load it?'),
-  verdict: 'mechanical-unbuilt'
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Link the orphan reference from `SKILL.md` with a note on what it holds and when to load it, or delete it if nothing needs it.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ reachableFromSkill }) => [
+        reachableFromSkill === null
+          ? { status: 'NOT_APPLICABLE', message: 'not a file in the skill’s references folder' }
+          : reachableFromSkill
+            ? { status: 'PASS', message: 'reached from SKILL.md through relative links' }
+            : { status: 'VIOLATION', message: 'orphan reference: no relative link reaches it from SKILL.md' }
+      ]
+    }
+  },
+  judgment: judgment('Is every supporting file referenced from SKILL.md with clear guidance on when to load it?')
 }
 
 const REF_3: RubricItem<ReferencesRubricContext> = {

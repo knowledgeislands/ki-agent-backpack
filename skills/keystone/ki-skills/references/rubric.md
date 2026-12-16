@@ -201,7 +201,8 @@ How a skill routes supporting detail into references.
   - _Review prompt:_ Is detailed or rarely used material routed to on-demand files, with mutually exclusive domains split?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **REF-2 [J] — supporting files are referenced from SKILL.md with a loading cue** — Every supporting file is referenced from `SKILL.md` with when-to-load — no orphans. (BP, CC, SPEC)
+- **REF-2 [M + J] — supporting files are referenced from SKILL.md with a loading cue** — Every supporting file is referenced from `SKILL.md` with when-to-load — no orphans. The audit fails a `references/*.md` file that no relative link reaches from `SKILL.md`, directly or through other skill files; whether each reference carries a clear loading cue stays a review judgment. (BP, CC, SPEC)
+  - _Remediation:_ diagnostic — Link the orphan reference from `SKILL.md` with a note on what it holds and when to load it, or delete it if nothing needs it.
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Is every supporting file referenced from SKILL.md with clear guidance on when to load it?
   - _Outcomes:_ conforming; gap; exclusion
