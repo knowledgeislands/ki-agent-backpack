@@ -4,13 +4,13 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-coordination.architecture.json",
-    "sha256": "9ebe7fe252d46bdd40537f6ae8463d3d3d81ed467686bf7423cc469e4993ce70",
-    "bytes": 6524
+    "sha256": "9822e3b77cef6d87688b542019d1d0ec44a1128804716558d7ee07b8c495f959",
+    "bytes": 7203
   },
   "html": {
     "file": "skill-area-coordination.html",
-    "sha256": "3ab2a8736eb5e2afbf9fc24fff31a5ed2f924973e1788c8e0222bbb2126b4270",
-    "bytes": 950209
+    "sha256": "af3f191a1d12c471672c5f22c5261518247e305ebb7b0091b274a727dab8a562",
+    "bytes": 953746
   },
   "renderer": {
     "name": "archify",
