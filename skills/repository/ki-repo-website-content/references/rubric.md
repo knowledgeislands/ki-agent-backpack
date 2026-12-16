@@ -110,16 +110,10 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-26 [M] — SEO metadata partial** — A `seo-meta` partial exists under `_includes/partials/`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-27 [J] — Site-wide SEO metadata** — `base.njk` includes the SEO partial. (standard-eleventy-site.md)
-  - _Evidence scope:_ `base.njk` includes the SEO partial.
-  - _Review prompt:_ Does base.njk include seo-meta so all pages receive canonical, Open Graph, and Twitter metadata?
-  - _Outcomes:_ conforming; revision required; design decision required
-  - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
-- **WEB-28 [J] — Noindex metadata** — `noindex` front matter emits robots metadata. (standard-eleventy-site.md)
-  - _Evidence scope:_ `noindex` front matter emits robots metadata.
-  - _Review prompt:_ Does noindex front matter emit robots metadata on intentionally non-indexed pages?
-  - _Outcomes:_ conforming; revision required; design decision required
-  - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
+- **WEB-27 [M] — Site-wide SEO metadata** — `base.njk` includes the SEO partial. (standard-eleventy-site.md)
+  - _Remediation:_ diagnostic — Add `{% include "partials/seo-meta.njk" %}` to the `<head>` of `base.njk`.
+- **WEB-28 [M-heuristic] — Noindex metadata** — `noindex` front matter emits robots metadata. (standard-eleventy-site.md)
+  - _Remediation:_ diagnostic — Emit `<meta name="robots" content="noindex, nofollow">` from the seo-meta partial under `{% if noindex %}`, or drop the noindex front matter.
 - **WEB-29 [J] — Public site discovery assets** — Public sites ship scoped discovery and application assets. (standard-eleventy-site.md)
   - _Evidence scope:_ Public sites ship scoped discovery and application assets.
   - _Review prompt:_ Where the site is public, does it ship and scope the required discovery and application assets?
@@ -138,11 +132,8 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Review prompt:_ Does the built HTML actually contain portable relative internal links?
   - _Outcomes:_ conforming; revision required; design decision required
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
-- **WEB-35 [J] — Generated dist boundary** — `dist/` is fully generated and never hand-edited. (standard-eleventy-site.md)
-  - _Evidence scope:_ `dist/` is fully generated and never hand-edited.
-  - _Review prompt:_ Is dist treated as fully generated build output and never hand-edited?
-  - _Outcomes:_ conforming; revision required; design decision required
-  - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
+- **WEB-35 [M] — Generated dist boundary** — `dist/` is fully generated and never hand-edited: Git tracks no file under `<site-root>/dist`. (standard-eleventy-site.md)
+  - _Remediation:_ diagnostic — Untrack the generated output with `git rm -r --cached <site-root>/dist`, keep it gitignored (WEB-33), and move any hand edits into the site source.
 - **WEB-36 [J] — Hosting seam handoff** — The exact `<site-root>/dist` output is consumed by the separately selected hosting projection without claiming deployment or runtime success. (standard-eleventy-site.md)
   - _Evidence scope:_ The exact `<site-root>/dist` output is consumed by the separately selected hosting projection without claiming deployment or runtime success.
   - _Review prompt:_ Does the selected hosting projection consume `<site-root>/dist`, with parsed configuration and runtime/deployment evidence kept separate?

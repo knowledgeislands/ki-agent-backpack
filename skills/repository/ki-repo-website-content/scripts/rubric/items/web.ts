@@ -19,6 +19,8 @@ const inactive = (context: WebsiteContext): readonly AuditOutcome[] | null =>
 type MechanicalOptions = {
   overrideLevels?: readonly ViolationLevel[]
   conform?: (context: WebsiteContext) => void
+  guidance?: string
+  heuristic?: boolean
 }
 
 const mechanical = (
@@ -33,6 +35,7 @@ const mechanical = (
   const shared = {
     level,
     ...(options.overrideLevels ? { overrideLevels: options.overrideLevels } : {}),
+    ...(options.heuristic ? { heuristic: true } : {}),
     audit: { phase: 'INSPECT' as const, run: audit }
   }
   return options.conform
@@ -51,6 +54,7 @@ const mechanical = (
           remediation: {
             class: 'diagnostic',
             guidance:
+              options.guidance ??
               'Inspect the affected website surface and apply the standard through a reviewable, site-owned change.'
           }
         }
@@ -449,20 +453,54 @@ const WEB_26 = mechanical(
     )
 )
 
-const WEB_27 = judgment(
+const SEO_INCLUDE = /\{%-?\s*include\s+["'][^"']*seo-meta[^"']*["']/
+const ROBOTS_NOINDEX = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i
+
+const WEB_27 = mechanical(
   'WEB-27',
   'Site-wide SEO metadata',
   '`base.njk` includes the SEO partial.',
-  'Does base.njk include seo-meta so all pages receive canonical, Open Graph, and Twitter metadata?',
-  'mechanical-unbuilt'
+  'WARN',
+  (context) => {
+    const stop = inactive(context)
+    if (stop) return stop
+    if (!context.baseLayoutPath)
+      return [{ status: 'NOT_APPLICABLE', message: 'no src/_includes/layouts/base.njk to include the SEO partial' }]
+    return one(
+      SEO_INCLUDE.test(context.read(context.baseLayoutPath)),
+      'base.njk includes the seo-meta partial',
+      'base.njk does not include the seo-meta partial',
+      context.baseLayoutPath
+    )
+  },
+  { guidance: 'Add `{% include "partials/seo-meta.njk" %}` to the `<head>` of `base.njk`.' }
 )
 
-const WEB_28 = judgment(
+const WEB_28 = mechanical(
   'WEB-28',
   'Noindex metadata',
   '`noindex` front matter emits robots metadata.',
-  'Does noindex front matter emit robots metadata on intentionally non-indexed pages?',
-  'mechanical-unbuilt'
+  'WARN',
+  (context) => {
+    const stop = inactive(context)
+    if (stop) return stop
+    if (!context.noindexPages.length)
+      return [{ status: 'NOT_APPLICABLE', message: 'no site page sets noindex: true in its front matter' }]
+    const emitter = [context.seoMetaPath, context.baseLayoutPath].find(
+      (path): path is string => path !== null && ROBOTS_NOINDEX.test(context.read(path))
+    )
+    return one(
+      emitter !== undefined,
+      `${emitter} emits robots noindex metadata for ${context.noindexPages.length} noindex page(s)`,
+      `${context.noindexPages.length} page(s) set noindex but neither seo-meta nor base.njk emits a robots noindex meta tag: ${context.noindexPages.slice(0, 3).join(', ')}`,
+      emitter ?? context.seoMetaPath ?? context.baseLayoutPath ?? undefined
+    )
+  },
+  {
+    heuristic: true,
+    guidance:
+      'Emit `<meta name="robots" content="noindex, nofollow">` from the seo-meta partial under `{% if noindex %}`, or drop the noindex front matter.'
+  }
 )
 
 const WEB_29 = judgment(
@@ -563,12 +601,28 @@ const WEB_34 = judgment(
   'judgment'
 )
 
-const WEB_35 = judgment(
+const WEB_35 = mechanical(
   'WEB-35',
   'Generated dist boundary',
-  '`dist/` is fully generated and never hand-edited.',
-  'Is dist treated as fully generated build output and never hand-edited?',
-  'mechanical-unbuilt'
+  '`dist/` is fully generated and never hand-edited: Git tracks no file under `<site-root>/dist`.',
+  'FAIL',
+  (context) => {
+    const stop = inactive(context)
+    if (stop) return stop
+    const distPath = siteDistPath(context)
+    if (context.trackedDist === null)
+      return [{ status: 'NOT_APPLICABLE', message: 'Git cannot list tracked files for this target' }]
+    return one(
+      context.trackedDist.length === 0,
+      `Git tracks no file under ${distPath}/`,
+      `Git tracks ${context.trackedDist.length} generated file(s) under ${distPath}/: ${context.trackedDist.slice(0, 3).join(', ')}`,
+      distPath
+    )
+  },
+  {
+    guidance:
+      'Untrack the generated output with `git rm -r --cached <site-root>/dist`, keep it gitignored (WEB-33), and move any hand edits into the site source.'
+  }
 )
 
 const WEB_36 = judgment(

@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -52,10 +53,13 @@ const item = (
     | 'WEB-14'
     | 'WEB-15'
     | 'WEB-16'
+    | 'WEB-27'
+    | 'WEB-28'
     | 'WEB-30'
     | 'WEB-31'
     | 'WEB-32'
     | 'WEB-33'
+    | 'WEB-35'
     | 'WEB-41'
     | 'WEB-42'
 ) => {
@@ -527,4 +531,50 @@ test('named registry audits every selected content site and honours a subset', (
   const tower = subset[0]
   if (!tower) throw new Error('content subset did not expose tower')
   expect(item('WEB-42').audit.run(tower.context())[0]?.status).toBe('PASS')
+})
+
+const statuses = (code: 'WEB-27' | 'WEB-28' | 'WEB-35', repository: string) =>
+  item(code)
+    .audit.run(rootContext(createWebsiteSession(options(repository, 'audit'))).context)
+    .map((outcome) => outcome.status)
+
+test('WEB-27 requires base.njk to include the seo-meta partial and skips a site without base.njk', () => {
+  const repository = fixture()
+  expect(statuses('WEB-27', repository)).toEqual(['NOT_APPLICABLE'])
+  const layouts = join(repository, 'apps/site/src/_includes/layouts')
+  mkdirSync(layouts, { recursive: true })
+  writeFileSync(join(layouts, 'base.njk'), '<head>{% include "partials/nav.njk" %}</head>\n')
+  expect(statuses('WEB-27', repository)).toEqual(['VIOLATION'])
+  writeFileSync(join(layouts, 'base.njk'), '<head>{%- include "partials/seo-meta.njk" %}</head>\n')
+  expect(statuses('WEB-27', repository)).toEqual(['PASS'])
+})
+
+test('WEB-28 applies only where a page sets noindex and accepts a conditional or site-wide robots tag', () => {
+  const repository = fixture()
+  const src = join(repository, 'apps/site/src')
+  mkdirSync(join(src, '_includes/partials'), { recursive: true })
+  writeFileSync(join(src, '_includes/partials/seo-meta.njk'), '<meta name="description" content="x">\n')
+  writeFileSync(join(src, 'index.md'), '---\ntitle: Home\n---\nnoindex: true\n')
+  expect(statuses('WEB-28', repository)).toEqual(['NOT_APPLICABLE'])
+  writeFileSync(join(src, '404.njk'), '---\ntitle: Not found\nnoindex: true\n---\n<p>Missing</p>\n')
+  expect(statuses('WEB-28', repository)).toEqual(['VIOLATION'])
+  writeFileSync(
+    join(src, '_includes/partials/seo-meta.njk'),
+    '{%- if noindex %}\n<meta name="robots" content="noindex, nofollow" />\n{%- endif %}\n'
+  )
+  expect(statuses('WEB-28', repository)).toEqual(['PASS'])
+  expect(WEB.items.find((entry) => entry.code === 'WEB-28')?.mechanical?.heuristic).toBe(true)
+})
+
+test('WEB-35 fails tracked files under the site dist and ignores untracked build output', () => {
+  const repository = fixture()
+  expect(statuses('WEB-35', repository)).toEqual(['NOT_APPLICABLE'])
+  execFileSync('git', ['init', '--quiet', repository])
+  mkdirSync(join(repository, 'apps/site/dist'), { recursive: true })
+  writeFileSync(join(repository, 'apps/site/dist/index.html'), '<p>built</p>\n')
+  expect(statuses('WEB-35', repository)).toEqual(['PASS'])
+  execFileSync('git', ['-C', repository, 'add', '--', 'apps/site/dist/index.html'])
+  expect(statuses('WEB-35', repository)).toEqual(['VIOLATION'])
+  for (const code of ['WEB-27', 'WEB-28', 'WEB-35'])
+    expect(WEB.items.find((entry) => entry.code === code)?.verdict).toBeUndefined()
 })

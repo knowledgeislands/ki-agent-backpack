@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type {
@@ -52,7 +53,27 @@ export type WebsiteContext = {
   kiWebsiteTable: Record<string, unknown> | null
   malformedConfig: boolean
   seoMeta: boolean
+  /** The first `seo-meta` partial under `_includes/partials/`, by site-relative path, when one is present. */
+  seoMetaPath: string | null
+  /** The base layout, `src/_includes/layouts/base.njk`, by repository-relative path, when present. */
+  baseLayoutPath: string | null
+  /** Site source pages whose front matter sets `noindex: true`. */
+  noindexPages: readonly string[]
+  /** Git-tracked files under `<site-root>/dist`, or null where Git cannot list them. */
+  trackedDist: readonly string[] | null
   addDistIgnore?: () => void
+}
+
+/** Whether a page's opening front matter sets `noindex` to true. */
+const setsNoindex = (source: string): boolean => {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(source)?.[1]
+  return block !== undefined && /^noindex:\s*true\s*$/m.test(block)
+}
+
+/** The files Git tracks under one repository-relative path, or null where Git cannot list them. */
+const trackedFiles = (root: string, path: string): readonly string[] | null => {
+  const result = spawnSync('git', ['-C', root, 'ls-files', '-z', '--', path], { encoding: 'utf8' })
+  return result.status === 0 ? result.stdout.split('\0').filter(Boolean) : null
 }
 
 const parseToml = (text: string): { document: Record<string, unknown> | null; malformed: boolean } => {
@@ -242,15 +263,35 @@ const createWebsiteSiteSession = (
 
   const partials = siteAt('src', '_includes', 'partials')
   let seoMeta = false
+  let seoMetaPath: string | null = null
   const walkPartials = (path: string): void => {
     if (!isDir(path)) return
-    for (const entry of readdirSync(at(path), { withFileTypes: true })) {
+    for (const entry of readdirSync(at(path), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (entry.isSymbolicLink()) continue
       if (entry.isDirectory()) walkPartials(join(path, entry.name))
-      else if (/seo-meta/i.test(entry.name)) seoMeta = true
+      else if (/seo-meta/i.test(entry.name)) {
+        seoMeta = true
+        seoMetaPath ??= join(path, entry.name)
+      }
     }
   }
   if (available) walkPartials(partials)
+  const baseLayout = siteAt('src', '_includes', 'layouts', 'base.njk')
+  const baseLayoutPath = available && containedPhysical(root, at(baseLayout), 'file') ? baseLayout : null
+
+  const noindexPages: string[] = []
+  const walkPages = (path: string): void => {
+    if (!isDir(path)) return
+    for (const entry of readdirSync(at(path), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isSymbolicLink()) continue
+      const child = join(path, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== 'node_modules' && entry.name !== '_includes') walkPages(child)
+      } else if (/\.(?:njk|md|html|liquid)$/.test(entry.name) && setsNoindex(read(child))) noindexPages.push(child)
+    }
+  }
+  if (available) walkPages(siteAt('src'))
+  const trackedDist = available ? trackedFiles(root, siteAt('dist')) : null
 
   const drafts = new Map<string, Draft>()
   const prepareDraft = (path: '.ki.toml' | '.gitignore'): Draft | undefined => {
@@ -307,6 +348,10 @@ const createWebsiteSiteSession = (
     kiWebsiteTable,
     malformedConfig: ki.malformed,
     seoMeta,
+    seoMetaPath,
+    baseLayoutPath,
+    noindexPages,
+    trackedDist,
     ...(addDistIgnore ? { addDistIgnore } : {})
   }
 
