@@ -229,7 +229,7 @@ export type RecordEvidence = {
 /**
  * What a standard's main text, sections 1 to 4 before any `## N. Reference` heading, carries that belongs in its
  * reference part: fenced blocks of FENCED_BLOCK_LINES lines or more, runs of FIELD_RUN items that each open on a code
- * span, lines of CODE_SPAN_LINE code spans or more, and hash-like tokens of 32 or more hexadecimal characters.
+ * span, lines of CODE_SPAN_LINE code spans or more that are mostly code (CODE_SPAN_SHARE of the text), and hash-like tokens of 32 or more hexadecimal characters.
  */
 export type StandardDetailEvidence = {
   path: string
@@ -520,8 +520,10 @@ export const inspectFormatStandards = (
 export const FENCED_BLOCK_LINES = 15
 /** This many consecutive list items or table rows that each open on a code span make a field list. */
 export const FIELD_RUN = 10
-/** A line with this many code spans is a list of fields or identifiers. */
+/** A line with this many code spans, mostly code, is a list of fields or identifiers. */
 export const CODE_SPAN_LINE = 12
+/** The share of a line's text that code spans must make up: a prose paragraph that mentions many names is not a list. */
+export const CODE_SPAN_SHARE = 0.4
 const HASH_TOKEN = /\b[0-9a-f]{32,}\b/
 const REFERENCE_HEADING = /^##\s+\d+\.\s+Reference\s*$/
 
@@ -547,7 +549,9 @@ export const standardDetail = (path: string, content: string): StandardDetailEvi
     // Links and bare URLs carry commit ids and paths that are not detail to move.
     const text = line.replace(/\]\([^)]*\)/g, ']').replace(/https?:\/\/\S+/g, '')
     if (HASH_TOKEN.test(text)) evidence.hashTokens++
-    if ((text.match(/`[^`]+`/g) ?? []).length >= CODE_SPAN_LINE) evidence.denseLines++
+    const spans = text.match(/`[^`]+`/g) ?? []
+    if (spans.length >= CODE_SPAN_LINE && spans.join('').length >= CODE_SPAN_SHARE * text.trim().length)
+      evidence.denseLines++
     if (/^\s*(?:[-*]|\d+\.|\|)\s*\**`/.test(line)) {
       run++
       if (run === FIELD_RUN) evidence.fieldRuns++

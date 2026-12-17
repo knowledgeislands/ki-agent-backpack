@@ -1174,11 +1174,15 @@ test('FMT-reference warns on machine detail in a standard before its reference p
     `---\nki-document-type: standard@2026-12-08T21:44:40Z\nki-revised: 2026-12-08T21:50:00Z\n---\n\n${body}`
   const block = (lines: number) => `\`\`\`json\n${'{ "a": 1 }\n'.repeat(lines)}\`\`\`\n`
   const fields = Array.from({ length: 10 }, (_, index) => `- \`field${index}\`: a field\n`).join('')
+  const names = Array.from({ length: 12 }, (_, index) => `\`name${index}\``).join(', ')
+  const prose = `${'A long sentence that explains a rule in words and only now and then names a thing. '.repeat(8)}${names}`
   mkdirSync(join(repository, 'docs'), { recursive: true })
   const documents: Record<string, string> = {
     'docs/plain.md': standard(`# Plain\n\n## 4. Rules\n\nProse, with a short block.\n\n${block(3)}`),
     'docs/block.md': standard(`# Block\n\n## 4. Rules\n\n${block(15)}`),
     'docs/fields.md': standard(`# Fields\n\n## 4. Rules\n\n${fields}`),
+    'docs/names.md': standard(`# Names\n\n## 4. Rules\n\n${names}\n`),
+    'docs/prose.md': standard(`# Prose\n\n## 4. Rules\n\n${prose}\n`),
     'docs/hash.md': standard(`# Hash\n\n## 4. Rules\n\nThe digest is ${'a1'.repeat(16)}.\n`),
     'docs/link.md': standard(`# Link\n\n## 4. Rules\n\nSee [commit](https://example.com/blob/${'a1'.repeat(16)}).\n`),
     'docs/moved.md': standard(`# Moved\n\n## 4. Rules\n\nSee 5.1.\n\n## 5. Reference\n\n${block(40)}${fields}`),
@@ -1196,7 +1200,8 @@ test('FMT-reference warns on machine detail in a standard before its reference p
   expect(item?.mechanical?.audit.run(formats).map(({ status, subject }) => [status, subject])).toEqual([
     ['VIOLATION', 'docs/block.md'],
     ['VIOLATION', 'docs/fields.md'],
-    ['VIOLATION', 'docs/hash.md']
+    ['VIOLATION', 'docs/hash.md'],
+    ['VIOLATION', 'docs/names.md']
   ])
   expect(item?.mechanical?.audit.run({ documents: [], standards: [] }).map(({ status }) => status)).toEqual(['PASS'])
   const plain = formatsModule.FORMATS.items.find((candidate) => candidate.code === 'FMT-plain')

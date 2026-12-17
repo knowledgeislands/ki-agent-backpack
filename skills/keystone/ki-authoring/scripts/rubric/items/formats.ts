@@ -211,7 +211,7 @@ const FMT_REFERENCE: RubricItem<FormatsRubricContext> = {
   code: 'FMT-reference',
   title: "a standard's main text keeps precise machine detail in its reference part",
   description:
-    "A standard's sections 1 to 4, everything before its `## 5. Reference` heading, carry no long field list, no schema or example block, and no hash-like token, which belong in the reference part. It warns on a fenced block of 15 lines or more, ten consecutive list items or table rows that each open on a code span, a line of twelve code spans or more, and a token of 32 or more hexadecimal characters outside a link. It warns and never fails while standards are brought into line, and a warning is cleared by moving the detail to section 5 or shortening it.",
+    "A standard's sections 1 to 4, everything before its `## 5. Reference` heading, carry no long field list, no schema or example block, and no hash-like token, which belong in the reference part. It warns on a fenced block of 15 lines or more, ten consecutive list items or table rows that each open on a code span, a line of twelve code spans or more that make up at least two fifths of its text, and a token of 32 or more hexadecimal characters outside a link. It warns and never fails while standards are brought into line, and a warning is cleared by moving the detail to section 5 or shortening it.",
   sources: ['standard-formats-standard.md#42-shape', 'standard-formats-standard.md#46-written-for-people'],
   mechanical: {
     level: 'WARN',
