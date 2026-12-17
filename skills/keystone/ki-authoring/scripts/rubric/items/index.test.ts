@@ -1091,6 +1091,42 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
   expect(audit()).toEqual([['VIOLATION', 'docs/guides/README.md']])
 })
 
+test('PAGE-index skips gitignored paths, such as a vendored clone, and names the manual rename', () => {
+  const repository = temporaryRepository()
+  for (const path of [
+    'docs/_index.md',
+    'docs/guides/README.md',
+    'vendor/clone/docs/README.md',
+    'vendor/clone/src/src.md'
+  ]) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# T\n')
+  }
+  const audit = () => {
+    const session = createAuthoringSession(
+      { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
+      () => ({
+        clean: true
+      })
+    )
+    const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+    return pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages)
+  }
+  // Outside Git every file is read.
+  expect(audit()?.map(({ subject }) => subject)).toEqual([
+    'docs/guides/README.md',
+    'vendor/clone/docs/README.md',
+    'vendor/clone/src/src.md'
+  ])
+  expect(spawnSync('git', ['init', '-q'], { cwd: repository }).status).toBe(0)
+  writeFileSync(join(repository, '.gitignore'), 'vendor/\n')
+  const findings = audit()
+  expect(findings?.map(({ subject }) => subject)).toEqual(['docs/guides/README.md'])
+  expect(findings?.[0]?.message).toContain('`git mv docs/guides/README.md docs/guides/_index.md`')
+  expect(findings?.[0]?.message).not.toContain('one-time migration')
+  expect(pagesModule.FOLDER_PAGES.items[0]?.mechanical?.remediation?.guidance).toContain('git mv README.md _index.md')
+})
+
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
   const repository = temporaryRepository()
   for (const path of ['README.md', 'docs/_index.md', 'docs/roadmap/_index.md', '-/_digests/README.md']) {
@@ -1108,7 +1144,7 @@ test('PAGE-index passes a repository whose folders open on _index.md and names t
       .run({ exists: true, pages: [{ path: 'Pillars/Robots/Robots.md', kind: 'folder-note' }] })
       .map(({ message }) => message)
   ).toEqual([
-    "a same-name folder note; the folder's page is Pillars/Robots/_index.md, to which the one-time migration renames it"
+    "a same-name folder note; the folder's page is Pillars/Robots/_index.md; rename it by hand with `git mv Pillars/Robots/Robots.md Pillars/Robots/_index.md`, as `ki repo conform` has no rename operation"
   ])
   expect(item?.mechanical?.audit.run({ exists: false, pages: [] }).map(({ status }) => status)).toEqual([
     'NOT_APPLICABLE'

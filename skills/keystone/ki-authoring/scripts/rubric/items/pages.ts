@@ -12,7 +12,7 @@ const PAGE_INDEX: RubricItem<FolderPagesRubricContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "The one-time migration script renames each such page to its folder's `_index.md`; a folder page written since is `_index.md` from the start."
+        '`ki repo conform` has no operation that renames a folder page, so rename each by hand, `git mv README.md _index.md` in its folder (a same-name note, `git mv <Folder>.md _index.md`), then repair any link that named the old file; a folder page written since is `_index.md` from the start.'
     },
     audit: {
       phase: 'INSPECT',
@@ -26,8 +26,8 @@ const PAGE_INDEX: RubricItem<FolderPagesRubricContext> = {
             status: 'VIOLATION' as const,
             message:
               kind === 'readme'
-                ? `a README.md folder page below the root; the folder's page is ${index}, to which the one-time migration renames it`
-                : `a same-name folder note; the folder's page is ${index}, to which the one-time migration renames it`,
+                ? `a README.md folder page below the root; the folder's page is ${index}; rename it by hand with \`git mv ${path} ${index}\`, as \`ki repo conform\` has no rename operation`
+                : `a same-name folder note; the folder's page is ${index}; rename it by hand with \`git mv ${path} ${index}\`, as \`ki repo conform\` has no rename operation`,
             subject: path
           }
         })

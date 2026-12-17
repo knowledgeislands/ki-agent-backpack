@@ -1,6 +1,6 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
@@ -366,17 +366,45 @@ const frontmatterPathIsIgnored = (
   )
 }
 
+/**
+ * The repository's files, tracked or untracked but not ignored, by Git's own rules; undefined when the repository is
+ * not itself a Git checkout's top level, so the walk falls back to everything on disk.
+ */
+const unignoredFiles = (repository: string): ReadonlySet<string> | undefined => {
+  try {
+    const git = (...args: string[]): string =>
+      execFileSync('git', ['-C', repository, ...args], {
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore']
+      })
+    if (realpathSync(git('rev-parse', '--show-toplevel').trim()) !== realpathSync(repository)) return undefined
+    return new Set(git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean))
+  } catch {
+    return undefined
+  }
+}
+
+// The Markdown files a check reads: gitignored paths, such as a vendored clone, are another tree's and are skipped.
 const markdownFiles = (
+  repository: string,
+  exclusions: readonly { glob: Bun.Glob; component: boolean }[]
+): readonly string[] => {
+  const listed = unignoredFiles(repository)
+  return walkMarkdown(repository, exclusions).filter((path) => !listed || listed.has(path))
+}
+
+const walkMarkdown = (
   repository: string,
   exclusions: readonly { glob: Bun.Glob; component: boolean }[],
   directory = '',
   files: string[] = []
-): readonly string[] => {
+): string[] => {
   for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
     const path = directory ? `${directory}/${entry.name}` : entry.name
     if (entry.isDirectory()) {
       if (!FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name) && !frontmatterPathIsIgnored(path, exclusions))
-        markdownFiles(repository, exclusions, path, files)
+        walkMarkdown(repository, exclusions, path, files)
       continue
     }
     if (
