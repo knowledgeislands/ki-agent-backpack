@@ -18,8 +18,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # The released ki tag lives in .github/ki-version so that the
-      # update-ki-pin.yml receiver can propose its bump.
+      # The released ki tag lives in .github/ki-version; the local post-release
+      # script in tools-ki moves it after each release.
       - name: Read released KI pin
         run: |
           set -euo pipefail
