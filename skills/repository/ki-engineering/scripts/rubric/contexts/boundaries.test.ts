@@ -759,3 +759,17 @@ test('a lock names the vendored units whether or not they sit beside the member 
   })
   expect((await vendoredCopies(root)).sort()).toEqual(['packages/stoa', 'packages/stoa-site'])
 })
+
+test('a lock unit that declares its own path is a vendored copy there, and an unsafe path is not', async () => {
+  const root = fixture()
+  writeAll(root, {
+    'stoa-lock.json': JSON.stringify({
+      packages: ['stoa'],
+      storybook: { path: 'apps/site/vendor/stoa-storybook', files: {} },
+      files: { stoa: {} },
+      escape: { path: '../outside' },
+      absolute: { path: '/etc' }
+    })
+  })
+  expect((await vendoredCopies(root)).sort()).toEqual(['apps/site/vendor/stoa-storybook', 'packages/stoa'])
+})

@@ -271,7 +271,8 @@ const gitIgnored = async (root: string, paths: readonly string[]): Promise<Set<s
 
 /**
  * The vendored copies a repository declares: each root `<package>-lock.json` (npm's own `package-lock.json` apart)
- * locks `packages/<package>/` and names the units it vendors in its `packages` array, each at `packages/<name>/`.
+ * locks `packages/<package>/` and names the units it vendors in its `packages` array, each at `packages/<name>/`; a
+ * unit entry carrying its own relative `path` (a tracked bundle served by the site) is a vendored copy at that path.
  * A vendored tree changes only upstream and is checked there, so it is not this repository's boundary source.
  */
 export const vendoredCopies = async (root: string): Promise<string[]> => {
@@ -285,10 +286,17 @@ export const vendoredCopies = async (root: string): Promise<string[]> => {
   for (const lock of names) {
     copies.add(`packages/${lock.slice(0, -'-lock.json'.length)}`)
     try {
-      const parsed = JSON.parse(await readFile(join(root, lock), 'utf8')) as { packages?: unknown }
+      const parsed = JSON.parse(await readFile(join(root, lock), 'utf8')) as Record<string, unknown>
       if (Array.isArray(parsed.packages))
         for (const name of parsed.packages)
           if (typeof name === 'string' && /^[\w.-]+$/.test(name)) copies.add(`packages/${name}`)
+      // A unit the lock places elsewhere, such as a bundled Storybook, declares its own tracked `path`.
+      for (const [key, unit] of Object.entries(parsed)) {
+        if (key === 'files' || !unit || typeof unit !== 'object' || Array.isArray(unit)) continue
+        const path = (unit as { path?: unknown }).path
+        if (typeof path === 'string' && /^(?!\/)(?!.*(?:^|\/)\.\.?(?:\/|$))[\w./-]+$/.test(path))
+          copies.add(path.replace(/\/+$/, ''))
+      }
     } catch {
       /* A lock that is not JSON still declares its own copy. */
     }
