@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:07:10Z
+ki-revised: 2026-12-17T12:00:00Z
 ki-status: in force
 ---
 
@@ -94,6 +94,7 @@ How a repository opts in:
 - The standard applies only when a repository declares a keyless `[skills.ki-repo-website-content]` table in `.ki.toml`.
 - The content skill consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key.
 - An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for `ki-repo`, not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
+- A website that declares `stack = "static"` in `[skills.ki-repo-website]` is not an Eleventy site: every item here is `NOT_APPLICABLE`, and `ki-repo` STRUCT-4 warns if the content table is declared beside it ([the website core standard](../../ki-repo-website/references/standard-website.md#45-static-stack)).
 
 [Back to contents](#contents)
 
@@ -164,7 +165,7 @@ The config is `export default function (eleventyConfig) { … return { dir, … 
 - **No `tailwind.config.*` file** anywhere. Tailwind 4 is configured in CSS. **This is invariant 1.**
 - **`main.css` is the entry point** and an import chain: `@import "tailwindcss"` first, then `tokens.css`, then page/section partials (`base.css`, `home.css`, `nav.css`, …). A lean site imports only `tokens.css` + a couple of partials; a full site imports several.
 - **`tokens.css` defines semantic design tokens** as CSS custom properties in `@layer base :root { … }` — a shadcn/ui-style palette (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`, …) plus brand and layout vars, **sampled from the site's brand/hero imagery**. `@font-face` for any self-hosted font sits here too (`font-display: swap`).
-- **A site built on vendored package units** (a `packages/<name>/` tree listed by a root `<tool>-lock.json`, either in its `packages` or as its single `package`, such as Stoa) may import their token sheet from `main.css` in place of `@import "tailwindcss"`; the Tailwind CLI then only inlines the imports, and `WEB-19` and `WEB-20` are not applicable. A plain stylesheet whose `@import` (quoted or `url(tokens.css)`) names a `tokens.css` that the build serves beside it, by an `addPassthroughCopy({ '<path to the vendored file>': 'assets/css/tokens.css' })` of a vendored unit's file, is built on that unit in the same way, and the same two items are not applicable. Importing Tailwind brings both back.
+- **A site built on vendored package units** (a `packages/<name>/` tree listed by a root `<tool>-lock.json`, either in its `packages` or as its single `package`, such as Stoa) may import their token sheet from `main.css` in place of `@import "tailwindcss"`; the Tailwind CLI then only inlines the imports, and `WEB-19` and `WEB-20` are not applicable. A plain stylesheet whose `@import` (quoted or `url(tokens.css)`) names a `tokens.css` that the build serves beside it, by an `addPassthroughCopy({ '<path to the vendored file>': 'assets/css/tokens.css' })` of a vendored unit's file, is built on that unit in the same way, and the same two items are not applicable. Importing Tailwind brings both back. Such a plain stylesheet needs no Tailwind CLI and no CSS watcher, so `WEB-40` is not applicable, and `WEB-30` asks only for a `ki:site:dev` script rather than one using `concurrently`.
 - **`@theme inline { … }`** then exposes those vars to Tailwind utilities (`--color-background: var(--background)`, `--font-sans: …`, the `--radius-*` scale), so utilities and raw CSS share one palette. Templates use the tokens; they do **not** hard-code hex values.
 - **A theme or mode axis varies colour only.** Where a site offers selectable themes or a light/dark mode:
   - Declare them as attribute selectors on `:root` (`:root[data-theme='x']`, `:root[data-theme='x'][data-mode='dark']`) carrying token _values_; `@theme inline` needs no change, because it aliases names.

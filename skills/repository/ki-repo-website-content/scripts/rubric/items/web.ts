@@ -8,15 +8,23 @@ const SOURCE = 'standard-eleventy-site.md'
 const inactive = (context: WebsiteContext): readonly AuditOutcome[] | null =>
   !context.available
     ? [{ status: 'VIOLATION', message: `target path is not a physical directory: ${context.target}` }]
-    : !context.applicable
+    : context.staticStack
       ? [
           {
             status: 'NOT_APPLICABLE',
             message:
-              'ki-repo-website-content is not applicable: its repository declaration is absent. Detected Eleventy shape is handled by ki-repo coverage.'
+              'ki-repo-website-content is not applicable: [skills.ki-repo-website] declares stack = "static", which has no Eleventy or Tailwind.'
           }
         ]
-      : null
+      : !context.applicable
+        ? [
+            {
+              status: 'NOT_APPLICABLE',
+              message:
+                'ki-repo-website-content is not applicable: its repository declaration is absent. Detected Eleventy shape is handled by ki-repo coverage.'
+            }
+          ]
+        : null
 
 type MechanicalOptions = {
   overrideLevels?: readonly ViolationLevel[]
@@ -423,6 +431,13 @@ const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css:
   return null
 }
 
+/** The vendored package a site's `main.css` is plain CSS on, when it imports no Tailwind: the same evidence WEB-19 and WEB-20 stand down on. */
+const plainStylesheet = (context: WebsiteContext): string | null => {
+  const path = context.siteAt('src', 'assets', 'css', 'main.css')
+  const css = context.read(path)
+  return !css || /@import\s+["']tailwindcss["']/.test(css) ? null : vendoredDesignImport(context, path, css)
+}
+
 const WEB_19 = mechanical(
   'WEB-19',
   'Tailwind import pair',
@@ -609,13 +624,14 @@ const WEB_29 = judgment(
 const WEB_30 = mechanical(
   'WEB-30',
   'Local build and development scripts',
-  'The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`.',
+  'The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on vendored package units, with no CSS watcher, does not need.',
   'WARN',
   (context) => {
     const stop = inactive(context)
     if (stop) return stop
     const build = script(context, 'build')
     const development = script(context, 'ki:site:dev')
+    const plain = plainStylesheet(context)
     return [
       build && /eleventy/.test(build)
         ? { status: 'PASS', message: 'build script invokes Eleventy', subject: context.packagePath }
@@ -625,9 +641,17 @@ const WEB_30 = mechanical(
             message: 'no build script invoking Eleventy',
             subject: context.packagePath
           },
-      development && /concurrently/.test(development)
-        ? { status: 'PASS', message: 'development script uses concurrently', subject: context.packagePath }
-        : { status: 'VIOLATION', message: 'no concurrently development script', subject: context.packagePath }
+      plain
+        ? development
+          ? {
+              status: 'PASS',
+              message: `development script present; the plain stylesheet on the vendored ${plain} units needs no CSS watcher to run beside the server`,
+              subject: context.packagePath
+            }
+          : { status: 'VIOLATION', message: 'no ki:site:dev development script', subject: context.packagePath }
+        : development && /concurrently/.test(development)
+          ? { status: 'PASS', message: 'development script uses concurrently', subject: context.packagePath }
+          : { status: 'VIOLATION', message: 'no concurrently development script', subject: context.packagePath }
     ]
   },
   { overrideLevels: ['FAIL'] }
@@ -762,16 +786,27 @@ const WEB_39 = mechanical(
 const WEB_40 = mechanical(
   'WEB-40',
   'Tailwind CLI dependency',
-  '`@tailwindcss/cli` is a dependency.',
+  '`@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on vendored package units.',
   'WARN',
-  (context) =>
-    inactive(context) ??
-    one(
+  (context) => {
+    const stop = inactive(context)
+    if (stop) return stop
+    const plain = plainStylesheet(context)
+    if (plain && !context.deps['@tailwindcss/cli'])
+      return [
+        {
+          status: 'NOT_APPLICABLE',
+          message: `main.css is plain CSS on the vendored ${plain} units; no Tailwind CLI compiles it.`,
+          subject: context.packagePath
+        }
+      ]
+    return one(
       Boolean(context.deps['@tailwindcss/cli']),
       `@tailwindcss/cli ${context.deps['@tailwindcss/cli']}`,
       '@tailwindcss/cli not a dependency',
       context.packagePath
     )
+  }
 )
 
 const WEB_41 = mechanical(

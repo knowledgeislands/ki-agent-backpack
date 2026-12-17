@@ -285,3 +285,35 @@ test('SITE-4 accepts a vendored-package verify guard before the terminal command
   )
   expect(build(`${terminal} && echo chained`)).toContainEqual(expect.objectContaining({ status: 'VIOLATION' }))
 })
+
+test('SITE-8 reports a static stack declaration that the site contradicts', () => {
+  const run = (files: Record<string, string>) => {
+    const repository = root()
+    mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+    writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
+    writeFileSync(join(repository, 'package.json'), '{}')
+    writeFileSync(join(repository, '.gitignore'), 'dist/\n')
+    writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{"build":"bun scripts/build.ts"}}')
+    for (const [name, content] of Object.entries(files)) writeFileSync(join(repository, name), content)
+    const context = createWebsiteCoreSession(options(repository)).subjects[0].context()
+    const site8 = SITE.items.find((item) => item.code === 'SITE-8')
+    return site8?.mechanical?.audit.run(context) ?? []
+  }
+  expect(run({})).toEqual([expect.objectContaining({ status: 'PASS' })])
+  expect(run({ 'apps/site/eleventy.config.ts': 'export default {}' })).toEqual([
+    expect.objectContaining({ status: 'VIOLATION', message: expect.stringContaining('apps/site/eleventy.config.ts') })
+  ])
+  expect(
+    run({ 'apps/site/package.json': '{"devDependencies":{"tailwindcss":"^4.0.0","@tailwindcss/cli":"^4.0.0"}}' })
+  ).toHaveLength(2)
+})
+
+test('SITE-8 stays silent on the default stack', () => {
+  const repository = root()
+  mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\n')
+  writeFileSync(join(repository, 'apps', 'site', 'eleventy.config.ts'), 'export default {}')
+  const context = createWebsiteCoreSession(options(repository)).subjects[0].context()
+  const site8 = SITE.items.find((item) => item.code === 'SITE-8')
+  expect(site8?.mechanical?.audit.run(context)).toEqual([])
+})

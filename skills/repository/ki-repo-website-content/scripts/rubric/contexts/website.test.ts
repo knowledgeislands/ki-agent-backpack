@@ -65,6 +65,7 @@ const item = (
     | 'WEB-32'
     | 'WEB-33'
     | 'WEB-35'
+    | 'WEB-40'
     | 'WEB-41'
     | 'WEB-42'
 ) => {
@@ -717,4 +718,58 @@ test('WEB-19 and WEB-20 stand down for a stylesheet importing a vendored tokens.
   writeFileSync(config, passthrough)
   writeFileSync(join(css, 'main.css'), '@import "tailwindcss";\n@import "./tokens.css";\n')
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
+})
+
+test('WEB-30 and WEB-40 stand down for a plain stylesheet on vendored package units, and only then', () => {
+  const repository = fixture()
+  const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')
+  mkdirSync(css, { recursive: true })
+  mkdirSync(join(repository, 'packages', 'tower-tokens'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'tower-tokens', 'tokens.css'), ':root{}\n')
+  writeFileSync(join(css, 'main.css'), '@import url(tokens.css);\nbody{margin:0}\n')
+  writeFileSync(
+    join(repository, 'apps', 'site', 'eleventy.config.ts'),
+    `export default function (c) { c.addPassthroughCopy({ '../../packages/tower-tokens/tokens.css': 'assets/css/tokens.css' }) }\n`
+  )
+  writeFileSync(
+    join(repository, 'apps', 'site', 'package.json'),
+    JSON.stringify({ scripts: { build: 'eleventy', 'ki:site:dev': 'eleventy --serve' }, dependencies: {} })
+  )
+  const audit = () => {
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return { w30: item('WEB-30').audit.run(context), w40: item('WEB-40').audit.run(context) }
+  }
+
+  // The tokens are not vendored: Tailwind is still wanted.
+  expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
+  expect(audit().w40[0]?.status).toBe('VIOLATION')
+
+  // Vendored, plain CSS: only a dev script is wanted, and no Tailwind CLI.
+  writeFileSync(join(repository, 'tower-tokens-lock.json'), '{"version":1,"package":"tower-tokens"}\n')
+  expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
+  expect(audit().w40.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+
+  // Still a dev script is wanted.
+  writeFileSync(
+    join(repository, 'apps', 'site', 'package.json'),
+    JSON.stringify({ scripts: { build: 'eleventy' }, dependencies: {} })
+  )
+  expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
+
+  // Importing Tailwind brings both back.
+  writeFileSync(join(css, 'main.css'), '@import "tailwindcss";\n@import "./tokens.css";\n')
+  expect(audit().w40[0]?.status).toBe('VIOLATION')
+})
+
+test('a static stack declaration turns every content item not applicable', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo-website]\nstack = "static"\n\n[skills.ki-repo-website-content]\n'
+  )
+  const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+  const outcomes = WEB.items.flatMap((entry) => entry.mechanical?.audit.run(context) ?? [])
+  expect(outcomes.length).toBeGreaterThan(20)
+  expect(outcomes.every((outcome) => outcome.status === 'NOT_APPLICABLE')).toBe(true)
+  expect(outcomes[0]?.message).toContain('stack = "static"')
 })

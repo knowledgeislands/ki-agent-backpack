@@ -12,8 +12,12 @@ export type WebsiteSite = {
   readonly physical: boolean
 }
 
+/** `default` is the Eleventy and Tailwind stack; `static` is a plain static site with any build script. */
+export type WebsiteStack = 'default' | 'static'
+
 export type WebsiteSelection = {
   readonly applicable: boolean
+  readonly stack: WebsiteStack
   readonly malformed: boolean
   readonly mode: 'single' | 'multi'
   readonly keys: readonly string[]
@@ -25,6 +29,7 @@ export type WebsiteSelection = {
 
 export type WebsiteOverlaySelection = {
   readonly applicable: boolean
+  readonly stack: WebsiteStack
   readonly keys: readonly string[]
   readonly sites: readonly WebsiteSite[]
   readonly violations: readonly string[]
@@ -69,6 +74,7 @@ export const physicalSiteDirectory = (repository: string, siteRoot: string): boo
 
 const fallback = (malformed = false): WebsiteSelection => ({
   applicable: false,
+  stack: 'default',
   malformed,
   mode: 'single',
   keys: [],
@@ -99,11 +105,15 @@ export const inspectWebsiteSelection = (repository: string): WebsiteSelection =>
   if (!website) return { ...fallback(true), applicable: true }
 
   const keys = Object.keys(website)
+  const stackConfigured = Object.hasOwn(website, 'stack')
+  const stack: WebsiteStack = website.stack === 'static' ? 'static' : 'default'
   const siteRootConfigured = Object.hasOwn(website, 'site-root')
   const hasMultiKey = Object.hasOwn(website, 'sites') || Object.hasOwn(website, 'primary-site')
-  const unknown = keys.filter((key) => !['site-root', 'sites', 'primary-site'].includes(key))
+  const unknown = keys.filter((key) => !['site-root', 'sites', 'primary-site', 'stack'].includes(key))
   const unknownViolations = unknown.map((key) => `Unknown key under [skills.ki-repo-website]: ${key}.`)
   const violations: string[] = []
+  if (stackConfigured && website.stack !== 'static')
+    violations.push('stack must be "static"; the Eleventy and Tailwind stack is the default, so leave the key out.')
 
   if (!hasMultiKey) {
     const candidate = website['site-root']
@@ -115,6 +125,7 @@ export const inspectWebsiteSelection = (repository: string): WebsiteSelection =>
     violations.push(...unknownViolations)
     return {
       applicable: true,
+      stack,
       malformed: false,
       mode: 'single',
       keys,
@@ -156,6 +167,7 @@ export const inspectWebsiteSelection = (repository: string): WebsiteSelection =>
   const ordered = [...sites].sort((left, right) => Number(right.primary) - Number(left.primary))
   return {
     applicable: true,
+    stack,
     malformed: false,
     mode: 'multi',
     keys,
@@ -173,13 +185,20 @@ export const inspectWebsiteOverlay = (
 ): WebsiteOverlaySelection => {
   const parsed = skillsFrom(repository)
   if (parsed.malformed)
-    return { applicable: true, keys: [], sites: selection.sites, violations: ['.ki.toml is malformed or unsafe.'] }
+    return {
+      applicable: true,
+      stack: selection.stack,
+      keys: [],
+      sites: selection.sites,
+      violations: ['.ki.toml is malformed or unsafe.']
+    }
   const value = parsed.skills?.[section]
-  if (value === undefined) return { applicable: false, keys: [], sites: [], violations: [] }
+  if (value === undefined) return { applicable: false, stack: selection.stack, keys: [], sites: [], violations: [] }
   const overlay = table(value)
   if (!overlay)
     return {
       applicable: true,
+      stack: selection.stack,
       keys: [],
       sites: selection.sites,
       violations: [`[skills.${section}] must be a table.`]
@@ -189,12 +208,13 @@ export const inspectWebsiteOverlay = (
   const violations = keys
     .filter((key) => key !== 'sites')
     .map((key) => `Unknown key under [skills.${section}]: ${key}.`)
-  if (!Object.hasOwn(overlay, 'sites')) return { applicable: true, keys, sites: selection.sites, violations }
+  const stack = selection.stack
+  if (!Object.hasOwn(overlay, 'sites')) return { applicable: true, stack, keys, sites: selection.sites, violations }
   if (selection.mode !== 'multi') violations.push(`[skills.${section}].sites requires a named multi-site registry.`)
   const requested = overlay.sites
   if (!Array.isArray(requested) || requested.length === 0 || requested.some((name) => typeof name !== 'string')) {
     violations.push(`[skills.${section}].sites must be a non-empty array of site names.`)
-    return { applicable: true, keys, sites: [], violations }
+    return { applicable: true, stack, keys, sites: [], violations }
   }
   const names = requested as string[]
   if (new Set(names).size !== names.length) violations.push(`[skills.${section}].sites must not repeat a site name.`)
@@ -203,6 +223,7 @@ export const inspectWebsiteOverlay = (
     if (!known.has(name)) violations.push(`[skills.${section}].sites names unknown site ${name}.`)
   return {
     applicable: true,
+    stack,
     keys,
     sites: names.flatMap((name) => {
       const site = known.get(name)

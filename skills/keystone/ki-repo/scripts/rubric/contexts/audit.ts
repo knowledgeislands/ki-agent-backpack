@@ -1005,6 +1005,16 @@ function declaredTables(text: string): Array<{ root: string; exact: boolean }> {
 
 const declaresTable = (kiText: string, table: string): boolean =>
   declaredTables(kiText).some(({ root }) => root === table)
+/** Whether `[skills.ki-repo-website]` declares `stack = "static"`, a plain static site with no purpose-specific implementation. */
+const declaresStaticWebsiteStack = (kiText: string): boolean => {
+  try {
+    const skills = (TOML.parse(kiText) as { skills?: Record<string, unknown> }).skills
+    const website = skills?.['ki-repo-website']
+    return Boolean(website && typeof website === 'object' && (website as { stack?: unknown }).stack === 'static')
+  } catch {
+    return false
+  }
+}
 export const declaresRootTable = (kiText: string, table: string): boolean =>
   declaredTables(kiText).some(({ root, exact }) => root === table && exact)
 
@@ -1435,11 +1445,20 @@ async function auditRepo(
         'STRUCT-3',
         `declares both website implementations (${declaredWebsiteImplementations.map((table) => `[skills.${table}]`).join(', ')}) — choose content or app, not both`
       )
-    else if (declaresTable(text, skillTable('ki-repo-website')) && declaredWebsiteImplementations.length === 0)
-      warn(
-        'STRUCT-4',
-        'declares [skills.ki-repo-website] but no implementation — choose ki-repo-website-content or ki-repo-website-interactive'
-      )
+    else if (declaresTable(text, skillTable('ki-repo-website'))) {
+      // `stack = "static"` stands in for the implementation: a plain static site selects neither.
+      const staticStack = declaresStaticWebsiteStack(text)
+      if (staticStack && declaredWebsiteImplementations.length > 0)
+        warn(
+          'STRUCT-4',
+          `declares stack = "static" and [skills.${declaredWebsiteImplementations[0]}] — a static site selects no implementation; remove one`
+        )
+      else if (!staticStack && declaredWebsiteImplementations.length === 0)
+        warn(
+          'STRUCT-4',
+          'declares [skills.ki-repo-website] but no implementation — choose ki-repo-website-content or ki-repo-website-interactive, or declare stack = "static" for a plain static site'
+        )
+    }
   }
 
   for (const finding of dependabotPolicyFindings(signals.tree))

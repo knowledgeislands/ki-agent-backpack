@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:34:20Z
+ki-revised: 2026-12-17T12:00:00Z
 ki-status: in force
 ---
 
@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Site selection](#42-site-selection)
   - [4.3 Build seam](#43-build-seam)
   - [4.4 Ownership](#44-ownership)
+  - [4.5 Static stack](#45-static-stack)
 - [5. Reference](#5-reference)
   - [5.1 A multi-site registry](#51-a-multi-site-registry)
   - [5.2 The public aliases](#52-the-public-aliases)
@@ -56,6 +57,7 @@ The website core: implementation selection, site selection and the build seam.
 | Term | Definition |
 | --- | --- |
 | **Purpose-specific implementation** | `ki-repo-website-content` for a page collection or `ki-repo-website-interactive` for one interactive browser application, exactly one of which a website declares. **Standard:** this one, [4.1](#41-selection) |
+| **Static stack** | A plain static site, declared by `stack = "static"`, that selects no purpose-specific implementation and uses neither Eleventy nor Tailwind. **Standard:** this one, [4.5](#45-static-stack) |
 | **Site root** | The selected site's directory, `apps/site` by default, set by `site-root` or a named registry. **Standard:** this one, [4.2](#42-site-selection) |
 | **Primary site** | The named site, in multi-site mode, that the unqualified `ki:site:*` aliases serve. **Standard:** this one, [4.2](#42-site-selection) |
 | **Build seam** | The generated `dist/` at the site root and the three public root aliases that build, develop and clean it. **Standard:** this one, [4.3](#43-build-seam) |
@@ -64,7 +66,7 @@ The website core: implementation selection, site selection and the build seam.
 
 ## 4. Rules
 
-The rules, part by part: selection, site selection, the build seam and ownership.
+The rules, part by part: selection, site selection, the build seam, ownership and the static stack.
 
 ### 4.1 Selection
 
@@ -73,7 +75,7 @@ Every governed website declares `[skills.ki-repo-website]` and exactly one purpo
 - `[skills.ki-repo-website-content]` for a page collection generated from Markdown and data.
 - `[skills.ki-repo-website-interactive]` for one interactive browser application.
 
-The two implementations are mutually exclusive. Hosting is independent and composes with either.
+The two implementations are mutually exclusive. Hosting is independent and composes with either. A plain static site declares neither: see [4.5](#45-static-stack).
 
 [Back to contents](#contents)
 
@@ -133,6 +135,24 @@ The implementation skill verifies the selected package's command semantics. A ho
 This core owns implementation selection, `site-root`, and the build-output/lifecycle seam only. It adds no hook content, and it does not choose Eleventy, React, a CSS stack, a host, DNS provider, or server-side code.
 
 A website's canonical hooks are the `ki-repo` frame with the `ki-engineering` package lines or the `ki-authoring` staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook.
+
+[Back to contents](#contents)
+
+### 4.5 Static stack
+
+A site of hand-written static files, built by any script and using neither Eleventy nor Tailwind, declares `stack = "static"` in `[skills.ki-repo-website]` and declares no purpose-specific implementation.
+
+```toml
+[skills.ki-repo-website]
+stack = "static"
+```
+
+- `static` is the only value; the Eleventy and Tailwind stack is the default, so leave the key out for it.
+- The declaration stands in for the implementation, so `ki-repo` STRUCT-4 accepts the core without one. Declaring `ki-repo-website-content` or `ki-repo-website-interactive` as well contradicts it, and STRUCT-4 warns.
+- `ki-repo-website-content` reports every item not applicable. The core's `ki:site:*` seam, the Git-ignored `dist/` and the hosting adapter's checks apply as they do to any site, as do the shared rules for headers, SEO, accessibility and security.
+- A static declaration on a site that holds an Eleventy or Tailwind configuration file or dependency is wrong, and SITE-8 warns; remove the declaration or the use.
+
+An Eleventy site that styles itself with plain CSS on vendored tokens stays on the default stack: its content items stand down when it has no Tailwind import ([`standard-eleventy-site.md`](../../ki-repo-website-content/references/standard-eleventy-site.md)).
 
 [Back to contents](#contents)
 

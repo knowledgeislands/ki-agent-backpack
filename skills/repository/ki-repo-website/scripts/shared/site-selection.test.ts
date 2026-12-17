@@ -94,3 +94,21 @@ test('overlay selection defaults to every site and validates bounded subsets', (
     '[skills.ki-repo-website-content].sites names unknown site unknown.'
   ])
 })
+
+test('reads the static stack declaration and rejects any other value', () => {
+  const root = repository()
+  mkdirSync(join(root, 'apps', 'site'), { recursive: true })
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\n')
+  expect(inspectWebsiteSelection(root)).toMatchObject({ stack: 'default', violations: [] })
+
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
+  const selection = inspectWebsiteSelection(root)
+  expect(selection).toMatchObject({ stack: 'static', violations: [] })
+  expect(inspectWebsiteOverlay(root, 'ki-repo-website-content', selection).stack).toBe('static')
+
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\nstack = "eleventy"\n')
+  expect(inspectWebsiteSelection(root)).toMatchObject({
+    stack: 'default',
+    violations: [expect.stringContaining('stack must be "static"')]
+  })
+})

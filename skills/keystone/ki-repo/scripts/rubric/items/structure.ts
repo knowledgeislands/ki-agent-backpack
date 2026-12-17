@@ -56,7 +56,7 @@ export const STRUCT: RubricFamily<RepoRubricContext, StructureRubricContext> = {
     item(
       'STRUCT-4',
       'Website implementation presence',
-      'A declared website core selects a content or app implementation.',
+      'A declared website core selects a content or app implementation, or declares `stack = "static"` for a plain static site.',
       'WARN',
       (context) => context.structure4
     )

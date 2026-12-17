@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:37:55Z
+ki-revised: 2026-12-17T12:00:00Z
 ki-status: in force
 ---
 
@@ -568,7 +568,7 @@ The cascade's companion is a **primary-structure** rule: Project and Knowledge B
 
 So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb` on 22 November 2026, their keys moving under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
 
-Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: `[skills.ki-repo-website-content]` or `[skills.ki-repo-website-interactive]`. Declaring both FAILs; declaring the core without either WARNs. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
+Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: `[skills.ki-repo-website-content]` or `[skills.ki-repo-website-interactive]`. Declaring both FAILs; declaring the core without either WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an implementation is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 
 [Back to contents](#contents)
 

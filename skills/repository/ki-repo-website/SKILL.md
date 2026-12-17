@@ -31,6 +31,7 @@ Read [the website core standard](references/standard-website.md) for the contrac
 
 - Use `ki-repo-website-content` when the primary artifact is a collection of pages generated from Markdown or structured data. Its current implementation is Eleventy.
 - Use `ki-repo-website-interactive` when the primary artifact is one interactive browser application. Its current implementation is React with Vite.
+- Declare `stack = "static"` under `[skills.ki-repo-website]`, with neither implementation, when the site is hand-written static files built by any script, with no Eleventy and no Tailwind.
 - Do not select both. A hybrid architecture needs an explicit future standard rather than silently running two build systems.
 
 ## Operating modes

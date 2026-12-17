@@ -172,6 +172,28 @@ const SITE_7 = item(
   }
 )
 
+const SITE_8 = item(
+  'SITE-8',
+  'Declared stack matches the site',
+  'A declared `stack = "static"` holds no Eleventy or Tailwind files or dependencies.',
+  'WARN',
+  (context) => {
+    const stopped = skip(context)
+    if (stopped) return stopped
+    if (context.stack !== 'static') return []
+    const invalid = skipInvalidRoot(context)
+    if (invalid) return invalid
+    const name = context.siteName ?? context.siteRoot
+    return context.stackContradictions.length === 0
+      ? [{ status: 'PASS', message: `${name} holds no Eleventy or Tailwind, as declared.`, subject: '.ki.toml' }]
+      : context.stackContradictions.map((evidence) => ({
+          status: 'VIOLATION' as const,
+          message: `stack = "static" is declared but ${name} holds ${evidence}; remove the declaration or the Eleventy and Tailwind use.`,
+          subject: '.ki.toml'
+        }))
+  }
+)
+
 export const SITE: RubricFamily<WebsiteCoreContext, WebsiteCoreContext> = {
   code: 'SITE',
   title: 'Website core',
@@ -185,6 +207,7 @@ export const SITE: RubricFamily<WebsiteCoreContext, WebsiteCoreContext> = {
     lifecycleScript('SITE-4', 'build', 'production output'),
     lifecycleScript('SITE-5', 'dev', 'local development'),
     lifecycleScript('SITE-6', 'clean', 'generated-output cleanup'),
-    SITE_7
+    SITE_7,
+    SITE_8
   ]
 }

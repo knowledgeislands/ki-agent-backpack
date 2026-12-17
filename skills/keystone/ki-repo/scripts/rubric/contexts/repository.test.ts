@@ -1431,6 +1431,35 @@ coverage-guides = false
     )
   })
 
+  test('accepts a declared static stack as the website implementation', async () => {
+    const root = repository()
+    const struct4 = async () =>
+      (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-4')
+
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-website]\n')
+    expect(await struct4()).toContainEqual(
+      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('declare stack = "static"') })
+    )
+
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "static"\n')
+    expect(await struct4()).toEqual([])
+
+    writeFileSync(
+      join(root, '.ki.toml'),
+      '[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "static"\n\n[skills.ki-repo-website-content]\n'
+    )
+    expect(await struct4()).toContainEqual(
+      expect.objectContaining({
+        level: 'WARN',
+        message: expect.stringContaining('a static site selects no implementation')
+      })
+    )
+
+    // Any other value is not the declaration, so the missing implementation is still reported.
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "eleventy"\n')
+    expect(await struct4()).toHaveLength(1)
+  })
+
   test('uses the website core site root to discover a nested app manifest', async () => {
     const root = repository()
     mkdirSync(join(root, 'web'), { recursive: true })

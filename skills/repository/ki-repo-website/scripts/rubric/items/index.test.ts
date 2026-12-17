@@ -6,6 +6,6 @@ test('publishes the website core rubric', () => {
   expect(catalogue.packageScripts).toEqual(['ki:site:build', 'ki:site:clean', 'ki:site:dev'])
   expect(catalogue.families.map((family) => family.code)).toEqual(['RUBRIC', 'SITE'])
   expect(catalogue.families[1]?.items.map((item) => item.code)).toEqual(
-    Array.from({ length: 7 }, (_, index) => `SITE-${index + 1}`)
+    Array.from({ length: 8 }, (_, index) => `SITE-${index + 1}`)
   )
 })

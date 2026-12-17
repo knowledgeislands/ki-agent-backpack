@@ -12,6 +12,9 @@ export type WebsiteCoreContext = {
   readonly malformedConfiguration: boolean
   readonly configurationKeys: readonly string[]
   readonly configurationViolations: readonly string[]
+  readonly stack: WebsiteSelection['stack']
+  /** What the site holds that the declared `stack = "static"` rules out: Eleventy or Tailwind files and dependencies. */
+  readonly stackContradictions: readonly string[]
   readonly selectionMode: WebsiteSelection['mode']
   readonly siteName: string | null
   readonly primary: boolean
@@ -52,6 +55,52 @@ const turboTasks = (root: string): readonly string[] => {
   } catch {
     return []
   }
+}
+
+const STACK_CONFIG_FILES = [
+  'eleventy.config.ts',
+  'eleventy.config.js',
+  'eleventy.config.mjs',
+  'eleventy.config.cjs',
+  '.eleventy.js',
+  'tailwind.config.ts',
+  'tailwind.config.js',
+  'tailwind.config.mjs',
+  'tailwind.config.cjs'
+] as const
+const STACK_DEPENDENCIES = [
+  '@11ty/eleventy',
+  'tailwindcss',
+  '@tailwindcss/cli',
+  '@tailwindcss/postcss',
+  '@tailwindcss/vite'
+]
+
+const dependencyNames = (path: string): readonly string[] => {
+  if (!safeFile(path)) return []
+  try {
+    const parsed = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+    return ['dependencies', 'devDependencies'].flatMap((key) => {
+      const value = parsed[key]
+      return value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value) : []
+    })
+  } catch {
+    return []
+  }
+}
+
+/** The Eleventy and Tailwind files and dependencies a site holds, for a declared static stack to be checked against. */
+const stackContradictions = (root: string, site: WebsiteSite, sitePackagePath: string): readonly string[] => {
+  if (!site.physical) return []
+  const base = site.root === '.' ? root : join(root, site.root)
+  const files = STACK_CONFIG_FILES.filter((name) => safeFile(join(base, name))).map((name) =>
+    site.root === '.' ? name : `${site.root}/${name}`
+  )
+  const names = new Set(dependencyNames(join(root, sitePackagePath)))
+  const dependencies = STACK_DEPENDENCIES.filter((name) => names.has(name)).map(
+    (name) => `${sitePackagePath} depends on ${name}`
+  )
+  return [...files, ...dependencies]
 }
 
 const parsePackage = (path: string): { packageState: PackageState; scripts: Record<string, string> } => {
@@ -100,6 +149,8 @@ const contextFor = (
     malformedConfiguration: selection.malformed,
     configurationKeys: selection.keys,
     configurationViolations: selection.violations,
+    stack: selection.stack,
+    stackContradictions: selection.stack === 'static' ? stackContradictions(root, site, sitePackagePath) : [],
     selectionMode: selection.mode,
     siteName: site.name,
     primary: site.primary,

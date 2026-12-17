@@ -33,6 +33,8 @@ export type WebsiteContext = {
   target: string
   available: boolean
   applicable: boolean
+  /** The website core declares `stack = "static"`, so the Eleventy and Tailwind items do not apply. */
+  staticStack: boolean
   siteName: string | null
   primary: boolean
   overlayViolations: readonly string[]
@@ -160,7 +162,8 @@ const createWebsiteSiteSession = (
   const siteRoot = site.root
   const siteAt = (...parts: string[]) => (siteRoot ? join(siteRoot, ...parts) : join(...parts))
   const cfgName = CONFIG_NAMES.find((name) => containedPhysical(root, at(siteAt(name)), 'file')) ?? ''
-  const applicable = available && overlay.applicable
+  const staticStack = overlay.stack === 'static'
+  const applicable = available && overlay.applicable && !staticStack
 
   const rootPackageSource = read('package.json')
   let rootPackageOk = true
@@ -342,6 +345,7 @@ const createWebsiteSiteSession = (
     target: root,
     available,
     applicable,
+    staticStack,
     siteName: site.name,
     primary: site.primary,
     overlayViolations: overlay.violations,
