@@ -386,8 +386,10 @@ const WEB_18 = mechanical('WEB-18', 'Config-less Tailwind', 'No `tailwind.config
 
 /**
  * The vendored package a site's `main.css` builds its design on: an `@import` that resolves into `packages/<name>/` when a
- * root `<tool>-lock.json` lists `<name>` (a vendored `packages-*` unit, such as Stoa). Such a site takes its tokens from the
+ * root `<tool>-lock.json` lists `<name>` (as `packages`, or as the single `package` of a one-unit lock) (a vendored `packages-*` unit, such as Stoa). Such a site takes its tokens from the
  * vendored units and compiles the imports with the Tailwind CLI, so the Tailwind import pair and `@theme inline` do not apply.
+ * The import may also name a stylesheet the build serves beside `main.css` by passthrough copy of a vendored file, such as
+ * `tokens.css`, which the site then keeps out of `src/`.
  */
 const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css: string): string | null => {
   let locks: string[] = []
@@ -399,14 +401,24 @@ const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css:
   const vendored = new Set<string>()
   for (const lock of locks)
     try {
-      const parsed = JSON.parse(context.read(lock)) as { packages?: unknown }
+      const parsed = JSON.parse(context.read(lock)) as { package?: unknown; packages?: unknown }
+      if (typeof parsed.package === 'string') vendored.add(parsed.package)
       if (Array.isArray(parsed.packages))
         for (const name of parsed.packages) if (typeof name === 'string') vendored.add(name)
     } catch {}
-  for (const match of css.matchAll(/@import\s+(?:url\()?["']([^"']+)["']/g)) {
-    const resolved = normalize(join(dirname(mainCssPath), match[1] ?? '')).replaceAll('\\', '/')
-    const name = /^packages\/([^/]+)\//.exec(resolved)?.[1]
-    if (name && vendored.has(name) && context.has(resolved)) return name
+  // The `addPassthroughCopy({ '<source>': '<assets/...>' })` pairs of the selected configuration sources, as a map from the
+  // served stylesheet path, under `src/`, to the vendored file it copies; this is how a build serves `tokens.css` unchanged.
+  const served = new Map<string, string>()
+  for (const source of context.configSources)
+    for (const pair of source.content.matchAll(/["']([^"']+)["']\s*:\s*["'](assets\/[^"']+)["']/g)) {
+      const from = normalize(join(context.siteRoot, pair[1] ?? '')).replaceAll('\\', '/')
+      served.set(normalize(join(context.siteAt('src'), pair[2] ?? '')).replaceAll('\\', '/'), from)
+    }
+  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
+    const resolved = normalize(join(dirname(mainCssPath), match[1] ?? match[2] ?? '')).replaceAll('\\', '/')
+    const source = context.has(resolved) ? resolved : (served.get(resolved) ?? '')
+    const name = /^packages\/([^/]+)\//.exec(source)?.[1]
+    if (name && vendored.has(name) && context.has(source)) return name
   }
   return null
 }

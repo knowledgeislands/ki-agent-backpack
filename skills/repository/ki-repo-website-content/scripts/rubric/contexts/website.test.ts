@@ -682,3 +682,39 @@ test('WEB-19 and WEB-20 stand down for a stylesheet built on vendored package un
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
   expect(audit().w20[0]?.status).toBe('VIOLATION')
 })
+
+test('WEB-19 and WEB-20 stand down for a stylesheet importing a vendored tokens.css the build serves by passthrough copy', () => {
+  const repository = fixture()
+  const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')
+  mkdirSync(css, { recursive: true })
+  mkdirSync(join(repository, 'packages', 'tower-tokens'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'tower-tokens', 'tokens.css'), ':root{}\n')
+  writeFileSync(join(css, 'main.css'), '@import url(tokens.css);\nbody{margin:0}\n')
+  const config = join(repository, 'apps', 'site', 'eleventy.config.ts')
+  const passthrough = `export default function (c) { c.addPassthroughCopy({ '../../packages/tower-tokens/tokens.css': 'assets/css/tokens.css' }) }\n`
+  const audit = () => {
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return { w19: item('WEB-19').audit.run(context), w20: item('WEB-20').audit.run(context) }
+  }
+
+  // Not listed by a vendoring lock: the pair is still required.
+  writeFileSync(config, passthrough)
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'VIOLATION'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
+
+  // Listed by a lock and served by the passthrough copy: both are not applicable, quoted import or not.
+  writeFileSync(join(repository, 'tower-tokens-lock.json'), '{"version":1,"package":"tower-tokens"}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+  expect(audit().w20.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+  writeFileSync(join(css, 'main.css'), '@import "./tokens.css";\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+
+  // No passthrough copy, no vendored source for the import.
+  writeFileSync(config, 'export default function () {}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+
+  // Importing Tailwind brings the pair back.
+  writeFileSync(config, passthrough)
+  writeFileSync(join(css, 'main.css'), '@import "tailwindcss";\n@import "./tokens.css";\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
+})
