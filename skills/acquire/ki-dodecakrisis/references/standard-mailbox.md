@@ -116,7 +116,7 @@ Each sweep runs as a dry run first and reports its count for each label, and eve
 
 Each Deposit route in the rules file names its capture folder, its form, its destination and its owner. An item placed in Deposit gets its route's capture folder; the importer, `ki-muninn`'s mail import, reads that folder and writes the item in the route's form:
 
-- **`capture`**: a faithful Markdown capture, for mail that is knowledge. `ki-acquire` governs it from there.
+- **`capture`**: a faithful Markdown capture, for mail that is knowledge. [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) governs it from there.
 - **`eml.txt`**: the raw message written unchanged, with its attachments beside it, for evidential mail. The owner, such as Legal, names, files and verifies it.
 
 The importer marks the item `<root>/10 Deposit` once written, so a second run skips it. The item leaves the mailbox only through the Deposit sweep, after the owner has verified the stored copy; Delete never reaches it.

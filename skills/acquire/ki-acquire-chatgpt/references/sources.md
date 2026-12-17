@@ -16,7 +16,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the ChatGPT acquisition standard](standard-chatgpt-acquisition.md) and the generated [rubric](rubric.md). `ki-acquire` owns the common contract and its own sources.
+The sources behind [the ChatGPT acquisition standard](standard-chatgpt-acquisition.md) and the generated [rubric](rubric.md). [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) owns the common contract and its own sources.
 
 REFRESH must inspect only privacy-minimised schemas and capability documentation. Never retain account identifiers, project identifiers, conversation identifiers, conversation text, files, credentials, or private URLs in this skill.
 

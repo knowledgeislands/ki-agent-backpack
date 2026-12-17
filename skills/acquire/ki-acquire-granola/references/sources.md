@@ -16,7 +16,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the Granola acquisition standard](standard-granola-acquisition.md) and the generated [rubric](rubric.md). The official MCP surface is volatile, so REFRESH re-reads it. `ki-acquire` owns the common contract and its own sources.
+The sources behind [the Granola acquisition standard](standard-granola-acquisition.md) and the generated [rubric](rubric.md). The official MCP surface is volatile, so REFRESH re-reads it. [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) owns the common contract and its own sources.
 
 [Back to contents](#contents)
 
