@@ -2077,6 +2077,20 @@ describe('folder names', () => {
       expect(flaggedFor([`${person}/Chat Export/_chat.txt`, `${person}/Chat Export/Media Files/a.txt`])).toEqual([])
     })
 
+    test('FOLDER-2 leaves every file inside an export, a note too, and reads the files beside it', () => {
+      const files = [
+        `${person}/WhatsApp/IMG-20200101-WA0001.jpg`,
+        `${person}/WhatsApp/Chat Note.md`,
+        `${person}/WhatsApp/Old Chats/Late Note.md`,
+        `${person}/Other Note.md`
+      ]
+      expect(
+        fileNameOutcomes(files, project, [], [], chatExportFolders(files))
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ subject }) => subject)
+      ).toEqual([`${person}/Other Note.md`])
+    })
+
     test('a WhatsApp folder holding only ordinary notes, or media outside it, still fails', () => {
       expect(flaggedFor([`${person}/WhatsApp/notes.md`, `${person}/WhatsApp/photo.jpg`])).toEqual([
         `${person}/WhatsApp`
@@ -2091,7 +2105,7 @@ describe('folder names', () => {
       ])
     })
 
-    test('reads the folders from a Git checkout, and leaves the files to FOLDER-2', () => {
+    test('reads the folders from a Git checkout, and FOLDER-2 leaves their files alone', () => {
       const root = repository()
       mkdirSync(join(root, 'people', 'WhatsApp'), { recursive: true })
       writeFileSync(join(root, 'people', 'WhatsApp', 'IMG-20200101-WA0001.jpg'), 'x')
@@ -2103,7 +2117,12 @@ describe('folder names', () => {
           ({ status }) => status
         )
       ).toEqual(['PASS'])
-      // FOLDER-2 is unchanged: the attachment is a non-note that warns, a `.md` note inside still fails.
+      // FOLDER-2 leaves the export's files alone, notes included; read without the export folders they would be flagged.
+      expect(
+        fileNameOutcomes(trackedFiles(root), project, [], [], chatExportFolders(trackedFiles(root))).map(
+          ({ status }) => status
+        )
+      ).toEqual(['PASS'])
       expect(
         fileNameOutcomes(trackedFiles(root), project)
           .filter(({ status }) => status === 'VIOLATION')

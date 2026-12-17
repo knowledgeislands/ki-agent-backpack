@@ -674,12 +674,15 @@ const exemptFile = (
   path: string,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[],
-  graphs: readonly string[]
+  graphs: readonly string[],
+  chatExports: readonly string[]
 ): boolean => {
   const segments = path.split('/')
   const [top = ''] = segments
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
+  // A chat export's files, notes included, are received chat content and keep the names the export gave them.
+  if (chatExports.some((root) => insideChatExport(path, root))) return true
   // A Python module is imported by its file name, which is snake case by that language's convention, so it keeps it.
   if (name.endsWith('.py')) return true
   if (receivedArea(segments.slice(0, -1))) return true
@@ -697,7 +700,7 @@ const exemptFile = (
 
 /**
  * File names are lowercase kebab-case. Names a tool or a standard fixes, Python modules (`.py`), which are imported by name, hidden files, code source trees, graph folders,
- * the working areas `+/` and `-/`, the session-digest folder `-/_digests/` aside, and the record folders are not read.
+ * chat-export folders, the working areas `+/` and `-/`, the session-digest folder `-/_digests/` aside, and the record folders are not read.
  * A finding is a warning, never a failure, while the existing names migrate, and conform renames nothing: a rename
  * breaks the links that point at the old name.
  */
@@ -705,7 +708,8 @@ export const fileNameOutcomes = (
   files: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
-  graphs: readonly string[] = []
+  graphs: readonly string[] = [],
+  chatExports: readonly string[] = []
 ): readonly AuditOutcome[] => {
   if (!files)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked files from.', subject: '.' }]
@@ -713,7 +717,9 @@ export const fileNameOutcomes = (
   // Notes first, so the twenty named are the failing ones.
   const odd = files
     .filter(
-      (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
+      (path) =>
+        !isKebabFileName(path.split('/').at(-1) ?? '') &&
+        !exemptFile(path, configuration, workspaces, graphs, chatExports)
     )
     .sort((a, b) => Number(isNote(b)) - Number(isNote(a)))
   if (odd.length === 0) return [{ status: 'PASS', message: 'tracked file names are lowercase kebab-case' }]
@@ -1052,7 +1058,8 @@ export const createRepoSession = async (
             trackedFiles(target),
             configSource ? parsedRepositoryConfiguration : undefined,
             declaredWorkspaceRoots(target),
-            trackedGraphFolders(target) ?? []
+            trackedGraphFolders(target) ?? [],
+            chatExportFolders(trackedFiles(target))
           )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)
