@@ -1,3 +1,4 @@
+import { basename } from 'node:path'
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import {
   configDirectory,
@@ -24,6 +25,17 @@ const skipped = (context: WebsiteCloudflareContext): readonly AuditOutcome[] | n
 
 const firstSite = (context: WebsiteCloudflareContext) => context.siteConfigs[0]
 
+/**
+ * A site may hold several declared Wrangler configs (`wrangler-configs`); a check that reads one site config then runs
+ * once per config, each on a context holding only that config. With zero or one config it runs unchanged.
+ */
+const eachSite =
+  (run: (context: WebsiteCloudflareContext) => readonly AuditOutcome[]) =>
+  (context: WebsiteCloudflareContext): readonly AuditOutcome[] =>
+    context.siteConfigs.length < 2
+      ? run(context)
+      : context.siteConfigs.flatMap((site) => run({ ...context, siteConfigs: [site] }))
+
 const previewsOn = (context: WebsiteCloudflareContext): boolean => firstSite(context)?.previewUrls === true
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -31,7 +43,8 @@ const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\
 const WCF_1: RubricItem<WebsiteCloudflareContext> = {
   code: 'WCF-1',
   title: 'site Worker config',
-  description: 'A site Worker configuration with static assets exists.',
+  description:
+    'A site Worker configuration with static assets exists, at the default file name or at a declared non-default one.',
   sources: [`${SOURCE}#42-model--workers-static-assets-not-pages`],
   mechanical: {
     level: 'FAIL',
@@ -114,7 +127,8 @@ const WCF_2: RubricItem<WebsiteCloudflareContext> = {
 const WCF_3: RubricItem<WebsiteCloudflareContext> = {
   code: 'WCF-3',
   title: 'single site Worker',
-  description: 'Exactly one site Worker carries an assets block.',
+  description:
+    'Exactly one site Worker carries an assets block, unless the repository declares each deliberately non-default config as its own deployable.',
   sources: [`${SOURCE}#42-model--workers-static-assets-not-pages`],
   mechanical: {
     level: 'WARN',
@@ -124,6 +138,16 @@ const WCF_3: RubricItem<WebsiteCloudflareContext> = {
       run: (context) => {
         const skip = skipped(context)
         if (skip || context.siteConfigs.length === 0) return skip ?? []
+        const declared = context.configuration.wranglerConfigs
+        const declaredNames = declared?.valid ? declared.names : []
+        const undeclared = context.siteConfigs.filter((config) => !declaredNames.includes(basename(config.path)))
+        if (declaredNames.length > 0 && undeclared.length <= 1)
+          return [
+            {
+              status: 'PASS',
+              message: `Each site Worker config is a declared deployable (${context.siteConfigs.map((config) => config.path).join(', ')}).`
+            }
+          ]
         return context.siteConfigs.length === 1
           ? [{ status: 'PASS', message: `Exactly one site Worker config was found at ${context.siteConfigs[0].path}.` }]
           : [
@@ -147,7 +171,7 @@ const WCF_4: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -169,7 +193,7 @@ const WCF_4: RubricItem<WebsiteCloudflareContext> = {
                 subject: site.path
               }
             ]
-      }
+      })
     }
   },
   judgment: judgment(
@@ -235,7 +259,7 @@ const WCF_24: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         if (!context.configuration.appDeclared)
@@ -267,7 +291,7 @@ const WCF_24: RubricItem<WebsiteCloudflareContext> = {
                 subject: site.path
               }
             ]
-      }
+      })
     }
   }
 }
@@ -325,7 +349,7 @@ const WCF_27: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -356,7 +380,7 @@ const WCF_27: RubricItem<WebsiteCloudflareContext> = {
                 subject: guide.path
               }
             ]
-      }
+      })
     }
   },
   judgment: judgment(
@@ -410,7 +434,7 @@ const WCF_8: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -429,7 +453,7 @@ const WCF_8: RubricItem<WebsiteCloudflareContext> = {
             subject: site.path
           }
         ]
-      }
+      })
     }
   }
 }
@@ -444,7 +468,7 @@ const WCF_9: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -458,7 +482,7 @@ const WCF_9: RubricItem<WebsiteCloudflareContext> = {
             subject: site.path
           }
         ]
-      }
+      })
     }
   }
 }
@@ -474,7 +498,7 @@ const WCF_10: RubricItem<WebsiteCloudflareContext> = {
     heuristic: true,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -488,7 +512,7 @@ const WCF_10: RubricItem<WebsiteCloudflareContext> = {
             subject: site.path
           }
         ]
-      }
+      })
     }
   },
   judgment: judgment(
@@ -648,7 +672,7 @@ const WCF_25: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         if (
@@ -712,7 +736,7 @@ const WCF_25: RubricItem<WebsiteCloudflareContext> = {
               ]
             : [])
         ]
-      }
+      })
     }
   },
   judgment: judgment(
@@ -841,7 +865,7 @@ const WCF_28: RubricItem<WebsiteCloudflareContext> = {
     remediation: DIAGNOSTIC,
     audit: {
       phase: 'INSPECT',
-      run: (context) => {
+      run: eachSite((context) => {
         const skip = skipped(context)
         if (skip) return skip
         const site = firstSite(context)
@@ -863,7 +887,7 @@ const WCF_28: RubricItem<WebsiteCloudflareContext> = {
             subject: site.path
           }
         ]
-      }
+      })
     }
   },
   judgment: judgment(

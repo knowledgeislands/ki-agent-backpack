@@ -511,6 +511,55 @@ describe('ki-repo-website-cloudflare session', () => {
     expect(run(`${base}worker-paths = ["api"]\n`, ',"run_worker_first":["api"]').wcf23?.[0]?.status).toBe('VIOLATION')
   })
 
+  test('declared wrangler-configs count as the site configs for WCF-1, WCF-3, WCF-21 and the per-config checks', () => {
+    const run = (toml: string, files: Record<string, string>) => {
+      const repository = makeRoot()
+      mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+      writeFileSync(join(repository, '.ki.toml'), toml)
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(repository, 'apps', 'site', name), text)
+      const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
+      const audit = (code: string) => WCF.items.find((item) => item.code === code)?.mechanical?.audit.run(context)
+      return { wcf1: audit('WCF-1'), wcf3: audit('WCF-3'), wcf9: audit('WCF-9'), wcf21: audit('WCF-21') }
+    }
+    const base = '[skills.ki-repo-website]\n\n[skills.ki-repo-website-cloudflare]\n'
+    const declared = `${base}wrangler-configs = ["wrangler.apex.jsonc", "wrangler.preview.jsonc"]\n`
+    const apex = '{"name":"a","assets":{"directory":"./dist"},"observability":{"enabled":true}}\n'
+    const preview = '{"name":"b","assets":{"directory":"./dist"},"observability":{"enabled":false}}\n'
+    const files = { 'wrangler.apex.jsonc': apex, 'wrangler.preview.jsonc': preview }
+
+    const accepted = run(declared, files)
+    expect(accepted.wcf1?.[0]?.status).toBe('PASS')
+    expect(accepted.wcf3?.[0]?.status).toBe('PASS')
+    expect(accepted.wcf21?.some((outcome) => outcome.status === 'VIOLATION')).toBe(false)
+    // The per-config checks read every declared config, so the preview config's disabled observability is found.
+    expect(accepted.wcf9?.map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
+
+    // Without the declaration the same files are invisible to Wrangler's default names.
+    expect(run(base, files).wcf1?.[0]?.status).toBe('VIOLATION')
+
+    // A declared file that is absent does not count, and an undeclared extra default config still fails WCF-3.
+    expect(run(declared, {}).wcf1?.[0]?.status).toBe('VIOLATION')
+    const extra = run(declared, {
+      ...files,
+      'wrangler.jsonc': apex,
+      'wrangler.toml': 'name = "c"\n[assets]\ndirectory = "./dist"\n'
+    })
+    expect(extra.wcf3?.[0]?.status).toBe('VIOLATION')
+
+    // A malformed declaration is refused and does not make the files count.
+    for (const value of [
+      '[]',
+      '["wrangler.jsonc"]',
+      '["sub/wrangler.x.jsonc"]',
+      '["other.jsonc"]',
+      '"wrangler.apex.jsonc"'
+    ]) {
+      const bad = run(`${base}wrangler-configs = ${value}\n`, files)
+      expect(bad.wcf1?.[0]?.status).toBe('VIOLATION')
+      expect(bad.wcf21?.some((outcome) => outcome.message.includes('wrangler-configs'))).toBe(true)
+    }
+  })
+
   test('accepts parsed JSONC with comments but rejects a misleading comment-only assets declaration', () => {
     const repository = makeRoot()
     mkdirSync(join(repository, 'apps', 'site'), { recursive: true })

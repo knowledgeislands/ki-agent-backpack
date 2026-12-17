@@ -30,11 +30,11 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 Workers Static Assets hosting standard.
 
-- **WCF-1 [M] — site Worker config** — A site Worker configuration with static assets exists. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
+- **WCF-1 [M] — site Worker config** — A site Worker configuration with static assets exists, at the default file name or at a declared non-default one. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
 - **WCF-2 [M] — Workers deploy** — Deployment uses Workers Static Assets and contains no legacy Pages marker or Pages deploy command. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
-- **WCF-3 [M] — single site Worker** — Exactly one site Worker carries an assets block. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
+- **WCF-3 [M] — single site Worker** — Exactly one site Worker carries an assets block, unless the repository declares each deliberately non-default config as its own deployable. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
 - **WCF-4 [M + J] — assets directory** — Parsed assets.directory is the exact contained dist output adjacent to its Wrangler config. (standard-cloudflare-hosting.md#43-the-dist-seam)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
