@@ -121,6 +121,32 @@ test('a link to a document outside the collection escapes; code paths and siblin
   ])
 })
 
+test('a vendored package adoption guide is named by path, never linked', () => {
+  const repository = temporaryRepository()
+  mkdirSync(join(repository, 'docs/guides/developer'), { recursive: true })
+  mkdirSync(join(repository, 'packages/site-profile'), { recursive: true })
+  writeFileSync(join(repository, 'packages/site-profile/ADOPTING.md'), '# Adopting\n')
+  writeFileSync(join(repository, 'docs/guides/_index.md'), '# Guides\n')
+  writeFileSync(
+    join(repository, 'docs/guides/developer/profile.md'),
+    [
+      '# Profile',
+      '',
+      'Follow the vendored `packages/site-profile/ADOPTING.md`, which stays byte-locked in its tree.',
+      'Linked instead: [adopting](../../../packages/site-profile/ADOPTING.md).',
+      ''
+    ].join('\n')
+  )
+
+  const session = createGuidesSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+  const context = session.subjects[1]?.context()
+  if (!context) throw new Error('ki-guides session did not expose its repository subject')
+
+  expect(context.layout.escapingLinks).toEqual([
+    'docs/guides/developer/profile.md -> ../../../packages/site-profile/ADOPTING.md'
+  ])
+})
+
 test('a guide opening shorter than 120 characters of prose is reported; the root index is exempt', () => {
   const repository = temporaryRepository()
   mkdirSync(join(repository, 'docs/guides/developer'), { recursive: true })

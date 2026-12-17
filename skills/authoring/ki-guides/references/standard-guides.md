@@ -99,6 +99,8 @@ A guide MUST NOT link any other Markdown document outside its own collection: a 
 
 Where a guide needs a document the collection does not contain, it names it in prose, exactly as a Decision Record names the guides and standards it grounds in. `ADR-KI-WEBSITE-003` identifies a record without depending on it, and the identifier survives a prune that would break a link. Supporting material a guide genuinely needs lives in `docs/guides/references/`, inside the tree, where a relative sibling path reaches it.
 
+A vendored package's own adoption guide, such as `packages/<name>/ADOPTING.md`, belongs to that package's byte-locked tree and is not a guide of this collection: the audit reads only `docs/guides/`, and a guide that depends on it names its path in prose or code formatting rather than linking it, and states whatever the reader needs from it, because the collection must read completely without it. GUIDE-4 therefore stays as it is; there is no vendored-guide exception to claim.
+
 External URLs are permitted as supplementary. The guide must still read completely without following them.
 
 Link text carries a fact the guide has already stated; it is never the place the answer lives. Remove the link and the sentence should still say something true and useful. Link text such as "the full guide", "see the README", or a bare "here" fails that test because the content the guide owes is behind it. This is a review judgment about each sentence, not a phrase list: a list refuses honest sentences and passes dishonest ones.
