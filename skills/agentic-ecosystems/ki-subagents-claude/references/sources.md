@@ -24,7 +24,7 @@ The sources behind [the Claude Code subagent source projections standard](standa
 
 ## 2. Outside sources
 
-The parent `ki-subagents` owns portable semantics. This adapter uses current Claude Code documentation only for native Markdown/YAML source claims. Candidate source shape does not establish publication or runtime behavior.
+The parent [`ki-subagents`](../../ki-subagents/SKILL.md) owns portable semantics. This adapter uses current Claude Code documentation only for native Markdown/YAML source claims. Candidate source shape does not establish publication or runtime behavior.
 
 ### 2.1 Authoritative
 

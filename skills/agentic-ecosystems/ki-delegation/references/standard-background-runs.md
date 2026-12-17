@@ -73,7 +73,7 @@ Every background run of Knowledge Islands work, under every agent host.
 
 - Coordinating work itself, its reports' shape and how it applies decisions: `ki-coordination`.
 - The durable packet for an approved high-risk handoff: [the delegation-packet standard](standard-delegation-packets.md).
-- Each agent host's runtime mechanics, Orca workers' in Orca's own `orchestration` skill, and subagent role definitions, in `ki-subagents`.
+- Each agent host's runtime mechanics, Orca workers' in Orca's own `orchestration` skill, and subagent role definitions, in [`ki-subagents`](../../ki-subagents/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -318,7 +318,7 @@ A run serving another package names its reporting package separately from its pr
 The window exclusions are set by criticality: an unattended window excludes only critical things that might break in a way the owner cannot then reconnect from or recover. The test is whether a change could cut the owner off or take a site down.
 
 - **Never in a window:** any change that could cut the owner off or take a site down. That means DNS, Cloudflare Access, routes and Zero Trust, credentials, and connection-critical machine configuration. No grant lifts it. Attended, such a change still carries the tested restore path the [connection-critical rule](#484-connection-critical-changes) requires.
-- **Allowed in a window:** aligning GitHub settings with the declared standard; changing Cloudflare build settings to get builds passing; cutting a release under the repository's release process. Each stays within the authority tiers: a release run still carries the `release` footer with its calls named in the task, a GitHub settings change follows `ki-repo`, and a Cloudflare credential read follows the [credential condition](#46-authority-tiers) above.
+- **Allowed in a window:** aligning GitHub settings with the declared standard; changing Cloudflare build settings to get builds passing; cutting a release under the repository's release process. Each stays within the authority tiers: a release run still carries the `release` footer with its calls named in the task, a GitHub settings change follows [`ki-repo`](../../../keystone/ki-repo/SKILL.md), and a Cloudflare credential read follows the [credential condition](#46-authority-tiers) above.
 
 Nothing else becomes a standing rule outside a window. The test governs unattended work; attended work keeps its existing gates.
 

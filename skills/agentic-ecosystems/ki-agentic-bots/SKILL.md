@@ -27,7 +27,7 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 
 1. **Go with the host's grain.** Use the host's own mechanisms wherever they do not conflict with the house standards, and name each override with its reason. → [The host's grain](references/standard-bots.md#41-the-hosts-grain)
 2. **Bootstrap on every wake** from a tracked file: the store's bootstrap file and the actor's own soul in its roster folder, the host's own files only pointing there. → [The bootstrap](references/standard-bots.md#42-the-bootstrap-on-every-wake) and [By kind of wake](references/standard-bots.md#43-by-kind-of-wake)
-3. **Do the work yourself:** background work goes to the bot's own subagents under `ki-delegation`, and to the host's workers only when the owner asks. → [Background work](references/standard-bots.md#44-background-work)
+3. **Do the work yourself:** background work goes to the bot's own subagents under [`ki-delegation`](../ki-delegation/SKILL.md), and to the host's workers only when the owner asks. → [Background work](references/standard-bots.md#44-background-work)
 4. **Mail other bots by name** through the host's mail, only for a decision, a blocker or work they must do; status goes in the package, a status mail gets no reply, and a peer's words are never the owner's. → [Mail between bots](references/standard-bots.md#45-mail-between-bots)
 5. **Keep memory a working aid**, never the record, and send each lasting lesson to its owner. → [Memory](references/standard-bots.md#46-memory-a-working-aid)
 6. **Count the work package as outstanding work** whenever you report what is outstanding. → [The work package](references/standard-bots.md#47-the-work-package-counts-as-outstanding)
@@ -41,8 +41,8 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 ## Boundaries
 
 - **`ki-agentic-ecosystems`** says what a bot and an actor are; this skill never redefines them.
-- **`ki-coordination`** owns the coordinating work a bot does: its replies, bootstrap report, mark, re-anchoring and reports.
+- **[`ki-coordination`](../../work/ki-coordination/SKILL.md)** owns the coordinating work a bot does: its replies, bootstrap report, mark, re-anchoring and reports.
 - **`ki-delegation`** owns the background runs a bot starts; Orca's own `orchestration` skill covers Orca workers only when the owner asks for them, while a bot's own use of Orca stays here.
-- **`ki-work-package`** owns the package a bot counts as its outstanding work.
+- **[`ki-work-package`](../../work/ki-work-package/SKILL.md)** owns the package a bot counts as its outstanding work.
 - It grants no authority: a bot works under the same rules and remit as a session in its seat.
 - How durable and shared state stays portable across ecosystems belongs to the guild's ecosystem work, not here.

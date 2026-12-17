@@ -41,7 +41,7 @@ The semantics of a portable subagent role.
 
 ### 2.2 Out of scope
 
-- Each runtime's serialization and its fields: Claude Code Markdown/YAML in `ki-subagents-claude`, Codex standalone TOML in `ki-subagents-chatgpt`.
+- Each runtime's serialization and its fields: Claude Code Markdown/YAML in [`ki-subagents-claude`](../../ki-subagents-claude/SKILL.md), Codex standalone TOML in [`ki-subagents-chatgpt`](../../ki-subagents-chatgpt/SKILL.md).
 - Each host's effective settings, activation and runtime execution, which are host and runtime questions; this standard sets only how the install run finds and places the roles.
 
 [Back to contents](#contents)
@@ -120,7 +120,7 @@ The register is the folder's own page rather than a `[skills.ki-subagents]` list
 2. The install run already reads the backpack it installs from, which is the territory's own.
 3. A `.ki.toml` property is validated by the `ki` host, so it would need the tool-side change this section rules out, and would repeat the list in each repository that declares the skill.
 
-**The install run.** An agent run installs the roles into one host. The owner asks for it, or a coordinating session starts it under `ki-delegation`, after a role is added, changed or removed:
+**The install run.** An agent run installs the roles into one host. The owner asks for it, or a coordinating session starts it under [`ki-delegation`](../../ki-delegation/SKILL.md), after a role is added, changed or removed:
 
 1. Read the register and resolve each link to its role source. If REGISTER-1 finds an unregistered source, a nameless source or a dangling link, stop and report it rather than guess.
 2. Place each registered role with the host's adapter:

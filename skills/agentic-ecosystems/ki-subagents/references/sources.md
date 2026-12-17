@@ -31,7 +31,7 @@ The house's own decision records behind the portable contract.
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | [SDR-KI-HARNESS-002](../../../../docs/decisions/SDR-KI-HARNESS-002-runtime-portable-contracts-and-executor-positioning.md) | The runtime-neutral semantic contract and adapter boundary, [4.1](standard-portable-subagents.md#41-purpose) and [4.4](standard-portable-subagents.md#44-boundary) | 2026-11-24 |
-| [ADR-KI-HARNESS-AGENTS-002](../../../../docs/decisions/ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) | The `ki-subagents-claude` file as the primary projection carrying the role record, [4.3](standard-portable-subagents.md#43-record-and-projections) | 2026-11-24 |
+| [ADR-KI-HARNESS-AGENTS-002](../../../../docs/decisions/ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) | The [`ki-subagents-claude`](../../ki-subagents-claude/SKILL.md) file as the primary projection carrying the role record, [4.3](standard-portable-subagents.md#43-record-and-projections) | 2026-11-24 |
 
 [Back to contents](#contents)
 

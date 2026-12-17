@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A Codex file is a corresponding projection, never the role record. The `ki-subagents-claude` Markdown file is the designated primary; a Codex `name`, `description`, and `developer_instructions` must agree with its record fields, and every other key is a projection field (see [Record and projections](../../ki-subagents/references/standard-portable-subagents.md#43-record-and-projections)). The sources behind it are in [the sources file](sources.md).
+A Codex file is a corresponding projection, never the role record. The [`ki-subagents-claude`](../../ki-subagents-claude/SKILL.md) Markdown file is the designated primary; a Codex `name`, `description`, and `developer_instructions` must agree with its record fields, and every other key is a projection field (see [Record and projections](../../ki-subagents/references/standard-portable-subagents.md#43-record-and-projections)). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 

@@ -39,7 +39,7 @@ Use `ki-subagents` to establish the semantic definition first. Then author the M
 
 ### Mode REFRESH — re-anchor best practice
 
-**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through `ki-repo-kb`'s IMPROVE mode instead.
+**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through [`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)'s IMPROVE mode instead.
 
 Keep only Claude Code source-format claims current. The portable parent and Codex adapter own their own sources.
 
@@ -54,4 +54,4 @@ Invoked as `help`, `-h`, or `?`, explain the skill, invocation, modes, runtime b
 - Run the host audit, then judge. Structured items own the mechanical layer; the model owns the judgment layer.
 - A WARN is not a FAIL. Length and the third-person-description heuristic are _recommendations_ — report them, but an agent can ship over a soft cap with a reason.
 - This adapter audits Claude source definitions, not portable semantics, skills, or effective runtime state.
-- For Codex TOML use `ki-subagents-chatgpt`; for a `SKILL.md` use `ki-skills`.
+- For Codex TOML use [`ki-subagents-chatgpt`](../ki-subagents-chatgpt/SKILL.md); for a `SKILL.md` use [`ki-skills`](../../keystone/ki-skills/SKILL.md).

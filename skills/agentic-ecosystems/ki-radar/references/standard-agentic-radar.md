@@ -48,9 +48,9 @@ The agentic radar's committed snapshot and its review.
 
 ### 2.2 Out of scope
 
-- Bounded discovery: `ki-acquire pulse`; capability-specific policy: each capability's REFRESH mode.
-- What a subject is: its card in `ki-agentic-ecosystems`.
-- Durable choices: Decision Records; downstream work: `ki-work next`.
+- Bounded discovery: [`ki-acquire pulse`](../../../keystone/ki-acquire/SKILL.md); capability-specific policy: each capability's REFRESH mode.
+- What a subject is: its card in [`ki-agentic-ecosystems`](../../../keystone/ki-agentic-ecosystems/SKILL.md).
+- Durable choices: Decision Records; downstream work: [`ki-work next`](../../../keystone/ki-work/SKILL.md).
 
 [Back to contents](#contents)
 

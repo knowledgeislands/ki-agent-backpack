@@ -43,9 +43,9 @@ What both subject kinds share; anything that is only one kind's stays in that ki
 ### 2.2 Out of scope
 
 - Each kind's record schema, vocabularies and review rules: its own standard.
-- Bounded discovery: `ki-acquire pulse`; what a subject is: its card in `ki-agentic-ecosystems`.
-- Portable model purposes: `ki-env-tokenomics`; runtime configuration: the runtime adapters.
-- Durable choices: Decision Records; downstream work: `ki-work next`.
+- Bounded discovery: [`ki-acquire pulse`](../../../keystone/ki-acquire/SKILL.md); what a subject is: its card in [`ki-agentic-ecosystems`](../../../keystone/ki-agentic-ecosystems/SKILL.md).
+- Portable model purposes: [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md); runtime configuration: the runtime adapters.
+- Durable choices: Decision Records; downstream work: [`ki-work next`](../../../keystone/ki-work/SKILL.md).
 
 [Back to contents](#contents)
 

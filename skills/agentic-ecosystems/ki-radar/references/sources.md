@@ -207,7 +207,7 @@ The latest review, on 23 November 2026, re-fetched the sources the 22 November r
 **Watching:**
 
 - Seek public cross-implementation conformance or interoperability results for AHP, A2A, and AGENTS.md rather than inferring them from package or implementation counts.
-- Obscura documents persistent profiles; moving the browser runtime inward still needs a bounded local ChatGPT acquisition trial, which is `ki-work next`'s to capture.
+- Obscura documents persistent profiles; moving the browser runtime inward still needs a bounded local ChatGPT acquisition trial, which is [`ki-work next`](../../../keystone/ki-work/SKILL.md)'s to capture.
 - ACP v2 is in Preview with beta schemas; watch for its stabilisation, which is the ACP subject's return trigger.
 
 [Back to contents](#contents)

@@ -51,9 +51,9 @@ The model radar's committed snapshot and its review.
 
 ### 2.2 Out of scope
 
-- Bounded discovery: `ki-acquire pulse`.
-- Portable purpose categories: `ki-env-tokenomics`; runtime configuration: the runtime adapters.
-- Downstream work adoption: `ki-work next`.
+- Bounded discovery: [`ki-acquire pulse`](../../../keystone/ki-acquire/SKILL.md).
+- Portable purpose categories: [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md); runtime configuration: the runtime adapters.
+- Downstream work adoption: [`ki-work next`](../../../keystone/ki-work/SKILL.md).
 
 [Back to contents](#contents)
 

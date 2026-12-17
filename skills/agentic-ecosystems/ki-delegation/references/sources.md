@@ -28,9 +28,9 @@ Knowledge Islands' own delegation practice and the neighbouring skills govern; t
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| Knowledge Islands delegation practice | Durable high-risk handoff, authority, escalation, verification, and return boundaries; background runs on the agent host's own subagents within the package's repositories, run packet and report homing, authority tiers and grants, decisions log and its tracked home in the package, coordination, worktree placement, concurrency, monitoring, and the owner report with its Needs tags; coordinating work is `ki-coordination`'s | 2026-11-23 |
-| `ki-env-tokenomics` | Model-purpose and context-cost policy belong outside the packet, including the coordinating-thread model | 2026-11-23 |
-| `ki-work-roadmap` | Approved work-record lifecycle, plan ownership, and review boundary | 2026-11-23 |
+| Knowledge Islands delegation practice | Durable high-risk handoff, authority, escalation, verification, and return boundaries; background runs on the agent host's own subagents within the package's repositories, run packet and report homing, authority tiers and grants, decisions log and its tracked home in the package, coordination, worktree placement, concurrency, monitoring, and the owner report with its Needs tags; coordinating work is [`ki-coordination`](../../../work/ki-coordination/SKILL.md)'s | 2026-11-23 |
+| [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) | Model-purpose and context-cost policy belong outside the packet, including the coordinating-thread model | 2026-11-23 |
+| [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md) | Approved work-record lifecycle, plan ownership, and review boundary | 2026-11-23 |
 
 [Back to contents](#contents)
 
