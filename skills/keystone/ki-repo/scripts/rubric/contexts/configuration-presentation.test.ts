@@ -83,6 +83,24 @@ adapter = "roadmap"
     expect(malformed.issues).toContain('line 5: Foundation banner must use the exact three-line comment form')
   })
 
+  test('accepts the served-URL prefix map as a data map and still refuses a fixed-field subtable', () => {
+    const accepted = inspectConfigurationLayout(`[skills.ki-engineering]
+
+[skills.ki-engineering.served_urls]
+"/assets/" = "Served by the site, imported by URL"
+`)
+    expect(accepted).toEqual([])
+
+    const refused = inspectConfigurationLayout(`[skills.ki-engineering]
+
+[skills.ki-engineering.settings]
+enabled = true
+`)
+    expect(refused).toEqual([
+      'line 3: [skills.ki-engineering.settings] groups fields in a subtable; use a subtable only for a data map, and put fixed keys in [skills.ki-engineering]'
+    ])
+  })
+
   test('diagnoses foundation, owner, and banner-order drift', () => {
     const result = inspectConfigurationPresentation(`${header}${banner('Governance and runtime')}[skills.ki-engineering]
 

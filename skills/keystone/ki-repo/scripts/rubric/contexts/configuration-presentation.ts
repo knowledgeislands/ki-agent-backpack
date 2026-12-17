@@ -193,11 +193,12 @@ const arrayElements = (code: string): number => {
   }
 }
 
-/** Skill subtables whose keys are data: area codes, mailbox and client names, check names, zones, sites, tiers and states. */
+/** Skill subtables whose keys are data: area codes, served-URL prefixes, mailbox and client names, check names, zones, sites, tiers and states. */
 const DATA_MAPS = new Set([
   'ki-dodecakrisis.mailboxes',
   'ki-env-binding.clients',
   'ki-engineering.checks',
+  'ki-engineering.served_urls',
   'ki-repo.checks',
   'ki-repo-kb.templates',
   'ki-repo-kb.zones',
