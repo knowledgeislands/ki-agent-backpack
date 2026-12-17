@@ -146,7 +146,7 @@ A Project's shape, before any work exists, is `ki-work design`'s. Rubric **DESIG
 
 The sidecar, `_index.json`, extends the existing design-book index through a `design-catalogue` wrapper, preserving its export, with includes for existing indexes and overlays for catalogue metadata on their entries.
 
-- **Paths** are relative to the containing sidecar.
+- **Paths** are relative to the containing sidecar. A path ending in `/` is a folder entry and lists every file beneath it, so a generated set of boards, such as a package's demo boards, takes one entry rather than one per file.
 - **Ids** are stable and unique within the repository. A cross-repository relation uses `<owner>/<repo>:<id>`.
 - **Each entry** names its kind, standing, stage, applicable Alpha/Beta maturity, maker, revision date, benefiting repositories, sources, previews, decisions and privacy.
 - **Privacy** is `repo` by default, including for legacy entries; `estate` is the explicit value for entries that appear in the Estate catalogue.

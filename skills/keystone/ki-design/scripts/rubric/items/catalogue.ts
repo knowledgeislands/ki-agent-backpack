@@ -48,13 +48,20 @@ const folderStructure = ({ catalogue }: DesignContext): AuditOutcome[] => {
   return passOr(outcomes, `every design folder has its page and \`${SIDECAR}\``)
 }
 
+/** A listed path ending in `/` is a folder entry: it lists every file beneath it, as a generated set of boards needs. */
+const isListed = (listed: ReadonlySet<string>, file: string): boolean => {
+  if (listed.has(file)) return true
+  for (const path of listed) if (path.endsWith('/') && file.startsWith(path)) return true
+  return false
+}
+
 const listing = ({ catalogue }: DesignContext): AuditOutcome[] => {
   if (!catalogue.exists) return [notApplicable]
   const outcomes: AuditOutcome[] = []
   for (const index of catalogue.indexes)
     if (index.problem) outcomes.push({ status: 'VIOLATION', subject: index.path, message: index.problem })
   for (const folder of catalogue.folders) {
-    const unlisted = folder.files.filter((file) => !catalogue.listed.has(file))
+    const unlisted = folder.files.filter((file) => !isListed(catalogue.listed, file))
     if (unlisted.length)
       outcomes.push({
         status: 'VIOLATION',

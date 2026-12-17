@@ -213,6 +213,18 @@ test('DESIGN-8 flags unlisted design files, missing paths and unreadable indexes
   ])
 })
 
+test('DESIGN-8 accepts a folder entry as listing every file beneath it', () => {
+  const root = repository({
+    'docs/design/_index.md': '# Design\n',
+    'docs/design/_index.json': catalogue([entry('demos', { file: 'demos/', title: 'Generated demo boards' })]),
+    'docs/design/demos/one/a.html': '<html></html>',
+    'docs/design/demos/b.html': '<html></html>',
+    'docs/design/other/c.html': '<html></html>'
+  })
+  const messages = run('DESIGN-8', root).map((outcome) => `${outcome.subject} ${outcome.message}`)
+  expect(messages).toEqual(['docs/design/ 1 design file(s) are not listed: other/c.html'])
+})
+
 test('DESIGN-8 reads prose locations and store pointers as descriptions, not paths', () => {
   const root = repository({
     'docs/design/_index.md': '# Design\n',
