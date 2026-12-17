@@ -1124,7 +1124,8 @@ test('PAGE-index skips gitignored paths, such as a vendored clone, and names the
   expect(findings?.map(({ subject }) => subject)).toEqual(['docs/guides/README.md'])
   expect(findings?.[0]?.message).toContain('`git mv docs/guides/README.md docs/guides/_index.md`')
   expect(findings?.[0]?.message).not.toContain('one-time migration')
-  expect(pagesModule.FOLDER_PAGES.items[0]?.mechanical?.remediation?.guidance).toContain('git mv README.md _index.md')
+  const remediation = pagesModule.FOLDER_PAGES.items[0]?.mechanical?.remediation
+  expect(remediation?.class === 'diagnostic' && remediation.guidance).toContain('git mv README.md _index.md')
 })
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
