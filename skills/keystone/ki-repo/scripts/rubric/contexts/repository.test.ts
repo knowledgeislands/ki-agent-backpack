@@ -26,6 +26,7 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
+  parkedPath,
   parkedRepository,
   trackedFiles,
   trackedFolders,
@@ -1907,6 +1908,24 @@ describe('file names', () => {
       expect(parkedRepository(path)).toBe(false)
   })
 
+  test('skips files at and below a tn territory folder inside a repository', () => {
+    const tn = 'knowledge/maturation/curated/tn'
+    expect(
+      flagged([
+        `${tn}/tn-principal/Pillars/Pathways to Change.md`,
+        `${tn}/tn-principal/Streams/Roadmap/Some Note.md`,
+        `${tn}/Loose Note.md`
+      ])
+    ).toEqual([])
+    // A sibling Title Case note still fails; so do names that merely start with tn.
+    const read = [
+      'knowledge/maturation/curated/Sibling Note.md',
+      'knowledge/tnx/Pillars Note.md',
+      'knowledge/tn-foo/Pillars Note.md'
+    ]
+    expect(flagged(read)).toEqual(read)
+  })
+
   test('names at most twenty files and counts the rest', () => {
     const files = Array.from({ length: 25 }, (_, index) => `notes/Note ${index}.md`)
     const outcomes = fileNameOutcomes(files, project)
@@ -1976,6 +1995,39 @@ describe('folder names', () => {
     execFileSync('git', ['-C', root, 'add', 'resources'])
     expect(trackedFolders(root)).toEqual([])
     expect(folderNameOutcomes(trackedFolders(root), project).map(({ status }) => status)).toEqual(['PASS'])
+  })
+
+  test('skips a tn territory folder inside a repository and everything below it', () => {
+    const tn = 'knowledge/maturation/curated/tn'
+    expect(
+      flagged([
+        'knowledge',
+        tn,
+        `${tn}/tn-principal`,
+        `${tn}/tn-principal/Pillars`,
+        `${tn}/tn-principal/Pillars/Child Arrangements - YO24P05240`,
+        `${tn}/Loose Folder`
+      ])
+    ).toEqual([])
+    // A sibling Title Case folder, and a name that only looks like tn, is still read.
+    expect(
+      flagged([
+        'knowledge/maturation/curated/Sibling Folder',
+        'knowledge/maturation/curated/Other Folder',
+        'knowledge/tnx/Pillars',
+        'knowledge/tn-foo/Pillars',
+        'knowledge/TN/Pillars'
+      ])
+    ).toEqual([
+      'knowledge/maturation/curated/Sibling Folder',
+      'knowledge/maturation/curated/Other Folder',
+      'knowledge/tnx/Pillars',
+      'knowledge/tn-foo/Pillars',
+      'knowledge/TN/Pillars'
+    ])
+    expect(parkedPath('a/tn/tn-principal/Pillars')).toBe(true)
+    expect(parkedPath('a/tn')).toBe(true)
+    for (const path of ['a/tnx/b', 'a/tn-foo/b', 'a/Tn/b', 'tn-principal']) expect(parkedPath(path)).toBe(false)
   })
 
   test('warns on each uppercase folder outside the exceptions', () => {

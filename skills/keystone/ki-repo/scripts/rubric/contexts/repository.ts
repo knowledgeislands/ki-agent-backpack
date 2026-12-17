@@ -537,6 +537,7 @@ const exemptFolder = (
   const segments = path.split('/')
   const [top = ''] = segments
   if (segments.some((segment) => segment.startsWith('.'))) return true
+  if (parkedPath(path)) return true
   if (chatExports.some((root) => insideChatExport(path, root))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
@@ -649,6 +650,12 @@ const receivedArea = (segments: readonly string[]): boolean =>
  * `tn-`, or which sits in a `tn` territory folder, is not read for names until tn is unparked.
  */
 export const PARKED_REPOSITORY_PREFIX = 'tn-'
+/**
+ * Parked material inside a repository: a folder named exactly `tn`, the territory folder, and everything at and below it,
+ * which takes in the `tn-*` folders directly beneath it. A `tn-*` folder anywhere else, or `tnx`, is not parked.
+ */
+export const PARKED_TERRITORY_SEGMENT = 'tn'
+export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
 export const parkedRepository = (target: string): boolean => {
   const absolute = resolve(target)
   return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'
@@ -681,6 +688,8 @@ const exemptFile = (
   const [top = ''] = segments
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
+  // Parked tn material, a `tn` territory folder inside the repository, is not read while tn is parked.
+  if (parkedPath(path)) return true
   // A chat export's files, notes included, are received chat content and keep the names the export gave them.
   if (chatExports.some((root) => insideChatExport(path, root))) return true
   // A Python module is imported by its file name, which is snake case by that language's convention, so it keeps it.
