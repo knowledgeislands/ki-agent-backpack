@@ -18,6 +18,7 @@ import {
   parseWorkingAreaKeepFromText
 } from './audit.ts'
 import {
+  chatExportFolders,
   createRepoSession,
   declaredWorkspaceRoots,
   docsPageOutcomes,
@@ -2025,6 +2026,72 @@ describe('folder names', () => {
     expect(declaredWorkspaceRoots(root)).toEqual(['modules'])
     writeFileSync(join(root, 'package.json'), '{')
     expect(declaredWorkspaceRoots(root)).toEqual([])
+  })
+
+  describe('chat-export folders, as `ki repo rename-files` reads them', () => {
+    const person = 'pillars/relationships/people/michaela-makulova'
+    const flaggedFor = (files: readonly string[]) => {
+      const folders = [
+        ...new Set(
+          files.flatMap((file) =>
+            file
+              .split('/')
+              .slice(0, -1)
+              .map((_, i, all) => all.slice(0, i + 1).join('/'))
+          )
+        )
+      ]
+      return folderNameOutcomes(folders, project, [], [], chatExportFolders(files))
+        .filter(({ status }) => status === 'VIOLATION')
+        .map(({ subject }) => subject)
+    }
+
+    test('a WhatsApp folder holding WhatsApp media passes', () => {
+      expect(
+        flaggedFor([`${person}/WhatsApp/IMG-20200101-WA0001.jpg`, `${person}/WhatsApp/PTT-20200101-WA0002.opus`])
+      ).toEqual([])
+      expect(flaggedFor([`${person}/whatsapp/IMG-20200101-WA0001.jpg`])).toEqual([])
+    })
+
+    test('a folder holding a WhatsApp Chat or _chat.txt passes, and so does what is beneath it', () => {
+      expect(flaggedFor([`${person}/WhatsApp/WhatsApp Chat with Michaela.txt`])).toEqual([])
+      expect(flaggedFor([`${person}/Chat Export/_chat.txt`, `${person}/Chat Export/Media Files/a.txt`])).toEqual([])
+    })
+
+    test('a WhatsApp folder holding only ordinary notes, or media outside it, still fails', () => {
+      expect(flaggedFor([`${person}/WhatsApp/notes.md`, `${person}/WhatsApp/photo.jpg`])).toEqual([
+        `${person}/WhatsApp`
+      ])
+      expect(flaggedFor([`${person}/Photos/IMG-20200101-WA0001.jpg`])).toEqual([`${person}/Photos`])
+      expect(
+        flaggedFor([`${person}/WhatsApp/Old Chats/notes.md`, `${person}/WhatsApp/IMG-20200101-WA0001.jpg`])
+      ).toEqual([])
+      // An empty folder is untracked in Git, so no file names it; a folder list alone leaves it read.
+      expect(folderNameOutcomes([`${person}/WhatsApp`], project, [], [], []).map(({ status }) => status)).toEqual([
+        'VIOLATION'
+      ])
+    })
+
+    test('reads the folders from a Git checkout, and leaves the files to FOLDER-2', () => {
+      const root = repository()
+      mkdirSync(join(root, 'people', 'WhatsApp'), { recursive: true })
+      writeFileSync(join(root, 'people', 'WhatsApp', 'IMG-20200101-WA0001.jpg'), 'x')
+      writeFileSync(join(root, 'people', 'WhatsApp', 'Chat Note.md'), '# Note\n')
+      execFileSync('git', ['-C', root, 'add', 'people'])
+      expect(chatExportFolders(trackedFiles(root))).toEqual(['people/WhatsApp'])
+      expect(
+        folderNameOutcomes(trackedFolders(root), project, [], [], chatExportFolders(trackedFiles(root))).map(
+          ({ status }) => status
+        )
+      ).toEqual(['PASS'])
+      // FOLDER-2 is unchanged: the attachment is a non-note that warns, a `.md` note inside still fails.
+      expect(
+        fileNameOutcomes(trackedFiles(root), project)
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ level, subject }) => `${level} ${subject}`)
+          .sort()
+      ).toEqual(['FAIL people/WhatsApp/Chat Note.md', 'WARN people/WhatsApp/IMG-20200101-WA0001.jpg'])
+    })
   })
 
   test('names at most twenty folders and counts the rest', () => {

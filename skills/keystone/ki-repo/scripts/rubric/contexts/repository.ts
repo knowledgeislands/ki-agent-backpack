@@ -490,6 +490,37 @@ export const declaredWorkspaceRoots = (target: string): readonly string[] => {
 }
 
 const insideTree = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`)
+
+/**
+ * A file naming a chat export: the `_chat.txt` of one, or a `WhatsApp Chat with ....txt`. Mirrors `ki repo
+ * rename-files` (tools-ki `src/core/repository/rename-skips.ts`, `CHAT_EXPORT_FILE`), which a rubric cannot import;
+ * keep the two identical.
+ */
+const CHAT_EXPORT_FILE = /^(?:_chat\.txt|WhatsApp Chat.*\.txt)$/iu
+/** A file named as WhatsApp names an attachment, `IMG-20200101-WA0001.jpg`; mirrors `rename-files`' `WHATSAPP_ATTACHMENT`. */
+const WHATSAPP_ATTACHMENT = /-WA\d{4}\./u
+
+/**
+ * The chat-export folders: every folder holding a `_chat.txt` or a `WhatsApp Chat*.txt`, or a folder named `WhatsApp`
+ * (in any case) holding a file named as a WhatsApp attachment, the repository root as `''`. FOLDER-1 does not read
+ * them or anything beneath them, since a chat export keeps the folder name it arrived under. Mirrors `ki repo
+ * rename-files` (`skipRules().chatExports`), which leaves the same folders alone; keep the two identical.
+ */
+export const chatExportFolders = (files: readonly string[] | undefined): readonly string[] => {
+  const folders = new Set<string>()
+  for (const file of files ?? []) {
+    const name = basename(file)
+    const folder = dirname(file).replace(/^\.$/u, '')
+    if (
+      CHAT_EXPORT_FILE.test(name) ||
+      (basename(folder).toLowerCase() === 'whatsapp' && WHATSAPP_ATTACHMENT.test(name))
+    )
+      folders.add(folder)
+  }
+  return [...folders].sort()
+}
+/** Whether a path is inside a chat-export folder; the rename tool reads a root export (`''`) as holding everything. */
+const insideChatExport = (path: string, root: string): boolean => root === '' || insideTree(path, root)
 /** The folders a root `_graph.md` leaves plain: the working areas and `docs/`, which is management, never knowledge. */
 const ROOT_GRAPH_PLAIN = new Set(['+', '-', 'docs'])
 /** A graph root of `''` is the repository root: a root `_graph.md` makes the whole repository a graph, bar its plain folders. */
@@ -500,11 +531,13 @@ const exemptFolder = (
   path: string,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[],
-  graphs: readonly string[] = []
+  graphs: readonly string[] = [],
+  chatExports: readonly string[] = []
 ): boolean => {
   const segments = path.split('/')
   const [top = ''] = segments
   if (segments.some((segment) => segment.startsWith('.'))) return true
+  if (chatExports.some((root) => insideChatExport(path, root))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
   if (graphs.some((root) => insideGraph(path, root))) return true
@@ -514,13 +547,15 @@ const exemptFolder = (
 
 /**
  * Folder names are lowercase, bar a base's zones and everything inside a graph folder, a folder carrying `_graph.md`.
- * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone.
+ * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone. A
+ * chat-export folder and everything beneath it is skipped too (`chatExportFolders`).
  */
 export const folderNameOutcomes = (
   folders: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
-  graphs: readonly string[] = []
+  graphs: readonly string[] = [],
+  chatExports: readonly string[] = []
 ): readonly AuditOutcome[] => {
   if (!folders)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked folders from.', subject: '.' }]
@@ -528,7 +563,9 @@ export const folderNameOutcomes = (
   // Failing folders first, so the twenty named are the failing ones.
   const uppercase = folders
     .filter(
-      (path) => oddFolderName(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces, graphs)
+      (path) =>
+        oddFolderName(path.split('/').pop() ?? '') &&
+        !exemptFolder(path, configuration, workspaces, graphs, chatExports)
     )
     .sort((a, b) => Number(failing(b)) - Number(failing(a)))
   if (uppercase.length === 0) return [{ status: 'PASS', message: 'tracked folder names are lowercase' }]
@@ -1002,7 +1039,8 @@ export const createRepoSession = async (
             trackedFolders(target),
             configSource ? parsedRepositoryConfiguration : undefined,
             declaredWorkspaceRoots(target),
-            trackedGraphFolders(target) ?? []
+            trackedGraphFolders(target) ?? [],
+            chatExportFolders(trackedFiles(target))
           ),
       folder2: parkedRepository(target)
         ? parkedOutcomes()
