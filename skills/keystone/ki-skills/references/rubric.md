@@ -356,11 +356,8 @@ Knowledge Islands link and toolchain portability.
   - _Remediation:_ diagnostic — Replace each wikilink with a standard relative Markdown link after identifying the intended local target and suitable link text.
 - **KI-LINK-2 [M] — relative link targets resolve** — Links resolve — every relative target exists (angle-bracket form for paths with spaces). (ki-agent-backpack README)
   - _Remediation:_ diagnostic — Correct the relative target, restore the missing file, or remove the link according to the author’s intended relationship.
-- **KI-LINK-3 [J] — other skills are referred to by name** — Other skills are referenced by `name`, never by file path. (ki-agent-backpack README)
-  - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Are other skills referred to by their public name rather than by a file path?
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+- **KI-LINK-3 [M] — other skills named in prose are linked** — A skill that names another skill of the repository, in backticks or plain, links it once per file by a relative Markdown link to its `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill’s own name and generated files are not read. (ki-agent-backpack README)
+  - _Remediation:_ diagnostic — Link the first mention of each named skill to that skill’s `SKILL.md` with a relative Markdown link, or drop the mention if the file does not need to name it.
 - **KI-LINK-4 [J] — the house toolchain passes** — The house toolchain passes: Biome (TS/JSON), rumdl (markdown). (ki-agent-backpack README)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the repository pass its configured Biome and rumdl toolchain?

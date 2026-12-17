@@ -6,6 +6,7 @@ import type { ParsedFrontmatter } from './frontmatter.ts'
 import type { RefreshContext } from './longevity.ts'
 import { hintVerbs, isProcessSkill } from './modes.ts'
 import type { PrivateNameHit } from './private-names.ts'
+import type { UnlinkedSkill } from './skill-mentions.ts'
 
 export type DescriptionRubricContext = {
   description: string | undefined
@@ -81,6 +82,8 @@ export type LayoutRubricContext = {
 export type KiLinkRubricContext = {
   markdown: string
   relativeTargetExists: (target: string) => boolean
+  /** Other skills of the repository this file names in prose and never links, from {@link unlinkedSkillMentions}. */
+  unlinkedSkills: readonly UnlinkedSkill[]
 }
 
 export type PortabilityRubricContext = {

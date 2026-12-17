@@ -10,6 +10,7 @@ import { createRefreshContext } from './longevity.ts'
 import { filesUnder, type PrivateNames, privateNameHits, readPrivateNames, rosterActors } from './private-names.ts'
 import { createSkillRubricContext, frontmatterList, skillDependencyNode } from './skill.ts'
 import { discoverSkillDirs, listMarkdownFiles, markdownReachableFromSkill } from './skill-files.ts'
+import { unlinkedSkillMentions } from './skill-mentions.ts'
 import { stripCode } from './text.ts'
 
 type KiSkillsSubjectScope =
@@ -73,12 +74,16 @@ const markdownSubject = ({
   file,
   reportTarget,
   document,
-  reachableFromSkill
+  reachableFromSkill,
+  skillName,
+  skillNames
 }: {
   file: string
   reportTarget: string
   document?: ConformDocumentState
   reachableFromSkill: boolean | null
+  skillName: string
+  skillNames: readonly string[]
 }): KiSkillsSubject => {
   const isSkill = basename(file) === 'SKILL.md'
   const subject = relative(reportTarget, file)
@@ -94,7 +99,11 @@ const markdownSubject = ({
         subject,
         ...(document ? { writeMarkdown: document.write } : {})
       },
-      link: { markdown: text, relativeTargetExists: (target) => existsSync(resolve(dirname(file), target)) },
+      link: {
+        markdown: text,
+        relativeTargetExists: (target) => existsSync(resolve(dirname(file), target)),
+        unlinkedSkills: unlinkedSkillMentions(markdown, skillName, skillNames)
+      },
       references: { lineCount: markdown.split(/\r?\n/).length, content: markdown, reachableFromSkill }
     },
     subject
@@ -188,6 +197,7 @@ export const createKiSkillsSession = ({
   const namesDeclared = Object.values(declaredNames.names).some((list) => list.length > 0)
   const nameRoot = existsSync(target) && statSync(target).isDirectory() ? target : dirname(target)
 
+  const skillNames = skillDirectories.map((directory) => basename(directory))
   const dependencyGraph = skillDirectories.map((directory) =>
     skillDependencyNode(parseFrontmatter(readFileSync(join(directory, 'SKILL.md'), 'utf8')))
   )
@@ -236,7 +246,9 @@ export const createKiSkillsSession = ({
           file,
           reportTarget,
           document,
-          reachableFromSkill: dirname(file) === referencesDirectory ? reachable.has(file) : null
+          reachableFromSkill: dirname(file) === referencesDirectory ? reachable.has(file) : null,
+          skillName: basename(skillDirectory),
+          skillNames
         })
       )
       const subject = relative(reportTarget, file)

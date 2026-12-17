@@ -74,7 +74,7 @@ The rules, part by part.
 Knowledge Islands skills survive relocation and symlinking, and a skill's on-disk location is not stable. So:
 
 - Internal links are **standard relative markdown links, not Obsidian wikilinks**, and every relative target resolves on disk. Use the CommonMark angle-bracket form for paths with spaces.
-- Reference **another skill by its `name`** ("the `ki-repo-kb` skill"), never by file path.
+- Reference **another skill by its `name`** ("the `ki-repo-kb` skill") and link it: a file that names another skill of the repository, in backticks or plain, links it once, ideally at the first mention, by a relative link to that skill's `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill's own name and generated files are not read.
 - The house toolchain passes: Biome (TS/JSON), rumdl (markdown).
 
 (ADR-KI-HARNESS-SKILLS-004; `ki-authoring`; `ki-engineering`)

@@ -69,11 +69,32 @@ const KI_LINK_2: RubricItem<KiLinkRubricContext> = {
 
 const KI_LINK_3: RubricItem<KiLinkRubricContext> = {
   code: 'KI-LINK-3',
-  title: 'other skills are referred to by name',
-  description: 'Other skills are referenced by `name`, never by file path.',
+  title: 'other skills named in prose are linked',
+  description:
+    'A skill that names another skill of the repository, in backticks or plain, links it once per file by a relative Markdown link to its `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill’s own name and generated files are not read.',
   sources: ['ki-agent-backpack README'],
-  judgment: judgment('Are other skills referred to by their public name rather than by a file path?'),
-  verdict: 'mechanical-unbuilt'
+  mechanical: {
+    level: 'WARN',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Link the first mention of each named skill to that skill’s `SKILL.md` with a relative Markdown link, or drop the mention if the file does not need to name it.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ unlinkedSkills }) =>
+        unlinkedSkills.length === 0
+          ? [{ status: 'PASS', message: 'every other skill named in prose is linked' }]
+          : [
+              {
+                status: 'VIOLATION',
+                message: `names ${unlinkedSkills
+                  .map(({ name, mentions }) => (mentions > 1 ? `${name} (${mentions}×)` : name))
+                  .join(', ')} without linking ${unlinkedSkills.length === 1 ? 'it' : 'them'}`
+              }
+            ]
+    }
+  }
 }
 
 const KI_LINK_4: RubricItem<KiLinkRubricContext> = {
