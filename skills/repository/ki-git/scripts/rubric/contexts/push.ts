@@ -63,7 +63,11 @@ const PATTERNS: readonly RegExp[] = [
   new RegExp(String.raw`\b${APPROVER}\b[^.]*\b(?:before|to|for)\s+(?:any\s+|every\s+|each\s+)?push(?:ing|es)?\b`, 'i')
 ]
 
+/** A thing that never pushes (a script, command or tool, or a pronoun for one) describes behaviour; it is not a rule for the agent. */
+const THING_NEVER_PUSHES = String.raw`(?:\bit|\bthis|\bthat|\bwhich|\bthey|\`[^\`]*\`|\b(?:script|command|tool|task|recipe|hook|release|build|pipeline|workflow|job|CI))\s+(?:\w+\s+)?(?:never|does\s+not|doesn't|will\s+not|won't)\s+push(?:es)?\b`
+
 const SAFE = [
+  new RegExp(THING_NEVER_PUSHES, 'i'),
   /\bonly\s+(?:with|under|on)\s+(?:the\s+)?(?:owner'?s?\s+|session'?s?\s+)?authority\b/i,
   /\bforce[- ]?push/i,
   /--force/i,

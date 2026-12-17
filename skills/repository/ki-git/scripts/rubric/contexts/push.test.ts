@@ -40,7 +40,9 @@ test('the common forms of a repository push rule are recognised', () => {
     'Agents may push after approval.',
     'Push is forbidden.',
     'Only the owner pushes.',
-    'Do not run git push.'
+    'Do not run git push.',
+    'The agent never pushes without asking.',
+    'Agents never push to origin.'
   ])
     expect(isPushRule(sentence)).toBe(true)
 })
@@ -58,7 +60,12 @@ test('the estate rule, force-push safety and unrelated text are not flagged', ()
     'Do not push generated files.',
     'Commit only intended paths and push only with authority.',
     'CI runs on every push to main.',
-    'If a push is rejected, fetch and retry.'
+    'If a push is rejected, fetch and retry.',
+    'It never pushes; `git push --follow-tags origin main` publishes it.',
+    'It never pushes;',
+    '`bun run self:release patch` never pushes.',
+    'The release script never pushes, and the tag is the release.',
+    'This command does not push.'
   ])
     expect(isPushRule(sentence)).toBe(false)
   const root = repository({
