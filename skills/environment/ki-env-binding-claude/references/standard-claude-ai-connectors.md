@@ -47,7 +47,7 @@ The levers that control MCP connectors added through claude.ai, and how they rea
 
 ### 2.2 Out of scope
 
-- File-editable surfaces: the [Claude binding standard](standard-claude-binding.md); the canonical source: `ki-env-binding`.
+- File-editable surfaces: the [Claude binding standard](standard-claude-binding.md); the canonical source: [`ki-env-binding`](../../ki-env-binding/SKILL.md).
 - Any conform action: every lever here is manual or admin-side, and report-only.
 
 [Back to contents](#contents)

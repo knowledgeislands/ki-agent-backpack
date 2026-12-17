@@ -19,7 +19,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 This skill is the ChatGPT-family home for distinct ChatGPT and Codex state surfaces. Their stores and controls remain separate. [The Codex memory standard](references/standard-codex-memory.md) governs the repository-first memory decision; [the Codex state standard](references/standard-codex-state.md) governs exact physical-repository session selection and permanent-deletion safeguards.
 
-This skill composes `ki-env-housekeeping`, the family's lead, which holds the rules every agent host shares, and adds the ChatGPT and Codex surfaces and controls.
+This skill composes [`ki-env-housekeeping`](../ki-env-housekeeping/SKILL.md), the family's lead, which holds the rules every agent host shares, and adds the ChatGPT and Codex surfaces and controls.
 
 Use the provider-neutral lifecycle: **acquire → stage → harvest → durable knowledge → archive/delete source**.
 
@@ -29,11 +29,11 @@ Repository staging records the opaque source locator, timestamp, byte count, and
 
 Harbour's `ki-muninn chatgpt` commands own repository-context staging of a prepared capture. The MCP never writes KI state, changes the ChatGPT store, decrypts a private format, archives, or deletes a source session.
 
-The `ki-acquire-chatgpt` skill owns readable project routing, complete-conversation fidelity, incremental content versions, receiver staging, and later retirement evidence. Opaque local-store records may support its identity and change-detection layer, but never substitute for readable content.
+The [`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md) skill owns readable project routing, complete-conversation fidelity, incremental content versions, receiver staging, and later retirement evidence. Opaque local-store records may support its identity and change-detection layer, but never substitute for readable content.
 
 Codex local memory is off by default but every declaring repository must explicitly set `auto_memory = "disabled" | "transition" | "enabled"` in its `[skills.ki-env-housekeeping-chatgpt]` table. Unset is **FAIL**; transition and retained memory under disabled policy are **WARN**. Enabled requires express human approval and a trusted project-scoped opt-in. The store is shared under the selected Codex home, not isolated by repository. Never create empty memory files, delete existing memories, or change chezmoi-managed user settings as a checker repair. Route durable learning into reviewed repository guidance or KB notes.
 
-For Codex session capture, use `ki-acquire`'s agent-session acquisition guidance: full-session import is an owner-selected exception, not routine bulk housekeeping. This skill retains exact-repository, content-minimised inventory and separately reviewed deletion through the experimental app-server adapter in `scripts/app-server.ts`. Read [the Codex AUDIT procedure](references/mode-audit.md) before inventory and [the Codex CONFORM procedure](references/mode-conform.md) before deletion. The shared MCP session-source surface remains read-only; no inventory or checkpoint grants capture, harvest or retirement authority.
+For Codex session capture, use [`ki-acquire`](../../keystone/ki-acquire/SKILL.md)'s agent-session acquisition guidance: full-session import is an owner-selected exception, not routine bulk housekeeping. This skill retains exact-repository, content-minimised inventory and separately reviewed deletion through the experimental app-server adapter in `scripts/app-server.ts`. Read [the Codex AUDIT procedure](references/mode-audit.md) before inventory and [the Codex CONFORM procedure](references/mode-conform.md) before deletion. The shared MCP session-source surface remains read-only; no inventory or checkpoint grants capture, harvest or retirement authority.
 
 ## Operating modes
 

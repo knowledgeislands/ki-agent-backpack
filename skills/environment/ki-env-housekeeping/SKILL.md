@@ -20,14 +20,14 @@ Agent hosts leave state on a machine: native memory, sessions, caches, plugins a
 
 ## Runtime skills
 
-- **`ki-env-housekeeping-claude`** for Claude Desktop, Cowork, Claude Code and VSCode state.
-- **`ki-env-housekeeping-chatgpt`** for the ChatGPT local store and Codex memory and sessions.
+- **[`ki-env-housekeeping-claude`](../ki-env-housekeeping-claude/SKILL.md)** for Claude Desktop, Cowork, Claude Code and VSCode state.
+- **[`ki-env-housekeeping-chatgpt`](../ki-env-housekeeping-chatgpt/SKILL.md)** for the ChatGPT local store and Codex memory and sessions.
 
 ## Boundaries
 
-- **`ki-acquire`** owns capturing a session's knowledge; full-session import is an owner-selected exception there, never routine housekeeping.
-- **`ki-env-tokenomics`** owns context budgets; **`ki-env-binding`** owns MCP configuration.
-- **`ki-env`** leads the Environment guild this family belongs to.
+- **[`ki-acquire`](../../keystone/ki-acquire/SKILL.md)** owns capturing a session's knowledge; full-session import is an owner-selected exception there, never routine housekeeping.
+- **[`ki-env-tokenomics`](../ki-env-tokenomics/SKILL.md)** owns context budgets; **[`ki-env-binding`](../ki-env-binding/SKILL.md)** owns MCP configuration.
+- **[`ki-env`](../../keystone/ki-env/SKILL.md)** leads the Environment guild this family belongs to.
 
 ## Operating modes
 

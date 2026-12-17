@@ -24,7 +24,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This portable standard governs declared context-cost policy shared by supported agent runtimes. Each runtime adapter, `ki-env-tokenomics-claude` or `ki-env-tokenomics-chatgpt`, adds only the evidence its host documents. The sources behind it are in [the sources file](sources.md).
+This portable standard governs declared context-cost policy shared by supported agent runtimes. Each runtime adapter, [`ki-env-tokenomics-claude`](../../ki-env-tokenomics-claude/SKILL.md) or [`ki-env-tokenomics-chatgpt`](../../ki-env-tokenomics-chatgpt/SKILL.md), adds only the evidence its host documents. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -46,8 +46,8 @@ The declared, portable policy for what an agent's context costs.
 ### 2.2 Out of scope
 
 - Each runtime's observed evidence and effective state: the runtime adapters; dated model-tier evidence: `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md).
-- MCP-server and search-surface design: `ki-repo-mcp` and `ki-repo-kb`.
-- Installed-skill description quality: `ki-skills`.
+- MCP-server and search-surface design: [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) and [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md).
+- Installed-skill description quality: [`ki-skills`](../../../keystone/ki-skills/SKILL.md).
 
 [Back to contents](#contents)
 

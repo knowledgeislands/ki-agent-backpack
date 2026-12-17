@@ -42,7 +42,7 @@ Claude-native MCP surfaces, after the canonical source.
 ### 2.2 Out of scope
 
 - The canonical source, its schema, mcporter comparison and host surface selection: `ki-env-binding`.
-- Generic Cowork state: `ki-env-housekeeping-claude`.
+- Generic Cowork state: [`ki-env-housekeeping-claude`](../../ki-env-housekeeping-claude/SKILL.md).
 
 [Back to contents](#contents)
 

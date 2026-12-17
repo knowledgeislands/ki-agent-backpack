@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. Every other skill that names hook registration points here: `ki-repo-dotfiles-chezmoi`, `ki-git` and `ki-repo-backpack`.
+This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. Every other skill that names hook registration points here: [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md), [`ki-git`](../../../repository/ki-git/SKILL.md) and [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md).
 
 In short, a backpack hook reaches a runtime in three parts: the backpack ships the hook's script, `ki` installs and checks it, and the user-environment manager, here chezmoi, registers it in the runtime's settings. This standard covers the third part, so that a registration is generated from data rather than edited by hand in a settings file, and so that turning a hook off removes its registration. 4.1 sets out the three parts; the literal file names, object shape and install path are collected in the [Reference](#5-reference).
 
@@ -48,9 +48,9 @@ Registering installed backpack hooks in runtime settings through chezmoi, and th
 - The hook payloads themselves, each `hooks/<hook>/<hook>.sh` and the `hooks/README.md` payload table: the backpack, under `ki-repo-backpack`'s three-part hook model.
 - Installing and checking the payload: `ki`.
 - An outside hook's command and what it does: whoever ships it, such as the chezmoi source for the Cairn presence script or Headroom for its own command.
-- Each hook's own behaviour: the skill that owns its semantics, such as `ki-git` for the stale-lock guard, `ki-work` for the Plan Mode pair and `ki-coordination` for the coordinator hooks.
+- Each hook's own behaviour: the skill that owns its semantics, such as `ki-git` for the stale-lock guard, [`ki-work`](../../../keystone/ki-work/SKILL.md) for the Plan Mode pair and [`ki-coordination`](../../../work/ki-coordination/SKILL.md) for the coordinator hooks.
 - Generic chezmoi repository shape, templating and fragment binding: `ki-repo-dotfiles-chezmoi`.
-- A repository's committed `.githooks/` commit gate: `ki-repo`.
+- A repository's committed `.githooks/` commit gate: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
 
 [Back to contents](#contents)
 

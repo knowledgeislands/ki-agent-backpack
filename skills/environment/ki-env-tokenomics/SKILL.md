@@ -16,9 +16,9 @@ argument-hint: 'audit | conform | educate | snapshot | refresh | help'
 
 # Knowledge Islands tokenomics
 
-`ki-env-tokenomics` owns the portable policy for the context a runtime carries on every turn. The policy is deliberately separate from inspecting a vendor's files: `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt` compose this skill and supply their documented, bounded runtime evidence.
+`ki-env-tokenomics` owns the portable policy for the context a runtime carries on every turn. The policy is deliberately separate from inspecting a vendor's files: [`ki-env-tokenomics-claude`](../ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../ki-env-tokenomics-chatgpt/SKILL.md) compose this skill and supply their documented, bounded runtime evidence.
 
-The standing surface is the selected repository's instructions, memory, installed-skill descriptions, MCP tool definitions, and settings or output configuration. An audit attributes each measured cost to its repository or runtime-user layer and routes an artifact fix to its owner: `ki-repo-mcp` for an MCP server, `ki-skills` for a skill description, and the relevant runtime adapter for runtime configuration.
+The standing surface is the selected repository's instructions, memory, installed-skill descriptions, MCP tool definitions, and settings or output configuration. An audit attributes each measured cost to its repository or runtime-user layer and routes an artifact fix to its owner: [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-skills`](../../keystone/ki-skills/SKILL.md) for a skill description, and the relevant runtime adapter for runtime configuration.
 
 Budgets are guide-rails, not gates: every measured budget overage is a **WARN**, never a FAIL. FAIL is reserved for a malformed selected-repository `[skills.ki-env-tokenomics]` table or an explicitly required runtime integration that is missing. Estimates are labelled `~`; they are not billing or provider token counts.
 
@@ -45,7 +45,7 @@ mcp_servers = 5
 total = 30000
 ```
 
-Model types express purpose, not a provider product: `fast` for mechanical or bulk work, `standard` for well-scoped default work, `reasoning` for hard judgement, and `frontier` for long-horizon autonomous work. A coordinating thread under `ki-coordination` runs on a fast, low-effort model and hands heavy reasoning to background agents, under [the standard](references/standard-tokenomics.md#44-model-purpose). A runtime adapter may report an effective model only where its documented configuration exposes one; it does not change this portable purpose taxonomy. Dated candidates for each purpose live in `ki-radar`'s model-tier standard.
+Model types express purpose, not a provider product: `fast` for mechanical or bulk work, `standard` for well-scoped default work, `reasoning` for hard judgement, and `frontier` for long-horizon autonomous work. A coordinating thread under [`ki-coordination`](../../work/ki-coordination/SKILL.md) runs on a fast, low-effort model and hands heavy reasoning to background agents, under [the standard](references/standard-tokenomics.md#44-model-purpose). A runtime adapter may report an effective model only where its documented configuration exposes one; it does not change this portable purpose taxonomy. Dated candidates for each purpose live in [`ki-radar`](../../agentic-ecosystems/ki-radar/SKILL.md)'s model-tier standard.
 
 ## Operating modes
 
@@ -76,7 +76,7 @@ Refresh only in `ki-agent-backpack`; from an installed copy, stop and redirect t
 ## Composition
 
 - `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt` compose this policy with their own documented runtime evidence, and each says how a snapshot reads its own session logs. They do not share fallback paths or inspect the other runtime.
-- `ki-agentic-bots` owns the kinds of wake a snapshot counts; `ki-delegation` and `ki-radar` own model choice; the snapshot only measures and routes.
+- [`ki-agentic-bots`](../../agentic-ecosystems/ki-agentic-bots/SKILL.md) owns the kinds of wake a snapshot counts; [`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md) and `ki-radar` own model choice; the snapshot only measures and routes.
 - `ki-repo-mcp` owns MCP-server design; `ki-skills` owns skill descriptions; a runtime adapter owns its instruction, memory, and settings evidence.
 
 ## Notes

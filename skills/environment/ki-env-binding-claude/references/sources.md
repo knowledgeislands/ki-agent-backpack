@@ -35,7 +35,7 @@ The binding standard follows Claude Code's MCP configuration documentation; the 
 
 ### 2.2 Advisory
 
-The claude.ai connector documentation behind the [claude.ai connector control standard](standard-claude-ai-connectors.md), moved here with it from `ki-repo-mcp` on 19 November 2026; each date is the source's last REFRESH.
+The claude.ai connector documentation behind the [claude.ai connector control standard](standard-claude-ai-connectors.md), moved here with it from [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) on 19 November 2026; each date is the source's last REFRESH.
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |

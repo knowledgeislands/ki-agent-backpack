@@ -40,8 +40,8 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 
 ### 2.2 Out of scope
 
-- Runtime-native surfaces, compared across runtimes: Claude's JSON surfaces in `ki-env-binding-claude`, and Codex's native TOML in `ki-env-binding-chatgpt`.
-- Rendering the source through chezmoi: `ki-env-binding-chezmoi`.
+- Runtime-native surfaces, compared across runtimes: Claude's JSON surfaces in [`ki-env-binding-claude`](../../ki-env-binding-claude/SKILL.md), and Codex's native TOML in [`ki-env-binding-chatgpt`](../../ki-env-binding-chatgpt/SKILL.md).
+- Rendering the source through chezmoi: [`ki-env-binding-chezmoi`](../../ki-env-binding-chezmoi/SKILL.md).
 
 [Back to contents](#contents)
 

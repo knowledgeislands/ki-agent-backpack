@@ -40,7 +40,7 @@ The native Codex MCP configuration, after the canonical source.
 
 ### 2.2 Out of scope
 
-- The canonical source, its schema and mcporter comparison: `ki-env-binding`.
+- The canonical source, its schema and mcporter comparison: [`ki-env-binding`](../../ki-env-binding/SKILL.md).
 - Repository selection and hosted Codex activation: the coordinator.
 
 [Back to contents](#contents)

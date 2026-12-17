@@ -31,7 +31,7 @@ A token snapshot under `ki-env-tokenomics`' [snapshot standard](../ki-env-tokeno
 
 ## Composition
 
-Run `ki-env-tokenomics` for portable configuration, budgets, and model purpose. Route MCP-server design to `ki-repo-mcp` and skill-description quality to `ki-skills`.
+Run `ki-env-tokenomics` for portable configuration, budgets, and model purpose. Route MCP-server design to [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) and skill-description quality to [`ki-skills`](../../keystone/ki-skills/SKILL.md).
 
 ## Operating modes
 

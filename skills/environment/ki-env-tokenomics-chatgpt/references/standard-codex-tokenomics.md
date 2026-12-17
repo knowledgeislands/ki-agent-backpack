@@ -48,7 +48,7 @@ Codex tokenomics evidence bounded to the selected repository.
 - The portable policy, budgets and model purposes: `ki-env-tokenomics`.
 - User-home Codex state, including `~/.codex/memories/`, except the session logs a token snapshot reads ([4.5](#45-session-logs-for-a-snapshot)).
 - The snapshot's method: `ki-env-tokenomics`' [snapshot standard](../../ki-env-tokenomics/references/standard-snapshot.md).
-- Codex memory and session housekeeping: `ki-env-housekeeping-chatgpt`.
+- Codex memory and session housekeeping: [`ki-env-housekeeping-chatgpt`](../../ki-env-housekeeping-chatgpt/SKILL.md).
 
 [Back to contents](#contents)
 

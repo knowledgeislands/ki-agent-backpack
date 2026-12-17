@@ -24,7 +24,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The Codex delta to the session-source and deletion rules every agent host shares in `ki-env-housekeeping`: exact physical-repository session selection, a content-minimised review artifact and fail-closed permanent deletion.
+The Codex delta to the session-source and deletion rules every agent host shares in [`ki-env-housekeeping`](../../ki-env-housekeeping/SKILL.md): exact physical-repository session selection, a content-minimised review artifact and fail-closed permanent deletion.
 
 Deleting a Codex thread is permanent, and the interface that does it is experimental and has no transaction across several threads. The standard therefore lets a person review exactly what would go, as a list of thread identifiers and metadata with no content, and refuses to delete anything unless every check matches that review (4.3); it fails closed, meaning that a mismatch found in validation deletes nothing. The sources behind it are in [the sources file](sources.md).
 

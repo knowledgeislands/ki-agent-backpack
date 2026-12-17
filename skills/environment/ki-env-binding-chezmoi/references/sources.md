@@ -33,9 +33,9 @@ The house's own skills and source, then chezmoi's documentation.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| BIND — `ki-env-binding` skill | The renderer-neutral surface audit this skill composes (surfaces agree with the single source) | 2026-11-23 |
-| CHEZ — `ki-repo-dotfiles-chezmoi` skill | The generic chezmoi source-repo standard this skill composes (repo is conventional) | 2026-11-23 |
-| HOOKS — the backpack's `hooks/README.md` payload table and `ki-repo-backpack`'s three-part hook model | The payloads this skill registers, each hook's runtime, event, matcher and timeout | 2026-11-23 |
+| BIND — [`ki-env-binding`](../../ki-env-binding/SKILL.md) skill | The renderer-neutral surface audit this skill composes (surfaces agree with the single source) | 2026-11-23 |
+| CHEZ — [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) skill | The generic chezmoi source-repo standard this skill composes (repo is conventional) | 2026-11-23 |
+| HOOKS — the backpack's `hooks/README.md` payload table and [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md)'s three-part hook model | The payloads this skill registers, each hook's runtime, event, matcher and timeout | 2026-11-23 |
 | PARTIALS — the chezmoi source's `.chezmoitemplates/*-hook-registrations-json`, their `.chezmoidata` hook entries and the Claude Code and Codex settings targets | The registration shape the hook standard describes, the Cairn presence and Headroom outside hooks among them | 2026-12-02 |
 | SRC — `~/.config/ki/mcp-servers.yaml` (canonical) + either `.chezmoidata/*mcp*` (data-merge pattern) or a plain managed source file applied verbatim to the canonical path (managed-source pattern) | The single source and the chezmoi data the render path reads | 2026-11-23 |
 | [ADR-KI-HARNESS-SKILLS-004](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-004-skills-must-be-valid-standalone.md) | Skills valid standalone: the render path is its own composition skill, not a fork or a `--backend` flag, behind the [Chezmoi MCP rendering standard](standard-chezmoi-mcp-rendering.md) | 2026-11-24 |

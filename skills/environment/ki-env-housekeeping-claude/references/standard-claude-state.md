@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The Claude housekeeping standard, on the hygiene of accumulated Claude state: what this skill governs, why, and how it splits work with the `mcp-housekeeping-claude` MCP server. The line-by-line checkable criteria are in [rubric.md](rubric.md); the memory area's file format is in [the auto-memory standard](standard-auto-memory.md). It is the Claude delta to the rules every agent host shares in `ki-env-housekeeping`. The sources behind it are in [the sources file](sources.md).
+The Claude housekeeping standard, on the hygiene of accumulated Claude state: what this skill governs, why, and how it splits work with the `mcp-housekeeping-claude` MCP server. The line-by-line checkable criteria are in [rubric.md](rubric.md); the memory area's file format is in [the auto-memory standard](standard-auto-memory.md). It is the Claude delta to the rules every agent host shares in [`ki-env-housekeeping`](../../ki-env-housekeeping/SKILL.md). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -38,9 +38,9 @@ The state Claude surfaces leave on a machine, outside any repository's tree.
 
 ### 2.2 Out of scope
 
-- **Not** a Knowledge Islands base's own memory cascade — a KB's root `admin/MEMORY.md` indexing its Pillars is KB content read at session start (`ki-repo-kb`'s MEM-2), not machine state.
-- **Not** the token cost of the standing-context surface — that is `ki-env-tokenomics`, which measures what the loaded surface costs per turn rather than the hygiene of what accumulates on disk.
-- **Not** the MCP server's own code quality — that is `ki-repo-mcp`, which audits `mcp-housekeeping-claude` as server code.
+- **Not** a Knowledge Islands base's own memory cascade — a KB's root `admin/MEMORY.md` indexing its Pillars is KB content read at session start ([`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md)'s MEM-2), not machine state.
+- **Not** the token cost of the standing-context surface — that is [`ki-env-tokenomics`](../../ki-env-tokenomics/SKILL.md), which measures what the loaded surface costs per turn rather than the hygiene of what accumulates on disk.
+- **Not** the MCP server's own code quality — that is [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md), which audits `mcp-housekeeping-claude` as server code.
 
 [Back to contents](#contents)
 

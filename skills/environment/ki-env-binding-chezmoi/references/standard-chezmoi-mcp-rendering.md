@@ -23,7 +23,7 @@ ki-status: in force
 
 The normative standard behind [the generated rubric](rubric.md); the sources behind it are in [the sources file](sources.md). It governs one thing only: **rendering the canonical MCP single source through chezmoi**. MCP (Model Context Protocol) servers are declared once, in one canonical source, and chezmoi generates from it the configuration files that clients read, so those files are generated rather than maintained by hand. A hand-written copy drifts from the source (4.4); generating the files keeps one place to change.
 
-The skill composes two siblings, `ki-repo-dotfiles-chezmoi` and `ki-env-binding`, and adds only the renderer-specific part: the link from the render data, through the partial and a target template, to the reviewed apply. It does not import or re-implement either sibling (a governance skill and a composition skill in the sense of `ADR-KI-HARNESS-SKILLS-004`).
+The skill composes two siblings, [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) and [`ki-env-binding`](../../ki-env-binding/SKILL.md), and adds only the renderer-specific part: the link from the render data, through the partial and a target template, to the reviewed apply. It does not import or re-implement either sibling (a governance skill and a composition skill in the sense of `ADR-KI-HARNESS-SKILLS-004`).
 
 [Back to contents](#contents)
 

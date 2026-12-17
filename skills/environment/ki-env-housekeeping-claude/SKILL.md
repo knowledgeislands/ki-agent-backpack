@@ -19,7 +19,7 @@ argument-hint: 'audit | conform | help | educate | refresh'
 
 **Standard:** the hygiene of accumulated Claude state across the surfaces where it collects — the areas and the skill↔server pairing in [the Claude-state standard](references/standard-claude-state.md); the memory area's file format in [the auto-memory standard](references/standard-auto-memory.md); line-by-line criteria in [the rubric](references/rubric.md); tracked provenance in [sources](references/sources.md). The standards embed the two exact canonical shapes (directory/index and frontmatter), so this skill intentionally needs no separate exemplars file.
 
-This skill composes `ki-env-housekeeping`, the family's lead, which holds the rules every agent host shares, and adds Claude's own surfaces and controls.
+This skill composes [`ki-env-housekeeping`](../ki-env-housekeeping/SKILL.md), the family's lead, which holds the rules every agent host shares, and adds Claude's own surfaces and controls.
 
 ## What this skill owns
 
@@ -32,7 +32,7 @@ The **mechanical arm** is split by area:
 
 ## AI session acquisition
 
-Readable Claude session capture belongs to `ki-acquire`'s agent-session acquisition guidance. Full-session import is an owner-selected exception, not routine bulk housekeeping. The existing `mcp-housekeeping-claude` session-source surface stays read-only and shared; discovery or checkpoint evidence grants no capture, harvest or retirement authority. Keep this skill for content-minimised inventory, local memory and separately authorised storage cleanup.
+Readable Claude session capture belongs to [`ki-acquire`](../../keystone/ki-acquire/SKILL.md)'s agent-session acquisition guidance. Full-session import is an owner-selected exception, not routine bulk housekeeping. The existing `mcp-housekeeping-claude` session-source surface stays read-only and shared; discovery or checkpoint evidence grants no capture, harvest or retirement authority. Keep this skill for content-minimised inventory, local memory and separately authorised storage cleanup.
 
 ## Operating modes
 
@@ -49,5 +49,5 @@ Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH**. Invoked as `he
 
 - The state this skill governs lives **outside the repo tree** — under `~/.claude/`, `~/Library/Application Support/Claude/`, and VSCode's `workspaceStorage/`. Its structured session is restricted to the selected repository's Claude project memory; the session / artifact / storage areas are machine-level and audited directly through the server, not by repository audit.
 - Under disabled KI policy the index and file criteria are **NA**; SELECT-1 and SELECT-2 carry the selection findings, as [the rubric](references/rubric.md) sets out for every case.
-- Route Markdown formatting to the separately applicable `ki-authoring` standard. The local `ki-skills:rubric` shared module is compile-time packaging, not a governance dependency.
+- Route Markdown formatting to the separately applicable [`ki-authoring`](../../keystone/ki-authoring/SKILL.md) standard. The local [`ki-skills:rubric`](../../keystone/ki-skills/SKILL.md) shared module is compile-time packaging, not a governance dependency.
 - Does not assume any particular personal `~/.claude/CLAUDE.md` content — the doctrines checked are the systems' own universal instructions, not one user's private elaboration of them.

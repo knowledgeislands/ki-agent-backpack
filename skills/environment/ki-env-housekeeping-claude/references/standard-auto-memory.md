@@ -50,7 +50,7 @@ Claude Code's native auto-memory for one selected repository.
 ### 2.2 Out of scope
 
 - Claude state other than auto-memory: [the Claude-state standard](standard-claude-state.md).
-- A Knowledge Islands base's own `admin/MEMORY.md`: `ki-repo-kb`.
+- A Knowledge Islands base's own `admin/MEMORY.md`: [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md).
 - The rules every agent host shares: `ki-env-housekeeping`.
 
 [Back to contents](#contents)

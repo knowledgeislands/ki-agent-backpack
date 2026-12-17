@@ -20,7 +20,7 @@ The sources behind [the housekeeping standard](standard-housekeeping.md) and its
 
 ## 2. Outside sources
 
-None of its own. Each agent host's documentation is a source of its runtime skill, `ki-env-housekeeping-claude` or `ki-env-housekeeping-chatgpt`.
+None of its own. Each agent host's documentation is a source of its runtime skill, [`ki-env-housekeeping-claude`](../../ki-env-housekeeping-claude/SKILL.md) or [`ki-env-housekeeping-chatgpt`](../../ki-env-housekeeping-chatgpt/SKILL.md).
 
 [Back to contents](#contents)
 
