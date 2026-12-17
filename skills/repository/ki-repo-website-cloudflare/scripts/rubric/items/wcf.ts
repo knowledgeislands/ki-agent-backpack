@@ -180,7 +180,8 @@ const WCF_4: RubricItem<WebsiteCloudflareContext> = {
 const WCF_23: RubricItem<WebsiteCloudflareContext> = {
   code: 'WCF-23',
   title: 'assets-only Worker',
-  description: 'A static website Worker has no main field and therefore executes no server-side code.',
+  description:
+    'A static website Worker has no main field and therefore executes no server-side code, unless the repository declares the few paths its Worker serves and Wrangler runs the Worker first only there.',
   sources: [`${SOURCE}#42-model--workers-static-assets-not-pages`],
   mechanical: {
     level: 'FAIL',
@@ -190,7 +191,21 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
       run: (context) => {
         const skip = skipped(context)
         if (skip) return skip
-        const sitesWithMain = context.siteConfigs.filter((config) => config.hasMain)
+        const declared = context.configuration.workerPaths
+        const declaredPaths = declared?.valid ? declared.paths : null
+        const allowed = (config: (typeof context.siteConfigs)[number]) =>
+          declaredPaths !== null &&
+          config.runWorkerFirst !== null &&
+          config.runWorkerFirst.length === declaredPaths.length &&
+          declaredPaths.every((path) => config.runWorkerFirst?.includes(path))
+        const sitesWithMain = context.siteConfigs.filter((config) => config.hasMain && !allowed(config))
+        const withDeclaredWorker = context.siteConfigs.filter((config) => config.hasMain && allowed(config))
+        if (sitesWithMain.length === 0 && withDeclaredWorker.length > 0)
+          return withDeclaredWorker.map((config) => ({
+            status: 'PASS' as const,
+            message: `The site Worker runs only on the declared paths (${declaredPaths?.join(', ')}); every other request is served from the assets.`,
+            subject: config.path
+          }))
         return sitesWithMain.length === 0
           ? [
               {
@@ -201,7 +216,7 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
           : sitesWithMain.map((config) => ({
               status: 'VIOLATION' as const,
               message:
-                'Static site config has a main field. Remove main so this remains an assets-only Worker with no server-side execution; otherwise it cannot claim that the published deployment has no control plane.',
+                'Static site config has a main field. Remove main so this remains an assets-only Worker with no server-side execution, or declare `worker-paths` under [skills.ki-repo-website-cloudflare] and set assets.run_worker_first to exactly those paths; otherwise it cannot claim that the published deployment has no control plane.',
               subject: config.path
             }))
       }

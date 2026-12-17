@@ -16,20 +16,28 @@ const WEBSITE_CONFIG_SECTION = 'ki-repo-website'
 const NOT_FOUND_POLICY_KEY = 'not-found-handling'
 const NOT_FOUND_POLICY_VALUE = '404-page'
 
+/** The one declared exception to WCF-23: the only paths a static site's Worker serves, which Wrangler's `run_worker_first` must match. */
+const WORKER_PATHS_KEY = 'worker-paths'
+
 /**
- * The shared overlay reading treats every key but `sites` as unknown; `not-found-handling` is this skill's own, so its
- * unknown-key message is dropped and an unaccepted value is reported instead.
+ * The shared overlay reading treats every key but `sites` as unknown; `not-found-handling` and `worker-paths` are this
+ * skill's own, so their unknown-key messages are dropped and an unaccepted value is reported instead.
  */
 const overlayViolationsFor = (
   violations: readonly string[],
-  policy: { readonly valid: boolean } | null
+  policy: { readonly valid: boolean } | null,
+  workerPaths: { readonly valid: boolean } | null
 ): readonly string[] => {
-  if (policy === null) return violations
-  const own = `Unknown key under [skills.${CONFIG_SECTION}]: ${NOT_FOUND_POLICY_KEY}.`
-  const kept = violations.filter((message) => message !== own)
-  return policy.valid
-    ? kept
-    : [...kept, `[skills.${CONFIG_SECTION}].${NOT_FOUND_POLICY_KEY} must be "${NOT_FOUND_POLICY_VALUE}" when declared.`]
+  const own = new Set([
+    `Unknown key under [skills.${CONFIG_SECTION}]: ${NOT_FOUND_POLICY_KEY}.`,
+    `Unknown key under [skills.${CONFIG_SECTION}]: ${WORKER_PATHS_KEY}.`
+  ])
+  const kept = violations.filter((message) => !own.has(message))
+  if (policy?.valid === false)
+    kept.push(`[skills.${CONFIG_SECTION}].${NOT_FOUND_POLICY_KEY} must be "${NOT_FOUND_POLICY_VALUE}" when declared.`)
+  if (workerPaths?.valid === false)
+    kept.push(`[skills.${CONFIG_SECTION}].${WORKER_PATHS_KEY} must be a non-empty array of absolute path patterns.`)
+  return kept
 }
 const DEFAULT_SITE_ROOT = 'apps/site'
 export const GUIDE_PATH = 'docs/guides/developer/cloudflare.md'
@@ -50,6 +58,8 @@ export type WranglerConfigEvidence = {
   readonly hasPagesBuildOutputDir: boolean
   readonly assetsDirectory: string | null
   readonly notFoundHandling: string | null
+  /** `assets.run_worker_first` when it is an array of strings, else `null` (absent, boolean or malformed). */
+  readonly runWorkerFirst: readonly string[] | null
   readonly hasName: boolean
   readonly name: string | null
   readonly hasCompatibilityDate: boolean
@@ -77,6 +87,8 @@ export type WebsiteCloudflareContext = {
     readonly siteRootValid: boolean
     readonly siteRootConfigured: boolean
     readonly appDeclared: boolean
+    /** `worker-paths` under the hosting table: `null` when absent, else its patterns when it is a valid array. */
+    readonly workerPaths: { readonly valid: boolean; readonly paths: readonly string[] } | null
     /** `not-found-handling` under the hosting table: `null` when absent, else whether its value is the one accepted, `"404-page"`. */
     readonly notFoundPolicy: { readonly valid: boolean } | null
   }
@@ -184,6 +196,11 @@ const inspectWranglerConfig = (root: string, path: string): WranglerConfigEviden
     hasPagesBuildOutputDir: value !== null && Object.hasOwn(value, 'pages_build_output_dir'),
     assetsDirectory: typeof assetTable?.directory === 'string' ? assetTable.directory : null,
     notFoundHandling: typeof assetTable?.not_found_handling === 'string' ? assetTable.not_found_handling : null,
+    runWorkerFirst:
+      Array.isArray(assetTable?.run_worker_first) &&
+      assetTable.run_worker_first.every((entry) => typeof entry === 'string')
+        ? (assetTable.run_worker_first as string[])
+        : null,
     hasName: typeof value?.name === 'string' && value.name.length > 0,
     name: typeof value?.name === 'string' && value.name.length > 0 ? value.name : null,
     hasCompatibilityDate:
@@ -242,6 +259,21 @@ const collectWranglerConfigs = (
     .filter((config): config is WranglerConfigEvidence => config !== null)
 }
 
+const workerPathsFrom = (
+  table: Record<string, unknown>
+): { readonly valid: boolean; readonly paths: readonly string[] } | null => {
+  if (!Object.hasOwn(table, WORKER_PATHS_KEY)) return null
+  const value = table[WORKER_PATHS_KEY]
+  const paths = Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+  const valid =
+    Array.isArray(value) &&
+    value.length > 0 &&
+    paths.length === value.length &&
+    paths.every((path) => path.startsWith('/')) &&
+    new Set(paths).size === paths.length
+  return { valid, paths: valid ? paths : [] }
+}
+
 const inspectConfiguration = (
   path: string
 ): {
@@ -252,6 +284,7 @@ const inspectConfiguration = (
   readonly siteRootConfigured: boolean
   readonly appDeclared: boolean
   readonly notFoundPolicy: { readonly valid: boolean } | null
+  readonly workerPaths: { readonly valid: boolean; readonly paths: readonly string[] } | null
 } => {
   const kind = nodeKind(path)
   const empty = {
@@ -260,7 +293,8 @@ const inspectConfiguration = (
     siteRootValid: true,
     siteRootConfigured: false,
     appDeclared: false,
-    notFoundPolicy: null
+    notFoundPolicy: null,
+    workerPaths: null
   }
   if (kind === 'missing') return { state: 'missing', ...empty }
   if (kind !== 'file') return { state: 'unsafe', ...empty, siteRootValid: false }
@@ -287,7 +321,8 @@ const inspectConfiguration = (
         siteRootValid,
         siteRootConfigured,
         appDeclared,
-        notFoundPolicy: null
+        notFoundPolicy: null,
+        workerPaths: null
       }
     if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate))
       return {
@@ -309,7 +344,8 @@ const inspectConfiguration = (
       appDeclared,
       notFoundPolicy: Object.hasOwn(table, NOT_FOUND_POLICY_KEY)
         ? { valid: table[NOT_FOUND_POLICY_KEY] === NOT_FOUND_POLICY_VALUE }
-        : null
+        : null,
+      workerPaths: workerPathsFrom(table)
     }
   } catch {
     return { state: 'malformed', ...empty, siteRootValid: false }
@@ -369,7 +405,8 @@ const createWebsiteCloudflareSiteSession = (
         siteRootValid: true,
         siteRootConfigured: false,
         appDeclared: false,
-        notFoundPolicy: null
+        notFoundPolicy: null,
+        workerPaths: null
       }
   const configuration = {
     ...inspectedConfiguration,
@@ -397,7 +434,11 @@ const createWebsiteCloudflareSiteSession = (
     siteName: site.name,
     primary: site.primary,
     selectionMode: selection.mode,
-    overlayViolations: overlayViolationsFor(overlay.violations, configuration.notFoundPolicy),
+    overlayViolations: overlayViolationsFor(
+      overlay.violations,
+      configuration.notFoundPolicy,
+      configuration.workerPaths
+    ),
     configs,
     siteConfigs,
     companionConfigs,

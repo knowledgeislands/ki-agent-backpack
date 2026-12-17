@@ -475,6 +475,42 @@ describe('ki-repo-website-cloudflare session', () => {
     expect(wrong.wcf21?.some((outcome) => outcome.message.includes('must be "404-page"'))).toBe(true)
   })
 
+  test('WCF-23 accepts a Worker that runs first only on declared paths, and nothing wider', () => {
+    const run = (toml: string, assets: string) => {
+      const repository = makeRoot()
+      mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+      writeFileSync(join(repository, '.ki.toml'), toml)
+      writeFileSync(
+        join(repository, 'apps', 'site', 'wrangler.jsonc'),
+        `{"main":"worker/index.js","assets":{"directory":"./dist"${assets}}}\n`
+      )
+      const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
+      return {
+        wcf23: WCF.items.find((item) => item.code === 'WCF-23')?.mechanical?.audit.run(context),
+        wcf21: WCF.items.find((item) => item.code === 'WCF-21')?.mechanical?.audit.run(context)
+      }
+    }
+    const base = '[skills.ki-repo-website]\n\n[skills.ki-repo-website-cloudflare]\n'
+    const declared = `${base}worker-paths = ["/api/*"]\n`
+    const first = ',"run_worker_first":["/api/*"]'
+
+    const accepted = run(declared, first)
+    expect(accepted.wcf23?.[0]?.status).toBe('PASS')
+    expect(accepted.wcf21?.some((outcome) => outcome.status === 'VIOLATION')).toBe(false)
+
+    // No declaration, a Worker first on every path, or a different path set: all still fail.
+    expect(run(base, first).wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(run(declared, '').wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(run(declared, ',"run_worker_first":true').wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(run(declared, ',"run_worker_first":["/api/*","/other/*"]').wcf23?.[0]?.status).toBe('VIOLATION')
+
+    // A malformed declaration is refused and does not excuse the Worker.
+    const empty = run(`${base}worker-paths = []\n`, first)
+    expect(empty.wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(empty.wcf21?.some((outcome) => outcome.message.includes('worker-paths'))).toBe(true)
+    expect(run(`${base}worker-paths = ["api"]\n`, ',"run_worker_first":["api"]').wcf23?.[0]?.status).toBe('VIOLATION')
+  })
+
   test('accepts parsed JSONC with comments but rejects a misleading comment-only assets declaration', () => {
     const repository = makeRoot()
     mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
