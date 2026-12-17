@@ -650,12 +650,16 @@ const receivedArea = (segments: readonly string[]): boolean =>
  * `tn-`, or which sits in a `tn` territory folder, is not read for names until tn is unparked.
  */
 export const PARKED_REPOSITORY_PREFIX = 'tn-'
+// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
+// the ki-repo test holds the copies level.
 /**
- * Parked material inside a repository: a folder named exactly `tn`, the territory folder, and everything at and below it,
- * which takes in the `tn-*` folders directly beneath it. A `tn-*` folder anywhere else, or `tnx`, is not parked.
+ * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
+ * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
+ * Paths use `/` separators, relative to the repository root.
  */
 export const PARKED_TERRITORY_SEGMENT = 'tn'
 export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
+// End of the parked tn path block.
 export const parkedRepository = (target: string): boolean => {
   const absolute = resolve(target)
   return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'

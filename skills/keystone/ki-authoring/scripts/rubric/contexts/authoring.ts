@@ -385,13 +385,24 @@ const unignoredFiles = (repository: string): ReadonlySet<string> | undefined => 
   }
 }
 
+// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
+// the ki-repo test holds the copies level.
+/**
+ * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
+ * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
+ * Paths use `/` separators, relative to the repository root.
+ */
+export const PARKED_TERRITORY_SEGMENT = 'tn'
+export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
+// End of the parked tn path block.
+
 // The Markdown files a check reads: gitignored paths, such as a vendored clone, are another tree's and are skipped.
 const markdownFiles = (
   repository: string,
   exclusions: readonly { glob: Bun.Glob; component: boolean }[]
 ): readonly string[] => {
   const listed = unignoredFiles(repository)
-  return walkMarkdown(repository, exclusions).filter((path) => !listed || listed.has(path))
+  return walkMarkdown(repository, exclusions).filter((path) => !parkedPath(path) && (!listed || listed.has(path)))
 }
 
 const walkMarkdown = (

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import catalogue from '../items/index.ts'
-import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext } from './kb.ts'
+import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext, parkedPath } from './kb.ts'
 
 const temporaryDirectories: string[] = []
 
@@ -203,4 +203,21 @@ test('only links in the zones lead into a shared store; a link elsewhere stays u
     .join('\n')
   expect(messages).not.toContain('Stray.md')
   expect(messages).not.toContain('pillars/Inside/')
+})
+
+test('a parked tn folder in a base is not read, and a tnx or tn-* folder still is', () => {
+  const { host } = fixture(['notes'])
+  const broken = '---\nbroken: [\n'
+  for (const path of ['pillars/tn/tn-principal/Parked.md', 'pillars/tnx/Read.md', 'pillars/tn-foo/Also Read.md']) {
+    mkdirSync(dirname(join(host, path)), { recursive: true })
+    writeFileSync(join(host, path), broken)
+  }
+  const messages = collectKbAuditEvidence(host)
+    .map((finding) => finding.message)
+    .join('\n')
+  expect(messages).not.toContain('Parked.md')
+  expect(messages).toContain('Read.md')
+  expect(parkedPath('pillars/tn/tn-principal/Parked.md')).toBe(true)
+  for (const path of ['pillars/tnx/a.md', 'pillars/tn-foo/a.md', 'pillars/TN/a.md'])
+    expect(parkedPath(path)).toBe(false)
 })

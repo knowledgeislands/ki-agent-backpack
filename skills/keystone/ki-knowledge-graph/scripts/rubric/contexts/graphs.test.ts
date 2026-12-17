@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { readGraphs } from './graphs.ts'
+import { parkedPath, readGraphs } from './graphs.ts'
 
 const fixture = (files: Record<string, string>): string => {
   const root = tempDir('ki-graphs-')
@@ -118,4 +118,21 @@ test('card types come from list items where the section has no table, and are nu
 
 test('a repository without a _graph.md has no graphs', () => {
   expect(readGraphs(fixture({ 'docs/alpha.md': '---\nid: alpha\n---\n' }))).toEqual([])
+})
+
+test('a parked tn folder holds no graph, and a tn-* or tnx folder elsewhere still does', () => {
+  const repository = fixture({
+    'kb/_graph.md': '---\nid: kb\ntype: graph\n---\n',
+    'curated/tn/tn-principal/_graph.md': '---\nid: parked\ntype: graph\n---\n',
+    'curated/tn/tn-principal/alpha.md': '---\nid: alpha\n---\n',
+    'tnx/_graph.md': '---\nid: tnx\ntype: graph\n---\n',
+    'tn-foo/_graph.md': '---\nid: tn-foo\ntype: graph\n---\n'
+  })
+  expect(
+    readGraphs(repository)
+      .map(({ definition }) => definition)
+      .sort()
+  ).toEqual(['kb/_graph.md', 'tn-foo/_graph.md', 'tnx/_graph.md'])
+  expect(parkedPath('curated/tn/tn-principal/alpha.md')).toBe(true)
+  for (const path of ['tnx/a.md', 'tn-foo/a.md', 'TN/a.md']) expect(parkedPath(path)).toBe(false)
 })

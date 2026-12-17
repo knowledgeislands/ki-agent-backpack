@@ -4,7 +4,13 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, wr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT, renderRumdl } from '../contexts/authoring.ts'
+import {
+  createAuthoringSession,
+  EDITORCONFIG_DEFAULT,
+  parkedPath,
+  RUMDL_DEFAULT,
+  renderRumdl
+} from '../contexts/authoring.ts'
 import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
@@ -1142,6 +1148,33 @@ test('PAGE-index skips gitignored paths, such as a vendored clone, and names the
   expect(findings?.[0]?.message).not.toContain('one-time migration')
   const remediation = pagesModule.FOLDER_PAGES.items[0]?.mechanical?.remediation
   expect(remediation?.class === 'diagnostic' && remediation.guidance).toContain('git mv README.md _index.md')
+})
+
+test('PAGE-index leaves a parked tn folder, and everything below it, unread', () => {
+  const repository = temporaryRepository()
+  for (const path of [
+    'docs/guides/README.md',
+    'knowledge/curated/tn/tn-principal/Streams/README.md',
+    'knowledge/curated/tn/Loose/README.md',
+    'knowledge/curated/tnx/Streams/README.md',
+    'knowledge/curated/tn-foo/Streams/README.md'
+  ]) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# T\n')
+  }
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+  expect(
+    pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages).map(({ subject }) => subject)
+  ).toEqual([
+    'docs/guides/README.md',
+    'knowledge/curated/tn-foo/Streams/README.md',
+    'knowledge/curated/tnx/Streams/README.md'
+  ])
+  expect(parkedPath('a/tn/tn-principal/b.md')).toBe(true)
+  for (const path of ['a/tnx/b.md', 'a/tn-foo/b.md', 'a/TN/b.md']) expect(parkedPath(path)).toBe(false)
 })
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {

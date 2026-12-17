@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
@@ -2359,5 +2368,24 @@ describe('working-area tidiness', () => {
     mkdirSync(join(root, '+/_harbour/r/.git'), { recursive: true })
     expect(summary(nestedWorkingCopyOutcomes(root))).toEqual(['VIOLATION +/a', 'VIOLATION +/pkg', 'VIOLATION -/cfg'])
     expect(summary(nestedWorkingCopyOutcomes(repository()))).toEqual(['PASS'])
+  })
+})
+
+describe('parked tn path block', () => {
+  test('stays identical in every skill that carries a copy', () => {
+    const skills = join(import.meta.dir, '../../../..')
+    const block = (file: string): string | undefined =>
+      readFileSync(join(skills, file), 'utf8').match(
+        /^\/\/ Start of the parked tn path block[\s\S]*?^\/\/ End of the parked tn path block\./m
+      )?.[0]
+    const reference = block('ki-repo/scripts/rubric/contexts/repository.ts')
+    expect(reference).toBeDefined()
+    for (const copy of [
+      'ki-authoring/scripts/rubric/contexts/authoring.ts',
+      'ki-knowledge-graph/scripts/rubric/contexts/graphs.ts',
+      '../repository/ki-repo-kb/scripts/rubric/contexts/kb.ts'
+    ]) {
+      if (existsSync(join(skills, copy))) expect(block(copy)).toBe(reference)
+    }
   })
 })

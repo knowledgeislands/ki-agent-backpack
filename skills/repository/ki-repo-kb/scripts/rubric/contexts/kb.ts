@@ -201,6 +201,7 @@ const graphFolders = (root: string, folder = ''): string[] => {
   const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
+    if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     if (!folder && (entry.name === OLD_STREAMS || entry.name === 'tmp')) continue
     const path = folder ? `${folder}/${entry.name}` : entry.name
     if (isGraphFolder(join(root, path))) found.push(path)
@@ -349,6 +350,17 @@ const sharedLink = (walk: SharedWalk, path: string): boolean => {
   }
 }
 
+// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
+// the ki-repo test holds the copies level.
+/**
+ * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
+ * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
+ * Paths use `/` separators, relative to the repository root.
+ */
+export const PARKED_TERRITORY_SEGMENT = 'tn'
+export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
+// End of the parked tn path block.
+
 /**
  * The base's Markdown files, passing over every graph folder, a folder carrying `_graph.md` at any depth, which no
  * check here reads, and an old `Streams/`, on which ZONE-1 alone warns. Symbolic links are passed over, except a declared shared
@@ -358,6 +370,7 @@ const markdownFiles = (directory: string, files: string[] = [], top = true, shar
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (top && entry.name === OLD_STREAMS) continue
+    if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     const path = join(directory, entry.name)
     if (entry.isDirectory() && isGraphFolder(path)) continue
     if (entry.isDirectory()) markdownFiles(path, files, false, shared)
@@ -393,7 +406,7 @@ const gitTree = (root: string): readonly string[] | undefined => {
       stdio: ['ignore', 'pipe', 'ignore']
     })
       .split('\0')
-      .filter(Boolean)
+      .filter((path) => path !== '' && !parkedPath(path))
   } catch {
     return undefined
   }
@@ -421,6 +434,7 @@ const childrenOf = (
   if (!isReadableDirectory(directory)) return []
   // Sorted, because directory order differs between file systems and findings must read the same everywhere.
   return readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.name !== PARKED_TERRITORY_SEGMENT)
     .map((entry) => ({
       name: entry.name,
       folder: isReadableDirectory(join(directory, entry.name))
@@ -486,7 +500,7 @@ const templateFolders = (root: string, tree: readonly string[] | undefined, grap
   } else {
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
-        if (!entry.isDirectory() || entry.isSymbolicLink()) continue
+        if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name === PARKED_TERRITORY_SEGMENT) continue
         const segments = [...(folder ? folder.split('/') : []), entry.name]
         if (!outside(segments)) continue
         if (entry.name.toLowerCase() === 'templates') folders.add(segments.join('/'))
