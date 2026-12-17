@@ -57,7 +57,7 @@ const HOOK_4: RubricItem<HooksRubricContext> = {
   code: 'HOOK-4',
   title: 'Hook is the canonical text',
   description:
-    'Each committed hook is, byte for byte, the canonical hook `ki-repo` composes for the primary shape and package presence: the frame, with its empty-index exit and missing-tool refusal, then the shape skills’ blocks in a fixed order, with no extension point. Without a resolvable shape only the frame is judged.',
+    'Each committed hook is, byte for byte, the canonical hook `ki-repo` composes for the primary shape and package presence: the frame, with its empty-index exit and missing-tool refusal, then the shape skills’ blocks in a fixed order, with no extension point. The `pre-push` carries one guarded Git LFS hand-off (`git lfs pre-push "$@"` where `.gitattributes` names `filter=lfs`), so a repository that keeps files in LFS and one that does not share one text. Without a resolvable shape only the frame is judged.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

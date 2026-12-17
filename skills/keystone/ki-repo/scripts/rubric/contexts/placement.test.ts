@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { canonicalHooks } from './canonical-hooks.ts'
@@ -82,7 +82,7 @@ const fixture = (visibility: 'public' | 'private') => {
       write(store, `roster/territories/${code}/private-names.txt`, territory.names)
     }
   }
-  return { repository, git, stage, preCommit, prePush, cairn }
+  return { repository, home, git, stage, preCommit, prePush, cairn }
 }
 
 test('a public repository refuses a staged report and an earlier work-package copy, naming each path', () => {
@@ -177,4 +177,50 @@ test('pre-push checks only what the remote lacks, and nothing in a private repos
   hidden.stage('docs/estate.report.md')
   hidden.git('commit', '-q', '--no-verify', '-m', 'docs: add report')
   expect(hidden.prePush(hidden.git('rev-parse', 'HEAD')).status).toBe(0)
+})
+
+// Git LFS: a repository whose .gitattributes names filter=lfs keeps the upload Git LFS's own pre-push hook performs.
+const fakeLfs = (home: string, exitCode = 0): string => {
+  const log = join(home, 'lfs.log')
+  write(home, 'bin/git-lfs', `#!/bin/sh\n{ printf 'args:%s\\n' "$*"; cat; } >"${log}"\nexit ${exitCode}\n`)
+  chmodSync(join(home, 'bin/git-lfs'), 0o755)
+  return log
+}
+
+test('pre-push hands the push to git lfs pre-push, with Git’s arguments and refs, where .gitattributes names filter=lfs', () => {
+  const { home, git, stage, prePush } = fixture('private')
+  stage('.gitattributes', '*.pdf filter=lfs diff=lfs merge=lfs -text\n')
+  git('commit', '-q', '-m', 'chore: use lfs')
+  const log = fakeLfs(home)
+  const sha = git('rev-parse', 'HEAD')
+  expect(prePush(sha).status).toBe(0)
+  const seen = readFileSync(log, 'utf8')
+  expect(seen).toContain('args:pre-push origin git@example.invalid:example/example.git')
+  expect(seen).toContain(`refs/heads/main ${sha} refs/heads/main ${'0'.repeat(40)}`)
+})
+
+test('pre-push still runs the placement check after Git LFS, and stops on an LFS failure', () => {
+  const pushed = fixture('public')
+  pushed.stage('.gitattributes', '*.pdf filter=lfs diff=lfs merge=lfs -text\n')
+  pushed.stage('docs/estate.report.md')
+  pushed.git('commit', '-q', '--no-verify', '-m', 'docs: add report')
+  const sha = pushed.git('rev-parse', 'HEAD')
+  fakeLfs(pushed.home)
+  const refused = pushed.prePush(sha)
+  expect(refused.status).toBe(1)
+  expect(refused.stderr).toContain('docs/estate.report.md: a report')
+
+  fakeLfs(pushed.home, 7)
+  expect(pushed.prePush(sha).status).toBe(7)
+})
+
+test('pre-push refuses with status 2 where LFS is used and git-lfs is missing, and ignores LFS otherwise', () => {
+  const { git, stage, prePush } = fixture('private')
+  const plain = git('rev-parse', 'HEAD')
+  expect(prePush(plain).status).toBe(0)
+  stage('.gitattributes', '*.pdf filter=lfs diff=lfs merge=lfs -text\n')
+  git('commit', '-q', '-m', 'chore: use lfs')
+  const result = prePush(git('rev-parse', 'HEAD'))
+  expect(result.status).toBe(2)
+  expect(result.stderr).toContain('uses Git LFS')
 })

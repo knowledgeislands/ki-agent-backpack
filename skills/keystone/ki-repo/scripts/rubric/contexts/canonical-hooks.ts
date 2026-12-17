@@ -9,7 +9,7 @@
  * network fetch. The full `ki repo audit` runs in CI. There is no
  * extension point; a repository-specific check that is fast and check-only becomes a line of its shape's block here.
  *
- * Every shape's `pre-commit` ends, and its `pre-push` consists of, the placement check: where the repository's
+ * Every shape's `pre-commit` ends, and its `pre-push` consists of (after the Git LFS hand-off, which acts only where `.gitattributes` names `filter=lfs`), the placement check: where the repository's
  * `.ki.toml` declares `visibility = "public"`, it refuses a report, an earlier copy of a work package and a name from
  * another territory's private list, which it reads only from the Cairn store that Cairn's own `config.toml` names.
  */
@@ -174,19 +174,38 @@ const PLACEMENT_FUNCTIONS = [
 
 const PRE_COMMIT_PLACEMENT = [...PLACEMENT_FUNCTIONS, 'placement_check pre-commit : diff --cached || exit 1']
 
+// Git LFS: a repository whose `.gitattributes` names `filter=lfs` keeps the push-time upload that Git LFS's own hook
+// performs, so conforming the hook never leaves large files behind as pointers. The hook reads the pushed refs once, passes
+// them to `git lfs pre-push` with the remote name and URL Git gave it, and keeps them for the placement check. Where the
+// repository uses LFS and `git-lfs` is missing it refuses, as Git LFS's hook does, since an unchecked push would lose contents.
+const PRE_PUSH_LFS = [
+  '# Git LFS (ki-repo HOOK-4): where .gitattributes names filter=lfs, git-lfs uploads the large files first, as its own hook does.',
+  'refs=$(cat)',
+  "if grep -qs 'filter=lfs' .gitattributes; then",
+  '  if ! command -v git-lfs >/dev/null 2>&1; then',
+  '    echo "pre-push: this repository uses Git LFS (.gitattributes names filter=lfs) but git-lfs is not on PATH; install it, then push again." >&2',
+  '    exit 2',
+  '  fi',
+  '  [ -z "$refs" ] || printf \'%s\\n\' "$refs" | git lfs pre-push "$@" || exit $?',
+  'fi'
+]
+
 const PRE_PUSH_PLACEMENT = [
+  ...PRE_PUSH_LFS,
   ...PLACEMENT_FUNCTIONS,
   '# Each pushed ref: every commit the remote lacks, since a public repository keeps its whole history.',
-  'status=0',
-  'while read -r _ local_sha _ remote_sha; do',
-  '  case $local_sha in *[!0]*) ;; *) continue ;; esac',
-  '  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then',
-  '    placement_check pre-push "$local_sha:" log --format= "$remote_sha..$local_sha" || status=1',
-  '  else',
-  '    placement_check pre-push "$local_sha:" log --format= "$local_sha" --not --remotes="$1" || status=1',
-  '  fi',
-  'done',
-  'exit "$status"'
+  'printf \'%s\\n\' "$refs" | {',
+  '  status=0',
+  '  while read -r _ local_sha _ remote_sha; do',
+  '    case $local_sha in *[!0]*) ;; *) continue ;; esac',
+  '    if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then',
+  '      placement_check pre-push "$local_sha:" log --format= "$remote_sha..$local_sha" || status=1',
+  '    else',
+  '      placement_check pre-push "$local_sha:" log --format= "$local_sha" --not --remotes="$1" || status=1',
+  '    fi',
+  '  done',
+  '  exit "$status"',
+  '}'
 ]
 
 const header = (hook: HookName, shape: RepositoryShape, variant: HookVariant): string[] => [
@@ -213,7 +232,8 @@ const preCommit = (shape: RepositoryShape, variant: HookVariant, block: ShapeBlo
   return `${lines.join('\n')}\n`
 }
 
-// The placement check alone, at push time: it calls only Git and POSIX utilities, so it needs no refusal frame.
+// The Git LFS hand-off where the repository uses LFS, then the placement check at push time: Git, POSIX utilities and
+// `git-lfs` where `.gitattributes` names it, which its own test refuses on, so there is no common refusal frame.
 const prePush = (shape: RepositoryShape, variant: HookVariant): string =>
   `${[...header('pre-push', shape, variant), ...PRE_PUSH_PLACEMENT].join('\n')}\n`
 
