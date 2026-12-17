@@ -63,12 +63,12 @@ How a Knowledge Islands repository keeps the knowledge behind its user interface
 
 ### 2.2 Out of scope
 
-- Visual references and inspiration for a new direction: `ki-design-inspiration`.
-- The shape of a new Project or cross-cutting model: `ki-work design`.
-- How tokens are built into an Eleventy and Tailwind site: `ki-repo-website-content`.
-- How a component library is packaged, shown and shared: `ki-repo-packages`.
-- The format of a guide, Specification, Decision Record or record: `ki-guides`, `ki-specs`, `ki-decision-records`, `ki-work-roadmap`.
-- Living diagrams of the system: `ki-diagrams`.
+- Visual references and inspiration for a new direction: [`ki-design-inspiration`](../../ki-design-inspiration/SKILL.md).
+- The shape of a new Project or cross-cutting model: [`ki-work design`](../../../keystone/ki-work/SKILL.md).
+- How tokens are built into an Eleventy and Tailwind site: [`ki-repo-website-content`](../../../repository/ki-repo-website-content/SKILL.md).
+- How a component library is packaged, shown and shared: [`ki-repo-packages`](../../../repository/ki-repo-packages/SKILL.md).
+- The format of a guide, Specification, Decision Record or record: [`ki-guides`](../../../authoring/ki-guides/SKILL.md), [`ki-specs`](../../../authoring/ki-specs/SKILL.md), [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md).
+- Living diagrams of the system: [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md).
 - Prose style: `ki-authoring`.
 
 This standard routes design knowledge into those instruments. It never forks their formats: a design guide is an ordinary guide, a design Specification an ordinary Specification, and a design decision an ordinary Decision Record.
