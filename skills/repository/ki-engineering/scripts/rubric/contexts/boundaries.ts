@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import { chmod, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import type { RubricEmitter } from '../../shared/rubric.ts'
@@ -269,6 +269,88 @@ const gitIgnored = async (root: string, paths: readonly string[]): Promise<Set<s
   })
 }
 
+/**
+ * The vendored copies a repository declares: each root `<package>-lock.json` (npm's own `package-lock.json` apart)
+ * locks `packages/<package>/` and names the units it vendors in its `packages` array, each at `packages/<name>/`.
+ * A vendored tree changes only upstream and is checked there, so it is not this repository's boundary source.
+ */
+export const vendoredCopies = async (root: string): Promise<string[]> => {
+  const copies = new Set<string>()
+  let names: string[] = []
+  try {
+    names = (await readdir(root)).filter((name) => name.endsWith('-lock.json') && name !== 'package-lock.json')
+  } catch {
+    return []
+  }
+  for (const lock of names) {
+    copies.add(`packages/${lock.slice(0, -'-lock.json'.length)}`)
+    try {
+      const parsed = JSON.parse(await readFile(join(root, lock), 'utf8')) as { packages?: unknown }
+      if (Array.isArray(parsed.packages))
+        for (const name of parsed.packages)
+          if (typeof name === 'string' && /^[\w.-]+$/.test(name)) copies.add(`packages/${name}`)
+    } catch {
+      /* A lock that is not JSON still declares its own copy. */
+    }
+  }
+  return [...copies]
+}
+
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * What is not this repository's own source among `files`: paths Git ignores (built output, bundled Storybook) and
+ * paths inside a vendored copy. `exclude` is the one regular expression that keeps the same paths out of the
+ * dependency-cruiser graph when a source root, such as a member folder, holds them beside real source.
+ */
+const foreignSource = async (
+  root: string,
+  files: readonly string[]
+): Promise<{ foreign: (path: string) => boolean; exclude: string | undefined }> => {
+  const copies = await vendoredCopies(root)
+  const vendored = (path: string) => copies.some((copy) => path.startsWith(`${copy}/`))
+  const ignoredFiles = await gitIgnored(
+    root,
+    files.filter((path) => !vendored(path))
+  )
+  const directories = new Set<string>()
+  for (const file of ignoredFiles)
+    for (let directory = dirname(file); directory !== '.' && directory !== '/'; directory = dirname(directory))
+      directories.add(directory)
+  const ignoredDirectories = await gitIgnored(root, [...directories])
+  const top = [...ignoredDirectories].filter(
+    (directory) => ![...ignoredDirectories].some((other) => other !== directory && directory.startsWith(`${other}/`))
+  )
+  const covered = (path: string) => top.some((directory) => path.startsWith(`${directory}/`))
+  const patterns = [
+    ...copies
+      .filter((copy) => files.some((path) => path.startsWith(`${copy}/`)))
+      .map((copy) => `^${escapeRegex(copy)}/`),
+    ...top.map((directory) => `^${escapeRegex(directory)}/`),
+    ...[...ignoredFiles].filter((path) => !covered(path)).map((path) => `^${escapeRegex(path)}$`)
+  ]
+  return {
+    foreign: (path) => vendored(path) || ignoredFiles.has(path) || covered(path),
+    exclude: patterns.length ? patterns.join('|') : undefined
+  }
+}
+
+/** A test file that runs the dependency-cruiser checker against the repository's own ruleset, whatever it is named. */
+const provesBoundaries = (text: string): boolean =>
+  /\bdepcruise\b|['"`]dependency-cruiser['"`]/.test(text) && /\.dependency-cruiser\b/.test(text)
+
+/**
+ * Whether a root `test` script runs the named workspace member's tests: it delegates through Turborepo or a
+ * workspace-wide Bun run, names the member's folder (`bun run --cwd <member> test`, `bun test <member>`), or is itself
+ * a bare runner that discovers the member's tests.
+ */
+const delegatesTo = (script: unknown, member: string): boolean =>
+  typeof script === 'string' &&
+  (/\bturbo(?: +run)? +test\b/.test(script) ||
+    /\bbun +(?:run +)?--(?:workspaces|filter)\b/.test(script) ||
+    new RegExp(`(?:^|[\\s=])(?:\\./)?${escapeRegex(member)}/?(?=\\s|$)`).test(script) ||
+    (proofRunner(script) !== undefined && selects(script, `${member}/`)))
+
 const readJson = async (path: string): Promise<Record<string, unknown>> => JSON.parse(await readFile(path, 'utf8'))
 
 type Member = { path: string; scripts?: Record<string, unknown> }
@@ -375,8 +457,8 @@ export const inspectBoundaries = async (
       (path) => !candidates.some((other) => other !== path && contained(join(root, other), join(root, path)))
     )
     const listed = await Promise.all(roots.map((path) => regularFiles(root, path)))
-    const ignored = await gitIgnored(root, [...new Set(listed.flat())])
-    const inventory = listed.map((files) => files.filter((path) => !ignored.has(path)))
+    const { foreign, exclude } = await foreignSource(root, [...new Set(listed.flat())])
+    const inventory = listed.map((files) => files.filter((path) => !foreign(path)))
     const sourceRoots = roots.filter((_, index) => inventory[index]?.length)
     const sources = [...new Set(inventory.flat())].filter((path) => /\.[cm]?[jt]sx?$/.test(path))
     let configExists = false
@@ -400,9 +482,12 @@ export const inspectBoundaries = async (
     // A member is JavaScript/TypeScript product only if its tree holds implementation, wherever it sits; a
     // declaration shim beside another language's code is not a graph this adapter can prove.
     const memberTrees = await Promise.all(members.map((member) => regularFiles(root, member.path)))
-    const implemented = [...sources, ...memberTrees.flat().filter((path) => !/(^|\/)dist\//.test(path))].some((path) =>
-      implementation.test(path)
-    )
+    const memberFiles = [...new Set(memberTrees.flat())]
+    const memberForeign = await foreignSource(root, memberFiles)
+    const implemented = [
+      ...sources,
+      ...memberFiles.filter((path) => !memberForeign.foreign(path) && !/(^|\/)dist\//.test(path))
+    ].some((path) => implementation.test(path))
     if (!configExists && !implemented && !productSurface)
       return [
         finding(
@@ -527,7 +612,11 @@ export const inspectBoundaries = async (
           'The isolated boundary checker has no supported TypeScript transpiler; a zero-module cruise is not a pass.'
         )
       ]
-    const tests = sources.filter((path) => /(?:^|[./-])boundar(?:y|ies)\.test\.[cm]?[jt]sx?$/.test(path))
+    // The proof is what a test runs, not what it is called: it cruises the repository against its ruleset. A
+    // test of import purity or of a publication boundary beside it is ordinary suite content, not the proof.
+    const tests: string[] = []
+    for (const path of sources.filter((path) => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)))
+      if (provesBoundaries(await readFile(join(root, path), 'utf8'))) tests.push(path)
     // A boundary test runs under its own member's bare Vitest or Bun entrypoint, else under the root's, and that
     // entrypoint's own suite must contain it; one entrypoint per proof.
     const rootScripts = pkg.scripts as Record<string, unknown> | undefined
@@ -540,6 +629,13 @@ export const inspectBoundaries = async (
       })
     )
     const runner = runners.size === 1 ? [...runners][0] : undefined
+    if (runner !== undefined && runner !== '.' && !delegatesTo(rootScripts?.test, runner))
+      return [
+        finding(
+          'FAIL',
+          `The boundary proof sits in ${runner}, but the root \`test\` script does not run it: delegate with \`turbo run test\` or \`bun run --cwd ${runner} test\` so the proof runs in the test script.`
+        )
+      ]
     const kind = proofRunner(
       (runner === '.' ? rootScripts : members.find((member) => member.path === runner)?.scripts)?.test
     )
@@ -547,7 +643,7 @@ export const inspectBoundaries = async (
       return [
         finding(
           'FAIL',
-          'Native failure proof could not be verified: provide boundary tests selected by one bare `vitest run` or `bun test` entrypoint (root or owning workspace member), or implement a runner-appropriate proof adapter.'
+          'Native failure proof could not be verified: provide one test that cruises the repository against its `.dependency-cruiser` ruleset, selected by one bare `vitest run` or `bun test` entrypoint (root or owning workspace member), or implement a runner-appropriate proof adapter.'
         )
       ]
     emit?.({ kind: 'step', label: 'resolved boundary source graph', code: 'DESIGN-2' })
@@ -559,6 +655,7 @@ export const inspectBoundaries = async (
         configuration,
         '--output-type',
         'json',
+        ...(exclude ? ['--exclude', exclude] : []),
         ...sourceRoots
       ],
       root

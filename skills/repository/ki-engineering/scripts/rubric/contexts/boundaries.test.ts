@@ -3,7 +3,13 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { inspectBoundaries, junitReport, memberSourceRoots, provesBoundaryFailure } from './boundaries.ts'
+import {
+  inspectBoundaries,
+  junitReport,
+  memberSourceRoots,
+  provesBoundaryFailure,
+  vendoredCopies
+} from './boundaries.ts'
 
 const temporary: string[] = []
 const required = <T>(value: T | undefined): T => {
@@ -13,6 +19,9 @@ const required = <T>(value: T | undefined): T => {
 afterEach(() => {
   for (const path of temporary.splice(0)) rmSync(path, { recursive: true, force: true })
 })
+// What makes a test the proof: it runs the cruiser against the repository's own ruleset.
+const proofBody =
+  "import { execFileSync } from 'node:child_process'\nexecFileSync('depcruise', ['--config', '.dependency-cruiser.ts', 'src'])\n"
 const fixture = () => {
   const root = tempDir('ki-boundary-fixture-')
   temporary.push(root)
@@ -35,7 +44,7 @@ const fixture = () => {
   writeFileSync(join(root, '.dependency-cruiser.ts'), 'export default {}\n')
   writeFileSync(join(root, 'src/main.ts'), "import type { Value } from './types.ts'\n")
   writeFileSync(join(root, 'src/types.ts'), 'export type Value = string\n')
-  writeFileSync(join(root, 'src/tests/boundaries.test.ts'), '// native proof fixture\n')
+  writeFileSync(join(root, 'src/tests/boundaries.test.ts'), proofBody)
   return root
 }
 const configuration = () => ({
@@ -433,7 +442,7 @@ const workspaceFixture = (memberTest = 'vitest run') => {
   )
   writeFileSync(join(root, 'apps/site/package.json'), JSON.stringify({ scripts: { test: memberTest } }))
   writeFileSync(join(root, 'apps/site/src/data.ts'), "export const data = 'value'\n")
-  writeFileSync(join(root, 'apps/site/scripts/boundaries.test.ts'), '// native proof fixture\n')
+  writeFileSync(join(root, 'apps/site/scripts/boundaries.test.ts'), proofBody)
   return root
 }
 const workspaceGraph = () => ({
@@ -638,4 +647,115 @@ test('gitignored build output under a cruised root is not source', async () => {
   // An ignored source file is the checker's to leave out, but a tracked-style file beside it still counts.
   writeFileSync(join(root, 'apps/flat/extra.ts'), 'export const extra = 1\n')
   expect((await inspectBoundaries(root, undefined, runner({ graph: flatGraph() })))[0]?.level).toBe('FAIL')
+})
+
+const withModules = (...sources: string[]) => {
+  const value = graph()
+  value.modules.push(...sources.map((source) => ({ source, dependencies: [] })))
+  return value
+}
+const writeAll = (root: string, files: Record<string, string>) => {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+}
+const git = (root: string, ...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' })
+
+test('the proof is what a test runs, so another test named for boundaries beside it is not a second proof', async () => {
+  const root = fixture()
+  writeAll(root, {
+    'src/tests/import-boundaries.test.ts': "import { test } from 'bun:test'\n// import purity of install code\n"
+  })
+  const calls: { args: readonly string[]; cwd: string }[] = []
+  const both = runner({ calls, graph: withModules('src/tests/import-boundaries.test.ts') })
+  expect((await inspectBoundaries(root, undefined, both))[0]?.level).toBe('PASS')
+  expect(
+    calls.filter((call) => call.args[0] === 'run').every((call) => call.args.includes('src/tests/boundaries.test.ts'))
+  ).toBe(true)
+  expect(
+    calls
+      .filter((call) => call.args[0] === 'run')
+      .every((call) => !call.args.includes('src/tests/import-boundaries.test.ts'))
+  ).toBe(true)
+})
+
+test('a proof under any file name is found by its cruiser run, and a lookalike name without one is not', async () => {
+  const root = fixture()
+  rmSync(join(root, 'src/tests/boundaries.test.ts'))
+  writeAll(root, { 'src/tests/import-boundaries.test.ts': '// import purity only\n' })
+  expect((await inspectBoundaries(root, undefined, runner()))[0]?.level).toBe('FAIL')
+  writeAll(root, { 'src/tests/architecture.test.ts': proofBody })
+  const proved = runner({ graph: withModules('src/tests/import-boundaries.test.ts', 'src/tests/architecture.test.ts') })
+  expect((await inspectBoundaries(root, undefined, proved))[0]?.level).toBe('PASS')
+})
+
+test('two proofs under different entrypoints still fail, and a member proof must be run by the root test script', async () => {
+  const split = workspaceFixture()
+  writeAll(split, {
+    'src/other.test.ts': proofBody,
+    'package.json': JSON.stringify({
+      devDependencies: { 'dependency-cruiser': '^18' },
+      scripts: { prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise', test: 'vitest run' },
+      workspaces: ['apps/*']
+    })
+  })
+  expect((await inspectBoundaries(split, undefined, runner({ graph: workspaceGraph() })))[0]?.level).toBe('FAIL')
+  for (const [test, level] of [
+    ['turbo run test', 'PASS'],
+    ['bun run self:verify && turbo run test', 'PASS'],
+    ['bun run --cwd apps/site test && bun test catalogue.test.ts', 'PASS'],
+    ['echo nothing', 'FAIL']
+  ] as const) {
+    const root = workspaceFixture()
+    writeAll(root, {
+      'package.json': JSON.stringify({
+        devDependencies: { 'dependency-cruiser': '^18' },
+        scripts: { prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise', test },
+        workspaces: ['apps/*']
+      })
+    })
+    expect((await inspectBoundaries(root, undefined, runner({ graph: workspaceGraph() })))[0]?.level).toBe(level)
+  }
+})
+
+test('gitignored output and vendored copies are never source, and stay out of the cruised graph', async () => {
+  const root = workspaceFixture()
+  git(root, 'init', '-q')
+  writeAll(root, {
+    '.gitignore': 'dist/\nstorybook-static/\n',
+    'apps/site/tsconfig.json': JSON.stringify({ include: ['vite.config.ts', 'src'] }),
+    'apps/site/vite.config.ts': 'export default {}\n',
+    'apps/site/dist/assets/bundle.js': 'export const built = 1\n',
+    'apps/site/storybook-static/main.js': 'export const book = 1\n',
+    'stoa-lock.json': JSON.stringify({ packages: ['stoa', 'stoa-site'] }),
+    'package.json': JSON.stringify({
+      devDependencies: { 'dependency-cruiser': '^18' },
+      scripts: { prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise', test: 'turbo run test' },
+      workspaces: ['apps/*', 'packages/stoa-site']
+    }),
+    'packages/stoa-site/package.json': JSON.stringify({ name: 'stoa-site' }),
+    'packages/stoa-site/src/page.js': 'export const page = 1\n'
+  })
+  const calls: { args: readonly string[]; cwd: string }[] = []
+  const cruised = workspaceGraph()
+  cruised.modules.push({ source: 'apps/site/vite.config.ts', dependencies: [] })
+  const findings = await inspectBoundaries(root, undefined, runner({ graph: cruised, calls }))
+  expect(findings[0]?.level).toBe('PASS')
+  const args = required(calls.find((call) => call.args.includes('--output-type'))).args
+  const exclude = required(args[args.indexOf('--exclude') + 1])
+  for (const path of ['apps/site/dist/assets/bundle.js', 'apps/site/storybook-static/main.js'])
+    expect(new RegExp(exclude).test(path)).toBe(true)
+  expect(new RegExp(exclude).test('packages/stoa-site/src/page.js')).toBe(true)
+  expect(new RegExp(exclude).test('apps/site/src/data.ts')).toBe(false)
+  expect(args.filter((arg) => arg.startsWith('packages/'))).toEqual([])
+})
+
+test('a lock names the vendored units whether or not they sit beside the member that holds them', async () => {
+  const root = fixture()
+  writeAll(root, {
+    'stoa-lock.json': JSON.stringify({ packages: ['stoa', 'stoa-site'] }),
+    'package-lock.json': JSON.stringify({ packages: { foo: {} } })
+  })
+  expect((await vendoredCopies(root)).sort()).toEqual(['packages/stoa', 'packages/stoa-site'])
 })
