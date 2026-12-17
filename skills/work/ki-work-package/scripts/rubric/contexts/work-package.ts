@@ -169,7 +169,8 @@ const REVISION = /^[0-9a-f]{7,40}$/
 const LIMITS = { description: 500, nowLines: 5 } as const
 const DATED_LINE = /^\s*(?:[-*]|\d+\.)?\s*(?:\*\*)?\d{4}-\d{2}-\d{2}/gm
 const COMMIT_ID = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g
-const TEST_COUNT = /\b\d+\s+(?:tests?|pass(?:ed|es)?|fail(?:ed|s|ures?)?)\b/gi
+// A zero count, such as the "0 FAIL" of a clean audit tally, is a state, not a log of test runs.
+const TEST_COUNT = /\b[1-9]\d*\s+(?:tests?|pass(?:ed|es)?|fail(?:ed|s|ures?)?)\b/gi
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const OPAQUE_SESSION_NAME = /^(?:sess(?:ion)?|conversation)[_-][a-z0-9]{12,}$/i

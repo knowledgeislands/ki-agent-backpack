@@ -1241,6 +1241,18 @@ describe('LIFECYCLE', () => {
   })
 })
 
+describe('LIFECYCLE-3 audit tallies', () => {
+  test('a clean audit tally with zero counts is not history, while real test counts are', () => {
+    const state = (text: string): string => {
+      const root = store()
+      write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot' }).replace('- The pilot runs.', text))
+      return messages(run(LIFECYCLE, 'LIFECYCLE-3', context(root)))
+    }
+    expect(state('- The audit is clean: 0 FAIL, 0 failures, 0 tests failing, 3 WARN.')).not.toContain('carry history')
+    expect(state('- Ran 118 tests, 117 passed and 1 failed.')).toContain('carry history')
+  })
+})
+
 describe('BOUNDARY', () => {
   test('a session field and a session claim fail', () => {
     const root = store({ fields: ['session_id: abc'] })
