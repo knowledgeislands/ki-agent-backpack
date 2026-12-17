@@ -504,6 +504,46 @@ test('a stale in-progress hold warns', () => {
   )
 })
 
+test('a dated-wait checkpoint closes without a pull, and an ordinary closed record still needs one', () => {
+  const fired = 'ki-status: done\nki-resolution: fired\nki-baseline-ref: null'
+  const done = '## Done\n\nFired on 2026-12-17: the trial ended and the work moved to TEST-002.\n\n'
+  // A fired checkpoint: resolution, a Done section naming its date, a null baseline and no Review.
+  expect(failures(createRepository(fired, done))).toEqual([])
+  expect(failures(createRepository(fired, '## Done\n\nFired: the trial ended.\n\n'))).toContainEqual(
+    expect.objectContaining({ msg: 'a fired checkpoint ## Done must name the date it fired' })
+  )
+  expect(failures(createRepository(`${fired.replace('null', BASE)}`, done))).toContainEqual(
+    expect.objectContaining({ msg: 'a fired checkpoint closes with no pull: its ki-baseline-ref must be null' })
+  )
+  // A cancelled checkpoint keeps its resolution and Cancelled section, which already close without a pull.
+  expect(
+    failures(
+      createRepository(
+        'ki-status: cancelled\nki-resolution: obsolete\nki-baseline-ref: null',
+        '## Cancelled\n\nThe date passed on 2026-12-17 and the work is no longer wanted.\n\n'
+      )
+    )
+  ).toEqual([])
+  // An ordinary done record without a pull or Review still fails, with or without a resolution.
+  const ordinary = failures(createRepository('ki-status: done\nki-baseline-ref: null', done)).map((f) => f.msg)
+  expect(ordinary).toContain('executing or completed item needs an immutable ki-baseline-ref')
+  expect(ordinary.some((msg) => msg.startsWith('body must contain'))).toBe(true)
+  expect(
+    failures(createRepository('ki-status: done\nki-resolution: obsolete\nki-baseline-ref: null', done)).map(
+      (f) => f.msg
+    )
+  ).toContain('ki-resolution is valid only on a cancelled record')
+  // fired is no cancellation resolution.
+  expect(
+    failures(
+      createRepository(
+        'ki-status: cancelled\nki-resolution: fired\nki-baseline-ref: null',
+        '## Cancelled\n\nOn 2026-12-17.\n\n'
+      )
+    )
+  ).toContainEqual(expect.objectContaining({ msg: 'ki-resolution must be one canonical value' }))
+})
+
 test('a cancelled record needs a resolution, a local target and a terminal Cancelled section', () => {
   const cancelled = (fields: string, body = '## Cancelled\n\nApproved by the owner on 2026-10-07.\n\n') =>
     createRepository(`ki-status: cancelled\n${fields}\nki-baseline-ref: null`, body)

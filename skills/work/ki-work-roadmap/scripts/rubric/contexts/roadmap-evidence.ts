@@ -37,6 +37,8 @@ export type WorkItem = {
   readonly resolution: string | undefined
   readonly resolutionTarget: string | undefined
   readonly terminalTriage: boolean
+  /** A dated-wait checkpoint closed on its date (CHECKPOINT-CLOSE a): `done`, resolution `fired`, null baseline. */
+  readonly firedCheckpoint: boolean
   readonly blocks: readonly string[]
   readonly blockedBy: readonly string[]
   readonly baselineRef: string | null
@@ -95,6 +97,8 @@ const HOLD_FIELDS = new Set(['reason', 'condition', 'review'])
 const HOLD_STALE_DAYS = 31
 const HOLD_PARSE_ERROR = Symbol('ki-hold parse error')
 const RESOLUTIONS = new Set(['obsolete', 'rejected', 'duplicate', 'merged', 'superseded', 'returned'])
+/** The resolution a dated-wait checkpoint takes when it closes `done` on its date (CHECKPOINT-CLOSE a). */
+const FIRED_RESOLUTION = 'fired'
 const TARGETED_RESOLUTIONS = new Set(['duplicate', 'merged', 'superseded'])
 const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit'])
 const PURPOSES = new Set(['capability', 'corrective', 'debt', 'governance', 'learning', 'upkeep'])
@@ -461,7 +465,8 @@ const requiredSections = (item: WorkItem, present: readonly string[]): readonly 
     sections.push('Discussion')
     return sections
   }
-  if (item.status === 'awaiting-review' || item.status === 'done') sections.push('Review')
+  // A fired checkpoint closes with no pull, so it carries no Review.
+  if (item.status === 'awaiting-review' || (item.status === 'done' && !item.firedCheckpoint)) sections.push('Review')
   if (item.status === 'done') sections.push('Done')
   sections.push('Discussion')
   return sections
@@ -596,6 +601,8 @@ const validateBody = (item: WorkItem): void => {
   }
   if (present.at(-1) !== 'Discussion')
     add('FAIL', 'ITEM-3', '## Discussion must be the final top-level section', FORMAT, item.file)
+  if (item.firedCheckpoint && !/\d{4}-\d{2}-\d{2}/.test(sectionContent(item.body, 'Done') ?? ''))
+    add('FAIL', 'ITEM-3', 'a fired checkpoint ## Done must name the date it fired', FORMAT, item.file)
   validatePull(item)
   validateNoPlan(item, present)
   if (item.status === 'awaiting-review' || item.status === 'done' || item.status === 'cancelled') {
@@ -790,6 +797,8 @@ const validateResolution = (
     if (!resolution) add('FAIL', 'ITEM-2', 'cancelled record requires a ki-resolution', FORMAT, display)
     else if (!RESOLUTIONS.has(resolution))
       add('FAIL', 'ITEM-2', 'ki-resolution must be one canonical value', FORMAT, display)
+  } else if (status === 'done' && resolution === FIRED_RESOLUTION) {
+    // A dated-wait checkpoint closed on its date: the one resolution a done record carries.
   } else if ('ki-resolution' in values)
     add('FAIL', 'ITEM-2', 'ki-resolution is valid only on a cancelled record', FORMAT, display)
   if (resolution && TARGETED_RESOLUTIONS.has(resolution)) {
@@ -939,6 +948,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   if (!blocks || !blockedBy) add('FAIL', 'ITEM-2', 'ki-blocks and ki-blocked-by must be arrays', FORMAT, display)
   const legacyHorizon = horizon !== undefined && (LEGACY_HORIZONS as readonly string[]).includes(horizon)
   const terminalTriage = horizon === 'triage' && status === 'done'
+  const firedCheckpoint = status === 'done' && resolution === FIRED_RESOLUTION && !terminalTriage
   if (horizon !== undefined && !legacyHorizon && !(HORIZONS as readonly string[]).includes(horizon))
     add('FAIL', 'ITEM-2', 'ki-horizon must be one canonical value', FORMAT, display)
   validateHorizon(status, horizon, legacyHorizon, display, isDatedCheckpoint(horizon, parsed.values['ki-hold']))
@@ -1021,12 +1031,15 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
       add('FAIL', 'ITEM-2', 'ki-created-at must not be later than ki-updated-at', FORMAT, display)
   }
   if (terminalTriage && baselineRef !== null) tolerate('terminal Triage item ki-baseline-ref must remain null', display)
+  if (firedCheckpoint && baselineRef !== null)
+    add('FAIL', 'ITEM-2', 'a fired checkpoint closes with no pull: its ki-baseline-ref must be null', FORMAT, display)
   if ((status === 'draft' || status === 'triage') && baselineRef !== null)
     add('FAIL', 'ITEM-2', `${status} item ki-baseline-ref must be null`, FORMAT, display)
   if (
     status &&
     ['in-progress', 'awaiting-review', 'done'].includes(status) &&
     !terminalTriage &&
+    !firedCheckpoint &&
     (typeof baselineRef !== 'string' || !COMMIT_RE.test(baselineRef))
   )
     add('FAIL', 'ITEM-2', 'executing or completed item needs an immutable ki-baseline-ref', FORMAT, display)
@@ -1050,6 +1063,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     resolution,
     resolutionTarget,
     terminalTriage,
+    firedCheckpoint,
     blocks,
     blockedBy,
     baselineRef: baselineRef as string | null,

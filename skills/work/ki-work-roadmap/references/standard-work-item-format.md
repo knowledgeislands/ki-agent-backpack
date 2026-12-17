@@ -263,7 +263,7 @@ Cancellation is the second way a record can end, beside `done`, and it always sa
 
 When a merged record's detail is folded into its target, rewrite any section on how it relates to the target from the target's side: copied as it stands, it describes the surviving record as another one.
 
-`ki-resolution` and `ki-resolution-target` are forbidden on every other status.
+`ki-resolution` and `ki-resolution-target` are forbidden on every other status, except that a `done` record may carry `ki-resolution: fired`, the close of a [dated roadmap checkpoint](standard-repository-roadmaps.md#dated-roadmap-checkpoint) on its date, with a null `ki-baseline-ref` and no `## Review`; its `## Done` names the date it fired, the outcome and where the work landed.
 
 [Back to contents](#contents)
 
@@ -474,7 +474,7 @@ The form each front matter field takes, with the rule that explains it. Presence
 | `ki-kind`, `ki-purpose`, `ki-project`, `ki-theme`, `ki-component` | as the table in [4.6](#46-classification) gives | [4.6](#46-classification) |
 | `ki-target` | a mapping of exactly `date`, `kind` and `what` | [4.7](#47-target-dates) |
 | `ki-hold` | a mapping of `reason`, `condition` and an optional `review` | [4.8](#48-hold) |
-| `ki-resolution` | `obsolete`, `rejected`, `duplicate`, `merged`, `superseded` or `returned` | [4.9](#49-cancellation-and-resolution) |
+| `ki-resolution` | `obsolete`, `rejected`, `duplicate`, `merged`, `superseded` or `returned`; `fired` on a `done` checkpoint only | [4.9](#49-cancellation-and-resolution) |
 | `ki-resolution-target` | a work-item identifier of this repository, for `duplicate`, `merged` and `superseded` only | [4.9](#49-cancellation-and-resolution) |
 | `ki-task-links` | a non-empty map from provider name to a non-empty list of reference objects | [4.10](#410-task-links) |
 | `ki-created-at`, `ki-updated-at` | RFC 3339 UTC at second precision, `YYYY-MM-DDTHH:MM:SSZ` | [4.11](#411-timestamps) |
