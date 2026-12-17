@@ -101,6 +101,27 @@ enabled = true
     ])
   })
 
+  test('accepts the working-area keeps WORK-3 and WORK-4 name, and still refuses a fixed-field subtable beside them', () => {
+    const accepted = inspectConfigurationLayout(`[skills.ki-repo]
+
+[skills.ki-repo.working-areas]
+keep = [
+  "+/inbox-note.md",
+]
+`)
+    expect(accepted).toEqual([])
+
+    expect(
+      inspectConfigurationLayout(`[skills.ki-repo]
+
+[skills.ki-repo.settings]
+enabled = true
+`)
+    ).toEqual([
+      'line 3: [skills.ki-repo.settings] groups fields in a subtable; use a subtable only for a data map, and put fixed keys in [skills.ki-repo]'
+    ])
+  })
+
   test('diagnoses foundation, owner, and banner-order drift', () => {
     const result = inspectConfigurationPresentation(`${header}${banner('Governance and runtime')}[skills.ki-engineering]
 
