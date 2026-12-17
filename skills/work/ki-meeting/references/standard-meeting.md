@@ -63,7 +63,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 
 - The work package a meeting serves and its change documents: `ki-work-package`.
 - Coordinating work, its levels, states and reports: `ki-coordination`.
-- Background runs a participant starts: `ki-delegation`.
+- Background runs a participant starts: [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md).
 - The format of a change document: `ki-authoring`.
 - The store a meeting lives in, its roster and its commit gate: that store's own contract.
 - Orca mail between sessions, and waking a session with it: `ki-coordination`'s [messages standard](../../ki-coordination/references/standard-messages.md#42-orca-mail-and-the-cairn-beacon).

@@ -35,10 +35,10 @@ A meeting is optional. Seats run in Orca wherever they can, and every session in
 
 ## Relationship boundary
 
-- `ki-work-package` owns the package a meeting serves and its change documents; only the session bound to a package changes it.
-- `ki-coordination` owns coordinating work, its levels, states and report forms.
-- `ki-delegation` owns the background runs a participant hands long work to.
-- `ki-authoring` owns the format of the change documents that hold a meeting's decisions.
+- [`ki-work-package`](../ki-work-package/SKILL.md) owns the package a meeting serves and its change documents; only the session bound to a package changes it.
+- [`ki-coordination`](../ki-coordination/SKILL.md) owns coordinating work, its levels, states and report forms.
+- [`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md) owns the background runs a participant hands long work to.
+- [`ki-authoring`](../../keystone/ki-authoring/SKILL.md) owns the format of the change documents that hold a meeting's decisions.
 - The store's own contract owns its `meetings/` folder, who keeps it, its roster and its commit gate.
 
 A repository that cannot work without this skill, such as the Cairn store, carries a committed copy of it, recording the backpack commit it came from; that copy is the version that counts there.

@@ -167,14 +167,14 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - A pass that finds its grant expired does only the receive bookkeeping, copying queries and recording finished runs, and launches nothing.
 
 - **Model budget:**
-  - A pass runs on the coordination-purpose model `ki-env-tokenomics` recommends, `fast` or `standard` at low reasoning effort; the runs it launches take theirs under the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), Sonnet by default.
+  - A pass runs on the coordination-purpose model [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) recommends, `fast` or `standard` at low reasoning effort; the runs it launches take theirs under the `ki-delegation` [run-model rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), Sonnet by default.
   - It spends model time only when the trigger found something new.
   - It keeps to the tool-call limit of a turn, and stops when the queue is acted on, at the job's wall-clock limit or at the turn limit, whichever is first; the limits are in [5.2](#52-headless-pass-job-settings).
   - What it has not reached waits for the next firing; it never retries within a firing.
 
 - **Overlapping passes:** at most one pass per work at a time; the job holds a lock per work and stamps and skips a firing while that work's pass runs.
   - A pass never runs for work whose coordinator session is live. Until the job's liveness test is designed, a live coordinator stops the job for its work with "stop the wake".
-  - Passes for different works run together only in different repositories; passes writing one repository are serialised under the `ki-git` write window.
+  - Passes for different works run together only in different repositories; passes writing one repository are serialised under the [`ki-git`](../../../repository/ki-git/SKILL.md) write window.
   - Before writing, a pass re-reads any package file whose last commit is newer than its read, under the stale-edit rule, and keeps the other writer's change.
 
 - **Unavailable capacity:**

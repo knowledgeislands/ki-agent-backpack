@@ -104,7 +104,7 @@ Every reply to the owner takes one of three forms.
 
 - While coordinating, the report at the end of a unit is the Summary.
 
-- In a conversational session, a request for a "summary", "full summary", "mark" or "status" gets a conversational reply, and a "recap" gets the ordinary `ki-work recap` session recap in its own form; neither borrows a coordinator form.
+- In a conversational session, a request for a "summary", "full summary", "mark" or "status" gets a conversational reply, and a "recap" gets the ordinary [`ki-work recap`](../../../keystone/ki-work/SKILL.md) session recap in its own form; neither borrows a coordinator form.
 
 - **Suggestions carry a confidence.** In every reply form and every session, a suggestion is a recommendation carrying a confidence, `high`, `medium` or `low`: a query's options under the [owner report](#42-owner-report), a suggestion in a conversational reply, a plan proposed for agreement and a run report alike.
 

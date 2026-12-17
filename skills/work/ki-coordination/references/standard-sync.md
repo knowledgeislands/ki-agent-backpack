@@ -73,7 +73,7 @@ Work starts from change documents the owner and the session work through togethe
 - **Record:** the session that did the work records it as it lands, in the same commit, in its theme's record in the Cairn store's `record/`, under `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), which this standard does not restate: the store lists its themes, so the work goes into that record's New since section and no dated record is written, and a session spent deciding records nothing. A record holds nothing for the owner to do, and its links go only to what has landed. For a background run, the `ki-delegation` [landing rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#462-landing-then-review) says who writes it.
 - **Review:** the owner reviews a whole record in the Wayfinder, which is the review, with no walk through the records at the start of a session, marking its `ki-review` field `approved` or naming what to undo, which is then done as more work. A theme record is never pruned: once it is approved, its next writer folds New since into What stands today, and Git keeps the rest.
 
-Landing is not acceptance: a roadmap record still closes only under `ki-work accept`.
+Landing is not acceptance: a roadmap record still closes only under [`ki-work accept`](../../../keystone/ki-work/SKILL.md).
 
 [Back to contents](#contents)
 

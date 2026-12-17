@@ -108,7 +108,7 @@ Every decision is one of four classes, and its class sets the output that carrie
 
 What is not a decision is not applied to a change document: a relay from other work is a receive, an instruction to other work is a send, and an operational event such as a push, a restart or a drain is a move. Those are commits.
 
-**Record threshold.** A record opens only for a product or standard change that needs the owner's acceptance. Operational work runs on its change document's Steps, the brief, the report and Git, and opens no record. `ki-work-roadmap`'s graduation test sets a due record's shape; this threshold says whether one is due.
+**Record threshold.** A record opens only for a product or standard change that needs the owner's acceptance. Operational work runs on its change document's Steps, the brief, the report and Git, and opens no record. [`ki-work-roadmap`](../../ki-work-roadmap/SKILL.md)'s graduation test sets a due record's shape; this threshold says whether one is due.
 
 #### 4.1.3 Decisions life cycle
 

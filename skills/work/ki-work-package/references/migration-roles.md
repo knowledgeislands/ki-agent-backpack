@@ -4,7 +4,7 @@ This file holds the tolerance for the forms [the role standard](standard-roles.m
 
 | Old form | Read as | Where it is warned on |
 | --- | --- | --- |
-| `🧵 <work-id>` closing a session whose package names a role | The same session; it moves to `<role glyph> 🔑 <work-id>` at its next bootstrap | The footer hook passes it; reports are judged by `ki-coordination` |
+| `🧵 <work-id>` closing a session whose package names a role | The same session; it moves to `<role glyph> 🔑 <work-id>` at its next bootstrap | The footer hook passes it; reports are judged by [`ki-coordination`](../../ki-coordination/SKILL.md) |
 | `_index.md` without `ki-role` | The package's role not yet declared | RECORD-2 warns |
 | `ki-role: assistant` | harbourmaster | RECORD-2 warns |
 | `ki-role: keeper` | warden | RECORD-2 warns |

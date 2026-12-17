@@ -55,9 +55,9 @@ Durable recurring-work templates and the template side of their runs.
 
 - The shared forward-work lifecycle of a run: `ki-work-roadmap`.
 - Spawning and closing a run: `ki-work next` and `ki-work accept`.
-- An Activity's identity, indexing, realisation and location: `ki-repo-kb`.
+- An Activity's identity, indexing, realisation and location: [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md).
 - Where a run's record sits, `docs/roadmap/items/` in both shapes: `ki-work-roadmap`.
-- The repository review's checklist, invocation and evidence: `ki-repo` REVIEW.
+- The repository review's checklist, invocation and evidence: [`ki-repo`](../../../keystone/ki-repo/SKILL.md) REVIEW.
 
 [Back to contents](#contents)
 
@@ -124,7 +124,7 @@ What may be written:
 
 ### 4.4 Frontmatter
 
-A Project template is a Markdown file whose front matter carries its schedule and evidence and whose body carries the procedure. A complete example is in [5.1](#51-a-project-templates-front-matter). Its top-level fields are `ki-` prefixed and in kebab case, with `title` keeping its name as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. A template carrying an old form, an unprefixed field such as `cadence` or `last-run`, warns once, naming its old fields, and is not otherwise read; the one-time migration renames them. The rules below name each field by its stem, as `cadence` for the template's `ki-cadence` and the KB profile's nested `cadence`.
+A Project template is a Markdown file whose front matter carries its schedule and evidence and whose body carries the procedure. A complete example is in [5.1](#51-a-project-templates-front-matter). Its top-level fields are `ki-` prefixed and in kebab case, with `title` keeping its name as a field an outside tool defines, on the one tracked list [`ki-authoring:outside-fields`](../../../keystone/ki-authoring/SKILL.md). A template carrying an old form, an unprefixed field such as `cadence` or `last-run`, warns once, naming its old fields, and is not otherwise read; the one-time migration renames them. The rules below name each field by its stem, as `cadence` for the template's `ki-cadence` and the KB profile's nested `cadence`.
 
 **Status.** `status` is `active` or `paused` for Project templates. Retiring a Project template means explicitly ending its schedule and disposing any active run before deleting the template. KB Activities also permit a retained `retired` status in `ki-status`, with a rationale and `ki-housekeeping.active_run: null`; retired Activities never enter schedule evaluation.
 

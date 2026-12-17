@@ -38,8 +38,8 @@ A returning leader or manager, woken under a startup, launches nothing and recon
 
 ## Boundaries
 
-- **`ki-work-package`** owns the package, its state, the rule that nothing is set aside and the WIP reset; the reconciliation uses them and never redefines them.
-- **`ki-coordination`** owns the drain, the mark and standing a seat down.
+- **[`ki-work-package`](../ki-work-package/SKILL.md)** owns the package, its state, the rule that nothing is set aside and the WIP reset; the reconciliation uses them and never redefines them.
+- **[`ki-coordination`](../ki-coordination/SKILL.md)** owns the drain, the mark and standing a seat down.
 - **The housekeeper role** owns how each machine is brought level, with its own tooling.
 - It grants no authority: each actor returns under the same rules and remit as its seat.
 

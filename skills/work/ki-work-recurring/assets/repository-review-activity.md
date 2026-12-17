@@ -21,7 +21,7 @@ ki-housekeeping:
 
 ## Goal
 
-Assess whether this knowledge base remains coherent, useful and directed towards its purpose, using the master `ki-repo` REVIEW checklist. Weekly and ad-hoc invocations share this Activity. `ki-repo-kb` owns the note and index; `ki-work-recurring` owns its recurring-work profile.
+Assess whether this knowledge base remains coherent, useful and directed towards its purpose, using the master [`ki-repo`](../../../keystone/ki-repo/SKILL.md) REVIEW checklist. Weekly and ad-hoc invocations share this Activity. [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) owns the note and index; `ki-work-recurring` owns its recurring-work profile.
 
 ## Procedure
 
@@ -33,7 +33,7 @@ Assess whether this knowledge base remains coherent, useful and directed towards
 
 ## Successful-run evidence
 
-The linked run in `docs/roadmap/items/` identifies the reviewed revision, comparison baseline, scope, commands and results, material findings and proposed routes, evidence locator and unresolved gaps. A no-change conclusion needs the same bounded evidence. Retain any separate review record through `ki-repo`'s review-retention contract; durable conclusions belong in their normal repository homes. Only approved `ki-work accept` closure updates this Activity's successful-run profile and clears its reservation; scheduler completion alone does neither.
+The linked run in `docs/roadmap/items/` identifies the reviewed revision, comparison baseline, scope, commands and results, material findings and proposed routes, evidence locator and unresolved gaps. A no-change conclusion needs the same bounded evidence. Retain any separate review record through `ki-repo`'s review-retention contract; durable conclusions belong in their normal repository homes. Only approved [`ki-work accept`](../../../keystone/ki-work/SKILL.md) closure updates this Activity's successful-run profile and clears its reservation; scheduler completion alone does neither.
 
 ## Obsolescence
 

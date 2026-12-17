@@ -59,7 +59,7 @@ The repository-roadmap adapter's shape and lifecycle, for project repositories a
 ### 2.2 Out of scope
 
 - A work item's fields, body and detail by stage: [the work-item format](standard-work-item-format.md).
-- The rest of a repository's top-level layout: `ki-repo` and `ki-repo-kb`.
+- The rest of a repository's top-level layout: [`ki-repo`](../../../keystone/ki-repo/SKILL.md) and [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md).
 - Adapter selection and the abstract record vocabulary: `ki-work`'s [change-management adapter standard](../../../keystone/ki-work/references/standard-change-management-adapters.md).
 - Projects, themes and the rooting of ideas: `ki-work`'s [Project registry](../../../keystone/ki-work/references/standard-project-registry.md).
 - Capture, planning, delivery and acceptance procedures: the `ki-work` subcommands.
@@ -210,7 +210,7 @@ The root orientation holds no horizon headings or item list.
 
 Terminal work is removed only through the lifecycle and pruning commit boundary below.
 
-Continuous practices belong in a standard or orientation file, not among finite work items. Recurring obligations stay as `ki-work-recurring` templates or KB Activities whose runs are ordinary records.
+Continuous practices belong in a standard or orientation file, not among finite work items. Recurring obligations stay as [`ki-work-recurring`](../../ki-work-recurring/SKILL.md) templates or KB Activities whose runs are ordinary records.
 
 [Back to contents](#contents)
 
@@ -284,7 +284,7 @@ Goal, Context, and Boundary alone are not enough to make a record. After checkin
 - (b) it is a **decision** with an owner and a needed-by date, adopted as `ki-kind: decide`; or
 - (c) it must **survive the session**: it is deferred, delegated, multi-step, or reviewed by someone else.
 
-Unknown implementation is fine for an investigation or decision, and a missing prerequisite alone does not make capture premature. `ki-work next` places an idea that does not yet graduate in the territory's ideation, naming the Project or theme it would serve. This test governs record capture only; it does not change any repository's Enactment threshold. Where coordinating work runs under `ki-coordination`, that standard's record threshold decides first whether a record is due at all: a record opens only for a product or standard change that needs the owner's acceptance, and operational work, however many steps or agents it takes, runs on its change document's entries, the brief, the report and Git without one.
+Unknown implementation is fine for an investigation or decision, and a missing prerequisite alone does not make capture premature. `ki-work next` places an idea that does not yet graduate in the territory's ideation, naming the Project or theme it would serve. This test governs record capture only; it does not change any repository's Enactment threshold. Where coordinating work runs under [`ki-coordination`](../../ki-coordination/SKILL.md), that standard's record threshold decides first whether a record is due at all: a record opens only for a product or standard change that needs the owner's acceptance, and operational work, however many steps or agents it takes, runs on its change document's entries, the brief, the report and Git without one.
 
 [Back to contents](#contents)
 

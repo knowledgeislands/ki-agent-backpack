@@ -94,7 +94,7 @@ Orca mail is the channel between sessions in Orca. Every session running in Orca
 
 A message by any route carries conversation, not work, under [Surfaces](#44-surfaces); work goes along the tree.
 
-The Cairn store holds no messages addressed between sessions: a message in the store sits only in a meeting's folder, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), and the Beacon reads the store's meetings without writing them. The [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), AHP, may later carry what polling carries now, for an agent host the `ki-radar` radar shows supports it. The rest of Orca's orchestration, its worker dispatch, ask and decision gates, stays watched in the radar.
+The Cairn store holds no messages addressed between sessions: a message in the store sits only in a meeting's folder, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), and the Beacon reads the store's meetings without writing them. The [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), AHP, may later carry what polling carries now, for an agent host the [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) radar shows supports it. The rest of Orca's orchestration, its worker dispatch, ask and decision gates, stays watched in the radar.
 
 Sources: AHP in [the outside sources](sources.md#2-outside-sources).
 

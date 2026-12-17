@@ -17,7 +17,7 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 # Knowledge Islands repository roadmap standard
 
-This governance skill owns the shared flat forward-work model. Every repository, project repository and Knowledge Base alike, keeps canonical work items flat in `docs/roadmap/items/`, its ledger in `docs/roadmap/_index.md`, and one concise root orientation file. A repository either issues one repository-wide sequence or declares fixed area namespaces; a work item's `ki-project` or `ki-theme` gives its territory grouping. `ki-work next` is the separate process skill that applies this skill's user-confirmed transition rules to select the next work; this governance skill has no process-skill dependency.
+This governance skill owns the shared flat forward-work model. Every repository, project repository and Knowledge Base alike, keeps canonical work items flat in `docs/roadmap/items/`, its ledger in `docs/roadmap/_index.md`, and one concise root orientation file. A repository either issues one repository-wide sequence or declares fixed area namespaces; a work item's `ki-project` or `ki-theme` gives its territory grouping. [`ki-work next`](../../keystone/ki-work/SKILL.md) is the separate process skill that applies this skill's user-confirmed transition rules to select the next work; this governance skill has no process-skill dependency.
 
 Read [the repository-roadmap standard](references/standard-repository-roadmaps.md) before changing a roadmap shape or lifecycle. Read [the generated rubric](references/rubric.md) for the mechanical and judgment criteria. Work-item details live in [the work-item-format standard](references/standard-work-item-format.md). Tracked methodology sources and the REFRESH cadence live in [the source list](references/sources.md).
 
@@ -27,7 +27,7 @@ Roadmap records stay with their code and hold work ready to build. A work packag
 
 ## Shared model
 
-`ROADMAP.md` is the root orientation: it points to `docs/roadmap/` and deliberately repeats no queue information. Each canonical item is a single file at `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`; where fixed issuing areas are declared, the identifier includes its immutable area code. The roadmap folder's page, `docs/roadmap/_index.md`, is the ledger, so an issued number is never reused after pruning. The item’s `ki-project`, `ki-initiative`, and `ki-component` fields group related work for reporting; the `ki-horizon` field establishes queue position; and `ki-status` records the common `draft` → `ready` → `in-progress` → `awaiting-review` → `done` delivery lifecycle. Triage is captured but unadopted: open intake is draft, while a human-approved rejected, duplicate, or merged disposition may close directly as retained Triage / done without fabricated delivery evidence. A concise adopted item becomes an execution plan by gaining task-list plan sections in the same file: new work starts `- [ ]`, and completed work becomes `- [x]`. The `ki-repo` table declares the stable uppercase `repo_code`; the roadmap table optionally declares fixed issuing areas as a map from code to title. The globally unique identifier is also used by dependencies.
+`ROADMAP.md` is the root orientation: it points to `docs/roadmap/` and deliberately repeats no queue information. Each canonical item is a single file at `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`; where fixed issuing areas are declared, the identifier includes its immutable area code. The roadmap folder's page, `docs/roadmap/_index.md`, is the ledger, so an issued number is never reused after pruning. The item’s `ki-project`, `ki-initiative`, and `ki-component` fields group related work for reporting; the `ki-horizon` field establishes queue position; and `ki-status` records the common `draft` → `ready` → `in-progress` → `awaiting-review` → `done` delivery lifecycle. Triage is captured but unadopted: open intake is draft, while a human-approved rejected, duplicate, or merged disposition may close directly as retained Triage / done without fabricated delivery evidence. A concise adopted item becomes an execution plan by gaining task-list plan sections in the same file: new work starts `- [ ]`, and completed work becomes `- [x]`. The [`ki-repo`](../../keystone/ki-repo/SKILL.md) table declares the stable uppercase `repo_code`; the roadmap table optionally declares fixed issuing areas as a map from code to title. The globally unique identifier is also used by dependencies.
 
 Records may carry an optional [`ki-target` mapping](references/standard-work-item-format.md#47-target-dates) with date, due-or-milestone kind and outcome; it orders only within one horizon and priority. Project references must resolve in an available registry.
 
@@ -53,7 +53,7 @@ Run `ki repo educate --skill ki-work-roadmap --repo <repo>` to render the catalo
 
 ### Mode REFRESH
 
-**Precondition:** REFRESH writes only the canonical skill files in `ki-agent-backpack`. If invoked from an installed copy, stop and redirect to that backpack; route recurring base-specific pressure through the `ki-repo-kb` IMPROVE mode.
+**Precondition:** REFRESH writes only the canonical skill files in `ki-agent-backpack`. If invoked from an installed copy, stop and redirect to that backpack; route recurring base-specific pressure through the [`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md) IMPROVE mode.
 
 On the cadence in [the source list](references/sources.md), compare actual repository-roadmap usage with [the repository-roadmap standard](references/standard-repository-roadmaps.md), [the work-item-format standard](references/standard-work-item-format.md), and [the generated rubric](references/rubric.md). Revisit the horizon model, item identity, theme grouping, CLI reporting, and execution quality bar. Update the source review dates and explain normative changes in the commit.
 
@@ -61,10 +61,10 @@ On the cadence in [the source list](references/sources.md), compare actual repos
 
 - Not every change needs a record. A focused single-file or one-step fix can execute directly.
 - A record carries no plan or progress: it is made ready to pull with a `## Pull` section, and the work package it is pulled into holds the plan.
-- A plan answers “how”; a Decision Record answers “why”. Use `ki-decision-records` for the latter.
+- A plan answers “how”; a Decision Record answers “why”. Use [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md) for the latter.
 - The `ki-work next` process skill selects and promotes work through the readiness contract defined here.
 - The `ki-work plan` process skill makes an immediate draft ready to pull.
-- The Pull move, under `ki-work-package`, takes a ready record to In progress; `ki-work implement` owns In progress → Awaiting review, through the record's package; `ki-work accept` owns Awaiting review → Done and pruning by explicit work-record path or glob, or without asking once a record has been terminal for 7 days with its commits landed.
+- The Pull move, under [`ki-work-package`](../ki-work-package/SKILL.md), takes a ready record to In progress; `ki-work implement` owns In progress → Awaiting review, through the record's package; `ki-work accept` owns Awaiting review → Done and pruning by explicit work-record path or glob, or without asking once a record has been terminal for 7 days with its commits landed.
 - Lifecycle transitions may share a coherent planning, implementation, or closure commit; only pruning requires its own later commit after the `done` record has landed.
 - `ki-work recap` and `ki-work next` may recommend pruning; they never delete canonical work-item records.
-- The local `scripts/shared/rubric.ts` is the materialised compile-time contract from `ki-skills`; generic execution, findings, progress, transaction safety, rollback, and reporting belong to `ki`.
+- The local `scripts/shared/rubric.ts` is the materialised compile-time contract from [`ki-skills`](../../keystone/ki-skills/SKILL.md); generic execution, findings, progress, transaction safety, rollback, and reporting belong to `ki`.

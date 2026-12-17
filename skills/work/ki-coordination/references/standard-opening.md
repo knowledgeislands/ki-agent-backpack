@@ -79,7 +79,7 @@ The Work Process note's Levels and forms of work table sets the three levels, th
 | Id | `<territory>.apex`, such as `ki.apex`; a node beneath it `<territory>.<slug>`, such as `ki.tools` | `<territory>.<project>`, such as `ki.ways-of-working` | `<territory>.<slug>`, such as `personal.inbox` |
 | `_index.md` | `work/<territory>/<territory>.apex/_index.md` in the Cairn store, and `work/<territory>/<id>/_index.md` for each node beneath it | `work/<territory>/<territory>.<project>/_index.md` in the Cairn store | `work/<territory>/<id>/_index.md`, one package per ad hoc piece |
 | Coordinates | Assigned packages: priorities, the queue and cross-cutting decisions; a node beneath the apex, only the part the apex splits off to it; executes nothing | One Project's work items and runs when explicitly opened | Its own work, conversationally or through explicitly opened coordination |
-| Governed by | This standard | This standard while coordinating | Activity notes, `ki-work-recurring` and declared skills; this standard while coordinating |
+| Governed by | This standard | This standard while coordinating | Activity notes, [`ki-work-recurring`](../../ki-work-recurring/SKILL.md) and declared skills; this standard while coordinating |
 | Report forms | The coordinator forms, under the package's name, as `KI › apex` | The coordinator forms while coordinating, under the package's name | The coordinator forms while coordinating, under the package's name; otherwise the conversational reply forms |
 
 `_index.md` declares the level in its `ki-level` field under the work-package standard: `territory`, `regular` or `project`, ad hoc work taking `regular`. The id names no kind, so the level is read from the `ki-level` field, never from the id, and a package changing kind keeps its id:
@@ -93,7 +93,7 @@ The State of play sends direction down into Project work as steer, under [Work b
 
 ### 4.2 Work naming
 
-Every piece of work above a work item has an **id**, a **slug** and a **title**; the id is authoritative and the other two derive from it. This section is the one place they are defined; `ki-work-package` and `ki-delegation` point here.
+Every piece of work above a work item has an **id**, a **slug** and a **title**; the id is authoritative and the other two derive from it. This section is the one place they are defined; `ki-work-package` and [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md) point here.
 
 | Work | Id | Slug | Title |
 | --- | --- | --- | --- |

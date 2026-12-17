@@ -72,7 +72,7 @@ These adjust how a reader takes the banner of a past report under [Banner](stand
 
 ## Rubric tolerance for old work-package shapes
 
-For the tolerance window the `ki-coordination` native rubric reads no old work-package shape, under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary). A `+/_CHECKPOINTS/` or `+/_THREADS/` left in a repository is warned on by `ki-repo`'s COV-1, naming its new home, and its earlier copies are listed for their owner by `ki-work-package`'s STRUCTURE-2. The check on a theme that resolves only in `Streams/Initiatives/` is retired with the Project registry checks. Delete it once the tolerance window closes.
+For the tolerance window the `ki-coordination` native rubric reads no old work-package shape, under [Mechanical boundary](standard-coordination.md#49-mechanical-boundary). A `+/_CHECKPOINTS/` or `+/_THREADS/` left in a repository is warned on by [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s COV-1, naming its new home, and its earlier copies are listed for their owner by `ki-work-package`'s STRUCTURE-2. The check on a theme that resolves only in `Streams/Initiatives/` is retired with the Project registry checks. Delete it once the tolerance window closes.
 
 ## Done, Failed and Needs owner report shape
 

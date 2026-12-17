@@ -64,7 +64,7 @@ The rules, part by part.
 1. **The thing made,** by its makers, in the project or design system it belongs to, never in the meeting folder, which keeps only its messages, notes and minutes; the agenda links to each part where it lives.
 2. **Each part ends final,** or with the choices it leaves to the owner listed, each with its recommendation.
 3. **No decision.** A workshop produces options and finished parts; the owner's decisions on them go to the change document, as for every meeting.
-4. **Agreed design is drawn against the build.** In a design workshop, once a decision is agreed its drawing follows the build rather than leading it, and drawings ahead of the build are for open choices only, as `ki-design-system` sets in its design work.
+4. **Agreed design is drawn against the build.** In a design workshop, once a decision is agreed its drawing follows the build rather than leading it, and drawings ahead of the build are for open choices only, as [`ki-design-system`](../../../design/ki-design-system/SKILL.md) sets in its design work.
 
 [Back to contents](#contents)
 
