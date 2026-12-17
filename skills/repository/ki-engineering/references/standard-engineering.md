@@ -60,7 +60,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard says how Knowledge Islands builds software, in two parts. The first is a set of **engineering principles** (§4.2 and §4.3). They are independent of language, framework, product, repository and deployment environment, and they guide how any software is shaped, reviewed and verified. The second is the **TypeScript/Bun toolchain profile** (§4.4 to §4.13), the shared toolchain every Knowledge Islands TypeScript/Bun repository conforms to. It is the common layer the artifact-type skills (`ki-repo-mcp`, and future ones) build on rather than restate. Accepting the principles never imposes the profile. The standard is the build and test twin of `ki-authoring`: that skill owns how we write, and this one owns how we build, lint, and test.
+This standard says how Knowledge Islands builds software, in two parts. The first is a set of **engineering principles** (§4.2 and §4.3). They are independent of language, framework, product, repository and deployment environment, and they guide how any software is shaped, reviewed and verified. The second is the **TypeScript/Bun toolchain profile** (§4.4 to §4.13), the shared toolchain every Knowledge Islands TypeScript/Bun repository conforms to. It is the common layer the artifact-type skills ([`ki-repo-mcp`](../../ki-repo-mcp/SKILL.md), and future ones) build on rather than restate. Accepting the principles never imposes the profile. The standard is the build and test twin of [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md): that skill owns how we write, and this one owns how we build, lint, and test.
 
 This file is the **normative, quotable** standard. The checkable items and their native mechanical execution live in [the canonical catalogue](../scripts/rubric/items/index.ts); [the rubric](rubric.md) is its readable generated publication. The model for turning this (or any) standard into an executable rubric is `ki-skills`' [rubric-authoring standard](../../../keystone/ki-skills/references/standard-rubric-authoring.md).
 
@@ -90,7 +90,7 @@ The language-neutral engineering principles, and the common engineering layer of
 - Rules meaningful only for one artifact type, which live in that artifact's skill, such as `ki-repo-mcp`.
 - The choices made for a particular piece of work: performance budgets, supported devices and dimensions, delivery channels, verification cadence and rollout. They are recorded with that work, not in this reusable text.
 - How we write, and the Markdown configuration's content: `ki-authoring`, which owns `.rumdl.toml` and `.editorconfig` wholly (scaffold, drift check and overwrite on drift); this skill neither scaffolds nor content-checks either.
-- Whether the commit hooks exist and match their canonical text, and the `.ki.toml` table-per-skill contract: `ki-repo`; the commit-message vocabulary: `ki-git`.
+- Whether the commit hooks exist and match their canonical text, and the `.ki.toml` table-per-skill contract: [`ki-repo`](../../../keystone/ki-repo/SKILL.md); the commit-message vocabulary: [`ki-git`](../../ki-git/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -231,7 +231,7 @@ A command that may run on both macOS and Linux uses the form both accept, since 
 
 ### 4.3 Change-aware consistency review
 
-A repository MAY record a completed, focused consistency review when a maintainer judges that accumulated code change warrants one. This standard imposes no calendar cadence, numeric threshold, CI gate, or automatic finding: the reviewer decides whether review is worthwhile after inspecting the actual change. A repository may independently adopt a time- or change-triggered review template through `ki-work-recurring`; that schedules a review, not an engineering verdict or automatic remediation.
+A repository MAY record a completed, focused consistency review when a maintainer judges that accumulated code change warrants one. This standard imposes no calendar cadence, numeric threshold, CI gate, or automatic finding: the reviewer decides whether review is worthwhile after inspecting the actual change. A repository may independently adopt a time- or change-triggered review template through [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md); that schedules a review, not an engineering verdict or automatic remediation.
 
 When completed, the outcome commit carries one final contiguous trailer block in this exact order. Its commit is the reviewed result; `Base` is the exclusive lower boundary of the inspected range.
 
@@ -272,7 +272,7 @@ Every KI TS/Bun repo is one of exactly **two shapes**, distinguished by the stan
 
   In the **flat** shape the root is the single package, so the equivalent locations are `dist/`, `reports/coverage`, and `reports/tests`. This is the one rule behind a site's output at `apps/site/dist` and its reports at `apps/site/reports/`; when it is violated the artifact escapes its workspace and the root fills with per-package output. Cross-refs: §4.10 (tests), §4.11 (build).
 
-- **Websites use the `apps/site` application workspace by default**, selected through `ki-repo-website`. The neutral website core and hosting adapters may support an explicit alternative or flat `dist/` consumer; they do not make one repository topology universal.
+- **Websites use the `apps/site` application workspace by default**, selected through [`ki-repo-website`](../../ki-repo-website/SKILL.md). The neutral website core and hosting adapters may support an explicit alternative or flat `dist/` consumer; they do not make one repository topology universal.
 
 - **A stated dependency direction is enforced mechanically, and the enforcement is itself tested.** A boundary holds only while something rejects the import that crosses it; in prose it is a preference, and a preference decays. The tool for this is **dependency-cruiser**: state each boundary as a forbidden rule in `.dependency-cruiser.ts` (preferred when present) or otherwise `.dependency-cruiser.mjs`, with the selected file contained in the repository and loadable under native Node, carry `dependency-cruiser` in `devDependencies`, and run the cruise over every root the rules mention — either from the suite itself, which keeps the check where its failure is read, or from a `ki:`-prefixed script a capability claims (§4.6) — a root left out of the cruise is a boundary nothing checks.
 
@@ -402,7 +402,7 @@ A repository-footprint replacement prefers the correct clean end state over tran
 
 #### 4.5.5 Connection-critical rollouts
 
-Git history recovers a repository, not a connection: a Headroom proxy rollout that removed the proxy's launchd service once cost every session its connection for forty minutes. A connection-critical change is any change to a firewall or to the configuration of a service the working connection depends on: the Headroom proxy, SSH, Tailscale, the network or authentication. Its rollout plan, in the work record or the task brief, carries a tested restore path that reconnects first and only then evaluates why the change failed. "Tested" means the restore path has been run once, before the change, on the same machine, so that it is known to reconnect rather than assumed to. A clean-end-state cutover of such a service keeps the restore path until the new state has carried a session. `ki-delegation` carries the same rule for background agents, so a task without a tested restore path stops before it changes anything.
+Git history recovers a repository, not a connection: a Headroom proxy rollout that removed the proxy's launchd service once cost every session its connection for forty minutes. A connection-critical change is any change to a firewall or to the configuration of a service the working connection depends on: the Headroom proxy, SSH, Tailscale, the network or authentication. Its rollout plan, in the work record or the task brief, carries a tested restore path that reconnects first and only then evaluates why the change failed. "Tested" means the restore path has been run once, before the change, on the same machine, so that it is known to reconnect rather than assumed to. A clean-end-state cutover of such a service keeps the restore path until the new state has carried a session. [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md) carries the same rule for background agents, so a task without a tested restore path stops before it changes anything.
 
 [Back to contents](#contents)
 
@@ -485,7 +485,7 @@ When `workspaces` is present, the checker expands any `/*` glob entry to the dir
 
 Install and dev use **Bun (≥ 1.3)**; the compiled `dist/` runs under **Node (≥ 22)** — that is what a consumer launches. Two standing traps:
 
-Repository-authored executable scripts and tool configuration use TypeScript when the consuming tool supports it, and Bun runs source scripts directly (`bun path/to/script.ts`). Do not add tracked `.mjs` files: they create a second authored JavaScript format without adding a capability TypeScript and Bun do not already provide. A third-party command or consumer may still launch compiled JavaScript from `dist/` under Node; that runtime boundary does not justify authoring source or configuration as `.mjs`. Where an external tool genuinely cannot consume TypeScript, use its required format and record the constraint in the owning capability standard rather than treating `.mjs` as the repository default. A vendored copy is not repository-authored: `BUN-2` passes over a copy declared under `ki-repo-packages`' vendoring contract, `packages/<package>/` locked by a tracked `<package>-lock.json` at the repository root, because its files change only upstream, and the `.mjs` rule falls on its source repository instead.
+Repository-authored executable scripts and tool configuration use TypeScript when the consuming tool supports it, and Bun runs source scripts directly (`bun path/to/script.ts`). Do not add tracked `.mjs` files: they create a second authored JavaScript format without adding a capability TypeScript and Bun do not already provide. A third-party command or consumer may still launch compiled JavaScript from `dist/` under Node; that runtime boundary does not justify authoring source or configuration as `.mjs`. Where an external tool genuinely cannot consume TypeScript, use its required format and record the constraint in the owning capability standard rather than treating `.mjs` as the repository default. A vendored copy is not repository-authored: `BUN-2` passes over a copy declared under [`ki-repo-packages`](../../ki-repo-packages/SKILL.md)' vendoring contract, `packages/<package>/` locked by a tracked `<package>-lock.json` at the repository root, because its files change only upstream, and the `.mjs` rule falls on its source repository instead.
 
 Author application and repository configuration as TypeScript `as const satisfies` literals rather than Python or JSON, with identifiers typed against unions derived from the owning model. Keep runtime validation only for what the types cannot express. A published artefact, such as an OpenAPI pack, stays in its published format.
 
@@ -584,7 +584,7 @@ When a repo ships a compiled `dist/` (it has `tsconfig.build.json`, or `build` i
 - `"build": "tsc -p tsconfig.build.json"`. `"files": ["dist"]`.
 - `tsconfig.build.json` extends `tsconfig.json`: `noEmit: false`, `declaration` + `declarationMap`, `outDir: ./dist`, `rootDir: ./src`, `allowImportingTsExtensions: false`, `noUncheckedIndexedAccess: true`, `exclude: [..., "**/*.test.ts"]`.
 - **CLI chmod rule.** `build` appends `&& chmod +x dist/cli/cli.js` **iff** `src/cli/` exists, and chmods **nothing else** — in particular **not** a server/`mcp-server` bin. (Package managers set `+x` on `bin` targets at install, and launchers invoke via `node`, so the entry bin needs no chmod; the executable CLI does.) A `build` that chmods a path with no matching `src/` dir, or omits the chmod while `src/cli/` exists, is drift.
-- **Monorepo variant (§4.4).** In a monorepo the compiled output lands under the owning workspace (`packages/domain-core/dist`, `apps/ingress/dist`), and the workspace's `files`/`clean` entries and the root `.gitignore` reference that workspace-scoped path, not a root `dist/`. A website's `apps/site/dist/` seam is owned by `ki-repo-website`, its command semantics by the selected content/app implementation, and Cloudflare serving by `ki-repo-website-cloudflare`; this section governs the `tsc`-compiled case.
+- **Monorepo variant (§4.4).** In a monorepo the compiled output lands under the owning workspace (`packages/domain-core/dist`, `apps/ingress/dist`), and the workspace's `files`/`clean` entries and the root `.gitignore` reference that workspace-scoped path, not a root `dist/`. A website's `apps/site/dist/` seam is owned by `ki-repo-website`, its command semantics by the selected content/app implementation, and Cloudflare serving by [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md); this section governs the `tsc`-compiled case.
 
 A non-`tsc` build (for example Eleventy or Vite) is outside this section — the repository compiles by another toolchain; only the governed script surface in §4.6 and the core (§4.5–§4.9) apply.
 
@@ -617,7 +617,7 @@ When a script computes a filesystem path for its own or another tool's config, d
 
 A bare `join(homedir(), '.config', ...)` with no env-var check is the anti-pattern: it silently diverges from a machine that has repointed the var (e.g. a chezmoi-managed dotfiles setup exporting `$XDG_DATA_HOME` for a non-default `chezmoi` source dir).
 
-`ki-env-binding` and `ki-env-binding-chezmoi` are the reference implementations (see their `references/standards.md`).
+[`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-chezmoi`](../../../environment/ki-env-binding-chezmoi/SKILL.md) are the reference implementations (see their `references/standards.md`).
 
 This does not license inventing a path a tool doesn't already use — mcporter's `~/.mcporter/mcporter.json`, for instance, is that tool's own fixed convention, not one this standard overrides; the rule applies only where the repo itself is choosing the config/data/cache/state location.
 

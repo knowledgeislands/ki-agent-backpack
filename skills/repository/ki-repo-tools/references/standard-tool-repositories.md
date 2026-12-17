@@ -114,7 +114,7 @@ A tool repository has a small, fixed set of root entries. The tree is in [5.1](#
 - `man/<name>.1` is the optional manual source; when present, mandoc runs in CI.
 - `CHANGELOG.md` is the pre-1.0 baseline or the dated 1.0+ release history. Expected.
 - `docs/guides/developer/` holds `definition-of-done.md`, the required repository-defined delivery-readiness guide, and `releasing.md`, the required repository-defined release guide.
-- `README.md` and `LICENSE` are `ki-repo`'s job.
+- `README.md` and `LICENSE` are [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s job.
 - `.ki.toml` carries the qualified `ki-repo` and `ki-repo-tools` declarations.
 
 The requirements on these entries:
@@ -150,11 +150,11 @@ The requirements on a family:
 
 Every tool repository carries physical regular files at `docs/guides/developer/definition-of-done.md` and `docs/guides/developer/releasing.md`. `ki-repo-tools` enforces their presence and safe file type; each guide names this skill's shared readiness checklist and supplies the tool-specific commands, delivery risks, and release mechanism needed to carry it out. Readers can execute the local procedure without guessing command names or destinations; shared policy does not need to be copied into each guide.
 
-`definition-of-done.md` is the repository's local route for deciding that a change is complete. `releasing.md` is its local route for preparing and publishing a release. `ki-guides` governs their ordinary guide placement and form when selected; the shared readiness checklists supply cross-tool obligations without dictating the repository's exact procedure.
+`definition-of-done.md` is the repository's local route for deciding that a change is complete. `releasing.md` is its local route for preparing and publishing a release. [`ki-guides`](../../../authoring/ki-guides/SKILL.md) governs their ordinary guide placement and form when selected; the shared readiness checklists supply cross-tool obligations without dictating the repository's exact procedure.
 
 Keep repository `AGENTS.md` and developer guides as local deltas, so that shared policy has one owner and the repository says only what is its own.
 
-- Promote recurring tool policy into `ki-repo-tools`, commit practice into `ki-git`, document placement into its authoring skills, and language and toolchain conventions into `ki-engineering`.
+- Promote recurring tool policy into `ki-repo-tools`, commit practice into [`ki-git`](../../ki-git/SKILL.md), document placement into its authoring skills, and language and toolchain conventions into [`ki-engineering`](../../ki-engineering/SKILL.md).
 - The standing repository context names those owners and retains only product boundaries, unusual hazards, and local entrypoints.
 - Keep one canonical local verification command list and link to it from other local documents.
 - During a cross-tool review, remove duplicate policy only after its owning skill covers the rule; retain concrete examples and safeguards that depend on the tool's behaviour.
@@ -229,7 +229,7 @@ There is deliberately **no `ki-shell` skill**: shell is the reference language, 
 
 A tool repository's committed hooks are the `ki-repo` canonical pair for the `ki-repo-tools` shape, published as this skill's worked example under [`assets/githooks/`](../assets/githooks/), one pair with a `package.json` and one without ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
 
-- Without a package, `pre-commit` checks the staged Markdown under `ki-authoring` `MD-hook`, then the shell block (`SHELL-HOOK`), all check-only:
+- Without a package, `pre-commit` checks the staged Markdown under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) `MD-hook`, then the shell block (`SHELL-HOOK`), all check-only:
   - `shellcheck` and `bash -n` over each staged shell file, found by a `.sh` or `.bash` name or a `sh` or `bash` shebang; and
   - `mandoc -T lint` over each staged `man/*.[1-9]` page.
 - With a package, the `ki-engineering` content takes the place of the Markdown lines, followed by the same shell block. `SHELL-HOOK` applies in both variants.

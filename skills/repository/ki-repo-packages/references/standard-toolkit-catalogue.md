@@ -51,7 +51,7 @@ The catalogue file, its schema, its versioning and the checks a toolkit reposito
 
 ### 2.2 Out of scope
 
-- How a component library is designed: `ki-design-system`.
+- How a component library is designed: [`ki-design-system`](../../../design/ki-design-system/SKILL.md).
 - The vendoring contract, locks and releases: [the package repository standard](standard-package-repositories.md).
 - How a catalogue reader displays the data: each reader's own documentation.
 

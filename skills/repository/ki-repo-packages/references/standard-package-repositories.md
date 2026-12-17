@@ -38,7 +38,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A **package repository** is the canonical source of one or more source trees that other repositories copy whole into themselves and build from: they **vendor** them. It ships no binary, installer, formula or registry package, and no consumer's build ever fetches it. [`packages-stoa`](https://github.com/knowledgeislands/packages-stoa), the source of the Stoa units the Knowledge Islands sites share, is the reference repository. A package of custom elements that any page uses by its tag, as Stoa's `<stoa-header>` and `<stoa-command-bar>` are, is a **web component library**: `ki-design-system` owns how a component library is designed, and this standard how it is packaged and shared. The [generated rubric](rubric.md) holds the checkable criteria and [the sources](sources.md) the evidence. While [the migration overlay](migration-package-repositories.md) exists, it lists the temporary adjustments to this final-state standard.
+A **package repository** is the canonical source of one or more source trees that other repositories copy whole into themselves and build from: they **vendor** them. It ships no binary, installer, formula or registry package, and no consumer's build ever fetches it. [`packages-stoa`](https://github.com/knowledgeislands/packages-stoa), the source of the Stoa units the Knowledge Islands sites share, is the reference repository. A package of custom elements that any page uses by its tag, as Stoa's `<stoa-header>` and `<stoa-command-bar>` are, is a **web component library**: [`ki-design-system`](../../../design/ki-design-system/SKILL.md) owns how a component library is designed, and this standard how it is packaged and shared. The [generated rubric](rubric.md) holds the checkable criteria and [the sources](sources.md) the evidence. While [the migration overlay](migration-package-repositories.md) exists, it lists the temporary adjustments to this final-state standard.
 
 The model is a two-way contract. The package repository owns the code and publishes releases; each consumer owns a whole copy of each package it selects at a release, pinned by a lock file, so that no consumer's build fetches it. A change is made upstream first and comes back to a consumer only by re-vendoring, so a vendored copy is never edited in place. The rules follow that shape. [4.1](#41-how-it-differs-from-a-tool-repository) sets a package repository beside a tool repository. [4.2](#42-layout) to [4.5](#45-the-custom-elements-manifest) say how the repository is laid out and what it publishes: its packages, Storybook and manifest. [4.6](#46-the-vendoring-contract) to [4.8](#48-consumers) say how a consumer copies, locks and renders from a package. [4.9](#49-versions-and-releases) to [4.11](#411-generic-units) cover releases, changes and keeping units generic, and [4.12](#412-code-form-and-the-engineering-standard) and [4.13](#413-declaration) the code form and the declaration. [4.14](#414-the-consumer-standard) to [4.17](#417-parity) are the consumer standard, what every consumer must keep, and [4.18](#418-the-toolkit-catalogue) covers the toolkit catalogue. The directory layout and the lock file forms are in [5.1](#51-repository-layout) and [5.2](#52-lock-file-forms).
 
@@ -61,9 +61,9 @@ The model is a two-way contract. The package repository owns the code and publis
 ### 2.2 Out of scope
 
 - How a component library is designed: `ki-design-system`.
-- When to release: the release-on-demand policy `ki-repo-tools` owns.
-- The toolchain, scripts and tests: `ki-engineering`.
-- The general Project baseline and commit gate: `ki-repo`'s general Project shape and `HOOK-6`; the universal files: `ki-repo`.
+- When to release: the release-on-demand policy [`ki-repo-tools`](../../ki-repo-tools/SKILL.md) owns.
+- The toolchain, scripts and tests: [`ki-engineering`](../../ki-engineering/SKILL.md).
+- The general Project baseline and commit gate: [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s general Project shape and `HOOK-6`; the universal files: `ki-repo`.
 - Temporary adjustments while repositories migrate: [the migration overlay](migration-package-repositories.md).
 
 [Back to contents](#contents)

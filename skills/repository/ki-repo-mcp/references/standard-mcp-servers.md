@@ -54,7 +54,7 @@ The exact layout, config exports, tool-name prefixes, annotation presets and pac
 
 ## 2. Scope
 
-The standard applies only when a repository declares `[skills.ki-repo-mcp]` in `.ki.toml`. The optional `profile` key selects a supported whole-file projection from the [MCP shared-code standard](standard-mcp-shared-code.md); an absent key leaves existing utilities repository-owned. The optional `tool-name-exceptions` key lists tool names a repository keeps outside [the naming form](#43-tool-naming), with a comment above it giving the reason. Detected MCP-shaped source remains coverage evidence for `ki-repo`, not selection authority for this skill.
+The standard applies only when a repository declares `[skills.ki-repo-mcp]` in `.ki.toml`. The optional `profile` key selects a supported whole-file projection from the [MCP shared-code standard](standard-mcp-shared-code.md); an absent key leaves existing utilities repository-owned. The optional `tool-name-exceptions` key lists tool names a repository keeps outside [the naming form](#43-tool-naming), with a comment above it giving the reason. Detected MCP-shaped source remains coverage evidence for [`ki-repo`](../../../keystone/ki-repo/SKILL.md), not selection authority for this skill.
 
 ### 2.1 In scope
 
@@ -65,11 +65,11 @@ The standard applies only when a repository declares `[skills.ki-repo-mcp]` in `
 
 ### 2.2 Out of scope
 
-- The common engineering layer the MCP delta sits on: `ki-engineering`.
+- The common engineering layer the MCP delta sits on: [`ki-engineering`](../../ki-engineering/SKILL.md).
 - Repository settings and the presence of the universal root documents: `ki-repo`.
 - Optional vendored utility profiles: the [MCP shared-code standard](standard-mcp-shared-code.md).
 - Versioned source-release evidence and the installer hand-off: the [MCP source-distribution standard](standard-mcp-distribution.md).
-- Enabling servers across client surfaces, including claude.ai connectors: the Environment guild's `ki-env-binding` and `ki-env-binding-claude`.
+- Enabling servers across client surfaces, including claude.ai connectors: the Environment guild's [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md).
 
 [Back to contents](#contents)
 

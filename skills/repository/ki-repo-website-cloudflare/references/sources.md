@@ -54,7 +54,7 @@ The dashboard navigation name **Workers & Pages** remains correct in operator in
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| BUILD — `ki-repo-website` | The generator-neutral `dist/` seam this adapter consumes | 2026-11-22 |
+| BUILD — [`ki-repo-website`](../../ki-repo-website/SKILL.md) | The generator-neutral `dist/` seam this adapter consumes | 2026-11-22 |
 
 [Back to contents](#contents)
 

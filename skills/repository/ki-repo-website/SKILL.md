@@ -21,7 +21,7 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 The core supports either the existing single-site `site-root` contract or an explicit named registry using `primary-site` and `[skills.ki-repo-website.sites]`. Overlays may select a named subset; the unqualified `ki:site:*` commands remain the primary public seam and may resolve through one exact `self:site:<primary>:<verb>` hop.
 
-Apply the generator- and provider-neutral website contract. A website declares `[skills.ki-repo-website]`, selects exactly one of `ki-repo-website-content` or `ki-repo-website-interactive`, and may independently select a hosting adapter such as `ki-repo-website-cloudflare`.
+Apply the generator- and provider-neutral website contract. A website declares `[skills.ki-repo-website]`, selects exactly one of [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) or [`ki-repo-website-interactive`](../ki-repo-website-interactive/SKILL.md), and may independently select a hosting adapter such as [`ki-repo-website-cloudflare`](../ki-repo-website-cloudflare/SKILL.md).
 
 The shared seam is a generated `dist/` beside the selected site root and three public aliases in the repository root `package.json`: `ki:site:build`, `ki:site:dev`, and `ki:site:clean`. Build and clean delegate to ordinary lifecycle scripts in the selected site package; development delegates to the package-local capability key `ki:site:dev`. The default site root is `apps/site`; `[skills.ki-repo-website] site-root = "."` retains a flat repository, and another safe relative path is an explicit override. This core skill alone owns that path. The implementation skill owns what the local commands run. The hosting adapter owns how `dist/` is published.
 
@@ -65,4 +65,4 @@ Configuration writers leave `[skills.ki-repo-website]` keyless for the implicit 
 - Content collections, Eleventy, templates, and design tokens → `ki-repo-website-content`.
 - Interactive React/Vite application structure → `ki-repo-website-interactive`.
 - Cloudflare Workers Static Assets, domains, and deploy commands → `ki-repo-website-cloudflare`.
-- TypeScript/Bun toolchain → `ki-engineering`.
+- TypeScript/Bun toolchain → [`ki-engineering`](../ki-engineering/SKILL.md).

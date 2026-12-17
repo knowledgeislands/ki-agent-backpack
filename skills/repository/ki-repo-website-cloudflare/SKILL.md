@@ -20,7 +20,7 @@ The keyless hosting table covers every core-selected site. A named multi-site re
 
 Apply the house convention for serving a built static site on **Cloudflare Workers Static Assets**: one site Worker points at the build's `dist/`, may expose custom domains, enables observability, and is reached through the `ki:site:*` script family.
 
-This is a base-agnostic standard skill selected by `[skills.ki-repo-website-cloudflare]` in `.ki.toml`. It owns only the deploy/serve delta for the static-site Worker. `ki-repo-website` owns the build that emits `dist/`; `ki-engineering` owns the toolchain. Companion Workers and general Cloudflare or Wrangler concerns route to the `cloudflare` and `wrangler` skills.
+This is a base-agnostic standard skill selected by `[skills.ki-repo-website-cloudflare]` in `.ki.toml`. It owns only the deploy/serve delta for the static-site Worker. [`ki-repo-website`](../ki-repo-website/SKILL.md) owns the build that emits `dist/`; [`ki-engineering`](../ki-engineering/SKILL.md) owns the toolchain. Companion Workers and general Cloudflare or Wrangler concerns route to the `cloudflare` and `wrangler` skills.
 
 Use these references progressively:
 
@@ -72,7 +72,7 @@ With no mode, show HELP and, in an interactive session only, offer the mode choi
 
 ## Boundaries
 
-- Shared `dist/` lifecycle → `ki-repo-website`; Eleventy content structure → `ki-repo-website-content`; React/Vite app structure → `ki-repo-website-interactive`.
+- Shared `dist/` lifecycle → `ki-repo-website`; Eleventy content structure → [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md); React/Vite app structure → [`ki-repo-website-interactive`](../ki-repo-website-interactive/SKILL.md).
 - Companion Workers, APIs, Durable Objects, bindings, secrets, `wrangler dev`, deploy flags, KV/R2/D1, crons, and queues → `cloudflare` / `wrangler`.
 - Bun, lint/dependency families, TypeScript, and Biome → `ki-engineering`.
-- Universal repository files and repository configuration ownership → `ki-repo`.
+- Universal repository files and repository configuration ownership → [`ki-repo`](../../keystone/ki-repo/SKILL.md).

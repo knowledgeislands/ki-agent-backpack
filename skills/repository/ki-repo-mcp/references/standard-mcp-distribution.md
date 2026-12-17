@@ -43,8 +43,8 @@ The source-release contract between an MCP server repository and the installer.
 ### 2.2 Out of scope
 
 - Installation paths, command syntax, staging, activation, rollback, update, uninstall and receipt storage: `tools-ki`.
-- Client configuration: `ki-env-binding`.
-- When to release: the `ki-repo-tools` release-on-demand policy.
+- Client configuration: [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md).
+- When to release: the [`ki-repo-tools`](../../ki-repo-tools/SKILL.md) release-on-demand policy.
 - Registry, npm, MCPB and compiled-executable publication, which stay optional.
 
 [Back to contents](#contents)

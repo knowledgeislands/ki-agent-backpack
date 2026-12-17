@@ -46,7 +46,7 @@ The governance overlay of a territory's principal island.
 
 ### 2.2 Out of scope
 
-- The zone model and Decision Records the overlay composes: `ki-repo-kb` and `ki-decision-records`.
+- The zone model and Decision Records the overlay composes: `ki-repo-kb` and [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md).
 - Triage of delivered packets: `ki-repo-kb`; their delivery: Acquire.
 - What the Harbour area holds and how ideas leave it: `ki-work`'s Project registry.
 - What [4.6](#46-boundary) leaves to local governance.

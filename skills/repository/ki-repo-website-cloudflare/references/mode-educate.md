@@ -29,7 +29,7 @@ Scaffold Cloudflare Workers Static Assets hosting for a new Knowledge Islands si
 | Cloudflare account with Workers access                  | dash.cloudflare.com                         |
 | Optional custom domain added to Cloudflare              | Cloudflare DNS dashboard for the zone       |
 | `wrangler` CLI in `devDependencies`                     | `bun add -D wrangler`                       |
-| A built `dist/` produced by `ki-repo-website`                | run `bun run ki:site:build` once to confirm |
+| A built `dist/` produced by [`ki-repo-website`](../../ki-repo-website/SKILL.md)                | run `bun run ki:site:build` once to confirm |
 
 Wrangler authentication and every Cloudflare control-plane operation below are explicit operator steps; the hosted rubric never launches them. Log in to Wrangler before doing anything else:
 
@@ -100,7 +100,7 @@ Replace `apps/site` with the selected site root. For `site-root = "."`, use `bun
 
 ## 4. Reconcile `.gitignore`
 
-Declare `ki-repo-website-cloudflare`, then let `ki-repo` compose these unanchored rules into the root `.gitignore`:
+Declare `ki-repo-website-cloudflare`, then let [`ki-repo`](../../../keystone/ki-repo/SKILL.md) compose these unanchored rules into the root `.gitignore`:
 
 ```gitignore
 dist/

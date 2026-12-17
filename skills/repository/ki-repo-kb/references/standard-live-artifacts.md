@@ -43,7 +43,7 @@ A base's Live Artifacts collection.
 ### 2.2 Out of scope
 
 - The `admin/operations/` zone that hosts the collection: the [knowledge-base standard](standard-knowledge-base.md).
-- The Markdown style of a source: `ki-authoring`.
+- The Markdown style of a source: [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md).
 - Generating renders.
 
 [Back to contents](#contents)

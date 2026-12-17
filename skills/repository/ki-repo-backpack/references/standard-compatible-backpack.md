@@ -51,9 +51,9 @@ A Knowledge Islands source backpack, the container its skills, subagents, evals 
 
 ### 2.2 Out of scope
 
-- Skill quality and frontmatter semantics: `ki-skills`; agent definition quality: `ki-subagents`.
-- Roadmap content: `ki-work-roadmap`; the engineering toolchain and package scripts: `ki-engineering`.
-- The repository declaration, GitHub settings and whether the commit hooks exist: `ki-repo`.
+- Skill quality and frontmatter semantics: [`ki-skills`](../../../keystone/ki-skills/SKILL.md); agent definition quality: [`ki-subagents`](../../../agentic-ecosystems/ki-subagents/SKILL.md).
+- Roadmap content: [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md); the engineering toolchain and package scripts: [`ki-engineering`](../../ki-engineering/SKILL.md).
+- The repository declaration, GitHub settings and whether the commit hooks exist: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
 - Backpack install, activation and CLI runtime: the `ki` host, `tools-ki`.
 
 [Back to contents](#contents)
@@ -101,7 +101,7 @@ The source repository therefore defines capability semantics and carries their s
 
 ### 4.2 Capability publication
 
-The collection pass requires every skill to carry a valid `ki-applicability` classification and publishes that classification for each capability. Every process and every knowledge skill is invocation-only, governance capabilities cannot be invocation-only, and `ki-repo` is the sole detector owner. For the source backpack declaring `prefix = "ki"`, the complete baseline is exactly `ki-repo`, `ki-authoring` and `ki-keystone`; its non-empty `ki-detects` registry must resolve every target and agree bidirectionally with all skills classified as detected. Other provider prefixes do not own baseline skills and are not required to republish the KI baseline or detector registry. Missing or contradictory applicability metadata makes publication unsafe rather than silently omitting a capability.
+The collection pass requires every skill to carry a valid `ki-applicability` classification and publishes that classification for each capability. Every process and every knowledge skill is invocation-only, governance capabilities cannot be invocation-only, and `ki-repo` is the sole detector owner. For the source backpack declaring `prefix = "ki"`, the complete baseline is exactly `ki-repo`, [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) and [`ki-keystone`](../../../keystone/ki-keystone/SKILL.md); its non-empty `ki-detects` registry must resolve every target and agree bidirectionally with all skills classified as detected. Other provider prefixes do not own baseline skills and are not required to republish the KI baseline or detector registry. Missing or contradictory applicability metadata makes publication unsafe rather than silently omitting a capability.
 
 A compatible backpack publishes typed capabilities. The current recognised capability kind is `skill`; the other source shelves reserve their kinds until host support lands.
 
@@ -121,7 +121,7 @@ That split has a verification consequence worth stating. Editing a `SKILL.md` de
 
 #### 4.2.1 Generated skill diagrams
 
-A backpack that adopts `ki-diagrams` also publishes a set of living Archify diagrams, each derived deterministically from canonical `SKILL.md` frontmatter: the skill map and one diagram per functional area. Each labels a skill by its full name, `ki-` prefix included, and draws its shape as one of five node types: governance that is `baseline`, `detected` or `declaration-only`, `invocation-only` processes, and knowledge skills, which are invocation-only but drawn by their kind. The sublabel and legend use plain words for the five: always on, automatic, opt-in, command and knowledge.
+A backpack that adopts [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md) also publishes a set of living Archify diagrams, each derived deterministically from canonical `SKILL.md` frontmatter: the skill map and one diagram per functional area. Each labels a skill by its full name, `ki-` prefix included, and draws its shape as one of five node types: governance that is `baseline`, `detected` or `declaration-only`, `invocation-only` processes, and knowledge skills, which are invocation-only but drawn by their kind. The sublabel and legend use plain words for the five: always on, automatic, opt-in, command and knowledge.
 
 A functional area gathers the skills that serve one function, read from what each skill does and from the declared edges between skills, wherever their folders are. A small table in the generator, not `SKILL.md` frontmatter, holds the areas, because they are a reading aid for these diagrams rather than a published fact about a skill. An area may split into titled capability groups. A skill may serve more than one area; its first area in table order is its home. A test keeps every skill in at least one area, every listed skill real, and no skill in two groups of one area.
 
@@ -239,19 +239,19 @@ This standard governs the source container and compatible-payload boundary. Cont
 | -------------------------------------------- | ---------------- |
 | Skill quality                                | `ki-skills`      |
 | Agent definition quality                     | `ki-subagents`   |
-| MCP server code                              | `ki-repo-mcp`         |
+| MCP server code                              | [`ki-repo-mcp`](../../ki-repo-mcp/SKILL.md)         |
 | Repository roadmap content                   | `ki-work-roadmap`     |
 | Engineering toolchain and package scripts    | `ki-engineering` |
 | Repository declaration and GitHub settings   | `ki-repo`        |
 | Backpack install, activation, and CLI runtime | `tools-ki`       |
 
-Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills`, `ki-subagents`, `ki-decision-records`, and `ki-work-roadmap`. Coverage selects `ki-repo-mcp`, `ki-engineering`, and `ki-repo` separately when their concerns apply. This standard adds only the container and publication delta defined here.
+Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills`, `ki-subagents`, [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), and `ki-work-roadmap`. Coverage selects `ki-repo-mcp`, `ki-engineering`, and `ki-repo` separately when their concerns apply. This standard adds only the container and publication delta defined here.
 
 [Back to contents](#contents)
 
 ### 4.10 Bot skill reach
 
-Every bot holds a minimal, computed skill set (SKILL-MINIMAL a), and the shared backpack, the registered `ki-agent-backpack` checkout, checks that its skills reach each bot exactly so (SKILL-REACH a). A bot's computed set is the core skills, `ki-agentic-bots`, `ki-work-package`, `ki-authoring` and `ki-git`, plus the skills each of its work packages' primary repositories declares as `[skills.<name>]` tables: never every skill of a backpack, and nothing from a secondary repository. Each name resolves in the shared backpack, then in the backpacks the repository lists, then in the repository's own skills folder.
+Every bot holds a minimal, computed skill set (SKILL-MINIMAL a), and the shared backpack, the registered `ki-agent-backpack` checkout, checks that its skills reach each bot exactly so (SKILL-REACH a). A bot's computed set is the core skills, [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/SKILL.md), [`ki-work-package`](../../../work/ki-work-package/SKILL.md), `ki-authoring` and [`ki-git`](../../ki-git/SKILL.md), plus the skills each of its work packages' primary repositories declares as `[skills.<name>]` tables: never every skill of a backpack, and nothing from a secondary repository. Each name resolves in the shared backpack, then in the backpacks the repository lists, then in the repository's own skills folder.
 
 `REACH-1` fails when a bot misses a skill of its set, links a backpack or repository skill outside it, or declares a skill that resolves nowhere, and when a target of the store's rule map lies outside the set of a bot the rule applies to. It reads bot homes and the store read-only, through the local KI registry, and is not applicable where the registry, the rule map or the bot homes are absent, as in CI, or in any other repository. This is the one place a source-backpack audit reads a runtime home, as an observation alongside [4.1](#41-source-and-installed-boundaries), not as evidence of a verified installed payload.
 

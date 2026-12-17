@@ -45,7 +45,7 @@ The standard is self-contained; it is the source of truth for house style. Any c
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| ENG — `ki-engineering` | Separately coverage-selected toolchain layer (referenced, not restated) | 2026-11-22 |
+| ENG — [`ki-engineering`](../../ki-engineering/SKILL.md) | Separately coverage-selected toolchain layer (referenced, not restated) | 2026-11-22 |
 
 [Back to contents](#contents)
 

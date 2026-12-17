@@ -51,8 +51,8 @@ The static shape of a Knowledge Islands Homebrew tap, beyond what a single valid
 ### 2.2 Out of scope
 
 - The deep formula rules `brew audit` and `brew style` own.
-- The README, LICENSE, `.gitignore`, GitHub settings and whether a committed hook exists: `ki-repo`.
-- Generic README composition: `ki-authoring`.
+- The README, LICENSE, `.gitignore`, GitHub settings and whether a committed hook exists: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
+- Generic README composition: [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md).
 
 [Back to contents](#contents)
 

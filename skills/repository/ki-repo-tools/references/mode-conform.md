@@ -21,8 +21,8 @@ _On-demand procedure for `ki-repo-tools` CONFORM. The hosted catalogue owns its 
    - A physical manual with an unclear layout → use the portable roff macro set, insert `\&` after each `.SH` / `.SS`, then inspect `mandoc -Tutf8 man/<tool>.1 | col -b` after lint passes.
    - Missing CI / shellcheck / Bats → adapt `.github/workflows/ci.yml` and the matching test suite.
 
-4. For a TS/Bun tool, run `ki-engineering` CONFORM for its toolchain and ensure its qualified declaration is present.
-5. Re-run the `ki-repo-tools` and `ki-repo` audits until clean; a shell tool should also be shellcheck-clean and Bats-green locally.
+4. For a TS/Bun tool, run [`ki-engineering`](../../ki-engineering/SKILL.md) CONFORM for its toolchain and ensure its qualified declaration is present.
+5. Re-run the `ki-repo-tools` and [`ki-repo`](../../../keystone/ki-repo/SKILL.md) audits until clean; a shell tool should also be shellcheck-clean and Bats-green locally.
 
 ## Homebrew tap
 

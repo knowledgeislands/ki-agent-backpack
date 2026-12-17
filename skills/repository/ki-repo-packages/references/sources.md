@@ -18,7 +18,7 @@ ki-refresh: canonical · on-change
 
 The sources behind [the package repository standard](standard-package-repositories.md), [the migration overlay](migration-package-repositories.md) and [the generated rubric](rubric.md).
 
-Review alongside a change to `packages-stoa`'s vendoring tools, release rule or sync paragraph, to `ki-repo-tools`' release-on-demand policy, to `ki-engineering`'s script names or TypeScript rules, or when a second package repository appears.
+Review alongside a change to `packages-stoa`'s vendoring tools, release rule or sync paragraph, to [`ki-repo-tools`](../../ki-repo-tools/SKILL.md)' release-on-demand policy, to [`ki-engineering`](../../ki-engineering/SKILL.md)'s script names or TypeScript rules, or when a second package repository appears.
 
 [Back to contents](#contents)
 

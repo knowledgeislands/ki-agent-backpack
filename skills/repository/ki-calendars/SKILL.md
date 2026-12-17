@@ -55,8 +55,8 @@ Re-read Stoa's Calendar contract and decisions and [the sources](references/sour
 
 ## Coverage and off-ramps
 
-- Stoa's Calendar, in `packages-stoa`, owns the entry and its validation, recurrence, the `.ics` projection, feed addresses and routes, and the List, Months, Runway, Timeline and Today views; `ki-repo-packages` governs how Stoa is packaged and vendored.
-- `ki-repo-kb` owns a knowledge base's `journal/` period notes, its daily, weekly, monthly and meeting notes, which are not dated sets.
-- `ki-repo-website-content` owns how a site renders its pages; the site's Calendar Adapter only reads the hand-off.
+- Stoa's Calendar, in `packages-stoa`, owns the entry and its validation, recurrence, the `.ics` projection, feed addresses and routes, and the List, Months, Runway, Timeline and Today views; [`ki-repo-packages`](../ki-repo-packages/SKILL.md) governs how Stoa is packaged and vendored.
+- [`ki-repo-kb`](../ki-repo-kb/SKILL.md) owns a knowledge base's `journal/` period notes, its daily, weekly, monthly and meeting notes, which are not dated sets.
+- [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) owns how a site renders its pages; the site's Calendar Adapter only reads the hand-off.
 - Booking, inviting, accepting or moving meetings in a provider's calendar stays with the provider and its connectors. Account sync, Google first through mcp-gsuite, is a later adapter that needs the owner's explicit approval for each repository and each run that calls a provider.
 - No `exemplars.md` is bundled: the standard's declaration example already shows the reusable shape.

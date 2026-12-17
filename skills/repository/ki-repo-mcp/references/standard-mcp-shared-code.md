@@ -27,7 +27,7 @@ MCP servers need the same small utility code: an access gate, annotation presets
 
 ## 2. Scope
 
-Shared utility code in repositories that declare both `ki-engineering` and `ki-repo-mcp`.
+Shared utility code in repositories that declare both [`ki-engineering`](../../ki-engineering/SKILL.md) and `ki-repo-mcp`.
 
 ### 2.1 In scope
 

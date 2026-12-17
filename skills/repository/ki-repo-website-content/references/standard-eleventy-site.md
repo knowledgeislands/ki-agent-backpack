@@ -34,7 +34,7 @@ The normative, quotable reference for the Knowledge Islands content website stan
 
 A content website here is a collection of pages that Eleventy generates from Markdown or structured data into a folder of static files, which a hosting adapter then serves. The rules follow that path. They say which sites the standard covers and when it applies ([4.1](#41-selection-and-applicability)), the stack ([4.2](#42-stack)), where the site lives in the repository and how its source is arranged ([4.3](#43-repo-layout--the-selected-site-application) and [4.4](#44-the-src-shape)), how Eleventy is configured ([4.5](#45-eleventyconfigts-patterns)) and how styling works without a Tailwind configuration file ([4.6](#46-tailwind-4-config-less)). They go on to how content and search-engine metadata are written ([4.7](#47-content-model) and [4.8](#48-seo)), the local development scripts ([4.9](#49-dev-workflow-delta)) and the `dist/` output that hosting consumes ([4.10](#410-the-dist-contract)). The directory tree of `src/` and the literal options the Eleventy configuration returns are in [section 5](#5-reference).
 
-This skill owns the **site-build delta**. The toolchain it sits on (Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and TypeScript checking) is `ki-engineering`'s and is referenced here, not restated.
+This skill owns the **site-build delta**. The toolchain it sits on (Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and TypeScript checking) is [`ki-engineering`](../../ki-engineering/SKILL.md)'s and is referenced here, not restated.
 
 [Back to contents](#contents)
 
@@ -55,8 +55,8 @@ The content implementation of the Knowledge Islands website: a collection of pag
 
 - The toolchain beneath the site: `ki-engineering`.
 - Selecting the site root and the root `ki:site:*` aliases: `ki-repo-website`.
-- A single interactive application: `ki-repo-website-interactive`.
-- Serving `dist/`: a hosting adapter such as `ki-repo-website-cloudflare`.
+- A single interactive application: [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
+- Serving `dist/`: a hosting adapter such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -93,7 +93,7 @@ How a repository opts in:
 
 - The standard applies only when a repository declares a keyless `[skills.ki-repo-website-content]` table in `.ki.toml`.
 - The content skill consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key.
-- An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for `ki-repo`, not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
+- An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for [`ki-repo`](../../../keystone/ki-repo/SKILL.md), not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
 - A website that declares `stack = "static"` in `[skills.ki-repo-website]` is not an Eleventy site: every item here is `NOT_APPLICABLE`, and `ki-repo` STRUCT-4 warns if the content table is declared beside it ([the website core standard](../../ki-repo-website/references/standard-website.md#45-static-stack)).
 
 [Back to contents](#contents)

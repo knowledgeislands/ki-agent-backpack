@@ -78,7 +78,7 @@ Non-normative.
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| README — [Standard Readme][standardreadme] | The section set a tap README follows (title, description, Install, Usage, Contributing, License) with the `## Formulae` table as an extra section: guidance for EDUCATE, CONFORM and `TAP-J5` only, never a mechanical check, since README composition is `ki-authoring`'s and README presence `ki-repo`'s | 2026-11-23 |
+| README — [Standard Readme][standardreadme] | The section set a tap README follows (title, description, Install, Usage, Contributing, License) with the `## Formulae` table as an extra section: guidance for EDUCATE, CONFORM and `TAP-J5` only, never a mechanical check, since README composition is [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s and README presence [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s | 2026-11-23 |
 
 [Back to contents](#contents)
 

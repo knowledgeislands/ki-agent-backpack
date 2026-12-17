@@ -56,9 +56,9 @@ A repository's dated sources, its calendar sets and the hand-off it commits for 
 ### 2.2 Out of scope
 
 - The entry's shape, its validation, recurrence, the `.ics` feeds, their addresses and routes, and every calendar view: Stoa's Calendar, in `packages-stoa`.
-- How Stoa is packaged and vendored: `ki-repo-packages`.
-- A knowledge base's `journal/` period notes, its daily, weekly, monthly and meeting notes: `ki-repo-kb`.
-- How a site renders its pages: `ki-repo-website-content`.
+- How Stoa is packaged and vendored: [`ki-repo-packages`](../../ki-repo-packages/SKILL.md).
+- A knowledge base's `journal/` period notes, its daily, weekly, monthly and meeting notes: [`ki-repo-kb`](../../ki-repo-kb/SKILL.md).
+- How a site renders its pages: [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md).
 - Booking, inviting, accepting or moving meetings in a provider's calendar: the provider and its connectors.
 - Account sync and any provider call: a later adapter, [4.11](#411-later-adapters).
 

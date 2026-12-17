@@ -23,9 +23,9 @@ You are applying the **Knowledge Islands content website standard** — the shar
 
 This is a **base-agnostic governance skill**. It hard-codes no single repo; it applies to any repo carrying a `[skills.ki-repo-website-content]` table in its `.ki.toml`. How it sits beside the other skills, and where it must not overlap them, is documented once in the ki-agent-backpack `README.md`.
 
-`ki-repo` owns that repository declaration. Detected Eleventy files are coverage evidence only; hosted conform never infers or adds the opt-in.
+[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns that repository declaration. Detected Eleventy files are coverage evidence only; hosted conform never infers or adds the opt-in.
 
-This skill owns the **content implementation delta**. The neutral lifecycle and `dist/` seam belong to `ki-repo-website`; the generic toolchain belongs to `ki-engineering`; Markdown/TOML style belongs to `ki-authoring`; and serving `dist/` belongs to the independently selected hosting adapter.
+This skill owns the **content implementation delta**. The neutral lifecycle and `dist/` seam belong to [`ki-repo-website`](../ki-repo-website/SKILL.md); the generic toolchain belongs to [`ki-engineering`](../ki-engineering/SKILL.md); Markdown/TOML style belongs to [`ki-authoring`](../../keystone/ki-authoring/SKILL.md); and serving `dist/` belongs to the independently selected hosting adapter.
 
 The full, quotable standard is [the Eleventy site standard](references/standard-eleventy-site.md); the line-by-line pass/fail items are in [the audit rubric](references/rubric.md); the tracked provenance is [the source list](references/sources.md). `ki repo audit --skill ki-repo-website-content` runs the mechanical checks. Read those for detail; this file is the operating procedure.
 
@@ -53,7 +53,7 @@ A companion deployable (a bot, an ingress Worker — out of this skill's scope) 
 Four invariants define the standard — most findings are a breach of one:
 
 1. **Config-less Tailwind 4.** No `tailwind.config.*`; `main.css` is `@import "tailwindcss"` then `tokens.css`, whose semantic CSS vars are exposed to utilities via `@theme inline`.
-2. **The build emits a portable `dist/`.** An `addTransform` rewrites absolute internal URLs to relative ones, so `dist/` serves from any root. This is the contract `ki-repo-website-cloudflare` consumes.
+2. **The build emits a portable `dist/`.** An `addTransform` rewrites absolute internal URLs to relative ones, so `dist/` serves from any root. This is the contract [`ki-repo-website-cloudflare`](../ki-repo-website-cloudflare/SKILL.md) consumes.
 3. **TypeScript runner is declared, not proven.** Package scripts select Bun or modern Node for TypeScript; `tsx` is not used. `.ts` + `.json5` data extensions are registered in the config. `tsc` is type-check only (engineering's layer); actual execution belongs to explicit runtime evidence.
 4. **Tailwind compiles inside the Eleventy lifecycle.** An `eleventy.before` hook runs the Tailwind CLI in build mode; dev runs a parallel `--watch` and an `addWatchTarget` on the compiled CSS.
 
@@ -77,7 +77,7 @@ This skill's output, and the only thing the hosting skill needs: a `dist/` of st
 
 ## Operating modes
 
-Carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE scaffolds a new site. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows. The mode shape itself is defined in `ki-skills`' enforcement framework.
+Carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE scaffolds a new site. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows. The mode shape itself is defined in [`ki-skills`](../../keystone/ki-skills/SKILL.md)' enforcement framework.
 
 The four procedures remain on demand because each coordinates work outside the hosted rubric: AUDIT and CONFORM sequence adjacent skills and explicit build checks, EDUCATE scaffolds application source, and REFRESH reconciles moving external sources. Each file owns one mode so invoking one never loads an unrelated procedure.
 
@@ -105,11 +105,11 @@ Reciprocal off-ramps — each names this skill back for the site-build layer:
 
 - **The Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and type-check** → `ki-engineering`. This skill owns the _site-build_ delta on top of that common layer; it references it, never restates it.
 - **Markdown / TOML formatting style** (including content prose) → `ki-authoring`.
-- **A single interactive React/Vite application** → `ki-repo-website-interactive`; do not select both implementation skills.
+- **A single interactive React/Vite application** → [`ki-repo-website-interactive`](../ki-repo-website-interactive/SKILL.md); do not select both implementation skills.
 - **Serving the built `dist/`** — the `wrangler.jsonc`, Workers Static Assets, custom domains, deploy scripts → `ki-repo-website-cloudflare`. The `dist/` is the seam between the two.
 - **Any Worker that is not a static site** (bots, ingress receivers, APIs, Durable Objects), and general Cloudflare/Workers usage → the generic `cloudflare` / `wrangler` skills.
 - **A repo's GitHub settings, security, and the universal local files** → `ki-repo`.
-- **Where design knowledge lives beyond `tokens.css`** — the design guide, design Decision Records and Specifications, the design checks, and design work from brief to rule → `ki-design-system`. This skill's `tokens.css` is that skill's token source.
+- **Where design knowledge lives beyond `tokens.css`** — the design guide, design Decision Records and Specifications, the design checks, and design work from brief to rule → [`ki-design-system`](../../design/ki-design-system/SKILL.md). This skill's `tokens.css` is that skill's token source.
 
 ## Notes
 

@@ -89,7 +89,7 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 | `tags` | Optional | Topical / temporal / source labels (`topic/*`, `date/*`, `source/*`) — retained, but never the **kind** classifier |
 | `ki-author` | Recommended | On an ordinary note, how it was written: `AI-assisted` / `Manual` / `Mixed`. On an [Activity](standard-activities.md#42-frontmatter) or a [Live Artifact](standard-live-artifacts.md#42-frontmatter), the person who authored, adopted or owns it, as their standards set |
 
-† NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are `ki-work-roadmap`'s and `ki-work`'s, and old `+/_CHECKPOINTS/<thread>.md` checkpoints to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint paths, including `_RETIRED`, are not delegated.
+† NOTE-1c delegates metadata classification for `docs/roadmap/**`, whose records and registry are [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md)'s and `ki-work`'s, and old `+/_CHECKPOINTS/<thread>.md` checkpoints to their owning skills. These records still undergo YAML, key-shape, and declared required-field checks. Nested checkpoint paths, including `_RETIRED`, are not delegated.
 
 † (continued) No note check reads a file inside a retired working-area folder directly in `+/` or `-/`, such as `+/_acquired/` in any case, or the old `trades/` area; the folder's own warning covers it. Local session digests under `-/_digests/` remain governed here.
 
@@ -107,7 +107,7 @@ Every metadata field names its domain: `ki-note-type` classifies notes, and inst
 
 Every top-level frontmatter field KI defines is written `ki-` followed by kebab case: `ki-note-type`, `ki-updated`, `ki-retain-until`, `ki-mirror-sha256`. The rule holds for every field, including those a note type or an instrument skill adds.
 
-A field an outside tool defines keeps that tool's name. The outside fields are one tracked list, `ki-authoring:outside-fields`: `tags`, `aliases`, `cssclasses`, `title` and `date`.
+A field an outside tool defines keeps that tool's name. The outside fields are one tracked list, [`ki-authoring:outside-fields`](../../../keystone/ki-authoring/SKILL.md): `tags`, `aliases`, `cssclasses`, `title` and `date`.
 
 Keys nested inside a field's value take no prefix and keep their names, such as `last_run` in an Activity's `ki-housekeeping` mapping. The checks read only top-level fields.
 
@@ -129,7 +129,7 @@ The branches follow, zone by zone.
 | ----------------------------- | --------------------------------------------------------- | --------------------- |
 | `admin/zone`                  | `admin/_index.md` (zone folder page)                      | `ki-repo-kb`               |
 | `admin/index`                 | Area folder pages (`admin/governance/_index.md`, etc.)    | `ki-repo-kb`               |
-| `admin/governance/decision`   | `admin/governance/decisions/*.md`                         | `ki-decision-records` |
+| `admin/governance/decision`   | `admin/governance/decisions/*.md`                         | [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md) |
 | `admin/governance/convention` | `admin/governance/conventions/**/*`                       | TBD                   |
 | `admin/governance/policy`     | `admin/governance/policies/**/*`                          | TBD                   |
 | `admin/governance/template`   | `admin/governance/Templates/**/*`                         | TBD                   |
@@ -137,7 +137,7 @@ The branches follow, zone by zone.
 | `admin/operations/activity`   | `admin/operations/activities/**/*`                        | `ki-repo-kb`               |
 | `admin/operations/skill`      | `admin/operations/Skills/**/*`                            | TBD                   |
 
-`admin/operations/activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by `ki-work-recurring`. They are canonical notes, not delegated roadmap records. `admin/operations/live-artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
+`admin/operations/activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md). They are canonical notes, not delegated roadmap records. `admin/operations/live-artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
 
 [Back to contents](#contents)
 

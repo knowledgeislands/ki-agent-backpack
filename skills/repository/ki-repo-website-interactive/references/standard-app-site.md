@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The interactive implementation of the Knowledge Islands website: one browser application, currently React with Vite, built into the `dist/` seam that `ki-repo-website` sets. The sources behind it are in [the sources file](sources.md).
+The interactive implementation of the Knowledge Islands website: one browser application, currently React with Vite, built into the `dist/` seam that [`ki-repo-website`](../../ki-repo-website/SKILL.md) sets. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -42,8 +42,8 @@ One interactive browser application at the selected site root.
 ### 2.2 Out of scope
 
 - Selecting the site root and the root `ki:site:*` aliases: `ki-repo-website`.
-- A page collection generated from Markdown and data: `ki-repo-website-content`.
-- The SPA fallback and other hosting settings: the hosting adapter, such as `ki-repo-website-cloudflare`.
+- A page collection generated from Markdown and data: [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md).
+- The SPA fallback and other hosting settings: the hosting adapter, such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
 
 [Back to contents](#contents)
 

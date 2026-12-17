@@ -24,7 +24,7 @@ The sources behind the [knowledge-base standard][kb-standard], the [frontmatter 
 
 The canonical and living sources behind this skill's zone model, note metadata, routing test, and project-bindings table. Mode REFRESH reads this file, re-anchors the model against each source, then **bumps the `last reviewed` dates** (what changed is recorded in the commit, not a changelog — history lives in git). This is the skill's memory of where its structure comes from - keep it current.
 
-Unlike `ki-repo-mcp` and `ki-skills`, this skill follows **no moving external spec**: its structure is canonical and in-house. So REFRESH re-anchors against the canonical definition and against how the bases actually use it, not against a published standard.
+Unlike [`ki-repo-mcp`](../../ki-repo-mcp/SKILL.md) and [`ki-skills`](../../../keystone/ki-skills/SKILL.md), this skill follows **no moving external spec**: its structure is canonical and in-house. So REFRESH re-anchors against the canonical definition and against how the bases actually use it, not against a published standard.
 
 [Back to contents](#contents)
 
@@ -49,11 +49,11 @@ The canonical in-house structure definition.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [KB change-management routing standard](standard-enactment-process.md) | The one always-loaded canonical-change gate, pointing to `ki-work` | On change |
+| [KB change-management routing standard](standard-enactment-process.md) | The one always-loaded canonical-change gate, pointing to [`ki-work`](../../../keystone/ki-work/SKILL.md) | On change |
 | ki-principal `Admin/Operations/Activities/` | Live collection sampled for current Activity fields and placement | 2026-08-12 |
-| `ki-repo-backpack` SKILL.md | The backpack layout; the `skills/<name>/SKILL.md` path an Activity's `skill` resolves against | 2026-08-12 |
+| [`ki-repo-backpack`](../../ki-repo-backpack/SKILL.md) SKILL.md | The backpack layout; the `skills/<name>/SKILL.md` path an Activity's `skill` resolves against | 2026-08-12 |
 | ki-principal `Admin/Operations/Live Artifacts/` | Live Artifact placement evidence; no source and render pair yet | 2026-08-12 |
-| `ki-authoring` SKILL.md | Markdown style for Live Artifact sources | 2026-08-12 |
+| [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) SKILL.md | Markdown style for Live Artifact sources | 2026-08-12 |
 | [Principal standard](standard-principal.md) | A Capital's governance surface, managed working-area folders and Harbour area | On change |
 | [Acquired-packet intake contract](standard-acquired-triage.md) | The receiver conformance boundary; the [21 October 2026 accepted delivery](https://github.com/knowledgeislands/ki-agent-backpack/commit/52779419) remains historical evidence | On change |
 | [Principal audit and conform fixtures](../scripts/rubric/contexts/principal.test.ts) | Retired-folder warning, Harbour area and not-a-Capital evidence | On change |
@@ -93,7 +93,7 @@ The skill follows no outside specification. The latest review, on 23 November 20
 
 **Watching:**
 
-1. **The `ki-*` rename is split across bases.** kit-legal moved its `.ki.toml` tables to the `[ki-*]` prefix while ki-principal still declared `[knowledgeislands-*]`. The shared `.ki.toml` contract is `ki-repo`'s, not a change to this model; re-check that both bases land on `[skills.ki-repo-kb]` once the rename completes.
+1. **The `ki-*` rename is split across bases.** kit-legal moved its `.ki.toml` tables to the `[ki-*]` prefix while ki-principal still declared `[knowledgeislands-*]`. The shared `.ki.toml` contract is [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s, not a change to this model; re-check that both bases land on `[skills.ki-repo-kb]` once the rename completes.
 2. **No live `[skills.ki-repo-kb.zones]` exemplar.** Both tracked bases dropped their aliases. The alias binding is kept as a reviewable override with no live exemplar; re-validate it against reality when a new base is mid-migration.
 3. **Charter and Conformance adoption.** The model expects `Admin/Governance/Charter.md` and `Conformance.md`; ki-principal lacks Conformance and kit-legal lacks both (all warnings). Watch whether the exemplars adopt them or the expectation should soften.
 4. **Activity metadata.** The component fields in the living Activity collection do not decide the unresolved universal KB `type` contract, and ki-principal's Activity index defers its roster to the Charter; neither is end-to-end evidence for an index contract yet.

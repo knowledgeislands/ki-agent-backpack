@@ -4,7 +4,7 @@ A dated finding, not a rule: the read-only inventory of shared utility code acro
 
 ## 1. Inventory scope
 
-This report records the 2026-09-24 read-only inventory of every repository that declares both `ki-engineering` and `ki-repo-mcp`. It classifies shared utility candidates before any canonical asset or receiver migration is chosen.
+This report records the 2026-09-24 read-only inventory of every repository that declares both [`ki-engineering`](../../ki-engineering/SKILL.md) and `ki-repo-mcp`. It classifies shared utility candidates before any canonical asset or receiver migration is chosen.
 
 The inventory compared physical file digests, exports, SDK package family, colocated utility tests, imports, and behaviour-bearing differences. A matching filename or similar control flow is not evidence that two files have the same ownership or privacy contract.
 

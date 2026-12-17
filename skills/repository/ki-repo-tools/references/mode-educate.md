@@ -16,8 +16,8 @@ _On-demand procedure for tools' EDUCATE mode. The canonical shape, the container
    - `tests/<name>.bats` — a starter bats suite (for a shell tool).
    - Command-line options — design them against the [command-line conventions](standard-cli-conventions.md) before the first release, when a name is still free to change.
    - `CHANGELOG.md` — begin with one consolidated Pre-1.0 baseline of the current command surface and notable behaviours; 0.x tags and GitHub releases retain the per-release record.
-3. **Add `ki-repo`'s files** (README, LICENSE, `.gitignore`, `.editorconfig`) — run `ki-repo`'s EDUCATE for the local-file + GitHub-settings layer.
-4. **Declare the config tables.** Add `[skills.ki-repo-tools]` alongside the qualified `ki-repo` declaration; `ki repo conform --repo <repo-path> --skill ki-repo-tools` can add it to an existing parseable configuration. If the tool has a `package.json`, also declare qualified `ki-engineering` and run its EDUCATE.
+3. **Add [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s files** (README, LICENSE, `.gitignore`, `.editorconfig`) — run `ki-repo`'s EDUCATE for the local-file + GitHub-settings layer.
+4. **Declare the config tables.** Add `[skills.ki-repo-tools]` alongside the qualified `ki-repo` declaration; `ki repo conform --repo <repo-path> --skill ki-repo-tools` can add it to an existing parseable configuration. If the tool has a `package.json`, also declare qualified [`ki-engineering`](../../ki-engineering/SKILL.md) and run its EDUCATE.
 5. **Set up the Homebrew tap** — add the companion `Formula/<name>.rb` to the tap repo, following [Homebrew tap](#homebrew-tap) below.
 6. **Cut the first release** — tag `v0.1.0`, create the GitHub release, and confirm `install.sh` fetches it. Run the checker until clean.
 

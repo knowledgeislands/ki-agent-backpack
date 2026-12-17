@@ -18,7 +18,7 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 # Knowledge Islands engineering standard
 
-You are applying the **Knowledge Islands engineering standard**, the language-neutral engineering principles for how software is built, reviewed and verified, and the shared TypeScript/Bun toolchain profile every repository carrying a `[skills.ki-engineering]` table builds on. Accepting the principles never imposes the profile on a repository built with another language or toolchain. The standard is the build-and-test twin of `ki-authoring`: that skill owns _how we write_; this one owns _how we structure, build, lint and test_. `ki-skills` owns the rubric framework this skill follows. This file routes; the rules live in [the engineering standard](references/standard-engineering.md) and the checkable items in [the rubric](references/rubric.md).
+You are applying the **Knowledge Islands engineering standard**, the language-neutral engineering principles for how software is built, reviewed and verified, and the shared TypeScript/Bun toolchain profile every repository carrying a `[skills.ki-engineering]` table builds on. Accepting the principles never imposes the profile on a repository built with another language or toolchain. The standard is the build-and-test twin of [`ki-authoring`](../../keystone/ki-authoring/SKILL.md): that skill owns _how we write_; this one owns _how we structure, build, lint and test_. [`ki-skills`](../../keystone/ki-skills/SKILL.md) owns the rubric framework this skill follows. This file routes; the rules live in [the engineering standard](references/standard-engineering.md) and the checkable items in [the rubric](references/rubric.md).
 
 ## Where the rules live
 
@@ -33,7 +33,7 @@ You are applying the **Knowledge Islands engineering standard**, the language-ne
 | Capability conditionals: tests, compiled build and CLI, `.env` and XDG | [4.10](references/standard-engineering.md#410-testing-capability-the-repo-ships-tests) to [4.12](references/standard-engineering.md#412-env-discipline-capability-the-repo-reads-env-config) |
 | The `[skills.ki-engineering]` table | [4.13](references/standard-engineering.md#413-kitoml--skillski-engineering-core) |
 
-`DESIGN-2` selects the boundary ruleset conditionally, `.dependency-cruiser.ts` when present and otherwise `.dependency-cruiser.mjs`, so neither is an unconditional `ki-requires` entry. Rules meaningful for one artifact type live in that artifact's skill, such as `ki-repo-mcp`.
+`DESIGN-2` selects the boundary ruleset conditionally, `.dependency-cruiser.ts` when present and otherwise `.dependency-cruiser.mjs`, so neither is an unconditional `ki-requires` entry. Rules meaningful for one artifact type live in that artifact's skill, such as [`ki-repo-mcp`](../ki-repo-mcp/SKILL.md).
 
 ## Operating modes
 
@@ -61,7 +61,7 @@ Run `ki repo educate --skill ki-engineering` to inspect the criterion catalogue 
 
 ### Mode REFRESH — re-anchor the toolchain pins to their sources
 
-**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through `ki-repo-kb`'s IMPROVE mode instead.
+**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through [`ki-repo-kb`](../ki-repo-kb/SKILL.md)'s IMPROVE mode instead.
 
 The standard pins volatile versions (Bun, Node, Biome, TypeScript, Vitest, Syncpack, rumdl, dependency-cruiser). Run on its declared cadence (see `references/sources.md`), or when asked "are the engineering standards current". Derive the active repository set from the current configured collection; it is evidence, not a count.
 
@@ -74,7 +74,7 @@ The standard pins volatile versions (Bun, Node, Biome, TypeScript, Vitest, Syncp
 
 Reciprocal off-ramps, each naming this skill back for the engineering layer:
 
-- **GitHub settings, security, the universal files and the `.ki.toml` contract** → `ki-repo`, including whether the commit hooks exist and match their canonical text; this skill contributes its own table and the hooks' package block.
+- **GitHub settings, security, the universal files and the `.ki.toml` contract** → [`ki-repo`](../../keystone/ki-repo/SKILL.md), including whether the commit hooks exist and match their canonical text; this skill contributes its own table and the hooks' package block.
 - **`.rumdl.toml`, `.editorconfig`, and Markdown and TOML style** → `ki-authoring`, which owns both files wholly; engineering owns the declared tool dependencies, authoring their Markdown execution.
-- **The commit-message vocabulary** → `ki-git`.
+- **The commit-message vocabulary** → [`ki-git`](../ki-git/SKILL.md).
 - **Artifact-specific code and deltas**, such as the MCP `src/` layout, tool naming, access gate and coverage-exclude list → `ki-repo-mcp` and the other artifact skills, built on this common layer.

@@ -62,7 +62,7 @@ Routing, the canonical change gate and the base's own migration.
 | Need | KB location | Owner |
 | --- | --- | --- |
 | Finite forward work | `docs/roadmap/items/` | `ki-work-roadmap` plus `ki-work next`, `ki-work plan`, `ki-work implement`, and `ki-work accept` |
-| Recurring obligation | Configured Activity collection † | the [Activity standard](standard-activities.md) and `ki-work-recurring` |
+| Recurring obligation | Configured Activity collection † | the [Activity standard](standard-activities.md) and [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md) |
 
 † Default `admin/operations/activities/`; the base may bind a different `activities_dir` under `[skills.ki-repo-kb]`.
 

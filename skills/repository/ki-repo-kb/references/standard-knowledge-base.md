@@ -63,9 +63,9 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 
 - Note frontmatter: [the frontmatter standard](standard-frontmatter.md).
 - The detail of source mirrors and their labels: [the source mirror standard](standard-source-mirrors.md).
-- The roadmap in `docs/roadmap/`: `ki-work-roadmap`'s records in `items/`, and a Capital's Project registry in `projects/` and `themes/`, which `ki-work` keeps.
-- What a design folder in `docs/design/` holds: `ki-design`.
-- What sits inside a graph folder, and the rules of a graph: `ki-knowledge-graph`.
+- The roadmap in `docs/roadmap/`: [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md)'s records in `items/`, and a Capital's Project registry in `projects/` and `themes/`, which [`ki-work`](../../../keystone/ki-work/SKILL.md) keeps.
+- What a design folder in `docs/design/` holds: [`ki-design`](../../../keystone/ki-design/SKILL.md).
+- What sits inside a graph folder, and the rules of a graph: [`ki-knowledge-graph`](../../../keystone/ki-knowledge-graph/SKILL.md).
 - The shared `.ki.toml` contract and whether a commit hook exists: `ki-repo`.
 
 [Back to contents](#contents)
@@ -113,7 +113,7 @@ A Knowledge Islands base keeps the three top-level folders every repository shar
 - The roadmap sits in `docs/roadmap/`: `ki-work-roadmap` owns its records in `docs/roadmap/items/`, and a Capital's Project registry sits in `docs/roadmap/projects/` and `docs/roadmap/themes/` under `ki-work`.
 - A design folder sits in `docs/design/` under `ki-design`, holding the designs the base's work needs. A diagram or design that is part of a Pillar's knowledge stays beside the note it supports, and nothing in `pillars/` moves under `docs/`.
 - A territory's deck, which `ki-authoring`'s [presentation format](../../../keystone/ki-authoring/references/standard-formats-presentation.md#46-naming-and-place) places in the territory's principal repository, is kept in a Knowledge Base principal inside its own structure, in `pillars/` beside the note the deck presents, with its folder of images. A base has no `docs/presentations/`, since its `docs/` holds the five folders above and nothing else.
-- Decision records stay in `admin/governance/decisions/` under `ki-decision-records`.
+- Decision records stay in `admin/governance/decisions/` under [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md).
 - Work is not kept in a base: `ki-work-package` owns each piece of work's package, which lives in the Cairn store under `work/<territory>/<id>/`. A `+/_CHECKPOINTS/` left in a base is a retired working area whose earlier copies that skill's [tidy](../../../work/ki-work-package/references/standard-work-package.md#410-the-tidy) lists for their owner.
 
 A host base may hold some of its zones, or Pillars within them, in a partial knowledge base that other people also commit to, linked in where those zones sit and declared as its [shared store](#471-a-shared-store-in-the-zones). The part's folders count as the host's zones; its files, hooks, branches and process stay its team's.
@@ -229,7 +229,7 @@ Without `shared`, every link out of the base stays unfollowed: a linked zone cou
 - **Links.** A host link into the part resolves. A host wikilink that a note in the part makes ambiguous warns, counted apart, rather than failing; a host wikilink ambiguous among the host's own notes still fails.
 - **Nothing written.** CONFORM and every fix write nothing through a link, and no link deeper inside the part is followed.
 
-A link elsewhere in the base, in `+/`, `-/`, `docs/` or at the top level beside the zones, is never followed. Which other rules reach the part, its commits, Markdown formatting and write authority among them, is set by `ki-repo`, `ki-git` and `ki-authoring`; where the team's process meets a KI rule, the team's process wins.
+A link elsewhere in the base, in `+/`, `-/`, `docs/` or at the top level beside the zones, is never followed. Which other rules reach the part, its commits, Markdown formatting and write authority among them, is set by `ki-repo`, [`ki-git`](../../ki-git/SKILL.md) and `ki-authoring`; where the team's process meets a KI rule, the team's process wins.
 
 [Back to contents](#contents)
 
@@ -319,7 +319,7 @@ Every Capital, a territory's principal Knowledge Base, has the shape every Knowl
   - Every other underscore folder is retired; the retired names are in [5.2](#52-the-fixed-names-and-their-old-forms).
   - The Harbour has no `inbox/` folder: its inbox is its dated delivery folders, `+/_harbour/<YYYY-MM-DD>-<slug>/`.
   - PRINCIPAL-5 and PRINCIPAL-6 warn, under the [principal standard](standard-principal.md#42-managed-working-area-folders).
-- **A fixed root.** The shared folders `+/`, `-/` and `docs/`, the four zones at the top level and never inside a wrapper folder, and the standard root files; an engineering toolchain only where the base declares `ki-engineering`; and editor folders such as `.obsidian/` untracked. ZONE-1 warns on the rest, [4.1](#41-the-knowledge-islands-model).
+- **A fixed root.** The shared folders `+/`, `-/` and `docs/`, the four zones at the top level and never inside a wrapper folder, and the standard root files; an engineering toolchain only where the base declares [`ki-engineering`](../../ki-engineering/SKILL.md); and editor folders such as `.obsidian/` untracked. ZONE-1 warns on the rest, [4.1](#41-the-knowledge-islands-model).
 - **Hidden root files and folders stay at the root.** A tool reads each from there, `.mgit.toml`, `.gitattributes`, `.rumdl.toml` and `.meta/` among them, so ZONE-1 passes them over.
 - **One templates home.** Every templates folder, a Pillar's own included, lives at `admin/templates/`, ADMIN-5, [4.11](#411-admin-subdivisions-and-the-governance-baseline).
 - **Nothing absent.** All four zones with their folder pages, and `admin/` with its three subdivisions and `MEMORY.md`, are present even when empty: ZONE-1, ZONE-2, ZONE-3 and ADMIN-1. Another folder in `admin/` moves into `governance/` or `operations/`, or to a Pillar, and ADMIN-1 warns on it.

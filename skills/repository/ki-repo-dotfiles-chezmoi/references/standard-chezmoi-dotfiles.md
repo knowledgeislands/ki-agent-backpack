@@ -56,9 +56,9 @@ House conventions for structuring and operating a chezmoi source-state repositor
 
 ### 2.2 Out of scope
 
-- Portable Git and commit policy, including safe lock recovery: `ki-git`.
-- Generic repository file-presence checks and the commit-gate hooks: `ki-repo`.
-- Where reusable doctrine and personal guidance belong: `ki-authoring`'s knowledge-promotion standard.
+- Portable Git and commit policy, including safe lock recovery: [`ki-git`](../../ki-git/SKILL.md).
+- Generic repository file-presence checks and the commit-gate hooks: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
+- Where reusable doctrine and personal guidance belong: [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s knowledge-promotion standard.
 
 [Back to contents](#contents)
 
@@ -232,7 +232,7 @@ First route reusable rules and procedures to their owning skill, as `ki-authorin
 
 **Decision rule**: reusable doctrine → owning skill; repository-specific guidance → Layer 1; cross-project personal preference or machine binding → Layer 2. Runtime memory is only an explicitly opted-in personal retrieval aid, never the canonical home for repository or skill rules. Remove a duplicate from its old layer after promotion.
 
-To review managed personal instructions section by section and verify affected skills without them, use the classification method in `ki-authoring`'s knowledge-promotion standard. If user-level evidence is unavailable, report that limit rather than claiming portability was proven. This placement check complements `ki-skills`' KI-SHAPE-10; it does not replace the skill-quality audit.
+To review managed personal instructions section by section and verify affected skills without them, use the classification method in `ki-authoring`'s knowledge-promotion standard. If user-level evidence is unavailable, report that limit rather than claiming portability was proven. This placement check complements [`ki-skills`](../../../keystone/ki-skills/SKILL.md)' KI-SHAPE-10; it does not replace the skill-quality audit.
 
 [Back to contents](#contents)
 

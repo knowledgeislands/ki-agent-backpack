@@ -16,7 +16,7 @@ Bring an existing static-site hosting footprint to the [Cloudflare hosting stand
 
    The catalogue is deliberately report-only: Worker identity, domains, build topology, and deployment intent require repository-specific judgment, so it publishes no files and launches no process.
 
-3. Apply the reviewed local edits in place: correct `[skills.ki-repo-website].site-root`, the site `wrangler.jsonc`, the `assets.directory` seam, local operations in the selected site package, public `ki:site:*` aliases in the root package, `.gitignore`, and the keyless `[skills.ki-repo-website-cloudflare]` table. Never infer an account, domain, Worker name, or deploy target.
+3. Apply the reviewed local edits in place: correct [`[skills.ki-repo-website].site-root`](../../ki-repo-website/SKILL.md), the site `wrangler.jsonc`, the `assets.directory` seam, local operations in the selected site package, public `ki:site:*` aliases in the root package, `.gitignore`, and the keyless `[skills.ki-repo-website-cloudflare]` table. Never infer an account, domain, Worker name, or deploy target.
 
 4. Re-run hosted AUDIT until its mechanical findings are clean, then re-apply the rubric's judgment aspects.
 

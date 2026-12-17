@@ -30,13 +30,13 @@ The universal modes are **AUDIT · CONFORM · EDUCATE · REFRESH**.
 
 - Run `ki repo audit --skill ki-repo-backpack --repo <path>`. The host executes declared dependencies before the backpack delta and reports mechanical results.
 - Review the generated rubric's judgment criteria, especially capability and payload boundaries. Source layout does not establish a verified payload, local-development selection, activation, resolved capability, component result, or execution; obtain those states from `tools-ki` or report them unavailable.
-- Run separately coverage-detected owning audits where applicable: `ki-engineering` for the development toolchain and `ki-repo` for repository governance. Audit each independent MCP repository with `ki-repo-mcp`.
+- Run separately coverage-detected owning audits where applicable: [`ki-engineering`](../ki-engineering/SKILL.md) for the development toolchain and [`ki-repo`](../../keystone/ki-repo/SKILL.md) for repository governance. Audit each independent MCP repository with [`ki-repo-mcp`](../ki-repo-mcp/SKILL.md).
 - Report sibling findings under their owning skill and backpack findings under this skill.
 
 ### Mode CONFORM — apply safe backpack repairs
 
 1. Run AUDIT first.
-2. Run `ki repo conform --skill ki-repo-backpack --repo <path>`. If a physical readable `.ki.toml` lacks `[skills.ki-repo-backpack]`, the item requests one append. If the generated capability catalogue on `skills/_index.md` is missing or stale, the item requests one exact marker-bounded replacement from validated `SKILL.md` frontmatter. If the backpack adopts `ki-diagrams` and a generated skill diagram source, `docs/diagrams/skill-map.architecture.json` or a `docs/diagrams/skill-area-<area>.architecture.json`, is missing or stale, the item requests one rewrite of each derived from the same frontmatter; finalize and re-export their SVGs afterwards as `ki-diagrams` describes. The session coalesces the resulting host proposal.
+2. Run `ki repo conform --skill ki-repo-backpack --repo <path>`. If a physical readable `.ki.toml` lacks `[skills.ki-repo-backpack]`, the item requests one append. If the generated capability catalogue on `skills/_index.md` is missing or stale, the item requests one exact marker-bounded replacement from validated `SKILL.md` frontmatter. If the backpack adopts [`ki-diagrams`](../../authoring/ki-diagrams/SKILL.md) and a generated skill diagram source, `docs/diagrams/skill-map.architecture.json` or a `docs/diagrams/skill-area-<area>.architecture.json`, is missing or stale, the item requests one rewrite of each derived from the same frontmatter; finalize and re-export their SVGs afterwards as `ki-diagrams` describes. The session coalesces the resulting host proposal.
 3. Missing shelves, shelf pages, root files, unsafe paths, identity conflicts, and orientation changes remain report-only because their content or replacement intent cannot be inferred safely.
 4. Re-run AUDIT and apply the judgment criteria.
 

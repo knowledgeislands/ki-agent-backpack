@@ -57,8 +57,8 @@ Git and commit practice in every Knowledge Islands repository.
 ### 2.2 Out of scope
 
 - Each repository's GitHub configuration and branch-protection choice, and the committed hooks' existence, binding and frame: `ki-repo`.
-- The package-backed Commitlint dependencies, hook content and deterministic audit: `ki-engineering`.
-- Hook payload sources under `hooks/`: the backpack; registering a hook in runtime settings: `ki-env-binding-chezmoi`.
+- The package-backed Commitlint dependencies, hook content and deterministic audit: [`ki-engineering`](../../ki-engineering/SKILL.md).
+- Hook payload sources under `hooks/`: the backpack; registering a hook in runtime settings: [`ki-env-binding-chezmoi`](../../../environment/ki-env-binding-chezmoi/SKILL.md).
 - The durable packet for one high-risk task-specific handoff: `ki-delegation`.
 
 [Back to contents](#contents)
@@ -135,7 +135,7 @@ In a host's shared store, branches, pushes and integration follow the part's tea
 
 Pushing publishes the current ref and can carry commits made by other writers, trigger CI, or deploy, so a unit is pushed only once it is finished and verified, and under [the estate push rule](#431-the-estate-push-rule) that is all it needs: a request to change, finish, or commit work already covers pushing it to `main`, unless the repository records a push exception.
 
-Merging or fast-forwarding a delivery into the primary branch is a separate integration decision. A worker may prepare and commit a reviewable branch without receiving authority to merge it. Autonomy, assignment, task completion, or ownership of a worktree does not grant integration authority, which push to `main` under the estate rule does not need; the one standing exception is a background run's [fast-forward of its own worktree branch](#442-worktree-run-self-integration). Owner reports, run reports and banners omit routine push state under `ki-coordination`; if a run's own unit could not be published because its push failed, the report names the affected unit and reason.
+Merging or fast-forwarding a delivery into the primary branch is a separate integration decision. A worker may prepare and commit a reviewable branch without receiving authority to merge it. Autonomy, assignment, task completion, or ownership of a worktree does not grant integration authority, which push to `main` under the estate rule does not need; the one standing exception is a background run's [fast-forward of its own worktree branch](#442-worktree-run-self-integration). Owner reports, run reports and banners omit routine push state under [`ki-coordination`](../../../work/ki-coordination/SKILL.md); if a run's own unit could not be published because its push failed, the report names the affected unit and reason.
 
 An unattended task-branch workflow may grant commit, non-force push of only the recorded task branch, and creation or update of its draft pull request as one bounded standing authority. That grant on its own does not cover tags, releases, or remote-branch deletion; pushes of finished, verified work to `main` follow the estate push rule.
 

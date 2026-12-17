@@ -40,7 +40,7 @@ The shared readiness questions for a change to a `tools-*` command-line tool bef
 
 - A release: the [release-readiness checklist](standard-release-readiness.md) and the repository's release guide.
 - The repository's own commands, risks and gates: its `docs/guides/developer/definition-of-done.md`.
-- Staging, committing and publication authority: `ki-git`.
+- Staging, committing and publication authority: [`ki-git`](../../ki-git/SKILL.md).
 
 [Back to contents](#contents)
 

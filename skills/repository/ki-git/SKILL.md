@@ -25,14 +25,14 @@ Read [the Git standard](references/standard-git.md) before preparing a commit, c
 
 The hosted native rubric records the portable review prompts below. Its COMMIT, BRANCH, HYGIENE and LOCK families are **judgment-only**, except BRANCH-3, which is hybrid: its mechanical evidence checks that no linked worktree sits inside the primary working tree or the Git common directory, read from Git's own worktree records, and whether the worktree root is runtime-owned, kept out of discovery and safe from collisions stays judgment. An AUDIT renders the judgment-only criteria and BRANCH-3's judgment part as unassessed review work, not as a clean Git result. Before recording a judgment, gather the named read-only evidence (for example `git status --short`, `git branch --show-current`, and the proposed commit diff/message) and retain its outcome with the review. The CLEAN family is mechanical: CLEAN-2 to CLEAN-7 apply fixed rules to the read-only facts the `ki` host composes from `mgit overview --json`, and report each finding as a warning beside the owner's disposition judgment. Without those facts each criterion is unassessed, never passed. CLEAN-1 stays judgment-only while its only evidence is the provider's network pull-request list. The skill runs no Git command or private Git executor itself, and deleting a remote branch or closing a pull request always needs the owner's approval.
 
-Every repository with a commit gate mechanically binds this skill's message vocabulary through a committed `.githooks/commit-msg`: the `ki-engineering` Commitlint contract where a package exists, and `ki git check-message "$1"` where none does. This skill does not install hooks, write runtime settings, or own the package toolchain; its native rubric retains the judgment that a proposed message accurately describes one completed unit.
+Every repository with a commit gate mechanically binds this skill's message vocabulary through a committed `.githooks/commit-msg`: the [`ki-engineering`](../ki-engineering/SKILL.md) Commitlint contract where a package exists, and `ki git check-message "$1"` where none does. This skill does not install hooks, write runtime settings, or own the package toolchain; its native rubric retains the judgment that a proposed message accurately describes one completed unit.
 
 ## Boundaries
 
-- `ki-repo` owns repository configuration and GitHub settings, including branch-protection choices.
+- [`ki-repo`](../../keystone/ki-repo/SKILL.md) owns repository configuration and GitHub settings, including branch-protection choices.
 - `ki-repo` owns the committed hooks' existence, binding and frame; `ki-engineering` owns the Commitlint content for package-backed repositories; `ki-git` owns the message policy that binding enforces.
 - The backpack owns the runtime `hooks/` payload layout; `ki-git` owns the stale-lock guard's portable safety semantics.
-- Registering a hook in runtime settings: `ki-env-binding-chezmoi`.
+- Registering a hook in runtime settings: [`ki-env-binding-chezmoi`](../../environment/ki-env-binding-chezmoi/SKILL.md).
 
 ## Operating modes
 

@@ -46,7 +46,7 @@ The Activity collection of a Knowledge Islands base and the notes it holds.
 ### 2.2 Out of scope
 
 - General note frontmatter such as tags and dates: `ki-repo-kb`.
-- The recurring-work profile's exact fields, schedule eligibility and run lifecycle: `ki-work-recurring`.
+- The recurring-work profile's exact fields, schedule eligibility and run lifecycle: [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md).
 - The Project registry an Activity's `ki-project` key names: `ki-work`.
 
 [Back to contents](#contents)
@@ -78,7 +78,7 @@ A base declares its settings under `[skills.ki-repo-kb]`:
 - **`harness`** is the old name of `backpack`: AUDIT still reads it when `backpack` is absent and warns that it should be renamed.
 - **The table's other keys** belong to the [knowledge-base standard](standard-knowledge-base.md#47-zone-aliases-and-the-skillski-repo-kb-config-table), which warns on any key it does not know.
 
-A `[skills.ki-repo-kb-activities]` table is retired: `ki-repo`'s check (STRUCT-2) warns on it until it is removed.
+A `[skills.ki-repo-kb-activities]` table is retired: [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s check (STRUCT-2) warns on it until it is removed.
 
 When activity notes exist, `_index.md` lists every note. A repository-standard Obsidian wikilink, with or without an alias, or a Markdown link satisfies index coverage; link-shaped text inside a fenced code block does not. CONFORM may safely create a missing index or append missing entries to a regular index file. It must not create the collection directory, replace a non-regular index entry, follow a symbolic link, or write directly; it prepares one proposal for the host.
 

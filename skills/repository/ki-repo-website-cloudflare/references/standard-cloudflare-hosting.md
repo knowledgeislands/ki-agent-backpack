@@ -36,7 +36,7 @@ ki-status: in force
 
 The normative, quotable reference for serving a built static site on Cloudflare — what good hosting looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md). See [the source list](sources.md) for provenance.
 
-This skill owns the **deploy/serve delta for the site Worker**. The `dist/` it serves is `ki-repo-website`'s output (the seam); the toolchain is `ki-engineering`'s. Both are referenced here, not restated. **Companion Workers are out of scope.**
+This skill owns the **deploy/serve delta for the site Worker**. The `dist/` it serves is [`ki-repo-website`](../../ki-repo-website/SKILL.md)'s output (the seam); the toolchain is [`ki-engineering`](../../ki-engineering/SKILL.md)'s. Both are referenced here, not restated. **Companion Workers are out of scope.**
 
 The model is simple. A site is one Cloudflare Worker with an `assets` block and no server-side code, which serves the built `dist/` directly at the edge ([4.2](#42-model--workers-static-assets-not-pages)); the build and hosting layers meet only at `dist/` ([4.3](#43-the-dist-seam)). The rules then say what the Worker's configuration holds ([4.4](#44-the-site-wranglerjsonc-shape)), which scripts run it ([4.5](#45-the-script-family)), how it is deployed from git ([4.6](#46-cicd)), how credentials are read ([4.7](#47-credential-access)) and how an account's Zero Trust team is named ([4.8](#48-zero-trust-team-naming)). Branch previews are off unless a site opts in, and [4.9](#49-branch-previews-behind-access) is the procedure for those that do. Settings that only the dashboard can hold are recorded in a repository guide ([4.10](#410-the-cloudflare-guide--dashboard-owned-settings)), every domain's `www` redirects to its apex ([4.11](#411-every-domains-www-redirects-to-its-apex)), and [4.12](#412-boundaries--what-is-not-in-scope) says where everything else belongs. The literal configuration, the alias values, the API calls and the redirect rule are in [5.1](#51-the-minimal-wranglerjsonc) to [5.4](#54-the-www-redirect-rule).
 
@@ -222,7 +222,7 @@ This section uses **Version URLs**, created by `wrangler versions upload`. Cloud
 
 ### 4.10 The Cloudflare guide — dashboard-owned settings
 
-Part of a deployment's contract lives in the Cloudflare dashboard, where no versioned file can express it: the Workers Builds build command, deploy command, and root directory; custom-domain and redirect choices; whether `workers.dev` serves. A hosted repository therefore carries **`docs/guides/developer/cloudflare.md`** — the developer and maintainer guide for every Cloudflare aspect of that repository. The exact role stays inside the audience route governed by `ki-guides` rather than bypassing it with a root-level file.
+Part of a deployment's contract lives in the Cloudflare dashboard, where no versioned file can express it: the Workers Builds build command, deploy command, and root directory; custom-domain and redirect choices; whether `workers.dev` serves. A hosted repository therefore carries **`docs/guides/developer/cloudflare.md`** — the developer and maintainer guide for every Cloudflare aspect of that repository. The exact role stays inside the audience route governed by [`ki-guides`](../../../authoring/ki-guides/SKILL.md) rather than bypassing it with a root-level file.
 
 A site with `preview_urls: true` adds preview rows to the guide: the non-production trigger's branch filters, build command and Preview command; the preview Access application's hostnames, login method and policy; the `previews_enabled` flag beside `workers.dev`; and the restore path saved before the change ([§4.9](#49-branch-previews-behind-access)).
 
@@ -252,7 +252,7 @@ This standard governs **only the site Worker** — the one that serves `dist/`. 
 - **Companion Workers** — a bot, an ingress/webhook receiver, an API, anything with a `main` entry and bindings (R2, Durable Objects + their `migrations`, KV, D1), `triggers.crons`, or `vars`/secrets. These are real Workers but **not** the static site; they route to the generic `cloudflare` / `wrangler` skills. The audit notes their presence and moves on.
 - **Workers Builds build variables** — not yet a house pattern; record them in the guide when a site sets them.
 - **General Cloudflare/Workers/wrangler usage** — `wrangler dev` mechanics, general Access mechanics, binding configuration, secret management, deploy flags, runtime APIs → the `cloudflare` / `wrangler` skills.
-- **Building the `dist/`** → `ki-repo-website` plus exactly one of `ki-repo-website-content` or `ki-repo-website-interactive`.
+- **Building the `dist/`** → `ki-repo-website` plus exactly one of [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md) or [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
 - **The toolchain** (Bun, lint/deps, tsconfig/biome) → `ki-engineering`.
 
 [Back to contents](#contents)

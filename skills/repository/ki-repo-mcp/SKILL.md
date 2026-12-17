@@ -89,11 +89,11 @@ Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE 
 
 ## Bun vs Node — the common layer
 
-The Bun-install / Node-run split, the **`bun test` trap**, and the `process.loadEnvFile()` parity call are the **common engineering standard**—`ki-engineering` owns and checks them through `ki repo audit --skill ki-engineering`. The one MCP-relevant consequence to keep in mind: `NODE_ENV=development` is set only by the `ki:server:mcp:dev` / `:inspect` scripts, so in production `.env.*` is ignored and config must come from the MCP client's `env` block.
+The Bun-install / Node-run split, the **`bun test` trap**, and the `process.loadEnvFile()` parity call are the **common engineering standard**—[`ki-engineering`](../ki-engineering/SKILL.md) owns and checks them through `ki repo audit --skill ki-engineering`. The one MCP-relevant consequence to keep in mind: `NODE_ENV=development` is set only by the `ki:server:mcp:dev` / `:inspect` scripts, so in production `.env.*` is ignored and config must come from the MCP client's `env` block.
 
 ## Where a server is turned on
 
-Turning a server on in a client is not this skill's: the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control belong to the Environment guild's `ki-env-binding` and `ki-env-binding-claude`. This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
+Turning a server on in a client is not this skill's: the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control belong to the Environment guild's [`ki-env-binding`](../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md). This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
 
 ## Notes
 

@@ -46,9 +46,9 @@ The website core: implementation selection, site selection and the build seam.
 
 ### 2.2 Out of scope
 
-- What the selected package's commands run: `ki-repo-website-content` or `ki-repo-website-interactive`.
-- How `dist/` is published: a hosting adapter such as `ki-repo-website-cloudflare`.
-- Turborepo adoption and the toolchain: `ki-engineering`.
+- What the selected package's commands run: `ki-repo-website-content` or [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
+- How `dist/` is published: a hosting adapter such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
+- Turborepo adoption and the toolchain: [`ki-engineering`](../../ki-engineering/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -134,7 +134,7 @@ The implementation skill verifies the selected package's command semantics. A ho
 
 This core owns implementation selection, `site-root`, and the build-output/lifecycle seam only. It adds no hook content, and it does not choose Eleventy, React, a CSS stack, a host, DNS provider, or server-side code.
 
-A website's canonical hooks are the `ki-repo` frame with the `ki-engineering` package lines or the `ki-authoring` staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook.
+A website's canonical hooks are the [`ki-repo`](../../../keystone/ki-repo/SKILL.md) frame with the `ki-engineering` package lines or the [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook.
 
 [Back to contents](#contents)
 

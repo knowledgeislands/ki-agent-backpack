@@ -30,7 +30,7 @@ You are helping audit, conform or explain a **`packages-*` repository**: the can
 
 ## Why an overlay, and why this name
 
-The repository stays a general Project: it declares `primary_shape = "ki-repo-project"` and adds `[skills.ki-repo-packages]` with `packages`, the list of vendored folders. `ki-repo` owns the primary-shape list, and this skill does not need a place on it to do its work, so it composes as an overlay rather than adding a new core shape; whether it should become one is left to the owner. The name follows the sibling convention that pairs a repository prefix with its shape skill, as `tools-*` repositories pair with `ki-repo-tools` and `mcp-*` with `ki-repo-mcp`: package repositories are named `packages-*`, so their skill is `ki-repo-packages`.
+The repository stays a general Project: it declares `primary_shape = "ki-repo-project"` and adds `[skills.ki-repo-packages]` with `packages`, the list of vendored folders. [`ki-repo`](../../keystone/ki-repo/SKILL.md) owns the primary-shape list, and this skill does not need a place on it to do its work, so it composes as an overlay rather than adding a new core shape; whether it should become one is left to the owner. The name follows the sibling convention that pairs a repository prefix with its shape skill, as `tools-*` repositories pair with [`ki-repo-tools`](../ki-repo-tools/SKILL.md) and `mcp-*` with [`ki-repo-mcp`](../ki-repo-mcp/SKILL.md): package repositories are named `packages-*`, so their skill is `ki-repo-packages`.
 
 ## Operating modes
 
@@ -42,7 +42,7 @@ Invoked as `help`, `-h` or `?`, explain the package shape, the overlay declarati
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-repo --repo <repo>` and `ki repo audit --skill ki-engineering --repo <repo>` first, then `ki repo audit --skill ki-repo-packages --repo <repo>` for the package delta. Apply the judgment criteria in [the rubric](references/rubric.md): generic units, the release rule as practised, change coverage in tests and the Storybook, each web component package's manifest, and the plain-JavaScript composition with `ki-engineering`; in a consumer, the counts of shared files, rules on the package's classes and roll-forwards. Report by location, criterion and fix, failures first.
+Run `ki repo audit --skill ki-repo --repo <repo>` and `ki repo audit --skill ki-engineering --repo <repo>` first, then `ki repo audit --skill ki-repo-packages --repo <repo>` for the package delta. Apply the judgment criteria in [the rubric](references/rubric.md): generic units, the release rule as practised, change coverage in tests and the Storybook, each web component package's manifest, and the plain-JavaScript composition with [`ki-engineering`](../ki-engineering/SKILL.md); in a consumer, the counts of shared files, rules on the package's classes and roll-forwards. Report by location, criterion and fix, failures first.
 
 ### Mode CONFORM
 
@@ -63,6 +63,6 @@ Re-read the reference repository and [the sources](references/sources.md), propo
 - `ki-repo` owns the repository kind, the primary shape, universal files, GitHub settings and the commit gate; this overlay changes none of them.
 - `ki-engineering` owns the toolchain, script names and tests; the standard records only where a plain-JavaScript package meets its intent rather than its TypeScript letter.
 - `ki-repo-tools` owns installed command-line tools and the release-on-demand policy that also decides when a package releases.
-- `ki-design-system` owns how a component library is designed: its atomic levels and its components document. This skill owns how it is packaged, shown and shared.
-- `ki-decision-records` owns decision-record identity, including records kept from a repository's earlier names.
+- [`ki-design-system`](../../design/ki-design-system/SKILL.md) owns how a component library is designed: its atomic levels and its components document. This skill owns how it is packaged, shown and shared.
+- [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md) owns decision-record identity, including records kept from a repository's earlier names.
 - No `exemplars.md` is bundled: the layout and declaration in the standard already show the reusable shape.

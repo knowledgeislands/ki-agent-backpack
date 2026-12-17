@@ -68,7 +68,7 @@ Release timing and the notice, then the checklist's five steps in order, then ow
 
 ### 4.1 Release on demand
 
-This is the one release-timing policy for every Knowledge Islands tooling project that publishes releases: the `tools-*` command-line tools, the `mcp-*` servers under `ki-repo-mcp` source distribution, and any other repository that cuts versioned releases. Each repository's releasing guide points here and keeps only its mechanical steps. How a release then reaches the tap, the website, each repository's `ki` pin and the owner's machines is the owner's own process and lies outside this policy.
+This is the one release-timing policy for every Knowledge Islands tooling project that publishes releases: the `tools-*` command-line tools, the `mcp-*` servers under [`ki-repo-mcp`](../../ki-repo-mcp/SKILL.md) source distribution, and any other repository that cuts versioned releases. Each repository's releasing guide points here and keeps only its mechanical steps. How a release then reaches the tap, the website, each repository's `ki` pin and the owner's machines is the owner's own process and lies outside this policy.
 
 - **Hold releases by default.** Do not release after each change or each delivered work record. Release only when at least one of these holds:
   1. something else needs the new capability, such as CI enforcement in another repository, or another person or machine that installs the released tool;
@@ -77,7 +77,7 @@ This is the one release-timing policy for every Knowledge Islands tooling projec
 - **Consolidate.** Releases due only because changes have accumulated wait for a set point in the day and ship together, rather than one release per change.
 - **Delivered work closes without a release.** A work record's delivery, review and acceptance never wait for a release, and an agent never releases as part of delivery. The one point where the two meet is the pre-tag check of the records a release ships, in [Establish the candidate](#43-establish-the-candidate); acceptance and release stay independent everywhere else. A release is a separate, explicitly authorised action. A follow-up release is no exception: follow-up releases stop and ask first, so an agent asks before each one even when an earlier release of the same work was authorised.
 - **The owner rebuilds locally.** The owner uses new capability before a release by rebuilding the tool from `main` through the repository's documented local rebuild, not by cutting a release.
-- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under `ki-engineering`, is moved locally by the owner's post-release script in `tools-ki` (XDR-KI-HARNESS-001); no workflow or App proposes it, and an older pin is not a failure.
+- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under [`ki-engineering`](../../ki-engineering/SKILL.md), is moved locally by the owner's post-release script in `tools-ki` (XDR-KI-HARNESS-001); no workflow or App proposes it, and an older pin is not a failure.
 - **Fewer releases cost less downstream.** Consolidated releases keep the tap update and pin sweep that each release triggers infrequent; the post-release script removes the per-release handling cost, not the reason to hold.
 
 [Back to contents](#contents)
@@ -94,7 +94,7 @@ After an authorised release, the releasing territory owner or coordinator sends 
 - Confirm the intended `vX.Y.Z` version against the latest released tag and Semantic Versioning. Record breaking changes, migrations, or an explicit statement that none apply.
 - Check the other enrolled `tools-*` projects' released versions and roadmap horizons as an advisory consistency snapshot. A peer's backlog or version does not block this candidate; note only a concrete shared-contract or distribution mismatch that affects it.
 - Review the product changes since the last release. Exclude unrelated working-tree changes and resolve any release-blocking failures before changing the version marker.
-- **Records in the range.** Before the tag, list the roadmap records the release range ships: those delivered by commits between the last release tag and the candidate. Each one not yet accepted is either accepted first, under `ki-work` accept, or named in the release notice ([4.2](#42-release-notice)) as shipping under review.
+- **Records in the range.** Before the tag, list the roadmap records the release range ships: those delivered by commits between the last release tag and the candidate. Each one not yet accepted is either accepted first, under [`ki-work`](../../../keystone/ki-work/SKILL.md) accept, or named in the release notice ([4.2](#42-release-notice)) as shipping under review.
 - For a public distribution channel, verify that the publishing repository and intended artifacts are publicly reachable. Check visibility before a first release; describe a channel as available only after its actual release, installer, manual and enrolled package-manager path have been verified.
 - **One version source.** Keep one version source of truth in the executable or package metadata, so that the tool, its tag and its changelog cannot disagree. A published immutable release cannot be altered, so a mismatch has to be caught before publication ([4.6](#46-publish-through-both-channels) says what a mistake then costs).
   - Verify that the candidate's `--version` output will match its tag.
@@ -158,6 +158,6 @@ When a shared delivery profile is declared, confirm `ki-repo-tools` reports ever
 - `ki-repo-tools` owns this checklist and the generic tool-repository release contract.
 - `ki-engineering` owns the TypeScript/Bun toolchain checks when the repository has a `package.json`.
 - The [Homebrew tap standard](standard-homebrew-tap.md) owns the companion formula and its publication checks.
-- `ki-repo` owns repository configuration and GitHub settings; `ki-git` owns commit and tag hygiene.
+- [`ki-repo`](../../../keystone/ki-repo/SKILL.md) owns repository configuration and GitHub settings; [`ki-git`](../../ki-git/SKILL.md) owns commit and tag hygiene.
 
 [Back to contents](#contents)
