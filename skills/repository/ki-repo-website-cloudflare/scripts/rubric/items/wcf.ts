@@ -212,7 +212,8 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
 const WCF_24: RubricItem<WebsiteCloudflareContext> = {
   code: 'WCF-24',
   title: 'SPA fallback',
-  description: 'An interactive app uses Workers Static Assets single-page-application fallback.',
+  description:
+    'An interactive app uses Workers Static Assets single-page-application fallback, unless the repository declares the deliberate 404-page policy.',
   sources: [`${SOURCE}#44-the-site-wranglerjsonc-shape`],
   mechanical: {
     level: 'FAIL',
@@ -226,6 +227,15 @@ const WCF_24: RubricItem<WebsiteCloudflareContext> = {
           return [{ status: 'PASS', message: 'The repository does not select the interactive app implementation.' }]
         const site = firstSite(context)
         if (!site) return []
+        if (site.notFoundHandling === '404-page' && context.configuration.notFoundPolicy?.valid)
+          return [
+            {
+              status: 'PASS',
+              message:
+                'assets.not_found_handling is 404-page, declared as the deliberate policy by [skills.ki-repo-website-cloudflare].not-found-handling.',
+              subject: site.path
+            }
+          ]
         return site.notFoundHandling === 'single-page-application'
           ? [
               {
@@ -238,7 +248,7 @@ const WCF_24: RubricItem<WebsiteCloudflareContext> = {
               {
                 status: 'VIOLATION',
                 message:
-                  'Interactive app hosting must set assets.not_found_handling to "single-page-application" so client-side routes resolve to index.html.',
+                  'Interactive app hosting must set assets.not_found_handling to "single-page-application" so client-side routes resolve to index.html, or declare not-found-handling = "404-page" under [skills.ki-repo-website-cloudflare] together with assets.not_found_handling = "404-page" for a deliberate real 404.',
                 subject: site.path
               }
             ]

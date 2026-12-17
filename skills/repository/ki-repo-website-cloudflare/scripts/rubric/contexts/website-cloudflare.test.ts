@@ -442,6 +442,39 @@ describe('ki-repo-website-cloudflare session', () => {
     expect(result?.[0]?.message).toContain('single-page-application')
   })
 
+  test('WCF-24 accepts a declared deliberate 404-page policy, and only when both halves agree', () => {
+    const run = (toml: string, notFound: string) => {
+      const repository = makeRoot()
+      mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+      writeFileSync(join(repository, '.ki.toml'), toml)
+      writeFileSync(
+        join(repository, 'apps', 'site', 'wrangler.jsonc'),
+        `{"assets":{"directory":"./dist","not_found_handling":"${notFound}"}}\n`
+      )
+      const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
+      return {
+        wcf24: WCF.items.find((item) => item.code === 'WCF-24')?.mechanical?.audit.run(context),
+        wcf21: WCF.items.find((item) => item.code === 'WCF-21')?.mechanical?.audit.run(context)
+      }
+    }
+    const app = '[skills.ki-repo-website]\n\n[skills.ki-repo-website-interactive]\n\n'
+    const declared = `${app}[skills.ki-repo-website-cloudflare]\nnot-found-handling = "404-page"\n`
+
+    const accepted = run(declared, '404-page')
+    expect(accepted.wcf24?.[0]?.status).toBe('PASS')
+    expect(accepted.wcf21?.some((outcome) => outcome.status === 'VIOLATION')).toBe(false)
+
+    // The declaration alone leaves the ordinary SPA fallback valid; a Wrangler 404-page or other value needs the declaration.
+    expect(run(declared, 'single-page-application').wcf24?.[0]?.status).toBe('PASS')
+    expect(run(declared, 'none').wcf24?.[0]?.status).toBe('VIOLATION')
+    expect(run(`${app}[skills.ki-repo-website-cloudflare]\n`, '404-page').wcf24?.[0]?.status).toBe('VIOLATION')
+
+    // Any other declared value is refused.
+    const wrong = run(`${app}[skills.ki-repo-website-cloudflare]\nnot-found-handling = "none"\n`, '404-page')
+    expect(wrong.wcf24?.[0]?.status).toBe('VIOLATION')
+    expect(wrong.wcf21?.some((outcome) => outcome.message.includes('must be "404-page"'))).toBe(true)
+  })
+
   test('accepts parsed JSONC with comments but rejects a misleading comment-only assets declaration', () => {
     const repository = makeRoot()
     mkdirSync(join(repository, 'apps', 'site'), { recursive: true })

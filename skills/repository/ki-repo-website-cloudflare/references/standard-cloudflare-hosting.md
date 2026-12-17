@@ -86,7 +86,7 @@ The rules, part by part: which sites, the model and seam, configuration, scripts
 
 ### 4.1 Selected sites
 
-The hosting overlay applies to the single core-selected site or, with a named multi-site registry, every registered site by default. `[skills.ki-repo-website-cloudflare]` may use only `sites = ["name"]` to select a non-empty subset of known names; it never declares paths. Every selected site receives a separate hosting audit subject. The existing keyless form remains the complete single-site contract.
+The hosting overlay applies to the single core-selected site or, with a named multi-site registry, every registered site by default. `[skills.ki-repo-website-cloudflare]` may use `sites = ["name"]` to select a non-empty subset of known names, and never declares paths; its only other key is the deliberate 404 policy of [the Wrangler shape](#44-the-site-wranglerjsonc-shape). Every selected site receives a separate hosting audit subject. The existing keyless form remains the complete single-site contract.
 
 [Back to contents](#contents)
 
@@ -135,6 +135,8 @@ Optional when the site has a custom domain; omission is conformant and leaves th
 Other `assets` keys (`html_handling`, `not_found_handling`, `binding`, `run_worker_first`, `base_path`) are optional and per-site; do not require them.
 
 For `[skills.ki-repo-website-interactive]`, `assets.not_found_handling` is not optional: set it to `"single-page-application"` so browser navigation to a client-side route returns `index.html`.
+
+An interactive app may instead choose a real 404 for unknown addresses, so crawlers and links see a missing page as missing. It records the choice in both places: `assets.not_found_handling = "404-page"` in the site's `wrangler.jsonc`, and `not-found-handling = "404-page"` under `[skills.ki-repo-website-cloudflare]`, whose one other key is `sites`. `WCF-24` then passes; either half alone fails, since a Wrangler value nobody declared is indistinguishable from a mistake. Record the reason in the repository's decision records.
 
 [Back to contents](#contents)
 

@@ -12,6 +12,25 @@ import {
 const CONFIG_FILE = '.ki.toml'
 const CONFIG_SECTION = 'ki-repo-website-cloudflare'
 const WEBSITE_CONFIG_SECTION = 'ki-repo-website'
+/** The one declared exception to WCF-24: an interactive app that deliberately answers unknown addresses with a real 404. */
+const NOT_FOUND_POLICY_KEY = 'not-found-handling'
+const NOT_FOUND_POLICY_VALUE = '404-page'
+
+/**
+ * The shared overlay reading treats every key but `sites` as unknown; `not-found-handling` is this skill's own, so its
+ * unknown-key message is dropped and an unaccepted value is reported instead.
+ */
+const overlayViolationsFor = (
+  violations: readonly string[],
+  policy: { readonly valid: boolean } | null
+): readonly string[] => {
+  if (policy === null) return violations
+  const own = `Unknown key under [skills.${CONFIG_SECTION}]: ${NOT_FOUND_POLICY_KEY}.`
+  const kept = violations.filter((message) => message !== own)
+  return policy.valid
+    ? kept
+    : [...kept, `[skills.${CONFIG_SECTION}].${NOT_FOUND_POLICY_KEY} must be "${NOT_FOUND_POLICY_VALUE}" when declared.`]
+}
 const DEFAULT_SITE_ROOT = 'apps/site'
 export const GUIDE_PATH = 'docs/guides/developer/cloudflare.md'
 const WRANGLER_FILES = ['wrangler.jsonc', 'wrangler.json', 'wrangler.toml'] as const
@@ -58,6 +77,8 @@ export type WebsiteCloudflareContext = {
     readonly siteRootValid: boolean
     readonly siteRootConfigured: boolean
     readonly appDeclared: boolean
+    /** `not-found-handling` under the hosting table: `null` when absent, else whether its value is the one accepted, `"404-page"`. */
+    readonly notFoundPolicy: { readonly valid: boolean } | null
   }
   readonly package: {
     readonly path: string
@@ -230,6 +251,7 @@ const inspectConfiguration = (
   readonly siteRootValid: boolean
   readonly siteRootConfigured: boolean
   readonly appDeclared: boolean
+  readonly notFoundPolicy: { readonly valid: boolean } | null
 } => {
   const kind = nodeKind(path)
   const empty = {
@@ -237,7 +259,8 @@ const inspectConfiguration = (
     siteRoot: DEFAULT_SITE_ROOT,
     siteRootValid: true,
     siteRootConfigured: false,
-    appDeclared: false
+    appDeclared: false,
+    notFoundPolicy: null
   }
   if (kind === 'missing') return { state: 'missing', ...empty }
   if (kind !== 'file') return { state: 'unsafe', ...empty, siteRootValid: false }
@@ -257,9 +280,25 @@ const inspectConfiguration = (
       website !== undefined && websiteTable !== null && (!siteRootConfigured || safeSiteRoot(siteRootValue))
     const candidate = skills?.[CONFIG_SECTION]
     if (candidate === undefined)
-      return { state: 'absent', keys: [], siteRoot, siteRootValid, siteRootConfigured, appDeclared }
+      return {
+        state: 'absent',
+        keys: [],
+        siteRoot,
+        siteRootValid,
+        siteRootConfigured,
+        appDeclared,
+        notFoundPolicy: null
+      }
     if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate))
-      return { state: 'malformed', keys: [], siteRoot, siteRootValid, siteRootConfigured, appDeclared }
+      return {
+        state: 'malformed',
+        keys: [],
+        siteRoot,
+        siteRootValid,
+        siteRootConfigured,
+        appDeclared,
+        notFoundPolicy: null
+      }
     const table = candidate as Record<string, unknown>
     return {
       state: 'present',
@@ -267,7 +306,10 @@ const inspectConfiguration = (
       siteRoot,
       siteRootValid,
       siteRootConfigured,
-      appDeclared
+      appDeclared,
+      notFoundPolicy: Object.hasOwn(table, NOT_FOUND_POLICY_KEY)
+        ? { valid: table[NOT_FOUND_POLICY_KEY] === NOT_FOUND_POLICY_VALUE }
+        : null
     }
   } catch {
     return { state: 'malformed', ...empty, siteRootValid: false }
@@ -326,7 +368,8 @@ const createWebsiteCloudflareSiteSession = (
         siteRoot: DEFAULT_SITE_ROOT,
         siteRootValid: true,
         siteRootConfigured: false,
-        appDeclared: false
+        appDeclared: false,
+        notFoundPolicy: null
       }
   const configuration = {
     ...inspectedConfiguration,
@@ -354,7 +397,7 @@ const createWebsiteCloudflareSiteSession = (
     siteName: site.name,
     primary: site.primary,
     selectionMode: selection.mode,
-    overlayViolations: overlay.violations,
+    overlayViolations: overlayViolationsFor(overlay.violations, configuration.notFoundPolicy),
     configs,
     siteConfigs,
     companionConfigs,

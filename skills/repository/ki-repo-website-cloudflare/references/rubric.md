@@ -108,5 +108,5 @@ Workers Static Assets hosting standard.
   - _Conforming guidance:_ Revise the hosting design through the responsible site owner, record a named gap, or record an explicit justified exclusion.
 - **WCF-23 [M] — assets-only Worker** — A static website Worker has no main field and therefore executes no server-side code. (standard-cloudflare-hosting.md#42-model--workers-static-assets-not-pages)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
-- **WCF-24 [M] — SPA fallback** — An interactive app uses Workers Static Assets single-page-application fallback. (standard-cloudflare-hosting.md#44-the-site-wranglerjsonc-shape)
+- **WCF-24 [M] — SPA fallback** — An interactive app uses Workers Static Assets single-page-application fallback, unless the repository declares the deliberate 404-page policy. (standard-cloudflare-hosting.md#44-the-site-wranglerjsonc-shape)
   - _Remediation:_ diagnostic — Correct the evidenced Cloudflare hosting issue through the responsible site owner; hosted conform does not infer deployment or security intent.
