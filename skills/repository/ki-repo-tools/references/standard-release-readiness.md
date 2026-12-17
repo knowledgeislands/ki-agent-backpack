@@ -77,8 +77,8 @@ This is the one release-timing policy for every Knowledge Islands tooling projec
 - **Consolidate.** Releases due only because changes have accumulated wait for a set point in the day and ship together, rather than one release per change.
 - **Delivered work closes without a release.** A work record's delivery, review and acceptance never wait for a release, and an agent never releases as part of delivery. The one point where the two meet is the pre-tag check of the records a release ships, in [Establish the candidate](#43-establish-the-candidate); acceptance and release stay independent everywhere else. A release is a separate, explicitly authorised action. A follow-up release is no exception: follow-up releases stop and ask first, so an agent asks before each one even when an earlier release of the same work was authorised.
 - **The owner rebuilds locally.** The owner uses new capability before a release by rebuilding the tool from `main` through the repository's documented local rebuild, not by cutting a release.
-- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under `ki-engineering`, moves only when that repository needs the new version. A repository without the `ki-engineering` pin receiver moves its pin by a reviewed change when it needs the new version, and an older pin is not a failure. Adopting the receiver is that repository's opt-in to track every release: under XDR-KI-HARNESS-001 it auto-merges a pin-only bump behind required checks, in a `knowledgeislands` repository whose `main` ruleset the App cannot bypass; a private repository on the free plan keeps reviewed pin bumps.
-- **Fewer releases cost less downstream.** Consolidated releases keep the tap, website and pin proposals that each release triggers infrequent; the release automation removes the per-release handling cost, not the reason to hold.
+- **Pins move only where needed.** A repository's CI `KI_VERSION` pin, held in `.github/ki-version` under `ki-engineering`, is moved locally by the owner's post-release script in `tools-ki` (XDR-KI-HARNESS-001); no workflow or App proposes it, and an older pin is not a failure.
+- **Fewer releases cost less downstream.** Consolidated releases keep the tap update and pin sweep that each release triggers infrequent; the post-release script removes the per-release handling cost, not the reason to hold.
 
 [Back to contents](#contents)
 
@@ -139,15 +139,9 @@ When a shared delivery profile is declared, confirm `ki-repo-tools` reports ever
 - Commit only the reviewed release artifacts, then create the matching `vX.Y.Z` tag and GitHub release. Do not tag an unverified or dirty candidate.
 - Never move or recreate a published release tag or repair published assets in place. Correct the repository, verify a new candidate and publish a new version; a failed receiver handoff is retried through its owning distribution path.
 - Carry the published tag to the tap for the formula's release URL, checksum, and tap-specific validation under the [Homebrew tap standard](standard-homebrew-tap.md). The formula change is the tap repository's own commit.
-- **Tap automation.** Publication of an authorised, verified immutable release is standing authority for the enrolled tap to propose its matching formula update through its GitHub App; it need not ask the publisher again for the exact same downstream update. The tap, as the formula's owner, independently checks the version, URL, checksum and formula quality.
-  - It may automatically merge only an exact, routine update when branch rules require passing formula checks and the App cannot bypass them.
-  - A first-time formula, failed check, unexpected diff, or ambiguous release remains human-reviewed.
-  - This policy does not authorise a local agent to push a receiving repository outside that automation.
-- **Website dispatch.** After the validated formula reaches the tap's default branch, the tap owns dispatching its verified tool-release event to explicitly enrolled consumers.
-  - An existing website entry may automatically accept an exact version-only update only when branch rules require its passing checks and the App cannot bypass them.
-  - First-time entries, maturity changes, unexpected diffs, and consumers not enrolled in automation remain explicit receiver-owned handoffs.
-  - The tool repository holds the shared release-App credentials only to mint a token scoped to the tap for its own release dispatch, and does not duplicate consumer-side validation.
-  - Check the actual PR and merge outcome; a sent event is not a completed handoff.
+- **Post-release script.** The tool release builds on GitHub Actions with `GITHUB_TOKEN`; no release App exists, and no tap dispatch, bot-opened tap pull request or website dispatch follows it. The owner then runs the local post-release script in `tools-ki`, which updates the tap through a `gh` pull request as the owner and moves `.github/ki-version` pins across the estate. The tap's own checks still validate the version, URL, checksum and formula quality, and a first-time formula, failed check, unexpected diff or ambiguous release stays human-reviewed.
+  - Website entries and other consumers move by the owner's own change, not by an event from the tool or the tap.
+  - Check the actual pull request and merge outcome; a script run is not a completed handoff.
 - Verify a fresh release installation and the package-manager path where practical. Confirm that the released executable reports the tagged version and its manual resolves when one is shipped.
 
 [Back to contents](#contents)
