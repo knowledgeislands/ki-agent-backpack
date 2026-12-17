@@ -234,11 +234,14 @@ const frontmatterValue = (frontmatter: string | undefined, key: string): string 
     try {
       return JSON.parse(value) as string
     } catch {
-      return value
+      // A YAML escape JSON lacks (such as \\e or \\x) falls back to the text between the quotes.
+      return value.match(/^"(.*)"$/)?.[1] ?? value
     }
   }
-  const quoted = value.match(/^(['"])(.*)\1$/)
-  return quoted?.[2] ?? value
+  // A single-quoted YAML scalar escapes its quote by doubling it.
+  const single = value.match(/^'(.*)'$/)
+  if (single) return single[1]?.replaceAll("''", "'")
+  return value
 }
 
 const frontmatterList = (frontmatter: string | undefined, key: string): readonly string[] => {

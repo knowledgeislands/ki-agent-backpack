@@ -734,4 +734,23 @@ describe('self-contained collection', () => {
       'Record has a history or alternatives section: History'
     ])
   })
+
+  test('reads quoted front matter titles as YAML scalars', () => {
+    const title = (scalar: string) => {
+      const metadata = `ki-id: ADR-EXAMPLE-001
+title: ${scalar}
+date: 2026-07-21
+ki-status: current
+ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
+ki-decision-type: architecture`
+      const context = fixture(file, { metadata }) as unknown as { body: { records: ReadonlyArray<{ title?: string }> } }
+      return context.body.records[0]?.title
+    }
+    expect(title("'The owner''s art'")).toBe("The owner's art")
+    expect(title("'Plain'")).toBe('Plain')
+    expect(title('"A \\"quoted\\" word"')).toBe('A "quoted" word')
+    expect(title('"Tab\\there"')).toBe('Tab\there')
+    expect(title('"It\'s \\e fine"')).toBe("It's \\e fine")
+    expect(title('Unquoted title')).toBe('Unquoted title')
+  })
 })
