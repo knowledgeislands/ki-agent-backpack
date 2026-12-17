@@ -118,6 +118,8 @@ The repository root `package.json` exposes public aliases that delegate to the s
 - `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; an explicit flat site root implements development directly because root and selected package are the same manifest.
 - `ki:site:clean` — delegate to the selected package's `clean` script and remove generated output.
 
+A root alias may begin with one or more `bun run self:<package>:verify &&` guards, which fail the run on a local edit to a vendored package ([`ki-repo-packages`](../../ki-repo-packages/SKILL.md)); the remainder must still be one of the accepted forms above.
+
 Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
 
 The implementation skill verifies the selected package's command semantics. A hosting adapter consumes the selected root's `dist/` and must not infer the generator.

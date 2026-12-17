@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+import { dirname, join, normalize } from 'node:path'
 import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import type { WebsiteContext } from '../contexts/website.ts'
 
@@ -382,10 +384,37 @@ const WEB_18 = mechanical('WEB-18', 'Config-less Tailwind', 'No `tailwind.config
   return one(files.length === 0, 'no tailwind.config.*', `config-less Tailwind expected; found ${files.join(', ')}`)
 })
 
+/**
+ * The vendored package a site's `main.css` builds its design on: an `@import` that resolves into `packages/<name>/` when a
+ * root `<tool>-lock.json` lists `<name>` (a vendored `packages-*` unit, such as Stoa). Such a site takes its tokens from the
+ * vendored units and compiles the imports with the Tailwind CLI, so the Tailwind import pair and `@theme inline` do not apply.
+ */
+const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css: string): string | null => {
+  let locks: string[] = []
+  try {
+    locks = readdirSync(context.target).filter((name) => name.endsWith('-lock.json'))
+  } catch {
+    return null
+  }
+  const vendored = new Set<string>()
+  for (const lock of locks)
+    try {
+      const parsed = JSON.parse(context.read(lock)) as { packages?: unknown }
+      if (Array.isArray(parsed.packages))
+        for (const name of parsed.packages) if (typeof name === 'string') vendored.add(name)
+    } catch {}
+  for (const match of css.matchAll(/@import\s+(?:url\()?["']([^"']+)["']/g)) {
+    const resolved = normalize(join(dirname(mainCssPath), match[1] ?? '')).replaceAll('\\', '/')
+    const name = /^packages\/([^/]+)\//.exec(resolved)?.[1]
+    if (name && vendored.has(name) && context.has(resolved)) return name
+  }
+  return null
+}
+
 const WEB_19 = mechanical(
   'WEB-19',
   'Tailwind import pair',
-  '`main.css` imports `tailwindcss`, then `tokens.css`.',
+  '`main.css` imports `tailwindcss`, then `tokens.css`, unless it is built on vendored package units.',
   'WARN',
   (context) => {
     const stop = inactive(context)
@@ -393,6 +422,15 @@ const WEB_19 = mechanical(
     const path = context.siteAt('src', 'assets', 'css', 'main.css')
     const css = context.read(path)
     if (!css) return [{ status: 'VIOLATION', level: 'FAIL', message: 'main.css missing', subject: path }]
+    const vendored = /@import\s+["']tailwindcss["']/.test(css) ? null : vendoredDesignImport(context, path, css)
+    if (vendored)
+      return [
+        {
+          status: 'NOT_APPLICABLE',
+          message: `main.css is built on the vendored ${vendored} units, which own the tokens; it has no Tailwind import to pair.`,
+          subject: path
+        }
+      ]
     return [
       {
         status: /@import\s+["']tailwindcss["']/.test(css) ? 'PASS' : 'VIOLATION',
@@ -416,13 +454,24 @@ const WEB_19 = mechanical(
 const WEB_20 = mechanical(
   'WEB-20',
   'Token utility exposure',
-  '`tokens.css` exposes variables through `@theme inline`.',
+  '`tokens.css` exposes variables through `@theme inline`, unless `main.css` is built on vendored package units.',
   'WARN',
   (context) => {
     const stop = inactive(context)
     if (stop) return stop
     const path = context.siteAt('src', 'assets', 'css', 'tokens.css')
     const css = context.read(path)
+    const mainPath = context.siteAt('src', 'assets', 'css', 'main.css')
+    const main = context.read(mainPath)
+    const vendored = /@import\s+["']tailwindcss["']/.test(main) ? null : vendoredDesignImport(context, mainPath, main)
+    if (vendored)
+      return [
+        {
+          status: 'NOT_APPLICABLE',
+          message: `main.css is built on the vendored ${vendored} units, whose tokens tokens.css bridges rather than exposes to Tailwind utilities.`,
+          subject: path
+        }
+      ]
     return one(
       /@theme\s+inline/.test(css),
       'tokens.css exposes variables through @theme inline',

@@ -56,6 +56,8 @@ const item = (
     | 'WEB-14'
     | 'WEB-15'
     | 'WEB-16'
+    | 'WEB-19'
+    | 'WEB-20'
     | 'WEB-27'
     | 'WEB-28'
     | 'WEB-30'
@@ -650,4 +652,33 @@ test('WEB-35 fails tracked files under the site dist and ignores untracked build
   expect(statuses('WEB-35', repository)).toEqual(['VIOLATION'])
   for (const code of ['WEB-27', 'WEB-28', 'WEB-35'])
     expect(WEB.items.find((entry) => entry.code === code)?.verdict).toBeUndefined()
+})
+
+test('WEB-19 and WEB-20 stand down for a stylesheet built on vendored package units, and only then', () => {
+  const repository = fixture()
+  const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')
+  mkdirSync(css, { recursive: true })
+  mkdirSync(join(repository, 'packages', 'stoa', 'styles'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'stoa', 'styles', 'tokens.css'), ':root{}\n')
+  writeFileSync(join(css, 'tokens.css'), ':root{--bg:#fff}\n')
+  const audit = () => {
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return { w19: item('WEB-19').audit.run(context), w20: item('WEB-20').audit.run(context) }
+  }
+  const main = '@import "../../../../../packages/stoa/styles/tokens.css";\n@import "./tokens.css";\n'
+
+  // A packages/ folder no lock lists is not vendored, so the Tailwind pair is still required.
+  writeFileSync(join(css, 'main.css'), main)
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
+
+  // Listed by a vendoring lock, it is a vendored unit: both items are not applicable.
+  writeFileSync(join(repository, 'stoa-lock.json'), '{"packages":["stoa","stoa-site"]}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+  expect(audit().w20.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+
+  // An import of a vendored unit does not excuse a missing Tailwind pair once Tailwind is imported.
+  writeFileSync(join(css, 'main.css'), `@import "tailwindcss";\n${main}`)
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
 })

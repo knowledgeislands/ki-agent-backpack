@@ -253,3 +253,35 @@ test('audits every named site and permits one exact primary self alias hop', () 
     expect.objectContaining({ status: 'VIOLATION' })
   )
 })
+
+test('SITE-4 accepts a vendored-package verify guard before the terminal command, and nothing else chained', () => {
+  const repository = root()
+  mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\n')
+  writeFileSync(
+    join(repository, 'apps', 'site', 'package.json'),
+    JSON.stringify({ scripts: { build: 'build', 'ki:site:dev': 'dev', clean: 'clean' } })
+  )
+  writeFileSync(join(repository, '.gitignore'), 'apps/site/dist/\n')
+  const build = (command: string) => {
+    writeFileSync(
+      join(repository, 'package.json'),
+      JSON.stringify({ scripts: { 'ki:site:build': command, 'ki:site:dev': 'dev', 'ki:site:clean': 'clean' } })
+    )
+    const context = createWebsiteCoreSession(options(repository)).subjects[0]?.context()
+    if (!context) throw new Error('missing website context')
+    return SITE.items.find((item) => item.code === 'SITE-4')?.mechanical?.audit.run(context) ?? []
+  }
+  const terminal = 'bun run --cwd apps/site build'
+
+  expect(build(`bun run self:stoa:verify && ${terminal}`)).not.toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
+  )
+  expect(build(`bun run self:stoa:verify && bun run self:case-ui:verify && ${terminal}`)).not.toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
+  )
+  expect(build(`bun run self:stoa:sync && ${terminal}`)).toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION' })
+  )
+  expect(build(`${terminal} && echo chained`)).toContainEqual(expect.objectContaining({ status: 'VIOLATION' }))
+})

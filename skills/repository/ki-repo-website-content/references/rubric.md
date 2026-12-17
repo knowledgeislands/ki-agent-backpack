@@ -79,9 +79,9 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-18 [M] — Config-less Tailwind** — No `tailwind.config.*` exists. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-19 [M] — Tailwind import pair** — `main.css` imports `tailwindcss`, then `tokens.css`. (standard-eleventy-site.md)
+- **WEB-19 [M] — Tailwind import pair** — `main.css` imports `tailwindcss`, then `tokens.css`, unless it is built on vendored package units. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-20 [M] — Token utility exposure** — `tokens.css` exposes variables through `@theme inline`. (standard-eleventy-site.md)
+- **WEB-20 [M] — Token utility exposure** — `tokens.css` exposes variables through `@theme inline`, unless `main.css` is built on vendored package units. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-21 [J] — Semantic design tokens** — Semantic palette and self-hosted fonts follow the standard. (standard-eleventy-site.md)
   - _Evidence scope:_ Semantic palette and self-hosted fonts follow the standard.

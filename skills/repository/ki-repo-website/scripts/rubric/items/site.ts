@@ -90,7 +90,8 @@ const expectedTerminal = (context: WebsiteCoreContext, verb: 'build' | 'dev' | '
 
 const publicCommandValid = (context: WebsiteCoreContext, verb: 'build' | 'dev' | 'clean'): boolean => {
   const publicKey = `ki:site:${verb}`
-  const command = context.scripts[publicKey]?.trim()
+  // A vendored package's `self:<package>:verify` guard may lead the command: it only fails the run on a local edit.
+  const command = context.scripts[publicKey]?.trim().replace(/^(?:bun run self:[A-Za-z0-9._-]+:verify && )+/, '')
   if (!command) return false
   if (context.siteRoot === '.') return true
   const terminal = expectedTerminal(context, verb)
