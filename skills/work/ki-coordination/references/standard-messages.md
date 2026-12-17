@@ -125,7 +125,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
 
 - **Owner feedback on a document** reaches the work that produced it along the tree: its holder records each point in the change document the point reaches, as what is to change rather than the owner's words, under the `ki-work-package` [Messages](../../ki-work-package/references/standard-work-package.md#48-messages); a package holds no feedback files.
 
-- <a id="sender-holds"></a>**Work that can wait is held by the sender,** under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver and the rule that no package is written unasked. A deadline, a decision or a blocker goes at once, under Urgent work below.
+- <a id="sender-holds"></a>**Work that can wait is held by the sender** in its Held list and goes as one message per receiver when its session drains, under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver and the rule that no package is written unasked. A deadline, a decision or a blocker goes at once, under Urgent work below.
 
 - <a id="urgent-work"></a>**Urgent work:** a unit is urgent only when it carries a stated deadline, needs a decision or is a blocker, or rolls out a process change other work must follow; not everything is an escalation. Urgent work never waits in a package:
   1. The sender tells the owner at once, and reaches the owning work's holder by Orca mail, or, where it is outside Orca, through its agent host's messaging or a meeting they both sit in.
