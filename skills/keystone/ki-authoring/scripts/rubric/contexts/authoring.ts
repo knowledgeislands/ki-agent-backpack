@@ -674,11 +674,25 @@ const isSkillTemplate = (parts: readonly string[]): boolean =>
 const isVendoredPackage = (repository: string, parts: readonly string[]): boolean =>
   parts[0] === 'packages' && parts.length >= 3 && existsSync(join(repository, `${parts[1]}-lock.json`))
 
+// A Python package's own README: its `pyproject.toml` names it, as `readme = "README.md"` or
+// `readme = { file = "README.md", ... }` under `[project]`, so the build and the registry read it, not the folder.
+const pyprojectNamesReadme = (folder: string): boolean => {
+  const path = join(folder, 'pyproject.toml')
+  if (!existsSync(path)) return false
+  try {
+    const readme = (Bun.TOML.parse(readFileSync(path, 'utf8')) as { project?: { readme?: unknown } }).project?.readme
+    const file = typeof readme === 'string' ? readme : (readme as { file?: unknown } | undefined)?.file
+    return typeof file === 'string' && file.replace(/^\.\//, '') === 'README.md'
+  } catch {
+    return false
+  }
+}
+
 /**
  * The folder pages in an old position, from the repository's Markdown files: a `README.md` below the root, and a
  * same-name folder note, `<Folder>/<Folder>.md`. The root's `README.md`, the working areas and everything in them, a
  * graph folder (any folder carrying `_graph.md`), hidden folders such as `.github/`, a skill's shipped
- * `assets/templates/`, a vendored package tree (`packages/<name>/` beside a root `<name>-lock.json`), and a package's own `README.md` beside its `package.json` are passed over.
+ * `assets/templates/`, a vendored package tree (`packages/<name>/` beside a root `<name>-lock.json`), and a package's own `README.md`, beside its `package.json` or named by its `pyproject.toml`'s `[project] readme`, are passed over.
  */
 export const inspectOldFolderPages = (
   repository: string,
@@ -698,8 +712,12 @@ export const inspectOldFolderPages = (
     if (isVendoredPackage(repository, parts)) return []
     const name = parts[parts.length - 1] ?? ''
     const folder = parts[parts.length - 2] ?? ''
-    if (name === 'README.md')
-      return existsSync(join(repository, ...parts.slice(0, -1), 'package.json')) ? [] : [{ path, kind: 'readme' }]
+    if (name === 'README.md') {
+      const folderPath = join(repository, ...parts.slice(0, -1))
+      return existsSync(join(folderPath, 'package.json')) || pyprojectNamesReadme(folderPath)
+        ? []
+        : [{ path, kind: 'readme' }]
+    }
     return name === `${folder}.md` ? [{ path, kind: 'folder-note' }] : []
   })
 }

@@ -1041,6 +1041,10 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     'graph/graph.md',
     '.github/README.md',
     'packages/tool/README.md',
+    'py/plain/README.md',
+    'py/table/README.md',
+    'py/unnamed/README.md',
+    'py/other/README.md',
     'packages/vendored/assets/README.md',
     'packages/own/assets/README.md',
     'skills/repository/ki-repo-kb/assets/templates/admin/README.md'
@@ -1050,6 +1054,14 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     writeFileSync(join(repository, path), '# T\n')
   }
   writeFileSync(join(repository, 'packages/tool/package.json'), '{}\n')
+  // A README that a pyproject.toml names under [project], as a string or a table, is the package's own; others are read.
+  writeFileSync(join(repository, 'py/plain/pyproject.toml'), '[project]\nname = "a"\nreadme = "README.md"\n')
+  writeFileSync(
+    join(repository, 'py/table/pyproject.toml'),
+    '[project]\nname = "b"\nreadme = { file = "README.md", content-type = "text/markdown" }\n'
+  )
+  writeFileSync(join(repository, 'py/unnamed/pyproject.toml'), '[project]\nname = "c"\n')
+  writeFileSync(join(repository, 'py/other/pyproject.toml'), '[project]\nname = "d"\nreadme = "docs/INTRO.md"\n')
   // A vendored package, beside its root lock, is passed over at any depth; an unlocked package folder is read.
   writeFileSync(join(repository, 'vendored-lock.json'), '{}\n')
   const audit = () => {
@@ -1074,7 +1086,9 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     ['VIOLATION', 'evals/README.md'],
     ['VIOLATION', 'graph/graph.md'],
     ['VIOLATION', 'knowledge/maturation/README.md'],
-    ['VIOLATION', 'packages/own/assets/README.md']
+    ['VIOLATION', 'packages/own/assets/README.md'],
+    ['VIOLATION', 'py/other/README.md'],
+    ['VIOLATION', 'py/unnamed/README.md']
   ])
   // A folder carrying `_graph.md` is a graph, wherever it sits and in any repository, and nothing inside it is read.
   for (const graph of ['knowledge', 'graph/'])
@@ -1084,7 +1098,9 @@ test('PAGE-index warns on a README.md folder page below the root and a same-name
     ['VIOLATION', 'Pillars/Pillars.md'],
     ['VIOLATION', 'docs/guides/README.md'],
     ['VIOLATION', 'evals/README.md'],
-    ['VIOLATION', 'packages/own/assets/README.md']
+    ['VIOLATION', 'packages/own/assets/README.md'],
+    ['VIOLATION', 'py/other/README.md'],
+    ['VIOLATION', 'py/unnamed/README.md']
   ])
   // A `_graph.md` at the root makes the whole repository a graph, but `docs/` is management and stays plain.
   writeFileSync(join(repository, '_graph.md'), '---\nid: base\ntype: graph\n---\n')
