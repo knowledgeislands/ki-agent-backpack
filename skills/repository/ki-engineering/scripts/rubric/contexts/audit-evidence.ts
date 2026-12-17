@@ -675,9 +675,37 @@ export const inspectEngineeringCheckRecords = (
       return { level: 'WARN', message: `unknown engineering check record: ${key}` }
     if (value !== 'true' && value !== 'false')
       return { level: 'WARN', message: `engineering check record ${key} must be boolean, got ${JSON.stringify(value)}` }
+    if (key === 'DESIGN-2' && value === 'false')
+      return { level: 'PASS', message: 'engineering check record DESIGN-2 = false (exempts the boundary checker)' }
     return { level: 'PASS', message: `engineering check record ${key} = ${value} (diagnostic only)` }
   })
 }
+
+/** Whether `[skills.ki-engineering.checks]` declares `<id> = false`: the one recorded way to exempt a mechanical check. */
+export const engineeringCheckExempt = (configuration: string, id: string): boolean => {
+  const tables = configuredEngineeringTables(configuration)
+  if (tables.length !== 1) return false
+  const checks = tables[0]?.checks
+  return checks !== null && typeof checks === 'object' && (checks as Record<string, unknown>)[id] === false
+}
+
+/** DESIGN-2 evidence: the declared exemption reports not applicable without cruising; otherwise the native audit. */
+export const boundaryEvidence = async (
+  repo: string,
+  configuration: string,
+  emit?: RubricEmitter,
+  inspect: typeof inspectBoundaries = inspectBoundaries
+): Promise<readonly EngineeringEvidenceFinding[]> =>
+  engineeringCheckExempt(configuration, 'DESIGN-2')
+    ? [
+        {
+          code: 'DESIGN-2',
+          level: 'NOT_APPLICABLE',
+          message: 'DESIGN-2 = false in [skills.ki-engineering.checks]: the boundary checker is exempt by declaration.',
+          subject: '.ki.toml'
+        }
+      ]
+    : inspect(repo, emit)
 
 type ScriptExclusionInspection = {
   exclusions: ReadonlySet<string>
@@ -2849,7 +2877,7 @@ export const collectAuditEvidence = async (
       add(record.level, 'TOML-3', record.message, STD, '.ki.toml')
   }
 
-  const boundaries = await inspectBoundaries(repo, emit)
+  const boundaries = await boundaryEvidence(repo, ki, emit)
   return [
     ...boundaries,
     ...findings.map(({ level, area, msg, file }) => ({

@@ -8,6 +8,7 @@ import type { RubricEmitter, RubricFamily } from '../../shared/rubric.ts'
 import {
   BUN_RUNTIME,
   BUNFIG_TOML,
+  boundaryEvidence,
   classifyBunRuntime,
   collectPackageScriptSources,
   collectStrictnessEvidence,
@@ -16,6 +17,7 @@ import {
   collectTrackedMjs,
   DEPS_UPDATE_SCRIPT,
   dependencyFreshnessFindings,
+  engineeringCheckExempt,
   findRelativeNodeModulesScriptUses,
   gradeDependencyFreshness,
   inspectBunfig,
@@ -435,6 +437,28 @@ test('engineering check records accept only known mechanical boolean entries', (
     },
     { level: 'WARN', message: 'unknown engineering check record: UNKNOWN-1' }
   ])
+})
+
+test('DESIGN-2 = false exempts the boundary checker without cruising, and nothing else does', async () => {
+  const exempt = '[skills.ki-engineering]\n\n[skills.ki-engineering.checks]\nDESIGN-2 = false # flat package, reason\n'
+  expect(engineeringCheckExempt(exempt, 'DESIGN-2')).toBe(true)
+  expect(engineeringCheckExempt(exempt.replace('false', 'true'), 'DESIGN-2')).toBe(false)
+  expect(engineeringCheckExempt(exempt.replace('DESIGN-2', 'BUILD-2'), 'DESIGN-2')).toBe(false)
+  expect(engineeringCheckExempt('[skills.ki-engineering]\n', 'DESIGN-2')).toBe(false)
+  expect(inspectEngineeringCheckRecords(exempt)).toEqual([
+    { level: 'PASS', message: 'engineering check record DESIGN-2 = false (exempts the boundary checker)' }
+  ])
+  let cruises = 0
+  const inspect = async () => {
+    cruises += 1
+    return [{ code: 'DESIGN-2', level: 'FAIL' as const, message: 'graph is empty' }]
+  }
+  const [exempted] = await boundaryEvidence('/repo', exempt, undefined, inspect)
+  expect(exempted?.level).toBe('NOT_APPLICABLE')
+  expect(cruises).toBe(0)
+  const [audited] = await boundaryEvidence('/repo', '[skills.ki-engineering]\n', undefined, inspect)
+  expect(audited?.level).toBe('FAIL')
+  expect(cruises).toBe(1)
 })
 
 test('CI-2 requires a separate test step only when the audit does not run the tests itself', () => {

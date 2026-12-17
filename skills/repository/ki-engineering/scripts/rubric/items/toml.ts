@@ -38,7 +38,7 @@ export const TOML: RubricFamily<EngineeringRubricContext, TomlRubricContext> = {
       code: 'TOML-3',
       title: 'Engineering check records validate',
       description:
-        'Every optional `[skills.ki-engineering.checks]` entry names a known mechanical rubric ID and has a boolean value; entries remain diagnostic records, not audit waivers.',
+        'Every optional `[skills.ki-engineering.checks]` entry names a known mechanical rubric ID and has a boolean value; entries remain diagnostic records, not audit waivers, except `DESIGN-2 = false`, which exempts the boundary checker.',
       sources: ['standard-engineering.md'],
       mechanical: {
         level: 'WARN',

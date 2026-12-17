@@ -228,6 +228,28 @@ const regularFiles = async (root: string, path: string): Promise<string[]> => {
   return files
 }
 
+/**
+ * The paths Git ignores among `paths`, relative to `root`: built output such as a gitignored `dist/` is not source,
+ * and the checker's own ruleset and snapshot already leave it out. Outside a Git work tree nothing is ignored.
+ */
+const gitIgnored = async (root: string, paths: readonly string[]): Promise<Set<string>> => {
+  if (!paths.length) return new Set()
+  return new Promise((done) => {
+    const child = execFile(
+      'git',
+      ['-C', root, 'check-ignore', '--stdin', '-z'],
+      { timeout, maxBuffer, encoding: 'utf8' },
+      (error, stdout) => {
+        const status = (error as { code?: unknown } | null)?.code
+        // 0: some are ignored; 1: none are; anything else (not a repository, no Git) means no evidence of ignoring.
+        done(error && status !== 1 ? new Set() : new Set(stdout.split('\0').filter(Boolean)))
+      }
+    )
+    child.stdin?.on('error', () => undefined)
+    child.stdin?.end(paths.join('\0'))
+  })
+}
+
 const readJson = async (path: string): Promise<Record<string, unknown>> => JSON.parse(await readFile(path, 'utf8'))
 
 type Member = { path: string; scripts?: Record<string, unknown> }
@@ -267,6 +289,36 @@ const workspaceMembers = async (root: string, patterns: unknown): Promise<Member
   return members
 }
 
+/**
+ * The directories a member's TypeScript project compiles: the static prefix of each `include` entry and any
+ * `rootDir`, kept inside the member. A member with no usable tsconfig, or one naming nothing inside itself,
+ * falls back to the conventional `src` and `scripts`; `src` and `scripts` always stay roots, so a package
+ * that keeps sources flat in its own folder is cruised there as well as under the conventional folders.
+ */
+export const memberSourceRoots = async (root: string, member: string): Promise<string[]> => {
+  const roots = new Set([join(member, 'src'), join(member, 'scripts')])
+  let config: { include?: unknown; compilerOptions?: { rootDir?: unknown } } = {}
+  try {
+    config = Bun.JSONC.parse(await readFile(join(root, member, 'tsconfig.json'), 'utf8')) as typeof config
+  } catch {
+    return [...roots] // No readable tsconfig: the conventional folders only.
+  }
+  const entries = [
+    ...(Array.isArray(config.include) ? config.include : []),
+    ...(typeof config.compilerOptions?.rootDir === 'string' ? [config.compilerOptions.rootDir] : [])
+  ].filter((entry): entry is string => typeof entry === 'string')
+  for (const entry of entries) {
+    const fixed = entry
+      .split('/')
+      .filter((_part, index, parts) => !/[*?[\]{}]/.test(parts.slice(0, index + 1).join('/')))
+    const path = join(member, ...fixed.filter((part) => part !== '.'))
+    // A file entry such as `main.ts` names its folder; a folder entry names itself.
+    const directory = /\.[cm]?[jt]sx?$/.test(path) ? join(path, '..') : path
+    if (contained(join(root, member), join(root, directory)) || directory === member) roots.add(directory)
+  }
+  return [...roots]
+}
+
 const implementation = /(?<!\.d)\.[cm]?[jt]sx?$/
 const relativeTypeImport = /^\s*(?:import|export)\s+type\b[^;]*?\bfrom\s*['"]\.\.?\//m
 
@@ -294,12 +346,19 @@ export const inspectBoundaries = async (
         return [finding('NOT_APPLICABLE', 'No package.json; this TypeScript/Bun boundary adapter does not apply.')]
       throw error
     }
-    // A workspace graph is proved per member: each member's src and scripts are source roots beside the root src.
+    // A workspace graph is proved per member: each member's tsconfig roots, else src and scripts, are source roots beside the root src.
     const members = pkg.workspaces === undefined ? [] : await workspaceMembers(root, pkg.workspaces)
-    const roots = ['src', ...members.flatMap((member) => [join(member.path, 'src'), join(member.path, 'scripts')])]
-    const inventory = await Promise.all(roots.map((path) => regularFiles(root, path)))
+    const memberRoots = await Promise.all(members.map((member) => memberSourceRoots(root, member.path)))
+    const candidates = [...new Set(['src', ...memberRoots.flat()])]
+    // A root inside another root is cruised once, by the outer one.
+    const roots = candidates.filter(
+      (path) => !candidates.some((other) => other !== path && contained(join(root, other), join(root, path)))
+    )
+    const listed = await Promise.all(roots.map((path) => regularFiles(root, path)))
+    const ignored = await gitIgnored(root, [...new Set(listed.flat())])
+    const inventory = listed.map((files) => files.filter((path) => !ignored.has(path)))
     const sourceRoots = roots.filter((_, index) => inventory[index]?.length)
-    const sources = inventory.flat().filter((path) => /\.[cm]?[jt]sx?$/.test(path))
+    const sources = [...new Set(inventory.flat())].filter((path) => /\.[cm]?[jt]sx?$/.test(path))
     let configExists = false
     for (const candidate of configurations) {
       try {

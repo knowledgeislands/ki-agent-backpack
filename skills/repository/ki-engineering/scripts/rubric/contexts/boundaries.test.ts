@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { inspectBoundaries, junitReport, provesBoundaryFailure } from './boundaries.ts'
+import { inspectBoundaries, junitReport, memberSourceRoots, provesBoundaryFailure } from './boundaries.ts'
 
 const temporary: string[] = []
 const required = <T>(value: T | undefined): T => {
@@ -552,4 +552,65 @@ test('Bun JUnit reports keep executed, skipped and failed assertions and fail cl
   expect(errored).toMatchObject({ success: false, numFailedTests: 1, numRuntimeErrorTestSuites: 1 })
   expect(errored.testResults[0]?.assertionResults[0]?.failureMessages).toEqual(['boom'])
   expect(() => junitReport('not a report')).toThrow('no testsuites element')
+})
+
+const flatMember = (tsconfig?: string) => {
+  const root = workspaceFixture()
+  mkdirSync(join(root, 'apps/flat'), { recursive: true })
+  writeFileSync(join(root, 'apps/flat/package.json'), JSON.stringify({ scripts: { test: 'vitest run' } }))
+  writeFileSync(join(root, 'apps/flat/main.ts'), "export const main = 'flat'\n")
+  if (tsconfig !== undefined) writeFileSync(join(root, 'apps/flat/tsconfig.json'), tsconfig)
+  return root
+}
+const flatGraph = () => {
+  const base = workspaceGraph()
+  return {
+    ...base,
+    modules: [...base.modules, { source: 'apps/flat/main.ts', dependencies: [] }]
+  }
+}
+
+test('a package keeping its sources flat in its own folder is cruised from its tsconfig include', async () => {
+  const calls: { args: readonly string[]; cwd: string }[] = []
+  const root = flatMember('{\n  // comments are fine\n  "include": ["**/*.ts"],\n  "exclude": ["node_modules"]\n}\n')
+  const findings = await inspectBoundaries(root, undefined, runner({ graph: flatGraph(), calls }))
+  expect(findings[0]?.level).toBe('PASS')
+  const cruise = calls.find((call) => call.args.includes('--output-type'))?.args ?? []
+  expect(cruise).toContain('apps/flat')
+  // The flat member's tree is audited: a file it holds that the graph never read fails the audit.
+  const partial = flatGraph()
+  partial.modules = partial.modules.filter((module) => module.source !== 'apps/flat/main.ts')
+  expect((await inspectBoundaries(root, undefined, runner({ graph: partial })))[0]?.level).toBe('FAIL')
+})
+
+test('member roots follow tsconfig include and rootDir, and src and scripts stay cruised', async () => {
+  const root = flatMember(
+    '{ "include": ["lib/**/*", "main.ts", "../outside/*.ts"], "compilerOptions": { "rootDir": "." } }'
+  )
+  expect((await memberSourceRoots(root, 'apps/flat')).sort()).toEqual(
+    ['apps/flat', 'apps/flat/lib', 'apps/flat/scripts', 'apps/flat/src'].sort()
+  )
+  // No readable tsconfig: the conventional folders only, as before.
+  expect(await memberSourceRoots(workspaceFixture(), 'apps/site')).toEqual(['apps/site/src', 'apps/site/scripts'])
+  const calls: { args: readonly string[]; cwd: string }[] = []
+  const site = workspaceFixture()
+  expect((await inspectBoundaries(site, undefined, runner({ graph: workspaceGraph(), calls })))[0]?.level).toBe('PASS')
+  expect(calls.find((call) => call.args.includes('--output-type'))?.args.slice(-2)).toEqual([
+    'apps/site/src',
+    'apps/site/scripts'
+  ])
+})
+
+test('gitignored build output under a cruised root is not source', async () => {
+  const root = flatMember('{ "include": ["**/*.ts"] }')
+  mkdirSync(join(root, 'apps/flat/dist'), { recursive: true })
+  writeFileSync(join(root, 'apps/flat/dist/main.js'), 'export const built = 1\n')
+  // Without Git ignoring it, a built file the ruleset excludes reads as a source file the graph lacks.
+  expect((await inspectBoundaries(root, undefined, runner({ graph: flatGraph() })))[0]?.level).toBe('FAIL')
+  writeFileSync(join(root, '.gitignore'), 'dist/\n')
+  execFileSync('git', ['init', '-q'], { cwd: root })
+  expect((await inspectBoundaries(root, undefined, runner({ graph: flatGraph() })))[0]?.level).toBe('PASS')
+  // An ignored source file is the checker's to leave out, but a tracked-style file beside it still counts.
+  writeFileSync(join(root, 'apps/flat/extra.ts'), 'export const extra = 1\n')
+  expect((await inspectBoundaries(root, undefined, runner({ graph: flatGraph() })))[0]?.level).toBe('FAIL')
 })
