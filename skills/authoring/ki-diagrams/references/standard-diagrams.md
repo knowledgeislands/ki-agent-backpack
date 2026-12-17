@@ -62,9 +62,9 @@ How a Knowledge Islands repository or knowledge-base island keeps its diagrams.
 
 ### 2.2 Out of scope
 
-- Where a guide may embed a diagram: `ki-guides`.
-- The design tokens and glyphs the `ki` forms are painted from: `ki-design-system`.
-- How a design is shaped, and where its diagrams go: `ki-design` and `ki-work design`.
+- Where a guide may embed a diagram: [`ki-guides`](../../ki-guides/SKILL.md).
+- The design tokens and glyphs the `ki` forms are painted from: [`ki-design-system`](../../../design/ki-design-system/SKILL.md).
+- How a design is shaped, and where its diagrams go: [`ki-design`](../../../keystone/ki-design/SKILL.md) and [`ki-work design`](../../../keystone/ki-work/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -249,7 +249,7 @@ The slug is lower-case kebab-case and names the question's subject, not the type
 
 The fields, with what each holds, are in [5.1](#51-the-manifests-fields). In short: the diagram's `type`, the `question` it answers and its `audience`; the paths it was `traced` from and the changes that make it `stale_when`; the prompt to `regenerate` it and the commit it was `last_checked` against; and the two optional fields, `commit_html` and `svg_form`.
 
-`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under `ki-authoring`'s docs-folder rule; an earlier `README.md` alone is still read, with a warning, until renamed.
+`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s docs-folder rule; an earlier `README.md` alone is still read, with a warning, until renamed.
 
 - It holds a short introduction, one section per diagram stating its question in prose, and the SVG embedded with `![Title](<slug>.svg)`, or, for a diagram with a [dark variant](#441-the-forms), the `<picture>` pair whose `<img>` is `<slug>.svg`.
 - A diagram with `commit_html = true` also links its figure to `<slug>.html`, for example `[![Title](<slug>.svg)](<slug>.html)`.
@@ -373,7 +373,7 @@ Both are optional prerequisites. AUDIT, and the build command's `--check`, read 
 
 A knowledge-base island keeps diagrams too, under the same tool, types, forms, manifest and privacy rules. An island diagram explains a model or a process rather than code, so its source and manifest cite the notes it draws from in place of traced source files: `traced` lists those notes' island-relative paths, and the audit's freshness check reads their history as it reads code. Its `stale_when` names the changes to those notes that would make it untrue. An island usually embeds its diagrams in notes and reports rather than serving a viewer, so a single-theme `light` or a static `ki` form often suits it better than `dual`.
 
-The canonical backpack commit gate consumes the published `diagram-receipts` and `staged-diagram-receipts` modules under `ki-repo-backpack` GATE-2. It compares index blobs using the same receipt checker as DIAG-6; working files never supply staged evidence, and a missing staged source or viewer is refused alongside missing or mismatched receipts. Ordinary DIAG-6 continues to check the supplied repository files.
+The canonical backpack commit gate consumes the published `diagram-receipts` and `staged-diagram-receipts` modules under [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md) GATE-2. It compares index blobs using the same receipt checker as DIAG-6; working files never supply staged evidence, and a missing staged source or viewer is refused alongside missing or mismatched receipts. Ordinary DIAG-6 continues to check the supplied repository files.
 
 [Back to contents](#contents)
 

@@ -30,7 +30,7 @@ You are applying the **Knowledge Islands Diagrams standard** - one consistent wa
 5. **The build command** - [`scripts/build-html.ts`](scripts/build-html.ts) finalizes every listed diagram's interactive HTML in one local command, copies it to `docs/diagrams/` with its receipt for a diagram with `commit_html = true`, and with `--svg` re-exports each SVG; `--check` verifies every committed viewer's receipt without rendering.
 6. **The mechanical checker** - `ki repo audit --skill ki-diagrams` checks that the manifest and files agree, including committed HTML and its receipt only under `commit_html`, that each committed viewer's receipt matches its source and HTML, that no committed file carries a local path or file URL, that each SVG is self-contained, and, from read-only Git history, whether a traced path changed since a diagram was last checked. It runs on committed files alone, without Archify or a browser.
 
-Archify itself, its schemas and its viewer stay upstream. Prose style stays with `ki-authoring`, and where a guide may embed a diagram stays with `ki-guides`.
+Archify itself, its schemas and its viewer stay upstream. Prose style stays with [`ki-authoring`](../../keystone/ki-authoring/SKILL.md), and where a guide may embed a diagram stays with [`ki-guides`](../ki-guides/SKILL.md).
 
 ## Operating modes
 

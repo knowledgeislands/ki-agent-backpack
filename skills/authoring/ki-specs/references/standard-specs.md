@@ -44,10 +44,10 @@ How a Specifications corpus is laid out and how each accepted requirement is wri
 
 ### 2.2 Out of scope
 
-- The repository-wide documentation topology: `ki-repo`.
-- Why a decision was taken: Decision Records, `ki-decision-records`.
-- How to do something: guides, `ki-guides`.
-- When work is delivered: work records, `ki-work-roadmap`.
+- The repository-wide documentation topology: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
+- Why a decision was taken: Decision Records, [`ki-decision-records`](../../ki-decision-records/SKILL.md).
+- How to do something: guides, [`ki-guides`](../../ki-guides/SKILL.md).
+- When work is delivered: work records, [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -96,7 +96,7 @@ Use those names as H2 sections where they fit. A narrower H2 may be used when it
 
 - Applicability is declaration-led. A repository that does not declare `[skills.ki-specs]` has no Specifications obligation. Once declared, missing, malformed, symlinked, or otherwise unsafe corpus evidence fails closed.
 - Specifications live flat in **`docs/specs/`**, with **one file per comprehensible feature area** rather than one file per implementation package.
-- **`_index.md`** is the corpus's landing page, the folder's page under `ki-authoring`'s docs-folder rule, with no `index.md` beside it: it explains the corpus, ID scheme, conformance states, Gaps convention, and registers every area in an areas table. An earlier `index.md` alone still serves as the index, and INDEX-1 warns until its keeper renames it to `_index.md`.
+- **`_index.md`** is the corpus's landing page, the folder's page under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s docs-folder rule, with no `index.md` beside it: it explains the corpus, ID scheme, conformance states, Gaps convention, and registers every area in an areas table. An earlier `index.md` alone still serves as the index, and INDEX-1 warns until its keeper renames it to `_index.md`.
 - Each area file opens with `# <Title> — <PREFIX>`, a one-paragraph scope linking to `_index.md`, optional status context, then requirements grouped under H2 sections, and finally an optional `## Gaps` section.
 
 [Back to contents](#contents)

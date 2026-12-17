@@ -20,7 +20,7 @@ This skill governs typed Decision Records, the single instrument for a significa
 
 Read the standard before writing, renaming or auditing a record. Its parts:
 
-- **Naming, scope and serials,** `<ID>-<title-slug>.md`, the scope from `[skills.ki-repo].repo_code`, serials per prefix within the scope: [4.1](references/standard-decision-records.md#41-naming-convention).
+- **Naming, scope and serials,** `<ID>-<title-slug>.md`, the scope from [`[skills.ki-repo].repo_code`](../../keystone/ki-repo/SKILL.md), serials per prefix within the scope: [4.1](references/standard-decision-records.md#41-naming-convention).
 - **The nine prefixes** and their `ki-decision-type`: [4.2](references/standard-decision-records.md#42-prefix-table).
 - **Placement,** `docs/decisions/` or, in a KB, `admin/governance/decisions/`: [4.3](references/standard-decision-records.md#43-placement); the collection holds only records and their index: [4.4](references/standard-decision-records.md#44-self-contained-collection).
 - **Front matter, sections and template:** [4.5](references/standard-decision-records.md#45-frontmatter) to [4.7](references/standard-decision-records.md#47-templates).
@@ -60,4 +60,4 @@ Run `ki repo educate --skill ki-decision-records --repo <repo>` to render the ca
 ## Notes
 
 - **Amend before NEW:** locate the record that owns the concern first, and change it in place unless the decision is genuinely independent; the standard's [writing guidance](references/standard-decision-records.md#411-writing-guidance) sets the test.
-- `ki-specs` owns accepted behaviour, `ki-guides` procedures, and `ki-work-roadmap` future delivery.
+- [`ki-specs`](../ki-specs/SKILL.md) owns accepted behaviour, [`ki-guides`](../ki-guides/SKILL.md) procedures, and [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md) future delivery.

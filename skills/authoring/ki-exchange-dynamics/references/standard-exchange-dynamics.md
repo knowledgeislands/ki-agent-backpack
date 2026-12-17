@@ -35,7 +35,7 @@ The sources behind these rules are in [the sources file](sources.md).
 
 ## 2. Scope
 
-The method serves any exchange whose dynamics matter: messaging and chat threads, email threads, meeting transcripts, negotiations and disagreements, community discussions, and exchanges between people and AI agents or among agents. It reads an exchange that already exists, usually a capture made under the `ki-acquire` skill, and never captures one itself.
+The method serves any exchange whose dynamics matter: messaging and chat threads, email threads, meeting transcripts, negotiations and disagreements, community discussions, and exchanges between people and AI agents or among agents. It reads an exchange that already exists, usually a capture made under the [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) skill, and never captures one itself.
 
 ### 2.1 In scope
 
@@ -51,7 +51,7 @@ The method serves any exchange whose dynamics matter: messaging and chat threads
 
 - Capture, coverage and originals are the `ki-acquire` skill's and its provider skills'.
 - Where a private original is stored is the territory's source store's.
-- Diagrams of systems are the `ki-diagrams` skill's.
+- Diagrams of systems are the [`ki-diagrams`](../../ki-diagrams/SKILL.md) skill's.
 - Drawing is delegated to the renderers named in the rendering standard, which add no analysis of their own.
 - An explorable, interactive view of an analysis is a later capability, recorded in the rendering standard and not part of this method.
 
