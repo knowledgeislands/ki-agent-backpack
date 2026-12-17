@@ -131,7 +131,7 @@ const ZONE_9: RubricItem<KbZoneContext> = {
   code: 'ZONE-9',
   title: 'session digests are named by their timestamp and topic',
   description:
-    'Each file in the session-digest folder, its README.md and hidden files aside, is named `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`: an ISO 8601 basic UTC timestamp keeping its `T` and `Z`, then the topic in lowercase kebab-case, as `20261216T121500Z-review-pack.md`. While names migrate, the old form `<YYYY-MM-DDTHHMMSSZ> <Short Topic>.md`, the topic in Title Case, also counts, and `ki-repo`’s FOLDER-2 warns on it; the window closes when FOLDER-2 passes in every territory. Each name is read in its exact case from the folder’s listing, and a name in neither form warns; conform renames nothing.',
+    'Each file in the session-digest folder, its README.md and hidden files aside, is named `<YYYYMMDDTHHMMSSZ>-<short-topic>.md`: an ISO 8601 basic UTC timestamp keeping its `T` and `Z`, then the topic in lowercase kebab-case, as `20261216T121500Z-review-pack.md`. While names migrate, the old form `<YYYY-MM-DDTHHMMSSZ> <Short Topic>.md`, the topic in Title Case, also counts, and `ki-repo`’s FOLDER-2 fails on it; the window closes when FOLDER-2 passes in every territory. Each name is read in its exact case from the folder’s listing, and a name in neither form warns; conform renames nothing.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',

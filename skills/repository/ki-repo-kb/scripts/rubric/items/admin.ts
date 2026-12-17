@@ -44,7 +44,7 @@ const ADMIN_3 = mechanical(
 const ADMIN_4 = mechanical(
   'ADMIN-4',
   'the fixed Admin folders are lowercase',
-  'The fixed folders directly beneath admin/governance/ and admin/operations/, `decisions/`, `conventions/` and `policies/`, and `processes/`, `activities/` and `live-artifacts/`, are lowercase, a space in an old name standing for the hyphen, as in `Live Artifacts/`; one spelt in the old capitals warns, the one-time migration renaming it. Any other folder beneath them is a subject folder and keeps its case; `MEMORY.md` stays as it is.',
+  'The fixed folders directly beneath admin/governance/ and admin/operations/, `decisions/`, `conventions/` and `policies/`, and `processes/`, `activities/` and `live-artifacts/`, are lowercase, a space in an old name standing for the hyphen, as in `Live Artifacts/`; one spelt in the old capitals warns, the one-time migration renaming it. Any other folder beneath them is a subject folder, lowercase kebab-case too, and `ki-repo`’s FOLDER-1 fails it in Title Case; `MEMORY.md` stays as it is.',
   (context) => context.fixedFolders
 )
 const ADMIN_5 = mechanical(

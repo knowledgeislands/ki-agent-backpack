@@ -105,7 +105,7 @@ const digestFolderName = (outbound: string): string => {
 const DIGEST_NAME = /^\d{8}T\d{6}Z-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u
 /**
  * The old form, an extended-date timestamp and a space before a Title Case topic, which counts while names migrate
- * under ki.apex change 70's tolerance window: it has no date, and closes when `ki-repo`'s FOLDER-2, which warns on
+ * under ki.apex change 70's tolerance window: it has no date, and closes when `ki-repo`'s FOLDER-2, which fails on
  * this form, passes in every territory, when a later change drops it here.
  */
 const OLD_DIGEST_NAME = /^\d{4}-\d{2}-\d{2}T\d{6}Z [A-Z0-9][^/]*\.md$/u
@@ -809,7 +809,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       )
     }
     // The fixed folders beneath governance/ and operations/ are lowercase too; any other folder there is a subject
-    // folder and keeps its case.
+    // folder, lowercase kebab-case too, which `ki-repo`'s FOLDER-1 reads.
     let misspelt = 0
     for (const [subdivision, fixed] of Object.entries(ADMIN_FIXED)) {
       const entry = stands.get(subdivision)

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
   AuditOutcome,
@@ -404,23 +404,6 @@ export const tradesAreaOutcomes = (target: string): readonly AuditOutcome[] => {
   return outcomes.length > 0 ? outcomes : [{ status: 'PASS', message: 'no trades area in +/ or -/' }]
 }
 
-/**
- * The subject folders beneath a knowledge zone keep their case, in any repository: a repository holding only a zone,
- * or a zone linked in from a shared store, is a partial knowledge base, declared kb or not. The lowercase zones, and
- * their old capitalised names (`Calendar/` for `journal/`) as a fallback in a base the one-time migration has not yet
- * reached, whose zone names `ki-repo-kb` warns on. A zone linked in is a symbolic link, which Git records as a file, so
- * it holds no tracked folder to read.
- */
-const KNOWLEDGE_BASE_ZONES = new Set([
-  'admin',
-  'journal',
-  'pillars',
-  'resources',
-  'Admin',
-  'Calendar',
-  'Pillars',
-  'Resources'
-])
 /** Folders whose names an outside tool fixes: Homebrew reads a tap's root `Formula/` and `Casks/`. */
 const OUTSIDE_TOOL_FOLDERS = new Set(['Formula', 'Casks'])
 /** Code source trees, whose folder case is a code convention: `apps/`, `packages/` and `src/` at the root. */
@@ -525,8 +508,7 @@ const exemptFolder = (
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
   if (graphs.some((root) => insideGraph(path, root))) return true
-  // A zone is read in any repository, declared kb or not: a partial knowledge base, such as a shared store, holds only some.
-  if (KNOWLEDGE_BASE_ZONES.has(top)) return true
+  if (receivedArea(segments) || RECORD_FOLDERS.some((root) => insideTree(path, root))) return true
   return segments.length === 1 && OUTSIDE_TOOL_FOLDERS.has(top)
 }
 
@@ -542,14 +524,19 @@ export const folderNameOutcomes = (
 ): readonly AuditOutcome[] => {
   if (!folders)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked folders from.', subject: '.' }]
-  const uppercase = folders.filter(
-    (path) => /\p{Lu}/u.test(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces, graphs)
-  )
+  const failing = (path: string): boolean => !WORKING_AREA_TOPS.has(path.split('/')[0] ?? '')
+  // Failing folders first, so the twenty named are the failing ones.
+  const uppercase = folders
+    .filter(
+      (path) => oddFolderName(path.split('/').pop() ?? '') && !exemptFolder(path, configuration, workspaces, graphs)
+    )
+    .sort((a, b) => Number(failing(b)) - Number(failing(a)))
   if (uppercase.length === 0) return [{ status: 'PASS', message: 'tracked folder names are lowercase' }]
   const named = uppercase.slice(0, FOLDER_FINDING_LIMIT).map(
     (path): AuditOutcome => ({
       status: 'VIOLATION',
-      message: `${path}/ has an uppercase letter; folder names are lowercase, and the one-time migration renames it`,
+      level: failing(path) ? 'FAIL' : 'WARN',
+      message: `${path}/ has an uppercase letter or a space; folder names are lowercase, and its territory renames it`,
       subject: path
     })
   )
@@ -559,7 +546,8 @@ export const folderNameOutcomes = (
         ...named,
         {
           status: 'VIOLATION',
-          message: `${rest} more tracked folder(s) have an uppercase letter; folder names are lowercase`,
+          level: uppercase.slice(named.length).some(failing) ? 'FAIL' : 'WARN',
+          message: `${rest} more tracked folder(s) have an uppercase letter or a space; folder names are lowercase`,
           subject: '.'
         }
       ]
@@ -607,9 +595,41 @@ const BASIC_TIMESTAMP = /\d{8}T\d{4,6}Z/gu
 /** Lowercase kebab-case, with any extensions: `change-format.change.md`. */
 const KEBAB_FILE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u
 
+/**
+ * A name that carries a record identifier, such as the roadmap code in `PERSONAL-DOTFILES-UE-107` or
+ * `ADR-KI-HARNESS-001-title.md`: capitalised segments joined by hyphens, ending in a number. The identifier is read as
+ * one lowercase unit, and whatever follows it must still be kebab-case.
+ */
+const RECORD_IDENTIFIER = /^(?:[A-Z][A-Z0-9]*-)+\d+/u
+/** The harbour's intake and received areas keep the names the material arrived under. */
+const RECEIVED_SEGMENTS = new Set(['intake', 'received'])
+const receivedArea = (segments: readonly string[]): boolean =>
+  segments.some((segment) => RECEIVED_SEGMENTS.has(segment.toLowerCase()))
+/**
+ * Repositories in the tn territory are parked. No mechanism declares parking, so a repository whose folder name starts
+ * `tn-`, or which sits in a `tn` territory folder, is not read for names until tn is unparked.
+ */
+export const PARKED_REPOSITORY_PREFIX = 'tn-'
+export const parkedRepository = (target: string): boolean => {
+  const absolute = resolve(target)
+  return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'
+}
+const parkedOutcomes = (): readonly AuditOutcome[] => [
+  {
+    status: 'NOT_APPLICABLE',
+    message: 'Parked: tn repositories are not read for names while tn is parked.',
+    subject: '.'
+  }
+]
+
+/** A folder name with an uppercase letter or whitespace, a record identifier aside. */
+const oddFolderName = (name: string): boolean => /[\p{Lu}\s]/u.test(name.replace(RECORD_IDENTIFIER, 'x'))
+/** The working areas keep the names material arrived under, so their folders stay a warning. */
+const WORKING_AREA_TOPS = new Set(['+', '-'])
+
 /** Whether a file name is lowercase kebab-case, a leading underscore and ISO basic timestamps aside. */
 export const isKebabFileName = (name: string): boolean =>
-  KEBAB_FILE_NAME.test(name.replace(/^_/u, '').replace(BASIC_TIMESTAMP, 'x'))
+  KEBAB_FILE_NAME.test(name.replace(/^_/u, '').replace(BASIC_TIMESTAMP, 'x').replace(RECORD_IDENTIFIER, 'x'))
 
 const exemptFile = (
   path: string,
@@ -621,6 +641,7 @@ const exemptFile = (
   const [top = ''] = segments
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
+  if (receivedArea(segments.slice(0, -1))) return true
   if (segments.some((segment) => segment.startsWith('.'))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
@@ -647,13 +668,19 @@ export const fileNameOutcomes = (
 ): readonly AuditOutcome[] => {
   if (!files)
     return [{ status: 'NOT_APPLICABLE', message: 'No Git checkout to read tracked files from.', subject: '.' }]
-  const odd = files.filter(
-    (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
-  )
+  const isNote = (path: string): boolean => path.endsWith('.md')
+  // Notes first, so the twenty named are the failing ones.
+  const odd = files
+    .filter(
+      (path) => !isKebabFileName(path.split('/').at(-1) ?? '') && !exemptFile(path, configuration, workspaces, graphs)
+    )
+    .sort((a, b) => Number(isNote(b)) - Number(isNote(a)))
   if (odd.length === 0) return [{ status: 'PASS', message: 'tracked file names are lowercase kebab-case' }]
   const named = odd.slice(0, FOLDER_FINDING_LIMIT).map(
     (path): AuditOutcome => ({
       status: 'VIOLATION',
+      // A note fails; another file type, such as a page or a data file, stays a warning.
+      level: isNote(path) ? 'FAIL' : 'WARN',
       message: `${path} is not lowercase kebab-case; name new files so, and migrate this one by its territory, never by conform`,
       subject: path
     })
@@ -662,7 +689,12 @@ export const fileNameOutcomes = (
   return rest > 0
     ? [
         ...named,
-        { status: 'VIOLATION', message: `${rest} more tracked file(s) are not lowercase kebab-case`, subject: '.' }
+        {
+          status: 'VIOLATION',
+          level: odd.slice(named.length).some(isNote) ? 'FAIL' : 'WARN',
+          message: `${rest} more tracked file(s) are not lowercase kebab-case`,
+          subject: '.'
+        }
       ]
     : named
 }
@@ -964,18 +996,22 @@ export const createRepoSession = async (
     },
     documentation: { docsPage: docsPageOutcomes(target) },
     folders: {
-      folder1: folderNameOutcomes(
-        trackedFolders(target),
-        configSource ? parsedRepositoryConfiguration : undefined,
-        declaredWorkspaceRoots(target),
-        trackedGraphFolders(target) ?? []
-      ),
-      folder2: fileNameOutcomes(
-        trackedFiles(target),
-        configSource ? parsedRepositoryConfiguration : undefined,
-        declaredWorkspaceRoots(target),
-        trackedGraphFolders(target) ?? []
-      )
+      folder1: parkedRepository(target)
+        ? parkedOutcomes()
+        : folderNameOutcomes(
+            trackedFolders(target),
+            configSource ? parsedRepositoryConfiguration : undefined,
+            declaredWorkspaceRoots(target),
+            trackedGraphFolders(target) ?? []
+          ),
+      folder2: parkedRepository(target)
+        ? parkedOutcomes()
+        : fileNameOutcomes(
+            trackedFiles(target),
+            configSource ? parsedRepositoryConfiguration : undefined,
+            declaredWorkspaceRoots(target),
+            trackedGraphFolders(target) ?? []
+          )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)
   }

@@ -25,6 +25,7 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
+  parkedRepository,
   trackedFiles,
   trackedFolders,
   trackedGraphFolders,
@@ -1715,9 +1716,33 @@ describe('file names', () => {
       expect(isKebabFileName(name)).toBe(false)
   })
 
-  test('warns on each other name and never fails', () => {
-    const outcomes = fileNameOutcomes(['docs/Working note.md', 'docs/ok-name.md', 'notes/Snake_case.md'], project)
-    expect(outcomes.map(({ subject }) => subject)).toEqual(['docs/Working note.md', 'notes/Snake_case.md'])
+  test('fails each Title Case or otherwise non-kebab note, and warns on another file type', () => {
+    const outcomes = fileNameOutcomes(
+      [
+        'docs/Working note.md',
+        'docs/ok-name.md',
+        'notes/Snake_case.md',
+        'live/Estate Map.html',
+        'journal/Daily Note.md'
+      ],
+      project
+    )
+    expect(outcomes.map(({ subject, level }) => `${level} ${subject}`)).toEqual([
+      'FAIL docs/Working note.md',
+      'FAIL notes/Snake_case.md',
+      'FAIL journal/Daily Note.md',
+      'WARN live/Estate Map.html'
+    ])
+    expect(fileNameOutcomes(['pillars/travel/trip-notes.md'], project).map(({ status }) => status)).toEqual(['PASS'])
+    // Notes are named first; the count of the rest fails only when notes are among them.
+    const pages = Array.from({ length: 21 }, (_, index) => `a/Page ${index}.html`)
+    expect(fileNameOutcomes([...pages, 'a/Late Note.md'], project).at(-1)?.level).toBe('WARN')
+    expect(
+      fileNameOutcomes(
+        Array.from({ length: 21 }, (_, index) => `a/Note ${index}.md`),
+        project
+      ).at(-1)?.level
+    ).toBe('FAIL')
     expect(fileNameOutcomes(['docs/ok-name.md'], project).map(({ status }) => status)).toEqual(['PASS'])
     expect(fileNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
@@ -1813,6 +1838,26 @@ describe('file names', () => {
       ).toEqual(expected)
   })
 
+  test('leaves record identifiers, harbour intake and received areas, and parked tn repositories alone', () => {
+    expect(
+      flagged([
+        'docs/roadmap/PERSONAL-DOTFILES-UE-107.md',
+        'work/PERSONAL-DOTFILES-UE-107-roadmap-note.md',
+        'knowledge/intake/captured/Received Brief.md',
+        'knowledge/received/Some Delivery/Board Pack.md',
+        'notes/kebab-name.md'
+      ])
+    ).toEqual([])
+    // An identifier is only the lead of a name: what follows must still be kebab-case.
+    expect(flagged(['work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'])).toEqual([
+      'work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'
+    ])
+    for (const path of ['/x/tn-principal', '/x/tn/some-app', '/x/tn-agent-backpack'])
+      expect(parkedRepository(path)).toBe(true)
+    for (const path of ['/x/personal-principal', '/x/ki/ki-principal', '/x/tnt-principal'])
+      expect(parkedRepository(path)).toBe(false)
+  })
+
   test('names at most twenty files and counts the rest', () => {
     const files = Array.from({ length: 25 }, (_, index) => `notes/Note ${index}.md`)
     const outcomes = fileNameOutcomes(files, project)
@@ -1869,8 +1914,8 @@ describe('folder names', () => {
     expect(
       folderNameOutcomes(['lib/Models', '+/_Legacy', 'docs/Specs'], project, [], [''])
         .filter(({ status }) => status === 'VIOLATION')
-        .map(({ subject }) => subject)
-    ).toEqual(['+/_Legacy', 'docs/Specs'])
+        .map(({ subject, level }) => `${level} ${subject}`)
+    ).toEqual(['FAIL docs/Specs', 'WARN +/_Legacy'])
     expect(folderNameOutcomes(undefined, project).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
   })
 
@@ -1892,44 +1937,69 @@ describe('folder names', () => {
     expect(folderNameOutcomes(['docs'], project).map(({ status }) => status)).toEqual(['PASS'])
   })
 
-  test("keeps a base's zones and graph folders in their case, and flags a working-area folder in capitals", () => {
+  test('fails a Title Case folder beneath a knowledge zone as anywhere else, and leaves graph folders alone', () => {
     const folders = [
       'Pillars',
       'Pillars/Travel',
       'Admin/Governance/Decisions',
-      'pillars/Travel',
+      'pillars/Engineering Practice',
+      'pillars/engineering-practice',
       'journal/2026/2026-08 August',
+      'journal/2026/2026-08-august',
       'admin/governance/Note Templates',
+      'resources/Travel/Notes',
       'knowledge/Ideas',
-      'graph/People',
-      'Streams',
-      'Streams/Roadmap'
+      'graph/People'
     ]
     const flaggedWith = (names: readonly string[], graphs: readonly string[], configuration = project) =>
       folderNameOutcomes(names, configuration, [], graphs)
         .filter(({ status }) => status === 'VIOLATION')
         .map(({ subject }) => subject)
-    expect(flaggedWith(folders, ['knowledge', 'graph'], kb)).toEqual(['Streams', 'Streams/Roadmap'])
-    // Only a `_graph.md` makes a graph, in any repository and at any depth; without one the folder is read.
-    expect(flaggedWith(folders, [], kb)).toEqual(['knowledge/Ideas', 'graph/People', 'Streams', 'Streams/Roadmap'])
-    expect(flaggedWith(['lib/Cards/Topic', 'lib/Models'], ['lib/Cards'])).toEqual(['lib/Models'])
-    // A zone is read in any repository, declared kb or not, so a shared repository holding only `resources/` keeps its subjects.
-    expect(flagged(['resources', 'resources/Travel/Notes', 'knowledge/Ideas'], project)).toEqual(['knowledge/Ideas'])
-    expect(flagged(['Pillars', 'Pillars/Travel', 'Calendar/2026'], project)).toEqual([])
-    // Only a top-level zone is read: a nested `resources/` folder, as in code, keeps the lowercase rule.
-    expect(flagged(['app/resources', 'app/resources/Icons', 'app/main/resources/Assets'], project)).toEqual([
-      'app/resources/Icons',
-      'app/main/resources/Assets'
+    expect(flaggedWith(folders, ['knowledge', 'graph'], kb)).toEqual([
+      'Pillars',
+      'Pillars/Travel',
+      'Admin/Governance/Decisions',
+      'pillars/Engineering Practice',
+      'journal/2026/2026-08 August',
+      'admin/governance/Note Templates',
+      'resources/Travel/Notes'
     ])
-    // A non-KB repository with no zone is unaffected.
+    // Only a `_graph.md` makes a graph, in any repository and at any depth; without one the folder is read.
+    expect(flaggedWith(['knowledge/Ideas', 'graph/People'], [], kb)).toEqual(['knowledge/Ideas', 'graph/People'])
+    expect(flaggedWith(['lib/Cards/Topic', 'lib/Models'], ['lib/Cards'])).toEqual(['lib/Models'])
+    // A zone is read in any repository, declared kb or not.
+    expect(flagged(['resources', 'resources/Travel/Notes'], project)).toEqual(['resources/Travel/Notes'])
     expect(flagged(['site/Components', 'Templates', 'notes/Resources'], project)).toEqual([
       'site/Components',
       'Templates',
       'notes/Resources'
     ])
+    // Every Title Case folder fails; the working areas keep a warning.
+    const levels = folderNameOutcomes(['pillars/Engineering Practice', '+/_Legacy', 'docs/Specs'], project).map(
+      ({ level, subject }) => `${level} ${subject}`
+    )
+    expect(levels).toEqual(['FAIL pillars/Engineering Practice', 'FAIL docs/Specs', 'WARN +/_Legacy'])
+    expect(flagged(['+/_harbour', '-/_digests', '+/_ACQUIRED_2', '+/_harbour/Inbox'])).toEqual([
+      '+/_ACQUIRED_2',
+      '+/_harbour/Inbox'
+    ])
+  })
+
+  test('leaves record identifiers, record folders, harbour intake and received areas alone, and kebab passes', () => {
     expect(
-      flagged(['+/_harbour', '-/_digests', '+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])
-    ).toEqual(['+/_ACQUIRED_2', '+/_Legacy', '-/TMX-CO-003', '+/_harbour/Inbox'])
+      flagged([
+        'docs/roadmap/items/PERSONAL-DOTFILES-UE-107',
+        'work/PERSONAL-DOTFILES-UE-107',
+        'work/PERSONAL-DOTFILES-UE-107-notes',
+        'docs/decisions/Old Records',
+        'knowledge/intake/captured/Some Capture',
+        'knowledge/intake/Received Material/Sub Folder',
+        'pillars/engineering-practice',
+        'journal/2026/2026-08-august'
+      ])
+    ).toEqual([])
+    expect(flagged(['work/PERSONAL-DOTFILES-UE-107 Notes'])).toEqual(['work/PERSONAL-DOTFILES-UE-107 Notes'])
+    expect(folderNameOutcomes(['docs'], project).map(({ status }) => status)).toEqual(['PASS'])
   })
 
   test('leaves folders an outside tool names alone', () => {
