@@ -680,6 +680,8 @@ const exemptFile = (
   const [top = ''] = segments
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
+  // A Python module is imported by its file name, which is snake case by that language's convention, so it keeps it.
+  if (name.endsWith('.py')) return true
   if (receivedArea(segments.slice(0, -1))) return true
   if (segments.some((segment) => segment.startsWith('.'))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
@@ -694,7 +696,7 @@ const exemptFile = (
 }
 
 /**
- * File names are lowercase kebab-case. Names a tool or a standard fixes, hidden files, code source trees, graph folders,
+ * File names are lowercase kebab-case. Names a tool or a standard fixes, Python modules (`.py`), which are imported by name, hidden files, code source trees, graph folders,
  * the working areas `+/` and `-/`, the session-digest folder `-/_digests/` aside, and the record folders are not read.
  * A finding is a warning, never a failure, while the existing names migrate, and conform renames nothing: a rename
  * breaks the links that point at the old name.

@@ -1799,6 +1799,23 @@ describe('file names', () => {
     ).toEqual(['Bots.md', 'Soul.md', 'Store.md', 'Voice.md', 'Capture.md', 'Memory.md'])
   })
 
+  test('leaves a Python module, whose snake_case or Title Case name is its import name, and reads its neighbours', () => {
+    expect(
+      flagged([
+        'catalog/dragon-egg/render_scenes.py',
+        'catalog/dragon-egg/Render Scenes.py',
+        'src/printkit/__init__.py',
+        'catalog/dragon-egg/render_scenes.md',
+        'catalog/dragon-egg/Render Notes.txt',
+        'catalog/dragon-egg/render_scenes.json'
+      ])
+    ).toEqual([
+      'catalog/dragon-egg/render_scenes.md',
+      'catalog/dragon-egg/Render Notes.txt',
+      'catalog/dragon-egg/render_scenes.json'
+    ])
+  })
+
   test('reads the session-digest folder in -/, whose names the system writes, and warns on an old-form digest', () => {
     expect(
       flagged([
