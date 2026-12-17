@@ -552,12 +552,22 @@ const validateNoPlan = (item: WorkItem, present: readonly string[]): void => {
     )
 }
 
+/** A real Review packet: the six ordered subsections with a non-empty Delivered, as a delivered phase leaves. */
+const hasDeliveredReview = (body: string): boolean => {
+  const review = sectionContent(body, 'Review')
+  if (!review) return false
+  if (JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS)) return false
+  return Boolean(subsectionContent(review, 'Delivered'))
+}
+
 const validateBody = (item: WorkItem): void => {
   const present = headings(item.body)
   const required = requiredSections(item, present)
   if (item.terminalTriage || (item.status === 'cancelled' && item.baselineRef === null)) {
     const deliveryHeadings = present.filter((heading) => heading === 'Review')
-    if (deliveryHeadings.length && item.terminalTriage)
+    if (deliveryHeadings.length && !item.terminalTriage && hasDeliveredReview(item.body)) {
+      // A cancelled record that delivered a phase keeps its Review as evidence, even with a null baseline.
+    } else if (deliveryHeadings.length && item.terminalTriage)
       tolerate(
         `terminal Triage must not contain delivery sections: ${deliveryHeadings.join(', ')}`,
         item.file,
@@ -588,7 +598,7 @@ const validateBody = (item: WorkItem): void => {
     add('FAIL', 'ITEM-3', '## Discussion must be the final top-level section', FORMAT, item.file)
   validatePull(item)
   validateNoPlan(item, present)
-  if (item.status === 'awaiting-review' || item.status === 'done') {
+  if (item.status === 'awaiting-review' || item.status === 'done' || item.status === 'cancelled') {
     const review = sectionContent(item.body, 'Review')
     if (review && JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS))
       add('FAIL', 'ITEM-3', `## Review must contain ${REVIEW_SECTIONS.join(' → ')} in order`, FORMAT, item.file)

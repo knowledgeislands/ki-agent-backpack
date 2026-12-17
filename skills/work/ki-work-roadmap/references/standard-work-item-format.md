@@ -324,7 +324,7 @@ They preserve the intended outcome, why the item exists, its deliberate exclusio
 
 #### 4.13.2 Cancelled
 
-A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `ki-baseline-ref: null` and gains no Review packet merely to close.
+A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `ki-baseline-ref: null` and gains no Review packet merely to close. A record cancelled after delivering a phase may keep that phase's `## Review`, with its six subsections in order and a non-empty Delivered, as evidence of what shipped, even with a null baseline; a Review with no delivered work on a record cancelled before it started still fails.
 
 [Back to contents](#contents)
 

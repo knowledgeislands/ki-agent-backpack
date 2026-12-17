@@ -557,6 +557,20 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
       msg: 'a record cancelled before it started must not contain delivery sections: Review'
     })
   )
+  const review = (delivered: string): string =>
+    `## Review\n\n### Delivered\n\n${delivered}\n\n### Change Summary\n\nx\n\n### Verification\n\nx\n\n### Outstanding concerns\n\nx\n\n### Post-change review\n\nx\n\n### Mini recap\n\nx\n\n`
+  expect(
+    failures(
+      cancelled('ki-resolution: returned', `${EXECUTION}${review('One phase shipped.')}## Cancelled\n\nApproved.\n\n`)
+    )
+  ).toEqual([])
+  expect(
+    failures(cancelled('ki-resolution: returned', `${EXECUTION}${review('')}## Cancelled\n\nApproved.\n\n`))
+  ).toContainEqual(
+    expect.objectContaining({
+      msg: 'a record cancelled before it started must not contain delivery sections: Review'
+    })
+  )
   expect(
     failures(
       createRepository(
