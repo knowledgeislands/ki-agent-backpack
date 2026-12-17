@@ -511,6 +511,46 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     ])
   })
 
+  test('reports an unreviewed removal, quiets a reviewed one, and still reports a later removal in the same package', () => {
+    const root = setup()
+    gitIn(root, 'init', '-q')
+    const marks = (...commits: string[]): string =>
+      `---\nki-id: ki.reg.held\nki-reviewed-removals:\n${commits.map((commit) => `  - ${commit}`).join('\n')}\n---\n# ki.reg.held\n`
+    for (const [number, title] of [
+      ['10', 'First'],
+      ['20', 'Second'],
+      ['30', 'Third']
+    ] as const)
+      write(root, join(PACKAGE, `${number}-${title.toLowerCase()}.change.md`), change('draft', title))
+    gitIn(root, 'add', '-A')
+    gitIn(root, 'commit', '-q', '-m', 'add')
+    gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'remove two')
+    const first = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    // Unreviewed: both removals are reported.
+    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([
+      join(PACKAGE, '10-first.change.md'),
+      join(PACKAGE, '20-second.change.md')
+    ])
+    expect(failing(asideOf(root))[0]?.message).toContain('ki-reviewed-removals')
+    // Reviewed: the owner lists the commit, by a prefix, and both go quiet.
+    write(root, join(PACKAGE, '_index.md'), marks(first.slice(0, 9)))
+    expect(failing(asideOf(root))).toEqual([])
+    // A different, later removal in the same package is still reported.
+    gitIn(root, 'rm', '-q', join(PACKAGE, '30-third.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'remove third')
+    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '30-third.change.md')])
+    // A mark too short to name a commit quiets nothing.
+    write(root, join(PACKAGE, '_index.md'), marks(first.slice(0, 4)))
+    expect(failing(asideOf(root))).toHaveLength(3)
+    // The remedy keeps working: restore the change, close it, and nothing is read as removed.
+    write(root, join(PACKAGE, '30-third.change.md'), change('done', 'Third'))
+    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([
+      join(PACKAGE, '10-first.change.md'),
+      join(PACKAGE, '20-second.change.md')
+    ])
+  })
+
   test('says nothing about removals where there is no Git history', () => {
     const root = setup()
     write(root, join(PACKAGE, '10-open.change.md'), change('done', 'Open'))

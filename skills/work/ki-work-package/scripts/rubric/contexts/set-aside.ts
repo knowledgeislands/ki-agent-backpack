@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { changeDocuments, type PackageFolder, WORK_DIRECTORY } from './work-package-layout.ts'
 
@@ -193,6 +193,31 @@ const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
   })
 }
 
+/** The shortest commit prefix a reviewed-removal mark may use. */
+const MARK_MINIMUM = 7
+
+/**
+ * The commits a package's owner has marked reviewed, read from `ki-reviewed-removals` in the package's `_index.md`
+ * front matter: a list of commit ids, each a prefix of at least seven hexadecimal characters. A removal committed in a
+ * marked commit, of a change in that package, is accepted history and gives no finding; a later removal, in another
+ * commit, is still reported. A missing entry file, an unreadable front matter or a malformed entry marks nothing.
+ */
+const reviewedRemovals = (root: string, packagePath: string): readonly string[] => {
+  const file = join(root, packagePath, '_index.md')
+  if (!existsSync(file)) return []
+  const front = FRONT_MATTER.exec(readFileSync(file, 'utf8'))?.[1]
+  if (front === undefined) return []
+  try {
+    const marks = (Bun.YAML.parse(front) as Record<string, unknown> | null)?.['ki-reviewed-removals']
+    if (!Array.isArray(marks)) return []
+    return marks
+      .map((mark) => String(mark).trim().toLowerCase())
+      .filter((mark) => /^[0-9a-f]+$/.test(mark) && mark.length >= MARK_MINIMUM)
+  } catch {
+    return []
+  }
+}
+
 /**
  * Each change removed while its last `ki-status` was still open, or outside open and closed. A removal passes when the
  * change was `done`, `cancelled` or the retired `replaced`, or carried no `ki-status`, as older documents did. It also
@@ -201,7 +226,8 @@ const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
  * slug, its number aside, stands in the same territory now or was added by the removing commit. A path restored, or
  * never gone from the working tree, is not removed. Without a readable history, in a repository without Git, a shallow
  * clone's missing parent or a walk past its time limit, nothing is read as removed. A removal committed before the rule
- * took effect, 5 December 2026, is not reported at all; one committed on or after that date fails.
+ * took effect, 5 December 2026, is not reported at all; one committed on or after that date fails. A removal in a
+ * commit its package's `_index.md` lists in `ki-reviewed-removals` is reviewed, accepted history, and is not reported.
  */
 export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
   const removed = removedChanges(root)?.filter(({ path }) => !existsSync(join(root, path)))
@@ -215,6 +241,7 @@ export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
   const titles = new Set(now.map((path) => titleKey(changeIdentity(readFileSync(join(root, path), 'utf8')).title)))
   const slugs = new Set(now.map((path) => `${territoryOf(path)}/${slugOf(path)}`))
   const outcomes: AuditOutcome[] = []
+  const marked = new Map<string, readonly string[]>()
   const open: { removal: Removal; status: string; title?: string }[] = []
   removed.forEach((removal, index) => {
     const last = lasts[index]
@@ -239,10 +266,14 @@ export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
     )
     if (movedHere) continue
     if (Number.isFinite(removal.time) && removal.time < RULE_TAKES_EFFECT) continue
+    const folder = dirname(removal.path)
+    const marks = marked.get(folder) ?? reviewedRemovals(root, folder)
+    marked.set(folder, marks)
+    if (marks.some((mark) => removal.commit.startsWith(mark))) continue
     outcomes.push({
       status: 'VIOLATION',
       level: 'FAIL',
-      message: `this change was removed in ${removal.commit.slice(0, 9)} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, or keep it open`,
+      message: `this change was removed in ${removal.commit.slice(0, 9)} while its last \`ki-status\` was ${status}, not \`done\` or \`cancelled\`: a change is closed, never removed open; bring it back from Git, close it in place as done or cancelled with its questions withdrawn, keep it open, or, once the removal is reviewed and accepted as history, list ${removal.commit.slice(0, 9)} under \`ki-reviewed-removals\` in the package's \`_index.md\``,
       subject: removal.path
     })
   }
