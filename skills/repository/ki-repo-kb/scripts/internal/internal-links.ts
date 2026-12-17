@@ -19,7 +19,9 @@ const destinations = (text: string): string[] => [
       /!?\[[^\]\n]*\]\(\s*(?:<([^>\n]*)>|([^\s)]+(?:\([^\s()]*\)[^\s)]*)*))(?:\s+["'][^\n]*?["'])?\s*\)/g
     )
   ].map((match) => match[1] ?? match[2] ?? ''),
-  ...[...text.matchAll(/^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|([^\s]+))/gm)].map((match) => match[1] ?? match[2] ?? '')
+  ...[...text.matchAll(/^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(?:<([^>\n]+)>|([^\s]+))/gm)].map(
+    (match) => match[1] ?? match[2] ?? ''
+  )
 ]
 
 /**

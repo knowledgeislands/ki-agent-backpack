@@ -40,3 +40,9 @@ test('a link to a missing or wrong-case folder still fails', () => {
     'ROADMAP.md: docs/missing/#x (missing or wrong case)'
   ])
 })
+
+test('a footnote definition is not a link reference definition', () => {
+  expect(unresolved('Claim.[^x]\n\n[^x]: The source says so.\n[ref]: missing/page.md\n')).toEqual([
+    'ROADMAP.md: missing/page.md (missing or wrong case)'
+  ])
+})
