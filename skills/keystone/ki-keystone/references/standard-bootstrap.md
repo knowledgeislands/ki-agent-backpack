@@ -147,7 +147,7 @@ The host never executes `scripts/govern.ts`, `.ki/bin` wrappers, copied checkers
 - detect supported local agent runtimes;
 - create the KI user configuration when absent;
 - install or restore the verified canonical backpack; and
-- activate the core user skills, `ki-keystone` and `ki-work`, for each detected runtime; `ki-keystone` carries this bootstrap guidance and `ki-work` the work subcommands that were once skills of their own.
+- activate the core user skills, `ki-keystone` and [`ki-work`](../../ki-work/SKILL.md), for each detected runtime; `ki-keystone` carries this bootstrap guidance and `ki-work` the work subcommands that were once skills of their own.
 
 Repeated bootstrap is idempotent over correctly managed state. `ki bootstrap --refresh` redetects runtimes and rebuilds the recorded installed-backpack and managed user-skill inventory from current state.
 
@@ -165,7 +165,7 @@ This checklist is the one path from a fresh machine to a working coordinator. It
 
 3. **Backpack and process skills.** `ki bootstrap` has installed the canonical backpack and activated the core skills, `ki-keystone` and `ki-work`, whose `design` subcommand runs the design loop. Check: `ki bootstrap --refresh` runs clean and `ki skill` lists `ki-work`. Repair: `ki`.
 
-4. **Package-home declarations.** The package-home repository's `.ki.toml` declares `ki-work`, `ki-work-roadmap`, `ki-work-package`, `ki-delegation` and `ki-coordination`; `ki repo skill add` has projected them; and the package-home repository's tracked `.claude/settings.json` selects `"outputStyle": "ki-coordinator"`. Check: `ki repo audit --skill ki-coordination --repo <package-home>` and `ki repo audit --skill ki-work-package --repo <package-home>` pass. Repair: the package-home repository's own committed configuration.
+4. **Package-home declarations.** The package-home repository's `.ki.toml` declares `ki-work`, [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md), `ki-work-package`, [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md) and `ki-coordination`; `ki repo skill add` has projected them; and the package-home repository's tracked `.claude/settings.json` selects `"outputStyle": "ki-coordinator"`. Check: `ki repo audit --skill ki-coordination --repo <package-home>` and `ki repo audit --skill ki-work-package --repo <package-home>` pass. Repair: the package-home repository's own committed configuration.
 
 5. **The hook works.** From the actual package-home checkout, feed the hook a synthetic owner message and read its line back:
 

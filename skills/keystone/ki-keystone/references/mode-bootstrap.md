@@ -34,13 +34,13 @@ Managed activation is fail-closed. If a link, installed payload, or development 
 
 ## Repository operations
 
-`.ki.toml` declares the skills that govern a repository; its schema, resolution, activation flow and local registry are `ki-repo`'s. `ki repo educate`, `ki repo audit`, and `ki repo conform` resolve only those declarations and their explicit dependencies from installed backpacks.
+`.ki.toml` declares the skills that govern a repository; its schema, resolution, activation flow and local registry are [`ki-repo`](../../ki-repo/SKILL.md)'s. `ki repo educate`, `ki repo audit`, and `ki repo conform` resolve only those declarations and their explicit dependencies from installed backpacks.
 
 Missing, incompatible, undeclared, or ambiguous skills fail before an audit or conform operation runs. The CLI executes native rubric catalogues; it never uses repository-vendored runners or `.ki/bin` wrappers.
 
 ## Machine readiness for coordinating work
 
-A coordinating session needs more than the skills `ki bootstrap` activates: the user environment must bind the coordinator hook and the coordinator output style, `output-styles/ki-coordinator.md` in the backpack, the Capital must declare its governance skills, and the session must open in the Capital under the work's name. The [machine-readiness checklist](standard-bootstrap.md#47-machine-readiness-for-coordinating-work) is the one path from a fresh machine to a working coordinator. It ends in a **Ready to coordinate** result, given only when every check passes, with observable checks that the hook and the output style actually work; a failing check names the owner that repairs it, never a copy or edit across managed surfaces. `ki-coordination`'s Bootstrap begins at the opener and cites the checklist as its "Before the opener" step. The checklist's home is here; a `ki doctor` readiness check in `tools-ki` may back it later, and readiness never depends on it before it exists.
+A coordinating session needs more than the skills `ki bootstrap` activates: the user environment must bind the coordinator hook and the coordinator output style, `output-styles/ki-coordinator.md` in the backpack, the Capital must declare its governance skills, and the session must open in the Capital under the work's name. The [machine-readiness checklist](standard-bootstrap.md#47-machine-readiness-for-coordinating-work) is the one path from a fresh machine to a working coordinator. It ends in a **Ready to coordinate** result, given only when every check passes, with observable checks that the hook and the output style actually work; a failing check names the owner that repairs it, never a copy or edit across managed surfaces. [`ki-coordination`](../../../work/ki-coordination/SKILL.md)'s Bootstrap begins at the opener and cites the checklist as its "Before the opener" step. The checklist's home is here; a `ki doctor` readiness check in `tools-ki` may back it later, and readiness never depends on it before it exists.
 
 ## Development boundary
 

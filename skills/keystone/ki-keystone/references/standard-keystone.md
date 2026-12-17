@@ -41,7 +41,7 @@ The Keystone guild, and the guild tree of any skill collection organised into gu
 ### 2.2 Out of scope
 
 - What a guild, a lead and a member are, names and prefixes, and membership keys: `ki-skills`' [guilds standard](../../ki-skills/references/standard-guilds.md).
-- A backpack's published skills catalogue: `ki-repo-backpack`.
+- A backpack's published skills catalogue: [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md).
 - Which members a guild has and when to use each: each guild's lead.
 
 [Back to contents](#contents)
@@ -63,7 +63,7 @@ The rules, part by part.
 
 ### 4.1 The joining rule
 
-A skill joins Keystone only when it leads a guild, or when every guild rests on it, as `ki-skills` and `ki-knowledge-graph` do. A skill that serves one guild joins that guild, however widely it is used, and Keystone never becomes a dumping ground. `ki-keystone` leads Keystone and is its one exception at the top; there is no deeper hierarchy. Rubric **KEYSTONE-4** reviews it.
+A skill joins Keystone only when it leads a guild, or when every guild rests on it, as `ki-skills` and [`ki-knowledge-graph`](../../ki-knowledge-graph/SKILL.md) do. A skill that serves one guild joins that guild, however widely it is used, and Keystone never becomes a dumping ground. `ki-keystone` leads Keystone and is its one exception at the top; there is no deeper hierarchy. Rubric **KEYSTONE-4** reviews it.
 
 [Back to contents](#contents)
 
@@ -85,6 +85,6 @@ The backpack's published catalogue, on its `skills/_index.md`, stays with `ki-re
 
 ### 4.4 Where a session starts
 
-A session starts from the work it is given: `ki-coordination` when it is opened on a piece of work, its opener picking the work package up and its reply forms setting how every session replies; and `ki-work` to choose, plan, deliver, accept or recap work, `next` when nothing is chosen yet. `ki-keystone` names both, and from there a session finds the guild and lead for its work in the guild map: `ki-repo` for the repository and the skills it declares, `ki-authoring` for anything written down, and `ki-agentic-ecosystems` for the words.
+A session starts from the work it is given: [`ki-coordination`](../../../work/ki-coordination/SKILL.md) when it is opened on a piece of work, its opener picking the work package up and its reply forms setting how every session replies; and [`ki-work`](../../ki-work/SKILL.md) to choose, plan, deliver, accept or recap work, `next` when nothing is chosen yet. `ki-keystone` names both, and from there a session finds the guild and lead for its work in the guild map: [`ki-repo`](../../ki-repo/SKILL.md) for the repository and the skills it declares, [`ki-authoring`](../../ki-authoring/SKILL.md) for anything written down, and `ki-agentic-ecosystems` for the words.
 
 [Back to contents](#contents)

@@ -43,17 +43,22 @@ test('a repository without a skill collection reads as empty', () => {
 
 test('the map renders Keystone first, then each guild by name, with its lead and members', () => {
   const map = renderGuildMap([
-    { name: 'ki-design', path: 'a', guild: 'keystone', leads: 'design' },
-    { name: 'ki-keystone', path: 'b', guild: 'keystone', leads: 'keystone' },
-    { name: 'ki-agentic-ecosystems', path: 'c', guild: 'keystone', leads: 'agentic-ecosystems' },
-    { name: 'ki-design-system', path: 'd', guild: 'design' }
+    { name: 'ki-design', path: 'skills/keystone/ki-design/SKILL.md', guild: 'keystone', leads: 'design' },
+    { name: 'ki-keystone', path: 'skills/keystone/ki-keystone/SKILL.md', guild: 'keystone', leads: 'keystone' },
+    {
+      name: 'ki-agentic-ecosystems',
+      path: 'skills/keystone/ki-agentic-ecosystems/SKILL.md',
+      guild: 'keystone',
+      leads: 'agentic-ecosystems'
+    },
+    { name: 'ki-design-system', path: 'skills/design/ki-design-system/SKILL.md', guild: 'design' }
   ])
   expect(map.split('\n')).toEqual([
     '| Guild | Lead | Members |',
     '| --- | --- | --- |',
-    '| Keystone | `ki-keystone` | `ki-agentic-ecosystems`, `ki-design` |',
-    '| Agentic ecosystems | `ki-agentic-ecosystems` | None |',
-    '| Design | `ki-design` | `ki-design-system` |'
+    '| Keystone | `ki-keystone` | [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md), [`ki-design`](../ki-design/SKILL.md) |',
+    '| Agentic ecosystems | [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md) | None |',
+    '| Design | [`ki-design`](../ki-design/SKILL.md) | [`ki-design-system`](../../design/ki-design-system/SKILL.md) |'
   ])
   expect(guildTitle('agentic-ecosystems')).toBe('Agentic ecosystems')
 })

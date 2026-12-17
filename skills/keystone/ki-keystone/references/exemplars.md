@@ -14,7 +14,7 @@ ki doctor
 ki diag --full
 ```
 
-The first command detects supported agent runtimes, establishes the user configuration, installs the canonical backpack, and activates the core user skills, `ki-keystone` and `ki-work`. `ki-delegation` remains an opt-in standard for durable delegation packets. `ki doctor` checks the resulting environment; `ki diag --full` reports the effective configuration, backpack inventory, repository, and XDG paths.
+The first command detects supported agent runtimes, establishes the user configuration, installs the canonical backpack, and activates the core user skills, `ki-keystone` and [`ki-work`](../../ki-work/SKILL.md). [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md) remains an opt-in standard for durable delegation packets. `ki doctor` checks the resulting environment; `ki diag --full` reports the effective configuration, backpack inventory, repository, and XDG paths.
 
 Running `ki bootstrap` again leaves correctly managed state in place. Use the refresh form after adding or removing a supported agent runtime or after reconciling installed state:
 
@@ -46,7 +46,7 @@ ki skill remove example-engineering
 
 ## Repository activation and maintenance
 
-Given an existing KI repository whose `.ki.toml` does not yet declare `ki-work-roadmap`, add the installed skill at repository scope:
+Given an existing KI repository whose `.ki.toml` does not yet declare [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md), add the installed skill at repository scope:
 
 ```sh
 ki repo skill add ki-work-roadmap --repo .
@@ -91,4 +91,4 @@ ki diag --full
 ki repo audit --repo /absolute/path/to/governed-repository
 ```
 
-`ki diag --full` lists the recorded checkout under `locals` with `mode: off`, so every skill linked from the backpack, in user scope and in every repository on the machine, resolves from the verified archive the installed `ki` pins. After upgrading `ki`, `ki backpack reinstall knowledgeislands/ki-agent-backpack`, with development off, moves to the newly pinned release; start a new agent session after either change. No repository selects this mode alone: to keep a skill fixed in one repository whatever the machine selects, vendor it under `ki-repo`.
+`ki diag --full` lists the recorded checkout under `locals` with `mode: off`, so every skill linked from the backpack, in user scope and in every repository on the machine, resolves from the verified archive the installed `ki` pins. After upgrading `ki`, `ki backpack reinstall knowledgeislands/ki-agent-backpack`, with development off, moves to the newly pinned release; start a new agent session after either change. No repository selects this mode alone: to keep a skill fixed in one repository whatever the machine selects, vendor it under [`ki-repo`](../../ki-repo/SKILL.md).

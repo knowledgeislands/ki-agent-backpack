@@ -6,7 +6,7 @@
  * Boundary: reads each SKILL.md under a root's `skills/` folder and returns data or text; it never writes.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 
 export type GuildSkill = {
   readonly name: string
@@ -110,11 +110,22 @@ export const guildTitle = (name: string): string => {
 
 const code = (name: string): string => `\`${name}\``
 
-/** The guild map's Markdown table, without its markers. */
+/** A skill's name in code, linked to its SKILL.md from the Keystone lead's folder, except the lead itself. */
+const cell =
+  (skills: readonly GuildSkill[]) =>
+  (name: string): string => {
+    const from = keystoneLead(skills)
+    const target = skills.find((skill) => skill.name === name)
+    if (!from || !target || target === from) return code(name)
+    return `[${code(name)}](${relative(dirname(from.path), target.path).split(sep).join('/')})`
+  }
+
+/** The guild map's Markdown table, without its markers. Each skill links to its SKILL.md when Keystone's lead is known. */
 export const renderGuildMap = (skills: readonly GuildSkill[]): string => {
+  const link = cell(skills)
   const rows = guilds(skills).map(
     (guild) =>
-      `| ${guildTitle(guild.name)} | ${guild.leads.map(code).join(', ') || 'None'} | ${guild.members.map(code).join(', ') || 'None'} |`
+      `| ${guildTitle(guild.name)} | ${guild.leads.map(link).join(', ') || 'None'} | ${guild.members.map(link).join(', ') || 'None'} |`
   )
   return ['| Guild | Lead | Members |', '| --- | --- | --- |', ...rows].join('\n')
 }
