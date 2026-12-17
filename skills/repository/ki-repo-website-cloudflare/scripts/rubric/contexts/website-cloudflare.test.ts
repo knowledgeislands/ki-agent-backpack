@@ -255,7 +255,7 @@ describe('ki-repo-website-cloudflare session', () => {
       {
         status: 'VIOLATION',
         message:
-          'The site Worker serves www as a custom domain (www.example.com); www must 301 to the apex through a zone redirect rule instead.',
+          'The site Worker serves www as a custom domain (www.example.com); www must 301 to the apex through a zone redirect rule instead, or the host must be declared under [skills.ki-repo-website-cloudflare].kept-www-domains with its reason.',
         subject: 'apps/site/wrangler.jsonc'
       }
     ])
@@ -509,6 +509,36 @@ describe('ki-repo-website-cloudflare session', () => {
     expect(empty.wcf23?.[0]?.status).toBe('VIOLATION')
     expect(empty.wcf21?.some((outcome) => outcome.message.includes('worker-paths'))).toBe(true)
     expect(run(`${base}worker-paths = ["api"]\n`, ',"run_worker_first":["api"]').wcf23?.[0]?.status).toBe('VIOLATION')
+  })
+
+  test('a declared kept-www-domains entry passes WCF-28; an undeclared or reasonless one does not', () => {
+    const run = (toml: string) => {
+      const root = makeRoot()
+      writeCanonicalRepository(root)
+      const configPath = join(root, 'apps', 'site', 'wrangler.jsonc')
+      writeFileSync(
+        configPath,
+        readFileSync(configPath, 'utf8').replace(
+          '{ "pattern": "example.com", "custom_domain": true }',
+          '{ "pattern": "example.com", "custom_domain": true }, { "pattern": "www.example.com", "custom_domain": true }'
+        )
+      )
+      writeFileSync(join(root, '.ki.toml'), toml)
+      const context = WCF.selectContext(createWebsiteCloudflareSession(options(root)).subjects[0].context())
+      return {
+        wcf28: WCF.items.find((item) => item.code === 'WCF-28')?.mechanical?.audit.run(context),
+        wcf21: WCF.items.find((item) => item.code === 'WCF-21')?.mechanical?.audit.run(context)
+      }
+    }
+    const base = '[skills.ki-repo-website]\n\n[skills.ki-repo-website-cloudflare]\n'
+    expect(run(`${base}kept-www-domains = { "www.example.com" = "Kept by decision." }\n`).wcf28?.[0]?.status).toBe(
+      'PASS'
+    )
+    expect(run(base).wcf28?.[0]?.status).toBe('VIOLATION')
+    expect(run(`${base}kept-www-domains = { "www.other.com" = "Kept." }\n`).wcf28?.[0]?.status).toBe('VIOLATION')
+    const noReason = run(`${base}kept-www-domains = { "www.example.com" = "" }\n`)
+    expect(noReason.wcf28?.[0]?.status).toBe('VIOLATION')
+    expect(noReason.wcf21?.some((outcome) => outcome.message.includes('kept-www-domains'))).toBe(true)
   })
 
   test('declared wrangler-configs count as the site configs for WCF-1, WCF-3, WCF-21 and the per-config checks', () => {
