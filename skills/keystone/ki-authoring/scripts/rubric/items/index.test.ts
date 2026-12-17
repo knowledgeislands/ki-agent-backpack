@@ -103,6 +103,23 @@ test('the owned rumdl template enables MD005 and MD075 and prevents the standard
   expect(RUMDL_DEFAULT).toContain('unfixable = ["MD056"]')
 })
 
+test('the canonical rumdl template accepts an import-only CLAUDE.md and still requires a heading elsewhere', () => {
+  const repository = temporaryRepository()
+  mkdirSync(join(repository, 'nested'))
+  writeFileSync(join(repository, 'rumdl.toml'), RUMDL_DEFAULT)
+  writeFileSync(join(repository, 'CLAUDE.md'), '@AGENTS.md\n')
+  writeFileSync(join(repository, 'nested/CLAUDE.md'), '@AGENTS.md\n')
+  writeFileSync(join(repository, 'AGENTS.md'), '# Agents\n')
+  const check = (): ReturnType<typeof spawnSync> =>
+    spawnSync('bunx', ['rumdl', 'check', '--config', 'rumdl.toml', '.'], { cwd: repository, encoding: 'utf8' })
+  expect(check().status, String(check().stdout)).toBe(0)
+  writeFileSync(join(repository, 'AGENTS.md'), 'No heading.\n')
+  const result = check()
+  expect(result.status).not.toBe(0)
+  expect(String(result.stdout)).toContain('AGENTS.md')
+  expect(String(result.stdout)).not.toContain('CLAUDE.md')
+})
+
 test('rumdl leaves valid list-nested blockquotes unchanged with the canonical template', () => {
   const repository = temporaryRepository()
   const configuration = join(repository, 'rumdl.toml')

@@ -75,6 +75,8 @@ The rules, part by part.
 
 The `ki-authoring` skill wholly owns `.editorconfig` and `.rumdl.toml`. AUDIT compares each regular file with its canonical template, and CONFORM scaffolds a missing file or replaces a drifted regular file.
 
+The template exempts `CLAUDE.md` files, at the root and below, from MD041 (first line must be a level 1 heading) through `[per-file-ignores]`: root `CLAUDE.md` is preferably the import line `@AGENTS.md` plus any Claude-specific additions, and a heading above an import is noise. Every other Markdown file, `AGENTS.md` included, keeps the heading rule.
+
 A repository whose generated or imported Markdown is written to a fixed shape and checked by its own validation, such as a knowledge graph's importer output, declares those folders under the owning skill's table rather than editing `.rumdl.toml` by hand:
 
 ```toml
