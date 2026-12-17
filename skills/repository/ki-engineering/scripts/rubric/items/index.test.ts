@@ -842,7 +842,7 @@ test('GEN-1 explains Knip configuration hints and reports tool-specific exclusio
 })
 
 test('exact external script exclusions satisfy the naming and claim boundaries', () => {
-  const scripts = { 'ki:deps:update': 'bun update --latest --recursive', 'vendor:generate': 'vendor generate' }
+  const scripts = { 'ki:deps:update': DEPS_UPDATE_SCRIPT, 'vendor:generate': 'vendor generate' }
   for (const configuration of [
     '[skills.ki-engineering]\nscript_exclusions = ["vendor:generate"]\n',
     '[skills."example/harness:ki-engineering"]\nscript_exclusions = ["vendor:generate"]\n'
@@ -862,7 +862,7 @@ test('repository-owned self scripts and the closed bare lifecycle set need no ex
     'test:coverage': 'bun test --coverage',
     'test:watch': 'bun test --watch',
     clean: 'rm -rf node_modules',
-    'ki:deps:update': 'bun update --latest --recursive',
+    'ki:deps:update': DEPS_UPDATE_SCRIPT,
     'self:cf:build': 'build for cloudflare',
     'self:typecheck': 'tsc --noEmit'
   }
@@ -877,7 +877,7 @@ test('self ownership requires a non-empty suffix and cannot be redundantly exclu
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\n',
-      { 'ki:deps:update': 'bun update --latest --recursive', 'self:': 'invalid' },
+      { 'ki:deps:update': DEPS_UPDATE_SCRIPT, 'self:': 'invalid' },
       engineeringClaim
     )
   ).toEqual({
@@ -888,7 +888,7 @@ test('self ownership requires a non-empty suffix and cannot be redundantly exclu
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = ["self:vendor:clone"]\n',
-      { 'ki:deps:update': 'bun update --latest --recursive', 'self:vendor:clone': 'vendor clone' },
+      { 'ki:deps:update': DEPS_UPDATE_SCRIPT, 'self:vendor:clone': 'vendor clone' },
       engineeringClaim
     )
   ).toEqual({
@@ -901,7 +901,7 @@ test('unclaimed ki scripts cannot use exclusions as a capability claim', () => {
   expect(
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = ["ki:local:run"]\n',
-      { 'ki:deps:update': 'bun update --latest --recursive', 'ki:local:run': 'run local task' },
+      { 'ki:deps:update': DEPS_UPDATE_SCRIPT, 'ki:local:run': 'run local task' },
       engineeringClaim
     )
   ).toEqual({
@@ -912,7 +912,7 @@ test('unclaimed ki scripts cannot use exclusions as a capability claim', () => {
 
 test('script exclusions reject invalid, stale, duplicate, patterned, and owned entries', () => {
   const scripts = {
-    'ki:deps:update': 'bun update --latest --recursive',
+    'ki:deps:update': DEPS_UPDATE_SCRIPT,
     'ki:harness:eval': 'bun evals/harness.ts',
     'vendor:generate': 'vendor generate'
   }
@@ -944,7 +944,7 @@ test('script_exclusions must be an array and cannot hide an ordinary unexcluded 
     inspectGovernedScriptSurface(
       '[skills.ki-engineering]\nscript_exclusions = "vendor:generate"\n',
       {
-        'ki:deps:update': 'bun update --latest --recursive',
+        'ki:deps:update': DEPS_UPDATE_SCRIPT,
         'vendor:generate': 'vendor generate'
       },
       engineeringClaim
@@ -960,7 +960,7 @@ test('script_exclusions must be an array and cannot hide an ordinary unexcluded 
 
 test('package script claims authorize exact identities without prefix inference', () => {
   const scripts = {
-    'ki:deps:update': 'bun update --latest --recursive',
+    'ki:deps:update': DEPS_UPDATE_SCRIPT,
     'ki:custom:run': 'bun run custom'
   }
   expect(
@@ -1039,7 +1039,7 @@ test('SCR-2 proposes removal for any whole-repository or focused native governan
 
   const scripts = JSON.parse(session.proposal().writes[0]?.content ?? '{}').scripts
   expect(scripts).toEqual({
-    'ki:deps:update': 'bun update --latest --recursive',
+    'ki:deps:update': DEPS_UPDATE_SCRIPT,
     'ki:harness:eval': 'bun evals/harness.ts',
     clean: 'rm -rf dist node_modules',
     prepare: 'git config core.hooksPath .githooks'
@@ -1107,7 +1107,7 @@ test('a failing SCR-3 carries the ki:deps:update warning instead of dropping it'
   expect(scriptSurfaceFinding(['unsupported or unclaimed script key(s): ki:x'], 'bun update --latest')).toEqual({
     level: 'FAIL',
     message:
-      'unsupported or unclaimed script key(s): ki:x — every ki: script must be owned by a declared capability; also ki:deps:update should be "bun update --latest --recursive": "bun update --latest" updates the root package.json only and leaves workspace packages behind'
+      'unsupported or unclaimed script key(s): ki:x — every ki: script must be owned by a declared capability; also ki:deps:update should be the canonical hold-aware command (standard-engineering.md §4.5): "bun update --latest" updates the root package.json only and leaves workspace packages behind'
   })
   expect(scriptSurfaceFinding(['missing required ki:deps:update'], undefined).message).not.toContain('also')
   expect(scriptSurfaceFinding([], 'bun update --latest').level).toBe('WARN')
@@ -1524,15 +1524,19 @@ test('a recording emitter changes no outcome and still observes the evidence sta
 })
 
 test('SCR-3 accepts the recursive ki:deps:update and warns on the root-only and other forms', () => {
-  expect(DEPS_UPDATE_SCRIPT).toBe('bun update --latest --recursive')
-  expect(inspectDepsUpdateScript('bun update --latest --recursive')).toBeUndefined()
+  expect(inspectDepsUpdateScript(DEPS_UPDATE_SCRIPT)).toBeUndefined()
   expect(inspectDepsUpdateScript(undefined)).toBeUndefined()
   const rootOnly = inspectDepsUpdateScript('bun update --latest')
   expect(rootOnly?.level).toBe('WARN')
   expect(rootOnly?.message).toContain('leaves workspace packages behind')
   const other = inspectDepsUpdateScript('bun update')
   expect(other?.level).toBe('WARN')
-  expect(other?.message).toBe('ki:deps:update should be "bun update --latest --recursive", got "bun update"')
+  expect(other?.message).toBe(
+    'ki:deps:update should be the canonical hold-aware command (standard-engineering.md §4.5), got "bun update"'
+  )
+  const holdBlind = inspectDepsUpdateScript('bun update --latest --recursive')
+  expect(holdBlind?.level).toBe('WARN')
+  expect(holdBlind?.message).toContain('ignores dependency_holds')
   const scr3 = SCRIPTS.items.find((item) => item.code === 'SCR-3')
   expect(scr3?.mechanical?.overrideLevels).toEqual(['WARN'])
 })

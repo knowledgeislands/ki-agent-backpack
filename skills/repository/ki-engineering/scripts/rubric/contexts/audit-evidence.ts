@@ -28,6 +28,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import type { PackageScriptClaim, RubricEmitter } from '../../shared/rubric.ts'
 import { inspectBoundaries } from './boundaries.ts'
+import { DEPS_UPDATE_SCRIPT, HOLD_BLIND_DEPS_UPDATE_SCRIPT } from './deps-update.ts'
 import {
   acceptedPrepare,
   COMMITLINT_CONFIGURATION,
@@ -819,13 +820,11 @@ export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 14
 
 // ── ki:deps:update: one command for every package in the install ──────────────
 // `bun update --latest` alone updates the root package.json; in a Bun workspace the
-// workspace packages need `--recursive`. Outside a workspace `--recursive` is harmless,
-// so one form serves both shapes. DEPS-1 reads `bun outdated --recursive` to match it.
+// workspace packages need `--recursive`, and neither form knows `dependency_holds`.
+// The canonical command (deps-update.ts) runs `bun update --latest --recursive` and
+// writes the held ranges back. DEPS-1 reads `bun outdated --recursive` to match it.
+export { DEPS_UPDATE_SCRIPT }
 
-/** The standard `ki:deps:update` command: every workspace package, past its ranges. */
-export const DEPS_UPDATE_SCRIPT = 'bun update --latest --recursive'
-
-/** The superseded form, which leaves workspace packages behind. */
 const ROOT_ONLY_DEPS_UPDATE_SCRIPT = 'bun update --latest'
 
 /** SCR-3's finding on the `ki:deps:update` command, `undefined` when the script is absent. */
@@ -834,12 +833,15 @@ export const inspectDepsUpdateScript = (
 ): Pick<EngineeringEvidenceFinding, 'level' | 'message'> | undefined => {
   if (value === undefined) return undefined
   if (value.trim() === DEPS_UPDATE_SCRIPT) return undefined
+  const should = 'ki:deps:update should be the canonical hold-aware command (standard-engineering.md §4.5)'
   return {
     level: 'WARN',
     message:
       value.trim() === ROOT_ONLY_DEPS_UPDATE_SCRIPT
-        ? `ki:deps:update should be ${JSON.stringify(DEPS_UPDATE_SCRIPT)}: ${JSON.stringify(value)} updates the root package.json only and leaves workspace packages behind`
-        : `ki:deps:update should be ${JSON.stringify(DEPS_UPDATE_SCRIPT)}, got ${JSON.stringify(value)}`
+        ? `${should}: ${JSON.stringify(value)} updates the root package.json only and leaves workspace packages behind`
+        : value.trim() === HOLD_BLIND_DEPS_UPDATE_SCRIPT
+          ? `${should}: ${JSON.stringify(value)} ignores dependency_holds and carries a held package past its hold`
+          : `${should}, got ${JSON.stringify(value)}`
   }
 }
 
