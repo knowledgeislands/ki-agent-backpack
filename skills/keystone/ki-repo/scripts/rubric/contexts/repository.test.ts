@@ -1232,6 +1232,32 @@ describe('local repository evidence', () => {
     ])
   })
 
+  test('detects Cloudflare hosting from declared non-default wrangler-configs', async () => {
+    const root = repository()
+    mkdirSync(join(root, 'apps', 'site'), { recursive: true })
+    writeFileSync(join(root, 'apps', 'site', 'wrangler.apex.jsonc'), '{}\n')
+    const hosting = (toml: string) =>
+      writeFileSync(join(root, '.ki.toml'), `[skills.ki-repo]\n\n[skills.ki-repo-website]\n${toml}`)
+    const cov = async () =>
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-repo-website-cloudflare')
+      )
+
+    // Declared and present: the table is backed, so it is not read as a stale opt-in.
+    hosting('\n[skills.ki-repo-website-cloudflare]\nwrangler-configs = ["wrangler.apex.jsonc"]\n')
+    expect(await cov()).toEqual([])
+
+    // Declared with no such file, or a malformed declaration: nothing is detected, so the table is flagged as stale.
+    hosting('\n[skills.ki-repo-website-cloudflare]\nwrangler-configs = ["wrangler.gone.jsonc"]\n')
+    expect((await cov()).map(({ level }) => level)).toEqual(['WARN'])
+    hosting('\n[skills.ki-repo-website-cloudflare]\nwrangler-configs = ["wrangler.apex.jsonc", 3]\n')
+    expect((await cov()).map(({ level }) => level)).toEqual(['WARN'])
+
+    // Present but undeclared: still nothing detected, as before, with no table to flag.
+    hosting('')
+    expect(await cov()).toEqual([])
+  })
+
   test('warns on a work area as out of place, not as a work-package signal', async () => {
     const root = repository()
     mkdirSync(join(root, '+', '_WORK', 'ki.example'), { recursive: true })

@@ -447,7 +447,7 @@ The signals [4.10](#410-coverage-enforcement) describes, each with the opt-in ta
 | `ki-repo-website` | either website implementation signal below | `[skills.ki-repo-website]` |
 | `ki-repo-website-content` | `eleventy.config.*` | `[skills.ki-repo-website-content]` |
 | `ki-repo-website-interactive` | Vite config plus React and Vite dependencies at the core-selected site root | `[skills.ki-repo-website-interactive]` |
-| `ki-repo-website-cloudflare` | a `wrangler.*` config | `[skills.ki-repo-website-cloudflare]` |
+| `ki-repo-website-cloudflare` | a `wrangler.*` config, or an existing file named by its `wrangler-configs` | `[skills.ki-repo-website-cloudflare]` |
 | `ki-repo-mcp` | `@modelcontextprotocol/sdk` or `@modelcontextprotocol/server` dependency | `[skills.ki-repo-mcp]` |
 | `ki-repo-tools` | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |
 | `ki-repo-packages` | a `packages/<name>/` folder with its own lock tool, and no `<name>-lock.json` at the root; or a root `<name>-lock.json` beside a `packages/<name>/` folder, a consumer | `[skills.ki-repo-packages]` |

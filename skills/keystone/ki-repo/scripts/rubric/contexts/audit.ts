@@ -584,6 +584,9 @@ type Signals = {
   pkg: Pkg | null
   siteRoot: WebsiteRoot
   sitePkg: Pkg | null
+  // Wrangler configs the repository declares by `wrangler-configs` under [skills.ki-repo-website-cloudflare], as paths
+  // from the repository root: deliberately non-default file names Wrangler never picks up on its own.
+  declaredWrangler: readonly string[]
   // The root AGENTS.md, read for its orientation section (ki-work-package's standard, 4.18).
   agents: string | null
 }
@@ -609,6 +612,27 @@ const websiteRoot = (text: string | null): WebsiteRoot => {
     return { path: safeSiteRoot(raw) ? raw : null, declared: true }
   } catch {
     return { path: null, declared: false }
+  }
+}
+
+const DECLARED_WRANGLER_NAME = /^wrangler[A-Za-z0-9._-]*\.(jsonc|json|toml)$/
+
+// A malformed declaration yields none: the hosting skill's own audit reports it, and it detects nothing here.
+const declaredWranglerConfigs = (text: string | null, root: WebsiteRoot): readonly string[] => {
+  if (text === null || root.path === null) return []
+  try {
+    const table = declaredSkills(TOML.parse(text) as Record<string, unknown>)[skillTable('ki-repo-website-cloudflare')]
+    const value =
+      table && typeof table === 'object' && !Array.isArray(table)
+        ? (table as Record<string, unknown>)['wrangler-configs']
+        : undefined
+    if (!Array.isArray(value)) return []
+    const names = value.filter(
+      (entry): entry is string => typeof entry === 'string' && DECLARED_WRANGLER_NAME.test(entry)
+    )
+    return names.length === value.length ? names.map((name) => atWebsiteRoot(root.path as string, name)) : []
+  } catch {
+    return []
   }
 }
 
@@ -663,6 +687,7 @@ function localContentEvidence(dir: string): ContentEvidence {
       pkg,
       siteRoot,
       sitePkg,
+      declaredWrangler: declaredWranglerConfigs(kiText, siteRoot),
       agents: files.has('AGENTS.md') ? localRaw(dir, 'AGENTS.md') : null
     },
     source: 'local checkout'
@@ -697,7 +722,15 @@ async function remoteContentEvidence(nwo: string, branch: string): Promise<Conte
     ki: kiText == null ? null : parseKiConfig(kiText),
     readme,
     gitignore,
-    signals: { root: files, tree, pkg, siteRoot, sitePkg, agents },
+    signals: {
+      root: files,
+      tree,
+      pkg,
+      siteRoot,
+      sitePkg,
+      declaredWrangler: declaredWranglerConfigs(kiText, siteRoot),
+      agents
+    },
     source: 'GitHub default branch'
   }
 }
@@ -823,7 +856,9 @@ const COVERAGE: CoverageEntry[] = [
     table: skillTable('ki-repo-website-cloudflare'),
     artifact: 'wrangler config',
     detect: (s) =>
-      WRANGLER.some((f) => s.root.has(f)) || [...s.tree].some((p) => WRANGLER.some((f) => p.endsWith(`/${f}`)))
+      WRANGLER.some((f) => s.root.has(f)) ||
+      [...s.tree].some((p) => WRANGLER.some((f) => p.endsWith(`/${f}`))) ||
+      s.declaredWrangler.some((path) => s.tree.has(path))
   },
   {
     skill: 'mcp',
