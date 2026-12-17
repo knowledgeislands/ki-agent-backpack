@@ -165,7 +165,7 @@
       ]
     },
     {
-      "id": "sol-host",
+      "id": "desktop-host",
       "type": "backend",
       "label": "orca serve",
       "sublabel": "headless agent host",
@@ -193,7 +193,7 @@
       ]
     },
     {
-      "id": "sess-sol",
+      "id": "sess-desktop",
       "type": "messagebus",
       "label": "Session",
       "sublabel": "illustrative",
@@ -266,7 +266,7 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "terra: machine",
+      "label": "laptop: machine",
       "wraps": [
         "orca-app",
         "orca-host",
@@ -282,11 +282,11 @@
     },
     {
       "kind": "region",
-      "label": "sol: machine",
+      "label": "desktop: machine",
       "wraps": [
-        "sol-host",
+        "desktop-host",
         "codex-agent",
-        "sess-sol"
+        "sess-desktop"
       ]
     },
     {
@@ -358,23 +358,23 @@
       "label": "runs"
     },
     {
-      "id": "app-pairs-sol",
+      "id": "app-pairs-desktop",
       "from": "orca-app",
-      "to": "sol-host",
+      "to": "desktop-host",
       "label": "paired, websocket",
       "fromSide": "bottom",
       "toSide": "left"
     },
     {
-      "id": "sol-runs-agent",
-      "from": "sol-host",
+      "id": "desktop-runs-agent",
+      "from": "desktop-host",
       "to": "codex-agent",
       "label": "runs"
     },
     {
       "id": "codex-runs-session",
       "from": "codex-agent",
-      "to": "sess-sol",
+      "to": "sess-desktop",
       "label": "runs"
     },
     {
@@ -401,9 +401,9 @@
       "dot": "cyan",
       "title": "How the terms nest",
       "items": [
-        "Sessions run on a machine: terra and sol run theirs directly, and the cloud row runs in a vendor sandbox on machines you cannot name",
+        "Sessions run on a machine: laptop and desktop run theirs directly, and the cloud row runs in a vendor sandbox on machines you cannot name",
         "An environment is named only where isolation applies; neither local nor remote is recorded",
-        "The roster shows machine, then environment unless none, then agent host: sol · orca",
+        "The roster shows machine, then environment unless none, then agent host: desktop · orca",
         "An agent host runs harnesses and owns their sessions; clients come and go",
         "An agent is a model working through a harness; a session is one run of it",
         "Subagent threads sit inside the session, subordinate to its agent"
@@ -422,11 +422,11 @@
       "title": "Reading it",
       "items": [
         "A peer is the session at the other end of a cross-session message, not another kind of agent",
-        "One client can view several hosts: the Orca app sees the agent hosts on terra and sol",
+        "One client can view several hosts: the Orca app sees the agent hosts on laptop and desktop",
         "One program can be host and client: Orca.app, claude in a terminal",
         "The phone can also reach claude in a terminal by Remote Control",
         "Skills load into any session by progressive disclosure, so they are not drawn",
-        "sol's session and the cloud row are illustrative"
+        "the desktop's session and the cloud row are illustrative"
       ]
     }
   ]

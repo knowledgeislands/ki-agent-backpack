@@ -33,46 +33,31 @@ The change closed on 19 November 2026 with this carried here; its text at its la
 
 One `ki-repo` rubric item, judged or partly mechanical, and the review checklist line that names it. It does not rewrite any repository's `AGENTS.md`, nor change the placement ladder.
 
-## Current state
+## Pull
 
-Not started, and the option is not yet chosen. AGENTS-FOLD a folded the core repositories' `AGENTS.md` down to what is their own; `ki-repo`'s rubric has no item that checks it stays so.
+### Approach
 
-## Steps
+Take the Repository guild's choice between options a) and b) (see Options under Discussion), then add the chosen `ki-repo` rubric item and the review checklist line in `mode-review.md` that names it, and run audit and conform on the core repositories with the new item once the tools are back on. No Decision Record, guide or placement-ladder change.
 
-- [ ] Choose between options a) and b) below in the Repository guild's next review, held by ki.guilds.
-- [ ] Add the chosen `ki-repo` rubric item and the review checklist line that names it.
-- [ ] Run audit and conform on the core repositories with the new item, once the tools are back on.
-
-## Files touched
-
-- `ki-repo`'s rubric source and its generated `skills/keystone/ki-repo/references/rubric.md`
-- `skills/keystone/ki-repo/references/mode-review.md`, for the checklist line
-
-## Verify
+### Acceptance
 
 `ki repo audit --repo . --skill ki-repo` passes, and the new item reports on a core repository's `AGENTS.md`.
 
-## Dependencies / blocks
+### Dependencies
 
-The Repository guild's choice between the options; the run on the core repositories waits until the tools are back on.
+The Repository guild's choice between the options, held by ki.guilds at its next review; the run on the core repositories waits until the tools are back on.
 
-## Documentation impact
+### Open questions
 
-### Decision Records
+Option a) or b), as set out under Options in Discussion; the choice does not block drafting the rubric item's wording.
 
-None: the option the guild takes is recorded in `ki-repo`'s sources.
+### Repositories
 
-### Specifications
+ki-agent-backpack (`skills/keystone/ki-repo`: the rubric source, its generated `rubric.md` and `references/mode-review.md`), then the core repositories for the run.
 
-`ki-repo`'s rubric gains one item.
+### Package
 
-### Guides
-
-None: the placement ladder in `ki-authoring` already says what belongs at each layer, and is not changed.
-
-### Roadmap
-
-This record only.
+A new package under `work/ki.guilds`, kept by the Repository guild.
 
 ## Discussion
 

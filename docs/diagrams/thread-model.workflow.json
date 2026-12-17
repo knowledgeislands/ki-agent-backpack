@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "a70f7a5dc690697e9a16807bea59a134e68a42d7"
+      "revision": "f9ede177ad5d3f31ac41633acfa721b5b8130a41"
     },
     "viewBox": [
       1232,
@@ -115,7 +115,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-coordination.md",
-          "line": 173,
+          "line": 188,
           "label": "coordinator responsiveness"
         }
       ],
@@ -131,12 +131,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-decisions.md",
-          "line": 75,
+          "line": 81,
           "label": "applying decisions"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 349,
+          "line": 361,
           "label": "applying decisions, run side"
         }
       ],
@@ -152,12 +152,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-coordination.md",
-          "line": 533,
+          "line": 445,
           "label": "committing the package"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-bootstrap.md",
-          "line": 121,
+          "line": 129,
           "label": "picking work up"
         },
         {
@@ -178,12 +178,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 164,
+          "line": 170,
           "label": "prompt shape"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 215,
+          "line": 227,
           "label": "authority tiers"
         }
       ],
@@ -199,17 +199,17 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 96,
+          "line": 100,
           "label": "background runs"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 110,
+          "line": 116,
           "label": "detachment"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 399,
+          "line": 415,
           "label": "concurrency"
         }
       ],
@@ -226,7 +226,7 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 365,
+          "line": 377,
           "label": "coordination rules"
         }
       ],
@@ -257,12 +257,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 134,
+          "line": 140,
           "label": "runs and the packet"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 434,
+          "line": 450,
           "label": "owner report"
         }
       ],
@@ -278,12 +278,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 399,
+          "line": 415,
           "label": "waking"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 410,
+          "line": 426,
           "label": "monitoring"
         }
       ],
@@ -295,17 +295,17 @@
       "col": 4,
       "type": "frontend",
       "label": "Summary",
-      "sublabel": "Done · Progress · Queries",
+      "sublabel": "Summary · Status · Queries",
       "tag": "ki-coordination",
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-reporting.md",
-          "line": 168,
+          "line": 210,
           "label": "owner report"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-report-forms.md",
-          "line": 433,
+          "line": 233,
           "label": "the Summary"
         }
       ],
@@ -321,7 +321,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-reporting.md",
-          "line": 272,
+          "line": 271,
           "label": "answers"
         }
       ],
@@ -337,12 +337,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 67,
+          "line": 71,
           "label": "the mark"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 97,
+          "line": 101,
           "label": "pruning the package"
         }
       ],
@@ -358,7 +358,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-decisions.md",
-          "line": 88,
+          "line": 98,
           "label": "decision classes"
         }
       ],
@@ -374,12 +374,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 131,
+          "line": 143,
           "label": "finishing project work"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 113,
+          "line": 120,
           "label": "closing out Orca workers"
         }
       ],

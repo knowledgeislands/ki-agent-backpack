@@ -6267,9 +6267,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="terra: machine" x="10" y="10" width="1190" height="334" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="laptop: machine" x="10" y="10" width="1190" height="334" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="sol: machine" x="250" y="390" width="710" height="114" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="desktop: machine" x="250" y="390" width="710" height="114" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="cloud: vendor sandbox, no identifiable machine" x="250" y="550" width="710" height="114" rx="12" class="c-region" stroke-width="1"/>
 
@@ -6312,15 +6312,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
           <path data-graph-role="automatic-crossover-underlay" d="M 125 104 L 125 444 Q 125 452 133 452 L 280 452" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orca-app" data-edge-to="sol-host" data-edge-label="paired, websocket" data-edge-key="9" data-edge-id="app-pairs-sol" data-composition-points="125,104;125,452;280,452" data-composition-crossover="halo" data-composition-independent="true" d="M 125 104 L 125 444 Q 125 452 133 452 L 280 452" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="orca-app" data-edge-to="desktop-host" data-edge-label="paired, websocket" data-edge-key="9" data-edge-id="app-pairs-desktop" data-composition-points="125,104;125,452;280,452" data-composition-crossover="halo" data-composition-independent="true" d="M 125 104 L 125 444 Q 125 452 133 452 L 280 452" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
           <path data-graph-role="automatic-crossover-underlay" d="M 450 452 L 520 452" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="sol-host" data-edge-to="codex-agent" data-edge-label="runs" data-edge-key="10" data-edge-id="sol-runs-agent" data-composition-points="450,452;520,452" data-composition-crossover="halo" data-composition-independent="true" d="M 450 452 L 520 452" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="desktop-host" data-edge-to="codex-agent" data-edge-label="runs" data-edge-key="10" data-edge-id="desktop-runs-agent" data-composition-points="450,452;520,452" data-composition-crossover="halo" data-composition-independent="true" d="M 450 452 L 520 452" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
           <path data-graph-role="automatic-crossover-underlay" d="M 690 452 L 760 452" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="codex-agent" data-edge-to="sess-sol" data-edge-label="runs" data-edge-key="11" data-edge-id="codex-runs-session" data-composition-points="690,452;760,452" data-composition-crossover="halo" data-composition-independent="true" d="M 690 452 L 760 452" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="codex-agent" data-edge-to="sess-desktop" data-edge-label="runs" data-edge-key="11" data-edge-id="codex-runs-session" data-composition-points="690,452;760,452" data-composition-crossover="halo" data-composition-independent="true" d="M 690 452 L 760 452" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
           <path data-graph-role="automatic-crossover-underlay" d="M 210 612 L 280 612" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -6336,8 +6336,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
 
         <!-- Components -->
-        <g id="node-orca-app" data-node-id="orca-app" data-node-label="Orca app window" tabindex="0" role="button" aria-label="Focus Orca app window, client, in Orca.app, terra: machine" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="client, in Orca.app" data-node-context="terra: machine">
-          <title>Orca app window · client, in Orca.app · terra: machine</title>
+        <g id="node-orca-app" data-node-id="orca-app" data-node-label="Orca app window" tabindex="0" role="button" aria-label="Focus Orca app window, client, in Orca.app, laptop: machine" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="client, in Orca.app" data-node-context="laptop: machine">
+          <title>Orca app window · client, in Orca.app · laptop: machine</title>
           <rect x="40" y="40" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="40" y="40" width="170" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(46 46) scale(0.6875)">
@@ -6350,8 +6350,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="125" y="86" class="t-muted" font-size="10.5" text-anchor="middle">client, in Orca.app</text>
         </g>
 
-        <g id="node-orca-host" data-node-id="orca-host" data-node-label="Orca runtime" tabindex="0" role="button" aria-label="Focus Orca runtime, agent host, in Orca.app, terra: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="agent host, in Orca.app" data-node-context="terra: machine">
-          <title>Orca runtime · agent host, in Orca.app · terra: machine</title>
+        <g id="node-orca-host" data-node-id="orca-host" data-node-label="Orca runtime" tabindex="0" role="button" aria-label="Focus Orca runtime, agent host, in Orca.app, laptop: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="agent host, in Orca.app" data-node-context="laptop: machine">
+          <title>Orca runtime · agent host, in Orca.app · laptop: machine</title>
           <rect x="280" y="40" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="280" y="40" width="170" height="64" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(286 46) scale(0.6875)">
@@ -6361,8 +6361,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="365" y="86" class="t-muted" font-size="10.5" text-anchor="middle">agent host, in Orca.app</text>
         </g>
 
-        <g id="node-cc-agent" data-node-id="cc-agent" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, Claude Code + Opus 5.5, terra: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Claude Code + Opus 5.5" data-node-context="terra: machine">
-          <title>Claude Code agent · Claude Code + Opus 5.5 · terra: machine</title>
+        <g id="node-cc-agent" data-node-id="cc-agent" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, Claude Code + Opus 5.5, laptop: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Claude Code + Opus 5.5" data-node-context="laptop: machine">
+          <title>Claude Code agent · Claude Code + Opus 5.5 · laptop: machine</title>
           <rect x="520" y="40" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="520" y="40" width="170" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:2" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(526 46) scale(0.6875)">
@@ -6372,8 +6372,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="605" y="86" class="t-muted" font-size="10.5" text-anchor="middle">Claude Code + Opus 5.5</text>
         </g>
 
-        <g id="node-sess-apex" data-node-id="sess-apex" data-node-label="Session cairn.apex" tabindex="0" role="button" aria-label="Focus Session cairn.apex, primary thread, terra: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="primary thread" data-node-context="terra: machine">
-          <title>Session cairn.apex · primary thread · terra: machine</title>
+        <g id="node-sess-apex" data-node-id="sess-apex" data-node-label="Session cairn.apex" tabindex="0" role="button" aria-label="Focus Session cairn.apex, primary thread, laptop: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="primary thread" data-node-context="laptop: machine">
+          <title>Session cairn.apex · primary thread · laptop: machine</title>
           <rect x="760" y="40" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="760" y="40" width="170" height="64" rx="8" class="c-messagebus" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(766 46) scale(0.6875)">
@@ -6386,8 +6386,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="845" y="86" class="t-muted" font-size="10.5" text-anchor="middle">primary thread</text>
         </g>
 
-        <g id="node-subagents" data-node-id="subagents" data-node-label="Subagent threads" tabindex="0" role="button" aria-label="Focus Subagent threads, e.g. build, research, terra: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="e.g. build, research" data-node-context="terra: machine">
-          <title>Subagent threads · e.g. build, research · terra: machine</title>
+        <g id="node-subagents" data-node-id="subagents" data-node-label="Subagent threads" tabindex="0" role="button" aria-label="Focus Subagent threads, e.g. build, research, laptop: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="e.g. build, research" data-node-context="laptop: machine">
+          <title>Subagent threads · e.g. build, research · laptop: machine</title>
           <rect x="1000" y="40" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="1000" y="40" width="170" height="64" rx="8" class="c-messagebus" data-animate="node" style="--step:4" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(1006 46) scale(0.6875)">
@@ -6400,8 +6400,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="1085" y="86" class="t-muted" font-size="10.5" text-anchor="middle">e.g. build, research</text>
         </g>
 
-        <g id="node-cc-agent2" data-node-id="cc-agent2" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, runs a peer session, same host, terra: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="runs a peer session, same host" data-node-context="terra: machine">
-          <title>Claude Code agent · runs a peer session, same host · terra: machine</title>
+        <g id="node-cc-agent2" data-node-id="cc-agent2" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, runs a peer session, same host, laptop: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="runs a peer session, same host" data-node-context="laptop: machine">
+          <title>Claude Code agent · runs a peer session, same host · laptop: machine</title>
           <rect x="520" y="150" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="520" y="150" width="170" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(526 156) scale(0.6875)">
@@ -6411,8 +6411,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="605" y="196" class="t-muted" font-size="9" text-anchor="middle">runs a peer session, same host</text>
         </g>
 
-        <g id="node-sess-ki" data-node-id="sess-ki" data-node-label="Session ki.cairn" tabindex="0" role="button" aria-label="Focus Session ki.cairn, its own primary thread, terra: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="its own primary thread" data-node-context="terra: machine">
-          <title>Session ki.cairn · its own primary thread · terra: machine</title>
+        <g id="node-sess-ki" data-node-id="sess-ki" data-node-label="Session ki.cairn" tabindex="0" role="button" aria-label="Focus Session ki.cairn, its own primary thread, laptop: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="its own primary thread" data-node-context="laptop: machine">
+          <title>Session ki.cairn · its own primary thread · laptop: machine</title>
           <rect x="760" y="150" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="760" y="150" width="170" height="64" rx="8" class="c-messagebus" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(766 156) scale(0.6875)">
@@ -6425,8 +6425,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="845" y="196" class="t-muted" font-size="10.5" text-anchor="middle">its own primary thread</text>
         </g>
 
-        <g id="node-cli" data-node-id="cli" data-node-label="claude in a terminal" tabindex="0" role="button" aria-label="Focus claude in a terminal, agent host and client, terra: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="agent host and client" data-node-context="terra: machine">
-          <title>claude in a terminal · agent host and client · terra: machine</title>
+        <g id="node-cli" data-node-id="cli" data-node-label="claude in a terminal" tabindex="0" role="button" aria-label="Focus claude in a terminal, agent host and client, laptop: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="agent host and client" data-node-context="laptop: machine">
+          <title>claude in a terminal · agent host and client · laptop: machine</title>
           <rect x="280" y="260" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="280" y="260" width="170" height="64" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(286 266) scale(0.6875)">
@@ -6436,8 +6436,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="365" y="306" class="t-muted" font-size="10.5" text-anchor="middle">agent host and client</text>
         </g>
 
-        <g id="node-cc-agent3" data-node-id="cc-agent3" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, Claude Code + Opus 5.5, terra: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Claude Code + Opus 5.5" data-node-context="terra: machine">
-          <title>Claude Code agent · Claude Code + Opus 5.5 · terra: machine</title>
+        <g id="node-cc-agent3" data-node-id="cc-agent3" data-node-label="Claude Code agent" tabindex="0" role="button" aria-label="Focus Claude Code agent, Claude Code + Opus 5.5, laptop: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Claude Code + Opus 5.5" data-node-context="laptop: machine">
+          <title>Claude Code agent · Claude Code + Opus 5.5 · laptop: machine</title>
           <rect x="520" y="260" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="520" y="260" width="170" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:8" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(526 266) scale(0.6875)">
@@ -6447,8 +6447,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="605" y="306" class="t-muted" font-size="10.5" text-anchor="middle">Claude Code + Opus 5.5</text>
         </g>
 
-        <g id="node-sess-cli" data-node-id="sess-cli" data-node-label="Session" tabindex="0" role="button" aria-label="Focus Session, one run, in the terminal, terra: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="one run, in the terminal" data-node-context="terra: machine">
-          <title>Session · one run, in the terminal · terra: machine</title>
+        <g id="node-sess-cli" data-node-id="sess-cli" data-node-label="Session" tabindex="0" role="button" aria-label="Focus Session, one run, in the terminal, laptop: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="one run, in the terminal" data-node-context="laptop: machine">
+          <title>Session · one run, in the terminal · laptop: machine</title>
           <rect x="760" y="260" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="760" y="260" width="170" height="64" rx="8" class="c-messagebus" data-animate="node" style="--step:9" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(766 266) scale(0.6875)">
@@ -6461,8 +6461,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="845" y="306" class="t-muted" font-size="10.5" text-anchor="middle">one run, in the terminal</text>
         </g>
 
-        <g id="node-sol-host" data-node-id="sol-host" data-node-label="orca serve" tabindex="0" role="button" aria-label="Focus orca serve, headless agent host, sol: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="headless agent host" data-node-context="sol: machine">
-          <title>orca serve · headless agent host · sol: machine</title>
+        <g id="node-desktop-host" data-node-id="desktop-host" data-node-label="orca serve" tabindex="0" role="button" aria-label="Focus orca serve, headless agent host, desktop: machine" aria-pressed="false" data-node-kind="backend" data-node-sublabel="headless agent host" data-node-context="desktop: machine">
+          <title>orca serve · headless agent host · desktop: machine</title>
           <rect x="280" y="420" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="280" y="420" width="170" height="64" rx="8" class="c-backend" data-animate="node" style="--step:10" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(286 426) scale(0.6875)">
@@ -6472,8 +6472,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="365" y="466" class="t-muted" font-size="10.5" text-anchor="middle">headless agent host</text>
         </g>
 
-        <g id="node-codex-agent" data-node-id="codex-agent" data-node-label="Codex agent" tabindex="0" role="button" aria-label="Focus Codex agent, Codex + a GPT model, sol: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Codex + a GPT model" data-node-context="sol: machine">
-          <title>Codex agent · Codex + a GPT model · sol: machine</title>
+        <g id="node-codex-agent" data-node-id="codex-agent" data-node-label="Codex agent" tabindex="0" role="button" aria-label="Focus Codex agent, Codex + a GPT model, desktop: machine" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Codex + a GPT model" data-node-context="desktop: machine">
+          <title>Codex agent · Codex + a GPT model · desktop: machine</title>
           <rect x="520" y="420" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="520" y="420" width="170" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:11" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(526 426) scale(0.6875)">
@@ -6483,8 +6483,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="605" y="466" class="t-muted" font-size="10.5" text-anchor="middle">Codex + a GPT model</text>
         </g>
 
-        <g id="node-sess-sol" data-node-id="sess-sol" data-node-label="Session" tabindex="0" role="button" aria-label="Focus Session, illustrative, sol: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="illustrative" data-node-context="sol: machine">
-          <title>Session · illustrative · sol: machine</title>
+        <g id="node-sess-desktop" data-node-id="sess-desktop" data-node-label="Session" tabindex="0" role="button" aria-label="Focus Session, illustrative, desktop: machine" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="illustrative" data-node-context="desktop: machine">
+          <title>Session · illustrative · desktop: machine</title>
           <rect x="760" y="420" width="170" height="64" rx="8" class="c-mask"/>
           <rect x="760" y="420" width="170" height="64" rx="8" class="c-messagebus" data-animate="node" style="--step:12" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(766 426) scale(0.6875)">
@@ -6584,15 +6584,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="710" y="272" width="30" height="14" rx="3" class="c-mask"/>
           <text x="725" y="282" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">runs</text>
         </g>
-        <g data-detail="context" data-edge-from="orca-app" data-edge-to="sol-host" data-edge-label="paired, websocket" data-edge-key="9" data-edge-id="app-pairs-sol">
+        <g data-detail="context" data-edge-from="orca-app" data-edge-to="desktop-host" data-edge-label="paired, websocket" data-edge-key="9" data-edge-id="app-pairs-desktop">
           <rect x="156.7" y="432" width="91.6" height="14" rx="3" class="c-mask"/>
           <text x="202.5" y="442" class="t-edge-default" font-size="10" font-weight="500" textLength="87.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">paired, websocket</text>
         </g>
-        <g data-detail="context" data-edge-from="sol-host" data-edge-to="codex-agent" data-edge-label="runs" data-edge-key="10" data-edge-id="sol-runs-agent">
+        <g data-detail="context" data-edge-from="desktop-host" data-edge-to="codex-agent" data-edge-label="runs" data-edge-key="10" data-edge-id="desktop-runs-agent">
           <rect x="470" y="432" width="30" height="14" rx="3" class="c-mask"/>
           <text x="485" y="442" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">runs</text>
         </g>
-        <g data-detail="context" data-edge-from="codex-agent" data-edge-to="sess-sol" data-edge-label="runs" data-edge-key="11" data-edge-id="codex-runs-session">
+        <g data-detail="context" data-edge-from="codex-agent" data-edge-to="sess-desktop" data-edge-label="runs" data-edge-key="11" data-edge-id="codex-runs-session">
           <rect x="710" y="432" width="30" height="14" rx="3" class="c-mask"/>
           <text x="725" y="442" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">runs</text>
         </g>
@@ -6610,14 +6610,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="terra: machine">
-          <rect data-graph-role="structural-frame-label-mask" x="14" y="20" width="85.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="18" y="33" class="t-cloud" font-size="9" font-weight="600">terra: machine</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="laptop: machine">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="20" width="91" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="33" class="t-cloud" font-size="9" font-weight="600">laptop: machine</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="sol: machine">
-          <rect data-graph-role="structural-frame-label-mask" x="254" y="400" width="74.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="258" y="413" class="t-cloud" font-size="9" font-weight="600">sol: machine</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="desktop: machine">
+          <rect data-graph-role="structural-frame-label-mask" x="254" y="400" width="96.39999999999999" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="258" y="413" class="t-cloud" font-size="9" font-weight="600">desktop: machine</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="cloud: vendor sandbox, no identifiable machine">
@@ -6850,9 +6850,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>How the terms nest</h3>
         </div>
         <ul>
-          <li>Sessions run on a machine: terra and sol run theirs directly, and the cloud row runs in a vendor sandbox on machines you cannot name</li>
+          <li>Sessions run on a machine: laptop and desktop run theirs directly, and the cloud row runs in a vendor sandbox on machines you cannot name</li>
           <li>An environment is named only where isolation applies; neither local nor remote is recorded</li>
-          <li>The roster shows machine, then environment unless none, then agent host: sol · orca</li>
+          <li>The roster shows machine, then environment unless none, then agent host: desktop · orca</li>
           <li>An agent host runs harnesses and owns their sessions; clients come and go</li>
           <li>An agent is a model working through a harness; a session is one run of it</li>
           <li>Subagent threads sit inside the session, subordinate to its agent</li>
@@ -6877,11 +6877,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>A peer is the session at the other end of a cross-session message, not another kind of agent</li>
-          <li>One client can view several hosts: the Orca app sees the agent hosts on terra and sol</li>
+          <li>One client can view several hosts: the Orca app sees the agent hosts on laptop and desktop</li>
           <li>One program can be host and client: Orca.app, claude in a terminal</li>
           <li>The phone can also reach claude in a terminal by Remote Control</li>
           <li>Skills load into any session by progressive disclosure, so they are not drawn</li>
-          <li>sol&#39;s session and the cloud row are illustrative</li>
+          <li>the desktop&#39;s session and the cloud row are illustrative</li>
         </ul>
       </div>
     </div>
