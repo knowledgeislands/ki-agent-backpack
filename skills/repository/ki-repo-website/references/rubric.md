@@ -44,3 +44,5 @@ Generator-neutral selection, lifecycle, and dist seam.
   - _Remediation:_ diagnostic — Align the shared website declaration and lifecycle seam, then rerun the audit.
 - **SITE-7 [M] — Generated output ignored** — Every selected site dist output is ignored by Git. (standard-website.md)
   - _Remediation:_ diagnostic — Align the shared website declaration and lifecycle seam, then rerun the audit.
+- **SITE-8 [M] — Declared stack matches the site** — A declared `stack = "static"` holds no Eleventy or Tailwind files or dependencies. (standard-website.md)
+  - _Remediation:_ diagnostic — Align the shared website declaration and lifecycle seam, then rerun the audit.

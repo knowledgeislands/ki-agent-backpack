@@ -231,7 +231,7 @@ Primary repository structure, with composable specialisations.
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
 - **STRUCT-3 [M] — Single website implementation** — A website declares at most one mutually exclusive content or app implementation. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
-- **STRUCT-4 [M] — Website implementation presence** — A declared website core selects a content or app implementation. (standard-repository.md)
+- **STRUCT-4 [M] — Website implementation presence** — A declared website core selects a content or app implementation, or declares `stack = "static"` for a plain static site. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
 
 ## ACCESS — Repository access

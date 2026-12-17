@@ -119,7 +119,7 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Review prompt:_ Where the site is public, does it ship and scope the required discovery and application assets?
   - _Outcomes:_ conforming; revision required; design decision required
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
-- **WEB-30 [M] — Local build and development scripts** — The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`. (standard-eleventy-site.md)
+- **WEB-30 [M] — Local build and development scripts** — The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on vendored package units, with no CSS watcher, does not need. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-31 [M] — Local development script fan-out** — The local `ki:site:dev` script fans out to local `ki:site:dev:css` and `ki:site:dev:serve` scripts. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
@@ -151,7 +151,7 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-39 [M] — Parseable package manifest** — The selected site package manifest is physical and parseable. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-40 [M] — Tailwind CLI dependency** — `@tailwindcss/cli` is a dependency. (standard-eleventy-site.md)
+- **WEB-40 [M] — Tailwind CLI dependency** — `@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on vendored package units. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-41 [M] — Website opt-in** — Applicable sites declare `[skills.ki-repo-website-content]`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
