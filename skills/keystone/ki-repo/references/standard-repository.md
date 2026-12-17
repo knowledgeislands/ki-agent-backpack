@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-17T12:00:00Z
+ki-revised: 2026-12-17T18:55:00Z
 ki-status: in force
 ---
 
@@ -48,6 +48,7 @@ ki-status: in force
   - [5.3 The canonical hook, step by step](#53-the-canonical-hook-step-by-step)
   - [5.4 The hook checks](#54-the-hook-checks)
   - [5.5 The plan of `gh` commands](#55-the-plan-of-gh-commands)
+  - [5.6 The agent and documentation file names](#56-the-agent-and-documentation-file-names)
 
 ## 1. Introduction
 
@@ -208,7 +209,7 @@ A file name is lowercase kebab-case: lowercase letters and digits joined by sing
 Some names are not read, because a tool, a standard or a record fixes them:
 
 - **Fixed by a tool or a standard:**
-  - the agent and documentation files `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md` and `MEMORY.md`, and the agent entry files `BOTS.md`, `SOUL.md`, `STORE.md`, `VOICE.md` and `CAPTURE.md`, which bots and Orca read by exact path;
+  - the agent and documentation files and the agent entry files that bots and Orca read by exact path, listed in [5.6](#56-the-agent-and-documentation-file-names);
   - the repository and build files `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` and the build files tools find by name, such as `Dockerfile` and `Makefile`;
   - Python modules, any file ending `.py`, whose names code reads by `import`, so they follow Python's snake case, as `render_scenes.py`, whatever their case; other files beside them are read as usual;
   - hidden files; code source trees, as for folders; everything inside a graph folder and a chezmoi source tree; and a Homebrew tap's `Formula/` and `Casks/`;
@@ -799,5 +800,14 @@ for r in $public; do
     | gh api -X PATCH "repos/knowledgeislands/$r" --input -
 done
 ```
+
+[Back to contents](#contents)
+
+### 5.6 The agent and documentation file names
+
+The names [4.1.4](#414-file-names) leaves as they are, because a tool reads them by exact path:
+
+- the agent and documentation files `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md` and `MEMORY.md`;
+- the agent entry files `BOTS.md`, `SOUL.md`, `STORE.md`, `VOICE.md` and `CAPTURE.md`.
 
 [Back to contents](#contents)
