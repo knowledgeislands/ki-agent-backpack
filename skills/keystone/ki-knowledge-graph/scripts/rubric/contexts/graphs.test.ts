@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
+// UNPARK-TN: remove when True North is unparked: the parkedPath import
 import { parkedPath, readGraphs } from './graphs.ts'
 
 const fixture = (files: Record<string, string>): string => {
@@ -120,6 +121,7 @@ test('a repository without a _graph.md has no graphs', () => {
   expect(readGraphs(fixture({ 'docs/alpha.md': '---\nid: alpha\n---\n' }))).toEqual([])
 })
 
+// UNPARK-TN: remove when True North is unparked
 test('a parked tn folder holds no graph, and a tn-* or tnx folder elsewhere still does', () => {
   const repository = fixture({
     'kb/_graph.md': '---\nid: kb\ntype: graph\n---\n',

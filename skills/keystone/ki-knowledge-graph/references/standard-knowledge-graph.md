@@ -114,6 +114,8 @@ The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the
 
 [Back to contents](#contents)
 
+Parked tn material, a folder named exactly `tn` and everything at and below it, is not read by any `ki-knowledge-graph` check while tn is parked; the exemption lifts when True North is unparked, in one pass (`ki-repo` standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
+
 ### 4.2 The root definition
 
 A graph defines itself at its root. The root definition is the card `_graph.md` in the root folder, of card type `graph`. It is the one card whose file is not named from its id: its file is always `_graph.md`, and its `id` names the graph.

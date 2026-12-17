@@ -35,7 +35,9 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
+  // UNPARK-TN: remove when True North is unparked
   parkedPath,
+  // UNPARK-TN: remove when True North is unparked
   parkedRepository,
   trackedFiles,
   trackedFolders,
@@ -1911,12 +1913,14 @@ describe('file names', () => {
     expect(flagged(['work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'])).toEqual([
       'work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'
     ])
+    // UNPARK-TN: remove when True North is unparked: the two loops below
     for (const path of ['/x/tn-principal', '/x/tn/some-app', '/x/tn-agent-backpack'])
       expect(parkedRepository(path)).toBe(true)
     for (const path of ['/x/personal-principal', '/x/ki/ki-principal', '/x/tnt-principal'])
       expect(parkedRepository(path)).toBe(false)
   })
 
+  // UNPARK-TN: remove when True North is unparked
   test('skips files at and below a tn territory folder inside a repository', () => {
     const tn = 'knowledge/maturation/curated/tn'
     expect(
@@ -2006,6 +2010,7 @@ describe('folder names', () => {
     expect(folderNameOutcomes(trackedFolders(root), project).map(({ status }) => status)).toEqual(['PASS'])
   })
 
+  // UNPARK-TN: remove when True North is unparked
   test('skips a tn territory folder inside a repository and everything below it', () => {
     const tn = 'knowledge/maturation/curated/tn'
     expect(
@@ -2371,6 +2376,7 @@ describe('working-area tidiness', () => {
   })
 })
 
+// UNPARK-TN: remove when True North is unparked
 describe('parked tn path block', () => {
   test('stays identical in every skill that carries a copy', () => {
     const skills = join(import.meta.dir, '../../../..')

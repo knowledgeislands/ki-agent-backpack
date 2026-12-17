@@ -7,6 +7,7 @@ import { tempDir } from '#temp-dir'
 import {
   createAuthoringSession,
   EDITORCONFIG_DEFAULT,
+  // UNPARK-TN: remove when True North is unparked
   parkedPath,
   RUMDL_DEFAULT,
   renderRumdl
@@ -1150,6 +1151,7 @@ test('PAGE-index skips gitignored paths, such as a vendored clone, and names the
   expect(remediation?.class === 'diagnostic' && remediation.guidance).toContain('git mv README.md _index.md')
 })
 
+// UNPARK-TN: remove when True North is unparked
 test('PAGE-index leaves a parked tn folder, and everything below it, unread', () => {
   const repository = temporaryRepository()
   for (const path of [

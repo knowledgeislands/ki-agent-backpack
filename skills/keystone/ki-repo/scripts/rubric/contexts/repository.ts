@@ -537,6 +537,7 @@ const exemptFolder = (
   const segments = path.split('/')
   const [top = ''] = segments
   if (segments.some((segment) => segment.startsWith('.'))) return true
+  // UNPARK-TN: remove when True North is unparked
   if (parkedPath(path)) return true
   if (chatExports.some((root) => insideChatExport(path, root))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
@@ -645,6 +646,7 @@ const RECORD_IDENTIFIER = /^(?:[A-Z][A-Z0-9]*-)+\d+/u
 const RECEIVED_SEGMENTS = new Set(['intake', 'received'])
 const receivedArea = (segments: readonly string[]): boolean =>
   segments.some((segment) => RECEIVED_SEGMENTS.has(segment.toLowerCase()))
+// UNPARK-TN: remove when True North is unparked
 /**
  * Repositories in the tn territory are parked. No mechanism declares parking, so a repository whose folder name starts
  * `tn-`, or which sits in a `tn` territory folder, is not read for names until tn is unparked.
@@ -652,6 +654,7 @@ const receivedArea = (segments: readonly string[]): boolean =>
 export const PARKED_REPOSITORY_PREFIX = 'tn-'
 // Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
 // the ki-repo test holds the copies level.
+// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
 /**
  * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
  * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
@@ -660,10 +663,12 @@ export const PARKED_REPOSITORY_PREFIX = 'tn-'
 export const PARKED_TERRITORY_SEGMENT = 'tn'
 export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
 // End of the parked tn path block.
+// UNPARK-TN: remove when True North is unparked
 export const parkedRepository = (target: string): boolean => {
   const absolute = resolve(target)
   return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'
 }
+// UNPARK-TN: remove when True North is unparked
 const parkedOutcomes = (): readonly AuditOutcome[] => [
   {
     status: 'NOT_APPLICABLE',
@@ -693,6 +698,7 @@ const exemptFile = (
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
   // Parked tn material, a `tn` territory folder inside the repository, is not read while tn is parked.
+  // UNPARK-TN: remove when True North is unparked
   if (parkedPath(path)) return true
   // A chat export's files, notes included, are received chat content and keep the names the export gave them.
   if (chatExports.some((root) => insideChatExport(path, root))) return true
@@ -1056,6 +1062,7 @@ export const createRepoSession = async (
     },
     documentation: { docsPage: docsPageOutcomes(target) },
     folders: {
+      // UNPARK-TN: remove when True North is unparked: restore the plain folderNameOutcomes call
       folder1: parkedRepository(target)
         ? parkedOutcomes()
         : folderNameOutcomes(
@@ -1065,6 +1072,7 @@ export const createRepoSession = async (
             trackedGraphFolders(target) ?? [],
             chatExportFolders(trackedFiles(target))
           ),
+      // UNPARK-TN: remove when True North is unparked: restore the plain fileNameOutcomes call
       folder2: parkedRepository(target)
         ? parkedOutcomes()
         : fileNameOutcomes(

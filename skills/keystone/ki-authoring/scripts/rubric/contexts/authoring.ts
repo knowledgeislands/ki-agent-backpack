@@ -387,6 +387,7 @@ const unignoredFiles = (repository: string): ReadonlySet<string> | undefined => 
 
 // Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
 // the ki-repo test holds the copies level.
+// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
 /**
  * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
  * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
@@ -402,6 +403,7 @@ const markdownFiles = (
   exclusions: readonly { glob: Bun.Glob; component: boolean }[]
 ): readonly string[] => {
   const listed = unignoredFiles(repository)
+  // UNPARK-TN: remove when True North is unparked
   return walkMarkdown(repository, exclusions).filter((path) => !parkedPath(path) && (!listed || listed.has(path)))
 }
 

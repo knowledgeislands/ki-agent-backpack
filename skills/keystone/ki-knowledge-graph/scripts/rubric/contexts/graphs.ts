@@ -79,6 +79,7 @@ const SKIPPED_FOLDERS = new Set(['.git', 'node_modules'])
 
 // Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
 // the ki-repo test holds the copies level.
+// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
 /**
  * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
  * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
@@ -91,18 +92,22 @@ export const parkedPath = (path: string): boolean => path.split('/').includes(PA
 /** The repository's files, tracked or untracked but not ignored, parked tn material aside; outside a Git checkout, the files on disk. */
 const repositoryFiles = (repository: string): readonly string[] => {
   try {
-    return execFileSync('git', ['-C', repository, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore']
-    })
-      .split('\0')
-      .filter((path) => path !== '' && !parkedPath(path) && existsSync(join(repository, path)))
+    return (
+      execFileSync('git', ['-C', repository, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore']
+      })
+        .split('\0')
+        // UNPARK-TN: remove when True North is unparked
+        .filter((path) => path !== '' && !parkedPath(path) && existsSync(join(repository, path)))
+    )
   } catch {
     const files: string[] = []
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(repository, folder), { withFileTypes: true })) {
         const path = folder ? `${folder}/${entry.name}` : entry.name
+        // UNPARK-TN: remove when True North is unparked
         if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name) && !parkedPath(path)) walk(path)
         else if (entry.isFile()) files.push(path)
       }

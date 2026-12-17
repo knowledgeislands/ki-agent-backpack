@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import catalogue from '../items/index.ts'
+// UNPARK-TN: remove when True North is unparked: the parkedPath import
 import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext, parkedPath } from './kb.ts'
 
 const temporaryDirectories: string[] = []
@@ -205,6 +206,7 @@ test('only links in the zones lead into a shared store; a link elsewhere stays u
   expect(messages).not.toContain('pillars/Inside/')
 })
 
+// UNPARK-TN: remove when True North is unparked
 test('a parked tn folder in a base is not read, and a tnx or tn-* folder still is', () => {
   const { host } = fixture(['notes'])
   const broken = '---\nbroken: [\n'

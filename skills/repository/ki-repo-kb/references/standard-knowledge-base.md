@@ -172,6 +172,8 @@ A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder p
 
 [Back to contents](#contents)
 
+Parked tn material, a folder named exactly `tn` and everything at and below it, is not read by any `ki-repo-kb` check while tn is parked; the exemption lifts when True North is unparked, in one pass (`ki-repo` standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
+
 ### 4.5 Source mirrors
 
 Wherever `sources` is declared in `[skills.ki-repo].store_roles`, in a Knowledge Base or in a project repository, which `ki-repo` lets declare `["sources"]`, the repository follows the [source mirror content and derived label contract](standard-source-mirrors.md), and NOTE-4 reads its mirrors wherever this skill audits. It owns substantive extracts, one-file `ki-mirrors` declarations with `ki-mirror-type` and `ki-mirror-sha256`, and its enrichment work. Notes derived from a source rather than mirroring it record `ki-source-path` and `ki-source-sha256` instead, and are not mirrors. Search labels describe only checks over authorised Markdown; neither a label nor a backpack audit establishes source existence, fidelity or freshness. Both relationships are distinct from an acquisition adapter’s upstream provenance.

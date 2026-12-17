@@ -201,6 +201,7 @@ const graphFolders = (root: string, folder = ''): string[] => {
   const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
+    // UNPARK-TN: remove when True North is unparked
     if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     if (!folder && (entry.name === OLD_STREAMS || entry.name === 'tmp')) continue
     const path = folder ? `${folder}/${entry.name}` : entry.name
@@ -352,6 +353,7 @@ const sharedLink = (walk: SharedWalk, path: string): boolean => {
 
 // Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
 // the ki-repo test holds the copies level.
+// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
 /**
  * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
  * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
@@ -370,6 +372,7 @@ const markdownFiles = (directory: string, files: string[] = [], top = true, shar
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (top && entry.name === OLD_STREAMS) continue
+    // UNPARK-TN: remove when True North is unparked
     if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     const path = join(directory, entry.name)
     if (entry.isDirectory() && isGraphFolder(path)) continue
@@ -401,12 +404,15 @@ const sharedSummary = (lead: string, entries: readonly string[]): string => {
  */
 const gitTree = (root: string): readonly string[] | undefined => {
   try {
-    return execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore']
-    })
-      .split('\0')
-      .filter((path) => path !== '' && !parkedPath(path))
+    return (
+      execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      })
+        .split('\0')
+        // UNPARK-TN: remove when True North is unparked
+        .filter((path) => path !== '' && !parkedPath(path))
+    )
   } catch {
     return undefined
   }
@@ -433,13 +439,16 @@ const childrenOf = (
   const directory = join(root, folder)
   if (!isReadableDirectory(directory)) return []
   // Sorted, because directory order differs between file systems and findings must read the same everywhere.
-  return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.name !== PARKED_TERRITORY_SEGMENT)
-    .map((entry) => ({
-      name: entry.name,
-      folder: isReadableDirectory(join(directory, entry.name))
-    }))
-    .sort((left, right) => compareNames(left.name, right.name))
+  return (
+    readdirSync(directory, { withFileTypes: true })
+      // UNPARK-TN: remove when True North is unparked
+      .filter((entry) => entry.name !== PARKED_TERRITORY_SEGMENT)
+      .map((entry) => ({
+        name: entry.name,
+        folder: isReadableDirectory(join(directory, entry.name))
+      }))
+      .sort((left, right) => compareNames(left.name, right.name))
+  )
 }
 
 const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
@@ -500,6 +509,7 @@ const templateFolders = (root: string, tree: readonly string[] | undefined, grap
   } else {
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+        // UNPARK-TN: remove when True North is unparked
         if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name === PARKED_TERRITORY_SEGMENT) continue
         const segments = [...(folder ? folder.split('/') : []), entry.name]
         if (!outside(segments)) continue
