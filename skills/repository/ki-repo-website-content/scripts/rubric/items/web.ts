@@ -291,34 +291,68 @@ const WEB_12 = configRule(
   'no absolute-to-relative URL transform'
 )
 
-const WEB_13 = configRule(
-  'WEB-13',
-  'TypeScript data extension',
-  "Selected configuration sources register `addDataExtension('ts', …)`.",
-  'WARN',
-  /addDataExtension\(\s*["']ts["']/,
-  "addDataExtension('ts') registered",
-  "no addDataExtension('ts')"
-)
+/** A data-extension rule: applies only where the site keeps data files of that kind under `src/_data`. */
+const dataExtensionRule = (code: string, title: string, extension: 'ts' | 'json5'): RubricItem<WebsiteContext> =>
+  mechanical(
+    code,
+    title,
+    `Where \`src/_data\` holds \`.${extension}\` files, selected configuration sources register \`addDataExtension('${extension}', …)\`.`,
+    'WARN',
+    (context) => {
+      const stop = inactive(context)
+      if (stop) return stop
+      if (!context.dataFiles.some((path) => path.endsWith(`.${extension}`)))
+        return [
+          {
+            status: 'NOT_APPLICABLE',
+            message: `no .${extension} data files under src/_data, so no data extension is needed`,
+            subject: context.siteAt('src', '_data')
+          }
+        ]
+      const matched = context.configSources.find((source) =>
+        new RegExp(`addDataExtension\\(\\s*["']${extension}["']`).test(source.content)
+      )
+      return one(
+        Boolean(matched),
+        `addDataExtension('${extension}') registered`,
+        `.${extension} data files present but no addDataExtension('${extension}')`,
+        matched?.path ?? (context.cfgName ? context.siteAt(context.cfgName) : undefined)
+      )
+    }
+  )
 
-const WEB_14 = configRule(
-  'WEB-14',
-  'JSON5 data extension',
-  "Selected configuration sources register `addDataExtension('json5', …)`.",
-  'WARN',
-  /addDataExtension\(\s*["']json5["']/,
-  "addDataExtension('json5') registered",
-  "no addDataExtension('json5')"
-)
+const WEB_13 = dataExtensionRule('WEB-13', 'TypeScript data extension', 'ts')
 
-const WEB_15 = configRule(
+const WEB_14 = dataExtensionRule('WEB-14', 'JSON5 data extension', 'json5')
+
+/** The text of the `build` script and of each package script it runs through `bun|npm|pnpm|yarn run <name>`. */
+const buildChain = (context: WebsiteContext): readonly string[] => {
+  const build = script(context, 'build')
+  if (!build) return []
+  const referenced = [...build.matchAll(/\b(?:bun|npm|pnpm|yarn)\s+run\s+([\w:.-]+)/g)].map((match) => match[1] ?? '')
+  return [build, ...referenced.map((name) => script(context, name) ?? '')]
+}
+
+const WEB_15 = mechanical(
   'WEB-15',
   'Tailwind lifecycle hook',
-  'Selected configuration sources use `eleventy.before` to compile Tailwind in build mode.',
+  'Tailwind is compiled in build mode, through `eleventy.before` in the selected configuration sources or through a script in the package `build` chain.',
   'WARN',
-  /on\(\s*["']eleventy\.before["'][\s\S]*tailwindcss/,
-  'Tailwind compiled through eleventy.before',
-  'no eleventy.before hook invoking Tailwind'
+  (context) => {
+    const stop = inactive(context)
+    if (stop) return stop
+    const hook = context.configSources.find((source) =>
+      /on\(\s*["']eleventy\.before["'][\s\S]*tailwindcss/.test(source.content)
+    )
+    if (hook) return [{ status: 'PASS', message: 'Tailwind compiled through eleventy.before', subject: hook.path }]
+    const chained = buildChain(context).some((text) => /\btailwindcss\b/.test(text))
+    return one(
+      chained,
+      'Tailwind compiled through the package build script chain',
+      'no eleventy.before hook or build script invoking Tailwind',
+      chained ? context.packagePath : context.cfgName ? context.siteAt(context.cfgName) : undefined
+    )
+  }
 )
 
 const WEB_16 = configRule(

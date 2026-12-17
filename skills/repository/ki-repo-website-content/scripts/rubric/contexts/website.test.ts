@@ -34,6 +34,9 @@ const fixture = (): string => {
   writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(join(repository, 'package.json'), '{"workspaces":["apps/*"]}\n')
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\n\n[skills.ki-repo-website-content]\n')
+  mkdirSync(join(repository, 'apps', 'site', 'src', '_data'), { recursive: true })
+  writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'nav.ts'), 'export default []\n')
+  writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'order.json5'), '{}\n')
   return repository
 }
 
@@ -167,6 +170,76 @@ test('WEB-12 through WEB-16 do not follow unsafe, installed, dynamic, or second-
     'apps/site/first.ts'
   ])
   expectSharedBehaviour(context, 'VIOLATION')
+})
+
+test('WEB-13 and WEB-14 are not applicable where src/_data holds no such data files', () => {
+  const repository = fixture()
+  rmSync(join(repository, 'apps', 'site', 'src', '_data'), { recursive: true })
+  writeFileSync(join(repository, 'apps', 'site', 'eleventy.config.ts'), 'export default function () {}\n')
+  mkdirSync(join(repository, 'apps', 'site', 'src', '_data'), { recursive: true })
+  writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'site.js'), 'export default {}\n')
+
+  const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+
+  expect(item('WEB-13').audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
+  expect(item('WEB-14').audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
+
+  writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'nav.ts'), 'export default []\n')
+  const typed = rootContext(createWebsiteSession(options(repository, 'audit'))).context
+  expect(item('WEB-13').audit.run(typed)[0]?.status).toBe('VIOLATION')
+  expect(item('WEB-14').audit.run(typed)[0]?.status).toBe('NOT_APPLICABLE')
+})
+
+test('WEB-15 accepts Tailwind compiled by a script in the package build chain, in either order', () => {
+  const repository = fixture()
+  const write = (build: string, extra: Record<string, string> = {}) =>
+    writeFileSync(
+      join(repository, 'apps', 'site', 'package.json'),
+      JSON.stringify({
+        scripts: { build, 'build:css': 'tailwindcss -i a.css -o dist/a.css --minify', ...extra },
+        dependencies: {}
+      })
+    )
+
+  write('eleventy && bun run build:css')
+  expect(
+    item('WEB-15').audit.run(rootContext(createWebsiteSession(options(repository, 'audit'))).context)[0]
+  ).toMatchObject({
+    status: 'PASS',
+    message: 'Tailwind compiled through the package build script chain'
+  })
+
+  write('bun run build:css && eleventy')
+  expect(
+    item('WEB-15').audit.run(rootContext(createWebsiteSession(options(repository, 'audit'))).context)[0]?.status
+  ).toBe('PASS')
+
+  write('eleventy')
+  expect(
+    item('WEB-15').audit.run(rootContext(createWebsiteSession(options(repository, 'audit'))).context)[0]?.status
+  ).toBe('VIOLATION')
+})
+
+test('WEB-16 and WEB-30 still require a live CSS watch and a concurrently dev script', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, 'apps', 'site', 'package.json'),
+    JSON.stringify({
+      scripts: {
+        build: 'eleventy && bun run build:css',
+        'build:css': 'tailwindcss -i a.css -o dist/a.css --minify',
+        'ki:site:dev': 'tailwindcss -i a.css -o dist/a.css && eleventy --serve'
+      },
+      dependencies: {}
+    })
+  )
+  const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+  expect(item('WEB-16').audit.run(context)[0]?.status).toBe('VIOLATION')
+  expect(
+    item('WEB-30')
+      .audit.run(context)
+      .map((outcome) => outcome.status)
+  ).toEqual(['PASS', 'VIOLATION'])
 })
 
 test('a flat content site is located but fails the workspace contract', () => {

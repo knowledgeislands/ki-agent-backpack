@@ -64,11 +64,11 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-12 [M] — Portable URL transform** — Selected configuration sources include a transform that rewrites absolute internal URLs to relative URLs. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-13 [M] — TypeScript data extension** — Selected configuration sources register `addDataExtension('ts', …)`. (standard-eleventy-site.md)
+- **WEB-13 [M] — TypeScript data extension** — Where `src/_data` holds `.ts` files, selected configuration sources register `addDataExtension('ts', …)`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-14 [M] — JSON5 data extension** — Selected configuration sources register `addDataExtension('json5', …)`. (standard-eleventy-site.md)
+- **WEB-14 [M] — JSON5 data extension** — Where `src/_data` holds `.json5` files, selected configuration sources register `addDataExtension('json5', …)`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-15 [M] — Tailwind lifecycle hook** — Selected configuration sources use `eleventy.before` to compile Tailwind in build mode. (standard-eleventy-site.md)
+- **WEB-15 [M] — Tailwind lifecycle hook** — Tailwind is compiled in build mode, through `eleventy.before` in the selected configuration sources or through a script in the package `build` chain. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-16 [M] — CSS watch target** — Selected configuration sources use `addWatchTarget` to observe the compiled CSS. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.

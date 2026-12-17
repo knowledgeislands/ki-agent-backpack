@@ -46,6 +46,8 @@ export type WebsiteContext = {
   packageOk: boolean
   deps: Record<string, string>
   scripts: Record<string, string>
+  /** Files under `<site-root>/src/_data`, by repository-relative path, symbolic links skipped. */
+  dataFiles: readonly string[]
   has: (...parts: string[]) => boolean
   read: (...parts: string[]) => string
   isDir: (...parts: string[]) => boolean
@@ -291,6 +293,18 @@ const createWebsiteSiteSession = (
     }
   }
   if (available) walkPages(siteAt('src'))
+
+  const dataFiles: string[] = []
+  const walkData = (path: string): void => {
+    if (!isDir(path)) return
+    for (const entry of readdirSync(at(path), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isSymbolicLink()) continue
+      const child = join(path, entry.name)
+      if (entry.isDirectory()) walkData(child)
+      else dataFiles.push(child)
+    }
+  }
+  if (available) walkData(siteAt('src', '_data'))
   const trackedDist = available ? trackedFiles(root, siteAt('dist')) : null
 
   const drafts = new Map<string, Draft>()
@@ -341,6 +355,7 @@ const createWebsiteSiteSession = (
     packageOk,
     deps,
     scripts,
+    dataFiles,
     has,
     read,
     isDir,
