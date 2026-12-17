@@ -184,7 +184,7 @@ Two things make it work, and both live outside this file. Each non-root workspac
 
 Verify adoption by running the build twice: the second run reports `FULL TURBO`. A second run that rebuilds is a graph that is caching nothing, whatever the configuration says.
 
-### Released `ki` pin and its receiver (CI-1)
+### Released `ki` pin (CI-1)
 
 `ki-agent-backpack` keeps the released `ki` tag in `.github/ki-version`, one line such as `v0.8.4`, and its CI reads that file before installing the release:
 
@@ -197,104 +197,7 @@ Verify adoption by running the build twice: the second run reports `FULL TURBO`.
     printf 'KI_VERSION=%s\n' "$KI_VERSION" >> "$GITHUB_ENV"
 ```
 
-Its `.github/workflows/update-ki-pin.yml` receiver proposes each newer immutable `tools-ki` release as a pull request that rewrites only the pin file, so the release App needs no Workflows permission. It requests squash auto-merge only after confirming that the pull request's diff is the pin file alone and that `main` has rules requiring a pull request and status checks, so the required CI check, which installs the new pin through the signed checksum manifest, gates the merge; otherwise the proposal waits for review. A 403 from the branch-rules lookup, which is what a private repository on the free plan returns, counts as no rules, so the run leaves the proposal for review and stays green. The App belongs only on a repository whose `main` ruleset it cannot bypass. The job is inert until the App is installed on the repository and its variable and secret are set; the tap's `tool-release-published` dispatch only shortens the daily schedule's latency. A copy needs no edits: the token is scoped to the running repository by name.
-
-```yaml
-name: Update ki pin
-
-# Proposes a .github/ki-version bump when tools-ki publishes an immutable
-# release. Inert until the release App is installed here and its variable and
-# secret are set; the daily schedule backstops a missed dispatch. The pull
-# request auto-merges once required checks pass only when its diff is the pin
-# file alone and main's rules require a pull request and status checks;
-# otherwise a person reviews it. A private repository on the free plan has no
-# rules to read, so it installs no App and moves its pin by hand
-# (XDR-KI-HARNESS-001).
-on:
-  repository_dispatch:
-    types: [tool-release-published]
-  schedule:
-    - cron: '41 6 * * *'
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: update-ki-pin
-  cancel-in-progress: false
-
-jobs:
-  propose:
-    if: >-
-      vars.KI_TOOLS_RELEASE_BOT_APP_ID != '' &&
-      (github.event_name != 'repository_dispatch' ||
-       github.event.client_payload.source_repository == 'knowledgeislands/tools-ki')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Create tools release bot token
-        id: release-bot
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
-        with:
-          app-id: ${{ vars.KI_TOOLS_RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.KI_TOOLS_RELEASE_BOT_PRIVATE_KEY }}
-          owner: knowledgeislands
-          repositories: ${{ github.event.repository.name }}
-      - uses: actions/checkout@v7.0.1
-        with:
-          token: ${{ steps.release-bot.outputs.token }}
-      - name: Propose the latest immutable ki release
-        env:
-          GH_TOKEN: ${{ steps.release-bot.outputs.token }}
-        run: |
-          set -euo pipefail
-          release=$(gh api repos/knowledgeislands/tools-ki/releases/latest)
-          version=$(jq -r '.tag_name' <<<"$release")
-          immutable=$(jq -r '.immutable // false' <<<"$release")
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          current=$(tr -d '[:space:]' < .github/ki-version)
-          [[ "$current" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$immutable" != "true" ]]; then
-            echo "latest release $version not immutable; skipped"
-            exit 0
-          fi
-          if [[ "$version" == "$current" ]] ||
-             [[ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)" != "$version" ]]; then
-            echo "pin $current is current; nothing to propose"
-            exit 0
-          fi
-          branch="automation/ki-$version"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "proposal branch $branch already exists; skipped"
-            exit 0
-          fi
-          printf '%s\n' "$version" > .github/ki-version
-          git config user.name 'ki-tools-release-bot[bot]'
-          git config user.email 'ki-tools-release-bot[bot]@users.noreply.github.com'
-          git switch -c "$branch"
-          git commit -m "chore(ci): install ki $version" -- .github/ki-version
-          git push origin "$branch"
-          pr=$(gh pr create --base main --head "$branch" \
-            --title "chore(ci): install ki $version" \
-            --body "Moves the released \`ki\` pin from $current to $version, the latest immutable \`knowledgeislands/tools-ki\` release. CI installs it through the signed checksum manifest.")
-          # Auto-merge only a pin-only diff behind rules that require a pull
-          # request and checks; the App cannot bypass them, and CI proves the
-          # checksum verifies. A 403 means the plan gives this repository no
-          # rules, so it counts as none and the proposal waits for review.
-          changed=$(gh pr diff "$pr" --name-only)
-          if ! rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" 2>"$RUNNER_TEMP/rules.err"); then
-            grep -q 'HTTP 403' "$RUNNER_TEMP/rules.err" || { cat "$RUNNER_TEMP/rules.err" >&2; exit 1; }
-            rules='[]'
-          fi
-          pr_rule=$(jq '[.[] | select(.type == "pull_request")] | length' <<<"$rules")
-          checks=$(jq '[.[] | select(.type == "required_status_checks")] | length' <<<"$rules")
-          if [[ "$changed" != ".github/ki-version" || "$pr_rule" == "0" || "$checks" == "0" ]]; then
-            echo "$pr left for review: diff or branch rules not eligible" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          gh pr merge "$pr" --auto --squash
-          echo "$pr auto-merges once required checks pass" >> "$GITHUB_STEP_SUMMARY"
-```
+No workflow or GitHub App proposes the bump: the organisation owner moves `.github/ki-version` across the estate with the post-release script in `tools-ki`, acting as themselves through `gh` (XDR-KI-HARNESS-001). A copy of the reading step needs no edits.
 
 ### A format reader extracted at its second caller (Code design)
 

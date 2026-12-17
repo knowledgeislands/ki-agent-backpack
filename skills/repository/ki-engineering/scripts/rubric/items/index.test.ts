@@ -29,7 +29,6 @@ import {
   inspectEngineeringCheckRecords,
   inspectGovernedScriptSurface,
   inspectKiPin,
-  inspectKiPinDeclaration,
   inspectLintStaged,
   inspectManagedSurfaceExclusions,
   inspectServedUrls,
@@ -561,80 +560,31 @@ test('CI-1 and CI-2 report toolchain, missing-gate, and retired-alias drift', ()
   expect(findings.every((entry) => entry.subject === '.github/workflows/ci.yml')).toBe(true)
 })
 
-test('CI-1 warns until the released ki pin lives in .github/ki-version with an update-ki-pin receiver', () => {
+test('CI-1 warns until the released ki pin lives in .github/ki-version and CI reads it', () => {
   const levels = (findings: ReturnType<typeof inspectKiPin>) =>
     findings.map((entry) => [entry.level, entry.subject, entry.message])
   const reading = 'run: KI_VERSION=$(tr -d "[:space:]" < .github/ki-version)\n'
 
   // A CI with no released ki is outside this evidence.
-  expect(inspectKiPin({ ci: 'run: ki repo audit --repo .\n', pin: undefined, hasReceiver: false })).toEqual([])
+  expect(inspectKiPin({ ci: 'run: ki repo audit --repo .\n', pin: undefined })).toEqual([])
 
-  // An inline workflow pin can be bumped only with the App's Workflows permission.
-  expect(levels(inspectKiPin({ ci: 'env:\n  KI_VERSION: v0.9.0\n', pin: undefined, hasReceiver: false }))).toEqual([
+  // An inline workflow pin needs a workflow edit for every release.
+  expect(levels(inspectKiPin({ ci: 'env:\n  KI_VERSION: v0.9.0\n', pin: undefined }))).toEqual([
     ['WARN', '.github/workflows/ci.yml', expect.stringContaining('pins KI_VERSION inline')]
   ])
 
-  // The adopted shape: CI reads the pin file and the receiver proposes its bumps.
-  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: true }))).toEqual([
-    ['PASS', '.github/ki-version', expect.stringContaining('update-ki-pin.yml receiver')]
+  // The adopted shape: CI reads the pin file, which the post-release script moves locally.
+  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n' }))).toEqual([
+    ['PASS', '.github/ki-version', expect.stringContaining('holds the release tag')]
   ])
 
-  // A pin file nobody bumps, nobody reads, or that holds no exact tag is drift.
-  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: false }))).toEqual([
-    ['WARN', '.github/ki-version', expect.stringContaining('has no update-ki-pin.yml receiver')]
+  // A pin file nobody reads, or that holds no exact tag, is drift.
+  expect(levels(inspectKiPin({ ci: 'run: ki --version\n', pin: 'v0.9.0' }))).toEqual([
+    ['WARN', '.github/workflows/ci.yml', expect.stringContaining('does not read .github/ki-version')]
   ])
-  expect(levels(inspectKiPin({ ci: 'run: ki --version\n', pin: 'v0.9.0', hasReceiver: true }))).toEqual([
-    ['WARN', '.github/workflows/ci.yml', expect.stringContaining('does not read .github/ki-version')],
-    ['PASS', '.github/ki-version', expect.stringContaining('update-ki-pin.yml receiver')]
+  expect(levels(inspectKiPin({ ci: reading, pin: 'latest\n' }))).toEqual([
+    ['WARN', '.github/ki-version', expect.stringContaining('exact v-prefixed release tag')]
   ])
-  expect(levels(inspectKiPin({ ci: reading, pin: 'latest\n', hasReceiver: true }))).toEqual([
-    ['WARN', '.github/ki-version', expect.stringContaining('exact v-prefixed release tag')],
-    ['PASS', '.github/ki-version', expect.stringContaining('update-ki-pin.yml receiver')]
-  ])
-})
-
-test('CI-1 lets a repository outside the release App take the ki pin by hand', () => {
-  const levels = (findings: ReturnType<typeof inspectKiPin>) =>
-    findings.map((entry) => [entry.level, entry.subject, entry.message])
-  const reading = 'run: KI_VERSION=$(tr -d "[:space:]" < .github/ki-version)\n'
-  const table = (body: string) => `[skills.ki-engineering]\n${body}`
-
-  // Default: a missing receiver still warns.
-  expect(inspectKiPinDeclaration(table(''))).toEqual({ byHand: false, messages: [] })
-  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: false }))[0]?.[0]).toBe('WARN')
-
-  // The declaration silences the warning and is reported.
-  const declared = inspectKiPinDeclaration(table('ki_pin = "by-hand"\n'))
-  expect(declared).toEqual({ byHand: true, messages: [] })
-  expect(levels(inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: false, ...declared }))).toEqual([
-    ['PASS', '.github/ki-version', expect.stringContaining('received by hand')]
-  ])
-
-  // A declaration alongside a receiver contradicts it: warn, and the receiver still passes.
-  const contradicted = inspectKiPin({ ci: reading, pin: 'v0.9.0\n', hasReceiver: true, ...declared })
-  expect(levels(contradicted).map((f) => f.slice(0, 2))).toEqual([
-    ['WARN', '.ki.toml'],
-    ['PASS', '.github/ki-version']
-  ])
-
-  // A malformed value declares nothing and is itself a warning.
-  for (const bad of ['ki_pin = true\n', 'ki_pin = "manual"\n']) {
-    const malformed = inspectKiPinDeclaration(table(bad))
-    expect(malformed.byHand).toBe(false)
-    const found = levels(
-      inspectKiPin({
-        ci: reading,
-        pin: 'v0.9.0\n',
-        hasReceiver: false,
-        byHand: false,
-        declarationMessages: malformed.messages
-      })
-    )
-    expect(found.map((f) => [f[0], f[1]])).toEqual([
-      ['WARN', '.ki.toml'],
-      ['WARN', '.github/ki-version']
-    ])
-  }
 })
 
 test('CI-1 warns, without failing, when CI acquires KI from a source checkout', () => {

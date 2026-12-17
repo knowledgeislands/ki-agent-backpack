@@ -1542,55 +1542,23 @@ export type KiPinInspection = {
   ci: string
   /** The text of `.github/ki-version`, or undefined when the file is absent. */
   pin: string | undefined
-  /** True when `.github/workflows/update-ki-pin.yml` exists. */
-  hasReceiver: boolean
-  /** True when `ki_pin = "by-hand"` is declared under `[skills.ki-engineering]`. */
-  byHand?: boolean
-  /** Problems with the `ki_pin` declaration itself. */
-  declarationMessages?: readonly string[]
-}
-
-export type KiPinDeclaration = { byHand: boolean; messages: readonly string[] }
-
-/**
- * The `ki_pin` declaration under `[skills.ki-engineering]`. `"by-hand"` records a repository outside the release
- * App's installation, such as a private one, whose `.github/ki-version` moves by a reviewed change and needs no
- * receiver. Any other value is malformed and declares nothing.
- */
-export const inspectKiPinDeclaration = (configuration: string): KiPinDeclaration => {
-  const tables = configuredEngineeringTables(configuration)
-  if (tables.length !== 1) return { byHand: false, messages: [] }
-  const configured = tables[0]?.ki_pin
-  if (configured === undefined) return { byHand: false, messages: [] }
-  if (configured === 'by-hand') return { byHand: true, messages: [] }
-  return {
-    byHand: false,
-    messages: ['ki_pin must be the string "by-hand" (the pin is received by hand, with no receiver)']
-  }
 }
 
 /**
  * CI-1 released-pin evidence. CI that installs a released `ki` reads its version from
- * `.github/ki-version`, which the repository's `update-ki-pin.yml` receiver bumps through a
- * reviewed pull request. An inline `KI_VERSION` in a workflow could be bumped only by a token
- * holding the release App's Workflows permission. Warnings only: adoption follows through conform.
+ * `.github/ki-version`, which the post-release script in tools-ki moves locally. An inline
+ * `KI_VERSION` in a workflow would need a workflow edit for every release. Warnings only: adoption
+ * follows through conform.
  */
-export const inspectKiPin = ({
-  ci,
-  pin,
-  hasReceiver,
-  byHand = false,
-  declarationMessages = []
-}: KiPinInspection): readonly EngineeringEvidenceFinding[] => {
+export const inspectKiPin = ({ ci, pin }: KiPinInspection): readonly EngineeringEvidenceFinding[] => {
   const findings: EngineeringEvidenceFinding[] = []
   const add = (level: EngineeringEvidenceFinding['level'], message: string, subject: string): void => {
     findings.push({ level, code: 'CI-1', message, subject })
   }
-  for (const message of declarationMessages) add('WARN', message, '.ki.toml')
   if (/^[ \t]*KI_VERSION[ \t]*:[ \t]*["']?v\d/m.test(ci))
     add(
       'WARN',
-      'ci.yml pins KI_VERSION inline — move the release tag to .github/ki-version so the update-ki-pin.yml receiver can propose its bump',
+      'ci.yml pins KI_VERSION inline — move the release tag to .github/ki-version so the post-release script can move it',
       '.github/workflows/ci.yml'
     )
   if (pin === undefined) return findings
@@ -1602,22 +1570,7 @@ export const inspectKiPin = ({
       'ci.yml does not read .github/ki-version — install the pinned release from it',
       '.github/workflows/ci.yml'
     )
-  if (byHand && hasReceiver)
-    add(
-      'WARN',
-      'ki_pin = "by-hand" contradicts the update-ki-pin.yml receiver — remove the declaration or the receiver',
-      '.ki.toml'
-    )
-  if (byHand && !hasReceiver)
-    add('PASS', '.github/ki-version is received by hand, as ki_pin = "by-hand" declares', '.github/ki-version')
-  else if (hasReceiver)
-    add('PASS', '.github/ki-version is proposed by the update-ki-pin.yml receiver', '.github/ki-version')
-  else
-    add(
-      'WARN',
-      '.github/ki-version has no update-ki-pin.yml receiver — add one so each released ki is proposed automatically, or declare ki_pin = "by-hand" under [skills.ki-engineering] where the release App is not installed',
-      '.github/ki-version'
-    )
+  else add('PASS', '.github/ki-version holds the release tag ci.yml installs', '.github/ki-version')
   return findings
 }
 
@@ -1863,15 +1816,11 @@ export const collectAuditEvidence = async (
   if (has('.github', 'workflows', 'ci.yml')) {
     const auditRunsTests = Boolean(rootVitestConfig(has)) && Boolean(scripts['test:coverage'])
     const ci = read('.github', 'workflows', 'ci.yml')
-    const kiPinDeclaration = inspectKiPinDeclaration(has('.ki.toml') ? read('.ki.toml') : '')
     for (const finding of [
       ...inspectCiWorkflow({ ci, scripts, auditRunsTests }),
       ...inspectKiPin({
         ci,
-        pin: has('.github', 'ki-version') ? read('.github', 'ki-version') : undefined,
-        hasReceiver: has('.github', 'workflows', 'update-ki-pin.yml'),
-        byHand: kiPinDeclaration.byHand,
-        declarationMessages: kiPinDeclaration.messages
+        pin: has('.github', 'ki-version') ? read('.github', 'ki-version') : undefined
       })
     ])
       add(finding.level, finding.code, finding.message, STD, finding.subject)
@@ -2897,12 +2846,18 @@ export const collectAuditEvidence = async (
     )
   } else {
     add('PASS', 'TOML-1', `${engineeringHeader} table present`, STD, '.ki.toml')
-    // validate-down: script_exclusions, dependency_holds and ki_pin are the only direct keys.
+    // validate-down: script_exclusions, dependency_holds and served_urls are the only direct keys.
     // Repo shape (flat vs monorepo) is read from package.json `workspaces` (§4.4), a standard
     // Bun convention, not a bespoke key here. Any other key directly under the table is drift.
     const body = engineeringTableBody(ki) ?? ''
-    const KNOWN = new Set<string>(['script_exclusions', 'dependency_holds', 'ki_pin', 'served_urls'])
+    const KNOWN = new Set<string>(['script_exclusions', 'dependency_holds', 'served_urls'])
     for (const m of body.matchAll(/^\s*([A-Za-z0-9_-]+)\s*=/gm)) {
+      // `ki_pin` is retired: the post-release script in tools-ki moves .github/ki-version, so the
+      // declaration is stale. Warn with a removal hint rather than a generic unknown-key warning.
+      if (m[1] === 'ki_pin') {
+        add('WARN', 'TOML-2', `retired key under ${engineeringHeader}: ki_pin — remove it`, STD, '.ki.toml')
+        continue
+      }
       KNOWN.has(m[1])
         ? add('PASS', 'TOML-2', `known key ${m[1]}`, STD, '.ki.toml')
         : add('WARN', 'TOML-2', `unknown key under ${engineeringHeader}: ${m[1]} (validate-down)`, STD, '.ki.toml')
