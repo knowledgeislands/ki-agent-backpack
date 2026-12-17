@@ -17,21 +17,21 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Environment
 
-An environment is where an agent's work runs: the files, tools, access and limits it works with, in the sense of `ki-agentic-ecosystems`' environment card. The Environment guild keeps what Knowledge Islands sets up there. Each concern is a family: a portable lead that holds the rules every runtime shares, and a runtime skill for each agent host that adds only its own delta. [The environment standard](references/standard-environment.md) holds the rules.
+An environment is where an agent's work runs: the files, tools, access and limits it works with, in the sense of [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md)' environment card. The Environment guild keeps what Knowledge Islands sets up there. Each concern is a family: a portable lead that holds the rules every runtime shares, and a runtime skill for each agent host that adds only its own delta. [The environment standard](references/standard-environment.md) holds the rules.
 
 ## Members
 
 Start from a family's lead; it names its runtime skills.
 
-- **`ki-env-binding`** for tools and access: the portable MCP inventory and its drift, with `ki-env-binding-claude`, `ki-env-binding-chatgpt` and `ki-env-binding-chezmoi` for each surface.
-- **`ki-env-tokenomics`** for limits: context budgets, standing-surface attribution and model-purpose policy, with `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt`.
-- **`ki-env-housekeeping`** for the state agent hosts leave: native memory, sessions, caches and storage, with `ki-env-housekeeping-claude` and `ki-env-housekeeping-chatgpt`.
+- **[`ki-env-binding`](../../environment/ki-env-binding/SKILL.md)** for tools and access: the portable MCP inventory and its drift, with [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md), [`ki-env-binding-chatgpt`](../../environment/ki-env-binding-chatgpt/SKILL.md) and [`ki-env-binding-chezmoi`](../../environment/ki-env-binding-chezmoi/SKILL.md) for each surface.
+- **[`ki-env-tokenomics`](../../environment/ki-env-tokenomics/SKILL.md)** for limits: context budgets, standing-surface attribution and model-purpose policy, with [`ki-env-tokenomics-claude`](../../environment/ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
+- **[`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md)** for the state agent hosts leave: native memory, sessions, caches and storage, with [`ki-env-housekeeping-claude`](../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../environment/ki-env-housekeeping-chatgpt/SKILL.md).
 
 ## Boundaries
 
 - **`ki-agentic-ecosystems`** says what an environment, a machine and an agent host are.
-- **`ki-acquire`** owns capturing a session's knowledge; housekeeping only inventories and cleans up.
-- **`ki-repo-dotfiles-chezmoi`** owns the dotfiles repository the chezmoi binding renders into.
+- **[`ki-acquire`](../ki-acquire/SKILL.md)** owns capturing a session's knowledge; housekeeping only inventories and cleans up.
+- **[`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md)** owns the dotfiles repository the chezmoi binding renders into.
 
 ## Operating modes
 

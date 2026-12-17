@@ -54,7 +54,7 @@ The format of a theme record, of a batch record and of a consolidated review, ea
 ### 2.2 Out of scope
 
 - What every type of document shares: the [format format](standard-formats-format.md).
-- Landing, then review, and when a batch of work is significant enough for a record: `ki-coordination` and `ki-delegation`.
+- Landing, then review, and when a batch of work is significant enough for a record: [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md).
 - Which themes there are: whoever keeps the records keeps the list, as the Cairn store's contract does.
 - How long an approved dated record is kept, and who prunes it: whoever keeps the records says.
 - The decisions a batch took and its open points: they stay in the change documents a record links.

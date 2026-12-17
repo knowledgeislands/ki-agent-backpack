@@ -42,9 +42,9 @@ The shape of a product card.
 
 ### 2.2 Out of scope
 
-- The card format every card shares, which `ki-knowledge-graph` owns, and the graph's card types and link vocabulary, which [the root definition](../knowledge/_graph.md) declares.
+- The card format every card shares, which [`ki-knowledge-graph`](../../ki-knowledge-graph/SKILL.md) owns, and the graph's card types and link vocabulary, which [the root definition](../knowledge/_graph.md) declares.
 - A vendor's own words for a term, which stay on its vendor cards.
-- Maturity, adoption and the house stance on a product, which `ki-radar` owns.
+- Maturity, adoption and the house stance on a product, which [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) owns.
 - The word for the parts a product plays and whether orchestration is one, PRODUCT-ROLES, which the crosswalk terms carry, and how cards are kept current, ECOSYSTEM-UPKEEP, under the standing upkeep record, KI-HARNESS-GOV-287 in the backpack's roadmap.
 - The generator, the matrix, the crosswalk and the site.
 

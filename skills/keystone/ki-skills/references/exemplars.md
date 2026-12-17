@@ -19,8 +19,8 @@ Curated illustrations of well-formed `SKILL.md` files. Use these when writing a 
 | [Agent Skills best practices][bp] | Description writing, progressive disclosure, scripts, authoring rubric | 2026-06-21 |
 | [Claude Code — skills docs][cc] | CC-only frontmatter fields including `argument-hint`, `allowed-tools` | 2026-06-21 |
 | [Skill Authoring Patterns][patterns] | Terminology discipline, feedback loops, gotchas sections | 2026-06-21 |
-| `ki-subagents` SKILL.md † | Reference implementation: full frontmatter + skill-specific EDUCATE mode | 2026-06-21 |
-| `ki-repo` SKILL.md ‡ | Reference implementation: argument-hint, standard-skill mode structure | 2026-06-21 |
+| [`ki-subagents`](../../../agentic-ecosystems/ki-subagents/SKILL.md) SKILL.md † | Reference implementation: full frontmatter + skill-specific EDUCATE mode | 2026-06-21 |
+| [`ki-repo`](../../ki-repo/SKILL.md) SKILL.md ‡ | Reference implementation: argument-hint, standard-skill mode structure | 2026-06-21 |
 
 † Located at `skills/agentic-ecosystems/ki-subagents/SKILL.md` in the backpack.
 
@@ -94,4 +94,4 @@ ki-depends-on: [ki-repo-website]
 ---
 ```
 
-Here `ki-repo-website` is a prerequisite because the hosting capability consumes the neutral site's built output. The independently selected content or app implementation produces that output; Cloudflare does not depend on either implementation. `ki-engineering` may also govern the repository, but coverage selects it separately.
+Here [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md) is a prerequisite because the hosting capability consumes the neutral site's built output. The independently selected content or app implementation produces that output; Cloudflare does not depend on either implementation. [`ki-engineering`](../../../repository/ki-engineering/SKILL.md) may also govern the repository, but coverage selects it separately.

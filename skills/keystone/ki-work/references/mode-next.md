@@ -14,7 +14,7 @@ Capture follows the shelf rule (ROADMAP-ENTRY a): `triage` holds only records th
 
 ## What this subcommand does
 
-1. **Ground** the configured local adapter's canonical records and issue ledger, and active `ki-work-recurring` templates.
+1. **Ground** the configured local adapter's canonical records and issue ledger, and active [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md) templates.
 2. **Review and capture** relevance: capture substantive, non-duplicate prospective work that passes the graduation test as triage automatically; require confirmation to change adopted work.
 3. **Screen for synergy** across dependency-ready candidates: propose a delivery wave only when the items share a bounded delivery advantage and remain independently executable. A shared Project or component alone is not enough.
 4. **Select or spawn** one dependency-ready immediate record, or a small, explicitly confirmed synergistic group to plan independently before it can join a frozen wave in a coordinating package's unattended window.

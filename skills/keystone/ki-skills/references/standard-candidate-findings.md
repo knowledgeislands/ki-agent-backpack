@@ -42,7 +42,7 @@ The findings REVIEW and EXTRACT produce, and how they are reconciled and routed.
 ### 2.2 Out of scope
 
 - Making a roadmap change: the repository's ordinary roadmap process.
-- Selecting, promoting and planning work: `ki-work next` and `ki-work plan`.
+- Selecting, promoting and planning work: [`ki-work next`](../../ki-work/SKILL.md) and `ki-work plan`.
 
 [Back to contents](#contents)
 
@@ -90,7 +90,7 @@ Present the candidates in the readable report shape that [5.1](#51-the-report-ex
 
 The steps run in order, so that the user decides on a deduplicated set checked against the roadmap, and so that nothing is changed before that decision.
 
-1. Read the target repository's canonical roadmap and run its read-only `ki-work-roadmap` audit before proposing a durable route.
+1. Read the target repository's canonical roadmap and run its read-only [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md) audit before proposing a durable route.
 2. Compare each candidate against existing items by concern, scope, and evidence; treat a similar title as a review prompt, not proof of duplication.
 3. Present only the deduplicated candidate set, including whether each is a new item, an amendment, or no roadmap work. Stop for the user's explicit decision; for REVIEW, that decision is the review's outcome, Approve or Accept with changes, as the [review standard](../../ki-authoring/references/standard-review.md#45-the-outcome) and [the REVIEW procedure](mode-review.md) set.
 4. After the user confirms a roadmap change, use the repository's ordinary roadmap process to make it. Let `ki-work next` select and promote eligible work; let `ki-work plan` create and progress a plan only when the user requests planned execution.

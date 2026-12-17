@@ -100,7 +100,7 @@ The shared orientation lives in AGENTS.md, imported above. The following topic f
 
 ### Four-part backpack layout with coverage declarations
 
-When a repo carries a four-part agent backpack layout (`skills/`, `subagents/`, `evals/`, `hooks/`), its `.ki.toml` must declare all relevant tables so `ki-repo`'s coverage cascade does not warn on detected-but-undeclared artifacts. MCP servers remain independent repositories and declare `ki-repo-mcp` themselves. The backpack repo (`ki-agent-backpack`) is the canonical example — it opts into every applicable governance skill and documents why each table is present.
+When a repo carries a four-part agent backpack layout (`skills/`, `subagents/`, `evals/`, `hooks/`), its `.ki.toml` must declare all relevant tables so `ki-repo`'s coverage cascade does not warn on detected-but-undeclared artifacts. MCP servers remain independent repositories and declare [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) themselves. The backpack repo (`ki-agent-backpack`) is the canonical example — it opts into every applicable governance skill and documents why each table is present.
 
 ```toml
 [skills.ki-repo]

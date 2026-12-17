@@ -41,11 +41,11 @@ This file routes; the standards hold the rules, and the generated rubric publish
 
 This skill leads the Repository guild: the repository contract and each kind of repository's structure. Its members:
 
-- **`ki-git`** for commits and shared-tree safety, and **`ki-engineering`** for TypeScript and Bun engineering and its toolchain.
-- The general Project baseline is `ki-repo`'s own (`primary_shape = "ki-repo-project"`), with the overlay skills for each kind: `ki-repo-tools` for a CLI and its Homebrew tap, `ki-repo-mcp` for an MCP server, `ki-repo-packages` for vendored packages, `ki-repo-backpack` for a backpack and `ki-repo-dotfiles-chezmoi` for a chezmoi source.
-- **`ki-repo-website`** for a website's generator-neutral seam, with `ki-repo-website-content`, `ki-repo-website-interactive` and `ki-repo-website-cloudflare` for its content, application and hosting.
-- **`ki-repo-kb`** for a knowledge base, its zones, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
-- **`ki-calendars`** for a repository's dated items, a knowledge base's or a site's, kept in one home each and handed to Stoa's Calendar as subscribable calendar sets.
+- **[`ki-git`](../../repository/ki-git/SKILL.md)** for commits and shared-tree safety, and **[`ki-engineering`](../../repository/ki-engineering/SKILL.md)** for TypeScript and Bun engineering and its toolchain.
+- The general Project baseline is `ki-repo`'s own (`primary_shape = "ki-repo-project"`), with the overlay skills for each kind: [`ki-repo-tools`](../../repository/ki-repo-tools/SKILL.md) for a CLI and its Homebrew tap, [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-repo-packages`](../../repository/ki-repo-packages/SKILL.md) for vendored packages, [`ki-repo-backpack`](../../repository/ki-repo-backpack/SKILL.md) for a backpack and [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) for a chezmoi source.
+- **[`ki-repo-website`](../../repository/ki-repo-website/SKILL.md)** for a website's generator-neutral seam, with [`ki-repo-website-content`](../../repository/ki-repo-website-content/SKILL.md), [`ki-repo-website-interactive`](../../repository/ki-repo-website-interactive/SKILL.md) and [`ki-repo-website-cloudflare`](../../repository/ki-repo-website-cloudflare/SKILL.md) for its content, application and hosting.
+- **[`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)** for a knowledge base, its zones, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
+- **[`ki-calendars`](../../repository/ki-calendars/SKILL.md)** for a repository's dated items, a knowledge base's or a site's, kept in one home each and handed to Stoa's Calendar as subscribable calendar sets.
 
 ## Operating modes
 
@@ -53,10 +53,10 @@ Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE 
 
 ### Mode AUDIT — check a repo against the standard
 
-Auditing a whole tree or org is a set audit — **bound the context** (the set-audit discipline in `ki-skills`' enforcement framework §5): take the checker's one set-level run over every repo, then do the per-repo judgment pass **one repo at a time**, fully (including every coverage-selected engineering and artifact standard) before moving to the next; repos are independent, so the order is free.
+Auditing a whole tree or org is a set audit — **bound the context** (the set-audit discipline in [`ki-skills`](../ki-skills/SKILL.md)' enforcement framework §5): take the checker's one set-level run over every repo, then do the per-repo judgment pass **one repo at a time**, fully (including every coverage-selected engineering and artifact standard) before moving to the next; repos are independent, so the order is free.
 
 1. Confirm `gh` is authenticated against the org (`gh auth status`).
-2. **Run the native audit:** `ki repo audit --repo <repo>` resolves the declared skills from the verified installed collection and runs them in dependency order, reading local and GitHub evidence as [the repository standard's 4.14](references/standard-repository.md#414-verifying-it) sets; in a local KI installation it also checks the repository's registration, under [the configuration standard's 4.13](references/standard-configuration.md#413-local-registry). The declared `ki-authoring` prerequisite governs authored repository surfaces, while `ki-git` supplies portable working and commit policy before this skill adds repository shape and GitHub settings.
+2. **Run the native audit:** `ki repo audit --repo <repo>` resolves the declared skills from the verified installed collection and runs them in dependency order, reading local and GitHub evidence as [the repository standard's 4.14](references/standard-repository.md#414-verifying-it) sets; in a local KI installation it also checks the repository's registration, under [the configuration standard's 4.13](references/standard-configuration.md#413-local-registry). The declared [`ki-authoring`](../ki-authoring/SKILL.md) prerequisite governs authored repository surfaces, while `ki-git` supplies portable working and commit policy before this skill adds repository shape and GitHub settings.
 3. **Do the judgment pass the mechanical layer cannot** — the `[J]` items in [the rubric](references/rubric.md): does each description actually _match the repo's purpose_ (the mechanical layer checks non-emptiness and `package.json` sync, but not fit); do a public repo's topics describe what it is, applying the common estate topics from [the repository standard](references/standard-repository.md) where they fit; is each per-repo override (a `note` in the output) a warranted decision rather than waved-off drift; and, where `+/` or `-/` exists, whether its generic contents remain temporary directional material rather than becoming a shadow roadmap or uncontrolled archive.
 4. **Report** by `repo · check · fix`, lead with FAILs, surface any **coverage** WARNs (a detected standard with no opt-in table), and call out the overrides (`note`s) you judged warranted.
 
@@ -93,7 +93,7 @@ GitHub's settings surface moves (rulesets vs classic protection, new security to
 
 ### Mode REVIEW — assess repository purpose, fitness, architecture, and implementation
 
-Run a bounded, human-led repository review: establish the repository's ecosystem responsibility and stable baseline, agree the frame, gather inspectable evidence, assess human comprehension and engineering maturity, interview material uncertainty, identify findings, and route each outcome to `ki-work-roadmap` / `ki-work plan`, `ki-decision-records`, `ki-specs`, a guide, or no action.
+Run a bounded, human-led repository review: establish the repository's ecosystem responsibility and stable baseline, agree the frame, gather inspectable evidence, assess human comprehension and engineering maturity, interview material uncertainty, identify findings, and route each outcome to [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md) / [`ki-work plan`](../ki-work/SKILL.md), [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md), [`ki-specs`](../../authoring/ki-specs/SKILL.md), a guide, or no action.
 
 Read and follow [the REVIEW procedure](references/mode-review.md). Mechanical `ki repo audit` output may be evidence, but REVIEW does not turn architecture or implementation observations into repository-compliance rules, create an automatic score, or publish a durable route without explicit confirmation. Use `review close <REV-NNN>` to assess whether an optional review record can be pruned.
 

@@ -52,7 +52,7 @@ The parts every type of document shares.
 
 - What is particular to one type: its own format standard says it.
 - Where a document lives: each owner says.
-- The formats of a skill's own files: `SKILL.md`, a mode file, `exemplars.md` and a generated `rubric.md` follow `ki-skills`' skill, mode, exemplars and rubric formats, which are instances of this one and are checked by its rubric.
+- The formats of a skill's own files: `SKILL.md`, a mode file, `exemplars.md` and a generated `rubric.md` follow [`ki-skills`](../../ki-skills/SKILL.md)' skill, mode, exemplars and rubric formats, which are instances of this one and are checked by its rubric.
 - A knowledge graph's cards, whose own `type` names their card type and keeps its name.
 
 [Back to contents](#contents)

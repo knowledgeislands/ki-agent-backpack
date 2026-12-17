@@ -44,9 +44,9 @@ How a README is composed.
 
 ### 2.2 Out of scope
 
-- Whether a repository must have a README, and its baseline identity, purpose, and metadata expectations: `ki-repo`.
+- Whether a repository must have a README, and its baseline identity, purpose, and metadata expectations: [`ki-repo`](../../ki-repo/SKILL.md).
 - Specialized content a repository's structure requires: the repository-kind skills.
-- `SKILL.md`: `ki-skills`.
+- `SKILL.md`: [`ki-skills`](../../ki-skills/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -111,6 +111,6 @@ The repository root keeps its `README.md`, whose H1 `ki-repo` holds to the decla
 - A vendored package tree, `packages/<name>/` beside a root `<name>-lock.json`, is another repository's copy, never edited here, so its folder pages follow its upstream and are not read.
 - Every other `README.md` that serves as a folder's page below the root, and a same-name folder note, `<Folder>/<Folder>.md`, is in an old position: `ki-authoring`'s PAGE-index warns on it, naming the `_index.md` it becomes, and has no automatic fix: `ki repo conform` has no operation that renames a folder page, so the owner renames it by hand, `git mv README.md _index.md` in its folder.
 
-The docs skills' checks, `ki-guides`, `ki-diagrams` and `ki-decision-records`, read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself.
+The docs skills' checks, [`ki-guides`](../../../authoring/ki-guides/SKILL.md), [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md) and [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), read `_index.md`, and `ki-repo`'s DOC-2 reads `docs/` itself.
 
 [Back to contents](#contents)

@@ -139,7 +139,7 @@ The vendors' own documentation and the specifications the cards follow, checked 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
 | **[ST]** The earlier local terms study of 4 November 2026, in the Cairn store's legacy work | which words sessions already used loosely, such as launcher, harness and host | 2026-11-12 |
-| **[RD]** The `ki-radar` skill's sources, for AHP adoption by agent host | the standards cards | 2026-11-23 |
+| **[RD]** The [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) skill's sources, for AHP adoption by agent host | the standards cards | 2026-11-23 |
 
 [Back to contents](#contents)
 

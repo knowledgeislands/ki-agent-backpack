@@ -38,7 +38,7 @@ What a guild is, how one is led, named and joined, and how a session finds its w
 - How guilds, leads and members are named.
 - How membership is declared, and what a skill's folder means.
 - How a lead discloses its guild, family leads, and process skills folded into a lead as subcommands.
-- The guild map `ki-keystone` holds.
+- The guild map [`ki-keystone`](../../ki-keystone/SKILL.md) holds.
 
 [Back to contents](#contents)
 
@@ -46,7 +46,7 @@ What a guild is, how one is led, named and joined, and how a session finds its w
 
 - Skill shape, kind, applicability and dependency composition: [the Knowledge Islands skill standard](standard-knowledge-islands.md).
 - Which guild each skill belongs to: each skill's own frontmatter, read into the guild map.
-- How a backpack repository lays out and publishes its skills: `ki-repo-backpack`.
+- How a backpack repository lays out and publishes its skills: [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -58,7 +58,7 @@ What a guild is, how one is led, named and joined, and how a session finds its w
 | **Lead skill** | The skill that leads a guild: it says what the guild is for and discloses its other skills as they are needed. Named after its guild. **Standard:** this one, [4.1](#41-what-a-guild-is), [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Member** | A skill that declares a guild in its `ki-guild` key. **Standard:** this one, [4.4](#44-membership) |
 | **Keystone** | The guild of guilds: what every other guild rests on, and each guild's lead skill. Led by `ki-keystone`. **Standard:** this one, [4.2](#42-keystone) |
-| **Family lead** | A member that holds the rules a family of runtime skills shares, as `ki-env-binding` does for its Claude and ChatGPT skills; it leads its family, not a guild. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
+| **Family lead** | A member that holds the rules a family of runtime skills shares, as [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) does for its Claude and ChatGPT skills; it leads its family, not a guild. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Subcommand** | A process that runs as a mode of its guild's lead, as `ki-work plan` does, rather than as a skill of its own. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Guild map** | Each guild in a line, with its purpose and its lead, generated from the skills' frontmatter and held by `ki-keystone`. **Standard:** this one, [4.6](#46-the-guild-map) |
 
@@ -80,13 +80,13 @@ Every guild has exactly one lead, and a skill leads at most one guild. A lead ma
 
 Keystone is the guild of guilds. Its lead, `ki-keystone`, mostly signposts: it points to each guild's lead. Each guild's lead is a member of Keystone as well as the root of its own guild, so Keystone lists the leads and each guild opens from its lead. `ki-keystone` itself is the one exception, at the top; there is no deeper hierarchy.
 
-Keystone stays minimal. It holds only what every other guild rests on, and never becomes a dumping ground. **The joining rule:** a skill joins Keystone only when it is a guild's lead, or when every guild rests on it, as `ki-skills` and `ki-knowledge-graph` do. A skill that serves one guild joins that guild, however widely it is used. `ki-repo` stays in Keystone, among its best-known skills, and leads the Repository guild.
+Keystone stays minimal. It holds only what every other guild rests on, and never becomes a dumping ground. **The joining rule:** a skill joins Keystone only when it is a guild's lead, or when every guild rests on it, as `ki-skills` and [`ki-knowledge-graph`](../../ki-knowledge-graph/SKILL.md) do. A skill that serves one guild joins that guild, however widely it is used. [`ki-repo`](../../ki-repo/SKILL.md) stays in Keystone, among its best-known skills, and leads the Repository guild.
 
 [Back to contents](#contents)
 
 ### 4.3 Names and prefixes
 
-A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, `ki-work` and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as `ki-env-binding` and `ki-env-binding-claude` do.
+A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, [`ki-work`](../../ki-work/SKILL.md) and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as `ki-env-binding` and [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md) do.
 
 The guilds' names and prefixes are settled:
 
@@ -96,12 +96,12 @@ The guilds' names and prefixes are settled:
 | Repository | `ki-repo` | `ki-repo-` |
 | Work | `ki-work` | `ki-work-` |
 | Agentic ecosystems | `ki-agentic-ecosystems` | `ki-agentic-` |
-| Acquire | `ki-acquire` | `ki-acquire-` |
-| Environment | `ki-env` | `ki-env-` |
-| Design | `ki-design` | `ki-design-` |
-| Authoring | `ki-authoring` | `ki-authoring-` |
+| Acquire | [`ki-acquire`](../../ki-acquire/SKILL.md) | `ki-acquire-` |
+| Environment | [`ki-env`](../../ki-env/SKILL.md) | `ki-env-` |
+| Design | [`ki-design`](../../ki-design/SKILL.md) | `ki-design-` |
+| Authoring | [`ki-authoring`](../../ki-authoring/SKILL.md) | `ki-authoring-` |
 
-A member named before its guild was settled keeps its name until its guild is reviewed, as `ki-git`, `ki-engineering`, `ki-coordination` and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** `ki-calendars`, a Repository member, keeps the name the owner confirmed on 3 December 2026 rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
+A member named before its guild was settled keeps its name until its guild is reviewed, as [`ki-git`](../../../repository/ki-git/SKILL.md), [`ki-engineering`](../../../repository/ki-engineering/SKILL.md), [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** [`ki-calendars`](../../../repository/ki-calendars/SKILL.md), a Repository member, keeps the name the owner confirmed on 3 December 2026 rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
 
 [Back to contents](#contents)
 
@@ -123,11 +123,11 @@ A lead discloses its guild the way a skill discloses its references: a little at
 
 1. **One line of purpose.** The lead's description and opening say what the guild is for, so a session knows whether it is in the right place.
 2. **Its members, each with when to use it.** The lead names each member once, with the request or repository shape that calls for it, and leaves the member's own rules to the member. Where a member is a family's lead, the guild's lead names the family lead, not each runtime skill.
-3. **Family leads.** Where runtime skills share rules, a family lead holds them and each runtime skill adds only its runtime's delta, as `ki-env-binding`, `ki-env-housekeeping` and `ki-env-tokenomics` do for their Claude and ChatGPT skills.
+3. **Family leads.** Where runtime skills share rules, a family lead holds them and each runtime skill adds only its runtime's delta, as `ki-env-binding`, [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md) and [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) do for their Claude and ChatGPT skills.
 4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, and `ki-acquire pulse`. `ki-bootstrap` became `ki-keystone bootstrap` the same way.
    - Each subcommand's detail is a reference, `references/mode-<verb>.md`, loaded only when the subcommand is called.
    - A boundary the separate skill kept survives as a rule of its subcommand: `implement` never accepts its own work, and `accept` needs the owner's approval.
-   - Not every process folds: one outside a lifecycle stays a skill of its own until its guild is reviewed, as `ki-design-inspiration` does.
+   - Not every process folds: one outside a lifecycle stays a skill of its own until its guild is reviewed, as [`ki-design-inspiration`](../../../design/ki-design-inspiration/SKILL.md) does.
    - The lead's description must still fire for every way the folded work is asked for, tested with the trigger checks in [the Agent Skills standard](standard-agent-skills.md) before the separate skills go.
 
 [Back to contents](#contents)

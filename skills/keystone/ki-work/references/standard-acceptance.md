@@ -54,8 +54,8 @@ How a record is closed, cancelled and pruned.
 - Capture, adoption and selection: [the next-work procedure](standard-next-work.md).
 - Readiness: [the readiness procedure](standard-plan-lifecycle.md).
 - Delivery and the review packet's production: [the implementation procedure](standard-implementation.md).
-- The review packet's schema and the local record lifecycle: `ki-work-roadmap`.
-- Housekeeping anchor validity: `ki-work-recurring`.
+- The review packet's schema and the local record lifecycle: [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md).
+- Housekeeping anchor validity: [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md).
 
 [Back to contents](#contents)
 

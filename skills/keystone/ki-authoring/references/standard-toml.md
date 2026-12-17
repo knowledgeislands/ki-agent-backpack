@@ -19,7 +19,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The **judgment-layer** presentation rules for the TOML written in Knowledge Islands repositories. TOML is a distinct standard because it has no mechanical house formatter and governs configuration readability rather than Markdown documents. Nothing in the house toolchain formats TOML (Biome owns TS/JSON, rumdl owns Markdown), so unlike Markdown there is no mechanical pass to fall back on: these conventions are applied by a person or model, and `ki-repo` checks the mechanical part of the `.ki.toml` layout. The sources behind these rules are in [the sources file](sources.md).
+The **judgment-layer** presentation rules for the TOML written in Knowledge Islands repositories. TOML is a distinct standard because it has no mechanical house formatter and governs configuration readability rather than Markdown documents. Nothing in the house toolchain formats TOML (Biome owns TS/JSON, rumdl owns Markdown), so unlike Markdown there is no mechanical pass to fall back on: these conventions are applied by a person or model, and [`ki-repo`](../../ki-repo/SKILL.md) checks the mechanical part of the `.ki.toml` layout. The sources behind these rules are in [the sources file](sources.md).
 
 This file owns only **presentation** (how existing values and comments read). The identity and topology of `.ki.toml` — including keys, tables, the compliance marker, the one-table-per-skill model, validation, declared divergences, and scaffolding — are semantic contract questions owned by `ki-repo`.
 
@@ -47,7 +47,7 @@ The presentation of TOML.
 | Term | Definition |
 | --- | --- |
 | **Neighbourhood banner** | A concise three-line comment heading one neighbourhood of `.ki.toml`: Foundation, Repository shape, Governance and runtime, Change management, or Relationships. **Standard:** this one, [4.2](#42-configuration-structure) |
-| **Data map** | An ordinary subtable whose keys are data, such as `[skills.ki-work-roadmap.areas]`. **Standard:** this one, [4.2](#42-configuration-structure) |
+| **Data map** | An ordinary subtable whose keys are data, such as [`[skills.ki-work-roadmap.areas]`](../../../work/ki-work-roadmap/SKILL.md). **Standard:** this one, [4.2](#42-configuration-structure) |
 
 [Back to contents](#contents)
 
@@ -85,10 +85,10 @@ In `.ki.toml`, the exact conformance header, skill-root declarations, semantic n
 
 4. **Comments above.** A comment goes on the line above what it describes, never at the end of a line.
 
-5. **Ordinary subtables for data maps only.** Use an ordinary subtable only for a genuine data map, whose keys are data: `[skills.ki-work-roadmap.areas]` maps area codes to titles, and `[skills.ki-env-binding.clients]` maps client names to their bindings. Three further cases follow from that:
+5. **Ordinary subtables for data maps only.** Use an ordinary subtable only for a genuine data map, whose keys are data: `[skills.ki-work-roadmap.areas]` maps area codes to titles, and [`[skills.ki-env-binding.clients]`](../../../environment/ki-env-binding/SKILL.md) maps client names to their bindings. Three further cases follow from that:
 
    - Never use a subtable to group a fixed set of fields; those keys belong in the skill's own table.
-   - Where the owning schema requires an array of records, use array-of-tables headings such as `[[skills.ki-repo-tools.assembled]]`, with each record's fields below its heading and any array-valued fields in multiline form.
+   - Where the owning schema requires an array of records, use array-of-tables headings such as `[[skills.ki-repo-tools.assembled]]` ([`ki-repo-tools`](../../../repository/ki-repo-tools/SKILL.md)), with each record's fields below its heading and any array-valued fields in multiline form.
    - A list of names that each need a reason is an array, with each reason as a comment on the line above its entry.
 
 `ki-repo` checks rules 2, the array part of 3, and 5 mechanically, and defines the compact/substantial banner threshold and the banner ordering in the shared configuration contract. Each banner is a concise three-line comment:

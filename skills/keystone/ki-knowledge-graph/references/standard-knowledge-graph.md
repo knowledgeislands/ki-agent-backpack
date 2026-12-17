@@ -54,14 +54,14 @@ What every knowledge graph shares, and the staging and tending of graphs.
 
 ### 2.2 Out of scope
 
-- Sorting before Deposit, and the Deposit routes: the `ki-dodecakrisis` skill.
+- Sorting before Deposit, and the Deposit routes: the [`ki-dodecakrisis`](../../../acquire/ki-dodecakrisis/SKILL.md) skill.
 - Curating captures into cards, its pace, and dispatch: Harbour (cairn.harbour).
-- Faithful capture, coverage, originals, provider rules and the capture package: the `ki-acquire` skill and its provider skills.
-- Folders, zones and zone aliases of any knowledge base, the staging base's included: the `ki-repo-kb` skill.
+- Faithful capture, coverage, originals, provider rules and the capture package: the [`ki-acquire`](../../ki-acquire/SKILL.md) skill and its provider skills.
+- Folders, zones and zone aliases of any knowledge base, the staging base's included: the [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) skill.
 - Layered graphs, their layers, cross-layer links and anchors, attachment points and the shadow-node life cycle: the [layered-graphs standard](standard-layered-graphs.md) in this skill.
-- How a skill holds a graph, and the knowledge kind of skill: the `ki-skills` skill.
-- Prose style of a card: the `ki-authoring` skill.
-- A receiving island's disposition of what it was sent: the `ki-work next` skill.
+- How a skill holds a graph, and the knowledge kind of skill: the [`ki-skills`](../../ki-skills/SKILL.md) skill.
+- Prose style of a card: the [`ki-authoring`](../../ki-authoring/SKILL.md) skill.
+- A receiving island's disposition of what it was sent: the [`ki-work next`](../../ki-work/SKILL.md) skill.
 - Rules for evidential material: the future legal evidential skill.
 - Running imports and repository-local checks: the repository that runs them.
 

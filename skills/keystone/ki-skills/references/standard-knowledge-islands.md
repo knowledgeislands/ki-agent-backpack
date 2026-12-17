@@ -46,7 +46,7 @@ The conventions a Knowledge Islands skill follows beyond the portable contract.
 ### 2.2 Out of scope
 
 - The portable Agent Skills contract and established practice: [the Agent Skills standard](standard-agent-skills.md).
-- The `.ki.toml` contract: `ki-repo`.
+- The `.ki.toml` contract: [`ki-repo`](../../ki-repo/SKILL.md).
 - The standard and sources formats: `ki-authoring`.
 - The formats of a skill's own files, `SKILL.md`, a mode file, `exemplars.md` and `rubric.md`: the [skill](standard-formats-skill.md), [mode](standard-formats-mode.md), [exemplars](standard-formats-exemplars.md) and [rubric](standard-formats-rubric.md) formats.
 
@@ -74,10 +74,10 @@ The rules, part by part.
 Knowledge Islands skills survive relocation and symlinking, and a skill's on-disk location is not stable. So:
 
 - Internal links are **standard relative markdown links, not Obsidian wikilinks**, and every relative target resolves on disk. Use the CommonMark angle-bracket form for paths with spaces.
-- Reference **another skill by its `name`** ("the `ki-repo-kb` skill") and link it: a file that names another skill of the repository, in backticks or plain, links it once, ideally at the first mention, by a relative link to that skill's `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill's own name and generated files are not read.
+- Reference **another skill by its `name`** ("the [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) skill") and link it: a file that names another skill of the repository, in backticks or plain, links it once, ideally at the first mention, by a relative link to that skill's `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill's own name and generated files are not read.
 - The house toolchain passes: Biome (TS/JSON), rumdl (markdown).
 
-(ADR-KI-HARNESS-SKILLS-004; `ki-authoring`; `ki-engineering`)
+(ADR-KI-HARNESS-SKILLS-004; `ki-authoring`; [`ki-engineering`](../../../repository/ki-engineering/SKILL.md))
 
 [Back to contents](#contents)
 
@@ -87,7 +87,7 @@ This part sets what a skill declares about itself and how it is laid out: when i
 
 **Applicability.** Every KI skill declares one orthogonal repository-applicability value in exact frontmatter: `ki-applicability: baseline | detected | declaration-only | invocation-only`. It says when the skill is brought into play for a repository, and it is separate from kind, from dependency composition, from runtime compatibility and from host activation, none of which it replaces. (ADR-KI-HARNESS-SKILLS-013)
 
-- The complete baseline is exactly `ki-repo`, `ki-authoring` and `ki-keystone`, the guild map every session starts from.
+- The complete baseline is exactly `ki-repo`, `ki-authoring` and [`ki-keystone`](../../ki-keystone/SKILL.md), the guild map every session starts from.
 - Every process skill and every knowledge skill is `invocation-only`; a governance skill must not be `invocation-only`.
 - `detected` means `ki-repo` has executable repository evidence for the capability.
 - `declaration-only` requires explicit selection without repository-shape inference.
@@ -95,7 +95,7 @@ This part sets what a skill declares about itself and how it is laid out: when i
 
 **Kind.** Every KI skill declares its kind in exact frontmatter: `ki-kind: governance` for a standard, `ki-kind: process` for an operational procedure, or `ki-kind: knowledge` for a body of knowledge. Kind is never inferred from its directory or prose. A **standard** Knowledge Islands skill carries reusable mode logic and resolves base-level bindings (store aliases, scope, writing standards) at runtime: base-specific **data** from the host repo's `.ki.toml` table, base-specific **prose** from its `CLAUDE.md` and memory index. It therefore hard-codes **no single base**. (ADR-KI-HARNESS-SKILLS-005)
 
-**Knowledge skills.** A **knowledge skill** only equips a session with a body of knowledge: terms, definitions, examples and how they relate, held as a knowledge graph in the `ki-knowledge-graph` skill's format, so a session can follow the links between ideas. It audits and conforms nothing and publishes no rubric. Its modes are **EDUCATE**, which explains a card and the cards it builds on, and **REFRESH**, which keeps the knowledge current from the outside sources its `sources.md` records, with the non-acting **HELP** entry point; it has no AUDIT or CONFORM. Other skills link to its cards rather than define its terms again: a standard's Terms table points to the card.
+**Knowledge skills.** A **knowledge skill** only equips a session with a body of knowledge: terms, definitions, examples and how they relate, held as a knowledge graph in the [`ki-knowledge-graph`](../../ki-knowledge-graph/SKILL.md) skill's format, so a session can follow the links between ideas. It audits and conforms nothing and publishes no rubric. Its modes are **EDUCATE**, which explains a card and the cards it builds on, and **REFRESH**, which keeps the knowledge current from the outside sources its `sources.md` records, with the non-acting **HELP** entry point; it has no AUDIT or CONFORM. Other skills link to its cards rather than define its terms again: a standard's Terms table points to the card.
 
 **Relationships between skills are composition or optional augmentation.** Skills often build on one another, and the declared relationships are what let tooling work out which skills a selection pulls in. (ADR-KI-HARNESS-SKILLS-004; ADR-KI-HARNESS-SKILLS-005)
 
@@ -173,7 +173,7 @@ A standard or sources file that does not yet follow its format is out of date: A
 Most conventions audit one `SKILL.md` in isolation; these check it against its **siblings**, so an audit runs the linter over the whole set, not one skill. Two skills that fire on the same request compete at selection time, so:
 
 - No two descriptions in a set should declare the **same quoted trigger phrase**.
-- Beyond exact strings, where two skills could plausibly fire on one request, **each** description names the other as the off-ramp, the reciprocal `ki-repo-mcp` ↔ `ki-skills` pattern. A one-directional guard is a half-fix.
+- Beyond exact strings, where two skills could plausibly fire on one request, **each** description names the other as the off-ramp, the reciprocal [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) ↔ `ki-skills` pattern. A one-directional guard is a half-fix.
 
 This promotes the per-skill _option_ of naming non-triggers into a **set-level requirement** wherever real overlap exists. (COMMUNITY, ki-agent-backpack README)
 

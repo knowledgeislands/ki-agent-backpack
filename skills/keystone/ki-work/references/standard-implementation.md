@@ -54,7 +54,7 @@ How one pulled record's work is delivered and brought to review.
 - The pull, which starts the work: `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull).
 - Human review, closure and pruning: [the acceptance procedure](standard-acceptance.md).
 - The review packet's schema: `ki-work-roadmap`'s work-item format.
-- Delegation packets and background runs: `ki-delegation`.
+- Delegation packets and background runs: [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -102,7 +102,7 @@ Follow the steps of the package's change document for this record in order, mark
 
 Use runtime subagents only when the plan explicitly calls for delegation, or when an explicit authority record permits it. Delegation never supplies that authority.
 
-In territory or Project coordinating work under `ki-coordination`, every implementation unit goes to a detached background run under `ki-delegation`. An in-session subagent does not satisfy that boundary. The coordinator keeps the owner's conversation available, sequences dependencies, resolves escalations and receives the verified delivery. A background run implementing one record may use bounded runtime subagents within the approved plan or explicit authority; it retains integration and final verification of that record.
+In territory or Project coordinating work under [`ki-coordination`](../../../work/ki-coordination/SKILL.md), every implementation unit goes to a detached background run under `ki-delegation`. An in-session subagent does not satisfy that boundary. The coordinator keeps the owner's conversation available, sequences dependencies, resolves escalations and receives the verified delivery. A background run implementing one record may use bounded runtime subagents within the approved plan or explicit authority; it retains integration and final verification of that record.
 
 Apply `ki-delegation`'s suitability test and create or confirm a durable delegation packet where that contract requires one before spawning. Every delegated unit must retain the packet's inputs, bounded file or system scope, authority, isolation, locked decisions, escalation boundary, definition of done, verification gate, return contract, and checkpoint.
 

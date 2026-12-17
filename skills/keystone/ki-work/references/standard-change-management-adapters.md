@@ -43,7 +43,7 @@ How a repository selects its one change-management adapter, and what every adapt
 ### 2.2 Out of scope
 
 - Each adapter's concrete record identity, storage and lifecycle mapping: its adapter skill.
-- Validation of the repository kind and primary shape: `ki-repo`.
+- Validation of the repository kind and primary shape: [`ki-repo`](../../ki-repo/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -72,7 +72,7 @@ adapter = "roadmap" # or linear
 Resolution follows these rules:
 
 - `roadmap` resolves to `ki-work-roadmap`, which checks the records in `docs/roadmap/items/`, and is the default in both shapes, a Project repository and a Knowledge Base alike.
-- `linear` resolves to `ki-work-linear`, the one remote-tracker adapter, an explicit alternative for either primary structure. A GitHub Issues adapter is spun out of it only when one is needed.
+- `linear` resolves to [`ki-work-linear`](../../../work/ki-work-linear/SKILL.md), the one remote-tracker adapter, an explicit alternative for either primary structure. A GitHub Issues adapter is spun out of it only when one is needed.
 - The selected adapter's `[skills.<skill-name>]` table must be declared in the same configuration.
 - Both adapters support either valid kind.
 - A selection of `kb-streams`, the retired Knowledge Base adapter, warns under SELECT-1 and names `roadmap` as its replacement; it is not resolved.

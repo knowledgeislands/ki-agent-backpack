@@ -52,7 +52,7 @@ The format of a presentation, from its front matter to its last slide, with its 
 - What every type of document shares: the [format format](standard-formats-format.md).
 - What a deck argues: a presentation presents material that lives elsewhere, a design, a change, a decision or a guide, and decides nothing itself.
 - How a design's boards are drawn: `ki-design-system`'s design levels; a deck shows them, never redraws them.
-- How a diagram is drawn: `ki-diagrams`.
+- How a diagram is drawn: [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md).
 - A cloud view's index and who republishes it: `ki-design-system`'s [projections](../../../design/ki-design-system/references/standard-design-system.md#411-projections).
 
 [Back to contents](#contents)

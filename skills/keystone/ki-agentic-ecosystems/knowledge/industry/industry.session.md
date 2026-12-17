@@ -32,7 +32,7 @@ A session is also made of **threads**. The agent's own line of work is its **pri
 
 ## Our conventions
 
-The Knowledge Islands system already says session in this sense, as in the `ki-acquire` skill's agent-session acquisition and the housekeeping skills' session inventories, and has no convention of its own to map onto it.
+The Knowledge Islands system already says session in this sense, as in the [`ki-acquire`](../../../ki-acquire/SKILL.md) skill's agent-session acquisition and the housekeeping skills' session inventories, and has no convention of its own to map onto it.
 
 ## Next
 

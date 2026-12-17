@@ -126,7 +126,7 @@ ki-target: 2026-12-31
 - `ki-lead` names the accountable person.
 - `ki-target` is an ISO date, or `null` when none is set.
 
-A registry note is a Knowledge Base note, so every top-level field KI defines is `ki-` and kebab case, `title` keeping its name as a field an outside tool defines, on the one tracked list `ki-authoring:outside-fields`. A Project note or theme page whose top-level front matter carries an old form, such as `note_type` or `slug`, warns under PROJ-6 and is not read.
+A registry note is a Knowledge Base note, so every top-level field KI defines is `ki-` and kebab case, `title` keeping its name as a field an outside tool defines, on the one tracked list [`ki-authoring:outside-fields`](../../ki-authoring/SKILL.md). A Project note or theme page whose top-level front matter carries an old form, such as `note_type` or `slug`, warns under PROJ-6 and is not read.
 
 The body carries only two sections, in order:
 
@@ -244,7 +244,7 @@ ki-project: ki/agent-host
 ki-theme: ki/rig
 ```
 
-- `<territory>` is the handle defined by `ki-repo`: the Capital's explicit `territory_prefix`, or its local registry key when the prefix is absent. This is the same handle used by `-t, --territory`; registered Capital keys retain their separate role as local identity metadata. Resolve exactly one registered Capital and reject duplicate handles or prefix/fallback collisions rather than guessing.
+- `<territory>` is the handle defined by [`ki-repo`](../../ki-repo/SKILL.md): the Capital's explicit `territory_prefix`, or its local registry key when the prefix is absent. This is the same handle used by `-t, --territory`; registered Capital keys retain their separate role as local identity metadata. Resolve exactly one registered Capital and reject duplicate handles or prefix/fallback collisions rather than guessing.
 - The named checkout must declare itself a Capital: its `ki-repo` `repository` equals its `capital`.
 - An unqualified slug always means the repository's own Capital territory, so existing values keep their meaning.
 - A qualified value resolves against the named territory's `docs/roadmap/projects/` or `docs/roadmap/themes/`; a Project's registered theme belongs to the Project's territory.

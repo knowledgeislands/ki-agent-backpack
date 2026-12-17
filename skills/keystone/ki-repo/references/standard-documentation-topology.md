@@ -37,7 +37,7 @@ The repository-level topology of durable documentation.
 
 ### 2.2 Out of scope
 
-- The content contracts of each concern: `ki-decision-records`, `ki-specs`, `ki-guides`, `ki-design` with `ki-authoring`'s design format, and `ki-work-roadmap`.
+- The content contracts of each concern: [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), [`ki-specs`](../../../authoring/ki-specs/SKILL.md), [`ki-guides`](../../../authoring/ki-guides/SKILL.md), [`ki-design`](../../ki-design/SKILL.md) with `ki-authoring`'s design format, and [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md).
 - Authored placement and style: `ki-authoring`, whose presentation format also sets where a presentation lives.
 - Knowledge Base repositories.
 

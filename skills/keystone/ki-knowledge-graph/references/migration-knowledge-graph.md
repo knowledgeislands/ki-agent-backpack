@@ -4,4 +4,4 @@ This file holds temporary adjustments to [the knowledge-graph standard](standard
 
 | Adjustment | Until |
 | --- | --- |
-| The `ki-repo-kb` skill has no staging profile, so no knowledge base declares itself a staging base and the mechanical audit carries no card or routing-link checks; those criteria are judged on supplied evidence | The owner answers STAGING-HOME, and the layout it settles can be checked |
+| The [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) skill has no staging profile, so no knowledge base declares itself a staging base and the mechanical audit carries no card or routing-link checks; those criteria are judged on supplied evidence | The owner answers STAGING-HOME, and the layout it settles can be checked |

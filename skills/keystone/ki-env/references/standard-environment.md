@@ -40,7 +40,7 @@ What Knowledge Islands sets up and keeps where agents run.
 
 - What an environment, a machine and an agent host are: `ki-agentic-ecosystems`.
 - Each family's own rules: its lead and its runtime skills.
-- Capturing a session's knowledge: `ki-acquire`.
+- Capturing a session's knowledge: [`ki-acquire`](../../ki-acquire/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -64,9 +64,9 @@ The Environment guild keeps what Knowledge Islands sets up where agents run, in 
 
 | Concern | Family lead | What it keeps |
 | --- | --- | --- |
-| Tools and access | `ki-env-binding` | The portable MCP inventory and each surface it is rendered to |
-| Limits | `ki-env-tokenomics` | Context budgets, standing-surface attribution and model-purpose policy |
-| State agent hosts leave | `ki-env-housekeeping` | Native memory, sessions, caches and storage on a machine |
+| Tools and access | [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) | The portable MCP inventory and each surface it is rendered to |
+| Limits | [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) | Context budgets, standing-surface attribution and model-purpose policy |
+| State agent hosts leave | [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md) | Native memory, sessions, caches and storage on a machine |
 
 Rubric **ENV-1** reviews it.
 
@@ -80,6 +80,6 @@ Each concern is a family. Its portable lead holds the rules every runtime shares
 
 ### 4.3 Names
 
-The guild's prefix is `ki-env-`, and each family extends it, as `ki-env-binding` and `ki-env-binding-claude`. A family's runtime skill is named after the family and the runtime family it serves, `claude` or `chatgpt`, or the tool it renders to, as `chezmoi`.
+The guild's prefix is `ki-env-`, and each family extends it, as `ki-env-binding` and [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md). A family's runtime skill is named after the family and the runtime family it serves, `claude` or `chatgpt`, or the tool it renders to, as `chezmoi`.
 
 [Back to contents](#contents)

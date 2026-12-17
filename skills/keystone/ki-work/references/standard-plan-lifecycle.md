@@ -45,7 +45,7 @@ How a selected record is shaped and made ready to pull.
 - The pull itself: `ki-work-package`'s [pull](../../../work/ki-work-package/references/standard-work-package.md#the-pull).
 - Delivery: [the implementation procedure](standard-implementation.md).
 - Closure, cancellation and pruning: [the acceptance procedure](standard-acceptance.md).
-- Durable delegation packets: `ki-delegation`.
+- Durable delegation packets: [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md).
 
 [Back to contents](#contents)
 

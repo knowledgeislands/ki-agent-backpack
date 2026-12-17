@@ -21,7 +21,7 @@ A guild is a set of skills led by one lead skill, named after the guild, which s
 
 ## Our conventions
 
-The skills of a [backpack][system.backpack] each declare their guild in front matter, `ki-guild`, and a lead the guild it leads, `ki-leads`. The `ki-skills` skill's guilds standard sets the rules, and `ki-keystone` holds the guild map. A guild is kept by its guildmaster, within the backpack its territory carries.
+The skills of a [backpack][system.backpack] each declare their guild in front matter, `ki-guild`, and a lead the guild it leads, `ki-leads`. The [`ki-skills`](../../../ki-skills/SKILL.md) skill's guilds standard sets the rules, and [`ki-keystone`](../../../ki-keystone/SKILL.md) holds the guild map. A guild is kept by its guildmaster, within the backpack its territory carries.
 
 [industry.skill]: ../industry/industry.skill.md
 [system.backpack]: ./system.backpack.md

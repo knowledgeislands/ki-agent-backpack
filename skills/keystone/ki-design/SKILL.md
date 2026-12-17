@@ -23,14 +23,14 @@ Design shapes; Authoring writes down. A design is written down as a design docum
 
 ## Members
 
-- **`ki-design-system`** for interface design: how a repository keeps its tokens, design guide, design specifications and checks, the three levels of visual design (information architecture, wireframes and mock-ups), and the component library.
-- **`ki-design-inspiration`** for visual references: curated galleries turned into directions for a website or component.
+- **[`ki-design-system`](../../design/ki-design-system/SKILL.md)** for interface design: how a repository keeps its tokens, design guide, design specifications and checks, the three levels of visual design (information architecture, wireframes and mock-ups), and the component library.
+- **[`ki-design-inspiration`](../../design/ki-design-inspiration/SKILL.md)** for visual references: curated galleries turned into directions for a website or component.
 
 ## Neighbours
 
-- **`ki-work design`** shapes a Project, theme or model before any work record exists. The two overlap at the brief and the review, and stay apart: the loop decides what to do and rolls it out as work records, through the owner's decisions in a change document; this skill shapes the design itself, its options, review and kind's levels. When a loop's subject is a technical or visual design, this skill shapes it and the loop keeps the decisions and rollout; once the loop's change agrees a design, its design document under `docs/design/` is this skill's from then on. A design with no Project or rollout to decide starts here.
+- **[`ki-work design`](../ki-work/SKILL.md)** shapes a Project, theme or model before any work record exists. The two overlap at the brief and the review, and stay apart: the loop decides what to do and rolls it out as work records, through the owner's decisions in a change document; this skill shapes the design itself, its options, review and kind's levels. When a loop's subject is a technical or visual design, this skill shapes it and the loop keeps the decisions and rollout; once the loop's change agrees a design, its design document under `docs/design/` is this skill's from then on. A design with no Project or rollout to decide starts here.
 - **`ki-authoring`** sets the design format a design document is written in.
-- **`ki-decision-records`**, **`ki-specs`** and **`ki-diagrams`** write down the decisions, specifications and diagrams a design leaves.
+- **[`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md)**, **[`ki-specs`](../../authoring/ki-specs/SKILL.md)** and **[`ki-diagrams`](../../authoring/ki-diagrams/SKILL.md)** write down the decisions, specifications and diagrams a design leaves.
 
 Technical design stays in this skill until it needs a member of its own.
 

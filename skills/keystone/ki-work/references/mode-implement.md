@@ -12,14 +12,14 @@ Read [the implementation procedure](standard-implementation.md) and [the local a
 
 ## What this subcommand does
 
-`ki-work implement` owns one work record's delivery path from `in-progress`, once the record is pulled into its work package, to `awaiting-review`. The pull, under `ki-work-package`, starts the work; this subcommand never takes a record out of `ready`.
+`ki-work implement` owns one work record's delivery path from `in-progress`, once the record is pulled into its work package, to `awaiting-review`. The pull, under [`ki-work-package`](../../../work/ki-work-package/SKILL.md), starts the work; this subcommand never takes a record out of `ready`.
 
 It does not choose work, create or reshape a plan, close a lifecycle, or delete a record.
 
 1. Resolve the repository's selected adapter, then preflight its exact canonical record, its pull into a standing package, the package's approved change document for it, its dependencies, and its acceptance. Stop before execution when that adapter is remote.
 2. Confirm the immutable baseline the pull recorded.
 3. Work the change document's steps within the record's boundary, keeping the plan and its progress in the package, never in the record.
-4. In territory or Project coordinating work, dispatch every implementation unit to a detached background run under `ki-delegation`; keep the coordinator responsive. A background run delivering this record may use bounded runtime subagents only when the approved plan or explicit authority permits them. Apply the durable-packet suitability test before a handoff.
+4. In territory or Project coordinating work, dispatch every implementation unit to a detached background run under [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md); keep the coordinator responsive. A background run delivering this record may use bounded runtime subagents only when the approved plan or explicit authority permits them. Apply the durable-packet suitability test before a handoff.
 5. Review and integrate bounded results, run the required verification, and record the evidence.
 6. Create the roadmap-owned required review packet—`Delivered`, `Change Summary`, `Verification`, `Outstanding concerns`, `Post-change review`, then `Mini recap`—transition the record to `awaiting-review`, and stop.
 
@@ -35,7 +35,7 @@ The caller or `ki-work accept` owns the next decision.
 
 The coordinating-work rule requires detached background runs for every unit; an in-session subagent is not such a run. Conversational bounded work may proceed directly, and a background run may use bounded subagents within its approved plan. `ki-delegation`, when active, owns run and durable-packet contracts. The delivering agent retains authority boundaries, dependency ordering, integration, verification and the final account of its unit; the coordinator retains the owner's conversation.
 
-`ki-coordination` may deliver a frozen wave of independent records only within an unattended window's recorded grant.
+[`ki-coordination`](../../../work/ki-coordination/SKILL.md) may deliver a frozen wave of independent records only within an unattended window's recorded grant.
 
 It does not bypass readiness, baseline, scope, verification, or human-review gates.
 

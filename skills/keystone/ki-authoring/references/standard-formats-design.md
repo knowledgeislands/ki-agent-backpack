@@ -48,10 +48,10 @@ The format of a design document, from its front matter to its last section, with
 ### 2.2 Out of scope
 
 - What every type of document shares: the [format format](standard-formats-format.md).
-- How a design is shaped and reviewed, and each kind's levels: `ki-design`.
-- How a visual design's boards are drawn, named and coded, and the design levels a book is read by: `ki-design-system`.
+- How a design is shaped and reviewed, and each kind's levels: [`ki-design`](../../ki-design/SKILL.md).
+- How a visual design's boards are drawn, named and coded, and the design levels a book is read by: [`ki-design-system`](../../../design/ki-design-system/SKILL.md).
 - A proposal to change a design: a change document, in the [change format](standard-formats-change.md).
-- The choices, contracts and drawings a design links to: decision records under `ki-decision-records`, specifications under `ki-specs` and diagrams under `ki-diagrams`.
+- The choices, contracts and drawings a design links to: decision records under [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), specifications under [`ki-specs`](../../../authoring/ki-specs/SKILL.md) and diagrams under [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md).
 - A contributor's capture taken in under a team's intake process, which keeps its own life cycle: it is not a design document, as [4.6](#46-naming-and-place) says.
 
 [Back to contents](#contents)
@@ -119,7 +119,7 @@ ki-owner: actor:<id>
 5. **Options set aside** are short: each option the design did not take, with why, in a line or two. No option is argued again here; each stays listed in the repository's design catalogue with its standing, as `ki-design` sets, and one still promising is kept as a proposed design of its own and linked from here.
 6. **Decisions** lists the choices the design settles, each linking its decision record where the repository keeps them, never restating its reasons.
 7. **Terms and definitions** is a two-column table of the design's own words, each definition ending with a **Standard:** line, as in a standard.
-8. **What a design leaves out:** no history or changelog, which Git and the change documents keep; no slice plan, which belongs to a change document or the roadmap; no risks or open questions, which belong to the change that is moving it; and no guide, such as start-up steps, which belongs under `ki-guides`. A design links its contract's specification, its architecture's diagrams and its decision records rather than restating them.
+8. **What a design leaves out:** no history or changelog, which Git and the change documents keep; no slice plan, which belongs to a change document or the roadmap; no risks or open questions, which belong to the change that is moving it; and no guide, such as start-up steps, which belongs under [`ki-guides`](../../../authoring/ki-guides/SKILL.md). A design links its contract's specification, its architecture's diagrams and its decision records rather than restating them.
 
 [Back to contents](#contents)
 
@@ -153,7 +153,7 @@ Every picture a design shows renders in any Markdown view and in the Wayfinder.
 ### 4.6 Naming and place
 
 - **Named by its slug:** `<slug>.design.md`, the suffix pattern, unnumbered, the slug being the design's name in kebab case, such as `wayfinder-components.design.md`.
-- **In `docs/design/`:** a repository keeps its designs under `docs/design/<area>/`, one of `ki-repo`'s documentation roots, which selects `ki-design`. The area is a short word the repository chooses, such as `ui`, `system` or `api`. A Knowledge Base or the Cairn store keeps them where its own structure says, and says why.
+- **In `docs/design/`:** a repository keeps its designs under `docs/design/<area>/`, one of [`ki-repo`](../../ki-repo/SKILL.md)'s documentation roots, which selects `ki-design`. The area is a short word the repository chooses, such as `ui`, `system` or `api`. A Knowledge Base or the Cairn store keeps them where its own structure says, and says why.
 - **An index** of a repository's designs, where it keeps one, reads each design's status from its front matter rather than restating it.
 - **A capture is not a design.** A contributor's capture taken in under a team's intake process, with its brief, its evidence and that process's own states, is not a design document, even where it sits under `docs/design/`, and is not brought into this format: the format stops where the intake process begins, and its folder's index says it holds captures under that process. What a capture feeds, once it is digested, is written in this format. `HNR Sites` in `apps-be.humansnotrobots.home`'s `docs/design/`, a capture under its team's design-capture process, is one, and stays where it is.
 

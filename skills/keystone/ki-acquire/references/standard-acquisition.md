@@ -45,7 +45,7 @@ The source-independent contract for capture.
 
 ### 2.2 Out of scope
 
-- Each provider's completeness, capability limits and mutations: `ki-acquire-chatgpt` and `ki-acquire-granola`.
+- Each provider's completeness, capability limits and mutations: [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md).
 - Full-session capture of agent sessions: [the agent-session acquisition standard](standard-agent-session-acquisition.md).
 - Pulse capture, scan and triage of public signals: [the Pulse standard](standard-pulse.md).
 - A Knowledge Base's packet intake handling: `ki-repo-kb`.

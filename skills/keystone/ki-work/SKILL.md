@@ -42,12 +42,12 @@ Two boundaries the separate skills kept are rules of their subcommands: **`imple
 
 Its other members, each with when to use it:
 
-- **`ki-work-roadmap`** to audit or shape flat local work records in `docs/roadmap/items/`, the default adapter in either shape; **`ki-work-linear`** when a repository selects the remote tracker.
-- **`ki-work-recurring`** for recurring work: templates, cadence and due runs.
+- **[`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md)** to audit or shape flat local work records in `docs/roadmap/items/`, the default adapter in either shape; **[`ki-work-linear`](../../work/ki-work-linear/SKILL.md)** when a repository selects the remote tracker.
+- **[`ki-work-recurring`](../../work/ki-work-recurring/SKILL.md)** for recurring work: templates, cadence and due runs.
 - **`ki-work-package`** to create, resume, audit or tidy a work package in the Cairn store.
-- **`ki-coordination`** while coordinating opened work, and for how every session replies.
-- **`ki-meeting`** to call, hold or close a meeting at one node of the work tree.
-- **`ki-work-forge`** to reboot the forge, the estate's agentic factory, when the picture of what is in flight is lost, or to run one as a drill: a hard or soft shutdown, then a startup down the work tree.
+- **[`ki-coordination`](../../work/ki-coordination/SKILL.md)** while coordinating opened work, and for how every session replies.
+- **[`ki-meeting`](../../work/ki-meeting/SKILL.md)** to call, hold or close a meeting at one node of the work tree.
+- **[`ki-work-forge`](../../work/ki-work-forge/SKILL.md)** to reboot the forge, the estate's agentic factory, when the picture of what is in flight is lost, or to run one as a drill: a hard or soft shutdown, then a startup down the work tree.
 
 ## Shared model
 
@@ -55,7 +55,7 @@ Its other members, each with when to use it:
 
 **What a roadmap holds.** A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. An item actually taken up is pulled into a work package and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../work/ki-work-package/references/standard-work-package.md#three-places): everything in hand has a package, however small, the package names the items it was pulled from, each pulled item is marked in progress and points to its package, and work started without an item gets one written afterwards. A record never carries a plan or tracks progress: `plan` makes it ready to pull, with a Pull section that seeds the package's first change document, and the package holds the plan from then on. Nothing is set aside: work no longer wanted closes as a cancelled change, and an over-full package closes or keeps its changes under `ki-work-package`'s [WIP reset](../../work/ki-work-package/references/standard-work-package.md#4101-wip-reset).
 
-`ki-repo` keeps the GitHub Issues feature disabled, with no `package.json` `bugs` field, since no supported adapter is a GitHub Issues one.
+[`ki-repo`](../ki-repo/SKILL.md) keeps the GitHub Issues feature disabled, with no `package.json` `bugs` field, since no supported adapter is a GitHub Issues one.
 
 ## Operating modes
 

@@ -28,11 +28,11 @@ This is a **standard, base-agnostic governance skill** — it hard-codes no sing
 
 This skill leads the Authoring guild: documents and writing things down. It holds the formats and how things are written; each member owns one kind of record a repository keeps:
 
-- **`ki-decision-records`** for the why: typed decision records, their rationale and authority.
-- **`ki-specs`** for accepted behaviour: specifications with their conformance state, verification plans and evidence.
-- **`ki-guides`** for the practical how: guides to using, operating, contributing to or maintaining a system.
-- **`ki-diagrams`** for living diagrams that explain a system, kept fresh beside their sources.
-- **`ki-exchange-dynamics`** for exchange dynamics analyses: one evidence-linked analysis of a conversation, meeting or negotiation, and its renderings.
+- **[`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md)** for the why: typed decision records, their rationale and authority.
+- **[`ki-specs`](../../authoring/ki-specs/SKILL.md)** for accepted behaviour: specifications with their conformance state, verification plans and evidence.
+- **[`ki-guides`](../../authoring/ki-guides/SKILL.md)** for the practical how: guides to using, operating, contributing to or maintaining a system.
+- **[`ki-diagrams`](../../authoring/ki-diagrams/SKILL.md)** for living diagrams that explain a system, kept fresh beside their sources.
+- **[`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md)** for exchange dynamics analyses: one evidence-linked analysis of a conversation, meeting or negotiation, and its renderings.
 
 ## Document formats come first
 
@@ -45,7 +45,7 @@ A convention is one of two kinds, and the distinction decides where it lives —
 - **Mechanical** — deterministically enforced by the house toolchain, so you never hand-apply it. This skill **owns `.editorconfig` and `.rumdl.toml` wholly** (SHAPE-16 `owns:`); how AUDIT and CONFORM treat them, the `rumdl_exclude` declaration for a generated or imported folder, the `owned_file_exceptions` safety valve and the retired Prettier and markdownlint configuration are set in the [Authoring enforcement](references/standard-authoring.md#41-owned-configuration) standard. **rumdl** owns authored Markdown, formatting and linting it in one pass (prose wrapping, bullet/quote characters, heading hierarchy, single H1, spacing); run `ki repo audit --skill ki-authoring` / `ki repo conform --skill ki-authoring`. **Biome** owns TS/JSON. Nothing in the toolchain formats **TOML** or aligns a Markdown table, so those conventions are entirely the judgment layer below.
 - **Judgment** — needs a person or model deciding: when a wide table should spill into footnotes, whether link text is descriptive, and whether existing TOML values and comments read clearly. The toolchain cannot assess these. **This is what this skill carries.**
 
-So the workflow when authoring or tidying Markdown is: write to the judgment conventions, then run `ki repo conform --skill ki-authoring` to settle everything mechanical. TOML has no such mechanical pass: apply its presentation conventions without renaming keys or changing table structure; route those semantic questions to `ki-repo`.
+So the workflow when authoring or tidying Markdown is: write to the judgment conventions, then run `ki repo conform --skill ki-authoring` to settle everything mechanical. TOML has no such mechanical pass: apply its presentation conventions without renaming keys or changing table structure; route those semantic questions to [`ki-repo`](../ki-repo/SKILL.md).
 
 ## Operating modes
 
@@ -53,7 +53,7 @@ Like every governance skill it carries the universal **AUDIT · CONFORM · EDUCA
 
 ### Mode AUDIT — check a document against house style
 
-1. **Run the hosted structured checker** — `ki repo audit --skill ki-authoring --repo <repo-path>`. The catalogue prepares the formatter evidence with shell-free argument arrays, so the check is self-sufficient in a repository with or without `ki-engineering` or a `package.json`. The host owns findings, reporting, and the non-zero exit on any FAIL.
+1. **Run the hosted structured checker** — `ki repo audit --skill ki-authoring --repo <repo-path>`. The catalogue prepares the formatter evidence with shell-free argument arrays, so the check is self-sufficient in a repository with or without [`ki-engineering`](../../repository/ki-engineering/SKILL.md) or a `package.json`. The host owns findings, reporting, and the non-zero exit on any FAIL.
 2. Apply the **judgment** (`[J]`) criteria from [the rubric](references/rubric.md) — the response summary counts what remains unevaluated, but does not manufacture findings for review work the checker did not perform. Does a wide table spill into footnotes? Is link text descriptive? Do existing TOML values, comments, and configuration structure read clearly? Do not assess what keys or table identities mean here: `ki-repo` owns that contract.
 3. **Report** by location → criterion → fix; lead with FAIL findings, then judgment findings.
 
@@ -69,7 +69,7 @@ Run `ki repo educate --skill ki-authoring --repo <repo-path>` to render the regi
 
 ### Mode REFRESH — re-anchor the conventions to their sources
 
-**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through `ki-repo-kb`'s IMPROVE mode instead.
+**Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it — or, for a pattern recurring across bases, routes it through [`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)'s IMPROVE mode instead.
 
 The house conventions sit on top of external tools and specs (CommonMark, rumdl, the TOML spec), which move. Run on its declared cadence (see `references/sources.md`), or when asked "are the authoring conventions current".
 
@@ -98,9 +98,9 @@ Each set is a self-contained reference, loaded on demand. Read the one relevant 
 Out of scope by design, with their natural homes:
 
 - **KB note-writing conventions** (zones, frontmatter, routing) → the `ki-repo-kb` skill.
-- **Commit and PR conventions** → the `ki-git` skill.
+- **Commit and PR conventions** → the [`ki-git`](../../repository/ki-git/SKILL.md) skill.
 - **A repo's configuration and the `.ki.toml` _contract_** (the compliance marker + one-table-per-skill model) → the `ki-repo` skill. This skill owns only the TOML _formatting_ style every such table is written in.
-- **SKILL.md authoring** (frontmatter, description, body altitude) → the `ki-skills` skill.
+- **SKILL.md authoring** (frontmatter, description, body altitude) → the [`ki-skills`](../ki-skills/SKILL.md) skill.
 
 ## Adding a convention set
 

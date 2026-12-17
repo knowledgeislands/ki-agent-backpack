@@ -40,8 +40,8 @@ Full-session capture of agent sessions.
 ### 2.2 Out of scope
 
 - Scope, fidelity, verification, dispatch and receiver-local triage in general: [the common acquisition standard](standard-acquisition.md).
-- Local memory and storage hygiene, content-minimised inventory and cleanup: `ki-env-housekeeping-claude` and `ki-env-housekeeping-chatgpt`.
-- Readable chat conversations, as against agent sessions: `ki-acquire-chatgpt`.
+- Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping-claude`](../../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md).
+- Readable chat conversations, as against agent sessions: [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md).
 - Executable importers and the adapters' own code: their owning repositories.
 
 [Back to contents](#contents)
@@ -84,7 +84,7 @@ For an authorised full-session exception, read the selected complete payload thr
 
 The read-only adapter does not write capture packages or KI checkpoints.
 
-- Executable importers live in their owning repository, such as Harbour's `ki-muninn` for the `ki-acquire-granola` and `ki-acquire-chatgpt` routes, none of them in the backpack: establish the current supported adapter and coverage before advertising or invoking it.
+- Executable importers live in their owning repository, such as Harbour's `ki-muninn` for the [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md) and `ki-acquire-chatgpt` routes, none of them in the backpack: establish the current supported adapter and coverage before advertising or invoking it.
 - Where no complete route is proven, report the limitation rather than inventing an importer or weakening the promised scope.
 
 [Back to contents](#contents)

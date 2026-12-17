@@ -45,8 +45,8 @@ The shaping of a design, technical or visual, from its brief to the choices it s
 
 ### 2.2 Out of scope
 
-- How a repository keeps its interface design, the three visual levels and the component library: `ki-design-system`.
-- Shaping a Project, theme or model before any work exists, and rolling it out as work records: `ki-work design`. Where its subject is a technical or visual design, this standard shapes that design and the loop keeps the owner's decisions and the rollout; the design document the loop's change agrees is this skill's from then on.
+- How a repository keeps its interface design, the three visual levels and the component library: [`ki-design-system`](../../../design/ki-design-system/SKILL.md).
+- Shaping a Project, theme or model before any work exists, and rolling it out as work records: [`ki-work design`](../../ki-work/SKILL.md). Where its subject is a technical or visual design, this standard shapes that design and the loop keeps the owner's decisions and the rollout; the design document the loop's change agrees is this skill's from then on.
 - The format of a design document: `ki-authoring`'s [design format](../../ki-authoring/references/standard-formats-design.md).
 - The review every kind shares: `ki-authoring`'s [review standard](../../ki-authoring/references/standard-review.md).
 - The forms of decision records, specifications and diagrams: Authoring's skills.
@@ -74,7 +74,7 @@ The rules, part by part.
 
 ### 4.1 What design covers
 
-The Design guild covers all design, technical as well as visual. Its two architects are two makers in `ki-work-package`'s [role catalogue](../../../work/ki-work-package/references/standard-roles.md#43-role-catalogue), since their responsibilities differ: the information architect, `information-architect` 📐, shapes the structure, naming, navigation and models of a handed-off piece, and the technical architect, `technical-architect` 🏗️, its components, data, interfaces and technology choices. `ki-design` leads the guild; `ki-design-system` is its member for visual design and `ki-design-inspiration` for visual references. Technical design stays in the lead until it needs a member of its own.
+The Design guild covers all design, technical as well as visual. Its two architects are two makers in `ki-work-package`'s [role catalogue](../../../work/ki-work-package/references/standard-roles.md#43-role-catalogue), since their responsibilities differ: the information architect, `information-architect` 📐, shapes the structure, naming, navigation and models of a handed-off piece, and the technical architect, `technical-architect` 🏗️, its components, data, interfaces and technology choices. `ki-design` leads the guild; `ki-design-system` is its member for visual design and [`ki-design-inspiration`](../../../design/ki-design-inspiration/SKILL.md) for visual references. Technical design stays in the lead until it needs a member of its own.
 
 [Back to contents](#contents)
 
@@ -106,7 +106,7 @@ Each kind of design is drawn at levels, each finer than the last, and a coarser 
 | Component | Black box: what it owns and does not own, its interface and hand-offs | White box: the parts inside and how they fit | Runtime: how it behaves in its main scenarios and states | [arc42](https://arc42.org/overview/)'s building block and runtime views |
 | API | Resources: what there is, its names and hierarchy | Operations: the methods, errors, paging and versioning | Contract: the typed or published schema, with an example | Resource-oriented design, as Google's [AIP-121](https://google.aip.dev/121) sets it |
 
-Each answers the same three questions as the visual levels: what is there and what is it called; where each part sits and how they connect; and exactly what it is, in every state. An architecture's views are drawn under `ki-diagrams` as its C4 kind; deployment and dynamic views are supporting diagrams, drawn where they help. A component's black box is the components document's row: its signature, what it owns, what it does not and its hand-offs. An API's contract is its typed source with an example and a test where one repository owns both sides, and an [OpenAPI](https://spec.openapis.org/oas/v3.2.0.html) or [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/v3.0.0) document where callers outside the repository build to it. Each finest level is written down as a specification, diagram or decision record where the repository keeps them, and linked from the design.
+Each answers the same three questions as the visual levels: what is there and what is it called; where each part sits and how they connect; and exactly what it is, in every state. An architecture's views are drawn under [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md) as its C4 kind; deployment and dynamic views are supporting diagrams, drawn where they help. A component's black box is the components document's row: its signature, what it owns, what it does not and its hand-offs. An API's contract is its typed source with an example and a test where one repository owns both sides, and an [OpenAPI](https://spec.openapis.org/oas/v3.2.0.html) or [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/v3.0.0) document where callers outside the repository build to it. Each finest level is written down as a specification, diagram or decision record where the repository keeps them, and linked from the design.
 
 Rubric **DESIGN-4** reviews it.
 
@@ -114,7 +114,7 @@ Rubric **DESIGN-4** reviews it.
 
 ### 4.4 Where a design is written down
 
-Design shapes; Authoring writes down. A design is written down as a design document, in `ki-authoring`'s [design format](../../ki-authoring/references/standard-formats-design.md): the design as it stands first, its brief in its Introduction, under `docs/design/`. Its choices, contracts and architecture still go where the repository keeps them, each linked from the design rather than restated in it: a choice that needs its reason kept becomes a decision record under `ki-decision-records`, a contract others build to a specification under `ki-specs`, and an architecture is drawn under `ki-diagrams`. `ki-design-system` already keeps its design specifications and decision records in Authoring's forms.
+Design shapes; Authoring writes down. A design is written down as a design document, in `ki-authoring`'s [design format](../../ki-authoring/references/standard-formats-design.md): the design as it stands first, its brief in its Introduction, under `docs/design/`. Its choices, contracts and architecture still go where the repository keeps them, each linked from the design rather than restated in it: a choice that needs its reason kept becomes a decision record under [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), a contract others build to a specification under [`ki-specs`](../../../authoring/ki-specs/SKILL.md), and an architecture is drawn under `ki-diagrams`. `ki-design-system` already keeps its design specifications and decision records in Authoring's forms.
 
 This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agreed`, `current`, `shelved` or `replaced` only through a change document, whose review is the design's review, as [4.2](#42-how-a-design-is-shaped) sets out. A living design, which every build adds to, takes a build's additions only in its Built section; anything else changes through a change document.
 

@@ -18,7 +18,7 @@ ki-refresh: canonical · on-change
 
 ## 1. Introduction
 
-The sources behind [the knowledge-graph standard](standard-knowledge-graph.md), [the layered-graphs standard](standard-layered-graphs.md), the [migration overlay](migration-knowledge-graph.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside a change to a knowledge-graph or knowledge-tending card, to a graph's root definition, to the `ki-acquire` curation text, or to the staging-base structure in `ki-repo-kb`. Mode REFRESH reads this file, compares the standards with the sources below, and records what it checked in [Last review](#3-last-review).
+The sources behind [the knowledge-graph standard](standard-knowledge-graph.md), [the layered-graphs standard](standard-layered-graphs.md), the [migration overlay](migration-knowledge-graph.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside a change to a knowledge-graph or knowledge-tending card, to a graph's root definition, to the `ki-acquire` curation text, or to the staging-base structure in [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md). Mode REFRESH reads this file, compares the standards with the sources below, and records what it checked in [Last review](#3-last-review).
 
 [Back to contents](#contents)
 

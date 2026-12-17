@@ -16,7 +16,7 @@ ki-refresh: canonical · on-change
 
 ## 1. Introduction
 
-The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside material changes to the common capture contract. Mode REFRESH reads this file, compares the durable acquisition model and actual capture practice with the standards, and records what it checked in [Last review](#3-last-review). The `ki-acquire-chatgpt` and `ki-acquire-granola` standards own provider fidelity, capability limits and separately authorised mutations, and are reviewed with their own skills.
+The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside material changes to the common capture contract. Mode REFRESH reads this file, compares the durable acquisition model and actual capture practice with the standards, and records what it checked in [Last review](#3-last-review). The [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md) standards own provider fidelity, capability limits and separately authorised mutations, and are reviewed with their own skills.
 
 [Back to contents](#contents)
 

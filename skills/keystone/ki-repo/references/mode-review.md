@@ -135,7 +135,7 @@ Produce the Assessment output sections from the checklist in their stated order.
 - [ ] Read the repository orientation and current work first: `AGENTS.md`, `README`, `.ki.toml` where present, canonical roadmap material, Decision Records, feature definitions, Specifications, Guides, and the implementation surfaces in scope.
 - [ ] Inventory legacy repository-local runtime surfaces when present, including `.claude/commands/` and `.claude/memory/`, rather than assuming the current canonical structure contains all operative guidance.
 - [ ] Read every Decision Record in the agreed scope rather than inferring collection quality from its index or a sample.
-- [ ] Run the `ki-decision-records` CONSOLIDATE assessment on every review, weekly runs included: its mechanical checks over the whole collection, and its record-by-record reading over the agreed scope.
+- [ ] Run the [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md) CONSOLIDATE assessment on every review, weekly runs included: its mechanical checks over the whole collection, and its record-by-record reading over the agreed scope.
 - [ ] Collect inspectable evidence rather than impressions, covering architecture and dependency boundaries; data flow and extension points; source, build, test, and runtime entry points; configuration ownership, secrets, migration, and failure paths; documentation correspondence; maintainability signals; and what each relevant check does not establish.
 - [ ] Inspect live configuration, runtime state, and external source material only when the invocation permits it.
 - [ ] A broad review uses independent product, human-experience, and engineering lenses before reconciling findings.
@@ -160,7 +160,7 @@ Produce the Assessment output sections from the checklist in their stated order.
 
 Number findings within a review as `REV-<NNN>-F<NNN>`. Each finding contains its evidence, consequence, confidence, classification, and one explicit route:
 
-- **Plan** - bounded delivery work that belongs to a canonical roadmap item and, when substantial, a `ki-work plan` plan.
+- **Plan** - bounded delivery work that belongs to a canonical roadmap item and, when substantial, a [`ki-work plan`](../../ki-work/SKILL.md) plan.
 - **Decision Record** - a durable why that remains useful after the delivery work and review evidence are gone.
 - **Feature definition** - a durable behavioural what.
 - **Guide** - durable operational how.
@@ -384,7 +384,7 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 - [ ] Derived-data freshness is observable through the last successful refresh and any outstanding or failed refresh work.
 - [ ] Website servers use a deterministic port outside tests so start and stop operations can target them reliably.
 - [ ] Nothing depends on a path outside the repository without declaring it.
-- [ ] Build and script steps invoke an executable directly, by resolving the owning package manifest, or through a package-manager runner such as `bunx` only for a dependency the repository declares and locks, as `ki-repo-website-cloudflare`'s `bunx wrangler` scripts do; never through a runner that fetches an undeclared package.
+- [ ] Build and script steps invoke an executable directly, by resolving the owning package manifest, or through a package-manager runner such as `bunx` only for a dependency the repository declares and locks, as [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md)'s `bunx wrangler` scripts do; never through a runner that fetches an undeclared package.
 - [ ] Where a build host installs with a different package manager from local development, nothing in the build depends on that difference.
 - [ ] In a scheduled or unattended pipeline, unconditional work runs, and is committed, before any step that can fail — so one step's failure does not silently suppress an independent record.
 - [ ] Any committer that cannot reword and retry its own message satisfies the repository's commit-message rules mechanically, rather than by a message that happens to pass.

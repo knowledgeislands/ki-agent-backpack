@@ -45,7 +45,7 @@ The rules every pulse operation shares.
 
 - Each operation's steps, boundary and off-ramps: [the pulse mode](mode-pulse.md).
 - Durable landscape posture: `ki-radar`.
-- What a destination does with a hand-off: its owner, such as Harbour's capture, `ki-radar`'s REFRESH, another governance skill's REFRESH mode or `ki-work next`.
+- What a destination does with a hand-off: its owner, such as Harbour's capture, `ki-radar`'s REFRESH, another governance skill's REFRESH mode or [`ki-work next`](../../ki-work/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -115,7 +115,7 @@ Do not combine dispositions. When a signal appears to need both learning and act
 
 Pulse discovers and the owner of the destination decides. A disposition does not grant Pulse ownership of its destination:
 
-- Route **Read / learn** to Harbour's capture (cairn.harbour), which preserves the reading candidate and later curates it. It does not go to `ki-repo-kb` SAVE.
+- Route **Read / learn** to Harbour's capture (cairn.harbour), which preserves the reading candidate and later curates it. It does not go to [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) SAVE.
 - Add **Watch** only to an existing owning record with a named monitoring trigger. If no such record exists, keep it transient; do not create a Pulse log or subscription.
 - Route **Act** according to where the signal comes from:
   - On an agentic or model signal, fire `ki-radar`'s REFRESH return trigger, under [the radar standard's REFRESH](../../../agentic-ecosystems/ki-radar/references/standard-radar.md#45-refresh): PULSE discovers and the radar assesses, so Pulse never edits a radar snapshot itself.

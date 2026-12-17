@@ -25,7 +25,7 @@ An instruction file is not a [skill][industry.skill]: it is always loaded, where
 
 ## Our conventions
 
-A Knowledge Islands repository keeps its shared orientation in a physical root `AGENTS.md`, with any root `CLAUDE.md` a thin Claude-only appendix that imports it, as `ki-repo` sets; the owner's own preferences sit in the user-level files.
+A Knowledge Islands repository keeps its shared orientation in a physical root `AGENTS.md`, with any root `CLAUDE.md` a thin Claude-only appendix that imports it, as [`ki-repo`](../../../ki-repo/SKILL.md) sets; the owner's own preferences sit in the user-level files.
 
 ## Next
 

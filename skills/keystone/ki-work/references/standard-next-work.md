@@ -69,7 +69,7 @@ How the next work is chosen, captured, deferred or spawned.
 - Closure, cancellation and pruning: [the acceptance procedure](standard-acceptance.md).
 - Record shape, the status and horizon table and identifier reservation: `ki-work-roadmap`.
 - How a handoff travels between packages: `ki-coordination`.
-- Housekeeping eligibility: `ki-work-recurring`.
+- Housekeeping eligibility: [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -97,7 +97,7 @@ When a `ki-work recap` precedes this cycle, require its bounded handoff to be co
 1. Resolve the current git repository physically and read `.ki.toml`.
 2. Run `ki repo audit --skill ki-work --repo <git-root>` and stop on any failure. Read its selected adapter literal and require the matching declared owner table. This process does not reimplement the base selector's semantic validation and never infers an adapter from repository shape.
 3. For `roadmap`, run `ki repo audit --skill ki-work-roadmap --repo <git-root>` and stop on any FAIL or WARN. Read `ROADMAP.md`, every canonical item in `docs/roadmap/items/`, and active `docs/housekeeping/` templates; derive lifecycle status and dependencies from frontmatter.
-4. In a Knowledge Base, also read fresh the active recurring Activity notes in the Activity collection that `ki-repo-kb`'s Activity standard configures.
+4. In a Knowledge Base, also read fresh the active recurring Activity notes in the Activity collection that [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md)'s Activity standard configures.
 5. For `linear`, stop before reading or writing records: remote process execution is not implemented. Do not fall back to local paths or a compatibility representation.
 
 [Back to contents](#contents)

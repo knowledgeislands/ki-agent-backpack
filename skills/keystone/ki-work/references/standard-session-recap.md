@@ -57,8 +57,8 @@ How a live session is recapped and handed on.
 ### 2.2 Out of scope
 
 - Future-work selection: [the next-work procedure](standard-next-work.md).
-- Where a learning is placed: `ki-authoring`'s knowledge-promotion standard.
-- Runtime compaction mechanisms: the `ki-env-tokenomics` runtime adapters.
+- Where a learning is placed: [`ki-authoring`](../../ki-authoring/SKILL.md)'s knowledge-promotion standard.
+- Runtime compaction mechanisms: the [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) runtime adapters.
 
 [Back to contents](#contents)
 
@@ -121,7 +121,7 @@ The standard owns the placement ladder, promotion evidence, and duplicate-reconc
 | --- | --- |
 | Stable repository convention | Portable `AGENTS.md`, or a runtime file only when it is genuinely runtime-specific |
 | Checker, rubric, shared rule, or reusable operation | Its owning skill, standard, reference, agent, or hook — add a criterion only after scanning the relevant catalogue and linter |
-| New reusable repository-review concept | The `ki-repo` REVIEW procedure — raise it as a repository-review checklist candidate and offer the canonical update |
+| New reusable repository-review concept | The [`ki-repo`](../../ki-repo/SKILL.md) REVIEW procedure — raise it as a repository-review checklist candidate and offer the canonical update |
 | A bounded procedure | An existing appropriate guide, rather than new standing orientation |
 | Durable personal fact or user preference | Runtime memory or synchronised personal configuration, according to its scope |
 | Deferred work with no home yet | A record in `docs/roadmap/items/`, or a `ki-work plan` if it is multi-step. |

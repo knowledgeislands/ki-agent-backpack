@@ -22,7 +22,7 @@ The sources behind [the design standard](standard-design.md) and its [rubric](ru
 
 ## 2. Outside sources
 
-The technical levels in [4.3](standard-design.md#43-each-kinds-levels) follow two outside models and name the contract formats an API is written in; the levels of visual design and their sources are `ki-design-system`'s.
+The technical levels in [4.3](standard-design.md#43-each-kinds-levels) follow two outside models and name the contract formats an API is written in; the levels of visual design and their sources are [`ki-design-system`](../../../design/ki-design-system/SKILL.md)'s.
 
 ### 2.1 Authoritative
 

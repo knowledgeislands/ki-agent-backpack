@@ -135,7 +135,7 @@ Every `.ki.toml` follows the `ki-authoring` TOML layout rules. `ki-repo` checks 
 
 - Exactly one blank line precedes every table heading and every neighbourhood banner. A comment attached directly above a heading belongs to it, so the blank line comes before the comment.
 - Every array is multiline: the opening bracket ends its line, each element sits on its own line with a trailing comma, and the closing bracket has a line of its own.
-- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, `ki-dodecakrisis`' `mailboxes`, client names, check names, served-URL prefixes (`ki-engineering`'s `served_urls`), the working-area keeps of `[skills.ki-repo.working-areas]`, whose `keep` array names the `+/` and `-/` entries a repository holds past their limit (`WORK-3`, `WORK-4`), zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. A retired skill's leftover tables, such as `[skills.ki-trades]`, are `STRUCT-2`'s to report, so this rule does not read them; the retired `[skills.ki-repo.territory]` is not exempt.
+- An ordinary skill subtable such as `[skills.<skill>.<key>]` is a data map whose keys are data: roadmap `areas`, [`ki-dodecakrisis`](../../../acquire/ki-dodecakrisis/SKILL.md)' `mailboxes`, client names, check names, served-URL prefixes ([`ki-engineering`](../../../repository/ki-engineering/SKILL.md)'s `served_urls`), the working-area keeps of `[skills.ki-repo.working-areas]`, whose `keep` array names the `+/` and `-/` entries a repository holds past their limit (`WORK-3`, `WORK-4`), zones, sites, templates, client names, model tiers, budget surfaces and lifecycle states. A subtable that groups fixed fields fails; those keys belong in the skill table. An array-of-tables heading such as `[[skills.ki-repo-tools.assembled]]` declares an element of a schema-defined record array and is permitted; the owning skill validates that array and its records. A retired skill's leftover tables, such as `[skills.ki-trades]`, are `STRUCT-2`'s to report, so this rule does not read them; the retired `[skills.ki-repo.territory]` is not exempt.
 
 `FILES-10` fails in the Knowledge Islands territory and warns elsewhere, as the roadmap's bare-area-list check does. Its enforcing Capital is the canonical identity `https://github.com/knowledgeislands/ki-principal`, resolved through the local registry as [Territory and Capital](#48-territory-and-capital) describes. Only repositories listed in that Capital's `territory_members`, including the Capital itself, receive strict enforcement. Short territory or backpack prefixes do not determine this policy. An unavailable or ambiguous Capital reads as outside the enforcing territory, so the check warns rather than fails.
 
@@ -178,12 +178,12 @@ keep = [
 jobs = ["ki-cairn-store-layout-check"]
 ```
 
-**Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under `ki-skills`.
+**Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under [`ki-skills`](../../ki-skills/SKILL.md).
 
-Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable `[skills.ki-env-binding]` and `[skills.ki-env-tokenomics]`. Beyond those:
+Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md) and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). Beyond those:
 
-- A repository supporting `claude-code` also declares `[skills.ki-env-binding-claude]`, `[skills.ki-env-housekeeping-claude]`, and `[skills.ki-env-tokenomics-claude]`.
-- A repository supporting `chatgpt-codex` declares `[skills.ki-env-binding-chatgpt]`, `[skills.ki-env-housekeeping-chatgpt]`, and `[skills.ki-env-tokenomics-chatgpt]`.
+- A repository supporting `claude-code` also declares [`[skills.ki-env-binding-claude]`](../../../environment/ki-env-binding-claude/SKILL.md), [`[skills.ki-env-housekeeping-claude]`](../../../environment/ki-env-housekeeping-claude/SKILL.md), and [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).
+- A repository supporting `chatgpt-codex` declares [`[skills.ki-env-binding-chatgpt]`](../../../environment/ki-env-binding-chatgpt/SKILL.md), [`[skills.ki-env-housekeeping-chatgpt]`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md), and [`[skills.ki-env-tokenomics-chatgpt]`](../../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
 
 The ChatGPT-family housekeeping skill audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion.
 
@@ -245,7 +245,7 @@ A `[skills.<name>]` table plays one or both of two roles:
 - **Marker (opt-in)** — its _presence_ declares "this skill governs this repo." The bare header is enough; it needs no keys.
 - **Config** — it carries per-repo declarations the skill reads (data the standard fits to, or `[…checks]` divergences).
 
-The two are separable: a base on the canonical zone names declares a bare `[skills.ki-repo-kb]` (marker only, no keys); a base that renames a zone adds a `[skills.ki-repo-kb.zones]` alias (config). The marker/opt-in skills include `ki-engineering`, `ki-decision-records`, `ki-specs`, `ki-guides`, `ki-repo-kb`, the website family, MCP, skills, and subagents. `ki-repo` is the **bedrock marker** — the file's very presence is what makes the repo a ki-repo. `ki-authoring` governs every markdown repo, but it is **declared, not assumed**: every repo carries a bare `[skills.ki-authoring]` table like any other coverage (a missing one is a FAIL — `authoring-baseline`, [ADR-KI-HARNESS-005](../../../../docs/decisions/ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md)). There is no injected/cascade-exempt baseline: coverage is purely what the config declares (ADR-KI-HARNESS-007).
+The two are separable: a base on the canonical zone names declares a bare `[skills.ki-repo-kb]` (marker only, no keys); a base that renames a zone adds a `[skills.ki-repo-kb.zones]` alias (config). The marker/opt-in skills include `ki-engineering`, [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), [`ki-specs`](../../../authoring/ki-specs/SKILL.md), [`ki-guides`](../../../authoring/ki-guides/SKILL.md), [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md), the website family, MCP, skills, and subagents. `ki-repo` is the **bedrock marker** — the file's very presence is what makes the repo a ki-repo. `ki-authoring` governs every markdown repo, but it is **declared, not assumed**: every repo carries a bare `[skills.ki-authoring]` table like any other coverage (a missing one is a FAIL — `authoring-baseline`, [ADR-KI-HARNESS-005](../../../../docs/decisions/ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md)). There is no injected/cascade-exempt baseline: coverage is purely what the config declares (ADR-KI-HARNESS-007).
 
 So **what an absent table means is per-skill**, and that is exactly what _Coverage enforcement_ (below) checks:
 
@@ -263,7 +263,7 @@ Process skills (`ki-work next`, `ki-work plan`, `ki-work implement`, `ki-work ac
 
 ### 4.5 Validate your own table
 
-A skill **validates its own table and only its own**: it warns on a key (or sub-table entry) under its table that it doesn't recognise — a typo or a stale option should surface, not silently do nothing — and advises dropping one that merely restates a default. It leaves every other skill's table untouched, even keys it can't interpret. **Validate down, ignore across.** (`ki-repo` is the reference: it warns on a key in `[skills.ki-repo]` that no standard documents for that table, its own or `ki-work-roadmap`'s for `repo_code`, and on an unknown `[…checks]` entry, notes a redundant one, and never inspects another skill's table.) The same boundary governs conformers: a skill may change its own table, never another's.
+A skill **validates its own table and only its own**: it warns on a key (or sub-table entry) under its table that it doesn't recognise — a typo or a stale option should surface, not silently do nothing — and advises dropping one that merely restates a default. It leaves every other skill's table untouched, even keys it can't interpret. **Validate down, ignore across.** (`ki-repo` is the reference: it warns on a key in `[skills.ki-repo]` that no standard documents for that table, its own or [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md)'s for `repo_code`, and on an unknown `[…checks]` entry, notes a redundant one, and never inspects another skill's table.) The same boundary governs conformers: a skill may change its own table, never another's.
 
 [Back to contents](#contents)
 
@@ -339,14 +339,14 @@ The read-only machine endpoint is `ki territory roots --null --territory <handle
 
 ### 4.10 Coverage enforcement
 
-The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as `ki-repo-backpack` requires `ki-subagents`, because the host will not run that skill without it.
+The file's presence is the **gate of an audit cascade**. Once a repo is confirmed a ki-repo (it carries `.ki.toml`), `ki-repo`'s auditor checks that the repo **declares an opt-in table for every governance skill whose applicability is detectable in it**. A detected-but-undeclared signal FAILs ("looks governed by `ki-<skill>` but declares no `[skills.ki-<skill>]`"); a declared-but-undetected table WARNs as a possibly stale opt-in, unless the `ki-depends-on` closure of another declared skill requires it, as [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md) requires [`ki-subagents`](../../../agentic-ecosystems/ki-subagents/SKILL.md), because the host will not run that skill without it.
 
 Documentation is mechanically owned:
 
 - content under `docs/decisions/` (or a Knowledge Base's `admin/governance/decisions/`) requires `ki-decision-records`;
 - content under `docs/specs/` requires `ki-specs`;
 - content under `docs/guides/` requires `ki-guides`;
-- content under `docs/design/` requires `ki-design`.
+- content under `docs/design/` requires [`ki-design`](../../ki-design/SKILL.md).
 
 The gate is what prevents a **false positive**: a plain git repo that has, say, an `eleventy.config` but **no `.ki.toml`** is not a ki-repo, so it is never told to declare a website table. It simply takes the `ki-config` required-file FAIL. Coverage is only ever considered _after_ the marker confirms a ki-repo.
 
@@ -444,17 +444,17 @@ The signals [4.10](#410-coverage-enforcement) describes, each with the opt-in ta
 | `ki-design` | `docs/design/**` | `[skills.ki-design]` |
 | `ki-engineering` | `package.json` present | `[skills.ki-engineering]` |
 | `ki-repo-kb` | canonical zones (`pillars/` + `resources/`, or their old names `Pillars/` + `Resources/`) | `[skills.ki-repo-kb]` |
-| `ki-repo-website` | either website implementation signal below | `[skills.ki-repo-website]` |
-| `ki-repo-website-content` | `eleventy.config.*` | `[skills.ki-repo-website-content]` |
-| `ki-repo-website-interactive` | Vite config plus React and Vite dependencies at the core-selected site root | `[skills.ki-repo-website-interactive]` |
-| `ki-repo-website-cloudflare` | a `wrangler.*` config, or an existing file named by its `wrangler-configs` | `[skills.ki-repo-website-cloudflare]` |
-| `ki-repo-mcp` | `@modelcontextprotocol/sdk` or `@modelcontextprotocol/server` dependency | `[skills.ki-repo-mcp]` |
-| `ki-repo-tools` | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |
-| `ki-repo-packages` | a `packages/<name>/` folder with its own lock tool, and no `<name>-lock.json` at the root; or a root `<name>-lock.json` beside a `packages/<name>/` folder, a consumer | `[skills.ki-repo-packages]` |
+| [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md) | either website implementation signal below | `[skills.ki-repo-website]` |
+| [`ki-repo-website-content`](../../../repository/ki-repo-website-content/SKILL.md) | `eleventy.config.*` | `[skills.ki-repo-website-content]` |
+| [`ki-repo-website-interactive`](../../../repository/ki-repo-website-interactive/SKILL.md) | Vite config plus React and Vite dependencies at the core-selected site root | `[skills.ki-repo-website-interactive]` |
+| [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md) | a `wrangler.*` config, or an existing file named by its `wrangler-configs` | `[skills.ki-repo-website-cloudflare]` |
+| [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) | `@modelcontextprotocol/sdk` or `@modelcontextprotocol/server` dependency | `[skills.ki-repo-mcp]` |
+| [`ki-repo-tools`](../../../repository/ki-repo-tools/SKILL.md) | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |
+| [`ki-repo-packages`](../../../repository/ki-repo-packages/SKILL.md) | a `packages/<name>/` folder with its own lock tool, and no `<name>-lock.json` at the root; or a root `<name>-lock.json` beside a `packages/<name>/` folder, a consumer | `[skills.ki-repo-packages]` |
 | `ki-skills` | `skills/*/SKILL.md` | `[skills.ki-skills]` |
 | `ki-subagents` | Claude Markdown or Codex TOML projection | `[skills.ki-subagents]` |
-| `ki-subagents-claude` | `subagents/**/*.md` other than a folder's page, `_index.md` or `README.md` | `[skills.ki-subagents-claude]` |
-| `ki-subagents-chatgpt` | `.codex/agents/**/*.toml` | `[skills.ki-subagents-chatgpt]` |
+| [`ki-subagents-claude`](../../../agentic-ecosystems/ki-subagents-claude/SKILL.md) | `subagents/**/*.md` other than a folder's page, `_index.md` or `README.md` | `[skills.ki-subagents-claude]` |
+| [`ki-subagents-chatgpt`](../../../agentic-ecosystems/ki-subagents-chatgpt/SKILL.md) | `.codex/agents/**/*.toml` | `[skills.ki-subagents-chatgpt]` |
 | `ki-work-package` | the old `+/_CHECKPOINTS/` subarea | `[skills.ki-work-package]` |
 
 [Back to contents](#contents)

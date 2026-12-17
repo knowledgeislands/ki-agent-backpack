@@ -22,6 +22,6 @@ A work package is the folder for one piece of work above a work item, holding it
 - **A node's id** is `<territory>.<slug>`, with a further dot segment for a node beneath a node, as `ki.cairn` or `personal.rig.<machine>`; each territory's top is `<territory>.summit`, beneath the one root.
 - **A sub-package** is a strand of a package that its own [actor][system.actor] works, `<parent id>+<slug>`, as `hnr.summit+website`, in the folder `work/hnr/hnr.summit/website/`; a strand that needs an actor of its own is a node beneath instead.
 - **An actor's place in a package** is written `<package>@<role>`, as `ki.cairn@warden` or `hnr.summit+website@information-architect`: `.` builds a package's name, `+` adds a strand and `@` names the place.
-- **Its shape:** the `ki-work-package` skill sets the entry file, `_index.md`, and what a package holds; the change documents follow `ki-authoring`'s change format.
+- **Its shape:** the [`ki-work-package`](../../../../work/ki-work-package/SKILL.md) skill sets the entry file, `_index.md`, and what a package holds; the change documents follow [`ki-authoring`](../../../ki-authoring/SKILL.md)'s change format.
 
 [system.actor]: ./system.actor.md

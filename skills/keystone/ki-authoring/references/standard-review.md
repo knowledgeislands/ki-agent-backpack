@@ -52,8 +52,8 @@ The review of any reviewable document or skill, from who reads it to where its o
 
 ### 2.2 Out of scope
 
-- How a review held as a meeting runs: `ki-meeting`'s review standard.
-- Each kind's own anchors and governing standards: its skill, such as `ki-design` for a design.
+- How a review held as a meeting runs: [`ki-meeting`](../../../work/ki-meeting/SKILL.md)'s review standard.
+- Each kind's own anchors and governing standards: its skill, such as [`ki-design`](../../ki-design/SKILL.md) for a design.
 - The format of what is reviewed, and the field that holds its review state: its format standard, such as the [record format](standard-formats-record.md) or the [change format](standard-formats-change.md).
 - A consolidated review in the record format, which is a record and not a review in this standard's sense.
 - Mechanical checks, such as a linter or an audit's rubric run; a review may cite their results.
@@ -168,7 +168,7 @@ Everything reviewable is either awaiting its owner or approved, so one list show
 
 - **`ki-design`** adds the design anchors, a board code and region, a component by its name and level, a C4 element, and an API resource or operation, and reviews a design against the design format, its kind's levels and, for a visual design, the design system's floor.
 - **`ki-design-system`** reviews each board of a round against the brief's rules and its rubric before the round is posted.
-- **`ki-skills`**' REVIEW mode adds a candidate's disposition and roadmap treatment, and its Accept with changes routes the accepted candidates to the roadmap as the work it creates.
+- **[`ki-skills`](../../ki-skills/SKILL.md)**' REVIEW mode adds a candidate's disposition and roadmap treatment, and its Accept with changes routes the accepted candidates to the roadmap as the work it creates.
 - **The [record format](standard-formats-record.md#42-review)** keeps a record's review state and turns an acceptance with changes into new work.
 - **`ki-meeting`**'s review standard holds a review as a meeting: its brief, its verdicts on each part and how it closes.
 

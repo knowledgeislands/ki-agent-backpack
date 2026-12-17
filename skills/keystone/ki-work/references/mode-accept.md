@@ -29,11 +29,11 @@ It never chooses work, starts implementation, edits plan scope, reconstructs mis
 
 `ki-work plan` owns plan shape and the ongoing record, but terminal closure and explicitly selected pruning belong here.
 
-Runtime subagents can help execute bounded review preparation only when separately authorised; they cannot approve or delete. `ki-delegation`, when active, supplies the durable packet standard.
+Runtime subagents can help execute bounded review preparation only when separately authorised; they cannot approve or delete. [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md), when active, supplies the durable packet standard.
 
 `ki-coordination` may close a frozen wave's records only when the window grant logged in its change document names that closure. A grant never grants pruning authority. Its [acceptance bundles](../../../work/ki-coordination/references/standard-queries.md#48-acceptance-bundles) carry the territory's sign-offs to the owner through the governor, and the governor accepts a record itself only in the owner's quick lane; the owning repository still closes its own record here.
 
-`ki-work-recurring` owns template shape and `ki-work next` owns spawning. After a linked run is accepted, this subcommand alone advances the evidenced completion date `last-run` and reviewed revision `last-run-ref`, then clears `active-run`. Failed, abandoned, and superseded runs retain the active link until an explicit disposition clears it or a replacement atomically substitutes a new linked identity; neither advances successful-run evidence.
+[`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md) owns template shape and `ki-work next` owns spawning. After a linked run is accepted, this subcommand alone advances the evidenced completion date `last-run` and reviewed revision `last-run-ref`, then clears `active-run`. Failed, abandoned, and superseded runs retain the active link until an explicit disposition clears it or a replacement atomically substitutes a new linked identity; neither advances successful-run evidence.
 
 ## Invocation
 

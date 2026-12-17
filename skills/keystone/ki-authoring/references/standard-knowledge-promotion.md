@@ -88,8 +88,8 @@ Choose the narrowest durable home that reaches the people and agents who need th
 A durable document has a type, and each type has its format standard, all following the [format format](standard-formats-format.md):
 
 - **Standard:** the rule itself, in the owning skill's `references/`, as the placement ladder above routes it; its format is the [standard format](standard-formats-standard.md).
-- **Change document:** a proposed change to one or more standards, kept in the work package of the work that proposes it, carrying the design outline and a planning section; its format is the [change format](standard-formats-change.md). A design note proposing a change is a change document. `ki-work design` owns its life cycle, from draft to graduation and deletion.
-- **Design document:** the design that stands, of any kind, changed only through change documents, under `docs/design/` in a repository; its format is the [design format](standard-formats-design.md), and `ki-design` owns its life cycle.
+- **Change document:** a proposed change to one or more standards, kept in the work package of the work that proposes it, carrying the design outline and a planning section; its format is the [change format](standard-formats-change.md). A design note proposing a change is a change document. [`ki-work design`](../../ki-work/SKILL.md) owns its life cycle, from draft to graduation and deletion.
+- **Design document:** the design that stands, of any kind, changed only through change documents, under `docs/design/` in a repository; its format is the [design format](standard-formats-design.md), and [`ki-design`](../../ki-design/SKILL.md) owns its life cycle.
 - **Presentation:** a deck of slides with their speaker notes, kept as Markdown beside what it presents, or under `docs/presentations/`, and exported to a deck only as a derived copy; its format is the [presentation format](standard-formats-presentation.md).
 - **Sources file:** a skill's record of the outside specifications and decisions its standards rest on; its format is the [sources format](standard-formats-sources.md).
 
@@ -126,7 +126,7 @@ Use this method when an owner asks for an existing user-level instruction file, 
    - **Personal or machine-specific:** an interaction preference or local binding. Retain it in user scope.
 4. Verify each affected skill without the user file: in a session that loads no user-level instructions, confirm that the skill's tracked files state every rule the reviewed sections relied on. Route a gap to the owning skill, not back to user scope. When user-level evidence is unavailable, report that as a limit rather than a pass.
 
-The `ki-repo-dotfiles-chezmoi` agent-instruction layering rule points here; `ki-skills`' `KI-SHAPE-10` remains the skill-level portability judgment.
+The [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) agent-instruction layering rule points here; [`ki-skills`](../../ki-skills/SKILL.md)' `KI-SHAPE-10` remains the skill-level portability judgment.
 
 [Back to contents](#contents)
 

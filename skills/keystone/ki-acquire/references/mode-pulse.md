@@ -41,7 +41,7 @@ Return the bounded observations with their source metadata, access state, uncert
 ## Off-ramps
 
 - Harbour's capture (cairn.harbour) owns a **Read / learn** candidate: it preserves it and later curates it.
-- `ki-radar`'s REFRESH owns an **Act** on an agentic or model signal: the act fires its return trigger, and Pulse edits no radar snapshot.
+- [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md)'s REFRESH owns an **Act** on an agentic or model signal: the act fires its return trigger, and Pulse edits no radar snapshot.
 - Any other owning governance skill's REFRESH mode owns its own normative-source refresh.
-- `ki-work next` owns finite work capture and selection in the owning repository.
+- [`ki-work next`](../../ki-work/SKILL.md) owns finite work capture and selection in the owning repository.
 - An existing owning record owns a durable watch trigger; without one, Watch stays transient.

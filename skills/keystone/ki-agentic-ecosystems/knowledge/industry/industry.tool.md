@@ -25,7 +25,7 @@ A tool is not a skill: a skill is knowledge and procedure the agent reads, and i
 
 ## Our conventions
 
-The tools Knowledge Islands sessions call come from the agent harness itself, such as reading and editing files and running commands, and from MCP servers declared in the portable MCP inventory under `ki-env-binding`.
+The tools Knowledge Islands sessions call come from the agent harness itself, such as reading and editing files and running commands, and from MCP servers declared in the portable MCP inventory under [`ki-env-binding`](../../../../environment/ki-env-binding/SKILL.md).
 
 ## Next
 

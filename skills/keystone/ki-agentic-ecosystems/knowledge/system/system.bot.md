@@ -31,7 +31,7 @@ A bot is an [agent][industry.agent] that has its own memory and processes: a dur
 - **The same rules as a session:** a bot works under the same rules, access and remit as a session actor in its seat, and a peer's message is never the owner's approval. Its routine wakes for its own duties are its to set up; a new kind of automation beyond them gets a one-line mention to the owner first. There is no fallback session: the bot replaces the session, and the owner can restart a session from the [work package][system.work-package] at any time. No Family or legal bots until the trial goes well.
 - **The store is the record:** the work package, its change documents, meetings and records hold what lasts, in forms any host can read; the bot's own task list and memory are working aids, never the record.
 - **Its own files are in the roster:** who and what an actor is, its soul, lives in its roster folder in Git, `SOUL.md` beside its entry; a bot's own files on its host only point there.
-- **How a bot works:** the `ki-agentic-bots` skill sets the practice a bot actor follows on its host: its bootstrap on every wake, its background work, its mail, its memory and its questions.
+- **How a bot works:** the [`ki-agentic-bots`](../../../../agentic-ecosystems/ki-agentic-bots/SKILL.md) skill sets the practice a bot actor follows on its host: its bootstrap on every wake, its background work, its mail, its memory and its questions.
 
 [system.actor]: ./system.actor.md
 [system.rig]: ./system.rig.md
