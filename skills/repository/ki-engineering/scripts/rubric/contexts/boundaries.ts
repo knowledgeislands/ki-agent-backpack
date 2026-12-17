@@ -14,6 +14,25 @@ const toolingManifest = 'tooling/depcruise/package.json'
 const installedChecker = `${tooling}/node_modules/dependency-cruiser`
 export const BOUNDARY_INSTALL = `bun install --frozen-lockfile --cwd ${tooling}`
 const baselineRules = ['no-circular', 'no-unresolvable']
+
+/** The `pathNot` pattern a declared served-URL prefix (`/assets/`) is allowed to appear as in `no-unresolvable`. */
+export const servedUrlPattern = (prefix: string): string => `^${prefix.replaceAll('.', '\\.')}`
+
+/**
+ * Whether a `no-unresolvable` `to` is the baseline `couldNotResolve` alone, or that plus a `pathNot` made only of
+ * patterns for declared served-URL prefixes: any other key, or any other pattern, still fails.
+ */
+const unresolvableTargetValid = (to: Record<string, unknown>, servedUrls: readonly string[]): boolean => {
+  if (to.couldNotResolve !== true) return false
+  const keys = Object.keys(to).filter((key) => key !== 'couldNotResolve')
+  if (keys.length === 0) return true
+  if (keys.length !== 1 || keys[0] !== 'pathNot') return false
+  const allowed = new Set(servedUrls.map(servedUrlPattern))
+  const patterns = (Array.isArray(to.pathNot) ? to.pathNot : [to.pathNot]).flatMap((entry) =>
+    typeof entry === 'string' ? entry.split('|') : [undefined]
+  )
+  return patterns.length > 0 && patterns.every((pattern) => typeof pattern === 'string' && allowed.has(pattern))
+}
 // A loaded CI runner needs headroom, but a hung checker must not hold audit indefinitely.
 const timeout = 120_000
 const maxBuffer = 8 * 1024 * 1024
@@ -326,7 +345,8 @@ const relativeTypeImport = /^\s*(?:import|export)\s+type\b[^;]*?\bfrom\s*['"]\.\
 export const inspectBoundaries = async (
   repository: string,
   emit?: RubricEmitter,
-  run: Command = command
+  run: Command = command,
+  servedUrls: readonly string[] = []
 ): Promise<readonly EngineeringEvidenceFinding[]> => {
   let configuration: string = configurations[0]
   const finding = (level: EngineeringEvidenceFinding['level'], message: string): EngineeringEvidenceFinding => ({
@@ -459,8 +479,9 @@ export const inspectBoundaries = async (
             rule.from &&
             Object.keys(rule.from).length === 0 &&
             rule.to &&
-            Object.keys(rule.to).length === 1 &&
-            (name === 'no-circular' ? rule.to.circular === true : rule.to.couldNotResolve === true)
+            (name === 'no-circular'
+              ? Object.keys(rule.to).length === 1 && rule.to.circular === true
+              : unresolvableTargetValid(rule.to, servedUrls))
         )
       ) ||
       !config.forbidden.some((rule) => !baselineRules.includes(rule.name) && rule.severity === 'error')
@@ -468,7 +489,7 @@ export const inspectBoundaries = async (
       return [
         finding(
           'FAIL',
-          'Rules must enforce no-circular, no-unresolvable and at least one repository-specific boundary at error severity.'
+          'Rules must enforce no-circular, no-unresolvable (its `to` holding only `couldNotResolve`, plus `pathNot` for declared served URLs) and at least one repository-specific boundary at error severity.'
         )
       ]
     if (

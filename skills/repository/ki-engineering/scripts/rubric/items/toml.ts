@@ -23,7 +23,8 @@ export const TOML: RubricFamily<EngineeringRubricContext, TomlRubricContext> = {
     {
       code: 'TOML-2',
       title: 'Engineering configuration validates down',
-      description: 'Every key under `[skills.ki-engineering]` is known to the checker; an unknown key is drift.',
+      description:
+        'Every key under `[skills.ki-engineering]` is known to the checker, and each `[skills.ki-engineering.served_urls]` entry is a root-anchored URL prefix with a reason; an unknown key or malformed entry is drift.',
       sources: ['standard-engineering.md'],
       mechanical: {
         level: 'WARN',

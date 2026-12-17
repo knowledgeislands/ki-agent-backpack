@@ -29,7 +29,7 @@ export const DESIGN: RubricFamily<EngineeringRubricContext, DesignRubricContext>
       code: 'DESIGN-2',
       title: 'Module boundaries are stated and enforced',
       description:
-        'Boundaries the repository relies on — layer direction, logic-free artifact shells, and the seam its tests exercise — are declared as dependency-cruiser rules, cruised over a graph proved to resolve, and covered by a test, run under Vitest or `bun test`, that proves the checker can still fail.',
+        'Boundaries the repository relies on — layer direction, logic-free artifact shells, and the seam its tests exercise — are declared as dependency-cruiser rules, cruised over a graph proved to resolve, and covered by a test, run under Vitest or `bun test`, that proves the checker can still fail; `no-unresolvable` may exempt only served-URL prefixes declared in `[skills.ki-engineering.served_urls]`.',
       sources: ['standard-engineering.md#44-repo-shapes--flat-vs-monorepo-core'],
       mechanical: {
         level: 'FAIL',

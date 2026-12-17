@@ -273,6 +273,31 @@ test('narrowed baseline rules cannot masquerade as globally active cycle/resolut
   expect((await inspectBoundaries(fixture(), undefined, runner({ config: filtered })))[0]?.level).toBe('FAIL')
 })
 
+test('no-unresolvable may exempt only declared served-URL prefixes, and nothing else', async () => {
+  const withTo = (to: Record<string, unknown>) => {
+    const config = configuration()
+    required(config.forbidden[1]).to = { couldNotResolve: true, ...to }
+    return config
+  }
+  const level = async (to: Record<string, unknown>, declared: readonly string[]) =>
+    (await inspectBoundaries(fixture(), undefined, runner({ config: withTo(to) }), declared))[0]?.level
+  expect(await level({ pathNot: '^/assets/' }, ['/assets/'])).not.toBe('FAIL')
+  expect(await level({ pathNot: ['^/assets/', '^/vendor\\.js/'] }, ['/assets/', '/vendor.js/'])).not.toBe('FAIL')
+  expect(await level({ pathNot: '^/assets/|^/media/' }, ['/assets/', '/media/'])).not.toBe('FAIL')
+  // Undeclared, partly declared, unanchored, broad or non-string patterns still fail.
+  expect(await level({ pathNot: '^/assets/' }, [])).toBe('FAIL')
+  expect(await level({ pathNot: '^/assets/' }, ['/media/'])).toBe('FAIL')
+  expect(await level({ pathNot: '^/assets/|^/media/' }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ pathNot: '/assets/' }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ pathNot: '^/assets/.*' }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ pathNot: '.*' }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ pathNot: [] }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ pathNot: 1 }, ['/assets/'])).toBe('FAIL')
+  // Any other extra key fails even beside a declared prefix.
+  expect(await level({ pathNot: '^/assets/', path: '^src/' }, ['/assets/'])).toBe('FAIL')
+  expect(await level({ via: {} }, ['/assets/'])).toBe('FAIL')
+})
+
 test('alternate product layouts are diagnostic gaps, not scripts-only architecture passes', async () => {
   const root = fixture()
   rmSync(join(root, 'src'), { recursive: true })

@@ -32,6 +32,7 @@ import {
   inspectKiPinDeclaration,
   inspectLintStaged,
   inspectManagedSurfaceExclusions,
+  inspectServedUrls,
   inspectStrictnessFlags,
   inspectToolchainActivation,
   inspectTurborepo,
@@ -459,6 +460,36 @@ test('DESIGN-2 = false exempts the boundary checker without cruising, and nothin
   const [audited] = await boundaryEvidence('/repo', '[skills.ki-engineering]\n', undefined, inspect)
   expect(audited?.level).toBe('FAIL')
   expect(cruises).toBe(1)
+})
+
+test('served_urls declares root-anchored URL prefixes with a reason, and malformed entries are reported', () => {
+  const table = (body: string) => `[skills.ki-engineering]\n\n[skills.ki-engineering.served_urls]\n${body}`
+  expect(inspectServedUrls(table('"/assets/" = "Eleventy copies the Stoa engine here"\n"/a.b/c/" = "x"\n'))).toEqual({
+    prefixes: ['/assets/', '/a.b/c/'],
+    messages: []
+  })
+  expect(inspectServedUrls('[skills.ki-engineering]\n')).toEqual({ prefixes: [], messages: [] })
+  const bad = inspectServedUrls(
+    table('"assets/" = "r"\n"/assets" = "r"\n"/^a/" = "r"\n"/../" = "r"\n"/" = "r"\n"/ok/" = ""\n"/fine/" = "r"\n')
+  )
+  expect(bad.prefixes).toEqual(['/fine/'])
+  expect(bad.messages).toHaveLength(6)
+  expect(inspectServedUrls('[skills.ki-engineering]\nserved_urls = ["/assets/"]\n').messages).toHaveLength(1)
+})
+
+test('boundaryEvidence passes the declared served-URL prefixes to the cruise', async () => {
+  let seen: readonly string[] = []
+  const inspect = async (_repo: string, _emit?: RubricEmitter, _run?: unknown, served: readonly string[] = []) => {
+    seen = served
+    return []
+  }
+  await boundaryEvidence(
+    '/repo',
+    '[skills.ki-engineering]\n[skills.ki-engineering.served_urls]\n"/assets/" = "r"\n',
+    undefined,
+    inspect
+  )
+  expect(seen).toEqual(['/assets/'])
 })
 
 test('CI-2 requires a separate test step only when the audit does not run the tests itself', () => {

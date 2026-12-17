@@ -689,6 +689,38 @@ export const engineeringCheckExempt = (configuration: string, id: string): boole
   return checks !== null && typeof checks === 'object' && (checks as Record<string, unknown>)[id] === false
 }
 
+const servedUrlPrefix = /^\/(?:[A-Za-z0-9_.~-]+\/)+$/
+
+/**
+ * Served-URL declarations, `[skills.ki-engineering.served_urls]`: each key a root-anchored URL prefix such as `/assets/`
+ * that a browser fetches from the built site and the cruise cannot resolve to a file, each value the reason. Only a
+ * prefix declared here may appear in `no-unresolvable`'s `pathNot` (DESIGN-2).
+ */
+export const inspectServedUrls = (
+  configuration: string
+): { prefixes: readonly string[]; messages: readonly string[] } => {
+  const tables = configuredEngineeringTables(configuration)
+  if (tables.length !== 1) return { prefixes: [], messages: [] }
+  const configured = tables[0]?.served_urls
+  if (configured === undefined) return { prefixes: [], messages: [] }
+  if (configured === null || typeof configured !== 'object' || Array.isArray(configured))
+    return { prefixes: [], messages: ['served_urls must be a table of "<url prefix>" = "<reason>"'] }
+  const prefixes: string[] = []
+  const messages: string[] = []
+  for (const [prefix, reason] of Object.entries(configured)) {
+    if (!servedUrlPrefix.test(prefix) || prefix.includes('..')) {
+      messages.push(`served URL ${JSON.stringify(prefix)} must be a root-anchored directory prefix such as "/assets/"`)
+      continue
+    }
+    if (typeof reason !== 'string' || reason.trim().length === 0) {
+      messages.push(`served URL ${prefix} needs a non-empty reason`)
+      continue
+    }
+    prefixes.push(prefix)
+  }
+  return { prefixes, messages }
+}
+
 /** DESIGN-2 evidence: the declared exemption reports not applicable without cruising; otherwise the native audit. */
 export const boundaryEvidence = async (
   repo: string,
@@ -705,7 +737,7 @@ export const boundaryEvidence = async (
           subject: '.ki.toml'
         }
       ]
-    : inspect(repo, emit)
+    : inspect(repo, emit, undefined, inspectServedUrls(configuration).prefixes)
 
 type ScriptExclusionInspection = {
   exclusions: ReadonlySet<string>
@@ -2867,12 +2899,13 @@ export const collectAuditEvidence = async (
     // Repo shape (flat vs monorepo) is read from package.json `workspaces` (§4.4), a standard
     // Bun convention, not a bespoke key here. Any other key directly under the table is drift.
     const body = engineeringTableBody(ki) ?? ''
-    const KNOWN = new Set<string>(['script_exclusions', 'dependency_holds', 'ki_pin'])
+    const KNOWN = new Set<string>(['script_exclusions', 'dependency_holds', 'ki_pin', 'served_urls'])
     for (const m of body.matchAll(/^\s*([A-Za-z0-9_-]+)\s*=/gm)) {
       KNOWN.has(m[1])
         ? add('PASS', 'TOML-2', `known key ${m[1]}`, STD, '.ki.toml')
         : add('WARN', 'TOML-2', `unknown key under ${engineeringHeader}: ${m[1]} (validate-down)`, STD, '.ki.toml')
     }
+    for (const message of inspectServedUrls(ki).messages) add('WARN', 'TOML-2', message, STD, '.ki.toml')
     for (const record of inspectEngineeringCheckRecords(ki))
       add(record.level, 'TOML-3', record.message, STD, '.ki.toml')
   }
