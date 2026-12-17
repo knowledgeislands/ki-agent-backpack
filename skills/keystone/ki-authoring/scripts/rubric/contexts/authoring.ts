@@ -633,11 +633,16 @@ const GRAPH_ROOT = '_graph.md'
 const isSkillTemplate = (parts: readonly string[]): boolean =>
   parts[0] === 'skills' && parts[3] === 'assets' && parts[4] === 'templates'
 
+// A vendored package, `packages/<name>/` beside a root `<name>-lock.json`, is another repository's tree copied whole;
+// its folder pages belong to its upstream and are never edited here.
+const isVendoredPackage = (repository: string, parts: readonly string[]): boolean =>
+  parts[0] === 'packages' && parts.length >= 3 && existsSync(join(repository, `${parts[1]}-lock.json`))
+
 /**
  * The folder pages in an old position, from the repository's Markdown files: a `README.md` below the root, and a
  * same-name folder note, `<Folder>/<Folder>.md`. The root's `README.md`, the working areas and everything in them, a
  * graph folder (any folder carrying `_graph.md`), hidden folders such as `.github/`, a skill's shipped
- * `assets/templates/`, and a package's own `README.md` beside its `package.json` are passed over.
+ * `assets/templates/`, a vendored package tree (`packages/<name>/` beside a root `<name>-lock.json`), and a package's own `README.md` beside its `package.json` are passed over.
  */
 export const inspectOldFolderPages = (
   repository: string,
@@ -654,6 +659,7 @@ export const inspectOldFolderPages = (
     if (WORKING_AREAS.has(top) || graphs.some((graph) => (graph ? path.startsWith(graph) : top !== 'docs'))) return []
     if (parts.some((part) => part.startsWith('.'))) return []
     if (isSkillTemplate(parts)) return []
+    if (isVendoredPackage(repository, parts)) return []
     const name = parts[parts.length - 1] ?? ''
     const folder = parts[parts.length - 2] ?? ''
     if (name === 'README.md')
