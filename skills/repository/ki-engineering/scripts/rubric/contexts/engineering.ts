@@ -29,6 +29,7 @@ import {
   normalisePreCommit,
   PRE_COMMIT_HOOK
 } from './git-hooks.ts'
+import { knipScaffold } from './knip-config.ts'
 import { inspectConsistencyReviewEvidence } from './review-evidence.ts'
 
 const ENGINEERING_TABLE = 'ki-engineering'
@@ -269,14 +270,6 @@ const defaults = {
     }
   }
 }
-`,
-  'knip.json': `{
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/index.ts"],
-  "project": ["src/**/*.ts"],
-  "ignoreExportsUsedInFile": true,
-  "husky": { "config": [".githooks/pre-commit", ".githooks/commit-msg"] }
-}
 `
 } as const
 
@@ -303,6 +296,23 @@ const isSafeRegularFile = (path: string): boolean => {
   if (!existsSync(path)) return false
   const metadata = lstatSync(path)
   return metadata.isFile() && !metadata.isSymbolicLink()
+}
+
+const byCodePoint = ([first]: [string, unknown], [second]: [string, unknown]): number =>
+  first < second ? -1 : first > second ? 1 : 0
+
+/** The `syncpack format` defaults: `name`, `description`, `version`, `author` first, other keys A to Z, and dependency maps A to Z. */
+const SYNCPACK_FIRST = ['name', 'description', 'version', 'author']
+const syncpackOrder = (value: Record<string, unknown>): Record<string, unknown> => {
+  const sorted = { ...value }
+  for (const key of ['dependencies', 'devDependencies', 'peerDependencies'])
+    if (sorted[key] && typeof sorted[key] === 'object')
+      sorted[key] = Object.fromEntries(Object.entries(sorted[key] as Record<string, unknown>).sort(byCodePoint))
+  const rank = (key: string): number =>
+    SYNCPACK_FIRST.includes(key) ? SYNCPACK_FIRST.indexOf(key) : SYNCPACK_FIRST.length
+  return Object.fromEntries(
+    Object.entries(sorted).sort((first, second) => rank(first[0]) - rank(second[0]) || byCodePoint(first, second))
+  )
 }
 
 const packageContent = (
@@ -350,7 +360,7 @@ const packageContent = (
   packageJson.scripts = Object.fromEntries(
     Object.entries(scripts).sort(([first], [second]) => first.localeCompare(second))
   )
-  return `${JSON.stringify(packageJson, null, 2)}\n`
+  return `${JSON.stringify(syncpackOrder(packageJson), null, 2)}\n`
 }
 
 const evidenceByCode = (
@@ -389,7 +399,7 @@ export const createEngineeringSession = async (
       return undefined
     }
   }
-  const scaffold = new Set<keyof typeof defaults>()
+  const scaffold = new Set<keyof typeof defaults | 'knip.json'>()
   let declareEngineering = false
   let holdReleaseAge = false
   const requestedCommands = new Map<string, ConformCommand>()
@@ -397,7 +407,7 @@ export const createEngineeringSession = async (
   const requestCommands = (commands: readonly ConformCommand[]): void => {
     for (const command of commands) requestedCommands.set(JSON.stringify(command), command)
   }
-  const requestScaffold = (name: keyof typeof defaults): void => {
+  const requestScaffold = (name: keyof typeof defaults | 'knip.json'): void => {
     const path = join(target, name)
     if (!existsSync(path)) scaffold.add(name)
   }
@@ -585,7 +595,12 @@ export const createEngineeringSession = async (
       for (const name of scaffold)
         writes.push({
           path: name,
-          content: name === 'mise.toml' ? miseScaffold(packagedBun() ?? HOUSE_BUN) : defaults[name],
+          content:
+            name === 'mise.toml'
+              ? miseScaffold(packagedBun() ?? HOUSE_BUN)
+              : name === 'knip.json'
+                ? knipScaffold(target)
+                : defaults[name],
           create: true
         })
       if (holdReleaseAge) {

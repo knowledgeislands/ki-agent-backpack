@@ -12,7 +12,7 @@ export const KNIP: RubricFamily<EngineeringRubricContext, KnipRubricContext> = {
       code: 'KNIP-1',
       title: 'Knip configuration exists',
       description:
-        '`knip.json` exists with per-repo entry points and ignores; a newly scaffolded configuration immediately reads both committed hooks through the Husky plugin.',
+        '`knip.json` exists with per-repo entry points and ignores; a newly scaffolded configuration names only source roots that exist, ignores the managed discovery trees GEN-1 requires, and immediately reads both committed hooks through the Husky plugin.',
       sources: ['standard-engineering.md'],
       mechanical: {
         level: 'FAIL',
