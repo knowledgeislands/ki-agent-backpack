@@ -609,6 +609,8 @@ const FIXED_FILE_NAMES = new Set([
   'SOUL.md',
   'STORE.md',
   'VOICE.md',
+  // The capture-prompt file, which prompts pasted into ChatGPT and other tools read on GitHub by this exact name.
+  'CAPTURE.md',
   'LICENSE',
   'LICENSE.md',
   'NOTICE',

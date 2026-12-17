@@ -208,7 +208,7 @@ A file name is lowercase kebab-case: lowercase letters and digits joined by sing
 Some names are not read, because a tool, a standard or a record fixes them:
 
 - **Fixed by a tool or a standard:**
-  - the agent and documentation files `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md` and `MEMORY.md`, and the agent entry files `BOTS.md`, `SOUL.md`, `STORE.md` and `VOICE.md`, which bots and Orca read by exact path;
+  - the agent and documentation files `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CHANGELOG.md`, `ROADMAP.md` and `MEMORY.md`, and the agent entry files `BOTS.md`, `SOUL.md`, `STORE.md`, `VOICE.md` and `CAPTURE.md`, which bots and Orca read by exact path;
   - the repository and build files `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` and the build files tools find by name, such as `Dockerfile` and `Makefile`;
   - hidden files; code source trees, as for folders; everything inside a graph folder and a chezmoi source tree; and a Homebrew tap's `Formula/` and `Casks/`;
   - the files an agent host owns in its own home, such as an Orca bot's `SOUL.md`, `MEMORY.md`, `AGENTS.md`, `CLAUDE.md` and `bot.json`, are outside any repository this standard reads.

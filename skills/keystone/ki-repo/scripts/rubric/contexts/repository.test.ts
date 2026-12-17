@@ -1786,15 +1786,17 @@ describe('file names', () => {
         'SOUL.md',
         'STORE.md',
         'VOICE.md',
+        'CAPTURE.md',
         'MEMORY.md',
         'admin/SOUL.md',
         'Bots.md',
         'Soul.md',
         'Store.md',
         'Voice.md',
+        'Capture.md',
         'Memory.md'
       ])
-    ).toEqual(['Bots.md', 'Soul.md', 'Store.md', 'Voice.md', 'Memory.md'])
+    ).toEqual(['Bots.md', 'Soul.md', 'Store.md', 'Voice.md', 'Capture.md', 'Memory.md'])
   })
 
   test('reads the session-digest folder in -/, whose names the system writes, and warns on an old-form digest', () => {
