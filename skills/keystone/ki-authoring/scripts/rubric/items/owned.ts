@@ -22,6 +22,12 @@ const ownedFileAudit = (file: OwnedFileEvidence): AuditOutcome => {
       message: `${file.name} is not a regular non-symlink file — replace it with a regular file before running CONFORM`,
       subject: file.name
     }
+  if (file.undeclaredExclusions?.length)
+    return {
+      status: 'VIOLATION',
+      message: `${file.name} excludes ${file.undeclaredExclusions.map((entry) => JSON.stringify(entry)).join(', ')}, which no rumdl_exclude declares — declare them under [skills.ki-authoring] in .ki.toml; CONFORM leaves the file as it is until then`,
+      subject: file.name
+    }
   const reason = file.state === 'missing' ? 'is missing' : 'has drifted from the house template'
   return {
     status: 'VIOLATION',
@@ -63,7 +69,7 @@ const OWN_1: RubricItem<OwnedRubricContext> = {
   code: 'OWN-1',
   title: 'owned authoring configuration matches the house templates',
   description:
-    'The skill owns `.editorconfig` and `.rumdl.toml` wholly (SHAPE-16 `owns:`): AUDIT warns on unexplained drift from the house templates, while CONFORM transactionally scaffolds missing files and overwrites drifted regular files. A repository whose generated or imported Markdown has its own validation declares those folders in `rumdl_exclude`: the expected `.rumdl.toml` is the template with the declared entries, sorted, appended to its exclude list, so AUDIT accepts them and still warns on any other drift, CONFORM writes them back, and the in-process Markdown audits leave them out too; an entry that is not a string, is empty or absolute, or escapes the repository with `..` is WARN, and CONFORM then leaves `.rumdl.toml` as it is. A reasoned `owned_file_exceptions` declaration reports INFO and suppresses only the named regular drifted-file write; missing, unsafe, malformed, and stale exceptions remain WARN. An exception is never a local template. Each template is stored already formatted to the house width so CONFORM output is a fixed point of the governing formatter; a template the repository would reformat leaves every governed repository permanently drifted.',
+    'The skill owns `.editorconfig` and `.rumdl.toml` wholly (SHAPE-16 `owns:`): AUDIT warns on unexplained drift from the house templates, while CONFORM transactionally scaffolds missing files and overwrites drifted regular files. A repository whose generated or imported Markdown has its own validation declares those folders in `rumdl_exclude`: the expected `.rumdl.toml` is the template with the declared entries, sorted, appended to its exclude list, so AUDIT accepts them and still warns on any other drift, CONFORM writes them back, and the in-process Markdown audits leave them out too; a drifted `.rumdl.toml` holding other exclusions that no `rumdl_exclude` declares is WARN too, and CONFORM leaves it as it is until they are declared, so a deliberate exclusion is never silently dropped; an entry that is not a string, is empty or absolute, or escapes the repository with `..` is WARN, and CONFORM then leaves `.rumdl.toml` as it is. A reasoned `owned_file_exceptions` declaration reports INFO and suppresses only the named regular drifted-file write; missing, unsafe, malformed, and stale exceptions remain WARN. An exception is never a local template. Each template is stored already formatted to the house width so CONFORM output is a fixed point of the governing formatter; a template the repository would reformat leaves every governed repository permanently drifted.',
   sources: ['standard-authoring.md#41-owned-configuration'],
   mechanical: {
     level: 'WARN',

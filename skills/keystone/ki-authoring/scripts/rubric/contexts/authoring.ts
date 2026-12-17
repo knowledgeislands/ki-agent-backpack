@@ -150,6 +150,8 @@ export type OwnedFileEvidence = {
   name: OwnedFile
   state: OwnedFileState
   exception?: string
+  /** Exclude entries a drifted `.rumdl.toml` holds that neither the template nor `rumdl_exclude` declares. */
+  undeclaredExclusions?: readonly string[]
   synchronise?: () => void
 }
 export type RetiredFileEvidence = {
@@ -724,6 +726,16 @@ const ownedFileExceptions = (
   })
 }
 
+/** The quoted entries of a `.rumdl.toml` `exclude = [...]` list, comment lines left out. */
+const excludeEntries = (text: string): readonly string[] => {
+  const list = /^exclude\s*=\s*\[([\s\S]*?)^\]/m.exec(text)?.[1] ?? ''
+  const code = list
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n')
+  return [...code.matchAll(/"([^"\n]*)"/g)].map((match) => match[1] ?? '')
+}
+
 const createOwnedFileDraft = (
   repository: string,
   name: OwnedFile,
@@ -735,12 +747,20 @@ const createOwnedFileDraft = (
   const state = inspectOwnedFile(repository, name, expected)
   let requested = false
   // A malformed declaration withholds the write as well: its intent is unclear, so CONFORM leaves the file as it is.
-  const protectedDrift = (state === 'drifted' && Boolean(exception)) || withheld
+  // A drifted `.rumdl.toml` holding exclusions nobody declared is withheld the same way: they may be deliberate, and
+  // overwriting would silently drop them, so CONFORM leaves the file until they are declared in `rumdl_exclude`.
+  const kept = new Set(excludeEntries(expected))
+  const undeclared =
+    name === '.rumdl.toml' && state === 'drifted'
+      ? excludeEntries(readFileSync(join(repository, name), 'utf8')).filter((entry) => !kept.has(entry))
+      : []
+  const protectedDrift = (state === 'drifted' && Boolean(exception)) || withheld || undeclared.length > 0
   return {
     evidence: {
       name,
       state,
       ...(exception ? { exception } : {}),
+      ...(undeclared.length > 0 ? { undeclaredExclusions: undeclared } : {}),
       ...(mutable && state !== 'unsafe'
         ? {
             synchronise: () => {

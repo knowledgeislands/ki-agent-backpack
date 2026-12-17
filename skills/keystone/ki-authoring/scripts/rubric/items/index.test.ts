@@ -321,6 +321,35 @@ test('unexplained owned-file drift remains a warning and is proposed for repair'
   expect(session.proposal().writes).toEqual([{ path: '.rumdl.toml', content: RUMDL_DEFAULT }])
 })
 
+test('a drifted .rumdl.toml with an undeclared exclusion is kept until the exclusion is declared', () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(
+    join(repository, '.rumdl.toml'),
+    RUMDL_DEFAULT.replace('exclude = [\n', 'exclude = [\n  # byte-locked\n  "packages/stoa", "packages/stoa-*",\n')
+  )
+  const run = (configuration: Record<string, unknown>) => {
+    const session = createAuthoringSession({ mode: 'conform', repository, userHome: tmpdir(), configuration }, () => ({
+      clean: true
+    }))
+    const context = session.subjects[1]?.context()
+    const owned = ownedModule.OWNED.items[0]
+    const outcomes = owned?.mechanical?.audit.run(context?.owned as NonNullable<typeof context>['owned'])
+    owned?.mechanical?.conform?.run(context?.owned as NonNullable<typeof context>['owned'])
+    return { outcomes, writes: session.proposal().writes }
+  }
+
+  const undeclared = run({})
+  expect(undeclared.outcomes?.map(({ message }) => message)).toContainEqual(
+    '.rumdl.toml excludes "packages/stoa", "packages/stoa-*", which no rumdl_exclude declares — declare them under [skills.ki-authoring] in .ki.toml; CONFORM leaves the file as it is until then'
+  )
+  expect(undeclared.writes).toEqual([])
+
+  // Declared, the entries are rendered into the file, so it is the expected one and nothing is lost.
+  const declared = run({ rumdl_exclude: ['packages/stoa', 'packages/stoa-*'] })
+  expect(declared.writes).toEqual([{ path: '.rumdl.toml', content: renderRumdl(['packages/stoa', 'packages/stoa-*']) }])
+})
+
 test('owned-file exceptions do not suppress missing or unsafe paths', () => {
   const missingRepository = temporaryRepository()
   writeFileSync(join(missingRepository, '.editorconfig'), EDITORCONFIG_DEFAULT)
@@ -477,7 +506,7 @@ test('a declared rumdl_exclude is rendered into .rumdl.toml, kept by conform, an
   expect(result.status).toBe(0)
 })
 
-test('without a declaration the rendered exclusion is drift, and a hand edit beside a declaration is still drift', () => {
+test('without a declaration the rendered exclusion is drift CONFORM will not drop, and a hand edit beside a declaration is still drift', () => {
   const repository = temporaryRepository()
   writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
   writeFileSync(join(repository, '.rumdl.toml'), renderRumdl(['knowledge/graph']))
@@ -485,11 +514,12 @@ test('without a declaration the rendered exclusion is drift, and a hand edit bes
   expect(undeclared.outcomes).toContainEqual({
     status: 'VIOLATION',
     message:
-      '.rumdl.toml has drifted from the house template — run "ki repo conform --skill ki-authoring" to correct it',
+      '.rumdl.toml excludes "knowledge/graph", which no rumdl_exclude declares — declare them under [skills.ki-authoring] in .ki.toml; CONFORM leaves the file as it is until then',
     subject: '.rumdl.toml'
   })
+  // The exclusion may be deliberate, so CONFORM does not silently drop it.
   undeclared.owned?.mechanical?.conform?.run(undeclared.context.owned)
-  expect(undeclared.session.proposal().writes).toEqual([{ path: '.rumdl.toml', content: RUMDL_DEFAULT }])
+  expect(undeclared.session.proposal().writes).toEqual([])
 
   writeFileSync(join(repository, '.rumdl.toml'), `${renderRumdl(['knowledge/graph'])}\n[MD041]\nenabled = false\n`)
   const edited = ownedRun(repository, 'audit', { rumdl_exclude: ['knowledge/graph'] })
