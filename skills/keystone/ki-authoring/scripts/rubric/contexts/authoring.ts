@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   AuditOutcome,
@@ -128,13 +129,19 @@ const MARKDOWN_CONFORM_COMMANDS: readonly ConformCommand[] = [
 export const RETIRED_FILES = ['.prettierrc.json', '.prettierignore', '.markdownlint-cli2.jsonc'] as const
 
 export type OwnedFile = '.editorconfig' | '.rumdl.toml'
-export type OwnedFileState = 'missing' | 'canonical' | 'drifted' | 'unsafe'
+/** `held`: the repository declares the file held, so it was never opened and its state is not evaluated. */
+export type OwnedFileState = 'missing' | 'canonical' | 'drifted' | 'unsafe' | 'held'
 export type OwnedFileException = {
   name: string
   reason?: string
   issue?: string
 }
-export type MarkdownAudit = { clean: boolean; detail?: string }
+export type MarkdownAudit = {
+  clean: boolean
+  detail?: string
+  /** Why rumdl was not run: a configuration file it would open is held, so the check is held, not evaluated. */
+  notRun?: string
+}
 export type FrontmatterFileEvidence = {
   path: string
   count: number
@@ -165,6 +172,8 @@ export type OwnedFileEvidence = {
 export type RetiredFileEvidence = {
   name: string
   present: boolean
+  /** The repository declares the file held: its presence was never tested. */
+  held?: boolean
   remove?: () => void
 }
 /** A repository's declared `rumdl_exclude`: the well-formed entries, and each malformed one with what is wrong. */
@@ -178,6 +187,8 @@ export type OwnedRubricContext = {
   exceptions: readonly OwnedFileException[]
   /** The repository's declared Markdown exclusions; absent where it declares none. */
   declaredExclusions?: DeclaredExclusions
+  /** The repository's declared held paths: held, not evaluated. */
+  held: readonly string[]
   retired: readonly RetiredFileEvidence[]
 }
 export type TomlRubricContext = Record<string, never>
@@ -317,8 +328,11 @@ const pathIssue = (entry: unknown): string | undefined => {
   return undefined
 }
 
-const readCapped = (path: string): string | undefined => {
+/** A repository file's text, or nothing: a held path is refused before it is stat-ed or opened. */
+const readCapped = (repository: string, relative: string, held: readonly string[]): string | undefined => {
+  if (isHeld(held, relative)) return undefined
   try {
+    const path = join(repository, relative)
     const metadata = lstatSync(path)
     if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size > VERIFIER_READ_LIMIT) return undefined
     return readFileSync(path, 'utf8')
@@ -328,11 +342,13 @@ const readCapped = (path: string): string | undefined => {
 }
 
 /** Every Markdown file below a folder, as repository-relative paths; links are not followed. */
-const markdownBelow = (repository: string, folder: string): string[] => {
+const markdownBelow = (repository: string, folder: string, held: readonly string[]): string[] => {
   const found: string[] = []
   const walk = (directory: string): void => {
+    if (isHeld(held, directory)) return
     for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
       const path = `${directory}/${entry.name}`
+      if (isHeld(held, path)) continue
       if (entry.isDirectory() && !entry.isSymbolicLink()) walk(path)
       else if (MARKDOWN_FILE.test(entry.name)) found.push(path)
     }
@@ -345,8 +361,8 @@ const SCRIPT_REFERENCE = /(?:bun|npm|pnpm|yarn)(?:\s+run)?\s+([\w:.-]+)/g
 const WIRED_ROOTS = ['test', 'verify', 'check', 'validate']
 
 /** The command a package script runs when a test or verify script reaches it, following `bun run <name>`. */
-const wiredScript = (repository: string, name: string): string | undefined => {
-  const text = readCapped(join(repository, 'package.json'))
+const wiredScript = (repository: string, name: string, held: readonly string[]): string | undefined => {
+  const text = readCapped(repository, 'package.json', held)
   if (text === undefined) return undefined
   let scripts: Record<string, unknown>
   try {
@@ -369,7 +385,7 @@ const wiredScript = (repository: string, name: string): string | undefined => {
 }
 
 /** Whether a command, or a repository file it runs, names the lock on a line that is not a comment. */
-const commandNamesLock = (repository: string, command: string, lock: string): boolean => {
+const commandNamesLock = (repository: string, command: string, lock: string, held: readonly string[]): boolean => {
   const live = (text: string): boolean =>
     text.split(/\r?\n/).some((line) => line.includes(lock) && !/^\s*(?:#|\/\/)/.test(line))
   if (live(command)) return true
@@ -377,7 +393,7 @@ const commandNamesLock = (repository: string, command: string, lock: string): bo
     .split(/\s+/)
     .filter((token) => token !== '' && !MARKDOWN_FILE.test(token) && pathIssue(token) === undefined)
     .some((token) => {
-      const text = readCapped(join(repository, token))
+      const text = readCapped(repository, token, held)
       return text !== undefined && live(text)
     })
 }
@@ -388,7 +404,12 @@ const commandNamesLock = (repository: string, command: string, lock: string): bo
  * of a package script, reached from the repository's test or verify script, that runs a command naming the lock. The
  * audit hashes the folder against the lock itself, so a folder the lock does not cover is never accepted.
  */
-const verifierIssue = (repository: string, folder: string, verifier: unknown): string | undefined => {
+const verifierIssue = (
+  repository: string,
+  folder: string,
+  verifier: unknown,
+  held: readonly string[]
+): string | undefined => {
   if (verifier === null || typeof verifier !== 'object' || Array.isArray(verifier))
     return 'verifier must be a table with a `lock` file and a `check` package script'
   const { lock, check } = verifier as { lock?: unknown; check?: unknown }
@@ -398,7 +419,9 @@ const verifierIssue = (repository: string, folder: string, verifier: unknown): s
   if (MARKDOWN_FILE.test(lockPath)) return 'verifier lock must be a lock file, not a Markdown file'
   if (lockPath === folder || lockPath.startsWith(`${folder}/`))
     return 'verifier lock must sit outside the folder it verifies'
-  const text = readCapped(join(repository, lockPath))
+  if (isHeld(held, lockPath))
+    return `verifier lock ${lockPath} is held, so it was not read and cannot verify the folder`
+  const text = readCapped(repository, lockPath, held)
   if (text === undefined) return `verifier lock ${lockPath} is not a readable regular file`
   let parsed: { generator?: unknown; files?: unknown }
   try {
@@ -407,7 +430,9 @@ const verifierIssue = (repository: string, folder: string, verifier: unknown): s
     return `verifier lock ${lockPath} is not JSON`
   }
   const generator = typeof parsed.generator === 'string' ? parsed.generator : ''
-  const generatorText = pathIssue(generator) ? undefined : readCapped(join(repository, generator))
+  if (!pathIssue(generator) && isHeld(held, generator))
+    return `verifier lock ${lockPath} names a generator that is held, so it was not read and cannot verify the folder`
+  const generatorText = pathIssue(generator) ? undefined : readCapped(repository, generator, held)
   if (
     generatorText === undefined ||
     MARKDOWN_FILE.test(generator) ||
@@ -419,19 +444,19 @@ const verifierIssue = (repository: string, folder: string, verifier: unknown): s
   if (recorded === null || typeof recorded !== 'object' || Array.isArray(recorded))
     return `verifier lock ${lockPath} must record each file's sha256 under \`files\``
   const files = recorded as Record<string, unknown>
-  const present = markdownBelow(repository, folder)
+  const present = markdownBelow(repository, folder, held)
   if (present.length === 0) return 'holds no Markdown, so there is nothing generated to exclude'
   for (const path of present) {
-    const content = readCapped(join(repository, path))
+    const content = readCapped(repository, path, held)
     const expected = files[path]
     if (typeof expected !== 'string' || content === undefined || sha256(content) !== expected)
       return `verifier lock ${lockPath} does not cover ${path} with its current sha256, so it is not generated content`
   }
   if (typeof check !== 'string' || check === '') return 'verifier must name the package script that runs the lock check'
-  const command = wiredScript(repository, check)
+  const command = wiredScript(repository, check, held)
   if (command === undefined)
     return `verifier check "${check}" is not a package script reached from the test or verify script`
-  if (!commandNamesLock(repository, command, lockPath))
+  if (!commandNamesLock(repository, command, lockPath, held))
     return `verifier check "${check}" does not run a command that names ${lockPath}`
   return undefined
 }
@@ -444,7 +469,8 @@ const verifierIssue = (repository: string, folder: string, verifier: unknown): s
 const exclusionIssue = (
   entry: unknown,
   repository: string | undefined,
-  verifiers: Readonly<Record<string, unknown>>
+  verifiers: Readonly<Record<string, unknown>>,
+  held: readonly string[]
 ): string | undefined => {
   const issue = pathIssue(entry)
   if (issue) return issue
@@ -454,6 +480,8 @@ const exclusionIssue = (
   if (MARKDOWN_FILE.test(folder) || /^readme(?:\.[^/]*)?$/i.test(basename(folder)))
     return 'must name a folder of generated or imported content, not a README or an authored Markdown file'
   if (repository === undefined) return undefined
+  // A held folder is never stat-ed, listed or verified: it is excluded from rumdl either way, and held, not evaluated.
+  if (isHeld(held, folder)) return undefined
   try {
     const metadata = lstatSync(join(repository, folder))
     if (!metadata.isDirectory() || metadata.isSymbolicLink()) return 'must name an existing folder, not a file or link'
@@ -462,7 +490,7 @@ const exclusionIssue = (
   }
   if (!(folder in verifiers) && !((entry as string) in verifiers))
     return 'has no verifier: name the generator or lock that records and verifies this folder in rumdl_exclude_verifiers'
-  return verifierIssue(repository, folder, verifiers[folder] ?? verifiers[entry as string])
+  return verifierIssue(repository, folder, verifiers[folder] ?? verifiers[entry as string], held)
 }
 
 /**
@@ -471,7 +499,8 @@ const exclusionIssue = (
  */
 export const declaredExclusions = (
   configuration: Readonly<Record<string, unknown>>,
-  repository?: string
+  repository?: string,
+  held: readonly string[] = []
 ): DeclaredExclusions | undefined => {
   const declared = configuration.rumdl_exclude
   if (declared === undefined) return undefined
@@ -503,12 +532,12 @@ export const declaredExclusions = (
     ...tableIssues,
     ...stale,
     ...declared.flatMap((entry) => {
-      const issue = exclusionIssue(entry, repository, verifiers)
+      const issue = exclusionIssue(entry, repository, verifiers, held)
       return issue ? [{ entry: String(entry), issue }] : []
     })
   ]
   const entries = declared.filter(
-    (entry): entry is string => exclusionIssue(entry, repository, verifiers) === undefined
+    (entry): entry is string => exclusionIssue(entry, repository, verifiers, held) === undefined
   )
   return { entries: [...new Set(entries)].sort(), issues }
 }
@@ -526,24 +555,39 @@ const FRONTMATTER_IGNORED_PATHS = [
 const YAML_SIGNIFICANT_SCALARS = /^(?:true|false|null|y|n|yes|no|on|off|\.nan|\.inf)$/i
 const BARE_SAFE_SCALAR = /^[A-Za-z_][A-Za-z0-9_-]*$/
 
-/** Repository Markdown exclusions also protect the direct frontmatter proposals, not only rumdl commands. */
-const markdownExclusions = (
+const RUMDL_CONFIG = '.rumdl.toml'
+
+/**
+ * The repository's Markdown exclude patterns: `global.exclude` of its `.rumdl.toml`, and each declared
+ * `rumdl_exclude` entry, which protects its folder even before CONFORM has rendered it into `.rumdl.toml`. A held
+ * `.rumdl.toml` is never opened: the house template's own exclusions stand in for it.
+ */
+const excludePatterns = (
   repository: string,
-  declared: readonly string[] = []
-): readonly { glob: Bun.Glob; component: boolean }[] => {
-  const config = join(repository, '.rumdl.toml')
-  const parsed = existsSync(config)
-    ? (Bun.TOML.parse(readFileSync(config, 'utf8')) as { global?: { exclude?: unknown } })
-    : {}
+  declared: readonly string[] = [],
+  held: readonly string[] = []
+): readonly string[] => {
+  const config = join(repository, RUMDL_CONFIG)
+  const parsed =
+    !isHeld(held, RUMDL_CONFIG) && existsSync(config)
+      ? (Bun.TOML.parse(readFileSync(config, 'utf8')) as { global?: { exclude?: unknown } })
+      : { global: { exclude: [...templateExclusions()] } }
   const patterns = parsed.global?.exclude ?? []
   if (!Array.isArray(patterns) || patterns.some((pattern) => typeof pattern !== 'string'))
     throw new Error('.rumdl.toml global.exclude must be an array of strings')
-  // A declared `rumdl_exclude` entry protects its folder even before CONFORM has rendered it into `.rumdl.toml`.
-  return [...new Set([...(patterns as string[]), ...declared])].map((pattern: string) => ({
+  return [...new Set([...(patterns as string[]), ...declared])]
+}
+
+/** Repository Markdown exclusions also protect the direct frontmatter proposals, not only rumdl commands. */
+const markdownExclusions = (
+  repository: string,
+  declared: readonly string[] = [],
+  held: readonly string[] = []
+): readonly { glob: Bun.Glob; component: boolean }[] =>
+  excludePatterns(repository, declared, held).map((pattern: string) => ({
     glob: new Bun.Glob(pattern.replace(/\/$/, '')),
     component: !pattern.includes('/')
   }))
-}
 const frontmatterPathIsIgnored = (
   path: string,
   exclusions: readonly { glob: Bun.Glob; component: boolean }[]
@@ -561,7 +605,7 @@ const frontmatterPathIsIgnored = (
  * The repository's files, tracked or untracked but not ignored, by Git's own rules; undefined when the repository is
  * not itself a Git checkout's top level, so the walk falls back to everything on disk.
  */
-const unignoredFiles = (repository: string): ReadonlySet<string> | undefined => {
+const unignoredFiles = (repository: string, held: readonly string[]): ReadonlySet<string> | undefined => {
   try {
     const git = (...args: string[]): string =>
       execFileSync('git', ['-C', repository, ...args], {
@@ -570,63 +614,44 @@ const unignoredFiles = (repository: string): ReadonlySet<string> | undefined => 
         stdio: ['ignore', 'pipe', 'ignore']
       })
     if (realpathSync(git('rev-parse', '--show-toplevel').trim()) !== realpathSync(repository)) return undefined
-    return new Set(git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean))
+    // A held path is left out by pathspec, so Git prunes it before listing a held folder's untracked files.
+    const pathspec = held.length === 0 ? [] : ['--', '.', ...held.map((path) => `:(exclude,icase,literal)${path}`)]
+    return new Set(
+      git('ls-files', '--cached', '--others', '--exclude-standard', '-z', ...pathspec)
+        .split('\0')
+        .filter(Boolean)
+    )
   } catch {
     return undefined
   }
 }
 
-// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
-// the ki-repo test holds the copies level.
-// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
-/**
- * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
- * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
- * Paths use `/` separators, relative to the repository root.
- */
-export const PARKED_TERRITORY_SEGMENT = 'tn'
-export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
-// End of the parked tn path block.
-
-// The Markdown files a check reads: gitignored paths, such as a vendored clone, are another tree's and are skipped.
+// The Markdown files a check reads: gitignored paths, such as a vendored clone, are another tree's and are skipped,
+// and a held path is never listed below, opened or read.
 const markdownFiles = (
   repository: string,
-  exclusions: readonly { glob: Bun.Glob; component: boolean }[]
+  exclusions: readonly { glob: Bun.Glob; component: boolean }[],
+  held: readonly string[]
 ): readonly string[] => {
-  const listed = unignoredFiles(repository)
-  // UNPARK-TN: remove when True North is unparked
-  return walkMarkdown(repository, exclusions).filter((path) => !parkedPath(path) && (!listed || listed.has(path)))
-}
-
-/**
- * The held folders below the repository: each folder the walkers leave unread, as a path relative to the root. A
- * held folder is named, never opened: the walk lists directory names above it and goes no deeper.
- */
-const heldFolders = (repository: string, directory = '', held: string[] = []): readonly string[] => {
-  for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.isSymbolicLink() || FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name)) continue
-    const path = directory ? `${directory}/${entry.name}` : entry.name
-    if (parkedPath(path)) held.push(path)
-    else heldFolders(repository, path, held)
-  }
-  return held.sort()
+  if (isHeld(held, '.')) return []
+  const listed = unignoredFiles(repository, held)
+  return walkMarkdown(repository, exclusions, held).filter((path) => !listed || listed.has(path))
 }
 
 const walkMarkdown = (
   repository: string,
   exclusions: readonly { glob: Bun.Glob; component: boolean }[],
+  held: readonly string[],
   directory = '',
   files: string[] = []
 ): string[] => {
   for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
     const path = directory ? `${directory}/${entry.name}` : entry.name
+    // Tested before anything below is listed, opened or read.
+    if (isHeld(held, path)) continue
     if (entry.isDirectory()) {
-      if (
-        !parkedPath(path) &&
-        !FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name) &&
-        !frontmatterPathIsIgnored(path, exclusions)
-      )
-        walkMarkdown(repository, exclusions, path, files)
+      if (!FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name) && !frontmatterPathIsIgnored(path, exclusions))
+        walkMarkdown(repository, exclusions, held, path, files)
       continue
     }
     if (
@@ -660,9 +685,10 @@ const normaliseFrontmatter = (content: string): { content: string; count: number
 const createFrontmatterDrafts = (
   repository: string,
   mutable: boolean,
-  declared: readonly string[]
+  declared: readonly string[],
+  held: readonly string[]
 ): readonly FrontmatterFileDraft[] =>
-  markdownFiles(repository, markdownExclusions(repository, declared)).flatMap((path) => {
+  markdownFiles(repository, markdownExclusions(repository, declared, held), held).flatMap((path) => {
     const original = readFileSync(join(repository, path), 'utf8')
     const normalised = normaliseFrontmatter(original)
     if (normalised.count === 0) return []
@@ -865,7 +891,8 @@ const THEMES_TABLE = /^ {0,3}\|[ \t]*(?:\*\*)?Theme(?:\*\*)?[ \t]*\|[^\n]*\n {0,
 const FENCED_BLOCK = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm
 
 // Whether the repository is a themed store, its root `STORE.md` listing its themes outside any code block.
-const inspectThemed = (repository: string): boolean => {
+const inspectThemed = (repository: string, held: readonly string[]): boolean => {
+  if (isHeld(held, 'STORE.md')) return false
   const path = join(repository, 'STORE.md')
   return (
     existsSync(path) &&
@@ -900,6 +927,18 @@ const isSkillTemplate = (parts: readonly string[]): boolean =>
 const isVendoredPackage = (repository: string, parts: readonly string[]): boolean =>
   parts[0] === 'packages' && parts.length >= 3 && existsSync(join(repository, `${parts[1]}-lock.json`))
 
+// Whether a vendored-package or package-README test would have to open a held path: such a page is not evaluated.
+const needsHeldPath = (held: readonly string[], parts: readonly string[]): boolean => {
+  if (held.length === 0) return false
+  const folder = parts.slice(0, -1).join('/')
+  const lock = parts[0] === 'packages' && parts.length >= 3 ? `${parts[1]}-lock.json` : undefined
+  return (
+    (lock !== undefined && isHeld(held, lock)) ||
+    (parts[parts.length - 1] === 'README.md' &&
+      (isHeld(held, `${folder}/package.json`) || isHeld(held, `${folder}/pyproject.toml`)))
+  )
+}
+
 // A Python package's own README: its `pyproject.toml` names it, as `readme = "README.md"` or
 // `readme = { file = "README.md", ... }` under `[project]`, so the build and the registry read it, not the folder.
 const pyprojectNamesReadme = (folder: string): boolean => {
@@ -922,7 +961,8 @@ const pyprojectNamesReadme = (folder: string): boolean => {
  */
 export const inspectOldFolderPages = (
   repository: string,
-  paths: readonly string[]
+  paths: readonly string[],
+  held: readonly string[] = []
 ): readonly OldFolderPageEvidence[] => {
   const graphs = paths
     .filter((path) => path === GRAPH_ROOT || path.endsWith(`/${GRAPH_ROOT}`))
@@ -935,6 +975,8 @@ export const inspectOldFolderPages = (
     if (WORKING_AREAS.has(top) || graphs.some((graph) => (graph ? path.startsWith(graph) : top !== 'docs'))) return []
     if (parts.some((part) => part.startsWith('.'))) return []
     if (isSkillTemplate(parts)) return []
+    // A page whose own test would open a held path is not evaluated, and the held scope is reported beside the rest.
+    if (needsHeldPath(held, parts)) return []
     if (isVendoredPackage(repository, parts)) return []
     const name = parts[parts.length - 1] ?? ''
     const folder = parts[parts.length - 2] ?? ''
@@ -948,7 +990,13 @@ export const inspectOldFolderPages = (
   })
 }
 
-const inspectOwnedFile = (repository: string, name: OwnedFile, expected: string): OwnedFileState => {
+const inspectOwnedFile = (
+  repository: string,
+  name: OwnedFile,
+  expected: string,
+  held: readonly string[]
+): OwnedFileState => {
+  if (isHeld(held, name)) return 'held'
   const path = join(repository, name)
   if (!existsSync(path)) return 'missing'
   const metadata = lstatSync(path)
@@ -1019,10 +1067,11 @@ const createOwnedFileDraft = (
   name: OwnedFile,
   mutable: boolean,
   expected: string,
+  held: readonly string[],
   exception?: string,
   withheld = false
 ): OwnedFileDraft => {
-  const state = inspectOwnedFile(repository, name, expected)
+  const state = inspectOwnedFile(repository, name, expected, held)
   let requested = false
   // A malformed declaration withholds the write as well: its intent is unclear, so CONFORM leaves the file as it is.
   // A drifted `.rumdl.toml` holding exclusions nobody declared is withheld the same way: they may be deliberate, and
@@ -1039,7 +1088,7 @@ const createOwnedFileDraft = (
       state,
       ...(exception ? { exception } : {}),
       ...(undeclared.length > 0 ? { undeclaredExclusions: undeclared } : {}),
-      ...(mutable && state !== 'unsafe'
+      ...(mutable && state !== 'unsafe' && state !== 'held'
         ? {
             synchronise: () => {
               if (!protectedDrift) requested = true
@@ -1066,16 +1115,85 @@ const commandDetail = (stdout: string | null, stderr: string | null, fallback?: 
   return detail ? detail.split('\n').slice(0, 8).join('\n    ') : undefined
 }
 
-/** A rumdl command that leaves held folders out, so the tool never opens, and CONFORM never rewrites, them. */
-const withoutHeld = (command: ConformCommand, held: readonly string[]): ConformCommand =>
-  held.length === 0
-    ? command
-    : { ...command, arguments: [...command.arguments.slice(0, -1), '--exclude', held.join(','), '.'] }
+/** The configuration files rumdl discovers and opens itself: a held one means rumdl cannot be run at all. */
+const RUMDL_CONFIGURATIONS = [RUMDL_CONFIG, 'rumdl.toml', '.config/rumdl.toml', 'pyproject.toml'] as const
 
-const inspectMarkdown = (repository: string): MarkdownAudit => {
+/**
+ * The held paths as they are named on disk, case matched, for rumdl's `--exclude`: each declared entry is resolved
+ * level by level by listing only its unheld ancestors, so a held folder is never itself listed. An entry that names
+ * nothing on disk holds nothing there and is left out.
+ */
+const heldOnDisk = (repository: string, held: readonly string[]): readonly string[] => {
+  const found = new Set<string>()
+  for (const entry of held) {
+    let level: string[] = ['']
+    for (const segment of entry.split('/')) {
+      const next: string[] = []
+      for (const prefix of level) {
+        if (
+          prefix !== '' &&
+          isHeld(
+            held.filter((other) => other !== entry),
+            prefix
+          )
+        )
+          continue
+        try {
+          for (const name of readdirSync(join(repository, prefix)))
+            if (name.toLowerCase() === segment) next.push(prefix ? `${prefix}/${name}` : name)
+        } catch {
+          // An unreadable ancestor holds nothing that can be excluded here.
+        }
+      }
+      level = next
+    }
+    for (const path of level) found.add(path)
+  }
+  return [...found].sort()
+}
+
+/** What rumdl is told about held scope: the exclusion list to pass, or why it cannot be run at all. */
+export type MarkdownScope = {
+  held: readonly string[]
+  /** The `--exclude` list: the repository's own excludes and every held path, as named on disk. */
+  exclude: readonly string[]
+  /** Set when rumdl would open a configuration file the repository holds. */
+  blocked?: string
+}
+
+/** The scope a rumdl run takes for a repository: nothing when nothing is held, so its own configuration governs. */
+export const markdownScope = (
+  repository: string,
+  held: readonly string[],
+  declared: readonly string[] = []
+): MarkdownScope => {
+  if (held.length === 0) return { held, exclude: [] }
+  const configuration = RUMDL_CONFIGURATIONS.find((name) => isHeld(held, name))
+  if (isHeld(held, '.') || configuration)
+    return {
+      held,
+      exclude: [],
+      blocked: configuration
+        ? `rumdl reads ${configuration}, which the repository holds`
+        : 'the repository holds everything'
+    }
+  // A command-line `--exclude` replaces the configuration's list, so the repository's own excludes are restated.
+  return {
+    held,
+    exclude: [...new Set([...excludePatterns(repository, declared, held), ...heldOnDisk(repository, held)])]
+  }
+}
+
+/** A rumdl command that leaves held scope out, so the tool never opens, and CONFORM never rewrites, it. */
+const withoutHeld = (command: ConformCommand, scope: MarkdownScope): ConformCommand =>
+  scope.exclude.length === 0
+    ? command
+    : { ...command, arguments: [...command.arguments.slice(0, -1), '--exclude', scope.exclude.join(','), '.'] }
+
+const inspectMarkdown = (repository: string, scope: MarkdownScope = { held: [], exclude: [] }): MarkdownAudit => {
+  if (scope.blocked) return { clean: true, notRun: scope.blocked }
   for (const command of MARKDOWN_AUDIT_COMMANDS) {
-    const held = heldFolders(repository)
-    const guarded = withoutHeld(command, held)
+    const guarded = withoutHeld(command, scope)
     const result = spawnSync(guarded.program, guarded.arguments, {
       cwd: repository,
       encoding: 'utf8',
@@ -1089,7 +1207,7 @@ const inspectMarkdown = (repository: string): MarkdownAudit => {
   return { clean: true }
 }
 
-export type MarkdownInspector = (repository: string) => MarkdownAudit
+export type MarkdownInspector = (repository: string, scope?: MarkdownScope) => MarkdownAudit
 
 const HOOK = '.githooks/pre-commit'
 
@@ -1101,12 +1219,21 @@ const checksStagedMarkdown = (line: string): boolean =>
  * What a commit gate without a package runs over staged Markdown. A package-backed gate reaches rumdl through
  * lint-staged under `ki-engineering` `SCR-11`, and `ki-repo` `HOOK-1` owns whether the hook exists.
  */
-export const inspectMarkdownHook = (root: string): readonly AuditOutcome[] => {
+export const inspectMarkdownHook = (root: string, held: readonly string[] = []): readonly AuditOutcome[] => {
+  const heldOutcome = (name: string): readonly AuditOutcome[] => [
+    {
+      status: 'INFO',
+      message: `held, not evaluated: ${name} is held, so the commit-gate check did not open it and says nothing about it`,
+      subject: name
+    }
+  ]
+  if (isHeld(held, HOOK)) return heldOutcome(HOOK)
   const path = join(root, HOOK)
   if (!existsSync(path))
     return [
       { status: 'NOT_APPLICABLE', message: 'no committed .githooks/pre-commit; ki-repo HOOK-1 owns its existence' }
     ]
+  if (isHeld(held, 'package.json')) return heldOutcome('package.json')
   if (existsSync(join(root, 'package.json')))
     return [
       {
@@ -1138,8 +1265,12 @@ export const createAuthoringSession = (
   formatStandards: string = FORMAT_STANDARDS_DIRECTORY
 ): RubricSession<AuthoringRubricContext> => {
   const target = resolve(repository)
-  const targetExists = existsSync(target) && lstatSync(target).isDirectory()
-  const mutable = mode === 'conform' && targetExists
+  // The declaration is the one thing read before anything else: it is `.ki.toml`, which is never itself held. A
+  // repository that holds itself whole, `.`, is read no further, not even for its existence.
+  const held = readHeldPaths(target)
+  const heldRepository = isHeld(held, '.')
+  const targetExists = heldRepository || (existsSync(target) && lstatSync(target).isDirectory())
+  const mutable = mode === 'conform' && targetExists && !heldRepository
   let normaliseMarkdown = false
   const configurationPath = join(target, '.ki.toml')
   const exceptions = ownedFileExceptions(
@@ -1148,7 +1279,7 @@ export const createAuthoringSession = (
       ? readFileSync(configurationPath, 'utf8')
       : ''
   )
-  const declared = declaredExclusions(configuration, targetExists ? target : undefined)
+  const declared = declaredExclusions(configuration, targetExists ? target : undefined, held)
   const excluded = declared?.entries ?? []
   const expected: Record<OwnedFile, string> = { ...canonical, '.rumdl.toml': renderRumdl(excluded) }
   const ownedDrafts = (Object.keys(canonical) as OwnedFile[]).map((name) =>
@@ -1157,17 +1288,20 @@ export const createAuthoringSession = (
       name,
       mutable,
       expected[name],
+      held,
       exceptions.find((exception) => exception.name === name)?.reason,
       name === '.rumdl.toml' && (declared?.issues.length ?? 0) > 0
     )
   )
-  const frontmatterDrafts = targetExists ? createFrontmatterDrafts(target, mutable, excluded) : []
+  const frontmatterDrafts = targetExists ? createFrontmatterDrafts(target, mutable, excluded, held) : []
   const removals = new Set<string>()
   const retired: readonly RetiredFileEvidence[] = RETIRED_FILES.map((name) => {
-    const present = targetExists && existsSync(join(target, name))
+    const heldFile = isHeld(held, name)
+    const present = targetExists && !heldFile && existsSync(join(target, name))
     return {
       name,
       present,
+      ...(heldFile ? { held: true } : {}),
       ...(mutable && present
         ? {
             remove: () => {
@@ -1177,8 +1311,8 @@ export const createAuthoringSession = (
         : {})
     }
   })
-  const held = targetExists ? heldFolders(target) : []
-  const typedPaths = targetExists ? markdownFiles(target, markdownExclusions(target, excluded)) : []
+  const scope = targetExists ? markdownScope(target, held, excluded) : { held, exclude: [] }
+  const typedPaths = targetExists ? markdownFiles(target, markdownExclusions(target, excluded, held), held) : []
   const context: AuthoringRubricContext = {
     rubric: { publication },
     formats: {
@@ -1186,17 +1320,21 @@ export const createAuthoringSession = (
       standards: inspectFormatStandards(formatStandards),
       standardDetail: targetExists ? inspectStandardDetail(target, typedPaths) : [],
       records: targetExists ? inspectRecords(target, typedPaths) : [],
-      themed: targetExists && inspectThemed(target),
+      themed: targetExists && inspectThemed(target, held),
       oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : [],
       held
     },
-    folderPages: { exists: targetExists, pages: targetExists ? inspectOldFolderPages(target, typedPaths) : [], held },
+    folderPages: {
+      exists: targetExists,
+      pages: targetExists ? inspectOldFolderPages(target, typedPaths, held) : [],
+      held
+    },
     markdown: {
       target,
       exists: targetExists,
-      audit: targetExists ? markdownInspector(target) : { clean: false },
+      audit: !targetExists ? { clean: false } : heldRepository ? { clean: true } : markdownInspector(target, scope),
       frontmatter: { files: frontmatterDrafts.map((draft) => draft.evidence), held },
-      hook: targetExists ? inspectMarkdownHook(target) : [],
+      hook: targetExists ? inspectMarkdownHook(target, held) : [],
       ...(mutable
         ? {
             normalise: () => {
@@ -1210,6 +1348,7 @@ export const createAuthoringSession = (
       files: ownedDrafts.map((draft) => draft.evidence),
       exceptions,
       ...(declared ? { declaredExclusions: declared } : {}),
+      held,
       retired
     },
     toml: {},
@@ -1241,7 +1380,9 @@ export const createAuthoringSession = (
               ...(removals.size > 0
                 ? [{ program: 'rm', arguments: ['-f', '--', ...[...removals].sort()] } satisfies ConformCommand]
                 : []),
-              ...(normaliseMarkdown ? MARKDOWN_CONFORM_COMMANDS.map((command) => withoutHeld(command, held)) : [])
+              ...(normaliseMarkdown
+                ? MARKDOWN_CONFORM_COMMANDS.filter(() => !scope.blocked).map((command) => withoutHeld(command, scope))
+                : [])
             ]
           }
         : {})

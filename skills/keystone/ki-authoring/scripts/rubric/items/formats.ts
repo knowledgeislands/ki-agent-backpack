@@ -6,7 +6,7 @@ import {
   forwardField,
   type RecordEvidence
 } from '../contexts/authoring.ts'
-import { heldOutcomes, passUnlessHeld } from './held.ts'
+import { guardHeld, withHeldScope } from './held.ts'
 
 // A format's version is a semantic version in which `x` marks any part still moving, as `0.x.x`; a document's version
 // ref names the line it follows. An older ref, a UTC time or a Git ref, is not a version line and is left to review.
@@ -72,10 +72,9 @@ const FMT_TYPE: RubricItem<FormatsRubricContext> = {
             ? []
             : [{ status: 'VIOLATION' as const, message: 'typed document has no `ki-revised`', subject: document.path }])
         ])
-        const held = context.held ?? []
         return findings.length > 0
-          ? [...heldOutcomes(held), ...findings]
-          : passUnlessHeld(held, `${context.documents.length} typed documents name a format standard`)
+          ? findings
+          : [{ status: 'PASS', message: `${context.documents.length} typed documents name a format standard` }]
       }
     }
   }
@@ -420,5 +419,9 @@ export const FORMATS: RubricFamily<AuthoringRubricContext, FormatsRubricContext>
   description: 'Typed documents follow the format standard their `ki-document-type` names, at its current version.',
   standard: 'standard-formats-format.md#47-validation',
   selectContext: (context: AuthoringRubricContext) => context.formats,
-  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN]
+  items: guardHeld(
+    [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN],
+    (context) => context.held,
+    withHeldScope
+  )
 }

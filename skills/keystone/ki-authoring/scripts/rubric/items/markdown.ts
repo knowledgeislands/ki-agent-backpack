@@ -1,16 +1,18 @@
-import type { RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
+import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, MarkdownRubricContext } from '../contexts/authoring.ts'
-import { heldOutcomes, passUnlessHeld } from './held.ts'
+import { guardHeld, withHeldRepository, withHeldScope } from './held.ts'
 
-const markdownMechanicalAudit = (
-  context: MarkdownRubricContext
-): RubricOutcomes<{
-  status: 'PASS' | 'VIOLATION'
-  message: string
-  subject: string
-}> => {
+const markdownMechanicalAudit = (context: MarkdownRubricContext): RubricOutcomes<AuditOutcome> => {
   if (!context.exists)
     return [{ status: 'VIOLATION', message: 'audit target is missing or is not a directory', subject: context.target }]
+  if (context.audit.notRun)
+    return [
+      {
+        status: 'INFO',
+        message: `held, not evaluated: rumdl was not run, because ${context.audit.notRun}`,
+        subject: context.target
+      }
+    ]
   return context.audit.clean
     ? [{ status: 'PASS', message: 'rumdl clean', subject: context.target }]
     : [
@@ -55,17 +57,14 @@ const MD_FRONTMATTER: RubricItem<MarkdownRubricContext> = {
     remediation: { class: 'automatic' },
     audit: {
       phase: 'INSPECT',
-      run: ({ frontmatter: { files, held } }) =>
+      run: ({ frontmatter: { files } }) =>
         files.length === 0
-          ? passUnlessHeld(held, 'frontmatter scalars are canonical')
-          : [
-              ...heldOutcomes(held),
-              ...files.map(({ path, count }) => ({
-                status: 'VIOLATION' as const,
-                message: `frontmatter has ${count} unnecessarily quoted bare-safe scalar${count === 1 ? '' : 's'}`,
-                subject: path
-              }))
-            ]
+          ? [{ status: 'PASS', message: 'frontmatter scalars are canonical' }]
+          : files.map(({ path, count }) => ({
+              status: 'VIOLATION' as const,
+              message: `frontmatter has ${count} unnecessarily quoted bare-safe scalar${count === 1 ? '' : 's'}`,
+              subject: path
+            }))
     },
     conform: {
       phase: 'NORMALISE',
@@ -178,5 +177,15 @@ export const MARKDOWN: RubricFamily<AuthoringRubricContext, MarkdownRubricContex
   description: 'The mechanical Markdown gate and reviewer-applied Markdown conventions.',
   standard: 'standard-markdown.md',
   selectContext: (context: AuthoringRubricContext) => context.markdown,
-  items: [MD_MECH, MD_FRONTMATTER, MD_TABLE, MD_FOOTNOTE, MD_LINK, MD_CELL_PROSE, MD_CALLOUT, MD_HOOK]
+  items: guardHeld(
+    guardHeld(
+      [MD_MECH, MD_FRONTMATTER, MD_TABLE, MD_FOOTNOTE, MD_LINK, MD_CELL_PROSE, MD_CALLOUT, MD_HOOK],
+      (context) => context.frontmatter.held,
+      withHeldScope,
+      ['MD-mech', 'MD-frontmatter']
+    ),
+    (context) => context.frontmatter.held,
+    withHeldRepository,
+    ['MD-hook']
+  )
 }

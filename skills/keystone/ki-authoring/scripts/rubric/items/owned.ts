@@ -1,7 +1,14 @@
 import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, OwnedFileEvidence, OwnedRubricContext } from '../contexts/authoring.ts'
+import { guardHeld, withHeldRepository } from './held.ts'
 
 const ownedFileAudit = (file: OwnedFileEvidence): AuditOutcome => {
+  if (file.state === 'held')
+    return {
+      status: 'INFO',
+      message: `${file.name} is held, not evaluated: the repository declares it held, so it was never opened`,
+      subject: file.name
+    }
   if (file.exception && file.state === 'canonical')
     return {
       status: 'VIOLATION',
@@ -107,13 +114,19 @@ const OWN_2: RubricItem<OwnedRubricContext> = {
       run: (context): RubricOutcomes<AuditOutcome> => {
         if (!context.targetExists) return [{ status: 'NOT_APPLICABLE', message: 'audit target does not exist' }]
         return context.retired.map((file) =>
-          file.present
+          file.held
             ? {
-                status: 'VIOLATION',
-                message: `${file.name} is retired — run "ki repo conform --skill ki-authoring" to remove it`,
+                status: 'INFO' as const,
+                message: `${file.name} is held, not evaluated: the repository declares it held, so its presence was never tested`,
                 subject: file.name
               }
-            : { status: 'PASS', message: `${file.name} is absent`, subject: file.name }
+            : file.present
+              ? {
+                  status: 'VIOLATION',
+                  message: `${file.name} is retired — run "ki repo conform --skill ki-authoring" to remove it`,
+                  subject: file.name
+                }
+              : { status: 'PASS', message: `${file.name} is absent`, subject: file.name }
         )
       }
     },
@@ -132,5 +145,5 @@ export const OWNED: RubricFamily<AuthoringRubricContext, OwnedRubricContext> = {
   description: 'Configuration files wholly owned by the authoring convention.',
   standard: 'standard-authoring.md#41-owned-configuration',
   selectContext: (context: AuthoringRubricContext) => context.owned,
-  items: [OWN_1, OWN_2]
+  items: guardHeld([OWN_1, OWN_2], (context) => context.held, withHeldRepository)
 }

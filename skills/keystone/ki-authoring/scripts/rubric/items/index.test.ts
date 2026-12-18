@@ -5,14 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, wr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import {
-  createAuthoringSession,
-  EDITORCONFIG_DEFAULT,
-  // UNPARK-TN: remove when True North is unparked
-  parkedPath,
-  RUMDL_DEFAULT,
-  renderRumdl
-} from '../contexts/authoring.ts'
+import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT, renderRumdl } from '../contexts/authoring.ts'
 import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
@@ -742,22 +735,6 @@ test('a folder whose lock covers it and whose check is wired into test is accept
   expect(accepted.wrote).toBe(true)
 })
 
-test('the rumdl audit and CONFORM leave a held tn folder unopened and unrewritten', () => {
-  const repository = temporaryRepository()
-  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
-  writeFileSync(join(repository, '.rumdl.toml'), RUMDL_DEFAULT)
-  mkdirSync(join(repository, 'knowledge', 'tn'), { recursive: true })
-  // Three blank lines break MD012: rumdl would report and, under CONFORM, rewrite this file if it were opened.
-  writeFileSync(join(repository, 'knowledge', 'tn', 'Held.md'), '# Held\n\n\n\ntext\n')
-  const session = createAuthoringSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
-  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
-  expect(context.markdown.audit.clean).toBe(true)
-  markdownModule.MARKDOWN.items.find((item) => item.code === 'MD-mech')?.mechanical?.conform?.run(context.markdown)
-  const commands = session.proposal().commands ?? []
-  expect(commands.length).toBeGreaterThan(0)
-  for (const command of commands) expect(command.arguments).toContain('knowledge/tn')
-})
-
 test('owned-file conform refuses to propose a write through a symlink', () => {
   const repository = temporaryRepository()
   const outside = join(temporaryRepository(), 'outside')
@@ -1325,82 +1302,6 @@ test('PAGE-index skips gitignored paths, such as a vendored clone, and names the
   expect(findings?.[0]?.message).not.toContain('one-time migration')
   const remediation = pagesModule.FOLDER_PAGES.items[0]?.mechanical?.remediation
   expect(remediation?.class === 'diagnostic' && remediation.guidance).toContain('git mv README.md _index.md')
-})
-
-// UNPARK-TN: remove when True North is unparked
-test('PAGE-index leaves a parked tn folder, and everything below it, unread', () => {
-  const repository = temporaryRepository()
-  for (const path of [
-    'docs/guides/README.md',
-    'knowledge/curated/tn/tn-principal/Streams/README.md',
-    'knowledge/curated/tn/Loose/README.md',
-    'knowledge/curated/tnx/Streams/README.md',
-    'knowledge/curated/tn-foo/Streams/README.md'
-  ]) {
-    mkdirSync(join(repository, path, '..'), { recursive: true })
-    writeFileSync(join(repository, path), '# T\n')
-  }
-  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
-    clean: true
-  }))
-  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
-  expect(
-    pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages).map(({ subject }) => subject)
-  ).toEqual([
-    'knowledge/curated/tn',
-    'docs/guides/README.md',
-    'knowledge/curated/tn-foo/Streams/README.md',
-    'knowledge/curated/tnx/Streams/README.md'
-  ])
-  expect(parkedPath('a/tn/tn-principal/b.md')).toBe(true)
-  for (const path of ['a/tnx/b.md', 'a/tn-foo/b.md', 'a/TN/b.md']) expect(parkedPath(path)).toBe(false)
-})
-
-test('PAGE-index reports a held tn folder as held, not evaluated, and never as a clean pass', () => {
-  const repository = temporaryRepository()
-  for (const path of ['docs/_index.md', 'knowledge/tn/Loose/README.md']) {
-    mkdirSync(join(repository, path, '..'), { recursive: true })
-    writeFileSync(join(repository, path), '# T\n')
-  }
-  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
-    clean: true
-  }))
-  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
-  const outcomes = pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages) ?? []
-  expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
-  expect(outcomes[0]?.subject).toBe('knowledge/tn')
-  expect(outcomes[0]?.message).toContain('held and was not evaluated')
-  // The same checks over a repository with no held folder still pass cleanly.
-  const open = temporaryRepository()
-  mkdirSync(join(open, 'docs'), { recursive: true })
-  writeFileSync(join(open, 'docs/_index.md'), '# T\n')
-  const clean = createAuthoringSession(
-    { mode: 'audit', repository: open, userHome: tmpdir(), configuration: {} },
-    () => ({
-      clean: true
-    })
-  )
-  const cleanContext = clean.subjects[1]?.context() as NonNullable<ReturnType<(typeof clean.subjects)[1]['context']>>
-  expect(
-    pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(cleanContext.folderPages).map(({ status }) => status)
-  ).toEqual(['PASS'])
-})
-
-test('MD-frontmatter and FMT-type report held scope as not evaluated, not as a clean pass', () => {
-  const repository = temporaryRepository()
-  mkdirSync(join(repository, 'a/tn'), { recursive: true })
-  writeFileSync(join(repository, 'a/tn/Note.md'), '---\nid: "plain"\n---\n')
-  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
-    clean: true
-  }))
-  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
-  const frontmatter = context.markdown.frontmatter
-  expect(frontmatter.held).toEqual(['a/tn'])
-  expect(frontmatter.files).toEqual([])
-  const outcomes = markdownModule.MARKDOWN.items
-    .find((item) => item.code === 'MD-frontmatter')
-    ?.mechanical?.audit.run(context.markdown)
-  expect(outcomes?.map(({ status }) => status)).toEqual(['INFO'])
 })
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
