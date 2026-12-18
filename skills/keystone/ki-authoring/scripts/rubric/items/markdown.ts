@@ -1,6 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, MarkdownRubricContext } from '../contexts/authoring.ts'
-import { guardHeld, withHeldRepository, withHeldScope } from './held.ts'
 
 const markdownMechanicalAudit = (context: MarkdownRubricContext): RubricOutcomes<AuditOutcome> => {
   if (!context.exists)
@@ -177,15 +176,5 @@ export const MARKDOWN: RubricFamily<AuthoringRubricContext, MarkdownRubricContex
   description: 'The mechanical Markdown gate and reviewer-applied Markdown conventions.',
   standard: 'standard-markdown.md',
   selectContext: (context: AuthoringRubricContext) => context.markdown,
-  items: guardHeld(
-    guardHeld(
-      [MD_MECH, MD_FRONTMATTER, MD_TABLE, MD_FOOTNOTE, MD_LINK, MD_CELL_PROSE, MD_CALLOUT, MD_HOOK],
-      (context) => context.frontmatter.held,
-      withHeldScope,
-      ['MD-mech', 'MD-frontmatter']
-    ),
-    (context) => context.frontmatter.held,
-    withHeldRepository,
-    ['MD-hook']
-  )
+  items: [MD_MECH, MD_FRONTMATTER, MD_TABLE, MD_FOOTNOTE, MD_LINK, MD_CELL_PROSE, MD_CALLOUT, MD_HOOK]
 }

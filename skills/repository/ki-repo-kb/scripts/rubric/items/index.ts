@@ -1,4 +1,5 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
+import { withHeldScope } from '../contexts/held.ts'
 import { createKbSession, type KbRubricContext } from '../contexts/kb.ts'
 import { ACT } from './activities.ts'
 import { ADMIN } from './admin.ts'
@@ -31,10 +32,10 @@ export default {
     MEM,
     LINK,
     GATE,
-    ENACT,
-    ACT,
-    LA_STRUCTURE,
-    LA_FRONTMATTER,
-    PRINCIPAL
+    withHeldScope(ENACT, (context) => context.held),
+    withHeldScope(ACT, (context) => context.held),
+    withHeldScope(LA_STRUCTURE, (context) => context.held),
+    withHeldScope(LA_FRONTMATTER, (context) => context.held),
+    withHeldScope(PRINCIPAL, (context) => context.held)
   ]
 } satisfies SkillRubricDefinition<KbRubricContext>

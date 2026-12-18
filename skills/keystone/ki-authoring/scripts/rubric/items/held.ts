@@ -1,5 +1,6 @@
 import { isHeld } from '../../shared/held-paths.ts'
-import type { AuditOutcome, RubricItem } from '../../shared/rubric.ts'
+import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import type { MarkdownRubricContext } from '../contexts/authoring.ts'
 
 /**
  * Held scope is named, never opened: a path the repository declares held is reported as held, not evaluated, so that
@@ -20,10 +21,6 @@ export const heldRepositoryOutcomes = (): readonly AuditOutcome[] => [
       'held, not evaluated: this repository declares itself held in `held_paths`, so nothing in it was read and this check says nothing about it'
   }
 ]
-
-/** A clean result for what was read, or none at all when held scope remains unevaluated. */
-export const passUnlessHeld = (held: readonly string[], message: string): readonly AuditOutcome[] =>
-  held.length > 0 ? heldOutcomes(held) : [{ status: 'PASS', message }]
 
 /**
  * A check's audit that cannot be fooled by held scope. A wholly held repository reports held, not evaluated in place
@@ -77,3 +74,22 @@ export const guardHeld = <Context>(
       mechanical: { ...item.mechanical, audit: { ...audit, run: wrapper(heldOf, audit.run) } }
     } as typeof item
   })
+
+/** A family with its mechanical audits guarded, applied where the catalogue is assembled so family modules stay plain. */
+export const guardFamily = <Root, Context>(
+  family: RubricFamily<Root, Context>,
+  heldOf: (context: Context) => readonly string[] | undefined,
+  wrapper: HeldWrapper<Context>,
+  only?: readonly string[]
+): RubricFamily<Root, Context> => ({ ...family, items: guardHeld(family.items, heldOf, wrapper, only) })
+
+/** The Markdown family: the gate and the frontmatter check report held scope, the hook only a wholly held repository. */
+export const guardMarkdownFamily = <Root>(
+  family: RubricFamily<Root, MarkdownRubricContext>
+): RubricFamily<Root, MarkdownRubricContext> =>
+  guardFamily(
+    guardFamily(family, (context) => context.frontmatter.held, withHeldScope, ['MD-mech', 'MD-frontmatter']),
+    (context) => context.frontmatter.held,
+    withHeldRepository,
+    ['MD-hook']
+  )

@@ -1,6 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, OwnedFileEvidence, OwnedRubricContext } from '../contexts/authoring.ts'
-import { guardHeld, withHeldRepository } from './held.ts'
 
 const ownedFileAudit = (file: OwnedFileEvidence): AuditOutcome => {
   if (file.state === 'held')
@@ -145,5 +144,5 @@ export const OWNED: RubricFamily<AuthoringRubricContext, OwnedRubricContext> = {
   description: 'Configuration files wholly owned by the authoring convention.',
   standard: 'standard-authoring.md#41-owned-configuration',
   selectContext: (context: AuthoringRubricContext) => context.owned,
-  items: guardHeld([OWN_1, OWN_2], (context) => context.held, withHeldRepository)
+  items: [OWN_1, OWN_2]
 }

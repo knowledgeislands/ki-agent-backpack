@@ -1,16 +1,11 @@
-import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { describe, expect, test } from 'bun:test'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
 import { heldPathProblem, isHeld, parseHeldPaths, readHeldPaths } from './held-paths.ts'
 
-const roots: string[] = []
-afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
-})
 const repoWith = (toml?: string): string => {
-  const root = mkdtempSync(join(tmpdir(), 'held-paths-'))
-  roots.push(root)
+  const root = tempDir('held-paths-')
   mkdirSync(root, { recursive: true })
   if (toml !== undefined) writeFileSync(join(root, '.ki.toml'), toml)
   return root

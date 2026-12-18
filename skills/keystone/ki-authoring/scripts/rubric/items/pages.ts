@@ -1,6 +1,5 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, FolderPagesRubricContext } from '../contexts/authoring.ts'
-import { guardHeld, withHeldScope } from './held.ts'
 
 const PAGE_INDEX: RubricItem<FolderPagesRubricContext> = {
   code: 'PAGE-index',
@@ -45,5 +44,5 @@ export const FOLDER_PAGES: RubricFamily<AuthoringRubricContext, FolderPagesRubri
   description: 'Every folder below the repository root opens on its `_index.md`, in both repository shapes.',
   standard: 'standard-readme.md#46-folder-pages',
   selectContext: (context: AuthoringRubricContext) => context.folderPages,
-  items: guardHeld([PAGE_INDEX], (context) => context.held, withHeldScope)
+  items: [PAGE_INDEX]
 }

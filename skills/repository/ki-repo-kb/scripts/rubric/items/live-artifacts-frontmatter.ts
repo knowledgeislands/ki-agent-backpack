@@ -1,5 +1,4 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import { withHeldScope } from '../contexts/held.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 import type { LiveArtifactsFrontmatterContext } from '../contexts/live-artifacts.ts'
 
@@ -52,14 +51,11 @@ const LA_F_3: RubricItem<LiveArtifactsFrontmatterContext> = {
   }
 }
 
-export const LA_FRONTMATTER: RubricFamily<KbRubricContext, LiveArtifactsFrontmatterContext> = withHeldScope(
-  {
-    code: 'LA-F',
-    title: 'artifact frontmatter',
-    description: 'Required metadata on Markdown artifact sources.',
-    standard: SOURCE,
-    selectContext: (context) => context.liveArtifacts.frontmatter,
-    items: [LA_F_1, LA_F_2, LA_F_3]
-  },
-  (context) => context.held
-)
+export const LA_FRONTMATTER: RubricFamily<KbRubricContext, LiveArtifactsFrontmatterContext> = {
+  code: 'LA-F',
+  title: 'artifact frontmatter',
+  description: 'Required metadata on Markdown artifact sources.',
+  standard: SOURCE,
+  selectContext: (context) => context.liveArtifacts.frontmatter,
+  items: [LA_F_1, LA_F_2, LA_F_3]
+}

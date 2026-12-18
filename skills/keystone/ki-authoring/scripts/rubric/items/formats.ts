@@ -6,7 +6,6 @@ import {
   forwardField,
   type RecordEvidence
 } from '../contexts/authoring.ts'
-import { guardHeld, withHeldScope } from './held.ts'
 
 // A format's version is a semantic version in which `x` marks any part still moving, as `0.x.x`; a document's version
 // ref names the line it follows. An older ref, a UTC time or a Git ref, is not a version line and is left to review.
@@ -419,9 +418,5 @@ export const FORMATS: RubricFamily<AuthoringRubricContext, FormatsRubricContext>
   description: 'Typed documents follow the format standard their `ki-document-type` names, at its current version.',
   standard: 'standard-formats-format.md#47-validation',
   selectContext: (context: AuthoringRubricContext) => context.formats,
-  items: guardHeld(
-    [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN],
-    (context) => context.held,
-    withHeldScope
-  )
+  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN]
 }

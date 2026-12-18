@@ -1,6 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import { oldFolderPageMessage } from '../contexts/fields.ts'
-import { withHeldScope } from '../contexts/held.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 import { absentEntryPointMessage, bothFormsMessage } from '../contexts/layout.ts'
 import type { PrincipalContext } from '../contexts/principal.ts'
@@ -212,15 +211,12 @@ const PRINCIPAL_7: RubricItem<PrincipalContext> = {
   }
 }
 // PRINCIPAL-2, the duplicate Enactment anchor, retired for ENACT-1.
-export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = withHeldScope(
-  {
-    code: 'PRINCIPAL',
-    title: 'principal governance',
-    description:
-      "A Capital's governance surfaces, managed working-area folders, Harbour area, and authored territorial relationships.",
-    standard: SOURCE,
-    selectContext: (context) => context.principal,
-    items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6, PRINCIPAL_7]
-  },
-  (context) => context.held
-)
+export const PRINCIPAL: RubricFamily<KbRubricContext, PrincipalContext> = {
+  code: 'PRINCIPAL',
+  title: 'principal governance',
+  description:
+    "A Capital's governance surfaces, managed working-area folders, Harbour area, and authored territorial relationships.",
+  standard: SOURCE,
+  selectContext: (context) => context.principal,
+  items: [PRINCIPAL_1, PRINCIPAL_3, PRINCIPAL_4, PRINCIPAL_5, PRINCIPAL_6, PRINCIPAL_7]
+}
