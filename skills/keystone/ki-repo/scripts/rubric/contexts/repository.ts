@@ -500,27 +500,47 @@ const CHAT_EXPORT_FILE = /^(?:_chat\.txt|WhatsApp Chat.*\.txt)$/iu
 /** A file named as WhatsApp names an attachment, `IMG-20200101-WA0001.jpg`; mirrors `rename-files`' `WHATSAPP_ATTACHMENT`. */
 const WHATSAPP_ATTACHMENT = /-WA\d{4}\./u
 
+/** Files that mark a folder as something the repository owns, so a chat marker inside it does not make it received content. */
+const OWNED_UNIT_MARKERS = new Set([
+  '.ki.toml',
+  '_graph.md',
+  '_index.md',
+  'agents.md',
+  'claude.md',
+  'package.json',
+  'skill.md',
+  'readme.md'
+])
+
 /**
- * The chat-export folders: every folder holding a `_chat.txt` or a `WhatsApp Chat*.txt`, or a folder named `WhatsApp`
- * (in any case) holding a file named as a WhatsApp attachment, the repository root as `''`. FOLDER-1 does not read
- * them or anything beneath them, since a chat export keeps the folder name it arrived under. Mirrors `ki repo
- * rename-files` (`skipRules().chatExports`), which leaves the same folders alone; keep the two identical.
+ * The chat-export folders: each bounded folder, never the repository root, that holds a `_chat.txt` or a `WhatsApp Chat*.txt`,
+ * or is named `WhatsApp` (in any case) and holds a file named as a WhatsApp attachment. FOLDER-1 does not read such a
+ * folder or anything beneath it, since a chat export keeps the folder name it arrived under. A chat file at the repository
+ * root marks no folder, so it hides nothing else, and a folder whose tree also holds a repository-owned unit (a README, a
+ * `.ki.toml`, a `package.json`, a graph or index, an `AGENTS.md`, a `SKILL.md`) is not a received export and is read as usual.
+ * The same file test as `ki repo rename-files`, applied to bounded folders only.
  */
 export const chatExportFolders = (files: readonly string[] | undefined): readonly string[] => {
   const folders = new Set<string>()
   for (const file of files ?? []) {
     const name = basename(file)
     const folder = dirname(file).replace(/^\.$/u, '')
+    if (folder === '') continue
     if (
       CHAT_EXPORT_FILE.test(name) ||
       (basename(folder).toLowerCase() === 'whatsapp' && WHATSAPP_ATTACHMENT.test(name))
     )
       folders.add(folder)
   }
-  return [...folders].sort()
+  return [...folders]
+    .filter(
+      (folder) =>
+        !(files ?? []).some((file) => insideTree(file, folder) && OWNED_UNIT_MARKERS.has(basename(file).toLowerCase()))
+    )
+    .sort()
 }
-/** Whether a path is inside a chat-export folder; the rename tool reads a root export (`''`) as holding everything. */
-const insideChatExport = (path: string, root: string): boolean => root === '' || insideTree(path, root)
+/** Whether a path is inside a chat-export folder. */
+const insideChatExport = (path: string, root: string): boolean => root !== '' && insideTree(path, root)
 /** The folders a root `_graph.md` leaves plain: the working areas and `docs/`, which is management, never knowledge. */
 const ROOT_GRAPH_PLAIN = new Set(['+', '-', 'docs'])
 /** A graph root of `''` is the repository root: a root `_graph.md` makes the whole repository a graph, bar its plain folders. */
@@ -552,7 +572,7 @@ const exemptFolder = (
  * Code source trees are skipped: their case is a code convention, and the one-time migration leaves them alone. A
  * chat-export folder and everything beneath it is skipped too (`chatExportFolders`).
  */
-export const folderNameOutcomes = (
+const readFolderNames = (
   folders: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
@@ -669,13 +689,60 @@ export const parkedRepository = (target: string): boolean => {
   return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'
 }
 // UNPARK-TN: remove when True North is unparked
+/** What a held scope reports: named as held and not evaluated, never as a clean or a not-applicable result. */
+const HELD_NOT_EVALUATED = 'held, not evaluated'
+// UNPARK-TN: remove when True North is unparked
 const parkedOutcomes = (): readonly AuditOutcome[] => [
   {
-    status: 'NOT_APPLICABLE',
-    message: 'Parked: tn repositories are not read for names while tn is parked.',
+    status: 'INFO',
+    message: `${HELD_NOT_EVALUATED}: this tn repository is under a no-touch hold, so no name in it was read and this audit says nothing about it.`,
     subject: '.'
   }
 ]
+// UNPARK-TN: remove when True North is unparked
+/**
+ * The names read outside a held `tn` folder, with the held scope reported beside them: a pass covers only what was read,
+ * and an INFO outcome says how many tracked paths were held, not evaluated. Only the count is reported, never a path.
+ */
+const withHeldScope = (outcomes: readonly AuditOutcome[], held: number, what: string): readonly AuditOutcome[] => {
+  if (held === 0) return outcomes
+  return [
+    ...outcomes.map((outcome) =>
+      outcome.status === 'PASS' ? { ...outcome, message: `${outcome.message}, outside the held scope` } : outcome
+    ),
+    {
+      status: 'INFO',
+      message: `${HELD_NOT_EVALUATED}: ${held} tracked ${what} at and below a \`tn\` folder are under a no-touch hold; their names were not read and this audit says nothing about them.`,
+      subject: '.'
+    }
+  ]
+}
+
+export const folderNameOutcomes = (
+  folders: readonly string[] | undefined,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[] = [],
+  graphs: readonly string[] = [],
+  chatExports: readonly string[] = []
+): readonly AuditOutcome[] =>
+  withHeldScope(
+    readFolderNames(folders, configuration, workspaces, graphs, chatExports),
+    (folders ?? []).filter(parkedPath).length,
+    'folder(s)'
+  )
+
+export const fileNameOutcomes = (
+  files: readonly string[] | undefined,
+  configuration: RepositoryConfiguration | undefined,
+  workspaces: readonly string[] = [],
+  graphs: readonly string[] = [],
+  chatExports: readonly string[] = []
+): readonly AuditOutcome[] =>
+  withHeldScope(
+    readFileNames(files, configuration, workspaces, graphs, chatExports),
+    (files ?? []).filter(parkedPath).length,
+    'file(s)'
+  )
 
 /** A folder name with an uppercase letter or whitespace, a record identifier aside. */
 const oddFolderName = (name: string): boolean => /[\p{Lu}\s]/u.test(name.replace(RECORD_IDENTIFIER, 'x'))
@@ -700,6 +767,8 @@ const exemptFile = (
   // Parked tn material, a `tn` territory folder inside the repository, is not read while tn is parked.
   // UNPARK-TN: remove when True North is unparked
   if (parkedPath(path)) return true
+  // The chat file of an export keeps the name it arrived under, wherever it sits.
+  if (CHAT_EXPORT_FILE.test(name)) return true
   // A chat export's files, notes included, are received chat content and keep the names the export gave them.
   if (chatExports.some((root) => insideChatExport(path, root))) return true
   // A Python module is imported by its file name, which is snake case by that language's convention, so it keeps it.
@@ -723,7 +792,7 @@ const exemptFile = (
  * A finding is a warning, never a failure, while the existing names migrate, and conform renames nothing: a rename
  * breaks the links that point at the old name.
  */
-export const fileNameOutcomes = (
+const readFileNames = (
   files: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],

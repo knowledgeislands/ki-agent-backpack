@@ -1939,6 +1939,46 @@ describe('file names', () => {
     expect(flagged(read)).toEqual(read)
   })
 
+  // UNPARK-TN: remove when True North is unparked
+  test('reports held tn scope as held, not evaluated, and never as a clean audit of it', () => {
+    const tn = 'knowledge/maturation/curated/tn'
+    const folders = folderNameOutcomes(['knowledge', tn, `${tn}/tn-principal/Pillars`], project)
+    expect(folders.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
+    expect(folders[0]?.message).toContain('outside the held scope')
+    expect(folders[1]?.message).toContain('held, not evaluated')
+    expect(folders[1]?.message).toContain('2 tracked folder(s)')
+    // Only a count is reported, never a held path.
+    expect(folders[1]?.message).not.toContain('Pillars')
+    const files = fileNameOutcomes(['notes/a-note.md', `${tn}/tn-principal/Some Note.md`], project)
+    expect(files.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
+    expect(files[1]?.message).toContain('held, not evaluated')
+    expect(files[1]?.message).not.toContain('Some Note')
+    // A repository holding nothing held reports no hold, and a failure outside the hold still fails.
+    expect(folderNameOutcomes(['knowledge'], project).map(({ status }) => status)).toEqual(['PASS'])
+    expect(fileNameOutcomes(['notes/Odd Note.md', `${tn}/Held Note.md`], project).map(({ status }) => status)).toEqual([
+      'VIOLATION',
+      'INFO'
+    ])
+  })
+
+  // UNPARK-TN: remove when True North is unparked
+  test('a held tn repository reports held, not evaluated, not a pass or not applicable', async () => {
+    const parent = repository()
+    const root = join(parent, 'tn-principal')
+    mkdirSync(join(root, 'Odd Folder'), { recursive: true })
+    writeFileSync(join(root, 'Odd Folder', 'Odd Note.md'), '# Odd\n')
+    execFileSync('git', ['init', '--quiet', root])
+    execFileSync('git', ['-C', root, 'add', '.'])
+    const session = await createRepoSession(options(root, 'audit'))
+    const subject = session.subjects[0]
+    if (!subject) throw new Error('missing repository subject')
+    const { folder1, folder2 } = subject.context().folders
+    for (const outcomes of [folder1, folder2]) {
+      expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
+      expect(outcomes[0]?.message).toContain('held, not evaluated')
+    }
+  })
+
   test('names at most twenty files and counts the rest', () => {
     const files = Array.from({ length: 25 }, (_, index) => `notes/Note ${index}.md`)
     const outcomes = fileNameOutcomes(files, project)
@@ -2184,6 +2224,29 @@ describe('folder names', () => {
           .filter(({ status }) => status === 'VIOLATION')
           .map(({ subject }) => subject)
       ).toEqual([`${person}/Other Note.md`])
+    })
+
+    test('a chat file at the repository root marks no folder, so it hides no other folder or file', () => {
+      expect(chatExportFolders(['_chat.txt', 'WhatsApp Chat with Michaela.txt', 'Other Folder/notes.md'])).toEqual([])
+      expect(flaggedFor(['_chat.txt', 'Other Folder/notes.md', 'Other Folder/Deep Folder/a.md'])).toEqual([
+        'Other Folder',
+        'Other Folder/Deep Folder'
+      ])
+      const files = ['_chat.txt', 'WhatsApp Chat with Michaela.txt', 'Other Note.md', 'Other Folder/Late Note.md']
+      expect(
+        fileNameOutcomes(files, project, [], [], chatExportFolders(files))
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ subject }) => subject)
+          .sort()
+      ).toEqual(['Other Folder/Late Note.md', 'Other Note.md'])
+    })
+
+    test('a folder that also holds a repository-owned unit is not a received export', () => {
+      for (const marker of ['README.md', 'package.json', '.ki.toml', '_graph.md', 'AGENTS.md']) {
+        const files = [`${person}/Owned Unit/_chat.txt`, `${person}/Owned Unit/Sub Folder/${marker}`]
+        expect(chatExportFolders(files)).toEqual([])
+        expect(flaggedFor(files)).toEqual([`${person}/Owned Unit`, `${person}/Owned Unit/Sub Folder`])
+      }
     })
 
     test('a WhatsApp folder holding only ordinary notes, or media outside it, still fails', () => {
