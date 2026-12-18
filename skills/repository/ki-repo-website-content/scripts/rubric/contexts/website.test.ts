@@ -720,6 +720,33 @@ test('WEB-19 and WEB-20 stand down for a stylesheet built on vendored package un
   expect(audit().w20[0]?.status).toBe('VIOLATION')
 })
 
+test('a commented-out import of verified vendored tokens keeps WEB-19, WEB-20 and WEB-40 live, a live one stands them down', () => {
+  const repository = fixture()
+  const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')
+  mkdirSync(css, { recursive: true })
+  mkdirSync(join(repository, 'packages', 'tokens'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'tokens', 'tokens.css'), ':root{}\n')
+  writeFileSync(
+    join(repository, 'tokens-lock.json'),
+    JSON.stringify({ version: 1, package: 'tokens', files: { 'tokens.css': sha(':root{}\n') } })
+  )
+  writeFileSync(join(repository, 'apps', 'site', 'package.json'), JSON.stringify({ dependencies: {} }))
+  const imported = '@import "../../../../../packages/tokens/tokens.css";'
+  const audit = (main: string) => {
+    writeFileSync(join(css, 'main.css'), main)
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return ['WEB-19', 'WEB-20', 'WEB-40'].map((code) => item(code as 'WEB-19').audit.run(context)[0]?.status)
+  }
+  expect(audit(`/* ${imported} */\nbody{margin:0}\n`)).toEqual(['VIOLATION', 'VIOLATION', 'VIOLATION'])
+  expect(audit(`${imported}\nbody{margin:0}\n`)).toEqual(['NOT_APPLICABLE', 'NOT_APPLICABLE', 'NOT_APPLICABLE'])
+  // A commented-out Tailwind import is not an import either.
+  expect(audit(`/* @import "tailwindcss"; */\n${imported}\n`)).toEqual([
+    'NOT_APPLICABLE',
+    'NOT_APPLICABLE',
+    'NOT_APPLICABLE'
+  ])
+})
+
 test('WEB-19 and WEB-20 stand down for a stylesheet importing a vendored tokens.css the build serves by passthrough copy', () => {
   const repository = fixture()
   const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')

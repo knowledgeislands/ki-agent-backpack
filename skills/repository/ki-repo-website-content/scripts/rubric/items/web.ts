@@ -535,6 +535,9 @@ const lockedFiles = (context: WebsiteContext): ReadonlyMap<string, ReadonlyMap<s
   return locked
 }
 
+/** A stylesheet with its block comments removed, so a commented-out import proves nothing. */
+const withoutCssComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '')
+
 /** A configuration source with its comments removed, so a commented-out call proves nothing. */
 const withoutComments = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1')
@@ -563,9 +566,7 @@ const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css:
         normalize(join(context.siteAt('src'), to)).replaceAll('\\', '/'),
         normalize(join(context.siteRoot, from)).replaceAll('\\', '/')
       )
-  for (const match of css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
+  for (const match of withoutCssComments(css).matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
     const resolved = normalize(join(dirname(mainCssPath), match[1] ?? match[2] ?? '')).replaceAll('\\', '/')
     const source = resolved.startsWith('packages/') ? resolved : (served.get(resolved) ?? '')
     const found = /^packages\/([^/]+)\/(.+)$/.exec(source)
@@ -582,7 +583,9 @@ const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css:
 const plainStylesheet = (context: WebsiteContext): string | null => {
   const path = context.siteAt('src', 'assets', 'css', 'main.css')
   const css = context.read(path)
-  return !css || /@import\s+["']tailwindcss["']/.test(css) ? null : vendoredDesignImport(context, path, css)
+  return !css || /@import\s+["']tailwindcss["']/.test(withoutCssComments(css))
+    ? null
+    : vendoredDesignImport(context, path, css)
 }
 
 const WEB_19 = mechanical(
@@ -596,7 +599,9 @@ const WEB_19 = mechanical(
     const path = context.siteAt('src', 'assets', 'css', 'main.css')
     const css = context.read(path)
     if (!css) return [{ status: 'VIOLATION', level: 'FAIL', message: 'main.css missing', subject: path }]
-    const vendored = /@import\s+["']tailwindcss["']/.test(css) ? null : vendoredDesignImport(context, path, css)
+    const vendored = /@import\s+["']tailwindcss["']/.test(withoutCssComments(css))
+      ? null
+      : vendoredDesignImport(context, path, css)
     if (vendored)
       return [
         {
@@ -607,8 +612,8 @@ const WEB_19 = mechanical(
       ]
     return [
       {
-        status: /@import\s+["']tailwindcss["']/.test(css) ? 'PASS' : 'VIOLATION',
-        message: /@import\s+["']tailwindcss["']/.test(css)
+        status: /@import\s+["']tailwindcss["']/.test(withoutCssComments(css)) ? 'PASS' : 'VIOLATION',
+        message: /@import\s+["']tailwindcss["']/.test(withoutCssComments(css))
           ? 'main.css imports tailwindcss'
           : 'main.css does not import tailwindcss',
         subject: path
@@ -637,7 +642,9 @@ const WEB_20 = mechanical(
     const css = context.read(path)
     const mainPath = context.siteAt('src', 'assets', 'css', 'main.css')
     const main = context.read(mainPath)
-    const vendored = /@import\s+["']tailwindcss["']/.test(main) ? null : vendoredDesignImport(context, mainPath, main)
+    const vendored = /@import\s+["']tailwindcss["']/.test(withoutCssComments(main))
+      ? null
+      : vendoredDesignImport(context, mainPath, main)
     if (vendored)
       return [
         {
