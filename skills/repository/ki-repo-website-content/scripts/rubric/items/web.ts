@@ -204,53 +204,30 @@ const noPages = (context: WebsiteContext): readonly AuditOutcome[] =>
 /**
  * Start tags of real elements only, following HTML recovery rules so that nothing real is hidden. One scan skips
  * comments (ended by `-->` or `--!>`, with the abrupt `<!-->` and `<!--->`), bogus comments (`<!` or `<?` not opening a
- * comment, ended by the first `>`), CDATA sections only inside `svg` or `math` (anywhere else `<![CDATA[` is a bogus
- * comment), and the bodies of `script`, `style` and `textarea`, where `<img>` is text. An unterminated comment hides
- * only its own opening, as does an unterminated CDATA section, and `svg` or `math` counts as open only while a closing tag remains after it, so what follows is still read: when unsure the element is exposed, never hidden. `noscript`
- * and `template` content stays parsed. A tag's quoted attributes may hold `>`. Every page check shares this reader.
+ * comment, ended by the first `>`) and the bodies of `script`, `style` and `textarea`, where `<img>` is text. A
+ * `<![CDATA[` is always a bogus comment, hiding only up to its first `>` and only when no `<` comes before it, even inside `svg` or `math`: tracking foreign content
+ * needs a full tree builder, and getting it wrong hides real elements. The limit is a false warning, never a false pass,
+ * for literal tag-like text inside real svg CDATA. An unterminated comment hides only its own opening, so what follows
+ * is still read. `noscript` and `template` content stays parsed. A tag's quoted attributes may hold `>`. Every page
+ * check shares this reader. No HTML parser is a dependency of this repository, so none is used.
  */
 const ATTRS = String.raw`(?:"[^"]*"|'[^']*'|[^'">])*`
 const TOKEN = new RegExp(
   [
     String.raw`<!--(?:-?>|[\s\S]*?--!?>)`,
-    String.raw`<!\[CDATA\[[\s\S]*?\]\]>`,
-    String.raw`<!(?!--)[^>]*>|<\?[^>]*>`,
-    String.raw`</([a-z][a-z0-9:-]*)\b${ATTRS}>`,
+    String.raw`<!\[CDATA\[[^<>]*>|<!(?!--|\[CDATA\[)[^>]*>|<\?[^>]*>`,
     String.raw`<([a-z][a-z0-9:-]*)\b${ATTRS}>`
   ].join('|'),
   'giu'
 )
 const RAW_TEXT = new Set(['script', 'style', 'textarea'])
-const FOREIGN = new Set(['svg', 'math'])
 const startTags = (html: string): readonly { name: string; tag: string }[] => {
   const found: { name: string; tag: string }[] = []
   const scan = new RegExp(TOKEN.source, TOKEN.flags)
-  const open = new Map<string, number>()
-  let unclosedForeign = false
-  const foreign = () => [...open.values()].some((depth) => depth > 0)
   for (let match = scan.exec(html); match !== null; match = scan.exec(html)) {
-    if (match[0].startsWith('<![CDATA[')) {
-      // A section hides its body only inside closed foreign content; elsewhere what is hidden is the least a parser could.
-      if (foreign() && match[0].endsWith(']]>')) continue
-      scan.lastIndex =
-        foreign() || unclosedForeign ? match.index + '<![CDATA['.length : match.index + match[0].indexOf('>') + 1
-      continue
-    }
-    const closing = match[1]?.toLowerCase()
-    if (closing !== undefined) {
-      if (FOREIGN.has(closing)) open.set(closing, Math.max(0, (open.get(closing) ?? 0) - 1))
-      continue
-    }
-    const name = match[2]?.toLowerCase()
+    const name = match[1]?.toLowerCase()
     if (name === undefined) continue
     found.push({ name, tag: match[0] })
-    if (FOREIGN.has(name) && !match[0].endsWith('/>')) {
-      // Foreign content opens only while a close tag remains to end it; otherwise ordinary HTML rules apply.
-      const depth = open.get(name) ?? 0
-      const closes = html.slice(scan.lastIndex).match(new RegExp(`</${name}\\b`, 'giu'))?.length ?? 0
-      if (closes > depth) open.set(name, depth + 1)
-      else unclosedForeign = true
-    }
     if (RAW_TEXT.has(name)) {
       const close = new RegExp(`</${name}\\b`, 'iu')
       const end = close.exec(html.slice(scan.lastIndex))
@@ -1093,7 +1070,7 @@ const WEB_42 = mechanical(
 const WEB_43 = mechanical(
   'WEB-43',
   'Image alternative text',
-  "Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. Only real elements are read, by HTML recovery rules: text inside comments, `script`, `style`, `textarea` and CDATA in `svg` or `math` is not.",
+  "Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. Only real elements are read, by HTML recovery rules: text inside comments, `script`, `style`, `textarea` and any `<![CDATA[` (read as a bogus comment) is not.",
   'WARN',
   (context) => {
     const stop = inactive(context, 'shared')
