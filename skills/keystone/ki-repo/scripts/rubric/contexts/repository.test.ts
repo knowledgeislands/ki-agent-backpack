@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
+import * as fs from 'node:fs'
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -36,10 +38,6 @@ import {
   fileNameOutcomes,
   folderNameOutcomes,
   isKebabFileName,
-  // UNPARK-TN: remove when True North is unparked
-  parkedPath,
-  // UNPARK-TN: remove when True North is unparked
-  parkedRepository,
   trackedFiles,
   trackedFolders,
   trackedGraphFolders,
@@ -1174,6 +1172,23 @@ describe('repository kind and Knowledge Base stores', () => {
     writeFileSync(join(root, '.ki.toml'), project)
     expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'CHECKS-2')).toEqual([])
   }, 10_000)
+
+  test('accepts held_paths and warns on a glob, an absolute path or a parent segment', async () => {
+    const root = repository()
+    const declare = (entries: string) =>
+      writeFileSync(
+        join(root, '.ki.toml'),
+        project.replace('[skills.ki-repo]\n', `[skills.ki-repo]\nheld_paths = ${entries}\n`)
+      )
+    const checks = async () =>
+      (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'CHECKS-2')
+    declare('["vault", "notes/a.md", "."]')
+    expect(await checks()).toEqual([])
+    declare('["vault/*", "/abs", "../up", "ok"]')
+    expect(await checks()).toHaveLength(3)
+    declare('"vault"')
+    expect(await checks()).toEqual([expect.objectContaining({ message: expect.stringContaining('must be an array') })])
+  }, 10_000)
 })
 
 describe('local repository evidence', () => {
@@ -1900,7 +1915,7 @@ describe('file names', () => {
       ).toEqual(expected)
   })
 
-  test('leaves record identifiers, harbour intake and received areas, and parked tn repositories alone', () => {
+  test('leaves record identifiers and harbour intake and received areas alone', () => {
     expect(
       flagged([
         'docs/roadmap/PERSONAL-DOTFILES-UE-107.md',
@@ -1914,70 +1929,48 @@ describe('file names', () => {
     expect(flagged(['work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'])).toEqual([
       'work/PERSONAL-DOTFILES-UE-107 Roadmap Note.md'
     ])
-    // UNPARK-TN: remove when True North is unparked: the two loops below
-    for (const path of ['/x/tn-principal', '/x/tn/some-app', '/x/tn-agent-backpack'])
-      expect(parkedRepository(path)).toBe(true)
-    for (const path of ['/x/personal-principal', '/x/ki/ki-principal', '/x/tnt-principal'])
-      expect(parkedRepository(path)).toBe(false)
   })
 
-  // UNPARK-TN: remove when True North is unparked
-  test('skips files at and below a tn territory folder inside a repository', () => {
-    const tn = 'knowledge/maturation/curated/tn'
-    expect(
-      flagged([
-        `${tn}/tn-principal/Pillars/Pathways to Change.md`,
-        `${tn}/tn-principal/Streams/Roadmap/Some Note.md`,
-        `${tn}/Loose Note.md`
-      ])
-    ).toEqual([])
-    // A sibling Title Case note still fails; so do names that merely start with tn.
-    const read = [
-      'knowledge/maturation/curated/Sibling Note.md',
-      'knowledge/tnx/Pillars Note.md',
-      'knowledge/tn-foo/Pillars Note.md'
-    ]
-    expect(flagged(read)).toEqual(read)
-  })
-
-  // UNPARK-TN: remove when True North is unparked
-  test('reports held tn scope as held, not evaluated, and never as a clean audit of it', () => {
-    const tn = 'knowledge/maturation/curated/tn'
-    const folders = folderNameOutcomes(['knowledge', tn, `${tn}/tn-principal/Pillars`], project)
-    expect(folders.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
-    expect(folders[0]?.message).toContain('outside the held scope')
-    expect(folders[1]?.message).toContain('held, not evaluated')
-    expect(folders[1]?.message).toContain('2 tracked folder(s)')
-    // Only a count is reported, never a held path.
-    expect(folders[1]?.message).not.toContain('Pillars')
-    const files = fileNameOutcomes(['notes/a-note.md', `${tn}/tn-principal/Some Note.md`], project)
-    expect(files.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
-    expect(files[1]?.message).toContain('held, not evaluated')
-    expect(files[1]?.message).not.toContain('Some Note')
-    // A repository holding nothing held reports no hold, and a failure outside the hold still fails.
-    expect(folderNameOutcomes(['knowledge'], project).map(({ status }) => status)).toEqual(['PASS'])
-    expect(fileNameOutcomes(['notes/Odd Note.md', `${tn}/Held Note.md`], project).map(({ status }) => status)).toEqual([
-      'VIOLATION',
-      'INFO'
-    ])
-  })
-
-  // UNPARK-TN: remove when True North is unparked
-  test('a held tn repository reports held, not evaluated, not a pass or not applicable', async () => {
-    const parent = repository()
-    const root = join(parent, 'tn-principal')
-    mkdirSync(join(root, 'Odd Folder'), { recursive: true })
-    writeFileSync(join(root, 'Odd Folder', 'Odd Note.md'), '# Odd\n')
-    execFileSync('git', ['init', '--quiet', root])
-    execFileSync('git', ['-C', root, 'add', '.'])
-    const session = await createRepoSession(options(root, 'audit'))
-    const subject = session.subjects[0]
-    if (!subject) throw new Error('missing repository subject')
-    const { folder1, folder2 } = subject.context().folders
-    for (const outcomes of [folder1, folder2]) {
-      expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
-      expect(outcomes[0]?.message).toContain('held, not evaluated')
-    }
+  describe('held paths', () => {
+    const held = ['vault', 'notes/Held Note.md']
+    const heldFolders = ['docs', 'vault', 'vault/Inner Folder', 'notes']
+    test('reports a held folder and a held file as held, not evaluated, with a count and no path', () => {
+      const folders = folderNameOutcomes(heldFolders, project, [], [], [], held)
+      expect(folders.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
+      expect(folders[0]?.message).toContain('outside the held scope')
+      expect(folders[1]?.message).toContain('held, not evaluated')
+      expect(folders[1]?.message).toContain('2 tracked folder(s)')
+      expect(folders[1]?.message).not.toContain('Inner Folder')
+      const files = fileNameOutcomes(
+        ['notes/a-note.md', 'notes/Held Note.md', 'vault/Odd Note.md'],
+        project,
+        [],
+        [],
+        [],
+        held
+      )
+      expect(files.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
+      expect(files[1]?.message).toContain('2 tracked file(s)')
+      expect(files[1]?.message).not.toContain('Odd Note')
+    })
+    test('without a declaration nothing is held, and a failure outside the hold still fails', () => {
+      expect(fileNameOutcomes(['vault/Odd Note.md'], project).map(({ status }) => status)).toEqual(['VIOLATION'])
+      expect(
+        fileNameOutcomes(['notes/Odd Note.md', 'vault/Held Note.md'], project, [], [], [], held).map(
+          ({ status }) => status
+        )
+      ).toEqual(['VIOLATION', 'INFO'])
+    })
+    test('a wholly held repository reports held, not evaluated in place of a result', () => {
+      for (const outcomes of [
+        folderNameOutcomes(['Odd Folder'], project, [], [], [], ['.']),
+        fileNameOutcomes(['Odd Folder/Odd Note.md'], project, [], [], [], ['.']),
+        folderNameOutcomes(undefined, project, [], [], [], ['.'])
+      ]) {
+        expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
+        expect(outcomes[0]?.message).toContain('held, not evaluated')
+      }
+    })
   })
 
   test('names at most twenty files and counts the rest', () => {
@@ -2049,40 +2042,6 @@ describe('folder names', () => {
     execFileSync('git', ['-C', root, 'add', 'resources'])
     expect(trackedFolders(root)).toEqual([])
     expect(folderNameOutcomes(trackedFolders(root), project).map(({ status }) => status)).toEqual(['PASS'])
-  })
-
-  // UNPARK-TN: remove when True North is unparked
-  test('skips a tn territory folder inside a repository and everything below it', () => {
-    const tn = 'knowledge/maturation/curated/tn'
-    expect(
-      flagged([
-        'knowledge',
-        tn,
-        `${tn}/tn-principal`,
-        `${tn}/tn-principal/Pillars`,
-        `${tn}/tn-principal/Pillars/Child Arrangements - YO24P05240`,
-        `${tn}/Loose Folder`
-      ])
-    ).toEqual([])
-    // A sibling Title Case folder, and a name that only looks like tn, is still read.
-    expect(
-      flagged([
-        'knowledge/maturation/curated/Sibling Folder',
-        'knowledge/maturation/curated/Other Folder',
-        'knowledge/tnx/Pillars',
-        'knowledge/tn-foo/Pillars',
-        'knowledge/TN/Pillars'
-      ])
-    ).toEqual([
-      'knowledge/maturation/curated/Sibling Folder',
-      'knowledge/maturation/curated/Other Folder',
-      'knowledge/tnx/Pillars',
-      'knowledge/tn-foo/Pillars',
-      'knowledge/TN/Pillars'
-    ])
-    expect(parkedPath('a/tn/tn-principal/Pillars')).toBe(true)
-    expect(parkedPath('a/tn')).toBe(true)
-    for (const path of ['a/tnx/b', 'a/tn-foo/b', 'a/Tn/b', 'tn-principal']) expect(parkedPath(path)).toBe(false)
   })
 
   test('warns on each uppercase folder outside the exceptions', () => {
@@ -2477,22 +2436,134 @@ describe('working-area tidiness', () => {
   })
 })
 
-// UNPARK-TN: remove when True North is unparked
-describe('parked tn path block', () => {
-  test('stays identical in every skill that carries a copy', () => {
-    const skills = join(import.meta.dir, '../../../..')
-    const block = (file: string): string | undefined =>
-      readFileSync(join(skills, file), 'utf8').match(
-        /^\/\/ Start of the parked tn path block[\s\S]*?^\/\/ End of the parked tn path block\./m
-      )?.[0]
-    const reference = block('ki-repo/scripts/rubric/contexts/repository.ts')
-    expect(reference).toBeDefined()
-    for (const copy of [
-      'ki-authoring/scripts/rubric/contexts/authoring.ts',
-      'ki-knowledge-graph/scripts/rubric/contexts/graphs.ts',
-      '../repository/ki-repo-kb/scripts/rubric/contexts/kb.ts'
-    ]) {
-      if (existsSync(join(skills, copy))) expect(block(copy)).toBe(reference)
+// Built from fragments, so this file does not itself spell the names it forbids elsewhere.
+const PRIVATE_NAMES = [
+  new RegExp(`\\b${['t', 'n'].join('')}-(?:principal|agent-backpack)\\b`, 'u'),
+  new RegExp(['UNPARK', 'TN'].join('-'), 'u'),
+  new RegExp(`${['PARKED', ''].join('_')}(?:TERRITORY|REPOSITORY)`, 'u'),
+  new RegExp(`\\b${['par', 'ked'].join('')}(?:Path|Repository|Outcomes)\\b`, 'u')
+]
+
+describe('held paths shared module', () => {
+  const skillsRoot = join(import.meta.dir, '../../../../..')
+  const module = 'scripts/shared/held-paths.ts'
+  const copies = ['keystone/ki-repo', 'keystone/ki-authoring', 'keystone/ki-knowledge-graph', 'repository/ki-repo-kb']
+    .map((skill) => join(skillsRoot, skill, module))
+    .filter((path) => existsSync(path))
+
+  test('ki-repo carries the module, and every other copy is byte-identical to it', () => {
+    const reference = join(import.meta.dir, '../../shared/held-paths.ts')
+    expect(copies).toContain(reference)
+    for (const copy of copies) expect(readFileSync(copy, 'utf8')).toBe(readFileSync(reference, 'utf8'))
+  })
+
+  test('no ki-repo file names a private territory', () => {
+    const skill = join(import.meta.dir, '../../..')
+    const self = import.meta.path
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+        entry.name === 'node_modules'
+          ? []
+          : entry.isDirectory()
+            ? walk(join(dir, entry.name))
+            : /\.(?:ts|md|json|toml)$/u.test(entry.name) && join(dir, entry.name) !== self
+              ? [join(dir, entry.name)]
+              : []
+      )
+    for (const file of walk(skill)) {
+      const text = readFileSync(file, 'utf8')
+      for (const name of PRIVATE_NAMES) expect({ file, found: name.test(text) }).toEqual({ file, found: false })
     }
+  })
+})
+
+describe('held repository sessions never open held paths', () => {
+  const heldNames = ['vault', 'held-note.md']
+  const write = (root: string, path: string, text: string): void => {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  /** Runs the audit with every fs entry point that could open a path recorded, and returns the paths touched. */
+  const touched = async (
+    root: string
+  ): Promise<{ folder1: readonly string[]; folder2: readonly string[]; paths: string[] }> => {
+    const paths: string[] = []
+    const record = (name: 'readFileSync' | 'readdirSync' | 'existsSync' | 'lstatSync' | 'statSync' | 'openSync') =>
+      spyOn(fs, name).mockImplementation(((...args: unknown[]) => {
+        paths.push(String(args[0]))
+        return (original[name] as (...a: unknown[]) => unknown)(...args)
+      }) as never)
+    const original = { ...fs }
+    const spies = (['readFileSync', 'readdirSync', 'existsSync', 'lstatSync', 'statSync', 'openSync'] as const).map(
+      record
+    )
+    try {
+      const session = await createRepoSession(options(root, 'audit'), inspect)
+      const subject = session.subjects[0]
+      if (!subject) throw new Error('missing repository subject')
+      const { folder1, folder2 } = subject.context().folders
+      return {
+        folder1: folder1.map(({ status, message }) => `${status} ${message}`),
+        folder2: folder2.map(({ status, message }) => `${status} ${message}`),
+        paths
+      }
+    } finally {
+      for (const spy of spies) spy.mockRestore()
+    }
+  }
+  const fixture = (held: string): string => {
+    const root = repository()
+    write(root, '.ki.toml', `[skills.ki-repo]\nheld_paths = [${held}]\n`)
+    write(root, 'vault/Odd Folder/Odd Note.md', '# Odd\n')
+    write(root, 'vault/_chat.txt', '<attached: IMG-1.jpg>\n')
+    write(root, 'held-note.md', '# held\n')
+    write(root, 'open/Fine Note.md', '# fine\n')
+    execFileSync('git', ['-C', root, 'add', '.'])
+    return root
+  }
+  const unreadable = (root: string): void => {
+    chmodSync(join(root, 'vault'), 0o000)
+    chmodSync(join(root, 'held-note.md'), 0o000)
+  }
+  const restore = (root: string): void => {
+    chmodSync(join(root, 'vault'), 0o755)
+    chmodSync(join(root, 'held-note.md'), 0o644)
+  }
+
+  test('a held folder and a held single file report held, not evaluated and are never opened', async () => {
+    const root = fixture('"vault", "held-note.md"')
+    unreadable(root)
+    try {
+      const result = await touched(root)
+      expect(result.folder1.at(-1)).toContain('held, not evaluated')
+      expect(result.folder2.at(-1)).toContain('held, not evaluated')
+      // The unheld Title Case note is still read and still fails.
+      expect(result.folder2.join('\n')).toContain('VIOLATION open/Fine Note.md')
+      for (const name of heldNames) expect(result.paths.filter((path) => path.startsWith(join(root, name)))).toEqual([])
+    } finally {
+      restore(root)
+    }
+  })
+
+  test('a held whole repository reports held, not evaluated and opens nothing but its declaration', async () => {
+    const root = fixture('"."')
+    unreadable(root)
+    try {
+      const result = await touched(root)
+      expect(result.folder1.map((line) => line.split(':')[0])).toEqual(['INFO held, not evaluated'])
+      expect(result.folder2.map((line) => line.split(':')[0])).toEqual(['INFO held, not evaluated'])
+      for (const name of [...heldNames, 'open'])
+        expect(result.paths.filter((path) => path.startsWith(join(root, name)))).toEqual([])
+    } finally {
+      restore(root)
+    }
+  })
+
+  test('without a declaration nothing is held', async () => {
+    const root = fixture('')
+    const result = await touched(root)
+    expect(result.folder2.join('\n')).toContain('VIOLATION vault/Odd Folder/Odd Note.md')
+    // The spy does see opens: the declaration itself is read.
+    expect(result.paths.some((path) => path.endsWith('.ki.toml'))).toBe(true)
   })
 })

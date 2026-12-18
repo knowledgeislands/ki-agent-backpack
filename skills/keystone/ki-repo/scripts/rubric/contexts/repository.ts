@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import type {
   AuditOutcome,
   ConformCommand,
@@ -617,8 +618,6 @@ const exemptFolder = (
   const segments = path.split('/')
   const [top = ''] = segments
   if (segments.some((segment) => segment.startsWith('.'))) return true
-  // UNPARK-TN: remove when True North is unparked
-  if (parkedPath(path)) return true
   if (chatExports.some((root) => insideChatExport(path, root))) return true
   if ([...CODE_TREE_ROOTS, ...workspaces].some((root) => insideTree(path, root))) return true
   if (configuration?.primaryShape === 'ki-repo-dotfiles-chezmoi') return true
@@ -726,42 +725,20 @@ const RECORD_IDENTIFIER = /^(?:[A-Z][A-Z0-9]*-)+\d+/u
 const RECEIVED_SEGMENTS = new Set(['intake', 'received'])
 const receivedArea = (segments: readonly string[]): boolean =>
   segments.some((segment) => RECEIVED_SEGMENTS.has(segment.toLowerCase()))
-// UNPARK-TN: remove when True North is unparked
-/**
- * Repositories in the tn territory are parked. No mechanism declares parking, so a repository whose folder name starts
- * `tn-`, or which sits in a `tn` territory folder, is not read for names until tn is unparked.
- */
-export const PARKED_REPOSITORY_PREFIX = 'tn-'
-// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
-// the ki-repo test holds the copies level.
-// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
-/**
- * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
- * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
- * Paths use `/` separators, relative to the repository root.
- */
-export const PARKED_TERRITORY_SEGMENT = 'tn'
-export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
-// End of the parked tn path block.
-// UNPARK-TN: remove when True North is unparked
-export const parkedRepository = (target: string): boolean => {
-  const absolute = resolve(target)
-  return basename(absolute).startsWith(PARKED_REPOSITORY_PREFIX) || basename(dirname(absolute)) === 'tn'
-}
-// UNPARK-TN: remove when True North is unparked
 /** What a held scope reports: named as held and not evaluated, never as a clean or a not-applicable result. */
 const HELD_NOT_EVALUATED = 'held, not evaluated'
-// UNPARK-TN: remove when True North is unparked
-const parkedOutcomes = (): readonly AuditOutcome[] => [
+
+/** What a wholly held repository reports for a name check: nothing was listed or read. */
+const heldRepositoryOutcomes = (): readonly AuditOutcome[] => [
   {
     status: 'INFO',
-    message: `${HELD_NOT_EVALUATED}: this tn repository is under a no-touch hold, so no name in it was read and this audit says nothing about it.`,
+    message: `${HELD_NOT_EVALUATED}: this repository declares itself held in \`held_paths\`, so no name in it was read and this audit says nothing about it.`,
     subject: '.'
   }
 ]
-// UNPARK-TN: remove when True North is unparked
+
 /**
- * The names read outside a held `tn` folder, with the held scope reported beside them: a pass covers only what was read,
+ * The names read outside the held scope, with the held scope reported beside them: a pass covers only what was read,
  * and an INFO outcome says how many tracked paths were held, not evaluated. Only the count is reported, never a path.
  */
 const withHeldScope = (outcomes: readonly AuditOutcome[], held: number, what: string): readonly AuditOutcome[] => {
@@ -772,10 +749,20 @@ const withHeldScope = (outcomes: readonly AuditOutcome[], held: number, what: st
     ),
     {
       status: 'INFO',
-      message: `${HELD_NOT_EVALUATED}: ${held} tracked ${what} at and below a \`tn\` folder are under a no-touch hold; their names were not read and this audit says nothing about them.`,
+      message: `${HELD_NOT_EVALUATED}: ${held} tracked ${what} are held by the repository's \`held_paths\` declaration; their names were not read and this audit says nothing about them.`,
       subject: '.'
     }
   ]
+}
+
+/** Splits tracked paths into the read ones and the held count; a held path is dropped before anything reads it. */
+const outsideHeld = (
+  paths: readonly string[] | undefined,
+  held: readonly string[]
+): { read: readonly string[] | undefined; held: number } => {
+  if (!paths || held.length === 0) return { read: paths, held: 0 }
+  const read = paths.filter((path) => !isHeld(held, path))
+  return { read, held: paths.length - read.length }
 }
 
 export const folderNameOutcomes = (
@@ -783,26 +770,30 @@ export const folderNameOutcomes = (
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
   graphs: readonly string[] = [],
-  chatExports: readonly string[] = []
-): readonly AuditOutcome[] =>
-  withHeldScope(
-    readFolderNames(folders, configuration, workspaces, graphs, chatExports),
-    (folders ?? []).filter(parkedPath).length,
+  chatExports: readonly string[] = [],
+  held: readonly string[] = []
+): readonly AuditOutcome[] => {
+  if (isHeld(held, '.')) return heldRepositoryOutcomes()
+  const scope = outsideHeld(folders, held)
+  return withHeldScope(
+    readFolderNames(scope.read, configuration, workspaces, graphs, chatExports),
+    scope.held,
     'folder(s)'
   )
+}
 
 export const fileNameOutcomes = (
   files: readonly string[] | undefined,
   configuration: RepositoryConfiguration | undefined,
   workspaces: readonly string[] = [],
   graphs: readonly string[] = [],
-  chatExports: readonly string[] = []
-): readonly AuditOutcome[] =>
-  withHeldScope(
-    readFileNames(files, configuration, workspaces, graphs, chatExports),
-    (files ?? []).filter(parkedPath).length,
-    'file(s)'
-  )
+  chatExports: readonly string[] = [],
+  held: readonly string[] = []
+): readonly AuditOutcome[] => {
+  if (isHeld(held, '.')) return heldRepositoryOutcomes()
+  const scope = outsideHeld(files, held)
+  return withHeldScope(readFileNames(scope.read, configuration, workspaces, graphs, chatExports), scope.held, 'file(s)')
+}
 
 /** A folder name with an uppercase letter or whitespace, a record identifier aside. */
 const oddFolderName = (name: string): boolean => /[\p{Lu}\s]/u.test(name.replace(RECORD_IDENTIFIER, 'x'))
@@ -824,9 +815,6 @@ const exemptFile = (
   const [top = ''] = segments
   const name = segments.at(-1) ?? ''
   if (FIXED_FILE_NAMES.has(name)) return true
-  // Parked tn material, a `tn` territory folder inside the repository, is not read while tn is parked.
-  // UNPARK-TN: remove when True North is unparked
-  if (parkedPath(path)) return true
   // The chat file of an export keeps the name it arrived under, wherever it sits.
   if (CHAT_EXPORT_FILE.test(name)) return true
   // A chat export's files, notes included, are received chat content and keep the names the export gave them.
@@ -1041,6 +1029,13 @@ export const createRepoSession = async (
   const declaredRuntimeRules = configSource === undefined ? undefined : runtimeRules(configSource || KI_REPO_DEFAULT)
   const parsedRepositoryConfiguration =
     configSource === undefined ? undefined : parseRepositoryConfiguration(configSource || KI_REPO_DEFAULT)
+  // Held paths are declared in the tracked .ki.toml; a held path is never opened, so every read below checks first.
+  const heldPaths = configSource ? readHeldPaths(target) : []
+  const heldRepository = isHeld(heldPaths, '.')
+  const readUnheld: ReadTracked = (path) => (isHeld(heldPaths, path) ? undefined : readTrackedFrom(target)(path))
+  const heldOutsideFiles = (): readonly string[] | undefined => outsideHeld(trackedFiles(target), heldPaths).read
+  const heldWorkspaceRoots = (): readonly string[] =>
+    isHeld(heldPaths, 'package.json') ? [] : declaredWorkspaceRoots(target)
   const housekeepingJobs = configSource ? parseHousekeepingJobsFromText(configSource) : []
   const jobsRegister = configSource ? readJobsRegister() : { path: '' }
   const housekeepingInput = {
@@ -1191,25 +1186,25 @@ export const createRepoSession = async (
     },
     documentation: { docsPage: docsPageOutcomes(target) },
     folders: {
-      // UNPARK-TN: remove when True North is unparked: restore the plain folderNameOutcomes call
-      folder1: parkedRepository(target)
-        ? parkedOutcomes()
+      folder1: heldRepository
+        ? heldRepositoryOutcomes()
         : folderNameOutcomes(
             trackedFolders(target),
             configSource ? parsedRepositoryConfiguration : undefined,
-            declaredWorkspaceRoots(target),
+            heldWorkspaceRoots(),
             trackedGraphFolders(target) ?? [],
-            chatExportFolders(trackedFiles(target), readTrackedFrom(target))
+            chatExportFolders(heldOutsideFiles(), readUnheld),
+            heldPaths
           ),
-      // UNPARK-TN: remove when True North is unparked: restore the plain fileNameOutcomes call
-      folder2: parkedRepository(target)
-        ? parkedOutcomes()
+      folder2: heldRepository
+        ? heldRepositoryOutcomes()
         : fileNameOutcomes(
             trackedFiles(target),
             configSource ? parsedRepositoryConfiguration : undefined,
-            declaredWorkspaceRoots(target),
+            heldWorkspaceRoots(),
             trackedGraphFolders(target) ?? [],
-            chatExportFiles(trackedFiles(target), readTrackedFrom(target))
+            chatExportFiles(heldOutsideFiles(), readUnheld),
+            heldPaths
           )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)

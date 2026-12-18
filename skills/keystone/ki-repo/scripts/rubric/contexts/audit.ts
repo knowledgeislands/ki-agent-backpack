@@ -45,6 +45,7 @@ import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
+import { heldPathProblem } from '../../shared/held-paths.ts'
 import type { RubricEmitter } from '../../shared/rubric.ts'
 import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
@@ -362,6 +363,8 @@ type KiConfig = {
   /** The declared maturity as written, kept raw so a non-string value can be reported. */
   maturity?: unknown
   checks: Record<string, boolean>
+  /** One problem line per invalid `held_paths` entry or shape, for CHECKS-2. */
+  heldPathProblems: string[]
   /** Keys in the table that are not documented `[skills.ki-repo]` keys, in written order. */
   unknownKeys: string[]
 }
@@ -390,6 +393,7 @@ export const KI_REPO_KEYS: readonly string[] = [
   'territory_prefix',
   'working-areas',
   'housekeeping',
+  'held_paths',
   'checks'
 ]
 const RETIRED_KI_REPO_KEYS = new Set(['territory'])
@@ -411,6 +415,14 @@ const GITHUB_REPOSITORY =
   /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)\/([a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)$/
 const CHECKS_SECTION = `${KI_SECTION}.checks`
 const TOML = (globalThis as unknown as { Bun: { TOML: { parse(text: string): unknown } } }).Bun.TOML
+function heldPathProblems(declared: unknown): string[] {
+  if (declared === undefined) return []
+  if (!Array.isArray(declared)) return ['held_paths must be an array of repository-relative paths']
+  return declared.flatMap((entry) => {
+    const problem = heldPathProblem(entry)
+    return problem ? [`held_paths entry ${JSON.stringify(entry)} ${problem}`] : []
+  })
+}
 function parseKiConfig(text: string): KiConfig | null {
   let document: Record<string, unknown>
   try {
@@ -423,6 +435,7 @@ function parseKiConfig(text: string): KiConfig | null {
   const table = value as Record<string, unknown>
   const out: KiConfig = {
     checks: {},
+    heldPathProblems: heldPathProblems(table.held_paths),
     unknownKeys: Object.keys(table).filter((key) => !KI_REPO_KEYS.includes(key) && !RETIRED_KI_REPO_KEYS.has(key))
   }
   if (typeof table.repository === 'string') out.repository = table.repository
@@ -1365,6 +1378,7 @@ async function auditRepo(
       `"${key}" is not a documented [skills.${KI_SECTION}] key (documented: ${KI_REPO_KEYS.join(', ')}) — correct or remove it`,
       KI_CONFIG
     )
+  for (const problem of ki?.heldPathProblems ?? []) warn('CHECKS-2', problem, KI_CONFIG)
 
   // ── coverage cascade (gated on the ki-repo marker) ──
   // Only a confirmed ki-repo (.ki.toml present) is checked for declaring the
