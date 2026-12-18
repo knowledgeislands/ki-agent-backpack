@@ -37,8 +37,10 @@ export type WorkItem = {
   readonly resolution: string | undefined
   readonly resolutionTarget: string | undefined
   readonly terminalTriage: boolean
-  /** A dated-wait checkpoint closed on its date (CHECKPOINT-CLOSE a): `done`, resolution `fired`, null baseline. */
+  /** A dated-wait checkpoint closed on its date: `done`, resolution `fired`, a valid `milestone` `ki-target`. */
   readonly firedCheckpoint: boolean
+  /** The ISO date of that checkpoint's `ki-target`, which its `## Done` must name; undefined otherwise. */
+  readonly checkpointDate: string | undefined
   readonly blocks: readonly string[]
   readonly blockedBy: readonly string[]
   readonly baselineRef: string | null
@@ -97,7 +99,7 @@ const HOLD_FIELDS = new Set(['reason', 'condition', 'review'])
 const HOLD_STALE_DAYS = 31
 const HOLD_PARSE_ERROR = Symbol('ki-hold parse error')
 const RESOLUTIONS = new Set(['obsolete', 'rejected', 'duplicate', 'merged', 'superseded', 'returned'])
-/** The resolution a dated-wait checkpoint takes when it closes `done` on its date (CHECKPOINT-CLOSE a). */
+/** The resolution a dated-wait checkpoint takes when it closes `done` on its date. */
 const FIRED_RESOLUTION = 'fired'
 const TARGETED_RESOLUTIONS = new Set(['duplicate', 'merged', 'superseded'])
 const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit'])
@@ -601,8 +603,8 @@ const validateBody = (item: WorkItem): void => {
   }
   if (present.at(-1) !== 'Discussion')
     add('FAIL', 'ITEM-3', '## Discussion must be the final top-level section', FORMAT, item.file)
-  if (item.firedCheckpoint && !/\d{4}-\d{2}-\d{2}/.test(sectionContent(item.body, 'Done') ?? ''))
-    add('FAIL', 'ITEM-3', 'a fired checkpoint ## Done must name the date it fired', FORMAT, item.file)
+  if (item.firedCheckpoint && !(sectionContent(item.body, 'Done') ?? '').includes(item.checkpointDate ?? ' '))
+    add('FAIL', 'ITEM-3', 'a fired checkpoint ## Done must name the date of its ki-target', FORMAT, item.file)
   validatePull(item)
   validateNoPlan(item, present)
   if (item.status === 'awaiting-review' || item.status === 'done' || item.status === 'cancelled') {
@@ -785,19 +787,37 @@ const validateTarget = (values: Readonly<Record<string, unknown>>, display: stri
     add('FAIL', 'ITEM-2', 'ki-target what must be a non-empty single-line description', FORMAT, display)
 }
 
+/**
+ * The ISO date of a dated-wait checkpoint's `ki-target`: a mapping of exactly `date`, `kind` and `what`, whose date is a
+ * real calendar date, whose kind is `milestone` (the date is an aim the wait ends on, not a hard due date) and whose
+ * `what` is a non-empty single line. Anything else is no checkpoint and gets ordinary delivery checks.
+ */
+const checkpointDate = (target: unknown): string | undefined => {
+  if (!target || typeof target !== 'object' || Array.isArray(target)) return undefined
+  const fields = target as Record<string, unknown>
+  if (Object.keys(fields).length !== 3 || Object.keys(fields).some((key) => !['date', 'kind', 'what'].includes(key)))
+    return undefined
+  const date = fields.date instanceof Date ? fields.date.toISOString().slice(0, 10) : fields.date
+  if (typeof date !== 'string' || !isoDate(date) || new Date(date).toISOString().slice(0, 10) !== date) return undefined
+  if (fields.kind !== 'milestone') return undefined
+  if (typeof fields.what !== 'string' || !fields.what.trim() || /[\r\n]/.test(fields.what)) return undefined
+  return date
+}
+
 const validateResolution = (
   values: Record<string, unknown>,
   id: string | undefined,
   status: string | undefined,
   resolution: string | undefined,
   target: string | undefined,
-  display: string
+  display: string,
+  firedCheckpoint = false
 ): void => {
   if (status === 'cancelled') {
     if (!resolution) add('FAIL', 'ITEM-2', 'cancelled record requires a ki-resolution', FORMAT, display)
     else if (!RESOLUTIONS.has(resolution))
       add('FAIL', 'ITEM-2', 'ki-resolution must be one canonical value', FORMAT, display)
-  } else if (status === 'done' && resolution === FIRED_RESOLUTION) {
+  } else if (status === 'done' && resolution === FIRED_RESOLUTION && firedCheckpoint) {
     // A dated-wait checkpoint closed on its date: the one resolution a done record carries.
   } else if ('ki-resolution' in values)
     add('FAIL', 'ITEM-2', 'ki-resolution is valid only on a cancelled record', FORMAT, display)
@@ -948,13 +968,15 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   if (!blocks || !blockedBy) add('FAIL', 'ITEM-2', 'ki-blocks and ki-blocked-by must be arrays', FORMAT, display)
   const legacyHorizon = horizon !== undefined && (LEGACY_HORIZONS as readonly string[]).includes(horizon)
   const terminalTriage = horizon === 'triage' && status === 'done'
-  const firedCheckpoint = status === 'done' && resolution === FIRED_RESOLUTION && !terminalTriage
+  const dateOfCheckpoint = checkpointDate(parsed.values['ki-target'])
+  const firedCheckpoint =
+    status === 'done' && resolution === FIRED_RESOLUTION && !terminalTriage && dateOfCheckpoint !== undefined
   if (horizon !== undefined && !legacyHorizon && !(HORIZONS as readonly string[]).includes(horizon))
     add('FAIL', 'ITEM-2', 'ki-horizon must be one canonical value', FORMAT, display)
   validateHorizon(status, horizon, legacyHorizon, display, isDatedCheckpoint(horizon, parsed.values['ki-hold']))
   validateHold(parsed.values, status, horizon, updatedAt, display)
   validateTarget(parsed.values, display)
-  validateResolution(parsed.values, id, status, resolution, resolutionTarget, display)
+  validateResolution(parsed.values, id, status, resolution, resolutionTarget, display, firedCheckpoint)
   if (kind !== undefined && !KINDS.has(kind))
     add('FAIL', 'ITEM-2', 'ki-kind must be one canonical value', FORMAT, display)
   if (purpose === 'adoption') migrate('ki-purpose adoption is retired; use capability or upkeep', display)
@@ -1064,6 +1086,7 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
     resolutionTarget,
     terminalTriage,
     firedCheckpoint,
+    checkpointDate: firedCheckpoint ? dateOfCheckpoint : undefined,
     blocks,
     blockedBy,
     baselineRef: baselineRef as string | null,

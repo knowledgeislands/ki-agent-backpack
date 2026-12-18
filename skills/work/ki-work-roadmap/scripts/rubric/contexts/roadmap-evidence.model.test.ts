@@ -505,12 +505,17 @@ test('a stale in-progress hold warns', () => {
 })
 
 test('a dated-wait checkpoint closes without a pull, and an ordinary closed record still needs one', () => {
-  const fired = 'ki-status: done\nki-resolution: fired\nki-baseline-ref: null'
+  const target = '\nki-target:\n  date: 2026-12-17\n  kind: milestone\n  what: The trial ends'
+  const fired = `ki-status: done\nki-resolution: fired\nki-baseline-ref: null${target}`
   const done = '## Done\n\nFired on 2026-12-17: the trial ended and the work moved to TEST-002.\n\n'
-  // A fired checkpoint: resolution, a Done section naming its date, a null baseline and no Review.
+  // A fired checkpoint: resolution, a milestone ki-target, a Done section naming its date, a null baseline and no Review.
   expect(failures(createRepository(fired, done))).toEqual([])
   expect(failures(createRepository(fired, '## Done\n\nFired: the trial ended.\n\n'))).toContainEqual(
-    expect.objectContaining({ msg: 'a fired checkpoint ## Done must name the date it fired' })
+    expect.objectContaining({ msg: 'a fired checkpoint ## Done must name the date of its ki-target' })
+  )
+  // A Done naming another date than the target's does not match.
+  expect(failures(createRepository(fired, '## Done\n\nFired on 2026-11-02: the trial ended.\n\n'))).toContainEqual(
+    expect.objectContaining({ msg: 'a fired checkpoint ## Done must name the date of its ki-target' })
   )
   expect(failures(createRepository(`${fired.replace('null', BASE)}`, done))).toContainEqual(
     expect.objectContaining({ msg: 'a fired checkpoint closes with no pull: its ki-baseline-ref must be null' })
@@ -542,6 +547,29 @@ test('a dated-wait checkpoint closes without a pull, and an ordinary closed reco
       )
     )
   ).toContainEqual(expect.objectContaining({ msg: 'ki-resolution must be one canonical value' }))
+})
+
+test('a done record marked fired without a dated checkpoint target still gets the ordinary delivery checks', () => {
+  const done = '## Done\n\nFired on 2026-12-17: the trial ended.\n\n'
+  const bare = 'ki-status: done\nki-resolution: fired\nki-baseline-ref: null'
+  const target = (date: string, kind: string) =>
+    `\nki-target:\n  date: ${date}\n  kind: ${kind}\n  what: The trial ends`
+  const rejected = (frontmatter: string): readonly string[] =>
+    failures(createRepository(frontmatter, done)).map((f) => f.msg)
+  const baseline = 'executing or completed item needs an immutable ki-baseline-ref'
+  // No target at all: the baseline, the Review and the resolution are all enforced again.
+  const none = rejected(bare)
+  expect(none).toContain(baseline)
+  expect(none.some((msg) => msg.startsWith('body must contain'))).toBe(true)
+  expect(none).toContain('ki-resolution is valid only on a cancelled record')
+  // A target of the wrong kind is no checkpoint.
+  expect(rejected(bare + target('2026-12-17', 'due'))).toContain(baseline)
+  // A target date that is not a real calendar date is no checkpoint.
+  expect(rejected(bare + target('2026-02-30', 'milestone'))).toContain(baseline)
+  // A date substring in Done and a baseline do not make a checkpoint either.
+  expect(rejected(`ki-status: done\nki-resolution: fired\nki-baseline-ref: ${BASE}`)).toContain(
+    'ki-resolution is valid only on a cancelled record'
+  )
 })
 
 test('a cancelled record needs a resolution, a local target and a terminal Cancelled section', () => {
