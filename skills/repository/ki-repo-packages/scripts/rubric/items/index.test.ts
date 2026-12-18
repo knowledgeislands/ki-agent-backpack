@@ -166,6 +166,24 @@ test('a repository with no Storybook passes every check without a warning', () =
   expect(run(repository).statuses('PKG-3')).toEqual(['NOT_APPLICABLE', 'VIOLATION'])
 })
 
+test('the Storybook judgment obligations apply only where a Storybook is kept', () => {
+  const items = new Map<string, { description: string; judgment?: { prompt: string; guidance: string } }>()
+  for (const family of catalogue.families as readonly RubricFamily<PackagesContext, PackagesContext>[])
+    for (const item of family.items) items.set(item.code, item as never)
+  const j3 = items.get('PKG-J3')?.judgment
+  const j5 = items.get('PKG-J5')?.judgment
+  // A retained Storybook keeps its per-unit story, input, event and review obligations, and its manifest-derived docs.
+  expect(j3?.prompt).toMatch(/where the repository keeps a Storybook/)
+  expect(j3?.prompt).toMatch(/exactly one story with editable inputs and logged events/)
+  expect(j3?.prompt).toMatch(/reviewed there/)
+  expect(j5?.prompt).toMatch(/where the repository keeps a Storybook.*controls and docs/)
+  // An absent Storybook asks for none of it: only the mechanical PKG-3 reports, as not applicable. These are
+  // judgment prompts; nothing here verifies story quality mechanically.
+  const repository = fixture()
+  rmSync(join(repository, 'apps'), { recursive: true })
+  expect(run(repository).statuses('PKG-3')).toEqual(['NOT_APPLICABLE'])
+})
+
 test('drift in the version, changelog, Storybook, tsconfig and register is reported', () => {
   const repository = fixture()
   writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## 1.1.0\n')

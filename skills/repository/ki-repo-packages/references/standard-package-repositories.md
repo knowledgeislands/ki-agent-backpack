@@ -121,7 +121,7 @@ The packages release together, at one version, from one changelog and one tag, s
 
 ### 4.4 The optional Storybook
 
-A Storybook is not part of the contract: a package repository may carry none, and one without is audited as conforming. A repository that does keep one places it at `apps/storybook/`, and its `build` script writes the static site, so that it can be published or opened without a server. A catalogue of the units, if wanted, may be published elsewhere and is outside this standard.
+A Storybook is not part of the contract: a package repository may carry none, and one without is audited as conforming. A repository that does keep one places it at `apps/storybook/`. It shows each unit alone with inputs anyone can edit, and logs its events and state; every unit has one story there. [Storybook](https://storybook.js.org/) renders web components directly. Its `build` script writes the static site, so that it can be published or opened without a server, and the repository's `self:storybook` may run it while a unit is being changed. A catalogue of the units, if wanted, may be published elsewhere and is outside this standard.
 
 A repository that still has the earlier `apps/workbench/`, a hand-made page with no build, retires it.
 
@@ -131,7 +131,7 @@ A repository that still has the earlier `apps/workbench/`, a hand-made page with
 
 A repository's whole set of custom elements is one package named `<name>-elements`, where `<name>` is the thing's own name, as in `stoa-elements` or `tower-elements`, so the name says that it covers every element. A package that holds only a subset of the atomic design levels is named `<name>-<subset>-elements`. The prefix is always there: a package is never named plain `elements`.
 
-Each package of web components publishes its manifest: `custom-elements.json` inside the vendored folder, generated from the source by the [Custom Elements Manifest analyser](https://custom-elements-manifest.open-wc.org/analyzer/getting-started/) and named by `customElements` in the package's `package.json`, as Spectrum Web Components and Shoelace do. The manifest lists each element's tag, attributes, properties, events, slots and custom properties. Any site, catalogue or Storybook may read it, as Shoelace's and Red Hat's Eleventy sites do, so no element is described twice by hand. The manifest is regenerated whenever an element's interface changes, and a check fails when the committed manifest differs from a fresh one.
+Each package of web components publishes its manifest: `custom-elements.json` inside the vendored folder, generated from the source by the [Custom Elements Manifest analyser](https://custom-elements-manifest.open-wc.org/analyzer/getting-started/) and named by `customElements` in the package's `package.json`, as Spectrum Web Components and Shoelace do. The manifest lists each element's tag, attributes, properties, events, slots and custom properties. A Storybook, where the repository keeps one, builds its controls and documentation from it, and any site or catalogue may read it, as Shoelace's and Red Hat's Eleventy sites do, so no element is described twice by hand. The manifest is regenerated whenever an element's interface changes, and a check fails when the committed manifest differs from a fresh one.
 
 [Back to contents](#contents)
 
@@ -196,7 +196,7 @@ A release sends no notice. Each consumer finds a new release with its own `drift
 
 ### 4.10 Changing the package
 
-Every change to a unit comes with its tests in the vendored tree, and a change to a web component's interface regenerates its manifest. The repository's `AGENTS.md` states this change rule and the release rule above, so an agent working in the repository meets both before it changes anything.
+Every change to a unit comes with its tests in the vendored tree; where the repository keeps a Storybook, a change to a unit is also looked at there and a new unit gets a story. A change to a web component's interface regenerates its manifest. The repository's `AGENTS.md` states this change rule and the release rule above, so an agent working in the repository meets both before it changes anything.
 
 [Back to contents](#contents)
 
@@ -214,7 +214,7 @@ A package repository has a `package.json` and declares `ki-engineering`, which g
 - The package declares `"type": "module"`, so modules use `.js`, never `.mjs`.
 - Each vendored `tsconfig.json` stands alone and never `extends` another configuration: a consumer vendors that folder, and an `extends` would resolve against the consumer's root.
 - The module-boundary proof is a test run by the workspace test runner, its rules drawn from the repository's own boundaries, such as "no runtime dependency".
-- Repository scripts follow the house script names: `test`, `self:typecheck` and `self:lint`. `self:<package>:*` belongs to consumers' vendoring tools.
+- Repository scripts follow the house script names: `test`, `self:typecheck` and `self:lint`, and `self:storybook` where a Storybook is kept. `self:<package>:*` belongs to consumers' vendoring tools.
 - A Storybook workspace, where kept, has its own `build`, which writes the static site; `ki-engineering`'s workspace lifecycle covers it.
 
 [Back to contents](#contents)
