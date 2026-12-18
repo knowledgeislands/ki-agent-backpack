@@ -1,7 +1,9 @@
-import { afterEach, expect, test } from 'bun:test'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { afterEach, expect, spyOn, test } from 'bun:test'
+import * as fs from 'node:fs'
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
+import { heldGuard } from '../rubric/contexts/held.ts'
 import { unresolvedInternalLinks } from './internal-links.ts'
 
 const temporaryDirectories: string[] = []
@@ -45,4 +47,56 @@ test('a footnote definition is not a link reference definition', () => {
   expect(unresolved('Claim.[^x]\n\n[^x]: The source says so.\n[ref]: missing/page.md\n')).toEqual([
     'ROADMAP.md: missing/page.md (missing or wrong case)'
   ])
+})
+
+const withHeld = (
+  held: readonly string[],
+  links: string
+): { failures: string[]; deferred: string[]; touched: string[] } => {
+  const root = base({ 'README.md': links, 'private/secret.md': '# Secret\n', 'open/Note.md': '# Note\n' })
+  chmodSync(join(root, 'private/secret.md'), 0o000)
+  if (held.includes('private')) chmodSync(join(root, 'private'), 0o000)
+  const touched: string[] = []
+  const original = { ...fs }
+  const names = ['readFileSync', 'readdirSync', 'statSync', 'lstatSync', 'realpathSync', 'openSync'] as const
+  const spies = names.map((name) =>
+    spyOn(fs, name).mockImplementation(((...args: unknown[]) => {
+      touched.push(String(args[0]))
+      return (original[name] as (...a: unknown[]) => unknown)(...args)
+    }) as never)
+  )
+  const deferred: string[] = []
+  try {
+    const failures = unresolvedInternalLinks(root, ['README.md'], [], heldGuard(root, held), held, (link) =>
+      deferred.push(link)
+    )
+    return { failures, deferred, touched: touched.filter((path) => path.startsWith(join(root, 'private'))) }
+  } finally {
+    for (const spy of spies) spy.mockRestore()
+    chmodSync(join(root, 'private'), 0o755)
+    chmodSync(join(root, 'private/secret.md'), 0o644)
+  }
+}
+
+test('a bare wikilink to a note in a held folder is deferred to the held scope, never called missing', () => {
+  const result = withHeld(['private'], '[[secret]] and [[Note]]\n')
+  expect(result.failures).toEqual([])
+  expect(result.deferred).toEqual(['README.md: [[secret]]'])
+  expect(result.touched).toEqual([])
+})
+
+test('with a held folder, a bare link that exists nowhere is deferred too: the declaration cannot tell, a stated limit', () => {
+  const result = withHeld(['private'], '[[nowhere]]\n')
+  expect(result.failures).toEqual([])
+  expect(result.deferred).toEqual(['README.md: [[nowhere]]'])
+})
+
+test('a held single Markdown file can supply only its own name', () => {
+  const result = withHeld(['private/secret.md'], '[[secret]] and [[nowhere]]\n')
+  expect(result.deferred).toEqual(['README.md: [[secret]]'])
+  expect(result.failures).toEqual(['README.md: [[nowhere]] (missing or wrong case)'])
+})
+
+test('without a held scope a bare link that does not exist is still reported missing', () => {
+  expect(unresolved('[[nowhere]]\n')).toEqual(['ROADMAP.md: [[nowhere]] (missing or wrong case)'])
 })

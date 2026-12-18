@@ -25,6 +25,22 @@ const destinations = (text: string): string[] => [
 ]
 
 /**
+ * Whether a declared held entry could supply a note that a bare wikilink names, decided from the declaration alone, so
+ * that no held folder is opened or listed: `.` and any entry that is not a Markdown file could hold a note of any
+ * name, and a held Markdown file holds only its own.
+ */
+const couldSupply = (holds: readonly string[], name: string): boolean => {
+  const leaf = `${name.toLowerCase()}.md`
+  return holds.some((entry) => {
+    const held = entry
+      .toLowerCase()
+      .replace(/^(?:\.\/)+/, '')
+      .replace(/\/+$/, '')
+    return held === '.' || !held.endsWith('.md') || held === leaf || held.endsWith(`/${leaf}`)
+  })
+}
+
+/**
  * Resolve file paths only; fragment navigation is verified by the converter's client pilot. `shared` names the
  * base-relative links into a declared shared store, the only aliases out of the base that are walked, read only.
  */
@@ -32,7 +48,9 @@ export const unresolvedInternalLinks = (
   root: string,
   notes: readonly string[],
   shared: readonly string[] = [],
-  held: (path: string) => boolean = () => false
+  held: (path: string) => boolean = () => false,
+  holds: readonly string[] = [],
+  onHeld: (entry: string) => void = () => undefined
 ): string[] => {
   const paths = new Set<string>(['.'])
   const files: string[] = []
@@ -119,6 +137,11 @@ export const unresolvedInternalLinks = (
         expected = candidates[0]?.name.slice(0, -name.length) + name
       }
       // A wikilink that names a held note cannot be judged: the note was never looked for.
+      // A held scope that could supply the note is why it was not found, so the link is deferred, never called missing.
+      if (!candidates.length && couldSupply(holds, name)) {
+        onHeld(`${note}: [[${raw}]]`)
+        continue
+      }
       if (!candidates.length && [beside, name].some((base) => held(join(root, `${base}.md`)) || held(join(root, base))))
         continue
       const extension = target.match(/\.md$/i)?.[0]

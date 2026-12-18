@@ -1243,11 +1243,20 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   // An ambiguity already counted for the part, or apart, is not repeated as an unresolved link.
   const counted = new Set([...(sharedFindings.get('LINK-1') ?? []), ...ambiguousIntoShared])
   const unresolved: string[] = []
-  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks, blocked)) {
+  const deferredToHeld: string[] = []
+  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks, blocked, held, (link) =>
+    deferredToHeld.push(link)
+  )) {
     if (counted.has(entry.replace(/ \(ambiguous\)$/, ''))) continue
     if (inShared(entry)) addShared('LINK-1', entry)
     else unresolved.push(entry)
   }
+  if (deferredToHeld.length)
+    add(
+      'INFO',
+      'LINK-1',
+      `held, not evaluated: a held path could hold the note each of these wikilinks names, and no held folder was opened to look, so they are neither found nor missing (${new Set(deferredToHeld).size}): ${sample([...new Set(deferredToHeld)])}.`
+    )
   const strict = config?.strictLinkResolution === true
   if (ambiguous.length)
     add(
