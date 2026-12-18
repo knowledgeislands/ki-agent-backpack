@@ -3,6 +3,7 @@ import { createWorkPackageSession, type WorkPackageRubricContext } from '../cont
 import { BOUNDARY } from './boundary.ts'
 import { CONFIG } from './configuration.ts'
 import { FOLDER } from './folder.ts'
+import { guardFamily } from './held.ts'
 import { LIFECYCLE } from './lifecycle.ts'
 import { RUBRIC } from './publication.ts'
 import { RECORD } from './records.ts'
@@ -13,5 +14,13 @@ export default {
   name: 'ki-work-package',
   concern: 'portable work packages',
   createSession: createWorkPackageSession,
-  families: [RUBRIC, CONFIG, STRUCTURE, RECORD, LIFECYCLE, FOLDER, BOUNDARY]
+  families: [
+    RUBRIC,
+    CONFIG,
+    guardFamily(STRUCTURE),
+    guardFamily(RECORD),
+    guardFamily(LIFECYCLE),
+    guardFamily(FOLDER),
+    guardFamily(BOUNDARY)
+  ]
 } satisfies SkillRubricDefinition<WorkPackageRubricContext>

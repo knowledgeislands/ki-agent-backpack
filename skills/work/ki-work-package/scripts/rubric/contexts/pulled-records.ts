@@ -8,6 +8,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { sameWorkId } from './top-forms.ts'
 
@@ -50,13 +51,23 @@ const checkoutsByCode = (environment: NodeJS.ProcessEnv): readonly (readonly [st
 /** The fields this check reads, each with the old form a record not yet migrated still carries. */
 const OLD_FORMS = ['status', 'assignee'] as const
 
-type Found = { readonly status: unknown; readonly assignee: unknown; readonly old: readonly string[] } | 'missing'
+type Found =
+  | { readonly status: unknown; readonly assignee: unknown; readonly old: readonly string[] }
+  | 'missing'
+  | 'held'
 
 const readRecord = (checkout: string, id: string): Found => {
+  // The checkout declares its own held paths: a held roadmap folder or record is never listed, stat'd or opened.
+  const held = readHeldPaths(checkout)
+  if (isHeld(held, RECORDS)) return 'held'
   const folder = join(checkout, RECORDS)
   if (!existsSync(folder) || !lstatSync(folder).isDirectory()) return 'missing'
-  const name = readdirSync(folder).find((file) => file.startsWith(`${id}-`) && file.endsWith('.md'))
-  if (!name) return 'missing'
+  const names = readdirSync(folder)
+  const name = names.find(
+    (file) => file.startsWith(`${id}-`) && file.endsWith('.md') && !isHeld(held, `${RECORDS}/${file}`)
+  )
+  if (!name)
+    return names.some((file) => file.startsWith(`${id}-`) && isHeld(held, `${RECORDS}/${file}`)) ? 'held' : 'missing'
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(join(folder, name), 'utf8'))
   try {
     const fields = table(Bun.YAML.parse(match?.[1] ?? '')) ?? {}
@@ -95,6 +106,14 @@ export const pulledRecordOutcomes = (
       const owner = codes.find(([code]) => id.startsWith(`${code}-`))
       if (!owner) return []
       const found = readRecord(owner[1], id)
+      if (found === 'held')
+        return [
+          {
+            status: 'INFO',
+            message: `${item.path} names ${id}, whose record ${owner[0]} declares held, not evaluated: nothing in it was read`,
+            subject: item.path
+          }
+        ]
       if (found === 'missing')
         return [warn(item, `ki-records names ${id}, which is not on the roadmap of ${owner[0]}: drop it, or write it`)]
       // A record on old forms is not read: one warning names its old fields, which the one-time migration renames.

@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { isHeld } from '../../shared/held-paths.ts'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { changeDocuments, type PackageFolder, WORK_DIRECTORY } from './work-package-layout.ts'
 
@@ -96,8 +97,15 @@ interface Removal {
  * documents its commit added; undefined when `root` is not a Git work tree with a history to read. Git's rename
  * detection runs, so a change moved or renumbered with most of its text kept is never read as removed.
  */
-const removedChanges = (root: string): readonly Removal[] | undefined => {
+const removedChanges = (root: string, held: readonly string[]): readonly Removal[] | undefined => {
+  // A held `work/`, or a wholly held repository, never reaches Git: not even the history is asked for.
+  if (isHeld(held, WORK_DIRECTORY)) return undefined
   if (!existsSync(join(root, '.git'))) return undefined
+  // Held entries inside `work/` are excluded from the walk itself, so Git is never asked for their history or blobs,
+  // and the output is filtered again below, since a pathspec is the first line of defence, not the only one.
+  const excludes = held
+    .filter((entry) => entry.startsWith(`${WORK_DIRECTORY}/`))
+    .map((entry) => `:(exclude,icase,literal)${entry}`)
   const log = git(root, [
     'log',
     '-M',
@@ -106,7 +114,8 @@ const removedChanges = (root: string): readonly Removal[] | undefined => {
     '--name-status',
     '--format=@@%H %ct',
     '--',
-    `:(glob)${WORK_DIRECTORY}/**/*.change.md`
+    `:(glob)${WORK_DIRECTORY}/**/*.change.md`,
+    ...excludes
   ])
   if (log === undefined) return undefined
   const commits: { commit: string; time: number; removed: string[]; added: string[] }[] = []
@@ -118,6 +127,7 @@ const removedChanges = (root: string): readonly Removal[] | undefined => {
       const [kind, path] = line.split('\t')
       const current = commits.at(-1)
       if (!current || path === undefined) continue
+      if (isHeld(held, path)) continue
       if (kind === 'D') current.removed.push(path)
       else if (kind === 'A') current.added.push(path)
     }
@@ -182,13 +192,15 @@ const titleKey = (title: string | undefined): string | undefined =>
 const territoryOf = (path: string): string => path.split('/')[1] ?? ''
 
 /** Every change document in the work tree now, at any depth, as its path from `root`. */
-const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
+const workChanges = (root: string, held: readonly string[], folder = WORK_DIRECTORY): string[] => {
+  if (isHeld(held, folder)) return []
   const absolute = join(root, folder)
   if (!existsSync(absolute)) return []
   return readdirSync(absolute, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.isSymbolicLink()) return []
     const path = `${folder}/${entry.name}`
-    if (entry.isDirectory()) return workChanges(root, path)
+    // A held folder or file is pruned by name, before it is stat'd, listed or read.
+    if (isHeld(held, path) || entry.isSymbolicLink()) return []
+    if (entry.isDirectory()) return workChanges(root, held, path)
     return entry.isFile() && entry.name.endsWith('.change.md') ? [path] : []
   })
 }
@@ -203,15 +215,15 @@ const workChanges = (root: string, folder = WORK_DIRECTORY): string[] => {
  * clone's missing parent or a walk past its time limit, nothing is read as removed. A removal committed before the rule
  * took effect, 5 December 2026, is not reported at all; one committed on or after that date fails.
  */
-export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
-  const removed = removedChanges(root)?.filter(({ path }) => !existsSync(join(root, path)))
+export const removedOpenOutcomes = (root: string, held: readonly string[] = []): AuditOutcome[] => {
+  const removed = removedChanges(root, held)?.filter(({ path }) => !isHeld(held, path) && !existsSync(join(root, path)))
   if (!removed || removed.length === 0) return []
   const lasts = showAll(
     root,
     removed.map(({ commit, path }) => `${commit}^:${path}`)
   )
   if (!lasts) return []
-  const now = workChanges(root)
+  const now = workChanges(root, held)
   const titles = new Set(now.map((path) => titleKey(changeIdentity(readFileSync(join(root, path), 'utf8')).title)))
   const slugs = new Set(now.map((path) => `${territoryOf(path)}/${slugOf(path)}`))
   const outcomes: AuditOutcome[] = []
@@ -225,7 +237,13 @@ export const removedOpenOutcomes = (root: string): AuditOutcome[] => {
     if (slugs.has(`${territoryOf(removal.path)}/${slugOf(removal.path)}`)) return
     open.push({ removal, status, title })
   })
-  const added = [...new Set(open.flatMap(({ removal }) => removal.added.map((path) => `${removal.commit}:${path}`)))]
+  const added = [
+    ...new Set(
+      open.flatMap(({ removal }) =>
+        removal.added.filter((path) => !isHeld(held, path)).map((path) => `${removal.commit}:${path}`)
+      )
+    )
+  ]
   const addedTexts = showAll(root, added) ?? []
   const addedTitle = new Map(
     added.map((name, index) => [name, titleKey(changeIdentity(addedTexts[index] ?? '').title)])

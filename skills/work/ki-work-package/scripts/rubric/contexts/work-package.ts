@@ -6,6 +6,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import type {
   AuditOutcome,
   RubricContextOptions,
@@ -13,6 +14,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { workIdentifier } from '../../shared/work-identifiers.ts'
+import { idHeld, relevantHeld } from './held.ts'
 import { pulledRecordOutcomes } from './pulled-records.ts'
 import {
   isRoot,
@@ -201,14 +203,22 @@ type ParsedRecord = {
 /** A package read for the audit: its folder and its parsed entry file. */
 type Package = { readonly folder: PackageFolder; readonly entry: ParsedRecord }
 
-export type OutcomeContext = { readonly outcomes: readonly AuditOutcome[] }
+/**
+ * The held scope a family reports: the declared entries the readers touch, and each package left unread because a held
+ * path lies inside it. The guarded families report it as held, not evaluated, and never as clean or not applicable.
+ */
+export type HeldScope = { readonly held: readonly string[] }
+export type OutcomeContext = HeldScope & { readonly outcomes: readonly AuditOutcome[] }
 export type StructureContext = OutcomeContext & { readonly earlier: readonly AuditOutcome[] }
-export type RecordContext = {
+export type RecordContext = HeldScope & {
   readonly identity: readonly AuditOutcome[]
   readonly schema: readonly AuditOutcome[]
   readonly mode: readonly AuditOutcome[]
 }
-export type LifecycleContext = { readonly mechanical: readonly AuditOutcome[]; readonly size: readonly AuditOutcome[] }
+export type LifecycleContext = HeldScope & {
+  readonly mechanical: readonly AuditOutcome[]
+  readonly size: readonly AuditOutcome[]
+}
 
 export type WorkPackageRubricContext = {
   readonly rubric: RubricPublicationContext
@@ -830,7 +840,11 @@ const packageEvidence = (
 }
 
 /** The top-level packages' tree: each parent resolves and no parent chain loops; the tree is the register. */
-const relationshipEvidence = (packages: readonly Package[], evidence: Evidence): void => {
+const relationshipEvidence = (
+  packages: readonly Package[],
+  evidence: Evidence,
+  unread: (id: string) => boolean = () => false
+): void => {
   const top = packages.filter((item) => !item.folder.parent && item.entry.fields)
   const id = (item: Package): string => item.folder.expectedId
   const byId = new Map<string, Package>()
@@ -869,7 +883,8 @@ const relationshipEvidence = (packages: readonly Package[], evidence: Evidence):
     const summit = SUMMIT_SEGMENTS.map((segment) => byId.get(`${territory}.${segment}`)).find(Boolean)
     const parent = parentOf(item)
     const anchor = fields.level === 'territory' ? ROOT_IDS.map((root) => byId.get(root)).find(Boolean) : summit
-    if (anchor && typeof fields.parent === 'string' && !parent)
+    // A parent that is held, or has something held in it, was never read, so it is not missing.
+    if (anchor && typeof fields.parent === 'string' && !parent && !unread(fields.parent))
       fail(item, 'parent does not resolve to a package in the store')
     const seen = new Set<Package>([item])
     for (let next = parent; next; next = parentOf(next)) {
@@ -917,7 +932,8 @@ const oneSeatEvidence = (packages: readonly Package[], evidence: Evidence): void
  * The actors the roster knows, by the folder names under `roster/actors/`, read only where the audit runs in the Cairn
  * store, which keeps the roster; elsewhere undefined, and no carrier is checked against it.
  */
-const rosterActors = (root: string): ReadonlySet<string> | undefined => {
+const rosterActors = (root: string, held: readonly string[]): ReadonlySet<string> | undefined => {
+  if (isHeld(held, 'roster/actors')) return undefined
   const path = join(root, 'roster', 'actors')
   if (!existsSync(path) || !lstatSync(path).isDirectory()) return undefined
   return new Set(
@@ -928,8 +944,8 @@ const rosterActors = (root: string): ReadonlySet<string> | undefined => {
 }
 
 /** Each earlier copy of packages left in a retired working area, listed for its owner and never deleted by the audit. */
-const earlierCopies = (root: string): AuditOutcome[] =>
-  EARLIER_AREAS.filter((area) => existsSync(join(root, '+', area))).map((area) => ({
+const earlierCopies = (root: string, held: readonly string[]): AuditOutcome[] =>
+  EARLIER_AREAS.filter((area) => !isHeld(held, `+/${area}`) && existsSync(join(root, '+', area))).map((area) => ({
     status: 'VIOLATION',
     message: `+/${area}/ is a retired working area: each live package in it moves to work/<territory>/<id>/ in the Cairn store, and the earlier copy is removed only on its owner's word`,
     subject: `+/${area}`
@@ -943,7 +959,11 @@ export const createWorkPackageSession = ({
   const root = resolve(repository)
   // The host resolves declaration presence before passing this selected capability table.
   const declared = Boolean(configuration)
-  const layout = declared ? workLayout(root) : undefined
+  const declaredHeld = declared ? readHeldPaths(root) : []
+  const layout = declared ? workLayout(root, declaredHeld) : undefined
+  const held = [
+    ...new Set([...relevantHeld(declaredHeld), ...(layout?.skipped.map((path) => path.toLowerCase()) ?? [])])
+  ]
   const absent = !declared
     ? 'ki-work-package is not declared, so `work/` is not read.'
     : layout
@@ -955,14 +975,18 @@ export const createWorkPackageSession = ({
   }))
   const byFolder = new Map(packages.map((item) => [item.folder, item]))
   const catalogue = roleCatalogue()
-  const actors = declared ? rosterActors(root) : undefined
+  const actors = declared ? rosterActors(root, declaredHeld) : undefined
   const evidence: Evidence = { identity: [], schema: [], mode: [], lifecycle: [], size: [], boundary: [] }
   for (const item of packages) {
     const parent = item.folder.parent ? byFolder.get(item.folder.parent) : undefined
     packageEvidence(item, parent?.entry.fields, catalogue, evidence, actors)
     evidence.boundary.push(...changeDocumentBoundary(item.folder, root))
   }
-  relationshipEvidence(packages, evidence)
+  relationshipEvidence(
+    packages,
+    evidence,
+    (id) => idHeld(declaredHeld, id) || (layout?.skipped ?? []).some((path) => idHeld([path.toLowerCase()], id))
+  )
   evidence.schema.push(
     ...pulledRecordOutcomes(
       packages.map((item) => ({
@@ -985,6 +1009,7 @@ export const createWorkPackageSession = ({
   const context: WorkPackageRubricContext = {
     rubric: { publication },
     configuration: {
+      held,
       outcomes: one(
         configOutcomes,
         declared
@@ -993,18 +1018,20 @@ export const createWorkPackageSession = ({
       )
     },
     structure: {
+      held,
       outcomes: one(
         layout?.violations ?? [],
         '`work/` holds only territory folders, each holding only packages with their entry file.',
         absent
       ),
       earlier: one(
-        declared ? earlierCopies(root) : [],
+        declared ? earlierCopies(root, declaredHeld) : [],
         'No earlier copy of a package is left in a retired working area.',
         declared ? undefined : absent
       )
     },
     records: {
+      held,
       identity: one(evidence.identity, 'Every package and sub-package has one consistent identity.', absent),
       schema: one(evidence.schema, "Every package's entry file uses its closed schema.", absent),
       mode: one(
@@ -1014,6 +1041,7 @@ export const createWorkPackageSession = ({
       )
     },
     lifecycle: {
+      held,
       mechanical: one(evidence.lifecycle, 'Every package keeps its timestamps in order.', absent),
       size: one(evidence.size, 'Every package keeps within its limits and carries no history.', absent)
     },
@@ -1029,10 +1057,12 @@ export const createWorkPackageSession = ({
           parked: [notRead],
           dated: [notRead],
           supervisor: [notRead],
-          waiting: [notRead]
+          waiting: [notRead],
+          held
         }
-      : folderOutcomes(root, layout),
+      : { ...folderOutcomes(root, declaredHeld, layout), held },
     boundary: {
+      held,
       outcomes: one(
         evidence.boundary,
         'No mechanically recognisable transcript or session-continuity dependency is present.',

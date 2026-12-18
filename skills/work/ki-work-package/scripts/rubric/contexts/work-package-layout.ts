@@ -10,7 +10,9 @@
  */
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
+import { isHeld } from '../../shared/held-paths.ts'
 import type { AuditOutcome } from '../../shared/rubric.ts'
+import { heldWhole, holdsBelow } from './held.ts'
 import {
   CLOSED_STATUSES,
   changeIdentity,
@@ -73,7 +75,12 @@ export type PackageFolder = {
   readonly parent?: PackageFolder
 }
 
-export type Layout = { readonly packages: readonly PackageFolder[]; readonly violations: readonly AuditOutcome[] }
+export type Layout = {
+  readonly packages: readonly PackageFolder[]
+  readonly violations: readonly AuditOutcome[]
+  /** Package folders never read because a held path lies at or below them, each as its path from the root. */
+  readonly skipped: readonly string[]
+}
 
 /**
  * The prose words past which a change document is flagged for a tidy. A change document carries agreed change and its
@@ -83,6 +90,8 @@ export type Layout = { readonly packages: readonly PackageFolder[]; readonly vio
 export const CHANGE_WORD_LIMIT = 1500
 
 export type FolderOutcomes = {
+  /** The held scope the folder checks did not read, reported as held, not evaluated. */
+  readonly held: readonly string[]
   readonly closed: readonly AuditOutcome[]
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
@@ -107,8 +116,11 @@ const physicalDirectory = (path: string): boolean =>
 export const physicalFile = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
 
-const entries = (folder: string): Dirent[] =>
-  readdirSync(folder, { withFileTypes: true }).sort((left, right) => left.name.localeCompare(right.name))
+/** A folder's entries, bar any a held path covers: a held name is neither stat'd nor opened, only left out. */
+const entries = (folder: string, held: readonly string[] = [], root = ''): Dirent[] =>
+  readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => held.length === 0 || !isHeld(held, relative(root, join(folder, entry.name))))
+    .sort((left, right) => left.name.localeCompare(right.name))
 
 const one = (outcomes: readonly AuditOutcome[], pass: string, absent?: string): readonly AuditOutcome[] => {
   if (absent) return [{ status: 'NOT_APPLICABLE', message: absent }]
@@ -150,18 +162,22 @@ const withSubPackages = (folder: PackageFolder, root: string): PackageFolder[] =
  * The packages under `work/`, or undefined when it is absent: `work/` holds only territory folders, each only package
  * folders, each a physical directory holding its entry file, with no empty folder.
  */
-export const workLayout = (root: string): Layout | undefined => {
+export const workLayout = (root: string, held: readonly string[] = []): Layout | undefined => {
+  // A held `work/`, or a wholly held repository, is decided before anything under the root is touched.
+  if (isHeld(held, WORK_DIRECTORY)) return { packages: [], violations: [], skipped: [] }
   const directory = join(root, WORK_DIRECTORY)
   if (!existsSync(directory)) return undefined
   const subject = (path: string): string => relative(root, path)
   if (!physicalDirectory(directory))
     return {
       packages: [],
-      violations: [{ status: 'VIOLATION', message: '`work/` must be a physical directory', subject: WORK_DIRECTORY }]
+      violations: [{ status: 'VIOLATION', message: '`work/` must be a physical directory', subject: WORK_DIRECTORY }],
+      skipped: []
     }
   const packages: PackageFolder[] = []
   const violations: AuditOutcome[] = []
-  for (const territory of entries(directory)) {
+  const skipped: string[] = []
+  for (const territory of entries(directory, held, root)) {
     const area = join(directory, territory.name)
     if (!territory.isDirectory() || territory.isSymbolicLink()) {
       violations.push({
@@ -177,11 +193,16 @@ export const workLayout = (root: string): Layout | undefined => {
         message: "a territory folder is named by its territory, the first segment of its packages' ids",
         subject: subject(area)
       })
-    const held = entries(area)
-    if (held.length === 0)
+    const listed = entries(area, held, root)
+    if (listed.length === 0 && !holdsBelow(held, subject(area)))
       violations.push({ status: 'VIOLATION', message: 'no empty folders: remove it', subject: subject(area) })
-    for (const entry of held) {
+    for (const entry of listed) {
       const path = join(area, entry.name)
+      // A package with a held path at or below it is read as one tree, so none of it is read.
+      if (heldWhole(held, subject(path))) {
+        skipped.push(subject(path))
+        continue
+      }
       if (!entry.isDirectory() || entry.isSymbolicLink()) {
         violations.push({
           status: 'VIOLATION',
@@ -206,7 +227,7 @@ export const workLayout = (root: string): Layout | undefined => {
       )
     }
   }
-  return { packages, violations }
+  return { packages, violations, skipped }
 }
 
 /**
@@ -975,7 +996,11 @@ const landedOutcomes = (folder: PackageFolder): AuditOutcome[] => {
   ]
 }
 
-export const folderOutcomes = (root: string, layout = workLayout(root)): FolderOutcomes => {
+export const folderOutcomes = (
+  root: string,
+  held: readonly string[] = [],
+  layout = workLayout(root, held)
+): FolderOutcomes => {
   const absent = layout ? undefined : 'No `work/` folder is present.'
   const closed: AuditOutcome[] = []
   const finished: AuditOutcome[] = []
@@ -983,7 +1008,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   const tidy: AuditOutcome[] = []
   const landed: AuditOutcome[] = []
   const clauses: AuditOutcome[] = []
-  const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root)] : []
+  const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root, held)] : []
   const parked: AuditOutcome[] = []
   const dated: AuditOutcome[] = []
   const supervisor: AuditOutcome[] = []
@@ -1028,6 +1053,7 @@ export const folderOutcomes = (root: string, layout = workLayout(root)): FolderO
   }
   const count = layout?.packages.length ?? 0
   return {
+    held: [],
     closed: one(closed, `The ${count} package(s) hold only their closed list.`, absent),
     finished: one(finished, "No finished work's package is left standing.", absent),
     changes: one(changes, 'Every package links each of its change documents and sub-packages.', absent),
