@@ -111,8 +111,13 @@ const WIRED_ROOTS = ['test', 'verify', 'check', 'validate']
  * The command a package script runs when a test, verify, check or validate script reaches it, following `bun run
  * <name>` as a command of a safe `&&` chain; a name that is only quoted, echoed or after `||` is not reached.
  */
-const wiredScript = (repository: string, name: string, held: readonly string[]): string | undefined => {
-  const text = readCapped(repository, 'package.json', held)
+const wiredScript = (
+  repository: string,
+  name: string,
+  held: readonly string[],
+  packageFolder = ''
+): string | undefined => {
+  const text = readCapped(repository, packageFolder === '' ? 'package.json' : `${packageFolder}/package.json`, held)
   if (text === undefined) return undefined
   let scripts: Record<string, unknown>
   try {
@@ -143,7 +148,13 @@ const RUNNERS = new Set(['bun', 'bunx', 'node', 'tsx', 'deno', 'python', 'python
  * file, and the lock is an argument of that command or is named on a live line of that file. An `echo`, a quoted
  * mention or a comment names the lock without checking it, and is not accepted.
  */
-const commandNamesLock = (repository: string, script: string, lock: string, held: readonly string[]): boolean => {
+const commandNamesLock = (
+  repository: string,
+  script: string,
+  lock: string,
+  held: readonly string[],
+  packageFolder = ''
+): boolean => {
   const chain = commandChain(script)
   if (!chain.safe) return false
   return chain.commands.some((command) => {
@@ -152,7 +163,8 @@ const commandNamesLock = (repository: string, script: string, lock: string, held
     const rest = tokens.slice(1).filter((token, index) => !(index === 0 && (token === 'run' || token === 'x')))
     const file = rest.find((token) => !token.startsWith('-'))
     if (file === undefined || MARKDOWN_FILE.test(file) || pathIssue(file) !== undefined) return false
-    const text = readCapped(repository, file, held)
+    // A package script runs from its own package folder, so its file and lock are relative to that folder.
+    const text = readCapped(repository, packageFolder === '' ? file : `${packageFolder}/${file}`, held)
     if (text === undefined) return false
     return (
       rest.includes(lock) || text.split(/\r?\n/).some((line) => line.includes(lock) && !/^\s*(?:#|\/\/)/.test(line))
@@ -346,8 +358,37 @@ const adapterIssue = (
 }
 
 /**
- * What is wrong with a folder's verifier, or nothing. A verifier is `{ lock, check }`: a lock file outside the folder,
- * and the name of a package script reached from the repository's test, verify, check or validate script that runs it.
+ * What is wrong with a verifier's nested `package`, or nothing: one repository-relative folder, never a glob, link or
+ * held path, with its own regular `package.json`, that holds both the excluded folder and the lock. A package at the
+ * repository root is the default and is written by leaving `package` out; a sibling or unrelated package is refused.
+ */
+const nestedPackageIssue = (
+  repository: string,
+  folder: string,
+  lockPath: string,
+  nested: unknown,
+  held: readonly string[]
+): string | undefined => {
+  const issue = pathIssue(nested)
+  if (issue) return `verifier package ${issue}`
+  const packageFolder = nested as string
+  if (packageFolder.endsWith('/')) return 'verifier package must not end with a slash'
+  if (/[*?[\]{}!]/.test(packageFolder)) return 'verifier package must name one folder, not a glob pattern'
+  if (isHeld(held, packageFolder)) return `verifier package ${packageFolder} is held, so it was not read`
+  if (!folder.startsWith(`${packageFolder}/`))
+    return `verifier package ${packageFolder} must contain the excluded folder ${folder}`
+  if (!lockPath.startsWith(`${packageFolder}/`))
+    return `verifier package ${packageFolder} must contain the lock ${lockPath}`
+  if (readBytes(repository, `${packageFolder}/package.json`, held) === undefined)
+    return `verifier package ${packageFolder} has no readable regular package.json`
+  return undefined
+}
+
+/**
+ * What is wrong with a folder's verifier, or nothing. A verifier is `{ lock, check }` and optionally `package`: a lock file
+ * outside the folder, and the name of a package script reached from the test, verify, check or validate script of the
+ * package that runs it. That package is the repository root, or the nested `package` folder that holds both the
+ * excluded folder and the lock.
  * The lock is one of two forms. A vendoring lock, `stoa-lock.json` or `hnr-site-profile-lock.json` at the repository
  * root, is read by its own schema, which carries no generator; the check then runs that package's own vendoring tool.
  * Any other lock is a JSON file naming an existing generator outside the folder and recording the sha256 of every
@@ -361,10 +402,16 @@ export const verifierIssue = (
   held: readonly string[]
 ): string | undefined => {
   if (!isRecord(verifier)) return 'verifier must be a table with a `lock` file and a `check` package script'
-  const { lock, check } = verifier
+  const { lock, check, package: nested } = verifier
   const lockIssue = pathIssue(lock)
   if (lockIssue) return `verifier lock ${lockIssue}`
   const lockPath = (lock as string).replace(/\/$/, '')
+  let packageFolder = ''
+  if (nested !== undefined) {
+    const packageIssue = nestedPackageIssue(repository, folder, lockPath, nested, held)
+    if (packageIssue) return packageIssue
+    packageFolder = nested as string
+  }
   if (MARKDOWN_FILE.test(lockPath)) return 'verifier lock must be a lock file, not a Markdown file'
   if (lockPath === folder || lockPath.startsWith(`${folder}/`))
     return 'verifier lock must sit outside the folder it verifies'
@@ -402,10 +449,13 @@ export const verifierIssue = (
       return `verifier lock ${lockPath} does not cover ${path} with its current sha256, so it is not generated content`
   }
   if (typeof check !== 'string' || check === '') return 'verifier must name the package script that runs the lock check'
-  const command = wiredScript(repository, check, held)
+  const command = wiredScript(repository, check, held, packageFolder)
   if (command === undefined)
-    return `verifier check "${check}" is not a package script reached from the test or verify script`
-  if (!commandNamesLock(repository, command, lockPath, held))
-    return `verifier check "${check}" does not run a command that names ${lockPath}`
+    return packageFolder === ''
+      ? `verifier check "${check}" is not a package script reached from the test or verify script`
+      : `verifier check "${check}" is not a package script of ${packageFolder} reached from its test, verify, check or validate script`
+  const lockForScript = packageFolder === '' ? lockPath : lockPath.slice(packageFolder.length + 1)
+  if (!commandNamesLock(repository, command, lockForScript, held, packageFolder))
+    return `verifier check "${check}" does not run a command that names ${lockForScript}`
   return undefined
 }

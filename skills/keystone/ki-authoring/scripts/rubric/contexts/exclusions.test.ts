@@ -400,3 +400,140 @@ describe('the generic lock and generator form keeps its strict byte coverage', (
     expect(genericIssues(repository).join('\n')).toContain('holds a link')
   })
 })
+
+describe('a verifier in a nested package', () => {
+  /** A knowledge-graph layout: its only package.json is `knowledge/package.json`, with no root package.json. */
+  const nestedRepository = (
+    scripts: Record<string, string> = { test: 'bun run verify:graph', 'verify:graph': 'bun src/verify-graph.ts' }
+  ) => {
+    const repository = tempDir('ki-authoring-exclusions-')
+    temporaryDirectories.push(repository)
+    const card = '---\nid: card\n---\n\n# Card\n'
+    put(repository, 'knowledge/graph/card.md', card)
+    put(repository, 'knowledge/src/import.ts', "console.log('write')\n")
+    put(repository, 'knowledge/src/verify-graph.ts', "const lock = 'graph.lock.json'\nconsole.log(lock)\n")
+    putLock(repository, 'knowledge/graph.lock.json', {
+      generator: 'knowledge/src/import.ts',
+      files: { 'knowledge/graph/card.md': sha(card) }
+    })
+    put(repository, 'knowledge/package.json', JSON.stringify({ scripts }))
+    return repository
+  }
+  const nestedIssues = (
+    repository: string,
+    verifier: Record<string, unknown> = {},
+    held: readonly string[] = [],
+    lock = 'knowledge/graph.lock.json'
+  ): string[] =>
+    (
+      declaredExclusions(
+        {
+          rumdl_exclude: ['knowledge/graph'],
+          rumdl_exclude_verifiers: {
+            'knowledge/graph': { lock, check: 'verify:graph', package: 'knowledge', ...verifier }
+          }
+        },
+        repository,
+        held
+      )?.issues ?? []
+    ).map(({ issue }) => issue)
+
+  test('the nested package, its script chain and its lock verify the folder', () => {
+    expect(nestedIssues(nestedRepository())).toEqual([])
+    expect(
+      nestedIssues(
+        nestedRepository({
+          verify: 'bun run kg:check && bun test',
+          'kg:check': 'bun run verify:graph',
+          'verify:graph': 'bun src/verify-graph.ts graph.lock.json'
+        })
+      )
+    ).toEqual([])
+  })
+
+  test('without `package`, a root package.json is still required', () => {
+    const repository = nestedRepository()
+    const issues = declaredExclusions(
+      {
+        rumdl_exclude: ['knowledge/graph'],
+        rumdl_exclude_verifiers: { 'knowledge/graph': { lock: 'knowledge/graph.lock.json', check: 'verify:graph' } }
+      },
+      repository
+    )?.issues
+    expect(issues?.map(({ issue }) => issue).join('\n')).toContain(
+      'is not a package script reached from the test or verify script'
+    )
+  })
+
+  test('the wrong package, a missing script or a script no test reaches fails', () => {
+    expect(nestedIssues(nestedRepository(), { package: 'knowledge/src' }).join('\n')).toContain(
+      'must contain the excluded folder'
+    )
+    expect(nestedIssues(nestedRepository(), { check: 'missing' }).join('\n')).toContain(
+      'is not a package script of knowledge'
+    )
+    expect(
+      nestedIssues(nestedRepository({ test: 'bun test', 'verify:graph': 'bun src/verify-graph.ts' })).join('\n')
+    ).toContain('is not a package script of knowledge')
+    expect(
+      nestedIssues(
+        nestedRepository({ test: 'bun run verify:graph || true', 'verify:graph': 'bun src/verify-graph.ts' })
+      ).join('\n')
+    ).toContain('is not a package script of knowledge')
+  })
+
+  test('an echo, a quoted mention or a file that does not name the lock is not a check', () => {
+    for (const script of ['echo graph.lock.json', 'bun src/other.ts', 'bun src/verify-graph.ts || true'])
+      expect(
+        nestedIssues(nestedRepository({ test: 'bun run verify:graph', 'verify:graph': script })).join('\n')
+      ).toContain('does not run a command that names graph.lock.json')
+  })
+
+  test('a package that does not hold the folder and the lock is refused', () => {
+    const repository = nestedRepository()
+    put(
+      repository,
+      'other/package.json',
+      JSON.stringify({ scripts: { test: 'bun run verify:graph', 'verify:graph': 'bun src/verify-graph.ts' } })
+    )
+    expect(nestedIssues(repository, { package: 'other' }).join('\n')).toContain('must contain the excluded folder')
+    // A lock outside the package that runs it is not the package's own lock.
+    put(repository, 'locks/graph.lock.json', readFileSync(join(repository, 'knowledge/graph.lock.json'), 'utf8'))
+    expect(nestedIssues(repository, {}, [], 'locks/graph.lock.json').join('\n')).toContain('must contain the lock')
+    // A vendoring lock lives at the repository root, so it cannot belong to a nested package.
+    expect(nestedIssues(repository, { lock: 'stoa-lock.json' }, [], 'stoa-lock.json').join('\n')).toContain(
+      'must contain the lock'
+    )
+  })
+
+  test('a package that escapes, is absolute, is a glob or has no package.json is refused', () => {
+    const repository = nestedRepository()
+    for (const bad of ['../knowledge', '/knowledge', 'know*', 'knowledge/', './knowledge', '', 42, true])
+      expect(nestedIssues(repository, { package: bad }).length).toBeGreaterThan(0)
+    rmSync(join(repository, 'knowledge/package.json'))
+    expect(nestedIssues(repository).join('\n')).toContain('has no readable regular package.json')
+  })
+
+  test('a symlinked or held package.json is never read', () => {
+    const repository = nestedRepository()
+    expect(nestedIssues(repository, {}, ['knowledge/package.json']).join('\n')).toContain('package.json')
+    const linked = nestedRepository()
+    rmSync(join(linked, 'knowledge/package.json'))
+    put(
+      linked,
+      'elsewhere/package.json',
+      JSON.stringify({ scripts: { test: 'bun run verify:graph', 'verify:graph': 'bun src/verify-graph.ts' } })
+    )
+    symlinkSync(join(linked, 'elsewhere/package.json'), join(linked, 'knowledge/package.json'))
+    expect(nestedIssues(linked).join('\n')).toContain('has no readable regular package.json')
+  })
+
+  test('the folder keeps its strict coverage under a nested package', () => {
+    const extra = nestedRepository()
+    put(extra, 'knowledge/graph/notes.md', '# Authored\n')
+    expect(nestedIssues(extra).join('\n')).toContain('does not cover knowledge/graph/notes.md')
+    const stale = nestedRepository()
+    put(stale, 'knowledge/graph/card.md', '# Edited\n')
+    expect(nestedIssues(stale).join('\n')).toContain('does not cover knowledge/graph/card.md')
+  })
+})
