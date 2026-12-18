@@ -47,6 +47,19 @@ test('the common forms of a repository push rule are recognised', () => {
     expect(isPushRule(sentence)).toBe(true)
 })
 
+test('NEGATIVE: an imperative push policy beside a descriptive clause is still a push rule', () => {
+  for (const sentence of [
+    'The script never pushes and you must ask before pushing.',
+    'The script never pushes; you must ask before pushing.',
+    'It never pushes, but never push without asking.',
+    '`bun run self:release patch` never pushes, and every push needs the owner approval.',
+    'The release script never pushes without asking.'
+  ])
+    expect(isPushRule(sentence), sentence).toBe(true)
+  for (const sentence of ['The script never pushes.', 'The script never pushes, and the tag is the release.'])
+    expect(isPushRule(sentence), sentence).toBe(false)
+})
+
 test('the estate rule, force-push safety and unrelated text are not flagged', () => {
   for (const sentence of [
     'Push follows the session’s authority as the owner grants it, as `ki-git` sets.',

@@ -63,11 +63,32 @@ const PATTERNS: readonly RegExp[] = [
   new RegExp(String.raw`\b${APPROVER}\b[^.]*\b(?:before|to|for)\s+(?:any\s+|every\s+|each\s+)?push(?:ing|es)?\b`, 'i')
 ]
 
-/** A thing that never pushes (a script, command or tool, or a pronoun for one) describes behaviour; it is not a rule for the agent. */
-const THING_NEVER_PUSHES = String.raw`(?:\bit|\bthis|\bthat|\bwhich|\bthey|\`[^\`]*\`|\b(?:script|command|tool|task|recipe|hook|release|build|pipeline|workflow|job|CI))\s+(?:\w+\s+)?(?:never|does\s+not|doesn't|will\s+not|won't)\s+push(?:es)?\b`
+/**
+ * A complete descriptive clause: a thing (a script, command or tool, or a pronoun or code span standing for one) that
+ * never pushes. It states behaviour, not a rule for the agent, and ends where the push verb does, with at most a target.
+ */
+const DESCRIPTIVE_CLAUSE =
+  /^(?:(?:\bit|\bthis|\bthat|\bwhich|\bthey|CODESPAN\d+END|(?:the|this|that|a|an)?\s*(?:\w+\s+)?(?:script|command|tool|task|recipe|hook|release|build|pipeline|workflow|job|CI))\s+(?:\w+\s+)?(?:never|does\s+not|doesn't|will\s+not|won't)\s+push(?:es)?(?:\s+(?:anything|to\s+(?:the\s+)?(?:remote|origin|upstream)|anywhere|by\s+itself|on\s+its\s+own))?)$/i
+
+/** Clause boundaries: sentence punctuation and the conjunctions that join a second statement to a first. */
+const CLAUSE_BOUNDARY = /\s*[,;:]\s*|\s+(?:and|but|so|then|yet|while|whereas|however)\s+|\s+[-–—]+\s+/i
+
+/**
+ * The sentence without its complete descriptive clauses, so a description of what a script does is exempt but an
+ * imperative policy in the same sentence is still read: "The script never pushes and you must ask before pushing."
+ * keeps its second clause. Code spans are masked while splitting, so a comma inside one never divides a clause.
+ */
+const withoutDescriptiveClauses = (sentence: string): string => {
+  const spans: string[] = []
+  const masked = sentence.replace(/`[^`]*`/g, (span) => `CODESPAN${spans.push(span) - 1}END`)
+  return masked
+    .split(CLAUSE_BOUNDARY)
+    .filter((clause) => !DESCRIPTIVE_CLAUSE.test(clause.trim().replace(/[.!?]+$/, '')))
+    .join(', ')
+    .replace(/CODESPAN(\d+)END/g, (_, index: string) => spans[Number(index)] ?? '')
+}
 
 const SAFE = [
-  new RegExp(THING_NEVER_PUSHES, 'i'),
   /\bonly\s+(?:with|under|on)\s+(?:the\s+)?(?:owner'?s?\s+|session'?s?\s+)?authority\b/i,
   /\bforce[- ]?push/i,
   /--force/i,
@@ -85,10 +106,10 @@ const clean = (text: string): string =>
 
 /** Whether one sentence sets a repository-specific push condition. */
 export const isPushRule = (sentence: string): boolean => {
-  const text = clean(sentence)
-  if (!/\bpush/i.test(text)) return false
+  if (!/\bpush/i.test(sentence)) return false
   if (SAFE.some((pattern) => pattern.test(sentence))) return false
-  return PATTERNS.some((pattern) => pattern.test(text))
+  const text = clean(withoutDescriptiveClauses(sentence))
+  return /\bpush/i.test(text) && PATTERNS.some((pattern) => pattern.test(text))
 }
 
 /** The push-rule sentences of one file's text, skipping fenced code and headings. */
