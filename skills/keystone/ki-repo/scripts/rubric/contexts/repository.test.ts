@@ -2499,7 +2499,7 @@ describe('held repository sessions never open held paths', () => {
     )
     try {
       const session = await createRepoSession(options(root, 'audit'), inspect)
-      const subject = session.subjects[0]
+      const subject = session.subjects.find(({ families }) => families.includes('FOLDER'))
       if (!subject) throw new Error('missing repository subject')
       const { folder1, folder2 } = subject.context().folders
       return {
@@ -2565,5 +2565,125 @@ describe('held repository sessions never open held paths', () => {
     expect(result.folder2.join('\n')).toContain('VIOLATION vault/Odd Folder/Odd Note.md')
     // The spy does see opens: the declaration itself is read.
     expect(result.paths.some((path) => path.endsWith('.ki.toml'))).toBe(true)
+  })
+})
+
+describe('the real inspection never opens held paths', () => {
+  const write = (root: string, path: string, text: string): void => {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  const KI = `[skills.ki-repo]
+title = "Fixture"
+supported_runtimes = ["claude-code", "chatgpt-codex"]
+`
+  const fixture = (held: string): string => {
+    const root = repository()
+    write(root, '.ki.toml', `${KI}held_paths = [${held}]\n`)
+    write(root, 'README.md', '# Fixture\n')
+    write(root, 'AGENTS.md', '# Agents\n')
+    write(root, 'CLAUDE.md', '@AGENTS.md\n')
+    write(root, 'package.json', '{"name":"fixture"}\n')
+    write(root, '.agents/skills/ki-self/SKILL.md', '---\nname: ki-self\n---\n')
+    write(root, 'vault/Odd Note.md', '# Odd\n')
+    execFileSync('git', ['-C', root, 'add', '.'])
+    return root
+  }
+  const spied = async (
+    root: string
+  ): Promise<{ paths: string[]; findings: readonly { level: string; message: string }[] }> => {
+    const paths: string[] = []
+    const original = { ...fs }
+    const names = [
+      'readFileSync',
+      'readdirSync',
+      'existsSync',
+      'lstatSync',
+      'statSync',
+      'openSync',
+      'readlinkSync',
+      'realpathSync'
+    ] as const
+    const spies = names.map((name) =>
+      spyOn(fs, name).mockImplementation(((...args: unknown[]) => {
+        paths.push(String(args[0]))
+        return (original[name] as (...a: unknown[]) => unknown)(...args)
+      }) as never)
+    )
+    try {
+      const { findings } = await collectAuditFindings([root, '--offline'])
+      return { paths, findings }
+    } finally {
+      for (const spy of spies) spy.mockRestore()
+    }
+  }
+  const under = (root: string, paths: readonly string[], names: readonly string[]): string[] =>
+    paths.filter((path) => names.some((name) => path === join(root, name) || path.startsWith(`${join(root, name)}/`)))
+
+  test('a held folder and held files are never opened, and their checks say held, not evaluated', async () => {
+    const root = fixture('"vault", "README.md", "AGENTS.md", ".agents/skills"')
+    const { paths, findings } = await spied(root)
+    expect(under(root, paths, ['vault', 'README.md', 'AGENTS.md', '.agents/skills'])).toEqual([])
+    // The unheld files are still read.
+    expect(under(root, paths, ['package.json', 'CLAUDE.md']).length).toBeGreaterThan(0)
+    const held = findings.filter(({ message }) => message.includes('held, not evaluated'))
+    expect(held.map(({ message }) => message).join('\n')).toContain('AGENTS.md')
+    // No finding is made about a held file's content or presence, and none names a held folder.
+    const rest = findings.filter(({ message }) => !message.includes('held, not evaluated'))
+    expect(rest.map(({ message }) => message).join('\n')).not.toMatch(/README|physical root AGENTS|vault/u)
+    expect(findings.map(({ message }) => message).join('\n')).not.toContain('vault')
+  })
+
+  test('a held whole repository reads only its declaration', async () => {
+    const root = fixture('"."')
+    const { paths, findings } = await spied(root)
+    const inside = paths.filter((path) => path.startsWith(`${root}/`))
+    // `.ki.toml` is the declaration; `.git` is the repository probe of target discovery, not held content.
+    expect(inside.filter((path) => !path.endsWith('/.ki.toml') && !path.endsWith('/.git'))).toEqual([])
+    expect(findings.some(({ message }) => message.includes('held, not evaluated'))).toBe(true)
+    expect(findings.filter(({ level }) => level === 'FAIL' || level === 'WARN')).toEqual([])
+  })
+
+  test('a held whole repository session audits every family as held, not evaluated, reading only its declaration', async () => {
+    const root = fixture('"."')
+    const paths: string[] = []
+    const original = { ...fs }
+    const names = [
+      'readFileSync',
+      'readdirSync',
+      'existsSync',
+      'lstatSync',
+      'statSync',
+      'openSync',
+      'realpathSync'
+    ] as const
+    const spies = names.map((name) =>
+      spyOn(fs, name).mockImplementation(((...args: unknown[]) => {
+        paths.push(String(args[0]))
+        return (original[name] as (...a: unknown[]) => unknown)(...args)
+      }) as never)
+    )
+    const audited: string[] = []
+    try {
+      // The real inspection: no stub.
+      const session = await createRepoSession(options(root, 'conform'))
+      for (const subject of session.subjects)
+        for (const family of definition.families.filter(
+          ({ code }) => code !== 'RUBRIC' && subject.families.includes(code)
+        )) {
+          const context = (family.selectContext as (context: unknown) => never)(subject.context())
+          for (const item of family.items) {
+            const outcomes = item.mechanical?.audit?.run(context)
+            for (const outcome of outcomes ?? []) audited.push(`${outcome.status} ${outcome.message}`)
+          }
+        }
+      expect(session.proposal()).toEqual({ writes: [], commands: [] })
+    } finally {
+      for (const spy of spies) spy.mockRestore()
+    }
+    expect(audited.length).toBeGreaterThan(0)
+    for (const line of audited) expect(line).toMatch(/^INFO held, not evaluated/u)
+    const inside = paths.filter((path) => path.startsWith(`${root}/`))
+    expect(inside.filter((path) => !path.endsWith('/.ki.toml') && !path.endsWith('/.git'))).toEqual([])
   })
 })

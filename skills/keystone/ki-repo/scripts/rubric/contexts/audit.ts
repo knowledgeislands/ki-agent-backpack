@@ -43,9 +43,9 @@
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
-import { isAbsolute, join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { heldPathProblem } from '../../shared/held-paths.ts'
+import { heldPathProblem, isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import type { RubricEmitter } from '../../shared/rubric.ts'
 import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
@@ -289,7 +289,34 @@ export function localTreePaths(dir: string): Set<string> {
 const localRootPaths = (tree: ReadonlySet<string>): Set<string> =>
   new Set([...tree].map((path) => path.split('/')[0]).filter((path): path is string => Boolean(path)))
 
+/**
+ * The held scope of the local checkout being read, set for the synchronous local reads of one target. A held path is
+ * never opened: every local read tests it first, and a check whose subject is held reports held, not evaluated.
+ */
+let heldScope: { readonly dir: string; readonly held: readonly string[] } | undefined
+const withHeldReads = <T>(dir: string, held: readonly string[], read: () => T): T => {
+  const previous = heldScope
+  heldScope = { dir, held }
+  try {
+    return read()
+  } finally {
+    heldScope = previous
+  }
+}
+/** Whether an absolute or repository-relative path is held in the current scope; always false outside one. */
+const heldHere = (path: string): boolean =>
+  heldScope !== undefined && isHeld(heldScope.held, isAbsolute(path) ? relative(heldScope.dir, path) : path)
+const HELD_NOT_EVALUATED = 'held, not evaluated'
+const heldNote = (what: string, file: string): Finding => ({
+  level: 'INFO',
+  area: 'ACCESS-1',
+  msg: `${HELD_NOT_EVALUATED}: ${what} is held by the repository's \`held_paths\` declaration and was not opened`,
+  ref: STD,
+  file
+})
+
 const localRaw = (dir: string, path: string): string | null => {
+  if (heldHere(join(dir, path))) return null
   try {
     return readFileSync(join(dir, path), 'utf8')
   } catch {
@@ -670,11 +697,17 @@ type ContentEvidence = {
   gitignore: string | null
   signals: Signals
   source: ContentSource
+  /** Root files the repository holds: never read, so no finding about their content is made. */
+  heldFiles?: readonly string[]
 }
 
-function localContentEvidence(dir: string): ContentEvidence {
+function localContentEvidence(dir: string, held: readonly string[] = []): ContentEvidence {
+  return withHeldReads(dir, held, () => readLocalContentEvidence(dir))
+}
+
+function readLocalContentEvidence(dir: string): ContentEvidence {
   const tree = localTreePaths(dir)
-  if (existsSync(join(dir, '.ki'))) tree.add('.ki')
+  if (!heldHere(join(dir, '.ki')) && existsSync(join(dir, '.ki'))) tree.add('.ki')
   const files = localRootPaths(tree)
   const kiText = files.has(KI_CONFIG) ? localRaw(dir, KI_CONFIG) : null
   const siteRoot = websiteRoot(kiText)
@@ -703,7 +736,8 @@ function localContentEvidence(dir: string): ContentEvidence {
       declaredWrangler: declaredWranglerConfigs(kiText, siteRoot),
       agents: files.has('AGENTS.md') ? localRaw(dir, 'AGENTS.md') : null
     },
-    source: 'local checkout'
+    source: 'local checkout',
+    heldFiles: [...files].filter((name) => heldHere(join(dir, name)))
   }
 }
 
@@ -1656,6 +1690,7 @@ export function parseSupportedRuntimes(text: string): { runtimes: string[]; root
 }
 
 const localState = (path: string): ReturnType<typeof lstatSync> | undefined => {
+  if (heldHere(path)) return undefined
   try {
     return lstatSync(path)
   } catch {
@@ -1667,6 +1702,8 @@ const localKiSelfFindings = (dir: string, runtimes: readonly string[]): Finding[
   const { f, fail } = mk()
   const source = join(dir, LOCAL_SELF_SOURCE)
   const projection = join(dir, CLAUDE_SELF_PROJECTION)
+  if (heldHere(source) || heldHere(projection))
+    return [heldNote('the repository-local ki-self skill', LOCAL_SELF_SOURCE)]
   const sourceState = localState(source)
   const projectionState = localState(projection)
 
@@ -1775,6 +1812,11 @@ const vendoredSkillFindings = (dir: string, text: string, runtimes: readonly str
     }
     const sourcePath = `${VENDORED_SKILL_ROOT}/${name}`
     const source = join(dir, sourcePath)
+    const projectionHeld = heldHere(join(dir, `${CLAUDE_SKILL_ROOT}/${name}`))
+    if (heldHere(source) || projectionHeld) {
+      f.push(heldNote(`vendored skill ${name}`, sourcePath))
+      continue
+    }
     const sourceState = localState(source)
     const skillState = localState(join(source, 'SKILL.md'))
     if (!sourceState?.isDirectory() || !skillState?.isFile()) {
@@ -1822,6 +1864,10 @@ const skillLinkFindings = (dir: string, text: string): Finding[] => {
     // parseSupportedRuntimes has already reported unparseable TOML.
   }
   for (const root of [VENDORED_SKILL_ROOT, CLAUDE_SKILL_ROOT]) {
+    if (heldHere(join(dir, root))) {
+      f.push(heldNote(`the ${root} skill links`, root))
+      continue
+    }
     let names: string[]
     try {
       names = readdirSync(join(dir, root)).sort()
@@ -1833,6 +1879,7 @@ const skillLinkFindings = (dir: string, text: string): Finding[] => {
       // ki-self is RUNTIMES-3's and a vendored copy RUNTIMES-6's.
       if (!name.startsWith('ki-') || name === 'ki-self' || vendored.has(name)) continue
       const path = join(dir, root, name)
+      if (heldHere(path)) continue
       if (!localState(path)?.isSymbolicLink() || existsSync(path)) continue
       warn(
         'RUNTIMES-8',
@@ -1872,6 +1919,7 @@ const localRuntimeOrientationFindings = (dir: string, runtimes: readonly string[
   if (!runtimes.some((runtime) => runtime !== 'claude-code')) return f
 
   const agentsPath = join(dir, 'AGENTS.md')
+  if (heldHere(agentsPath)) return [heldNote('the root AGENTS.md', 'AGENTS.md')]
   const agentsState = localState(agentsPath)
   if (!agentsState?.isFile() || agentsState.isSymbolicLink()) {
     warn('RUNTIMES-4', 'multi-runtime repository requires a physical root AGENTS.md', 'AGENTS.md')
@@ -1894,7 +1942,9 @@ const localRuntimeOrientationFindings = (dir: string, runtimes: readonly string[
 
   const claudePath = join(dir, 'CLAUDE.md')
   const claudeState = localState(claudePath)
-  if (claudeState && (!claudeState.isFile() || claudeState.isSymbolicLink())) {
+  if (heldHere(claudePath)) {
+    f.push(heldNote('the root CLAUDE.md', 'CLAUDE.md'))
+  } else if (claudeState && (!claudeState.isFile() || claudeState.isSymbolicLink())) {
     warn('RUNTIMES-4', 'root CLAUDE.md must be a physical file when present', 'CLAUDE.md')
   } else if (claudeState?.isFile()) {
     const claudeSource = readFileSync(claudePath, 'utf8')
@@ -1934,7 +1984,11 @@ export const requiredRuntimeSkills = (runtimes: readonly string[]): readonly str
   return [...required].sort()
 }
 
-function localConfigFindings(dir: string): Finding[] {
+function localConfigFindings(dir: string, held: readonly string[] = []): Finding[] {
+  return withHeldReads(dir, held, () => readLocalConfigFindings(dir))
+}
+
+function readLocalConfigFindings(dir: string): Finding[] {
   const { f, fail, warn } = mk()
   const cfgPath = join(dir, KI_CONFIG)
   if (!existsSync(cfgPath)) return f
@@ -2111,7 +2165,8 @@ const auditLocalContent = async (nwo: string, content: ContentEvidence): Promise
     licenseInfo: { key: license },
     description
   }
-  return (
+  const held = content.heldFiles ?? []
+  const findings = (
     await auditRepo(
       virtualRepo,
       content.files,
@@ -2123,6 +2178,14 @@ const auditLocalContent = async (nwo: string, content: ContentEvidence): Promise
       'content-only'
     )
   ).filter((finding) => CONTENT_AREAS.has(finding.area))
+  if (held.length === 0) return findings
+  // A finding about a held root file's content would have read it: withhold it, and say so.
+  const mentions = (finding: Finding, name: string): boolean =>
+    finding.msg.includes(name) || (finding.file?.includes(name) ?? false)
+  return [
+    ...findings.filter((finding) => !held.some((name) => mentions(finding, name))),
+    heldNote(`${held.length} root path(s)`, '.')
+  ]
 }
 
 // ── evidence collection ───────────────────────────────────────────────────
@@ -2175,11 +2238,23 @@ const collect = async (argv: readonly string[]): Promise<RepoAuditCollection> =>
   for (const t of targets) {
     // Runtime declarations are local-checkout evidence only; an `--org` run has no
     // filesystem and therefore does not manufacture it from a remote response.
-    const localFindings = t.dir ? localConfigFindings(t.dir) : []
+    // The declaration is the one read of a held repository: a wholly held one is reported, never opened further.
+    const held = t.dir ? readHeldPaths(t.dir) : []
+    if (t.dir && isHeld(held, '.')) {
+      all.push({
+        level: 'INFO',
+        area: 'ACCESS-1',
+        msg: `${HELD_NOT_EVALUATED}: this repository declares itself held in \`held_paths\`, so no file in it was read and this audit says nothing about it`,
+        ref: STD,
+        file: `${t.label} [local checkout]`
+      })
+      continue
+    }
+    const localFindings = t.dir ? localConfigFindings(t.dir, held) : []
     let localContent: ContentEvidence | undefined
     if (t.dir) {
       try {
-        localContent = localContentEvidence(t.dir)
+        localContent = localContentEvidence(t.dir, held)
       } catch (error) {
         all.push({
           level: 'FAIL',

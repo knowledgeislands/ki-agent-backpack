@@ -1007,6 +1007,58 @@ const runtimeActivationEvidence = (
   return { findings, missing, requestable: missing.length > 0 && blocked.length === 0 }
 }
 
+/** The families audited against the repository context; the RUBRIC family has its own subject. */
+const CONTEXT_FAMILIES: readonly string[] = [
+  'FILES',
+  'GH',
+  'PKG',
+  'MERGE',
+  'TOGGLE',
+  'VIS',
+  'TOPICS',
+  'BP',
+  'DEP',
+  'SEC',
+  'ACT',
+  'CHECKS',
+  'COV',
+  'TERR',
+  'STRUCT',
+  'ACCESS',
+  'KIND',
+  'MATURITY',
+  'RUNTIMES',
+  'DESCFIT',
+  'OVR',
+  'SYNC',
+  'WORK',
+  'HOUSE',
+  'DOC',
+  'FOLDER',
+  'HOOK'
+]
+
+/**
+ * The context of a wholly held repository: every outcome is held, not evaluated, and no conform action exists. It is a
+ * stand-in for evidence that was never read, so nothing about the held repository is built from its files.
+ */
+/** The held outcomes, also shaped as evidence findings, since some families read their context as either. */
+const heldOutcomesAndFindings = (): readonly unknown[] =>
+  heldRepositoryOutcomes().map((outcome) => ({ ...outcome, level: 'INFO' }))
+
+const heldRepositoryContext = (): RepoRubricContext => {
+  const group = new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        typeof key === 'string' && /^(?:ensure|request|remove|apply|propose)/u.test(key)
+          ? undefined
+          : heldOutcomesAndFindings()
+    }
+  )
+  return new Proxy({}, { get: () => group }) as unknown as RepoRubricContext
+}
+
 export const createRepoSession = async (
   { mode, repository, userHome, publication, emit, repositorySkills }: RubricContextOptions,
   inspect: RepoEvidenceInspector = (target, report) => collectAuditFindings([target], report)
@@ -1016,6 +1068,16 @@ export const createRepoSession = async (
   const evidence = findingsByCode((await inspect(target, emit)).findings)
   emit?.({ kind: 'stage', edge: 'end', label: 'repository evidence' })
   const mutable = mode === 'conform'
+  // A repository that declares itself held is reported held, not evaluated: nothing beyond its declaration is read.
+  if (isHeld(readHeldPaths(target), '.'))
+    return {
+      subjects: [
+        // The generated rubric is the skill's own artefact, not the held repository's content.
+        { families: ['RUBRIC'], context: () => ({ rubric: { publication } }) as RepoRubricContext },
+        { families: [...CONTEXT_FAMILIES], context: heldRepositoryContext }
+      ],
+      proposal: () => ({ writes: [], commands: [] })
+    }
   const configPath = join(target, '.ki.toml')
   const configExists = existsSync(configPath)
   const configSource = !configExists ? '' : isSafeRegularFile(configPath) ? readFileSync(configPath, 'utf8') : undefined
@@ -1213,38 +1275,7 @@ export const createRepoSession = async (
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => context },
-      {
-        families: [
-          'FILES',
-          'GH',
-          'PKG',
-          'MERGE',
-          'TOGGLE',
-          'VIS',
-          'TOPICS',
-          'BP',
-          'DEP',
-          'SEC',
-          'ACT',
-          'CHECKS',
-          'COV',
-          'TERR',
-          'STRUCT',
-          'ACCESS',
-          'KIND',
-          'MATURITY',
-          'RUNTIMES',
-          'DESCFIT',
-          'OVR',
-          'SYNC',
-          'WORK',
-          'HOUSE',
-          'DOC',
-          'FOLDER',
-          'HOOK'
-        ],
-        context: () => context
-      }
+      { families: [...CONTEXT_FAMILIES], context: () => context }
     ],
     proposal: () => {
       const writes: ConformWrite[] = []
