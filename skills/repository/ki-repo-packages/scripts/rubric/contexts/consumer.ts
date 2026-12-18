@@ -54,6 +54,8 @@ export type ConsumerLock = {
   readonly release: string | null
   readonly revision: string | null
   readonly source: string | null
+  /** The folder of the source repository the copy is built from, for a copy not released from a package repository. */
+  readonly path: string | null
   /** Files the host may add or edit beside the copy, declared by the lock, relative to the package folder. */
   readonly host: readonly string[]
   /** SHA-256 by path inside each package folder, by package folder. */
@@ -91,8 +93,10 @@ export type ConsumedPackage = {
    */
   readonly contract: boolean
   /**
-   * Whether the lock declares a `source` that is not a `packages-*` repository, such as a graph generated from a
-   * principal repository's folder. Such a copy has no release tag and no sync paragraph to hold.
+   * Whether the lock is a verified source contract for a copy built from a repository that is not a `packages-*`
+   * one, such as a graph generated from a principal repository's folder: it declares that `source`, the `path` inside
+   * it and the full 40-hex `revision` the copy was built at, and records the hash of every file. Such a copy has no
+   * release tag and no sync paragraph to hold; its hashes and its `verify` in `test` are still checked.
    */
   readonly derived: boolean
   readonly tree: TreeComparison | null
@@ -275,6 +279,7 @@ const readLock = (path: string, name: string): { lock: ConsumerLock | null; faul
       release: text_(raw.release),
       revision: text_(raw.revision),
       source: text_(raw.source),
+      path: text_(raw.path),
       host: Array.isArray(raw.host) ? raw.host.filter((entry): entry is string => typeof entry === 'string') : [],
       files: grouped,
       deferred
@@ -693,7 +698,13 @@ export const gatherConsumerEvidence = (root: string, userHome: string = homedir(
       lock,
       lockFault: fault,
       contract: lock?.release != null && basename(lock.source ?? '').startsWith('packages-'),
-      derived: !!lock?.source && !basename(lock.source).startsWith('packages-'),
+      derived:
+        !!lock?.source &&
+        !basename(lock.source).startsWith('packages-') &&
+        lock.release === null &&
+        lock.path !== null &&
+        /^[0-9a-f]{40}$/.test(lock.revision ?? '') &&
+        Object.values(lock.files).every((map) => Object.keys(map).length > 0),
       tree,
       canonical,
       carriesExact: canonical ? normaliseWords(guidance).includes(normaliseWords(canonical.text)) : null,

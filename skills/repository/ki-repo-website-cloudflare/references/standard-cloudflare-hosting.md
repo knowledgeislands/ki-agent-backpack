@@ -236,8 +236,6 @@ Every domain's `www` host answers with a 301 redirect to its apex, and no app or
 
 The model is knowledgeislands.info's. The redirect is a dynamic redirect rule on the zone, recorded in the Cloudflare guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)) as the exact values an operator enters; the rule is set out in [5.4](#54-the-www-redirect-rule): it matches requests to `www.<zone>` and answers each with a 301 to the apex.
 
-A site may deliberately keep a `www` host as a Worker custom domain, for example a live apex site and its `www` domain that its owner has decided to leave untouched. It declares each such host with its reason under `[skills.ki-repo-website-cloudflare]` as `kept-www-domains = { "www.example.com" = "Kept by the owner's decision of 14 December 2026." }`: a non-empty table of `www.` hosts, each with a non-empty reason. `WCF-28` then passes for the declared hosts only; a `www` custom domain not named, an empty table or a missing reason still fails. Remove the entry when the host moves to the zone redirect.
-
 The `www` DNS record is a proxied `AAAA` record to `100::`, which only gives the proxy a request for the rule to answer; it is not a Workers custom domain, and the site Worker's `routes` name the apex alone ([§4.4](#44-the-site-wranglerjsonc-shape)).
 
 Two lessons from putting the model in place on 22 November 2026:

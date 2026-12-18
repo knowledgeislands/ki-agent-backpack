@@ -870,21 +870,11 @@ const WCF_28: RubricItem<WebsiteCloudflareContext> = {
         if (skip) return skip
         const site = firstSite(context)
         if (!site) return []
-        const kept = context.configuration.keptWww?.valid ? context.configuration.keptWww.hosts : []
-        const unkept = site.wwwCustomDomains.filter((host) => !kept.includes(host.toLowerCase()))
-        if (site.wwwCustomDomains.length > 0 && unkept.length === 0)
-          return [
-            {
-              status: 'PASS',
-              message: `The www custom domain (${site.wwwCustomDomains.join(', ')}) is a declared kept domain under [skills.ki-repo-website-cloudflare].kept-www-domains.`,
-              subject: site.path
-            }
-          ]
-        if (unkept.length > 0)
+        if (site.wwwCustomDomains.length > 0)
           return [
             {
               status: 'VIOLATION',
-              message: `The site Worker serves www as a custom domain (${unkept.join(', ')}); www must 301 to the apex through a zone redirect rule instead, or the host must be declared under [skills.ki-repo-website-cloudflare].kept-www-domains with its reason.`,
+              message: `The site Worker serves www as a custom domain (${site.wwwCustomDomains.join(', ')}); www must 301 to the apex through a zone redirect rule instead.`,
               subject: site.path
             }
           ]

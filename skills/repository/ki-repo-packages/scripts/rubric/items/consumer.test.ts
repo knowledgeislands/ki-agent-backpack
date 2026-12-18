@@ -455,8 +455,19 @@ test('a lock that records no release of a packages-* repository only warns, with
     expect(outcome).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
     expect(outcome?.message).toContain('records no release of a packages-* repository')
   }
-  // A copy built from a non-package source has no sync paragraph or release tag to hold.
-  for (const code of ['CONSUMER-1', 'CONSUMER-6']) expect(outcomes(code)[0]).toMatchObject({ status: 'NOT_APPLICABLE' })
+  // A source name alone is not a contract: without a path and a full revision the copy is still read as a package.
+  for (const code of ['CONSUMER-1', 'CONSUMER-6']) expect(outcomes(code)[0]?.status).not.toBe('NOT_APPLICABLE')
+  // A verified source contract has no sync paragraph or release tag to hold, but its hashes are still checked.
+  lock.path = 'knowledge'
+  lock.revision = 'a'.repeat(40)
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(lock))
+  const verified = run(root)
+  for (const code of ['CONSUMER-1', 'CONSUMER-6'])
+    expect(verified.outcomes(code)[0]).toMatchObject({ status: 'NOT_APPLICABLE' })
+  expect(verified.outcomes('CONSUMER-4')[0]).toMatchObject({ status: 'VIOLATION' })
+  lock.revision = 'abc'
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(lock))
+  expect(run(root).outcomes('CONSUMER-1')[0]?.status).not.toBe('NOT_APPLICABLE')
   // A lock that is not a file map at all warns the same way.
   writeFileSync(join(root, 'demo-lock.json'), JSON.stringify({ schema: 1, ref: 'abc' }))
   expect(run(root).outcomes('CONSUMER-4')[0]).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
