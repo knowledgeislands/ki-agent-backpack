@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
@@ -728,7 +729,6 @@ test('gitignored output and vendored copies are never source, and stay out of th
     'apps/site/vite.config.ts': 'export default {}\n',
     'apps/site/dist/assets/bundle.js': 'export const built = 1\n',
     'apps/site/storybook-static/main.js': 'export const book = 1\n',
-    'stoa-lock.json': JSON.stringify(stoaLock()),
     'package.json': JSON.stringify({
       devDependencies: { 'dependency-cruiser': '^18' },
       scripts: {
@@ -737,10 +737,9 @@ test('gitignored output and vendored copies are never source, and stay out of th
         test: 'bun run self:stoa:verify && turbo run test'
       },
       workspaces: ['apps/*', 'packages/stoa-site']
-    }),
-    'packages/stoa-site/package.json': JSON.stringify({ name: 'stoa-site' }),
-    'packages/stoa-site/src/page.js': 'export const page = 1\n'
+    })
   })
+  writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
   const calls: { args: readonly string[]; cwd: string }[] = []
   const cruised = workspaceGraph()
   cruised.modules.push({ source: 'apps/site/vite.config.ts', dependencies: [] })
@@ -756,44 +755,62 @@ test('gitignored output and vendored copies are never source, and stay out of th
 })
 
 const digest = 'a'.repeat(64)
-const stoaLock = (extra: Record<string, unknown> = {}) => ({
-  version: 2,
-  packages: ['stoa', 'stoa-site'],
-  files: { stoa: { 'package.json': digest }, 'stoa-site': { 'package.json': digest } },
-  ...extra
-})
-const verifying = JSON.stringify({ scripts: { 'self:stoa:verify': 'bun x', test: 'bun run self:stoa:verify' } })
+const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+const TOOL = 'bun packages/stoa/tooling/lock.js verify'
+const verifying = JSON.stringify({ scripts: { 'self:stoa:verify': TOOL, test: 'bun run self:stoa:verify' } })
 
-test('a well-formed verified lock names the vendored units whether or not they sit beside the member that holds them', async () => {
+/** Writes a real vendored tree, `packages/stoa/` and `packages/stoa-site/`, and returns the lock that records it. */
+const vendorTree = (root: string, extra: Record<string, unknown> = {}) => {
+  const trees: Record<string, Record<string, string>> = {
+    stoa: { 'package.json': '{"name":"stoa"}\n', 'tooling/lock.js': 'export {}\n' },
+    'stoa-site': { 'package.json': '{"name":"stoa-site"}\n', 'src/page.js': 'export const page = 1\n' }
+  }
+  const files: Record<string, Record<string, string>> = {}
+  for (const [folder, tree] of Object.entries(trees)) {
+    const hashes: Record<string, string> = {}
+    for (const [path, text] of Object.entries(tree)) {
+      writeAll(root, { [`packages/${folder}/${path}`]: text })
+      hashes[path] = sha(text)
+    }
+    files[folder] = hashes
+  }
+  return { version: 2, packages: ['stoa', 'stoa-site'], files, ...extra }
+}
+
+const oneFileLock = () => JSON.stringify({ version: 1, files: { 'tooling/lock.js': sha('export {}\n') } })
+
+test('a well-formed lock the repository verifies, matching its tree, names the vendored units', async () => {
   const root = fixture()
-  writeAll(root, {
-    'stoa-lock.json': JSON.stringify(stoaLock()),
-    'package.json': verifying,
-    'package-lock.json': JSON.stringify({ packages: { foo: {} } })
-  })
+  writeAll(root, { 'package.json': verifying, 'package-lock.json': JSON.stringify({ packages: { foo: {} } }) })
+  writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
   expect((await vendoredCopies(root)).sort()).toEqual(['packages/stoa', 'packages/stoa-site'])
   const one = fixture()
   writeAll(one, {
-    'stoa-lock.json': JSON.stringify({ version: 1, files: { 'a.js': digest } }),
-    'package.json': verifying
+    'package.json': verifying,
+    'packages/stoa/tooling/lock.js': 'export {}\n',
+    'stoa-lock.json': oneFileLock()
   })
   expect(await vendoredCopies(one)).toEqual(['packages/stoa'])
+  const direct = fixture()
+  writeAll(direct, {
+    'package.json': JSON.stringify({ scripts: { test: `echo start && ${TOOL}` } }),
+    'packages/stoa/tooling/lock.js': 'export {}\n',
+    'stoa-lock.json': oneFileLock()
+  })
+  expect(await vendoredCopies(direct)).toEqual(['packages/stoa'])
 })
 
 test('a lock unit path counts only inside a folder the lock itself vendors', async () => {
   const root = fixture()
-  writeAll(root, {
-    'stoa-lock.json': JSON.stringify(
-      stoaLock({
-        storybook: { path: 'packages/stoa/storybook', files: {} },
-        elsewhere: { path: 'apps/site/vendor/stoa-storybook' },
-        other: { path: 'packages/other/src' },
-        escape: { path: 'packages/stoa/../../outside' },
-        absolute: { path: '/etc' }
-      })
-    ),
-    'package.json': verifying
+  writeAll(root, { 'package.json': verifying })
+  const lock = vendorTree(root, {
+    storybook: { path: 'packages/stoa/storybook', files: {} },
+    elsewhere: { path: 'apps/site/vendor/stoa-storybook' },
+    other: { path: 'packages/other/src' },
+    escape: { path: 'packages/stoa/../../outside' },
+    absolute: { path: '/etc' }
   })
+  writeAll(root, { 'stoa-lock.json': JSON.stringify(lock) })
   expect((await vendoredCopies(root)).sort()).toEqual([
     'packages/stoa',
     'packages/stoa-site',
@@ -812,20 +829,31 @@ test('NEGATIVE: a lock file name alone, or a lock that is not the vendoring cont
     ['version 1 with a non-digest hash', JSON.stringify({ version: 1, files: { 'a.js': 'x' } })],
     [
       'version 2 listing a folder of another name',
-      JSON.stringify({ ...stoaLock(), packages: ['other'], files: { other: { 'a.js': digest } } })
+      JSON.stringify({ version: 2, packages: ['other'], files: { other: { 'a.js': digest } } })
     ],
     [
       'version 2 with files not grouped by its folders',
-      JSON.stringify({ ...stoaLock(), files: { stoa: { 'a.js': digest } } })
+      JSON.stringify({ version: 2, packages: ['stoa', 'stoa-site'], files: { stoa: { 'a.js': digest } } })
     ],
-    ['version 2 with an unsafe folder', JSON.stringify({ ...stoaLock(), packages: ['stoa', '../x'] })],
+    [
+      'version 2 with an unsafe folder',
+      JSON.stringify({
+        version: 2,
+        packages: ['stoa', '../x'],
+        files: { stoa: { 'a.js': digest }, '../x': { 'a.js': digest } }
+      })
+    ],
     [
       'version 2 with a path-escaping hash key',
-      JSON.stringify({ ...stoaLock(), files: { stoa: { '../a.js': digest }, 'stoa-site': { 'a.js': digest } } })
+      JSON.stringify({ version: 2, packages: ['stoa'], files: { stoa: { '../a.js': digest } } })
     ]
   ] as const) {
     const root = fixture()
-    writeAll(root, { 'stoa-lock.json': lock, 'package.json': verifying })
+    writeAll(root, {
+      'stoa-lock.json': lock,
+      'package.json': verifying,
+      'packages/stoa/tooling/lock.js': 'export {}\n'
+    })
     expect(await vendoredCopies(root), label).toEqual([])
   }
 })
@@ -833,34 +861,95 @@ test('NEGATIVE: a lock file name alone, or a lock that is not the vendoring cont
 test('NEGATIVE: a well-formed lock the repository does not verify, or no manifest at all, vendors nothing', async () => {
   for (const manifest of [
     JSON.stringify({ scripts: { test: 'vitest run' } }),
-    JSON.stringify({ scripts: { 'self:stoa:verify': 'bun x', test: 'vitest run' } }),
-    JSON.stringify({ scripts: { 'self:other:verify': 'bun x', test: 'bun run self:other:verify' } }),
+    JSON.stringify({ scripts: { 'self:stoa:verify': TOOL, test: 'vitest run' } }),
+    JSON.stringify({
+      scripts: { 'self:other:verify': 'bun packages/other/tooling/lock.js verify', test: 'bun run self:other:verify' }
+    }),
     JSON.stringify({})
   ]) {
     const root = fixture()
-    writeAll(root, { 'stoa-lock.json': JSON.stringify(stoaLock()), 'package.json': manifest })
+    writeAll(root, { 'package.json': manifest })
+    writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
     expect(await vendoredCopies(root)).toEqual([])
   }
   const bare = fixture()
-  writeAll(bare, { 'stoa-lock.json': JSON.stringify(stoaLock()) })
+  writeAll(bare, { 'stoa-lock.json': JSON.stringify(vendorTree(bare)) })
   expect(await vendoredCopies(bare)).toEqual([])
 })
 
-test('NEGATIVE: a lock-excluded folder returns to the source checks when its lock is malformed', async () => {
+test('NEGATIVE: a verify token inside echo, a quotation, a comment or an argument is not a verifier', async () => {
+  for (const test of [
+    'echo self:stoa:verify',
+    'echo "bun run self:stoa:verify"',
+    "echo 'bun run self:stoa:verify'",
+    'vitest run # bun run self:stoa:verify',
+    'vitest run --reporter self:stoa:verify',
+    `echo ${TOOL}`,
+    'bun test self:stoa:verify'
+  ]) {
+    const root = fixture()
+    writeAll(root, { 'package.json': JSON.stringify({ scripts: { 'self:stoa:verify': TOOL, test } }) })
+    writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
+    expect(await vendoredCopies(root), test).toEqual([])
+  }
+  const fake = fixture()
+  writeAll(fake, {
+    'package.json': JSON.stringify({ scripts: { test: 'echo self:fake:verify' } }),
+    'fake-lock.json': JSON.stringify({ version: 1, files: { 'never-exists.ts': digest } })
+  })
+  expect(await vendoredCopies(fake)).toEqual([])
+})
+
+test('NEGATIVE: a verify script that is not the vendoring tool, or points at a missing file, is not a verifier', async () => {
+  for (const verify of [
+    'echo ok',
+    'bun packages/stoa/tooling/missing.js verify',
+    'bun packages/stoa/tooling/lock.js',
+    'bun packages/other/tooling/lock.js verify',
+    'bun ../outside.js verify',
+    'bun "packages/stoa/tooling/lock.js" verify'
+  ]) {
+    const root = fixture()
+    writeAll(root, {
+      'package.json': JSON.stringify({ scripts: { 'self:stoa:verify': verify, test: 'bun run self:stoa:verify' } })
+    })
+    writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
+    expect(await vendoredCopies(root), verify).toEqual([])
+  }
+  const absent = fixture()
+  writeAll(absent, { 'package.json': JSON.stringify({ scripts: { test: 'bun run self:stoa:verify' } }) })
+  writeAll(absent, { 'stoa-lock.json': JSON.stringify(vendorTree(absent)) })
+  expect(await vendoredCopies(absent)).toEqual([])
+})
+
+test('NEGATIVE: a lock whose files are missing or differ from its recorded hashes vendors nothing', async () => {
+  const missing = fixture()
+  writeAll(missing, { 'package.json': verifying })
+  const lock = vendorTree(missing)
+  lock.files.stoa = { ...lock.files.stoa, 'never-exists.ts': digest }
+  writeAll(missing, { 'stoa-lock.json': JSON.stringify(lock) })
+  expect(await vendoredCopies(missing)).toEqual([])
+  const edited = fixture()
+  writeAll(edited, { 'package.json': verifying })
+  writeAll(edited, { 'stoa-lock.json': JSON.stringify(vendorTree(edited)) })
+  writeAll(edited, { 'packages/stoa-site/src/page.js': 'export const page = 2\n' })
+  expect(await vendoredCopies(edited)).toEqual([])
+})
+
+test('NEGATIVE: a lock-excluded folder returns to the source checks when its lock is not verified', async () => {
   const root = workspaceFixture()
   writeAll(root, {
-    'stoa-lock.json': JSON.stringify({ packages: ['stoa', 'stoa-site'] }),
     'package.json': JSON.stringify({
       devDependencies: { 'dependency-cruiser': '^18' },
       scripts: {
         prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise',
-        test: 'bun run self:stoa:verify && turbo run test'
+        test: 'echo self:stoa:verify && turbo run test',
+        'self:stoa:verify': TOOL
       },
       workspaces: ['apps/*', 'packages/stoa-site']
-    }),
-    'packages/stoa-site/package.json': JSON.stringify({ name: 'stoa-site' }),
-    'packages/stoa-site/src/page.js': 'export const page = 1\n'
+    })
   })
+  writeAll(root, { 'stoa-lock.json': JSON.stringify(vendorTree(root)) })
   const calls: { args: readonly string[]; cwd: string }[] = []
   await inspectBoundaries(root, undefined, runner({ graph: workspaceGraph(), calls }))
   const args = calls.find((call) => call.args.includes('--output-type'))?.args ?? []

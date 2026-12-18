@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { chmod, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -286,17 +288,18 @@ const isHashMap = (value: unknown): boolean => {
 }
 
 /**
- * The vendored folders a well-formed lock of the vendoring contract declares, or none. Version 1 locks
- * `packages/<name>/` for a lock named `<name>-lock.json` with one flat `files` map of SHA-256 digests; version 2 lists
- * the folders in `packages` (each the lock's own name or `<name>-*`) and groups `files` by exactly those folders.
- * Anything else, such as another tool's lock, a lock with missing or non-digest hashes, or a folder the lock's own
- * name does not match, declares nothing.
+ * The vendored folders a well-formed lock of the vendoring contract declares, each with its file hashes, or none.
+ * Version 1 locks `packages/<name>/` for a lock named `<name>-lock.json` with one flat `files` map of SHA-256 digests;
+ * version 2 lists the folders in `packages` (each the lock's own name or `<name>-*`) and groups `files` by exactly
+ * those folders. Anything else, such as another tool's lock, a lock with missing or non-digest hashes, or a folder the
+ * lock's own name does not match, declares nothing.
  */
-const lockFolders = (name: string, lock: unknown): string[] => {
-  if (!lock || typeof lock !== 'object' || Array.isArray(lock)) return []
+const lockFolders = (name: string, lock: unknown): Map<string, Record<string, string>> => {
+  const none = new Map<string, Record<string, string>>()
+  if (!lock || typeof lock !== 'object' || Array.isArray(lock)) return none
   const { version, packages, files } = lock as Record<string, unknown>
-  if (version === 1) return isHashMap(files) ? [name] : []
-  if (version !== 2 || !Array.isArray(packages) || packages.length === 0) return []
+  if (version === 1) return isHashMap(files) ? new Map([[name, files as Record<string, string>]]) : none
+  if (version !== 2 || !Array.isArray(packages) || packages.length === 0) return none
   const folders = packages as unknown[]
   if (
     !folders.every(
@@ -308,26 +311,81 @@ const lockFolders = (name: string, lock: unknown): string[] => {
     typeof files !== 'object' ||
     Array.isArray(files)
   )
-    return []
+    return none
   const grouped = files as Record<string, unknown>
   const names = folders as string[]
-  return Object.keys(grouped).length === names.length && names.every((folder) => isHashMap(grouped[folder]))
-    ? names
-    : []
+  if (Object.keys(grouped).length !== names.length || !names.every((folder) => isHashMap(grouped[folder]))) return none
+  return new Map(names.map((folder) => [folder, grouped[folder] as Record<string, string>]))
 }
+
+/** Whether every locked file exists under `packages/<folder>/` with its recorded SHA-256, so the lock describes the tree. */
+const copyMatchesLock = (root: string, folder: string, hashes: Record<string, string>): boolean =>
+  Object.entries(hashes).every(([path, hash]) => {
+    try {
+      return (
+        createHash('sha256')
+          .update(readFileSync(join(root, 'packages', folder, path)))
+          .digest('hex') === hash
+      )
+    } catch {
+      return false
+    }
+  })
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Whether a script, or a script it runs by `bun run`, `npm run` or `pnpm run`, runs the package's `verify`. */
-const runsVerify = (scripts: Record<string, unknown>, name: string, script = 'test', depth = 0): boolean => {
+/** The simple commands of a script: split on `&&`, `||`, `;`, `|` and newlines, with leading `VAR=value` words dropped. */
+const commandsOf = (body: string): string[][] =>
+  body
+    .split(/&&|\|\||[;|\n]/)
+    .map((segment) => segment.trim().split(/\s+/).filter(Boolean))
+    .map((words) => {
+      while (words[0] && /^[A-Za-z_]\w*=\S*$/.test(words[0])) words.shift()
+      return words
+    })
+    .filter((words) => words.length > 0)
+
+/** A runnable file path word: relative, unquoted, no `..` part. */
+const plainPath = (word: string): boolean => /^[\w./-]+$/.test(word) && !word.split('/').includes('..')
+
+/**
+ * Whether one command runs the package's vendoring tool: a runtime (`bun`, `node`, `tsx`) invoked on a tool file inside
+ * `packages/<name>/` that exists in the repository, with `verify` as an argument word.
+ */
+const runsTool = (root: string, name: string, words: readonly string[]): boolean => {
+  const [runtime, file, ...rest] = words
+  return (
+    (runtime === 'bun' || runtime === 'node' || runtime === 'tsx') &&
+    file !== undefined &&
+    plainPath(file) &&
+    file.startsWith(`packages/${name}/`) &&
+    rest.includes('verify') &&
+    existsSync(join(root, file))
+  )
+}
+
+/**
+ * Whether the root `test` script runs the package's verify as a command: a command word sequence of `test` (or of a
+ * script it reaches through `bun run`, `npm run` or `pnpm run`) that either runs the vendoring tool's `verify` on an
+ * existing tool file, or runs the script `self:<name>:verify`, which itself runs that tool. A token inside `echo`, a
+ * quotation, a comment or another command's argument is not a command and does not count.
+ */
+const runsVerify = (
+  root: string,
+  scripts: Record<string, unknown>,
+  name: string,
+  script = 'test',
+  depth = 0
+): boolean => {
   const body = scripts[script]
   if (typeof body !== 'string' || depth > 5) return false
-  const escaped = escapeRegex(name)
-  if (new RegExp(`\\bself:${escaped}:verify\\b|packages/${escaped}/[\\w./-]+\\.[cm]?[jt]s\\s+verify\\b`).test(body))
-    return true
-  return [...body.matchAll(/\b(?:bun|npm|pnpm)\s+run\s+([\w:.-]+)/g)].some(
-    ([, called]) => called !== undefined && called !== script && runsVerify(scripts, name, called, depth + 1)
-  )
+  return commandsOf(body).some((words) => {
+    if (runsTool(root, name, words)) return true
+    const [runner, run, called] = words
+    if ((runner !== 'bun' && runner !== 'npm' && runner !== 'pnpm') || run !== 'run' || !called || called === script)
+      return false
+    return runsVerify(root, scripts, name, called, depth + 1)
+  })
 }
 
 /**
@@ -353,15 +411,16 @@ export const vendoredCopies = async (root: string): Promise<string[]> => {
   }
   for (const file of names) {
     const name = file.slice(0, -'-lock.json'.length)
-    if (!FOLDER_NAME.test(name) || !runsVerify(scripts, name)) continue
+    if (!FOLDER_NAME.test(name) || !runsVerify(root, scripts, name)) continue
     let parsed: unknown
     try {
       parsed = JSON.parse(await readFile(join(root, file), 'utf8'))
     } catch {
       continue
     }
-    const folders = lockFolders(name, parsed)
-    if (folders.length === 0) continue
+    const locked = lockFolders(name, parsed)
+    if (locked.size === 0 || ![...locked].every(([folder, hashes]) => copyMatchesLock(root, folder, hashes))) continue
+    const folders = [...locked.keys()]
     for (const folder of folders) copies.add(`packages/${folder}`)
     for (const [key, unit] of Object.entries(parsed as Record<string, unknown>)) {
       if (key === 'files' || !unit || typeof unit !== 'object' || Array.isArray(unit)) continue
