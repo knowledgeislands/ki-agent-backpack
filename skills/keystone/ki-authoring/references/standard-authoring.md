@@ -86,11 +86,11 @@ A repository whose generated or imported Markdown is written to a fixed shape an
 rumdl_exclude = [
   "knowledge/graph",
 ]
-
-[skills.ki-authoring.rumdl_exclude_verifiers."knowledge/graph"]
-lock = "knowledge/graph.lock.json"
-check = "verify:graph"
+rumdl_exclude_verifiers."knowledge/graph".lock = "knowledge/graph.lock.json"
+rumdl_exclude_verifiers."knowledge/graph".check = "verify:graph"
 ```
+
+Each verifier is written with dotted keys under `[skills.ki-authoring]`, not as a subtable per folder, since a subtable that groups a verifier's fixed `lock` and `check` fields fails `FILES-10`.
 
 A declared exclusion has these effects:
 
