@@ -172,7 +172,7 @@ A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder p
 
 [Back to contents](#contents)
 
-Parked tn material, a folder named exactly `tn` and everything at and below it, is not read by any `ki-repo-kb` check while tn is parked; the exemption lifts when True North is unparked, in one pass (`ki-repo` standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
+Parked tn material, a folder named exactly `tn` and everything at and below it, is held: no `ki-repo-kb` check opens or audits it, and each check that reads the base reports the folder as held, not evaluated, never as a clean result; the exemption lifts when True North is unparked, in one pass (`ki-repo` standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
 
 ### 4.5 Source mirrors
 

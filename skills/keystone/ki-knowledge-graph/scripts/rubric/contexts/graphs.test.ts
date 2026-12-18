@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 // UNPARK-TN: remove when True North is unparked: the parkedPath import
-import { parkedPath, readGraphs } from './graphs.ts'
+import { heldFolders, parkedPath, readGraphs } from './graphs.ts'
 
 const fixture = (files: Record<string, string>): string => {
   const root = tempDir('ki-graphs-')
@@ -137,4 +137,14 @@ test('a parked tn folder holds no graph, and a tn-* or tnx folder elsewhere stil
   ).toEqual(['kb/_graph.md', 'tn-foo/_graph.md', 'tnx/_graph.md'])
   expect(parkedPath('curated/tn/tn-principal/alpha.md')).toBe(true)
   for (const path of ['tnx/a.md', 'tn-foo/a.md', 'TN/a.md']) expect(parkedPath(path)).toBe(false)
+})
+
+test('a held tn folder is named as held and never read, so a graph inside it is not evaluated', () => {
+  const repository = fixture({
+    'kb/_graph.md': '---\nid: kb\ntype: graph\n---\n',
+    'curated/tn/tn-principal/_graph.md': '---\nid: parked\ntype: graph\n---\n',
+    'tnx/_graph.md': '---\nid: tnx\ntype: graph\n---\n'
+  })
+  expect(heldFolders(repository)).toEqual(['curated/tn'])
+  expect(heldFolders(fixture({ 'kb/_graph.md': '---\nid: kb\ntype: graph\n---\n', 'tnx/a.md': 'x' }))).toEqual([])
 })

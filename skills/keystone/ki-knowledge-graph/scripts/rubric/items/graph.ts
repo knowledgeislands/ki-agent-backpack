@@ -1,5 +1,6 @@
 import { judgment, type RubricFamily } from '../../shared/rubric.ts'
 import type { KnowledgeGraphContext } from '../contexts/knowledge-graph.ts'
+import { heldAudit, NO_GRAPH } from './held.ts'
 
 /** The root definition's required sections, in the order the standard sets. */
 const ROOT_SECTIONS = [
@@ -101,21 +102,21 @@ export const GRAPH = {
         },
         audit: {
           phase: 'INSPECT',
-          run: ({ graphs }) => {
-            const found = graphs()
-            if (found.length === 0)
-              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
-            return found.map(({ definition, type, headings }) => {
-              const problems = rootDefinitionProblems(type, headings)
-              return problems.length === 0
-                ? {
-                    status: 'PASS' as const,
-                    subject: definition,
-                    message: 'the root definition is of type graph with its six sections in order'
-                  }
-                : { status: 'VIOLATION' as const, subject: definition, message: problems.join('; ') }
+          run: (context) =>
+            heldAudit(context, ({ graphs }) => {
+              const found = graphs()
+              if (found.length === 0) return [NO_GRAPH]
+              return found.map(({ definition, type, headings }) => {
+                const problems = rootDefinitionProblems(type, headings)
+                return problems.length === 0
+                  ? {
+                      status: 'PASS' as const,
+                      subject: definition,
+                      message: 'the root definition is of type graph with its six sections in order'
+                    }
+                  : { status: 'VIOLATION' as const, subject: definition, message: problems.join('; ') }
+              })
             })
-          }
         }
       },
       judgment: judgment(

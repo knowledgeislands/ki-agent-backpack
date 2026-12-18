@@ -89,31 +89,44 @@ export const PARKED_TERRITORY_SEGMENT = 'tn'
 export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
 // End of the parked tn path block.
 
-/** The repository's files, tracked or untracked but not ignored, parked tn material aside; outside a Git checkout, the files on disk. */
-const repositoryFiles = (repository: string): readonly string[] => {
+/**
+ * The repository's files, tracked or untracked but not ignored, held tn material aside; outside a Git checkout, the
+ * files on disk. `held` names each held folder, never opened: file names below it are listed, never read.
+ */
+const repositoryFiles = (
+  repository: string
+): { readonly files: readonly string[]; readonly held: readonly string[] } => {
+  const held = new Set<string>()
+  const keep = (path: string): boolean => {
+    if (!parkedPath(path)) return true
+    const segments = path.split('/')
+    const at = segments.indexOf(PARKED_TERRITORY_SEGMENT)
+    // UNPARK-TN: remove when True North is unparked
+    if (at < segments.length - 1) held.add(segments.slice(0, at + 1).join('/'))
+    return false
+  }
   try {
-    return (
-      execFileSync('git', ['-C', repository, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-        stdio: ['ignore', 'pipe', 'ignore']
-      })
-        .split('\0')
-        // UNPARK-TN: remove when True North is unparked
-        .filter((path) => path !== '' && !parkedPath(path) && existsSync(join(repository, path)))
+    const files = execFileSync(
+      'git',
+      ['-C', repository, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+      { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }
     )
+      .split('\0')
+      .filter((path) => path !== '' && keep(path) && existsSync(join(repository, path)))
+    return { files, held: [...held].sort() }
   } catch {
     const files: string[] = []
+    held.clear()
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(repository, folder), { withFileTypes: true })) {
         const path = folder ? `${folder}/${entry.name}` : entry.name
-        // UNPARK-TN: remove when True North is unparked
-        if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name) && !parkedPath(path)) walk(path)
-        else if (entry.isFile()) files.push(path)
+        if (entry.isDirectory() && entry.name === PARKED_TERRITORY_SEGMENT) held.add(path)
+        else if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name)) walk(path)
+        else if (entry.isFile() && keep(path)) files.push(path)
       }
     }
     walk('')
-    return files
+    return { files, held: [...held].sort() }
   }
 }
 
@@ -223,9 +236,12 @@ const predicatesOf = (parsed: unknown): CardPredicate[] => {
 
 type ReadCard = { path: string; frontMatter: CardFrontMatter; predicates: CardPredicate[]; destinations: string[] }
 
+/** The held folders under the repository, named and never opened: held, not evaluated. */
+export const heldFolders = (repository: string): readonly string[] => repositoryFiles(repository).held
+
 /** Each graph under the repository, with its cards; a card belongs to the graph whose root folder is nearest. */
 export const readGraphs = (repository: string): readonly GraphEvidence[] => {
-  const files = repositoryFiles(repository)
+  const { files } = repositoryFiles(repository)
   const roots = files
     .filter((path) => basename(path) === GRAPH_FILE)
     .map((path) => dirname(path))

@@ -6,7 +6,15 @@ import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import catalogue from '../items/index.ts'
 // UNPARK-TN: remove when True North is unparked: the parkedPath import
-import { collectKbAuditEvidence, digestReadme, type KbEvidenceFinding, type KbRubricContext, parkedPath } from './kb.ts'
+import {
+  collectKbAuditEvidence,
+  createKbSession,
+  digestReadme,
+  heldFolders,
+  type KbEvidenceFinding,
+  type KbRubricContext,
+  parkedPath
+} from './kb.ts'
 
 const temporaryDirectories: string[] = []
 
@@ -222,4 +230,35 @@ test('a parked tn folder in a base is not read, and a tnx or tn-* folder still i
   expect(parkedPath('pillars/tn/tn-principal/Parked.md')).toBe(true)
   for (const path of ['pillars/tnx/a.md', 'pillars/tn-foo/a.md', 'pillars/TN/a.md'])
     expect(parkedPath(path)).toBe(false)
+})
+
+// Negative fixtures: held scope is reported as held, not evaluated, never as a clean audit.
+test('a held tn folder in a base is named, never opened, and every reading check reports it as not evaluated', () => {
+  const { host } = fixture(['notes'])
+  mkdirSync(join(host, 'pillars/tn/tn-principal'), { recursive: true })
+  writeFileSync(join(host, 'pillars/tn/tn-principal/Held.md'), '---\nbroken: [\n')
+  expect(heldFolders(host)).toEqual(['pillars/tn'])
+  const session = createKbSession({
+    mode: 'audit',
+    repository: host,
+    userHome: host,
+    configuration: {},
+    publication: undefined
+  } as unknown as Parameters<typeof createKbSession>[0])
+  const context = session.subjects[1]?.context() as KbRubricContext
+  for (const outcomes of [
+    context.notes.requiredFrontmatter,
+    context.zones.requiredLayout,
+    context.links.uniqueTargets
+  ]) {
+    const held = outcomes.filter(({ status, subject }) => status === 'INFO' && subject === 'pillars/tn')
+    expect(held).toHaveLength(1)
+    expect(held[0]?.message).toContain('held and was not evaluated')
+  }
+  expect(context.notes.requiredFrontmatter.map(({ message }) => message).join('\n')).not.toContain('Held.md')
+})
+
+test('a base with no held folder reports no held outcome', () => {
+  const { host } = fixture(['notes'])
+  expect(heldFolders(host)).toEqual([])
 })

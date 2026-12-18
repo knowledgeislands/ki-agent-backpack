@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import {
   accessSync,
   constants,
+  type Dirent,
   existsSync,
   lstatSync,
   readdirSync,
@@ -596,6 +597,8 @@ export type KbRubricContext = {
   readonly gate: KbGateContext
 }
 
+const NOT_A_BASE = 'ki-repo-kb is not applicable'
+
 export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFinding[] => {
   const root = resolve(target)
   const findings: KbEvidenceFinding[] = []
@@ -615,7 +618,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     add(
       'NOT_APPLICABLE',
       'ZONE-1',
-      'ki-repo-kb is not applicable: no [skills.ki-repo-kb] declaration or canonical KB zone structural marker.'
+      `${NOT_A_BASE}: no [skills.ki-repo-kb] declaration or canonical KB zone structural marker.`
     )
     return findings
   }
@@ -1268,11 +1271,52 @@ const auditOutcome = (finding: KbEvidenceFinding): AuditOutcome => {
   return { status: 'INFO', ...evidence }
 }
 
-const outcomesFor = (findings: readonly KbEvidenceFinding[], code: string): RubricOutcomes<AuditOutcome> => {
+/**
+ * The held folders below a base: each named and never opened, as a path relative to it. Directory names above a
+ * held folder are listed, nothing inside it is.
+ */
+export const heldFolders = (root: string, folder = '', held: string[] = []): readonly string[] => {
+  let entries: Dirent[]
+  try {
+    entries = readdirSync(join(root, folder), { withFileTypes: true })
+  } catch {
+    return held
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.startsWith('.') || entry.name === 'node_modules')
+      continue
+    const path = folder ? `${folder}/${entry.name}` : entry.name
+    // UNPARK-TN: remove when True North is unparked
+    if (entry.name === PARKED_TERRITORY_SEGMENT) held.push(path)
+    else heldFolders(root, path, held)
+  }
+  return held.sort()
+}
+
+/** Checks that read no base content, so a held folder cannot leave them unevaluated. */
+const CHECKS_THAT_READ_NOTHING_HELD = new Set(['CONFIG-0', 'CONFIG-1', 'CONFIG-2', 'CONFIG-3', 'CONFIG-4', 'CONFIG-6'])
+
+const outcomesFor = (
+  findings: readonly KbEvidenceFinding[],
+  code: string,
+  held: readonly string[] = []
+): RubricOutcomes<AuditOutcome> => {
   const outcomes = findings.filter((finding) => finding.code === code).map(auditOutcome)
-  return outcomes.length > 0
-    ? outcomes
-    : [{ status: 'NOT_APPLICABLE', message: `${code} did not apply to this target.` }]
+  if (held.length === 0 || CHECKS_THAT_READ_NOTHING_HELD.has(code))
+    return outcomes.length > 0
+      ? outcomes
+      : [{ status: 'NOT_APPLICABLE', message: `${code} did not apply to this target.` }]
+  // Held scope was named, not read: report it as held, not evaluated, beside what was read, and never as a clean pass.
+  return [
+    ...outcomes,
+    ...held.map(
+      (path): AuditOutcome => ({
+        status: 'INFO',
+        message: `${path} is held and was not evaluated: nothing in it was read, so ${code} does not cover it`,
+        subject: path
+      })
+    )
+  ]
 }
 
 type KbDraft = {
@@ -1364,7 +1408,13 @@ export const createKbSession = (options: RubricContextOptions): RubricSession<Kb
   const liveArtifacts = createLiveArtifactsSession(options)
   const principal = createPrincipalSession(options)
   const findings = collectKbAuditEvidence(repository)
-  const check = (code: string): KbCheck => outcomesFor(findings, code)
+  // A repository that is no base has nothing here to hold back.
+  const applicable = !findings.some(
+    (finding) =>
+      finding.code === 'ZONE-1' && finding.level === 'NOT_APPLICABLE' && finding.message.startsWith(NOT_A_BASE)
+  )
+  const held = applicable ? heldFolders(resolve(repository)) : []
+  const check = (code: string): KbCheck => outcomesFor(findings, code, held)
   const draft = mode === 'conform' ? createKbDraft(repository) : undefined
   const context: KbRubricContext = {
     rubric: { publication },

@@ -36,17 +36,23 @@ const graph = (overrides: Partial<GraphEvidence> = {}): GraphEvidence => ({
   ...overrides
 })
 
-const context = (graphs: readonly GraphEvidence[]): KnowledgeGraphContext => ({
+const context = (graphs: readonly GraphEvidence[], held: readonly string[] = []): KnowledgeGraphContext => ({
   configurationKeys: [],
   rubric: { publication: undefined },
-  graphs: () => graphs
+  graphs: () => graphs,
+  held: () => held
 })
 
-const run = (family: typeof CARD | typeof GRAPH, code: string, graphs: readonly GraphEvidence[]) => {
+const run = (
+  family: typeof CARD | typeof GRAPH,
+  code: string,
+  graphs: readonly GraphEvidence[],
+  held: readonly string[] = []
+) => {
   const item = family.items.find((candidate) => candidate.code === code)
   if (!item || !('mechanical' in item) || !item.mechanical) throw new Error(`${code} has no mechanical aspect`)
   if ('verdict' in item) throw new Error(`${code} is mechanical and must not carry a verdict`)
-  return item.mechanical.audit.run(context(graphs))
+  return item.mechanical.audit.run(context(graphs, held))
 }
 
 test('GRAPH-5 passes a typed root definition with its six sections in order, extras allowed', () => {
@@ -75,6 +81,29 @@ test('the graph criteria are not applicable without a graph', () => {
     [CARD, 'CARD-6']
   ] as const)
     expect(run(family, code, []).map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
+})
+
+// Negative fixtures: held scope is reported as held, not evaluated, and never as a clean or inapplicable result.
+test('a graph criterion with held scope and no readable graph is not reported as not applicable', () => {
+  for (const [family, code] of [
+    [GRAPH, 'GRAPH-5'],
+    [CARD, 'CARD-1'],
+    [CARD, 'CARD-2'],
+    [CARD, 'CARD-5'],
+    [CARD, 'CARD-6']
+  ] as const) {
+    const outcomes = run(family, code, [], ['curated/tn'])
+    expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
+    expect(outcomes[0]?.subject).toBe('curated/tn')
+    expect(outcomes[0]?.message).toContain('held and was not evaluated')
+  }
+})
+
+test('a clean graph beside held scope still reports the held folder as not evaluated', () => {
+  const headings = SECTIONS
+  const outcomes = run(GRAPH, 'GRAPH-5', [graph({ headings })], ['curated/tn'])
+  expect(outcomes.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
+  expect(outcomes[1]?.message).toContain('not evaluated')
 })
 
 test('CARD-2 accepts SKOS, ki:, declared prefixes and listed predicates, and reports any other', () => {

@@ -1,5 +1,6 @@
 import type { RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, MarkdownRubricContext } from '../contexts/authoring.ts'
+import { heldOutcomes, passUnlessHeld } from './held.ts'
 
 const markdownMechanicalAudit = (
   context: MarkdownRubricContext
@@ -54,14 +55,17 @@ const MD_FRONTMATTER: RubricItem<MarkdownRubricContext> = {
     remediation: { class: 'automatic' },
     audit: {
       phase: 'INSPECT',
-      run: ({ frontmatter: { files } }) =>
+      run: ({ frontmatter: { files, held } }) =>
         files.length === 0
-          ? [{ status: 'PASS', message: 'frontmatter scalars are canonical' }]
-          : files.map(({ path, count }) => ({
-              status: 'VIOLATION' as const,
-              message: `frontmatter has ${count} unnecessarily quoted bare-safe scalar${count === 1 ? '' : 's'}`,
-              subject: path
-            }))
+          ? passUnlessHeld(held, 'frontmatter scalars are canonical')
+          : [
+              ...heldOutcomes(held),
+              ...files.map(({ path, count }) => ({
+                status: 'VIOLATION' as const,
+                message: `frontmatter has ${count} unnecessarily quoted bare-safe scalar${count === 1 ? '' : 's'}`,
+                subject: path
+              }))
+            ]
     },
     conform: {
       phase: 'NORMALISE',

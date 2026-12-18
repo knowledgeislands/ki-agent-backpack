@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   AuditOutcome,
@@ -142,6 +142,8 @@ export type FrontmatterFileEvidence = {
 }
 export type FrontmatterRubricContext = {
   files: readonly FrontmatterFileEvidence[]
+  /** Held folders the check did not read: held, not evaluated. */
+  held: readonly string[]
 }
 export type MarkdownRubricContext = {
   target: string
@@ -247,6 +249,8 @@ export type FormatsRubricContext = {
   /** Whether the repository is a themed store: its contract, a `STORE.md` at its root, lists its themes. */
   themed?: boolean
   oldFormDocuments?: readonly OldFormDocumentEvidence[]
+  /** Held folders the checks did not read: held, not evaluated. */
+  held?: readonly string[]
 }
 /**
  * A folder page in an old position: a `README.md` below the repository root, or a same-name folder note,
@@ -259,6 +263,8 @@ export type OldFolderPageEvidence = {
 export type FolderPagesRubricContext = {
   exists: boolean
   pages: readonly OldFolderPageEvidence[]
+  /** Held folders the check did not read: held, not evaluated. */
+  held: readonly string[]
 }
 export type AuthoringRubricContext = {
   rubric: RubricPublicationContext
@@ -285,8 +291,18 @@ const canonical: Record<OwnedFile, string> = {
   '.rumdl.toml': RUMDL_DEFAULT
 }
 
-/** What is wrong with one declared exclusion, or nothing: a relative path or glob inside the repository. */
-const exclusionIssue = (entry: unknown): string | undefined => {
+const GLOB_CHARACTERS = /[*?[\]{}!]/
+const MARKDOWN_FILE = /\.(?:md|markdown|mdx)$/i
+const VERIFIER_READ_LIMIT = 8 * 1024 * 1024
+
+/** The exclude entries the house template already carries: house-owned, so a declaration needs no verifier. */
+const templateExclusions = (): ReadonlySet<string> => {
+  const template = RUMDL_DEFAULT.match(/^exclude = \[\n((?: {2}"[^"\n]*",?\n)+)\]$/m)?.[1] ?? ''
+  return new Set([...template.matchAll(/"([^"\n]*)"/g)].map((match) => match[1] as string))
+}
+
+/** What is wrong with a path inside the repository, or nothing: relative, normalised and in forward slashes. */
+const pathIssue = (entry: unknown): string | undefined => {
   if (typeof entry !== 'string') return 'must be a repository-relative path string'
   if (entry.trim() === '') return 'must not be empty'
   if (entry !== entry.trim()) return 'must not carry surrounding whitespace'
@@ -301,9 +317,62 @@ const exclusionIssue = (entry: unknown): string | undefined => {
   return undefined
 }
 
-/** Reads `rumdl_exclude` under `[skills.ki-authoring]`: the folders a repository's generated or imported Markdown fills. */
+/** What is wrong with a verifier path: a regular, non-Markdown file outside the folder whose text names the folder. */
+const verifierIssue = (repository: string, folder: string, verifier: unknown): string | undefined => {
+  const issue = pathIssue(verifier)
+  if (issue) return `verifier ${issue}`
+  const path = (verifier as string).replace(/\/$/, '')
+  if (MARKDOWN_FILE.test(path)) return 'verifier must be a generator or lock file, not a Markdown file'
+  if (path === folder || path.startsWith(`${folder}/`)) return 'verifier must sit outside the folder it verifies'
+  try {
+    const metadata = lstatSync(join(repository, path))
+    if (!metadata.isFile() || metadata.isSymbolicLink()) return 'verifier must be a regular file'
+    if (metadata.size > VERIFIER_READ_LIMIT) return 'verifier is too large to check'
+    const text = readFileSync(join(repository, path), 'utf8')
+    const beside = relative(dirname(path), folder).split('\\').join('/')
+    if (!text.includes(folder) && !text.includes(beside)) return `verifier ${path} does not name the folder`
+  } catch {
+    return `verifier ${path} does not exist`
+  }
+  return undefined
+}
+
+/**
+ * What is wrong with one declared exclusion, or nothing. An exclusion is bounded ownership of generated or imported
+ * content: one existing folder, never a glob, a Markdown file or a README, with a recorded generator or lock that
+ * verifies it and names it. The house template's own entries are house-owned and need neither.
+ */
+const exclusionIssue = (
+  entry: unknown,
+  repository: string | undefined,
+  verifiers: Readonly<Record<string, unknown>>
+): string | undefined => {
+  const issue = pathIssue(entry)
+  if (issue) return issue
+  const folder = (entry as string).replace(/\/$/, '')
+  if (templateExclusions().has(entry as string)) return undefined
+  if (GLOB_CHARACTERS.test(folder)) return 'must name one folder, not a glob pattern'
+  if (MARKDOWN_FILE.test(folder) || /^readme(?:\.[^/]*)?$/i.test(basename(folder)))
+    return 'must name a folder of generated or imported content, not a README or an authored Markdown file'
+  if (repository === undefined) return undefined
+  try {
+    const metadata = lstatSync(join(repository, folder))
+    if (!metadata.isDirectory() || metadata.isSymbolicLink()) return 'must name an existing folder, not a file or link'
+  } catch {
+    return 'must name an existing folder'
+  }
+  if (!(folder in verifiers) && !((entry as string) in verifiers))
+    return 'has no verifier: name the generator or lock that records and verifies this folder in rumdl_exclude_verifiers'
+  return verifierIssue(repository, folder, verifiers[folder] ?? verifiers[entry as string])
+}
+
+/**
+ * Reads `rumdl_exclude` and `rumdl_exclude_verifiers` under `[skills.ki-authoring]`: the folders a repository's
+ * generated or imported Markdown fills, each with the generator or lock that verifies it.
+ */
 export const declaredExclusions = (
-  configuration: Readonly<Record<string, unknown>>
+  configuration: Readonly<Record<string, unknown>>,
+  repository?: string
 ): DeclaredExclusions | undefined => {
   const declared = configuration.rumdl_exclude
   if (declared === undefined) return undefined
@@ -314,11 +383,34 @@ export const declaredExclusions = (
         { entry: 'rumdl_exclude', issue: 'must be an array of repository-relative paths under [skills.ki-authoring]' }
       ]
     }
-  const issues = declared.flatMap((entry) => {
-    const issue = exclusionIssue(entry)
-    return issue ? [{ entry: String(entry), issue }] : []
-  })
-  const entries = declared.filter((entry): entry is string => exclusionIssue(entry) === undefined)
+  const table = configuration.rumdl_exclude_verifiers
+  const tableIssues: { entry: string; issue: string }[] = []
+  let verifiers: Record<string, unknown> = {}
+  if (table !== undefined) {
+    if (table === null || typeof table !== 'object' || Array.isArray(table))
+      tableIssues.push({
+        entry: 'rumdl_exclude_verifiers',
+        issue: 'must be a table from each excluded folder to its verifying generator or lock'
+      })
+    else verifiers = table as Record<string, unknown>
+  }
+  const stale = Object.keys(verifiers)
+    .filter((folder) => !declared.some((entry) => typeof entry === 'string' && entry.replace(/\/$/, '') === folder))
+    .map((folder) => ({
+      entry: folder,
+      issue: 'is a rumdl_exclude_verifiers key that no rumdl_exclude entry names'
+    }))
+  const issues = [
+    ...tableIssues,
+    ...stale,
+    ...declared.flatMap((entry) => {
+      const issue = exclusionIssue(entry, repository, verifiers)
+      return issue ? [{ entry: String(entry), issue }] : []
+    })
+  ]
+  const entries = declared.filter(
+    (entry): entry is string => exclusionIssue(entry, repository, verifiers) === undefined
+  )
   return { entries: [...new Set(entries)].sort(), issues }
 }
 
@@ -407,6 +499,20 @@ const markdownFiles = (
   return walkMarkdown(repository, exclusions).filter((path) => !parkedPath(path) && (!listed || listed.has(path)))
 }
 
+/**
+ * The held folders below the repository: each folder the walkers leave unread, as a path relative to the root. A
+ * held folder is named, never opened: the walk lists directory names above it and goes no deeper.
+ */
+const heldFolders = (repository: string, directory = '', held: string[] = []): readonly string[] => {
+  for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.isSymbolicLink() || FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name)) continue
+    const path = directory ? `${directory}/${entry.name}` : entry.name
+    if (parkedPath(path)) held.push(path)
+    else heldFolders(repository, path, held)
+  }
+  return held.sort()
+}
+
 const walkMarkdown = (
   repository: string,
   exclusions: readonly { glob: Bun.Glob; component: boolean }[],
@@ -416,7 +522,11 @@ const walkMarkdown = (
   for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
     const path = directory ? `${directory}/${entry.name}` : entry.name
     if (entry.isDirectory()) {
-      if (!FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name) && !frontmatterPathIsIgnored(path, exclusions))
+      if (
+        !parkedPath(path) &&
+        !FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name) &&
+        !frontmatterPathIsIgnored(path, exclusions)
+      )
         walkMarkdown(repository, exclusions, path, files)
       continue
     }
@@ -931,7 +1041,7 @@ export const createAuthoringSession = (
       ? readFileSync(configurationPath, 'utf8')
       : ''
   )
-  const declared = declaredExclusions(configuration)
+  const declared = declaredExclusions(configuration, targetExists ? target : undefined)
   const excluded = declared?.entries ?? []
   const expected: Record<OwnedFile, string> = { ...canonical, '.rumdl.toml': renderRumdl(excluded) }
   const ownedDrafts = (Object.keys(canonical) as OwnedFile[]).map((name) =>
@@ -960,6 +1070,7 @@ export const createAuthoringSession = (
         : {})
     }
   })
+  const held = targetExists ? heldFolders(target) : []
   const typedPaths = targetExists ? markdownFiles(target, markdownExclusions(target, excluded)) : []
   const context: AuthoringRubricContext = {
     rubric: { publication },
@@ -969,14 +1080,15 @@ export const createAuthoringSession = (
       standardDetail: targetExists ? inspectStandardDetail(target, typedPaths) : [],
       records: targetExists ? inspectRecords(target, typedPaths) : [],
       themed: targetExists && inspectThemed(target),
-      oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : []
+      oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : [],
+      held
     },
-    folderPages: { exists: targetExists, pages: targetExists ? inspectOldFolderPages(target, typedPaths) : [] },
+    folderPages: { exists: targetExists, pages: targetExists ? inspectOldFolderPages(target, typedPaths) : [], held },
     markdown: {
       target,
       exists: targetExists,
       audit: targetExists ? markdownInspector(target) : { clean: false },
-      frontmatter: { files: frontmatterDrafts.map((draft) => draft.evidence) },
+      frontmatter: { files: frontmatterDrafts.map((draft) => draft.evidence), held },
       hook: targetExists ? inspectMarkdownHook(target) : [],
       ...(mutable
         ? {

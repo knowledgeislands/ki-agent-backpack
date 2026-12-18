@@ -350,7 +350,7 @@ test('a drifted .rumdl.toml with an undeclared exclusion is kept until the exclu
   writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
   writeFileSync(
     join(repository, '.rumdl.toml'),
-    RUMDL_DEFAULT.replace('exclude = [\n', 'exclude = [\n  # byte-locked\n  "packages/stoa", "packages/stoa-*",\n')
+    RUMDL_DEFAULT.replace('exclude = [\n', 'exclude = [\n  # byte-locked\n  "packages/stoa", "packages/stoa-extra",\n')
   )
   const run = (configuration: Record<string, unknown>) => {
     const session = createAuthoringSession({ mode: 'conform', repository, userHome: tmpdir(), configuration }, () => ({
@@ -365,13 +365,15 @@ test('a drifted .rumdl.toml with an undeclared exclusion is kept until the exclu
 
   const undeclared = run({})
   expect(undeclared.outcomes?.map(({ message }) => message)).toContainEqual(
-    '.rumdl.toml excludes "packages/stoa", "packages/stoa-*", which no rumdl_exclude declares — declare them under [skills.ki-authoring] in .ki.toml; CONFORM leaves the file as it is until then'
+    '.rumdl.toml excludes "packages/stoa", "packages/stoa-extra", which no rumdl_exclude declares — declare them under [skills.ki-authoring] in .ki.toml; CONFORM leaves the file as it is until then'
   )
   expect(undeclared.writes).toEqual([])
 
   // Declared, the entries are rendered into the file, so it is the expected one and nothing is lost.
-  const declared = run({ rumdl_exclude: ['packages/stoa', 'packages/stoa-*'] })
-  expect(declared.writes).toEqual([{ path: '.rumdl.toml', content: renderRumdl(['packages/stoa', 'packages/stoa-*']) }])
+  const declared = run(declareGenerated(repository, ['packages/stoa', 'packages/stoa-extra']))
+  expect(declared.writes).toEqual([
+    { path: '.rumdl.toml', content: renderRumdl(['packages/stoa', 'packages/stoa-extra']) }
+  ])
 })
 
 test('owned-file exceptions do not suppress missing or unsafe paths', () => {
@@ -473,6 +475,19 @@ test('owned-file exception declarations reject unknown, unexplained, stale, and 
   })
 })
 
+/**
+ * Makes each folder a generated or imported one: the folder exists, and a lock file outside it records it. Returns
+ * the declaration, `rumdl_exclude` with the `rumdl_exclude_verifiers` that name the lock.
+ */
+const declareGenerated = (repository: string, folders: readonly string[], lock = 'generated.lock.json') => {
+  for (const folder of folders) mkdirSync(join(repository, folder), { recursive: true })
+  writeFileSync(join(repository, lock), JSON.stringify({ generated: folders }))
+  return {
+    rumdl_exclude: [...folders],
+    rumdl_exclude_verifiers: Object.fromEntries(folders.map((folder) => [folder, lock]))
+  }
+}
+
 /** Runs OWN-1 over a fresh session and returns its outcomes, the context, and the session. */
 const ownedRun = (repository: string, mode: 'audit' | 'conform', configuration: Record<string, unknown>) => {
   const session = createAuthoringSession({ mode, repository, userHome: tmpdir(), configuration }, () => ({
@@ -491,7 +506,11 @@ test('a declared rumdl_exclude is rendered into .rumdl.toml, kept by conform, an
   writeFileSync(join(repository, '.rumdl.toml'), RUMDL_DEFAULT)
   mkdirSync(join(repository, 'knowledge', 'graph'), { recursive: true })
   writeFileSync(join(repository, 'knowledge', 'graph', 'card.md'), '---\nki-kind: "card"\n---\n\n#Imported card\n')
-  const configuration = { rumdl_exclude: ['knowledge/graph', 'imports/feed', 'knowledge/graph', 'node_modules'] }
+  const verified = declareGenerated(repository, ['knowledge/graph', 'imports/feed'])
+  const configuration = {
+    ...verified,
+    rumdl_exclude: ['knowledge/graph', 'imports/feed', 'knowledge/graph', 'node_modules']
+  }
 
   const before = ownedRun(repository, 'conform', configuration)
   expect(before.outcomes).toContainEqual({
@@ -546,7 +565,7 @@ test('without a declaration the rendered exclusion is drift CONFORM will not dro
   expect(undeclared.session.proposal().writes).toEqual([])
 
   writeFileSync(join(repository, '.rumdl.toml'), `${renderRumdl(['knowledge/graph'])}\n[MD041]\nenabled = false\n`)
-  const edited = ownedRun(repository, 'audit', { rumdl_exclude: ['knowledge/graph'] })
+  const edited = ownedRun(repository, 'audit', declareGenerated(repository, ['knowledge/graph']))
   expect(edited.context.owned.files.find((file) => file.name === '.rumdl.toml')?.state).toBe('drifted')
 })
 
@@ -555,7 +574,11 @@ test('a malformed or escaping rumdl_exclude is a violation and conform leaves .r
   writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
   writeFileSync(join(repository, '.rumdl.toml'), '# local\n')
   const declared = ['knowledge/graph', '/etc', '../sibling', 'a/../../b', '', ' padded', 'C:/x', 'a\\b', './x', '**', 3]
-  const { outcomes, context, owned, session } = ownedRun(repository, 'conform', { rumdl_exclude: declared })
+  const verified = declareGenerated(repository, ['knowledge/graph'])
+  const { outcomes, context, owned, session } = ownedRun(repository, 'conform', {
+    ...verified,
+    rumdl_exclude: declared
+  })
   const messages = outcomes.filter((outcome) => outcome.subject === 'rumdl_exclude').map((outcome) => outcome.message)
   const note = ' — CONFORM leaves .rumdl.toml as it is until it is corrected'
   expect(messages).toEqual([
@@ -580,6 +603,106 @@ test('a malformed or escaping rumdl_exclude is a violation and conform leaves .r
     message: 'rumdl_exclude must be an array of repository-relative paths under [skills.ki-authoring]',
     subject: 'rumdl_exclude'
   })
+})
+
+// Negative fixtures: an ordinary authored source never goes green solely because a path was declared excluded.
+const excludedMessages = (repository: string, configuration: Record<string, unknown>) => {
+  const run = ownedRun(repository, 'conform', configuration)
+  run.owned?.mechanical?.conform?.run(run.context.owned)
+  return {
+    messages: run.outcomes.filter(({ subject }) => subject === 'rumdl_exclude').map(({ message }) => message),
+    statuses: run.outcomes.filter(({ subject }) => subject === 'rumdl_exclude').map(({ status }) => status),
+    wrote: run.session.proposal().writes.some((write) => write.path === '.rumdl.toml'),
+    excluded: run.context.markdown.frontmatter.files
+  }
+}
+
+const authoredRepository = () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(join(repository, '.rumdl.toml'), '# local\n')
+  mkdirSync(join(repository, 'docs'), { recursive: true })
+  writeFileSync(join(repository, 'README.md'), '---\nki-kind: "card"\n---\n\n# Authored\n')
+  writeFileSync(join(repository, 'docs', 'guide.md'), '---\nki-kind: "card"\n---\n\n# Authored guide\n')
+  return repository
+}
+
+test('a declared README or authored Markdown file is a violation and is not excluded or rendered', () => {
+  const repository = authoredRepository()
+  for (const entry of ['README.md', 'docs/guide.md', 'docs/README.md']) {
+    const { messages, statuses, wrote, excluded } = excludedMessages(repository, { rumdl_exclude: [entry] })
+    expect(messages).toEqual([
+      `rumdl_exclude[${JSON.stringify(entry)}] must name a folder of generated or imported content, not a README or an authored Markdown file — CONFORM leaves .rumdl.toml as it is until it is corrected`
+    ])
+    expect(statuses).toEqual(['VIOLATION'])
+    expect(wrote).toBe(false)
+    // The authored files are still read by the in-process audits, which flag their quoted scalars.
+    expect(excluded.map(({ path }) => path)).toEqual(['README.md', 'docs/guide.md'])
+  }
+})
+
+test('a declared authored folder without a recorded verifier is a violation and is not excluded', () => {
+  const repository = authoredRepository()
+  const { messages, wrote, excluded } = excludedMessages(repository, { rumdl_exclude: ['docs'] })
+  expect(messages).toEqual([
+    'rumdl_exclude["docs"] has no verifier: name the generator or lock that records and verifies this folder in rumdl_exclude_verifiers — CONFORM leaves .rumdl.toml as it is until it is corrected'
+  ])
+  expect(wrote).toBe(false)
+  expect(excluded.map(({ path }) => path)).toContain('docs/guide.md')
+})
+
+test('a declared glob, a missing folder and a file are violations', () => {
+  const repository = authoredRepository()
+  writeFileSync(join(repository, 'notes'), 'a file\n')
+  const { messages } = excludedMessages(repository, { rumdl_exclude: ['docs/*', 'imports/feed', 'notes'] })
+  const note = ' — CONFORM leaves .rumdl.toml as it is until it is corrected'
+  expect(messages).toEqual([
+    `rumdl_exclude["docs/*"] must name one folder, not a glob pattern${note}`,
+    `rumdl_exclude["imports/feed"] must name an existing folder${note}`,
+    `rumdl_exclude["notes"] must name an existing folder, not a file or link${note}`
+  ])
+})
+
+test('a verifier that is missing, Markdown, inside the folder, silent about the folder or stale is a violation', () => {
+  const repository = authoredRepository()
+  mkdirSync(join(repository, 'generated'), { recursive: true })
+  writeFileSync(join(repository, 'generated', 'inner.lock'), 'generated\n')
+  writeFileSync(join(repository, 'other.lock'), 'nothing to see\n')
+  const note = ' — CONFORM leaves .rumdl.toml as it is until it is corrected'
+  for (const [verifier, message] of [
+    ['absent.lock', 'verifier absent.lock does not exist'],
+    ['docs/guide.md', 'verifier must be a generator or lock file, not a Markdown file'],
+    ['generated/inner.lock', 'verifier must sit outside the folder it verifies'],
+    ['other.lock', 'verifier other.lock does not name the folder']
+  ] as const) {
+    const { messages, wrote } = excludedMessages(repository, {
+      rumdl_exclude: ['generated'],
+      rumdl_exclude_verifiers: { generated: verifier }
+    })
+    expect(messages).toEqual([`rumdl_exclude["generated"] ${message}${note}`])
+    expect(wrote).toBe(false)
+  }
+  const stale = excludedMessages(repository, {
+    ...declareGenerated(repository, ['generated']),
+    rumdl_exclude_verifiers: { generated: 'generated.lock.json', unrelated: 'generated.lock.json' }
+  })
+  expect(stale.messages).toEqual([
+    `rumdl_exclude["unrelated"] is a rumdl_exclude_verifiers key that no rumdl_exclude entry names${note}`
+  ])
+})
+
+test('a folder with a verifying lock that names it is accepted and rendered', () => {
+  const repository = authoredRepository()
+  const accepted = excludedMessages(repository, declareGenerated(repository, ['knowledge/graph']))
+  expect(accepted.statuses).toEqual(['INFO'])
+  expect(accepted.wrote).toBe(true)
+  // A lock beside the folder may record it by its path relative to the lock.
+  writeFileSync(join(repository, 'knowledge', 'import.lock'), 'graph\n')
+  const relativeLock = excludedMessages(repository, {
+    rumdl_exclude: ['knowledge/graph'],
+    rumdl_exclude_verifiers: { 'knowledge/graph': 'knowledge/import.lock' }
+  })
+  expect(relativeLock.statuses).toEqual(['INFO'])
 })
 
 test('owned-file conform refuses to propose a write through a symlink', () => {
@@ -1171,12 +1294,60 @@ test('PAGE-index leaves a parked tn folder, and everything below it, unread', ()
   expect(
     pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages).map(({ subject }) => subject)
   ).toEqual([
+    'knowledge/curated/tn',
     'docs/guides/README.md',
     'knowledge/curated/tn-foo/Streams/README.md',
     'knowledge/curated/tnx/Streams/README.md'
   ])
   expect(parkedPath('a/tn/tn-principal/b.md')).toBe(true)
   for (const path of ['a/tnx/b.md', 'a/tn-foo/b.md', 'a/TN/b.md']) expect(parkedPath(path)).toBe(false)
+})
+
+test('PAGE-index reports a held tn folder as held, not evaluated, and never as a clean pass', () => {
+  const repository = temporaryRepository()
+  for (const path of ['docs/_index.md', 'knowledge/tn/Loose/README.md']) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), '# T\n')
+  }
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+  const outcomes = pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(context.folderPages) ?? []
+  expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
+  expect(outcomes[0]?.subject).toBe('knowledge/tn')
+  expect(outcomes[0]?.message).toContain('held and was not evaluated')
+  // The same checks over a repository with no held folder still pass cleanly.
+  const open = temporaryRepository()
+  mkdirSync(join(open, 'docs'), { recursive: true })
+  writeFileSync(join(open, 'docs/_index.md'), '# T\n')
+  const clean = createAuthoringSession(
+    { mode: 'audit', repository: open, userHome: tmpdir(), configuration: {} },
+    () => ({
+      clean: true
+    })
+  )
+  const cleanContext = clean.subjects[1]?.context() as NonNullable<ReturnType<(typeof clean.subjects)[1]['context']>>
+  expect(
+    pagesModule.FOLDER_PAGES.items[0]?.mechanical?.audit.run(cleanContext.folderPages).map(({ status }) => status)
+  ).toEqual(['PASS'])
+})
+
+test('MD-frontmatter and FMT-type report held scope as not evaluated, not as a clean pass', () => {
+  const repository = temporaryRepository()
+  mkdirSync(join(repository, 'a/tn'), { recursive: true })
+  writeFileSync(join(repository, 'a/tn/Note.md'), '---\nid: "plain"\n---\n')
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+  const frontmatter = context.markdown.frontmatter
+  expect(frontmatter.held).toEqual(['a/tn'])
+  expect(frontmatter.files).toEqual([])
+  const outcomes = markdownModule.MARKDOWN.items
+    .find((item) => item.code === 'MD-frontmatter')
+    ?.mechanical?.audit.run(context.markdown)
+  expect(outcomes?.map(({ status }) => status)).toEqual(['INFO'])
 })
 
 test('PAGE-index passes a repository whose folders open on _index.md and names the page each old one becomes', () => {
@@ -1193,12 +1364,12 @@ test('PAGE-index passes a repository whose folders open on _index.md and names t
   expect(item?.mechanical?.audit.run(context.folderPages).map(({ status }) => status)).toEqual(['PASS'])
   expect(
     item?.mechanical?.audit
-      .run({ exists: true, pages: [{ path: 'Pillars/Robots/Robots.md', kind: 'folder-note' }] })
+      .run({ exists: true, held: [], pages: [{ path: 'Pillars/Robots/Robots.md', kind: 'folder-note' }] })
       .map(({ message }) => message)
   ).toEqual([
     "a same-name folder note; the folder's page is Pillars/Robots/_index.md; rename it by hand with `git mv Pillars/Robots/Robots.md Pillars/Robots/_index.md`, as `ki repo conform` has no rename operation"
   ])
-  expect(item?.mechanical?.audit.run({ exists: false, pages: [] }).map(({ status }) => status)).toEqual([
+  expect(item?.mechanical?.audit.run({ exists: false, pages: [], held: [] }).map(({ status }) => status)).toEqual([
     'NOT_APPLICABLE'
   ])
 })

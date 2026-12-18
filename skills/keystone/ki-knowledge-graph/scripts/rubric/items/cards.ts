@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import { type AuditOutcome, judgment, type RubricFamily } from '../../shared/rubric.ts'
 import type { GraphEvidence } from '../contexts/graphs.ts'
 import type { KnowledgeGraphContext } from '../contexts/knowledge-graph.ts'
+import { heldAudit, NO_GRAPH } from './held.ts'
 
 /** Prefixes every graph may use: SKOS, the default, and `ki:` for what no declared vocabulary has. */
 const STANDARD_PREFIXES = new Set(['skos', 'ki'])
@@ -22,11 +23,6 @@ const IDENTIFYING = ['id', 'title', 'type', 'status'] as const
 
 /** A UUID anywhere in an id, with or without a subgraph prefix. */
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-
-const NO_GRAPH: AuditOutcome = {
-  status: 'NOT_APPLICABLE',
-  message: 'the repository has no `_graph.md`, so it holds no graph'
-}
 
 /** What is wrong with one card's identifying front matter against its graph's declarations. */
 const frontMatterProblems = (
@@ -71,27 +67,28 @@ export const CARD = {
         },
         audit: {
           phase: 'INSPECT',
-          run: ({ graphs }) => {
-            const found = graphs()
-            if (found.length === 0) return [NO_GRAPH]
-            return found.flatMap((graph): AuditOutcome[] => {
-              const failing = graph.cards.flatMap((card): AuditOutcome[] => {
-                const problems = frontMatterProblems(card, graph)
-                return problems.length > 0
-                  ? [{ status: 'VIOLATION', subject: card.path, message: problems.join('; ') }]
-                  : []
+          run: (context) =>
+            heldAudit(context, ({ graphs }) => {
+              const found = graphs()
+              if (found.length === 0) return [NO_GRAPH]
+              return found.flatMap((graph): AuditOutcome[] => {
+                const failing = graph.cards.flatMap((card): AuditOutcome[] => {
+                  const problems = frontMatterProblems(card, graph)
+                  return problems.length > 0
+                    ? [{ status: 'VIOLATION', subject: card.path, message: problems.join('; ') }]
+                    : []
+                })
+                return failing.length > 0
+                  ? failing
+                  : [
+                      {
+                        status: 'PASS',
+                        subject: graph.definition,
+                        message: `every card carries id, title, type and status, with a declared type and status (${graph.cards.length} cards)`
+                      }
+                    ]
               })
-              return failing.length > 0
-                ? failing
-                : [
-                    {
-                      status: 'PASS',
-                      subject: graph.definition,
-                      message: `every card carries id, title, type and status, with a declared type and status (${graph.cards.length} cards)`
-                    }
-                  ]
             })
-          }
         }
       },
       judgment: judgment(
@@ -114,41 +111,42 @@ export const CARD = {
         },
         audit: {
           phase: 'INSPECT',
-          run: ({ graphs }) => {
-            const found = graphs()
-            if (found.length === 0)
-              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
-            return found.flatMap(({ definition, vocabulary, cards }): AuditOutcome[] => {
-              if (vocabulary === null)
-                return [
-                  {
-                    status: 'NOT_APPLICABLE',
-                    subject: definition,
-                    message: 'the root definition has no Link vocabulary section to check predicates against (GRAPH-5)'
-                  }
-                ]
-              const undeclared = cards.flatMap(({ path, predicates }) =>
-                predicates
-                  .filter(({ predicate }) => !declaredPredicate(predicate, vocabulary))
-                  .map(
-                    ({ label, predicate }): AuditOutcome => ({
-                      status: 'VIOLATION',
-                      subject: path,
-                      message: `link \`${label}\` uses \`${predicate}\`, which no vocabulary in ${definition} declares`
-                    })
-                  )
-              )
-              return undeclared.length > 0
-                ? undeclared
-                : [
+          run: (context) =>
+            heldAudit(context, ({ graphs }) => {
+              const found = graphs()
+              if (found.length === 0) return [NO_GRAPH]
+              return found.flatMap(({ definition, vocabulary, cards }): AuditOutcome[] => {
+                if (vocabulary === null)
+                  return [
                     {
-                      status: 'PASS',
+                      status: 'NOT_APPLICABLE',
                       subject: definition,
-                      message: 'every card’s link predicates come from a declared vocabulary'
+                      message:
+                        'the root definition has no Link vocabulary section to check predicates against (GRAPH-5)'
                     }
                   ]
+                const undeclared = cards.flatMap(({ path, predicates }) =>
+                  predicates
+                    .filter(({ predicate }) => !declaredPredicate(predicate, vocabulary))
+                    .map(
+                      ({ label, predicate }): AuditOutcome => ({
+                        status: 'VIOLATION',
+                        subject: path,
+                        message: `link \`${label}\` uses \`${predicate}\`, which no vocabulary in ${definition} declares`
+                      })
+                    )
+                )
+                return undeclared.length > 0
+                  ? undeclared
+                  : [
+                      {
+                        status: 'PASS',
+                        subject: definition,
+                        message: 'every card’s link predicates come from a declared vocabulary'
+                      }
+                    ]
+              })
             })
-          }
         }
       },
       judgment: judgment(
@@ -192,44 +190,46 @@ export const CARD = {
         },
         audit: {
           phase: 'INSPECT',
-          run: ({ graphs }) => {
-            const found = graphs()
-            if (found.length === 0) return [NO_GRAPH]
-            return found.flatMap(({ definition, cards, misnamed }): AuditOutcome[] => {
-              const outcomes: AuditOutcome[] = misnamed.map(({ path, id }) => ({
-                status: 'VIOLATION',
-                subject: path,
-                message: `front-matter id \`${id}\` is not the file name \`${basename(path, '.md')}\`, so the file is not a card`
-              }))
-              const byId = new Map<string, string[]>()
-              for (const { path, frontMatter } of cards) {
-                if (frontMatter.id === null) continue
-                byId.set(frontMatter.id, [...(byId.get(frontMatter.id) ?? []), path])
-                if (UUID.test(frontMatter.id))
-                  outcomes.push({
-                    status: 'VIOLATION',
-                    subject: path,
-                    message: `id \`${frontMatter.id}\` is a UUID, not a short readable id`
-                  })
-              }
-              for (const [id, paths] of byId)
-                if (paths.length > 1)
-                  outcomes.push({
-                    status: 'VIOLATION',
-                    subject: paths[0] as string,
-                    message: `id \`${id}\` is not unique in the graph: ${paths.join(', ')}`
-                  })
-              return outcomes.length > 0
-                ? outcomes
-                : [
-                    {
-                      status: 'PASS',
-                      subject: definition,
-                      message: 'every card file is named from its id, each id is unique in the graph and none is a UUID'
-                    }
-                  ]
+          run: (context) =>
+            heldAudit(context, ({ graphs }) => {
+              const found = graphs()
+              if (found.length === 0) return [NO_GRAPH]
+              return found.flatMap(({ definition, cards, misnamed }): AuditOutcome[] => {
+                const outcomes: AuditOutcome[] = misnamed.map(({ path, id }) => ({
+                  status: 'VIOLATION',
+                  subject: path,
+                  message: `front-matter id \`${id}\` is not the file name \`${basename(path, '.md')}\`, so the file is not a card`
+                }))
+                const byId = new Map<string, string[]>()
+                for (const { path, frontMatter } of cards) {
+                  if (frontMatter.id === null) continue
+                  byId.set(frontMatter.id, [...(byId.get(frontMatter.id) ?? []), path])
+                  if (UUID.test(frontMatter.id))
+                    outcomes.push({
+                      status: 'VIOLATION',
+                      subject: path,
+                      message: `id \`${frontMatter.id}\` is a UUID, not a short readable id`
+                    })
+                }
+                for (const [id, paths] of byId)
+                  if (paths.length > 1)
+                    outcomes.push({
+                      status: 'VIOLATION',
+                      subject: paths[0] as string,
+                      message: `id \`${id}\` is not unique in the graph: ${paths.join(', ')}`
+                    })
+                return outcomes.length > 0
+                  ? outcomes
+                  : [
+                      {
+                        status: 'PASS',
+                        subject: definition,
+                        message:
+                          'every card file is named from its id, each id is unique in the graph and none is a UUID'
+                      }
+                    ]
+              })
             })
-          }
         }
       },
       judgment: judgment(
@@ -251,25 +251,25 @@ export const CARD = {
         },
         audit: {
           phase: 'INSPECT',
-          run: ({ graphs }) => {
-            const found = graphs()
-            if (found.length === 0)
-              return [{ status: 'NOT_APPLICABLE', message: 'the repository has no `_graph.md`, so it holds no graph' }]
-            return found.flatMap(({ definition, cards }): AuditOutcome[] => {
-              const partial = cards
-                .filter(({ fragmentLinks }) => fragmentLinks.length > 0)
-                .map(
-                  ({ path, fragmentLinks }): AuditOutcome => ({
-                    status: 'VIOLATION',
-                    subject: path,
-                    message: `links into part of a card: ${fragmentLinks.map((link) => `\`${link}\``).join(', ')}`
-                  })
-                )
-              return partial.length > 0
-                ? partial
-                : [{ status: 'PASS', subject: definition, message: 'no card links into part of another card' }]
+          run: (context) =>
+            heldAudit(context, ({ graphs }) => {
+              const found = graphs()
+              if (found.length === 0) return [NO_GRAPH]
+              return found.flatMap(({ definition, cards }): AuditOutcome[] => {
+                const partial = cards
+                  .filter(({ fragmentLinks }) => fragmentLinks.length > 0)
+                  .map(
+                    ({ path, fragmentLinks }): AuditOutcome => ({
+                      status: 'VIOLATION',
+                      subject: path,
+                      message: `links into part of a card: ${fragmentLinks.map((link) => `\`${link}\``).join(', ')}`
+                    })
+                  )
+                return partial.length > 0
+                  ? partial
+                  : [{ status: 'PASS', subject: definition, message: 'no card links into part of another card' }]
+              })
             })
-          }
         }
       }
     },
