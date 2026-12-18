@@ -38,7 +38,7 @@ Orca's own references govern what the standard says about Orca; the first store'
 | --- | --- | --- |
 | The Cairn store's `BOTS.md`, at [`705a92dc`][bots] | The re-anchor, the kinds of wake, the working rules and the Orca section, generalised here from `50e99f45`; it stays that store's own instance | 2026-11-23 |
 | The Cairn summit's [change 70][c70], [4.2](https://github.com/krisb/ki-cairn-store/blob/50e99f45/work/cairn/cairn.summit/70-bots.change.md#42-what-an-orca-bot-is) | What an Orca bot is, each fact marked verified or inferred, read on the primary workstation on 21 November 2026; unchanged to its close-out at `48d82993` before the change graduated | 2026-11-23 |
-| The Cairn summit's [Forge (01)][c01], step 19, and `BOTS.md`'s browser-admin line at [`075cf478`][bots-browser] | Browser admin on agreed sites, decided by the owner on 29 November 2026 (BROWSER-ADMIN); the list stays in `BOTS.md` | 2026-12-01 |
+| The Cairn summit's [Forge (01)][c01], step 19, and `BOTS.md`'s browser-admin line at [`075cf478`][bots-browser] | Browser admin on agreed sites; the list stays in `BOTS.md` | 2026-12-01 |
 
 [Back to contents](#contents)
 

@@ -101,7 +101,7 @@ The guilds' names and prefixes are settled:
 | Design | [`ki-design`](../../ki-design/SKILL.md) | `ki-design-` |
 | Authoring | [`ki-authoring`](../../ki-authoring/SKILL.md) | `ki-authoring-` |
 
-A member named before its guild was settled keeps its name until its guild is reviewed, as [`ki-git`](../../../repository/ki-git/SKILL.md), [`ki-engineering`](../../../repository/ki-engineering/SKILL.md), [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** [`ki-calendars`](../../../repository/ki-calendars/SKILL.md), a Repository member, keeps the name the owner confirmed on 3 December 2026 rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
+A member named before its guild was settled keeps its name until its guild is reviewed, as [`ki-git`](../../../repository/ki-git/SKILL.md), [`ki-engineering`](../../../repository/ki-engineering/SKILL.md), [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** [`ki-calendars`](../../../repository/ki-calendars/SKILL.md), a Repository member, keeps its own name rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
 
 [Back to contents](#contents)
 

@@ -106,7 +106,7 @@ The `ki` host has no subagent publisher and gets none, because roles reach a hos
 
 There is no `ki` tool surface for subagent roles, and none is to be added. Roles are installed by hand, through an automated agent run rather than a tool, and every role is registered so that the install run picks it up.
 
-**The register.** Each backpack's `subagents/_index.md` is its role register, the folder's own page, as every folder opens on `_index.md` under the Cairn apex's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/7b91d33eed629d55135540767e144a9aab7baaee/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages).
+**The register.** Each backpack's `subagents/_index.md` is its role register, the folder's own page, as every folder opens on `_index.md`.
 
 - It links every role source under `subagents/`, with the role's lane, and every link resolves to a source.
 - A role that is not linked is not registered, and the install run does not see it.

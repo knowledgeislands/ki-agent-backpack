@@ -1,5 +1,5 @@
 /**
- * Bot skill reach (SKILL-REACH a, SKILL-MINIMAL a): every Orca bot holds a minimal, computed skill set, and its home
+ * Bot skill reach: every Orca bot holds a minimal, computed skill set, and its home
  * links match it exactly. This module is the read-only engine REACH-1 audits with; the backpack's
  * `evals/skill-reach-check.ts` command prints the same report and alone carries the `--sync` relinking, which writes
  * into bot homes outside the repository.

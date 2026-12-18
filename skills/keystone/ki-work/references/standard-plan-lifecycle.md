@@ -88,7 +88,7 @@ Read-only planning does not advance timestamps; remote adapters project provider
 
    A held record is shaped only after release.
 
-3. <a id="ready-to-pull"></a>Shape the record until it is **ready to pull**, as the owner set on 2 December 2026: its keeper could write the first change document of the work package it is pulled into from the record alone and start the first step this week. This is the one definition of the test; `ki-work-roadmap` and `ki-work-package` refer to it.
+3. <a id="ready-to-pull"></a>Shape the record until it is **ready to pull**: its keeper could write the first change document of the work package it is pulled into from the record alone and start the first step this week. This is the one definition of the test; `ki-work-roadmap` and `ki-work-package` refer to it.
 
    Write the record's `## Pull` section after Boundary under the work-item format's [detail by stage](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4134-next-or-now--draft-to-ready), with these parts:
 

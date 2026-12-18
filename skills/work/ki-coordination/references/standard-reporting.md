@@ -172,7 +172,7 @@ The report heading and form line, the banner and its thread line, the mark, the 
 
 #### 4.1.5 Weighing what to do
 
-Everything a session wants to do carries three weights, benefit, cascade and confidence, and a note of what it waits on, and one rule says what it does alone, what it puts to the node above and what it settles first. The Cairn apex's [change 04](https://github.com/krisb/ki-cairn-store/blob/8e4746657458d41bc47aeba994cde9412e08a535/work/cairn/cairn.summit/04-weighing-open-points.change.md) holds their background.
+Everything a session wants to do carries three weights, benefit, cascade and confidence, and a note of what it waits on, and one rule says what it does alone, what it puts to the node above and what it settles first.
 
 - **Benefit:** how much it helps or opens up: high, medium or low.
 - **Cascade:** how far its effects spread and how hard they are to put back: contained, within the session's package and easily put back, or wide, reaching other packages, a standard, shared data, credentials or anything published.
@@ -190,11 +190,11 @@ The rule:
    - Confidence is `high`, `medium` or `low`, never a level between them.
 4. **Agreed in talk:** when the owner answers in conversation rather than in a reply block, the session lists each point the talk settled, with its tag, a line and its confidence that the owner meant it, marking any it is unsure of. The owner confirms the list whole, as "all agreed", the list sent back, or the list with points struck or changed, and only then is a point recorded as decided.
 
-The reply block stays as [Owner report](#42-owner-report) sets it, grouped by priority with each line's confidence (04-REPLY a).
+The reply block stays as [Owner report](#42-owner-report) sets it, grouped by priority with each line's confidence.
 
 #### 4.1.6 Steer and feedback
 
-Work packages form one tree, and coordination between them runs along it, as the Cairn apex's [change 00](https://github.com/krisb/ki-cairn-store/blob/fa651a2c309ff338acf15b533d84820809fd5c7e/work/cairn/cairn.summit/00-authority-tree.change.md).
+Work packages form one tree, and coordination between them runs along it.
 
 - **Work cascades down and stays down** under `ki-work-package`'s [cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down), the tree's governing principle: delegate down, own it if there is no one below, escalate up. Feedback is never a way to hand work back: only a decision beyond a node's remit goes up, node by node along the path the work came down.
 - **Steer goes down,** carrying direction and remit. A node gives remit down from its own, never wider.
@@ -312,7 +312,7 @@ Whenever a session or report mentions a roadmap or work record, a package file, 
 - **Never invented:** when a target cannot be resolved, the text says so.
 - **Pruned records:** a pruned record has no local file, so it is linked as `[<FULL-ID> (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, with the title in plain words in front of the bracketed full code. The link text is always the title followed by its full code in brackets and `(pruned)`, and the last revision is the last commit in which the file existed, usually the parent of the prune commit. A live record keeps its local-file link; a pruned record is never pointed at the Project note that carries it, nor left as a bare identifier.
 - **Scope:** status lines, reports, recaps and package files alike, a background agent's report included.
-- **No file check:** no rubric item reads reports for links any more; COORD-5 reviews linking as judgement. That every record identifier in a record is a link is the record's owner's rule: the Cairn store's contract and its [change 20](https://github.com/krisb/ki-cairn-store/blob/7fb6be3/work/cairn/cairn.summit/20-learnings.change.md#42-the-record).
+- **No file check:** no rubric item reads reports for links any more; COORD-5 reviews linking as judgement. That every record identifier in a record is a link is the record's owner's rule: the Cairn store's contract.
 
 #### 4.4.1 Where the owner reads
 

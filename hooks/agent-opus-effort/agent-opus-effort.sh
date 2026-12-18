@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse on Agent (and its older name Task): refuse a launch that sets model opus without effort high.
-# MODEL-TIER a and b (Kris, 8 and 11 December 2026): a Home chat on Sonnet only dispatches, and every job
+# A Home chat on Sonnet only dispatches, and every job
 # needing judgement goes to an Opus run at high effort, set on the launch; a run launched from a Sonnet
 # parent otherwise inherits medium effort. Only an explicit model naming opus is checked: a launch that
 # names no model, or another model, passes, and so does a launch whose input cannot be read.

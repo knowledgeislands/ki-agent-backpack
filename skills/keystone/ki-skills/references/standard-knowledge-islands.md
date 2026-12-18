@@ -177,7 +177,7 @@ Most conventions audit one `SKILL.md` in isolation; these check it against its *
 
 This promotes the per-skill _option_ of naming non-triggers into a **set-level requirement** wherever real overlap exists. (COMMUNITY, ki-agent-backpack README)
 
-A repository may also keep lexical trigger cases at `evals/description-trigger.toml`: one table per skill, with `yes` prompts the skill should win and `no` near-miss prompts a sibling should win. Each prompt is ranked against every skill's `name` and `description` by inverse-document-frequency term overlap; a `yes` prompt ranks its skill in the top three and a `no` prompt does not rank its skill first (rubric **COLL-3**, heuristic). A near miss only meaning can route is listed under `known_lexical_misses`, reported rather than failed. A lexical pass is necessary evidence, not proof, of correct triggering. (SKILL-TEXT a)
+A repository may also keep lexical trigger cases at `evals/description-trigger.toml`: one table per skill, with `yes` prompts the skill should win and `no` near-miss prompts a sibling should win. Each prompt is ranked against every skill's `name` and `description` by inverse-document-frequency term overlap; a `yes` prompt ranks its skill in the top three and a `no` prompt does not rank its skill first (rubric **COLL-3**, heuristic). A near miss only meaning can route is listed under `known_lexical_misses`, reported rather than failed. A lexical pass is necessary evidence, not proof, of correct triggering.
 
 [Back to contents](#contents)
 
@@ -203,7 +203,7 @@ A skill holds only the general method. Anything that names one owner's setup sta
 - Decision provenance is the decision id alone, such as `SETUP-STAYS a`; the dated decision lives in its change document.
 - The names are the repository's own, never a skill's: its `[skills.ki-skills] private_names` table in `.ki.toml` declares `actors`, `owners`, `machines` (matched exactly as written, so a vendor's capitalised model family of the same word stays) and `roots`, and the Cairn store roster's actor folders join them where the local KI registry holds the store. Rubric **GEN-1** fails each line of a skill's files that names one, and a home path wherever the check runs; the backpack's `tests/private-names.test.ts` applies the same scan to the whole `skills/` tree. A model id is set aside, and a genuine product fact is allowed by its file and exact text in `private_names.allowed`.
 
-(SETUP-STAYS a; REGISTRY-PATHS a)
+(REGISTRY-PATHS a)
 
 [Back to contents](#contents)
 

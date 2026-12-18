@@ -240,7 +240,7 @@ test('an odd counts line or an unrecognised state heading passes with a warning'
   )
 })
 
-// Do and defer for each actor, as the owner set on 2 December 2026: the counts line gives the robots' and the owner's do
+// Do and defer for each actor: the counts line gives the robots' and the owner's do
 // and defer, then blocked, with 📥 only from 1; the earlier running, queued and with you form warns, and so
 // does a robot's or the owner's item reading neither do nor defer, other than a pile's rest line.
 test('the counts line and the items read do and defer, and the earlier forms warn', () => {
@@ -970,7 +970,7 @@ test('a reply closing its footer before NO_REPLY still makes the session a coord
   expect(run(stop('Still going.', quietly)).reason).toContain('the thread line')
 })
 
-// The hook holds a reply back once when its id is more than 2 minutes from the clock's UTC time (MODEL-TIER b), and warns the second time.
+// The hook holds a reply back once when its id is more than 2 minutes from the clock's UTC time, and warns the second time.
 const clockBin = join(root, 'clock')
 mkdirSync(clockBin, { recursive: true })
 writeFileSync(join(clockBin, 'date'), '#!/bin/sh\nprintf "%s\\n" "$KI_TEST_UTC"\n', { mode: 0o755 })

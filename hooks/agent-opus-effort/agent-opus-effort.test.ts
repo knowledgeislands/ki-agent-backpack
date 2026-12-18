@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 
-// PreToolUse on Agent refuses a launch naming model opus without effort high (MODEL-TIER b, 11 December 2026).
+// PreToolUse on Agent refuses a launch naming model opus without effort high.
 const script = join(import.meta.dir, 'agent-opus-effort.sh')
 
 const launch = (toolInput: Record<string, unknown>, toolName = 'Agent'): string =>

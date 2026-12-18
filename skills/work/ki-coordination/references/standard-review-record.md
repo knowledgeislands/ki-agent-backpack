@@ -417,7 +417,7 @@ The rest of the page:
 
 ### 4.13 Review on any ordinary document
 
-Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown document can be viewed in review mode through an optional sidecar. These rules sit on [4.1](#41-the-sidecar-and-the-main-file) and add no second store. The page rules are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md).
+Any ordinary Markdown document can be viewed in review mode through an optional sidecar. These rules sit on [4.1](#41-the-sidecar-and-the-main-file) and add no second store. The page rules are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md).
 
 - **Profile and mode are independent.** A document's profile, such as a change record, says what structure it has. Its mode, reading or review, says how it is viewed. Either can be combined with the other.
 - **Entering review never rewrites the document.** The main file stays as written. Review notes live in the sidecar only, as [4.1](#41-the-sidecar-and-the-main-file) says.
@@ -426,7 +426,7 @@ Set by the owner on 9 December 2026 (MD-SIDECAR a). Any ordinary Markdown docume
 - **Under review, the review page.** A document actively under review is drawn as [4.12](#412-reading-the-record-modes-and-toggles) sets; reading stays the default.
 - **Reading mode shows no review layer.** It draws no generated block numbers and no note marks. The paragraph ids of [4.2](#42-anchors-that-live-outside-the-file) stay in the sidecar and show only in review.
 - **Existing notes survive the move.** Notes made before a viewer adopts the sidecar form are carried over with their binding and provenance, never dropped.
-- **The sidecar's file shape.** There is no separate sidecar file for an ordinary document (COMPASS-NOTES-STORE a, Alder for the owner, 10 December 2026). Its review notes are appended as records to the document's existing answers store, each carrying its round, its block id and digest, its author and its time, in the layout of [5.1](#51-files-and-fields). Existing binding, provenance and protections are reused.
+- **The sidecar's file shape.** There is no separate sidecar file for an ordinary document. Its review notes are appended as records to the document's existing answers store, each carrying its round, its block id and digest, its author and its time, in the layout of [5.1](#51-files-and-fields). Existing binding, provenance and protections are reused.
 
 [Back to contents](#contents)
 

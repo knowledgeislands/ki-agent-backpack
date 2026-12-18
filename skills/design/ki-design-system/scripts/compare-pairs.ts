@@ -2,7 +2,7 @@
 /**
  * Purpose: Compare two folders of same-named PNG screenshots, such as before and after, or mock-up and build, each page
  * at both widths, and record the differing-pixel count of every pair, the pair evidence a "no visible change" claim
- * needs (DELIVER-CLAIM a).
+ * needs.
  * Run: bun scripts/compare-pairs.ts --help
  * Boundary: reads the two folders and runs ImageMagick; it takes no screenshot, drives no browser and writes
  * nothing unless `--out` names a Markdown report file. The repository's own browser automation takes the shots, one file

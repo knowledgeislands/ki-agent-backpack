@@ -208,7 +208,7 @@ Once a skill conforms to this structure, ordinary maintenance SHOULD be isolated
 3. Add or refine focused context evidence only when the rule needs information or a safe write capability that the existing context does not provide.
 4. Regenerate `references/rubric.md` from the canonical TypeScript catalogue.
 5. Run the skill's focused tests, then exercise its catalogue through the live `ki` host.
-6. Do the work in a worktree, not the primary checkout, because an edited rubric is live to the installed `ki` for every session. A new or stricter audit rule MUST land only after a trial estate run shows which repositories it turns red, with each fix ready to land with it (RULE-PREVIEW a).
+6. Do the work in a worktree, not the primary checkout, because an edited rubric is live to the installed `ki` for every session. A new or stricter audit rule MUST land only after a trial estate run shows which repositories it turns red, with each fix ready to land with it.
 
 The catalogue wiring, session construction, and generic `ki` host SHOULD remain unchanged during an ordinary rule adjustment.
 

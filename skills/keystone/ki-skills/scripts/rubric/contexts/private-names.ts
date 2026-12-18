@@ -1,5 +1,5 @@
 /**
- * General method only (standard-knowledge-islands.md 4.5; SETUP-STAYS a, REGISTRY-PATHS a): a skill names no home
+ * General method only (standard-knowledge-islands.md 4.5; SETUP-STAYS a): a skill names no home
  * path, repositories root, machine, owner or roster actor. GEN-1 audits each skill with this engine, and the
  * backpack's `tests/private-names.test.ts` scans the whole `skills/` tree with it.
  *

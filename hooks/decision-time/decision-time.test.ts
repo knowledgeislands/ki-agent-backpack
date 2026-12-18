@@ -4,7 +4,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 
-// PreToolUse on Bash refuses a git commit that adds a decision line timed later than the commit (DELIVER-TIME a).
+// PreToolUse on Bash refuses a git commit that adds a decision line timed later than the commit.
 const script = join(import.meta.dir, 'decision-time.sh')
 const root = tempDir('decision-time-')
 afterAll(() => rmSync(root, { recursive: true, force: true }))

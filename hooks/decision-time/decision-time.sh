@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse on Bash: refuse a `git commit` whose staged changes add a decision line timed later than the
-# commit itself (DELIVER-TIME a, Kris, 11 December 2026). A decision line carries its time in the written
+# commit itself. A decision line carries its time in the written
 # form `11 December 2026, 11:27 UTC`; a time ahead of the UTC clock was written from memory or an estimate,
 # which the clock rule in ki-coordination (4.8.3) bars. Only added lines are read, and only a time inside a
 # parenthesis opened by a name, as (Kris, <time>), so window ends and deadlines are left alone. A time up to one

@@ -117,7 +117,7 @@ Every recommendation, suggestion or proposed next step for the owner, in any cha
 
 ### 4.1.2 Questions, actions and completed forms
 
-Set by the owner on 9 December 2026 (MD-QUESTIONS a). A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
+A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
 
 - **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) as written: Context, the recommendation, its confidence, its reasoning and what would raise the confidence, with the options and their wording. A viewer never adds a recommendation the author did not write.
 - **Action.** Work to be done, held in Steps. It shows what is done, where, and what it waits on. Only a ticked step, or a line whose labelled state is Done or Executed, counts as complete. Agreed, proposed and answered do not.

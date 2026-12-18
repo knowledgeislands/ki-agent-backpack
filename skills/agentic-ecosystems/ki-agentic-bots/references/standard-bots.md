@@ -187,7 +187,7 @@ A card is for a question that is due soon, blocks work, or comes up in the chang
 
 ### 4.10 Browser admin on agreed sites
 
-Where no command-line tool or API does the job, a bot may drive a browser to do admin on a site on the agreed list, as the owner decided on 29 November 2026.
+Where no command-line tool or API does the job, a bot may drive a browser to do admin on a site on the agreed list.
 
 - **The owner signs in.** A bot never types a password, a code or a payment.
 - **The list grants no more.** Anything destructive or outward-facing still needs the owner's express word, as it does everywhere else.

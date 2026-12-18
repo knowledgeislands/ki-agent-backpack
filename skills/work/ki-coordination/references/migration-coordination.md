@@ -51,7 +51,7 @@ The model replaced the thread model of 13 to 17 October. the owner agreed it on 
 | hold | none: nothing is put on hold, and a session may simply rest |
 | `+/_DESIGN/<subject>/`, `Streams/**/design/` | `work/<territory>/<id>/design/` in the Cairn store |
 
-**The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue, as the owner chose THEME-CLOSE's dated cutover on 25 October 2026; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
+**The tolerance window.** Until every territory has moved, which phase 5 of the migration closes, the checkers and every reader accept both shapes: a `+/_CHECKPOINTS/` checkpoint, a `+/_THREADS/<run>/` folder, `Streams/Initiatives/` and an `initiative:` key are read as before, each with a warning that names its new home, and the new shape passes without one. The `Streams/Initiatives/` and `initiative:` warnings become failures on 7 November 2026, or earlier once a scan finds no residue; the checker messages name the date. A session working old-shape work keeps to this standard through the mapping above; it moves its own files only when its territory's migration moves them. A report written before 18 October keeps its block-letter frame and reply block, and anything that reads past reports accepts both.
 
 ## Queries file in the DISCUSSIONS tolerance window
 
@@ -84,7 +84,7 @@ A report written before 2026-10-14 keeps its earlier heading, and anything that 
 
 ## Single-paragraph queries before 26 October
 
-A query in a report written before 26 October 2026, when the owner chose FORM-VS-RUMDL a), keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
+A query in a report written before 26 October 2026,, keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
 
 ## Handoffs outstanding until done
 
@@ -138,7 +138,7 @@ Adjusts [Work naming](standard-opening.md#42-work-naming). An old-shape checkpoi
 
 Adjusts [Levels and forms](standard-opening.md#41-levels-and-forms) and [Work naming](standard-opening.md#42-work-naming). An id whose second segment names a kind, `sop`, `prj`, `reg` or its legacy form `regular`, is read as the node its package's `ki-level` gives, since ids carry no kind (KIND-DROP, NODE-ID): `<territory>.sop.<name>`, `<territory>.prj.<project>`, `<territory>.reg.main`, `<territory>.reg.<topic>`, and legacy `<territory>`, `<territory>.regular`, `<territory>.regular.main` and `<territory>.regular.<topic>` remain readable indefinitely, including existing HNR inputs and the legacy packages in the Cairn store's Git history; a package placed in `work/` takes its `<territory>.<slug>` id. This naming transition changes no work level, state, mark, immutable native/run identity or history. Derive old/new resolution from actual valid definitions; two physical definitions for one work are ambiguous, never two independently opened packages. The text sets no deletion condition: the legacy ids are readable indefinitely.
 
-The store's `work-legacy/` folder is retired, every batch folded or carried, under LEGACY-RETIRE a on 2026-11-21; its history is in the store's Git.
+The store's `work-legacy/` folder is retired, every batch folded or carried on 2026-11-21; its history is in the store's Git.
 
 ## Labels without ids
 

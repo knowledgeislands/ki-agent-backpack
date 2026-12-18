@@ -176,7 +176,7 @@ Each returning leader or manager brings every package it is responsible for into
 - **Carry on:** still wanted and still right; it stays in its package as an open change in hand, a wait said in a Defer or Blocked clause.
 - **Close:** finished, overtaken or no longer wanted; the change closes in its `ki-status`, `done` where its work landed, or `cancelled` with a closing note naming what replaced it, if anything, and its open questions are withdrawn with it. It is never removed while open, and Git keeps it afterwards.
 
-There is no third choice: nothing is set aside, as `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside) sets (SETASIDE-NONE a, 5 December 2026). A change is only ever open, done or cancelled, and nothing moves work or questions out of a package while it is open.
+There is no third choice: nothing is set aside, as `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside) sets. A change is only ever open, done or cancelled, and nothing moves work or questions out of a package while it is open.
 
 After a soft shutdown this was done before the stop, and the returning actor only checks that nothing has changed.
 

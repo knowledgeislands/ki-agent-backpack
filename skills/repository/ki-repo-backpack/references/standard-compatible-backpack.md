@@ -139,7 +139,7 @@ The root `README.md` does not have to repeat a numeric skill summary. When it us
 
 ### 4.3 Source-backpack layout
 
-Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it under the Cairn apex's [Repository shapes (11)](https://github.com/krisb/ki-cairn-store/blob/34689edd16c13b6138681f5ca7ea4d8e6f864bbd/work/cairn/cairn.summit/11-repository-shapes.change.md#44-folder-pages). On `skills/` the page also carries the generated [capability catalogue](#42-capability-publication):
+Every source backpack has all four directories at its physical repository root, each opening on a physical page explaining its purpose and status. A shelf's page is `_index.md`, the folder's own page, as every folder opens on it. On `skills/` the page also carries the generated [capability catalogue](#42-capability-publication):
 
 ```text
 skills/       _index.md
@@ -251,7 +251,7 @@ Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills
 
 ### 4.10 Bot skill reach
 
-Every bot holds a minimal, computed skill set (SKILL-MINIMAL a), and the shared backpack, the registered `ki-agent-backpack` checkout, checks that its skills reach each bot exactly so (SKILL-REACH a). A bot's computed set is the core skills, [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/SKILL.md), [`ki-work-package`](../../../work/ki-work-package/SKILL.md), `ki-authoring` and [`ki-git`](../../ki-git/SKILL.md), plus the skills each of its work packages' primary repositories declares as `[skills.<name>]` tables: never every skill of a backpack, and nothing from a secondary repository. Each name resolves in the shared backpack, then in the backpacks the repository lists, then in the repository's own skills folder.
+Every bot holds a minimal, computed skill set, and the shared backpack, the registered `ki-agent-backpack` checkout, checks that its skills reach each bot exactly so. A bot's computed set is the core skills, [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/SKILL.md), [`ki-work-package`](../../../work/ki-work-package/SKILL.md), `ki-authoring` and [`ki-git`](../../ki-git/SKILL.md), plus the skills each of its work packages' primary repositories declares as `[skills.<name>]` tables: never every skill of a backpack, and nothing from a secondary repository. Each name resolves in the shared backpack, then in the backpacks the repository lists, then in the repository's own skills folder.
 
 `REACH-1` fails when a bot misses a skill of its set, links a backpack or repository skill outside it, or declares a skill that resolves nowhere, and when a target of the store's rule map lies outside the set of a bot the rule applies to. It reads bot homes and the store read-only, through the local KI registry, and is not applicable where the registry, the rule map or the bot homes are absent, as in CI, or in any other repository. This is the one place a source-backpack audit reads a runtime home, as an observation alongside [4.1](#41-source-and-installed-boundaries), not as evidence of a verified installed payload.
 

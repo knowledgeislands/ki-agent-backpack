@@ -86,7 +86,7 @@ esac
 
 # The reply id, in every session: a reply with no first line **Reply HH:MM**, or one more than
 # 2 minutes from the clock's UTC time, is held back once, and let through with a warning the second time, since the hook never
-# holds a reply back twice in a row (MODEL-TIER b). The gap is taken round the clock face, so an id at 23:59
+# holds a reply back twice in a row. The gap is taken round the clock face, so an id at 23:59
 # read at 00:01 is 2 minutes out, and the 2 minutes cover a reply that was slow to write.
 idwarn=
 idhold=
