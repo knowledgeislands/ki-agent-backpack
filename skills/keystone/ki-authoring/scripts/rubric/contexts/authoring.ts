@@ -12,6 +12,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
 
 export const RUMDL_DEFAULT = `# rumdl owns Markdown wholly: formatting and linting in one tool. Biome owns
 # TypeScript, JavaScript, and JSON; the two file domains are disjoint.
@@ -303,162 +304,11 @@ const canonical: Record<OwnedFile, string> = {
 }
 
 const GLOB_CHARACTERS = /[*?[\]{}!]/
-const MARKDOWN_FILE = /\.(?:md|markdown|mdx)$/i
-const VERIFIER_READ_LIMIT = 8 * 1024 * 1024
 
 /** The exclude entries the house template already carries: house-owned, so a declaration needs no verifier. */
 const templateExclusions = (): ReadonlySet<string> => {
   const template = RUMDL_DEFAULT.match(/^exclude = \[\n((?: {2}"[^"\n]*",?\n)+)\]$/m)?.[1] ?? ''
   return new Set([...template.matchAll(/"([^"\n]*)"/g)].map((match) => match[1] as string))
-}
-
-/** What is wrong with a path inside the repository, or nothing: relative, normalised and in forward slashes. */
-const pathIssue = (entry: unknown): string | undefined => {
-  if (typeof entry !== 'string') return 'must be a repository-relative path string'
-  if (entry.trim() === '') return 'must not be empty'
-  if (entry !== entry.trim()) return 'must not carry surrounding whitespace'
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what the check refuses
-  if (/[\u0000-\u001f\u007f]/.test(entry)) return 'must not carry control characters'
-  if (entry.includes('\\')) return 'must use forward slashes'
-  if (/^(?:\/|~|[A-Za-z]:)/.test(entry)) return 'must be relative to the repository root, not absolute'
-  const segments = entry.replace(/\/$/, '').split('/')
-  if (segments.includes('..')) return 'must not escape the repository with ".."'
-  if (segments.some((segment) => segment === '' || segment === '.')) return 'must be a normalised path'
-  if (/^[*?/]+$/.test(entry)) return 'must name a folder or file, not the whole repository'
-  return undefined
-}
-
-/** A repository file's text, or nothing: a held path is refused before it is stat-ed or opened. */
-const readCapped = (repository: string, relative: string, held: readonly string[]): string | undefined => {
-  if (isHeld(held, relative)) return undefined
-  try {
-    const path = join(repository, relative)
-    const metadata = lstatSync(path)
-    if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size > VERIFIER_READ_LIMIT) return undefined
-    return readFileSync(path, 'utf8')
-  } catch {
-    return undefined
-  }
-}
-
-/** Every Markdown file below a folder, as repository-relative paths; links are not followed. */
-const markdownBelow = (repository: string, folder: string, held: readonly string[]): string[] => {
-  const found: string[] = []
-  const walk = (directory: string): void => {
-    if (isHeld(held, directory)) return
-    for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
-      const path = `${directory}/${entry.name}`
-      if (isHeld(held, path)) continue
-      if (entry.isDirectory() && !entry.isSymbolicLink()) walk(path)
-      else if (MARKDOWN_FILE.test(entry.name)) found.push(path)
-    }
-  }
-  walk(folder)
-  return found.sort()
-}
-
-const SCRIPT_REFERENCE = /(?:bun|npm|pnpm|yarn)(?:\s+run)?\s+([\w:.-]+)/g
-const WIRED_ROOTS = ['test', 'verify', 'check', 'validate']
-
-/** The command a package script runs when a test or verify script reaches it, following `bun run <name>`. */
-const wiredScript = (repository: string, name: string, held: readonly string[]): string | undefined => {
-  const text = readCapped(repository, 'package.json', held)
-  if (text === undefined) return undefined
-  let scripts: Record<string, unknown>
-  try {
-    scripts = (JSON.parse(text) as { scripts?: Record<string, unknown> }).scripts ?? {}
-  } catch {
-    return undefined
-  }
-  const reach = new Set<string>()
-  const queue = WIRED_ROOTS.filter((root) => typeof scripts[root] === 'string')
-  while (queue.length > 0) {
-    const current = queue.pop() as string
-    if (reach.has(current)) continue
-    reach.add(current)
-    for (const match of String(scripts[current]).matchAll(SCRIPT_REFERENCE)) {
-      const next = match[1] as string
-      if (typeof scripts[next] === 'string') queue.push(next)
-    }
-  }
-  return reach.has(name) && typeof scripts[name] === 'string' ? (scripts[name] as string) : undefined
-}
-
-/** Whether a command, or a repository file it runs, names the lock on a line that is not a comment. */
-const commandNamesLock = (repository: string, command: string, lock: string, held: readonly string[]): boolean => {
-  const live = (text: string): boolean =>
-    text.split(/\r?\n/).some((line) => line.includes(lock) && !/^\s*(?:#|\/\/)/.test(line))
-  if (live(command)) return true
-  return command
-    .split(/\s+/)
-    .filter((token) => token !== '' && !MARKDOWN_FILE.test(token) && pathIssue(token) === undefined)
-    .some((token) => {
-      const text = readCapped(repository, token, held)
-      return text !== undefined && live(text)
-    })
-}
-
-/**
- * What is wrong with a folder's verifier, or nothing. A verifier is `{ lock, check }`: a lock file, outside the
- * folder, recording the sha256 of every Markdown file in it and naming the generator that writes them; and the name
- * of a package script, reached from the repository's test or verify script, that runs a command naming the lock. The
- * audit hashes the folder against the lock itself, so a folder the lock does not cover is never accepted.
- */
-const verifierIssue = (
-  repository: string,
-  folder: string,
-  verifier: unknown,
-  held: readonly string[]
-): string | undefined => {
-  if (verifier === null || typeof verifier !== 'object' || Array.isArray(verifier))
-    return 'verifier must be a table with a `lock` file and a `check` package script'
-  const { lock, check } = verifier as { lock?: unknown; check?: unknown }
-  const lockIssue = pathIssue(lock)
-  if (lockIssue) return `verifier lock ${lockIssue}`
-  const lockPath = (lock as string).replace(/\/$/, '')
-  if (MARKDOWN_FILE.test(lockPath)) return 'verifier lock must be a lock file, not a Markdown file'
-  if (lockPath === folder || lockPath.startsWith(`${folder}/`))
-    return 'verifier lock must sit outside the folder it verifies'
-  if (isHeld(held, lockPath))
-    return `verifier lock ${lockPath} is held, so it was not read and cannot verify the folder`
-  const text = readCapped(repository, lockPath, held)
-  if (text === undefined) return `verifier lock ${lockPath} is not a readable regular file`
-  let parsed: { generator?: unknown; files?: unknown }
-  try {
-    parsed = JSON.parse(text) as typeof parsed
-  } catch {
-    return `verifier lock ${lockPath} is not JSON`
-  }
-  const generator = typeof parsed.generator === 'string' ? parsed.generator : ''
-  if (!pathIssue(generator) && isHeld(held, generator))
-    return `verifier lock ${lockPath} names a generator that is held, so it was not read and cannot verify the folder`
-  const generatorText = pathIssue(generator) ? undefined : readCapped(repository, generator, held)
-  if (
-    generatorText === undefined ||
-    MARKDOWN_FILE.test(generator) ||
-    generator.startsWith(`${folder}/`) ||
-    !generatorText.split(/\r?\n/).some((line) => line.trim() !== '' && !/^\s*(?:#|\/\/)/.test(line))
-  )
-    return `verifier lock ${lockPath} must name an existing non-empty generator outside the folder`
-  const recorded = parsed.files
-  if (recorded === null || typeof recorded !== 'object' || Array.isArray(recorded))
-    return `verifier lock ${lockPath} must record each file's sha256 under \`files\``
-  const files = recorded as Record<string, unknown>
-  const present = markdownBelow(repository, folder, held)
-  if (present.length === 0) return 'holds no Markdown, so there is nothing generated to exclude'
-  for (const path of present) {
-    const content = readCapped(repository, path, held)
-    const expected = files[path]
-    if (typeof expected !== 'string' || content === undefined || sha256(content) !== expected)
-      return `verifier lock ${lockPath} does not cover ${path} with its current sha256, so it is not generated content`
-  }
-  if (typeof check !== 'string' || check === '') return 'verifier must name the package script that runs the lock check'
-  const command = wiredScript(repository, check, held)
-  if (command === undefined)
-    return `verifier check "${check}" is not a package script reached from the test or verify script`
-  if (!commandNamesLock(repository, command, lockPath, held))
-    return `verifier check "${check}" does not run a command that names ${lockPath}`
-  return undefined
 }
 
 /**
