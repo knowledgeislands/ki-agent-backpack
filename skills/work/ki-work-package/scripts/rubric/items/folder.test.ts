@@ -511,11 +511,12 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     ])
   })
 
-  test('reports an unreviewed removal, quiets a reviewed one, and still reports a later removal in the same package', () => {
+  test('a reviewed-removal mark quiets only the document and commit it names', () => {
     const root = setup()
     gitIn(root, 'init', '-q')
-    const marks = (...commits: string[]): string =>
-      `---\nki-id: ki.reg.held\nki-reviewed-removals:\n${commits.map((commit) => `  - ${commit}`).join('\n')}\n---\n# ki.reg.held\n`
+    const marks = (...entries: string[]): string =>
+      `---\nki-id: ki.reg.held\nki-reviewed-removals:\n${entries.map((entry) => `  - ${entry}`).join('\n')}\n---\n# ki.reg.held\n`
+    const head = (): string => execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
     for (const [number, title] of [
       ['10', 'First'],
       ['20', 'Second'],
@@ -526,29 +527,34 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     gitIn(root, 'commit', '-q', '-m', 'add')
     gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md'))
     gitIn(root, 'commit', '-q', '-m', 'remove two')
-    const first = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-    // Unreviewed: both removals are reported.
-    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([
-      join(PACKAGE, '10-first.change.md'),
-      join(PACKAGE, '20-second.change.md')
-    ])
-    expect(failing(asideOf(root))[0]?.message).toContain('ki-reviewed-removals')
-    // Reviewed: the owner lists the commit, by a prefix, and both go quiet.
-    write(root, join(PACKAGE, '_index.md'), marks(first.slice(0, 9)))
-    expect(failing(asideOf(root))).toEqual([])
-    // A different, later removal in the same package is still reported.
+    const first = head().slice(0, 9)
+    const subjects = (): string[] => failing(asideOf(root)).map((outcome) => outcome.subject)
+    // Unmarked: both removals are reported, and the message names the form of the mark.
+    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
+    expect(failing(asideOf(root))[0]?.message).toContain(`${first}:10-first.change.md`)
+    // NEGATIVE: a bare commit prefix, the earlier loose form, names no document and quiets nothing.
+    write(root, join(PACKAGE, '_index.md'), marks(first))
+    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
+    // NEGATIVE: marking one document in the commit leaves the other removed document reported.
+    write(root, join(PACKAGE, '_index.md'), marks(`${first}:10-first.change.md`))
+    expect(subjects()).toEqual([join(PACKAGE, '20-second.change.md')])
+    // NEGATIVE: a mark naming the right document under another commit quiets nothing.
+    write(root, join(PACKAGE, '_index.md'), marks(`${'0'.repeat(9)}:10-first.change.md`))
+    expect(subjects()).toHaveLength(2)
+    // NEGATIVE: a commit prefix too short to name a commit quiets nothing.
+    write(root, join(PACKAGE, '_index.md'), marks(`${first.slice(0, 4)}:10-first.change.md`))
+    expect(subjects()).toHaveLength(2)
+    // Marking both documents by name quiets both.
+    write(root, join(PACKAGE, '_index.md'), marks(`${first}:10-first.change.md`, `${first}:20-second.change.md`))
+    expect(subjects()).toEqual([])
+    // NEGATIVE: a later removal in the same package is still reported.
     gitIn(root, 'rm', '-q', join(PACKAGE, '30-third.change.md'))
     gitIn(root, 'commit', '-q', '-m', 'remove third')
-    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '30-third.change.md')])
-    // A mark too short to name a commit quiets nothing.
-    write(root, join(PACKAGE, '_index.md'), marks(first.slice(0, 4)))
-    expect(failing(asideOf(root))).toHaveLength(3)
-    // The remedy keeps working: restore the change, close it, and nothing is read as removed.
+    expect(subjects()).toEqual([join(PACKAGE, '30-third.change.md')])
+    // The remedy keeps working: restore the change, close it, and nothing is read as removed for it.
+    write(root, join(PACKAGE, '_index.md'), marks(first))
     write(root, join(PACKAGE, '30-third.change.md'), change('done', 'Third'))
-    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([
-      join(PACKAGE, '10-first.change.md'),
-      join(PACKAGE, '20-second.change.md')
-    ])
+    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
   })
 
   test('says nothing about removals where there is no Git history', () => {
