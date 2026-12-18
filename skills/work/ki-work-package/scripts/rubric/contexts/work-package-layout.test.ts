@@ -94,15 +94,6 @@ describe('FOLDER-1 closed list', () => {
     expect(packageStray(folder)).toEqual([])
   })
 
-  test('change numbers of 100 and above are admitted', () => {
-    const root = fixture()
-    const folder = pkg(root)
-    for (const name of ['100-big-change.change.md', '101-other.work.md', '100-big-change.review.md'])
-      write(root, join(PACKAGE, name), '# x\n')
-    write(root, join(PACKAGE, 'done/100-big-change.md'), '# x\n')
-    expect(packageStray(folder)).toEqual([])
-  })
-
   test('the retired package files and folders fail', () => {
     const root = fixture()
     const folder = pkg(root)

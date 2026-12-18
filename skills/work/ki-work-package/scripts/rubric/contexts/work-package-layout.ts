@@ -25,9 +25,9 @@ export const WORK_DIRECTORY = 'work'
 export const ENTRY_FILE = '_index.md'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /** A change document, `NN-<slug>.change.md`, numbered in tens by group. */
-export const CHANGE_DOCUMENT = new RegExp(`^\\d{2,}-${KEBAB}\\.change\\.md$`)
+export const CHANGE_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.change\\.md$`)
 /** A work document, `NN-<slug>.work.md`: the work being delivered, one row per item (WORK-DOC a). */
-export const WORK_DOCUMENT = new RegExp(`^\\d{2,}-${KEBAB}\\.work\\.md$`)
+export const WORK_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.work\\.md$`)
 /** The words a draft file never takes: `change`, `work`, and the file kinds the closed list bars. */
 export const BARRED_DRAFT_WORDS = [
   'change',
@@ -46,11 +46,11 @@ export const BARRED_DRAFT_WORDS = [
  * lower-case word outside {@link BARRED_DRAFT_WORDS}; the first group is the `NN-<slug>` stem it shares with its change
  * document.
  */
-export const DRAFT_FILE = new RegExp(`^(\\d{2,}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
+export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
 /** The folder of landed evidence directly in a package, beside its change documents. */
 export const DONE_FOLDER = 'done'
 /** A landed-evidence file in `done/`, `NN-<slug>.md`; the first group is the `NN-<slug>` stem of its change document. */
-export const DONE_FILE = new RegExp(`^(\\d{2,}-${KEBAB})\\.md$`)
+export const DONE_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.md$`)
 /** The size above which a change document is flagged for a tidy, about 30 KB, in bytes. */
 export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
 /** The size above which an `_index.md` is flagged for a tidy, about 15 KB, in bytes. */
@@ -322,7 +322,7 @@ const reviewImageFolders = (folder: string, listed = entries(folder)): readonly 
   const slugs = new Set(
     listed
       .filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name))
-      .map((entry) => entry.name.replace(/^\d{2,}-/, '').replace(/\.change\.md$/, ''))
+      .map((entry) => entry.name.replace(/^\d{2}-/, '').replace(/\.change\.md$/, ''))
   )
   return listed
     .filter(
