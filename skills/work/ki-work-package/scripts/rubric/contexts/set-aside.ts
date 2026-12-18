@@ -1,5 +1,5 @@
 /**
- * Setting aside, read for FOLDER-11 and FOLDER-12. The owner's rule of 5 December 2026 (SETASIDE-NONE a) is that a
+ * Setting aside, read for FOLDER-11 and FOLDER-12. The rule is that a
  * change is only ever open, done or cancelled, and that a question stays in its change's Open section until it is
  * answered, withdrawn, or cancelled with its change. Three things break it, each read here without writing anything:
  * a change document whose `ki-status` is neither open (`draft`, `review`, `agreed`, `rolling out`) nor closed (`done`,
@@ -77,8 +77,8 @@ const git = (root: string, args: readonly string[], input?: string): string | un
 }
 
 /**
- * When the rule took effect, 5 December 2026 at 00:00 UTC, the day the owner decided SETASIDE-NONE a, in Unix seconds.
- * A change removed open before it is not reported, its history left in Git and not restored (SETASIDE-OLD a) unless it
+ * When the rule takes effect, 5 December 2026 at 00:00 UTC, in Unix seconds.
+ * A change removed open before it is not reported, its history left in Git and not restored unless it
  * held live work; one removed on or after it fails.
  */
 export const RULE_TAKES_EFFECT = Date.UTC(2026, 11, 5) / 1000

@@ -47,7 +47,7 @@ None.
 
 The latest review, on 22 November 2026, confirmed that the work-package and role standards, the skill's description and the rubric agree with the house's current practice, including messages going by Orca mail. The standards follow no outside specification: their sources are the house's own designs and skills, so no outside source was refreshed. Those in-house sources were last re-read on 9 November 2026, when the work package format change, phase 1, was reviewed.
 
-**Waiting work:** 4.20 gathers, without changing them, the sender-holds, urgent-delivery, writer, dated-wait, trigger and no-setting-aside rules that earlier sat in 4.5, 4.9, 4.10 and 4.19, in [`ki-coordination`](../../ki-coordination/SKILL.md)'s messages standard and in [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/SKILL.md)' mail rules; the owner's decisions behind them are SENDER-HOLDS a, TRIGGER-WAIT a, TRIGGER-KEEP a, DATED-WAITS a and SETASIDE-NONE a. FOLDER-16 reads only what the existing format supplies.
+**Waiting work:** 4.20 gathers, without changing them, the sender-holds, urgent-delivery, writer, dated-wait, trigger and no-setting-aside rules that earlier sat in 4.5, 4.9, 4.10 and 4.19, in [`ki-coordination`](../../ki-coordination/SKILL.md)'s messages standard and in [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/SKILL.md)' mail rules. FOLDER-16 reads only what the existing format supplies.
 
 **Watching:**
 

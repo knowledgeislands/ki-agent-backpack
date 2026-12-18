@@ -665,7 +665,7 @@ describe('FOLDER-13 no open change waits on a date', () => {
     expect(found.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
       ['VIOLATION', 'WARN', join(PACKAGE, '10-open.change.md')]
     ])
-    expect(found[0]?.message).toContain('DATED-WAITS a')
+    expect(found[0]?.message).toContain('no change in a package waits on a date')
   })
 })
 
@@ -714,7 +714,7 @@ describe('FOLDER-14 a supervisor state means the owner has something to do now',
     expect(found.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
       ['VIOLATION', 'WARN', join('work', 'ki', 'a.none', '_index.md')]
     ])
-    expect(found[0]?.message).toContain('TRIGGER-WAIT a')
+    expect(found[0]?.message).toContain('nothing for the owner to do now')
   })
 })
 

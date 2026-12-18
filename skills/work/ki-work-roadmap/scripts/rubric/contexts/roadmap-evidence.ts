@@ -623,7 +623,7 @@ const tolerate = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): vo
  * named beside a project, and the retired `initiative` and `purpose: adoption` warn until the window closes, then fail.
  */
 /**
- * Every open record names a Project or a theme (PROJECT-RULE a): a theme alone serves upkeep and other work with no
+ * Every open record names a Project or a theme: a theme alone serves upkeep and other work with no
  * Project. Until the territory's rollout is done an open record naming neither warns.
  */
 export const PROJECT_EXPECTED = 'an open record should name its project, or its theme where it serves no project'
@@ -661,7 +661,7 @@ const retire = (msg: string, file?: string, area = 'ITEM-2', ref = FORMAT): void
   add('FAIL', area, `retired: ${msg}`, ref, file)
 
 /**
- * A dated roadmap checkpoint (DATED-WAITS a): a record held `waiting-for` with a `review` date, which brings its work
+ * A dated roadmap checkpoint: a record held `waiting-for` with a `review` date, which brings its work
  * back into play on that date. It is the one form in which a triage record carries a horizon.
  */
 const isDatedCheckpoint = (horizon: string | undefined, hold: unknown): boolean => {

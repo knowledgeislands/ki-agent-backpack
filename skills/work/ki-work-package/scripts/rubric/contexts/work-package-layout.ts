@@ -26,7 +26,7 @@ export const ENTRY_FILE = '_index.md'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /** A change document, `NN-<slug>.change.md`, numbered in tens by group. */
 export const CHANGE_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.change\\.md$`)
-/** A work document, `NN-<slug>.work.md`: the work being delivered, one row per item (WORK-DOC a). */
+/** A work document, `NN-<slug>.work.md`: the work being delivered, one row per item. */
 export const WORK_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.work\\.md$`)
 /** The words a draft file never takes: `change`, `work`, and the file kinds the closed list bars. */
 export const BARRED_DRAFT_WORDS = [
@@ -738,12 +738,12 @@ const datedWaitOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     return datedWaitFindings(text).map((item) => ({
       status: 'VIOLATION' as const,
       level: 'WARN' as const,
-      message: `this open change waits on a date: "${item}"; no change in a package waits on a date (DATED-WAITS a), so write the work that can only move later as a dated roadmap checkpoint, which brings it back into play at that date, and close the change or keep in it only work that can move now`,
+      message: `this open change waits on a date: "${item}"; no change in a package waits on a date, so write the work that can only move later as a dated roadmap checkpoint, which brings it back into play at that date, and close the change or keep in it only work that can move now`,
       subject: join(folder.subject, name)
     }))
   })
 
-/** The states that mean only that the owner has something to do now (TRIGGER-WAIT a). */
+/** The states that mean only that the owner has something to do now. */
 const SUPERVISOR_STATES: readonly string[] = ['with-supervisor', 'handoff-to-supervisor']
 const STATE_LINE = /^ki-state:[ \t]*(.*?)[ \t]*$/m
 const FRONT_MATTER_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---/
@@ -831,7 +831,7 @@ const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]
     {
       status: 'VIOLATION' as const,
       level: 'WARN' as const,
-      message: `this package is \`${state}\` with nothing for the owner to do now (TRIGGER-WAIT a): no open change holds a question in its Open section, or a step with \`**Do:** owner\`, that lacks a Defer clause; a supervisor state means only that the owner has something to do now, so set it \`with-worker\` if its bot has the next move, otherwise close the package, a waiting work record keeping its trigger as a roadmap checkpoint and a waiting external or life task going to the Harbour`,
+      message: `this package is \`${state}\` with nothing for the owner to do now: no open change holds a question in its Open section, or a step with \`**Do:** owner\`, that lacks a Defer clause; a supervisor state means only that the owner has something to do now, so set it \`with-worker\` if its bot has the next move, otherwise close the package, a waiting work record keeping its trigger as a roadmap checkpoint and a waiting external or life task going to the Harbour`,
       subject: join(folder.subject, ENTRY_FILE)
     }
   ]

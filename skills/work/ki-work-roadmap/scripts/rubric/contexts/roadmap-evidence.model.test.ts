@@ -214,7 +214,7 @@ test('an open record naming neither project nor theme warns, and fails once proj
       msg: 'project rollout: an open record should name its project, or its theme where it serves no project'
     })
   ])
-  // A theme alone serves upkeep and other work with no Project (PROJECT-RULE a).
+  // A theme alone serves upkeep and other work with no Project.
   expect(rollout(createRepository(`${open}\nki-theme: platform`, ''))).toEqual([])
   // A legacy ki-initiative reads as the theme, under its own migration warning.
   expect(rollout(createRepository(`${open}\nki-initiative: platform`, ''))).toEqual([])
