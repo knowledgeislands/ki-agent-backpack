@@ -269,42 +269,111 @@ const gitIgnored = async (root: string, paths: readonly string[]): Promise<Set<s
   })
 }
 
+const SHA256 = /^[0-9a-f]{64}$/
+const FOLDER_NAME = /^[\w.-]+$/
+
+/** A hash map of a vendored tree: a non-empty object of relative file paths to SHA-256 digests. */
+const isHashMap = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const entries = Object.entries(value)
+  return (
+    entries.length > 0 &&
+    entries.every(
+      ([path, hash]) =>
+        typeof hash === 'string' && SHA256.test(hash) && !isAbsolute(path) && !path.split('/').includes('..')
+    )
+  )
+}
+
+/**
+ * The vendored folders a well-formed lock of the vendoring contract declares, or none. Version 1 locks
+ * `packages/<name>/` for a lock named `<name>-lock.json` with one flat `files` map of SHA-256 digests; version 2 lists
+ * the folders in `packages` (each the lock's own name or `<name>-*`) and groups `files` by exactly those folders.
+ * Anything else, such as another tool's lock, a lock with missing or non-digest hashes, or a folder the lock's own
+ * name does not match, declares nothing.
+ */
+const lockFolders = (name: string, lock: unknown): string[] => {
+  if (!lock || typeof lock !== 'object' || Array.isArray(lock)) return []
+  const { version, packages, files } = lock as Record<string, unknown>
+  if (version === 1) return isHashMap(files) ? [name] : []
+  if (version !== 2 || !Array.isArray(packages) || packages.length === 0) return []
+  const folders = packages as unknown[]
+  if (
+    !folders.every(
+      (folder) =>
+        typeof folder === 'string' && FOLDER_NAME.test(folder) && (folder === name || folder.startsWith(`${name}-`))
+    ) ||
+    new Set(folders).size !== folders.length ||
+    !files ||
+    typeof files !== 'object' ||
+    Array.isArray(files)
+  )
+    return []
+  const grouped = files as Record<string, unknown>
+  const names = folders as string[]
+  return Object.keys(grouped).length === names.length && names.every((folder) => isHashMap(grouped[folder]))
+    ? names
+    : []
+}
+
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Whether a script, or a script it runs by `bun run`, `npm run` or `pnpm run`, runs the package's `verify`. */
+const runsVerify = (scripts: Record<string, unknown>, name: string, script = 'test', depth = 0): boolean => {
+  const body = scripts[script]
+  if (typeof body !== 'string' || depth > 5) return false
+  const escaped = escapeRegex(name)
+  if (new RegExp(`\\bself:${escaped}:verify\\b|packages/${escaped}/[\\w./-]+\\.[cm]?[jt]s\\s+verify\\b`).test(body))
+    return true
+  return [...body.matchAll(/\b(?:bun|npm|pnpm)\s+run\s+([\w:.-]+)/g)].some(
+    ([, called]) => called !== undefined && called !== script && runsVerify(scripts, name, called, depth + 1)
+  )
+}
+
 /**
  * The vendored copies a repository declares: each root `<package>-lock.json` (npm's own `package-lock.json` apart)
- * locks `packages/<package>/` and names the units it vendors in its `packages` array, each at `packages/<name>/`; a
- * unit entry carrying its own relative `path` (a tracked bundle served by the site) is a vendored copy at that path.
- * A vendored tree changes only upstream and is checked there, so it is not this repository's boundary source.
+ * that is a well-formed lock of the vendoring contract and whose `verify` the root `test` script runs
+ * (`self:<package>:verify`, or the vendored tool's `verify` directly). It locks `packages/<package>/` and, in a
+ * version 2 lock, each folder its `packages` array lists; a unit entry's own `path` counts only inside one of those
+ * folders. A file name, an arbitrary lock, a lock the repository does not verify or a path outside `packages/<name>/`
+ * never excludes source from the checks. A vendored tree changes only upstream and is checked there, so it is not
+ * this repository's boundary source.
  */
 export const vendoredCopies = async (root: string): Promise<string[]> => {
   const copies = new Set<string>()
   let names: string[] = []
+  let scripts: Record<string, unknown> = {}
   try {
     names = (await readdir(root)).filter((name) => name.endsWith('-lock.json') && name !== 'package-lock.json')
+    const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { scripts?: unknown }
+    if (manifest.scripts && typeof manifest.scripts === 'object' && !Array.isArray(manifest.scripts))
+      scripts = manifest.scripts as Record<string, unknown>
   } catch {
     return []
   }
-  for (const lock of names) {
-    copies.add(`packages/${lock.slice(0, -'-lock.json'.length)}`)
+  for (const file of names) {
+    const name = file.slice(0, -'-lock.json'.length)
+    if (!FOLDER_NAME.test(name) || !runsVerify(scripts, name)) continue
+    let parsed: unknown
     try {
-      const parsed = JSON.parse(await readFile(join(root, lock), 'utf8')) as Record<string, unknown>
-      if (Array.isArray(parsed.packages))
-        for (const name of parsed.packages)
-          if (typeof name === 'string' && /^[\w.-]+$/.test(name)) copies.add(`packages/${name}`)
-      // A unit the lock places elsewhere, such as a bundled Storybook, declares its own tracked `path`.
-      for (const [key, unit] of Object.entries(parsed)) {
-        if (key === 'files' || !unit || typeof unit !== 'object' || Array.isArray(unit)) continue
-        const path = (unit as { path?: unknown }).path
-        if (typeof path === 'string' && /^(?!\/)(?!.*(?:^|\/)\.\.?(?:\/|$))[\w./-]+$/.test(path))
-          copies.add(path.replace(/\/+$/, ''))
-      }
+      parsed = JSON.parse(await readFile(join(root, file), 'utf8'))
     } catch {
-      /* A lock that is not JSON still declares its own copy. */
+      continue
+    }
+    const folders = lockFolders(name, parsed)
+    if (folders.length === 0) continue
+    for (const folder of folders) copies.add(`packages/${folder}`)
+    for (const [key, unit] of Object.entries(parsed as Record<string, unknown>)) {
+      if (key === 'files' || !unit || typeof unit !== 'object' || Array.isArray(unit)) continue
+      const path = (unit as { path?: unknown }).path
+      if (typeof path !== 'string' || path.split('/').some((part) => part === '..' || part === '.')) continue
+      const clean = path.replace(/\/+$/, '')
+      if (folders.some((folder) => clean === `packages/${folder}` || clean.startsWith(`packages/${folder}/`)))
+        copies.add(clean)
     }
   }
   return [...copies]
 }
-
-const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
  * What is not this repository's own source among `files`: paths Git ignores (built output, bundled Storybook) and

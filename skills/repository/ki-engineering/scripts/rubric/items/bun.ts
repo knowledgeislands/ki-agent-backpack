@@ -27,7 +27,7 @@ export const BUN: RubricFamily<EngineeringRubricContext, BunRubricContext> = {
       code: 'BUN-2',
       title: 'Authored scripts and configuration are TypeScript-first',
       description:
-        'Tracked repository scripts and tool configuration avoid `.mjs`, outside a vendored copy a root `<package>-lock.json` declares; Bun executes authored TypeScript directly while Node remains the compiled consumer runtime.',
+        'Tracked repository scripts and tool configuration avoid `.mjs`, outside a vendored copy a verified, well-formed root `<package>-lock.json` declares; Bun executes authored TypeScript directly while Node remains the compiled consumer runtime.',
       sources: ['standard-engineering.md'],
       mechanical: {
         level: 'FAIL',
