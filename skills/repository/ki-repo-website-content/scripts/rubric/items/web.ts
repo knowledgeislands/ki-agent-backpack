@@ -206,7 +206,7 @@ const noPages = (context: WebsiteContext): readonly AuditOutcome[] =>
  * comments (ended by `-->` or `--!>`, with the abrupt `<!-->` and `<!--->`), bogus comments (`<!` or `<?` not opening a
  * comment, ended by the first `>`), CDATA sections only inside `svg` or `math` (anywhere else `<![CDATA[` is a bogus
  * comment), and the bodies of `script`, `style` and `textarea`, where `<img>` is text. An unterminated comment hides
- * only its own opening, as does an unterminated CDATA section, and `svg` or `math` counts as open only while a closing tag remains after it, so what follows is still read: when unsure the element is exposed, never hidden. `noscript`
+ * only its own opening, so what follows is still read: when unsure the element is exposed, never hidden. `noscript`
  * and `template` content stays parsed. A tag's quoted attributes may hold `>`. Every page check shares this reader.
  */
 const ATTRS = String.raw`(?:"[^"]*"|'[^']*'|[^'">])*`
@@ -225,32 +225,21 @@ const FOREIGN = new Set(['svg', 'math'])
 const startTags = (html: string): readonly { name: string; tag: string }[] => {
   const found: { name: string; tag: string }[] = []
   const scan = new RegExp(TOKEN.source, TOKEN.flags)
-  const open = new Map<string, number>()
-  let unclosedForeign = false
-  const foreign = () => [...open.values()].some((depth) => depth > 0)
+  let foreign = 0
   for (let match = scan.exec(html); match !== null; match = scan.exec(html)) {
-    if (match[0].startsWith('<![CDATA[')) {
-      // A section hides its body only inside closed foreign content; elsewhere what is hidden is the least a parser could.
-      if (foreign() && match[0].endsWith(']]>')) continue
-      scan.lastIndex =
-        foreign() || unclosedForeign ? match.index + '<![CDATA['.length : match.index + match[0].indexOf('>') + 1
+    if (match[0].startsWith('<![CDATA[') && foreign === 0) {
+      scan.lastIndex = match.index + match[0].indexOf('>') + 1
       continue
     }
     const closing = match[1]?.toLowerCase()
     if (closing !== undefined) {
-      if (FOREIGN.has(closing)) open.set(closing, Math.max(0, (open.get(closing) ?? 0) - 1))
+      if (FOREIGN.has(closing)) foreign = Math.max(0, foreign - 1)
       continue
     }
     const name = match[2]?.toLowerCase()
     if (name === undefined) continue
     found.push({ name, tag: match[0] })
-    if (FOREIGN.has(name) && !match[0].endsWith('/>')) {
-      // Foreign content opens only while a close tag remains to end it; otherwise ordinary HTML rules apply.
-      const depth = open.get(name) ?? 0
-      const closes = html.slice(scan.lastIndex).match(new RegExp(`</${name}\\b`, 'giu'))?.length ?? 0
-      if (closes > depth) open.set(name, depth + 1)
-      else unclosedForeign = true
-    }
+    if (FOREIGN.has(name) && !match[0].endsWith('/>')) foreign++
     if (RAW_TEXT.has(name)) {
       const close = new RegExp(`</${name}\\b`, 'iu')
       const end = close.exec(html.slice(scan.lastIndex))
