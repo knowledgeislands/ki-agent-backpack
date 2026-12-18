@@ -1,30 +1,50 @@
+import { createHash } from 'node:crypto'
 import { readdirSync } from 'node:fs'
-import { dirname, join, normalize } from 'node:path'
+import { basename, dirname, join, normalize } from 'node:path'
 import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import type { WebsiteContext } from '../contexts/website.ts'
 
 const SOURCE = 'standard-eleventy-site.md'
 
-const inactive = (context: WebsiteContext): readonly AuditOutcome[] | null =>
-  !context.available
-    ? [{ status: 'VIOLATION', message: `target path is not a physical directory: ${context.target}` }]
-    : context.staticStack
-      ? [
-          {
-            status: 'NOT_APPLICABLE',
-            message:
-              'ki-repo-website-content is not applicable: [skills.ki-repo-website] declares stack = "static", which has no Eleventy or Tailwind.'
-          }
-        ]
-      : !context.applicable
-        ? [
-            {
-              status: 'NOT_APPLICABLE',
-              message:
-                'ki-repo-website-content is not applicable: its repository declaration is absent. Detected Eleventy shape is handled by ki-repo coverage.'
-            }
-          ]
-        : null
+/**
+ * `content` items belong to the Eleventy and Tailwind stack and stand down for a declared static stack.
+ * `shared` items apply to any site whose output hosting serves, so they still run for a static stack.
+ * `seo` items check Eleventy's SEO partial; a static stack has no equivalent check yet, so they report
+ * that plainly as INFO rather than as not applicable.
+ */
+type ItemScope = 'content' | 'shared' | 'seo'
+
+const inactive = (context: WebsiteContext, scope: ItemScope = 'content'): readonly AuditOutcome[] | null => {
+  if (!context.available)
+    return [{ status: 'VIOLATION', message: `target path is not a physical directory: ${context.target}` }]
+  if (context.staticStack) {
+    if (scope === 'shared') return null
+    if (scope === 'seo')
+      return [
+        {
+          status: 'INFO',
+          message:
+            'Not yet checked for a static stack: this item inspects the Eleventy SEO partial, and no check of static pages exists. Review the static pages for the same metadata by hand.'
+        }
+      ]
+    return [
+      {
+        status: 'NOT_APPLICABLE',
+        message:
+          'This item is specific to the Eleventy and Tailwind stack; [skills.ki-repo-website] declares stack = "static". Shared output checks still run.'
+      }
+    ]
+  }
+  return context.applicable
+    ? null
+    : [
+        {
+          status: 'NOT_APPLICABLE',
+          message:
+            'ki-repo-website-content is not applicable: its repository declaration is absent. Detected Eleventy shape is handled by ki-repo coverage.'
+        }
+      ]
+}
 
 type MechanicalOptions = {
   overrideLevels?: readonly ViolationLevel[]
@@ -392,41 +412,72 @@ const WEB_18 = mechanical('WEB-18', 'Config-less Tailwind', 'No `tailwind.config
   return one(files.length === 0, 'no tailwind.config.*', `config-less Tailwind expected; found ${files.join(', ')}`)
 })
 
-/**
- * The vendored package a site's `main.css` builds its design on: an `@import` that resolves into `packages/<name>/` when a
- * root `<tool>-lock.json` lists `<name>` (as `packages`, or as the single `package` of a one-unit lock) (a vendored `packages-*` unit, such as Stoa). Such a site takes its tokens from the
- * vendored units and compiles the imports with the Tailwind CLI, so the Tailwind import pair and `@theme inline` do not apply.
- * The import may also name a stylesheet the build serves beside `main.css` by passthrough copy of a vendored file, such as
- * `tokens.css`, which the site then keeps out of `src/`.
- */
-const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css: string): string | null => {
+/** SHA-256 of a file's text, as a vendoring lock records it. */
+const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex')
+
+/** The `files` a root `<tool>-lock.json` records for each vendored package: package name, then path inside the package, then hash. */
+const lockedFiles = (context: WebsiteContext): ReadonlyMap<string, ReadonlyMap<string, string>> => {
+  const locked = new Map<string, Map<string, string>>()
   let locks: string[] = []
   try {
     locks = readdirSync(context.target).filter((name) => name.endsWith('-lock.json'))
   } catch {
-    return null
+    return locked
   }
-  const vendored = new Set<string>()
+  const hashes = (value: unknown): Map<string, string> => {
+    const map = new Map<string, string>()
+    if (value && typeof value === 'object' && !Array.isArray(value))
+      for (const [path, hash] of Object.entries(value)) if (typeof hash === 'string') map.set(path, hash)
+    return map
+  }
   for (const lock of locks)
     try {
-      const parsed = JSON.parse(context.read(lock)) as { package?: unknown; packages?: unknown }
-      if (typeof parsed.package === 'string') vendored.add(parsed.package)
-      if (Array.isArray(parsed.packages))
-        for (const name of parsed.packages) if (typeof name === 'string') vendored.add(name)
+      const parsed = JSON.parse(context.read(lock)) as { package?: unknown; packages?: unknown; files?: unknown }
+      if (typeof parsed.package === 'string') locked.set(parsed.package, hashes(parsed.files))
+      else if (Array.isArray(parsed.packages) && parsed.files && typeof parsed.files === 'object')
+        for (const name of parsed.packages)
+          if (typeof name === 'string') locked.set(name, hashes((parsed.files as Record<string, unknown>)[name]))
     } catch {}
-  // The `addPassthroughCopy({ '<source>': '<assets/...>' })` pairs of the selected configuration sources, as a map from the
-  // served stylesheet path, under `src/`, to the vendored file it copies; this is how a build serves `tokens.css` unchanged.
+  return locked
+}
+
+/** A configuration source with its comments removed, so a commented-out call proves nothing. */
+const withoutComments = (source: string): string =>
+  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1')
+
+/** The `addPassthroughCopy({ '<source>': '<assets/...>' })` pairs a configuration source makes, and only those. */
+const passthroughPairs = (source: string): readonly (readonly [string, string])[] =>
+  [...withoutComments(source).matchAll(/addPassthroughCopy\(\s*\{([^}]*)\}/g)].flatMap((call) =>
+    [...(call[1] ?? '').matchAll(/["']([^"']+)["']\s*:\s*["'](assets\/[^"']+)["']/g)].flatMap((pair) =>
+      pair[1] && pair[2] ? [[pair[1], pair[2]] as const] : []
+    )
+  )
+
+/**
+ * The vendored package a site's `main.css` builds its design on: an `@import` that resolves, directly or through a passthrough
+ * copy the build makes with `addPassthroughCopy`, to a `tokens.css` under `packages/<name>/` whose text hashes to the value the
+ * root `<tool>-lock.json` records for it. Only such a verified shared tokens file stands in for the Tailwind import pair and
+ * `@theme inline`; any other imported package stylesheet, an unlisted file, an edited copy or a bare string pair does not.
+ */
+const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css: string): string | null => {
+  const locked = lockedFiles(context)
+  if (locked.size === 0) return null
   const served = new Map<string, string>()
   for (const source of context.configSources)
-    for (const pair of source.content.matchAll(/["']([^"']+)["']\s*:\s*["'](assets\/[^"']+)["']/g)) {
-      const from = normalize(join(context.siteRoot, pair[1] ?? '')).replaceAll('\\', '/')
-      served.set(normalize(join(context.siteAt('src'), pair[2] ?? '')).replaceAll('\\', '/'), from)
-    }
+    for (const [from, to] of passthroughPairs(source.content))
+      served.set(
+        normalize(join(context.siteAt('src'), to)).replaceAll('\\', '/'),
+        normalize(join(context.siteRoot, from)).replaceAll('\\', '/')
+      )
   for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
     const resolved = normalize(join(dirname(mainCssPath), match[1] ?? match[2] ?? '')).replaceAll('\\', '/')
-    const source = context.has(resolved) ? resolved : (served.get(resolved) ?? '')
-    const name = /^packages\/([^/]+)\//.exec(source)?.[1]
-    if (name && vendored.has(name) && context.has(source)) return name
+    const source = resolved.startsWith('packages/') ? resolved : (served.get(resolved) ?? '')
+    const found = /^packages\/([^/]+)\/(.+)$/.exec(source)
+    const name = found?.[1]
+    const inside = found?.[2]
+    if (!name || !inside || basename(inside) !== 'tokens.css' || !context.has(source)) continue
+    const expected = locked.get(name)?.get(inside)
+    if (expected && expected === sha256(context.read(source))) return name
   }
   return null
 }
@@ -441,7 +492,7 @@ const plainStylesheet = (context: WebsiteContext): string | null => {
 const WEB_19 = mechanical(
   'WEB-19',
   'Tailwind import pair',
-  '`main.css` imports `tailwindcss`, then `tokens.css`, unless it is built on vendored package units.',
+  '`main.css` imports `tailwindcss`, then `tokens.css`, unless it imports a vendored `tokens.css` that its lock verifies.',
   'WARN',
   (context) => {
     const stop = inactive(context)
@@ -481,7 +532,7 @@ const WEB_19 = mechanical(
 const WEB_20 = mechanical(
   'WEB-20',
   'Token utility exposure',
-  '`tokens.css` exposes variables through `@theme inline`, unless `main.css` is built on vendored package units.',
+  '`tokens.css` exposes variables through `@theme inline`, unless `main.css` imports a vendored `tokens.css` that its lock verifies.',
   'WARN',
   (context) => {
     const stop = inactive(context)
@@ -554,7 +605,7 @@ const WEB_26 = mechanical(
   'A `seo-meta` partial exists under `_includes/partials/`.',
   'WARN',
   (context) =>
-    inactive(context) ??
+    inactive(context, 'seo') ??
     one(
       context.seoMeta,
       'seo-meta partial present',
@@ -572,7 +623,7 @@ const WEB_27 = mechanical(
   '`base.njk` includes the SEO partial.',
   'WARN',
   (context) => {
-    const stop = inactive(context)
+    const stop = inactive(context, 'seo')
     if (stop) return stop
     if (!context.baseLayoutPath)
       return [{ status: 'NOT_APPLICABLE', message: 'no src/_includes/layouts/base.njk to include the SEO partial' }]
@@ -592,7 +643,7 @@ const WEB_28 = mechanical(
   '`noindex` front matter emits robots metadata.',
   'WARN',
   (context) => {
-    const stop = inactive(context)
+    const stop = inactive(context, 'seo')
     if (stop) return stop
     if (!context.noindexPages.length)
       return [{ status: 'NOT_APPLICABLE', message: 'no site page sets noindex: true in its front matter' }]
@@ -624,7 +675,7 @@ const WEB_29 = judgment(
 const WEB_30 = mechanical(
   'WEB-30',
   'Local build and development scripts',
-  'The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on vendored package units, with no CSS watcher, does not need.',
+  'The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on a lock-verified vendored `tokens.css`, with no CSS watcher, does not need.',
   'WARN',
   (context) => {
     const stop = inactive(context)
@@ -689,7 +740,7 @@ const WEB_32 = mechanical(
   'A local `clean` script is present in the selected site package.',
   'WARN',
   (context) =>
-    inactive(context) ??
+    inactive(context, 'shared') ??
     one(Boolean(script(context, 'clean')), 'clean script present', 'no local clean script', context.packagePath)
 )
 
@@ -699,7 +750,7 @@ const WEB_33 = mechanical(
   'Generated site output is gitignored at the selected site-root path.',
   'FAIL',
   (context) => {
-    const stop = inactive(context)
+    const stop = inactive(context, 'shared')
     if (stop) return stop
     const text = context.read('.gitignore')
     const distPath = siteDistPath(context)
@@ -726,7 +777,7 @@ const WEB_35 = mechanical(
   '`dist/` is fully generated and never hand-edited: Git tracks no file under `<site-root>/dist`.',
   'FAIL',
   (context) => {
-    const stop = inactive(context)
+    const stop = inactive(context, 'shared')
     if (stop) return stop
     const distPath = siteDistPath(context)
     if (context.trackedDist === null)
@@ -774,7 +825,7 @@ const WEB_39 = mechanical(
   'The selected site package manifest is physical and parseable.',
   'FAIL',
   (context) =>
-    inactive(context) ??
+    inactive(context, 'shared') ??
     one(
       context.packageOk,
       'package.json present and parseable',
@@ -786,7 +837,7 @@ const WEB_39 = mechanical(
 const WEB_40 = mechanical(
   'WEB-40',
   'Tailwind CLI dependency',
-  '`@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on vendored package units.',
+  '`@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on a lock-verified vendored `tokens.css`.',
   'WARN',
   (context) => {
     const stop = inactive(context)

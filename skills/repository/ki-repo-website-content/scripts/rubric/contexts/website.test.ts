@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -655,6 +656,8 @@ test('WEB-35 fails tracked files under the site dist and ignores untracked build
     expect(WEB.items.find((entry) => entry.code === code)?.verdict).toBeUndefined()
 })
 
+const sha = (text: string): string => createHash('sha256').update(text).digest('hex')
+
 test('WEB-19 and WEB-20 stand down for a stylesheet built on vendored package units, and only then', () => {
   const repository = fixture()
   const css = join(repository, 'apps', 'site', 'src', 'assets', 'css')
@@ -674,7 +677,37 @@ test('WEB-19 and WEB-20 stand down for a stylesheet built on vendored package un
   expect(audit().w20[0]?.status).toBe('VIOLATION')
 
   // Listed by a vendoring lock, it is a vendored unit: both items are not applicable.
+  // A lock that lists the package but records no hash for the file does not verify it.
   writeFileSync(join(repository, 'stoa-lock.json'), '{"packages":["stoa","stoa-site"]}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
+
+  // A recorded hash the copy no longer matches (a local edit) does not verify it either.
+  const lock = (hash: string) =>
+    writeFileSync(
+      join(repository, 'stoa-lock.json'),
+      JSON.stringify({ version: 2, packages: ['stoa'], files: { stoa: { 'styles/tokens.css': hash } } })
+    )
+  lock(sha(':root{--other:1}\n'))
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
+
+  // Importing a lock-verified package stylesheet that is not the shared tokens does not count.
+  mkdirSync(join(repository, 'packages', 'stoa', 'styles'), { recursive: true })
+  writeFileSync(join(repository, 'packages', 'stoa', 'styles', 'theme.css'), 'a{}\n')
+  writeFileSync(
+    join(repository, 'stoa-lock.json'),
+    JSON.stringify({ version: 2, packages: ['stoa'], files: { stoa: { 'styles/theme.css': sha('a{}\n') } } })
+  )
+  writeFileSync(
+    join(css, 'main.css'),
+    '@import "../../../../../packages/stoa/styles/theme.css";\n@import "./tokens.css";\n'
+  )
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+  writeFileSync(join(css, 'main.css'), main)
+
+  // The recorded hash matches: both items are not applicable.
+  lock(sha(':root{}\n'))
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
   expect(audit().w20.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
 
@@ -703,8 +736,28 @@ test('WEB-19 and WEB-20 stand down for a stylesheet importing a vendored tokens.
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'VIOLATION'])
   expect(audit().w20[0]?.status).toBe('VIOLATION')
 
-  // Listed by a lock and served by the passthrough copy: both are not applicable, quoted import or not.
+  // Listed by a lock that records no hash for the file: still not verified.
   writeFileSync(join(repository, 'tower-tokens-lock.json'), '{"version":1,"package":"tower-tokens"}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'VIOLATION'])
+  writeFileSync(
+    join(repository, 'tower-tokens-lock.json'),
+    JSON.stringify({ version: 1, package: 'tower-tokens', files: { 'tokens.css': sha(':root{}\n') } })
+  )
+
+  // A string pair that no addPassthroughCopy call makes, or one inside a comment, serves nothing.
+  writeFileSync(
+    config,
+    `const pairs = { '../../packages/tower-tokens/tokens.css': 'assets/css/tokens.css' }\nexport default function () {}\n`
+  )
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'VIOLATION'])
+  writeFileSync(
+    config,
+    `// c.addPassthroughCopy({ '../../packages/tower-tokens/tokens.css': 'assets/css/tokens.css' })\nexport default function () {}\n`
+  )
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'VIOLATION'])
+  writeFileSync(config, passthrough)
+
+  // Listed, hash-verified and served by the passthrough copy: both are not applicable, quoted import or not.
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
   expect(audit().w20.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
   writeFileSync(join(css, 'main.css'), '@import "./tokens.css";\n')
@@ -744,8 +797,16 @@ test('WEB-30 and WEB-40 stand down for a plain stylesheet on vendored package un
   expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
   expect(audit().w40[0]?.status).toBe('VIOLATION')
 
-  // Vendored, plain CSS: only a dev script is wanted, and no Tailwind CLI.
+  // A lock that names the package but records no hash for the file does not verify it.
   writeFileSync(join(repository, 'tower-tokens-lock.json'), '{"version":1,"package":"tower-tokens"}\n')
+  expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'VIOLATION'])
+  expect(audit().w40[0]?.status).toBe('VIOLATION')
+
+  // Vendored, plain CSS: only a dev script is wanted, and no Tailwind CLI.
+  writeFileSync(
+    join(repository, 'tower-tokens-lock.json'),
+    JSON.stringify({ version: 1, package: 'tower-tokens', files: { 'tokens.css': sha(':root{}\n') } })
+  )
   expect(audit().w30.map((outcome) => outcome.status)).toEqual(['PASS', 'PASS'])
   expect(audit().w40.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
 
@@ -761,15 +822,44 @@ test('WEB-30 and WEB-40 stand down for a plain stylesheet on vendored package un
   expect(audit().w40[0]?.status).toBe('VIOLATION')
 })
 
-test('a static stack declaration turns every content item not applicable', () => {
+test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
   const repository = fixture()
   writeFileSync(
     join(repository, '.ki.toml'),
     '[skills.ki-repo-website]\nstack = "static"\n\n[skills.ki-repo-website-content]\n'
   )
-  const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
-  const outcomes = WEB.items.flatMap((entry) => entry.mechanical?.audit.run(context) ?? [])
-  expect(outcomes.length).toBeGreaterThan(20)
-  expect(outcomes.every((outcome) => outcome.status === 'NOT_APPLICABLE')).toBe(true)
-  expect(outcomes[0]?.message).toContain('stack = "static"')
+  const run = () => {
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return Object.fromEntries(WEB.items.map((entry) => [entry.code, entry.mechanical?.audit.run(context) ?? []]))
+  }
+  const outcomes = run()
+
+  // Eleventy and Tailwind items stand down, and say why.
+  for (const code of ['WEB-1', 'WEB-6', 'WEB-18', 'WEB-19', 'WEB-30', 'WEB-40', 'WEB-41'])
+    expect(outcomes[code]?.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
+  expect(outcomes['WEB-1']?.[0]?.message).toContain('stack = "static"')
+
+  // The SEO items are not silently not applicable: they say no static check exists.
+  for (const code of ['WEB-26', 'WEB-27', 'WEB-28'])
+    expect(outcomes[code]?.map((outcome) => outcome.status)).toEqual(['INFO'])
+
+  // The shared output items still run and still fail.
+  expect(outcomes['WEB-33']?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+  expect(outcomes['WEB-32']?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+
+  writeFileSync(join(repository, '.gitignore'), 'apps/site/dist/\n')
+  writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{"build":"bun build.ts","clean":"rm"}}')
+  const clean = run()
+  for (const code of ['WEB-32', 'WEB-33', 'WEB-39'])
+    expect(clean[code]?.map((outcome) => outcome.status)).toEqual(['PASS'])
+
+  writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{not json')
+  expect(run()['WEB-39']?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+  writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{}')
+
+  execFileSync('git', ['init', '--quiet', repository])
+  mkdirSync(join(repository, 'apps/site/dist'), { recursive: true })
+  writeFileSync(join(repository, 'apps/site/dist/index.html'), '<p>built</p>\n')
+  execFileSync('git', ['-C', repository, 'add', '-f', '--', 'apps/site/dist/index.html'])
+  expect(run()['WEB-35']?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
 })

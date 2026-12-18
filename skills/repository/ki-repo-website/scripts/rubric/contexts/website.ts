@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { inspectWebsiteSelection, type WebsiteSelection, type WebsiteSite } from '../../shared/site-selection.ts'
@@ -28,6 +28,8 @@ export type WebsiteCoreContext = {
   readonly scripts: Readonly<Record<string, string>>
   readonly siteScripts: Readonly<Record<string, string>>
   readonly turboTasks: readonly string[]
+  /** Vendored packages with a root `<package>-lock.json` and a root `self:<package>:verify` script: the only guards SITE-4 accepts. */
+  readonly verifyGuards: readonly string[]
   readonly gitignore: string | null
 }
 
@@ -103,6 +105,18 @@ const stackContradictions = (root: string, site: WebsiteSite, sitePackagePath: s
   return [...files, ...dependencies]
 }
 
+/** The vendored packages whose root lock and root `self:<package>:verify` script both exist. */
+const verifyGuards = (root: string, scripts: Readonly<Record<string, string>>): readonly string[] => {
+  try {
+    return readdirSync(root)
+      .filter((name) => name.endsWith('-lock.json') && safeFile(join(root, name)))
+      .map((name) => name.slice(0, -'-lock.json'.length))
+      .filter((name) => name.length > 0 && typeof scripts[`self:${name}:verify`] === 'string')
+  } catch {
+    return []
+  }
+}
+
 const parsePackage = (path: string): { packageState: PackageState; scripts: Record<string, string> } => {
   if (!existsSync(path)) return { packageState: 'missing', scripts: {} }
   if (!safeFile(path)) return { packageState: 'unsafe', scripts: {} }
@@ -163,6 +177,7 @@ const contextFor = (
     sitePackageState: sitePackageEvidence.packageState,
     siteScripts: sitePackageEvidence.scripts,
     turboTasks: declaredTurboTasks,
+    verifyGuards: available ? verifyGuards(root, packageEvidence.scripts) : [],
     gitignore
   }
 }

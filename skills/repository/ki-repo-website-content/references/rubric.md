@@ -79,9 +79,9 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-18 [M] — Config-less Tailwind** — No `tailwind.config.*` exists. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-19 [M] — Tailwind import pair** — `main.css` imports `tailwindcss`, then `tokens.css`, unless it is built on vendored package units. (standard-eleventy-site.md)
+- **WEB-19 [M] — Tailwind import pair** — `main.css` imports `tailwindcss`, then `tokens.css`, unless it imports a vendored `tokens.css` that its lock verifies. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-20 [M] — Token utility exposure** — `tokens.css` exposes variables through `@theme inline`, unless `main.css` is built on vendored package units. (standard-eleventy-site.md)
+- **WEB-20 [M] — Token utility exposure** — `tokens.css` exposes variables through `@theme inline`, unless `main.css` imports a vendored `tokens.css` that its lock verifies. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-21 [J] — Semantic design tokens** — Semantic palette and self-hosted fonts follow the standard. (standard-eleventy-site.md)
   - _Evidence scope:_ Semantic palette and self-hosted fonts follow the standard.
@@ -119,7 +119,7 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Review prompt:_ Where the site is public, does it ship and scope the required discovery and application assets?
   - _Outcomes:_ conforming; revision required; design decision required
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
-- **WEB-30 [M] — Local build and development scripts** — The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on vendored package units, with no CSS watcher, does not need. (standard-eleventy-site.md)
+- **WEB-30 [M] — Local build and development scripts** — The selected site package has a local `build` script invoking Eleventy and a local `ki:site:dev` script using `concurrently`, which a plain stylesheet on a lock-verified vendored `tokens.css`, with no CSS watcher, does not need. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-31 [M] — Local development script fan-out** — The local `ki:site:dev` script fans out to local `ki:site:dev:css` and `ki:site:dev:serve` scripts. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
@@ -151,7 +151,7 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
 - **WEB-39 [M] — Parseable package manifest** — The selected site package manifest is physical and parseable. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-40 [M] — Tailwind CLI dependency** — `@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on vendored package units. (standard-eleventy-site.md)
+- **WEB-40 [M] — Tailwind CLI dependency** — `@tailwindcss/cli` is a dependency, unless `main.css` is plain CSS on a lock-verified vendored `tokens.css`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-41 [M] — Website opt-in** — Applicable sites declare `[skills.ki-repo-website-content]`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.

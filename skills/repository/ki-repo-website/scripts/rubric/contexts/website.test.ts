@@ -266,14 +266,35 @@ test('SITE-4 accepts a vendored-package verify guard before the terminal command
   const build = (command: string) => {
     writeFileSync(
       join(repository, 'package.json'),
-      JSON.stringify({ scripts: { 'ki:site:build': command, 'ki:site:dev': 'dev', 'ki:site:clean': 'clean' } })
+      JSON.stringify({
+        scripts: {
+          'ki:site:build': command,
+          'ki:site:dev': 'dev',
+          'ki:site:clean': 'clean',
+          'self:stoa:verify': 'verify',
+          'self:case-ui:verify': 'verify',
+          'self:unlocked:verify': 'verify'
+        }
+      })
     )
     const context = createWebsiteCoreSession(options(repository)).subjects[0]?.context()
     if (!context) throw new Error('missing website context')
     return SITE.items.find((item) => item.code === 'SITE-4')?.mechanical?.audit.run(context) ?? []
   }
   const terminal = 'bun run --cwd apps/site build'
+  writeFileSync(join(repository, 'stoa-lock.json'), '{}')
+  writeFileSync(join(repository, 'case-ui-lock.json'), '{}')
 
+  // A verify script no root lock backs, or a name that is no vendored package, is not a guard.
+  expect(build(`bun run self:unlocked:verify && ${terminal}`)).toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
+  )
+  expect(build(`bun run self:missing:verify && ${terminal}`)).toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
+  )
+  expect(build(`bun run self:stoa:verify && bun run self:unlocked:verify && ${terminal}`)).toContainEqual(
+    expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
+  )
   expect(build(`bun run self:stoa:verify && ${terminal}`)).not.toContainEqual(
     expect.objectContaining({ status: 'VIOLATION', subject: 'package.json' })
   )

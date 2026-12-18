@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-17T12:00:00Z
+ki-revised: 2026-12-18T12:00:00Z
 ki-status: in force
 ---
 
@@ -120,7 +120,7 @@ The repository root `package.json` exposes public aliases that delegate to the s
 - `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; an explicit flat site root implements development directly because root and selected package are the same manifest.
 - `ki:site:clean` — delegate to the selected package's `clean` script and remove generated output.
 
-A root alias may begin with one or more `bun run self:<package>:verify &&` guards, which fail the run on a local edit to a vendored package ([`ki-repo-packages`](../../ki-repo-packages/SKILL.md)); the remainder must still be one of the accepted forms above.
+A root alias may begin with one or more `bun run self:<package>:verify &&` guards, each naming a vendored package that has a root `<package>-lock.json` and a root `self:<package>:verify` script, and which fail the run on a local edit to a vendored package ([`ki-repo-packages`](../../ki-repo-packages/SKILL.md)); the remainder must still be one of the accepted forms above.
 
 Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
 
@@ -149,7 +149,7 @@ stack = "static"
 
 - `static` is the only value; the Eleventy and Tailwind stack is the default, so leave the key out for it.
 - The declaration stands in for the implementation, so `ki-repo` STRUCT-4 accepts the core without one. Declaring `ki-repo-website-content` or `ki-repo-website-interactive` as well contradicts it, and STRUCT-4 warns.
-- `ki-repo-website-content` reports every item not applicable. The core's `ki:site:*` seam, the Git-ignored `dist/` and the hosting adapter's checks apply as they do to any site, as do the shared rules for headers, SEO, accessibility and security.
+- `ki-repo-website-content` reports the items that belong to the Eleventy and Tailwind stack not applicable, and still runs the shared output items (generated-output ignore and tracking, the package manifest, the clean script and the shared judgment items). Its SEO items have no static counterpart yet and report as information, not as not applicable. The core's `ki:site:*` seam, the Git-ignored `dist/` and the hosting adapter's checks apply as they do to any site, as do the shared rules for headers, SEO, accessibility and security.
 - A static declaration on a site that holds an Eleventy or Tailwind configuration file or dependency is wrong, and SITE-8 warns; remove the declaration or the use.
 
 An Eleventy site that styles itself with plain CSS on vendored tokens stays on the default stack: its content items stand down when it has no Tailwind import ([`standard-eleventy-site.md`](../../ki-repo-website-content/references/standard-eleventy-site.md)).

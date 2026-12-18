@@ -90,8 +90,15 @@ const expectedTerminal = (context: WebsiteCoreContext, verb: 'build' | 'dev' | '
 
 const publicCommandValid = (context: WebsiteCoreContext, verb: 'build' | 'dev' | 'clean'): boolean => {
   const publicKey = `ki:site:${verb}`
-  // A vendored package's `self:<package>:verify` guard may lead the command: it only fails the run on a local edit.
-  const command = context.scripts[publicKey]?.trim().replace(/^(?:bun run self:[A-Za-z0-9._-]+:verify && )+/, '')
+  // The `self:<package>:verify` guard of a vendored package, one with a root lock and that script, may lead the command: it
+  // only fails the run on a local edit. Any other leading command is not part of the seam.
+  const guards = new Set(context.verifyGuards)
+  let command = context.scripts[publicKey]?.trim()
+  for (;;) {
+    const guard = command ? /^bun run self:([A-Za-z0-9._-]+):verify && /.exec(command) : null
+    if (!command || !guard?.[1] || !guards.has(guard[1])) break
+    command = command.slice(guard[0].length)
+  }
   if (!command) return false
   if (context.siteRoot === '.') return true
   const terminal = expectedTerminal(context, verb)
