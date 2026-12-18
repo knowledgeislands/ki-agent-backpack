@@ -528,7 +528,7 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md'))
     gitIn(root, 'commit', '-q', '-m', 'remove two')
     const first = head().slice(0, 9)
-    const subjects = (): string[] => failing(asideOf(root)).map((outcome) => outcome.subject)
+    const subjects = (): (string | undefined)[] => failing(asideOf(root)).map((outcome) => outcome.subject)
     // Unmarked: both removals are reported, and the message names the form of the mark.
     expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
     expect(failing(asideOf(root))[0]?.message).toContain(`${first}:10-first.change.md`)
