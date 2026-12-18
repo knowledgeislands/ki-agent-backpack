@@ -66,7 +66,10 @@ const item = (
     | 'WEB-32'
     | 'WEB-33'
     | 'WEB-35'
+    | 'WEB-26'
     | 'WEB-40'
+    | 'WEB-43'
+    | 'WEB-44'
     | 'WEB-41'
     | 'WEB-42'
 ) => {
@@ -822,6 +825,45 @@ test('WEB-30 and WEB-40 stand down for a plain stylesheet on vendored package un
   expect(audit().w40[0]?.status).toBe('VIOLATION')
 })
 
+test('a static stack reads its own HTML for metadata, accessibility and security, and fails what is wrong', () => {
+  const repository = fixture()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
+  const site = join(repository, 'apps', 'site')
+  mkdirSync(site, { recursive: true })
+  const run = (html: string) => {
+    writeFileSync(join(site, 'index.html'), html)
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return Object.fromEntries(
+      ['WEB-26', 'WEB-27', 'WEB-28', 'WEB-43', 'WEB-44'].map((code) => [
+        code,
+        item(code as 'WEB-26')
+          .audit.run(context)
+          .map((outcome) => outcome.status)
+      ])
+    )
+  }
+  const good =
+    '<!doctype html><html lang="en"><head><title>Home</title><meta name="description" content="A site">' +
+    '<meta name="viewport" content="width=device-width"><meta name="robots" content="noindex, nofollow"></head>' +
+    '<body><img src="a.png" alt="A"><a href="https://x.example" target="_blank" rel="noopener">x</a></body></html>'
+  expect(Object.values(run(good)).every((statuses) => statuses.join() === 'PASS')).toBe(true)
+
+  // Each area fails again when its fault is present, and a commented-out tag proves nothing.
+  expect(run(good.replace('<title>Home</title>', ''))['WEB-26']).toEqual(['VIOLATION'])
+  expect(
+    run(good.replace('<meta name="description" content="A site">', '<!-- <meta name="description" content="x"> -->'))[
+      'WEB-26'
+    ]
+  ).toEqual(['VIOLATION'])
+  expect(run(good.replace(' lang="en"', ''))['WEB-27']).toEqual(['VIOLATION'])
+  expect(run(good.replace('noindex, nofollow', 'noindex, nofolow'))['WEB-28']).toEqual(['VIOLATION'])
+  expect(run(good.replace(' alt="A"', ''))['WEB-43']).toEqual(['VIOLATION'])
+  expect(run(good.replace(' rel="noopener"', ''))['WEB-44']).toEqual(['VIOLATION'])
+  expect(run(good.replace('<body>', '<body><script src="http://cdn.example/x.js"></script>'))['WEB-44']).toEqual([
+    'VIOLATION'
+  ])
+})
+
 test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
   const repository = fixture()
   writeFileSync(
@@ -839,9 +881,11 @@ test('a static stack keeps the shared output checks live and reports the SEO che
     expect(outcomes[code]?.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
   expect(outcomes['WEB-1']?.[0]?.message).toContain('stack = "static"')
 
-  // The SEO items are not silently not applicable: they say no static check exists.
-  for (const code of ['WEB-26', 'WEB-27', 'WEB-28'])
+  // With no HTML to read, the page checks say review is required, never pass or not applicable.
+  for (const code of ['WEB-26', 'WEB-27', 'WEB-28', 'WEB-43', 'WEB-44']) {
     expect(outcomes[code]?.map((outcome) => outcome.status)).toEqual(['INFO'])
+    expect(outcomes[code]?.[0]?.message).toContain('Review required')
+  }
 
   // The shared output items still run and still fail.
   expect(outcomes['WEB-33']?.map((outcome) => outcome.status)).toEqual(['VIOLATION'])

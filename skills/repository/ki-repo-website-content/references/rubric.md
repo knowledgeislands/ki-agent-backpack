@@ -108,11 +108,11 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Review prompt:_ Where structured JSON5 exists, is it validated during the build and does invalid data stop the build?
   - _Outcomes:_ conforming; revision required; design decision required
   - _Conforming guidance:_ Revise the affected website surface to meet the standard, or record the owning design decision before accepting a deliberate exception.
-- **WEB-26 [M] — SEO metadata partial** — A `seo-meta` partial exists under `_includes/partials/`. (standard-eleventy-site.md)
+- **WEB-26 [M] — SEO metadata partial** — A `seo-meta` partial exists under `_includes/partials/`; a static stack instead needs every HTML page to carry a title and a meta description. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-27 [M] — Site-wide SEO metadata** — `base.njk` includes the SEO partial. (standard-eleventy-site.md)
+- **WEB-27 [M] — Site-wide SEO metadata** — `base.njk` includes the SEO partial; a static stack instead needs every HTML page to declare a document language and a viewport. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Add `{% include "partials/seo-meta.njk" %}` to the `<head>` of `base.njk`.
-- **WEB-28 [M-heuristic] — Noindex metadata** — `noindex` front matter emits robots metadata. (standard-eleventy-site.md)
+- **WEB-28 [M-heuristic] — Noindex metadata** — `noindex` front matter emits robots metadata; a static stack instead needs every robots meta tag to hold valid directives. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Emit `<meta name="robots" content="noindex, nofollow">` from the seo-meta partial under `{% if noindex %}`, or drop the noindex front matter.
 - **WEB-29 [J] — Public site discovery assets** — Public sites ship scoped discovery and application assets. (standard-eleventy-site.md)
   - _Evidence scope:_ Public sites ship scoped discovery and application assets.
@@ -156,4 +156,8 @@ The static-site stack, workspace layout, generated output, and sustainable opera
 - **WEB-41 [M] — Website opt-in** — Applicable sites declare `[skills.ki-repo-website-content]`. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-42 [M] — Website opt-in validation** — The marker table has no unknown keys. (standard-eleventy-site.md)
+  - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
+- **WEB-43 [M] — Image alternative text** — Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. (standard-eleventy-site.md)
+  - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
+- **WEB-44 [M] — Safe external references** — Site pages load no `http://` script, stylesheet or frame, and a link opening a new tab carries `rel="noopener"` or `rel="noreferrer"`. The pages are read as for WEB-43. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.

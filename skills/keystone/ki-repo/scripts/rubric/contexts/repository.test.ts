@@ -27,6 +27,7 @@ import {
   parseWorkingAreaKeepFromText
 } from './audit.ts'
 import {
+  chatExportFiles,
   chatExportFolders,
   createRepoSession,
   declaredWorkspaceRoots,
@@ -2207,23 +2208,60 @@ describe('folder names', () => {
       expect(flaggedFor([`${person}/whatsapp/IMG-20200101-WA0001.jpg`])).toEqual([])
     })
 
-    test('a folder holding a WhatsApp Chat or _chat.txt passes, and so does what is beneath it', () => {
+    test('a folder holding a WhatsApp Chat or _chat.txt passes, and so does a subfolder of export content only', () => {
       expect(flaggedFor([`${person}/WhatsApp/WhatsApp Chat with Michaela.txt`])).toEqual([])
-      expect(flaggedFor([`${person}/Chat Export/_chat.txt`, `${person}/Chat Export/Media Files/a.txt`])).toEqual([])
+      expect(
+        flaggedFor([`${person}/Chat Export/_chat.txt`, `${person}/Chat Export/Media Files/IMG-20200101-WA0001.jpg`])
+      ).toEqual([])
     })
 
-    test('FOLDER-2 leaves every file inside an export, a note too, and reads the files beside it', () => {
+    test('files the chat text itself references are export content, others beside them are not', () => {
+      const files = [
+        `${person}/Chat Export/_chat.txt`,
+        `${person}/Chat Export/Media Files/00000001-PHOTO-2020-01-01-10-00-00.jpg`,
+        `${person}/Chat Export/Media Files/Own Sketch.png`
+      ]
+      const read = (path: string) =>
+        path.endsWith('_chat.txt') ? '[01/01/2020] A: <attached: 00000001-PHOTO-2020-01-01-10-00-00.jpg>\n' : undefined
+      expect(chatExportFiles(files, read)).toEqual([
+        `${person}/Chat Export/Media Files/00000001-PHOTO-2020-01-01-10-00-00.jpg`,
+        `${person}/Chat Export/_chat.txt`
+      ])
+      // Without the chat text to read, a name the export alone gives is not proven received.
+      expect(chatExportFiles(files)).toEqual([`${person}/Chat Export/_chat.txt`])
+      // A subfolder holding an unreferenced file is read.
+      expect(chatExportFolders(files, read)).toEqual([`${person}/Chat Export`])
+    })
+
+    test('a mixed export folder still fails FOLDER-1 and FOLDER-2 for its authored notes', () => {
+      const files = [
+        `${person}/Chat Export/_chat.txt`,
+        `${person}/Chat Export/IMG-20200101-WA0001.jpg`,
+        `${person}/Chat Export/My Own Note.md`,
+        `${person}/Chat Export/Own Notes/Late Note.md`
+      ]
+      expect(flaggedFor(files)).toEqual([`${person}/Chat Export/Own Notes`])
+      expect(
+        fileNameOutcomes(files, project, [], [], chatExportFiles(files))
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ subject }) => subject)
+          .sort()
+      ).toEqual([`${person}/Chat Export/My Own Note.md`, `${person}/Chat Export/Own Notes/Late Note.md`])
+    })
+
+    test("FOLDER-2 leaves an export's own files, and reads the notes inside and beside it", () => {
       const files = [
         `${person}/WhatsApp/IMG-20200101-WA0001.jpg`,
+        `${person}/WhatsApp/WhatsApp Chat with Michaela.txt`,
         `${person}/WhatsApp/Chat Note.md`,
-        `${person}/WhatsApp/Old Chats/Late Note.md`,
         `${person}/Other Note.md`
       ]
       expect(
-        fileNameOutcomes(files, project, [], [], chatExportFolders(files))
+        fileNameOutcomes(files, project, [], [], chatExportFiles(files))
           .filter(({ status }) => status === 'VIOLATION')
           .map(({ subject }) => subject)
-      ).toEqual([`${person}/Other Note.md`])
+          .sort()
+      ).toEqual([`${person}/Other Note.md`, `${person}/WhatsApp/Chat Note.md`])
     })
 
     test('a chat file at the repository root marks no folder, so it hides no other folder or file', () => {
@@ -2234,7 +2272,7 @@ describe('folder names', () => {
       ])
       const files = ['_chat.txt', 'WhatsApp Chat with Michaela.txt', 'Other Note.md', 'Other Folder/Late Note.md']
       expect(
-        fileNameOutcomes(files, project, [], [], chatExportFolders(files))
+        fileNameOutcomes(files, project, [], [], chatExportFiles(files))
           .filter(({ status }) => status === 'VIOLATION')
           .map(({ subject }) => subject)
           .sort()
@@ -2256,7 +2294,7 @@ describe('folder names', () => {
       expect(flaggedFor([`${person}/Photos/IMG-20200101-WA0001.jpg`])).toEqual([`${person}/Photos`])
       expect(
         flaggedFor([`${person}/WhatsApp/Old Chats/notes.md`, `${person}/WhatsApp/IMG-20200101-WA0001.jpg`])
-      ).toEqual([])
+      ).toEqual([`${person}/WhatsApp/Old Chats`])
       // An empty folder is untracked in Git, so no file names it; a folder list alone leaves it read.
       expect(folderNameOutcomes([`${person}/WhatsApp`], project, [], [], []).map(({ status }) => status)).toEqual([
         'VIOLATION'
@@ -2275,12 +2313,12 @@ describe('folder names', () => {
           ({ status }) => status
         )
       ).toEqual(['PASS'])
-      // FOLDER-2 leaves the export's files alone, notes included; read without the export folders they would be flagged.
+      // FOLDER-2 leaves the export's own files alone and still reads its authored note.
       expect(
-        fileNameOutcomes(trackedFiles(root), project, [], [], chatExportFolders(trackedFiles(root))).map(
-          ({ status }) => status
-        )
-      ).toEqual(['PASS'])
+        fileNameOutcomes(trackedFiles(root), project, [], [], chatExportFiles(trackedFiles(root)))
+          .filter(({ status }) => status === 'VIOLATION')
+          .map(({ level, subject }) => `${level} ${subject}`)
+      ).toEqual(['FAIL people/WhatsApp/Chat Note.md'])
       expect(
         fileNameOutcomes(trackedFiles(root), project)
           .filter(({ status }) => status === 'VIOLATION')

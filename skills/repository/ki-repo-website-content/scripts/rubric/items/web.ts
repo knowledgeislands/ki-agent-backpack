@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdirSync } from 'node:fs'
+import { type Dirent, readdirSync } from 'node:fs'
 import { basename, dirname, join, normalize } from 'node:path'
 import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
 import type { WebsiteContext } from '../contexts/website.ts'
@@ -9,8 +9,8 @@ const SOURCE = 'standard-eleventy-site.md'
 /**
  * `content` items belong to the Eleventy and Tailwind stack and stand down for a declared static stack.
  * `shared` items apply to any site whose output hosting serves, so they still run for a static stack.
- * `seo` items check Eleventy's SEO partial; a static stack has no equivalent check yet, so they report
- * that plainly as INFO rather than as not applicable.
+ * `seo` items check Eleventy's SEO partial for the default stack and the site's HTML pages for a static stack, so they
+ * run for both and branch on `context.staticStack`.
  */
 type ItemScope = 'content' | 'shared' | 'seo'
 
@@ -19,14 +19,7 @@ const inactive = (context: WebsiteContext, scope: ItemScope = 'content'): readon
     return [{ status: 'VIOLATION', message: `target path is not a physical directory: ${context.target}` }]
   if (context.staticStack) {
     if (scope === 'shared') return null
-    if (scope === 'seo')
-      return [
-        {
-          status: 'INFO',
-          message:
-            'Not yet checked for a static stack: this item inspects the Eleventy SEO partial, and no check of static pages exists. Review the static pages for the same metadata by hand.'
-        }
-      ]
+    if (scope === 'seo') return null
     return [
       {
         status: 'NOT_APPLICABLE',
@@ -142,6 +135,107 @@ const script = (context: WebsiteContext, name: string): string | undefined => co
 
 const siteDistPath = (context: WebsiteContext): string =>
   context.siteRoot === '.' ? 'dist' : `${context.siteRoot}/dist`
+
+const HTML_SKIP = new Set(['node_modules', 'dist', '.git'])
+const MAX_PAGES = 500
+const MAX_PAGE_BYTES = 1_000_000
+
+const walkHtml = (context: WebsiteContext, directory: string, found: string[]): void => {
+  if (found.length >= MAX_PAGES) return
+  let entries: Dirent[]
+  try {
+    entries = readdirSync(join(context.target, directory), { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const entry of entries) {
+    if (entry.isSymbolicLink() || entry.name.startsWith('.')) continue
+    const child = directory === '.' ? entry.name : join(directory, entry.name)
+    if (entry.isDirectory()) {
+      if (!HTML_SKIP.has(entry.name)) walkHtml(context, child, found)
+    } else if (entry.isFile() && /\.html?$/iu.test(entry.name)) found.push(child)
+  }
+}
+
+/**
+ * The HTML pages a site serves, read without Eleventy: a static stack's source pages, else the built `dist/`; the default
+ * stack's built `dist/` only. Bounded in count and size; each page is `{ path, html }`.
+ */
+const sitePages = (context: WebsiteContext): readonly { path: string; html: string }[] => {
+  const paths: string[] = []
+  if (context.staticStack) walkHtml(context, context.siteAt('.'), paths)
+  if (paths.length === 0) {
+    const dist = siteDistPath(context)
+    const built: string[] = []
+    const gather = (directory: string): void => {
+      let entries: Dirent[]
+      try {
+        entries = readdirSync(join(context.target, directory), { withFileTypes: true })
+      } catch {
+        return
+      }
+      for (const entry of entries) {
+        if (built.length >= MAX_PAGES || entry.isSymbolicLink()) continue
+        const child = join(directory, entry.name)
+        if (entry.isDirectory()) gather(child)
+        else if (entry.isFile() && /\.html?$/iu.test(entry.name)) built.push(child)
+      }
+    }
+    gather(dist)
+    paths.push(...built)
+  }
+  return paths
+    .sort()
+    .map((path) => ({ path, html: context.read(path) }))
+    .filter(({ html }) => html.length > 0 && html.length <= MAX_PAGE_BYTES)
+}
+
+const noPages = (context: WebsiteContext): readonly AuditOutcome[] =>
+  context.staticStack
+    ? [
+        {
+          status: 'INFO',
+          message:
+            'Review required: no HTML page was found in the site source or its built dist/, so this area was not evaluated. Build the site and audit again, or review the pages by hand.'
+        }
+      ]
+    : [{ status: 'NOT_APPLICABLE', message: 'no built HTML under dist/ to read' }]
+
+const tagsOf = (html: string, tag: string): readonly string[] =>
+  [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'giu'))].map((match) => match[0])
+const attribute = (tag: string, name: string): string | null =>
+  new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'iu')
+    .exec(tag)
+    ?.slice(1)
+    .find((v) => v !== undefined) ?? null
+const metaContent = (html: string, name: string): string | null => {
+  for (const tag of tagsOf(html, 'meta'))
+    if (attribute(tag, 'name')?.toLowerCase() === name) return attribute(tag, 'content')
+  return null
+}
+
+/** One outcome per failing page (at most ten), or a single PASS naming how many pages were read. */
+const pageRule = (
+  context: WebsiteContext,
+  what: string,
+  problem: (page: { path: string; html: string }) => string | null
+): readonly AuditOutcome[] => {
+  const pages = sitePages(context)
+  if (pages.length === 0) return noPages(context)
+  const failing = pages.flatMap((page) => {
+    const found = problem(page)
+    return found ? [{ page, found }] : []
+  })
+  if (failing.length === 0) return [{ status: 'PASS', message: `${pages.length} page(s) ${what}` }]
+  return [
+    ...failing
+      .slice(0, 10)
+      .map(({ page, found }) => ({ status: 'VIOLATION' as const, message: found, subject: page.path })),
+    ...(failing.length > 10
+      ? [{ status: 'VIOLATION' as const, message: `${failing.length - 10} more page(s) fail the same check` }]
+      : [])
+  ]
+}
 
 const WEB_1 = mechanical(
   'WEB-1',
@@ -602,16 +696,24 @@ const WEB_25 = judgment(
 const WEB_26 = mechanical(
   'WEB-26',
   'SEO metadata partial',
-  'A `seo-meta` partial exists under `_includes/partials/`.',
+  'A `seo-meta` partial exists under `_includes/partials/`; a static stack instead needs every HTML page to carry a title and a meta description.',
   'WARN',
-  (context) =>
-    inactive(context, 'seo') ??
-    one(
+  (context) => {
+    const stop = inactive(context, 'seo')
+    if (stop) return stop
+    if (context.staticStack)
+      return pageRule(context, 'carry a title and a meta description', ({ html }) => {
+        const title = /<title\b[^>]*>\s*([^<]*?)\s*<\/title>/iu.exec(html)?.[1]
+        if (!title) return 'page has no non-empty <title>'
+        return metaContent(html, 'description')?.trim() ? null : 'page has no non-empty meta description'
+      })
+    return one(
       context.seoMeta,
       'seo-meta partial present',
       'no seo-meta partial under _includes/partials/',
       context.siteAt('src', '_includes', 'partials')
     )
+  }
 )
 
 const SEO_INCLUDE = /\{%-?\s*include\s+["'][^"']*seo-meta[^"']*["']/
@@ -620,11 +722,17 @@ const ROBOTS_NOINDEX = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/
 const WEB_27 = mechanical(
   'WEB-27',
   'Site-wide SEO metadata',
-  '`base.njk` includes the SEO partial.',
+  '`base.njk` includes the SEO partial; a static stack instead needs every HTML page to declare a document language and a viewport.',
   'WARN',
   (context) => {
     const stop = inactive(context, 'seo')
     if (stop) return stop
+    if (context.staticStack)
+      return pageRule(context, 'declare a document language and a viewport', ({ html }) => {
+        const root = tagsOf(html, 'html')[0]
+        if (!root || !attribute(root, 'lang')?.trim()) return 'page has no lang attribute on <html>'
+        return metaContent(html, 'viewport')?.trim() ? null : 'page has no meta viewport'
+      })
     if (!context.baseLayoutPath)
       return [{ status: 'NOT_APPLICABLE', message: 'no src/_includes/layouts/base.njk to include the SEO partial' }]
     return one(
@@ -640,11 +748,23 @@ const WEB_27 = mechanical(
 const WEB_28 = mechanical(
   'WEB-28',
   'Noindex metadata',
-  '`noindex` front matter emits robots metadata.',
+  '`noindex` front matter emits robots metadata; a static stack instead needs every robots meta tag to hold valid directives.',
   'WARN',
   (context) => {
     const stop = inactive(context, 'seo')
     if (stop) return stop
+    if (context.staticStack)
+      return pageRule(context, 'carry no malformed robots directive', ({ html }) => {
+        const robots = metaContent(html, 'robots')
+        if (robots === null) return null
+        const valid =
+          /^(?:index|noindex|follow|nofollow|none|all|noarchive|nosnippet|noimageindex|notranslate|max-[a-z-]+:\s*[-\w]+|unavailable_after:[^,]+)$/iu
+        const bad = robots
+          .split(',')
+          .map((token) => token.trim())
+          .filter((token) => token.length > 0 && !valid.test(token))
+        return bad.length > 0 ? `robots meta has unknown directive(s): ${bad.join(', ')}` : null
+      })
     if (!context.noindexPages.length)
       return [{ status: 'NOT_APPLICABLE', message: 'no site page sets noindex: true in its front matter' }]
     const emitter = [context.seoMetaPath, context.baseLayoutPath].find(
@@ -901,6 +1021,47 @@ const WEB_42 = mechanical(
   }
 )
 
+const WEB_43 = mechanical(
+  'WEB-43',
+  'Image alternative text',
+  "Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack.",
+  'WARN',
+  (context) => {
+    const stop = inactive(context, 'shared')
+    if (stop) return stop
+    return pageRule(context, 'give every image an alt attribute', ({ html }) => {
+      const missing = tagsOf(html, 'img').filter((tag) => attribute(tag, 'alt') === null)
+      return missing.length > 0 ? `${missing.length} <img> element(s) have no alt attribute` : null
+    })
+  }
+)
+
+const WEB_44 = mechanical(
+  'WEB-44',
+  'Safe external references',
+  'Site pages load no `http://` script, stylesheet or frame, and a link opening a new tab carries `rel="noopener"` or `rel="noreferrer"`. The pages are read as for WEB-43.',
+  'WARN',
+  (context) => {
+    const stop = inactive(context, 'shared')
+    if (stop) return stop
+    return pageRule(context, 'load no insecure resource and open new tabs safely', ({ html }) => {
+      const insecure = [...tagsOf(html, 'script'), ...tagsOf(html, 'iframe')].filter((tag) =>
+        /^http:\/\//iu.test(attribute(tag, 'src') ?? '')
+      )
+      const sheets = tagsOf(html, 'link').filter(
+        (tag) => /stylesheet/iu.test(attribute(tag, 'rel') ?? '') && /^http:\/\//iu.test(attribute(tag, 'href') ?? '')
+      )
+      if (insecure.length + sheets.length > 0) return `${insecure.length + sheets.length} resource(s) load over http://`
+      const unsafe = tagsOf(html, 'a').filter(
+        (tag) =>
+          attribute(tag, 'target')?.toLowerCase() === '_blank' &&
+          !/noopener|noreferrer/iu.test(attribute(tag, 'rel') ?? '')
+      )
+      return unsafe.length > 0 ? `${unsafe.length} target="_blank" link(s) lack rel="noopener"` : null
+    })
+  }
+)
+
 export const WEB: RubricFamily<WebsiteContext, WebsiteContext> = {
   code: 'WEB',
   title: 'Eleventy website standard',
@@ -948,6 +1109,8 @@ export const WEB: RubricFamily<WebsiteContext, WebsiteContext> = {
     WEB_39,
     WEB_40,
     WEB_41,
-    WEB_42
+    WEB_42,
+    WEB_43,
+    WEB_44
   ]
 }

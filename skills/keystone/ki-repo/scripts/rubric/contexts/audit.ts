@@ -935,14 +935,14 @@ const LEGACY_WORKING_AREAS = ['+/_CHECKPOINTS/', '+/_THREADS/'] as const
 const EARLIER_PACKAGE_AREA = '+/_WORK/'
 const COVERAGE_SKILLS = new Set(COVERAGE.map((c) => c.skill))
 export const detectedCoverageSkills = (): readonly string[] => COVERAGE.map((entry) => entry.table).sort()
-// Shape skills retired on 22 November 2026: ki-repo took in ki-repo-project and ki-repo-specifications,
+// Retired shape skills: ki-repo took in ki-repo-project and ki-repo-specifications,
 // and ki-repo-tools took in ki-repo-homebrew-tap. A leftover table is stale.
 const RETIRED_SHAPE_TABLES = [
   skillTable('ki-repo-project'),
   skillTable('ki-repo-homebrew-tap'),
   skillTable('ki-repo-specifications')
 ]
-// Knowledge Base satellites folded into ki-repo-kb, or split from it, on 22 November 2026.
+// Knowledge Base satellites folded into ki-repo-kb, or split from it.
 // Their keys now sit under [skills.ki-repo-kb]; a leftover table is stale.
 // No repository keeps a trades area; ki-trades left the collection and its table is stale.
 const RETIRED_TRADES_TABLE = skillTable('ki-trades')

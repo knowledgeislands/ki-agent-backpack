@@ -512,17 +512,32 @@ const OWNED_UNIT_MARKERS = new Set([
   'readme.md'
 ])
 
+/** Reads a tracked file's text, or nothing when it cannot be read. */
+type ReadTracked = (path: string) => string | undefined
+
+/** The attachment names a chat text itself references: `<attached: NAME>` lines and `NAME (file attached)` lines. */
+const referencedAttachments = (text: string): readonly string[] => [
+  ...[...text.matchAll(/<attached:\s*([^>\n]+?)\s*>/gu)].flatMap((match) => (match[1] ? [match[1]] : [])),
+  ...[...text.matchAll(/(?:^|\u200e|\s)([^\n\u200e]+?)\s*\(file attached\)/gu)].flatMap((match) =>
+    match[1] ? [match[1].trim()] : []
+  )
+]
+
+type ChatExportScope = { readonly folders: readonly string[]; readonly files: readonly string[] }
+
 /**
- * The chat-export folders: each bounded folder, never the repository root, that holds a `_chat.txt` or a `WhatsApp Chat*.txt`,
- * or is named `WhatsApp` (in any case) and holds a file named as a WhatsApp attachment. FOLDER-1 does not read such a
- * folder or anything beneath it, since a chat export keeps the folder name it arrived under. A chat file at the repository
- * root marks no folder, so it hides nothing else, and a folder whose tree also holds a repository-owned unit (a README, a
- * `.ki.toml`, a `package.json`, a graph or index, an `AGENTS.md`, a `SKILL.md`) is not a received export and is read as usual.
- * The same file test as `ki repo rename-files`, applied to bounded folders only.
+ * The received content of each bounded chat export: a folder below the repository root holding a `_chat.txt` or a
+ * `WhatsApp Chat*.txt`, or named `WhatsApp` (in any case) and holding a file named as a WhatsApp attachment. Only the export's
+ * own content is exempt: the chat text, files named as WhatsApp names an attachment and files the chat text references.
+ * An authored neighbour, a note beside the chat file or in a subfolder, is read as usual, and so is a subfolder holding one.
+ * A chat file at the repository root marks no folder, and a folder whose tree holds a repository-owned unit (a README, a
+ * `.ki.toml`, a `package.json`, a graph or index, an `AGENTS.md`, a `SKILL.md`) is not a received export. The file test is
+ * the one `ki repo rename-files` applies, applied to bounded content only.
  */
-export const chatExportFolders = (files: readonly string[] | undefined): readonly string[] => {
-  const folders = new Set<string>()
-  for (const file of files ?? []) {
+const chatExportScope = (files: readonly string[] | undefined, read?: ReadTracked): ChatExportScope => {
+  const all = files ?? []
+  const units = new Set<string>()
+  for (const file of all) {
     const name = basename(file)
     const folder = dirname(file).replace(/^\.$/u, '')
     if (folder === '') continue
@@ -530,17 +545,62 @@ export const chatExportFolders = (files: readonly string[] | undefined): readonl
       CHAT_EXPORT_FILE.test(name) ||
       (basename(folder).toLowerCase() === 'whatsapp' && WHATSAPP_ATTACHMENT.test(name))
     )
-      folders.add(folder)
+      units.add(folder)
   }
-  return [...folders]
-    .filter(
-      (folder) =>
-        !(files ?? []).some((file) => insideTree(file, folder) && OWNED_UNIT_MARKERS.has(basename(file).toLowerCase()))
-    )
-    .sort()
+  const bounded = [...units].filter(
+    (unit) => !all.some((file) => insideTree(file, unit) && OWNED_UNIT_MARKERS.has(basename(file).toLowerCase()))
+  )
+  const exemptFiles = new Set<string>()
+  for (const unit of bounded) {
+    const inside = all.filter((file) => insideTree(file, unit))
+    const referenced = new Set<string>()
+    for (const file of inside)
+      if (CHAT_EXPORT_FILE.test(basename(file)))
+        for (const name of referencedAttachments(read?.(file) ?? '')) referenced.add(name)
+    for (const file of inside) {
+      const name = basename(file)
+      if (CHAT_EXPORT_FILE.test(name) || WHATSAPP_ATTACHMENT.test(name) || referenced.has(name)) exemptFiles.add(file)
+    }
+  }
+  // A unit's own folder keeps the name it arrived under; a folder beneath it does only when everything in it is export content.
+  const exemptFolders = new Set<string>(bounded)
+  for (const unit of bounded)
+    for (const file of all.filter((candidate) => candidate.startsWith(`${unit}/`))) {
+      const segments = dirname(file).split('/')
+      for (let depth = unit.split('/').length + 1; depth <= segments.length; depth++) {
+        const folder = segments.slice(0, depth).join('/')
+        if (
+          all.filter((candidate) => candidate.startsWith(`${folder}/`)).every((candidate) => exemptFiles.has(candidate))
+        )
+          exemptFolders.add(folder)
+      }
+    }
+  return { folders: [...exemptFolders].sort(), files: [...exemptFiles].sort() }
 }
-/** Whether a path is inside a chat-export folder. */
-const insideChatExport = (path: string, root: string): boolean => root !== '' && insideTree(path, root)
+
+/** The folders FOLDER-1 leaves alone because they hold only a received chat export's content, as `chatExportScope` bounds it. */
+export const chatExportFolders = (files: readonly string[] | undefined, read?: ReadTracked): readonly string[] =>
+  chatExportScope(files, read).folders
+/** The files FOLDER-2 leaves alone: a received chat export's own content, as `chatExportScope` bounds it. */
+export const chatExportFiles = (files: readonly string[] | undefined, read?: ReadTracked): readonly string[] =>
+  chatExportScope(files, read).files
+
+/** Reads a tracked file of the checkout, bounded in size. */
+const readTrackedFrom =
+  (target: string): ReadTracked =>
+  (path) => {
+    try {
+      const absolute = join(target, path)
+      const state = lstatSync(absolute)
+      return state.isFile() && !state.isSymbolicLink() && state.size <= 5_000_000
+        ? readFileSync(absolute, 'utf8')
+        : undefined
+    } catch {
+      return undefined
+    }
+  }
+/** Whether a path is one the export scope names exactly. */
+const insideChatExport = (path: string, exempt: string): boolean => path === exempt
 /** The folders a root `_graph.md` leaves plain: the working areas and `docs/`, which is management, never knowledge. */
 const ROOT_GRAPH_PLAIN = new Set(['+', '-', 'docs'])
 /** A graph root of `''` is the repository root: a root `_graph.md` makes the whole repository a graph, bar its plain folders. */
@@ -1139,7 +1199,7 @@ export const createRepoSession = async (
             configSource ? parsedRepositoryConfiguration : undefined,
             declaredWorkspaceRoots(target),
             trackedGraphFolders(target) ?? [],
-            chatExportFolders(trackedFiles(target))
+            chatExportFolders(trackedFiles(target), readTrackedFrom(target))
           ),
       // UNPARK-TN: remove when True North is unparked: restore the plain fileNameOutcomes call
       folder2: parkedRepository(target)
@@ -1149,7 +1209,7 @@ export const createRepoSession = async (
             configSource ? parsedRepositoryConfiguration : undefined,
             declaredWorkspaceRoots(target),
             trackedGraphFolders(target) ?? [],
-            chatExportFolders(trackedFiles(target))
+            chatExportFiles(trackedFiles(target), readTrackedFrom(target))
           )
     },
     hooks: hookEvidence(target, configSource ? parsedRepositoryConfiguration?.primaryShape : undefined)

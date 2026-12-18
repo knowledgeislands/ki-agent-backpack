@@ -16,7 +16,7 @@ test('the structured catalogue preserves the complete website rule surface', () 
   expect(catalogue.createSession).toBeFunction()
   expect(catalogue.families.map((family) => family.code)).toEqual(['RUBRIC', 'WEB'])
   expect(items.map((item) => item.code)).toEqual(
-    Array.from({ length: 42 }, (_, index) => `WEB-${index + 1}`).filter((code) => code !== 'WEB-7')
+    Array.from({ length: 44 }, (_, index) => `WEB-${index + 1}`).filter((code) => code !== 'WEB-7')
   )
   expect(new Set(items.map((item) => item.code)).size).toBe(items.length)
   expect(items.filter((item) => item.judgment).every((item) => Boolean(item.judgment?.prompt.trim()))).toBe(true)

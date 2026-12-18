@@ -197,7 +197,7 @@ A team rename is a change to the Access organisation, which makes it connection-
    - Browsers keep the old `CF_Authorization` cookie, which the edge passes but a strict Worker rejects, so the Worker clears an invalid cookie and redirects to sign-in, with a plain "please sign in again" page as fallback; visitors are never expected to sign out by hand.
    - A rename leaves the signing keys as they are, so a Worker may keep accepting an old session whose signature verifies, whose audience is its own and which was issued before the rename.
    - The edge itself rejects a bogus cookie, so test a Worker's stale-sign-in path locally, not through the edge.
-   - Found moving the personal account's sites on 21 and 22 November 2026.
+   - Found when moving an account's sites.
 4. **Confirm.** Re-read the organisation and each identity provider's redirect URL, check that the login endpoint answers, and check that every Access application is intact.
 5. **References.** The territory that owns any document or configuration naming the old team domain updates it there.
 
@@ -238,7 +238,7 @@ The model is knowledgeislands.info's. The redirect is a dynamic redirect rule on
 
 The `www` DNS record is a proxied `AAAA` record to `100::`, which only gives the proxy a request for the rule to answer; it is not a Workers custom domain, and the site Worker's `routes` name the apex alone ([§4.4](#44-the-site-wranglerjsonc-shape)).
 
-Two lessons from putting the model in place on 22 November 2026:
+Two lessons from putting the model in place:
 
 - **Token scope.** A token that edits redirect rules also needs Zone Read on the zone, not the redirect-rules permission alone.
 - **Checking a new hostname.** Check a new `www` host against 1.1.1.1 with the address pinned, after reading the address from 1.1.1.1 (the commands are in [5.4](#54-the-www-redirect-rule)). The local resolver may have cached the name's earlier absence, and that negative cache lasts up to 30 minutes.
