@@ -1,5 +1,8 @@
 import { lstatSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import type { HeldGuard } from './held.ts'
+
+const NEVER_HELD: HeldGuard = () => false
 
 /** The four zones, lowercase, at a base's top level and never inside a wrapper folder. */
 export const ZONES = ['admin', 'journal', 'pillars', 'resources'] as const
@@ -32,7 +35,8 @@ export const sameFolder = (entry: string, name: string): boolean => {
  * The entry of a folder that is the named fixed folder, read from the directory so a case-insensitive file system
  * agrees with Git: the exact name when present, otherwise an old spelling of it.
  */
-export const spelledChild = (directory: string, name: string): string | undefined => {
+export const spelledChild = (directory: string, name: string, blocked: HeldGuard = NEVER_HELD): string | undefined => {
+  if (blocked(directory)) return undefined
   let names: string[]
   try {
     names = readdirSync(directory)
@@ -47,9 +51,10 @@ export const spelledChild = (directory: string, name: string): string | undefine
  * case-insensitive file system, as macOS's, agrees with Git and with Linux: `charter.md` is not `Charter.md`. A name is
  * read from the listing, never from a stat of the path, which such a file system would resolve in any case.
  */
-export const exactFile = (root: string, path: string): boolean => {
+export const exactFile = (root: string, path: string, blocked: HeldGuard = NEVER_HELD): boolean => {
   let cursor = root
   for (const segment of path.split('/').filter(Boolean)) {
+    if (blocked(cursor)) return false
     try {
       if (!readdirSync(cursor).includes(segment)) return false
     } catch {
@@ -57,6 +62,7 @@ export const exactFile = (root: string, path: string): boolean => {
     }
     cursor = join(cursor, segment)
   }
+  if (blocked(cursor)) return false
   try {
     return lstatSync(cursor).isFile()
   } catch {
@@ -80,12 +86,14 @@ export const OLD_ENTRY_POINT_NAMES: Readonly<Record<string, string>> = {
  * The forms of a fixed entry point standing at a base-relative path, each in exact case: the kebab-case name first,
  * then its old Title Case name. Any other spelling, as `CHARTER.md` or `known lands.md`, is neither.
  */
-export const entryPointForms = (root: string, path: string): string[] => {
+export const entryPointForms = (root: string, path: string, blocked: HeldGuard = NEVER_HELD): string[] => {
   const slash = path.lastIndexOf('/')
   const folder = path.slice(0, slash + 1)
   const name = path.slice(slash + 1)
   const old = OLD_ENTRY_POINT_NAMES[name]
-  return [name, ...(old ? [old] : [])].map((form) => `${folder}${form}`).filter((form) => exactFile(root, form))
+  return [name, ...(old ? [old] : [])]
+    .map((form) => `${folder}${form}`)
+    .filter((form) => exactFile(root, form, blocked))
 }
 
 /** An entry point standing under both its names, which a reader cannot choose between. */
@@ -102,11 +110,11 @@ export const absentEntryPointMessage = (path: string, lead: string): string => {
  * A base-relative path of fixed folder names with each segment spelt as it stands on disk, so a base not yet
  * migrated is read where it is; a segment not found, and those after it, keep their canonical spelling.
  */
-export const spelledPath = (root: string, segments: readonly string[]): string => {
+export const spelledPath = (root: string, segments: readonly string[], blocked: HeldGuard = NEVER_HELD): string => {
   const found: string[] = []
   let directory = root
   for (const [index, segment] of segments.entries()) {
-    const entry = spelledChild(directory, segment)
+    const entry = spelledChild(directory, segment, blocked)
     if (!entry) {
       found.push(...segments.slice(index))
       break
@@ -121,7 +129,8 @@ export const spelledPath = (root: string, segments: readonly string[]): string =
  * A folder's same-name folder note, the old form of its `_index.md`, as the file stands in the folder: its name
  * matching the folder's in any case, a space standing for a hyphen, as `Live Artifacts.md` in `live-artifacts/`.
  */
-export const oldPageName = (directory: string): string | undefined => {
+export const oldPageName = (directory: string, blocked: HeldGuard = NEVER_HELD): string | undefined => {
+  if (blocked(directory)) return undefined
   const wanted = `${basename(directory).toLowerCase()}.md`
   try {
     return readdirSync(directory).find((entry) => entry.toLowerCase().replaceAll(' ', '-') === wanted)

@@ -1,5 +1,6 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import { auditEvidence, type EnactmentRubricContext } from '../contexts/enactment.ts'
+import { withHeldScope } from '../contexts/held.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 
 const SOURCE = 'standard-enactment-process.md'
@@ -36,11 +37,14 @@ const ENACT_2: RubricItem<EnactmentRubricContext> = {
 
 // The one Enactment gate: ki-repo-kb-streams' GATE family, renamed so it does not clash with the commit
 // gate, and ki-repo-kb-principal's duplicate anchor check retired. ki-work owns the lifecycle it routes changes into.
-export const ENACT: RubricFamily<KbRubricContext, EnactmentRubricContext> = {
-  code: 'ENACT',
-  title: 'Enactment gate',
-  description: 'The always-loaded canonical-change gate anchor, routing changes through ki-work.',
-  standard: SOURCE,
-  selectContext: (context) => context.enactment,
-  items: [ENACT_1, ENACT_2]
-}
+export const ENACT: RubricFamily<KbRubricContext, EnactmentRubricContext> = withHeldScope(
+  {
+    code: 'ENACT',
+    title: 'Enactment gate',
+    description: 'The always-loaded canonical-change gate anchor, routing changes through ki-work.',
+    standard: SOURCE,
+    selectContext: (context) => context.enactment,
+    items: [ENACT_1, ENACT_2]
+  },
+  (context) => context.held
+)

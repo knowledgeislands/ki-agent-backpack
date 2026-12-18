@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process'
 import {
   accessSync,
   constants,
-  type Dirent,
   existsSync,
   lstatSync,
   readdirSync,
@@ -13,6 +12,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { ambiguousWikilinkTargets, unresolvedInternalLinks } from '../../internal/internal-links.ts'
 import { classifySourceMirror } from '../../internal/source-mirrors.ts'
+import { readHeldPaths } from '../../shared/held-paths.ts'
 import type {
   AuditOutcome,
   ConformProposal,
@@ -24,18 +24,19 @@ import type {
 import { type ActivitiesContext, createActivitiesSession } from './activities.ts'
 import { type EnactmentRubricContext, enactmentEvidence } from './enactment.ts'
 import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } from './fields.ts'
+import { type HeldGuard, type HeldScope, heldGuard, heldOutcomes, heldScope, NOT_HELD } from './held.ts'
 import {
   ADMIN_FIXED,
   ADMIN_FOLDERS,
   absentEntryPointMessage,
   bothFormsMessage,
-  entryPointForms,
-  exactFile,
+  entryPointForms as entryPointFormsOnDisk,
+  exactFile as exactFileOnDisk,
   OLD_ZONE_NAMES,
   oldPageName,
   sameFolder,
-  spelledChild,
-  spelledPath,
+  spelledChild as spelledChildOnDisk,
+  spelledPath as spelledPathOnDisk,
   ZONES
 } from './layout.ts'
 import { createLiveArtifactsSession, type LiveArtifactsRubricContext } from './live-artifacts.ts'
@@ -91,7 +92,8 @@ export const digestReadme = {
  * `_DIGESTS`, so a case-sensitive file system reads the same folder a case-insensitive one does. `ki-repo`'s FOLDER-1
  * warns on that spelling; conform renames nothing.
  */
-const digestFolderName = (outbound: string): string => {
+const digestFolderName = (outbound: string, blocked: HeldGuard): string => {
+  if (blocked(outbound)) return '_digests'
   let names: string[]
   try {
     names = readdirSync(outbound)
@@ -176,9 +178,9 @@ export type KbEvidenceFinding = {
   subject?: string
 }
 
-const isDirectory = (path: string): boolean =>
+const isDirectoryOnDisk = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isDirectory()
-const isReadableDirectory = (path: string): boolean => {
+const isReadableDirectoryOnDisk = (path: string): boolean => {
   try {
     accessSync(path, constants.R_OK)
     return statSync(path).isDirectory()
@@ -186,32 +188,34 @@ const isReadableDirectory = (path: string): boolean => {
     return false
   }
 }
-const isFile = (path: string): boolean =>
+const isFileOnDisk = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
 /** A folder carrying `_graph.md` in exact case, read from its entries so a case-insensitive file system agrees with Git. */
-const isGraphFolder = (path: string): boolean => {
+const isGraphFolderOnDisk = (path: string): boolean => {
   try {
-    return readdirSync(path).includes(GRAPH_ROOT) && isFile(join(path, GRAPH_ROOT))
+    return readdirSync(path).includes(GRAPH_ROOT) && isFileOnDisk(join(path, GRAPH_ROOT))
   } catch {
     return false
   }
 }
 /** The base's graph folders, as paths relative to it; a graph's own subfolders belong to it and are not listed. */
-const graphFolders = (root: string, folder = ''): string[] => {
+const graphFolders = (root: string, blocked: HeldGuard, folder = ''): string[] => {
   const found: string[] = []
+  if (blocked(join(root, folder))) return found
   const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
-    // UNPARK-TN: remove when True North is unparked
-    if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     if (!folder && (entry.name === OLD_STREAMS || entry.name === 'tmp')) continue
     const path = folder ? `${folder}/${entry.name}` : entry.name
-    if (isGraphFolder(join(root, path))) found.push(path)
-    else found.push(...graphFolders(root, path))
+    if (heldFolder(blocked, join(root, path))) continue
+    if (isGraphFolderOnDisk(join(root, path))) found.push(path)
+    else found.push(...graphFolders(root, blocked, path))
   }
   return found
 }
-const isPresent = (path: string): boolean => {
+/** A folder is held when it, or the `_graph.md` that would make it a graph, is: neither is opened or walked. */
+const heldFolder = (blocked: HeldGuard, path: string): boolean => blocked(path) || blocked(join(path, GRAPH_ROOT))
+const isPresentOnDisk = (path: string): boolean => {
   try {
     lstatSync(path)
     return true
@@ -223,13 +227,17 @@ const isPresent = (path: string): boolean => {
 const folderPage = (
   root: string,
   folder: string,
-  label: string
-): { level: 'PASS' | 'WARN'; message: string; subject: string } => {
+  label: string,
+  blocked: HeldGuard
+): { level: 'PASS' | 'WARN'; message: string; subject: string } | undefined => {
   const page = `${folder}/${FOLDER_PAGE}`
-  if (isFile(join(root, page))) return { level: 'PASS', message: `${label} folder page is present.`, subject: page }
-  const note = oldPageName(join(root, folder))
+  // A held folder page is not looked for, and its absence is not reported.
+  if (blocked(join(root, folder)) || blocked(join(root, page))) return undefined
+  if (isFileOnDisk(join(root, page)))
+    return { level: 'PASS', message: `${label} folder page is present.`, subject: page }
+  const note = oldPageName(join(root, folder), blocked)
   const old = `${folder}/${note ?? `${basename(folder)}.md`}`
-  return note && isFile(join(root, old))
+  return note && !blocked(join(root, old)) && isFileOnDisk(join(root, old))
     ? { level: 'WARN', message: `${oldFolderPageMessage(old, page)}.`, subject: old }
     : { level: 'WARN', message: `${label} folder page is missing.`, subject: page }
 }
@@ -322,9 +330,10 @@ const parseConfig = (
 }
 
 /** A regular file beneath the base, reached without following a symbolic link. */
-const containedRegularFile = (root: string, path: string): boolean => {
+const containedRegularFile = (root: string, path: string, blocked: HeldGuard): boolean => {
   const output = relative(root, resolve(root, path))
   if (!output || isAbsolute(output) || output === '..' || output.startsWith('../')) return false
+  if (blocked(resolve(root, path))) return false
   let cursor = root
   for (const segment of output.split(/[\\/]/)) {
     if (!segment) continue
@@ -352,36 +361,31 @@ const sharedLink = (walk: SharedWalk, path: string): boolean => {
   }
 }
 
-// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
-// the ki-repo test holds the copies level.
-// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
-/**
- * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
- * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
- * Paths use `/` separators, relative to the repository root.
- */
-export const PARKED_TERRITORY_SEGMENT = 'tn'
-export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
-// End of the parked tn path block.
-
 /**
  * The base's Markdown files, passing over every graph folder, a folder carrying `_graph.md` at any depth, which no
  * check here reads, and an old `Streams/`, on which ZONE-1 alone warns. Symbolic links are passed over, except a declared shared
  * store's links in the zones, which are recorded and walked; nothing beneath them is followed further.
  */
-const markdownFiles = (directory: string, files: string[] = [], top = true, shared?: SharedWalk): string[] => {
+const markdownFiles = (
+  directory: string,
+  blocked: HeldGuard,
+  files: string[] = [],
+  top = true,
+  shared?: SharedWalk
+): string[] => {
+  if (blocked(directory)) return files
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (top && entry.name === OLD_STREAMS) continue
-    // UNPARK-TN: remove when True North is unparked
-    if (entry.name === PARKED_TERRITORY_SEGMENT) continue
     const path = join(directory, entry.name)
-    if (entry.isDirectory() && isGraphFolder(path)) continue
-    if (entry.isDirectory()) markdownFiles(path, files, false, shared)
+    // A held file, folder or graph root is skipped before it is stat-ed, listed or read.
+    if (heldFolder(blocked, path)) continue
+    if (entry.isDirectory() && isGraphFolderOnDisk(path)) continue
+    if (entry.isDirectory()) markdownFiles(path, blocked, files, false, shared)
     else if (entry.name.endsWith('.md') && entry.isFile()) files.push(path)
     else if (shared && entry.isSymbolicLink() && sharedLink(shared, path)) {
       shared.links.push(relative(shared.root, path).split(/[\\/]/).join('/'))
-      markdownFiles(path, files, false)
+      markdownFiles(path, blocked, files, false)
     }
   }
   return files
@@ -403,17 +407,18 @@ const sharedSummary = (lead: string, entries: readonly string[]): string => {
  * The base's content, tracked or untracked but not ignored, as `git ls-files` lists it; undefined outside a Git
  * checkout, where the folders on disk stand in for it.
  */
-const gitTree = (root: string): readonly string[] | undefined => {
+const gitTree = (root: string, held: readonly string[], blocked: HeldGuard): readonly string[] | undefined => {
   try {
-    return (
-      execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore']
-      })
-        .split('\0')
-        // UNPARK-TN: remove when True North is unparked
-        .filter((path) => path !== '' && !parkedPath(path))
+    // Git lists the working tree for untracked files, so each held entry is excluded from the walk by pathspec, and the
+    // output is filtered again: a held path is neither listed nor read.
+    const exclusions = held.map((entry) => `:(exclude,icase)${entry}`)
+    return execFileSync(
+      'git',
+      ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.', ...exclusions],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
     )
+      .split('\0')
+      .filter((path) => path !== '' && !blocked(join(root, path)))
   } catch {
     return undefined
   }
@@ -423,7 +428,8 @@ const gitTree = (root: string): readonly string[] | undefined => {
 const childrenOf = (
   root: string,
   tree: readonly string[] | undefined,
-  folder: string
+  folder: string,
+  blocked: HeldGuard
 ): { name: string; folder: boolean }[] => {
   if (tree) {
     const prefix = folder ? `${folder}/` : ''
@@ -438,18 +444,15 @@ const childrenOf = (
       .sort((left, right) => compareNames(left.name, right.name))
   }
   const directory = join(root, folder)
-  if (!isReadableDirectory(directory)) return []
+  if (blocked(directory) || !isReadableDirectoryOnDisk(directory)) return []
   // Sorted, because directory order differs between file systems and findings must read the same everywhere.
-  return (
-    readdirSync(directory, { withFileTypes: true })
-      // UNPARK-TN: remove when True North is unparked
-      .filter((entry) => entry.name !== PARKED_TERRITORY_SEGMENT)
-      .map((entry) => ({
-        name: entry.name,
-        folder: isReadableDirectory(join(directory, entry.name))
-      }))
-      .sort((left, right) => compareNames(left.name, right.name))
-  )
+  return readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => !blocked(join(directory, entry.name)))
+    .map((entry) => ({
+      name: entry.name,
+      folder: isReadableDirectoryOnDisk(join(directory, entry.name))
+    }))
+    .sort((left, right) => compareNames(left.name, right.name))
 }
 
 const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
@@ -492,7 +495,12 @@ const frontmatter = (
  * Every folder named `templates`, in any case, outside the working areas, `docs/`, hidden folders and graph folders, as
  * base-relative paths: read from Git's tree where there is one, otherwise from the disk.
  */
-const templateFolders = (root: string, tree: readonly string[] | undefined, graphs: readonly string[]): string[] => {
+const templateFolders = (
+  root: string,
+  tree: readonly string[] | undefined,
+  graphs: readonly string[],
+  blocked: HeldGuard
+): string[] => {
   const folders = new Set<string>()
   const consider = (segments: readonly string[]): void => {
     for (let depth = 1; depth <= segments.length; depth += 1) {
@@ -509,9 +517,9 @@ const templateFolders = (root: string, tree: readonly string[] | undefined, grap
     }
   } else {
     const walk = (folder: string): void => {
+      if (blocked(join(root, folder))) return
       for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
-        // UNPARK-TN: remove when True North is unparked
-        if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name === PARKED_TERRITORY_SEGMENT) continue
+        if (!entry.isDirectory() || entry.isSymbolicLink() || blocked(join(root, folder, entry.name))) continue
         const segments = [...(folder ? folder.split('/') : []), entry.name]
         if (!outside(segments)) continue
         if (entry.name.toLowerCase() === 'templates') folders.add(segments.join('/'))
@@ -604,6 +612,23 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const findings: KbEvidenceFinding[] = []
   const add = (level: KbEvidenceFinding['level'], code: string, message: string, subject?: string): void =>
     void findings.push({ level, code, message, ...(subject ? { subject } : {}) })
+  // Held paths are declared in the tracked `.ki.toml`, which is never itself held. A wholly held repository is not
+  // probed at all: the session reports every check as held, not evaluated.
+  const held = readHeldPaths(root)
+  const blocked = heldGuard(root, held)
+  if (blocked(root)) return findings
+  // Every read in this function asks the guard first: a held path is never stat-ed, listed or opened, and where a
+  // held path would have been the subject of a finding, that finding is not made.
+  const isDirectory = (path: string): boolean => !blocked(path) && isDirectoryOnDisk(path)
+  const isReadableDirectory = (path: string): boolean => !blocked(path) && isReadableDirectoryOnDisk(path)
+  const isFile = (path: string): boolean => !blocked(path) && isFileOnDisk(path)
+  const isPresent = (path: string): boolean => !blocked(path) && isPresentOnDisk(path)
+  const isGraphFolder = (path: string): boolean => !heldFolder(blocked, path) && isGraphFolderOnDisk(path)
+  const exactFile = (base: string, path: string): boolean => exactFileOnDisk(base, path, blocked)
+  const spelledChild = (directory: string, name: string): string | undefined =>
+    spelledChildOnDisk(directory, name, blocked)
+  const spelledPath = (base: string, segments: readonly string[]): string => spelledPathOnDisk(base, segments, blocked)
+  const entryPointForms = (base: string, path: string): string[] => entryPointFormsOnDisk(base, path, blocked)
   if (!isDirectory(root)) {
     add('FAIL', 'ZONE-1', 'Target is not a directory.', root)
     return findings
@@ -686,9 +711,12 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         CONFIG
       )
     }
-    const missing = config.preflight.filter((path) => !/[*?[\]]/.test(path) && !existsSync(join(root, path)))
+    // A held preflight path is not looked for: it is neither missing nor found, so it never earns the pass below.
+    const literal = config.preflight.filter((path) => !/[*?[\]]/.test(path))
+    const heldPreflight = literal.some((path) => blocked(resolve(root, path)))
+    const missing = literal.filter((path) => !blocked(resolve(root, path)) && !existsSync(join(root, path)))
     if (missing.length) add('WARN', 'CONFIG-5', `Declared preflight paths are missing: ${sample(missing)}.`, CONFIG)
-    else
+    else if (!heldPreflight)
       add(
         'PASS',
         'CONFIG-5',
@@ -696,13 +724,18 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         CONFIG
       )
     const processNote = config.processNote
+    const processNotePath = processNote?.endsWith('.md') ? processNote : `${processNote}.md`
     if (!processNote) add('PASS', 'CONFIG-6', 'No optional process_note binding is declared.', CONFIG)
-    else if (containedRegularFile(root, processNote.endsWith('.md') ? processNote : `${processNote}.md`))
+    else if (blocked(resolve(root, processNotePath))) {
+      // Held, so neither found nor missing: the held outcome stands for it.
+    } else if (containedRegularFile(root, processNotePath, blocked))
       add('PASS', 'CONFIG-6', 'The declared process_note is a contained regular file.', processNote)
     else add('WARN', 'CONFIG-6', 'The declared process_note is missing, unsafe, or outside the base.', processNote)
   }
   for (const zone of ZONES) {
     const folder = zoneOf(zone)
+    // A held zone is not looked for: it is neither missing nor present, and its checks say it is held.
+    if (blocked(join(root, folder))) continue
     if (!isReadableDirectory(join(root, folder))) {
       add('FAIL', 'ZONE-1', `Required zone ${zone} is missing.`, `${folder}/`)
       continue
@@ -715,21 +748,21 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         `${folder}/`
       )
     else add('PASS', 'ZONE-1', `Required zone ${zone} is present.`, `${folder}/`)
-    const page = folderPage(root, folder, 'The zone')
-    add(page.level, 'ZONE-2', page.message, page.subject)
+    const page = folderPage(root, folder, 'The zone', blocked)
+    if (page) add(page.level, 'ZONE-2', page.message, page.subject)
   }
   // The top level holds the shared folders, the zones and any graph folder, whatever its name; `docs/` holds only its fixed folders.
-  const tree = gitTree(root)
+  const tree = gitTree(root, held, blocked)
   // A root graph holds every folder beneath it, so only its own root definition is read.
-  const graphs = rootGraph ? [''] : graphFolders(root)
+  const graphs = rootGraph ? [''] : graphFolders(root, blocked)
   const topLevel = new Set<string>([
     DOCS,
     ...[...ZONES, ...WORKING_AREAS].map((zone) => zoneOf(zone).split('/')[0] ?? zone)
   ])
-  for (const child of childrenOf(root, tree, '')) {
+  for (const child of childrenOf(root, tree, '', blocked)) {
     if (!child.folder || child.name.startsWith('.') || child.name === 'tmp' || child.name === 'node_modules') continue
     if (topLevel.has(child.name) || isGraphFolder(join(root, child.name))) continue
-    const wrapped = childrenOf(root, tree, child.name).filter(
+    const wrapped = childrenOf(root, tree, child.name, blocked).filter(
       (inner) => inner.folder && ZONES.some((zone) => sameFolder(inner.name, zone))
     )
     if (wrapped.length)
@@ -756,7 +789,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   }
   // The root files are the standard ones, any hidden file, and a toolchain only where the base declares ki-engineering.
   // Git records a directory symlink, such as a zone linked from a shared repository, as a file, so it is a folder here.
-  for (const child of childrenOf(root, tree, '')) {
+  for (const child of childrenOf(root, tree, '', blocked)) {
     if (child.folder || child.name.startsWith('.') || ROOT_FILES.has(child.name)) continue
     if (topLevel.has(child.name) || isReadableDirectory(join(root, child.name))) continue
     if (parsed.engineeringDeclared && TOOLCHAIN_FILES.test(child.name)) continue
@@ -767,7 +800,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       child.name
     )
   }
-  for (const child of childrenOf(root, tree, DOCS)) {
+  for (const child of childrenOf(root, tree, DOCS, blocked)) {
     if (child.name.startsWith('.') || (child.folder ? DOCS_FOLDERS.has(child.name) : child.name === FOLDER_PAGE))
       continue
     if (child.folder && isGraphFolder(join(root, DOCS, child.name))) continue
@@ -794,19 +827,23 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       )
   }
   const admin = zoneOf('admin')
-  if (isDirectory(join(root, admin))) {
+  if (blocked(join(root, admin))) {
+    // The whole Admin zone is held: none of its checks were read, and each says so.
+  } else if (isDirectory(join(root, admin))) {
     // A required name is present only in its exact case, read from the folder's listing, so macOS agrees with Linux.
     const memory = exactFile(root, `${admin}/MEMORY.md`)
-    add(
-      memory ? 'PASS' : 'FAIL',
-      'ZONE-3',
-      memory ? 'Root memory index is present.' : 'Root memory index is missing.',
-      `${admin}/MEMORY.md`
-    )
+    if (!blocked(join(root, admin, 'MEMORY.md')))
+      add(
+        memory ? 'PASS' : 'FAIL',
+        'ZONE-3',
+        memory ? 'Root memory index is present.' : 'Root memory index is missing.',
+        `${admin}/MEMORY.md`
+      )
     // `admin/` always holds governance/, operations/ and templates/, lowercase, whether or not anything is in them.
     const stands = new Map<string, string>()
     for (const subdivision of ADMIN_FOLDERS) {
       const entry = spelledChild(join(root, admin), subdivision)
+      if (blocked(join(root, admin, entry ?? subdivision))) continue
       if (!entry || !isDirectory(join(root, admin, entry)))
         add('WARN', 'ADMIN-1', 'Admin subdivision is absent.', `${admin}/${subdivision}/`)
       else {
@@ -819,13 +856,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
             `${admin}/${entry}/`
           )
         else if (subdivision !== 'templates') {
-          const page = folderPage(root, `${admin}/${entry}`, 'The Admin subdivision')
-          add(page.level, 'ADMIN-1', page.message, page.subject)
+          const page = folderPage(root, `${admin}/${entry}`, 'The Admin subdivision', blocked)
+          if (page) add(page.level, 'ADMIN-1', page.message, page.subject)
         } else add('PASS', 'ADMIN-1', 'The Admin templates folder is present.', `${admin}/${entry}/`)
       }
     }
     // Any other folder directly in admin/ moves into governance/ or operations/, or to a Pillar.
-    for (const child of childrenOf(root, tree, admin)) {
+    for (const child of childrenOf(root, tree, admin, blocked)) {
       if (!child.folder || child.name.startsWith('.')) continue
       if (ADMIN_FOLDERS.some((name) => sameFolder(child.name, name))) continue
       add(
@@ -841,7 +878,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     for (const [subdivision, fixed] of Object.entries(ADMIN_FIXED)) {
       const entry = stands.get(subdivision)
       if (!entry) continue
-      for (const child of childrenOf(root, tree, `${admin}/${entry}`)) {
+      for (const child of childrenOf(root, tree, `${admin}/${entry}`, blocked)) {
         const name = fixed.find((candidate) => sameFolder(child.name, candidate))
         if (!child.folder || !name || child.name === name) continue
         misspelt += 1
@@ -856,7 +893,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     if (!misspelt) add('PASS', 'ADMIN-4', 'The fixed Admin folders are lowercase.')
     // Every templates folder, a Pillar's own included, lives at admin/templates/.
     const home = stands.get('templates') ?? 'templates'
-    const strayTemplates = templateFolders(root, tree, graphs).filter(
+    const strayTemplates = templateFolders(root, tree, graphs, blocked).filter(
       (path) => path !== `${admin}/${home}` && !path.startsWith(`${admin}/${home}/`)
     )
     for (const path of strayTemplates)
@@ -876,6 +913,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       ['ADMIN-3', 'conformance.md', 'Governance conformance record is present.']
     ] as const) {
       const path = `${admin}/${governanceName}/${name}`
+      if (blocked(join(root, path)) || blocked(governance)) continue
       const [present, old] = entryPointForms(root, path)
       if (!isDirectory(governance)) add('NOT_APPLICABLE', code, `${name} is absent.`, path)
       else if (!present) add('WARN', code, absentEntryPointMessage(path, `${name} is absent.`), path)
@@ -888,6 +926,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   }
   for (const area of WORKING_AREAS) {
     const folder = zoneOf(area)
+    if (blocked(join(root, folder))) continue
     add(
       'INFO',
       'ZONE-4',
@@ -895,10 +934,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       `${folder}/`
     )
   }
-  const digestFolder = `${zoneOf('-')}/${digestFolderName(join(root, zoneOf('-')))}`
+  const digestFolder = `${zoneOf('-')}/${digestFolderName(join(root, zoneOf('-')), blocked)}`
   const digestDirectory = join(root, digestFolder)
   const digestPath = join(digestDirectory, 'README.md')
-  if (!config) add('NOT_APPLICABLE', 'ZONE-6', 'ki-repo-kb is not declared; no digest scaffold is required.')
+  const digestsHeld = blocked(digestDirectory)
+  if (digestsHeld || blocked(digestPath)) {
+    // The digest folder or its README is held: neither is looked for, and the scaffold check says so.
+  } else if (!config) add('NOT_APPLICABLE', 'ZONE-6', 'ki-repo-kb is not declared; no digest scaffold is required.')
   else if (!isDirectory(digestDirectory))
     add('FAIL', 'ZONE-6', 'The session-digest directory is absent or unsafe.', digestReadme.path)
   else if (!exactFile(root, `${digestFolder}/README.md`))
@@ -912,7 +954,9 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         : 'The session-digest README differs from canonical ki-repo-kb orientation.',
       digestReadme.path
     )
-  if (!isDirectory(digestDirectory)) add('NOT_APPLICABLE', 'ZONE-9', 'No session-digest folder to read.')
+  if (digestsHeld) {
+    // Held: the digests were not listed.
+  } else if (!isDirectory(digestDirectory)) add('NOT_APPLICABLE', 'ZONE-9', 'No session-digest folder to read.')
   else {
     const digests = readdirSync(digestDirectory, { withFileTypes: true })
       .filter((entry) => entry.isFile() && !entry.name.startsWith('.') && entry.name !== 'README.md')
@@ -936,7 +980,9 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       )
   }
   const anchor = ['CLAUDE.md', 'AGENTS.md'].find((name) => exactFile(root, name))
-  if (!anchor) add('WARN', 'MEM-2', 'No root CLAUDE.md or AGENTS.md anchors the memory cascade.')
+  if (!anchor && ['CLAUDE.md', 'AGENTS.md'].some((name) => blocked(join(root, name)))) {
+    // A held anchor is neither found nor missing: the held outcome stands for it.
+  } else if (!anchor) add('WARN', 'MEM-2', 'No root CLAUDE.md or AGENTS.md anchors the memory cascade.')
   else {
     const text = readFileSync(join(root, anchor), 'utf8')
     add(
@@ -952,7 +998,9 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   // staged lints and never an audit, conform, repair or fix: the full audit runs in CI.
   const hookDirectory = join(root, '.githooks')
   const hookPath = join(root, '.githooks/pre-commit')
-  if (!isDirectory(hookDirectory) || !isPresent(hookPath)) {
+  if (blocked(hookDirectory) || blocked(hookPath)) {
+    // The commit gate is held: it was not read, and GATE-1 says so.
+  } else if (!isDirectory(hookDirectory) || !isPresent(hookPath)) {
     if (isPresent(hookDirectory) && lstatSync(hookDirectory).isSymbolicLink())
       add('FAIL', 'GATE-1', 'The .githooks directory is a symbolic link, not committed source.', '.githooks')
     else add('NOT_APPLICABLE', 'GATE-1', 'No committed .githooks/pre-commit; ki-repo HOOK-1 owns its existence.')
@@ -997,7 +1045,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   const shared: SharedWalk | undefined = parsed.sharedDeclared
     ? { root, zones: ZONES.map(zoneOf), links: [] }
     : undefined
-  const notes = markdownFiles(root, [], true, shared)
+  const notes = markdownFiles(root, blocked, [], true, shared)
   // A `_graph.md` at the root makes the whole base a graph, the working areas aside. The structural checks still
   // apply, since where a note lives is not a card's business: the zones, their pages, the memory index, the digest
   // scaffold and the placement of digests. The card-level checks, NOTE-1 to NOTE-4 and LINK-1, read no note in a zone,
@@ -1195,7 +1243,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
   // An ambiguity already counted for the part, or apart, is not repeated as an unresolved link.
   const counted = new Set([...(sharedFindings.get('LINK-1') ?? []), ...ambiguousIntoShared])
   const unresolved: string[] = []
-  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks)) {
+  for (const entry of unresolvedInternalLinks(root, linked, sharedLinks, blocked)) {
     if (counted.has(entry.replace(/ \(ambiguous\)$/, ''))) continue
     if (inShared(entry)) addShared('LINK-1', entry)
     else unresolved.push(entry)
@@ -1271,52 +1319,23 @@ const auditOutcome = (finding: KbEvidenceFinding): AuditOutcome => {
   return { status: 'INFO', ...evidence }
 }
 
-/**
- * The held folders below a base: each named and never opened, as a path relative to it. Directory names above a
- * held folder are listed, nothing inside it is.
- */
-export const heldFolders = (root: string, folder = '', held: string[] = []): readonly string[] => {
-  let entries: Dirent[]
-  try {
-    entries = readdirSync(join(root, folder), { withFileTypes: true })
-  } catch {
-    return held
-  }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.startsWith('.') || entry.name === 'node_modules')
-      continue
-    const path = folder ? `${folder}/${entry.name}` : entry.name
-    // UNPARK-TN: remove when True North is unparked
-    if (entry.name === PARKED_TERRITORY_SEGMENT) held.push(path)
-    else heldFolders(root, path, held)
-  }
-  return held.sort()
-}
-
-/** Checks that read no base content, so a held folder cannot leave them unevaluated. */
-const CHECKS_THAT_READ_NOTHING_HELD = new Set(['CONFIG-0', 'CONFIG-1', 'CONFIG-2', 'CONFIG-3', 'CONFIG-4', 'CONFIG-6'])
+/** Checks that read only the declaration, which is never held, so a held path cannot leave them unevaluated. */
+const CHECKS_THAT_READ_NOTHING_HELD = new Set(['CONFIG-0', 'CONFIG-1', 'CONFIG-2', 'CONFIG-3', 'CONFIG-4'])
 
 const outcomesFor = (
   findings: readonly KbEvidenceFinding[],
   code: string,
-  held: readonly string[] = []
+  scope: HeldScope = NOT_HELD
 ): RubricOutcomes<AuditOutcome> => {
+  // A wholly held repository reads nothing: every check, the configuration's included, reports held in its place.
+  if (scope.whole) return heldOutcomes(scope, code)
   const outcomes = findings.filter((finding) => finding.code === code).map(auditOutcome)
-  if (held.length === 0 || CHECKS_THAT_READ_NOTHING_HELD.has(code))
+  if (scope.entries.length === 0 || CHECKS_THAT_READ_NOTHING_HELD.has(code))
     return outcomes.length > 0
       ? outcomes
       : [{ status: 'NOT_APPLICABLE', message: `${code} did not apply to this target.` }]
   // Held scope was named, not read: report it as held, not evaluated, beside what was read, and never as a clean pass.
-  return [
-    ...outcomes,
-    ...held.map(
-      (path): AuditOutcome => ({
-        status: 'INFO',
-        message: `${path} is held and was not evaluated: nothing in it was read, so ${code} does not cover it`,
-        subject: path
-      })
-    )
-  ]
+  return [...outcomes, ...heldOutcomes(scope, code)]
 }
 
 type KbDraft = {
@@ -1328,6 +1347,13 @@ type KbDraft = {
 
 const createKbDraft = (repository: string): KbDraft | undefined => {
   const root = resolve(repository)
+  // A held path is never opened, so no draft reads it, lists it or stages a write into it; a wholly held repository
+  // is not even probed.
+  const blocked = heldGuard(root, readHeldPaths(root))
+  if (blocked(root)) return undefined
+  const isDirectory = (path: string): boolean => !blocked(path) && isDirectoryOnDisk(path)
+  const isFile = (path: string): boolean => !blocked(path) && isFileOnDisk(path)
+  const exists = (path: string): boolean => !blocked(path) && existsSync(path)
   if (!isDirectory(root)) return undefined
   const configPath = join(root, CONFIG)
   const parsed = isFile(configPath) ? parseConfig(readFileSync(configPath, 'utf8')) : { value: null, malformed: false }
@@ -1338,6 +1364,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     return value && !isAbsolute(value) && value !== '..' && !value.startsWith('../') ? value : undefined
   }
   const safeDirectory = (path: string): boolean => {
+    if (blocked(path)) return false
     const output = relative(root, path)
     if (!output) return isDirectory(root)
     if (isAbsolute(output) || output === '..' || output.startsWith('../')) return false
@@ -1350,7 +1377,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
   }
   const stageCreate = (path: string, content: string): void => {
     const output = contained(path)
-    if (!output || existsSync(path) || !safeDirectory(dirname(path))) return
+    if (!output || blocked(path) || existsSync(path) || !safeDirectory(dirname(path))) return
     creates.set(output, content)
   }
 
@@ -1361,7 +1388,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
         const directory = resolve(root, folder)
         if (!contained(directory) || !safeDirectory(directory)) continue
         // A folder page is never created beside its old same-name note: the one-time migration renames that.
-        if (oldPageName(directory)) continue
+        if (oldPageName(directory, blocked)) continue
         stageCreate(
           join(directory, FOLDER_PAGE),
           `# ${basename(folder).replace(/^./, (letter) => letter.toUpperCase())}\n`
@@ -1376,11 +1403,11 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     scaffoldDigestArea: () => {
       if (!parsed.value) return
       const outbound = resolve(root, zoneOf('-'))
-      const directory = join(outbound, digestFolderName(outbound))
+      const directory = join(outbound, digestFolderName(outbound, blocked))
       const path = join(directory, 'README.md')
-      if (!contained(outbound) || !safeDirectory(outbound)) return
-      if (existsSync(directory) && !isDirectory(directory)) return
-      if (existsSync(path) && !isFile(path)) return
+      if (!contained(outbound) || !safeDirectory(outbound) || blocked(directory) || blocked(path)) return
+      if (exists(directory) && !isDirectory(directory)) return
+      if (exists(path) && !isFile(path)) return
       if (isFile(path) && readFileSync(path, 'utf8') === digestReadme.content) return
       const output = contained(path)
       if (output) creates.set(output, digestReadme.content)
@@ -1388,7 +1415,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     proposal: () => ({
       writes: [...creates]
         .sort(([left], [right]) => left.localeCompare(right))
-        .map(([path, content]) => ({ path, content, create: !existsSync(join(root, path)) }))
+        .map(([path, content]) => ({ path, content, create: !exists(join(root, path)) }))
     })
   }
 }
@@ -1413,7 +1440,9 @@ export const createKbSession = (options: RubricContextOptions): RubricSession<Kb
     (finding) =>
       finding.code === 'ZONE-1' && finding.level === 'NOT_APPLICABLE' && finding.message.startsWith(NOT_A_BASE)
   )
-  const held = applicable ? heldFolders(resolve(repository)) : []
+  const heldPaths = readHeldPaths(resolve(repository))
+  // The held scope every reading check reports: a whole-repository hold, or the declared entries.
+  const held = applicable || heldPaths.includes('.') ? heldScope(heldPaths, ['.']) : NOT_HELD
   const check = (code: string): KbCheck => outcomesFor(findings, code, held)
   const draft = mode === 'conform' ? createKbDraft(repository) : undefined
   const context: KbRubricContext = {

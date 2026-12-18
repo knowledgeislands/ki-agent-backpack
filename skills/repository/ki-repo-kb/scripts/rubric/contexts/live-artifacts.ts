@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path'
+import { readHeldPaths } from '../../shared/held-paths.ts'
 import type {
   AuditOutcome,
   ConformWrite,
@@ -8,6 +9,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE, oldFolderPageMessage, oldFormMessage, oldFormOf } from './fields.ts'
+import { type HeldGuard, type HeldScope, heldGuard, heldScope } from './held.ts'
 import { spelledPath } from './layout.ts'
 
 const INDEX_NOTE = FOLDER_PAGE
@@ -37,6 +39,8 @@ export type LiveArtifactsStructureContext = {
   orphanedRenders: readonly AuditOutcome[]
   freshness: readonly AuditOutcome[]
   ensureIndex?: () => void
+  /** What the repository holds within the collection: a held collection is never opened, and its checks say so. */
+  held: HeldScope
 }
 
 export type LiveArtifactsFrontmatterContext = {
@@ -44,6 +48,7 @@ export type LiveArtifactsFrontmatterContext = {
   renders: readonly AuditOutcome[]
   author: readonly AuditOutcome[]
   ensureRenders?: () => void
+  held: HeldScope
 }
 
 export type LiveArtifactsRubricContext = {
@@ -84,7 +89,8 @@ const parseFrontmatter = (text: string): { fields: Record<string, string>; keys:
   }
 }
 
-const safeDirectory = (root: string, path: string): boolean => {
+const safeDirectory = (root: string, path: string, blocked: HeldGuard): boolean => {
+  if (blocked(path)) return false
   const output = relative(root, path)
   if (isAbsolute(output) || output === '..' || output.startsWith('../')) return false
   let cursor = root
@@ -151,26 +157,70 @@ const addRendersDeclaration = (text: string): string => {
   return lines.join('\n')
 }
 
+/** The session of a collection that is held: nothing is opened, no source is read and no draft is proposed. */
+const heldSession = (
+  scope: HeldScope,
+  publication: RubricContextOptions['publication']
+): RubricSession<LiveArtifactsRubricContext> => {
+  const none: readonly AuditOutcome[] = []
+  const context: LiveArtifactsRubricContext = {
+    rubric: { publication },
+    structure: {
+      configuration: none,
+      index: none,
+      publishedSources: none,
+      orphanedRenders: none,
+      freshness: none,
+      held: scope
+    },
+    frontmatter: { status: none, renders: none, author: none, held: scope }
+  }
+  return {
+    subjects: [
+      { families: ['RUBRIC'], context: () => context },
+      { families: ['LA', 'LA-F'], context: () => context }
+    ],
+    proposal: () => ({ writes: [] })
+  }
+}
+
 export const createLiveArtifactsSession = ({
   mode,
   repository,
   publication
 }: RubricContextOptions): RubricSession<LiveArtifactsRubricContext> => {
   const root = resolve(repository)
+  // Held paths are declared in the tracked `.ki.toml`, which is never itself held; every read below asks first.
+  const held = readHeldPaths(root)
+  const blocked = heldGuard(root, held)
+  // A wholly held repository is not even probed: only its declaration has been read.
+  if (blocked(root)) return heldSession(heldScope(held, ['.']), publication)
   const configuration = parseConfiguration(root)
   // The default folder is read where it stands: a base not yet migrated keeps `Admin/Operations/Live Artifacts/`,
   // on which ADMIN-1, ADMIN-4 and ZONE-1 warn.
   if (configuration.artifactsDirectory === DEFAULT_ARTIFACTS_DIRECTORY)
-    configuration.artifactsDirectory = spelledPath(root, DEFAULT_ARTIFACTS_DIRECTORY.split('/'))
+    configuration.artifactsDirectory = spelledPath(root, DEFAULT_ARTIFACTS_DIRECTORY.split('/'), blocked)
   const artifactsDirectory = join(root, configuration.artifactsDirectory)
-  const directoryExists = safeDirectory(root, artifactsDirectory)
   const indexPath = join(artifactsDirectory, INDEX_NOTE)
+  const oldIndexPath = join(artifactsDirectory, OLD_INDEX_NOTE)
+  // A held collection, or a held folder page, is decided before anything in it is stat-ed, listed or read.
+  const scope = heldScope(held, [relative(root, artifactsDirectory) || '.'])
+  if (blocked(artifactsDirectory) || blocked(indexPath) || blocked(oldIndexPath))
+    return heldSession({ ...scope, whole: true }, publication)
+  const directoryExists = safeDirectory(root, artifactsDirectory, blocked)
   const indexRelativePath = relative(root, indexPath)
   const indexSafe = !existsSync(indexPath) || isRegularFile(indexPath)
   const indexText = isRegularFile(indexPath) ? readFileSync(indexPath, 'utf8') : null
-  const oldIndexPath = join(artifactsDirectory, OLD_INDEX_NOTE)
   const oldIndex = !existsSync(indexPath) && isRegularFile(oldIndexPath) ? relative(root, oldIndexPath) : undefined
-  const names = directoryExists ? readdirSync(artifactsDirectory, { withFileTypes: true }) : []
+  // A source and its render are a pair: where either is held, neither is read, so the other is not judged orphaned or
+  // unpublished on the strength of a file that was never looked at.
+  const pairHeld = (name: string): boolean =>
+    blocked(join(artifactsDirectory, name)) ||
+    blocked(join(artifactsDirectory, `${basename(name, extname(name))}.md`)) ||
+    blocked(join(artifactsDirectory, `${basename(name, extname(name))}.html`))
+  const names = directoryExists
+    ? readdirSync(artifactsDirectory, { withFileTypes: true }).filter((entry) => !pairHeld(entry.name))
+    : []
   const sources: ArtifactSource[] = names
     .filter(
       (entry) =>
@@ -364,6 +414,7 @@ export const createLiveArtifactsSession = ({
       publishedSources,
       orphanedRenders,
       freshness,
+      held: scope,
       // No folder page is created beside its old same-name note: the one-time migration renames that.
       ...(mutable &&
       configuration.errors.length === 0 &&
@@ -397,6 +448,7 @@ export const createLiveArtifactsSession = ({
       status,
       renders,
       author,
+      held: scope,
       ...(mutable && missingRenders.length > 0
         ? {
             ensureRenders: () => {

@@ -1,4 +1,5 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import { withHeldScope } from '../contexts/held.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 import type { LiveArtifactsStructureContext } from '../contexts/live-artifacts.ts'
 
@@ -123,35 +124,38 @@ const LA_J_4: RubricItem<LiveArtifactsStructureContext> = {
   verdict: 'judgment'
 }
 
-export const LA_STRUCTURE: RubricFamily<KbRubricContext, LiveArtifactsStructureContext> = {
-  code: 'LA',
-  title: 'artifact structure',
-  description: 'Artifact pairing, index, freshness, and judgment prompts.',
-  standard: SOURCE,
-  selectContext: (context) => context.liveArtifacts.structure,
-  items: [
-    {
-      code: 'LA-S-0',
-      title: 'safe artifact configuration',
-      description:
-        'The artifact table parses and any configured directory remains beneath the base without symlink traversal.',
-      sources: [SOURCE],
-      mechanical: {
-        level: 'FAIL',
-        remediation: {
-          class: 'diagnostic',
-          guidance: 'Correct the artifact configuration before auditing or proposing changes.'
-        },
-        audit: { phase: 'PREPARE', run: (context) => context.configuration }
-      }
-    },
-    LA_S_1,
-    LA_S_2,
-    LA_S_3,
-    LA_S_4,
-    LA_J_1,
-    LA_J_2,
-    LA_J_3,
-    LA_J_4
-  ]
-}
+export const LA_STRUCTURE: RubricFamily<KbRubricContext, LiveArtifactsStructureContext> = withHeldScope(
+  {
+    code: 'LA',
+    title: 'artifact structure',
+    description: 'Artifact pairing, index, freshness, and judgment prompts.',
+    standard: SOURCE,
+    selectContext: (context) => context.liveArtifacts.structure,
+    items: [
+      {
+        code: 'LA-S-0',
+        title: 'safe artifact configuration',
+        description:
+          'The artifact table parses and any configured directory remains beneath the base without symlink traversal.',
+        sources: [SOURCE],
+        mechanical: {
+          level: 'FAIL',
+          remediation: {
+            class: 'diagnostic',
+            guidance: 'Correct the artifact configuration before auditing or proposing changes.'
+          },
+          audit: { phase: 'PREPARE', run: (context) => context.configuration }
+        }
+      },
+      LA_S_1,
+      LA_S_2,
+      LA_S_3,
+      LA_S_4,
+      LA_J_1,
+      LA_J_2,
+      LA_J_3,
+      LA_J_4
+    ]
+  },
+  (context) => context.held
+)

@@ -172,7 +172,7 @@ A same-name folder note, `<Folder>/<Folder>.md`, is the old form of the folder p
 
 [Back to contents](#contents)
 
-Parked tn material, a folder named exactly `tn` and everything at and below it, is held: no `ki-repo-kb` check opens or audits it, and each check that reads the base reports the folder as held, not evaluated, never as a clean result; the exemption lifts when True North is unparked, in one pass (`ki-repo` standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
+A path the repository declares held, in `[skills.ki-repo] held_paths` ([held paths](../../../keystone/ki-repo/references/standard-repository.md#415-held-paths)), is never opened: no `ki-repo-kb` check lists, stats or reads it, or anything below it, and `"."` holds the whole repository. Each check that would have read it reports `held, not evaluated`, never a clean pass or not-applicable, and nothing is proposed into it. A repository that declares nothing holds nothing.
 
 ### 4.5 Source mirrors
 

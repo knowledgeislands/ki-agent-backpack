@@ -349,12 +349,3 @@ test('the backpack key resolves skills, and harness is read as its old name with
   expect(run('ACT-S-3', { backpack, harness: backpack })[0]?.message).toContain('remove harness')
   expect(run('ACT-S-3', { backpack, other: 'x' }).map((finding) => finding.status)).toEqual(['PASS'])
 })
-
-test('an Activity note inside a held tn folder is never read as an Activity', () => {
-  const repository = activityBase()
-  const held = join(repository, 'admin', 'operations', 'activities', 'tn')
-  mkdirSync(held, { recursive: true })
-  writeFileSync(join(held, 'Held.md'), '---\nki-status: active\n---\n# Held\n')
-  const notes = activityContext(createActivitiesSession(options(repository, 'audit'))).notes
-  expect(notes.map(({ indexLink }) => indexLink)).toEqual(['Morning Briefing.md'])
-})

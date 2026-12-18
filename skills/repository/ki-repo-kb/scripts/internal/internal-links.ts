@@ -31,7 +31,8 @@ const destinations = (text: string): string[] => [
 export const unresolvedInternalLinks = (
   root: string,
   notes: readonly string[],
-  shared: readonly string[] = []
+  shared: readonly string[] = [],
+  held: (path: string) => boolean = () => false
 ): string[] => {
   const paths = new Set<string>(['.'])
   const files: string[] = []
@@ -43,12 +44,15 @@ export const unresolvedInternalLinks = (
   }
   // `store` is the canonical folder of the shared link being walked, beyond which nothing is followed.
   const walk = (folder: string, ancestors: ReadonlySet<string>, store?: string): void => {
+    if (held(join(root, folder))) return
     const directory = realpathSync(join(root, folder))
     if (!contained(store ?? canonicalRoot, directory) || ancestors.has(directory)) return
     const visited = new Set([...ancestors, directory])
     for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
       if (entry.name === '.git' || entry.name === 'node_modules') continue
       const path = posix.join(folder, entry.name)
+      // A held path is never listed, resolved or stat-ed, and so is never part of the inventory a link resolves to.
+      if (held(join(root, path))) continue
       let kind: { isDirectory(): boolean; isFile(): boolean } = entry
       let next = store
       if (entry.isSymbolicLink()) {
@@ -93,6 +97,8 @@ export const unresolvedInternalLinks = (
         : posix.join(dirname(note), destination)
       // A link to a folder may end in a slash, as `docs/roadmap/` does; the inventory names folders without one.
       const path = joined.replace(/\/+$/, '') || '.'
+      // A link into held scope cannot be judged: its target was never looked for, so it is neither found nor missing.
+      if (held(join(root, path))) continue
       if (!paths.has(path)) failures.push(`${note}: ${raw} (missing or wrong case)`)
     }
     for (const match of text.matchAll(/!?\[\[([^\]\n]+)\]\]/g)) {
@@ -112,6 +118,9 @@ export const unresolvedInternalLinks = (
         candidates = wikiPaths.filter((entry) => entry.name.toLowerCase().endsWith(`/${name.toLowerCase()}`))
         expected = candidates[0]?.name.slice(0, -name.length) + name
       }
+      // A wikilink that names a held note cannot be judged: the note was never looked for.
+      if (!candidates.length && [beside, name].some((base) => held(join(root, `${base}.md`)) || held(join(root, base))))
+        continue
       const extension = target.match(/\.md$/i)?.[0]
       const [candidate] = candidates
       if (

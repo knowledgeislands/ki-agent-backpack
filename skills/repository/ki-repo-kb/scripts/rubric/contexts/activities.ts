@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
+import { readHeldPaths } from '../../shared/held-paths.ts'
 import type {
   ConformWrite,
   RubricContextOptions,
@@ -7,6 +8,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
+import { type HeldGuard, type HeldScope, heldGuard, heldScope, NOT_HELD } from './held.ts'
 import { exactFile, spelledPath } from './layout.ts'
 
 const DEFAULT_ACTIVITIES_DIRECTORY = 'admin/operations/activities'
@@ -59,6 +61,8 @@ export type ActivitiesContext = {
     readonly hasSkill: (name: string) => boolean
   }
   readonly ensureIndex?: () => void
+  /** What the repository holds within the collection: a held collection is never opened, and its checks say so. */
+  readonly held: HeldScope
 }
 
 export type ActivitiesRubricContext = {
@@ -77,7 +81,8 @@ const containedPath = (root: string, path: string): string | undefined => {
   return value && !isAbsolute(value) && value !== '..' && !value.startsWith('../') ? value : undefined
 }
 
-const safeDirectory = (root: string, path: string): boolean => {
+const safeDirectory = (root: string, path: string, blocked: HeldGuard): boolean => {
+  if (blocked(path)) return false
   const output = relative(root, path)
   if (!output) return isDirectory(root)
   if (isAbsolute(output) || output === '..' || output.startsWith('../')) return false
@@ -161,13 +166,13 @@ export const indexLinkTargets = (text: string): ReadonlySet<string> => {
   return targets
 }
 
-const walkMarkdown = (directory: string, results: string[] = []): string[] => {
-  if (!isDirectory(directory)) return results
+/** The collection's Markdown files; a held folder or file is skipped before it is listed, stat-ed or read. */
+const walkMarkdown = (directory: string, blocked: HeldGuard, results: string[] = []): string[] => {
+  if (blocked(directory) || !isDirectory(directory)) return results
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name)
-    // UNPARK-TN: remove when True North is unparked
-    if (entry.isDirectory() && entry.name === 'tn') continue
-    if (entry.isDirectory()) walkMarkdown(path, results)
+    if (blocked(path)) continue
+    if (entry.isDirectory()) walkMarkdown(path, blocked, results)
     else if (entry.isFile() && entry.name.endsWith('.md')) results.push(path)
   }
   return results
@@ -188,6 +193,33 @@ const indexEntry = (note: ActivityNote): string => {
   return `- [${note.title}](${target})`
 }
 
+/** The session of a collection that is held: nothing is opened, no note is read and no draft is proposed. */
+const heldSession = (
+  root: string,
+  activitiesDirectory: string,
+  scope: HeldScope,
+  publication: RubricContextOptions['publication']
+): RubricSession<ActivitiesRubricContext> => {
+  const context: ActivitiesRubricContext = {
+    rubric: { publication },
+    activities: {
+      repository: { path: root, available: false },
+      collection: { relative: activitiesDirectory, pathSafe: false, available: false, unsafeEntry: false },
+      index: { relative: activitiesDirectory, exists: false, content: '', unsafeEntry: false },
+      configuration: { keys: [], housekeepingDeclared: false },
+      notes: [],
+      held: scope
+    }
+  }
+  return {
+    subjects: [
+      { families: ['RUBRIC'], context: () => context },
+      { families: ['ACT'], context: () => context }
+    ],
+    proposal: () => ({ writes: [] })
+  }
+}
+
 export const createActivitiesSession = ({
   mode,
   repository,
@@ -195,17 +227,37 @@ export const createActivitiesSession = ({
   publication
 }: RubricContextOptions): RubricSession<ActivitiesRubricContext> => {
   const root = resolve(repository)
+  // Held paths are declared in the tracked `.ki.toml`, which is never itself held; every read below asks first.
+  const held = readHeldPaths(root)
+  const blocked = heldGuard(root, held)
+  // A wholly held repository is not even probed: nothing but its declaration has been read.
+  if (blocked(root)) return heldSession(root, DEFAULT_ACTIVITIES_DIRECTORY, heldScope(held, ['.']), publication)
   const repositoryAvailable = isDirectory(root)
   // The default folder is read where it stands: a base not yet migrated keeps `Admin/Operations/Activities/`.
   const activitiesDirectory =
-    configuredString(configuration, 'activities_dir') ?? spelledPath(root, DEFAULT_ACTIVITIES_DIRECTORY.split('/'))
+    configuredString(configuration, 'activities_dir') ??
+    spelledPath(root, DEFAULT_ACTIVITIES_DIRECTORY.split('/'), blocked)
   const activitiesPath = resolve(root, activitiesDirectory)
   const activitiesRelative = containedPath(root, activitiesPath)
+  // A held collection, configured or default, is decided before its path is stat-ed, listed or read.
+  if (blocked(activitiesPath))
+    return heldSession(
+      root,
+      activitiesRelative ?? activitiesDirectory,
+      heldScope(held, [activitiesRelative ?? '.']),
+      publication
+    )
+  const scope = activitiesRelative ? heldScope(held, [activitiesRelative]) : NOT_HELD
+  // A held index or old index leaves the collection's index checks with nothing to read: the collection is not evaluated.
+  if (blocked(join(activitiesPath, ACTIVITIES_INDEX)) || blocked(join(activitiesPath, OLD_ACTIVITIES_INDEX)))
+    return heldSession(root, activitiesRelative ?? activitiesDirectory, { ...scope, whole: true }, publication)
   const pathSafe = Boolean(activitiesRelative)
   const collectionEntryExists = existsSync(activitiesPath)
-  const activitiesAvailable = repositoryAvailable && pathSafe && safeDirectory(root, activitiesPath)
+  const activitiesAvailable = repositoryAvailable && pathSafe && safeDirectory(root, activitiesPath, blocked)
   const unsafeCollectionEntry = collectionEntryExists && !activitiesAvailable
   const indexPath = join(activitiesPath, ACTIVITIES_INDEX)
+  const oldIndexPath = join(activitiesPath, OLD_ACTIVITIES_INDEX)
+
   const indexRelative = activitiesRelative
     ? join(activitiesRelative, ACTIVITIES_INDEX)
     : join(activitiesDirectory, ACTIVITIES_INDEX)
@@ -213,11 +265,10 @@ export const createActivitiesSession = ({
   const indexExists = activitiesAvailable && isFile(indexPath)
   const unsafeIndexEntry = indexEntryExists && !indexExists
   const indexContent = indexExists ? readFileSync(indexPath, 'utf8') : ''
-  const oldIndexPath = join(activitiesPath, OLD_ACTIVITIES_INDEX)
   const oldPage =
     activitiesAvailable && !indexEntryExists && isFile(oldIndexPath) ? relative(root, oldIndexPath) : undefined
   const notes = activitiesAvailable
-    ? walkMarkdown(activitiesPath)
+    ? walkMarkdown(activitiesPath, blocked)
         .filter((path) => path !== indexPath && path !== oldIndexPath)
         .map((path): ActivityNote => {
           const text = readFileSync(path, 'utf8')
@@ -261,12 +312,13 @@ export const createActivitiesSession = ({
       },
       configuration: { keys: Object.keys(configuration), housekeepingDeclared: housekeepingDeclared(root) },
       notes,
+      held: scope,
       ...(backpack
         ? {
             backpack: {
               path: backpack,
               hasSkill: (name: string) =>
-                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && exactFile(backpack, `skills/${name}/SKILL.md`)
+                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && exactFile(backpack, `skills/${name}/SKILL.md`, blocked)
             }
           }
         : {}),

@@ -1,6 +1,7 @@
 import type { AuditOutcome, RubricFamily, RubricItem, RubricOutcomes } from '../../shared/rubric.ts'
 import { type ActivitiesContext, type ActivityNote, indexLinkTargets } from '../contexts/activities.ts'
 import { oldFormMessage, oldFormOf } from '../contexts/fields.ts'
+import { withHeldScope } from '../contexts/held.ts'
 import type { KbRubricContext } from '../contexts/kb.ts'
 
 const SOURCE = 'standard-activities.md'
@@ -718,30 +719,33 @@ const ACT_J_5: RubricItem<ActivitiesContext> = {
 }
 
 // The Activity checks came from ki-repo-kb-activities, keeping their codes.
-export const ACT: RubricFamily<KbRubricContext, ActivitiesContext> = {
-  code: 'ACT',
-  title: 'knowledge-base activities',
-  description: 'Activity note structure, frontmatter, realization-specific declarations, and safe index maintenance.',
-  standard: SOURCE,
-  selectContext: (context) => context.activities,
-  items: [
-    ACT_S_1,
-    ACT_S_2,
-    ACT_S_3,
-    ACT_F_1,
-    ACT_F_2,
-    ACT_F_3,
-    ACT_F_4,
-    ACT_F_5,
-    ACT_R_1,
-    ACT_R_2,
-    ACT_R_3,
-    ACT_R_4,
-    ACT_R_5,
-    ACT_J_1,
-    ACT_J_2,
-    ACT_J_3,
-    ACT_J_4,
-    ACT_J_5
-  ]
-}
+export const ACT: RubricFamily<KbRubricContext, ActivitiesContext> = withHeldScope(
+  {
+    code: 'ACT',
+    title: 'knowledge-base activities',
+    description: 'Activity note structure, frontmatter, realization-specific declarations, and safe index maintenance.',
+    standard: SOURCE,
+    selectContext: (context) => context.activities,
+    items: [
+      ACT_S_1,
+      ACT_S_2,
+      ACT_S_3,
+      ACT_F_1,
+      ACT_F_2,
+      ACT_F_3,
+      ACT_F_4,
+      ACT_F_5,
+      ACT_R_1,
+      ACT_R_2,
+      ACT_R_3,
+      ACT_R_4,
+      ACT_R_5,
+      ACT_J_1,
+      ACT_J_2,
+      ACT_J_3,
+      ACT_J_4,
+      ACT_J_5
+    ]
+  },
+  (context) => context.held
+)
