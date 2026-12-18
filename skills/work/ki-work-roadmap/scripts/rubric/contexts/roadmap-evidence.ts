@@ -37,7 +37,7 @@ export type WorkItem = {
   readonly resolution: string | undefined
   readonly resolutionTarget: string | undefined
   readonly terminalTriage: boolean
-  /** A dated-wait checkpoint closed on its date: `done`, resolution `fired`, a valid `milestone` `ki-target`. */
+  /** A dated-wait checkpoint closed on its date: `done`, resolution `fired`, a valid `milestone` `ki-target`, and kind `checkpoint`. */
   readonly firedCheckpoint: boolean
   /** The ISO date of that checkpoint's `ki-target`, which its `## Done` must name; undefined otherwise. */
   readonly checkpointDate: string | undefined
@@ -102,7 +102,9 @@ const RESOLUTIONS = new Set(['obsolete', 'rejected', 'duplicate', 'merged', 'sup
 /** The resolution a dated-wait checkpoint takes when it closes `done` on its date. */
 const FIRED_RESOLUTION = 'fired'
 const TARGETED_RESOLUTIONS = new Set(['duplicate', 'merged', 'superseded'])
-const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit'])
+const KINDS = new Set(['deliver', 'decide', 'investigate', 'audit', 'checkpoint'])
+/** The kind that marks a record as a dated roadmap checkpoint: a wait for a date, never delivery work. */
+const CHECKPOINT_KIND = 'checkpoint'
 const PURPOSES = new Set(['capability', 'corrective', 'debt', 'governance', 'learning', 'upkeep'])
 const PRIORITIES = new Set(['high', 'medium', 'low'])
 const SIZES = new Set(['s', 'm', 'l', 'xl'])
@@ -970,7 +972,11 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   const terminalTriage = horizon === 'triage' && status === 'done'
   const dateOfCheckpoint = checkpointDate(parsed.values['ki-target'])
   const firedCheckpoint =
-    status === 'done' && resolution === FIRED_RESOLUTION && !terminalTriage && dateOfCheckpoint !== undefined
+    status === 'done' &&
+    kind === CHECKPOINT_KIND &&
+    resolution === FIRED_RESOLUTION &&
+    !terminalTriage &&
+    dateOfCheckpoint !== undefined
   if (horizon !== undefined && !legacyHorizon && !(HORIZONS as readonly string[]).includes(horizon))
     add('FAIL', 'ITEM-2', 'ki-horizon must be one canonical value', FORMAT, display)
   validateHorizon(status, horizon, legacyHorizon, display, isDatedCheckpoint(horizon, parsed.values['ki-hold']))
@@ -979,6 +985,16 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   validateResolution(parsed.values, id, status, resolution, resolutionTarget, display, firedCheckpoint)
   if (kind !== undefined && !KINDS.has(kind))
     add('FAIL', 'ITEM-2', 'ki-kind must be one canonical value', FORMAT, display)
+  if (kind === CHECKPOINT_KIND && status && ['ready', 'in-progress', 'awaiting-review'].includes(status))
+    add('FAIL', 'ITEM-2', 'a checkpoint is a wait for a date and is never pulled or delivered', FORMAT, display)
+  if (kind === CHECKPOINT_KIND && status === 'done' && !firedCheckpoint)
+    add(
+      'FAIL',
+      'ITEM-2',
+      'a done checkpoint closes fired, with a milestone ki-target and a null ki-baseline-ref',
+      FORMAT,
+      display
+    )
   if (purpose === 'adoption') migrate('ki-purpose adoption is retired; use capability or upkeep', display)
   else if (purpose !== undefined && !PURPOSES.has(purpose))
     add('FAIL', 'ITEM-2', 'ki-purpose must be one canonical value', FORMAT, display)

@@ -506,7 +506,7 @@ test('a stale in-progress hold warns', () => {
 
 test('a dated-wait checkpoint closes without a pull, and an ordinary closed record still needs one', () => {
   const target = '\nki-target:\n  date: 2026-12-17\n  kind: milestone\n  what: The trial ends'
-  const fired = `ki-status: done\nki-resolution: fired\nki-baseline-ref: null${target}`
+  const fired = `ki-status: done\nki-kind: checkpoint\nki-resolution: fired\nki-baseline-ref: null${target}`
   const done = '## Done\n\nFired on 2026-12-17: the trial ended and the work moved to TEST-002.\n\n'
   // A fired checkpoint: resolution, a milestone ki-target, a Done section naming its date, a null baseline and no Review.
   expect(failures(createRepository(fired, done))).toEqual([])
@@ -551,12 +551,30 @@ test('a dated-wait checkpoint closes without a pull, and an ordinary closed reco
 
 test('a done record marked fired without a dated checkpoint target still gets the ordinary delivery checks', () => {
   const done = '## Done\n\nFired on 2026-12-17: the trial ended.\n\n'
-  const bare = 'ki-status: done\nki-resolution: fired\nki-baseline-ref: null'
+  const bare = 'ki-status: done\nki-kind: checkpoint\nki-resolution: fired\nki-baseline-ref: null'
   const target = (date: string, kind: string) =>
     `\nki-target:\n  date: ${date}\n  kind: ${kind}\n  what: The trial ends`
   const rejected = (frontmatter: string): readonly string[] =>
     failures(createRepository(frontmatter, done)).map((f) => f.msg)
   const baseline = 'executing or completed item needs an immutable ki-baseline-ref'
+  // NEGATIVE: an ordinary deliver record with fired and a milestone target takes no no-review privilege.
+  const deliver = rejected(
+    `ki-status: done\nki-kind: deliver\nki-resolution: fired\nki-baseline-ref: null${target('2026-12-17', 'milestone')}`
+  )
+  expect(deliver).toContain(baseline)
+  expect(deliver.some((msg) => msg.startsWith('body must contain'))).toBe(true)
+  expect(deliver).toContain('ki-resolution is valid only on a cancelled record')
+  // NEGATIVE: with no kind at all the same record is still ordinary.
+  expect(
+    rejected(`ki-status: done\nki-resolution: fired\nki-baseline-ref: null${target('2026-12-17', 'milestone')}`)
+  ).toContain(baseline)
+  // NEGATIVE: a checkpoint kind is never pulled or delivered, and never closes done without firing.
+  expect(rejected(`ki-status: in-progress\nki-kind: checkpoint\nki-baseline-ref: ${BASE}\nki-horizon: now`)).toContain(
+    'a checkpoint is a wait for a date and is never pulled or delivered'
+  )
+  expect(rejected(`ki-status: done\nki-kind: checkpoint\nki-baseline-ref: ${BASE}`)).toContain(
+    'a done checkpoint closes fired, with a milestone ki-target and a null ki-baseline-ref'
+  )
   // No target at all: the baseline, the Review and the resolution are all enforced again.
   const none = rejected(bare)
   expect(none).toContain(baseline)

@@ -195,13 +195,13 @@ Classification fields say what sort of work a record is and what it serves, so t
 
 | Field | Owner | Values | Presence |
 | --- | --- | --- | --- |
-| `ki-kind` | this standard | `deliver`, `decide`, `investigate`, `audit` | once adopted |
+| `ki-kind` | this standard | `deliver`, `decide`, `investigate`, `audit`, `checkpoint` | once adopted |
 | `ki-purpose` | this standard | `capability`, `corrective`, `debt`, `governance`, `learning`, `upkeep` | optional |
 | `ki-project` | territory | a Project registry slug, optionally territory-qualified | every open record serving a Project |
 | `ki-theme` | territory | a theme registry slug, optionally territory-qualified | projectless records only, and every open one |
 | `ki-component` | repository | a `components` entry in `.ki.toml` | optional |
 
-**Kind and purpose.** `ki-kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs. Kind-specific plan and review sections are a later change; today every kind carries the sections below. `ki-purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
+**Kind and purpose.** `ki-kind` classifies the controlling outcome, not every step. `deliver` produces a change; `decide` closes on an owned decision; `investigate` closes on a finding; `audit` checks an existing state, and is the default for recurring runs; `checkpoint` marks a dated roadmap checkpoint, a wait for a date that is never pulled or delivered. Kind-specific plan and review sections are a later change; today every kind carries the sections below. `ki-purpose` says why the work exists. Use `upkeep` for work that keeps something accurate and never finishes.
 
 **Project or theme on every open record.** `ki-project` names the finite outcome the record serves; its theme is looked up in the [Project registry](../../../keystone/ki-work/references/standard-project-registry.md). Every open record names a Project or a theme: its Project where it serves one, so work reads at Project level, and otherwise its `ki-theme` directly, as upkeep and other work that never finishes does under the Project registry's [theme page](../../../keystone/ki-work/references/standard-project-registry.md#46-theme-page). It need not link back to the idea it came from. Until a territory's Project rollout is done, the roadmap check warns on each open record naming neither `ki-project` nor `ki-theme`. Once the rollout is done, the repository sets `project_required = true` under the roadmap standard's [configuration](standard-repository-roadmaps.md#42-canonical-shape), and the check then fails such a record; a `done` or `cancelled` record is never checked for it.
 
@@ -263,7 +263,7 @@ Cancellation is the second way a record can end, beside `done`, and it always sa
 
 When a merged record's detail is folded into its target, rewrite any section on how it relates to the target from the target's side: copied as it stands, it describes the surviving record as another one.
 
-`ki-resolution` and `ki-resolution-target` are forbidden on every other status, except that a `done` record may carry `ki-resolution: fired`, the close of a [dated roadmap checkpoint](standard-repository-roadmaps.md#dated-roadmap-checkpoint) on its date, only with a `ki-target` of kind `milestone` and a valid ISO calendar `date`, a null `ki-baseline-ref` and no `## Review`; its `## Done` names that target date, the outcome and where the work landed. Without that target the record is an ordinary `done` record, and `fired` fails.
+`ki-resolution` and `ki-resolution-target` are forbidden on every other status, except that a `done` record may carry `ki-resolution: fired`, the close of a [dated roadmap checkpoint](standard-repository-roadmaps.md#dated-roadmap-checkpoint) on its date, only on a record of `ki-kind: checkpoint`, with a `ki-target` of kind `milestone` and a valid ISO calendar `date`, a null `ki-baseline-ref` and no `## Review`; its `## Done` names that target date, the outcome and where the work landed. Without that target the record is an ordinary `done` record, and `fired` fails.
 
 [Back to contents](#contents)
 
@@ -474,7 +474,7 @@ The form each front matter field takes, with the rule that explains it. Presence
 | `ki-kind`, `ki-purpose`, `ki-project`, `ki-theme`, `ki-component` | as the table in [4.6](#46-classification) gives | [4.6](#46-classification) |
 | `ki-target` | a mapping of exactly `date`, `kind` and `what` | [4.7](#47-target-dates) |
 | `ki-hold` | a mapping of `reason`, `condition` and an optional `review` | [4.8](#48-hold) |
-| `ki-resolution` | `obsolete`, `rejected`, `duplicate`, `merged`, `superseded` or `returned`; `fired` on a `done` checkpoint with a `milestone` `ki-target` only | [4.9](#49-cancellation-and-resolution) |
+| `ki-resolution` | `obsolete`, `rejected`, `duplicate`, `merged`, `superseded` or `returned`; `fired` on a `done` `ki-kind: checkpoint` record with a `milestone` `ki-target` only | [4.9](#49-cancellation-and-resolution) |
 | `ki-resolution-target` | a work-item identifier of this repository, for `duplicate`, `merged` and `superseded` only | [4.9](#49-cancellation-and-resolution) |
 | `ki-task-links` | a non-empty map from provider name to a non-empty list of reference objects | [4.10](#410-task-links) |
 | `ki-created-at`, `ki-updated-at` | RFC 3339 UTC at second precision, `YYYY-MM-DDTHH:MM:SSZ` | [4.11](#411-timestamps) |
