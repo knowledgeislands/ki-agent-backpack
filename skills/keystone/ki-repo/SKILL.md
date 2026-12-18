@@ -8,7 +8,7 @@ ki-leads: repository
 ki-detects: [ki-decision-records, ki-design, ki-engineering, ki-guides, ki-repo-kb, ki-repo-mcp, ki-repo-packages, ki-repo-tools, ki-repo-website, ki-repo-website-cloudflare, ki-repo-website-content, ki-repo-website-interactive, ki-skills, ki-specs, ki-subagents, ki-subagents-chatgpt, ki-subagents-claude, ki-work-package]
 ki-runtime-binding: true
 ki-depends-on: [ki-authoring, ki-git]
-ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers]
+ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers, ki-authoring:held-paths]
 ki-owns: ['.gitignore']
 ki-contributes: ['.ki.toml']
 ki-requires: ['.githooks/pre-commit']

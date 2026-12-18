@@ -6,7 +6,7 @@ ki-applicability: baseline
 ki-guild: keystone
 ki-leads: authoring
 ki-depends-on: []
-ki-shared-modules: [outside-fields]
+ki-shared-modules: [outside-fields, held-paths]
 ki-shared-dependencies: [ki-skills:rubric]
 ki-owns: ['.editorconfig', '.rumdl.toml']
 ki-contributes: ['.githooks/pre-commit']

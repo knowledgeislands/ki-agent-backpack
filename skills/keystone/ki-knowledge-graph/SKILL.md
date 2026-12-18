@@ -5,7 +5,7 @@ ki-kind: governance
 ki-applicability: declaration-only
 ki-guild: keystone
 ki-depends-on: []
-ki-shared-dependencies: [ki-skills:rubric]
+ki-shared-dependencies: [ki-skills:rubric, ki-authoring:held-paths]
 description: >
   Govern knowledge graphs: Semantic Markdown cards with readable ids, a `_graph.md` root definition, typed SKOS links,
   subgraphs, layered graphs with anchors and shadow nodes, and tending. Use to define, layer or tend a graph;
