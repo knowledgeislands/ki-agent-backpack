@@ -7,8 +7,8 @@ export const NO_GRAPH: AuditOutcome = {
 }
 
 /**
- * Held scope is named, never opened: each held folder is reported as held, not evaluated, and a "no graph" result
- * is dropped, as it would claim for held folders what nothing read there supports.
+ * Held scope is named, never opened: each held path is reported as held, not evaluated, and a "no graph" result
+ * is dropped, as it would claim for held paths what nothing read there supports.
  */
 export const heldAudit = (
   context: KnowledgeGraphContext,
@@ -22,7 +22,7 @@ export const heldAudit = (
     ...held.map(
       (path): AuditOutcome => ({
         status: 'INFO',
-        message: `${path} is held and was not evaluated: nothing in it was read, so this result does not cover it`,
+        message: `${path === '.' ? 'the whole repository' : path} is held, not evaluated: nothing in it was read, so this result does not cover it`,
         subject: path
       })
     )

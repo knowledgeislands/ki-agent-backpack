@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 
 type BunYamlRuntime = { Bun: { YAML: { parse: (source: string) => unknown } } }
 
@@ -77,32 +78,21 @@ const localTarget = (destination: string): string | null => {
 const GRAPH_FILE = '_graph.md'
 const SKIPPED_FOLDERS = new Set(['.git', 'node_modules'])
 
-// Start of the parked tn path block: keep it identical in ki-repo, ki-authoring, ki-repo-kb and ki-knowledge-graph;
-// the ki-repo test holds the copies level.
-// UNPARK-TN: remove when True North is unparked, with every other UNPARK-TN mark: ki-repo's standard 4.1.5 lists them.
 /**
- * Parked tn material: a folder named exactly `tn`, the territory folder, and everything at and below it, `tn-*`
- * folders beneath it included, is not read while tn is parked. A `tn-*` folder elsewhere, `tnx` and `TN` are read.
- * Paths use `/` separators, relative to the repository root.
- */
-export const PARKED_TERRITORY_SEGMENT = 'tn'
-export const parkedPath = (path: string): boolean => path.split('/').includes(PARKED_TERRITORY_SEGMENT)
-// End of the parked tn path block.
-
-/**
- * The repository's files, tracked or untracked but not ignored, held tn material aside; outside a Git checkout, the
- * files on disk. `held` names each held folder, never opened: file names below it are listed, never read.
+ * The repository's files, tracked or untracked but not ignored, with held paths aside; outside a Git checkout, the
+ * files on disk. `held` names each declared entry that held something, never opened: a held path is skipped before
+ * any read, a held folder is not listed and a wholly held repository (`.`) is not listed or read at all.
  */
 const repositoryFiles = (
-  repository: string
+  repository: string,
+  declared: readonly string[]
 ): { readonly files: readonly string[]; readonly held: readonly string[] } => {
+  if (isHeld(declared, '.')) return { files: [], held: ['.'] }
   const held = new Set<string>()
   const keep = (path: string): boolean => {
-    if (!parkedPath(path)) return true
-    const segments = path.split('/')
-    const at = segments.indexOf(PARKED_TERRITORY_SEGMENT)
-    // UNPARK-TN: remove when True North is unparked
-    if (at < segments.length - 1) held.add(segments.slice(0, at + 1).join('/'))
+    const entry = declared.find((candidate) => isHeld([candidate], path))
+    if (entry === undefined) return true
+    held.add(entry)
     return false
   }
   try {
@@ -120,9 +110,10 @@ const repositoryFiles = (
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(repository, folder), { withFileTypes: true })) {
         const path = folder ? `${folder}/${entry.name}` : entry.name
-        if (entry.isDirectory() && entry.name === PARKED_TERRITORY_SEGMENT) held.add(path)
-        else if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name)) walk(path)
-        else if (entry.isFile() && keep(path)) files.push(path)
+        if (!keep(path)) continue
+        if (entry.isDirectory()) {
+          if (!SKIPPED_FOLDERS.has(entry.name)) walk(path)
+        } else if (entry.isFile()) files.push(path)
       }
     }
     walk('')
@@ -236,12 +227,18 @@ const predicatesOf = (parsed: unknown): CardPredicate[] => {
 
 type ReadCard = { path: string; frontMatter: CardFrontMatter; predicates: CardPredicate[]; destinations: string[] }
 
-/** The held folders under the repository, named and never opened: held, not evaluated. */
-export const heldFolders = (repository: string): readonly string[] => repositoryFiles(repository).held
+/** The held entries that hold something in the repository, named and never opened: held, not evaluated. */
+export const heldFolders = (
+  repository: string,
+  declared: readonly string[] = readHeldPaths(repository)
+): readonly string[] => repositoryFiles(repository, declared).held
 
 /** Each graph under the repository, with its cards; a card belongs to the graph whose root folder is nearest. */
-export const readGraphs = (repository: string): readonly GraphEvidence[] => {
-  const { files } = repositoryFiles(repository)
+export const readGraphs = (
+  repository: string,
+  declared: readonly string[] = readHeldPaths(repository)
+): readonly GraphEvidence[] => {
+  const { files } = repositoryFiles(repository, declared)
   const roots = files
     .filter((path) => basename(path) === GRAPH_FILE)
     .map((path) => dirname(path))

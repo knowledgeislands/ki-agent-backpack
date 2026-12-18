@@ -92,16 +92,32 @@ test('a graph criterion with held scope and no readable graph is not reported as
     [CARD, 'CARD-5'],
     [CARD, 'CARD-6']
   ] as const) {
-    const outcomes = run(family, code, [], ['curated/tn'])
+    const outcomes = run(family, code, [], ['curated/vault'])
     expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
-    expect(outcomes[0]?.subject).toBe('curated/tn')
-    expect(outcomes[0]?.message).toContain('held and was not evaluated')
+    expect(outcomes[0]?.subject).toBe('curated/vault')
+    expect(outcomes[0]?.message).toContain('held, not evaluated')
+  }
+})
+
+test('a wholly held repository reports every graph and card criterion as held, not evaluated', () => {
+  for (const [family, code] of [
+    [GRAPH, 'GRAPH-5'],
+    [CARD, 'CARD-1'],
+    [CARD, 'CARD-2'],
+    [CARD, 'CARD-5'],
+    [CARD, 'CARD-6']
+  ] as const) {
+    const outcomes = run(family, code, [], ['.'])
+    expect(outcomes.map(({ status }) => status)).toEqual(['INFO'])
+    expect(outcomes[0]?.message).toBe(
+      'the whole repository is held, not evaluated: nothing in it was read, so this result does not cover it'
+    )
   }
 })
 
 test('a clean graph beside held scope still reports the held folder as not evaluated', () => {
   const headings = SECTIONS
-  const outcomes = run(GRAPH, 'GRAPH-5', [graph({ headings })], ['curated/tn'])
+  const outcomes = run(GRAPH, 'GRAPH-5', [graph({ headings })], ['curated/vault'])
   expect(outcomes.map(({ status }) => status)).toEqual(['PASS', 'INFO'])
   expect(outcomes[1]?.message).toContain('not evaluated')
 })

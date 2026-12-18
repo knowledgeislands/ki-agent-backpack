@@ -114,7 +114,7 @@ The [Any Folder Can Be a Graph](../knowledge/knowledge-folder.md) card holds the
 
 [Back to contents](#contents)
 
-Parked tn material, a folder named exactly `tn` and everything at and below it, is held: no `ki-knowledge-graph` check opens or audits it, and each graph and card criterion reports the folder as held, not evaluated, never as a clean or not-applicable result; the exemption lifts when True North is unparked, in one pass ([`ki-repo`](../../ki-repo/SKILL.md) standard 4.1.5). <!-- UNPARK-TN: remove when True North is unparked -->
+A path the repository declares held, in its tracked `.ki.toml` as `held_paths` ([`ki-repo`](../../ki-repo/references/standard-repository.md#415-held-paths)), is never opened: no `ki-knowledge-graph` reader lists, walks or reads it, and each graph and card criterion reports it as held, not evaluated, never as a clean or not-applicable result. A graph root under a held path is not found, and a held `.` holds the whole repository, so every read is skipped and every graph and card criterion reports held, not evaluated. Where nothing is declared, nothing is held.
 
 ### 4.2 The root definition
 
