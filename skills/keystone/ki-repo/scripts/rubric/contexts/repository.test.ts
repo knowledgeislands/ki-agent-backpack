@@ -2447,7 +2447,14 @@ const PRIVATE_NAMES = [
 describe('held paths shared module', () => {
   const skillsRoot = join(import.meta.dir, '../../../../..')
   const module = 'scripts/shared/held-paths.ts'
-  const copies = ['keystone/ki-repo', 'keystone/ki-authoring', 'keystone/ki-knowledge-graph', 'repository/ki-repo-kb']
+  const copies = [
+    'keystone/ki-repo',
+    'keystone/ki-authoring',
+    'keystone/ki-knowledge-graph',
+    'repository/ki-repo-kb',
+    'work/ki-work-package',
+    'work/ki-work-roadmap'
+  ]
     .map((skill) => join(skillsRoot, skill, module))
     .filter((path) => existsSync(path))
 
