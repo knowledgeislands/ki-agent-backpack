@@ -157,7 +157,7 @@ The static-site stack, workspace layout, generated output, and sustainable opera
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-42 [M] — Website opt-in validation** — The marker table has no unknown keys. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
-- **WEB-43 [M] — Image alternative text** — Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. Only real elements are read, by HTML recovery rules: text inside comments, `script`, `style`, `textarea` and any `<![CDATA[` (read as a bogus comment) is not. (standard-eleventy-site.md)
+- **WEB-43 [M] — Image alternative text** — Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. Only real elements are read, by HTML recovery rules: text inside comments, `script`, `style`, `textarea` and CDATA in `svg` or `math` is not. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.
 - **WEB-44 [M] — Safe external references** — Site pages load no `http://` script, stylesheet or frame, and a link opening a new tab carries `rel="noopener"` or `rel="noreferrer"`. The pages are read as for WEB-43. (standard-eleventy-site.md)
   - _Remediation:_ diagnostic — Inspect the affected website surface and apply the standard through a reviewable, site-owned change.

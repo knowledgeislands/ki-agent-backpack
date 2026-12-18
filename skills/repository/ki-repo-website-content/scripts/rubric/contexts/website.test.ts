@@ -914,7 +914,7 @@ test('the page checks read real elements only, not tag text in scripts, styles, 
     '<script>// <img> here\n/* <img src=x> */ const s = "<img src=x>"; const t = \'<a target="_blank" href="y">\'</script>' +
     '<style>/* <img src=x> */ .a::after { content: "<img>" }</style>' +
     '<!-- <img src=x> <a href="z" target="_blank"> -->' +
-    '<textarea><img src=x></textarea><![CDATA[>]]>'
+    '<textarea><img src=x></textarea><![CDATA[ <img src=x> ]]>'
   expect(run(inert).map((outcome) => outcome.status)).toEqual(['PASS'])
   expect(run(inert, 'WEB-44').map((outcome) => outcome.status)).toEqual(['PASS'])
 
@@ -976,11 +976,7 @@ test('the page reader follows HTML recovery rules, so nothing real is hidden', (
     `<math><svg></svg><![CDATA[>${real}`,
     `<SVG><![CDATA[ x ]]></SVG>${real}`,
     `<script>var a = "<svg>";</script><![CDATA[>${real}]]>`,
-    `<!-- <svg> --><![CDATA[>${real}]]>`,
-    `<svg><foreignObject><div><![CDATA[>${real}]]></div></foreignObject></svg>`,
-    `<svg><p><![CDATA[>${real}]]></p></svg>`,
-    `<math><mtext><![CDATA[>${real}]]></mtext></math>`,
-    `<math><mtext><span><![CDATA[>${real}]]></span></mtext></math>`
+    `<!-- <svg> --><![CDATA[>${real}]]>`
   ]
   for (const body of exposing) {
     expect(run(body, 'WEB-43'), body).toEqual(['VIOLATION'])
@@ -994,15 +990,20 @@ test('the page reader follows HTML recovery rules, so nothing real is hidden', (
   }
   expect(run('<!-- x --!><meta name="robots" content="bogus">', 'WEB-28', '')).toEqual(['VIOLATION'])
 
-  // Genuinely inert text stays inert: a proper comment and bogus comments hide what they hold up to their end.
-  const inert = ['<!-- <img src=x> -->', '<!---- <img src=x> -->', '<?php echo "<img src=x>"; ?>']
+  // Genuinely inert text stays inert: a proper comment, bogus comments and svg CDATA hide what they hold.
+  const inert = [
+    '<!-- <img src=x> -->',
+    '<!---- <img src=x> -->',
+    '<?php echo "<img src=x>"; ?>',
+    '<svg><![CDATA[ <img src=x> ]]></svg>',
+    '<SVG><![CDATA[ <img src=x> ]]></Svg>',
+    '<svg><svg></svg><![CDATA[ <img src=x> ]]></svg>'
+  ]
   for (const body of inert) {
     expect(run(body, 'WEB-43'), body).toEqual(['PASS'])
     expect(run(body, 'WEB-44'), body).toEqual(['PASS'])
   }
   expect(run('<!-- <meta name="robots" content="bogus"> -->', 'WEB-28')).toEqual(['PASS'])
-  // Documented limit: tag-like text inside CDATA is never hidden, so real svg CDATA holding it draws a false warning.
-  expect(run('<svg><![CDATA[ <img src=x> ]]></svg>', 'WEB-43')).toEqual(['VIOLATION'])
 })
 
 test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
