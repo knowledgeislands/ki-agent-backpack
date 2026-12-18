@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard sets how a Markdown page is read and reviewed in an app. The owner set the model on 9 December 2026 (MD-MODEL a). Every page uses one shared base rendering. A document type adds structure on top. Reading and review are two modes, not two renderers. It is its own standard because it governs how a document is shown, which the [Markdown authoring conventions](standard-markdown.md) do not. The sources behind it are in [the sources file](sources.md).
+This standard sets how a Markdown page is read and reviewed in an app. Every page uses one shared base rendering. A document type adds structure on top. Reading and review are two modes, not two renderers. It is its own standard because it governs how a document is shown, which the [Markdown authoring conventions](standard-markdown.md) do not. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -42,7 +42,7 @@ How a viewer draws a Markdown document, and what an author can rely on it keepin
 ### 2.2 Out of scope
 
 - The renderer and its API: `packages-atrium` and each app's own record.
-- Page chrome and capture speed: Cairn change documents 82 and 84.
+- Page chrome and capture speed: the app's own record.
 - The sidecar's files and answers: the [review record standard](../../../work/ki-coordination/references/standard-review-record.md#413-review-on-any-ordinary-document).
 - How a question is written: the [queries standard](../../../work/ki-coordination/references/standard-queries.md#412-questions-actions-and-completed-forms).
 
@@ -101,8 +101,6 @@ The rules, part by part.
 [Back to contents](#contents)
 
 ### 4.5 Tables and wide blocks
-
-Set by the owner on 9 December 2026 (MD-TABLES a).
 
 - Columns are balanced by their content.
 - A heading, a short term, an identifier or a number never breaks mid-word.
