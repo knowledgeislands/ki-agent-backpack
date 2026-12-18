@@ -365,6 +365,8 @@ Work traces back. A work package names the records it was pulled from, so the Wa
 
 Nothing in a package is set aside: a change is only ever open, done or cancelled, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside), and a hold on a package moves no work or question onto a roadmap. New prospective work that was never in a package comes onto the roadmap as high-level items, Git keeping the detail. Such an item comes back at `triage`, the shelf, only where it passes the [graduation test](#46-ideas-and-graduation), any keeper adding it there under [Triage](#44-triage); work not yet ready waits in the territory's ideation instead, naming the Project or theme it would serve. Every legacy batch has since been folded or carried, and the store's `work-legacy/` folder is retired; its history is in the store's Git.
 
+**Held paths.** A path a repository declares held, in `[skills.ki-repo] held_paths` ([held paths](../../../keystone/ki-repo/references/standard-repository.md#415-held-paths)), is never stat'd, listed or opened by a roadmap check: not a held record, ledger, registry note or `ROADMAP.md`, not a link target a record names, and, in the Cairn store the roadmap reads to trace a record to its package, not a package the store holds in its own `.ki.toml`. The checks that would have read held scope report `held, not evaluated`, never clean or not-applicable: a record's holder naming a package the store holds is neither found nor missing. A roadmap with any held path is audited but not conformed. A repository that declares nothing holds nothing.
+
 [Back to contents](#contents)
 
 ### 4.10 Lifecycle commit boundaries

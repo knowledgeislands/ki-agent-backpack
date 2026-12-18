@@ -1,5 +1,6 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
 import { createRoadmapSession, type RoadmapRubricContext } from '../contexts/roadmap.ts'
+import { guardFamily } from './held.ts'
 import { ITEM } from './item.ts'
 import { EXEC } from './plans.ts'
 import { INDEX } from './proj.ts'
@@ -13,5 +14,13 @@ export default {
   name: 'ki-work-roadmap',
   concern: 'repository roadmaps',
   createSession: createRoadmapSession,
-  families: [RUBRIC, SCOPE, ROAD, ITEM, INDEX, EXEC, SAFE]
+  families: [
+    RUBRIC,
+    guardFamily(SCOPE),
+    guardFamily(ROAD),
+    guardFamily(ITEM),
+    guardFamily(INDEX),
+    guardFamily(EXEC),
+    guardFamily(SAFE)
+  ]
 } satisfies SkillRubricDefinition<RoadmapRubricContext>

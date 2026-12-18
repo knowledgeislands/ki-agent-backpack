@@ -6,7 +6,7 @@ ki-applicability: declaration-only
 ki-guild: work
 ki-depends-on: []
 ki-shared-modules: [work-identifiers, roadmap-areas]
-ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields]
+ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields, ki-authoring:held-paths]
 ki-owns: ['ROADMAP.md']
 description: >
   Govern flat local work items, roadmap horizons, lifecycle detail, dependencies, root orientation, and

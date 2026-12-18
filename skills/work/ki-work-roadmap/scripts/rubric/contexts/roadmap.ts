@@ -6,10 +6,12 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { createRoadmapDraft } from './roadmap-drafts.ts'
-import { type Finding, inspectRoadmap } from './roadmap-evidence.ts'
+import { type Finding, inspectRoadmap, roadmapHeld } from './roadmap-evidence.ts'
 
 export type RoadmapAuditContext = {
   readonly findings: readonly Finding[]
+  /** The declared held paths the roadmap readers cover or lie inside: reported held, not evaluated. */
+  readonly held: readonly string[]
   readonly scaffoldIssueLedger?: () => void
   readonly repairIssueLedger?: () => void
   readonly holdInPackage?: () => void
@@ -62,7 +64,7 @@ export const createRoadmapSession = ({
 }: RubricContextOptions): RubricSession<RoadmapRubricContext> => {
   const findings = inspectRoadmap(repository)
   const draft = mode === 'conform' ? createRoadmapDraft(repository, findings) : undefined
-  const audit = { findings }
+  const audit = { findings, held: roadmapHeld(repository) }
   const context: RoadmapRubricContext = {
     rubric: { publication },
     scope: audit,

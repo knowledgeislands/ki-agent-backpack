@@ -2,6 +2,7 @@
 /** Mechanical auditor for a repository's flat work items in `docs/roadmap/items/`, in a project repository and a Knowledge Base alike. */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import { inspectRoadmapAreas, matchesRoadmapArea } from '../../shared/roadmap-areas.ts'
 import { isRepositoryCode, SCOPE_SEGMENT, workIdentifier, workIdentifierSource } from '../../shared/work-identifiers.ts'
 import { ASSIGNEE_RE, type AssigneeRenames, carriesAssignee, lockedAssignee } from './assignee-lock.ts'
@@ -1117,12 +1118,28 @@ const parseItem = (repository: string, name: string, configuration?: RoadmapConf
   return item
 }
 
+/** The roadmap paths a repository holds: each declared entry that covers or lies inside what the roadmap reads. */
+export const roadmapHeld = (repository: string): readonly string[] =>
+  readHeldPaths(resolve(repository)).filter((entry) =>
+    [ROADMAP_FOLDER, 'ROADMAP.md', OLD_KB_ROADMAP].some(
+      (path) => isHeld([entry], path) || entry.startsWith(`${path.toLowerCase().replaceAll('\\', '/')}/`)
+    )
+  )
+
 export const workItemsFor = (repository: string, configuration?: RoadmapConfiguration): readonly WorkItem[] => {
   const root = resolve(repository)
+  const held = readHeldPaths(root)
   const directory = join(root, RECORD_FOLDER)
+  if (isHeld(held, RECORD_FOLDER)) return []
   if (!existsSync(directory) || !lstatSync(directory).isDirectory()) return []
   return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== FOLDER_PAGE)
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        entry.name.endsWith('.md') &&
+        entry.name !== FOLDER_PAGE &&
+        !isHeld(held, join(RECORD_FOLDER, entry.name))
+    )
     .sort((left, right) => left.name.localeCompare(right.name))
     .flatMap((entry) => [parseItem(root, entry.name, configuration)].filter((item): item is WorkItem => Boolean(item)))
 }
@@ -1200,6 +1217,7 @@ const MARKDOWN_LINK = /\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
  * pinned `[<ID> (pruned)](…/blob/<last revision>/…)` form that `ki link <ID>` prints.
  */
 const validatePrunedLinks = (root: string, items: readonly WorkItem[]): void => {
+  const held = readHeldPaths(root)
   for (const item of items) {
     const from = dirname(join(root, item.file))
     const seen = new Set<string>()
@@ -1210,7 +1228,10 @@ const validatePrunedLinks = (root: string, items: readonly WorkItem[]): void => 
       if (path === '') continue
       const file = basename(path)
       const record = FILE_RE.exec(file)
-      if (!record || existsSync(resolve(from, decodeURIComponent(path))) || seen.has(path)) continue
+      if (!record || seen.has(path)) continue
+      const resolved = resolve(from, decodeURIComponent(path))
+      // A link into held scope is not followed: its target is never stat'd.
+      if (isHeld(held, relative(root, resolved)) || existsSync(resolved)) continue
       seen.add(path)
       const id = record[1] ?? file
       add(
@@ -1390,8 +1411,8 @@ const ledgerOldFields = (text: string): readonly string[] => {
 }
 
 /** The old positions of the roadmap, each warned on once and never read, the one-time migration moving them. */
-const inspectOldPositions = (root: string, roadmap: string): void => {
-  if (existsSync(join(root, OLD_KB_ROADMAP)))
+const inspectOldPositions = (root: string, roadmap: string, held: readonly string[]): void => {
+  if (!isHeld(held, OLD_KB_ROADMAP) && existsSync(join(root, OLD_KB_ROADMAP)))
     add(
       'WARN',
       'SCOPE-1',
@@ -1465,7 +1486,13 @@ const inspectOldPositions = (root: string, roadmap: string): void => {
 export const oldRoadmapStands = (repository: string): boolean => {
   const root = resolve(repository)
   const roadmap = join(root, ROADMAP_FOLDER)
-  if (existsSync(join(root, OLD_KB_ROADMAP)) || ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))) return true
+  const held = readHeldPaths(root)
+  if (isHeld(held, ROADMAP_FOLDER)) return false
+  if (
+    (!isHeld(held, OLD_KB_ROADMAP) && existsSync(join(root, OLD_KB_ROADMAP))) ||
+    (!isHeld(held, join(ROADMAP_FOLDER, OLD_ISSUE_LEDGER)) && ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER)))
+  )
+    return true
   return (
     existsSync(roadmap) &&
     lstatSync(roadmap).isDirectory() &&
@@ -1480,15 +1507,24 @@ export const inspectRoadmap = (
   findings = []
   unread = new Set()
   const root = resolve(repository)
+  const held = readHeldPaths(root)
+  // A wholly held repository is decided before anything under it is stat'd, listed or read.
+  if (isHeld(held, '.')) return findings
+  const roadmapIsHeld = isHeld(held, ROADMAP_FOLDER)
   const roadmap = join(root, ROADMAP_FOLDER)
   const rootIndexPath = join(root, 'ROADMAP.md')
   const configuration = roadmapConfiguration(root)
-  inspectOldPositions(root, roadmap)
+  if (!roadmapIsHeld) inspectOldPositions(root, roadmap, held)
   const ledgerPath = join(roadmap, ISSUE_LEDGER)
   const ledgerDisplay = `${ROADMAP_FOLDER}/${ISSUE_LEDGER}`
-  const oldLedger = ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))
-  if (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory()) {
-    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+  const ledgerHeld = roadmapIsHeld || isHeld(held, ledgerDisplay)
+  const oldKbHeld = isHeld(held, OLD_KB_ROADMAP)
+  const oldLedger =
+    !roadmapIsHeld &&
+    !isHeld(held, join(ROADMAP_FOLDER, OLD_ISSUE_LEDGER)) &&
+    ledgerPresent(join(roadmap, OLD_ISSUE_LEDGER))
+  if (!roadmapIsHeld && (!existsSync(roadmap) || !lstatSync(roadmap).isDirectory())) {
+    if (!oldKbHeld && !existsSync(join(root, OLD_KB_ROADMAP)))
       add('FAIL', 'ROAD-1', `every repository keeps its roadmap in ${ROADMAP_FOLDER}/, a folder`, STANDARD)
   }
   const items = workItemsFor(root, configuration)
@@ -1504,10 +1540,12 @@ export const inspectRoadmap = (
   const store = items.some((item) => item.status === 'in-progress') ? cairnStore(environment) : undefined
   for (const item of items)
     for (const finding of pulledRecordFindings(item, store))
-      add('WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
-  if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile()) {
+      add(finding.level ?? 'WARN', finding.area, finding.msg, finding.area === 'ITEM-8' ? STANDARD : FORMAT, item.file)
+  if (ledgerHeld) {
+    // Held, not evaluated: the ledger is neither stat'd nor read, and its allocation is not checked.
+  } else if (!existsSync(ledgerPath) || lstatSync(ledgerPath).isSymbolicLink() || !lstatSync(ledgerPath).isFile()) {
     // A ledger still in its old position is warned on above; the missing one is not failed as well.
-    if (!oldLedger && !existsSync(join(root, OLD_KB_ROADMAP)))
+    if (!oldLedger && !oldKbHeld && !existsSync(join(root, OLD_KB_ROADMAP)))
       add('FAIL', 'ROAD-7', `${ledgerDisplay} must be a regular issue-allocation ledger`, STANDARD, ledgerDisplay)
   } else {
     const text = readFileSync(ledgerPath, 'utf8')
@@ -1565,9 +1603,11 @@ export const inspectRoadmap = (
         )
     }
   }
-  if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink()) {
+  if (isHeld(held, 'ROADMAP.md')) {
+    // Held, not evaluated: the root orientation is neither stat'd nor read.
+  } else if (!existsSync(rootIndexPath) || lstatSync(rootIndexPath).isSymbolicLink()) {
     // A roadmap still in its old position is warned on under SCOPE-1, which names ROADMAP.md; it is not failed as well.
-    if (!existsSync(join(root, OLD_KB_ROADMAP)))
+    if (!oldKbHeld && !existsSync(join(root, OLD_KB_ROADMAP)))
       add('FAIL', 'ROOT-1', 'root ROADMAP.md must be a regular work-item orientation', STANDARD, 'ROADMAP.md')
   } else if (readFileSync(rootIndexPath, 'utf8') !== rootRoadmap())
     add('FAIL', 'ROOT-1', 'root ROADMAP.md must be the canonical work-item orientation', STANDARD, 'ROADMAP.md')

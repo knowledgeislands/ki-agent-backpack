@@ -10,6 +10,7 @@ import {
   ledgerAllocation,
   oldRoadmapStands,
   ROADMAP_FOLDER,
+  roadmapHeld,
   rootRoadmap,
   workItemsFor
 } from './roadmap-evidence.ts'
@@ -35,6 +36,8 @@ export const createRoadmapDraft = (
   findings: readonly Finding[],
   environment: NodeJS.ProcessEnv = process.env
 ): RoadmapDraft | undefined => {
+  // A roadmap with any held path is audited but never conformed: a write could read or overwrite what is held.
+  if (roadmapHeld(_repository).length > 0) return undefined
   if (!safeToDraft(_repository, findings)) return undefined
   const writes: ConformWrite[] = []
   const addWrite = (path: string, content: string, create = false): void => {

@@ -5,7 +5,8 @@
  */
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
+import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
 import { oldFormFields } from './record-fields.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
 
@@ -133,21 +134,31 @@ const frontmatter = (text: string): Record<string, unknown> | 'old' | undefined 
 const isDirectory = (path: string): boolean => existsSync(path) && lstatSync(path).isDirectory()
 
 /** Registry notes inside a registry folder, by name and text: each regular Markdown note directly inside it, bar its page. */
-const notes = (directory: string | undefined): [string, string][] =>
+const notes = (directory: string | undefined, held: readonly string[] = [], root = ''): [string, string][] =>
   directory === undefined
     ? []
     : readdirSync(directory, { withFileTypes: true }).flatMap((entry): [string, string][] =>
-        entry.isFile() && entry.name.endsWith('.md') && entry.name !== FOLDER_PAGE
+        // A note the checkout holds is left out by name, never opened.
+        entry.isFile() &&
+        entry.name.endsWith('.md') &&
+        entry.name !== FOLDER_PAGE &&
+        !isHeld(held, relative(root, join(directory, entry.name)))
           ? [[entry.name, readFileSync(join(directory, entry.name), 'utf8')]]
           : []
       )
 
 /** Reads one Capital's registry folders, or reports why they are absent. */
 const readRegistry = (root: string): RegistryLookup => {
+  const held = readHeldPaths(root)
   const projectsDirectory = join(root, PROJECTS_DIRECTORY)
   const themesDirectory = join(root, THEMES_DIRECTORY)
-  const hasProjects = isDirectory(projectsDirectory)
-  const hasThemes = isDirectory(themesDirectory)
+  // A registry folder the Capital holds is not stat'd, listed or opened.
+  const projectsHeld = isHeld(held, PROJECTS_DIRECTORY)
+  const themesHeld = isHeld(held, THEMES_DIRECTORY)
+  const hasProjects = !projectsHeld && isDirectory(projectsDirectory)
+  const hasThemes = !themesHeld && isDirectory(themesDirectory)
+  if (projectsHeld && themesHeld)
+    return { unavailable: 'the capital holds its registry in `held_paths`: held, not evaluated' }
   if (!hasProjects && !hasThemes)
     return { unavailable: `the capital has no ${THEMES_DIRECTORY}/ or ${PROJECTS_DIRECTORY}/ registry` }
   const projects = new Map<string, string | undefined>()
@@ -155,7 +166,7 @@ const readRegistry = (root: string): RegistryLookup => {
   const initiatives = new Set<string>()
   const legacy = new Set<string>()
   const unread = new Set<string>()
-  for (const [name, text] of notes(hasProjects ? projectsDirectory : undefined)) {
+  for (const [name, text] of notes(hasProjects ? projectsDirectory : undefined, held, root)) {
     const read = frontmatter(text)
     if (read === 'old') {
       unread.add(name.slice(0, -3))
@@ -174,7 +185,7 @@ const readRegistry = (root: string): RegistryLookup => {
       legacy.add("a Project note's `ki-initiative:`; it names an optional `ki-theme:`")
     }
   }
-  for (const [name, text] of notes(hasThemes ? themesDirectory : undefined)) {
+  for (const [name, text] of notes(hasThemes ? themesDirectory : undefined, held, root)) {
     const read = frontmatter(text)
     if (read === 'old') {
       unread.add(name.slice(0, -3))
