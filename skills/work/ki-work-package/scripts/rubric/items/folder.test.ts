@@ -511,50 +511,26 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     ])
   })
 
-  test('a reviewed-removal mark quiets only the document and commit it names', () => {
+  test('a waiver listed in the package index never makes a removed open change clean', () => {
     const root = setup()
     gitIn(root, 'init', '-q')
-    const marks = (...entries: string[]): string =>
-      `---\nki-id: ki.reg.held\nki-reviewed-removals:\n${entries.map((entry) => `  - ${entry}`).join('\n')}\n---\n# ki.reg.held\n`
-    const head = (): string => execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-    for (const [number, title] of [
-      ['10', 'First'],
-      ['20', 'Second'],
-      ['30', 'Third']
-    ] as const)
-      write(root, join(PACKAGE, `${number}-${title.toLowerCase()}.change.md`), change('draft', title))
+    write(root, join(PACKAGE, '10-first.change.md'), change('draft', 'First'))
     gitIn(root, 'add', '-A')
     gitIn(root, 'commit', '-q', '-m', 'add')
-    gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md'))
-    gitIn(root, 'commit', '-q', '-m', 'remove two')
-    const first = head().slice(0, 9)
+    gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'remove open')
+    const head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim().slice(0, 9)
     const subjects = (): (string | undefined)[] => failing(asideOf(root)).map((outcome) => outcome.subject)
-    // Unmarked: both removals are reported, and the message names the form of the mark.
-    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
-    expect(failing(asideOf(root))[0]?.message).toContain(`${first}:10-first.change.md`)
-    // NEGATIVE: a bare commit prefix, the earlier loose form, names no document and quiets nothing.
-    write(root, join(PACKAGE, '_index.md'), marks(first))
-    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
-    // NEGATIVE: marking one document in the commit leaves the other removed document reported.
-    write(root, join(PACKAGE, '_index.md'), marks(`${first}:10-first.change.md`))
-    expect(subjects()).toEqual([join(PACKAGE, '20-second.change.md')])
-    // NEGATIVE: a mark naming the right document under another commit quiets nothing.
-    write(root, join(PACKAGE, '_index.md'), marks(`${'0'.repeat(9)}:10-first.change.md`))
-    expect(subjects()).toHaveLength(2)
-    // NEGATIVE: a commit prefix too short to name a commit quiets nothing.
-    write(root, join(PACKAGE, '_index.md'), marks(`${first.slice(0, 4)}:10-first.change.md`))
-    expect(subjects()).toHaveLength(2)
-    // Marking both documents by name quiets both.
-    write(root, join(PACKAGE, '_index.md'), marks(`${first}:10-first.change.md`, `${first}:20-second.change.md`))
-    expect(subjects()).toEqual([])
-    // NEGATIVE: a later removal in the same package is still reported.
-    gitIn(root, 'rm', '-q', join(PACKAGE, '30-third.change.md'))
-    gitIn(root, 'commit', '-q', '-m', 'remove third')
-    expect(subjects()).toEqual([join(PACKAGE, '30-third.change.md')])
-    // The remedy keeps working: restore the change, close it, and nothing is read as removed for it.
-    write(root, join(PACKAGE, '_index.md'), marks(first))
-    write(root, join(PACKAGE, '30-third.change.md'), change('done', 'Third'))
-    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md'), join(PACKAGE, '20-second.change.md')])
+    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md')])
+    // NEGATIVE: listing the commit, or the commit and document, as a waiver still fails the removal.
+    for (const entry of [head, `${head}:10-first.change.md`]) {
+      write(
+        root,
+        join(PACKAGE, '_index.md'),
+        `---\nki-id: ki.reg.held\nki-reviewed-removals:\n  - ${entry}\n---\n# ki.reg.held\n`
+      )
+      expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md')])
+    }
   })
 
   test('says nothing about removals where there is no Git history', () => {
