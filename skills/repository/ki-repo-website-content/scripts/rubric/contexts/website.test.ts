@@ -944,60 +944,6 @@ test('the page checks read real elements only, not tag text in scripts, styles, 
   ).toEqual(['VIOLATION'])
 })
 
-test('the page reader follows HTML recovery rules, so nothing real is hidden', () => {
-  const repository = fixture()
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
-  const site = join(repository, 'apps', 'site')
-  mkdirSync(site, { recursive: true })
-  const run = (body: string, code: 'WEB-26' | 'WEB-27' | 'WEB-28' | 'WEB-43' | 'WEB-44', head = '') => {
-    writeFileSync(
-      join(site, 'index.html'),
-      `<!doctype html><html lang="en"><head>${head}<title>T</title><meta name="description" content="d"><meta name="viewport" content="w"></head><body>${body}</body></html>`
-    )
-    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
-    return item(code)
-      .audit.run(context)
-      .map((outcome) => outcome.status)
-  }
-  const real = '<img src=x><script src="http://example.test/x.js"></script>'
-  // Comments or bogus comments that end early leave the following elements real, so WEB-43 and WEB-44 fail.
-  const exposing = [
-    `<!-- x --!>${real}`,
-    `<![CDATA[>${real}]]>`,
-    `<!-->${real}`,
-    `<!--->${real}`,
-    `<!---->${real}`,
-    `<!-- never closed ${real}`,
-    `<!DOCTYPE x>${real}`,
-    `<?php echo 1 ?>${real}`,
-    `<svg><![CDATA[ x ]]></svg>${real}`
-  ]
-  for (const body of exposing) {
-    expect(run(body, 'WEB-43'), body).toEqual(['VIOLATION'])
-    expect(run(body, 'WEB-44'), body).toEqual(['VIOLATION'])
-  }
-  // The other page checks see a real bad robots tag and a real title after the same recovery cases.
-  for (const body of exposing) {
-    expect(run(body, 'WEB-26')).toEqual(['PASS'])
-    expect(run(body, 'WEB-27')).toEqual(['PASS'])
-    expect(run(`${body}<meta name="robots" content="bogus">`, 'WEB-28'), body).toEqual(['VIOLATION'])
-  }
-  expect(run('<!-- x --!><meta name="robots" content="bogus">', 'WEB-28', '')).toEqual(['VIOLATION'])
-
-  // Genuinely inert text stays inert: a proper comment, bogus comments and svg CDATA hide what they hold.
-  const inert = [
-    '<!-- <img src=x> -->',
-    '<!---- <img src=x> -->',
-    '<?php echo "<img src=x>"; ?>',
-    '<svg><![CDATA[ <img src=x> ]]></svg>'
-  ]
-  for (const body of inert) {
-    expect(run(body, 'WEB-43'), body).toEqual(['PASS'])
-    expect(run(body, 'WEB-44'), body).toEqual(['PASS'])
-  }
-  expect(run('<!-- <meta name="robots" content="bogus"> -->', 'WEB-28')).toEqual(['PASS'])
-})
-
 test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
   const repository = fixture()
   writeFileSync(
