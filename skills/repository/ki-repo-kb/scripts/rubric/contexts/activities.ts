@@ -165,6 +165,8 @@ const walkMarkdown = (directory: string, results: string[] = []): string[] => {
   if (!isDirectory(directory)) return results
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name)
+    // UNPARK-TN: remove when True North is unparked
+    if (entry.isDirectory() && entry.name === 'tn') continue
     if (entry.isDirectory()) walkMarkdown(path, results)
     else if (entry.isFile() && entry.name.endsWith('.md')) results.push(path)
   }

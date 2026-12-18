@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -476,15 +477,28 @@ test('owned-file exception declarations reject unknown, unexplained, stale, and 
 })
 
 /**
- * Makes each folder a generated or imported one: the folder exists, and a lock file outside it records it. Returns
- * the declaration, `rumdl_exclude` with the `rumdl_exclude_verifiers` that name the lock.
+ * Makes each folder a generated one: each holds a generated card, a generator writes it, a lock outside the folder
+ * records its sha256, and a package script reached from `test` runs the generator's lock check. Returns the declaration.
  */
 const declareGenerated = (repository: string, folders: readonly string[], lock = 'generated.lock.json') => {
-  for (const folder of folders) mkdirSync(join(repository, folder), { recursive: true })
-  writeFileSync(join(repository, lock), JSON.stringify({ generated: folders }))
+  const files: Record<string, string> = {}
+  for (const folder of folders) {
+    mkdirSync(join(repository, folder), { recursive: true })
+    const content = `---\nid: generated\n---\n\n# Generated ${folder}\n`
+    writeFileSync(join(repository, folder, 'card.md'), content)
+    files[`${folder}/card.md`] = createHash('sha256').update(content).digest('hex')
+  }
+  mkdirSync(join(repository, 'scripts'), { recursive: true })
+  writeFileSync(join(repository, 'scripts', 'generate.ts'), "console.log('write the cards')\n")
+  writeFileSync(join(repository, 'scripts', 'verify-lock.ts'), `const lock = '${lock}'\nconsole.log(lock)\n`)
+  writeFileSync(join(repository, lock), JSON.stringify({ generator: 'scripts/generate.ts', files }))
+  writeFileSync(
+    join(repository, 'package.json'),
+    JSON.stringify({ scripts: { test: 'bun run verify:lock', 'verify:lock': 'bun scripts/verify-lock.ts' } })
+  )
   return {
     rumdl_exclude: [...folders],
-    rumdl_exclude_verifiers: Object.fromEntries(folders.map((folder) => [folder, lock]))
+    rumdl_exclude_verifiers: Object.fromEntries(folders.map((folder) => [folder, { lock, check: 'verify:lock' }]))
   }
 }
 
@@ -663,46 +677,85 @@ test('a declared glob, a missing folder and a file are violations', () => {
   ])
 })
 
-test('a verifier that is missing, Markdown, inside the folder, silent about the folder or stale is a violation', () => {
-  const repository = authoredRepository()
-  mkdirSync(join(repository, 'generated'), { recursive: true })
-  writeFileSync(join(repository, 'generated', 'inner.lock'), 'generated\n')
-  writeFileSync(join(repository, 'other.lock'), 'nothing to see\n')
+test('a stub, a lock that does not cover the folder or an unwired check is a violation', () => {
   const note = ' — CONFORM leaves .rumdl.toml as it is until it is corrected'
-  for (const [verifier, message] of [
-    ['absent.lock', 'verifier absent.lock does not exist'],
-    ['docs/guide.md', 'verifier must be a generator or lock file, not a Markdown file'],
-    ['generated/inner.lock', 'verifier must sit outside the folder it verifies'],
-    ['other.lock', 'verifier other.lock does not name the folder']
-  ] as const) {
-    const { messages, wrote } = excludedMessages(repository, {
-      rumdl_exclude: ['generated'],
-      rumdl_exclude_verifiers: { generated: verifier }
-    })
-    expect(messages).toEqual([`rumdl_exclude["generated"] ${message}${note}`])
-    expect(wrote).toBe(false)
-  }
-  const stale = excludedMessages(repository, {
-    ...declareGenerated(repository, ['generated']),
-    rumdl_exclude_verifiers: { generated: 'generated.lock.json', unrelated: 'generated.lock.json' }
+  // The exit-0 stub that only names the folder.
+  const stub = authoredRepository()
+  writeFileSync(join(stub, 'checker.sh'), '# docs\nexit 0\n')
+  const stubbed = excludedMessages(stub, {
+    rumdl_exclude: ['docs'],
+    rumdl_exclude_verifiers: { docs: { lock: 'checker.sh', check: 'test' } }
   })
-  expect(stale.messages).toEqual([
-    `rumdl_exclude["unrelated"] is a rumdl_exclude_verifiers key that no rumdl_exclude entry names${note}`
+  expect(stubbed.messages).toEqual([`rumdl_exclude["docs"] verifier lock checker.sh is not JSON${note}`])
+  expect(stubbed.wrote).toBe(false)
+  expect(stubbed.excluded.map(({ path }) => path)).toContain('docs/guide.md')
+
+  // An authored guide.md inside a declared folder that a lock does not cover.
+  const authored = authoredRepository()
+  const uncovered = excludedMessages(authored, declareGenerated(authored, ['docs']))
+  expect(uncovered.messages).toEqual([
+    `rumdl_exclude["docs"] verifier lock generated.lock.json does not cover docs/guide.md with its current sha256, so it is not generated content${note}`
   ])
+  expect(uncovered.wrote).toBe(false)
+  expect(uncovered.excluded.map(({ path }) => path)).toContain('docs/guide.md')
+
+  // A real lock whose check is not wired into the test or verify script.
+  const unwired = authoredRepository()
+  const lockDeclaration = declareGenerated(unwired, ['generated'])
+  writeFileSync(
+    join(unwired, 'package.json'),
+    JSON.stringify({ scripts: { test: 'bun test', 'verify:lock': 'bun scripts/verify-lock.ts' } })
+  )
+  expect(excludedMessages(unwired, lockDeclaration).messages).toEqual([
+    `rumdl_exclude["generated"] verifier check "verify:lock" is not a package script reached from the test or verify script${note}`
+  ])
+
+  // A wired script that does nothing with the lock, and an empty generator.
+  const inert = authoredRepository()
+  const inertDeclaration = declareGenerated(inert, ['generated'])
+  writeFileSync(join(inert, 'scripts', 'verify-lock.ts'), '// generated.lock.json\nprocess.exit(0)\n')
+  expect(excludedMessages(inert, inertDeclaration).messages).toEqual([
+    `rumdl_exclude["generated"] verifier check "verify:lock" does not run a command that names generated.lock.json${note}`
+  ])
+  writeFileSync(join(inert, 'scripts', 'verify-lock.ts'), "console.log('generated.lock.json')\n")
+  writeFileSync(join(inert, 'scripts', 'generate.ts'), '// nothing\n')
+  expect(excludedMessages(inert, inertDeclaration).messages).toEqual([
+    `rumdl_exclude["generated"] verifier lock generated.lock.json must name an existing non-empty generator outside the folder${note}`
+  ])
+
+  const stale = authoredRepository()
+  expect(
+    excludedMessages(stale, {
+      ...declareGenerated(stale, ['generated']),
+      rumdl_exclude_verifiers: {
+        generated: { lock: 'generated.lock.json', check: 'verify:lock' },
+        unrelated: { lock: 'generated.lock.json', check: 'verify:lock' }
+      }
+    }).messages
+  ).toEqual([`rumdl_exclude["unrelated"] is a rumdl_exclude_verifiers key that no rumdl_exclude entry names${note}`])
 })
 
-test('a folder with a verifying lock that names it is accepted and rendered', () => {
+test('a folder whose lock covers it and whose check is wired into test is accepted and rendered', () => {
   const repository = authoredRepository()
   const accepted = excludedMessages(repository, declareGenerated(repository, ['knowledge/graph']))
   expect(accepted.statuses).toEqual(['INFO'])
   expect(accepted.wrote).toBe(true)
-  // A lock beside the folder may record it by its path relative to the lock.
-  writeFileSync(join(repository, 'knowledge', 'import.lock'), 'graph\n')
-  const relativeLock = excludedMessages(repository, {
-    rumdl_exclude: ['knowledge/graph'],
-    rumdl_exclude_verifiers: { 'knowledge/graph': 'knowledge/import.lock' }
-  })
-  expect(relativeLock.statuses).toEqual(['INFO'])
+})
+
+test('the rumdl audit and CONFORM leave a held tn folder unopened and unrewritten', () => {
+  const repository = temporaryRepository()
+  writeFileSync(join(repository, '.editorconfig'), EDITORCONFIG_DEFAULT)
+  writeFileSync(join(repository, '.rumdl.toml'), RUMDL_DEFAULT)
+  mkdirSync(join(repository, 'knowledge', 'tn'), { recursive: true })
+  // Three blank lines break MD012: rumdl would report and, under CONFORM, rewrite this file if it were opened.
+  writeFileSync(join(repository, 'knowledge', 'tn', 'Held.md'), '# Held\n\n\n\ntext\n')
+  const session = createAuthoringSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
+  const context = session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
+  expect(context.markdown.audit.clean).toBe(true)
+  markdownModule.MARKDOWN.items.find((item) => item.code === 'MD-mech')?.mechanical?.conform?.run(context.markdown)
+  const commands = session.proposal().commands ?? []
+  expect(commands.length).toBeGreaterThan(0)
+  for (const command of commands) expect(command.arguments).toContain('knowledge/tn')
 })
 
 test('owned-file conform refuses to propose a write through a symlink', () => {

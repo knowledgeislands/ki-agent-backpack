@@ -62,7 +62,7 @@ The mechanical side of authoring, across document formats.
 | Term | Definition |
 | --- | --- |
 | **Owned file** | A file the `ki-authoring` skill wholly owns: `.editorconfig` and `.rumdl.toml`. **Standard:** this one, [4.1](#41-owned-configuration) |
-| **Declared exclusion** | One repository-relative folder of generated or imported Markdown, written by a recorded generator or taken from a lock, which a repository declares in `rumdl_exclude` with the verifier that records it, so that the managed `.rumdl.toml` and the Markdown audits leave it out. **Standard:** this one, [4.1](#41-owned-configuration) |
+| **Declared exclusion** | One repository-relative folder of generated or imported Markdown, written by a recorded generator and covered by a hash lock, which a repository declares in `rumdl_exclude` with the verifier that records it, so that the managed `.rumdl.toml` and the Markdown audits leave it out. **Standard:** this one, [4.1](#41-owned-configuration) |
 | **Evidenced exception** | The narrow safety valve for a repository whose regular owned file must remain non-canonical, declared in `owned_file_exceptions`. **Standard:** this one, [4.1](#41-owned-configuration) |
 
 [Back to contents](#contents)
@@ -87,8 +87,9 @@ rumdl_exclude = [
   "knowledge/graph",
 ]
 
-[skills.ki-authoring.rumdl_exclude_verifiers]
-"knowledge/graph" = "knowledge/graph.lock.json"
+[skills.ki-authoring.rumdl_exclude_verifiers."knowledge/graph"]
+lock = "knowledge/graph.lock.json"
+check = "verify:graph"
 ```
 
 A declared exclusion has these effects:
@@ -96,7 +97,7 @@ A declared exclusion has these effects:
 - The expected `.rumdl.toml` is the house template with the declared entries appended to its `[global] exclude` list, sorted and without duplicates or the template's own entries, after one fixed comment line. AUDIT compares the file with that expected content, so the declared entries pass and any other drift still warns; CONFORM writes the template with them, and a repository that declares none expects the template exactly.
 - The Markdown audits that run in process, front matter, typed documents and folder pages, leave the declared folders out as `rumdl` does, even before CONFORM has rendered them.
 - Each entry is one existing folder of generated or imported content, a repository-relative path in forward slashes. An entry that is not a string, is empty or padded, is absolute, escapes the repository with `..`, is not normalised, names the whole repository, is a glob, names a README or a Markdown file, or is not an existing folder is a warning, as is a table form; so is a declared folder that has no verifier. An ordinary authored file or folder is never excluded solely because it was declared. While any entry is in warning, CONFORM leaves `.rumdl.toml` as it is, and the Markdown audits keep reading the entry.
-- The verifier is a regular, non-Markdown file outside the folder, a generator or a lock, whose text names the folder by its repository-relative path or by its path relative to the verifier; `rumdl_exclude_verifiers` maps each folder to its verifier, and a verifier key that no entry names is a warning. The house template's own exclude entries are house-owned and need no verifier.
+- The verifier is a table with a `lock` and a `check`. The `lock` is a JSON file outside the folder that names its `generator`, an existing non-empty file that is neither Markdown nor inside the folder, and records under `files` the sha256 of every Markdown file in the folder; AUDIT hashes the folder against it, so an authored file the lock does not cover is never excluded. The `check` is a package script reached from the repository's `test`, `verify`, `check` or `validate` script, following `bun run <name>`, whose command, or a repository file it runs, names the lock on a line that is not a comment. A file that only names the folder, an empty or always-passing script, a lock that does not cover the folder and a check no test reaches are each a warning. A verifier key that no entry names is a warning, and the house template's own exclude entries need no verifier.
 - The declaration owns the folder's exclusion; the reason belongs in a comment above the key, and the folder's own validation must exist.
 
 An evidenced exception is the narrow safety valve for a repository whose regular owned file must remain non-canonical. It is an array of exact currently owned filenames under the owning skill's table, with each reason as a comment on the line above its entry:

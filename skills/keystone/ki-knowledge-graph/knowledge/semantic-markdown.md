@@ -51,7 +51,7 @@ The [Knowledge Islands Graph (KIG)][kig] provides a CLI.
 
 A local reference identifier is not a canonical [IRI][iri]; how IRIs map to files and survive relocation is set out under the Knowledge Graph's [Addressing][addressing].
 
-Two optional front-matter conventions, agreed on 3 November 2026, qualify a card. A card may carry `sensitive: true` with `sensitivity: <reason>`, and the mark is weighed whenever someone considers using the card outside its principal or its own island, such as on a project site not managed from there alone; most cards carry neither, and there is no general audience field. A card's `status:`, one of `proposal`, `future-concept` or `agreed`, tells an idea from adopted practice.
+Two optional front-matter conventions qualify a card. A card may carry `sensitive: true` with `sensitivity: <reason>`, and the mark is weighed whenever someone considers using the card outside its principal or its own island, such as on a project site not managed from there alone; most cards carry neither, and there is no general audience field. A card's `status:`, one of `proposal`, `future-concept` or `agreed`, tells an idea from adopted practice.
 
 [KIRI][kiri] is the proposed semantic engine, with [RDF output][foundations] as a derived serialisation rather than the Markdown authoring language. Candidate standards for comparison include Vault-LD, Enola YAML-LD and typed Markdown link approaches. The exact convention remains experimental; the `ki:` prefix is declared in the Knowledge Islands territory card. RDFa was considered but is not native Markdown, and no Markdown-to-RDF standard has been chosen. Established standards and how widely they are used are reviewed before any custom syntax is invented.
 

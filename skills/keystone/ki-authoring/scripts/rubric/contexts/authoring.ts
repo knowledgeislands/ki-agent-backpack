@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   AuditOutcome,
@@ -317,23 +317,122 @@ const pathIssue = (entry: unknown): string | undefined => {
   return undefined
 }
 
-/** What is wrong with a verifier path: a regular, non-Markdown file outside the folder whose text names the folder. */
-const verifierIssue = (repository: string, folder: string, verifier: unknown): string | undefined => {
-  const issue = pathIssue(verifier)
-  if (issue) return `verifier ${issue}`
-  const path = (verifier as string).replace(/\/$/, '')
-  if (MARKDOWN_FILE.test(path)) return 'verifier must be a generator or lock file, not a Markdown file'
-  if (path === folder || path.startsWith(`${folder}/`)) return 'verifier must sit outside the folder it verifies'
+const readCapped = (path: string): string | undefined => {
   try {
-    const metadata = lstatSync(join(repository, path))
-    if (!metadata.isFile() || metadata.isSymbolicLink()) return 'verifier must be a regular file'
-    if (metadata.size > VERIFIER_READ_LIMIT) return 'verifier is too large to check'
-    const text = readFileSync(join(repository, path), 'utf8')
-    const beside = relative(dirname(path), folder).split('\\').join('/')
-    if (!text.includes(folder) && !text.includes(beside)) return `verifier ${path} does not name the folder`
+    const metadata = lstatSync(path)
+    if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size > VERIFIER_READ_LIMIT) return undefined
+    return readFileSync(path, 'utf8')
   } catch {
-    return `verifier ${path} does not exist`
+    return undefined
   }
+}
+
+/** Every Markdown file below a folder, as repository-relative paths; links are not followed. */
+const markdownBelow = (repository: string, folder: string): string[] => {
+  const found: string[] = []
+  const walk = (directory: string): void => {
+    for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
+      const path = `${directory}/${entry.name}`
+      if (entry.isDirectory() && !entry.isSymbolicLink()) walk(path)
+      else if (MARKDOWN_FILE.test(entry.name)) found.push(path)
+    }
+  }
+  walk(folder)
+  return found.sort()
+}
+
+const SCRIPT_REFERENCE = /(?:bun|npm|pnpm|yarn)(?:\s+run)?\s+([\w:.-]+)/g
+const WIRED_ROOTS = ['test', 'verify', 'check', 'validate']
+
+/** The command a package script runs when a test or verify script reaches it, following `bun run <name>`. */
+const wiredScript = (repository: string, name: string): string | undefined => {
+  const text = readCapped(join(repository, 'package.json'))
+  if (text === undefined) return undefined
+  let scripts: Record<string, unknown>
+  try {
+    scripts = (JSON.parse(text) as { scripts?: Record<string, unknown> }).scripts ?? {}
+  } catch {
+    return undefined
+  }
+  const reach = new Set<string>()
+  const queue = WIRED_ROOTS.filter((root) => typeof scripts[root] === 'string')
+  while (queue.length > 0) {
+    const current = queue.pop() as string
+    if (reach.has(current)) continue
+    reach.add(current)
+    for (const match of String(scripts[current]).matchAll(SCRIPT_REFERENCE)) {
+      const next = match[1] as string
+      if (typeof scripts[next] === 'string') queue.push(next)
+    }
+  }
+  return reach.has(name) && typeof scripts[name] === 'string' ? (scripts[name] as string) : undefined
+}
+
+/** Whether a command, or a repository file it runs, names the lock on a line that is not a comment. */
+const commandNamesLock = (repository: string, command: string, lock: string): boolean => {
+  const live = (text: string): boolean =>
+    text.split(/\r?\n/).some((line) => line.includes(lock) && !/^\s*(?:#|\/\/)/.test(line))
+  if (live(command)) return true
+  return command
+    .split(/\s+/)
+    .filter((token) => token !== '' && !MARKDOWN_FILE.test(token) && pathIssue(token) === undefined)
+    .some((token) => {
+      const text = readCapped(join(repository, token))
+      return text !== undefined && live(text)
+    })
+}
+
+/**
+ * What is wrong with a folder's verifier, or nothing. A verifier is `{ lock, check }`: a lock file, outside the
+ * folder, recording the sha256 of every Markdown file in it and naming the generator that writes them; and the name
+ * of a package script, reached from the repository's test or verify script, that runs a command naming the lock. The
+ * audit hashes the folder against the lock itself, so a folder the lock does not cover is never accepted.
+ */
+const verifierIssue = (repository: string, folder: string, verifier: unknown): string | undefined => {
+  if (verifier === null || typeof verifier !== 'object' || Array.isArray(verifier))
+    return 'verifier must be a table with a `lock` file and a `check` package script'
+  const { lock, check } = verifier as { lock?: unknown; check?: unknown }
+  const lockIssue = pathIssue(lock)
+  if (lockIssue) return `verifier lock ${lockIssue}`
+  const lockPath = (lock as string).replace(/\/$/, '')
+  if (MARKDOWN_FILE.test(lockPath)) return 'verifier lock must be a lock file, not a Markdown file'
+  if (lockPath === folder || lockPath.startsWith(`${folder}/`))
+    return 'verifier lock must sit outside the folder it verifies'
+  const text = readCapped(join(repository, lockPath))
+  if (text === undefined) return `verifier lock ${lockPath} is not a readable regular file`
+  let parsed: { generator?: unknown; files?: unknown }
+  try {
+    parsed = JSON.parse(text) as typeof parsed
+  } catch {
+    return `verifier lock ${lockPath} is not JSON`
+  }
+  const generator = typeof parsed.generator === 'string' ? parsed.generator : ''
+  const generatorText = pathIssue(generator) ? undefined : readCapped(join(repository, generator))
+  if (
+    generatorText === undefined ||
+    MARKDOWN_FILE.test(generator) ||
+    generator.startsWith(`${folder}/`) ||
+    !generatorText.split(/\r?\n/).some((line) => line.trim() !== '' && !/^\s*(?:#|\/\/)/.test(line))
+  )
+    return `verifier lock ${lockPath} must name an existing non-empty generator outside the folder`
+  const recorded = parsed.files
+  if (recorded === null || typeof recorded !== 'object' || Array.isArray(recorded))
+    return `verifier lock ${lockPath} must record each file's sha256 under \`files\``
+  const files = recorded as Record<string, unknown>
+  const present = markdownBelow(repository, folder)
+  if (present.length === 0) return 'holds no Markdown, so there is nothing generated to exclude'
+  for (const path of present) {
+    const content = readCapped(join(repository, path))
+    const expected = files[path]
+    if (typeof expected !== 'string' || content === undefined || sha256(content) !== expected)
+      return `verifier lock ${lockPath} does not cover ${path} with its current sha256, so it is not generated content`
+  }
+  if (typeof check !== 'string' || check === '') return 'verifier must name the package script that runs the lock check'
+  const command = wiredScript(repository, check)
+  if (command === undefined)
+    return `verifier check "${check}" is not a package script reached from the test or verify script`
+  if (!commandNamesLock(repository, command, lockPath))
+    return `verifier check "${check}" does not run a command that names ${lockPath}`
   return undefined
 }
 
@@ -967,9 +1066,17 @@ const commandDetail = (stdout: string | null, stderr: string | null, fallback?: 
   return detail ? detail.split('\n').slice(0, 8).join('\n    ') : undefined
 }
 
+/** A rumdl command that leaves held folders out, so the tool never opens, and CONFORM never rewrites, them. */
+const withoutHeld = (command: ConformCommand, held: readonly string[]): ConformCommand =>
+  held.length === 0
+    ? command
+    : { ...command, arguments: [...command.arguments.slice(0, -1), '--exclude', held.join(','), '.'] }
+
 const inspectMarkdown = (repository: string): MarkdownAudit => {
   for (const command of MARKDOWN_AUDIT_COMMANDS) {
-    const result = spawnSync(command.program, command.arguments, {
+    const held = heldFolders(repository)
+    const guarded = withoutHeld(command, held)
+    const result = spawnSync(guarded.program, guarded.arguments, {
       cwd: repository,
       encoding: 'utf8',
       shell: false,
@@ -1134,7 +1241,7 @@ export const createAuthoringSession = (
               ...(removals.size > 0
                 ? [{ program: 'rm', arguments: ['-f', '--', ...[...removals].sort()] } satisfies ConformCommand]
                 : []),
-              ...(normaliseMarkdown ? MARKDOWN_CONFORM_COMMANDS : [])
+              ...(normaliseMarkdown ? MARKDOWN_CONFORM_COMMANDS.map((command) => withoutHeld(command, held)) : [])
             ]
           }
         : {})
