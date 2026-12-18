@@ -450,14 +450,29 @@ test('a lock that records no release of a packages-* repository only warns, with
   lock.files['tooling/demo.js'] = '0'.repeat(64)
   writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(lock))
   const { outcomes } = run(root)
-  for (const code of ['CONSUMER-1', 'CONSUMER-2', 'CONSUMER-3', 'CONSUMER-4']) {
+  for (const code of ['CONSUMER-2', 'CONSUMER-3', 'CONSUMER-4']) {
     const [outcome] = outcomes(code)
     expect(outcome).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
     expect(outcome?.message).toContain('records no release of a packages-* repository')
   }
+  // A copy built from a non-package source has no sync paragraph or release tag to hold.
+  for (const code of ['CONSUMER-1', 'CONSUMER-6']) expect(outcomes(code)[0]).toMatchObject({ status: 'NOT_APPLICABLE' })
   // A lock that is not a file map at all warns the same way.
   writeFileSync(join(root, 'demo-lock.json'), JSON.stringify({ schema: 1, ref: 'abc' }))
   expect(run(root).outcomes('CONSUMER-4')[0]).toMatchObject({ status: 'VIOLATION', level: 'WARN' })
+})
+
+test('files the lock declares as host files are not extra', () => {
+  const root = consumer(estate(), { agents: '# Working here\n' })
+  const lock = JSON.parse(readFileSync(join(root, 'demo-lock.json'), 'utf8'))
+  lock.source = '../principal'
+  delete lock.release
+  lock.host = ['config/host.json5']
+  writeFileSync(join(root, 'demo-lock.json'), JSON.stringify(lock))
+  write(join(root, 'packages', 'demo', 'config', 'host.json5'), '{}\n')
+  expect(run(root).outcomes('CONSUMER-4')[0]?.message ?? '').not.toContain('extra')
+  write(join(root, 'packages', 'demo', 'config', 'other.json5'), '{}\n')
+  expect(run(root).outcomes('CONSUMER-4')[0]?.message).toContain('extra config/other.json5')
 })
 
 test('a turbo.json with comments that lists the lock passes', () => {

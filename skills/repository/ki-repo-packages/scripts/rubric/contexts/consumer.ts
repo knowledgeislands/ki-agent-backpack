@@ -54,6 +54,8 @@ export type ConsumerLock = {
   readonly release: string | null
   readonly revision: string | null
   readonly source: string | null
+  /** Files the host may add or edit beside the copy, declared by the lock, relative to the package folder. */
+  readonly host: readonly string[]
   /** SHA-256 by path inside each package folder, by package folder. */
   readonly files: Readonly<Record<string, Readonly<Record<string, string>>>>
   readonly deferred: readonly Deferral[]
@@ -88,6 +90,11 @@ export type ConsumedPackage = {
    * locked copy, such as a graph vendored from a principal repository, is read the same way but only warns.
    */
   readonly contract: boolean
+  /**
+   * Whether the lock declares a `source` that is not a `packages-*` repository, such as a graph generated from a
+   * principal repository's folder. Such a copy has no release tag and no sync paragraph to hold.
+   */
+  readonly derived: boolean
   readonly tree: TreeComparison | null
   readonly canonical: CanonicalParagraph | null
   /** Whether `AGENTS.md` holds the canonical text word for word; `null` when no canonical text could be read. */
@@ -268,6 +275,7 @@ const readLock = (path: string, name: string): { lock: ConsumerLock | null; faul
       release: text_(raw.release),
       revision: text_(raw.revision),
       source: text_(raw.source),
+      host: Array.isArray(raw.host) ? raw.host.filter((entry): entry is string => typeof entry === 'string') : [],
       files: grouped,
       deferred
     },
@@ -312,13 +320,16 @@ const compareLock = (root: string, name: string, lock: ConsumerLock): TreeCompar
   const modified: string[] = []
   const missing: string[] = []
   const extra: string[] = []
+  const host = new Set(lock.host)
   for (const folder of lock.packages) {
     const dir = join(root, 'packages', folder)
     const found = compareTree(lock.files[folder] ?? {}, kind(dir) === 'directory' ? digestTree(dir) : {})
+    // Files the lock declares as the host's, and files Git ignores, are never extra.
+    const ignored = new Set(gitIgnored(root, dir))
     const label = (file: string) => (lock.version === 2 ? `${folder}/${file}` : file)
     modified.push(...found.modified.map(label))
     missing.push(...found.missing.map(label))
-    extra.push(...found.extra.map(label))
+    extra.push(...found.extra.filter((file) => !host.has(file) && !ignored.has(file)).map(label))
   }
   if (lock.version === 2)
     extra.push(
@@ -327,6 +338,12 @@ const compareLock = (root: string, name: string, lock: ConsumerLock): TreeCompar
         .map((folder) => `${folder}/ (not in the lock's packages)`)
     )
   return { modified, missing, extra }
+}
+
+/** Paths under a folder, relative to it, that Git ignores; empty where Git cannot say. */
+const gitIgnored = (root: string, directory: string): string[] => {
+  const listed = git(directory, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard'])
+  return listed === null || kind(join(root, '.git')) === 'missing' ? [] : listed.split('\0').filter(Boolean)
 }
 
 export const compareTree = (
@@ -676,6 +693,7 @@ export const gatherConsumerEvidence = (root: string, userHome: string = homedir(
       lock,
       lockFault: fault,
       contract: lock?.release != null && basename(lock.source ?? '').startsWith('packages-'),
+      derived: !!lock?.source && !basename(lock.source).startsWith('packages-'),
       tree,
       canonical,
       carriesExact: canonical ? normaliseWords(guidance).includes(normaliseWords(canonical.text)) : null,

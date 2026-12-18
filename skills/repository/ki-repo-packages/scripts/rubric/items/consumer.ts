@@ -9,6 +9,11 @@ const WINDOW = `${STANDARD}#415-the-release-window-and-deferrals`
 const FOLD_BACK = `${STANDARD}#416-folding-back`
 const PARITY = `${STANDARD}#417-parity`
 
+const NOT_RELEASED = (name: string): AuditOutcome => ({
+  status: 'NOT_APPLICABLE',
+  message: `The ${name} copy is built from a source that is not a packages-* repository, so it has no release tag or sync paragraph.`
+})
+
 const NO_CONSUMER: AuditOutcome = {
   status: 'NOT_APPLICABLE',
   message: 'The repository holds no `<package>-lock.json` beside a `packages/<package>/` folder.'
@@ -33,7 +38,7 @@ const CONSUMER_1: RubricItem<PackagesContext> = {
   code: 'CONSUMER-1',
   title: 'AGENTS.md carries each sync paragraph word for word',
   description:
-    "For each package it consumes, matched by its root `<package>-lock.json`, `AGENTS.md` carries that package's sync paragraph word for word, one paragraph for each vendored package, read from the paragraph for that package in the package repository's `AGENTS.md` at the locked revision or, offline, from a block quotation in the vendored copy's README; layout and quotation markers aside. Where neither can be read, a paragraph naming the vendored path, or a glob covering it, and `verify`, `drift`, `sync` and `defer` passes. A paragraph belongs to the package whose `packages/<name>/` path it names first, so a paragraph that only mentions another package as a dependency is not that package's. CONFORM replaces an older paragraph for the package, and no other package's, with the canonical words, or adds them under `## Vendored packages`.",
+    "For each package it consumes, matched by its root `<package>-lock.json`, `AGENTS.md` carries that package's sync paragraph word for word, one paragraph for each vendored package, read from the paragraph for that package in the package repository's `AGENTS.md` at the locked revision or, offline, from a block quotation in the vendored copy's README; layout and quotation markers aside. Where neither can be read, a paragraph naming the vendored path, or a glob covering it, and `verify`, `drift`, `sync` and `defer` passes. Not applicable to a copy whose lock declares a `source` that is not a `packages-*` repository. A paragraph belongs to the package whose `packages/<name>/` path it names first, so a paragraph that only mentions another package as a dependency is not that package's. CONFORM replaces an older paragraph for the package, and no other package's, with the canonical words, or adds them under `## Vendored packages`.",
   sources: [RULES, `${STANDARD}#47-the-sync-paragraph`],
   mechanical: {
     level: 'FAIL',
@@ -43,13 +48,15 @@ const CONSUMER_1: RubricItem<PackagesContext> = {
       phase: 'INSPECT',
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
-        return consumed.map((entry): AuditOutcome => bound(entry, syncOutcome(entry)))
+        return consumed.map(
+          (entry): AuditOutcome => (entry.derived ? NOT_RELEASED(entry.name) : bound(entry, syncOutcome(entry)))
+        )
       }
     },
     conform: {
       phase: 'PRIMARY',
       run: ({ consumed, conformSyncParagraph }) => {
-        for (const { name } of consumed) conformSyncParagraph(name)
+        for (const { name, derived } of consumed) if (!derived) conformSyncParagraph(name)
       }
     }
   }
@@ -156,7 +163,7 @@ const CONSUMER_4: RubricItem<PackagesContext> = {
   code: 'CONSUMER-4',
   title: 'each vendored copy matches its lock',
   description:
-    'Every file under `packages/<package>/`, the names the lock tools skip aside (`node_modules`, `.DS_Store`, `dist`, `.cache`, `.turbo`), has the SHA-256 its lock records, and the lock records no file the copy lacks; the copy is never edited in place. A version 2 lock lists several package folders and groups its hashes by package, and each listed folder is read the same way; a `packages/<lock>*` folder it does not list is a failure.',
+    'Every file under `packages/<package>/`, the names the lock tools skip aside (`node_modules`, `.DS_Store`, `dist`, `.cache`, `.turbo`), has the SHA-256 its lock records, and the lock records no file the copy lacks; the copy is never edited in place. A version 2 lock lists several package folders and groups its hashes by package, and each listed folder is read the same way; a `packages/<lock>*` folder it does not list is a failure. A file the lock lists under `host`, and a file Git ignores, is never extra.',
   sources: [RULES, `${STANDARD}#46-the-vendoring-contract`],
   mechanical: {
     level: 'FAIL',
@@ -236,7 +243,7 @@ const CONSUMER_5: RubricItem<PackagesContext> = {
 const CONSUMER_6: RubricItem<PackagesContext> = {
   code: 'CONSUMER-6',
   title: 'each package is within the release window or deferred on record',
-  description: `Read against the package's own checkout and its release tags, found at the lock's \`source\` from the repository, else where the local registry lists that repository, else by the checkout variable the vendored tool reads, such as \`STOA_CHECKOUT\`, each locked release is within the window — no more than ${WINDOW_RELEASES} releases behind the newest tag, or the oldest release not taken no more than ${WINDOW_DAYS} days old — or the lock records a deferral, with a reason, of a release newer than the locked one. A deferral followed by more than ${DEFERRAL_RELEASES} releases warns, as a query to the owner; where the checkout is absent, the release cannot be read and the item warns. The window is a working default, ${WINDOW_RELEASES} releases or ${WINDOW_DAYS} days, set in one place.`,
+  description: `Read against the package's own checkout and its release tags, found at the lock's \`source\` from the repository, else where the local registry lists that repository, else by the checkout variable the vendored tool reads, such as \`STOA_CHECKOUT\`, each locked release is within the window — no more than ${WINDOW_RELEASES} releases behind the newest tag, or the oldest release not taken no more than ${WINDOW_DAYS} days old — or the lock records a deferral, with a reason, of a release newer than the locked one. A deferral followed by more than ${DEFERRAL_RELEASES} releases warns, as a query to the owner; where the checkout is absent, the release cannot be read and the item warns. The window is a working default, ${WINDOW_RELEASES} releases or ${WINDOW_DAYS} days, set in one place. Not applicable to a copy whose lock declares a \`source\` that is not a \`packages-*\` repository.`,
   sources: [WINDOW, `${STANDARD}#49-versions-and-releases`],
   mechanical: {
     level: 'FAIL',
@@ -252,6 +259,7 @@ const CONSUMER_6: RubricItem<PackagesContext> = {
       run: ({ consumed }) => {
         if (!consumed.length) return [NO_CONSUMER]
         return consumed.map((entry): AuditOutcome => {
+          if (entry.derived) return NOT_RELEASED(entry.name)
           const subject = entry.lockFile
           const locked = entry.lock?.release
           const standing = windowStanding(entry)
@@ -444,7 +452,7 @@ export const CONSUMER: RubricFamily<PackagesContext, PackagesContext> = {
   code: 'CONSUMER',
   title: 'Package consumer',
   description:
-    'A repository that vendors a package: each root `<package>-lock.json` beside its `packages/<package>/` copy, read against the consumer standard. A lock that records no release of a `packages-*` repository, such as a graph vendored from another kind of repository, is read the same way, and its failures warn with that reason.',
+    "A repository that vendors a package: each root `<package>-lock.json` beside its `packages/<package>/` copy, read against the consumer standard. A lock that records no release of a `packages-*` repository, such as a graph vendored from another kind of repository, is read the same way, and its failures warn with that reason. A copy whose lock declares a `source` that is not a `packages-*` repository, such as a graph generated from a principal repository's folder, has no release tag or sync paragraph, so CONSUMER-1 and CONSUMER-6 do not apply to it; its lock may list `host` files, which CONSUMER-4 never counts as extra, and CONSUMER-4 never counts a file Git ignores.",
   standard: STANDARD,
   selectContext: (context) => context,
   items: [CONSUMER_1, CONSUMER_2, CONSUMER_3, CONSUMER_4, CONSUMER_5, CONSUMER_6, CONSUMER_J1, CONSUMER_J2, CONSUMER_J3]
