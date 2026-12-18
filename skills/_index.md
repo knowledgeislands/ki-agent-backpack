@@ -476,7 +476,7 @@ Audit or scaffold KI MCP server code for source-release readiness, workspace-MCP
 
 #### `ki-repo-packages`
 
-Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole, and each consumer of one: locks, vendoring tools, Storybook, custom elements manifest, sync paragraphs, release and re-vendor rule, and the consumer standard. Use `ki-repo-tools` for installed CLIs and `ki-design-system` for component design.
+Audit or conform a KI `packages-*` repository whose source trees consumers vendor whole, and each consumer of one: locks, vendoring tools, custom elements manifest, sync paragraphs, release and re-vendor rule, and the consumer standard. Use `ki-repo-tools` for installed CLIs and `ki-design-system` for component design.
 
 - **Kind:** Governance
 - **Applicability:** Detected

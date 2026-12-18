@@ -148,6 +148,24 @@ test('several packages, one per layer, are each checked and release together', (
   expect(run(repository, { packages: ['demo', 'absent'] }).statuses('CONFIG-1')).toEqual(['PASS', 'VIOLATION'])
 })
 
+test('a repository with no Storybook passes every check without a warning', () => {
+  const repository = fixture()
+  rmSync(join(repository, 'apps'), { recursive: true })
+  const result = run(repository)
+  expect(result.statuses('PKG-3')).toEqual(['NOT_APPLICABLE'])
+  for (const code of ['PKG-1', 'PKG-2', 'PKG-4', 'PKG-5', 'PKG-6', 'PKG-7'])
+    expect(result.statuses(code)).not.toContain('VIOLATION')
+  // The other checks keep their strictness without a Storybook.
+  writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## 1.1.0\n')
+  writeFileSync(join(repository, 'AGENTS.md'), '# Working here\n')
+  const broken = run(repository)
+  expect(broken.statuses('PKG-2')).toEqual(['VIOLATION'])
+  expect(broken.statuses('PKG-4')).toEqual(['VIOLATION'])
+  // A retired workbench is still reported, with or without a Storybook.
+  mkdirSync(join(repository, 'apps', 'workbench'), { recursive: true })
+  expect(run(repository).statuses('PKG-3')).toEqual(['NOT_APPLICABLE', 'VIOLATION'])
+})
+
 test('drift in the version, changelog, Storybook, tsconfig and register is reported', () => {
   const repository = fixture()
   writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\n## 1.1.0\n')
@@ -156,7 +174,7 @@ test('drift in the version, changelog, Storybook, tsconfig and register is repor
   rmSync(join(repository, 'apps', 'storybook'), { recursive: true })
   const { statuses } = run(repository)
   expect(statuses('PKG-2')).toEqual(['VIOLATION'])
-  expect(statuses('PKG-3')).toEqual(['VIOLATION'])
+  expect(statuses('PKG-3')).toEqual(['NOT_APPLICABLE'])
   mkdirSync(join(repository, 'apps', 'storybook'), { recursive: true })
   mkdirSync(join(repository, 'apps', 'workbench'), { recursive: true })
   writeFileSync(join(repository, 'apps', 'storybook', 'package.json'), '{"scripts":{}}\n')

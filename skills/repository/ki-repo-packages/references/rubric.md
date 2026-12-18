@@ -36,14 +36,14 @@ The overlay declaration that names the vendored packages.
 
 → [standard](standard-package-repositories.md)
 
-The vendored packages, Storybook, sync paragraphs, consumers, releases, manifests and code form.
+The vendored packages, any Storybook, sync paragraphs, consumers, releases, manifests and code form.
 
 - **PKG-1 [M] — each vendored package carries the release version** — Each vendored package's own `package.json` carries a semantic version, the version consumers lock, and where there are several they release together at one version. (standard-package-repositories.md#49-versions-and-releases)
   - _Remediation:_ diagnostic — Give each `packages/<package>/package.json` the current release version, the same in every package; the root stays unreleased.
 - **PKG-2 [M] — the changelog records the current release** — `CHANGELOG.md` has a section headed with the vendored packages’ current version. (standard-package-repositories.md#49-versions-and-releases)
   - _Remediation:_ diagnostic — Add the release’s `CHANGELOG.md` section, marking breaking changes.
-- **PKG-3 [M] — a Storybook shows the units and builds to static files** — `apps/storybook/` exists to show every unit alone before a release, its `build` script writes it as static files, and the retired `apps/workbench/` is gone. (standard-package-repositories.md#42-layout)
-  - _Remediation:_ diagnostic — Add the Storybook app at `apps/storybook/` with one story per unit and a `build` script that writes static files, then retire `apps/workbench/`.
+- **PKG-3 [M] — a Storybook, where kept, builds to static files** — A Storybook is optional; where `apps/storybook/` exists its `build` script writes static files, and the retired `apps/workbench/` is gone. (standard-package-repositories.md#42-layout)
+  - _Remediation:_ diagnostic — Give `apps/storybook/`, where kept, a `build` script that writes static files, and retire `apps/workbench/`.
 - **PKG-4 [M] — AGENTS.md publishes each sync paragraph** — For each vendored package, a block quotation in `AGENTS.md` names its path, or a glob such as `packages/<package>*/` that covers it, and the `verify`, `drift`, `sync` and `defer` tools, for every consumer of it to carry word for word. (standard-package-repositories.md#47-the-sync-paragraph)
   - _Remediation:_ diagnostic — Publish each package’s sync paragraph as a block quotation under its own heading in AGENTS.md.
 - **PKG-5 [M] — each vendored tsconfig stands alone** — No vendored package’s `tsconfig.json` extends another configuration, which would resolve against each consumer’s root. (standard-package-repositories.md#412-code-form-and-the-engineering-standard)
@@ -64,21 +64,21 @@ The vendored packages, Storybook, sync paragraphs, consumers, releases, manifest
   - _Review prompt:_ Do the version locations agree with the tag and changelog, does the release send no notice, and is any deferral older than two releases still unraised?
   - _Outcomes:_ conforming; release correction required; owner query required
   - _Conforming guidance:_ Bring the version locations, changelog and tag into agreement; drop any notice step or consumer list; raise stale deferrals with the owner.
-- **PKG-J3 [J] — unit changes carry tests and a Storybook story** — Every unit change has its tests in the vendored tree, and every unit has one Storybook story. (standard-package-repositories.md#410-changing-the-package)
-  - _Evidence scope:_ Recent unit changes and the Storybook stories against the unit manifest.
-  - _Review prompt:_ Does each changed unit carry tests, and does every unit in the manifest have exactly one Storybook story?
-  - _Outcomes:_ conforming; test coverage required; story required
-  - _Conforming guidance:_ Add the missing tests beside the unit and the missing story to the Storybook.
+- **PKG-J3 [J] — unit changes carry tests** — Every unit change has its tests in the vendored tree. (standard-package-repositories.md#410-changing-the-package)
+  - _Evidence scope:_ Recent unit changes against the unit manifest.
+  - _Review prompt:_ Does each changed unit carry tests in the vendored tree?
+  - _Outcomes:_ conforming; test coverage required
+  - _Conforming guidance:_ Add the missing tests beside the unit.
 - **PKG-J4 [J] — plain JavaScript meets the engineering intent** — Where the package is plain JavaScript, it is typed with JSDoc and checked by `tsc --checkJs`, uses `.js` modules, keeps fixed-name tool configurations in TypeScript and uses the house script names. (standard-package-repositories.md#412-code-form-and-the-engineering-standard)
   - _Evidence scope:_ Workspace tsconfig files, module extensions, tool configurations, the boundary proof and package scripts.
   - _Review prompt:_ Does each workspace type-check its JavaScript with `checkJs` under the house invariants, and do the scripts and boundary proof meet the engineering standard’s intent?
   - _Outcomes:_ conforming; toolchain revision required; engineering exception to record
   - _Conforming guidance:_ Enable `allowJs` and `checkJs`, rename `.mjs` to `.js`, keep fixed-name configurations in TypeScript and use the house script names; record any exception where it is raised.
-- **PKG-J5 [J] — each web component package publishes its manifest** — A vendored package of custom elements ships `custom-elements.json`, generated by the Custom Elements Manifest analyser and named by its `package.json`, and the Storybook builds its controls and docs from it. (standard-package-repositories.md#45-the-custom-elements-manifest)
-  - _Evidence scope:_ Each vendored package that defines custom elements, its build of the manifest, and the Storybook.
-  - _Review prompt:_ Does each web component package ship a current `custom-elements.json` from the analyser, named by `customElements` in its `package.json`, and does the Storybook read it rather than describing the elements by hand?
+- **PKG-J5 [J] — each web component package publishes its manifest** — A vendored package of custom elements ships `custom-elements.json`, generated by the Custom Elements Manifest analyser and named by its `package.json`. (standard-package-repositories.md#45-the-custom-elements-manifest)
+  - _Evidence scope:_ Each vendored package that defines custom elements, and its build of the manifest.
+  - _Review prompt:_ Does each web component package ship a current `custom-elements.json` from the analyser, named by `customElements` in its `package.json`?
   - _Outcomes:_ conforming; manifest required; not a web component package
-  - _Conforming guidance:_ Generate the manifest with the analyser as part of the package’s checks, name it in `package.json` under `customElements`, and point the Storybook at it.
+  - _Conforming guidance:_ Generate the manifest with the analyser as part of the package’s checks, name it in `package.json` under `customElements`.
 - **PKG-J6 [J] — a rendering consumer renders from its locked copy and filters at render time** — A consuming site that takes a layer of a layered design package vendors each layer it uses whole, under a lock, and renders from that copy with its offline build intact; package assets reach it only through a locked layer; it excludes the copy from its own checks; it withholds proposed symbols only where it presents them, never by leaving them out of the copy or a snapshot of it. (standard-package-repositories.md#48-consumers)
   - _Evidence scope:_ Each consuming site found by its lock: the vendored layers and locks, the build step that renders from them, and how brand art and other package assets arrive, the exclusions in its lint, format, typecheck, unused-code, dependency and workspace configuration, and any filter on proposed symbols.
   - _Review prompt:_ Does the site vendor every layer it renders whole under a lock and render from that copy, with no fetch or sibling checkout in its build, do package assets arrive only through a locked layer, is the copy excluded from the site’s own checks, and are proposed symbols withheld only in its rendered data or templates rather than by trimming the copy or its snapshots?

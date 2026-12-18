@@ -17,7 +17,7 @@ ki-status: in force
   - [4.1 How it differs from a tool repository](#41-how-it-differs-from-a-tool-repository)
   - [4.2 Layout](#42-layout)
   - [4.3 Several packages](#43-several-packages)
-  - [4.4 The Storybook](#44-the-storybook)
+  - [4.4 The optional Storybook](#44-the-optional-storybook)
   - [4.5 The custom elements manifest](#45-the-custom-elements-manifest)
   - [4.6 The vendoring contract](#46-the-vendoring-contract)
   - [4.7 The sync paragraph](#47-the-sync-paragraph)
@@ -40,7 +40,7 @@ ki-status: in force
 
 A **package repository** is the canonical source of one or more source trees that other repositories copy whole into themselves and build from: they **vendor** them. It ships no binary, installer, formula or registry package, and no consumer's build ever fetches it. [`packages-stoa`](https://github.com/knowledgeislands/packages-stoa), the source of the Stoa units the Knowledge Islands sites share, is the reference repository. A package of custom elements that any page uses by its tag, as Stoa's `<stoa-header>` and `<stoa-command-bar>` are, is a **web component library**: [`ki-design-system`](../../../design/ki-design-system/SKILL.md) owns how a component library is designed, and this standard how it is packaged and shared. The [generated rubric](rubric.md) holds the checkable criteria and [the sources](sources.md) the evidence. While [the migration overlay](migration-package-repositories.md) exists, it lists the temporary adjustments to this final-state standard.
 
-The model is a two-way contract. The package repository owns the code and publishes releases; each consumer owns a whole copy of each package it selects at a release, pinned by a lock file, so that no consumer's build fetches it. A change is made upstream first and comes back to a consumer only by re-vendoring, so a vendored copy is never edited in place. The rules follow that shape. [4.1](#41-how-it-differs-from-a-tool-repository) sets a package repository beside a tool repository. [4.2](#42-layout) to [4.5](#45-the-custom-elements-manifest) say how the repository is laid out and what it publishes: its packages, Storybook and manifest. [4.6](#46-the-vendoring-contract) to [4.8](#48-consumers) say how a consumer copies, locks and renders from a package. [4.9](#49-versions-and-releases) to [4.11](#411-generic-units) cover releases, changes and keeping units generic, and [4.12](#412-code-form-and-the-engineering-standard) and [4.13](#413-declaration) the code form and the declaration. [4.14](#414-the-consumer-standard) to [4.17](#417-parity) are the consumer standard, what every consumer must keep, and [4.18](#418-the-toolkit-catalogue) covers the toolkit catalogue. The directory layout and the lock file forms are in [5.1](#51-repository-layout) and [5.2](#52-lock-file-forms).
+The model is a two-way contract. The package repository owns the code and publishes releases; each consumer owns a whole copy of each package it selects at a release, pinned by a lock file, so that no consumer's build fetches it. A change is made upstream first and comes back to a consumer only by re-vendoring, so a vendored copy is never edited in place. The rules follow that shape. [4.1](#41-how-it-differs-from-a-tool-repository) sets a package repository beside a tool repository. [4.2](#42-layout) to [4.5](#45-the-custom-elements-manifest) say how the repository is laid out and what it publishes: its packages, any Storybook and its manifest. [4.6](#46-the-vendoring-contract) to [4.8](#48-consumers) say how a consumer copies, locks and renders from a package. [4.9](#49-versions-and-releases) to [4.11](#411-generic-units) cover releases, changes and keeping units generic, and [4.12](#412-code-form-and-the-engineering-standard) and [4.13](#413-declaration) the code form and the declaration. [4.14](#414-the-consumer-standard) to [4.17](#417-parity) are the consumer standard, what every consumer must keep, and [4.18](#418-the-toolkit-catalogue) covers the toolkit catalogue. The directory layout and the lock file forms are in [5.1](#51-repository-layout) and [5.2](#52-lock-file-forms).
 
 [Back to contents](#contents)
 
@@ -51,7 +51,7 @@ The model is a two-way contract. The package repository owns the code and publis
 ### 2.1 In scope
 
 - How a package repository differs from a tool repository, its layout, and several packages in one repository.
-- The Storybook, the custom elements manifest, the vendoring contract and the sync paragraph.
+- The optional Storybook, the custom elements manifest, the vendoring contract and the sync paragraph.
 - Consumers, versions and releases, changing the package, generic units and code form.
 - The `[skills.ki-repo-packages]` declaration.
 - The consumer standard: how a repository takes a vendored package, keeps within its releases and folds back what consumers share.
@@ -94,7 +94,7 @@ A `tools-*` repository under `ki-repo-tools` ships one command that users instal
 | Aspect | Tool repository | Package repository |
 | --- | --- | --- |
 | What ships | One command under `bin/`, an installer, a Homebrew formula | One or more source trees, `packages/<package>/`, each copied whole into the consumers that take it and pinned by a lock file |
-| Layout | One tool at the root | Workspaces: the vendored packages, a Storybook app, and any repository-only checks |
+| Layout | One tool at the root | Workspaces: the vendored packages, any repository-only checks, and optionally a Storybook app |
 | Version | The tool's own version | The vendored packages' version locations, one version for all; the root is never released |
 | Release | Tag, build artefacts, update the formula | Bump the version locations, add a changelog section, tag; no notice is sent, and each consumer finds the release with its own `drift` |
 | Consumers | Installed by users | Repositories that keep a locked copy, found by scanning the local estate |
@@ -103,7 +103,7 @@ A `tools-*` repository under `ki-repo-tools` ships one command that users instal
 
 ### 4.2 Layout
 
-A package repository holds its vendored packages under `packages/`, its Storybook under `apps/storybook/`, and a private workspace root; the tree is in [5.1](#51-repository-layout). Besides the vendored packages, a repository may hold repository-only workspaces, such as a boundary proof, which are never vendored. Its `CHANGELOG.md` has one section per release, with breaking changes marked, and its `AGENTS.md` holds the change and release rules and each package's sync paragraph.
+A package repository holds its vendored packages under `packages/`, and a private workspace root, with a Storybook under `apps/storybook/` if it keeps one; the tree is in [5.1](#51-repository-layout). Besides the vendored packages, a repository may hold repository-only workspaces, such as a boundary proof, which are never vendored. Its `CHANGELOG.md` has one section per release, with breaking changes marked, and its `AGENTS.md` holds the change and release rules and each package's sync paragraph.
 
 The root `package.json` sets `"private": true` even when the repository is public, because the root is never released, and `ki-repo`'s PKG-1 exempts it.
 
@@ -119,11 +119,11 @@ The packages release together, at one version, from one changelog and one tag, s
 
 [Back to contents](#contents)
 
-### 4.4 The Storybook
+### 4.4 The optional Storybook
 
-The Storybook, at `apps/storybook/`, shows each unit alone with inputs anyone can edit, and logs its events and state; every unit has one story there. [Storybook](https://storybook.js.org/) is the tool: it renders web components directly, and its static build publishes from any folder, as Fluent UI's `apps/public-docsite-v9` does. The app's own `build` script writes the static site, so it can be published or opened without a server; the repository's `self:storybook` runs it while a unit is being changed.
+A Storybook is not part of the contract: a package repository may carry none, and one without is audited as conforming. A repository that does keep one places it at `apps/storybook/`, and its `build` script writes the static site, so that it can be published or opened without a server. A catalogue of the units, if wanted, may be published elsewhere and is outside this standard.
 
-A repository that still has the earlier `apps/workbench/`, a hand-made page with no build, moves its stories to the Storybook and retires it.
+A repository that still has the earlier `apps/workbench/`, a hand-made page with no build, retires it.
 
 [Back to contents](#contents)
 
@@ -131,7 +131,7 @@ A repository that still has the earlier `apps/workbench/`, a hand-made page with
 
 A repository's whole set of custom elements is one package named `<name>-elements`, where `<name>` is the thing's own name, as in `stoa-elements` or `tower-elements`, so the name says that it covers every element. A package that holds only a subset of the atomic design levels is named `<name>-<subset>-elements`. The prefix is always there: a package is never named plain `elements`.
 
-Each package of web components publishes its manifest: `custom-elements.json` inside the vendored folder, generated from the source by the [Custom Elements Manifest analyser](https://custom-elements-manifest.open-wc.org/analyzer/getting-started/) and named by `customElements` in the package's `package.json`, as Spectrum Web Components and Shoelace do. The manifest lists each element's tag, attributes, properties, events, slots and custom properties. The Storybook builds its controls and documentation from it, and any site may read it, as Shoelace's and Red Hat's Eleventy sites do, so no element is described twice by hand. The manifest is regenerated whenever an element's interface changes, and a check fails when the committed manifest differs from a fresh one.
+Each package of web components publishes its manifest: `custom-elements.json` inside the vendored folder, generated from the source by the [Custom Elements Manifest analyser](https://custom-elements-manifest.open-wc.org/analyzer/getting-started/) and named by `customElements` in the package's `package.json`, as Spectrum Web Components and Shoelace do. The manifest lists each element's tag, attributes, properties, events, slots and custom properties. Any site, catalogue or Storybook may read it, as Shoelace's and Red Hat's Eleventy sites do, so no element is described twice by hand. The manifest is regenerated whenever an element's interface changes, and a check fails when the committed manifest differs from a fresh one.
 
 [Back to contents](#contents)
 
@@ -180,7 +180,7 @@ Four points settle the detail of that contract: where assets come from, how tool
 
 ### 4.9 Versions and releases
 
-When to release is decided by the release-on-demand policy `ki-repo-tools` owns: hold by default, release when something needs it, and never as a side effect of delivering work. A change to a vendored package that a consumer would notice is a release; a change outside them, to the Storybook, the checks or the repository's own files, is not, and a behaviour-neutral change to the vendored tree still changes every consumer's lock hash at the next re-vendor, so it waits for a release that needs it.
+When to release is decided by the release-on-demand policy `ki-repo-tools` owns: hold by default, release when something needs it, and never as a side effect of delivering work. A change to a vendored package that a consumer would notice is a release; a change outside them, to any Storybook, the checks or the repository's own files, is not, and a behaviour-neutral change to the vendored tree still changes every consumer's lock hash at the next re-vendor, so it waits for a release that needs it.
 
 A release:
 
@@ -196,7 +196,7 @@ A release sends no notice. Each consumer finds a new release with its own `drift
 
 ### 4.10 Changing the package
 
-Every change to a unit comes with its tests in the vendored tree and a look in the Storybook; a new unit gets a story, and a change to a web component's interface regenerates its manifest. The repository's `AGENTS.md` states this change rule and the release rule above, so an agent working in the repository meets both before it changes anything.
+Every change to a unit comes with its tests in the vendored tree, and a change to a web component's interface regenerates its manifest. The repository's `AGENTS.md` states this change rule and the release rule above, so an agent working in the repository meets both before it changes anything.
 
 [Back to contents](#contents)
 
@@ -214,8 +214,8 @@ A package repository has a `package.json` and declares `ki-engineering`, which g
 - The package declares `"type": "module"`, so modules use `.js`, never `.mjs`.
 - Each vendored `tsconfig.json` stands alone and never `extends` another configuration: a consumer vendors that folder, and an `extends` would resolve against the consumer's root.
 - The module-boundary proof is a test run by the workspace test runner, its rules drawn from the repository's own boundaries, such as "no runtime dependency".
-- Repository scripts follow the house script names: `test`, `self:typecheck`, `self:lint` and `self:storybook`. `self:<package>:*` belongs to consumers' vendoring tools.
-- The Storybook workspace has its own `build`, which writes the static site; `ki-engineering`'s workspace lifecycle covers it.
+- Repository scripts follow the house script names: `test`, `self:typecheck` and `self:lint`. `self:<package>:*` belongs to consumers' vendoring tools.
+- A Storybook workspace, where kept, has its own `build`, which writes the static site; `ki-engineering`'s workspace lifecycle covers it.
 
 [Back to contents](#contents)
 
@@ -297,7 +297,7 @@ packages-<name>/
 │   ├── <package>-<layer>/  # optional further vendored trees, one per layer, such as the tokens alone
 │   └── <check>/            # optional repository-only workspaces, such as a boundary proof; never vendored
 ├── apps/
-│   └── storybook/          # every unit on its own with editable inputs, built to static files
+│   └── storybook/          # optional: a Storybook, built to static files
 ├── CHANGELOG.md            # one section per release, breaking changes marked
 ├── AGENTS.md               # the change and release rules and each package's sync paragraph
 ├── package.json            # private workspace root, never released
