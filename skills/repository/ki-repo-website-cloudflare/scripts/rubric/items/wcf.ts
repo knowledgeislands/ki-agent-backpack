@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import {
   configDirectory,
+  coversEveryRoute,
   isExactSiteOutput,
   type WebsiteCloudflareContext,
   type WebsiteCloudflareRubricContext
@@ -205,7 +206,7 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
   code: 'WCF-23',
   title: 'assets-only Worker',
   description:
-    'A static website Worker has no main field and therefore executes no server-side code, unless the repository declares the few paths its Worker serves and Wrangler runs the Worker first only there.',
+    'A static website Worker has no main field and therefore executes no server-side code, unless the repository declares the few paths its Worker serves and Wrangler runs the Worker first only there, never on every route.',
   sources: [`${SOURCE}#42-model--workers-static-assets-not-pages`],
   mechanical: {
     level: 'FAIL',
@@ -219,7 +220,9 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
         const declaredPaths = declared?.valid ? declared.paths : null
         const allowed = (config: (typeof context.siteConfigs)[number]) =>
           declaredPaths !== null &&
+          config.assetsDirectory !== null &&
           config.runWorkerFirst !== null &&
+          !config.runWorkerFirst.some(coversEveryRoute) &&
           config.runWorkerFirst.length === declaredPaths.length &&
           declaredPaths.every((path) => config.runWorkerFirst?.includes(path))
         const sitesWithMain = context.siteConfigs.filter((config) => config.hasMain && !allowed(config))
@@ -240,7 +243,7 @@ const WCF_23: RubricItem<WebsiteCloudflareContext> = {
           : sitesWithMain.map((config) => ({
               status: 'VIOLATION' as const,
               message:
-                'Static site config has a main field. Remove main so this remains an assets-only Worker with no server-side execution, or declare `worker-paths` under [skills.ki-repo-website-cloudflare] and set assets.run_worker_first to exactly those paths; otherwise it cannot claim that the published deployment has no control plane.',
+                'Static site config has a main field. Remove main so this remains an assets-only Worker with no server-side execution, or declare `worker-paths` under [skills.ki-repo-website-cloudflare] and set assets.run_worker_first to exactly those paths, none of which covers every route, beside the assets directory; otherwise it cannot claim that the published deployment has no control plane.',
               subject: config.path
             }))
       }

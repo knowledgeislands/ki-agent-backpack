@@ -45,7 +45,9 @@ const overlayViolationsFor = (
   if (policy?.valid === false)
     kept.push(`[skills.${CONFIG_SECTION}].${NOT_FOUND_POLICY_KEY} must be "${NOT_FOUND_POLICY_VALUE}" when declared.`)
   if (workerPaths?.valid === false)
-    kept.push(`[skills.${CONFIG_SECTION}].${WORKER_PATHS_KEY} must be a non-empty array of absolute path patterns.`)
+    kept.push(
+      `[skills.${CONFIG_SECTION}].${WORKER_PATHS_KEY} must be a non-empty array of distinct absolute path patterns, none of which covers every route.`
+    )
   if (wranglerConfigs?.valid === false)
     kept.push(
       `[skills.${CONFIG_SECTION}].${WRANGLER_CONFIGS_KEY} must be a non-empty array of distinct Wrangler config file names, with no directory, other than the default names.`
@@ -276,6 +278,10 @@ const collectWranglerConfigs = (
     .filter((config): config is WranglerConfigEvidence => config !== null)
 }
 
+// Whether a Worker-first pattern matches every request: nothing but slashes and asterisks (star, slash-star, slash,
+// double star, slash-star-slash-star and the like), or empty. Such a pattern makes the Worker front the whole site.
+export const coversEveryRoute = (pattern: string): boolean => /^[/*]*$/.test(pattern.trim())
+
 const workerPathsFrom = (
   table: Record<string, unknown>
 ): { readonly valid: boolean; readonly paths: readonly string[] } | null => {
@@ -286,7 +292,7 @@ const workerPathsFrom = (
     Array.isArray(value) &&
     value.length > 0 &&
     paths.length === value.length &&
-    paths.every((path) => path.startsWith('/')) &&
+    paths.every((path) => path.startsWith('/') && !coversEveryRoute(path)) &&
     new Set(paths).size === paths.length
   return { valid, paths: valid ? paths : [] }
 }

@@ -261,6 +261,33 @@ describe('ki-repo-website-cloudflare session', () => {
     ])
   })
 
+  test('a reason-bearing kept-www-domains declaration no longer excuses a www custom domain', () => {
+    const repository = makeRoot()
+    writeCanonicalRepository(repository)
+    const configPath = join(repository, 'apps', 'site', 'wrangler.jsonc')
+    writeFileSync(
+      configPath,
+      readFileSync(configPath, 'utf8').replace(
+        '{ "pattern": "example.com", "custom_domain": true }',
+        '{ "pattern": "example.com", "custom_domain": true }, { "pattern": "www.example.com", "custom_domain": true }'
+      )
+    )
+    writeFileSync(
+      join(repository, '.ki.toml'),
+      '[skills.ki-repo-website]\n\n[skills.ki-repo-website-cloudflare]\nkept-www-domains = { "www.example.com" = "Kept." }\n'
+    )
+    const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
+    expect(WCF.items.find((item) => item.code === 'WCF-28')?.mechanical?.audit.run(context)?.[0]?.status).toBe(
+      'VIOLATION'
+    )
+    expect(
+      WCF.items
+        .find((item) => item.code === 'WCF-21')
+        ?.mechanical?.audit.run(context)
+        ?.some((outcome) => outcome.message.includes('kept-www-domains'))
+    ).toBe(true)
+  })
+
   test('keeps conform and all Wrangler or deployment operations report-only', () => {
     const repository = makeRoot()
     writeCanonicalRepository(repository)
@@ -509,6 +536,40 @@ describe('ki-repo-website-cloudflare session', () => {
     expect(empty.wcf23?.[0]?.status).toBe('VIOLATION')
     expect(empty.wcf21?.some((outcome) => outcome.message.includes('worker-paths'))).toBe(true)
     expect(run(`${base}worker-paths = ["api"]\n`, ',"run_worker_first":["api"]').wcf23?.[0]?.status).toBe('VIOLATION')
+  })
+
+  test('WCF-23 rejects a catch-all worker-paths and run_worker_first, however it is written', () => {
+    const run = (paths: string, first: string, directory = '"directory":"./dist"') => {
+      const repository = makeRoot()
+      mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
+      writeFileSync(
+        join(repository, '.ki.toml'),
+        `[skills.ki-repo-website]\n\n[skills.ki-repo-website-cloudflare]\nworker-paths = ${paths}\n`
+      )
+      writeFileSync(
+        join(repository, 'apps', 'site', 'wrangler.jsonc'),
+        `{"main":"worker/index.js","assets":{${directory},"run_worker_first":${first}}}\n`
+      )
+      const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
+      return {
+        wcf23: WCF.items.find((item) => item.code === 'WCF-23')?.mechanical?.audit.run(context),
+        wcf21: WCF.items.find((item) => item.code === 'WCF-21')?.mechanical?.audit.run(context)
+      }
+    }
+    for (const pattern of ['/*', '*', '/', '**', '/**', '/**/*', '/*/*', ' /* ']) {
+      const quoted = JSON.stringify(pattern)
+      const result = run(`[${quoted}]`, `[${quoted}]`)
+      expect(result.wcf23?.[0]?.status).toBe('VIOLATION')
+      expect(result.wcf21?.some((outcome) => outcome.message.includes('worker-paths'))).toBe(true)
+    }
+    // A catch-all hidden among narrow patterns, or only in Wrangler beside a narrow declaration, still fails.
+    expect(run('["/api/*","/*"]', '["/api/*","/*"]').wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(run('["/api/*"]', '["/api/*","/*"]').wcf23?.[0]?.status).toBe('VIOLATION')
+    expect(run('["/api/*"]', '["/**"]').wcf23?.[0]?.status).toBe('VIOLATION')
+    // The assets directory is still required for the narrow exception.
+    expect(run('["/api/*"]', '["/api/*"]', '"binding":"ASSETS"').wcf23?.[0]?.status).toBe('VIOLATION')
+    // The narrow case stays legitimate.
+    expect(run('["/api/*"]', '["/api/*"]').wcf23?.[0]?.status).toBe('PASS')
   })
 
   test('declared wrangler-configs count as the site configs for WCF-1, WCF-3, WCF-21 and the per-config checks', () => {
