@@ -20,12 +20,19 @@ export const heldPathProblem = (entry: unknown): string | undefined => {
   if (typeof entry !== 'string') return 'must be a string'
   const value = entry.trim()
   if (value === '') return 'must not be empty'
+  if (value.includes(',')) return "must not contain a comma, which the tools' `--exclude` syntax splits on"
   if (/[*?[\]{}!]/u.test(value)) return 'must not be a glob'
   if (value.startsWith('/') || value.startsWith('~') || /^[A-Za-z]:/u.test(value) || value.includes('\\'))
     return 'must be repository-relative, with `/` separators'
   if (value.split('/').includes('..')) return 'must not contain `..`'
   return undefined
 }
+
+/**
+ * Whether a name has a character that cannot be passed as a literal in a tool's `--exclude` syntax: a comma, which
+ * splits the list, or a glob character. Such a name is not representable, so a tool taking that syntax is withheld.
+ */
+export const heldExcludeUnsafe = (value: string): boolean => /[,*?[\]{}!\\]/u.test(value)
 
 /** One entry in canonical form: no leading `./`, no trailing `/`, lower case; `.` stands for the whole repository. */
 const canonical = (entry: string): string => {
@@ -54,6 +61,23 @@ export const readHeldPaths = (repo: string): readonly string[] => {
     const table = document.skills?.['ki-repo']
     if (!table || typeof table !== 'object' || Array.isArray(table)) return []
     return parseHeldPaths((table as Record<string, unknown>).held_paths)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The string entries a repository declares in `held_paths` that a tool's `--exclude` syntax cannot represent: each
+ * is unusable as a held path, yet the file it names exists to be opened, so a tool taking that syntax must not run.
+ */
+export const unrepresentableHeldEntries = (repo: string): readonly string[] => {
+  try {
+    const document = TOML.parse(readFileSync(join(repo, CONFIG_FILE), 'utf8')) as { skills?: Record<string, unknown> }
+    const table = document.skills?.['ki-repo'] as Record<string, unknown> | undefined
+    const declared = table && typeof table === 'object' ? table.held_paths : undefined
+    return Array.isArray(declared)
+      ? declared.filter((entry): entry is string => typeof entry === 'string' && heldExcludeUnsafe(entry))
+      : []
   } catch {
     return []
   }

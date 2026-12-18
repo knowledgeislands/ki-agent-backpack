@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { heldPathProblem, isHeld, parseHeldPaths, readHeldPaths } from './held-paths.ts'
+import { heldPathProblem, isHeld, parseHeldPaths, readHeldPaths, unrepresentableHeldEntries } from './held-paths.ts'
 
 const repoWith = (toml?: string): string => {
   const root = tempDir('held-paths-')
@@ -65,5 +65,19 @@ describe('heldPathProblem', () => {
     for (const entry of ['a/*', 'a/**/b', '/abs', '~/x', 'C:/x', 'a/../b', '..', 'a\\b', '', 4])
       expect(heldPathProblem(entry)).toBeDefined()
     for (const entry of ['.', 'a', 'a/b.md', './a/'] as const) expect(heldPathProblem(entry)).toBeUndefined()
+  })
+})
+
+describe('names the tools cannot take as an exclude literal', () => {
+  test('heldPathProblem rejects a comma and each glob character', () => {
+    for (const name of ['held,note.md', 'a/b,c', 'x*', 'x?', 'x[1]', 'x{a}', '!x'])
+      expect(heldPathProblem(name)).toBeDefined()
+    expect(heldPathProblem('held,note.md')).toContain('comma')
+    expect(parseHeldPaths(['held,note.md', 'ok'])).toEqual(['ok'])
+  })
+  test('unrepresentableHeldEntries names the declared entries that cannot be passed', () => {
+    const root = repoWith('[skills.ki-repo]\nheld_paths = ["held,note.md", "ok", "g*"]\n')
+    expect(unrepresentableHeldEntries(root)).toEqual(['held,note.md', 'g*'])
+    expect(unrepresentableHeldEntries(repoWith())).toEqual([])
   })
 })

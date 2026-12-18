@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import * as childProcess from 'node:child_process'
 import * as fs from 'node:fs'
-import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
@@ -294,6 +294,70 @@ describe('a held configured path', () => {
     const open = declaredExclusions(configuration, root, [])
     expect(open?.issues.length).toBeGreaterThan(0)
     expect(readFileSync(join(root, 'tools/gen.ts'), 'utf8')).toContain('export')
+  })
+})
+
+describe('a hold that the rumdl exclude syntax cannot represent', () => {
+  const rumdlRuns = (result: Run): string[] => result.spawned.filter((line) => /(^|\s)rumdl(\s|$)/u.test(line))
+
+  for (const mode of ['audit', 'conform'] as const) {
+    test(`a declared entry with a comma never leads to a rumdl run that opens it (${mode})`, () => {
+      const root = fixture(['held,note.md'])
+      write(root, 'held,note.md', QUOTED)
+      lock(root, ['held,note.md'])
+      const result = run(root, mode)
+      conformAll(result)
+      expect(rumdlRuns(result)).toEqual([])
+      expect(result.context.markdown.audit.notRun).toContain('cannot represent')
+      expect(messages(result, 'MD-mech')).toContain('held, not evaluated')
+      expect(result.session.proposal().commands ?? []).toEqual([])
+      expect(result.session.proposal().writes.map(({ path }) => path)).not.toContain('held,note.md')
+    })
+
+    test(`a name with a comma inside a held folder is excluded with the folder, never opened (${mode})`, () => {
+      const root = fixture(['vault'])
+      write(root, 'vault/held,note.md', QUOTED)
+      lock(root, ['vault/held,note.md'])
+      const result = run(root, mode)
+      conformAll(result)
+      expect(rumdlRuns(result).join('\n')).toContain('--exclude')
+      expect(rumdlRuns(result).join('\n')).not.toContain('held,note')
+      expect(under(result.touched, root, 'vault/held,note.md')).toEqual([])
+    })
+  }
+})
+
+describe('a configuration that rumdl discovers through a link into held scope', () => {
+  const rumdlRuns = (result: Run): string[] => result.spawned.filter((line) => /(^|\s)rumdl(\s|$)/u.test(line))
+  const aliased = (): string => {
+    const root = fixture(['vault'])
+    rmSync(join(root, '.rumdl.toml'))
+    write(root, 'vault/rumdl.toml', 'not [valid toml\n')
+    symlinkSync('vault', join(root, '.config'))
+    lock(root, ['vault/rumdl.toml'])
+    return root
+  }
+
+  for (const mode of ['audit', 'conform'] as const) {
+    test(`withholds rumdl, and the held content is never printed (${mode})`, () => {
+      const root = aliased()
+      const result = run(root, mode)
+      conformAll(result)
+      expect(rumdlRuns(result)).toEqual([])
+      expect(result.context.markdown.audit.notRun).toContain('resolves into a held path')
+      expect(messages(result, 'MD-mech')).toContain('held, not evaluated')
+      expect(messages(result, 'MD-mech')).not.toContain('valid toml')
+      expect(result.session.proposal().commands ?? []).toEqual([])
+    })
+  }
+
+  test('an unheld .config/rumdl.toml still lets rumdl run', () => {
+    const root = fixture(['vault'])
+    rmSync(join(root, '.rumdl.toml'))
+    write(root, '.config/rumdl.toml', RUMDL_DEFAULT)
+    const result = run(root)
+    expect(rumdlRuns(result).length).toBeGreaterThan(0)
+    expect(result.context.markdown.audit.notRun).toBeUndefined()
   })
 })
 

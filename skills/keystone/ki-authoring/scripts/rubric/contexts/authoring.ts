@@ -1,8 +1,8 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
-import { isHeld, readHeldPaths } from '../../shared/held-paths.ts'
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { heldExcludeUnsafe, isHeld, readHeldPaths, unrepresentableHeldEntries } from '../../shared/held-paths.ts'
 import { fieldShape } from '../../shared/outside-fields.ts'
 import type {
   AuditOutcome,
@@ -1152,6 +1152,76 @@ const heldOnDisk = (repository: string, held: readonly string[]): readonly strin
   return [...found].sort()
 }
 
+/** The configuration names rumdl discovers besides its own: markdownlint files it reads when it finds no rumdl one. */
+const DISCOVERED_CONFIGURATIONS = [
+  ...RUMDL_CONFIGURATIONS,
+  '.markdownlint.json',
+  '.markdownlint.jsonc',
+  '.markdownlint.yaml',
+  '.markdownlint.yml',
+  '.markdownlint-cli2.jsonc',
+  '.markdownlint-cli2.yaml',
+  'markdownlint.json',
+  'markdownlint.jsonc'
+] as const
+
+/**
+ * A path with every link along it resolved, by `lstat` and `readlink` alone: the file itself is never opened, so an
+ * unreadable one still resolves, which `realpathSync` does not manage. Throws when a component is missing or the
+ * links loop.
+ */
+const resolveLinks = (path: string): string => {
+  let pending = resolve(path).split('/').filter(Boolean)
+  let resolved = ''
+  for (let hops = 0; pending.length > 0; ) {
+    const [name, ...rest] = pending as [string, ...string[]]
+    const next = `${resolved}/${name}`
+    if (lstatSync(next).isSymbolicLink()) {
+      if (++hops > 40) throw new Error('too many links')
+      const target = readlinkSync(next)
+      pending = [...(target.startsWith('/') ? target : `${resolved}/${target}`).split('/').filter(Boolean), ...rest]
+      resolved = ''
+      pending = resolve(`/${pending.join('/')}`)
+        .split('/')
+        .filter(Boolean)
+    } else {
+      resolved = next
+      pending = rest
+    }
+  }
+  return resolved === '' ? '/' : resolved
+}
+
+/**
+ * A discovered configuration file that is a link into held scope, as a reason to withhold rumdl, or undefined. rumdl
+ * looks for its configuration in the repository and in each parent folder, and opens whatever a link there reaches,
+ * so each candidate's own path is resolved (the candidate only, never anything under a held folder) against the
+ * held roots, in the repository's real location.
+ */
+const discoveredConfigurationInHeld = (repository: string, held: readonly string[]): string | undefined => {
+  let root: string
+  try {
+    root = resolveLinks(repository)
+  } catch {
+    return undefined
+  }
+  for (let folder = resolve(repository); ; folder = dirname(folder)) {
+    for (const name of DISCOVERED_CONFIGURATIONS) {
+      const candidate = join(folder, name)
+      let target: string
+      try {
+        target = resolveLinks(candidate)
+      } catch {
+        continue
+      }
+      const within = relative(root, target)
+      if (within !== '' && !within.startsWith('..') && isHeld(held, within.split(/[\\/]/u).join('/')))
+        return `rumdl discovers ${join(folder === resolve(repository) ? '' : folder, name) || name}, which resolves into a held path`
+    }
+    if (dirname(folder) === folder) return undefined
+  }
+}
+
 /** What rumdl is told about held scope: the exclusion list to pass, or why it cannot be run at all. */
 export type MarkdownScope = {
   held: readonly string[]
@@ -1167,6 +1237,14 @@ export const markdownScope = (
   held: readonly string[],
   declared: readonly string[] = []
 ): MarkdownScope => {
+  // A declared entry that the exclude syntax cannot carry holds nothing here, yet names a file rumdl would open.
+  const unrepresentable = unrepresentableHeldEntries(repository)
+  if (unrepresentable.length > 0)
+    return {
+      held,
+      exclude: [],
+      blocked: `its exclude syntax cannot represent the hold on ${unrepresentable.map((entry) => JSON.stringify(entry)).join(', ')}, so rumdl would open it`
+    }
   if (held.length === 0) return { held, exclude: [] }
   const configuration = RUMDL_CONFIGURATIONS.find((name) => isHeld(held, name))
   if (isHeld(held, '.') || configuration)
@@ -1177,10 +1255,20 @@ export const markdownScope = (
         ? `rumdl reads ${configuration}, which the repository holds`
         : 'the repository holds everything'
     }
+  const aliased = discoveredConfigurationInHeld(repository, held)
+  if (aliased) return { held, exclude: [], blocked: aliased }
+  const onDisk = heldOnDisk(repository, held)
+  const unsafe = onDisk.filter((name) => heldExcludeUnsafe(name))
+  if (unsafe.length > 0)
+    return {
+      held,
+      exclude: [],
+      blocked: `its exclude syntax cannot represent the held name ${unsafe.map((name) => JSON.stringify(name)).join(', ')}, so rumdl would open it`
+    }
   // A command-line `--exclude` replaces the configuration's list, so the repository's own excludes are restated.
   return {
     held,
-    exclude: [...new Set([...excludePatterns(repository, declared, held), ...heldOnDisk(repository, held)])]
+    exclude: [...new Set([...excludePatterns(repository, declared, held), ...onDisk])]
   }
 }
 
@@ -1267,7 +1355,19 @@ export const createAuthoringSession = (
   const target = resolve(repository)
   // The declaration is the one thing read before anything else: it is `.ki.toml`, which is never itself held. A
   // repository that holds itself whole, `.`, is read no further, not even for its existence.
-  const held = readHeldPaths(target)
+  // A declared entry the exclude syntax cannot carry still holds its literal path for every in-process check.
+  const held = [
+    ...new Set([
+      ...readHeldPaths(target),
+      ...unrepresentableHeldEntries(target).map((entry) =>
+        entry
+          .trim()
+          .replace(/^(?:\.\/)+/u, '')
+          .replace(/\/+$/u, '')
+          .toLowerCase()
+      )
+    ])
+  ]
   const heldRepository = isHeld(held, '.')
   const targetExists = heldRepository || (existsSync(target) && lstatSync(target).isDirectory())
   const mutable = mode === 'conform' && targetExists && !heldRepository
