@@ -563,7 +563,9 @@ const vendoredDesignImport = (context: WebsiteContext, mainCssPath: string, css:
         normalize(join(context.siteAt('src'), to)).replaceAll('\\', '/'),
         normalize(join(context.siteRoot, from)).replaceAll('\\', '/')
       )
-  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
+  for (const match of css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s"')]+))/g)) {
     const resolved = normalize(join(dirname(mainCssPath), match[1] ?? match[2] ?? '')).replaceAll('\\', '/')
     const source = resolved.startsWith('packages/') ? resolved : (served.get(resolved) ?? '')
     const found = /^packages\/([^/]+)\/(.+)$/.exec(source)

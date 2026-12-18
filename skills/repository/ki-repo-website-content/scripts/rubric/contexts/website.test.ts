@@ -766,6 +766,12 @@ test('WEB-19 and WEB-20 stand down for a stylesheet importing a vendored tokens.
   writeFileSync(join(css, 'main.css'), '@import "./tokens.css";\n')
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['NOT_APPLICABLE'])
 
+  // An import inside a CSS comment is no import: the checks stay live.
+  writeFileSync(join(css, 'main.css'), '/* @import "./tokens.css"; */\nbody{margin:0}\n')
+  expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
+  expect(audit().w20[0]?.status).toBe('VIOLATION')
+  writeFileSync(join(css, 'main.css'), '@import "./tokens.css";\n')
+
   // No passthrough copy, no vendored source for the import.
   writeFileSync(config, 'export default function () {}\n')
   expect(audit().w19.map((outcome) => outcome.status)).toEqual(['VIOLATION', 'PASS'])
