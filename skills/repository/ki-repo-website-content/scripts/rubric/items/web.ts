@@ -201,8 +201,33 @@ const noPages = (context: WebsiteContext): readonly AuditOutcome[] =>
       ]
     : [{ status: 'NOT_APPLICABLE', message: 'no built HTML under dist/ to read' }]
 
+/**
+ * Start tags of real elements only. One scan skips HTML comments, CDATA sections and the raw-text bodies of `script`,
+ * `style` and `textarea`, where `<img>` is text and not an element; `noscript` and `template` content stays parsed, so a
+ * real element there still counts. A tag's own quoted attributes may hold `>`. Every page check shares this reader.
+ */
+const TOKEN =
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<([a-z][a-z0-9:-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*>/giu
+const RAW_TEXT = new Set(['script', 'style', 'textarea'])
+const startTags = (html: string): readonly { name: string; tag: string }[] => {
+  const found: { name: string; tag: string }[] = []
+  const scan = new RegExp(TOKEN.source, TOKEN.flags)
+  for (let match = scan.exec(html); match !== null; match = scan.exec(html)) {
+    const name = match[1]?.toLowerCase()
+    if (name === undefined) continue
+    found.push({ name, tag: match[0] })
+    if (RAW_TEXT.has(name)) {
+      const close = new RegExp(`</${name}\\b`, 'iu')
+      const end = close.exec(html.slice(scan.lastIndex))
+      scan.lastIndex = end === null ? html.length : scan.lastIndex + end.index
+    }
+  }
+  return found
+}
 const tagsOf = (html: string, tag: string): readonly string[] =>
-  [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'giu'))].map((match) => match[0])
+  startTags(html)
+    .filter(({ name }) => name === tag)
+    .map(({ tag: text }) => text)
 const attribute = (tag: string, name: string): string | null =>
   new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'iu')
     .exec(tag)
@@ -1033,7 +1058,7 @@ const WEB_42 = mechanical(
 const WEB_43 = mechanical(
   'WEB-43',
   'Image alternative text',
-  "Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack.",
+  "Every `<img>` in the site pages carries an `alt` attribute, empty only for decoration. The pages are the static stack's source HTML, or the built `dist/` of either stack. Only real elements are read: text inside comments, `script`, `style`, `textarea` and CDATA is not.",
   'WARN',
   (context) => {
     const stop = inactive(context, 'shared')

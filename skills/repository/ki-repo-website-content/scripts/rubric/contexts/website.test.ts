@@ -897,6 +897,53 @@ test('a static stack reads its own HTML for metadata, accessibility and security
   ])
 })
 
+test('the page checks read real elements only, not tag text in scripts, styles, comments or CDATA', () => {
+  const repository = fixture()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
+  const site = join(repository, 'apps', 'site')
+  mkdirSync(site, { recursive: true })
+  const run = (body: string, code: 'WEB-43' | 'WEB-44' = 'WEB-43') => {
+    writeFileSync(
+      join(site, 'index.html'),
+      `<!doctype html><html lang="en"><head><title>T</title></head><body>${body}</body></html>`
+    )
+    const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
+    return item(code).audit.run(context)
+  }
+  const inert =
+    '<script>// <img> here\n/* <img src=x> */ const s = "<img src=x>"; const t = \'<a target="_blank" href="y">\'</script>' +
+    '<style>/* <img src=x> */ .a::after { content: "<img>" }</style>' +
+    '<!-- <img src=x> <a href="z" target="_blank"> -->' +
+    '<textarea><img src=x></textarea><![CDATA[ <img src=x> ]]>'
+  expect(run(inert).map((outcome) => outcome.status)).toEqual(['PASS'])
+  expect(run(inert, 'WEB-44').map((outcome) => outcome.status)).toEqual(['PASS'])
+
+  // Real elements still fail in every form, and are counted exactly, beside the inert text.
+  const bad = [
+    '<img src="a.png">',
+    '<IMG SRC="b.png">',
+    '<img\n  src="c.png"\n  class="x"\n>',
+    '<img src="d.png" />',
+    '<picture><source srcset="e.webp"><img src="e.png"></picture>',
+    '<noscript><img src="f.png"></noscript>',
+    '<img src="g.png" title="a > b">'
+  ]
+  const failing = run(inert + bad.join('') + '<img src="ok.png" alt="ok"><img src="deco.png" alt="">')
+  expect(failing.map((outcome) => outcome.status)).toEqual(['VIOLATION'])
+  expect(failing[0]?.message).toContain('7 <img> element(s) have no alt')
+  expect(run('<img src="ok.png" alt="ok"><img src="deco.png" alt="">').map((outcome) => outcome.status)).toEqual([
+    'PASS'
+  ])
+
+  // The same reader keeps WEB-44 strict: a real unsafe link or http script after inert text still fails.
+  expect(run(inert + '<a href="z" target="_blank">z</a>', 'WEB-44').map((outcome) => outcome.status)).toEqual([
+    'VIOLATION'
+  ])
+  expect(
+    run(inert + '<script src="http://cdn.example/x.js"></script>', 'WEB-44').map((outcome) => outcome.status)
+  ).toEqual(['VIOLATION'])
+})
+
 test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
   const repository = fixture()
   writeFileSync(
