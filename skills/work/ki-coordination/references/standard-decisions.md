@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:19:12Z
+ki-revised: 2026-12-19T11:21:00Z
 ki-status: in force
 ---
 
@@ -80,7 +80,7 @@ The coordinator applies each owner decision that meets the threshold below to th
 
 #### 4.1.1 Applying decisions
 
-<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and then acts.
+<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and then acts. The question leaves Open in the same commit that records its answer, and its decision goes into the document as one line, in the outline, Steps or Changes row it alters. A note left under the question, such as "Decided and done" or "Answered:", does not count as removing it: the Wayfinder still counts a question left in Open as an escalation.
 
 The output the work produces, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. Git history is the only trace of the discussion: no change document, `_index.md` or skill keeps a decision log, a `Decided` section or the owner's words.
 
