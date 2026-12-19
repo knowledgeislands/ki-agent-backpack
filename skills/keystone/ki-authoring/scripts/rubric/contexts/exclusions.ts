@@ -202,7 +202,8 @@ type Resolution = {
 }
 
 const STOA_PACKAGE = /^stoa(?:-[a-z][a-z\d]*)*$/
-const STOA_TOOL = 'packages/stoa/tooling/stoa.js'
+/** The base package, which carries the vendoring tool: `stoa-base-elements` since the base was renamed, `stoa` before. */
+const STOA_BASES = ['stoa-base-elements', 'stoa'] as const
 const STOA_TOOL_FILES = ['tooling/stoa.js', 'tooling/lock.js']
 const HNR_FOLDER = 'packages/hnr-site-profile'
 const HNR_TOOL = `${HNR_FOLDER}/tooling/hnr.ts`
@@ -245,10 +246,10 @@ const resolveStoa = (lock: Json, folder: string): Resolution | string => {
     const { packages, files } = lock
     if (
       !Array.isArray(packages) ||
-      !packages.includes('stoa') ||
+      !STOA_BASES.some((base) => packages.includes(base)) ||
       !packages.every((name) => typeof name === 'string' && STOA_PACKAGE.test(name))
     )
-      return 'must list its packages, the base package stoa among them'
+      return 'must list its packages, the base package (stoa-base-elements, or stoa in an older lock) among them'
     if (!isRecord(files) || !Object.values(files).every(isDigests) || !packages.every((name) => name in files))
       return 'must record each package file digest under `files`'
     byPackage = Object.fromEntries(packages.map((name) => [name, files[name] as Record<string, string>]))
@@ -270,13 +271,14 @@ const resolveStoa = (lock: Json, folder: string): Resolution | string => {
     if (storybook.path === folder) covered = storybook.files
   }
   if (covered === undefined) return `lists no package or storybook folder ${folder}`
-  const base = byPackage.stoa as Record<string, string>
+  const baseName = STOA_BASES.find((candidate) => Object.hasOwn(byPackage, candidate)) ?? 'stoa'
+  const base = byPackage[baseName] as Record<string, string>
   const toolFiles: Record<string, string> = {}
   for (const file of STOA_TOOL_FILES) {
     if (!(file in base)) return `must record the vendoring tool file ${file}`
-    toolFiles[`packages/stoa/${file}`] = base[file] as string
+    toolFiles[`packages/${baseName}/${file}`] = base[file] as string
   }
-  return { covered, tool: STOA_TOOL, toolFiles }
+  return { covered, tool: `packages/${baseName}/tooling/stoa.js`, toolFiles }
 }
 
 /**

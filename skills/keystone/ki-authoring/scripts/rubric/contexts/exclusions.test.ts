@@ -115,6 +115,51 @@ const hnrIssues = (repository: string, check = 'self:hnr:verify') =>
 const setScripts = (repository: string, scripts: Record<string, string>): void =>
   put(repository, 'package.json', JSON.stringify({ scripts }))
 
+/** A consumer of Stoa after the base package was renamed to `stoa-base-elements`. */
+const renamedStoaConsumer = () => {
+  const repository = tempDir('ki-authoring-exclusions-')
+  temporaryDirectories.push(repository)
+  const base = vendorFolder(repository, 'packages/stoa-base-elements', stoaFiles)
+  const site = vendorFolder(repository, 'packages/stoa-site', siteFiles)
+  putLock(repository, 'stoa-lock.json', {
+    version: 2,
+    source: '../packages-stoa',
+    release: '0.71.0',
+    revision: REVISION,
+    vendored: '2026-12-19',
+    packages: ['stoa-base-elements', 'stoa-site'],
+    files: { 'stoa-base-elements': base, 'stoa-site': site },
+    deferred: []
+  })
+  put(
+    repository,
+    'package.json',
+    JSON.stringify({
+      scripts: {
+        test: 'bun run self:stoa:verify && turbo run test',
+        'self:stoa:verify': 'bun packages/stoa-base-elements/tooling/stoa.js verify'
+      }
+    })
+  )
+  return repository
+}
+
+describe('a Stoa lock whose base package was renamed', () => {
+  test('the base is stoa-base-elements, and the check runs its tool', () => {
+    const repository = renamedStoaConsumer()
+    expect(stoaIssues(repository, 'packages/stoa-base-elements')).toEqual([])
+    expect(stoaIssues(repository, 'packages/stoa-site')).toEqual([])
+  })
+
+  test('a lock listing neither base name still fails', () => {
+    const repository = renamedStoaConsumer()
+    const lock = readJson(join(repository, 'stoa-lock.json'))
+    lock.packages = ['stoa-site']
+    putLock(repository, 'stoa-lock.json', lock)
+    expect(stoaIssues(repository, 'packages/stoa-site').join('\n')).toContain('must list its packages')
+  })
+})
+
 describe('a genuine vendoring lock with no generator field', () => {
   test('the Stoa version 2 lock verifies each package it lists, and its storybook folder', () => {
     const repository = stoaConsumer()
@@ -212,7 +257,10 @@ describe('a vendoring lock that does not cover the folder fails', () => {
       [{ source: '../elsewhere' }, 'must name its source as ../packages-stoa'],
       [{ release: 'latest' }, 'must record a release'],
       [{ revision: 'abc' }, 'must record the 40-character commit'],
-      [{ packages: ['stoa-site'] }, 'must list its packages, the base package stoa among them'],
+      [
+        { packages: ['stoa-site'] },
+        'must list its packages, the base package (stoa-base-elements, or stoa in an older lock) among them'
+      ],
       [{ files: { stoa: { 'README.md': 'nope' } } }, 'must record each package file digest']
     ] as const) {
       const repository = stoaConsumer()
