@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T08:38:00Z
+ki-revised: 2026-12-19T08:44:00Z
 ki-status: in force
 ---
 
@@ -159,7 +159,7 @@ Questions converge and never multiply (CONVERGE a).
 
 - **Check before asking.** Before a question reaches the owner it is checked for being done, overtaken or already answered by one of the owner's decisions.
 - **Apply, do not ask.** Where an existing decision answers it, the bot applies that decision and names it; it does not ask again.
-- **One short batch a day.** The owner gets at most one short batch of questions a day, the quickest to answer first, except a question whose due date or blocked work cannot wait for the next batch.
+- **One short batch a day.** The owner gets at most one short batch of questions a day, the quickest to answer first. A later relaxation needs the owner's decision.
 
 [Back to contents](#contents)
 

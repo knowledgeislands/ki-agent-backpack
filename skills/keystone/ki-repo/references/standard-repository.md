@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T08:38:00Z
+ki-revised: 2026-12-19T08:44:00Z
 ki-status: in force
 ---
 
@@ -647,7 +647,7 @@ ki repo audit --skill <skill> --reporter-levels FAIL,WARN # one skill's failures
 
 Then work each finding through the same steps:
 
-1. **Judge it both ways.** Ask whether the repository is wrong or the rule is. A rule that misreads a sound, deliberate choice is corrected in its owning skill, or the choice is declared as an override under [4.11](#411-per-repo-overrides), rather than worked around in the repository.
+1. **Judge it both ways.** Ask whether the repository is wrong or the rule is. A rule that misreads a sound, deliberate choice is corrected by its skill's owner on the owner's word, never by the reader. Only a departure the owner has already chosen is recorded as an override under [4.11](#411-per-repo-overrides); a new opt-out is never declared to clear a finding (HARD-RAILS a).
 2. **Fix the failures,** then the warnings that are cheap to clear; a warning that needs real work becomes a recorded follow-up rather than holding up the rest.
 3. **Preview conform** with `ki repo conform --dry-run`, which writes nothing, and agree its proposal with the owner.
 4. **Conform for real** once agreed, then audit again to confirm the repository is green.
