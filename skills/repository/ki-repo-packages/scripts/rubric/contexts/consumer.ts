@@ -407,7 +407,10 @@ export const consumedNames = (root: string): string[] => {
   } catch {
     return []
   }
-  return names.filter((name) => kind(join(root, 'packages', name)) === 'directory').sort()
+  // A family lock names no folder of its own once the base is renamed: `stoa-lock.json` covers `packages/stoa-base-elements/`.
+  return names
+    .filter((name) => kind(join(root, 'packages', name)) === 'directory' || familyFolders(root, name).length > 0)
+    .sort()
 }
 
 const familyOf = (name: string, lock: ConsumerLock | null): string => {

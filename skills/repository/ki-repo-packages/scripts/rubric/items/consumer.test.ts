@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricFamily } from '../../shared/rubric.ts'
@@ -632,6 +632,19 @@ test('a version 2 lock over two package folders passes, and its paragraph with a
   expect(result.statuses('CONSUMER-4')).toEqual(['PASS'])
   expect(result.statuses('CONSUMER-5')).toEqual(['PASS'])
   expect(result.context.consumed).toHaveLength(1)
+})
+
+test('a family lock whose base folder was renamed still marks a consumer and passes CONSUMER-4', () => {
+  const root = consumerV2(estate())
+  renameSync(join(root, 'packages', 'demo'), join(root, 'packages', 'demo-base'))
+  const lockPath = join(root, 'demo-lock.json')
+  const lock = JSON.parse(readFileSync(lockPath, 'utf8'))
+  lock.packages = ['demo-base', 'demo-site']
+  lock.files = { 'demo-base': lock.files.demo, 'demo-site': lock.files['demo-site'] }
+  writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`)
+  const result = run(root)
+  expect(result.context.consumed).toHaveLength(1)
+  expect(result.statuses('CONSUMER-4')).toEqual(['PASS'])
 })
 
 test('an edit in the second package of a version 2 lock fails CONSUMER-4', () => {
