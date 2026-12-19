@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T08:38:00Z
+ki-revised: 2026-12-19T11:40:00Z
 ki-status: in force
 ---
 
@@ -29,6 +29,7 @@ ki-status: in force
   - [4.13 Delegating keeps the delegator accountable](#413-delegating-keeps-the-delegator-accountable)
   - [4.14 Holds and guards carry through](#414-holds-and-guards-carry-through)
   - [4.15 Tidy what the run made](#415-tidy-what-the-run-made)
+  - [4.16 Install on landing](#416-install-on-landing)
 - [5. Reference](#5-reference)
   - [5.1 Orca commands and flags](#51-orca-commands-and-flags)
 
@@ -226,7 +227,7 @@ Whoever passes work down, to another bot or to a subagent, stays accountable for
 - **Check the return against that expectation in ordinary use:** open the relevant screen, or read the actual data or file. A receipt, a commit or an install line is not evidence that the work is done, and delegated work is never reported as done on the delegate's word alone.
 - **Settle a discrepancy:** correct it, or send it back to its maker; if it cannot be resolved, put it to the owner.
 - **A reporting mode that sends only problems does not waive the check,** because the check is what brings the problems to light.
-- **A store may define a recorded delivery receipt** for an install, with the explicit cases that still call for a read-back in ordinary use; that binding, its fields and its cases stay in the store's bootstrap file ([4.11](#411-a-stores-own-instance)).
+- **A store may define a recorded delivery receipt** for an install, with the explicit cases that still call for a read-back in ordinary use; that binding and its cases stay in the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and its fields are those of [4.16](#416-install-on-landing).
 
 [Back to contents](#contents)
 
@@ -250,6 +251,17 @@ Whoever passes work down, to another bot or to a subagent, stays accountable for
 - **Remove only the run's own paths.** Respect a repository's worktree and cleanup guards, and never override a retention requirement or a live-case preservation rule: case material is never deleted while proceedings are live.
 - **At the end of every working session,** check the bot's own scratch location and leave nothing in it older than its live runs.
 - **Resolve every physical destination through the local environment's declared bindings.** This skill invents no source store or filesystem destination, and a store's own exceptions, such as an install receipt it keeps, stay in its bootstrap file.
+
+[Back to contents](#contents)
+
+### 4.16 Install on landing
+
+The bot that builds an app owns its delivery: when it lands a change, it installs it. There is no install window and no later batch.
+
+- **Landing is complete only when the installer has delivered the change** to the owner's working machine; the owner's other machines follow through their housekeeper.
+- **The installer, not the builder, writes one delivery receipt per delivery.** It records the source head, the built head, the staged head, the installed head, the head the running app reports from its own build stamp, the channel and lane, whether the delivery completed, and any failure with its step and message.
+- **The receipt is the check.** It is taken from real state, including the running app's own stamp, so it proves the change is running without a manual check. A hand read-back under [4.13](#413-delegating-keeps-the-delegator-accountable) is made only on a mismatch or failure, for legal text, figures or private data, after a change to the receipt code, and at random.
+- **The store's bootstrap file binds the installer,** its receipt file and its machines ([4.11](#411-a-stores-own-instance)).
 
 [Back to contents](#contents)
 
