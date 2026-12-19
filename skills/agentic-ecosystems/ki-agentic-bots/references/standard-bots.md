@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T03:20:00Z
+ki-revised: 2026-12-19T08:38:00Z
 ki-status: in force
 ---
 
@@ -173,6 +173,7 @@ A card is for a question that is due soon, blocks work, or comes up in the chang
 - **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
 - **The owner's answer counts once, wherever it is given,** on the card, in a reply block or in plain chat to any bot: the bot that hears it records it and relays it to the bot that owns the card, which records it in the change document and closes or updates the card in the same turn, so the owner is never asked again on the card.
 - **Check first.** Check the question's facts again just before carding it, since a question can lapse within minutes.
+- **Questions converge** (CONVERGE a): a bot applies an existing decision of the owner's, naming it, instead of asking, and puts at most one short batch of questions a day, as `ki-coordination`'s [Questions converge](../../../work/ki-coordination/references/standard-queries.md#422-questions-converge) sets.
 - **Every recommendation, suggestion or proposed next step stands alone,** whether or not it is a formal question. Whatever a bot puts to the owner, in chat, a change document's Open section, a card or any app, carries the five labelled parts of `ki-authoring`'s [question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner): Context, Recommendation listed first, Confidence, Reasoning, and To raise confidence, which is required for medium and low and for high wherever anything would raise it. One missing a part is not given; it goes back to its writer. A decision taken for the owner to overturn carries the same parts.
 
 [Back to contents](#contents)

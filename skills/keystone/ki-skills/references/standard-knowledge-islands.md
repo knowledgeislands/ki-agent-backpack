@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T07:34:15Z
+ki-revised: 2026-12-19T08:38:00Z
 ki-status: in force
 ---
 
@@ -19,6 +19,7 @@ ki-status: in force
   - [4.3 Cross-skill collision](#43-cross-skill-collision)
   - [4.4 Runtime portability](#44-runtime-portability)
   - [4.5 General method only](#45-general-method-only)
+  - [4.6 Rules stay hard](#46-rules-stay-hard)
 - [5. Reference](#5-reference)
   - [5.1 Frontmatter keys](#51-frontmatter-keys)
 
@@ -204,6 +205,12 @@ A skill holds only the general method. Anything that names one owner's setup sta
 - The names are the repository's own, never a skill's: its `[skills.ki-skills] private_names` table in `.ki.toml` declares `actors`, `owners`, `machines` (matched exactly as written, so a vendor's capitalised model family of the same word stays) and `roots`, and the Cairn store roster's actor folders join them where the local KI registry holds the store. Rubric **GEN-1** fails each line of a skill's files that names one, and a home path wherever the check runs; the backpack's `tests/private-names.test.ts` applies the same scan to the whole `skills/` tree. A model id is set aside, and a genuine product fact is allowed by its file and exact text in `private_names.allowed`.
 
 (REGISTRY-PATHS a)
+
+[Back to contents](#contents)
+
+### 4.6 Rules stay hard
+
+Rules live in skills and stay hard (HARD-RAILS a). A check's finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word. A rule is never made to pass by an exception, an opt-out or softened wording, and a rubric item is never weakened to clear a finding.
 
 [Back to contents](#contents)
 

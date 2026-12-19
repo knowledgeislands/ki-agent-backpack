@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T03:20:00Z
+ki-revised: 2026-12-19T08:38:00Z
 ki-status: in force
 ---
 
@@ -19,6 +19,7 @@ ki-status: in force
     - [4.1.2 Questions, actions and completed forms](#412-questions-actions-and-completed-forms)
   - [4.2 Query cap](#42-query-cap)
     - [4.2.1 Query re-check](#421-query-re-check)
+    - [4.2.2 Questions converge](#422-questions-converge)
   - [4.3 Interactive pass](#43-interactive-pass)
     - [4.3.1 Quick round](#431-quick-round)
     - [4.3.2 Step pass](#432-step-pass)
@@ -149,6 +150,16 @@ While more than ten queries are open with the owner, a run re-checks every one a
 - **Just before each card, whatever the count:** each question is checked against the current facts, the latest decisions included, just before it is carded or asked, and its context states the check time, as `Checked 17:40 GMT`. A question overtaken first is not asked: it is struck through in its change document as withdrawn, with its reason and date, under the change format's [landing rules](../../../keystone/ki-authoring/references/standard-formats-change.md#45-landing), and the pass's total drops by one.
 - **Renames:** a rename is carried through every open card, its title, options and descriptions, and the question's record, the day it lands, so no card names a thing by a name it no longer has.
 - **Beside the cap and the review:** the cap sets how many one reply shows and the re-check which are still worth asking. A query the re-check rates medium or low, or high with a destructive recommended course, still goes to its [query review](#45-query-review) before it reaches the owner.
+
+[Back to contents](#contents)
+
+#### 4.2.2 Questions converge
+
+Questions converge and never multiply (CONVERGE a).
+
+- **Check before asking.** Before a question reaches the owner it is checked for being done, overtaken or already answered by one of the owner's decisions.
+- **Apply, do not ask.** Where an existing decision answers it, the bot applies that decision and names it; it does not ask again.
+- **One short batch a day.** The owner gets at most one short batch of questions a day, the quickest to answer first, except a question whose due date or blocked work cannot wait for the next batch.
 
 [Back to contents](#contents)
 

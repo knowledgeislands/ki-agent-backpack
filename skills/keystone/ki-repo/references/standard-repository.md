@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-18T12:00:00Z
+ki-revised: 2026-12-19T08:38:00Z
 ki-status: in force
 ---
 
@@ -537,6 +537,8 @@ A proprietary declaration (`UNLICENSED`/`proprietary`) expects no recognised OSI
 Visibility is a separate, independent check — a private repo may be MIT, a public repo proprietary.
 
 The rest are **overridable**: a repo flips one for itself with a single boolean in its `[skills.ki-repo.checks]` table, where `true` = enforce this check and `false` = don't. A check you omit takes the org default, so **a fully-conforming repo writes no overrides at all**. The auditor reports every active override as a `note` (never a failure), so a deliberate departure stays visible without reading as drift.
+
+An override records a departure the owner chose, never a way to make a failing check pass (HARD-RAILS a): a finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word, as `ki-skills`' [Rules stay hard](../../ki-skills/references/standard-knowledge-islands.md#46-rules-stay-hard) sets.
 
 | Check               | Org default | When enforced, the auditor requires…                |
 | ------------------- | ----------- | --------------------------------------------------- |
