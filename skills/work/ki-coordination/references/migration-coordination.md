@@ -84,7 +84,7 @@ A report written before 2026-10-14 keeps its earlier heading, and anything that 
 
 ## Single-paragraph queries before 26 October
 
-A query in a report written before 26 October 2026,, keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
+A query in a report written before 26 October 2026 keeps its single-paragraph shape, and anything that reads past reports accepts both. This adjusts the **Queries** part of the [owner report](standard-reporting.md#42-owner-report).
 
 ## Handoffs outstanding until done
 
