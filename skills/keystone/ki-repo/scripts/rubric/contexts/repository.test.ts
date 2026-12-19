@@ -26,7 +26,8 @@ import {
   KI_CONFIGURATION_HEADER,
   localTreePaths,
   parseRepositoryConfiguration,
-  parseWorkingAreaKeepFromText
+  parseWorkingAreaKeepFromText,
+  vendoredPackageSources
 } from './audit.ts'
 import {
   chatExportFiles,
@@ -1577,6 +1578,28 @@ coverage-guides = false
         (finding) => finding.code === 'COV-1' && finding.message.includes('ki-packages')
       )
     ).toEqual([])
+  })
+
+  test('a family lock covers its renamed folders, so a consumer of one is not read as a package repository', async () => {
+    const root = repository()
+    mkdirSync(join(root, 'packages', 'stoa-base-elements', 'tooling'), { recursive: true })
+    writeFileSync(join(root, 'packages', 'stoa-base-elements', 'tooling', 'lock.ts'), '\n')
+    writeFileSync(join(root, 'stoa-lock.json'), '{}\n')
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-packages]\n')
+    expect(
+      (await collectAuditFindings([root])).findings.filter(
+        (finding) => finding.code === 'COV-1' && finding.message.includes('ki-packages')
+      )
+    ).toEqual([])
+    expect(
+      vendoredPackageSources({
+        root: new Set(['stoa-lock.json']),
+        tree: new Set(['packages/stoa-base-elements/tooling/lock.ts'])
+      })
+    ).toEqual([])
+    expect(
+      vendoredPackageSources({ root: new Set(), tree: new Set(['packages/stoa-base-elements/tooling/lock.ts']) })
+    ).toEqual(['stoa-base-elements'])
   })
 
   test('a root lock with no vendored folder beside it detects no consumer', async () => {

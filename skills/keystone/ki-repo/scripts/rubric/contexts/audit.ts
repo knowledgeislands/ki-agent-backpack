@@ -819,12 +819,18 @@ type CoverageEntry = {
 }
 // A package repository holds `packages/<name>/` folders that ship their own lock tool (`tooling/lock.*`, or
 // `lock.*` beside the sources). A consumer holds a vendored copy of the same folder, lock tool included, but
-// also keeps `<name>-lock.json` at its root; that lock is what tells the two apart.
+// also keeps `<name>-lock.json` at its root; that lock is what tells the two apart. A family lock,
+// `<family>-lock.json` over `packages/<family>/` and `packages/<family>-*/`, covers each of its folders.
 const LOCK_TOOL = /^packages\/([^/]+)\/(?:tooling\/)?lock\.(?:js|mjs|cjs|ts)$/
+const lockedByRootLock = (root: ReadonlySet<string>, folder: string): boolean =>
+  [...root].some((entry) => {
+    const family = /^(.+)-lock\.json$/.exec(entry)?.[1]
+    return family !== undefined && (folder === family || folder.startsWith(`${family}-`))
+  })
 export const vendoredPackageSources = (s: Pick<Signals, 'root' | 'tree'>): string[] =>
   [...s.tree].flatMap((path) => {
     const name = LOCK_TOOL.exec(path)?.[1]
-    return name !== undefined && !s.root.has(`${name}-lock.json`) ? [name] : []
+    return name !== undefined && !lockedByRootLock(s.root, name) ? [name] : []
   })
 const hasVendoredPackageSource = (s: Signals): boolean => vendoredPackageSources(s).length > 0
 // A consumer holds a root `<name>-lock.json` beside its vendored `packages/<name>/` copy, and is held to the
@@ -832,7 +838,10 @@ const hasVendoredPackageSource = (s: Signals): boolean => vendoredPackageSources
 export const consumedPackageLocks = (s: Pick<Signals, 'root' | 'tree'>): string[] =>
   [...s.root].flatMap((entry) => {
     const name = /^(.+)-lock\.json$/.exec(entry)?.[1]
-    return name !== undefined && [...s.tree].some((path) => path.startsWith(`packages/${name}/`)) ? [name] : []
+    return name !== undefined &&
+      [...s.tree].some((path) => path.startsWith(`packages/${name}/`) || path.startsWith(`packages/${name}-`))
+      ? [name]
+      : []
   })
 const COVERAGE: CoverageEntry[] = [
   {

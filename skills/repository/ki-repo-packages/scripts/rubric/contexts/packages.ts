@@ -188,14 +188,31 @@ const readBuildScript = (path: string): boolean => {
   }
 }
 
+/** Whether a root `<name>-lock.json` locks the folder: its own lock, or its family's `<family>-lock.json`. */
+const lockedAtRoot = (root: string, folder: string): boolean => {
+  try {
+    return readdirSync(root).some((entry) => {
+      const family = /^(.+)-lock\.json$/.exec(entry)?.[1]
+      return (
+        family !== undefined &&
+        (folder === family || folder.startsWith(`${family}-`)) &&
+        pathKind(join(root, entry)) === 'file'
+      )
+    })
+  } catch {
+    return false
+  }
+}
+
 const vendoredFolders = (root: string): string[] => {
   try {
     return (
       readdirSync(join(root, 'packages'))
         .filter((name) => pathKind(join(root, 'packages', name)) === 'directory')
         .filter((name) => LOCK_TOOLS.some((tool) => pathKind(join(root, 'packages', name, tool)) === 'file'))
-        // A consumer's own copy of another package is not this repository's to list: its lock sits at the root.
-        .filter((name) => pathKind(join(root, `${name}-lock.json`)) === 'missing')
+        // A consumer's own copy of another package is not this repository's to list: its lock, or its family's
+        // lock (`stoa-lock.json` for `stoa-base-elements`), sits at the root.
+        .filter((name) => !lockedAtRoot(root, name))
         .sort()
     )
   } catch {

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T08:23:47Z
+ki-revised: 2026-12-19T08:42:00Z
 ki-status: in force
 ---
 
@@ -232,7 +232,7 @@ packages = ["stoa"]
 
 Who declares, and how the overlay is found:
 
-- `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, or from a root `<name>-lock.json` beside a `packages/<name>/` folder, and requires this declaration once it does.
+- `ki-repo` detects the overlay from a `packages/<name>/` folder with its lock tool and no `<name>-lock.json` at the root, or from a root `<name>-lock.json` beside a `packages/<name>/` folder, and requires this declaration once it does. A family lock, `<family>-lock.json` (version 2, [5.2](#52-lock-file-forms)), covers `packages/<family>/` and each `packages/<family>-*/` folder, so a consumer of one family folder, such as `stoa-base-elements` under `stoa-lock.json`, is a consumer and not a package repository.
 - A repository that only consumes packages declares the table without keys, since its locks name what it takes, and the package repository's criteria do not apply to it.
 - The overlay adds the package delta to the general Project baseline; it neither selects nor replaces the primary shape, so the general Project commit gate and `ki-repo`'s universal files still apply.
 
