@@ -9,13 +9,12 @@ const FOLDER_1: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-1',
   title: 'every package holds only its closed list',
   description:
-    "A package holds only its `_index.md`, its change documents `NN-<slug>.change.md`, any work documents `NN-<slug>.work.md`, at most one draft file `NN-<slug>.<word>.md` beside each change document, its number and slug that document's and its word one lower-case word other than `change`, `work`, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, any stand-alone HTML page `<name>.html` that its `_index.md`, a change document or a draft file beside it links, for a view Markdown cannot serve such as an interactive or 3D one, any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links, or a folder named by a change document's slug holding only the review images it needs, while a decision is pending, each image above 1 MB warned on and one above 5 MB failed, a `done/` folder of landed evidence holding only `NN-<slug>.md` files, each with the change document `NN-<slug>.change.md` of the same number and slug beside it, and sub-packages of the same shape, each a folder named by a lower-case kebab slug holding its own `_index.md` and one or more change documents. Any other file or folder fails: a draft file with no change document beside it, an HTML file no Markdown page beside it links, an image no Markdown page beside it links outside such a folder, a second draft of one change document, a draft whose word is barred, a `done/` file with no change document beside it, any other name or a subfolder in `done/`, an empty folder, `done/` included, `state.md`, `decisions.md`, `discussions.md`, `messages.md`, focus folders, run reports, briefs, findings, feedback, scripts, screenshots other than review images, scratch folders and tool output.",
+    "A package holds only its `_index.md`, its change documents `NN-<slug>.change.md`, any work documents `NN-<slug>.work.md`, at most one draft file `NN-<slug>.<word>.md` beside each change document, its number and slug that document's and its word one lower-case word other than `change`, `work`, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, any stand-alone HTML page `<name>.html` that its `_index.md`, a change document or a draft file beside it links, for a view Markdown cannot serve such as an interactive or 3D one, any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links, or a folder named by a change document's slug holding only the review images it needs, while a decision is pending, each image above 1 MB warned on and one above 5 MB failed, and sub-packages of the same shape, each a folder named by a lower-case kebab slug holding its own `_index.md` and one or more change documents. Any other file or folder fails: a draft file with no change document beside it, an HTML file no Markdown page beside it links, an image no Markdown page beside it links outside such a folder, a second draft of one change document, a draft whose word is barred, a `done/` folder, since finished and cancelled change documents are deleted and Git keeps them, an empty folder, `state.md`, `decisions.md`, `discussions.md`, `messages.md`, focus folders, run reports, briefs, findings, feedback, scripts, screenshots other than review images, scratch folders and tool output.",
   sources: [
     `${SOURCE}#43-the-shape`,
     `${SOURCE}#46-change-documents`,
     `${SOURCE}#html-page`,
     `${SOURCE}#review-images`,
-    `${SOURCE}#done-folder`,
     `${SOURCE}#47-sub-packages`
   ],
   mechanical: {
@@ -195,32 +194,28 @@ const FOLDER_14: RubricItem<FolderOutcomes> = {
 
 const FOLDER_15: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-15',
-  title: 'a change document keeps what the work needs and its landed evidence is in done/',
+  title: 'a package says only what is current, and holds no history',
   description:
-    'A change document keeps its model, open steps, open questions and latest decisions, and its landed evidence moves in one commit to `done/NN-<slug>.md` beside it, nothing deleted. A change stays about 30 KB or less and an `_index.md` about 15 KB or less; over the limit, the audit warns, a change document only when it also holds ticked steps, and size alone proves no landed evidence. `done/` holds only `NN-<slug>.md` files of the same number and slug as a change document, no open step, question or decision, and is read only when asked. Lines the owner named must-not-lose stay in the change document.',
-  sources: [`${SOURCE}#landed-evidence`, `${SOURCE}#done-folder`, `${SOURCE}#410-the-tidy`],
+    'A package holds current understanding only: finished and cancelled change documents are deleted outright and Git keeps them, and an `_index.md` and its change documents say only what is true now and what is next, with no progress log, no record of who said what, and no superseded or resolved text. There is no `done/` folder. The audit warns, as a heuristic, on a change document over about 30 KB or an `_index.md` over about 15 KB, on a heading that opens with a date or is named a log or history, and on a line that opens with Superseded or Resolved; it can miss history in other wording and cannot tell whether prose is current, so that part is judged on review. Lines the owner named must-not-lose stay.',
+  sources: [`${SOURCE}#current-only`, `${SOURCE}#410-the-tidy`],
   mechanical: {
     level: 'WARN',
     heuristic: true,
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Where the warning names a change document, check whether it still carries landed evidence, meaning ticked steps or sections of a landed step's evidence, and move only that in one commit to `done/NN-<slug>.md` beside it, keeping its model, open steps, open questions and latest decisions. Lines the owner named must-not-lose stay in the change document. Where it names an `_index.md`, which has no `done/` file of its own, move the landed evidence from the change document that owns it, or, with none to name, slim the state section. Fix only your own work's package; tell other work by a message."
+        "Delete what is no longer current in one commit, since Git keeps it: progress-log entries, who-said-what, superseded or resolved text and finished or cancelled change documents, leaving what is true now and what is next. Lines the owner named must-not-lose stay. Fix only your own work's package; tell other work by a message."
     },
-    audit: { phase: 'INSPECT', run: ({ landed }) => landed }
+    audit: { phase: 'INSPECT', run: ({ current }) => current }
   },
   judgment: {
-    scope: 'Each change document and `_index.md` in the packages the audit names, and any `done/` folder beside them.',
+    scope:
+      'Each change document and `_index.md` in the packages the audit names, and any finished or cancelled change document.',
     prompt:
-      'Is any change document over about 30 KB or `_index.md` over about 15 KB while it still carries landed evidence, does a `done/` file hold anything but landed evidence, such as an open step, question or decision, or have a different name from a change document, and was any landed evidence deleted rather than moved?',
-    outcomes: [
-      'conforming',
-      'move the landed evidence to done/',
-      'restore deleted evidence from Git',
-      'escalate to owner'
-    ],
+      'Does any `_index.md` or change document keep a progress log, a record of who said what, or superseded or resolved text, is any finished or cancelled change document still standing, or is any file over its size with text that is no longer current?',
+    outcomes: ['conforming', 'delete what is no longer current', 'escalate to owner'],
     guidance:
-      'Move landed evidence in one commit to `done/NN-<slug>.md` beside its change document, keeping the model, open steps, open questions and latest decisions in the change, and restore evidence deleted outright from Git; keep owner-named must-not-lose lines in the change document.'
+      'Delete what is no longer current in one commit and let Git keep it, leaving only what is true now and what is next; keep owner-named must-not-lose lines.'
   }
 }
 

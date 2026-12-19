@@ -66,7 +66,6 @@ const store = ({ held, history = false }: Layout): string => {
   write(root, 'work/tn/tn.apex/_index.md', ENTRY('tn.apex'))
   write(root, 'work/tn/tn.apex/held-stray.txt', 'stray\n')
   write(root, 'work/tn/tn.apex/01-held.change.md', BAD_CHANGE)
-  write(root, 'work/tn/tn.apex/done/02-landed.md', 'landed\n')
   if (history) {
     write(root, 'work/ki/ki.apex/02-gone.change.md', OPEN_CHANGE('Gone visible'))
     write(root, 'work/tn/tn.apex/02-gone.change.md', OPEN_CHANGE('Gone held'))

@@ -49,10 +49,8 @@ export const BARRED_DRAFT_WORDS = [
  * document.
  */
 export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
-/** The folder of landed evidence directly in a package, beside its change documents. */
+/** The retired `done/` folder: never a sub-package, and outside the closed list, so a package holding one fails it. */
 export const DONE_FOLDER = 'done'
-/** A landed-evidence file in `done/`, `NN-<slug>.md`; the first group is the `NN-<slug>` stem of its change document. */
-export const DONE_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.md$`)
 /** The size above which a change document is flagged for a tidy, about 30 KB, in bytes. */
 export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
 /** The size above which an `_index.md` is flagged for a tidy, about 15 KB, in bytes. */
@@ -96,8 +94,8 @@ export type FolderOutcomes = {
   readonly finished: readonly AuditOutcome[]
   readonly changes: readonly AuditOutcome[]
   readonly tidy: readonly AuditOutcome[]
-  /** Change documents past their size that hold a ticked step, and entry files past theirs, each to check for landed evidence. */
-  readonly landed: readonly AuditOutcome[]
+  /** Change documents and entry files past their size, and text that is not current: progress logs, superseded or resolved text. */
+  readonly current: readonly AuditOutcome[]
   readonly clauses: readonly AuditOutcome[]
   /** Change documents set aside by their status, or removed while open. */
   readonly aside: readonly AuditOutcome[]
@@ -296,28 +294,10 @@ const admittedLinked = (
 }
 
 /**
- * What a `done/` folder holds outside its closed list, named relative to the package: any entry but a plain
- * `NN-<slug>.md` file whose change document `NN-<slug>.change.md` stands in the package, or the folder itself when it
- * is empty.
- */
-const doneStray = (folder: string, listed: readonly Dirent[]): readonly string[] => {
-  const held = entries(join(folder, DONE_FOLDER))
-  if (held.length === 0) return [`${DONE_FOLDER}/`]
-  const changes = new Set(
-    listed.filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name)).map((entry) => entry.name)
-  )
-  return held.flatMap((entry) => {
-    const stem = plainFile(entry) ? DONE_FILE.exec(entry.name)?.[1] : undefined
-    if (stem && changes.has(`${stem}.change.md`)) return []
-    return [`${DONE_FOLDER}/${entry.name}${entry.isDirectory() && !entry.isSymbolicLink() ? '/' : ''}`]
-  })
-}
-
-/**
  * Entries of a package folder outside its closed list: anything but `_index.md`, change documents, each change
  * document's one draft file beside it, each HTML page and review image a Markdown page beside it links, the
- * review-image folder named by a change document's slug, a `done/` folder of landed evidence each file of which has its
- * change document beside it, and sub-packages, each named relative to the package.
+ * review-image folder named by a change document's slug, and sub-packages, each named relative to the package. A
+ * `done/` folder is outside the list like any other.
  */
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
@@ -332,7 +312,6 @@ export const packageStray = (folder: string): readonly string[] => {
       return []
     if (drafts.has(entry.name) || linked.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
-    if (entry.name === DONE_FOLDER && entry.isDirectory() && !entry.isSymbolicLink()) return doneStray(folder, listed)
     if (reviewFolders.has(entry.name)) return reviewImageStray(folder, entry.name)
     return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
   })
@@ -917,7 +896,7 @@ const waitingOutcomes = (folder: PackageFolder): AuditOutcome[] => {
 }
 
 const TIDY_GUIDANCE =
-  'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work has landed'
+  'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work is finished or cancelled'
 
 const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
   changeDocuments(folder.path).flatMap((name) => {
@@ -938,62 +917,65 @@ const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     ]
   })
 
-/** A ticked step, `- [x] …`, the cheap sign that a change document still carries a landed step's evidence. */
-const TICKED_STEP = /^\s*(?:[-*+]|\d+[.)])\s+\[[xX]\]/
-
-/** Whether a change document holds a ticked step outside fenced code, front matter and HTML comments. */
-export const hasTickedStep = (file: string): boolean =>
-  proseLines(readFileSync(file, 'utf8')).some((line) => TICKED_STEP.test(line))
-
-const MUST_NOT_LOSE =
-  'lines the owner named must-not-lose stay in the change document, and nothing is deleted, the moved text going in one commit'
-
 const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
 
+const DELETE_GUIDANCE =
+  'delete what is no longer current, in one commit, since Git keeps it; a package holds only what is true now and what is next, and lines the owner named must-not-lose stay'
+
+/** A heading that opens with a date, the shape of a dated progress-log entry, or that is named as a log or history. */
+const LOG_HEADING = new RegExp(
+  `^#{1,6}\\s+(?:[*_]*(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:${MONTHS})\\b)|(?:progress|activity|work|change|session)?\\s*(?:log|history|changelog|timeline)\\s*$)`,
+  'i'
+)
+/** A heading, list item or paragraph that opens with a Superseded or Resolved marker, bare, bold, bracketed or struck. */
+const CLOSED_MARKER = /^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?[*_~[(]*\s*(?:superseded|resolved)\b/i
+
 /**
- * Change documents past about 30 KB that hold a ticked step, and an `_index.md` past about 15 KB, each warned. Size
- * alone proves no landed evidence, so a change document warns only with a ticked step present, and its warning is
- * conditional: check what landed, move only that. An `_index.md` has no `done/` file of its own, so its warning names
- * the change documents holding ticked steps whose evidence would move, or else says to slim its state section.
+ * What a change document or entry file shows of history rather than current understanding: a heading opening with a
+ * date or named as a log, and a heading, item or paragraph opening with Superseded or Resolved. Each is a heuristic
+ * prompt and a warning only; whether the rest says only what is true now and what is next is left to review.
  */
-const landedOutcomes = (folder: PackageFolder): AuditOutcome[] => {
-  const oversize = (name: string, limit: number): number | undefined => {
+export const notCurrentFindings = (file: string): readonly string[] => {
+  const lines = proseLines(readFileSync(file, 'utf8'))
+  const log = lines.filter((line) => LOG_HEADING.test(line)).length
+  const marked = lines.filter((line) => CLOSED_MARKER.test(line)).length
+  return [
+    ...(log > 0 ? [`has ${log} dated or log-style heading${log === 1 ? '' : 's'}, which read as a progress log`] : []),
+    ...(marked > 0 ? [`has ${marked} line${marked === 1 ? '' : 's'} opening with Superseded or Resolved`] : [])
+  ]
+}
+
+/**
+ * Change documents past about 30 KB and an `_index.md` past about 15 KB, each warned to delete what is no longer
+ * current, and each file showing a progress-log heading or a Superseded or Resolved marker, warned as a heuristic.
+ */
+const currentOutcomes = (folder: PackageFolder): AuditOutcome[] => {
+  const files = [
+    { name: ENTRY_FILE, limit: INDEX_WARN_BYTES, kind: 'entry file' },
+    ...changeDocuments(folder.path).map((name) => ({
+      name,
+      limit: CHANGE_DOCUMENT_WARN_BYTES,
+      kind: 'change document'
+    }))
+  ]
+  return files.flatMap(({ name, limit, kind }): AuditOutcome[] => {
     const file = join(folder.path, name)
-    if (!physicalFile(file)) return undefined
+    if (!physicalFile(file)) return []
     const bytes = lstatSync(file).size
-    return bytes > limit ? bytes : undefined
-  }
-  const warn = (name: string, message: string): AuditOutcome => ({
-    status: 'VIOLATION' as const,
-    level: 'WARN' as const,
-    message,
-    subject: join(folder.subject, name)
-  })
-  const changes = changeDocuments(folder.path).flatMap((name): AuditOutcome[] => {
-    const bytes = oversize(name, CHANGE_DOCUMENT_WARN_BYTES)
-    if (bytes === undefined || !hasTickedStep(join(folder.path, name))) return []
-    const stem = name.replace(/\.change\.md$/, '')
+    const found = [
+      ...(bytes > limit ? [`is ${kilobytes(bytes)}, past about ${kilobytes(limit)}`] : []),
+      ...notCurrentFindings(file)
+    ]
+    if (found.length === 0) return []
     return [
-      warn(
-        name,
-        `this change document is ${kilobytes(bytes)}, past about ${kilobytes(CHANGE_DOCUMENT_WARN_BYTES)}, and holds ticked steps; check whether it still carries landed evidence, meaning ticked steps or sections of a landed step's evidence, and move only that, in one commit, to \`done/${stem}.md\`, keeping its model, open steps, open questions and latest decisions; ${MUST_NOT_LOSE}`
-      )
+      {
+        status: 'VIOLATION' as const,
+        level: 'WARN' as const,
+        message: `this ${kind} ${found.join(' and ')}; ${DELETE_GUIDANCE}`,
+        subject: join(folder.subject, name)
+      }
     ]
   })
-  const indexBytes = oversize(ENTRY_FILE, INDEX_WARN_BYTES)
-  if (indexBytes === undefined) return changes
-  const owners = changeDocuments(folder.path).filter((name) => hasTickedStep(join(folder.path, name)))
-  const advice =
-    owners.length > 0
-      ? `check whether it still carries landed evidence; where it does, the evidence belongs to the change document that owns it, ${owners.map((name) => `\`${name}\``).join(', ')} holding ticked steps, and moves from there to \`done/<that change's NN-slug>.md\`, since an \`${ENTRY_FILE}\` has no \`done/\` file of its own; ${MUST_NOT_LOSE}`
-      : `no change document in this package holds ticked steps to name, so slim its state section instead; lines the owner named must-not-lose stay`
-  return [
-    warn(
-      ENTRY_FILE,
-      `this entry file is ${kilobytes(indexBytes)}, past about ${kilobytes(INDEX_WARN_BYTES)}; ${advice}`
-    ),
-    ...changes
-  ]
 }
 
 export const folderOutcomes = (
@@ -1006,7 +988,7 @@ export const folderOutcomes = (
   const finished: AuditOutcome[] = []
   const changes: AuditOutcome[] = []
   const tidy: AuditOutcome[] = []
-  const landed: AuditOutcome[] = []
+  const current: AuditOutcome[] = []
   const clauses: AuditOutcome[] = []
   const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root, held)] : []
   const parked: AuditOutcome[] = []
@@ -1015,7 +997,7 @@ export const folderOutcomes = (
   const waiting: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
-    landed.push(...landedOutcomes(folder))
+    current.push(...currentOutcomes(folder))
     clauses.push(...clauseOutcomes(folder))
     aside.push(...changeStatusOutcomes(folder))
     parked.push(...parkedQuestionOutcomes(folder))
@@ -1026,7 +1008,7 @@ export const folderOutcomes = (
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, work documents \`NN-<slug>.work.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, a \`done/\` folder of landed evidence, one \`NN-<slug>.md\` for each change document \`NN-<slug>.change.md\` beside it, and sub-packages of the same shape (no empty folder, \`done/\` included); outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, work documents \`NN-<slug>.work.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, and sub-packages of the same shape (no empty folder; a \`done/\` folder is outside the list, since finished and cancelled change documents are deleted and Git keeps them); outside the closed list: ${stray.join(', ')}`,
         subject: folder.subject
       })
     closed.push(...reviewImageSizeOutcomes(folder))
@@ -1062,9 +1044,9 @@ export const folderOutcomes = (
       `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no Decided section.`,
       absent
     ),
-    landed: one(
-      landed,
-      'Every change document keeps within about 30 KB and every entry file within about 15 KB.',
+    current: one(
+      current,
+      'Every change document keeps within about 30 KB and every entry file within about 15 KB, and none shows a progress log or superseded or resolved text.',
       absent
     ),
     clauses: one(

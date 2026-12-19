@@ -1051,7 +1051,7 @@ export const createWorkPackageSession = ({
           finished: [notRead],
           changes: [notRead],
           tidy: [notRead],
-          landed: [notRead],
+          current: [notRead],
           clauses: [notRead],
           aside: [notRead],
           parked: [notRead],

@@ -331,80 +331,51 @@ describe('FOLDER-1 closed list', () => {
   })
 })
 
-describe('FOLDER-1 done/ folder of landed evidence', () => {
-  test('a done/ file with its change document beside it passes', () => {
+describe('FOLDER-1 done/ folder is outside the closed list', () => {
+  test('a done/ folder fails, naming it, whatever it holds', () => {
     const root = fixture()
     const folder = pkg(root)
     write(root, join(PACKAGE, 'done', '10-pilot.md'), '# Pilot\n\nLanded.\n')
-    expect(packageStray(folder)).toEqual([])
-    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
-    expect(workLayout(root)?.packages.map((entry) => entry.name)).toEqual(['ki.pilot'])
+    expect(packageStray(folder)).toEqual(['done/'])
+    const outcomes = folderOutcomes(root).closed
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
+    expect(outcomes[0]?.message).toContain('done/')
+    expect(outcomes[0]?.message).toContain('Git keeps them')
   })
 
-  test('done/ in a sub-package passes too', () => {
+  test('done/ in a sub-package fails too', () => {
     const root = fixture()
-    const folder = pkg(root, ['10-pilot.change.md', 'viewer/'])
+    pkg(root, ['10-pilot.change.md', 'viewer/'])
     write(root, join(PACKAGE, 'viewer', '_index.md'), '# ki.pilot+viewer\n\n## Changes\n\n- [x](20-view.change.md)\n')
     write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
     write(root, join(PACKAGE, 'viewer', 'done', '20-view.md'), '# View\n')
-    expect(packageStray(join(folder, 'viewer'))).toEqual([])
-    expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
+    expect(packageStray(join(root, PACKAGE, 'viewer'))).toEqual(['done/'])
   })
 
-  test('a done/ file with no change document, another name or a subfolder fails, naming it', () => {
-    const root = fixture()
-    const folder = pkg(root)
-    write(root, join(PACKAGE, 'done', '10-pilot.md'), '# Pilot\n')
-    write(root, join(PACKAGE, 'done', '20-gone.md'), '# Gone\n')
-    write(root, join(PACKAGE, 'done', 'notes.md'), '# Notes\n')
-    write(root, join(PACKAGE, 'done', '10-pilot.change.md'), '# Copy\n')
-    write(root, join(PACKAGE, 'done', 'old', '10-pilot.md'), '# Old\n')
-    expect(packageStray(folder)).toEqual(['done/10-pilot.change.md', 'done/20-gone.md', 'done/notes.md', 'done/old/'])
-    const outcomes = folderOutcomes(root).closed
-    expect(statuses(outcomes)).toEqual(['VIOLATION'])
-    expect(outcomes[0]?.message).toContain('done/20-gone.md')
-  })
-
-  test('done/ with a number or slug differing from its change document fails', () => {
-    const root = fixture()
-    const folder = pkg(root)
-    write(root, join(PACKAGE, 'done', '11-pilot.md'), '# x\n')
-    write(root, join(PACKAGE, 'done', '10-other.md'), '# x\n')
-    expect(packageStray(folder)).toEqual(['done/10-other.md', 'done/11-pilot.md'])
-  })
-
-  test('an empty done/ follows the no-empty-folders rule, and a done file is not a folder', () => {
+  test('an empty or symlinked done/ and a done file fail', () => {
     const root = fixture()
     const folder = pkg(root)
     mkdirSync(join(folder, 'done'))
     expect(packageStray(folder)).toEqual(['done/'])
-    expect(statuses(folderOutcomes(root).closed)).toEqual(['VIOLATION'])
     rmSync(join(folder, 'done'), { recursive: true })
-    write(root, join(PACKAGE, 'done'), 'x')
-    expect(packageStray(folder)).toEqual(['done'])
-  })
-
-  test('a symlinked done/ fails', () => {
-    const root = fixture()
-    const folder = pkg(root)
     mkdirSync(join(root, 'elsewhere'))
     symlinkSync(join(root, 'elsewhere'), join(folder, 'done'))
     expect(packageStray(folder)).toEqual(['done'])
   })
 
-  test('done/ is never a sub-package, even holding an _index.md, and that file fails', () => {
+  test('done/ is never a sub-package, even holding an _index.md', () => {
     const root = fixture()
     const folder = pkg(root)
     write(root, join(PACKAGE, 'done', '_index.md'), '# done\n')
     expect(workLayout(root)?.packages.map((entry) => entry.name)).toEqual(['ki.pilot'])
-    expect(packageStray(folder)).toEqual(['done/_index.md'])
+    expect(packageStray(folder)).toEqual(['done/'])
   })
 })
 
-describe('FOLDER-15 landed evidence size warnings', () => {
-  /** A change document of exactly `bytes` bytes (or its head, when larger) holding the given steps. */
-  const pad = (bytes: number, steps = '- [x] Landed step.\n'): string => {
-    const head = `# Pilot\n\n## Steps\n\n${steps}\n`
+describe('FOLDER-15 current-only warnings', () => {
+  /** A change document of exactly `bytes` bytes (or its head, when larger). */
+  const pad = (bytes: number): string => {
+    const head = '# Pilot\n\n## Steps\n\n- [ ] Open step.\n\n'
     return head + 'x'.repeat(Math.max(0, bytes - head.length))
   }
   const change = (root: string, text: string): string => write(root, join(PACKAGE, '10-pilot.change.md'), text)
@@ -418,55 +389,31 @@ describe('FOLDER-15 landed evidence size warnings', () => {
     const root = fixture()
     pkg(root)
     change(root, pad(CHANGE_DOCUMENT_WARN_BYTES))
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+    expect(statuses(folderOutcomes(root).current)).toEqual(['PASS'])
   })
 
-  test('a change document over 30 KB with ticked steps warns conditionally, naming its done/ file and must-not-lose', () => {
+  test('a change document over 30 KB warns to delete what is no longer current, not to move it', () => {
     const root = fixture()
     pkg(root)
     change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100))
-    const outcomes = folderOutcomes(root).landed
+    const outcomes = folderOutcomes(root).current
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
-    expect(outcomes[0]?.message).toContain('check whether it still carries landed evidence')
-    expect(outcomes[0]?.message).toContain('move only that')
-    expect(outcomes[0]?.message).toContain('done/10-pilot.md')
-    expect(outcomes[0]?.message).toContain('must-not-lose stay in the change document')
+    expect(outcomes[0]?.message).toContain('delete what is no longer current')
+    expect(outcomes[0]?.message).toContain('must-not-lose')
+    expect(outcomes[0]?.message).not.toContain('done/')
     expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
   })
 
-  test('a change document over 30 KB with no ticked step does not warn, nor does a ticked step in code or a small file', () => {
+  test('an _index.md over 15 KB warns to delete what is no longer current', () => {
     const root = fixture()
     pkg(root)
-    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100, '- [ ] Open step.\n'))
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
-    change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100, '```\n- [x] in code\n```\n'))
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
-    change(root, pad(1000))
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
-  })
-
-  test('an _index.md over 15 KB names the change document with ticked steps, not a done/ file of its own', () => {
-    const root = fixture()
-    pkg(root)
-    change(root, '# Pilot\n\n- [x] Landed.\n')
+    change(root, '# Pilot\n\n- [ ] Open.\n')
     write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(INDEX_WARN_BYTES)}`)
-    const outcomes = folderOutcomes(root).landed
+    const outcomes = folderOutcomes(root).current
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/_index.md')
-    expect(outcomes[0]?.message).toContain('`10-pilot.change.md`')
-    expect(outcomes[0]?.message).toContain('no `done/` file of its own')
-    expect(outcomes[0]?.message).toContain('must-not-lose')
-  })
-
-  test('an _index.md over 15 KB with no change document to name says to slim its state section', () => {
-    const root = fixture()
-    pkg(root)
-    write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(INDEX_WARN_BYTES)}`)
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['WARN'])
-    change(root, '# Pilot\n\n- [ ] Open.\n')
-    const outcomes = folderOutcomes(root).landed
-    expect(outcomes[0]?.message).toContain('slim its state section')
+    expect(outcomes[0]?.message).toContain('delete what is no longer current')
     expect(outcomes[0]?.message).not.toContain('done/')
   })
 
@@ -479,16 +426,46 @@ describe('FOLDER-15 landed evidence size warnings', () => {
       `${'x'.repeat(INDEX_WARN_BYTES + 1)}\n\n## Changes\n\n- [x](20-view.change.md)\n`
     )
     write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
-    const outcomes = folderOutcomes(root).landed
+    const outcomes = folderOutcomes(root).current
     expect(statuses(outcomes)).toEqual(['WARN'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/viewer/_index.md')
   })
 
-  test('a done/ file is never warned for its size', () => {
+  test('a dated or log-style heading warns as a progress log', () => {
+    for (const heading of ['## 2026-12-10', '### 10 December 2026 - call', '## Progress log', '## History']) {
+      const root = fixture()
+      pkg(root)
+      change(root, `# Pilot\n\n${heading}\n\nWe did a thing.\n`)
+      const outcomes = folderOutcomes(root).current
+      expect({ heading, statuses: statuses(outcomes) }).toEqual({ heading, statuses: ['WARN'] })
+      expect(outcomes[0]?.message).toContain('progress log')
+    }
+  })
+
+  test('Superseded and Resolved markers warn, in several shapes', () => {
+    for (const line of [
+      '- Superseded: the old plan',
+      '**Resolved** by the owner',
+      '## Resolved',
+      '> not a marker',
+      '~~Superseded~~ plan'
+    ]) {
+      const root = fixture()
+      pkg(root)
+      change(root, `# Pilot\n\n${line}\n`)
+      const warned = statuses(folderOutcomes(root).current).includes('WARN')
+      expect({ line, warned }).toEqual({ line, warned: !line.startsWith('>') })
+    }
+  })
+
+  test('ordinary headings, mid-line words and code do not warn', () => {
     const root = fixture()
     pkg(root)
-    write(root, join(PACKAGE, 'done', '10-pilot.md'), pad(CHANGE_DOCUMENT_WARN_BYTES * 2))
-    expect(statuses(folderOutcomes(root).landed)).toEqual(['PASS'])
+    change(
+      root,
+      '# Pilot\n\n## Open\n\n- The question was resolved by deletion elsewhere.\n- Release is due 2026-12-31.\n\n```\n## 2026-12-10\nResolved\n```\n'
+    )
+    expect(statuses(folderOutcomes(root).current)).toEqual(['PASS'])
   })
 })
 
@@ -565,7 +542,7 @@ describe('FOLDER-9 change documents due a tidy', () => {
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
     expect(outcomes[0]?.message).toContain('runs to 1,501 words, past about 1,500')
     expect(outcomes[0]?.message).toContain('apply each decided point to the outline or Steps and remove it')
-    expect(outcomes[0]?.message).toContain('delete the document once its work has landed')
+    expect(outcomes[0]?.message).toContain('delete the document once its work is finished or cancelled')
   })
 
   test('a draft file past the limit is not warned', () => {
