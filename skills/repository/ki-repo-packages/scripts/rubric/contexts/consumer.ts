@@ -318,6 +318,16 @@ const familyFolders = (root: string, name: string): string[] => {
 }
 
 /**
+ * The folder that stands for a lock's package: `packages/<name>/` where it exists, else the family's folder that ships
+ * the lock tool (`stoa-base-elements` for `stoa-lock.json`), else its first folder; `null` where there is none.
+ */
+const baseFolder = (root: string, name: string): string | null => {
+  if (kind(join(root, 'packages', name)) === 'directory') return name
+  const folders = familyFolders(root, name)
+  return folders.find((folder) => kind(join(root, 'packages', folder, 'tooling')) === 'directory') ?? folders[0] ?? null
+}
+
+/**
  * Every vendored folder against what the lock records for it. A version 2 lock lists its packages, so paths are
  * reported as `<package>/<file>`, and a folder of the lock's name or `<name>-*` that it does not list is extra.
  */
@@ -452,7 +462,9 @@ export const readRegistry = (path: string): RegisteredCheckout[] => {
 
 /** The checkout variable a package's vendored tool reads, such as `STOA_CHECKOUT`, or `null` where it names none. */
 const checkoutVariable = (root: string, name: string): string | null => {
-  const folder = join(root, 'packages', name, 'tooling')
+  const base = baseFolder(root, name)
+  if (base === null) return null
+  const folder = join(root, 'packages', base, 'tooling')
   let tools: string[] = []
   try {
     tools = readdirSync(folder).filter((file) => /\.[cm]?[jt]s$/.test(file) && !/\.test\.[jt]s$/.test(file))
@@ -499,7 +511,7 @@ const findCheckout = (
     ...(variable && fromVariable ? [{ path: resolve(fromVariable), via: variable }] : [])
   ]
   for (const { path, via } of candidates) {
-    if (kind(join(path, 'packages', name)) !== 'directory' || kind(join(path, '.git')) === 'missing') continue
+    if (baseFolder(path, name) === null || kind(join(path, '.git')) === 'missing') continue
     const listed = git(path, ['tag', '--list', 'v*', '--format=%(refname:short)%09%(creatordate:short)'])
     if (listed === null) continue
     const releases = listed
@@ -527,9 +539,10 @@ const findCanonical = (
     const published = agents === null ? undefined : syncQuotations(agents, name)[0]
     if (published) return { text: published, from: `the package's AGENTS.md at ${lock.revision.slice(0, 7)}` }
   }
-  const readme = readText(join(root, 'packages', name, 'README.md'))
+  const base = baseFolder(root, name)
+  const readme = base === null ? null : readText(join(root, 'packages', base, 'README.md'))
   const vendored = readme === null ? undefined : syncQuotations(readme, name)[0]
-  return vendored ? { text: vendored, from: `packages/${name}/README.md` } : null
+  return vendored ? { text: vendored, from: `packages/${base}/README.md` } : null
 }
 
 type Scripts = Readonly<Record<string, string>>
@@ -553,7 +566,7 @@ export const runsVerify = (scripts: Scripts, name: string, script = 'test', dept
   const body = scripts[script]
   if (body === undefined || depth > 3) return false
   const direct = new RegExp(
-    `\\bself:${escapePattern(name)}:verify\\b|packages/${escapePattern(name)}/[\\w./-]+\\.[cm]?[jt]s\\s+verify\\b`
+    `\\bself:${escapePattern(name)}:verify\\b|packages/${escapePattern(name)}(?:-[\\w-]+)?/[\\w./-]+\\.[cm]?[jt]s\\s+verify\\b`
   )
   if (direct.test(body)) return true
   return [...body.matchAll(/\b(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)/g)].some(
@@ -563,7 +576,9 @@ export const runsVerify = (scripts: Scripts, name: string, script = 'test', dept
 
 /** The vendoring tool's `verify` command, from the one tool beside the lock tool that offers it. */
 const verifyCommand = (root: string, name: string): string | null => {
-  const folder = join(root, 'packages', name, 'tooling')
+  const base = baseFolder(root, name)
+  if (base === null) return null
+  const folder = join(root, 'packages', base, 'tooling')
   let tools: string[] = []
   try {
     tools = readdirSync(folder).filter(
@@ -573,7 +588,7 @@ const verifyCommand = (root: string, name: string): string | null => {
     return null
   }
   const offering = tools.filter((file) => /\bverify\b/.test(readText(join(folder, file)) ?? ''))
-  return offering.length === 1 ? `bun packages/${name}/tooling/${offering[0]} verify` : null
+  return offering.length === 1 ? `bun packages/${base}/tooling/${offering[0]} verify` : null
 }
 
 /** `turbo.json` parsed as Turborepo reads it, with Bun's JSONC reader: comments and trailing commas are allowed. */
@@ -678,7 +693,7 @@ export const gatherConsumerEvidence = (root: string, userHome: string = homedir(
       (path) =>
         !sameFolder(path, root) &&
         kind(join(path, lockFile)) === 'file' &&
-        kind(join(path, 'packages', name)) === 'directory' &&
+        baseFolder(path, name) !== null &&
         // A Git worktree is another checkout of a repository already counted, not another site.
         kind(join(path, '.git')) !== 'file'
     )

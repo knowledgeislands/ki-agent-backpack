@@ -601,6 +601,17 @@ test('a source repository with a single paragraph is read as before', () => {
   expect(read.statuses('CONSUMER-1')).toEqual(['VIOLATION'])
 })
 
+test('a source checkout whose base folder was renamed still gives the release tags to CONSUMER-6', () => {
+  const place = estate()
+  const source = checkout(place, [
+    ['1.0.0', 60],
+    ['1.1.0', 40]
+  ])
+  renameSync(join(source, 'packages', 'demo'), join(source, 'packages', 'demo-base'))
+  const read = run(consumer(place, { release: '1.0.0' }))
+  expect(read.context.consumed[0]?.checkout?.releases).toHaveLength(2)
+})
+
 const SITE_FILES: Record<string, string> = {
   'package.json': '{"name":"demo-site"}\n',
   'styles/page.css':
