@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-12T04:15:00Z
+ki-revised: 2026-12-19T09:17:00Z
 ki-status: in force
 ---
 
@@ -25,6 +25,7 @@ ki-status: in force
     - [4.5.2 Side trays](#452-side-trays)
     - [4.5.3 Settings cards](#453-settings-cards)
     - [4.5.4 Hover cards](#454-hover-cards)
+    - [4.5.5 Blades](#455-blades)
   - [4.6 Design Specifications](#46-design-specifications)
   - [4.7 Design Decision Records](#47-design-decision-records)
   - [4.8 Design work, from brief to rule](#48-design-work-from-brief-to-rule)
@@ -86,7 +87,10 @@ This standard routes design knowledge into those instruments. It never forks the
 | **Component library** | The set of reusable parts an interface is built from, sorted by atomic design into six levels. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Components document** | The one document per library with a row for each component: its signature, what it owns and does not own, and its hand-offs. **Standard:** this one, [4.4](#44-the-component-library) |
 | **Capture overlay** | An overlay that takes a picture or text from the page and sends it on, such as the Wayfinder's Mark up. **Standard:** this one, [4.4.1](#441-capture-overlays) |
-| **Page chrome** | The page header of the page frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
+| **Page chrome** | The page header of the Page Frame. **Standard:** this one, [4.5.1](#451-page-chrome) |
+| **Page Frame** | The page chosen in a navigation, never a site-wide frame. **Standard:** this one, [4.5](#45-shells-and-their-state) |
+| **Page template** | One of the five arrangements a Page Frame's Body takes: list with reading pane, register, record, dashboard and document. **Standard:** this one, [4.5](#45-shells-and-their-state) |
+| **Blade** | A drill-in panel that opens beside the one it came from, never a collapsed Sidebar. **Standard:** this one, [4.5.5](#455-blades) |
 | **Supported form factor** | A kind of screen, such as desktop or phone, with the widths a product declares it is designed for. **Standard:** this one, [4.8.1](#481-supported-form-factors) |
 | **Review checklist** | The numbered standing rules from the owner's mark-ups and rulings, run before Checked. **Standard:** this one, [4.8.2](#482-the-review-checklist) |
 | **Shell** | One layer of the interface's onion, a template that says what state it owns. **Standard:** this one, [4.5](#45-shells-and-their-state) |
@@ -142,6 +146,7 @@ The token source is the canonical home of every design value: colour, type, spac
 - Values are composed, not listed, wherever the platform allows it: a theme supplies hue and chroma anchors, a mode supplies lightness steps, and each colour is computed from them, so a theme or mode cannot drift on one token alone.
 - A colour that carries meaning, such as a status or a category, belongs to a meaning palette that does not change with the reader's chosen theme.
 - A categorical palette, one colour per category, assigns numbered slots. The category's registry names its slot and a short text code, and the code appears wherever the colour does.
+- Type is named by role, never by raw size, with the roles of Canon's [type scale](https://github.com/knowledgeislands/packages-canon/blob/main/docs/foundations/type-space-size-edge.md#type). A library with its own scale maps onto those roles: Tessera's smallest text and its muted small text map to Canon's two smallest roles, caption and label.
 - A repository with several token files declares each one. A generated token file is acceptable when its generator is the declared source.
 - The token source is CSS custom properties. The W3C Design Tokens Community Group format (DTCG) is an allowed upstream form where a generator writes the CSS from it, as Tessera's `tokens.json` does; it is not required, and no repository moves to it until a tool needs it.
 
@@ -208,20 +213,31 @@ Atrium's own capture component is designed by its owner and is not set here.
 
 ### 4.5 Shells and their state
 
-An interface is designed from its shells inwards, like an onion, and each shell is designed in its own right. For an application window with tabs, such as the Wayfinder, the shells are:
+An interface is designed from its shells inwards, like an onion, and each shell is designed in its own right. The shells and their parts take the names of Canon's [frame](https://github.com/knowledgeislands/packages-canon/blob/main/docs/frame/_index.md). For an application window with tabs, such as the Wayfinder, the shells are:
 
-1. the window;
-2. what belongs to the whole window, such as a top bar and a tab strip;
-3. a frame for each open tab, one kind for each kind of tab;
-4. the page frame: side navigation, page header, page body, footer and side tray;
-5. then the organisms inside the body, their molecules and their atoms.
+1. the App Frame, the window;
+2. what belongs to the whole window: the App Header, with its Tab Strip and Trailing Controls;
+3. a Perspective Frame for each open tab, one kind for each kind of perspective, with its Sidebar;
+4. the Page Frame, the page chosen in that Sidebar's navigation: its Page Header, Body, Footer and Side Tray;
+5. then the organisms inside the Body, their molecules and their atoms.
 
-A website's onion is shallower: the page's chrome, then the page frame, then its content. Two rules follow from the onion:
+A website's onion is shallower: the site's Header, Sidebar and Footer, then the Page Frame, then its content. Two rules follow from the onion:
 
-- **One frame, different contents.** Every tab, or every page, keeps the same parts in the same places. What the frame holds changes, above all its side navigation; where its parts sit does not.
+- **One frame, different contents.** Every tab, or every page, keeps the same parts in the same places. What the frame holds changes, above all its Sidebar; where its parts sit does not.
 - **Each shell says what state it owns:** the window, a tab or a page. That decides what survives switching tabs, leaving a page and restarting.
 
-Shells are templates in the component library. On [the annotated board](standard-annotated-board.md#42-region-codes) they take the `S` codes, numbered from the outside in.
+Shells sit at the templates level of the component library. On [the annotated board](standard-annotated-board.md#42-region-codes) they take the `S` codes, numbered from the outside in.
+
+**Five page templates**. A Page Frame's Body takes one of five page templates: list with reading pane, register, record, dashboard and document. Nothing else is a page template:
+
+- Settings keeps its [sectioned card](#453-settings-cards) and is not a sixth.
+- The Perspective Frame, the Side Tray and the Bottom Tray are not templates: the first is a kind of frame, the other two are edge treatments.
+- A bladed page is a list with reading pane that uses [the Blades pattern](#455-blades).
+- The retired picture page is a Body pattern.
+
+**One Sidebar**. Every component library has one Sidebar part, with the rail as its collapsed mode; Stoa's Side Menu is that part, not a second one. A Blade is never a collapsed Sidebar.
+
+**A Page Frame is a page**. The name Page Frame means only the page chosen in a navigation, never a site-wide frame; a site's Header keeps the name Header. A site maps its regions onto the frame's parts: its Header to the Header, its main region to the Body, a start-side menu to the Sidebar, an end side to the Side Tray only where the page has an inspector, and its page foot and site footer to the Footer.
 
 [Back to contents](#contents)
 
@@ -230,13 +246,15 @@ Shells are templates in the component library. On [the annotated board](standard
 The **page chrome** is the page header of the page frame: one row holding the page's title and every control it has. There is no separate page bar.
 
 1. **The header holds the title and every control.** Every page's header shows its title or marker at the left and its action buttons, lenses, filters, selectors and viewing controls, including reading options, filling from the right as [rule 8](#482-the-review-checklist) orders them, in one row at the same height as the navigation header. There is no page-title subtext.
-2. **No page bar.** Nothing sits between the header and the page body. Text-only lines, such as a description line, a "Read HH:MM" time and freshness text, are removed, not moved; metadata, status and counts the reader needs sit in a card in the page body. Nothing is shown twice, and nothing is merely hidden to make the header conform.
+2. **No page bar.** Nothing sits between the header and the page body. Text-only lines, such as a description line, a "Read HH:MM" time and freshness text, are removed, not moved; metadata, status and counts the reader needs sit in a card in the page body. Nothing is shown twice, and nothing is merely hidden to make the header conform. The status line is a part of the frame, not of the page; Atrium's page bar line is not the status line, and a page bar never returns as one.
 3. **One definition.** The shared component library draws the header, and an app uses it and never draws its own; the library offers no page bar. The header's interface takes no line or status fields, so an app that still sets them fails to build and must migrate on purpose.
 4. **Changing content refits.** Late or changing titles, metadata and controls cause the header to refit at the current width, without losing controls, their state or keyboard focus. A fit made before content arrives is not enough.
 5. **The narrowest supported width keeps every control available.** Overflow and More preserve the actions and controls that no longer fit, with keyboard access and visible focus. The title row keeps its height; clipping or hiding a control without an available route to it is a gap.
 6. **Every state keeps the contract.** Empty, loading and error pages, and pages shown in a sheet, follow the same header rules. Unrelated actions remain available as content changes state.
 7. **Evidence covers every page.** A migration review lists every page in each app and records its own rendered result, including a title-subtext audit. Light-mode screens show the header beside the navigation header at the supported widths reviewed; checks and interaction evidence cover late content, narrow overflow, keyboard focus and the states above. The guide names the mechanical checks for deterministic rules under [4.9](#49-checks); source review or one representative page cannot stand for every page.
 8. **Release, migration and delivery are separate facts.** The review identifies the shared library release, the app revision and dependency that migrated, and the version actually delivered or installed and shown in the evidence. A shared release does not prove app adoption, and an app build or install does not prove its pages conform. Unseen pages, untested states and an unknown installed version stay explicitly unverified.
+
+**No shadow in the chrome**. The page header, like every edge between parts of the frame, ends on a rule line, never a shadow, as [rule 6](#482-the-review-checklist) sets. A layer over the page, such as a flown-out [side tray](#452-side-trays), is the one exception and may cast a shadow; nothing else may.
 
 What a document puts in its own title is set in [the format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter).
 
@@ -251,6 +269,7 @@ An Atrium app uses the shared tray layout rather than building a second inset or
 3. **Every use is covered.** Keep an app-owned inventory of every tray factory and fill site, including shared wrappers, with each site's content, actions, applicable states and test. A single example or an audit of the factory alone does not establish that all fills conform. A site without evidence stays unverified.
 4. **Run the shared check where it can run.** Render each fill fixture and run the shared DOM checker documented by the adopted Atrium release in the app's own tests, following that release's tray contract. Verify the export exists in the adopted release before naming an import or claiming it ran. It reports direct app content, actions outside the footer, inset overrides and missing slots; the app does not reimplement those rules. Record the checker release, fixture and runnable command for every inventory row. If the required checker is not yet released or the app cannot run it, name that gap rather than reporting a pass.
 5. **Check what the DOM cannot prove.** At 1280 and 1600 px, compare the actual head, body and footer content edges, including a tray with actions, scrolling content and a resized or pinned tray where supported. Source scans or a check limited to inline styles cannot prove absence of stylesheet overrides or correct computed alignment. Late content and page changes keep the same slot contract; unsupported widths are not tested.
+6. **One rule line at the edge.** A pinned tray meets its neighbour on one rule line, never a shadow or a double line. A flown-out tray, a layer over the page, is the one exception to "never a shadow" and may cast one; the exception covers layers over the page only.
 
 [Back to contents](#contents)
 
@@ -261,6 +280,7 @@ Every Settings page uses Atrium's shared sectioned settings card, including its 
 - **One shell:** one raised surface with a thin boundary, a header containing a bold title and short explanation, distinct padded body sections separated by rules, and a quiet footer note only where needed. Reuse the library's surface, rule, boundary, ink, muted ink, accent, radius, spacing and type tokens; never approximate the card with an app-owned dark panel or different padding.
 - **One gap:** neighbouring cards use the shared 18 px spacing token, `--atrium-space-9`, without per-page variations.
 - **Legible controls:** keep readable control edges and a clear primary action. Section headings and explanations belong in the card, never as page-title subtext, which no Settings page carries ([review checklist](#482-the-review-checklist), rule 5).
+- **One row badge:** a setting not yet settled carries the badge Proposed in its row, beside its name. Proposed is the only status that takes a badge in a row; no other status has one.
 - **Conformance:** inventory every Settings page and compare its actual cards with the agreed reference at 1280 and 1600 px. Check the shared surface, section boundaries, insets, gap and control legibility point by point under [the build comparison](#48-design-work-from-brief-to-rule). Include Atrium’s Day and Night colour modes when colour, theme or layout changes. One correct Appearance card does not prove the rest of Settings conform.
 
 [Back to contents](#contents)
@@ -274,6 +294,17 @@ The shared pattern is a **hover card**, not a rich tooltip. Every header item an
 - **Header usage meters:** retain the same shared shell and behaviour but allow the meter's width and gauge/account-row layout. A trigger click goes directly to Accounts when that perspective is enabled. A card containing focusable actions is interactive.
 - **Reachable content:** open on keyboard focus, stay open while the pointer crosses from trigger to card, let focus reach Open or other controls, and close with Escape. A hover card does not disappear while its own content is being used.
 - **Conformance:** inventory the header items and named-entity renderers, check the appropriate variant and binding for each, and exercise pointer transfer, keyboard focus and Escape. Compare the rendered shell, wrapping and edge placement at 1280 and 1600 px, adding Atrium’s Day and Night colour modes when colour, theme or layout changes. A still picture alone does not prove the interaction.
+
+[Back to contents](#contents)
+
+#### 4.5.5 Blades
+
+A **Blade** is a drill-in panel of Canon's [Blades pattern](https://github.com/knowledgeislands/packages-canon/blob/main/docs/patterns/blades.md): opening something slides a new panel in beside the one it came from. It is never a collapsed Sidebar.
+
+1. **Escape closes the topmost Blade**, the last opened.
+2. **Focus follows the Blade.** Focus moves into a Blade when it opens and returns to the control that opened it when it closes.
+3. **Three deep at most.** Where a drill-in would open a fourth Blade, the outermost Blade's content is replaced by the next, or a Page Frame opens instead; a fourth Blade never opens.
+4. **Conformance:** open a trail three deep by keyboard, try a fourth drill-in, then close the trail with Escape, checking at each step where focus lands.
 
 [Back to contents](#contents)
 
@@ -311,6 +342,8 @@ A design question that changes what readers see is shaped as every design is, by
 
 **The independent sign-off is the Checked stage**. It includes the mock-up match, [rule 12](#482-the-review-checklist): the builder attaches the side-by-side shot before Built, and the reviewer repeats it. The visual reviewer's sign-off above is what moves a feature row in the package's work document to Checked, and a builder's statement or a passing test moves nothing.
 
+**The review process lives in this standard**. Canon's [sign-off pattern](https://github.com/knowledgeislands/packages-canon/blob/main/docs/patterns/sign-off.md) covers the interface only: the card that offers a decision and the words of its actions. The review of a change, review rules 7 and 12 with the mock-up match and the layout pin test, is set here and not in Canon. The Wayfinder and Compass agree their sign-off wording; where one differs, the difference is a recorded exception or a correction fed back, as [Canon's deviation rule](#414-canon-the-common-design-system) sets.
+
 **A pattern is fixed once, in its owner**. When a mark-up exposes a pattern seen on several pages, such as the place of a control or an icon, sort it first: Atrium, Atrium specialised for one app, or one app. Fix it once in its owner and sweep every page that uses it, never page by page. A structural pattern fix is never a quick fix.
 
 **A visual claim names its evidence**. A claim about how a page looks says its data (a fixture or real data), its theme, its widths, and how many of the shots taken were viewed at full size. "No visible change" needs pair evidence: before and after shots of each page at both widths, in the same fixture, theme and state, compared by [`scripts/compare-pairs.ts`](../scripts/compare-pairs.ts), with the differing-pixel count recorded for every pair.
@@ -337,7 +370,7 @@ Each rule is one line: a bold name, the rule, how it is checked, and where it ca
 
 | Rule | Check | Source |
 | --- | --- | --- |
-| 1. **Skeleton first.** Every page that waits for data shows its skeleton at once, on first load, reload and in-app refresh. | Load and reload the page with its data held back; the skeleton shows at once. | The owner's mark-up |
+| 1. **Skeleton first.** Every page that waits for data shows its skeleton at once, on first load, reload and in-app refresh. After about ten seconds without data, the skeleton gains a message that it is still working. | Load and reload the page with its data held back; the skeleton shows at once, and the still-working message shows after about ten seconds. | The owner's mark-up |
 | 2. **Steady overlays.** Toolbar popovers and [hover cards](#454-hover-cards) hold steady from every approach: no blink, jump or re-render as the pointer moves onto or across them. | Move the pointer onto and across each from every side; the overlay neither blinks nor jumps. | The owner's mark-up |
 | 3. **No repeated title.** No card title or first section title repeats the page title. | Compare the page title with each card title and the first section title; none repeats it, whole or as its opening words. | The owner's mark-up |
 | 4. **Sections on cards.** Every section of the page body sits on a card; no heading or content sits bare on the page ground above or between cards. Page chrome is not a section. | Look at the page body; every section is on a card and nothing sits bare above one. | The owner's mark-up |
@@ -347,9 +380,9 @@ Each rule is one line: a bold name, the rule, how it is checked, and where it ca
 | 8. **Header fills from the right.** The page header's controls fill from the right inwards: Refresh rightmost where the page has one, then the side tray toggle, then the reading-view toggle, then the page's other controls to their left, actions before viewing controls, with the title at the left. | Read each page header from the right: Refresh, tray toggle, reading toggle, then the rest; the app's headless walk asserts the order on every page. | The owner's mark-up |
 | 9. **No second strip.** No page keeps a second strip under its header: its controls sit on the header, and text-only lines (a description line, a "Read HH:MM" time) and freshness text are removed. Refresh stays in the header. [4.5.1](#451-page-chrome) sets the same for every page. | Look under the page header of every page; nothing sits between it and the first card. | The owner's mark-up |
 | 10. **Title case for names, sentence case for the rest.** Navigation links and page titles use title case: each principal word capitalised, the short joining words (a, an, and, at, for, in, of, on, or, the, to) lower case unless first. Card titles, labels, buttons, tabs, menus, tray titles, column headings, tooltips and body text use sentence case. Proper nouns and acronyms keep their capitals in every case, and a document shown under its own title keeps that title. | List every navigation link and page title, then every card title, label and button; each follows its case. | The owner's mark-up |
-| 11. **Controls come from the design system.** A page's controls are the design system's own: a select is its select atom, a toggle or choice among two to five fixed values such as 7 d, 28 d, 84 d is a button set whose chosen button shows the pressed look, never a tab look with an underline (tabs only where they switch panels), every button in one bank is the same size, and every button, select, input and button set on a page has the library's control height. No page draws a bespoke control; a control the library lacks is added to the library first. | Inspect each control in the headless walk: it is a library component, no native select stands in for the select atom, choice groups are not tab-styled and show the pressed look on the chosen button, buttons in one bank share one size, and computed heights match. | The owner's mark-up |
-| 12. **Built matches its mock-up.** A built feature carries the same visual aspects as its agreed mock-up before its row is set Built or Checked: the same page structure, regions and their order, controls and their kind, labels, states and relative emphasis. It need not be pixel-identical, but a missing, added or different aspect is a **miss**: a region, control, state or label the mock-up shows and the build lacks, one the build adds that the mock-up lacks, a control of another kind (a tab look for a button set, say), or an order or grouping that differs. The builder makes the check and attaches a **side-by-side shot** before setting Built; the independent visual reviewer repeats it, shot for shot at 1280 and 1600 px, before setting Checked. Any miss returns the row to Built, or keeps it there, with the misses listed; the only alternative is the owner's recorded agreement that the mock-up changes, after which the mock-up is redrawn. | Place the mock-up beside the built page at the same width, fixture and theme, one shot per state the mock-up draws; walk the mock-up aspect by aspect (regions, controls, order, labels, states) and tick each present in the build; list every miss. | The owner's mark-up |
-| 13. **Controls are Atrium's parts, kept in focus.** An app draws each control below with Atrium's part for it and never by hand: no `details`/`summary` fold, no app-made chip, no `span` with `role="button"`, no hand-made notice line, no native `select`. Keyboard focus survives any redraw: a view that rebuilds its controls redraws through `redrawKeepingFocus`, so the focused control stays focused. `checkPageStructure` passes on every page without being quietened: no check turned off, filtered or its result ignored to make a page pass. | Inspect each page in the headless walk: every control in the table below is its Atrium part, none of the hand-drawn forms above is present, focus a control, trigger a redraw and see it keep focus, and see `checkPageStructure` run on every page with no check disabled and no problem tolerated. Confirm the vendored release exports each part before naming it. | The owner's mark-up |
+| 11. **Controls come from the design system.** A page's controls are the design system's own: a select is its select atom, a toggle or choice among two to five fixed values such as 7 d, 28 d, 84 d is a button set whose chosen button shows the pressed look, never a tab look with an underline (tabs only where they switch panels), every button in one bank is the same size, and every button, select, input and button set on a page has the library's control height. No page draws a bespoke control; a control the library lacks is added to the library first. Dense data follows the same parts. A table stays a table: on a narrow window its columns drop before it scrolls sideways, each screen declares which columns drop, and a test fails a screen that does not; this narrow-window rule is for Stoa sites and for panes beside a reading pane only, since Atrium apps start at 1280 px. A status chip is drawn as Atrium draws it, the role colour as an outline on the paper; a tag is `.atrium-tag`. The sort and filter caption is a control above the data, and the legend sits in a note below it. Page filters sit in the header's action bank and chart controls on the chart. The Tally Bar and the Page Filter, the page's text filter, are two named parts, never merged. | Inspect each control in the headless walk: it is a library component, no native select stands in for the select atom, choice groups are not tab-styled and show the pressed look on the chosen button, buttons in one bank share one size, and computed heights match. On each Stoa site and each pane beside a reading pane, each table screen declares its dropping columns, a screen without a declaration fails its test, and narrowing the window drops the declared columns before any sideways scroll. Chips, tags, caption, legend, filters, Tally Bar and Page Filter sit and draw as the rule sets. | The owner's mark-up |
+| 12. **Built matches its mock-up.** A built feature carries the same visual aspects as its agreed mock-up before its row is set Built or Checked: the same page structure, regions and their order, controls and their kind, labels, states and relative emphasis. It need not be pixel-identical, but a missing, added or different aspect is a **miss**: a region, control, state or label the mock-up shows and the build lacks, one the build adds that the mock-up lacks, a control of another kind (a tab look for a button set, say), or an order or grouping that differs. The builder makes the check and attaches a **side-by-side shot** before setting Built; the independent visual reviewer repeats it, shot for shot at 1280 and 1600 px, before setting Checked. Any miss returns the row to Built, or keeps it there, with the misses listed; the only alternative is the owner's recorded agreement that the mock-up changes, after which the mock-up is redrawn. This review is set here, and Canon's sign-off covers the interface only, as [4.8](#48-design-work-from-brief-to-rule) sets. | Place the mock-up beside the built page at the same width, fixture and theme, one shot per state the mock-up draws; walk the mock-up aspect by aspect (regions, controls, order, labels, states) and tick each present in the build; list every miss. | The owner's mark-up |
+| 13. **Controls are Atrium's parts, kept in focus.** An app draws each control below with Atrium's part for it and never by hand: no `details`/`summary` fold, no app-made chip, no `span` with `role="button"`, no hand-made notice line, no native `select`. Keyboard focus survives any redraw: a view that rebuilds its controls redraws through `redrawKeepingFocus`, so the focused control stays focused. `checkPageStructure` passes on every page without being quietened: no check turned off, filtered or its result ignored to make a page pass. A failure's tone and wording follow Canon's [failure pattern](https://github.com/knowledgeislands/packages-canon/blob/main/docs/patterns/failure.md), which holds them. | Inspect each page in the headless walk: every control in the table below is its Atrium part, none of the hand-drawn forms above is present, focus a control, trigger a redraw and see it keep focus, and see `checkPageStructure` run on every page with no check disabled and no problem tolerated. Confirm the vendored release exports each part before naming it. Fail a read and an action; each failure's tone and wording match Canon's failure pattern. | The owner's mark-up |
 | 14. **Every deviation from Canon is recorded or fed back.** An app that uses [Canon](#414-canon-the-common-design-system) decides, for each way it differs from it, which of two it is: unique to the app, recorded as an approved exception in the app's guide, or a correction to Canon, fed back as a contribution, after which the deviation goes. There is no third case: a difference that is neither recorded nor open as a correction is a defect in the app. | List every difference between the app and Canon found on the pages in reach; each has an approved exception row in the app's guide (what, override, reason, approver, date, status approved) or an open correction in Canon's backlog or open issues. Atrium's `checkPageStructure` already fails a difference with no row; until Canon's `ds-deviation` check is built, the rest is a review step. | The owner's mark-up |
 | 15. **A large or repeated deviation is flagged as a candidate kit component.** When an app builds something that departs a lot from [Canon](#414-canon-the-common-design-system), or the same deviation shows in more than one app, it is flagged as a candidate to become a component in the kit library and goes to the design-system maintainers for a decision, not left app-local. | Compare the exception rows of the apps in reach: a part an app drew itself that Canon and the kits do not offer, or an exception whose what and override match in two or more guides, has a flag naming the part, the apps and how far it departs, and a handoff to the design-system maintainers; until they decide it stays an approved exception. | The owner's mark-up |
 

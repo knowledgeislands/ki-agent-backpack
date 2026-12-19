@@ -242,15 +242,15 @@ const DSYS_9: RubricItem<DesignRubricContext> = {
   code: 'DSYS-9',
   title: 'the component library is sorted by atomic level and documented once',
   description:
-    'Every part sits at one level: tokens, atoms, molecules, organisms, templates or pages. One components document gives each component one row with its signature, what it owns, what it does not own and its hand-offs, in the code’s names; each shell says what state it owns.',
+    'Every part sits at one level: tokens, atoms, molecules, organisms, templates or pages. One components document gives each component one row with its signature, what it owns, what it does not own and its hand-offs, in the code’s names; each shell says what state it owns and takes Canon’s frame names. A Page Frame’s Body takes one of the five page templates, every library has one Sidebar with the rail as its collapsed mode, and a Page Frame is never a site-wide frame.',
   sources: [COMPONENTS, SHELLS],
   judgment: {
     scope: 'The component library, its components document, the shells and the design guide’s Components section.',
     prompt:
-      'Does each part pass its level’s test, or does an atom know the product’s model or an organism lay out a page? Is there exactly one components document, with one row per component giving its signature, owns, does not own and hand-offs, under the names the code uses? Does each shell state which state it owns?',
+      'Does each part pass its level’s test, or does an atom know the product’s model or an organism lay out a page? Is there exactly one components document, with one row per component giving its signature, owns, does not own and hand-offs, under the names the code uses? Does each shell state which state it owns, under Canon’s frame names? Does each page take one of the five page templates, with Settings, the Perspective Frame and the trays kept out of them? Is there one Sidebar part with the rail as its collapsed mode, no Blade standing for a collapsed Sidebar, and no site-wide frame called a Page Frame?',
     outcomes: ['conforming', 'move', 'gap', 'owner question'],
     guidance:
-      'Move a part to the level its test puts it at, add the missing rows or columns to the one components document, and record a part that fits no level, or two, as a question for the owner in that document.'
+      'Move a part to the level its test puts it at, add the missing rows or columns to the one components document, and record a part that fits no level, or two, as a question for the owner in that document. Rename a shell part to its Canon name and map a page onto one of the five page templates.'
   },
   verdict: 'judgment'
 }
@@ -331,12 +331,12 @@ const DSYS_13: RubricItem<DesignRubricContext> = {
   code: 'DSYS-13',
   title: 'a page header holds the title and every control, with no page bar',
   description:
-    "Page-chrome clauses 1–3: every page's header holds its title or marker and every action, lens, filter, selector and viewing control, including reading options, in one row at the navigation header height, ordered by review rule 8, with no title subtext or separate page bar. Remove text-only description and freshness lines rather than moving them; metadata, status and counts the reader needs belong in a card in the page body. Nothing is duplicated or merely hidden. The shared library draws the header, offers no page bar and rejects line and status fields in the header interface.",
+    "Page-chrome clauses 1–3: every page's header holds its title or marker and every action, lens, filter, selector and viewing control, including reading options, in one row at the navigation header height, ordered by review rule 8, with no title subtext or separate page bar. Remove text-only description and freshness lines rather than moving them; metadata, status and counts the reader needs belong in a card in the page body. Nothing is duplicated or merely hidden, and Atrium’s page bar line never returns as the status line, which is a frame part. The chrome casts no shadow. The shared library draws the header, offers no page bar and rejects line and status fields in the header interface.",
   sources: [CHROME],
   judgment: {
     scope: "Every page's rendered header and body, its shared-component integration and the shared header interface.",
     prompt:
-      'Does every page keep its title and every control in one header row at the navigation header height, ordered by review rule 8, with no title subtext or page bar beneath it? Are text-only description and freshness lines removed, and needed metadata, status and counts in a card in the body? Are any fields duplicated or merely hidden? Do consumers use the shared header, does the library offer no page bar, and does its header interface reject line and status fields?',
+      'Does every page keep its title and every control in one header row at the navigation header height, ordered by review rule 8, with no title subtext or page bar beneath it? Are text-only description and freshness lines removed, and needed metadata, status and counts in a card in the body? Are any fields duplicated or merely hidden, or a page bar line passed off as the status line? Does the chrome cast any shadow? Do consumers use the shared header, does the library offer no page bar, and does its header interface reject line and status fields?',
     outcomes: [
       'conforming',
       'fix header',
@@ -415,13 +415,13 @@ const DSYS_17: RubricItem<DesignRubricContext> = {
   code: 'DSYS-17',
   title: 'every tray fill uses the shared slots and inset',
   description:
-    'Atrium apps use the library body and section slots and the footer slot for actions, without app-owned outer padding or inset overrides. Every tray fill is inventoried and covered by the shared DOM checker where runnable, with rendered alignment evidence for what that checker cannot prove.',
+    'Atrium apps use the library body and section slots and the footer slot for actions, without app-owned outer padding or inset overrides. Every tray fill is inventoried and covered by the shared DOM checker where runnable, with rendered alignment evidence for what that checker cannot prove. A pinned tray meets its neighbour on one rule line; only a flown-out tray, a layer over the page, casts a shadow.',
   sources: [TRAYS],
   judgment: {
     scope:
       'The app’s complete tray-factory and fill inventory, each fixture and test command, the adopted Atrium checker, and rendered body/footer alignment at supported desktop widths.',
     prompt:
-      'Does every fill use only Atrium slots, with actions in the footer and the shared outer inset? Does every inventory row name its shared-checker fixture and runnable command, or an explicit gap? Does rendered evidence check computed alignment and stylesheet overrides rather than treating a source scan, inline-style check or one example as proof for all trays?',
+      'Does every fill use only Atrium slots, with actions in the footer and the shared outer inset? Does every inventory row name its shared-checker fixture and runnable command, or an explicit gap? Does rendered evidence check computed alignment and stylesheet overrides rather than treating a source scan, inline-style check or one example as proof for all trays? Does a pinned tray meet its neighbour on one rule line, with a shadow only on a flown-out tray over the page?',
     outcomes: ['conforming', 'migrate tray fill', 'missing automated check', 'unverified rendered alignment'],
     guidance:
       'Migrate app padding and action rows into the library slots, run the shared checker across every fill, and keep missing coverage or unavailable checks explicit. Fix shared layout upstream; never fork its CSS or checker in an app.'
@@ -433,13 +433,13 @@ const DSYS_18: RubricItem<DesignRubricContext> = {
   code: 'DSYS-18',
   title: 'every Settings page uses the shared sectioned card',
   description:
-    'All Settings pages use Atrium’s raised sectioned card, shared insets and 18 px card gap, with legible controls; actual pages have the paired reference/build evidence and named visual sign-off.',
+    'All Settings pages use Atrium’s raised sectioned card, shared insets and 18 px card gap, with legible controls and Proposed as the only status badge in a row; actual pages have the paired reference/build evidence and named visual sign-off.',
   sources: ['standard-design-system.md#453-settings-cards', WORK],
   judgment: {
     scope:
       'Every Settings page, the adopted shared card, the agreed mock-up revision and the actual-app comparison evidence.',
     prompt:
-      'Does each Settings page use the shared raised card with its header explanation, ruled padded sections and optional footer note? Are the gap, edges and controls consistent, with no app-owned dark panels or padding overrides? Is each page compared at both desktop widths and signed off by the named visual reviewer rather than inferred from Appearance alone?',
+      'Does each Settings page use the shared raised card with its header explanation, ruled padded sections and optional footer note? Are the gap, edges and controls consistent, with no app-owned dark panels or padding overrides? Does a row carry a badge only for Proposed, beside the setting’s name? Is each page compared at both desktop widths and signed off by the named visual reviewer rather than inferred from Appearance alone?',
     outcomes: ['conforming', 'migrate Settings card', 'missing visual sign-off'],
     guidance:
       'Adopt the shared card on every page, correct the differences or record an owner-agreed exception, and retain paired evidence and the named reviewer’s verdict before claiming done.'
