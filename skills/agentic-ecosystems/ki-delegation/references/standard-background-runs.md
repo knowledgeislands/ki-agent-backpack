@@ -359,7 +359,7 @@ The rule governs unattended work only; attended, a question waits for the owner 
 
 These two rules hold in every session, attended or in a window.
 
-- **Dotfiles:** a needed chezmoi or dotfiles rollout goes ahead after an independent judgement check: a blind review of the `chezmoi diff`, masked under the `ki-coordination` [query review](../../../work/ki-coordination/references/standard-queries.md#45-query-review), confirming that each change is needed and safe. The check stands in for the owner's approval: where the owner has directly approved the described diff, that approval satisfies the check and no blind review is needed; otherwise the coordinator runs the review before the rollout run, and the task cites whichever applies. A rollout that touches a connection-critical service still needs its tested restore path.
+- **Dotfiles:** a needed chezmoi or dotfiles rollout needs two things, in this order, every time. First an independent judgement check: a blind review of the `chezmoi diff`, masked under the `ki-coordination` [query review](../../../work/ki-coordination/references/standard-queries.md#45-query-review), confirming that each change is needed and safe. Then the owner's direct approval of that reviewed diff. The review never stands in for the owner's approval, and the approval never skips the review; the task cites both. A rollout that touches a connection-critical service still needs its tested restore path.
 - **Software:** upgrading an already installed library or tool, our own releases included, needs no check. No session ever installs new software.
 
 The [machine grant](../assets/grant-machine.md) carries both rules, and RUN-1 checks that it keeps them.
