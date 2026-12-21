@@ -17,13 +17,13 @@ ki-refresh: external-spec · monthly
 
 ## 1. Introduction
 
-The authoritative and in-house sources behind the [Eleventy site standard](standard-eleventy-site.md) and [Audit Rubric](rubric.md). Mode REFRESH reads this file, re-fetches each source, diffs it against the standard + rubric + native rubric definition, then **bumps the `last reviewed` dates** and refreshes the `## Last review` block below (what changed is recorded in the commit, not a changelog). This is the skill's memory of where the standard comes from — keep it current.
+The authoritative and in-house sources behind the [Eleventy site standard](standard-eleventy-site.md) and [Audit Rubric](rubric.md). Mode REFRESH re-fetches each source, diffs it against the standard, rubric and native rubric definition, then bumps the `last reviewed` dates and refreshes the Last review block.
 
 [Back to contents](#contents)
 
 ## 2. Outside sources
 
-Two layers feed the standard: the **upstream tools** (Eleventy, Tailwind, Lucide — what they support and how they're configured) and the **in-house convention** (the shape the standard defines on top of those tools). A finding is only "upstream-driven" if it traces to the Authoritative table; everything else is house style and should be labelled as such.
+Two layers feed the standard: the **upstream tools** (Eleventy, Tailwind, Lucide) and the **in-house convention** the standard defines on top of them. A finding is "upstream-driven" only if it traces to the Authoritative table; everything else is house style and is labelled as such.
 
 ### 2.1 Authoritative
 
@@ -51,7 +51,7 @@ The standard is self-contained; it is the source of truth for house style. Any c
 
 ## 3. Last review
 
-The latest review, on 22 November 2026, re-fetched all three upstream sources and their package metadata, and re-checked that `ki-engineering` still owns the referenced toolchain layer. No source change affects the standard's Eleventy 3, config-less Tailwind 4 or vanilla Lucide delivery contract: Eleventy is stable at 3.1.8 with 4.0 still pre-release, Tailwind is at 4.3.5, and vanilla `lucide` 1.77.0 still ships its UMD build with `createIcons()`.
+All three upstream sources and their package metadata are current, and `ki-engineering` owns the referenced toolchain layer. The standard's Eleventy 3, config-less Tailwind 4 and vanilla Lucide delivery contract holds: Eleventy is stable at 3.1.8 with 4.0 pre-release, Tailwind is at 4.3.5, and vanilla `lucide` 1.77.0 ships its UMD build with `createIcons()`.
 
 **Watching:**
 

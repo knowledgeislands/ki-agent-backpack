@@ -102,15 +102,7 @@ Search is only safe if the index holds exactly what the base's owner has approve
 
 ### 4.3 Derived configuration schema
 
-Each generation carries a mapping, `mapping.json` with `schema: ki/kb-search/v1`, which says which base the index belongs to, which engine built it, which zones it covers and which documents it holds. The `tools-ki` `docs/specs/kb-search.md` owns native mechanics; the mapping's exact fields are the shared consumer boundary and are listed in [5.1](#51-the-mapping-fields). In outline:
-
-- **Identity.** The registry id, repository, physical absolute root, an explicit trust boundary, the index and a generation. The `index` is exactly `ki-kb-<registry_id>`, and the strings are safe and opaque.
-- **Engine.** The pinned engine, name, version and revision, with exactly one collection, the index itself.
-- **Declaration.** The base's purpose, the declared local folder for each zone, and a full SHA-256 of the relevant declaration.
-- **Generation files.** Absolute owned paths for the projection, config, database and model cache.
-- **Endpoint.** `daemon_url` is null or an explicitly assigned strict loopback HTTP URL. It is a trusted operator binding, not an identity attestation from qmd.
-- **Source declaration.** Two separate booleans, `source_store_declared` and `source_store_binding_declared`; neither asserts private source existence, availability or completeness.
-- **Documents.** A map from a hashed projection name to the document's original relative path and full raw-content SHA-256, so projection names cannot convey an unapproved source path to the engine.
+Each generation carries a mapping, `mapping.json` with `schema: ki/kb-search/v1`, which says which base the index belongs to, the engine that built it, the zones it covers and the documents it holds. `tools-ki`'s `docs/specs/kb-search.md` owns the native mechanics; the mapping's exact fields are the shared consumer boundary, set out in [5.1](#51-the-mapping-fields).
 
 The zone keys follow the settled layout, and a base not yet on it is still read:
 
@@ -193,7 +185,7 @@ Exact values the rules in section 4 point to.
 
 ### 5.1 The mapping fields
 
-The fields of `mapping.json` with `schema: ki/kb-search/v1`, outlined under [the derived configuration schema](#43-derived-configuration-schema):
+The fields of `mapping.json` with `schema: ki/kb-search/v1`, the derived configuration schema ([4.3](#43-derived-configuration-schema)) relies on:
 
 - **Identity:** `registry_id`, `repository`, physical absolute `root`, explicit `trust_boundary`, `index`, and safe opaque `generation` strings. `index` is exactly `ki-kb-<registry_id>`.
 - **Engine:** `engine: {name: "qmd", version: "2.8.3", revision: "facd35e01359e59d938bc9418e93fb9318addee3"}`; `collections: [index]` contains exactly that one collection.

@@ -97,7 +97,7 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 
 ‡ Component-specific status values remain under their component owners while KB-wide metadata reconciliation is pending.
 
-**Freshness** is carried by the timestamps, not by `ki-status`: a note is current while `ki-reviewed` is at or after its last `ki-updated`, and goes stale once `ki-updated` moves ahead of `ki-reviewed` (or `ki-reviewed` is absent). `ki-status` is reserved for a `ki-note-type`'s own lifecycle where it has one — for example the [Activity standard](standard-activities.md) uses `active` / `inactive`.
+**Freshness** is carried by the timestamps, not by `ki-status`: a note is current while `ki-reviewed` is at or after its last `ki-updated`, and goes stale once `ki-updated` moves ahead of `ki-reviewed` (or `ki-reviewed` is absent). `ki-status` is reserved for a `ki-note-type`'s own lifecycle where it has one — for example the [Activity standard](standard-activities.md) uses `active`, `paused` and `retired`.
 
 Every metadata field names its domain: `ki-note-type` classifies notes, and instrument-specific fields such as `ki-decision-type` remain owned by their instrument skill. A generic `type` is an old form of `ki-note-type`.
 

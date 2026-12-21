@@ -4,7 +4,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Mode EDUCATE — scaffold Cloudflare hosting
 
-Scaffold Cloudflare Workers Static Assets hosting for a new Knowledge Islands site. Follow this once per site; subsequent changes are handled by CONFORM or AUDIT. The full contract is in [the Cloudflare hosting standard](standard-cloudflare-hosting.md).
+Scaffold Cloudflare Workers Static Assets hosting for a new Knowledge Islands site, once per site; later changes go through CONFORM or AUDIT. The contract is [the Cloudflare hosting standard](standard-cloudflare-hosting.md).
 
 ## Contents
 
@@ -43,58 +43,13 @@ This opens a browser OAuth flow and stores user-scoped credentials outside the r
 
 ## 2. Create the site `wrangler.jsonc`
 
-The config lives at the **site root** selected by `[skills.ki-repo-website].site-root`, which defaults to `apps/site`. Use the canonical shape from the standard and adapt three fields: `name`, `compatibility_date`, and the `assets.directory` path.
-
-```jsonc
-{
-  // <site-name> — Cloudflare Workers deployment (Workers Static Assets, not Pages).
-  "name": "<site-name>",
-  "compatibility_date": "<YYYY-MM-DD>",
-  // The selected website implementation builds dist/ beside this file.
-  // Path is relative to THIS file.
-  "assets": { "directory": "./dist" },
-  // Persist Workers logs in the dashboard (Workers & Pages → <name> → Logs).
-  "observability": { "enabled": true }
-}
-```
-
-`assets.directory` notes:
-
-- **`"./dist"`** — `wrangler.jsonc` is at the repo root (`dist/` is a sibling).
-- **`"dist"`** — `wrangler.jsonc` and the build output both live in the canonical `apps/site/` application workspace.
-
-Set `compatibility_date` to today's date (`YYYY-MM-DD`). For a pure-assets Worker there is no runtime code, but the field is required.
+Create it at the **site root** selected by `[skills.ki-repo-website].site-root` (default `apps/site`), from the shape in [standard §5.1](standard-cloudflare-hosting.md#51-the-minimal-wranglerjsonc), adapting `name`, `compatibility_date` (today's date, `YYYY-MM-DD`) and `assets.directory`. The directory is relative to the config file: `"./dist"` or `"dist"` with the build output beside it, as the [standard](standard-cloudflare-hosting.md#43-the-dist-seam) sets.
 
 ---
 
 ## 3. Add the script family to `package.json`
 
-Add the local operations to `<site-root>/package.json`. Each command runs from the selected site workspace:
-
-```jsonc
-{
-  "scripts": {
-    "deploy": "bunx wrangler deploy",
-    "preview": "bun run build && bunx wrangler dev",
-    "upload": "bunx wrangler versions upload",
-    "clean": "rm -rf dist .wrangler"
-  }
-}
-```
-
-Expose the stable public aliases from the root `package.json`:
-
-```jsonc
-{
-  "scripts": {
-    "ki:site:deploy": "bun run --cwd apps/site deploy",
-    "ki:site:preview": "bun run --cwd apps/site preview",
-    "ki:site:upload": "bun run --cwd apps/site upload"
-  }
-}
-```
-
-Replace `apps/site` with the selected site root. For `site-root = "."`, use `bun run deploy`, `bun run preview`, and `bun run upload`. The local build/dev operations and public `ki:site:build` / `ki:site:dev` aliases are owned by `ki-repo-website` — do not redefine them here.
+Add `deploy`, `preview`, `upload` and `clean` to `<site-root>/package.json` ([standard §4.5](standard-cloudflare-hosting.md#45-the-script-family), illustrated in [the exemplars](exemplars.md#packagejson--the-hosting-script-family)), and the root `ki:site:deploy`, `ki:site:preview` and `ki:site:upload` aliases with the values in [standard §5.2](standard-cloudflare-hosting.md#52-the-public-hosting-aliases). The build and dev operations and the `ki:site:build` / `ki:site:dev` aliases belong to `ki-repo-website`; do not redefine them here.
 
 ---
 
@@ -149,48 +104,37 @@ Expected output includes `Published <name> (Uploaded …)` and a `*.workers.dev`
 
 Skip this section when the workers.dev URL is the intended public endpoint. A custom domain is optional and its absence is conformant.
 
-When a custom domain is wanted, configure it in the **Cloudflare dashboard** or through `wrangler.jsonc`. A `routes` block with `custom_domain: true` tells Cloudflare to serve the Worker at that domain, but Cloudflare only honours it if the domain's DNS is already managed in the same account.
+Configure the custom domain in the **Cloudflare dashboard** or through `wrangler.jsonc` (`routes` with `custom_domain: true`); Cloudflare honours it only if the domain's DNS is managed in the same account ([standard §4.4](standard-cloudflare-hosting.md#44-the-site-wranglerjsonc-shape)).
 
 1. Go to **Workers & Pages → Overview → `<name>` → Settings → Domains & Routes → Add → Custom Domain**.
-2. Enter the apex domain (`example.com`) and select **Add Custom Domain**. Alternatively, declare `custom_domain: true` under `routes` and redeploy.
-3. Cloudflare automatically creates a CNAME/A record pointing the apex at the Worker. No manual DNS entry needed when using `custom_domain: true`.
-4. Repeat for `www.example.com`.
+2. Enter the apex domain (`example.com`) and select **Add Custom Domain**, or declare `custom_domain: true` under `routes` and redeploy. Cloudflare creates the DNS record itself.
+3. `www` is not a custom domain: it redirects to the apex (§8).
 
-After a redeploy (`bun run ki:site:deploy`) the domain should resolve. DNS propagation may take a few minutes.
+After a redeploy (`bun run ki:site:deploy`) the domain resolves once DNS propagates, which may take a few minutes.
 
 ---
 
 ## 8. Add the `www` redirect rule
 
-The `www` route is declared in `wrangler.jsonc` so Cloudflare serves the Worker at `www.example.com`, but `www` should redirect to the apex rather than serve a duplicate. Create this redirect rule in the dashboard, not in wrangler:
-
-1. Go to the zone for `example.com` → **Rules → Redirect Rules → Create rule**.
-2. **Custom filter expression**: `(http.host eq "www.example.com")`.
-3. **Then**: redirect to `https://example.com${http.request.uri.path}`, type **301 (permanent)**, preserve path.
-4. Save and deploy the rule.
-
-Test with `curl -I https://www.example.com` — the response should be `301` with `Location: https://example.com/`.
+Create the zone's redirect rule in the dashboard, not in Wrangler, with the values in [standard §5.4](standard-cloudflare-hosting.md#54-the-www-redirect-rule) (zone → **Rules → Redirect Rules → Create rule**). Test with `curl -I https://www.example.com`: the response is `301` with `Location: https://example.com/`.
 
 ---
 
 ## 9. Set up Cloudflare Workers Builds (CI/CD)
 
-Cloudflare Workers Builds replaces manual `bun run ki:site:deploy` calls: a push to `main` triggers Cloudflare to build and redeploy automatically. No GitHub Actions deploy workflow is kept, not even as a fallback.
+Workers Builds replaces manual deploys, under [standard §4.6](standard-cloudflare-hosting.md#46-cicd): a push to `main` builds and redeploys, and no GitHub Actions deploy workflow is kept.
 
 1. Go to **Workers & Pages → `<name>` → Settings → Build**.
-2. Connect the GitHub repository (authorize the Cloudflare GitHub App if prompted). Linking the app to a Cloudflare account is a one-time step in the dashboard, by hand: there is no API for it, so a run cannot do it.
-3. Set the **build command** to `bun run ki:site:build`.
-4. Set the **deploy command** to `bun run ki:site:deploy` (or `bunx wrangler deploy` when no package script exists).
-5. For a monorepo, set the optional **root directory** to the directory from which those commands resolve. Do not configure a deploy directory; `assets.directory` in `wrangler.jsonc` owns the build-output path.
-6. Confirm the branch is `main`, save, then watch **Workers & Pages → `<name>` → Deployments** after the next push.
-
-If the repo runs a GitHub Action that commits to `main` before deploy (e.g. a content-apply or image-optimization step), that Action commits to `main`, which triggers Workers Builds — the two work together without conflict.
+2. Connect the GitHub repository, authorising the Cloudflare GitHub App if prompted. Linking the app to a Cloudflare account is a one-time dashboard step by hand: there is no API for it, so a run cannot do it.
+3. Set the **build command** to `bun run ki:site:build` and the **deploy command** to `bun run ki:site:deploy` (or `bunx wrangler deploy` when no package script exists).
+4. For a monorepo, set the optional **root directory** to where those commands resolve. Do not configure a deploy directory; `assets.directory` owns the output path.
+5. Confirm the branch is `main`, save, then watch **Workers & Pages → `<name>` → Deployments** after the next push.
 
 ---
 
 ## 10. Write the Cloudflare guide
 
-Record every dashboard-owned setting from the steps above in **`docs/guides/developer/cloudflare.md`** — the developer and maintainer guide for every Cloudflare aspect of this repository ([standard §4.10](standard-cloudflare-hosting.md#410-the-cloudflare-guide--dashboard-owned-settings)). Capture the exact values an operator enters: the Workers Builds build command, deploy command, and root directory (§9); the domain and redirect choices (§7–8); whether `workers.dev` serves (§6). Link to `wrangler.jsonc` for everything the config already declares rather than duplicating it. From now on, a dashboard change and its guide edit travel together.
+Record every dashboard-owned setting from the steps above in **`docs/guides/developer/cloudflare.md`** ([standard §4.10](standard-cloudflare-hosting.md#410-the-cloudflare-guide--dashboard-owned-settings)): the Workers Builds build command, deploy command and root directory (§9), the domain and redirect choices (§7–8) and whether `workers.dev` serves (§6). Link to `wrangler.jsonc` for what the config already declares. A dashboard change and its guide edit travel together.
 
 ---
 

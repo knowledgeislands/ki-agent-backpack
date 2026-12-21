@@ -29,9 +29,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-`ki-repo-tools`' distribution standard for the Homebrew tap that carries its tools' formulae, behind the `TAP` family of [the rubric](rubric.md). It was the `ki-repo-homebrew-tap` skill's standard until that skill was folded into `ki-repo-tools` on 22 November 2026. This skill **wraps Homebrew's external standard** — the [Formula Cookbook][cookbook], `brew audit`, and `brew style` — rather than inventing a house one. What this document adds on top of Homebrew is only the **tap-shape** conventions: the layout every Knowledge Islands tap shares and the sourcing rule. Where a rule is Homebrew's own, it is labelled _(spec)_; where it is a KI tap-shape convention, _(shape)_. The tracked upstream sources are in [sources.md](sources.md).
-
-The rules begin with what makes a repository a tap and where the `TAP` family applies ([4.1](#41-what-a-tap-is)), and the name Homebrew fixes for it ([4.2](#42-the-name-is-fixed-by-homebrew)). They then set the layout ([4.3](#43-repo-layout)), the shape of a formula ([4.4](#44-formula-shape)) and the rule that a formula installs from a versioned tarball, never from HEAD ([4.5](#45-sourcing--versioned-tarball-never-head)). The remaining parts cover the tap README and its formulae table ([4.6](#46-the-tap-readme)), optional continuous integration ([4.7](#47-ci--brew-test-bot)), the commit gate ([4.8](#48-commit-gate)), the config marker ([4.9](#49-config-marker)) and what only `brew` itself checks ([4.10](#410-what-brew-checks-that-this-skill-does-not)). The table of required formula parts is in [section 5](#5-reference).
+`ki-repo-tools`' distribution standard for the Homebrew tap that carries its tools' formulae, behind the `TAP` family of [the rubric](rubric.md). It **wraps Homebrew's external standard** — the [Formula Cookbook][cookbook], `brew audit`, and `brew style` — rather than inventing a house one, adding only the **tap-shape** conventions: the layout every Knowledge Islands tap shares and the sourcing rule. A rule that is Homebrew's own is labelled _(spec)_; a KI tap-shape convention is _(shape)_. The tracked upstream sources are in [sources.md](sources.md). The table of required formula parts is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -110,15 +108,7 @@ The README, LICENSE, `.gitignore`, and GitHub settings are **`ki-repo`'s**, not 
 
 A formula is a Ruby class Homebrew evaluates. Eight parts are required _(spec — Homebrew rejects a formula missing them)_. The formula name is the tool's name, and the class name is that name camelised.
 
-- The `class` declaration, `class <CamelCase> < Formula`.
-- A `desc`, one line of at most 80 characters that does not start with "A ", "An " or "The ".
-- A `homepage`, the tool's canonical URL, its source repository.
-- A `url`, a versioned release tarball ([4.5](#45-sourcing--versioned-tarball-never-head)), with the `sha256` of that exact tarball.
-- A `license`, an SPDX identifier.
-- A `def install`, which installs the built artifact or artifacts.
-- A `test do`, which exercises the **installed** binary doing its basic job in `testpath`, with an assertion on the result, not a stub `true`.
-
-Each part's rule, word for word, is in the table in [5.1](#51-the-required-parts-of-a-formula).
+The parts (`class`, `desc`, `homepage`, `url`, `sha256`, `license`, `def install`, `test do`) and each one's rule are in the table in [5.1](#51-the-required-parts-of-a-formula).
 
 A good `test do` runs a real command on a small input, as Homebrew's Formula Cookbook asks: for `mgit`, initialise a repository in `testpath` and assert that `mgit` lists it. The Cookbook calls a `--version` or `--help` assertion a bad test, though better than none, so such a test is the floor, kept only where the tool has no basic operation it can run offline, and `TAP-J2` reports it as weak.
 
@@ -156,7 +146,7 @@ A tap MAY carry a `.github/workflows/` job running [`brew test-bot`][testbot] �
 
 ### 4.8 Commit gate
 
-`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK`, the tap skill's `GATE-1` until the fold, checks what the committed `pre-commit` runs:
+`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK` checks what the committed `pre-commit` runs:
 
 - `ruby -wc` over the staged Ruby files, which checks syntax with warnings and never rewrites;
 - otherwise only check-only staged lints, never `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`; the tap audit runs in CI.
@@ -167,7 +157,7 @@ A tap MAY carry a `.github/workflows/` job running [`brew test-bot`][testbot] �
 
 ### 4.9 Config marker
 
-The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo]` and a keyless `[skills.ki-repo-tools]` table _(shape)_. The shape value stays although its skill folded into `ki-repo-tools`, so the tap keeps its own canonical hooks. The table is **validate-down** under `CONFIG-1`: a tap sets no delivery profile, so any key under it is unknown (the tap's shape is fixed by Homebrew, so there is nothing to tune). A `[skills.ki-repo-homebrew-tap]` table left from before the fold is stale, and `ki-repo` `STRUCT-2` warns until it is removed.
+The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo]` and a keyless `[skills.ki-repo-tools]` table _(shape)_. The shape value gives the tap its own canonical hooks. The table is **validate-down** under `CONFIG-1`: a tap sets no delivery profile, so any key under it is unknown (the tap's shape is fixed by Homebrew, so there is nothing to tune). A `[skills.ki-repo-homebrew-tap]` table is stale, and `ki-repo` `STRUCT-2` warns until it is removed.
 
 [Back to contents](#contents)
 

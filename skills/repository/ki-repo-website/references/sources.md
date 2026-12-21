@@ -33,6 +33,6 @@ The house's composition decision is the one source the core follows.
 
 ## 3. Last review
 
-The latest check, on 2 December 2026, brought TAXONOMY's Mutual exclusion bullet to [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md), the name the skill took on 22 November 2026. The review of 23 November still holds: TAXONOMY and [the website core standard](standard-website.md) agree on the neutral seam, exactly one purpose-specific implementation, and an orthogonal hosting adapter, and the `apps/site` default, override contract and lifecycle seam need no change.
+TAXONOMY and [the website core standard](standard-website.md) agree on the neutral seam, exactly one purpose-specific implementation and an orthogonal hosting adapter; the `apps/site` default, override contract and lifecycle seam need no change.
 
 [Back to contents](#contents)

@@ -18,9 +18,9 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 # Knowledge Islands interactive website standard
 
-Apply this skill to one interactive browser application. The current house implementation is React with Vite, producing static `dist/` output through the [`ki-repo-website`](../ki-repo-website/SKILL.md) lifecycle seam. Resolve the app, its `package.json`, Vite configuration, source entry, ordinary `build`, package-local `ki:site:dev`, and output from the core skill's selected `site-root`; the implementation table remains keyless. The repository root retains public `ki:site:*` aliases and delegates development to the selected package's same key.
+Apply this skill to one interactive browser application: React with Vite, producing static `dist/` output through the [`ki-repo-website`](../ki-repo-website/SKILL.md) lifecycle seam. Resolve the app, its `package.json`, Vite configuration, source entry, `build`, package-local `ki:site:dev` and output from the core skill's selected `site-root`; the implementation table stays keyless.
 
-Do not add Eleventy around a React SPA merely to satisfy a website standard. Eleventy does not bundle the application JavaScript, so that pairing creates two build systems without a content-collection need. Select [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) instead only when Markdown/data page generation is the primary architecture.
+Do not add Eleventy around a React SPA merely to satisfy a website standard: Eleventy does not bundle the application JavaScript, so the pairing makes two build systems without a content-collection need. Select [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) instead only when Markdown/data page generation is the primary architecture.
 
 Read [the app standard](references/standard-app-site.md), [the generated rubric](references/rubric.md), and [the sources](references/sources.md).
 

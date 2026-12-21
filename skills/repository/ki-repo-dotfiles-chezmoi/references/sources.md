@@ -19,23 +19,21 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The authoritative sources behind [the standard](standard-chezmoi-dotfiles.md), [the generated rubric](rubric.md), and its structured [rubric catalogue](../scripts/rubric/items/index.ts). Mode REFRESH reads this file, re-fetches each source, diffs it against the standard and catalogue, then **bumps the `last reviewed` dates** and refreshes the Last review block below (what changed is recorded in the commit, not a changelog).
+The sources behind [the standard](standard-chezmoi-dotfiles.md), [the generated rubric](rubric.md) and its [rubric catalogue](../scripts/rubric/items/index.ts). Mode REFRESH re-fetches each source, diffs it against the standard and catalogue, bumps the `last reviewed` dates and refreshes the Last review block.
 
-Three different kinds of claim live in this standard, and they carry different confidence:
+Three kinds of claim carry different confidence:
 
-- **Tool-behavior claims** (chezmoi behavior and format-editor APIs) are grounded in the tools' own official documentation — authoritative for the documented capability, but not a guarantee that every real input round-trips byte-for-byte.
-- **House-convention claims** (the shell-loader pattern, the bin/env dispatcher pattern, the Pattern A/B decision rule, the editor-selection and verification policy, the single-source multi-target templating pattern, the agent-instruction layering split, the audit-reporting etiquette) are derived from a **single anonymized case-study repo** (n=1, initially audited 2026-07-12, with the config-editing case reviewed 2026-07-14) — not a corpus the way [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s repo standard was derived from ten `knowledgeislands`-org repos. Treat every `[J]` criterion in the rubric as provisional until more repos have been audited against this skill and the pattern is confirmed to generalize.
-- **Directly observed claims** (that `chezmoi apply` replaces a target rather than editing it in place) rest on a single measurement against one chezmoi version on one platform, because the behavior is undocumented. They are load-bearing for diagnosis, not for correctness, and REFRESH must re-measure them rather than re-fetch a page.
+- **Tool-behaviour claims** (chezmoi behaviour and format-editor APIs) rest on the tools' official documentation: authoritative for the documented capability, not a guarantee that every real input round-trips byte-for-byte.
+- **House-convention claims** (the shell-loader and bin/env dispatcher patterns, the Pattern A/B decision rule, editor selection and verification policy, single-source multi-target templating, the agent-instruction layering split, audit-reporting etiquette) come from a **single anonymized case-study repo** (n=1), not a corpus as [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s standard was. Treat every `[J]` criterion in the rubric as provisional until more repos are audited and the pattern is confirmed to generalise.
+- **Directly observed claims** (that `chezmoi apply` replaces a target rather than editing it in place) rest on one measurement on one chezmoi version and platform, because the behaviour is undocumented. They are load-bearing for diagnosis, not correctness, and REFRESH re-measures them rather than re-fetching a page.
 
 [Back to contents](#contents)
 
 ## 2. Outside sources
 
-The standard follows chezmoi's own documentation and the selected format editors' documentation; its house conventions rest on one case-study repository and its measured claims on direct observation.
-
 ### 2.1 Authoritative
 
-The tool documentation first, then the in-house case study and measurements, each with the confidence the Introduction gives it.
+Tool documentation, then the case study and measurements, each at the confidence the Introduction gives it.
 
 #### 2.1.1 chezmoi.io
 
@@ -112,9 +110,7 @@ Measured, not documented.
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read every documentation source and the case-study repository; the measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version they were measured on. The chezmoi.io pages read as the standard says, and chezmoi's releases up to v2.74.2 change no rule here; the format-tooling sources and the house convention's loader, `bin/`, templating and layering patterns stand. All 46 scripts HEADER-1 covers carry the five-part header.
-
-Since 2 December 2026 HEADER-1 also covers `modify_` sources, as §4.4 of the standard says, so the five fragment bindings in the case-study repository carry the header too.
+23 November 2026: every documentation source and the case-study repository were re-read. The measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version measured. The chezmoi.io pages read as the standard says, releases up to v2.74.2 change no rule here, and the loader, `bin/`, templating and layering patterns stand. All 46 scripts HEADER-1 covered then carry the five-part header. HEADER-1 also covers `modify_` sources (§4.4 of the standard), and the five fragment bindings in the case-study repository carry the header too.
 
 **Watching:** a second and third chezmoi repository audited against the skill, to confirm or narrow every `[J]` criterion; and the measured claims on another platform or a materially newer chezmoi.
 

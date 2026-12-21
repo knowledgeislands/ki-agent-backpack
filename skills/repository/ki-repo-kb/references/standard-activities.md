@@ -78,8 +78,6 @@ A base declares its settings under `[skills.ki-repo-kb]`:
 - **`harness`** is the old name of `backpack`: AUDIT still reads it when `backpack` is absent and warns that it should be renamed.
 - **The table's other keys** belong to the [knowledge-base standard](standard-knowledge-base.md#47-zone-aliases-and-the-skillski-repo-kb-config-table), which warns on any key it does not know.
 
-A `[skills.ki-repo-kb-activities]` table is retired: [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s check (STRUCT-2) warns on it until it is removed.
-
 When activity notes exist, `_index.md` lists every note. A repository-standard Obsidian wikilink, with or without an alias, or a Markdown link satisfies index coverage; link-shaped text inside a fenced code block does not. CONFORM may safely create a missing index or append missing entries to a regular index file. It must not create the collection directory, replace a non-regular index entry, follow a symbolic link, or write directly; it prepares one proposal for the host.
 
 [Back to contents](#contents)
@@ -106,7 +104,7 @@ These theme checks apply only to active Activities; paused and retired Activitie
 
 An Activity may carry an optional top-level `ki-theme`, a territory theme slug. A theme is a label, not a home: it holds no work. An Activity with a housekeeping profile may name the theme in the profile's `theme` instead, which its runs inherit; when both are present they agree, and two themes that disagree warn.
 
-**The former name.** The former `ki-initiative` at the top level, or `initiative` in the profile, is the thread-model name for the theme: AUDIT warns on it until 7 November 2026 and fails it from that day, or earlier once a scan finds no residue.
+**The old name.** `ki-initiative` at the top level, or `initiative` in the profile, is the old name for the theme, and AUDIT fails it.
 
 Regular work is self-coordinating. An occurrence starts by its schedule or by whoever needs it, with no coordinating session; the territory's apex may discuss regular work but does not necessarily dispatch it. The link points upwards only: neither a theme page nor a Project note lists its Activities.
 

@@ -72,10 +72,7 @@ These checks keep the tool, its published surface and its documentation saying t
   - Where commands use tables, verify the [human-readable table contract](standard-tool-repositories.md#4112-human-readable-tables), including narrow-terminal fallback and plain redirected output.
   - Run the repository's isolated regression fixtures for these observable relationships; a static audit does not prove them.
 - Put accepted observable behaviour in a Specification, durable rationale in a Decision Record, practical operation in a guide, and genuinely future work in the selected work tracker. Do not create a roadmap item merely to perform routine documentation alignment.
-- **Configuration versioning.** New user-authored configuration has no schema/version field while it has one current shape.
-  - Read only recognised legacy shapes, make repair explicit and previewable, and keep ordinary reads non-mutating.
-  - Give each generated output contract its own v1 identity before the first stable release.
-  - Do not renumber internal persisted-state migration markers without a migration.
+- **Configuration versioning** follows [4.9 of the tool-repository standard](standard-tool-repositories.md#49-input-and-output-contracts): no schema/version field in new user-authored configuration while it has one current shape, only recognised legacy shapes read, explicit and previewable repair, non-mutating ordinary reads, a v1 identity per generated output contract before the first stable release, and no renumbering of internal persisted-state migration markers without a migration.
 - When a guide uses a diagram, keep its source, generated artifact, and explanatory prose together and verify that their relationships still match the implementation. A diagram is conditional on helping a reader understand a real boundary, not a required ornament for every CLI.
 
 [Back to contents](#contents)

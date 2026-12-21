@@ -4,7 +4,7 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 # Compatible backpack exemplars
 
-Worked examples for distinguishing the source-backpack container from its installed compatible payload. These illustrate the [standard](standard-compatible-backpack.md); they do not add requirements.
+Worked examples of the source-backpack container and its installed compatible payload. They illustrate the [standard](standard-compatible-backpack.md) and add no requirements.
 
 ## Source-backpack layout
 
@@ -33,13 +33,11 @@ ROADMAP.md
 .ki.toml
 ```
 
-Semantic grouping beneath `skills/` is valid. The capability identity still comes from the leaf directory and its `SKILL.md` name.
-
-MCP servers remain in independently released `mcp-*` repositories and do not occupy a source-backpack shelf.
+Semantic grouping beneath `skills/` is valid; capability identity still comes from the leaf directory and its `SKILL.md` name. MCP servers stay in independently released `mcp-*` repositories, off the shelves.
 
 ## Installed compatible payload
 
-The current verified archive publishes only the supported capability-bearing directories:
+The verified archive publishes only the supported capability-bearing directories:
 
 ```text
 <installed owner>/<installed repository>/
@@ -48,11 +46,11 @@ The current verified archive publishes only the supported capability-bearing dir
   hooks/
 ```
 
-The installed path supplies backpack identity and physical source. Runtime discovery links are separate, host-managed activation state pointing into this verified installation. They never point at an arbitrary source checkout.
+The installed path supplies backpack identity and physical source. Runtime discovery links are separate, host-managed activation state pointing into this verified installation, never at a source checkout.
 
 ## Backpack declaration
 
-A source backpack opts into this standard and declares its capability namespace in the same table:
+A source backpack declares its capability namespace in `[skills.ki-repo-backpack]`:
 
 ```toml
 [skills.ki-repo]
@@ -63,4 +61,4 @@ prefix = "ki"
 [skills.ki-skills]
 ```
 
-When the physical file already exists and only `[skills.ki-repo-backpack]` is missing, CONFORM may append a keyless marker but cannot infer the provider-owned prefix. Missing, prefix-less, or unsafe configuration remains a reported manual case.
+CONFORM may append a keyless marker when only the table is missing ([4.7](standard-compatible-backpack.md#47-backpack-declaration)); it cannot infer the prefix, and missing, prefix-less or unsafe configuration stays a manual case.

@@ -34,9 +34,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-The rationale behind [the generated rubric](rubric.md) and its structured catalogue. Grounded in chezmoi's own documented behavior plus one anonymized real-repo case study — see [sources](sources.md) for provenance and the honesty note on what's tool behavior versus house convention.
+The rationale behind [the generated rubric](rubric.md) and its structured catalogue, grounded in chezmoi's documented behaviour and one anonymized case study; [sources](sources.md) separates tool behaviour from house convention.
 
-The rules follow a dotfiles source repository from its layout to its upkeep. They say how source names map to files in `$HOME` and how to keep the source and the rendered targets from drifting apart ([4.1](#41-repo-layout--naming) and [4.2](#42-edit-discipline)), how shell configuration is loaded ([4.3](#43-shell-configuration-loader-not-rc)), and how scripts are introduced and dispatched ([4.4](#44-script-headers) and [4.5](#45-bin-dispatcher-pattern)). They then cover files an application rewrites for itself ([4.6](#46-app-mutated-config-handling)), configuration rendered once for several targets ([4.7](#47-single-source-multi-target-config-templating)), where agent instructions live ([4.8](#48-agent-instruction-layering)), platform gotchas ([4.9](#49-ostooling-gotchas)), the boundary with Git policy ([4.10](#410-git-boundary)) and the files a source repository is expected to have ([4.11](#411-repo-shape-expectations-additive-to-generic-repo-standard-checks)). The order in which source prefixes combine, and the script header's file coverage, are in [section 5](#5-reference).
+The rules follow a source repository from layout to upkeep: how source names map to `$HOME` and how to keep source and targets from drifting ([4.1](#41-repo-layout--naming), [4.2](#42-edit-discipline)); shell configuration ([4.3](#43-shell-configuration-loader-not-rc)); scripts ([4.4](#44-script-headers), [4.5](#45-bin-dispatcher-pattern)); files an application rewrites ([4.6](#46-app-mutated-config-handling)); configuration rendered for several targets ([4.7](#47-single-source-multi-target-config-templating)); agent instructions ([4.8](#48-agent-instruction-layering)); platform gotchas ([4.9](#49-ostooling-gotchas)); the Git boundary ([4.10](#410-git-boundary)); and expected files ([4.11](#411-repo-shape-expectations-additive-to-generic-repo-standard-checks)). The prefix order and the header's file coverage are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -90,11 +90,11 @@ chezmoi maps source-tree names to `$HOME` targets through prefixes that combine:
 | `private_<name>`    | group and world permissions removed from the target    |
 | `<name>.tmpl`       | rendered as a Go template before being written         |
 
-Prefixes combine in the fixed order chezmoi's source state attributes page sets for each kind of entry, not in any order, and a regular file and a directory have different orders; a directory takes no `executable_`. The two orders and a worked example are in [5.1](#51-source-prefix-order). A leading double-underscore (`executable__foo`) is a legitimate trick to force early lexical sort order among sibling scripts — not a typo.
+Prefixes combine in the fixed order chezmoi's source state attributes page sets for each kind of entry, not in any order, and a regular file and a directory have different orders; a directory takes no `executable_`. The two orders and a worked example are in [5.1](#51-source-prefix-order). A leading double underscore (`executable__foo`) legitimately forces early lexical sort order among sibling scripts.
 
-`bin/` **executable convention**: scripts named `executable_<name>` under a `bin/` source directory land on `$PATH` as `~/bin/<name>`. Other chezmoi source-attribute prefixes (`symlink_`, `private_`, `dot_`, etc.) are equally legitimate for a file living under `bin/` — the convention is "every file carries _a_ recognized chezmoi attribute prefix," not "every file is specifically `executable_`."
+`bin/` **executable convention**: scripts named `executable_<name>` under a `bin/` source directory land on `$PATH` as `~/bin/<name>`. Other source-attribute prefixes (`symlink_`, `private_`, `dot_` and so on) are equally legitimate under `bin/`: every file carries _a_ recognised chezmoi attribute prefix, not necessarily `executable_`.
 
-**`chezmoi doctor/status/managed/unmanaged`** is the standard health-check workflow: `doctor` runs chezmoi's own built-in diagnostics, `status` shows pending apply drift, `managed`/`unmanaged` diff the source tree against `$HOME` to catch files that should (or shouldn't) be tracked — run this periodically, not just once at repo setup.
+**`chezmoi doctor/status/managed/unmanaged`** is the standard health-check workflow: `doctor` runs chezmoi's built-in diagnostics, `status` shows pending apply drift, and `managed`/`unmanaged` diff the source tree against `$HOME` to catch files that should or should not be tracked. Run it periodically, not just at setup.
 
 **`.chezmoiignore` negation-through-ignored-parents**: unlike strict `.gitignore` semantics, a `!`-negation line in `.chezmoiignore` matches through a broadly ignored parent directory without needing an intermediate un-ignore of that parent — `dir/*/*` then `!dir/*/specific-file` un-ignores `specific-file` under any immediate child of `dir/`, with no `!dir/*/` line needed in between.
 
@@ -106,9 +106,9 @@ Prefixes combine in the fixed order chezmoi's source state attributes page sets 
 
 **Managed target retirement.** When a managed source is renamed or deleted, append its old home-relative target path to `.chezmoiremove` so every managed machine receives the removal on its next apply. Treat this file as an append-only migration ledger: append a dated, concise reason at the end, retain the block until every managed machine has applied it, and prune only through a deliberate housekeeping pass. Do not treat a successful apply on one machine as evidence that a shared removal record is safe to discard.
 
-**Review a change scoped, and know which command recurses.** `chezmoi diff` over a whole source tree renders every managed target and can take minutes on a large one, so review a change by passing the target paths it touches. Two commands answer different questions and disagree on directory arguments: `chezmoi status <dir>` recurses by default and lists every changed target beneath it, while `chezmoi diff <dir>` prints _nothing at all_ without `-r`/`--recursive` — it reports on the directory entry itself, which is usually unchanged, and exits 0. An empty scoped `diff` is therefore not evidence that a directory is clean. Measured on chezmoi v2.72.2 and again on v2.74.1. Use `chezmoi status <dir>` for the inventory of what will change and `chezmoi diff -r <dir>` for the content, and note that a shell glob is not a substitute: chezmoi resolves arguments against managed targets, so an unexpanded `'~/dir/*'` fails with `not managed`.
+**Review a change scoped, and know which command recurses.** `chezmoi diff` over a whole source tree renders every managed target and can take minutes on a large one, so review a change by passing the target paths it touches. Two commands answer different questions and disagree on directory arguments: `chezmoi status <dir>` recurses by default and lists every changed target beneath it, while `chezmoi diff <dir>` prints _nothing at all_ without `-r`/`--recursive` — it reports on the directory entry itself, which is usually unchanged, and exits 0. An empty scoped `diff` is therefore not evidence that a directory is clean. Measured on v2.72.2 and v2.74.1. Use `chezmoi status <dir>` for the inventory of what will change and `chezmoi diff -r <dir>` for the content, and note that a shell glob is not a substitute: chezmoi resolves arguments against managed targets, so an unexpanded `'~/dir/*'` fails with `not managed`.
 
-**A successful apply is not a loaded config.** `chezmoi apply` writes a target by replacing it, not by editing it in place — the target's inode changes, measured directly on chezmoi v2.72.0 and again on v2.74.1. An application that watches its config file for changes may be watching the old inode, so it can keep running on the pre-apply configuration indefinitely with no error anywhere: chezmoi reports success, `chezmoi diff` is empty, and the file on disk is correct. This is most visible in long-running GUI applications that hot-reload their own config. When an apply appears to have had no effect, check the target's content before re-diagnosing the source, then force the application to re-read it — open its config file in the application and save it (a real write on the current inode, which the watcher will see), or restart the application. Note also that settings which govern the state a UI element is _created_ in will not retroactively change elements already on screen.
+**A successful apply is not a loaded config.** `chezmoi apply` writes a target by replacing it, not by editing it in place — the target's inode changes (measured on v2.72.0 and v2.74.1). An application that watches its config file for changes may be watching the old inode, so it can keep running on the pre-apply configuration indefinitely with no error anywhere: chezmoi reports success, `chezmoi diff` is empty, and the file on disk is correct. This is most visible in long-running GUI applications that hot-reload their own config. When an apply appears to have had no effect, check the target's content before re-diagnosing the source, then force the application to re-read it — open its config file in the application and save it (a real write on the current inode, which the watcher will see), or restart the application. Note also that settings which govern the state a UI element is _created_ in will not retroactively change elements already on screen.
 
 [Back to contents](#contents)
 
@@ -159,7 +159,7 @@ The header sits directly after the shebang line, or at the top of a file with no
 
 A good existing explanation is kept, never shortened: where it opens technically, the plain-English first line and description go first and the existing explanation follows as notes. In a `.tmpl` source the header must survive rendering, so it sits after the shebang and outside every template directive.
 
-The rule covers every executable file and script in the source, and excludes tests and the shell start-up fragments a loader sources. The exact list of what is covered and what is excluded is in [5.2](#52-the-script-headers-file-coverage). The repository's always-loaded guidance states the rule, and its own script audit checks it.
+The rule covers every executable file and script in the source and excludes tests and the shell start-up fragments a loader sources; the exact list is in [5.2](#52-the-script-headers-file-coverage). The repository's always-loaded guidance states the rule, and its own script audit checks it.
 
 [Back to contents](#contents)
 
@@ -247,9 +247,7 @@ To review managed personal instructions section by section and verify affected s
 
 `ki-git` owns portable Git and commit policy, including safe lock recovery.
 
-Chezmoi's registration of backpack hooks in runtime settings belongs to `ki-env-binding-chezmoi`'s [hook registration standard](../../../environment/ki-env-binding-chezmoi/references/standard-chezmoi-hook-registration.md); this standard does not define Git hygiene or remove locks.
-
-Its existing local physical-lock observation is scoped evidence for a chezmoi repository, not an independent portable Git policy.
+Chezmoi's registration of backpack hooks in runtime settings belongs to `ki-env-binding-chezmoi`'s [hook registration standard](../../../environment/ki-env-binding-chezmoi/references/standard-chezmoi-hook-registration.md); this standard does not define Git hygiene or remove locks. Its physical-lock observation is scoped evidence for a chezmoi repository, not a portable Git policy.
 
 The chezmoi source declares no commit gate (`GIT-2`): it commits no `.githooks/` path and binds no `core.hooksPath`, so `ki-repo` `HOOK-1` to `HOOK-4` are not applicable to it. The dotfiles repository must have no hook. Its gate is the manual one its `AGENTS.md` names, the source's tests and focused audit, which a session runs before it commits ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
 
@@ -266,7 +264,7 @@ This is _additive_ to a generic repo standard's file-presence checks (README/LIC
 
 ## 5. Reference
 
-Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
+Detail the rules in section 4 point to; it adds no rule.
 
 ### 5.1 Source prefix order
 

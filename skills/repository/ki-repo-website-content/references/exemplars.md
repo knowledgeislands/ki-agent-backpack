@@ -6,25 +6,15 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 ## Contents
 
-- [Collections](#collections)
 - [Selected patterns](#selected-patterns)
 
-Curated patterns worth reading when authoring or auditing a Knowledge Islands Eleventy site. Use these as concrete references — what an `eleventy.config.ts` looks like with the required transforms wired, how the Tailwind entry point is structured, what the `package.json` script family looks like for a monorepo site, and how a `base.njk` layout composes its partials. These complete shapes remain separate because embedding them in the normative standard would make that reference unwieldy. Do not copy them wholesale; adapt to the specific site's content model, tokens, and nav shape. For the full standard, see [the Eleventy site standard](standard-eleventy-site.md); for source provenance, see [sources.md](sources.md).
-
-## Collections
-
-| Source | URL | What it covers |
-| --- | --- | --- |
-| Eleventy docs | [11ty.dev docs][eleventy] | Config API: `addTransform`, `addDataExtension`, `eleventy.before`, `dir` |
-| Tailwind CSS v4 docs | [tailwindcss.com docs][tailwind] | Config-less `@import "tailwindcss"`, `@theme inline`, the CLI |
-| Lucide docs | [lucide.dev guide][lucide] | UMD passthrough delivery, client-side `createIcons()` initialisation |
-| KI Website (in-house) | [ki-repo-website repo][ki-website] | Reference implementation: monorepo layout, config, Tailwind, wrangler |
+Complete shapes for authoring or auditing a Knowledge Islands Eleventy site: an `eleventy.config.ts` with the required transforms, the Tailwind entry point, the `package.json` script family for a monorepo site, and a `base.njk` layout. Adapt them to the site's content model, tokens and nav shape rather than copying them. The rules are in [the Eleventy site standard](standard-eleventy-site.md); upstream sources are in [sources.md](sources.md).
 
 ## Selected patterns
 
 ### `eleventy.config.ts` — the two required transforms and the Tailwind lifecycle hook
 
-The config exports a default function. Two transforms are always present: `explicit-index-links` rewrites absolute internal `href`/`src` attributes to relative paths (making `dist/` portable — this is standard invariant 2), and `external-link-icons` appends a Lucide icon to prose external links. The `eleventy.before` hook compiles Tailwind with `--minify` on a one-shot build; in serve/watch mode the CLI runs in parallel and `addWatchTarget` reloads the browser when it writes a new CSS file (standard invariant 4). The `dir` block emits to `./dist` inside the selected site root.
+Two transforms are always present: `explicit-index-links` rewrites absolute internal `href`/`src` to relative paths (invariant 2), and `external-link-icons` appends a Lucide icon to prose external links. The `eleventy.before` hook compiles Tailwind with `--minify` on a one-shot build; in serve/watch mode the CLI runs in parallel and `addWatchTarget` reloads the browser on a new CSS write (invariant 4).
 
 ```typescript
 import { execSync } from 'node:child_process'
@@ -101,7 +91,7 @@ export default function (eleventyConfig: UserConfig) {
 
 ### Tailwind v4 entry — `src/assets/css/main.css`
 
-No `tailwind.config.*` file anywhere — Tailwind 4 is configured entirely in CSS (standard invariant 1). `main.css` is the entry point and an import chain: `@import "tailwindcss"` first, then `tokens.css`, then page/section partials. `tokens.css` defines the semantic design tokens as CSS custom properties; `@theme inline { … }` exposes them to Tailwind utilities so templates use token names, never hard-coded hex values. Note: `tailwindcss` must be listed as its own dependency (not just transitively via `@tailwindcss/cli`) so the `@import "tailwindcss"` resolves correctly from the monorepo workspace.
+No `tailwind.config.*` (invariant 1): `main.css` imports `tailwindcss`, then `tokens.css`, which defines the semantic tokens that `@theme inline` exposes to utilities. List `tailwindcss` as its own dependency so the import resolves from the monorepo workspace.
 
 ```css
 /* main.css — Tailwind entry point.  No tailwind.config.* file. */
@@ -141,7 +131,7 @@ No `tailwind.config.*` file anywhere — Tailwind 4 is configured entirely in CS
 
 ### `package.json` — the site script family
 
-These scripts live in the site package at the conventional `apps/site/` value selected by `[skills.ki-repo-website].site-root`. `ki:site:dev` uses `concurrently` to run the Tailwind `--watch` process (`ki:site:dev:css`) and the Eleventy dev server (`ki:site:dev:serve`) in parallel, named `css`,`11ty`. `build` invokes the Eleventy CLI directly through Bun — the `eleventy.before` hook handles Tailwind minification inside the same process. The repository root owns the public `ki:site:*` aliases; hosting scripts belong to the selected hosting adapter.
+These scripts live in the site package at the selected site root (conventionally `apps/site/`). `ki:site:dev` runs `concurrently` over the Tailwind `--watch` (`ki:site:dev:css`) and the Eleventy dev server (`ki:site:dev:serve`), named `css`,`11ty`. `build` invokes Eleventy through Bun; the `eleventy.before` hook minifies Tailwind in the same process.
 
 ```json
 {
@@ -157,7 +147,7 @@ These scripts live in the site package at the conventional `apps/site/` value se
 
 ### Nunjucks base layout — `_includes/layouts/base.njk`
 
-The `base.njk` layout is the `<html>` shell for every page. It includes `seo-meta.njk` (canonical + OG + Twitter tags) from `_includes/partials/`, loads the compiled `main.css`, pulls in font `<link>` tags, and initialises Lucide client-side with a `<script>` at the end of `<body>`. Page-specific layouts extend `base.njk` via `{% extends %}` or wrap it; prose pages set `layout: layouts/base.njk` in their cascade data file, never in individual front matter. The `content | safe` filter is the injection point for the page body.
+`base.njk` is the `<html>` shell: it includes `seo-meta.njk`, loads the compiled `main.css` and fonts, and initialises Lucide client-side at the end of `<body>`. Page layouts extend or wrap it; prose pages set `layout: layouts/base.njk` in their cascade data file, never in individual front matter. `content | safe` injects the page body.
 
 ```nunjucks
 <!doctype html>
@@ -182,10 +172,3 @@ The `base.njk` layout is the `<html>` shell for every page. It includes `seo-met
 </body>
 </html>
 ```
-
-`seo-meta.njk` emits the canonical link plus OG and Twitter card tags from `site` global data and page front matter — included from `base.njk` so every page carries them automatically. Pages that should not be indexed set `noindex: true` in front matter; the partial emits `<meta name="robots" content="noindex, nofollow">` instead.
-
-[eleventy]: https://www.11ty.dev/docs/
-[tailwind]: https://tailwindcss.com/docs
-[lucide]: https://lucide.dev/guide/
-[ki-website]: https://github.com/knowledgeislands/ki-website

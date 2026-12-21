@@ -42,15 +42,7 @@ ki-status: in force
 
 This is the full, quotable standard behind the `ki-repo-tools` skill. A `tools-*` repo holds **one** standalone command-line tool, distributed by a `curl | bash` installer and a companion Homebrew tap formula. This document governs the **container** and shared public interface conventions language-agnostically. The reference implementations are `tools-mgit` (Bash) and `tools-ki` (TypeScript/Bun). The line-by-line audit items are in [rubric.md](rubric.md); the tracked external specs and in-house references are in [sources.md](sources.md).
 
-The aim is that anyone who has used one Knowledge Islands tool can predict how the next one is installed, upgraded, versioned and asked for help, and that a checker can tell when a repository has drifted from that shape. The model is deliberately narrow: the standard judges the container, meaning the repository's shape and the wiring that keeps it honest, and a small public interface the tools share. It does not judge what a tool's own commands do.
-
-The rules fall into five groups:
-
-- **Shape and delivery** (the first eight rules): what a tool repository contains, how it is versioned and released, how it is installed, and what readiness a change and a release need.
-- **Contracts** (input and output): how configuration and generated output are versioned.
-- **Capability conditionals**: which further checks the repository's language and files switch on, and the commit gate that goes with them.
-- **Shared CLI conventions and the manual**: how every tool answers help, diagnostics and completion, how tables are drawn, and how the manual page is written.
-- **The marker and ownership**: how a repository opts in, and what other skills own.
+The aim is that anyone who has used one Knowledge Islands tool can predict how the next one is installed, upgraded, versioned and asked for help, and that a checker can tell when a repository has drifted from that shape. The standard judges the container, meaning the repository's shape and the wiring that keeps it honest, and a small public interface the tools share. It does not judge what a tool's own commands do.
 
 The exact layouts, the table of capability signals, an example declaration and the manual macros are in [section 5](#5-reference).
 
@@ -95,9 +87,9 @@ The rules, part by part, from the container to what other skills own.
 
 ### 4.1 Scope: container, not contents
 
-This standard judges the **container** (the repo's shape) and a small shared public interface — it does **not** judge the quality of tool-specific operations. A shell tool must be shellcheck-clean and carry a bats suite; this standard checks those are **wired into CI** and that the suite's assertions can fail, not what they report. Whether a tool's own operations are correct, well-factored, or fast is its author's concern.
+This standard judges the **container** (the repo's shape) and a small shared public interface, not the quality of tool-specific operations. A shell tool must be shellcheck-clean and carry a bats suite; the standard checks those are **wired into CI** and that the suite's assertions can fail, not what they report.
 
-Applicability is declaration or structure: `[skills.ki-repo-tools]` in `.ki.toml` or a root `bin/` directory activates the complete audit. With neither, `ki repo audit --skill ki-repo-tools` reports one `NA` and stops. A declared repository without `bin/` and an undeclared repository with `bin/` remain applicable; the former fails the executable-container requirement and the latter is audited for the missing declaration.
+Applicability is declaration or structure: `[skills.ki-repo-tools]` in `.ki.toml` or a root `bin/` directory activates the complete audit. With neither, `ki repo audit --skill ki-repo-tools` reports one `NA` and stops. A declared repository without `bin/` fails the executable-container requirement; an undeclared repository with `bin/` is audited for the missing declaration.
 
 One tool per repo. A repo that would ship two distinct tools is two repos, with one exception: a **tool family**, several tools behind one front command, may share one workspace repository. Each tool in it keeps its own executable, tests, version marker, tags, changelog, release and formula, under [4.2](#42-repository-layout), [4.5](#45-versioning--releases) and [4.8](#48-the-distribution-contract), and a library the tools share has no executable. `tools-ki` is the first: the `ki` front command over separately shipped `ki-<name>` tools.
 
@@ -105,33 +97,13 @@ One tool per repo. A repo that would ship two distinct tools is two repos, with 
 
 ### 4.2 Repository layout
 
-A tool repository has a small, fixed set of root entries. The tree is in [5.1](#51-repository-layouts); in words:
-
-- `bin/<name>` is the executable: required, and `chmod +x`.
-- `install.sh` is the curl installer, the `curl | bash` contract. Expected.
-- `tests/` or `src/tests/` holds the executable test suite: a `*.bats` suite under `tests/` for a shell tool. Expected.
-- `.github/workflows/*.yml` holds CI, lint and test, on push or on manual dispatch only. Expected.
-- `man/<name>.1` is the optional manual source; when present, mandoc runs in CI.
-- `CHANGELOG.md` is the pre-1.0 baseline or the dated 1.0+ release history. Expected.
-- `docs/guides/developer/` holds `definition-of-done.md`, the required repository-defined delivery-readiness guide, and `releasing.md`, the required repository-defined release guide.
-- `README.md` and `LICENSE` are [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s job.
-- `.ki.toml` carries the qualified `ki-repo` and `ki-repo-tools` declarations.
-
-The requirements on these entries:
+A tool repository has a small, fixed set of root entries, shown in [5.1](#51-repository-layouts). `README.md` and `LICENSE` are [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s job. The requirements on the entries:
 
 - **`bin/` with ≥1 executable file and both developer delivery guides are hard requirements** — their absence is a FAIL. Everything else is expected-but-optional (WARN when absent): a repo can be mid-scaffold.
 - **CI may run on manual dispatch only.** A tool repository may trigger its CI and release workflows by `workflow_dispatch` alone, with no push trigger, because its local commit gate is the per-change check.
 - The **primary** bin file is the one whose name matches the repo's `<name>` (a `tools-mgit` repo → `bin/mgit`); the capability checks read its shebang.
 
-A tool family under [4.1](#41-scope-container-not-contents)'s exception keeps the root files above, less `bin/` and `CHANGELOG.md`, and gives each tool a workspace package, as the second tree in [5.1](#51-repository-layouts) shows:
-
-- `packages/<name>/` is the front command, with its `bin/<name>` (the front's executable and the primary bin: required, `chmod +x`), its `CHANGELOG.md` (expected) and its `tests/` (expected).
-- `packages/<tool>/` is each other tool, the same shape: `bin/<tool>`, `CHANGELOG.md`, `tests/`.
-- `packages/<library>/` is a library the tools share, with no `bin/`.
-- `install.sh` is one installer for the family. Expected.
-- The other root files above stay at the root.
-
-The requirements on a family:
+A tool family under [4.1](#41-scope-container-not-contents)'s exception keeps the root files, less `bin/` and `CHANGELOG.md`, and gives each tool a workspace package, as the second tree in [5.1](#51-repository-layouts) shows. Its requirements:
 
 - **Each tool's `packages/<tool>/bin/<tool>` is a hard requirement,** as `bin/` is for a single tool; a shared library has none.
 - The primary bin is the front command's, `packages/<name>/bin/<name>` (`tools-ki` → `packages/ki/bin/ki`).
@@ -215,13 +187,13 @@ What the repo _is_ decides which checks apply, so the same standard covers a bas
 
 - **A primary bin with a `bash` or `sh` shebang** (a shell tool) needs two things in CI and one in the commit gate.
   - A CI workflow that references **shellcheck**, so the tool is shellcheck-clean.
-  - A `tests/` folder holding a **`*.bats`** suite that CI runs (it references `bats`) and whose `[[ ]]` and `!` assertions end `|| false` (`SHELL-FATAL`, [below](#4102-fatal-bats-assertions)).
-  - With or without a `package.json`, a committed `.githooks/pre-commit` that runs `shellcheck` and `bash -n` over the staged shell files and `mandoc -T lint` over the staged manual pages, check-only, and no `bats` suite or `ki repo audit`, which run in CI (`SHELL-HOOK`, [below](#4101-commit-gate)).
+  - A `tests/` folder holding a **`*.bats`** suite that CI runs (it references `bats`) and whose `[[ ]]` and `!` assertions end `|| false` (`SHELL-FATAL`, [4.10.2](#4102-fatal-bats-assertions)).
+  - With or without a `package.json`, a committed `.githooks/pre-commit` that runs `shellcheck` and `bash -n` over the staged shell files and `mandoc -T lint` over the staged manual pages, check-only, and no `bats` suite or `ki repo audit`, which run in CI (`SHELL-HOOK`, [4.10.1](#4101-commit-gate)).
 - **A `package.json`** (a TS/Bun tool) defers lint and test to **`ki-engineering`**, and the repo MUST also declare `[skills.ki-engineering]` in `.ki.toml`. The shell checks do not apply.
 - **A physical `man/<tool>.1` page** needs CI to run `mandoc -T lint man/<tool>.1`, directly or through the repository's native task runner. The installer publishes the page and `--link` links it alongside the executable.
 - **Another language** (Python, Go and so on) defers to that language's own toolchain. The container checks (bin, install.sh, versioning, changelog, CI, tests) still apply.
 
-There is deliberately **no `ki-shell` skill**: shell is the reference language, and its two tool-specific gates (shellcheck, bats) live here as capability conditionals rather than a separate skill (YAGNI at n=1). If a second shell-specific concern emerges, revisit. `SHELL-HOOK` agrees with that decision rather than superseding it: it is the shell capability's commit-gate content criterion, described under [Commit gate](#4101-commit-gate).
+There is no `ki-shell` skill: shell is the reference language, and its tool-specific gates (shellcheck, bats, and the `SHELL-HOOK` commit-gate content criterion under [Commit gate](#4101-commit-gate)) live here as capability conditionals.
 
 [Back to contents](#contents)
 
@@ -233,7 +205,7 @@ A tool repository's committed hooks are the `ki-repo` canonical pair for the `ki
   - `shellcheck` and `bash -n` over each staged shell file, found by a `.sh` or `.bash` name or a `sh` or `bash` shebang; and
   - `mandoc -T lint` over each staged `man/*.[1-9]` page.
 - With a package, the `ki-engineering` content takes the place of the Markdown lines, followed by the same shell block. `SHELL-HOOK` applies in both variants.
-- Neither calls `ki`: the `ki-repo-tools` audit runs in CI.
+- Neither calls `ki`: the audit runs in CI.
 - `commit-msg` runs `ki git check-message "$1"` without a package and Commitlint with one.
 - The `bats` suite, like any test suite, and any `ki repo audit`, conform, repair, `--fix` or `--write` belong to the manual gate and CI, never the commit gate, so `SHELL-HOOK` fails a hook that runs one.
 - `ki-repo` owns whether the hook exists, is bound and matches its canonical text (`HOOK-1`, `HOOK-2`, `HOOK-4`).
@@ -242,11 +214,10 @@ A repository-specific check that is fast and check-only joins the gate as a line
 
 A tool that commits an artefact assembled from its sources declares it in its marker table, in the form shown in [5.3](#53-the-assembled-artefact-declaration), and `ASSEMBLE-1` runs the repository's own check from the repository root, without a shell, in the focused audit:
 
-- The check's program must be a git-tracked executable regular file whose resolved path stays inside the repository, including through parent-directory symlinks.
-- The audit freezes the current Git index and reads the declaration, checker, artefact and sources from a disposable checkout of its raw blobs, without working-tree attributes or checkout filters, then runs the check there without a shell under a 60-second timeout.
+- The check's program must be a git-tracked executable regular file whose resolved path stays inside the repository, including through parent-directory symlinks; declared inputs must also resolve inside the indexed checkout.
+- The audit freezes the current Git index, reads the declaration, checker, artefact and sources from a disposable checkout of its raw blobs (no working-tree attributes or checkout filters), then runs the check there without a shell under a 60-second timeout, and removes the checkout. Unstaged checker or input edits cannot conceal a staged mismatch.
 - The check must work from repository files alone, without untracked dependencies or Git metadata; its hook Git environment is cleared.
-- Unstaged checker or input edits cannot conceal a staged mismatch. Declared inputs must also resolve inside that indexed checkout.
-- A non-zero exit, timeout, unsafe path or unresolved index fails the criterion, and the disposable checkout is removed.
+- A non-zero exit, timeout, unsafe path or unresolved index fails the criterion.
 - Findings cover `.ki.toml`, the checker, the artefact and each listed source, so staging any of them exposes a mismatch to the focused audit.
 - Without an indexed declaration `ASSEMBLE-1` is not applicable.
 
@@ -345,7 +316,7 @@ A language conditional is declared as its **own** table, not a key here: a TS/Bu
 ### 4.14 What other skills own
 
 - **`ki-repo`** — the local standard files (README, LICENSE, `.gitignore`, `.editorconfig`), GitHub settings (merge policy, branch protection, topics, visibility), and the `.ki.toml` contract itself. `ki-repo`'s coverage cascade detects an undeclared tool (a `bin/<exe>` + `install.sh` with no qualified `ki-repo-tools` declaration) and WARNs, enforcing the one-structure-skill-per-repo invariant.
-- **The [Homebrew tap standard](standard-homebrew-tap.md)**, this skill's own since the tap skill was folded in — the tap repo, the `Formula/*.rb` shape, and the tap's own test-bot/CI.
+- **The [Homebrew tap standard](standard-homebrew-tap.md)**, this skill's own: the tap repo, the `Formula/*.rb` shape, and the tap's own test-bot/CI.
 - **`ki-engineering`** — the TS/Bun build/lint/test toolchain, only if the tool grows a `package.json`.
 
 [Back to contents](#contents)
@@ -397,10 +368,10 @@ The table behind [capability conditionals](#410-capability-conditionals):
 
 | Capability signal | Requirement it turns on |
 | --- | --- |
-| Primary bin has a `bash`/`sh` shebang (SHELL) | A CI workflow references **shellcheck** (the tool is shellcheck-clean); `tests/` holds a **`*.bats`** suite CI runs (references `bats`), whose `[[ ]]` and `!` assertions end `|| false` (`SHELL-FATAL`, [below](#4102-fatal-bats-assertions)). With or without a `package.json`, a committed `.githooks/pre-commit` runs `shellcheck` and `bash -n` over the staged shell files, `mandoc -T lint` over the staged manual pages, check-only, and no `bats` suite or `ki repo audit`, which run in CI (`SHELL-HOOK`, [below](#4101-commit-gate)). |
-| A `package.json` appears (TS/Bun tool) | The repo defers lint/test to **`ki-engineering`** and MUST also declare `[skills.ki-engineering]` in `.ki.toml`. Shell checks don't apply. |
-| A physical `man/<tool>.1` page appears | CI runs `mandoc -T lint man/<tool>.1`, directly or through the repository's native task runner. The installer publishes it and `--link` links it alongside the executable. |
-| Another language (Python, Go, …) | Defer to that language's own toolchain. The container checks (bin, install.sh, versioning, changelog, CI, tests) still apply. |
+| Primary bin has a `bash`/`sh` shebang (SHELL) | A CI workflow references **shellcheck** (the tool is shellcheck-clean); `tests/` holds a **`*.bats`** suite CI runs (references `bats`), whose `[[ ]]` and `!` assertions end `|| false` (`SHELL-FATAL`, [4.10.2](#4102-fatal-bats-assertions)). With or without a `package.json`, a committed `.githooks/pre-commit` runs `shellcheck` and `bash -n` over the staged shell files, `mandoc -T lint` over the staged manual pages, check-only, and no `bats` suite or `ki repo audit`, which run in CI (`SHELL-HOOK`, [4.10.1](#4101-commit-gate)). |
+| A `package.json` appears (TS/Bun tool) | Lint and test defer to **`ki-engineering`**, and the repo MUST also declare `[skills.ki-engineering]`. Shell checks don't apply. |
+| A physical `man/<tool>.1` page appears | CI runs `mandoc -T lint`; the installer publishes the page and `--link` links it. |
+| Another language (Python, Go, …) | That language's own toolchain; the container checks still apply. |
 
 [Back to contents](#contents)
 

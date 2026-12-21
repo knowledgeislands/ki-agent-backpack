@@ -16,60 +16,31 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Knowledge Islands MCP standards
 
-You are helping audit, conform, or scaffold a **workspace MCP server** — one of the stdio MCP servers in the `knowledgeislands/` workspace (`mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt`, `mcp-acquire-whatsapp`). They all share one canonical shape, so a new one should be scaffolded to it and an existing one should be auditable against it. This skill carries that standard and the audit procedure.
+Audit, conform or scaffold a **workspace MCP server**: one of the stdio MCP servers in the `knowledgeislands/` workspace (`mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt`, `mcp-acquire-whatsapp`). They share one canonical shape; a new server is scaffolded to it and an existing one is audited against it.
 
-This skill audits declared **server source shape** — `src/` layout, config injection, tool declarations, and tooling. A structural result is not evidence that a server was registered, loaded, secured, or executed. A repo's GitHub configuration and standard files, and a `SKILL.md`'s prose, are out of scope (other skills own those). How the skills divide the work is documented once in the ki-agent-backpack `README.md`.
+The skill audits declared **server source shape**: `src/` layout, config injection, tool declarations and tooling. A structural result is not evidence that a server was registered, loaded, secured or executed. The repository's GitHub configuration and standard files, and a `SKILL.md`'s prose, belong to other skills; the ki-agent-backpack `README.md` documents how the skills divide the work.
 
-The full server-shape standard lives in [Workspace MCP Standard](references/standard-mcp-servers.md), [MCP shared code](references/standard-mcp-shared-code.md) owns optional vendored utility profiles, and [MCP source distribution](references/standard-mcp-distribution.md) owns versioned source-release evidence and the installer hand-off. The line-by-line pass/fail items live in [Audit Rubric](references/rubric.md), and [exemplars](references/exemplars.md) show well-formed patterns to adapt when scaffolding or judging a server. The hosted rubric contract is [`scripts/rubric/items/index.ts`](scripts/rubric/items/index.ts), enforced by `ki repo audit --skill ki-repo-mcp`. Read those when you need detail; this file is the operating procedure.
+Detail lives in the references; this file is the operating procedure:
 
-## The canonical shape at a glance
+- [Workspace MCP Standard](references/standard-mcp-servers.md): the server-shape standard.
+- [MCP shared code](references/standard-mcp-shared-code.md): optional vendored utility profiles.
+- [MCP source distribution](references/standard-mcp-distribution.md): versioned source-release evidence and the installer hand-off.
+- [Audit Rubric](references/rubric.md): the pass/fail items, whose contract is [`scripts/rubric/items/index.ts`](scripts/rubric/items/index.ts), enforced by `ki repo audit --skill ki-repo-mcp`.
+- [Exemplars](references/exemplars.md): well-formed patterns to adapt when scaffolding or judging a server.
 
-```text
-src/
-├── config/index.ts   # loadConfig(env?) → Config. NO module-level singleton; nothing reads env at import time.
-├── mcp-server/index.ts# stdio entry: loadConfig() once, makeAccessGatedRegister, registerXxxTools(server, config). Coverage-excluded.
-├── tools/<group>/index.ts # thin: zod-validate args → call main/, map to MCP envelope (jsonResult/errorResult). Coverage-excluded. NO logic.
-├── main/<concern>/    # the real implementation, usable from a script. Each entry takes its config slice as the FIRST arg.
-├── cli/               # OPTIONAL human-runnable bin: cli.ts does ALL stdout printing; index.ts re-exports main. Mirrors the tool surface. cli.ts coverage-excluded.
-└── utils/             # cross-MCP helpers kept in sync across siblings: access-level.ts, annotations.ts, audit-log.ts, paths/results, …
-```
+## The rules that carry most findings
 
-Three rules define the layer boundaries — most audit findings are a violation of one:
+Most audit findings violate one of these; the standard gives the full layout ([4.1](references/standard-mcp-servers.md#41-project-layout)).
 
-1. **Config is injected, never ambient.** `loadConfig()` is called exactly once (in `mcp-server/index.ts`, or by a `cli.ts` / a script). No other module reads `process.env` at import time; every `main/` and `utils/` function takes the config (or the specific slice it needs) as its **first argument**.
-2. **Layers have one job each.** `tools/` validates + envelopes and nothing more; `main/` holds the logic and is runnable without the MCP server; `cli/` only prints (the library it calls never writes to stdout); `mcp-server/` only wires.
-3. **The access-level gate is annotation-driven, not name-driven.** A tool registers only if the level derived from its `annotations` is ≤ `config.accessLevel`. See the gate rules below.
+1. **Config is injected, never ambient.** `loadConfig()` is called once (in `mcp-server/index.ts`, or by a `cli.ts` or script). No other module reads `process.env` at import time; every `main/` and `utils/` function takes the config, or the slice it needs, as its **first argument**.
+2. **Layers have one job each.** `tools/` validates and envelopes only; `main/` holds the logic and runs without the MCP server; `cli/` only prints; `mcp-server/` only wires. `main/` is the single source of truth: logic that exists only in a tool handler or only in the CLI is a finding, and is pushed down into `main/`. Neither `tools/` nor `cli/` may be the only caller of a `main/` function.
+3. **The access-level gate is annotation-driven, never name-driven.** `makeAccessGatedRegister` registers a tool only if the level derived from its `annotations` is at most `config.accessLevel` (`MCP_<APP>_ACCESS_LEVEL`, default `read`; `read ⊂ write ⊂ destructive`). Every tool MUST set a preset from `utils/annotations.ts`; a missing or partial annotation counts as **destructive**. Never bypass the register proxy. The preset follows the tool class: **Read** only looks, **Write** is anything that can be undone, **Destructive** is anything that cannot, including sending anything in the operator's name. Annotations are hints a client may ignore, so the access level and the sign-in's scopes are the real guard ([4.4](references/standard-mcp-servers.md#44-access-level-gate-annotation-driven), [4.4.1](references/standard-mcp-servers.md#441-tool-classes)).
 
-## Surface-area model: main vs tools vs cli
-
-Decide _where code lives_ by who needs to call it, not by what it does:
-
-- **`main/`** — the implementation, callable from anywhere. _May contain:_ all real logic, FS / network / git, returns plain data. _Must not:_ print to stdout/stderr or read env directly.
-- **`tools/`** — exposes `main/` over MCP. _May contain:_ zod schema, arg validation, `jsonResult` / `errorResult`. _Must not:_ hold logic or be the only caller of `main/`.
-- **`cli/`** — exposes `main/` to a human at a terminal. _May contain:_ arg parsing and ALL human-readable printing. _Must not:_ hold logic or be the only caller of `main/`.
-
-`main/` is the single source of truth; `tools/` and `cli/` are two thin shells over the **same** functions. If logic exists only inside a tool handler or only inside the CLI, that is a finding — push it down into `main/`. Group `main/` by **concern**, mirroring the tool groups (`main/repo-audit/`, `main/notes/`, …), each with an `index.ts` re-export, and surface the reusable ones through the package `exports` map so the code is consumable as a library.
-
-## Tool naming
-
-`<app>_<resource>_<action>`, snake_case. `<app>` is fixed per repo (`git`, `kb`, `gsuite`, `m365`, `claude_code`/`claude_desktop`/`vscode`, `chatgpt`/`codex`, `whatsapp`). **Plural** resource for collection ops (`git_repos_scan`, `gsuite_email_messages_search`); **singular** for single-item ops (`claude_code_session_read`, `git_repo_commit`). `mcp-ki-kb-fs`'s tools act on one implied resource, the Knowledge Base entry, and drop the middle segment (`kb_read`, `kb_list`): an accepted exception. Metadata/lifecycle tools may drop the resource segment (`gsuite_auth_start`, `m365_about`). The CLI verb surface mirrors these names.
-
-## Access-level gate
-
-`makeAccessGatedRegister(server, accessLevel, audit)` in `utils/access-level.ts` derives a level from each tool's `annotations` and registers it only when that level ≤ `config.accessLevel` (env `MCP_<APP>_ACCESS_LEVEL`, default `read`; levels nest `read ⊂ write ⊂ destructive`):
-
-- `readOnlyHint: true` → **read**
-- `destructiveHint: true` → **destructive**
-- explicit `readOnlyHint: false` AND `destructiveHint: false` → **write**
-- anything else (unannotated / partial) → **destructive** (fail-safe)
-
-Every tool MUST set `annotations` to a preset from `utils/annotations.ts` (`READ_ONLY`, `WRITE`, `WRITE_IDEMPOTENT`, `DESTRUCTIVE`, `DESTRUCTIVE_ONESHOT`, and the `_REMOTE` variants). `DESTRUCTIVE_ONESHOT` is for tools whose end state depends on current FS/index state (running twice ≠ same result). Never bypass the register proxy. The default `read` gate hides every mutation until the operator opts in.
-
-The preset follows the tool's class, the same on every server: **Read** only looks; **Write** is anything that can be undone, such as drafting, deleting a draft or moving mail to Deleted Items; **Destructive** is anything that cannot, such as emptying Deleted Items or Junk, permanent deletion, and sending anything in the operator's name. Annotations are hints a client may ignore, so the access level and the sign-in's scopes are the real guard. The standard's [tool classes](references/standard-mcp-servers.md#441-tool-classes) give the full list and its limits.
+Tool names are `<app>_<resource>_<action>` in snake_case ([4.3](references/standard-mcp-servers.md#43-tool-naming)).
 
 ## Operating modes
 
-Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH**; EDUCATE here scaffolds a new server. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
+Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH**; EDUCATE here scaffolds a new server. Invoked as `help`, `-h` or `?`, the skill explains itself and stops: the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
 
 ### Mode AUDIT
 
@@ -87,17 +58,13 @@ Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE 
 
 → Read [references/mode-refresh.md](references/mode-refresh.md)
 
-## Bun vs Node — the common layer
+## Boundaries
 
-The Bun-install / Node-run split, the **`bun test` trap**, and the `process.loadEnvFile()` parity call are the **common engineering standard**—[`ki-engineering`](../ki-engineering/SKILL.md) owns and checks them through `ki repo audit --skill ki-engineering`. The one MCP-relevant consequence to keep in mind: `NODE_ENV=development` is set only by the `ki:server:mcp:dev` / `:inspect` scripts, so in production `.env.*` is ignored and config must come from the MCP client's `env` block.
-
-## Where a server is turned on
-
-Turning a server on in a client is not this skill's: the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control belong to the Environment guild's [`ki-env-binding`](../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md). This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
+- **Bun and Node.** The Bun-install / Node-run split, the `bun test` trap and the `process.loadEnvFile()` parity call belong to [`ki-engineering`](../ki-engineering/SKILL.md), which checks them. The MCP consequence: `NODE_ENV=development` is set only by the `ki:server:mcp:dev` and `:inspect` scripts, so in production `.env.*` is ignored and config comes from the MCP client's `env` block.
+- **Turning a server on in a client** is not this skill's: the Environment guild's [`ki-env-binding`](../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md) own the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control. This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
 
 ## Notes
 
-- This skill targets the standard documented in the sibling repos' own `AGENTS.md` files; when they disagree, the **majority shape** is the standard and the outlier is a finding (unless the outlier is a deliberate, documented exception). When unsure whether a divergence is intentional, ask rather than "fix" it.
-- Keep shared utilities aligned through the optional `legacy-v1-core` or `modern-v2-core` profile where a repository has deliberately adopted one. Undeclared utilities remain repository-owned; never copy a majority implementation over domain-specific audit or result behaviour.
-- The standard sits on top of a moving spec. When citing a requirement, know whether it is **spec-driven** (traces to the official MCP spec in [the source list](references/sources.md)) or **house style** — never present a workspace preference as a protocol "MUST". Run Mode REFRESH when in doubt.
-- Full detail: [Workspace MCP Standard](references/standard-mcp-servers.md), [MCP source distribution](references/standard-mcp-distribution.md), [Audit Rubric](references/rubric.md), and the tracked [source list](references/sources.md).
+- The standard follows the sibling repos' own `AGENTS.md` files; where they disagree, the **majority shape** is the standard and the outlier is a finding, unless it is a deliberate, documented exception. When unsure whether a divergence is intentional, ask rather than "fix" it.
+- Shared utilities stay aligned through the optional `legacy-v1-core` or `modern-v2-core` profile where a repository has deliberately adopted one. Undeclared utilities remain repository-owned; never copy a majority implementation over domain-specific audit or result behaviour.
+- The standard sits on a moving spec. When citing a requirement, say whether it is **spec-driven** (traces to the official MCP spec in [the source list](references/sources.md)) or **house style**, and never present a workspace preference as a protocol "MUST". Run Mode REFRESH when in doubt.

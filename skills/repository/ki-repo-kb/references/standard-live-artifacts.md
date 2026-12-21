@@ -65,7 +65,7 @@ Placement, frontmatter, the index, render freshness and the checker's repairs.
 
 ### 4.1 Placement and pairing
 
-Live Artifacts are intentionally mutable operational documents held below `admin/operations/live-artifacts/` in a Knowledge Islands base. A base may declare a different relative folder with `artifacts_dir` under `[skills.ki-repo-kb]`; the retired `[skills.ki-repo-kb-live-artifacts]` table is no longer read.
+Live Artifacts are intentionally mutable operational documents held below `admin/operations/live-artifacts/` in a Knowledge Islands base. A base may declare a different relative folder with `artifacts_dir` under `[skills.ki-repo-kb]`.
 
 Each artifact has a Markdown source and a co-located HTML render with the same stem.
 

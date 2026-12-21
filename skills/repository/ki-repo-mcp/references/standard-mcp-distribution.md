@@ -67,7 +67,7 @@ The purpose, then the release evidence, how a version is resolved, built and rec
 
 Knowledge Islands MCP servers are distributed as governed, versioned Git source. A server does not need to publish its package to npm, the official MCP Registry, Homebrew, or another package registry to be installable.
 
-This standard defines the evidence a server repository supplies to an installer. `tools-ki` owns installation paths, command syntax, staging, activation, rollback, update, uninstall, and receipt storage. `ki-env-binding` owns client configuration, and website discovery may advertise a command only after the installer exists.
+This standard defines the evidence a server repository supplies to an installer. Installation, staging, activation, rollback, update, uninstall and receipt storage are `tools-ki`'s (see [2.2](#22-out-of-scope)); client configuration is `ki-env-binding`'s. Website discovery may advertise a command only after the installer exists.
 
 [Back to contents](#contents)
 
@@ -114,7 +114,7 @@ Public and private repositories use the same contract. A private source is eligi
 
 The installer checks out or downloads the selected commit into a staging location outside a working checkout, verifies the repository identity and tag-to-commit resolution, installs with the committed lockfile in frozen mode, runs the governed build, and verifies the declared MCP entry point. It may activate the staged version only after every step succeeds.
 
-The repository contract does not prescribe the final XDG location or active-version link. Those are product behaviours owned by `tools-ki`.
+The final XDG location and active-version link are `tools-ki` product behaviours, not prescribed here.
 
 [Back to contents](#contents)
 
@@ -151,8 +151,6 @@ CONFORM may apply existing deterministic package entry-point repairs. It must no
 - authenticate to GitHub;
 - generate a duplicative descriptor;
 - rewrite a release workflow.
-
-When to release follows the `ki-repo-tools` release-on-demand policy, which applies to MCP servers as to command-line tools.
 
 Official MCP Registry metadata, `server.json`, release assets, npm publication, MCPB bundles, and compiled executables remain optional discovery or optimisation surfaces. None is a prerequisite for source installation.
 

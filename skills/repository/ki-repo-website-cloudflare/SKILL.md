@@ -22,12 +22,12 @@ Apply the house convention for serving a built static site on **Cloudflare Worke
 
 This is a base-agnostic standard skill selected by `[skills.ki-repo-website-cloudflare]` in `.ki.toml`. It owns only the deploy/serve delta for the static-site Worker. [`ki-repo-website`](../ki-repo-website/SKILL.md) owns the build that emits `dist/`; [`ki-engineering`](../ki-engineering/SKILL.md) owns the toolchain. Companion Workers and general Cloudflare or Wrangler concerns route to the `cloudflare` and `wrangler` skills.
 
-Use these references progressively:
+Load references as needed:
 
-- [Cloudflare hosting standard](references/standard-cloudflare-hosting.md) — load for the normative model, seam, configuration, scripts, CI/CD, branch previews behind Access, the guide, every domain's `www` 301 to its apex, and ownership boundaries.
-- [Generated rubric](references/rubric.md) — load when applying the mechanical and judgment criteria.
-- [Source list](references/sources.md) — load during REFRESH to recheck volatile Cloudflare facts and review dates.
-- [Worked exemplars](references/exemplars.md) — load only when a standard clause needs a concrete multi-artifact configuration or CI/CD illustration; examples do not define policy.
+- [Cloudflare hosting standard](references/standard-cloudflare-hosting.md) for the model, seam, configuration, scripts, CI/CD, branch previews behind Access, the guide, every domain's `www` 301 to its apex, and boundaries.
+- [Generated rubric](references/rubric.md) when applying the mechanical and judgment criteria.
+- [Source list](references/sources.md) in REFRESH, to recheck volatile Cloudflare facts.
+- [Worked exemplars](references/exemplars.md) only when a clause needs a concrete illustration; they do not define policy.
 
 ## Model at a glance
 
@@ -48,7 +48,7 @@ Three rules define the boundary:
 
 ## Composition
 
-Selecting this capability runs its declared `ki-repo-website` prerequisite first. `ki-engineering` is independently coverage-detected, and the unscoped repository audit includes it when declared:
+Selecting this capability runs its `ki-repo-website` prerequisite first; `ki-engineering` is coverage-detected, and the unscoped audit includes it when declared:
 
 ```text
 ki repo audit --skill ki-engineering --repo <repo>

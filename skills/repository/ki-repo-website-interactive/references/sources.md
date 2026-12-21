@@ -35,6 +35,6 @@ Vite's and React's own documentation, which the implementation follows.
 
 ## 3. Last review
 
-The latest review, on 22 November 2026, found all three sources reachable and the standard still following them. Vite, at 8.3.8, still treats a root `index.html` as the entry, scaffolds the `react` and `react-ts` templates with `vite` and `vite build` scripts, and defaults `build.outDir` to `dist`; React still names Vite as a build tool for starting from scratch. The purpose boundary and the core-owned site-root contract hold.
+All three sources are reachable and the standard follows them: Vite treats a root `index.html` as the entry, scaffolds the `react` and `react-ts` templates with `vite` and `vite build` scripts, and defaults `build.outDir` to `dist`; React names Vite as a build tool for starting from scratch. The purpose boundary and the core-owned site-root contract hold.
 
 [Back to contents](#contents)

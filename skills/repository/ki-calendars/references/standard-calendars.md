@@ -33,9 +33,9 @@ ki-status: in force
 
 This standard governs how a repository keeps its **dated items**, its key dates, due dates and milestones, and hands them to Stoa's Calendar as calendar sets people can subscribe to. The calendar carries milestones, not elapsed time. It applies to a repository that declares `[skills.ki-calendars]` in `.ki.toml`, a knowledge base or a site alike. The [generated rubric](rubric.md) holds the checkable criteria, and [the sources](sources.md) record what these rules rest on.
 
-A repository tends to keep its important dates in several places: a table in a page, a list in a note, a date in a note's frontmatter. When each place keeps its own copy they drift apart, and a feed or calendar built from one of them is wrong. The model here is that each date is written once, in a source the repository declares, and anything that shows the date, whether a page, a feed or a subscriber's calendar, reads it from the hand-off or the source. The generated hand-off file goes to Stoa's Calendar, which owns what a calendar entry is and how it is shown, and this skill owns only what comes before it.
+Dates kept in several places, such as a table in a page, a list in a note or a note's frontmatter, drift apart, and a feed built from one copy is wrong. Each date is therefore written once, in a source the repository declares, and anything that shows it, whether a page, a feed or a subscriber's calendar, reads it from the hand-off or the source. The hand-off goes to Stoa's Calendar, which owns what a calendar entry is and how it is shown; this skill owns only what comes before it.
 
-The remaining rules follow from that. Dates are read from declared places and never guessed, and nothing is invented to fill a gap. A set is public or private by its content, and a private set is not published in version 1. A source that cannot be read whole produces nothing rather than a partial calendar, because a subscriber's calendar would follow a partial feed by deleting events. An example declaration and the optional entry fields are in [section 5](#5-reference).
+Dates are read from declared places and never guessed, and nothing is invented to fill a gap. A set is public or private by its content, and a private set is not published in version 1. A source that cannot be read whole produces nothing rather than a partial calendar. An example declaration and the optional entry fields are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -83,11 +83,11 @@ The rules, part by part.
 
 ### 4.1 What this skill owns and what Stoa owns
 
-Stoa's Calendar already owns the dated entry and everything done with it, and many sites use it. This skill does not repeat any of that. It owns what comes before Stoa: where each date lives, how a repository declares its sets, the readers that gather them, the privacy rules Stoa leaves to its consumer, and the hand-off file.
+Stoa's Calendar owns the dated entry and everything done with it. This skill owns what comes before Stoa: where each date lives, how a repository declares its sets, the readers that gather them, the privacy rules Stoa leaves to its consumer, and the hand-off file.
 
 - **This skill owns** one editable home per date ([4.2](#42-dated-items-and-one-home)), the declaration ([4.3](#43-the-declaration)), the source readers ([4.4](#44-sources)), audience and target visibility ([4.5](#45-sets-and-audience), [4.6](#46-targets-and-the-hand-off)), the field allowlist and the other privacy rules ([4.7](#47-privacy)), failing closed ([4.8](#48-failed-reads)) and the regeneration check ([4.9](#49-checks)).
 - **Stoa owns** the shape of a calendar set and its entries, and their validation through `validateSet`: dates and precision, times and durations, availability, recurrence, kinds, statuses and feed uuids. It also owns the `.ics` projection, feed addresses, the feed route and its headers, and every view, the List, Months and Runway, the Timeline and the Today board.
-- **Nothing is copied.** The skill holds no copy of Stoa's contract and runs no Stoa check. Each consuming site checks the hand-off with its own vendored copy of Stoa's `validateSet`, so Stoa stays the only owner of the contract. A rule about an entry or a feed belongs in Stoa, and this skill never adds one, a rule about spans included.
+- **Nothing is copied.** The skill holds no copy of Stoa's contract and runs no Stoa check; each consuming site checks the hand-off with its own vendored copy of Stoa's `validateSet`. A rule about an entry or a feed belongs in Stoa, and this skill never adds one, a rule about spans included.
 
 [Back to contents](#contents)
 
@@ -137,7 +137,7 @@ For a frontmatter date:
 
 ### 4.5 Sets and audience
 
-Each set declares its **audience**: `public`, for anyone it is shared with, or `private`, for the repository's owner alone. Audience is about the set's content and is declared apart from where the set is written. A target's path alone can never show who may read it: a preview address and a production address may differ in who can open them.
+Each set declares its **audience**: `public`, for anyone it is shared with, or `private`, for the repository's owner alone. Audience is about the set's content and is declared apart from where the set is written, since a target's path alone never shows who may read it (a preview address and a production address may differ in who can open them).
 
 [Back to contents](#contents)
 
@@ -165,7 +165,7 @@ Each set declares its **audience**: `public`, for anyone it is shared with, or `
 
 ### 4.8 Failed reads
 
-A source that does not read whole produces no output. A missing or unparseable registry, a registry without a list for a set it serves, a missing notes folder, a dated note without its item id, broken or unclosed frontmatter or a date that is neither a string nor a YAML date stops every target from being built. A failed read never yields an empty calendar or a partial one, which a subscriber's calendar would follow by deleting events.
+A source that does not read whole produces no output. A missing or unparseable registry, a registry without a list for a set it serves, a missing notes folder, a dated note without its item id, broken or unclosed frontmatter or a date that is neither a string nor a YAML date stops every target from being built. A failed read never yields an empty or partial calendar, which a subscriber's calendar would follow by deleting events.
 
 [Back to contents](#contents)
 
@@ -188,7 +188,7 @@ The regeneration check compares the hand-off with what the declaration builds no
 
 ### 4.10 Moving with Stoa
 
-The hand-off follows Stoa's Calendar contract as it stands, the `StoaCalendarSet`. When Stoa's Calendar reads the item format of Stoa's ADR-STOA-062, the hand-off writer moves to it in the same release window, as Stoa announces. Should the sites' copies of Stoa drift apart, a published Calendar schema is the fallback, owned by Stoa. When Stoa takes the declared UID domain, the hand-off carries it in the form Stoa sets.
+The hand-off follows Stoa's Calendar contract, the `StoaCalendarSet`. When Stoa's Calendar reads the item format of ADR-STOA-062, the hand-off writer moves to it in the same release window, as Stoa announces. Should the sites' copies of Stoa drift apart, a published Calendar schema, owned by Stoa, is the fallback. When Stoa takes the declared UID domain, the hand-off carries it in the form Stoa sets.
 
 [Back to contents](#contents)
 

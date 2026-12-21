@@ -15,40 +15,38 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 # The chezmoi dotfiles-management standard
 
-You are applying the **chezmoi dotfiles-management standard** — house conventions for structuring and operating a [chezmoi](https://www.chezmoi.io/) source-state repository, on top of what chezmoi itself already enforces. Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard. A **chezmoi-managed repo** can be detected by the presence of `.chezmoiroot`, `.chezmoi.toml.tmpl`, a `.chezmoidata/` directory, or any `dot_*`/`private_*`/`executable_*`-prefixed file at the tree root, but detection is coverage evidence for [`ki-repo`](../../keystone/ki-repo/SKILL.md), not a local audit result. The rationale lives in [the standard](references/standard-chezmoi-dotfiles.md); the line-by-line checkable criteria are in [the generated rubric](references/rubric.md); where the standard's claims come from is in [the sources list](references/sources.md).
+You are applying the **chezmoi dotfiles-management standard**: house conventions for structuring and operating a [chezmoi](https://www.chezmoi.io/) source-state repository, on top of what chezmoi itself enforces. Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard. A chezmoi-managed repo can be detected by `.chezmoiroot`, `.chezmoi.toml.tmpl`, a `.chezmoidata/` directory, or any `dot_*`/`private_*`/`executable_*`-prefixed file at the tree root, but detection is coverage evidence for [`ki-repo`](../../keystone/ki-repo/SKILL.md), not a local audit result. The rationale is in [the standard](references/standard-chezmoi-dotfiles.md), the checkable criteria in [the generated rubric](references/rubric.md) and the provenance in [the sources list](references/sources.md).
 
-This is a **standard, repo- and application-agnostic governance skill** — it hard-codes no specific dotfiles content and assumes no particular set of managed applications. It names general-purpose format editors where a reusable default is justified; a repo's exact scripts and package choices remain local. Install it in any chezmoi source repo. How it sits alongside the other skills in this repository is documented once in the `ki-agent-backpack` `README.md`, not repeated here.
+The skill is repo- and application-agnostic: it hard-codes no dotfiles content and assumes no particular managed applications. It names general-purpose format editors where a reusable default is justified; a repo's exact scripts and package choices stay local.
 
-**Origin note:** this standard was reverse-engineered from a single real chezmoi repo (a personal dotfiles source tree audited 2026-07-12) — it is an n=1 case study, not a corpus of many repos the way `ki-repo`'s standard was. Treat the mechanical criteria as solid (they check chezmoi's own documented tool behavior) but the judgment criteria as provisional until more repos have been audited against this skill — see [the sources list](references/sources.md) for the honest scoping.
-
-No `exemplars.md` is bundled yet: the single source repo is evidence for provisional house conventions, not a sufficiently broad set of representative outcomes. Add exemplars only after the patterns recur across independently reviewed chezmoi repositories.
+**Evidence base:** the standard was reverse-engineered from one real chezmoi repo (n=1). Treat the mechanical criteria as solid, since they check chezmoi's own documented behaviour, and the judgment criteria as provisional until more repos have been audited. No `exemplars.md` is bundled: add exemplars only after the patterns recur across independently reviewed chezmoi repositories.
 
 ## The standard at a glance
 
-- **Repo layout & naming** — the `dot_`/`executable_`/`private_`/`.tmpl` prefix system and the fixed order prefixes combine in; the `bin/` executable convention; `.chezmoiignore` negation-through-ignored-parents; the `chezmoi doctor/status/managed/unmanaged` health-check workflow.
-- **Edit discipline** — edit the source, never the rendered target; resolve via `chezmoi source-path`/`chezmoi target-path`.
-- **Shell configuration** — rc files as thin loaders over numbered, load-order-prefixed config files, never accreting config inline; idempotent, conditional path setup and upstream-generated completions.
-- **Script headers** — every script opens with a plain-English header: what it is for and why it matters, then Usage, Runs and a Created line from Git history.
-- **bin/ dispatcher pattern** — a single bootstrap entrypoint dispatching `{install|update|cleanup|backup}` across independent, self-contained subsystem scripts.
-- **App-mutated config handling** — Pattern A (surgical patch), Pattern B (full template + reverse-merge), or Pattern C (native fragment binding), with a decision rule and format-preserving editor selection for writes.
-- **Single-source, multi-target templating** — one structured data file rendered into several per-target config fragments via a shared template partial.
-- **Agent-instruction layering** — route reusable doctrine to skills before choosing root repository, personal runtime, or opted-in memory surfaces.
-- **OS/tooling gotchas** — macOS case-insensitive filesystems; `sed` and non-ASCII characters.
-- **Git & audit hygiene** — lock-file discipline; audit via skills, not hand-rolled shell; report-then-confirm etiquette.
+Each topic is a section of [the standard](references/standard-chezmoi-dotfiles.md):
+
+- **Layout and naming (4.1)**: the prefix system and its fixed order, the `bin/` convention, `.chezmoiignore` negation, the `chezmoi doctor/status/managed/unmanaged` health checks.
+- **Edit discipline (4.2)**: edit the source, never the rendered target; resolve paths with `chezmoi source-path` and `target-path`.
+- **Shell configuration (4.3)**: rc files as thin loaders over numbered config files; idempotent, guarded paths and generated completions.
+- **Script headers (4.4)**: a plain-English five-part header on every script.
+- **`bin/` dispatcher (4.5)**: one entrypoint dispatching `{install|update|cleanup|backup}` across independent subsystem scripts.
+- **App-mutated config (4.6)**: Pattern A, B or C by a decision rule, with format-preserving editors for writes.
+- **Single-source, multi-target templating (4.7)**, **agent-instruction layering (4.8)**, **OS gotchas (4.9)**, **Git boundary (4.10)** and **repo-shape expectations (4.11)**.
+- **Audit etiquette (ETIQ-J1)**: audit via skills, not hand-rolled shell; report the file, the problem and the options before any change.
 
 ## Operating modes
 
-Like every governance skill it carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH**.
+The universal **AUDIT · CONFORM · EDUCATE · REFRESH**.
 
 ### Mode HELP — orient without changing anything
 
-Invoked as `help` / `-h` / `?`, it explains itself and stops: name, purpose, invocation, modes, and off-ramps, taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice and prompts for the target path the chosen mode requires.
+Invoked as `help` / `-h` / `?`, explain the name, purpose, invocation, modes and off-ramps, take no action, and stop. With no mode, do the same, then, in an interactive session only, offer the mode choice and prompt for the target path it requires.
 
 ### Mode AUDIT — check a chezmoi repo against the standard
 
 1. **Run the hosted rubric** — `ki repo audit --repo <repo-path> --skill ki-repo-dotfiles-chezmoi`. It checks the **[M]** criteria in [the rubric](references/rubric.md), among them a physical `.chezmoiignore`, template support when `.tmpl` files exist, `bin/` source-prefix conformance, physical Git lock-file hygiene, and a header on every script. The result also counts the unevaluated **[J]** criteria, which a reader must apply separately. Exit code is non-zero on any FAIL.
-2. Apply the **judgment** (`[J]`) criteria named in [the rubric](references/rubric.md) — Pattern A/B correctness for a given app config, format-preserving editor selection and evidence for every surgical writer, reusable-guidance ownership and independence from personal files, shell-path and completion handling, plain-English script headers whose Runs and Created lines match the repository, `.chezmoiignore` negation intent, and whether audit-reporting etiquette was actually followed.
-3. **Report** by location → criterion → fix; lead with FAIL findings, then judgment findings; present options, don't silently fix.
+2. Apply the **judgment** (`[J]`) criteria in [the rubric](references/rubric.md): Pattern A/B correctness for a given app config, format-preserving editor selection and evidence for every surgical writer, reusable-guidance ownership and independence from personal files, shell-path and completion handling, plain-English script headers whose Runs and Created lines match the repository, `.chezmoiignore` negation intent, and whether audit-reporting etiquette was followed.
+3. **Report** by location, criterion and fix; lead with FAIL findings, then judgment findings; present options and never silently fix.
 
 ### Mode CONFORM — bring a repo into house shape
 
@@ -58,21 +56,21 @@ Invoked as `help` / `-h` / `?`, it explains itself and stops: name, purpose, inv
 
 ### Mode EDUCATE — add the capability to a target repo
 
-Run `ki repo educate --skill ki-repo-dotfiles-chezmoi --repo <target>` to explain the standard and its mechanical footprint after the capability is declared. Repository activation remains owned by the KI CLI; this skill supplies the standard and rubric contract.
+Run `ki repo educate --skill ki-repo-dotfiles-chezmoi --repo <target>` to explain the standard and its mechanical footprint once the capability is declared. Repository activation stays with the KI CLI.
 
 ### Mode REFRESH — re-anchor the standard to its sources
 
 **Precondition:** REFRESH edits this skill's own canonical files, which exist only in `ki-agent-backpack`. Invoked from an installed copy, it stops here and names the backpack as where to run it.
 
-chezmoi's own documented behavior (naming semantics, `.chezmoiignore`, `run_onchange_` scripts, health-check commands) and the selected format editors' documented APIs are the authoritative tool-behavior layer; the house-convention layer on top of them (shell-loader pattern, the two app-mutated-config patterns, editor-selection and verification policy, the templating pattern) is this skill's own judgment and should be re-anchored as tools change and more repos are audited against it. Run on the declared cadence (see [the sources list](references/sources.md)), or when asked "is the chezmoi standard current".
+chezmoi's documented behaviour and the selected format editors' documented APIs are the authoritative tool-behaviour layer; the house conventions above them are this skill's own judgment, re-anchored as tools change and more repos are audited. Run on the cadence in [the sources list](references/sources.md), or when asked "is the chezmoi standard current".
 
-1. **Read [the source list](references/sources.md)** — each tracked source with its `last reviewed` date.
-2. **Re-fetch each** (WebFetch; fall back to WebSearch if a host is blocked or returns non-200) and diff against [the standard](references/standard-chezmoi-dotfiles.md): changed chezmoi naming/templating behavior, a new `run_onchange_` capability, a changed format-editor preservation contract, or a pattern this standard has not captured yet.
+1. **Read [the source list](references/sources.md)**, each source with its `last reviewed` date.
+2. **Re-fetch each** (WebFetch; WebSearch if a host is blocked or returns non-200) and diff against [the standard](references/standard-chezmoi-dotfiles.md): changed naming or templating behaviour, a new `run_onchange_` capability, a changed format-editor preservation contract, or a pattern the standard has not captured.
 3. **Propose a diff** to the standard and rubric; confirm before writing.
-4. **Update [the source list](references/sources.md)** — bump each `last reviewed` date and refresh the `## Last review` block. What changed goes in the commit, not a changelog.
+4. **Update [the source list](references/sources.md)**: bump each `last reviewed` date and refresh the Last review block.
 
 ## Out of scope, with natural homes
 
-- **A specific repo's own personal tool choices** (its exact managed dotfiles, its specific bin scripts, its specific Homebrew taps, its specific MCP/app server list) — those stay in that repo's own `CLAUDE.md`/topic files; this skill only ever generalizes.
-- **Generic repo shape** (README/LICENSE/.gitignore, GitHub settings) → the `ki-repo` skill; this skill is additive on top of it for the chezmoi-specific files (`.chezmoiignore`, `.chezmoidata/`, `.chezmoitemplates/`).
-- **Markdown/TOML authoring style** → the [`ki-authoring`](../../keystone/ki-authoring/SKILL.md) skill (`ki-depends-on:` above).
+- **A repo's own personal tool choices** (its managed dotfiles, bin scripts, Homebrew taps, MCP/app server list) stay in that repo's own guidance files; this skill only generalises.
+- **Generic repo shape** (README, LICENSE, `.gitignore`, GitHub settings) belongs to `ki-repo`; this skill adds only the chezmoi files (`.chezmoiignore`, `.chezmoidata/`, `.chezmoitemplates/`).
+- **Markdown and TOML authoring style** belongs to [`ki-authoring`](../../keystone/ki-authoring/SKILL.md).

@@ -32,8 +32,6 @@ ki-status: in force
 
 A **toolkit catalogue** is the one JSON file, `catalogue.json`, in which a vendored package describes what it offers: its components, tokens, glyphs and tiles, with the status, summary and previews of each, so that a catalogue reader can show many packages side by side without reading their source. Its shape is fixed by [the canonical schema](catalogue.schema.json), JSON Schema draft 2020-12 with the `$id` `urn:ki:schema:toolkit-catalogue:1`. This standard says what the schema means, why it is shaped as it is, and where the files sit. It extends [the package repository standard](standard-package-repositories.md), and the sources behind it are in [the sources file](sources.md). Three examples, all fictional, sit in [`catalogue-examples/`](catalogue-examples/): [Atrium](catalogue-examples/atrium.catalogue.json), [Stoa](catalogue-examples/stoa.catalogue.json) and [Tessera tiles](catalogue-examples/tessera-tiles.catalogue.json).
 
-The rules begin with the shape of the file and each of its sections, components, custom elements and stories, tokens, glyphs and tiles ([4.1](#41-shape) to [4.6](#46-tiles)), then say how a package's own documents are referenced ([4.7](#47-how-it-works)), how identity is kept and packages are merged ([4.8](#48-identity-and-merging)), where the files sit ([4.9](#49-where-the-files-sit)), how the schema is versioned ([4.10](#410-versioning)) and what a package's drift test checks ([4.11](#411-validation)). The list of top-level properties is in [section 5](#5-reference).
-
 [Back to contents](#contents)
 
 ## 2. Scope

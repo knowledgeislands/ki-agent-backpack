@@ -19,67 +19,36 @@ argument-hint: 'audit <repo> | conform <repo> | help | educate <repo> | refresh'
 
 The keyless content table covers every core-selected site. A named multi-site repository may use only `sites = ["name"]` to select a non-empty subset; each selected site is audited independently.
 
-You are applying the **Knowledge Islands content website standard** — the shared way every static website in this work is built: **Eleventy 3, Nunjucks and Markdown; TypeScript run natively on Bun; Tailwind 4 config-less with design tokens**, compiling to a **portable `dist/`**. A new site is scaffolded to it; an existing one is audited and conformed against it. This skill carries that standard and the procedure.
+Apply the **Knowledge Islands content website standard**, the shared way every static website here is built: **Eleventy 3, Nunjucks and Markdown; TypeScript run natively on Bun; Tailwind 4 config-less with design tokens**, compiling to a **portable `dist/`**. A new site is scaffolded to it; an existing one is audited and conformed against it. This is a base-agnostic governance skill: it applies to any repo carrying a `[skills.ki-repo-website-content]` table in its `.ki.toml`. [`ki-repo`](../../keystone/ki-repo/SKILL.md) owns that declaration; detected Eleventy files are coverage evidence only, and hosted conform never infers or adds the opt-in.
 
-This is a **base-agnostic governance skill**. It hard-codes no single repo; it applies to any repo carrying a `[skills.ki-repo-website-content]` table in its `.ki.toml`. How it sits beside the other skills, and where it must not overlap them, is documented once in the ki-agent-backpack `README.md`.
+This skill owns the **content implementation delta**. The neutral lifecycle and `dist/` seam belong to [`ki-repo-website`](../ki-repo-website/SKILL.md); the generic toolchain to [`ki-engineering`](../ki-engineering/SKILL.md); Markdown/TOML style to [`ki-authoring`](../../keystone/ki-authoring/SKILL.md); serving `dist/` to the independently selected hosting adapter.
 
-[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns that repository declaration. Detected Eleventy files are coverage evidence only; hosted conform never infers or adds the opt-in.
+Read [the Eleventy site standard](references/standard-eleventy-site.md) for the rules and layout, [the audit rubric](references/rubric.md) for the pass/fail items, and [the source list](references/sources.md) for provenance. `ki repo audit --skill ki-repo-website-content` runs the mechanical checks. This file is the operating procedure.
 
-This skill owns the **content implementation delta**. The neutral lifecycle and `dist/` seam belong to [`ki-repo-website`](../ki-repo-website/SKILL.md); the generic toolchain belongs to [`ki-engineering`](../ki-engineering/SKILL.md); Markdown/TOML style belongs to [`ki-authoring`](../../keystone/ki-authoring/SKILL.md); and serving `dist/` belongs to the independently selected hosting adapter.
+## Four invariants
 
-The full, quotable standard is [the Eleventy site standard](references/standard-eleventy-site.md); the line-by-line pass/fail items are in [the audit rubric](references/rubric.md); the tracked provenance is [the source list](references/sources.md). `ki repo audit --skill ki-repo-website-content` runs the mechanical checks. Read those for detail; this file is the operating procedure.
+Most findings breach one of these:
 
-## The stack at a glance
-
-```text
-<repo>/                             # monorepo — root package.json workspaces: ["apps/*"] from day one
-├── package.json                    # workspaces: ["apps/*"] — the site is its own application workspace
-└── apps/
-    └── site/                       # conventional site root; selected by [skills.ki-repo-website].site-root
-        ├── eleventy.config.ts      # export default (eleventyConfig) ⇒ { dir, htmlTemplateEngine: 'njk', … }
-        ├── src/
-        │   ├── _data/              # global data: *.ts (default export, called if a function) + *.json5
-        │   ├── _includes/
-        │   │   ├── layouts/        # base.njk (the <html> shell) + page layouts
-        │   │   └── partials/       # nav, footer, seo-meta — reusable fragments
-        │   ├── assets/css/         # main.css → @import "tailwindcss" + tokens.css (@theme inline) + page partials
-        │   ├── assets/{js,images,fonts}/
-        │   └── <content>/          # Markdown pages + *.11tydata.json cascade (layout, section)
-        └── dist/                   # BUILD OUTPUT — portable (relative URLs), gitignored. The seam to hosting.
-```
-
-A companion deployable (a bot, an ingress Worker — out of this skill's scope) is a pure **addition** to `apps/` (`apps/ingress` beside `apps/site`). Each application workspace owns its own `dist/`; the site selected by `[skills.ki-repo-website].site-root` emits to `./dist`. `apps/site` is the conventional value, while the website core permits an explicit alternative repository-relative root.
-
-Four invariants define the standard — most findings are a breach of one:
-
-1. **Config-less Tailwind 4.** No `tailwind.config.*`; `main.css` is `@import "tailwindcss"` then `tokens.css`, whose semantic CSS vars are exposed to utilities via `@theme inline`.
-2. **The build emits a portable `dist/`.** An `addTransform` rewrites absolute internal URLs to relative ones, so `dist/` serves from any root. This is the contract [`ki-repo-website-cloudflare`](../ki-repo-website-cloudflare/SKILL.md) consumes.
-3. **TypeScript runner is declared, not proven.** Package scripts select Bun or modern Node for TypeScript; `tsx` is not used. `.ts` + `.json5` data extensions are registered in the config. `tsc` is type-check only (engineering's layer); actual execution belongs to explicit runtime evidence.
+1. **Config-less Tailwind 4.** No `tailwind.config.*`; `main.css` is `@import "tailwindcss"` then `tokens.css`, whose semantic CSS vars reach utilities via `@theme inline`.
+2. **The build emits a portable `dist/`.** An `addTransform` rewrites absolute internal URLs to relative ones, so `dist/` serves from any root. [`ki-repo-website-cloudflare`](../ki-repo-website-cloudflare/SKILL.md) consumes this.
+3. **The TypeScript runner is declared, not proven.** Package scripts select Bun or modern Node for TypeScript; `tsx` is not used. `.ts` and `.json5` data extensions are registered in the config. `tsc` only type-checks (engineering's layer); execution needs explicit runtime evidence.
 4. **Tailwind compiles inside the Eleventy lifecycle.** An `eleventy.before` hook runs the Tailwind CLI in build mode; dev runs a parallel `--watch` and an `addWatchTarget` on the compiled CSS.
 
-The selected site must be an application workspace. Its exact local `build` and `clean` lifecycle names plus capability-owned `ki:site:dev`, `ki:site:dev:css`, and `ki:site:dev:serve` family are owned by this content implementation and need no root `script_exclusions`; the repository root exposes only the public `ki:site:build`, `ki:site:dev`, and `ki:site:clean` seam.
+The selected site must be an application workspace under the core-selected `site-root` (conventionally `apps/site`, with its own `dist/`; a companion deployable such as a bot or ingress Worker is an addition beside it, out of scope here). Its local `build` and `clean` scripts and the `ki:site:dev`, `ki:site:dev:css` and `ki:site:dev:serve` family belong to this implementation and need no root `script_exclusions`; the repository root exposes only the public `ki:site:*` seam. The layout and the `dist/` contract are in the standard ([4.3](references/standard-eleventy-site.md#43-repo-layout--the-selected-site-application), [4.10](references/standard-eleventy-site.md#410-the-dist-contract)).
 
-## Layering — how a site repo gets fully audited
+## Layering
 
-The checker is the **site-build layer**; the independently applicable toolchain and hosting layers each audit their own concern. The unscoped host runs every declared layer:
+A site repo is audited in layers, each owning its concern, and is clean only when every applicable layer passes; the unscoped audit runs every declared layer. The `.ki.toml` tables select the layers: `[skills.ki-repo-website]` the common seam, `[skills.ki-repo-website-content]` this implementation, `[skills.ki-repo-website-cloudflare]` optional Cloudflare hosting.
 
 ```text
-ki repo audit --repo <repo> --skill ki-engineering          → common toolchain
-  then ki repo audit --repo <repo> --skill ki-repo-website-content       → site-build delta (THIS skill)
-  then ki repo audit --repo <repo> --skill ki-repo-website-cloudflare → serving the dist/ (if deployed to Cloudflare)
+ki repo audit --repo <repo> --skill ki-engineering                  → common toolchain
+ki repo audit --repo <repo> --skill ki-repo-website-content         → site-build delta (THIS skill)
+ki repo audit --repo <repo> --skill ki-repo-website-cloudflare      → serving dist/ (if on Cloudflare)
 ```
-
-A repo is "clean" only when **every applicable** skill's audit passes. The `.ki.toml` tables are the selector: `[skills.ki-repo-website]` marks the common website seam; `[skills.ki-repo-website-content]` marks this implementation; `[skills.ki-repo-website-cloudflare]` marks optional Cloudflare hosting.
-
-## The `dist/` contract (the seam to hosting)
-
-This skill's output, and the only thing the hosting skill needs: a `dist/` of static files with **relative** internal links (the URL transform), Tailwind compiled to `dist/assets/css/main.css`, passthrough assets, and — for a public site — `sitemap.xml` + `robots.txt`. `dist/` is gitignored and regenerated by the build. It lives inside the core-selected site root (`<site-root>/dist`; conventionally `apps/site/dist/`) — the path the selected hosting adapter consumes.
 
 ## Operating modes
 
-Carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE scaffolds a new site. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows. The mode shape itself is defined in [`ki-skills`](../../keystone/ki-skills/SKILL.md)' enforcement framework.
-
-The four procedures remain on demand because each coordinates work outside the hosted rubric: AUDIT and CONFORM sequence adjacent skills and explicit build checks, EDUCATE scaffolds application source, and REFRESH reconciles moving external sources. Each file owns one mode so invoking one never loads an unrelated procedure.
+The four modes are **AUDIT · CONFORM · EDUCATE · REFRESH**; EDUCATE scaffolds a new site. Invoked as `help` / `-h` / `?`, the skill explains itself (name, purpose, invocation, modes, off-ramps) and stops. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows. The mode shape is defined in [`ki-skills`](../../keystone/ki-skills/SKILL.md). Each mode file is loaded only when that mode runs.
 
 ### Mode AUDIT
 
@@ -99,19 +68,19 @@ The four procedures remain on demand because each coordinates work outside the h
 
 REFRESH writes only in `ki-agent-backpack`; when invoked from an installed copy, stop and redirect the work to the backpack.
 
-## Boundaries (out of scope, with their homes)
+## Boundaries
 
-Reciprocal off-ramps — each names this skill back for the site-build layer:
+Each off-ramp names this skill back for the site-build layer:
 
-- **The Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and type-check** → `ki-engineering`. This skill owns the _site-build_ delta on top of that common layer; it references it, never restates it.
-- **Markdown / TOML formatting style** (including content prose) → `ki-authoring`.
+- **The Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and type-check** → `ki-engineering`; this skill references it, never restates it.
+- **Markdown / TOML formatting style**, including content prose → `ki-authoring`.
 - **A single interactive React/Vite application** → [`ki-repo-website-interactive`](../ki-repo-website-interactive/SKILL.md); do not select both implementation skills.
-- **Serving the built `dist/`** — the `wrangler.jsonc`, Workers Static Assets, custom domains, deploy scripts → `ki-repo-website-cloudflare`. The `dist/` is the seam between the two.
+- **Serving the built `dist/`** (`wrangler.jsonc`, Workers Static Assets, custom domains, deploy scripts) → `ki-repo-website-cloudflare`.
 - **Any Worker that is not a static site** (bots, ingress receivers, APIs, Durable Objects), and general Cloudflare/Workers usage → the generic `cloudflare` / `wrangler` skills.
 - **A repo's GitHub settings, security, and the universal local files** → `ki-repo`.
-- **Where design knowledge lives beyond `tokens.css`** — the design guide, design Decision Records and Specifications, the design checks, and design work from brief to rule → [`ki-design-system`](../../design/ki-design-system/SKILL.md). This skill's `tokens.css` is that skill's token source.
+- **Design knowledge beyond `tokens.css`** (the design guide, design Decision Records and Specifications, the design checks, design work from brief to rule) → [`ki-design-system`](../../design/ki-design-system/SKILL.md); this skill's `tokens.css` is that skill's token source.
 
 ## Notes
 
-- Hosted conform is intentionally narrow: only the contained, physical `.ki.toml` contribution is eligible for this skill's proposals. `ki-repo` centrally composes the root `.gitignore`; application scaffolding, builds, deployment, and external commands remain explicit.
-- [The exemplars](references/exemplars.md) remain separate because they carry complete reusable `eleventy.config.ts`, Tailwind token, package-script, and layout shapes that would make the normative standard unwieldy. They illustrate the contract but do not define it.
+- Hosted conform is narrow: only the contained, physical `.ki.toml` contribution is eligible for proposals. `ki-repo` composes the root `.gitignore`; application scaffolding, builds, deployment and external commands stay explicit.
+- [The exemplars](references/exemplars.md) carry complete reusable `eleventy.config.ts`, Tailwind token, package-script and layout shapes. They illustrate the contract but do not define it.

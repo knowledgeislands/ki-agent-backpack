@@ -8,9 +8,9 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 - [Collections](#collections)
 - [Selected patterns](#selected-patterns)
-- [The folded standards](#the-folded-standards)
+- [Activities, Live Artifacts and the roadmap](#activities-live-artifacts-and-the-roadmap)
 
-Curated patterns showing what well-formed Knowledge Islands KB notes, folder structures, and zone layouts look like. Use these as concrete references when authoring notes, running CONFORM, or deciding whether a structural choice is correct. They are drawn from `ki-principal` — the canonical live KB — rather than invented examples, so they reflect real decisions made in a conforming base.
+Curated patterns showing what well-formed Knowledge Islands KB notes, folder structures, and zone layouts look like. Use these as concrete references when authoring notes, running CONFORM, or deciding whether a structural choice is correct. They are drawn from `ki-principal`, the canonical live KB, so they reflect real decisions made in a conforming base.
 
 ## Collections
 
@@ -18,7 +18,7 @@ Curated patterns showing what well-formed Knowledge Islands KB notes, folder str
 | --- | --- | --- |
 | ki-principal | [knowledgeislands/ki-principal](https://github.com/knowledgeislands/ki-principal) | Zone layout, folder pages, frontmatter, link style † |
 
-† Zone layout, folder-page structure, frontmatter, and internal link style across a live KB conforming to the standard. `ki-principal` is the reference base the skill tracks — see `sources.md` for conformance status.
+† `ki-principal` is the reference base the skill tracks; see `sources.md` for conformance status.
 
 ## Selected patterns
 
@@ -48,14 +48,14 @@ Each zone opens on its `_index.md` folder page. The page body lists sub-areas as
 
 ## Overview
 
-`Admin` is the governance and operations zone …
+`admin` is the governance and operations zone …
 
 ## Structure
 
-`Admin` organises into two arms:
+`admin` organises into two arms:
 
-- **`Governance/`** — artefacts that define what this island IS …
-- **`Operations/`** — artefacts that describe how this island RUNS …
+- **`governance/`** — artefacts that define what this island IS …
+- **`operations/`** — artefacts that describe how this island RUNS …
 
 ## Contents
 
@@ -66,7 +66,7 @@ Each zone opens on its `_index.md` folder page. The page body lists sub-areas as
 - [[admin/governance/decisions/_index|Decisions]] — the island's Decision Records.
 ```
 
-The folder page's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`Governance/`, `Operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
+The folder page's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`governance/`, `operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
 
 ### Well-structured zone layout
 
@@ -78,15 +78,15 @@ ki-principal/
 ├── -/                   ← outbound working area (leaving the base)
 ├── admin/               ← governance and operations (gated by Enactment Process)
 │   ├── _index.md        ← zone folder page
-│   ├── Governance/
-│   └── Operations/
-│       └── Activities/  ← adopted behaviours, including recurring obligations
+│   ├── governance/
+│   └── operations/
+│       └── activities/  ← adopted behaviours, including recurring obligations
 ├── journal/            ← time-bound records (sessions, reviews)
 ├── pillars/             ← stable internal knowledge
 │   ├── _index.md        ← zone folder page
-│   ├── Aesthetics/
-│   ├── Philosophy/
-│   └── Technē/
+│   ├── aesthetics/
+│   ├── philosophy/
+│   └── techne/
 ├── resources/           ← reference material with external origin
 ├── docs/                ← management, never another zone
 │   ├── design/          ← designs the base's work needs (ki-design)
@@ -107,7 +107,7 @@ Internal links use the shortest unique Obsidian wikilink path, while contents li
 ```markdown
 <!-- Internal — shortest unique wikilink or full path with an alias -->
 
-See [[charter|Charter]] for the island identity. See [[pillars/Philosophy/knowledge-islands|Knowledge Islands]] for the portable model.
+See [[charter|Charter]] for the island identity. See [[pillars/philosophy/knowledge-islands|Knowledge Islands]] for the portable model.
 
 <!-- External — descriptive anchor text -->
 
@@ -120,9 +120,9 @@ See [Charter](governance/charter.md) for the island identity.
 
 The `ki-repo-kb` skill writes Obsidian wikilinks inside the base while keeping its own skill documentation on relative Markdown links.
 
-## The folded standards
+## Activities, Live Artifacts and the roadmap
 
-Shapes for the Activity and Live Artifact standards, which came from their own skills, and the roadmap they sit beside.
+Shapes for the Activity and Live Artifact standards, and the roadmap they sit beside.
 
 ### Activities
 
@@ -185,7 +185,7 @@ A recurring conversation with the island custodian each Friday to review the wee
 
 #### Minimal active artifact
 
-`admin/operations/live-artifacts/Status Board.md`:
+`admin/operations/live-artifacts/status-board.md`:
 
 ```yaml
 ---
@@ -204,7 +204,7 @@ ki-author: AI-assisted
 | Inbox   | 0 items | 2026-06-27   |
 ```
 
-The paired `Status Board.html` is generated from this source and lives in the same directory.
+The paired `status-board.html` is generated from this source and lives in the same directory.
 
 #### Index entry
 
@@ -238,10 +238,10 @@ docs/
       KB-OPS-001-establish-the-roadmap.md
       KB-GOV-002-record-local-authority.md
 admin/
-  Operations/
-    Activities/
+  operations/
+    activities/
       _index.md
-      Weekly Knowledge Review.md
+      weekly-knowledge-review.md
 ```
 
 `docs/roadmap/items/` is flat. Horizon and lifecycle are frontmatter in each record, not folders. The illustrated Activity location is the default; use the base's configured `activities_dir` when different. Weekly Knowledge Review is one authoritative Activity with a [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md) profile; its due run becomes a linked roadmap record, not a duplicate recurring definition.

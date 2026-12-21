@@ -20,11 +20,11 @@ You are helping a repository keep its **dated items**, its key dates, due dates 
 
 ## The model at a glance
 
-- **Two owners, nothing duplicated.** This skill owns where dates live, the declaration, the readers, privacy and the hand-off file. Stoa owns the entry's shape and checks, the `.ics` feeds and their addresses, and every view. The skill copies no Stoa contract: each consuming site checks the hand-off with its own copy of Stoa's `validateSet`.
-- **One home per date.** A date lives in a declared **registry** file (JSON5, entries by set) or in **dated frontmatter** on notes, each mapped field naming its milestone key. Nothing is read from prose, and no date, time or duration is invented.
-- **The declaration.** `[skills.ki-calendars]` in `.ki.toml` names the time zone, the sets with their audience, the sources and the targets, and may declare the repository's UID domain for Stoa to read.
-- **The hand-off.** Each target is a committed `.json` file of plain `StoaCalendarSet` data, regenerated from the declaration and carrying only the fields the target allows. The site passes it to Stoa unchanged.
-- **Privacy.** A set is `public` or `private`, and a target is declared `public` or `private` apart from it. In version 1 a private set reaches no target at all: it stays in the repository's own files, with no view.
+- **Two owners, nothing duplicated.** This skill owns where dates live, the declaration, the readers, privacy and the hand-off file. Stoa owns the entry's shape and checks, the `.ics` feeds and their addresses, and every view; each consuming site checks the hand-off with its own copy of Stoa's `validateSet`.
+- **One home per date.** A declared **registry** file (JSON5, entries by set) or **dated frontmatter** on notes, each mapped field naming its milestone key. Nothing is read from prose, and no date, time or duration is invented.
+- **The declaration.** `[skills.ki-calendars]` in `.ki.toml` names the time zone, the sets with their audience, the sources and the targets, and may declare the UID domain for Stoa to read.
+- **The hand-off.** Each target is a committed `.json` file of plain `StoaCalendarSet` data, regenerated from the declaration with only the fields the target allows. The site passes it to Stoa unchanged.
+- **Privacy.** A set is `public` or `private`; a target is declared `public` or `private` apart from it. In version 1 a private set reaches no target at all: it stays in the repository's own files, with no view.
 - **Fail closed.** A source that does not read whole stops every target from being built, so a failed read never publishes an empty calendar.
 
 ## Operating modes
@@ -37,7 +37,7 @@ Invoked as `help`, `-h` or `?`, explain the model, the declaration, the modes an
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-calendars --repo <repo>`. It checks the declaration's shape, that every source reads whole, that no private set reaches a target, that each committed hand-off is exactly its regeneration and carries only allowed fields, and, as a backstop, that a public hand-off holds no contact details. Then apply the judgment criteria in [the rubric](references/rubric.md): one editable home per date, and Stoa left as the only owner of entries, feeds and views. Report by location, criterion and fix, failures first.
+Run `ki repo audit --skill ki-calendars --repo <repo>`, which checks [the standard's checks](references/standard-calendars.md#49-checks). Then apply the judgment criteria in [the rubric](references/rubric.md): one editable home per date, and Stoa left as the only owner of entries, feeds and views. Report by location, criterion and fix, failures first.
 
 ### Mode CONFORM
 
@@ -55,8 +55,9 @@ Re-read Stoa's Calendar contract and decisions and [the sources](references/sour
 
 ## Coverage and off-ramps
 
-- Stoa's Calendar, in `packages-stoa`, owns the entry and its validation, recurrence, the `.ics` projection, feed addresses and routes, and the List, Months, Runway, Timeline and Today views; [`ki-repo-packages`](../ki-repo-packages/SKILL.md) governs how Stoa is packaged and vendored.
-- [`ki-repo-kb`](../ki-repo-kb/SKILL.md) owns a knowledge base's `journal/` period notes, its daily, weekly, monthly and meeting notes, which are not dated sets.
+Stoa's Calendar, in `packages-stoa`, owns the entry and its validation, recurrence, the `.ics` projection, feed addresses and routes, and the List, Months, Runway, Timeline and Today views. The other boundaries are in [the standard's scope](references/standard-calendars.md#22-out-of-scope):
+
+- [`ki-repo-packages`](../ki-repo-packages/SKILL.md) governs how Stoa is packaged and vendored.
+- [`ki-repo-kb`](../ki-repo-kb/SKILL.md) owns a knowledge base's `journal/` period notes, which are not dated sets.
 - [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) owns how a site renders its pages; the site's Calendar Adapter only reads the hand-off.
-- Booking, inviting, accepting or moving meetings in a provider's calendar stays with the provider and its connectors. Account sync, Google first through mcp-gsuite, is a later adapter that needs the owner's explicit approval for each repository and each run that calls a provider.
-- No `exemplars.md` is bundled: the standard's declaration example already shows the reusable shape.
+- Booking, inviting, accepting or moving meetings in a provider's calendar stays with the provider and its connectors. Account sync is a later adapter that needs the owner's explicit approval for each repository and each run that calls a provider ([4.11](references/standard-calendars.md#411-later-adapters)).

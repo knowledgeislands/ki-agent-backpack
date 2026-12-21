@@ -30,11 +30,11 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative, quotable reference for the Knowledge Islands content website standard — what a good site looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md). See [the source list](sources.md) for provenance.
+The normative reference for the Knowledge Islands content website standard: what a good site looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md); provenance is in [the source list](sources.md).
 
-A content website here is a collection of pages that Eleventy generates from Markdown or structured data into a folder of static files, which a hosting adapter then serves. The rules follow that path. They say which sites the standard covers and when it applies ([4.1](#41-selection-and-applicability)), the stack ([4.2](#42-stack)), where the site lives in the repository and how its source is arranged ([4.3](#43-repo-layout--the-selected-site-application) and [4.4](#44-the-src-shape)), how Eleventy is configured ([4.5](#45-eleventyconfigts-patterns)) and how styling works without a Tailwind configuration file ([4.6](#46-tailwind-4-config-less)). They go on to how content and search-engine metadata are written ([4.7](#47-content-model) and [4.8](#48-seo)), the local development scripts ([4.9](#49-dev-workflow-delta)) and the `dist/` output that hosting consumes ([4.10](#410-the-dist-contract)). The directory tree of `src/` and the literal options the Eleventy configuration returns are in [section 5](#5-reference).
+A content website is a collection of pages that Eleventy generates from Markdown or structured data into static files, which a hosting adapter serves. The rules follow that path: which sites are covered ([4.1](#41-selection-and-applicability)), the stack ([4.2](#42-stack)), layout and source shape ([4.3](#43-repo-layout--the-selected-site-application), [4.4](#44-the-src-shape)), Eleventy configuration ([4.5](#45-eleventyconfigts-patterns)), config-less Tailwind ([4.6](#46-tailwind-4-config-less)), content and SEO ([4.7](#47-content-model), [4.8](#48-seo)), local scripts ([4.9](#49-dev-workflow-delta)) and the `dist/` output hosting consumes ([4.10](#410-the-dist-contract)). The `src/` tree and the options the configuration returns are in [section 5](#5-reference).
 
-This skill owns the **site-build delta**. The toolchain it sits on (Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, and TypeScript checking) is [`ki-engineering`](../../ki-engineering/SKILL.md)'s and is referenced here, not restated.
+This standard owns the **site-build delta**; the toolchain beneath it (Bun mandate, aggregate/scoped audit wiring, direct code-tool execution, `tsconfig`/`biome`, TypeScript checking) is [`ki-engineering`](../../ki-engineering/SKILL.md)'s and is not restated.
 
 [Back to contents](#contents)
 
@@ -103,21 +103,21 @@ How a repository opts in:
 - **Eleventy 3** (`@11ty/eleventy` `^3.x`) is the generator — a static-site generator, **not** a JS application framework. **Not** Astro, Next, React/Vite, or a SPA. The output is HTML + CSS + a little progressive-enhancement JS.
 - **Nunjucks** (`.njk`) is the template engine for both HTML templates and Markdown (`htmlTemplateEngine: 'njk'`, `markdownTemplateEngine: 'njk'`). **Markdown** (`.md`) carries prose content; `.njk` carries logic/layout.
 - **TypeScript runner is declared, not proven.** Package scripts select Bun or modern Node and reject `tsx`; actual config or data execution is explicit runtime evidence. `tsc` is used only for `--noEmit` type-checking, which is the `ki-engineering` layer.
-- **Bun is mandated** as the package manager and runtime. The Bun-install / Node-run split, the `packageManager: bun@…` pin, `engines`, aggregate/scoped audit wiring, and internal code-tool checks are `ki-engineering`'s — this standard assumes them.
+- **Bun is mandated** as the package manager and runtime; the install/run split, the `packageManager` pin, `engines`, audit wiring and code-tool checks are `ki-engineering`'s, and this standard assumes them.
 - **Lucide** provides icons, copied from `node_modules` as a passthrough and initialised client-side (no build-time icon framework).
 
 [Back to contents](#contents)
 
 ### 4.3 Repo layout — the selected site application
 
-Every house 11ty/Cloudflare site repo is a **monorepo** in the `ki-engineering` sense (§4.4 there): the root `package.json` declares a `workspaces` array, and the site is its own application workspace. The conventional site root is **`apps/site/`**, covered by `"workspaces": ["apps/*"]` from day one. A repository may explicitly select another safe repository-relative workspace through `[skills.ki-repo-website].site-root`; the website core can represent `site-root = "."`, but that flat-layout override does not conform when this content implementation is selected. Adding a companion deployable later (a bot or ingress Worker — **out of this skill's scope**, see [SKILL.md](../SKILL.md) boundaries) is then a pure addition rather than a migration of reusable packages.
+Every house 11ty/Cloudflare site repo is a **monorepo** in the `ki-engineering` sense (§4.4 there): the root `package.json` declares a `workspaces` array, and the site is its own application workspace. The conventional site root is **`apps/site/`**, covered by `"workspaces": ["apps/*"]` from day one. A repository may select another safe repository-relative workspace through `[skills.ki-repo-website].site-root`; `site-root = "."` does not conform when this content implementation is selected. A companion deployable (a bot or ingress Worker, out of scope) is then a pure addition.
 
 - The site lives at `<site-root>/` (conventionally `apps/site/`) with its own `eleventy.config.ts`, `src/`, `package.json`, and `tsconfig.json`.
 - The build emits **`./dist`** inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`). Each application workspace owns its output directory, with no cross-workspace output coupling. A hosting adapter consumes that exact path.
-- The selected site package owns exact package-local lifecycle scripts `build` and `clean`, plus capability-owned `ki:site:dev`, `ki:site:dev:css`, and `ki:site:dev:serve`. These are the content implementation contract, outside `ki-engineering`'s root claim aggregation, and require no `script_exclusions`.
-- The repository root owns only the public `ki:site:build`, `ki:site:dev`, and `ki:site:clean` lifecycle aliases through `ki-repo-website`; its development alias delegates the selected package's same `ki:site:dev` key.
+- The selected site package owns the local scripts `build` and `clean` and the capability-owned `ki:site:dev`, `ki:site:dev:css` and `ki:site:dev:serve` ([4.9](#49-dev-workflow-delta)); they sit outside `ki-engineering`'s root claim aggregation and need no `script_exclusions`.
+- The repository root owns only the public `ki:site:*` aliases, through `ki-repo-website`.
 
-The site root is the directory selected by the website core and containing `eleventy.config.ts`. The `workspaces` declaration is governed by `ki-engineering`; this skill verifies its content-specific consequences.
+The site root is the directory selected by the website core and containing `eleventy.config.ts`. `ki-engineering` governs the `workspaces` declaration; this standard verifies its content-specific consequences.
 
 [Back to contents](#contents)
 
@@ -125,14 +125,11 @@ The site root is the directory selected by the website core and containing `elev
 
 Under the site root, `src/` is Eleventy's input directory and follows a fixed shape, drawn in full in [5.1](#51-the-src-tree):
 
-- `_data/` holds global data available in every template: the typed, default-exported `site.ts` (the `SiteConfig`: title, description, url and so on) and further `*.ts` or `*.json5` files for structure, navigation and collections configuration, the single source of truth.
-- `_includes/` holds `layouts/` and `partials/`:
-  - `layouts/` has `base.njk`, the `<html>` shell (`<head>` meta, fonts, `main.css`, nav, footer, scripts), and page or section layouts that extend or wrap it;
-  - `partials/` has `seo-meta.njk` (canonical, Open Graph and Twitter tags, included from base), `nav.njk`, `footer.njk` and other reusable fragments.
-- `assets/` holds `css/` (`main.css`, `tokens.css` and page partials, see [Tailwind 4, config-less](#46-tailwind-4-config-less)), `js/` (progressive-enhancement scripts, kept small) and `images/` and `fonts/` (passthrough-copied verbatim).
-- The content folders hold Markdown pages, grouped in folders, each with a `*.11tydata.json` cascade.
-- **Structure lives in `_data/`, not in templates.** A single typed `_data/*.ts` object (e.g. a reading-order / nav definition) drives nav, ordering, and prev/next, so the shape has one source of truth.
-- **`_includes/layouts/` vs `partials/`**: a layout is a whole-page frame (`base.njk` and its extensions); a partial is an `{% include %}`-d fragment.
+- `_data/` holds global data for every template: the typed, default-exported `site.ts` (the `SiteConfig`) and further `*.ts` or `*.json5` files for structure, navigation and collections.
+- `_includes/layouts/` holds whole-page frames: `base.njk` (the `<html>` shell) and layouts that extend or wrap it. `_includes/partials/` holds `{% include %}`-d fragments: `seo-meta.njk` (included from base), `nav.njk`, `footer.njk` and others.
+- `assets/` holds `css/` ([Tailwind 4, config-less](#46-tailwind-4-config-less)), `js/` (progressive-enhancement scripts, kept small) and `images/` and `fonts/` (passthrough-copied verbatim).
+- Content folders hold Markdown pages, each folder with a `*.11tydata.json` cascade.
+- **Structure lives in `_data/`, not in templates.** A single typed `_data/*.ts` object (such as a reading-order or nav definition) drives nav, ordering and prev/next, so the shape has one source of truth.
 
 [Back to contents](#contents)
 
@@ -195,13 +192,13 @@ The config is `export default function (eleventyConfig) { … return { dir, … 
 
 ### 4.9 Dev-workflow delta
 
-The selected site workspace owns the content-specific local scripts; these exact bare names are a package-local capability contract rather than root script exclusions. The root-owned public lifecycle aliases belong to `ki-repo-website`:
+The selected site workspace owns these exact bare script names as a package-local capability contract, not root script exclusions:
 
 - **`ki:site:dev`** — `concurrently` runs Tailwind `--watch` through `ki:site:dev:css` and Eleventy `--serve --port 3000` through `ki:site:dev:serve`, named `css`,`11ty`.
 - **`build`** — invokes `bun …/@11ty/eleventy/cmd.cjs --config=eleventy.config.ts`; the `eleventy.before` hook compiles Tailwind with `--minify`.
 - **`clean`** — removes `dist/` and `.wrangler/` where present.
 
-TypeScript checking runs inside the registered `ki-engineering` rubric; do not add parallel `types` or `verify` scripts. These exact local scripts execute within the selected site package and do not appear in root `script_exclusions`. Root `ki:site:build` and `ki:site:clean` delegate local lifecycle names, while root `ki:site:dev` delegates the package's same capability key; the public seam belongs to `ki-repo-website`.
+TypeScript checking runs inside the registered `ki-engineering` rubric; do not add parallel `types` or `verify` scripts. The root `ki:site:*` aliases delegate to these scripts and belong to `ki-repo-website`.
 
 [Back to contents](#contents)
 
@@ -214,7 +211,7 @@ The build's output, and the **only** thing `ki-repo-website-cloudflare` needs:
 - for a public site, `sitemap.xml` + `robots.txt`;
 - `dist/` is **gitignored** and fully regenerated by the build — never hand-edited. When a source route is removed or renamed, run `ki:site:clean` immediately before the validation build and confirm its former output path is absent: Eleventy does not prune obsolete output itself.
 
-`dist/` sits inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`), per [the repo layout](#43-repo-layout--the-selected-site-application). A selected hosting adapter points at that exact output. **Building `dist/` is this skill; serving it belongs to the hosting adapter.**
+`dist/` sits inside the selected site root ([4.3](#43-repo-layout--the-selected-site-application)), and a selected hosting adapter points at that exact output. **Building `dist/` is this skill; serving it belongs to the hosting adapter.**
 
 [Back to contents](#contents)
 

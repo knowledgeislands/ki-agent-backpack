@@ -34,11 +34,11 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative, quotable reference for serving a built static site on Cloudflare — what good hosting looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md). See [the source list](sources.md) for provenance.
+The normative reference for serving a built static site on Cloudflare: what good hosting looks like, and why. The audit rubric ([rubric.md](rubric.md)) turns each section into checkable items; the procedure is in the [SKILL.md](../SKILL.md); provenance is in [the source list](sources.md).
 
-This skill owns the **deploy/serve delta for the site Worker**. The `dist/` it serves is [`ki-repo-website`](../../ki-repo-website/SKILL.md)'s output (the seam); the toolchain is [`ki-engineering`](../../ki-engineering/SKILL.md)'s. Both are referenced here, not restated. **Companion Workers are out of scope.**
+This standard owns the **deploy/serve delta for the site Worker**. The `dist/` it serves is [`ki-repo-website`](../../ki-repo-website/SKILL.md)'s output (the seam) and the toolchain is [`ki-engineering`](../../ki-engineering/SKILL.md)'s; neither is restated. **Companion Workers are out of scope.**
 
-The model is simple. A site is one Cloudflare Worker with an `assets` block and no server-side code, which serves the built `dist/` directly at the edge ([4.2](#42-model--workers-static-assets-not-pages)); the build and hosting layers meet only at `dist/` ([4.3](#43-the-dist-seam)). The rules then say what the Worker's configuration holds ([4.4](#44-the-site-wranglerjsonc-shape)), which scripts run it ([4.5](#45-the-script-family)), how it is deployed from git ([4.6](#46-cicd)), how credentials are read ([4.7](#47-credential-access)) and how an account's Zero Trust team is named ([4.8](#48-zero-trust-team-naming)). Branch previews are off unless a site opts in, and [4.9](#49-branch-previews-behind-access) is the procedure for those that do. Settings that only the dashboard can hold are recorded in a repository guide ([4.10](#410-the-cloudflare-guide--dashboard-owned-settings)), every domain's `www` redirects to its apex ([4.11](#411-every-domains-www-redirects-to-its-apex)), and [4.12](#412-boundaries--what-is-not-in-scope) says where everything else belongs. The literal configuration, the alias values, the API calls and the redirect rule are in [5.1](#51-the-minimal-wranglerjsonc) to [5.4](#54-the-www-redirect-rule).
+A site is one Cloudflare Worker with an `assets` block and no server-side code, serving the built `dist/` at the edge ([4.2](#42-model--workers-static-assets-not-pages)); the build and hosting layers meet only at `dist/` ([4.3](#43-the-dist-seam)). The rules then cover the Worker's configuration ([4.4](#44-the-site-wranglerjsonc-shape)), scripts ([4.5](#45-the-script-family)), git deployment ([4.6](#46-cicd)), credentials ([4.7](#47-credential-access)), Zero Trust team naming ([4.8](#48-zero-trust-team-naming)), opt-in branch previews ([4.9](#49-branch-previews-behind-access)), the guide for dashboard-owned settings ([4.10](#410-the-cloudflare-guide--dashboard-owned-settings)), the `www` redirect ([4.11](#411-every-domains-www-redirects-to-its-apex)) and the boundaries ([4.12](#412-boundaries--what-is-not-in-scope)). Literal values are in [5.1](#51-the-minimal-wranglerjsonc) to [5.4](#54-the-www-redirect-rule).
 
 [Back to contents](#contents)
 
@@ -59,11 +59,7 @@ Serving the selected site's built `dist/` from one Cloudflare Worker with Static
 
 ### 2.2 Out of scope
 
-The full list, with each item's home, is in [Boundaries](#412-boundaries--what-is-not-in-scope). In short:
-
-- Companion Workers, and general Cloudflare, Workers and Wrangler usage: the `cloudflare` and `wrangler` skills.
-- Building the `dist/`: `ki-repo-website` with its selected implementation.
-- The toolchain: `ki-engineering`.
+Each item and its home are in [Boundaries](#412-boundaries--what-is-not-in-scope): companion Workers and general Cloudflare usage, building the `dist/`, and the toolchain.
 
 [Back to contents](#contents)
 
@@ -92,7 +88,7 @@ The hosting overlay applies to the single core-selected site or, with a named mu
 
 ### 4.2 Model — Workers Static Assets, not Pages
 
-The site is **one Cloudflare Worker serving Static Assets**. The Worker has an `assets` block naming a directory of built files; `wrangler deploy` uploads them and wires the Worker. There is no server-side code for this static deployment — the assets are served directly at the edge.
+The site is **one Cloudflare Worker serving Static Assets**: an `assets` block names a directory of built files, `wrangler deploy` uploads them, and the edge serves them directly.
 
 - **Workers Static Assets**, deployed with `wrangler deploy`. Cloudflare recommends Workers for new static sites and SPAs; Pages is not the house deployment target for new projects. A `wrangler pages deploy` command is a finding.
 - **`pages_build_output_dir` is the legacy Pages marker.** Its presence is a failure even when scripts use `wrangler deploy`. Replace it with `"assets": { "directory": "./dist" }`.
@@ -107,14 +103,14 @@ The hosting layer and the build layer meet at exactly one place: the **`dist/` d
 
 - The selected website implementation **emits** `dist/`. This skill **serves** it by pointing `assets.directory` at that exact build output.
 - **`assets.directory` is relative to the `wrangler.jsonc` file**: `"./dist"` when the config is at the repo root and `"dist"` in the canonical `apps/site/` application workspace. A different core-selected layout may use another relative path, but it must resolve to the build's actual `dist/` output.
-- **The build runs before deploy.** `dist/` is gitignored and regenerated; deploy reads whatever the last build produced. A `ki:site:preview` script chains build → `wrangler dev` for a local check against the real Worker runtime.
-- Neither layer needs the other's internals — only the `dist/` path. That is what makes the split clean and the hosting skill reusable for any static `dist/`.
+- **The build runs before deploy.** `dist/` is gitignored and regenerated; deploy reads whatever the last build produced.
+- Neither layer needs the other's internals, only the `dist/` path.
 
 [Back to contents](#contents)
 
 ### 4.4 The site `wrangler.jsonc` shape
 
-`wrangler.jsonc` (JSONC — comments encouraged, in the house voice explaining each block) is the one file that declares the site Worker. The minimal conformant shape is in [5.1](#51-the-minimal-wranglerjsonc).
+`wrangler.jsonc` (JSONC, with comments explaining each block) is the one file that declares the site Worker; the minimal conformant shape is in [5.1](#51-the-minimal-wranglerjsonc).
 
 Required fields:
 
@@ -125,7 +121,7 @@ Required fields:
 
 Optional when the site has a custom domain; omission is conformant and leaves the deployment on its workers.dev URL:
 
-- **`routes` with `custom_domain: true`** — the apex only. `www` is never a Workers custom domain: it redirects to the apex under [§4.11](#411-every-domains-www-redirects-to-its-apex). Without a custom domain, the Worker URL is `<name>.<account-subdomain>.workers.dev`, not `<name>.pages.dev`. In the dashboard the operator path is **Workers & Pages → Overview → Worker → Settings → Domains & Routes → Add → Custom Domain**; “Workers & Pages” remains the correct navigation label.
+- **`routes` with `custom_domain: true`** — the apex only. `www` is never a Workers custom domain: it redirects to the apex under [§4.11](#411-every-domains-www-redirects-to-its-apex). Without a custom domain, the Worker URL is `<name>.<account-subdomain>.workers.dev`, not `<name>.pages.dev`. The dashboard path is **Workers & Pages → Overview → Worker → Settings → Domains & Routes → Add → Custom Domain**.
 - **An active zone on the same account** — a custom domain requires the hostname to belong to a zone in the Cloudflare account that owns the Worker, because Cloudflare creates the proxied DNS record and issues the certificate itself rather than reading DNS you host elsewhere.
   - That record is a proxied `AAAA` record to `100::`, read-only and gone when the domain is detached, so a custom domain's readiness is read from the account's Workers domains, not from whether such records exist ([the exemplars](exemplars.md#moving-a-site-to-another-account), step 4).
   - The two zone setups that keep authoritative DNS with another provider, partial (CNAME) setup and subdomain setup, are plan-gated: partial setup needs a Business or Enterprise plan and subdomain setup is Enterprise-only. So where a domain is hosted outside Cloudflare the only Free or Pro route to a custom domain is delegating the whole apex zone to Cloudflare nameservers.
@@ -197,7 +193,6 @@ A team rename is a change to the Access organisation, which makes it connection-
    - Browsers keep the old `CF_Authorization` cookie, which the edge passes but a strict Worker rejects, so the Worker clears an invalid cookie and redirects to sign-in, with a plain "please sign in again" page as fallback; visitors are never expected to sign out by hand.
    - A rename leaves the signing keys as they are, so a Worker may keep accepting an old session whose signature verifies, whose audience is its own and which was issued before the rename.
    - The edge itself rejects a bogus cookie, so test a Worker's stale-sign-in path locally, not through the edge.
-   - Found when moving an account's sites.
 4. **Confirm.** Re-read the organisation and each identity provider's redirect URL, check that the login endpoint answers, and check that every Access application is intact.
 5. **References.** The territory that owns any document or configuration naming the old team domain updates it there.
 
@@ -207,7 +202,7 @@ A team rename is a change to the Access organisation, which makes it connection-
 
 **Branch previews are off by default.** A site has them only where it expressly opts in: neither Version URLs nor Worker Previews is part of a new site's standard setup, or enabled as one, to avoid that complexity. This section is the procedure a site follows once it opts in.
 
-A site that opts in builds every non-production branch into an **undeployed preview version**, reachable only through **Cloudflare Access**. Production keeps serving the version last deployed from `main`; nothing promotes a preview except a push to `main`. The pattern was proven on a live site on 18 October 2026 and changes only dashboard state plus one `wrangler.jsonc` key, so it is safe to adopt and to undo, provided the six points below are followed in order.
+A site that opts in builds every non-production branch into an **undeployed preview version**, reachable only through **Cloudflare Access**. Production keeps serving the version last deployed from `main`; nothing promotes a preview except a push to `main`. It changes only dashboard state plus one `wrangler.jsonc` key, so it is safe to adopt and to undo, provided the six points below are followed in order.
 
 1. **Restore path first.** Before any change, save the current state as JSON, each part beside the call that puts it back, with policy email addresses redacted and no token. Read the Worker's tag, its Builds triggers, each trigger's variables, the `workers.dev` and preview flags, the Access applications and reusable policies, and the live deployment (the calls are in [5.3](#53-branch-preview-api-calls)). Test one undo call by writing a saved value back unchanged. Record the restore steps in the guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)): turn preview URLs off and set `preview_urls` false on `main`, delete the non-production trigger, and only then delete the preview Access application.
 2. **Token status and expiry.** Check the token before the restore capture ([5.3](#53-branch-preview-api-calls)), and stop if it is inactive or expires within the run. An expired token stops the run before any change, which is the safe failure.
@@ -234,11 +229,11 @@ The split rule: **`wrangler.jsonc` owns everything it can express; the guide rec
 
 Every domain's `www` host answers with a 301 redirect to its apex, and no app or site is served there. This is a fixed rule for every domain.
 
-The model is knowledgeislands.info's. The redirect is a dynamic redirect rule on the zone, recorded in the Cloudflare guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)) as the exact values an operator enters; the rule is set out in [5.4](#54-the-www-redirect-rule): it matches requests to `www.<zone>` and answers each with a 301 to the apex.
+The redirect is a dynamic redirect rule on the zone, set out in [5.4](#54-the-www-redirect-rule) (it matches requests to `www.<zone>` and answers each with a 301 to the apex) and recorded in the Cloudflare guide ([§4.10](#410-the-cloudflare-guide--dashboard-owned-settings)) as the exact values an operator enters.
 
 The `www` DNS record is a proxied `AAAA` record to `100::`, which only gives the proxy a request for the rule to answer; it is not a Workers custom domain, and the site Worker's `routes` name the apex alone ([§4.4](#44-the-site-wranglerjsonc-shape)).
 
-Two lessons from putting the model in place:
+Two cautions:
 
 - **Token scope.** A token that edits redirect rules also needs Zone Read on the zone, not the redirect-rules permission alone.
 - **Checking a new hostname.** Check a new `www` host against 1.1.1.1 with the address pinned, after reading the address from 1.1.1.1 (the commands are in [5.4](#54-the-www-redirect-rule)). The local resolver may have cached the name's earlier absence, and that negative cache lasts up to 30 minutes.
@@ -249,9 +244,9 @@ Two lessons from putting the model in place:
 
 This standard governs **only the site Worker** — the one that serves `dist/`. Out of scope, with their homes:
 
-- **Companion Workers** — a bot, an ingress/webhook receiver, an API, anything with a `main` entry and bindings (R2, Durable Objects + their `migrations`, KV, D1), `triggers.crons`, or `vars`/secrets. These are real Workers but **not** the static site; they route to the generic `cloudflare` / `wrangler` skills. The audit notes their presence and moves on.
+- **Companion Workers** — a bot, an ingress/webhook receiver, an API, anything with a `main` entry and bindings (R2, Durable Objects and their `migrations`, KV, D1), `triggers.crons`, or `vars`/secrets → the generic `cloudflare` / `wrangler` skills. The audit notes their presence and moves on.
 - **Workers Builds build variables** — not yet a house pattern; record them in the guide when a site sets them.
-- **General Cloudflare/Workers/wrangler usage** — `wrangler dev` mechanics, general Access mechanics, binding configuration, secret management, deploy flags, runtime APIs → the `cloudflare` / `wrangler` skills.
+- **General Cloudflare/Workers/wrangler usage** (`wrangler dev` mechanics, general Access mechanics, bindings, secrets, deploy flags, runtime APIs) → the `cloudflare` / `wrangler` skills.
 - **Building the `dist/`** → `ki-repo-website` plus exactly one of [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md) or [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
 - **The toolchain** (Bun, lint/deps, tsconfig/biome) → `ki-engineering`.
 

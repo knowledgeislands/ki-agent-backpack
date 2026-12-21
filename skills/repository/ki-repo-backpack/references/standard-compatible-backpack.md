@@ -30,7 +30,7 @@ ki-status: in force
 
 The normative reference for a Knowledge Islands source backpack and the verified compatible payload installed from it.
 
-The [generated rubric](rubric.md) is the checkable publication of this standard. The [sources](sources.md) record its provenance, and the [exemplars](exemplars.md) show representative source and installed shapes.
+The [generated rubric](rubric.md) is its checkable publication, the [sources](sources.md) record its provenance and the [exemplars](exemplars.md) show representative shapes.
 
 [Back to contents](#contents)
 
@@ -85,7 +85,7 @@ A **source backpack** is one versioned repository that co-locates four agentic s
 | `evals/`     | Behavioural evaluation scenarios and results              |
 | `hooks/`     | Runtime hook payloads and installation material           |
 
-These shelves are authored and reviewed together, but not every shelf is part of the current installed payload.
+These shelves are authored and reviewed together, but not every shelf is in the installed payload.
 
 A **compatible installed backpack** is a verified regular-file payload acquired and registered by the `ki` host. The current payload contains `skills/`, `subagents/`, and `hooks/`. Evals remain a source-backpack concern until the host publishes that capability kind. MCP servers are separate repositories and are not a backpack capability kind.
 
@@ -95,7 +95,7 @@ For hooks, the publishing side's part is to ship each hook as `hooks/<hook>/<hoo
 
 A source-backpack audit proves only physical source layout and source capability identity. It cannot establish a verified installed payload, selected local-development source, runtime activation link, declared-capability resolution, component conformance, or executed runtime capability. Those evidence states are host-owned and must be reported separately as observed or unavailable.
 
-The source repository therefore defines capability semantics and carries their source files. The `ki` host owns acquisition evidence, installation layout, registry state, runtime activation links, repository activation, public CLI grammar, generic rubric execution, reporting, transactions, migration, and support diagnostics.
+The source repository defines capability semantics and carries their source files. The `ki` host owns acquisition evidence, installation layout, registry state, runtime activation links, repository activation, public CLI grammar, generic rubric execution, reporting, transactions, migration, and support diagnostics.
 
 [Back to contents](#contents)
 
@@ -115,7 +115,7 @@ A populated skills shelf publishes one generated capability catalogue between th
 
 AUDIT compares the marker-bounded bytes with the deterministic rendering. Missing, renamed, removed, or changed skills therefore stale the publication mechanically. CONFORM may add a missing generated section or replace one exact marker-bounded section while preserving authored content around it. It refuses malformed skill frontmatter, unknown dependencies, duplicate capability names, unsafe files, and missing, duplicate, partial, or reversed markers rather than guessing at a repair. `ki-skills` remains the owner of individual skill quality and frontmatter semantics; this standard uses those source facts only to publish the backpack inventory.
 
-That split has a verification consequence worth stating. Editing a `SKILL.md` description is authoring against `ki-skills`, and an author who audits with `ki-skills` alone gets a clean pass over a catalogue their edit has just staled, because no skill-scoped gate but this one reads `skills/_index.md`. A frontmatter change is therefore complete only when `ki repo conform --skill ki-repo-backpack` has regenerated the catalogue and, where the skill diagrams apply, their sources, or a whole-repository `ki repo audit` has confirmed CAP-2 and CAP-4 still pass.
+Editing a `SKILL.md` description is authoring against `ki-skills`, and auditing with `ki-skills` alone passes over a catalogue the edit has just staled, because no skill-scoped gate but this one reads `skills/_index.md`. A frontmatter change is therefore complete only when `ki repo conform --skill ki-repo-backpack` has regenerated the catalogue and, where the skill diagrams apply, their sources, or a whole-repository `ki repo audit` has confirmed CAP-2 and CAP-4 still pass.
 
 [Back to contents](#contents)
 
@@ -127,9 +127,9 @@ A functional area gathers the skills that serve one function, read from what eac
 
 `docs/diagrams/skill-map.architecture.json` answers what the collection holds, where it lives and what it is for, and is the index to the functional-area diagrams. Each source concern under `skills/` is one region, ordered from the foundations through the lifecycle to the specialised concerns, and within a region governance that always applies comes first and processes last. The functional areas are overlaid in place: where a concern's skills have different homes, it nests a region per home area and group, titled `<Area> · <Group>`, and each sublabel names every area the skill serves, by a short name, before its shape word. The map draws no edges, so every skill appears on it whatever its relationships.
 
-`docs/diagrams/skill-area-<area>.architecture.json` answers, for one functional area, what its skills rely on outside it and what relies on them. The area's skills, every one of them, sit in one region titled by the area, its capability groups nested inside it; the outside skills they rely on are grouped by home area and group in regions below it, and the outside skills that rely on them in regions above it. A member whose home is another area keeps only its edges within this area, so a skill that serves several areas does not dominate each of them; its home diagram draws the rest. A solid edge is a `ki-depends-on` entry and a dashed edge a `ki-optional-depends-on` entry, and every edge points downward from the dependent to its prerequisite, including an edge between two of the area's own skills, because `ki-skills` guarantees the declared graph is acyclic. Within the region, skills that outside skills rely on sit nearest the tier above and skills that rely on outside skills nearest the tier below. Edges are routed by Archify; the layout keeps them inside its showcase gates, while a crossing remains a readability matter for review. A single all-skills dependency graph is not published: the area map is the index.
+`docs/diagrams/skill-area-<area>.architecture.json` answers, for one functional area, what its skills rely on outside it and what relies on them. The area's skills, every one of them, sit in one region titled by the area, its capability groups nested inside it; the outside skills they rely on are grouped by home area and group in regions below it, and the outside skills that rely on them in regions above it. A member whose home is another area keeps only its edges within this area, so a skill that serves several areas does not dominate each of them; its home diagram draws the rest. A solid edge is a `ki-depends-on` entry and a dashed edge a `ki-optional-depends-on` entry, and every edge points downward from the dependent to its prerequisite, including an edge between two of the area's own skills, because `ki-skills` guarantees the declared graph is acyclic. Within the region, skills that outside skills rely on sit nearest the tier above and skills that rely on outside skills nearest the tier below. Archify routes the edges within its showcase gates; a crossing remains a readability matter for review. No single all-skills dependency graph is published: the area map is the index.
 
-Nothing in any drawing is hand-placed, so a renamed or moved skill is repaired by regeneration rather than by editing coordinates.
+Nothing in any drawing is hand-placed; regeneration repairs a renamed or moved skill.
 
 AUDIT compares each committed source with its deterministic rendering, ignoring only the traced repository revision, and CONFORM rewrites a missing or stale source in full. The committed SVGs beside them are not compared here: finalizing at showcase quality and re-exporting it is the `ki-diagrams` refresh procedure, and that skill's manifest names the regeneration step. A backpack that has not adopted `ki-diagrams` has none of these diagrams and the criterion does not apply.
 
@@ -152,7 +152,7 @@ A shelf still opening on `README.md` in place of its `_index.md`, `skills/` incl
 
 The source root also contains physical `CLAUDE.md`, `ROADMAP.md`, and `.ki.toml` files. Symlinked, dangling, directory-valued, device, or unreadable evidence is unsafe and does not satisfy a physical-file or physical-directory requirement.
 
-The source backpack may have a `package.json` for its own development and verification. `ki:harness:eval` is this standard's exact source-backpack evaluation claim: it runs `bun evals/harness.ts` and is neither an installation, activation, nor governance entry point. Other package-script ownership and complete-set validation belong to `ki-engineering`.
+The source backpack may have a `package.json` for its own development and verification. `ki:harness:eval`, which runs `bun evals/harness.ts`, is this standard's exact source-backpack evaluation claim and is neither an installation, activation, nor governance entry point. Other package-script ownership and complete-set validation belong to `ki-engineering`.
 
 [Back to contents](#contents)
 
@@ -223,9 +223,7 @@ The whole-project type check and `ki-skills` audit remain manual and CI gates.
 
 The focused backpack audit also enforces `GATE-2`: when the `.ki.toml` in the index declares `ki-diagrams`, it reads the manifest, sources, viewers and receipts directly from index blobs and checks the shared receipt contract; in CI the index is the commit under test. A stale source or viewer, changed or missing receipt, missing required source or viewer, malformed manifest, unsafe file or unreadable snapshot fails closed.
 
-Findings name staged diagram paths so the host's staged-path verdict filter cannot discard a receipt failure. A matching index snapshot passes even when unstaged working files differ.
-
-The host's `--staged` option scopes verdict paths, not evaluation bytes; `GATE-2` therefore gathers index evidence explicitly rather than treating working files as the snapshot. `ki-diagrams` owns the shared receipt reader; `ki-repo-backpack` materialises its declared shared modules and owns this audit integration.
+Findings name staged diagram paths so the host's staged-path verdict filter cannot discard a receipt failure. A matching index snapshot passes even when unstaged working files differ: the host's `--staged` option scopes verdict paths, not evaluation bytes, so `GATE-2` gathers index evidence explicitly rather than treating working files as the snapshot. `ki-diagrams` owns the shared receipt reader; `ki-repo-backpack` materialises its declared shared modules and owns this audit integration.
 
 Without a committed hook `GATE-1` is not applicable; `ki-repo` owns whether the hook exists, is bound and refuses when a tool it needs is missing ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). `GATE-1` reports as a warning until the hooks rollout completes.
 
@@ -245,7 +243,7 @@ This standard governs the source container and compatible-payload boundary. Cont
 | Repository declaration and GitHub settings   | `ki-repo`        |
 | Backpack install, activation, and CLI runtime | `tools-ki`       |
 
-Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills`, `ki-subagents`, [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), and `ki-work-roadmap`. Coverage selects `ki-repo-mcp`, `ki-engineering`, and `ki-repo` separately when their concerns apply. This standard adds only the container and publication delta defined here.
+Selecting `ki-repo-backpack` also selects its declared prerequisites: `ki-skills`, `ki-subagents`, [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), and `ki-work-roadmap`; coverage selects `ki-repo-mcp`, `ki-engineering`, and `ki-repo` separately when their concerns apply. This standard adds only the container and publication delta.
 
 [Back to contents](#contents)
 

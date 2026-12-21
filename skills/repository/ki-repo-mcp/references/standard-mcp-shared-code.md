@@ -21,7 +21,7 @@ ki-status: in force
 
 The contract for the optional managed shared-code profiles a server may declare, and the order they are piloted and migrated in.
 
-MCP servers need the same small utility code: an access gate, annotation presets and result envelopes. Left to be copied by hand, each copy drifts from the others. A server may therefore declare a profile, and the skill then projects (copies in) whole files from its own assets. Each such file is complete, carries a visible profile and version marker, and has its digest (a SHA-256 checksum) recorded in a manifest that ships with the skill, so any local edit shows as a mismatch with the manifest. Behaviour that is particular to one repository, such as redaction, stays in separate files, called seams, that the profile requires but does not manage. CONFORM, the skill's step that writes changes, may create managed files only under the safety conditions in 4.1. The inventory of shared utility code it rests on, a dated finding, is the [24 September 2026 inventory report](report-20260924-mcp-shared-code-inventory.md). The sources behind it are in [the sources file](sources.md).
+MCP servers need the same small utility code: an access gate, annotation presets and result envelopes. Copied by hand, each copy drifts from the others. A server may therefore declare a profile, and the skill then projects (copies in) whole files from its own assets. Each file is complete, carries a visible profile and version marker, and has its SHA-256 digest recorded in a manifest that ships with the skill, so any local edit shows as a mismatch. Behaviour that is particular to one repository, such as redaction, stays in separate files, called seams, that the profile requires but does not manage. CONFORM, the skill's step that writes changes, may create managed files only under the safety conditions in 4.1. The inventory it rests on is the dated [inventory report](report-20260924-mcp-shared-code-inventory.md); the sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -40,7 +40,7 @@ Shared utility code in repositories that declare both [`ki-engineering`](../../k
 
 - The rest of a server's shape: the [Workspace MCP Standard](standard-mcp-servers.md).
 - Each repository's own seams, such as `audit-log.ts`, which stay repository-owned.
-- The 2026-09-24 inventory of shared utility candidates, its conclusions and matrix: a dated finding, in the [inventory report](report-20260924-mcp-shared-code-inventory.md).
+- The inventory of shared utility candidates, its conclusions and matrix: the [inventory report](report-20260924-mcp-shared-code-inventory.md).
 
 [Back to contents](#contents)
 

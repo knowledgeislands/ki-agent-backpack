@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. Enactment is the base's gate on change: a substantive change to its admin, pillars or resources content needs explicitly approved forward work first, while time-bound journal entries, inbound triage and trivial fixes are exempt, as [4.2](#42-canonical-change-gate) sets out. This standard replaces the former self-contained Enactment process, so the base routes its forward work and its recurring obligations to the skills that own them, and its own migration, in [4.3](#43-base-owned-migration), is what it decides for itself.
+This standard records how a Knowledge Base uses shared change-management capabilities, its roadmap sitting in `docs/roadmap/` as in every repository. Enactment is the base's gate on change: a substantive change to its admin, pillars or resources content needs explicitly approved forward work first, while time-bound journal entries, inbound triage and trivial fixes are exempt, as [4.2](#42-canonical-change-gate) sets out. The base routes its forward work and its recurring obligations to the skills that own them; what it decides for itself is its own migration, in [4.3](#43-base-owned-migration).
 
 The sources behind it are in [the sources file](sources.md).
 
@@ -66,7 +66,7 @@ Routing, the canonical change gate and the base's own migration.
 
 † Default `admin/operations/activities/`; the base may bind a different `activities_dir` under `[skills.ki-repo-kb]`.
 
-The roadmap record carries the shared `draft` → `ready` → `in-progress` → `awaiting-review` → `done` lifecycle. Its horizon is metadata, not a folder. A recurring Activity is the source for due runs, not a delivery-state record.
+The roadmap record's lifecycle and horizon are `ki-work-roadmap`'s; the horizon is metadata, not a folder. A recurring Activity is the source for due runs, not a delivery-state record.
 
 [Back to contents](#contents)
 

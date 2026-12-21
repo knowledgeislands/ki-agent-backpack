@@ -27,7 +27,7 @@ ki-status: in force
 
 The generator- and provider-neutral contract every Knowledge Islands website shares: which purpose-specific implementation it selects, which site root it builds, and the `dist/` and `ki:site:*` seam between the implementation and any hosting adapter. The sources behind it are in [the sources file](sources.md).
 
-A website is built by one implementation and, when a hosting adapter is selected, published by it, and this core keeps the two independent: it requires exactly one implementation and no particular adapter. A website picks exactly one purpose-specific implementation, a page collection or one interactive application ([4.1](#41-selection)), and says which directory is its site root ([4.2](#42-site-selection)). The implementation builds into `dist/` at that root, and three public aliases at the repository root build, develop and clean it ([4.3](#43-build-seam)); a hosting adapter consumes `dist/` and must not infer which generator made it. [4.4](#44-ownership) says what the core owns and how a website takes its commit hooks. A worked multi-site registry is in [5.1](#51-a-multi-site-registry) and the three aliases are tabulated in [5.2](#52-the-public-aliases).
+A website picks exactly one purpose-specific implementation, a page collection or one interactive application ([4.1](#41-selection)), and says which directory is its site root ([4.2](#42-site-selection)). The implementation builds into `dist/` at that root, and three public aliases at the repository root build, develop and clean it ([4.3](#43-build-seam)); a hosting adapter consumes `dist/` and must not infer which generator made it. The core requires exactly one implementation and no particular adapter. [4.4](#44-ownership) says what the core owns and how a website takes its commit hooks; a multi-site registry is in [5.1](#51-a-multi-site-registry) and the aliases in [5.2](#52-the-public-aliases).
 
 [Back to contents](#contents)
 
@@ -104,7 +104,7 @@ A website builds one site by default, in single-site mode, whose root is set by 
 
 ### 4.3 Build seam
 
-The seam is what a hosting adapter and the audit rely on, so the public aliases must be simple enough to check. The public `ki:site:*` alias has three auditable terminal forms:
+The public `ki:site:*` alias has three auditable terminal forms:
 
 - the exact selected-package command;
 - one exact `self:site:<primary>:<verb>` hop to that command; or
@@ -117,14 +117,14 @@ The selected implementation generates `dist/` at its site root: `apps/site/dist/
 The repository root `package.json` exposes public aliases that delegate to the selected site package ([5.2](#52-the-public-aliases)):
 
 - `ki:site:build` — delegate to the selected package's `build` script and generate production `dist/`.
-- `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; an explicit flat site root implements development directly because root and selected package are the same manifest.
+- `ki:site:dev` — delegate to the selected package's same `ki:site:dev` key; a flat site root implements development directly, as root and package share one manifest.
 - `ki:site:clean` — delegate to the selected package's `clean` script and remove generated output.
 
 A root alias may begin with one or more `bun run self:<package>:verify &&` guards, each naming a vendored package that has a root `<package>-lock.json` and a root `self:<package>:verify` script, and which fail the run on a local edit to a vendored package ([`ki-repo-packages`](../../ki-repo-packages/SKILL.md)); the remainder must still be one of the accepted forms above.
 
 Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
 
-The implementation skill verifies the selected package's command semantics. A hosting adapter consumes the selected root's `dist/` and must not infer the generator.
+The implementation skill verifies the selected package's command semantics.
 
 **In multi-site mode,** the unqualified root `ki:site:*` aliases remain the public seam for the primary site. A public alias may contain its exact terminal command or exactly `bun run self:site:<primary>:<verb>` when that repository-owned script contains the exact terminal command. Missing, mismatched, chained, or cyclic forwarding fails. Named `self:site:<site>:<verb>` scripts for secondary sites remain optional repository-owned operations and do not expand the public seam.
 

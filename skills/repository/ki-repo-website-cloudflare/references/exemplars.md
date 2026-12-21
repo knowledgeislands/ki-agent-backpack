@@ -6,26 +6,15 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 ## Contents
 
-- [Collections](#collections)
 - [Selected patterns](#selected-patterns)
 
-These examples are kept separate because they combine several governed artifacts and dashboard choices rather than defining another rule. Load them when a standards clause needs a concrete `wrangler.jsonc`, script-family, or CI/CD illustration. Do not copy them wholesale; adapt the site's `name`, `compatibility_date`, and domain. For the normative contract, see [the Cloudflare hosting standard](standard-cloudflare-hosting.md); for provenance, see [the source list](sources.md).
-
-## Collections
-
-| Source | URL | What it covers |
-| --- | --- | --- |
-| Workers Static Assets | [Static Assets docs][assets] | `assets` block: `directory`, `binding`, `html_handling`, `not_found_handling` |
-| wrangler configuration | [wrangler config docs][wrangler] | `name`, `compatibility_date`, `routes`/`custom_domain`, `observability` |
-| ki-repo-website (in-house) | [ki-repo-website repo][ki-website] | Reference implementation ‡ |
-
-‡ `wrangler.jsonc`, monorepo script family, Workers Builds.
+These examples combine several governed artifacts and dashboard choices and define no rule. Load them when a standard clause needs a concrete `wrangler.jsonc`, script-family or CI/CD illustration, and adapt the site's `name`, `compatibility_date` and domain rather than copying. The contract is [the Cloudflare hosting standard](standard-cloudflare-hosting.md); provenance is in [the source list](sources.md).
 
 ## Selected patterns
 
 ### `wrangler.jsonc` — the conformant site Worker config
 
-The site Worker config lives at the site root selected by `ki-repo-website`, canonically `apps/site/wrangler.jsonc`. Four fields are always present: `name` (kebab-case, matches the Worker name in the Cloudflare dashboard), `compatibility_date` (pinned `YYYY-MM-DD`), `assets.directory` pointing at the `dist/` seam, and `observability.enabled: true` so `console.*` / request logs are queryable in the dashboard. `routes` with `custom_domain: true` is expected for a site with a domain. The `assets.directory` value is **relative to the `wrangler.jsonc` file** — `"dist"` from `apps/site/wrangler.jsonc` because the site build emits `apps/site/dist/`.
+The config lives at the selected site root, canonically `apps/site/wrangler.jsonc`, so `assets.directory` is `"dist"`. The four required fields are in [standard §4.4](standard-cloudflare-hosting.md#44-the-site-wranglerjsonc-shape); a site with a domain adds an apex `routes` entry.
 
 ```jsonc
 {
@@ -37,22 +26,19 @@ The site Worker config lives at the site root selected by `ki-repo-website`, can
   // Eleventy builds dist/ in this workspace; path is relative to THIS file.
   "assets": { "directory": "dist" },
 
-  // Custom domains — canonical apex + www (www → apex via a Cloudflare redirect rule).
-  "routes": [
-    { "pattern": "knowledgeislands.info", "custom_domain": true },
-    { "pattern": "www.knowledgeislands.info", "custom_domain": true }
-  ],
+  // Custom domain: the apex only. www redirects to it through a zone redirect rule.
+  "routes": [{ "pattern": "knowledgeislands.info", "custom_domain": true }],
 
   // Persist Workers logs in the dashboard (Workers & Pages → ki-repo-website → Logs).
   "observability": { "enabled": true }
 }
 ```
 
-Optional per-site `assets` keys (`html_handling`, `binding`, `run_worker_first`) are omitted when the defaults are acceptable. `not_found_handling` is also optional for a content site, but an interactive app sets it to `"single-page-application"`. A site not yet on a custom domain may omit `routes` and use its `<name>.<account-subdomain>.workers.dev` URL.
+Optional `assets` keys are omitted when the defaults suit; an interactive app sets `not_found_handling` to `"single-page-application"`. A site without a custom domain omits `routes` and uses its workers.dev URL.
 
 ### `package.json` — the hosting script family
 
-Local hosting operations live in `apps/site/package.json`, beside the build operations governed by `ki-repo-website`. Wrangler therefore discovers the adjacent config without a scripted `cd`. The repository root exposes stable `ki:site:*` aliases that delegate into this workspace.
+Local hosting operations live in `apps/site/package.json`, beside the build operations, so Wrangler finds the adjacent config without a scripted `cd`.
 
 ```json
 {
@@ -65,7 +51,7 @@ Local hosting operations live in `apps/site/package.json`, beside the build oper
 }
 ```
 
-The root `package.json` delegates the public operations without duplicating their implementation:
+The root `package.json` delegates the public operations ([standard §5.2](standard-cloudflare-hosting.md#52-the-public-hosting-aliases)):
 
 ```json
 {
@@ -77,13 +63,9 @@ The root `package.json` delegates the public operations without duplicating thei
 }
 ```
 
-The local `build` and `dev` operations plus the public `ki:site:build` and `ki:site:dev` aliases belong to `ki-repo-website` — they build the `dist/` that these scripts serve.
-
 ### Cloudflare Workers Builds — the CI/CD path
 
-The deploy path for house sites is **Cloudflare Workers Builds** (git integration in the Cloudflare dashboard), not a GitHub Actions deploy step. A push or merge to `main` triggers Cloudflare to build and deploy. The repo keeps no deploy workflow of its own, not even as a fallback — the `wrangler.jsonc` config is sufficient. A repo may run a GitHub Action for **pre-deploy content work** (applying content, optimising images) that commits to `main` and lets Workers Builds deploy the result, but that Action is content tooling, not the hosting standard.
-
-The minimal Cloudflare Workers Builds configuration (set in the dashboard, not in a workflow file):
+The rules are in [standard §4.6](standard-cloudflare-hosting.md#46-cicd). The minimal Workers Builds configuration, set in the dashboard and not in a workflow file:
 
 ```text
 Build command:   bun run ki:site:build
@@ -91,17 +73,9 @@ Deploy command:  bun run ki:site:deploy
 Root directory:  /  (the repo root, where the ki:site:* aliases live)
 ```
 
-Commit-SHA injection (`WORKERS_CI_COMMIT_SHA` surfaced into the page as a `<meta>` tag) is an optional nicety:
-
-```jsonc
-// In wrangler.jsonc, if you want the deploy SHA visible in the page:
-// The env var is injected by Workers Builds automatically; expose it via a
-// data file or a transform in eleventy.config.ts.
-```
-
 ### Branch previews behind Access — the guide rows
 
-A site with branch previews on, adapted from a hosted repository's Cloudflare guide, with the account, hostnames and policy members replaced by placeholders. The normative steps are in [standard §4.9](standard-cloudflare-hosting.md#49-branch-previews-behind-access); these are the rows the guide records for them.
+The rows a guide records for a site with branch previews on, with account, hostnames and policy members as placeholders. The steps are in [standard §4.9](standard-cloudflare-hosting.md#49-branch-previews-behind-access).
 
 `wrangler.jsonc` carries the versioned half:
 
@@ -168,7 +142,7 @@ Access: Apps and Policies Edit:
 
 ### Moving a site to another account
 
-A worked recipe from moving live sites between two Cloudflare accounts in November 2026 (the `personal.apex` package's change 40 and store record `20261122T0212Z-personal-summit-overnight-push`). It is connection-critical, so the restore path and the old account stay until the move is proved.
+A worked recipe for moving live sites between two Cloudflare accounts. It is connection-critical, so the restore path and the old account stay until the move is proved.
 
 1. **New zone, not a move.** A zone cannot move between accounts: add the domain as a new full zone in the target account, where it stays pending until the registrar points at the new nameservers. Cloudflare assigns the nameserver pair per zone, not per account, so read it for each zone.
 2. **Copy everything first.** Before the switch, copy DNS records, zone settings, rulesets and redirect rules, Email Routing, and each Worker built from its live commit, then check the copies are byte-identical to what the live sites serve.
@@ -180,7 +154,7 @@ A worked recipe from moving live sites between two Cloudflare accounts in Novemb
 
 ### `_redirects` and `_headers` — static asset rules
 
-Place `_redirects` and `_headers` in `apps/site/src/` (or wherever Eleventy's passthrough copies them to `dist/`) when you need redirect rules or custom response headers. Cloudflare Workers Static Assets reads these files from the `assets.directory` root.
+Place `_redirects` and `_headers` where the build's passthrough copies them to the `assets.directory` root, which Workers Static Assets reads.
 
 A `_redirects` file for a common `www` → apex redirect (as a belt-and-suspenders fallback alongside the Cloudflare redirect rule):
 
@@ -201,8 +175,4 @@ A `_headers` file with security and cache headers appropriate for a static site:
   Cache-Control: public, max-age=31536000, immutable
 ```
 
-The `/assets/*` rule sets a long-lived immutable cache on built assets (CSS, JS, images). The `/*` rule applies security headers to every response. Both rules are additive — they do not override Cloudflare's default `Content-Type` or compression behaviour.
-
-[assets]: https://developers.cloudflare.com/workers/static-assets/
-[wrangler]: https://developers.cloudflare.com/workers/wrangler/configuration/
-[ki-website]: https://github.com/knowledgeislands/ki-website
+`/assets/*` sets a long-lived immutable cache on built assets; `/*` applies security headers to every response. Both are additive and leave Cloudflare's default `Content-Type` and compression alone.

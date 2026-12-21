@@ -6,7 +6,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 **Precondition:** REFRESH edits this skill's canonical files in `ki-agent-backpack`. If the skill is installed elsewhere, stop and run REFRESH in the backpack.
 
-_On-demand procedure for ki-repo-website-content's REFRESH mode. It performs research and proposes an authored change; the hosted rubric does not fetch sources or rewrite its own contract._
+The hosted rubric does not fetch sources or rewrite its own contract; this mode researches and proposes an authored change.
 
 1. **Read [the source list](sources.md).** Note each source, its last-reviewed date, the declared cadence, and the open watch-items.
 2. **Re-fetch every authoritative source.** Check Eleventy configuration and lifecycle APIs, Tailwind's config-less `@import` and `@theme` idioms, and Lucide's delivery surface. Distinguish upstream facts from Knowledge Islands house conventions.

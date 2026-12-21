@@ -4,7 +4,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Mode DIGEST — session digest
 
-_On-demand procedure for kb's DIGEST mode. The shared model — the top-level folders and four zones, routing test, memory cascade, project bindings, and Step 1 (Load context) — lives in [`SKILL.md`](../SKILL.md) and is already loaded; this file is the procedure only._
+_The shared model in [`SKILL.md`](../SKILL.md), with Step 1 (Load context), is already loaded; this file is the procedure only._
 
 ## Why `-/`, not the journal or the roadmap
 
@@ -19,7 +19,7 @@ Retain `-/_digests/README.md` while `ki-repo-kb` is declared. It is the capabili
 
 ## Session digest
 
-1. Write the digest to `-/_digests/<UTC timestamp>-<short-topic>.md`: the timestamp in ISO 8601 basic form, `YYYYMMDDTHHMMSSZ`, and the topic in lowercase kebab-case, as `20261216T121500Z-fy-workbooks-review-pack.md`, with the topic as a reader sees it in the H1. An existing digest under the old form, `<YYYY-MM-DDTHHMMSSZ> <Short Topic>.md`, still counts while names migrate ([standard 4.8](standard-knowledge-base.md#48-session-digest-structure)); never write a new one so.
+1. Write the digest to `-/_digests/<UTC timestamp>-<short-topic>.md`, named as [standard 4.8](standard-knowledge-base.md#48-session-digest-structure) sets (ISO 8601 basic timestamp, lowercase kebab-case topic, the topic as a reader sees it in the H1). A digest under the old form still counts while names migrate; never write a new one so.
 2. Carry `ki-note-type: session-digest` and `ki-retain-until: YYYY-MM-DD` (default 30 days out).
 3. Structure: Context, Decisions, Facts Learned, Related Work, Keywords.
 

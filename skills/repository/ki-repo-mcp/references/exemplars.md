@@ -6,38 +6,21 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 ## Contents
 
-- [Collections](#collections)
+- [Reference implementations](#reference-implementations)
 - [Selected patterns](#selected-patterns)
 
-Curated patterns worth reading when authoring or auditing a Knowledge Islands MCP server. Use these as concrete references—what a well-formed `package.json` looks like, how the entry point wires up, how to register a server with a client, how to configure coverage. Do not copy them wholesale; adapt to the specific server's tool surface and env-var namespace. For the full standard, see [standard-mcp-servers.md](standard-mcp-servers.md); for source provenance, see [sources.md](sources.md).
+Curated patterns for authoring or auditing a Knowledge Islands MCP server. Adapt them to the server's tool surface and env-var namespace; do not copy them wholesale. The rules are in [standard-mcp-servers.md](standard-mcp-servers.md), and the spec and community sources are in [sources.md](sources.md).
 
-## Collections
+## Reference implementations
 
-| Source                           | URL                                         | What it covers                       |
-| -------------------------------- | ------------------------------------------- | ------------------------------------ |
-| MCP spec — Tools (2025-11-25)    | [Server → Tools][spec-tools]                | Tool shape ¤                         |
-| MCP spec — Tools (2026-07-28)    | [Server → Tools][spec-tools-2026]           | Tool shape, modern profile ¤         |
-| MCP spec — Security (2025-11-25) | [Security Best Practices][spec-sec]         | Security hardening ¥                 |
-| MCP spec — Security (2026-07-28) | [Security Best Practices][spec-sec-2026]    | Security hardening, modern profile ¥ |
-| Tool Annotations (MCP blog)      | [Tool Annotations post][annotations]        | Annotation keys ※※                   |
-| mcp-git-audit (in-house)         | [knowledgeislands/mcp-git-audit][git-audit] | Reference implementation ※           |
-| mcp-gsuite (in-house)            | [knowledgeislands/mcp-gsuite][gsuite]       | Auth-server variant ❡                |
-
-※ Layout, config, access-level gate, audit logging, testing.
-
-❡ Dual-bin, OAuth client, `auth-server/` alongside `mcp-server/`.
-
-¤ Tool shape, `inputSchema`, `annotations`, `isError`, `structuredContent`.
-
-¥ Confused deputy, SSRF, scope minimisation, tool annotation semantics.
-
-※※ `*Hint` semantics and the four stable annotation keys.
+- [`mcp-git-audit`](https://github.com/knowledgeislands/mcp-git-audit): layout, config, access-level gate, audit logging, testing.
+- [`mcp-gsuite`](https://github.com/knowledgeislands/mcp-gsuite): the auth-server variant, with a dual bin, an OAuth client and `auth-server/` beside `mcp-server/`.
 
 ## Selected patterns
 
 ### `package.json` — the MCP delta
 
-The `name`, `bin`, `main`, `exports`, and `files` fields are the MCP-specific contract on top of the engineering baseline. `name` follows the scoped `@knowledgeislands/mcp-<name>` convention. `bin` exposes `mcp-<name>` pointing at the compiled stdio entry point. `exports` exposes the server entry, config, each `main/<concern>` surface, and `./package.json` — nothing from `tools/` (those are internal shells). `files` is `["dist"]` only; source is never published.
+The `name`, `bin`, `main`, `exports` and `files` fields are the MCP contract on top of the engineering baseline. `name` follows the scoped `@knowledgeislands/mcp-<name>` convention. `bin` exposes `mcp-<name>` pointing at the compiled stdio entry point. `exports` exposes the server entry, config, each `main/<concern>` surface, and `./package.json` — nothing from `tools/` (those are internal shells). `files` is `["dist"]` only; source is never published.
 
 ```json
 {
@@ -70,7 +53,7 @@ An auth-server repo (e.g. `mcp-gsuite`) adds a second `bin` entry: `"mcp-gsuite-
 
 ### stdio entry point — `src/mcp-server/index.ts`
 
-The entry point has one job: load config, create the server, wire the access-gated register, register tool groups, connect over stdio. All startup diagnostics go to **stderr** (stdout is the MCP wire). No logic lives here — logic lives in `main/`. This file is **coverage-excluded** (the standard requires it; coverage tracks `main/` behaviour, not the wiring lines).
+The entry point loads config, creates the server, wires the access-gated register, registers tool groups and connects over stdio. Startup diagnostics go to **stderr** (stdout is the MCP wire). It holds no logic and is **coverage-excluded**.
 
 ```typescript
 #!/usr/bin/env node
@@ -103,7 +86,7 @@ console.error(`mcp-git-audit ready`)
 
 ### Client registration — `.mcp.json` / `mcpServers` entry
 
-The canonical registration block for Claude Code (`.mcp.json` at the repo root) or Claude Desktop (`mcpServers` in the JSON config). Uses `node` to run the compiled `dist/mcp-server/index.js` — the Bun-install / Node-run split means the published binary runs under the Node that ships with the OS, not a local Bun install. Env vars are the only configuration surface; no flags or subcommands.
+The registration block for Claude Code (`.mcp.json` at the repo root) or Claude Desktop (`mcpServers` in the JSON config). It runs the compiled `dist/mcp-server/index.js` under `node` (the Bun-install / Node-run split). Env vars are the only configuration surface.
 
 ```json
 {
@@ -124,7 +107,7 @@ The access level defaults to `read` when the env var is absent; set it explicitl
 
 ### Conditional Vitest coverage config — excluding the server wiring layer
 
-This example applies only when the repository selects the Vitest profile by carrying `vitest.config.*`. Under that profile, coverage is 100 % line/function/branch/statement — but only over `main/` and `utils/` (excluding annotation constants). The entry point, tool-registration shells, and any generated code are explicitly excluded because they contain no testable logic: they are wiring, not behaviour. The environment block neutralises git global/system config so tests are isolated from the developer's real git config.
+This applies only when the repository selects the Vitest profile by carrying `vitest.config.*`. Coverage is 100 % on all four metrics over `main/` and `utils/`; the entry point, tool-registration shells, annotation constants and generated code are excluded as wiring and data, not behaviour. The environment block neutralises git global and system config so tests are isolated from the developer's own.
 
 ```typescript
 import { defineConfig } from 'vitest/config'
@@ -156,11 +139,3 @@ export default defineConfig({
   }
 })
 ```
-
-[spec-tools]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools
-[spec-sec]: https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices
-[spec-tools-2026]: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
-[spec-sec-2026]: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
-[annotations]: https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/
-[git-audit]: https://github.com/knowledgeislands/mcp-git-audit
-[gsuite]: https://github.com/knowledgeislands/mcp-gsuite

@@ -41,14 +41,14 @@ ki-status: in force
 
 A Model Context Protocol (MCP) server gives an agent a set of tools to act on something outside itself: a mailbox, a folder of notes, a set of Git repositories. Every stdio MCP server in the `knowledgeislands/` workspace is built to the same shape: `mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt` and `mcp-acquire-whatsapp`. This is the reference the `ki-repo-mcp` skill codifies and audits against. Where repos disagree, the majority shape is the standard; documented per-repo exceptions are noted inline.
 
-The model has four parts, and the rules follow from keeping them apart:
+The model has four parts:
 
-- **A thin tool layer over a real library.** A tool only validates its arguments, calls a function in the implementation layer and shapes the answer. The implementation takes its configuration as an argument, never reads the environment itself, and prints nothing, so the same code serves the tools, a command-line interface and the tests.
-- **Risk decided by the operator, not by the agent.** Each tool is classed as one that reads, one that changes something recoverable, or one that cannot be undone, and the operator chooses how much of that range a running server registers. A tool above the level the operator chose is not registered at all.
+- **A thin tool layer over a real library.** A tool validates its arguments, calls the implementation layer and shapes the answer. The implementation takes its configuration as an argument, never reads the environment and prints nothing, so the same code serves the tools, a command-line interface and the tests.
+- **Risk decided by the operator, not by the agent.** Each tool is classed as one that reads, one that changes something recoverable, or one that cannot be undone, and the operator chooses how much of that range a running server registers. A tool above the chosen level is not registered at all.
 - **Constrained paths and processes, and credentials kept out.** Paths are contained, subprocesses are bounded, and credentials stay out of results, errors and logs. Logging follows the configured mode, ordinarily recording writes, with the one documented exception in [section 4.4](#44-access-level-gate-annotation-driven).
-- **Two layers of authority.** Most rules are the workspace's own convention; the last three sections trace to the MCP specification. A reader should always know which kind of rule they are applying.
+- **Two layers of authority.** Most rules are the workspace's own convention; the last three sections trace to the MCP specification.
 
-The exact layout, config exports, tool-name prefixes, annotation presets and package and environment values are in [section 5](#5-reference). The sources behind these rules are in [the sources file](sources.md).
+The exact values are in [section 5](#5-reference); the sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -89,13 +89,11 @@ The standard applies only when a repository declares `[skills.ki-repo-mcp]` in `
 
 The workspace convention, then the rules traced to the specification.
 
-> **Spec vs house style.** Sections 4.1–4.11 are the in-house **workspace convention**; §4.12–4.14 trace directly to the official MCP specification and supported SDK profiles tracked in [the source list](sources.md). The runtime dependency selects the applicable dated profile, so a legacy server is not falsely measured against modern-only requirements. When citing a rule, know which layer it comes from — never present a workspace preference as a protocol "MUST". Mode REFRESH in the [SKILL](../SKILL.md) re-anchors §4.12–4.14 (and the annotation semantics in §4.4) to the current spec.
+> **Spec vs house style.** Sections 4.1–4.11 are the in-house **workspace convention**; §4.12–4.14 trace to the official MCP specification and supported SDK profiles tracked in [the source list](sources.md). The runtime dependency selects the applicable dated profile, so a legacy server is not measured against modern-only requirements. Never present a workspace preference as a protocol "MUST". Mode REFRESH in the [SKILL](../SKILL.md) re-anchors §4.12–4.14 (and the annotation semantics in §4.4) to the current spec.
 
 ### 4.1 Project layout
 
-Every server keeps its source in a small set of folders, each with one job, so that a reader who knows one server can find their way around any other and a checker can tell when logic has crept into the wrong layer. The folder tree is in [5.1](#51-the-source-layout).
-
-Top-level `src/` folders are identical across all seven repos: `config`, `main`, `mcp-server`, `tools`, `utils`, plus `cli` where a human-runnable command exists, and per-domain extras (`auth-server` in gsuite/m365; `types.ts`).
+Every server keeps its source in a small set of folders, each with one job, so that a reader who knows one server can find their way around any other and a checker can tell when logic has crept into the wrong layer. The folder tree is in [5.1](#51-the-source-layout). The top-level `src/` folders are identical across all seven repos: `config`, `main`, `mcp-server`, `tools`, `utils`, plus `cli` where a human-runnable command exists, and per-domain extras (`auth-server` in gsuite/m365; `types.ts`).
 
 [Back to contents](#contents)
 
@@ -124,7 +122,7 @@ Configuration is read once, at the edge, and handed inward as a plain value. Thi
   - Resolve each file from the module's own location (`import.meta.url`), **not** `process.cwd()`. The compiled server is launched as `node /abs/path/dist/…` from an arbitrary working directory, so a `./`-relative path silently misses.
   - Load highest precedence first: `.env.local`, then `.env.${NODE_ENV}` (when `NODE_ENV` is set), then `.env`. `loadEnvFile` never overwrites an already-set variable, so the launcher's environment always wins over a file.
 - **No module-level singleton.** Nothing reads `process.env` at import time outside `config/index.ts`. `main/` and `utils/` receive config as their first argument. Tests build a literal `Config` and pass it; they never mutate the environment and never call `loadConfig()`, which matters most for repos that walk real user directories.
-- `config/index.ts` exports the access-level and audit-log types and constants, `loadConfig` and the parse helpers, as listed in [5.2](#52-config-exports-and-fields).
+- `config/index.ts` exports what [5.2](#52-config-exports-and-fields) lists.
 - `Config` always includes `accessLevel`, `auditLogMode`, `auditLogPath`, `auditLogMaxBytes` (default 10 MiB) and `auditLogKeep` (default 5), plus domain fields (`safeRoots`, `rootPath`, `auth`, …).
 - **Divergence:** gsuite/m365 export `SERVER_NAME`/`SERVER_VERSION` from `config/index.ts`; others hard-code the name in `mcp-server` or `audit-log.ts`.
 
@@ -137,11 +135,11 @@ A tool's name is the first thing an agent sees, so every server names its tools 
 - **Plural** resource for collection operations (`git_repos_scan`, `gsuite_email_messages_search`, `claude_code_sessions_list`).
 - **Singular** for single-item operations (`claude_code_session_read`, `git_repo_commit`, `gsuite_email_message_get`).
 - Metadata and lifecycle tools may drop the resource segment (`m365_about`, `gsuite_auth_start`).
-- **Exception:** `mcp-ki-kb-fs`'s tools act on one implied resource, the Knowledge Base entry, so they drop the middle segment and take `<app>_<action>` (`kb_read`, `kb_list`, `kb_write`, `kb_search`), naming a resource only where another is meant (`kb_folder_create`). Accepted, because renaming them would break every client for no gain — do not flag.
+- **Exception:** `mcp-ki-kb-fs`'s tools act on one implied resource, the Knowledge Base entry, so they drop the middle segment and take `<app>_<action>` (`kb_read`, `kb_list`, `kb_write`, `kb_search`), naming a resource only where another is meant (`kb_folder_create`). Accepted: do not flag.
 - **Declared exceptions:** a repository that keeps other names records them in `[skills.ki-repo-mcp]` as `tool-name-exceptions = [...]`, with a comment above the key giving the reason and an entry under Exceptions in its `AGENTS.md`. The audit then reports them as declared rather than as a finding, and flags a listed name no tool registers.
 - The CLI verb surface mirrors the tool names.
 
-The house scheme is a deliberate **subset** of what the spec permits: per [TOOLS](sources.md), names SHOULD be 1–128 chars from `[A-Za-z0-9_.-]`. Snake_case `<app>_<resource>_<action>` stays well inside that, so a conformant house name is always a conformant spec name. The constraint to enforce is the house scheme, not the looser spec one.
+The house scheme is a deliberate **subset** of what the spec permits (per [TOOLS](sources.md), names SHOULD be 1–128 chars from `[A-Za-z0-9_.-]`), so a conformant house name is always a conformant spec name. Enforce the house scheme, not the looser spec one.
 
 [Back to contents](#contents)
 
@@ -154,11 +152,9 @@ A server may expose tools that read, tools that change things and tools that can
 - explicit `readOnlyHint: false` AND `destructiveHint: false` → **write**
 - anything else → **destructive** (fail-safe)
 
-The four hints (`readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`) and their semantics are defined by the spec ([TOOLS](sources.md)) and have been stable since revision 2025-03-26 (confirmed current through 2025-11-25). `destructiveHint` and `idempotentHint` are only meaningful when `readOnlyHint` is false. The gate reads them as a risk vocabulary, exactly as the spec intends.
+The four hints (`readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`) and their semantics are defined by the spec ([TOOLS](sources.md)); `destructiveHint` and `idempotentHint` are only meaningful when `readOnlyHint` is false. The gate reads them as a risk vocabulary, as the spec intends. The presets in `utils/annotations.ts` set `idempotentHint` (the `_IDEMPOTENT` variants) and `openWorldHint` (the `_REMOTE` variants) too, though the gate keys only on read and destructive.
 
-The presets in `utils/annotations.ts` set `idempotentHint` (the `_IDEMPOTENT` variants) and `openWorldHint` (the `_REMOTE` variants) too, even though the gate keys only on read and destructive. The spec also warns clients to treat a server's annotations as **untrusted**, which is why the gate is the operator-controlled `MCP_<APP>_ACCESS_LEVEL`, not anything self-asserted at call time.
-
-Levels nest `read ⊂ write ⊂ destructive`. The environment variable `MCP_<APP>_ACCESS_LEVEL` sets the level, with default `read`. Every tool sets `annotations` to a preset from `utils/annotations.ts`, listed in [5.4](#54-annotation-presets). Never bypass the register proxy; never derive the level from the tool name.
+Levels nest `read ⊂ write ⊂ destructive`. The environment variable `MCP_<APP>_ACCESS_LEVEL` sets the level, with default `read`. Every tool sets `annotations` to a preset from `utils/annotations.ts`, listed in [5.4](#54-annotation-presets). Never bypass the register proxy; never derive the level from the tool name. The spec tells clients to treat a server's annotations as **untrusted**, which is why the gate is the operator-controlled access level and not anything self-asserted at call time.
 
 **Divergence:** the default access level is `read` everywhere except `mcp-acquire-whatsapp`, which defaults to `destructive`, and its audit log defaults to `off` rather than `writes`. A `read` default would unregister its six spool-writing acquisition tools, and a log on by default would keep a record of who the operator talks to. Its ADR-KI-MCP-WA-005 records both choices; the gate and the log are otherwise implemented as this standard sets — accepted, do not flag.
 
@@ -174,11 +170,11 @@ Every KI MCP server classes its tools the same way, and a tool's annotation pres
 
 A tool whose arguments span two classes, such as a delete whose flag makes it permanent, takes the higher class or is split into two tools.
 
-The danger the classes guard against is what cannot be taken back, above all what reaches other people in the operator's name, not the operator's own data moving somewhere it can be recovered from. Which classes a client sees is the operator's choice of the server's access level where the server is registered in MCPorter. A destructive tool is registered only when the operator has chosen the destructive level, so no agent reaches it without that express consent.
+The danger the classes guard against is what cannot be taken back, above all what reaches other people in the operator's name, not the operator's own data moving somewhere it can be recovered from. The operator chooses which classes a client sees through the server's access level where it is registered in MCPorter. A destructive tool is registered only at the destructive level, so no agent reaches it without that express consent.
 
 Two limits keep this honest:
 
-- **Annotations are hints, not a guard.** The specification ([TOOLS](sources.md)) tells clients to treat a server's annotations as untrusted, a client may ignore them, and an agent running in a bypass permission mode is never asked. What holds is the access level, which stops a tool being registered at all, and the sign-in's scopes: a sign-in without a sending scope, such as Graph's `Mail.Send` or Gmail's `gmail.send`, cannot send, whatever a client does (item 4 of [OAuth security](#414-oauth-security-auth-server-repos), least-privilege scopes).
+- **Annotations are hints, not a guard.** A client may ignore them, and an agent in a bypass permission mode is never asked. What holds is the access level, which stops a tool being registered at all, and the sign-in's scopes: a sign-in without a sending scope, such as Graph's `Mail.Send` or Gmail's `gmail.send`, cannot send, whatever a client does (item 4 of [OAuth security](#414-oauth-security-auth-server-repos), least-privilege scopes).
 - **Classing sending as destructive is a deliberate KI widening.** The specification's `destructiveHint` marks a tool whose updates may not be additive, and a sent message adds rather than changes data. KI classes it destructive all the same, because once it reaches someone else it cannot be undone.
 
 Whether a calendar action that tells other attendees, such as accepting, declining or cancelling an event, or creating or changing an event that sends invitations, counts as sending is not yet settled. Until it is, an audit reports how such a tool is classed as a point for judgment, not as a finding.
@@ -187,7 +183,7 @@ Whether a calendar action that tells other attendees, such as accepting, declini
 
 ### 4.5 Audit logging
 
-Logging follows the configured mode, which ordinarily records every change a server makes (the one documented exception is `mcp-acquire-whatsapp`, in [section 4.4](#44-access-level-gate-annotation-driven)), so that an operator can see afterwards what an agent did, and the record must never become a place secrets leak.
+Logging follows the configured mode, which ordinarily records every change a server makes (the one exception is `mcp-acquire-whatsapp`, in [section 4.4](#44-access-level-gate-annotation-driven)), so that an operator can see afterwards what an agent did. The record must never become a place secrets leak.
 
 - `utils/audit-log.ts` exports the `AuditConfig` slice (`{ mode, path, maxBytes, keep }`), an `AuditEvent` shape, `appendAuditEvent(audit, event)` and `withAuditLog(audit, name, level, cb)`. `mcp-server` wires it through the gated register.
 - The log is append-only JSONL with size-based rotation (`maxBytes` × `keep`).
@@ -216,33 +212,32 @@ These rules keep a tool from being talked into touching something it should not:
 
 ### 4.7 Bun vs Node
 
-The Bun-install / Node-run split, the **`bun test` trap**, the `process.loadEnvFile()` parity call, and `NODE_ENV`-only-in-dev are the **common engineering standard**, owned by `ki-engineering`. Run `ki repo audit --skill ki-engineering --repo <repo>` for this layer; it is not re-checked here. The MCP-specific consequence is that `ki:server:mcp:dev` and `:inspect` set `NODE_ENV=development`, so production ignores `.env.*` and config must come from the client's `env` block.
+The Bun-install / Node-run split, the **`bun test` trap**, the `process.loadEnvFile()` parity call and `NODE_ENV`-only-in-dev belong to `ki-engineering`, which checks them (`ki repo audit --skill ki-engineering --repo <repo>`); they are not re-checked here. The MCP consequence is that `ki:server:mcp:dev` and `:inspect` set `NODE_ENV=development`, so production ignores `.env.*` and config must come from the client's `env` block.
 
 [Back to contents](#contents)
 
 ### 4.8 package.json
 
-`type`, `packageManager`, `engines`, `files`, aggregate and scoped audit wiring, lifecycle scripts, and the `build` and cli-chmod rule are the **common engineering standard** (`ki-engineering`). Copy them from a healthy sibling and let its hosted audit check them; they are not re-checked here. This section is the **MCP delta** on top, and the exact values are in [5.5](#55-package-script-and-environment-values):
+`type`, `packageManager`, `engines`, `files`, aggregate and scoped audit wiring, lifecycle scripts, and the `build` and cli-chmod rule belong to `ki-engineering`; copy them from a healthy sibling and let its hosted audit check them. This section is the **MCP delta** on top; the exact values are in [5.5](#55-package-script-and-environment-values):
 
-- **`main` and `bin`.** `main` points at the server entry point and `bin` names it as `mcp-<name>`. A second entry is added for a CLI or an auth server where present.
-- **`exports`.** Always the server entry, `./config` and `./package.json`, plus one entry per reusable `main/<concern>`.
-- **`ki:server:mcp:*` scripts.** The dev, inspect and start scripts. OAuth repos with an `src/auth-server/` add the `ki:server:auth:*` pair (`ki:server:auth:dev` and `ki:server:auth:start`), and a repo with a CLI or smoke harness adds `ki:test:smoke`.
-- **`ki:test:record` and `ki:test:replay` (record/replay harness).** A repo with mcporter integration recordings ships the pair together: `ki:test:record` captures a live run into `fixtures/recordings/`, and `ki:test:replay` runs against the committed fixture. Defining one without the other is drift (checked by the hosted MCP rubric).
-- **CI: the smoke delta.** The common CI shape (`jdx/mise-action` plus one released `ki` plus direct `ki repo audit --repo .`, with `bun run test` only for tests the audit does not itself run) is `ki-engineering`'s. An MCP repo with a smoke harness also includes `bun run ki:test:smoke` in `.github/workflows/ci.yml`, the MCP delta checked by the hosted MCP rubric. The hosted audit verifies this workflow wiring and reports the explicit smoke command; it does not launch repository scripts.
-- **Typed client: the `ki:generate:client` script.** Every repo ships a `ki:generate:client` script that emits a typed TypeScript client with `mcporter emit-ts`. The emitted `src/generated/client.ts` is committed, because it is the deliverable and not build output; it is excluded from vitest coverage. Run `bun run ki:generate:client` explicitly when refreshing it: the script is application code, not a host-owned `ki repo conform` repair. The `<server-name>` must match a registered mcporter instance (`mcporter list`).
+- **`main`, `bin` and `exports`.** `main` points at the server entry point and `bin` names it `mcp-<name>`, with a second entry for a CLI or an auth server where present. `exports` is always the server entry, `./config` and `./package.json`, plus one entry per reusable `main/<concern>`.
+- **`ki:server:mcp:*` scripts.** The dev, inspect and start scripts. OAuth repos with an `src/auth-server/` add `ki:server:auth:dev` and `ki:server:auth:start`, and a repo with a CLI or smoke harness adds `ki:test:smoke`.
+- **`ki:test:record` and `ki:test:replay` (record/replay harness).** A repo with mcporter integration recordings ships the pair together: `ki:test:record` captures a live run into `fixtures/recordings/`, and `ki:test:replay` runs against the committed fixture. Defining one without the other is drift, checked by the hosted MCP rubric.
+- **CI: the smoke delta.** The common CI shape is `ki-engineering`'s. An MCP repo with a smoke harness also includes `bun run ki:test:smoke` in `.github/workflows/ci.yml`; the hosted audit verifies that wiring and reports the explicit smoke command without launching repository scripts.
+- **Typed client: the `ki:generate:client` script.** Every repo ships a `ki:generate:client` script that emits a typed TypeScript client with `mcporter emit-ts`. The emitted `src/generated/client.ts` is committed, because it is the deliverable and not build output; it is excluded from vitest coverage. Run `bun run ki:generate:client` explicitly to refresh it: the script is application code, never a host-owned `ki repo conform` repair. The `<server-name>` must match a registered mcporter instance (`mcporter list`).
 - **Commit gate.** An MCP repository adds no hook content of its own. Its canonical hooks are the `ki-repo` frame with the `ki-engineering` package lines, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
 
 [Back to contents](#contents)
 
 ### 4.9 tsconfig / vitest / biome
 
-`tsconfig.json` (the shared compiled-TS base), `tsconfig.build.json`, and `biome.json` are the **common engineering standard** (`ki-engineering` §4.8–§4.11). When the repository selects Vitest by carrying `vitest.config.*`, that common layer also requires 100% coverage on all four metrics. Only under that selected profile does the **MCP delta** add its coverage `exclude` list: beyond the common `src/**/*.test.ts`, an MCP excludes its pure-wiring layers, which are listed in [5.5](#55-package-script-and-environment-values).
+`tsconfig.json`, `tsconfig.build.json` and `biome.json` belong to `ki-engineering` (§4.8–§4.11). When the repository selects Vitest by carrying `vitest.config.*`, that common layer also requires 100% coverage on all four metrics. Only under that selected profile does the **MCP delta** add its coverage `exclude` list: beyond the common `src/**/*.test.ts`, an MCP excludes its pure-wiring layers, which are listed in [5.5](#55-package-script-and-environment-values).
 
 [Back to contents](#contents)
 
 ### 4.10 .env.example & env vars
 
-The committed `.env*.example` template (real `.env.*` gitignored) and the `process.loadEnvFile` parity call are the **common engineering standard** (`ki-engineering` §4.12). The **MCP delta** is the variable prefix and a shared block of variables:
+The committed `.env*.example` template and the `process.loadEnvFile` parity call belong to `ki-engineering` (§4.12). The **MCP delta** is the variable prefix and a shared block of variables:
 
 - The prefix is `MCP_<SCREAMING_SNAKE_APPNAME>_*`.
 - The shared block, with its defaults, is the same across all repos and is listed in [5.5](#55-package-script-and-environment-values). Beyond it come the domain variables (`*_SAFE_ROOTS`, `*_ROOT`, OAuth client id and secret, PAT, …).
@@ -271,8 +266,8 @@ The MCP specification is revised by date, and the two revisions in use differ in
   - Each synchronous `jsonResult` and `errorResult` helper returns `resultType: "complete"`.
   - The stdio entry point supplies a per-connection server factory to the supported `serveStdio` boundary.
   - The SDK owns `server/discover`, protocol stamping, and conservative cache defaults. The repository smoke test proves that live boundary, so source audit does not require a local `server/discover` literal or handler.
-- **Transition compatibility.** A modern server may retain deliberate legacy client fallback while the fleet migrates, but it remains a modern-profile server. The v2 `@modelcontextprotocol/client` package does not select the server profile.
-- **Fail-closed selection.** Mixed server package families, unknown majors, a modern implementation retaining only the legacy server dependency, or a v2 server retaining the legacy SDK server boundary are violations. Migration remains receiver-owned work; the audit does not rewrite dependencies or server entry points.
+- **Transition compatibility.** A modern server may retain deliberate legacy client fallback while the fleet migrates, and remains a modern-profile server. The v2 `@modelcontextprotocol/client` package does not select the server profile.
+- **Fail-closed selection.** Mixed server package families, unknown majors, a modern implementation retaining only the legacy server dependency, or a v2 server retaining the legacy SDK server boundary are violations. Migration is receiver-owned work; the audit does not rewrite dependencies or server entry points.
 
 [Back to contents](#contents)
 
@@ -287,7 +282,7 @@ These rules trace to the MCP spec's [TOOLS](sources.md) and [CHANGELOG](sources.
   - A tool that returns `structuredContent` without a declared `outputSchema`, or that uses `jsonResult` (returning JSON) without having adopted `structuredContent` at all, is a **WARN** finding. Plain text-only results need neither.
   - What `structuredContent` may hold follows the protocol profile: under 2025-11-25 it is a JSON object, so its `outputSchema` describes an object; under 2026-07-28 it may be any JSON value, such as an array, that conforms to the `outputSchema`.
 - **Deterministic `tools/list` ordering.** Tools **SHOULD** be registered in a stable, predictable order within each tool-group file (for example alphabetical by tool name, or by natural CRUD order). Deterministic ordering improves prompt-cache hit rates for clients that hash the tool list. Randomised or nondeterministic registration order is a **WARN** finding.
-- **`inputSchema` dialect.** The spec defaults schemas to JSON Schema 2020-12. zod-to-json-schema output is accepted by Claude; no action is needed unless a client rejects the emitted dialect, and then an explicit `$schema` is set.
+- **`inputSchema` dialect.** The spec defaults schemas to JSON Schema 2020-12. No action is needed unless a client rejects the emitted dialect, and then an explicit `$schema` is set.
 - **Optional metadata** (`icons`, `title`) is available in both profiles but is not part of the house standard; adopt it per repo only if a client surfaces it. Async **Tasks** (2025-11-25's `execution.taskSupport`, an extension under 2026-07-28) are irrelevant to these short-lived stdio tools — do not flag their absence.
 
 [Back to contents](#contents)
@@ -296,7 +291,7 @@ These rules trace to the MCP spec's [TOOLS](sources.md) and [CHANGELOG](sources.
 
 Only the OAuth repos, **mcp-gsuite** and **mcp-m365**, have an `auth-server/` and a token store; these items do not apply to the filesystem and subprocess repos. They trace to the spec's [SEC](sources.md) and [AUTH](sources.md) pages, whose 2025-11-25 and 2026-07-28 revisions agree on every item below except where item 8 says otherwise. The [security invariants](#46-security-invariants) still apply on top of these.
 
-**Two roles, only one of them ours: items 1 to 6 apply, items 7 and 8 do not (yet).** Items 1 to 6 govern these repos' actual role: an OAuth **client** of a third-party identity provider (IdP: Google or Microsoft) running the loopback consent flow and holding the resulting downstream tokens. Items 7 and 8 come from the **MCP authorization framework**, which governs a server that is itself a **remote HTTP OAuth resource server** (and the authorization server fronting it). **No current workspace server occupies that role**, because all are stdio servers that obtain their own tokens, so items 7 and 8 are **N/A today**; they go live only if a server is deployed remotely. When citing items 7 and 8, say which role you mean.
+**Two roles, only one of them ours: items 1 to 6 apply, items 7 and 8 do not (yet).** Items 1 to 6 govern these repos' actual role: an OAuth **client** of a third-party identity provider (IdP: Google or Microsoft) running the loopback consent flow and holding the resulting downstream tokens. Items 7 and 8 come from the **MCP authorization framework**, which governs a server that is itself a **remote HTTP OAuth resource server** (and the authorization server fronting it). No current workspace server occupies that role, because all are stdio servers that obtain their own tokens, so items 7 and 8 are **N/A today** and go live only if a server is deployed remotely. When citing them, say which role you mean.
 
 1. **No token passthrough.** The server uses tokens it obtained for _itself_ against the downstream API (Google or Microsoft Graph); it must never accept a caller-supplied token and forward it. (Spec: "MCP servers MUST NOT accept any tokens that were not explicitly issued for the MCP server.")
 2. **Authorization-code flow with PKCE and a single-use `state`.** The loopback OAuth flow generates a cryptographically random `state`, stores it server-side until the callback, validates an **exact** match, and expires or deletes it after one use. Reject a callback with missing or mismatched `state`.
@@ -304,8 +299,8 @@ Only the OAuth repos, **mcp-gsuite** and **mcp-m365**, have an `auth-server/` an
 4. **Least-privilege scopes.** Request only the scopes the shipped tools need; do not pre-request a broad catalog. Scope creep is a finding.
 5. **SSRF discipline on any fetched URL.** Discovery, token and Graph endpoints are HTTPS and host-pinned to the known provider. Never fetch an attacker-influenceable URL, and never follow redirects to internal, loopback or link-local addresses (`169.254.169.254`, `10/172.16/192.168`, `::1`).
 6. **Secure token storage and redaction.** Refresh and access tokens are stored with restrictive file permissions outside any served root, never logged, and redacted from the audit log and from error messages (already required by the invariant that errors and logs never leak secrets, item 11 of the [security invariants](#46-security-invariants)). A 401 never echoes the token; its recovery hint follows that same item, naming only a path reachable at the configured access level.
-7. **RFC 8707 `resource` parameter and audience validation: _remote resource-server role only; N/A to current repos_.** Per the AUTH page, in both revisions: when an MCP **client** obtains a token to call a **remote** MCP server, it MUST include a `resource` parameter naming that server's canonical URI; the authorization server SHOULD bind it into the token's `aud`; and the server, **acting as an OAuth resource server**, MUST validate `aud` before accepting the token, rejecting any whose audience isn't itself (a token-passthrough defense, item 1). This governs the MCP authorization framework, not a third-party OAuth-client flow: the current stdio servers are not resource servers, and their IdPs (Google, Microsoft v2) scope tokens by **scope**, not RFC 8707 `resource`, so there is nothing to implement here today. The live protection for our servers is item 1 (no token passthrough).
-8. **Client ID Metadata Documents (SHOULD): _authorization-server role only; N/A to current repos_.** Per the AUTH page, an **authorization server** SHOULD declare `client_id_metadata_document_supported: true` and accept URL-formatted `client_id` values. It fetches the JSON document at that URL over HTTPS, validates that its `client_id` matches the URL exactly, and validates the request's `redirect_uri` against its `redirect_uris`, with SSRF mitigations on the fetch (item 5). It is the preferred client-registration path: 2026-07-28 asks it of authorization servers and MCP clients alike, and deprecates Dynamic Client Registration, kept only for authorization servers without it. Our servers are OAuth **clients**, not authorization servers (the authorization server is Google or Microsoft), so they cannot declare CIMD and this does not apply; it goes live only for a workspace component that itself acts as an MCP authorization server.
+7. **RFC 8707 `resource` parameter and audience validation: _remote resource-server role only; N/A to current repos_.** Per the AUTH page, in both revisions: when an MCP **client** obtains a token to call a **remote** MCP server, it MUST include a `resource` parameter naming that server's canonical URI; the authorization server SHOULD bind it into the token's `aud`; and the server, **acting as an OAuth resource server**, MUST validate `aud` before accepting the token, rejecting any whose audience isn't itself (a token-passthrough defense, item 1). The current stdio servers are not resource servers, and their IdPs (Google, Microsoft v2) scope tokens by **scope**, not RFC 8707 `resource`, so nothing is implemented here today. The live protection is item 1 (no token passthrough).
+8. **Client ID Metadata Documents (SHOULD): _authorization-server role only; N/A to current repos_.** Per the AUTH page, an **authorization server** SHOULD declare `client_id_metadata_document_supported: true` and accept URL-formatted `client_id` values. It fetches the JSON document at that URL over HTTPS, validates that its `client_id` matches the URL exactly, and validates the request's `redirect_uri` against its `redirect_uris`, with SSRF mitigations on the fetch (item 5). It is the preferred client-registration path: 2026-07-28 asks it of authorization servers and MCP clients alike, and deprecates Dynamic Client Registration, kept only for authorization servers without it. Our servers are OAuth **clients**, not authorization servers (that is Google or Microsoft), so this applies only to a workspace component that itself acts as an MCP authorization server.
 
 [Back to contents](#contents)
 
@@ -370,7 +365,7 @@ The presets in `utils/annotations.ts` that every tool uses under [the access-lev
 The values behind [package.json](#48-packagejson), [tsconfig / vitest / biome](#49-tsconfig--vitest--biome) and [.env.example & env vars](#410-envexample--env-vars):
 
 - **`main`** is `"main": "dist/mcp-server/index.js"`, and **`bin`** is `"bin": { "mcp-<name>": "dist/mcp-server/index.js" }`, plus a second entry for a CLI (`"mcp-<name>-<verb>": "dist/cli/cli.js"`) or an auth server (`"mcp-<name>-auth"`) where present.
-- **`exports`** are always `"."` (→ `dist/mcp-server`), `"./config"` and `"./package.json"`, plus one entry per reusable `main/<concern>`.
+- **`exports`** are `"."` (→ `dist/mcp-server`), `"./config"`, `"./package.json"` and one entry per reusable `main/<concern>`.
 - **`ki:server:mcp:*` scripts** are `ki:server:mcp:dev` and `ki:server:mcp:inspect` (both `NODE_ENV=development bun …`) and `ki:server:mcp:start` (`bun run build && node dist/mcp-server/index.js`).
 - **Typed client command:** `mcporter emit-ts <server-name> --mode client --out src/generated/client.ts --types-out src/generated/types.d.ts`.
 - **Coverage `exclude` list under the selected Vitest profile:** `src/mcp-server/index.ts`, `src/tools/**/index.ts`, `src/utils/annotations.ts`, plus `src/auth-server/**`, `src/cli/cli.ts`, and pure-data modules (`src/utils/notion-args.ts`) where present.
