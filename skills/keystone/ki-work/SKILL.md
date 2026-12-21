@@ -36,7 +36,7 @@ recap (optional current-session context)
 design (shape a new Project or model before any record exists; its rollout goes to next)
 ```
 
-Two boundaries the separate skills kept are rules of their subcommands: **`implement` never accepts its own work**, and stops at Awaiting review; **`accept` needs the owner's approval**, which a clean gate, a commit, a recap or silence never supplies, and only an approval quoted from the owner, a recorded window grant naming closure, or, for a delivery alone, the owner's recorded [quick lane](references/standard-acceptance.md#421-the-quick-lane) gives. Cancellations and everything outside those need the owner's exact approval. `ki bootstrap` activates this skill as a core user skill, so the subcommands work in any repository; they are not separate `.ki.toml` governance roots.
+Two boundaries the separate skills kept are rules of their subcommands: **`implement` never accepts its own work**, and stops at Awaiting review; **`accept` needs the owner's approval**, which a clean gate, a commit, a recap or silence never supplies, and only an approval quoted from the owner, a recorded window grant naming closure, or, for a delivery alone, the owner's recorded [quick lane](references/standard-acceptance.md#421-the-quick-lane) gives, there the territory's governor accepting for the owner when all seven conditions hold and the owner may reopen any within 7 days of its sign-off digest. Cancellations and everything outside those need the owner's exact approval. `ki bootstrap` activates this skill as a core user skill, so the subcommands work in any repository; they are not separate `.ki.toml` governance roots.
 
 ## The guild
 
@@ -65,7 +65,7 @@ The universal **AUDIT · CONFORM · EDUCATE · REFRESH** modes and the six work 
 
 ### Mode ACCEPT
 
-`accept <work>` closes one reviewed record as done, or cancels an open record with an approved resolution; `accept prune <record-or-glob>...` deletes explicitly selected terminal records, and `accept prune` alone those due under the standing prune, without asking the owner. Read [the accept reference](references/mode-accept.md) and follow it. It never chooses work, starts implementation or reconstructs missing verification.
+`accept <work>` closes one reviewed record as done, or cancels an open record with an approved resolution; `accept prune <record-or-glob>...` deletes explicitly selected terminal records, and `accept prune` alone those terminal for 7 days with their commits landed (the standing prune), without asking the owner; a quick-lane record waits out its reopen window. Read [the accept reference](references/mode-accept.md) and follow it. It never chooses work, starts implementation or reconstructs missing verification.
 
 ### Mode AUDIT
 

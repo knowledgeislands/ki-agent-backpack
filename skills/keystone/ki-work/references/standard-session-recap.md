@@ -221,7 +221,7 @@ Apply these scenario checks when offering it:
 
 | Situation | Required result |
 | --- | --- |
-| Clean recap | Say “No actions”; do not manufacture a `ki-work next` handoff. Future work merely visible in the repository is omitted. |
+| Clean recap | Say “No actions”; do not manufacture a `ki-work next` handoff. Future work merely visible in the repository is omitted: it is neither an outstanding thread nor a Specific action. |
 | User asks to choose future work | Route to `ki-work next`, which re-grounds the roadmap before selection. |
 | Work was already deferred or held on the roadmap | Record it as what happened, not outstanding. |
 | Learning route is unapproved | Label it as a proposal; neither recap nor `ki-work next` writes it. |

@@ -131,7 +131,7 @@ When to capture, what is not captured and where it goes instead:
 - Capture follows the shelf rule: `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in the territory's ideation; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage).
 - A background run never creates a record: an idea it finds it captures into the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never as a `triage` record, and it names any other candidate in its report; in coordinating work the owning work's coordinator captures.
 - The standing burn-down focus still applies to all Knowledge Islands work and every agent brief: prefer closing, merging or rejecting existing work to opening new.
-- A handoff or a rollout is never captured as a record in the receiving repository, as [4.2](#42-triage-inbound-handoffs) sets; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule.
+- A handoff or a rollout is never captured as a record in the receiving repository, as [4.2](#42-triage-inbound-handoffs) sets, and a rollout that needs people to make its changes soon goes as a message; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule.
 - Within this rule no further prior approval is required.
 
 The rules for existing records and for what follows capture apply first. Before allocating an identity or creating a record, search the selected adapter for an existing owner, and take the outcome that fits:

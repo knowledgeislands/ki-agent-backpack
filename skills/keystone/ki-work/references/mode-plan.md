@@ -35,7 +35,7 @@ Those responsibilities belong to the other subcommands.
 
 ## Planning is repo-first
 
-In a KI code repository the canonical record is `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand, not a runtime-native Plan Mode scratch file. `ki-work-roadmap` owns the stable `<REPO>` code, any fixed `<AREA>` namespace in `.ki.toml` and the classification fields. A native scratch file is only a draft; leave it a pointer to the governed item rather than duplicate content.
+In a KI code repository the canonical record is `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand, not a runtime-native Plan Mode scratch file. `ki-work-roadmap` owns the stable `<REPO>` code, any fixed `<AREA>` namespace in `.ki.toml` and the classification fields. A native scratch file is only a draft; keep it only as a pointer to the governed item, never duplicating content.
 
 When referring to a specific work item in prose, link its canonical document using the host’s Markdown-link convention; use a bare identifier only in structured fields or lifecycle commands.
 

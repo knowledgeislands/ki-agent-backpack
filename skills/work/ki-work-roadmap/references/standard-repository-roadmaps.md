@@ -246,7 +246,7 @@ A defer keeps status, so its destination must admit that status: ready work move
 - **Hold -> another horizon** is a release. It requires evidence that the named condition changed, or a review date that prompts a fresh decision, and the destination is chosen afresh rather than restored.
 - A move to **Hold** must preserve honest wording and any linked item lifecycle state.
 
-`now` and `next` are the only horizons in which an item may be planned or enter implementation. An immediate item may remain `ki-status: draft` while `ki-work plan` shapes its Pull section, and becomes `ki-status: ready` only after its Acceptance is reviewable, its dependencies are satisfied and the user approves it for pull. A held ready or in-progress record resumes only after release.
+`now` and `next` are the only horizons in which an item may be planned or enter implementation, and only once the user confirms the work. An immediate item may remain `ki-status: draft` while `ki-work plan` shapes its Pull section, and becomes `ki-status: ready` only after its Approach, Acceptance and verification are reviewable, its dependencies are satisfied and the user approves it for pull. A held ready or in-progress record keeps its Pull section and resumes only after release.
 
 When no immediate work is eligible, `ki-work next` evaluates Now and Next first, then reviews the existing Soon and then Future records one at a time under **Upcoming only**. Held records are excluded from selection until released. Triage review is a separate intake activity and never makes a record selection-eligible without explicit adoption.
 

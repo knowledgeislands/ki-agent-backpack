@@ -78,7 +78,7 @@ Resolution follows these rules:
 - Missing, unknown, undeclared, or inapplicable values are failures, not opportunities for shape-based inference.
 - The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit.
 
-`ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
+Repository feature selection follows the adapter declaration rather than a parallel toggle: `ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
 
 [Back to contents](#contents)
 

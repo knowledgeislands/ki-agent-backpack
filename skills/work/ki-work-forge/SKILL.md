@@ -40,4 +40,4 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 
 ## Open points
 
-This skill decides nothing the owner has left open: **ESCALATIONS-DETAIL** is what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.
+This skill decides nothing the outline leaves open; it waits on the owner. **ESCALATIONS-DETAIL** is what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.
