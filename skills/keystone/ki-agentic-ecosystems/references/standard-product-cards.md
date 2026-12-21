@@ -24,7 +24,7 @@ ki-status: draft
 
 ## 1. Introduction
 
-The ecosystem map's knowledge base is one card per product in this skill's knowledge graph, beside the term cards, and the matrix, the crosswalk and the agenticecosystems.info site are generated from it. A product card says what one agentic product is and who makes it, what it can do against the graph's terms, how things stand with it on a given date, and where each fact came from, in a shape fixed enough for a generator to read. This standard sets that shape. It is a draft, written with the first product cards on 22 November 2026, for the owner's review with the cards before the site drops its draft marking. The sources behind it are in [the sources](sources.md).
+The ecosystem map's product data is one card per product, kept in `apps/site/content/products/` of the agenticecosystems.info site's repository, [apps-agenticecosystems.info](https://github.com/knowledgeislands/apps-agenticecosystems.info), which generates the matrix, the crosswalk and the site from them, reading this skill's term cards at a pinned commit. A product card says what one agentic product is and who makes it, what it can do against the graph's terms, how things stand with it on a given date, and where each fact came from, in a shape fixed enough for a generator to read. This standard sets that shape. It is a draft, written with the first product cards on 22 November 2026, for the owner's review with the cards before the site drops its draft marking. The sources behind it are in [the sources](sources.md).
 
 [Back to contents](#contents)
 
@@ -54,7 +54,7 @@ The shape of a product card.
 
 | Term | Definition |
 | --- | --- |
-| **Product card** | A card of type `product`: one agentic product, its maker, its capabilities, its state of play and its sources. **Standard:** this one, [4.1](#41-where-a-product-card-sits) |
+| **Product card** | A card of type `product`: one agentic product, kept with the site, its maker, its capabilities, its state of play and its sources. **Standard:** this one, [4.1](#41-where-a-product-card-sits) |
 | **Capability row** | One row of a product card's capabilities table: a term or specification card, a value from a closed list, a detail and its sources. **Standard:** this one, [4.4](#44-capabilities) |
 | **State of play** | A product card's dated record of how things stand with the product, newest first. **Standard:** this one, [4.3](#43-body) |
 
@@ -68,7 +68,7 @@ The rules, part by part.
 
 ### 4.1 Where a product card sits
 
-1. **One card per product,** in the `products/` folder of `knowledge/`, its id `product.<slug>`, the slug the product's name in lower case with hyphens, such as `product.gemini-cli`. A product offered on several surfaces under one name, a terminal, a desktop app and a cloud, is one card; a product sold under its own name is a card of its own.
+1. **One card per product,** in the `apps/site/content/products/` folder of the agenticecosystems.info site's repository, its id `product.<slug>`, the slug the product's name in lower case with hyphens, such as `product.gemini-cli`. A product offered on several surfaces under one name, a terminal, a desktop app and a cloud, is one card; a product sold under its own name is a card of its own.
 2. **A card describes, it never defines.** A product card links the term cards for what the product is and does, and never restates a term. Where the maker uses a word of its own for a term, that word belongs on a vendor card, which the product card links.
 3. **New cards start as proposals,** `status: proposal`, until the owner has reviewed them.
 
