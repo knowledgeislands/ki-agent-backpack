@@ -23,7 +23,7 @@ A changed format rule reaches every live work package on the day it lands, where
 
 ## Context
 
-ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The change's builds are each a backpack unit; this one, FORMAT-SWEEP-CHECKED a, was to go next, ready for a run. Its outline, section 4.1, sets the rule: "when a changed format rule has a scripted check, the landing session runs it over every live package the same day, fixing what is mechanical and messaging each package owner otherwise; it goes into `ki-authoring`'s format landing." Its change row reads: before, "A changed format rule reaches live packages when each is next worked on"; after, "Where the rule has a scripted check, the landing session runs it over every live package the same day".
+ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The change's builds are each a backpack unit; this one, the format sweep on landing, was to go next, ready for a run. Its outline, section 4.1, sets the rule: "when a changed format rule has a scripted check, the landing session runs it over every live package the same day, fixing what is mechanical and messaging each package owner otherwise; it goes into `ki-authoring`'s format landing." Its change row reads: before, "A changed format rule reaches live packages when each is next worked on"; after, "Where the rule has a scripted check, the landing session runs it over every live package the same day".
 
 ## Boundary
 

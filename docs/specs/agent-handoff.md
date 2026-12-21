@@ -8,19 +8,19 @@ Accepted user-observable behaviour for a portable hand-off from one governed age
 
 ### AHO-001 — ~~Complete hand-off inputs~~ (deprecated)
 
-Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which Kris removed under RECAP-NARROW a) on 7 November 2026. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
+Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which are removed. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
 
 ### AHO-002 — ~~Checkpoint-owned composition~~ (deprecated)
 
-Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which Kris removed under RECAP-NARROW a) on 7 November 2026. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
+Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which are removed. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
 
 ### AHO-003 — ~~Portable work state~~ (deprecated)
 
-Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which Kris removed under RECAP-NARROW a) on 7 November 2026. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
+Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which are removed. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
 
 ### AHO-004 — ~~Fail-closed interruption and mismatch~~ (deprecated)
 
-Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which Kris removed under RECAP-NARROW a) on 7 November 2026. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
+Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which are removed. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
 
 ### AHO-005 — Transcript-independent reconstruction
 
@@ -34,4 +34,4 @@ _Evidence:_ `skills/work/ki-work-package/scripts/rubric/contexts/checkpoint-hand
 
 ### AHO-006 — ~~Result evidence return~~ (deprecated)
 
-Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which Kris removed under RECAP-NARROW a) on 7 November 2026. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.
+Retired with the `ki-recap checkpoint` composition and its hand-off preflight, which are removed. `ki-work-package` owns every package write, and its update and resume procedures carry the hand-off.

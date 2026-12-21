@@ -25,10 +25,10 @@ The system's words that the backpack rename left alone get names of their own, c
 
 The Cairn summit's change Names (12) mapped the system's own words onto the industry's and renamed each territory's harness its backpack. Its cards, diagrams and words have landed in `ki-agentic-ecosystems` and across the guilds. The change closed on 19 November 2026; what was left is carried here. Its text at its last revision is [Names (12), last revision](https://github.com/krisb/ki-cairn-store/blob/f78440d30dd3dd8baf0f8d16f26c37d5e273e927/work/cairn/cairn.summit/12-names.change.md).
 
-Taken by Kris on 17 November 2026, about 23:34 GMT, under GUARDIAN-LANDS a, as a naming pass of its own after the guild reviews, with the names going to Kris in that pass and any repository rename his then:
+Taken as a naming pass of its own after the guild reviews, with the names going to Kris in that pass and any repository rename his then:
 
-- **THREAD-SENSES a.** Thread has at least six senses across the store, the backpack and the Cairn app. The card's sense, a thread within a session (`industry.session`, SESSION-THREADS), wins; the others need words of their own.
-- **PRINCIPAL-WORD a.** The territories' `*-principal` repositories clash strongly with the access-control term principal. It is taken in the same pass; the alternative left open was to keep `principal` and say on a card which sense is ours.
+- Thread has at least six senses across the store, the backpack and the Cairn app. The card's sense, a thread within a session (`industry.session`), wins; the others need words of their own.
+- The territories' `*-principal` repositories clash strongly with the access-control term principal. It is taken in the same pass; the alternative left open was to keep `principal` and say on a card which sense is ours.
 
 Still open from the same change:
 
@@ -37,8 +37,8 @@ Still open from the same change:
 
 Deferred by Kris in the same change, to come back to in this pass if wanted:
 
-- **TECHNE-NAME a** (Kris, 13 November 2026): `ki-techne-harness` keeps its name, being Techne's product monorepo rather than a bundle of skills, to be revisited later.
-- **OWNER-CARD** (Kris, 17 November 2026, about 23:34 GMT): the candidate owner card in `ki-agentic-systems` was dropped, to be written later if wanted.
+- `ki-techne-harness` keeps its name, being Techne's product monorepo rather than a bundle of skills, to be revisited later.
+- **Owner card:** the candidate owner card in `ki-agentic-systems` was dropped, to be written later if wanted.
 
 ## Boundary
 

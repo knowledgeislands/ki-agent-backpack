@@ -62,7 +62,7 @@ _Evidence:_ `bun run ki:skills:graph:check` passes — it validates that every e
 
 ### GOV-006 — Exactly one primary repo structure per repo
 
-A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table and a Knowledge Base no `[skills.ki-repo-project]` table; either is a governance error. Since 22 November 2026 (REPO-CORE a) the general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table, so a leftover `[skills.ki-repo-project]` table in a Project is only stale. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
+A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table and a Knowledge Base no `[skills.ki-repo-project]` table; either is a governance error. The general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table, so a leftover `[skills.ki-repo-project]` table in a Project is only stale. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
 
 _Conformance:_ conforming
 

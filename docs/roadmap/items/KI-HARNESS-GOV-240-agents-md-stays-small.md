@@ -25,7 +25,7 @@ ki-updated-at: 2026-12-03T08:15:00Z
 
 ## Context
 
-AGENTS-FOLD a, taken in the Cairn summit's change Where guidance lives (15), folded the core repositories' `AGENTS.md` down to what is their own, and set that audit checks it stays so, once the tools are back on, with audit and conform on the core repositories. `ki-repo`'s rubric has no item for it, and nothing else carried it. The placement ladder in `ki-authoring`'s [knowledge-promotion standard](../../../skills/keystone/ki-authoring/references/standard-knowledge-promotion.md#41-placement-ladder) says what belongs at each layer.
+The Cairn summit's change Where guidance lives (15) folded the core repositories' `AGENTS.md` down to what is their own, and set that audit checks it stays so, once the tools are back on, with audit and conform on the core repositories. `ki-repo`'s rubric has no item for it, and nothing else carried it. The placement ladder in `ki-authoring`'s [knowledge-promotion standard](../../../skills/keystone/ki-authoring/references/standard-knowledge-promotion.md#41-placement-ladder) says what belongs at each layer.
 
 The change closed on 19 November 2026 with this carried here; its text at its last revision is [Where guidance lives (15), gap 2](https://github.com/krisb/ki-cairn-store/blob/3fd8cee865304baf91d30708ac8c58df5b18270b/work/cairn/cairn.summit/15-where-guidance-lives.change.md#72-gaps).
 
@@ -63,7 +63,7 @@ A new package under `work/ki.guilds`, kept by the Repository guild.
 
 ### Project
 
-Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `baseline-rollout`, as one `ki-repo` rubric item run with audit and conform on the core repositories, part of the solid baseline.
+Decided in ki.summit's change Territory tidy (32): names `baseline-rollout`, as one `ki-repo` rubric item run with audit and conform on the core repositories, part of the solid baseline.
 
 Moved on 3 December 2026: Kris closed `baseline-rollout` as completed that day, and no other active Project serves a new `ki-repo` rubric item, so the record names the `foundations` theme as standards upkeep.
 

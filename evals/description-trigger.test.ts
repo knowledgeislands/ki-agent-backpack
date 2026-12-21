@@ -1,5 +1,5 @@
 /**
- * Lexical trigger check for the SKILL.md descriptions the bots load on every wake (SKILL-TEXT a, change 86).
+ * Lexical trigger check for the SKILL.md descriptions the bots load on every wake.
  *
  * The cases live in `description-trigger.toml` and the scoring in `ki-skills`' COLL-3 engine
  * (`skills/keystone/ki-skills/scripts/rubric/contexts/description-trigger.ts`), so `ki repo audit` runs the same

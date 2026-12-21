@@ -25,7 +25,7 @@ Three things that must not appear are caught by a check rather than by memory.
 
 They are the last step of ki.guilds' Mechanical-checks inventory (30), moved from cairn.apex's Skills as mechanical checks (63) on 5 December 2026 and outside its first batch, left on 9 December 2026 when that change closed:
 
-- fail on an extra backpack shelf such as `mcp/` (BACKPACK-MCP-SHELF a);
+- fail on an extra backpack shelf such as `mcp/`;
 - generate the Wayfinder's route catalogue and pages matrix from the code's route map;
 - have `check.py` hold boards, PNGs and built marks to Git.
 

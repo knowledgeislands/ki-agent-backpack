@@ -538,7 +538,7 @@ Visibility is a separate, independent check — a private repo may be MIT, a pub
 
 The rest are **overridable**: a repo flips one for itself with a single boolean in its `[skills.ki-repo.checks]` table, where `true` = enforce this check and `false` = don't. A check you omit takes the org default, so **a fully-conforming repo writes no overrides at all**. The auditor reports every active override as a `note` (never a failure), so a deliberate departure stays visible without reading as drift.
 
-An override records a departure the owner chose, never a way to make a failing check pass (HARD-RAILS a): a finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word, as `ki-skills`' [Rules stay hard](../../ki-skills/references/standard-knowledge-islands.md#46-rules-stay-hard) sets.
+An override records a departure the owner chose, never a way to make a failing check pass: a finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word, as `ki-skills`' [Rules stay hard](../../ki-skills/references/standard-knowledge-islands.md#46-rules-stay-hard) sets.
 
 | Check               | Org default | When enforced, the auditor requires…                |
 | ------------------- | ----------- | --------------------------------------------------- |
@@ -647,7 +647,7 @@ ki repo audit --skill <skill> --reporter-levels FAIL,WARN # one skill's failures
 
 Then work each finding through the same steps:
 
-1. **Judge it both ways.** Ask whether the repository is wrong or the rule is. A rule that misreads a sound, deliberate choice is corrected by its skill's owner on the owner's word, never by the reader. Only a departure the owner has already chosen is recorded as an override under [4.11](#411-per-repo-overrides); a new opt-out is never declared to clear a finding (HARD-RAILS a).
+1. **Judge it both ways.** Ask whether the repository is wrong or the rule is. A rule that misreads a sound, deliberate choice is corrected by its skill's owner on the owner's word, never by the reader. Only a departure the owner has already chosen is recorded as an override under [4.11](#411-per-repo-overrides); a new opt-out is never declared to clear a finding.
 2. **Fix the failures,** then the warnings that are cheap to clear; a warning that needs real work becomes a recorded follow-up rather than holding up the rest.
 3. **Preview conform** with `ki repo conform --dry-run`, which writes nothing, and agree its proposal with the owner.
 4. **Conform for real** once agreed, then audit again to confirm the repository is green.
@@ -662,7 +662,7 @@ Conformance means the native command resolves every declared operation, the loca
 
 ### 4.16 Repository housekeeping
 
-Every recurring job has one row in the chezmoi jobs register, naming its owner and home (AUTOMATION-HOME a and JOBS-REGISTER a). The register is `.chezmoidata/jobs.yaml` in the chezmoi source, rendered to `~/.config/rig/jobs.json`; its reader contract is JOBS-READ-001 to 003 in chezmoi's `docs/specs/jobs-register.md` (`schema` 1). It lists jobs only, and Rig, Orca and the housekeepers stay the authorities for what runs. A one-off wait or reminder needs no row.
+Every recurring job has one row in the chezmoi jobs register, naming its owner and home. The register is `.chezmoidata/jobs.yaml` in the chezmoi source, rendered to `~/.config/rig/jobs.json`; its reader contract is JOBS-READ-001 to 003 in chezmoi's `docs/specs/jobs-register.md` (`schema` 1). It lists jobs only, and Rig, Orca and the housekeepers stay the authorities for what runs. A one-off wait or reminder needs no row.
 
 The register is split by what the job serves:
 

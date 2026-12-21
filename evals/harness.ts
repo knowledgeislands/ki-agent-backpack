@@ -181,7 +181,7 @@ if (scenarios.length === 0) {
 }
 
 const cwd = mkdtempSync(join(tmpdir(), 'ki-eval-'))
-// Remove the isolated folder by its exact path however the run ends (CLEAN-UP a).
+// Remove the isolated folder by its exact path however the run ends.
 const removeCwd = (): void => rmSync(cwd, { recursive: true, force: true })
 process.on('exit', removeCwd)
 for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]] as const) process.on(signal, () => process.exit(code))

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
 /**
- * Source scan (clean-up rule CLEAN-UP a: a test or tool removes the temporary folders it makes, by their exact paths). No
+ * Source scan (clean-up rule: a test or tool removes the temporary folders it makes, by their exact paths). No
  * test, source or script makes a temp folder or a Chrome profile except through `tests/temp-dir.ts` (`tempDir`, removed
  * when the test file ends and when the process exits or is signalled) or through an owner that removes the exact folder it
  * made, listed below with the text that proves it. A file that names `--user-data-dir` must make its folder with

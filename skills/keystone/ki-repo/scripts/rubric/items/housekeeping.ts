@@ -7,7 +7,7 @@ const HOUSE_1: RubricItem<HousekeepingRubricContext> = {
   code: 'HOUSE-1',
   title: 'Housekeeping and register rows agree',
   description:
-    'Each job listed under `jobs` in `[skills.ki-repo.housekeeping]` has one row, by id, in the chezmoi jobs register (AUTOMATION-HOME a) whose `repository` names this repository as `<territory>/<name>` in its registered path, and every row naming this repository is declared. It warns and never fails: a repository with no declared job and no row naming it is not applicable, and a register that cannot be read here (`KI_JOBS_REGISTER`, else `~/.config/rig/jobs.json`, `schema` 1) is reported as information, so the check is not made. A checkout outside the repositories root has no register identity, so only the declared ids are looked up.',
+    'Each job listed under `jobs` in `[skills.ki-repo.housekeeping]` has one row, by id, in the chezmoi jobs register whose `repository` names this repository as `<territory>/<name>` in its registered path, and every row naming this repository is declared. It warns and never fails: a repository with no declared job and no row naming it is not applicable, and a register that cannot be read here (`KI_JOBS_REGISTER`, else `~/.config/rig/jobs.json`, `schema` 1) is reported as information, so the check is not made. A checkout outside the repositories root has no register identity, so only the declared ids are looked up.',
   sources: [`${SOURCE}#416-repository-housekeeping`],
   mechanical: {
     level: 'WARN',

@@ -1,5 +1,5 @@
 /**
- * Lexical description trigger cases (COLL-3; SKILL-TEXT a). A repository may keep, at `evals/description-trigger.toml`,
+ * Lexical description trigger cases (COLL-3). A repository may keep, at `evals/description-trigger.toml`,
  * realistic prompts each skill should win (`yes`) and near-miss prompts a sibling should win (`no`). Each prompt is
  * scored against every skill's `name` and `description` by deterministic term overlap: stopwords dropped, a light
  * suffix stem, and each shared term weighted by inverse document frequency across the whole skill set, with no length

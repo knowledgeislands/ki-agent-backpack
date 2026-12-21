@@ -45,7 +45,7 @@ export const parseHousekeepingJobs = (table: unknown): readonly string[] => {
   return jobs.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '').map((e) => e.trim())
 }
 
-/** The local KI registry file: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`, `registry.toml` (REGISTRY-PATHS a). */
+/** The local KI registry file: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`, `registry.toml`. */
 export const kiRegistryPath = (
   env: Record<string, string | undefined> = process.env,
   home: string = homedir()

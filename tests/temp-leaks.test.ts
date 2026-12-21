@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 
 /**
- * The runtime half of the clean-up rule (CLEAN-UP a). `scan-temp-dirs.test.ts` proves how code is written; this proves
+ * The runtime half of the clean-up rule. `scan-temp-dirs.test.ts` proves how code is written; this proves
  * what a run did. A child `bun test` runs a representative part of the suite with its own `TMPDIR`, an exact folder made
  * here, and anything left inside it afterwards is a leak and fails by name. Only the exact folder made here is removed
  * (by `tempDir`), never a pattern.

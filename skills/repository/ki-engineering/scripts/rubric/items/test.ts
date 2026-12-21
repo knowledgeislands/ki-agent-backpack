@@ -122,7 +122,7 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
         scope:
           'Code that launches a browser: search for `--headless`, `puppeteer`, `playwright`, `chrome-launcher`, `remote-debugging` and spawns of Chrome, Chromium or Firefox, with each launcher, its cleanup paths and the suite’s no-leftover test.',
         prompt:
-          'Does each launcher use a throwaway profile, record the pid, close in a finally or afterAll and on exit, SIGINT and SIGTERM, die with its parent rather than run detached, and delete its profile? Does a test or final step prove no browser process or profile is left after the suite, including after a failing test? On a shared workstation, does the suite run serial and headless under the shared lock (`lockf /tmp/<machine>-browser.lock`), with screenshots taken only through the shared Obscura browser (BROWSER-SHARED a)?',
+          'Does each launcher use a throwaway profile, record the pid, close in a finally or afterAll and on exit, SIGINT and SIGTERM, die with its parent rather than run detached, and delete its profile? Does a test or final step prove no browser process or profile is left after the suite, including after a failing test? On a shared workstation, does the suite run serial and headless under the shared lock (`lockf /tmp/<machine>-browser.lock`), with screenshots taken only through the shared Obscura browser?',
         outcomes: [
           'conforming',
           'missing cleanup path',

@@ -25,7 +25,7 @@ A repository that vendors a skill keeps its copy in Git without hand-written ign
 
 ## Context
 
-COPY-DETAILS, which Kris took on 17 November 2026, about 23:34 GMT, under GUARDIAN-LANDS a, in the Cairn summit's change Runtimes and skill copies (13), had three parts. The first two are in `ki-repo`'s [vendored skills rule](../../../skills/keystone/ki-repo/references/standard-configuration.md#434-vendored-skills): a copy the audit cannot check stays information, and the audit notes, as information, when the backpack has moved on past a copy's `commit`. The third went to the Repository guild's review, which finished on 18 November 2026 without taking it:
+The copy details, in the Cairn summit's change Runtimes and skill copies (13), had three parts. The first two are in `ki-repo`'s [vendored skills rule](../../../skills/keystone/ki-repo/references/standard-configuration.md#434-vendored-skills): a copy the audit cannot check stays information, and the audit notes, as information, when the backpack has moved on past a copy's `commit`. The third went to the Repository guild's review, which finished on 18 November 2026 without taking it:
 
 - **The managed `.gitignore` block re-includes vendored copies.** Today the rule says a vendored copy and its Claude link are committed, "so the repository's own ignore rules re-include them": each repository writes its own `!.agents/skills/<name>/` lines, as the Cairn store does for `ki-meeting`, while the managed block already re-includes `ki-self` the same way ([runtime skill ignore contract](../../../skills/keystone/ki-repo/references/standard-repository.md)).
 - **`RUNTIMES-6` checks the copy is tracked.** It checks the copy's shape and its `mode` and `commit` keys, not whether Git tracks the files; `ki` already warns when Git ignores a copy.
@@ -67,7 +67,7 @@ A new package under `work/ki.guilds`, kept by the Repository guild.
 
 ### Project
 
-Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `baseline-rollout`, as a finite fix to `ki-repo`'s audit so a repository's vendored copies meet the baseline, not open-ended skills upkeep.
+Decided in ki.summit's change Territory tidy (32): names `baseline-rollout`, as a finite fix to `ki-repo`'s audit so a repository's vendored copies meet the baseline, not open-ended skills upkeep.
 
 Moved on 3 December 2026: Kris closed `baseline-rollout` as completed that day, and no other active Project serves a `ki-repo` audit and standards fix, so the record names the `foundations` theme as standards upkeep.
 

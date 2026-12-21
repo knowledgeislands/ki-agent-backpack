@@ -23,7 +23,7 @@ The two workstation notes still in Codex's own instructions file, on Zed's exter
 
 ## Context
 
-CODEX-MOVES a, which Kris took on 16 November 2026, about 15:40 GMT, in the Cairn summit's change Where guidance lives (15), moved out of Codex's own file the lines a skill already said. Two were left, to go to the Environment guild once a Rig skill takes them, as the guardian's own work with the guild reviews (Kris, 17 November 2026, about 23:34 GMT, under GUARDIAN-LANDS a). The backpack had no Rig skill on 18 November 2026, and still has none, so both notes stay in `~/.codex/AGENTS.md`, rendered from chezmoi's `dot_codex/`:
+The Cairn summit's change Where guidance lives (15) moved out of Codex's own file the lines a skill already said. Two were left, to go to the Environment guild once a Rig skill takes them, as the guardian's own work with the guild reviews. The backpack had no Rig skill on 18 November 2026, and still has none, so both notes stay in `~/.codex/AGENTS.md`, rendered from chezmoi's `dot_codex/`:
 
 - **Zed external agents:** `agent: new thread` and `⌘N` start a thread with the default agent; choosing between Codex and Claude takes `⌘⌥⇧N` or the Agent Panel's `+` button.
 - **Local DNS troubleshooting:** the router at `192.168.1.1` can keep stale `NXDOMAIN` answers; compare with `dig <host> @1.1.1.1`, switch Wi-Fi to Cloudflare DNS for a while, and do not restore automatic DNS until the router's cache has cleared.
@@ -38,7 +38,7 @@ The two notes' home and their removal from Codex's file in chezmoi. It does not 
 
 ### Project
 
-Decided overnight, 3 December 2026, under Kris's overnight grant (ki.summit Territory tidy (32), OTHER-RECORDS a): names `rig-hardening`, as workstation upkeep that keeps Rig's guidance where every agent host loads it, the Rig batch Project for December 2026 upkeep.
+Decided in ki.summit's change Territory tidy (32): names `rig-hardening`, as workstation upkeep that keeps Rig's guidance where every agent host loads it, the Rig batch Project for December 2026 upkeep.
 
 ### Options
 

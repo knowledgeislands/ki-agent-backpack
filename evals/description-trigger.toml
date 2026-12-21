@@ -147,7 +147,7 @@ no = [
   "Design the button atoms and their component signatures",
   "Audit a repository of installed CLI tools",
 ]
-# Shared words outweigh the sibling's for these near misses, before and after the SKILL-TEXT a tightening;
+# Shared words outweigh the sibling's for these near misses, before and after the description tightening;
 # a model reading the meaning routes them correctly, so they are listed rather than asserted.
 known_lexical_misses = [
   "Audit a repository of installed CLI tools",
@@ -188,7 +188,7 @@ no = [
   "Book a meeting in my calendar next Tuesday",
   "Write the journal period note for this week",
 ]
-# Shared words outweigh the sibling's for these near misses, before and after the SKILL-TEXT a tightening;
+# Shared words outweigh the sibling's for these near misses, before and after the description tightening;
 # a model reading the meaning routes them correctly, so they are listed rather than asserted.
 known_lexical_misses = [
   "Book a meeting in my calendar next Tuesday",

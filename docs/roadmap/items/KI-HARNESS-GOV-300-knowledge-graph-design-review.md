@@ -28,7 +28,7 @@ Kris and Gilder have looked at what the knowledge graph should be, covering atta
 
 ## Context
 
-A dated roadmap checkpoint, set at Kris's word on 9 December 2026 while closing ATTACH-DECLARE in ki.guilds' Rule changes (50): the knowledge graph needs much more work, after the legal push. The date is real, because the legal work has first call on everyone until then. As a trial, a card with `attachment: true` in its front matter is an attachment point between layers, a graph and its subgraphs or any two layers wherever the ground is solid, alongside shadow nodes ([standard-layered-graphs.md](../../skills/keystone/ki-knowledge-graph/references/standard-layered-graphs.md#45-layers-kept-by-different-graphs)). Whether that stands is part of this look.
+A dated roadmap checkpoint, set at Kris's word on 9 December 2026 while closing the question of how a card is declared an attachment point in ki.guilds' Rule changes (50): the knowledge graph needs much more work, after the legal push. The date is real, because the legal work has first call on everyone until then. As a trial, a card with `attachment: true` in its front matter is an attachment point between layers, a graph and its subgraphs or any two layers wherever the ground is solid, alongside shadow nodes ([standard-layered-graphs.md](../../skills/keystone/ki-knowledge-graph/references/standard-layered-graphs.md#45-layers-kept-by-different-graphs)). Whether that stands is part of this look.
 
 ## Boundary
 

@@ -23,7 +23,7 @@ A site a Capital owns can be given browser tests the house way, from a skill in 
 
 ## Context
 
-ki.summit's change E2e skill (25), step 1, "The port", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The step: "the draft carried onto the backpack's `main` as `skills/repository/ki-repo-website-e2e/`, with the rename through it and the catalogue and diagrams regenerated." The name and the Repository guild were settled as E2E-NAME a.
+ki.summit's change E2e skill (25), step 1, "The port", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The step: "the draft carried onto the backpack's `main` as `skills/repository/ki-repo-website-e2e/`, with the rename through it and the catalogue and diagrams regenerated." The name and the Repository guild were settled.
 
 The draft is the six files of `skills/governance/ki-e2e/` at `c8272712e`: `SKILL.md`, `references/standards-e2e.md`, `references/sources.md`, `assets/e2e.config.ts`, `assets/show.ts` and `assets/report.ts`, on the `ki-e2e` branch of 2 November 2026, which forks from `main` at `f4723b705`. Against `main` at the fork the draft also changes 11 generated files or one-line counts outside the skill: the skill counts and catalogue in `README.md` and the shelf's page, the Records and code area's Code group in `ki-repo-harness`' `skill-functions.ts`, and the skill map and records-and-code diagrams in `docs/diagrams/`. The port regenerates these rather than carrying them.
 

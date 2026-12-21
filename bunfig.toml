@@ -3,6 +3,6 @@
 [install]
 minimumReleaseAge = 1209600 # 14 days, in seconds
 
-# Every test file's temporary folders are removed when it ends (CLEAN-UP a).
+# Every test file's temporary folders are removed when it ends.
 [test]
 preload = ["./tests/preload.ts"]

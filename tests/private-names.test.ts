@@ -11,7 +11,7 @@ import {
 } from '../skills/keystone/ki-skills/scripts/rubric/contexts/private-names.ts'
 
 /**
- * Skills hold only the general method (SETUP-STAYS a, REGISTRY-PATHS a). A host, a person, a machine, a path or a model
+ * Skills hold only the general method. A host, a person, a machine, a path or a model
  * that names one owner's setup stays in the Cairn store (`BOTS.md`, a roster soul) and never in `skills/**`. This scan
  * covers the whole `skills/` tree, shelf pages included, with the engine `ki-skills` GEN-1 audits each skill with, and
  * fails on a home path or repositories root, a machine name, the owner's name or a roster actor.

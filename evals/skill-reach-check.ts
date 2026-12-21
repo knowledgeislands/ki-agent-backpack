@@ -1,5 +1,5 @@
 /**
- * SKILL-REACH a gate (SKILL-MINIMAL a, change 86): every Orca bot holds a minimal, computed skill set, and its home
+ * Skill-reach gate: every Orca bot holds a minimal, computed skill set, and its home
  * links match it exactly.
  *
  *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--registry <file>] [--json] [--sync]

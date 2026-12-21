@@ -71,7 +71,7 @@ const COLL_3: RubricItem<CollisionRubricContext> = {
   code: 'COLL-3',
   title: 'description trigger cases rank their skill',
   description: `_Lexical trigger cases._ Where the repository keeps cases at \`${TRIGGER_CASES_PATH}\`, every skill they name is in the collection, each \`yes\` prompt ranks its skill in the top three and each \`no\` near-miss prompt does not rank its skill first, scoring every \`name\` and \`description\` by inverse-document-frequency term overlap. A near miss listed in \`known_lexical_misses\` is reported, not failed, because only meaning routes it. A lexical pass is necessary evidence, not proof, of correct triggering.`,
-  sources: ['standard-knowledge-islands.md §4.3', 'SKILL-TEXT a'],
+  sources: ['standard-knowledge-islands.md §4.3'],
   mechanical: {
     level: 'FAIL',
     heuristic: true,

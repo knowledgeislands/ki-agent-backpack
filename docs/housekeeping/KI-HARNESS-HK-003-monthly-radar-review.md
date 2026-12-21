@@ -30,7 +30,7 @@ Keep `ki-radar`'s evidence current for both subject kinds, agentic protocols, po
 
 The linked run records its review window, inspected sources and revision, changed facts or an explicit no-change result, maturity, interoperability and local-fit evidence, proposed movements, counter-evidence, uncertainty, return triggers, approvals and every separately routed follow-up. It distinguishes radar advice from actual consumer support and defaults, creates no standing inbox, and does not relabel patterns and vendor terms as formal standards.
 
-This template combines the former weekly model radar review, itself the former HK-003 signal and HK-004 release reviews, and the former weekly agentic radar review, HK-005, under RADAR-MERGE a (Kris, 22 November 2026, "One ki-radar, monthly"). HK-004 and HK-005 are retired, not additional obligations; their earlier procedures remain in Git history.
+This template combines the former weekly model radar review, itself the former HK-003 signal and HK-004 release reviews, and the former weekly agentic radar review, HK-005. HK-004 and HK-005 are retired, not additional obligations; their earlier procedures remain in Git history.
 
 ## Obsolescence
 

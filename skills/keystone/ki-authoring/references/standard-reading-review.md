@@ -92,7 +92,7 @@ The rules, part by part.
 
 ### 4.4 Numbers, IDs and links
 
-- **No generated numbers in reading.** Block numbers made by the viewer do not show in normal reading (MD-NUMBERS a).
+- **No generated numbers in reading.** Block numbers made by the viewer do not show in normal reading.
 - **Authored numbering stays.** Section, list and table numbers the author wrote are source text and are always kept.
 - **Stable IDs.** A heading anchor, a note anchor and a question tag keep the same ID when the viewer changes mode, and an edit elsewhere in the document does not change them.
 - **Links survive.** A link to a section, a record or a note still works in both modes.
