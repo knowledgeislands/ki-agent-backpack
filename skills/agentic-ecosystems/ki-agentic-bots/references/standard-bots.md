@@ -134,7 +134,7 @@ A bot starts in its own home on its host, not in the store, so the store's instr
 
 ### 4.4 Background work
 
-A bot does its own work. Its background work goes to its own subagents under `ki-delegation`, and to the host's separate workers only when the owner asks. It is the rule every session actor follows, so one rule holds for every actor. Where a host's default hands work to its own workers, the override is written where the host reads it, in the host's soul file, not only in the roster soul.
+A bot's background work goes to its own subagents, under [`ki-delegation`](../../ki-delegation/references/standard-background-runs.md#41-background-runs); the override is written in the host's soul file, as `ki-delegation` sets.
 
 [Back to contents](#contents)
 
@@ -221,36 +221,21 @@ What the rules mean on Orca, read from Orca 1.4.284 on 2 December 2026; Orca's b
 
 ### 4.13 Delegating keeps the delegator accountable
 
-Whoever passes work down, to another bot or to a subagent, stays accountable for it.
+A bot stays accountable for work it passes down, under [`ki-delegation`](../../ki-delegation/references/standard-background-runs.md#416-accountability-for-delegated-work).
 
-- **Say the expected result** in the handoff.
-- **Check the return against that expectation in ordinary use:** open the relevant screen, or read the actual data or file. A receipt, a commit or an install line is not evidence that the work is done, and delegated work is never reported as done on the delegate's word alone.
-- **Settle a discrepancy:** correct it, or send it back to its maker; if it cannot be resolved, put it to the owner.
-- **A reporting mode that sends only problems does not waive the check,** because the check is what brings the problems to light.
 - **A store may define a recorded delivery receipt** for an install, with the explicit cases that still call for a read-back in ordinary use; that binding and its cases stay in the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and its fields are those of [4.16](#416-install-on-landing).
 
 [Back to contents](#contents)
 
 ### 4.14 Holds and guards carry through
 
-- **A hold given in chat** goes into every automation prompt it affects.
-- **A tidy never removes an authority or guard line,** from a bootstrap file, a soul, a package or a prompt.
-- **A run's brief carries its grant window's exclusions word for word.**
-- **Whoever passes work on carries every applicable hold, guard, approval boundary and authority limit.** The recipient, another bot or a subagent, inherits the constraints and never a broader grant.
-- **Unattended work lands only what its window's grant permits,** commits and pushes included, under the repository's publication rule; anything outward-facing stays a draft until the authorisation it needs is given.
-- **The authoritative grant or hold stays in its owning record,** never in this skill; the brief points to it or quotes it.
+A bot carries every hold and guard to automations and delegates, under [`ki-delegation`](../../ki-delegation/references/standard-background-runs.md#417-holds-and-guards-carry-through).
 
 [Back to contents](#contents)
 
 ### 4.15 Tidy what the run made
 
-- **When the run ends, clear what it created,** before it reports: its session scratchpad, temporary folders and any other scratch location; browser and app profiles, fixture servers' folders and test repositories; scratch clones, worktrees, dependency installs, builds and caches; and screenshots or outputs already filed elsewhere. Never wait for a restart.
-- **Record every temporary path as the run creates it,** so that it removes exactly those paths: an exact path, never a pattern.
-- **Move what is worth keeping first** to its declared durable home, and keep only what a report links to: deliverables, evidence reported to someone, and linked evidence generally, each placed properly before its scratch copy goes.
-- **Push or hand on unpushed work first.** A scratch clone or worktree holding unpushed work has it pushed or handed on, with the handover recorded, and only then is removed; patches of unsaved work go to their durable home.
-- **Remove only the run's own paths.** Respect a repository's worktree and cleanup guards, and never override a retention requirement or a live-case preservation rule: case material is never deleted while proceedings are live.
-- **At the end of every working session,** check the bot's own scratch location and leave nothing in it older than its live runs.
-- **Resolve every physical destination through the local environment's declared bindings.** This skill invents no source store or filesystem destination, and a store's own exceptions, such as an install receipt it keeps, stay in its bootstrap file.
+A bot clears what its run made, under [`ki-delegation`](../../ki-delegation/references/standard-background-runs.md#418-tidy-what-the-run-made).
 
 [Back to contents](#contents)
 

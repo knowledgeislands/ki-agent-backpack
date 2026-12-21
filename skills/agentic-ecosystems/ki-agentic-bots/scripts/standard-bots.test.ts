@@ -55,16 +55,21 @@ test('the owner-opening condition, reports and marks are kept', () => {
   expect(bullet('A scheduled or event run')).toMatch(/ends quietly/)
 })
 
-// The accountability, hold-and-guard and tidying rules (4.13 to 4.15) are portable method: each keeps its guards,
+// The accountability, hold-and-guard and tidying rules now live in ki-delegation (4.16 to 4.18); the bot standard
+// keeps one-line pointers (4.13 to 4.15). They are portable method: each keeps its guards,
 // and none names an estate's grant, path or machine (the repository's private-names test scans for those).
+const delegation = readFileSync(
+  resolve(import.meta.dir, '..', '..', 'ki-delegation', 'references', 'standard-background-runs.md'),
+  'utf8'
+)
 const rule = (heading: string): string => {
-  const start = standard.indexOf(heading)
+  const start = delegation.indexOf(heading)
   expect(start).toBeGreaterThan(-1)
-  return standard.slice(start, standard.indexOf('[Back to contents]', start))
+  return delegation.slice(start, delegation.indexOf('[Back to contents]', start))
 }
 
-test('4.13 keeps the delegator accountable for the ordinary-use result', () => {
-  const text = rule('### 4.13 ')
+test('ki-delegation 4.16 keeps the delegator accountable for the ordinary-use result', () => {
+  const text = rule('### 4.16 ')
   expect(text).toMatch(/stays accountable/)
   expect(text).toMatch(/in ordinary use/)
   expect(text).toMatch(/never reported as done on the delegate's word alone/)
@@ -72,8 +77,8 @@ test('4.13 keeps the delegator accountable for the ordinary-use result', () => {
   expect(text).toMatch(/put it to the owner/)
 })
 
-test('4.14 carries holds and guards without widening a grant', () => {
-  const text = rule('### 4.14 ')
+test('ki-delegation 4.17 carries holds and guards without widening a grant', () => {
+  const text = rule('### 4.17 ')
   expect(text).toMatch(/hold given in chat/)
   expect(text).toMatch(/never removes an authority or guard line/)
   expect(text).toMatch(/exclusions word for word/)
@@ -81,8 +86,8 @@ test('4.14 carries holds and guards without widening a grant', () => {
   expect(text).toMatch(/stays a draft/)
 })
 
-test('4.15 tidies the run own outputs after durable placement and respects retention', () => {
-  const text = rule('### 4.15 ')
+test('ki-delegation 4.18 tidies the run own outputs after durable placement and respects retention', () => {
+  const text = rule('### 4.18 ')
   expect(text).toMatch(/Never wait for a restart/)
   expect(text.indexOf('Move what is worth keeping first')).toBeGreaterThan(-1)
   expect(text).toMatch(/Remove only the run's own paths/)
@@ -95,14 +100,16 @@ test('4.15 tidies the run own outputs after durable placement and respects reten
   expect(text).toMatch(/before it reports/)
 })
 
-test('the contents, scope and SKILL procedure point at 4.13 to 4.15', () => {
+test('the bot standard points 4.4 and 4.13 to 4.15 at ki-delegation', () => {
   const skill = readFileSync(resolve(import.meta.dir, '..', 'SKILL.md'), 'utf8')
-  for (const anchor of [
-    '413-delegating-keeps-the-delegator-accountable',
-    '414-holds-and-guards-carry-through',
-    '415-tidy-what-the-run-made'
-  ]) {
+  for (const [anchor, target] of [
+    ['44-background-work', '41-background-runs'],
+    ['413-delegating-keeps-the-delegator-accountable', '416-accountability-for-delegated-work'],
+    ['414-holds-and-guards-carry-through', '417-holds-and-guards-carry-through'],
+    ['415-tidy-what-the-run-made', '418-tidy-what-the-run-made']
+  ] as const) {
     expect(standard).toContain(`(#${anchor})`)
-    expect(skill).toContain(`standard-bots.md#${anchor}`)
+    expect(standard).toContain(`standard-background-runs.md#${target}`)
   }
+  expect(skill).toContain('ki-delegation')
 })
