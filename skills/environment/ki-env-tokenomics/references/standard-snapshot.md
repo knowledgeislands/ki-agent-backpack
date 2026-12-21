@@ -111,7 +111,7 @@ These definitions are what every figure in a snapshot is counted by.
 - **Fixed reload:** the first call of each wake. Its share of all wake cost shows how much the estate pays before any work.
 - **First-turn context:** the context of the first call of a session that started inside the window.
 - **Cold wake:** a wake whose first call wrote more than half its context to the cache.
-- **NO_REPLY wake:** a wake whose last answer is exactly the host's quiet ending, `NO_REPLY` on Orca, under [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#412-on-orca).
+- **NO_REPLY wake:** a wake whose last answer is exactly the host's quiet ending, `NO_REPLY` on Orca, under [`ki-agentic-bots`](../../../agentic-ecosystems/ki-agentic-bots/references/standard-host-orca.md#41-runtime-binding).
 - **Compaction:** a compaction boundary the runtime records in the window, counted per session.
 
 [Back to contents](#contents)

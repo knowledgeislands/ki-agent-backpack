@@ -146,3 +146,29 @@ test('ki-coordination keeps the mail, outstanding and question guards', () => {
   expect(queries).toMatch(/nobody asks the owner again/)
   expect(queries).toMatch(/A question untouched for a week/)
 })
+
+// A host's own mechanics live in the binding reference under a Runtime binding section, so the portable standard
+// and skill name no host command; the standard points to the binding from 4.12.
+const orca = readFileSync(resolve(import.meta.dir, '..', 'references', 'standard-host-orca.md'), 'utf8')
+
+test('the Orca mechanics sit in the binding reference, bounded by a Runtime binding section', () => {
+  expect(orca).toMatch(/^### 4\.1 Runtime binding$/m)
+  for (const fact of [
+    'orca bot new-chat',
+    'orca orchestration send',
+    '--once --by',
+    'NO_REPLY',
+    'orca bot memory forget'
+  ]) {
+    expect(orca).toContain(fact)
+  }
+  expect(orca).toMatch(/only when the owner asks to start fresh/)
+  expect(orca).toMatch(/a one-off with a cron schedule fails/)
+})
+
+test('the portable standard and skill carry no Orca command and point to the binding', () => {
+  const skill = readFileSync(resolve(import.meta.dir, '..', 'SKILL.md'), 'utf8')
+  expect(standard).not.toMatch(/orca (bot|orchestration|automations)/)
+  expect(standard).toContain('standard-host-orca.md#41-runtime-binding')
+  expect(skill).toContain('standard-host-orca.md#41-runtime-binding')
+})
