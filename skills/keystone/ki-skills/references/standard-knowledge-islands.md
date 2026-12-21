@@ -201,16 +201,14 @@ A skill holds only the general method. Anything that names one owner's setup sta
 
 - A location resolves through the local KI registry; a skill names a repository by its registered name and says to resolve it with `ki repo path <name>`, never by a literal path, home folder or repositories root. A product's own documented paths are product facts and stay.
 - Use role words in prose (the owner, the coordinator, the machine housekeeper) and placeholders in examples (`<bot>`, `<machine>`); test fixtures use neutral sample names.
-- Decision provenance is the decision id alone, such as `SETUP-STAYS a`; the dated decision lives in its change document.
+- Rule and guidance text carries no provenance at all: no decision id, date, name of who decided or relayed it, or "replacing" or "amends" history. History lives in Git and in a change document's own decision list, and the only other place a decision's id appears is a link to its record by title. [`ki-authoring` 4.9](../../ki-authoring/references/standard-authoring.md#49-no-provenance-in-rule-text) owns the rule for every Knowledge Islands document, and its rubric item PROV-tags checks it.
 - The names are the repository's own, never a skill's: its `[skills.ki-skills] private_names` table in `.ki.toml` declares `actors`, `owners`, `machines` (matched exactly as written, so a vendor's capitalised model family of the same word stays) and `roots`, and the Cairn store roster's actor folders join them where the local KI registry holds the store. Rubric **GEN-1** fails each line of a skill's files that names one, and a home path wherever the check runs; the backpack's `tests/private-names.test.ts` applies the same scan to the whole `skills/` tree. A model id is set aside, and a genuine product fact is allowed by its file and exact text in `private_names.allowed`.
-
-(REGISTRY-PATHS a)
 
 [Back to contents](#contents)
 
 ### 4.6 Rules stay hard
 
-Rules live in skills and stay hard (HARD-RAILS a). A check's finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word. A rule is never made to pass by an exception, an opt-out or softened wording, and a rubric item is never weakened to clear a finding.
+Rules live in skills and stay hard. A check's finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word. A rule is never made to pass by an exception, an opt-out or softened wording, and a rubric item is never weakened to clear a finding.
 
 [Back to contents](#contents)
 

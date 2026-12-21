@@ -22,6 +22,7 @@ ki-status: in force
   - [4.6 Synchronisation](#46-synchronisation)
   - [4.7 Plain English for readers](#47-plain-english-for-readers)
   - [4.8 A question for the owner](#48-a-question-for-the-owner)
+  - [4.9 No provenance in rule text](#49-no-provenance-in-rule-text)
 - [5. Reference](#5-reference)
   - [5.1 A good and a bad question](#51-a-good-and-a-bad-question)
 
@@ -204,7 +205,7 @@ Everything a bot writes that a person reads, in a session or going out (court do
 - **Outside references are cited by plain title first, formal reference in brackets.** A court rule, practice direction, form, statute, case or standard is named by its plain title, with its full and correct formal reference in brackets after it, and on first use is explained in plain words with why it matters here, as in "the court's guidance on cases involving domestic abuse (Practice Direction 12J, paragraph 4)". This is the same shape as a record named by title with its code in brackets.
 - **Faithful, not fluffed.** Plain wording is as accurate, and as careful in tone, as the original: never padded with synonyms, never softened, never stronger. Anything rewritten into plain English, legal text above all, is then reviewed strongly, point by point against the original, so that every point of the original is still covered and none is lost or changed.
 - **A filed court document keeps the court's form.** Its wording cannot carry the explanation, so a short companion note explains every reference and term in it, and the document is not ready until the note is.
-- **Titles are names, never explainers (NOUN-TITLES a).** Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder's menu does (Inbox, Outbox, Escalations), and never explains or argues. Write "Contact", not "Why contact should continue"; write a name for what a group holds, not "Needs your attention". It is an absolute rule and applies everywhere, above all in legal work: court documents and statements, change documents, reports, chats and the apps. Naming well is the hard part, and the explaining goes in the text beneath.
+- **Titles are names, never explainers.** Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder's menu does (Inbox, Outbox, Escalations), and never explains or argues. Write "Contact", not "Why contact should continue"; write a name for what a group holds, not "Needs your attention". It is an absolute rule and applies everywhere, above all in legal work: court documents and statements, change documents, reports, chats and the apps. Naming well is the hard part, and the explaining goes in the text beneath.
 - **Concise, not padded.** Say it once, briefly.
 - **A question for the owner is one a reader can answer alone.** It carries the five parts in [4.8](#48-a-question-for-the-owner), and a question missing a part is not asked.
 - **Checked before it goes.** A document going out is read for system language and unexplained references before it goes, and any found is fixed, never passed on.
@@ -231,6 +232,19 @@ Each option says what it leads to, not only its name. A tag stands for the quest
 **A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high`.
 
 Where a question is delivered, how many are asked at once and how a reply is checked belong to the app or skill that delivers them, such as `ki-coordination`'s [queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
+
+[Back to contents](#contents)
+
+### 4.9 No provenance in rule text
+
+Rule and guidance text in every Knowledge Islands document, skill, standard and rubric carries no provenance at all: no decision id, no date, no name of who decided or who relayed it, and no "replacing", "amends" or "formerly" history. A rule states what holds now, and nothing beside it says where it came from. This is an absolute rule, and the owner asked for it.
+
+History lives in Git and in a change document's own decision list, never in the rule text. Two places only may carry a decision's id or date:
+
+- **A change document's decision list,** where the id and the date are the record itself.
+- **A link to a decision record by its title,** with the record's full identifier in brackets after it, as 4.7 sets.
+
+A bare id that other text cross-references is changed to plain words or a link before it is removed. Rubric item **PROV-tags** fails a decision-id tag in the live Markdown of a repository; decision records, a change document's decision list and closed or archived records are not read.
 
 [Back to contents](#contents)
 

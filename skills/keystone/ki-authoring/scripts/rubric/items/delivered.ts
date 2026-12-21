@@ -73,7 +73,7 @@ const TITLES: RubricItem<AuthoringRubricContext> = {
   code: 'DLV-titles',
   title: 'titles and headings are names, never explainers',
   description:
-    'Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder’s menu does (Inbox, Outbox, Escalations), and never explains or argues: “Contact”, not “Why contact should continue”; a name for what a group holds, not “Needs your attention”. An absolute rule (NOUN-TITLES a) that applies everywhere, above all in court documents and statements, change documents, reports, chats and apps; the explaining goes in the text beneath.',
+    'Every title, heading, menu item, page, section, group, button and label a person reads names its subject with a noun or noun phrase, as the Wayfinder’s menu does (Inbox, Outbox, Escalations), and never explains or argues: “Contact”, not “Why contact should continue”; a name for what a group holds, not “Needs your attention”. An absolute rule that applies everywhere, above all in court documents and statements, change documents, reports, chats and apps; the explaining goes in the text beneath.',
   sources: ['standard-authoring.md#47-plain-english-for-readers', 'standard-delivered-documents.md#45-plain-english'],
   judgment: {
     scope:

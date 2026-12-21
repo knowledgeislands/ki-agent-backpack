@@ -12,6 +12,7 @@ import catalogue, * as indexModule from './index.ts'
 import * as markdownModule from './markdown.ts'
 import * as ownedModule from './owned.ts'
 import * as pagesModule from './pages.ts'
+import * as provenanceModule from './provenance.ts'
 import * as readingModule from './reading.ts'
 import * as synchronisationModule from './sync.ts'
 import * as tomlModule from './toml.ts'
@@ -35,6 +36,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
   expect(Object.keys(markdownModule)).toEqual(['MARKDOWN'])
   expect(Object.keys(ownedModule)).toEqual(['OWNED'])
   expect(Object.keys(pagesModule)).toEqual(['FOLDER_PAGES'])
+  expect(Object.keys(provenanceModule)).toEqual(['PROVENANCE'])
   expect(Object.keys(readingModule)).toEqual(['READING'])
   expect(Object.keys(tomlModule)).toEqual(['TOML'])
   expect(Object.keys(whitepapersModule)).toEqual(['WHITEPAPERS'])
@@ -44,6 +46,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'RUBRIC',
     'FMT',
     'PAGE',
+    'PROV',
     'MD',
     'READ',
     'OWN',
@@ -66,6 +69,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT-reference',
     'FMT-plain',
     'PAGE-index',
+    'PROV-tags',
     'MD-mech',
     'MD-frontmatter',
     'MD-table',

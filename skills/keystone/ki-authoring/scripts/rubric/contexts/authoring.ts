@@ -13,6 +13,7 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
+import { type ProvenanceTagHit, provenanceTagHits } from './provenance.ts'
 
 export const RUMDL_DEFAULT = `# rumdl owns Markdown wholly: formatting and linting in one tool. Biome owns
 # TypeScript, JavaScript, and JSON; the two file domains are disjoint.
@@ -278,8 +279,15 @@ export type FolderPagesRubricContext = {
   /** Held folders the check did not read: held, not evaluated. */
   held: readonly string[]
 }
+export type ProvenanceRubricContext = {
+  /** Each line of a live document that carries a provenance tag. */
+  hits: readonly ProvenanceTagHit[]
+  /** Held folders the check did not read: held, not evaluated. */
+  held: readonly string[]
+}
 export type AuthoringRubricContext = {
   rubric: RubricPublicationContext
+  provenance: ProvenanceRubricContext
   formats: FormatsRubricContext
   folderPages: FolderPagesRubricContext
   markdown: MarkdownRubricContext
@@ -1274,6 +1282,12 @@ export const createAuthoringSession = (
       oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : [],
       held
     },
+    provenance: {
+      hits: targetExists
+        ? typedPaths.flatMap((path) => provenanceTagHits(path, readFileSync(join(target, path), 'utf8')))
+        : [],
+      held
+    },
     folderPages: {
       exists: targetExists,
       pages: targetExists ? inspectOldFolderPages(target, typedPaths, held) : [],
@@ -1308,7 +1322,7 @@ export const createAuthoringSession = (
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => context },
-      { families: ['FMT', 'PAGE', 'MD', 'OWN', 'TOML', 'WP', 'SYNC'], context: () => context }
+      { families: ['FMT', 'PAGE', 'PROV', 'MD', 'OWN', 'TOML', 'WP', 'SYNC'], context: () => context }
     ],
     proposal: () => ({
       writes: ownedDrafts
