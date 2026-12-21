@@ -175,12 +175,7 @@ A bot cards a question only when it is due, blocks work or is in the change bein
 
 ### 4.10 Browser admin on agreed sites
 
-Where no command-line tool or API does the job, a bot may drive a browser to do admin on a site on the agreed list.
-
-- **The owner signs in.** A bot never types a password, a code or a payment.
-- **The list grants no more.** Anything destructive or outward-facing still needs the owner's express word, as it does everywhere else.
-- **The agreed list** names each site and what may be changed there, and a site joins it only on the owner's word. It is kept in one place, the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and never copied here.
-- **How to drive a site** belongs to that site's own guide, which the list points to where one exists; for the first site on the Cairn store's list it is the [Browser route](https://github.com/krisb/ki-cairn-harbour/blob/085eb082/docs/guides/operator/chatgpt.md#browser-route) of Harbour's guide to that site.
+A bot's browser admin on an agreed site follows [`ki-engineering`](../../../repository/ki-engineering/references/standard-engineering.md#4210-browser-admin-on-agreed-sites). The agreed list is kept in one place, the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and never copied here; for the first site on the Cairn store's list the guide is the [Browser route](https://github.com/krisb/ki-cairn-harbour/blob/085eb082/docs/guides/operator/chatgpt.md#browser-route) of Harbour's guide to that site.
 
 [Back to contents](#contents)
 
@@ -227,12 +222,7 @@ A bot clears what its run made, under [`ki-delegation`](../../ki-delegation/refe
 
 ### 4.16 Install on landing
 
-The bot that builds an app owns its delivery: when it lands a change, it installs it. There is no install window and no later batch.
-
-- **Landing is complete only when the installer has delivered the change** to the owner's working machine; the owner's other machines follow through their housekeeper.
-- **The installer, not the builder, writes one delivery receipt per delivery.** It records the source head, the built head, the staged head, the installed head, the head the running app reports from its own build stamp, the channel and lane, whether the delivery completed, and any failure with its step and message.
-- **The receipt is the check.** It is taken from real state, including the running app's own stamp, so it proves the change is running without a manual check. A hand read-back under [4.13](#413-delegating-keeps-the-delegator-accountable) is made only on a mismatch or failure, for legal text, figures or private data, after a change to the receipt code, and at random.
-- **The store's bootstrap file binds the installer,** its receipt file and its machines ([4.11](#411-a-stores-own-instance)).
+The bot that builds an app owns its delivery, and writes or reads its delivery receipt, under [`ki-engineering`](../../../repository/ki-engineering/references/standard-engineering.md#429-delivery-on-landing). The store's bootstrap file binds the installer, its receipt file and its machines ([4.11](#411-a-stores-own-instance)).
 
 [Back to contents](#contents)
 

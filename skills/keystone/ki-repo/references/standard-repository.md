@@ -43,6 +43,7 @@ ki-status: in force
     - [4.14.3 Greening up a repository](#4143-greening-up-a-repository)
   - [4.15 Conformance](#415-conformance)
   - [4.16 Repository housekeeping](#416-repository-housekeeping)
+  - [4.17 Entering a repository](#417-entering-a-repository)
 - [5. Reference](#5-reference)
   - [5.1 The `.ki.toml` tables this standard uses](#51-the-kitoml-tables-this-standard-uses)
   - [5.2 The `package.json` identity fields](#52-the-packagejson-identity-fields)
@@ -257,6 +258,8 @@ A shared store is a **partial knowledge base**: a repository holding some of a w
 
 A sources store holds material kept as it came: originals, binaries, caches, exports and verbatim text such as `.eml.txt`. The repository keeps a source mirror for each file it draws on, under `ki-repo-kb`'s source-mirror rules, which apply wherever `sources` is declared; images a note embeds stay in Git beside the note. Its local binding conventionally follows `sources-<territory code>/<repository>/` for a territory's repository and `sources-<purpose>/` for a store kept for one purpose, under the user's synced store root.
 
+Delivery destinations, source-store roles and the inbound and outbound working areas are the ones the repository's tracked `.ki.toml` and root `AGENTS.md` declare, with physical locations resolved through the local KI registry. An agent never infers a binding from a repository name or creates a store speculatively, and reports a missing required binding to the repository's owner. The declared `+` and `-` working areas are kept tidy.
+
 ```toml
 [skills.ki-repo]
 repo_type = "kb"
@@ -338,7 +341,7 @@ A repository keeps an entry past its limit by listing it, with its reason in a c
 
 `WORK-5` warns on a Git checkout or package root, a `.git`, `package.json` or `.ki.toml`, in or beneath either area, without entering `node_modules` and within a bounded depth and entry count.
 
-A file finished for the owner goes in the repository's source store's `-/` folder, with at most a symlink in `~/Downloads`; `-/` in the repository holds only what still awaits delivery, so it is near empty, and `WORK-J2` reviews that delivered entries are removed from it.
+A file finished for the owner goes in the repository's source store's `-/` folder, with at most a symlink in `~/Downloads`; `-/` in the repository holds only what still awaits delivery, so it is near empty, and `WORK-J2` reviews that delivered entries are removed from it. `~/Downloads` is the owner's, for what they send or attach, and may be emptied at any time: an agent writes no plain output file there, leaves a symlink to a finished file there only when the owner needs it at hand, and always reports the file's actual location. Outputs go to the run's scratch folder or their proper home.
 
 A declared capability with a stable specialist working-area subarea owns an exact README scaffold, requires it while declared, retains it when no records remain, and safely restores it through its own CONFORM. The scaffold is the visible capability boundary; records inside retain their shorter owner-defined lifecycle. Before removing the declaration, resolve or remove owned records and then remove the now-undeclared scaffold. `ki-repo` owns only the generic working-area scaffold and neither creates, interprets, nor retains specialist subareas.
 
@@ -658,6 +661,8 @@ Then work each finding through the same steps:
 
 Conformance means the native command resolves every declared operation, the local proposal is bounded and reviewable, and every live GitHub change is applied within [4.13](#413-applying-it)'s limits by the territory's bot that owns the repository, or else shown and explicitly confirmed before execution. Legacy vendored-runner status is not conformance to ADR-KI-HARNESS-012.
 
+A decision that bears on repositories lands as an item of the owning skill's rubric, so that `ki repo audit` and conform carry it to every other repository. A rollout goes by audit and conform, never by hand repository by repository.
+
 [Back to contents](#contents)
 
 ### 4.16 Repository housekeeping
@@ -679,6 +684,17 @@ jobs = ["ki-cairn-store-layout-check"] # register ids, each one row in the jobs 
 A row's `repository` field is `<territory>/<name>` in the repository's registered path, as `cairn/ki-cairn-store`, and absent means the job is no one repository's upkeep. The declaration stays because the register cannot say that a repository has housekeeping the register has no row for; the row's `repository` is what ties a row to its repository, so a repository need not guess from names.
 
 `HOUSE-1` warns on a declared job with no register row, on a row that names another repository or none, and on a row that names this repository but is not declared. `HOUSE-2` warns on a row that is disabled or names no owner, and reads each job's last run with `scheduled/status --last-run <id>`: it warns when the job has never run, its last run failed, or the last run is older than twice the longest gap of the row's Rig `cadence`; a row with no cadence is never stale. Both only warn. A repository that declares none and that no row names is not applicable. A register or status command that cannot be read where the audit runs, as on CI, or a runner whose runs are not readable here (a Headroom agent or the Beacon), is reported as information and not checked. The audit reads the register at `KI_JOBS_REGISTER` when that is set, and otherwise at `~/.config/rig/jobs.json`, and the status command at `KI_JOBS_STATUS`, and otherwise at `~/bin/scheduled/status`; it compares rows to the checkout's `<territory>/<name>` in its registered path, so a checkout elsewhere has its declared ids looked up and its rows' repository not compared. `HOUSE-J1` reviews that each recurring check of the repository sits in its own declaration rather than in a bot's automation. The register and its rows belong to the rigs' owners; this standard owns only the declaration and the checks.
+
+[Back to contents](#contents)
+
+### 4.17 Entering a repository
+
+On entering a repository to work in it, whether the session starts there or goes there from another folder or another repository's work, and before it changes anything:
+
+- **Read the repository's root `AGENTS.md`, and its `CLAUDE.md` where it adds to it.** A session that starts outside the repository, in an agent's home folder or in another repository, does not load the repository's own rules file by itself.
+- **Load the skills the repository declares** under `[skills.<name>]` in its `.ki.toml`. A session does not gain them by working there; where one is absent from its list, it reads that skill's `SKILL.md` by path, as `ki-keystone`'s [skill access in delegated work](../../ki-keystone/references/standard-bootstrap.md#44-skill-access-in-delegated-work) sets.
+- **Follow those files and skills over its own habits.**
+- **Commit from inside the repository,** with `git -C <repo>`, so that its hooks run, and name the rules file it read in its first commit note there.
 
 [Back to contents](#contents)
 

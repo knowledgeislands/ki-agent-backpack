@@ -24,6 +24,8 @@ ki-status: in force
     - [4.2.6 The user's working environment](#426-the-users-working-environment)
     - [4.2.7 Domain views render from data](#427-domain-views-render-from-data)
     - [4.2.8 Portable shell commands](#428-portable-shell-commands)
+    - [4.2.9 Delivery on landing](#429-delivery-on-landing)
+    - [4.2.10 Browser admin on agreed sites](#4210-browser-admin-on-agreed-sites)
   - [4.3 Change-aware consistency review](#43-change-aware-consistency-review)
   - [4.4 Repo shapes — flat vs monorepo (core)](#44-repo-shapes--flat-vs-monorepo-core)
     - [4.4.1 Mechanical boundary evidence](#441-mechanical-boundary-evidence)
@@ -185,6 +187,7 @@ These apply where the software has a user-facing surface, and are judged against
 
 - **Deliver small, useful increments.** Build early and ship often through the agreed delivery channel. Keep each change coherent and independently useful. Reuse unchanged build artefacts where practical rather than rebuilding the same candidate for each activity. Report what is usable and what remains.
 - **Keep verification proportionate.** Match checks to the phase of work, the change and its consequences: a short feedback loop while iterating, and broader checks at an agreed cadence or for a clearly identified need. Do not automatically repeat a full suite for every small change. State what was and was not checked; a focused check is not a full pass.
+- **Run the changed layer's checks.** At the per-change tier only the checks of the layer a change touches run; the baseline and release tiers call for the broader set, which `ki-delegation`'s [check tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape) name. The checks that guard legal text or figures, privacy and the installer always run when their code changes. A check report names only failures and skipped checks, never a passing one.
 - **Push only a green suite**. This sets what "its gates passed" means in the estate push rule of `ki-git` §4.3.1 for a code repository. Nobody, person or agent, pushes to the main branch with a red suite. Before every push they run, uncached and against the merged result, the repository's local gate: its type-check where it has one (each affected workspace in a monorepo) and the suites whose inputs the pushed commits touch, or the whole suite where that cannot be shown; a repository with neither runs its audit. A failure the pushed commits did not cause, shown by the same failure on the main branch before them, is reported and does not block; an intermittent test is fixed or quarantined with its reason beside it, never retried until green. A failure that cannot be fixed is reported to the owner with its output, and the commits stay local and are named in the pending handoff. A pre-push hook running the same gate meets this rule, and CI on the main branch stays the authority.
 
 The testing capability (§4.10) governs how a suite is exposed and what its evidence must prove, not how often it runs.
@@ -194,6 +197,8 @@ The testing capability (§4.10) governs how a suite is exposed and what its evid
 #### 4.2.6 The user's working environment
 
 Evidence gathering and automation leave the user's active session undisturbed. Use unobtrusive capture methods; do not steal focus, open extra visible applications, restart software or interrupt work merely to collect evidence. Installation and restart follow the policy agreed for the work. No screenshot or process-monitoring framework is required by this principle.
+
+**No run disturbs the owner's screen.** On every machine the owner uses, except within a driver-machine session under the rules below, no run launches, activates, raises, focuses, switches to or restarts a native app, a development or build instance, an overlay or a visible browser window, and none takes a native screen capture, for any reason, a request for a screenshot included. The owner's own installed apps are never closed or restarted by a run, apart from the machine housekeeper's restart of an app that the installation policy agreed for the work names; any other app that is open is never quit or restarted except on the owner's word, and a closed one is upgraded so that its next start is the latest. Screenshots come only from a detached or headless method, on fictional fixtures, that has first been verified never to show or focus a window. Until such a method is verified, a run uses the existing evidence and the source and keeps building, and a missing screenshot never blocks the next change. A run that finds it has opened a window stops it at once, by the process id it recorded, and reports it. Every brief for a run that builds, checks or captures a screen carries this rule in its own words, so that no fresh or delegated run reads a screenshot request as an exception.
 
 The exception is a specific bug or issue, recorded in the work record, that headless tests have been tried on and cannot see, such as the Electron drag-region flicker. Then an agent may run the real app, drive it with a real pointer and take screenshots or a screen recording, on the designated driver machine only, with the driver running there: never on any other machine, the owner's workstation above all, even while the user is away from it. Before a session the machine housekeeper installs the build under test there, normally the latest build, under the installation policy agreed for the work and only while the driver machine passes the idle check below, and the agent confirms the installed version before starting. A session lasts at most five minutes, counted from the driver's first input. The idle guard and the five-minute limit apply to every session, and no instruction waives either. Terra runs macOS, so the guard runs as follows; if that changes, use an equivalent, and where none exists the exception does not apply.
 
@@ -205,6 +210,8 @@ The exception is a specific bug or issue, recorded in the work record, that head
 - **Proof.** Before the first session on the driver machine, and after any change to the driver or the machine's operating system, show that the guard ignores the driver's own input and stops on a real touch, and record that in the work record.
 
 **No headless browser is left running.** This holds for any test, script or tool that starts a headless browser (Chrome, Chromium, Firefox, Playwright, Puppeteer or a DevTools Protocol client), and 4.10 applies it to tests. The launcher (1) uses a throwaway profile directory, made for that launch; (2) records the browser's process id when it starts; (3) closes the browser in a `finally`, or in `afterAll` for a suite, and also on process exit and on `SIGINT` and `SIGTERM`, so that a failed or interrupted run leaves nothing behind; (4) arranges for the browser to die with its parent, by launching it in the parent's process group or over a pipe the parent holds, never detached; and (5) deletes the profile. Before reporting a run done, check that none of your own is left. As a safety net only, and not a reason to skip the above, the machine housekeepers end headless browsers orphaned to launchd for more than 30 minutes at each housekeeping pass (each housekeeper's reaper script lives in its own bot setup) and tell the owner by profile prefix. Why: 96 orphaned headless Chromes from one app's tests, about 55 GB, ran a workstation out of memory, because the profile was made at launch and closed only by a `close()` that a failed or interrupted test never reached.
+
+**Throwaway app copies are few and closed cleanly.** A run that starts a throwaway copy of an app on a shared workstation, such as an Electron build, a headless browser or a fixture server, starts at most 10 such copies in any one night across all bots, one at a time, and closes each through its own quit or close call, then waits for it to exit. A force-kill (`SIGKILL` or `SIGSTOP`) is used only when a copy has not exited within 30 seconds, and only on the exact process id the run recorded when it started the copy; no kill, `pkill` or `killall` by name, profile or other pattern. A run that cannot close a copy cleanly stops and reports rather than starting another. A repository's own test suite or land gate is not counted: the headless browsers it starts and closes in its own teardown, run serially under the shared browser lock, are its own business, and the clean-up of what a run made, under `ki-delegation`'s [tidy rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#418-tidy-what-the-run-made), keeps their folders in check. Why: copies force-closed in bulk left a workstation's Dock and desktop background undrawn.
 
 **Browsers on a shared workstation run one at a time, and screenshots use the shared browser.** Screenshots for checks go only through the one shared headless browser, the Obscura MCP (`browser_*` tools): one page at a time, closed when done. A browser test suite or gallery render may run on a shared workstation only headless, one run at a time across all bots, serial (Playwright `--workers=1` or the runner's equivalent), wrapped in the shared lock so runs queue instead of overlapping, as `/usr/bin/lockf -k /tmp/<machine>-browser.lock <test command>`, with every browser closed when the run ends. A long or heavy browser suite, or a large screenshot run, goes to the machine set aside for heavy work. No bot launches a browser of its own for a screenshot. The rule above on closing headless browsers governs how each is closed. Why: around twenty bot-launched Chromes for screenshots took the workstation's load to about 220 and kept the Dock redrawing; the harm was many at once.
 
@@ -226,6 +233,31 @@ Where an application shows domain entities and their relationships, such as terr
 #### 4.2.8 Portable shell commands
 
 A command that may run on both macOS and Linux uses the form both accept, since BSD and GNU tools differ in small ways that fail quietly. The common case is in-place editing: macOS's BSD `sed -i` takes the next argument as a backup suffix, so it needs an explicit empty one, `sed -i '' 's/a/b/' <file>`, where GNU `sed -i` takes none; a command meant for both attaches a suffix, `sed -i.bak`, and removes the backup, or uses `perl -pi -e`.
+
+A command run on another machine uses a login shell, `ssh <host> zsh -lc '…'`, so that the right tools are on the path.
+
+[Back to contents](#contents)
+
+#### 4.2.9 Delivery on landing
+
+The one that builds an app owns its delivery: when it lands a change, it installs it. There is no install window and no later batch.
+
+- **Landing is complete only when the installer has delivered the change** to the owner's working machine; the owner's other machines follow through their housekeeper.
+- **The builder hands the machine housekeepers one versioned target per landed change.**
+- **The installer, not the builder, writes one delivery receipt per delivery.** It records the source head, the built head, the staged head, the installed head, the head the running app reports from its own build stamp, the channel and lane, whether the delivery completed, and any failure with its step and message.
+- **The receipt is the check.** The installer takes it from real state, including the running app's own stamp, so it proves the change is running without a manual check, which a bare commit or install line does not; the accountability check on each delivered build, under `ki-delegation`'s [accountability rule](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#416-accountability-for-delegated-work), is made with it. A hand read-back is made only on a mismatch or failure, for legal text, figures or private data, after a change to the receipt code, and at random; an app's batch of deliveries is read back once per batch.
+- **A bootstrap or repository instruction binds the installer,** its receipt file and its machines.
+
+[Back to contents](#contents)
+
+#### 4.2.10 Browser admin on agreed sites
+
+Where no command-line tool or API does the job, an agent may drive a browser to do admin on a site on the agreed list.
+
+- **The owner signs in.** An agent never types a password, a code or a payment.
+- **The list grants no more.** Anything destructive or outward-facing still needs the owner's express word, as it does everywhere else.
+- **The agreed list** names each site and what may be changed there, and a site joins it only on the owner's word. It is kept in one place, which the owner's instructions name, and never copied.
+- **How to drive a site** belongs to that site's own guide, which the list points to where one exists.
 
 [Back to contents](#contents)
 
