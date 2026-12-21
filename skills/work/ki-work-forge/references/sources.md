@@ -16,7 +16,7 @@ ki-refresh: canonical · on-change
 
 ## 1. Introduction
 
-The sources behind [the forge standard](standard-forge.md). The standard is owned in house, so its source is the house's own design and the first forge reboot it was written from, rather than an outside specification. It was agreed in the Cairn summit's [change 01, Forge][c01], whose outline it carries, and whose first run began with a hard shutdown on 24 November 2026 and brought the forge back online on 1 December 2026.
+The sources behind [the forge standard](standard-forge.md). The standard is owned in house, so its source is the house's own design and the first forge reboot it was written from, rather than an outside specification. It carries the outline of the Cairn summit's [change 01, Forge][c01], and its first run.
 
 [Back to contents](#contents)
 
@@ -43,7 +43,7 @@ The change and the store files the standard draws on.
 
 ## 3. Last review
 
-On 1 December 2026 the standard was written from change 01's outline as it stood once its first run ended, and brought into line with the outline at store commit `e562b17f`, after the owner settled every hold parking, the reset's sizes, the shelf and the returning hold. On 2 December 2026 it was brought into line with the outline at store commit `7e62169b`, after the owner settled the skill's kind, the stand-down mark, who chooses hard or soft, and the drill's cadence (FORGE-SKILL-KIND, STAND-DOWN-MARK, REBOOT-CHOOSER and DRILL-CADENCE, each option a). The skill follows no outside specification.
+The standard follows the outline of change 01 at store commit `7e62169b`. The skill follows no outside specification.
 
 **Watching:**
 

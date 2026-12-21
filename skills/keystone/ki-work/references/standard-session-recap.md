@@ -34,9 +34,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The on-demand procedure for `ki-work recap`: a recap of a live session, run inside it. The kind, scope, and leg summary live in [the mode](mode-recap.md) and are already loaded; this file is the full procedure. The runtime sources it relies on are in the [sources file](sources.md).
-
-A recap is the closing account of a live session: what happened, what is still open, what was learnt and where each learning goes, and what the next piece of work needs to carry forward. The steps run in order, and the rules in 4.9 hold before and throughout them. A recap rests on fresh checks of the repositories the thread touched, not on memory or earlier summaries, and the completion banner it may end with is a claim that nothing is outstanding, so it is rendered only when every condition in [4.6](#46-actions) holds. The grounding helper's commands, its transcript selection and output fields, the banner frame and the carry-forward digest template are in [section 5](#5-reference).
+The on-demand procedure for `ki-work recap`: a closing account of a live session, run inside it, of what happened, what is still open, what was learnt and where each learning goes, and what the next piece of work needs to carry forward. The scope and leg summary live in [the mode](mode-recap.md); the runtime sources are in the [sources file](sources.md). The steps run in order, and the rules in 4.9 hold before and throughout them. A recap rests on fresh checks of the repositories the thread touched, not on memory or earlier summaries, and its completion banner claims that nothing is outstanding, so it is rendered only when every condition in [4.6](#46-actions) holds. [Section 5](#5-reference) holds the grounding helper's commands, transcript selection and output, the banner frame and the carry-forward digest template.
 
 [Back to contents](#contents)
 
@@ -190,7 +188,7 @@ Render the completion banner only when all of these conditions hold together:
 2. The whole-thread inventory is sufficiently evidenced, every touched repository's session-owned changes are committed and verified, and steps 3–5 leave no outstanding work, uncaptured agreed follow-up, decision, failing or omitted verification, or other Action. A verified owner item is sufficient for follow-up; its later lifecycle does not fail this condition. An explicit decision not to pursue follow-up needs no item.
 3. Every learning harvested in step 4 has a decided route: it was written to its approved durable owner or the user explicitly declined it. A proposed route awaiting confirmation is undecided and blocks the banner.
 
-The banner states current evidence rather than a session event, so two recaps over unchanged `HEAD` values both render it. That repetition is correct and deliberately unguarded: it means a banner withheld under conditions 1–3, or missed in error, is recovered by the next recap at which those conditions hold. A condition on recap history would instead make a miss permanent, because the only route back to eligibility would be doing more work — absurd when the claim being made is that no work remains.
+The banner states current evidence rather than a session event, so two recaps over unchanged `HEAD` values both render it; no condition on recap history applies.
 
 A commit this session has not pushed does **not** block the banner. Pushing is a separate user decision and may trigger deployment. The banner attests only that session-owned paths at the named local `HEAD` values have no uncommitted work and that this thread has no outstanding work or unrouted learning; it does not claim unrelated paths are clean or the remote is synchronised.
 
@@ -223,8 +221,7 @@ Apply these scenario checks when offering it:
 
 | Situation | Required result |
 | --- | --- |
-| Clean recap | Say “No actions”; do not manufacture a `ki-work next` handoff. |
-| Future work is merely visible in the repository | Omit it from the recap; it is neither an outstanding thread nor a Specific action. |
+| Clean recap | Say “No actions”; do not manufacture a `ki-work next` handoff. Future work merely visible in the repository is omitted. |
 | User asks to choose future work | Route to `ki-work next`, which re-grounds the roadmap before selection. |
 | Work was already deferred or held on the roadmap | Record it as what happened, not outstanding. |
 | Learning route is unapproved | Label it as a proposal; neither recap nor `ki-work next` writes it. |
@@ -271,7 +268,7 @@ The default command, run for each repository the thread touched, as [4.1](#41-ru
 bun skills/keystone/ki-work/scripts/recap-grounding.ts --json --runtime detect
 ```
 
-(From another repo, use the harness-absolute path, per the "Audit script paths" convention: `bun /path/to/ki-agent-backpack/skills/keystone/ki-work/scripts/recap-grounding.ts --json`.) Run it separately with each repository path touched by this thread, not only the invocation's working directory. Record which repository each result grounds.
+(From another repo, use the harness-absolute path, per the "Audit script paths" convention: `bun /path/to/ki-agent-backpack/skills/keystone/ki-work/scripts/recap-grounding.ts --json`.)
 
 The command that names the session explicitly, when the runtime does not identify the live one and more than one eligible session is active:
 

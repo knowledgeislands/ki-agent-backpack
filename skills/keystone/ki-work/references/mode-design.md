@@ -4,8 +4,6 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Design
 
-`ki-work design` is a subcommand of the Work guild's lead. It was the `ki-work-design` process skill until the guild folded it into `ki-work`, and keeps that skill's procedure and boundaries.
-
 Runs one design from an owner's proposal to approved decisions and a rollout of ordinary work records.
 
 Read [the design-loop standard](standard-work-design.md) before acting. Start each artefact from its template: [brief](../assets/design/brief.md), [review](../assets/design/review.md) and [merged report](../assets/design/report.md); the owner's answers are applied to the design's change document, which has no template here. [Source notes](sources.md) record the worked exemplar.

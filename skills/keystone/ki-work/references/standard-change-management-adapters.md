@@ -24,8 +24,6 @@ ki-status: in force
 
 Change management uses one configured adapter per repository. The adapter is the authoritative source of forward-work records; the selector and process skills do not duplicate its queue or synchronise a second tracker. The sources behind these rules are in the [sources file](sources.md).
 
-In plain terms, a repository keeps its forward work, the records of work still to do, in one place only, and says in its configuration which place that is: its own roadmap files or the Linear tracker. The selector reads that declaration and resolves it to the matching adapter skill, so that no second queue exists to drift out of step. Each adapter decides how a record is stored and identified, while every adapter describes records in the same abstract terms, so that the process skills can speak of records the same way whichever is chosen. Section 5 holds the exact values and field detail of the terms that [4.3](#43-abstract-record-vocabulary) sets rules for.
-
 [Back to contents](#contents)
 
 ## 2. Scope
@@ -80,7 +78,7 @@ Resolution follows these rules:
 - Missing, unknown, undeclared, or inapplicable values are failures, not opportunities for shape-based inference.
 - The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit.
 
-Repository feature selection follows the adapter declaration rather than a parallel toggle. `ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
+`ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
 
 [Back to contents](#contents)
 
@@ -96,11 +94,7 @@ Every adapter carries an explicit mapping for record identity, status/lifecycle 
 
 Every adapter maps the same seven abstract terms, so that the selector and the process skills can speak of a record's progress, order and ending without knowing how an adapter stores it: status, horizon, priority, size, selection order, resolution and classification. [5.1](#51-the-vocabularys-terms) gives each term's values and rules; the [repository-roadmap standard](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md) and [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md) give their local shape.
 
-These rules hold for every adapter:
-
-- Every open record carries a size from the moment it is captured. The size is provisional and is revisited before the record is Ready, and a record too large to deliver as one piece is split before it is Ready.
-- Selection respects adoption, holds and dependencies before anything else: unadopted intake, held records and records waiting on a dependency are not selected. Among the rest, the horizon comes first, then priority, then size with the smallest first. Priority never overrides a horizon.
-- Only the repository that owns a record closes it, whether as done or as cancelled with a resolution.
+These rules hold for every adapter: every open record carries a size from capture, revisited before Ready, and one too large to deliver as one piece is split before it is Ready; selection follows the order in 5.1, and unadopted intake, held records and records waiting on a dependency are never selected; only the repository that owns a record closes it, whether as done or as cancelled with a resolution.
 
 Projects and themes are territory registry entries under the [Project registry standard](standard-project-registry.md); an adapter maps them to its native grouping where one exists, such as Linear Projects and Initiatives for themes, and otherwise stores the slugs.
 

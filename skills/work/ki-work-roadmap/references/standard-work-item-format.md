@@ -44,7 +44,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A work item is the single file that holds one piece of forward work in a repository's roadmap, from the moment it is captured to the moment it is closed. This standard says how that file is laid out: where it sits, what its front matter says and what values the fields take, how its timestamps behave, which sections its body has, and what each stage of its life adds. The point of fixing the layout is that people, the roadmap checker and the `ki-work` procedures all read a record the same way. The exact skeletons and field forms are gathered in the [reference part](#5-reference) at the end; the rules below explain what they are for.
+A work item is the single file that holds one piece of forward work in a repository's roadmap, from capture to closure. This standard fixes its layout, so that people, the roadmap checker and the `ki-work` procedures all read a record the same way: where it sits, what its front matter says and the values the fields take, how its timestamps behave, which sections its body has and what each stage of its life adds. The exact skeletons and field forms are in the [reference part](#5-reference).
 
 [The repository-roadmap standard](standard-repository-roadmaps.md) owns the roadmap's shape and lifecycle. The sources behind these rules are in the [sources file](sources.md).
 
@@ -185,7 +185,7 @@ Some shapes have been withdrawn. A record still carrying one is tolerated with a
 - `ki-initiative`, the thread-model name for `ki-theme`: name the theme in `ki-theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-old-positions-and-forms);
 - `ki-purpose: adoption`, which no record has used: use `capability` or `upkeep`.
 
-The same review on 2026-10-19 kept three sparsely used shapes: `ki-kind: decide`, which the [graduation test](standard-repository-roadmaps.md#46-ideas-and-graduation) names for decision records; `ki-resolution-target`, which a duplicate, merged or superseded cancellation needs to name its replacement; and [`ki-task-links`](#410-task-links), the durable link from a record to its tasks in another system.
+Three sparsely used shapes stay valid: `ki-kind: decide`, which the [graduation test](standard-repository-roadmaps.md#46-ideas-and-graduation) names for decision records; `ki-resolution-target`, which a duplicate, merged or superseded cancellation needs to name its replacement; and [`ki-task-links`](#410-task-links), the durable link from a record to its tasks in another system.
 
 [Back to contents](#contents)
 

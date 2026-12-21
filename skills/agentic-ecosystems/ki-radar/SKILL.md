@@ -16,7 +16,7 @@ argument-hint: "audit | conform | educate | help | refresh"
 
 # Knowledge Islands radar
 
-This governance skill maintains one portable, reviewable radar of two subject kinds without turning observation into adoption. The agentic and model radars were merged into it on 22 November 2026.
+This governance skill maintains one portable, reviewable radar of two subject kinds without turning observation into adoption.
 
 Read [the radar standard](references/standard-radar.md) first: it holds what both kinds share, the evidence core, the monthly cadence, the one REFRESH and the adoption boundary. Each kind keeps its own standard and snapshot:
 
@@ -47,11 +47,7 @@ Explain the two subject kinds, the evidence core and each kind's classification,
 
 ### Mode REFRESH
 
-One REFRESH covers both subject kinds, monthly or when a return trigger fires, under [the radar standard's REFRESH](references/standard-radar.md#45-refresh). It applies only to this skill's canonical files in `ki-agent-backpack`; from an installed copy, stop and redirect to the backpack. A PULSE verdict to act on an agentic or model signal fires its return trigger.
-
-Read [the tracked sources](references/sources.md), perform a bounded current-evidence review, and reconcile proposed changes against both snapshots and the model-tier tables. Preserve uncertainty and counter-evidence. Provider claims alone cannot move a subject inward; Adopt or Trial requires a concrete Knowledge Islands use case and local evidence.
-
-Route material consequences to the owning capability REFRESH mode, a Decision Record, or `ki-work next`. Never mutate a consumer directly from REFRESH.
+One REFRESH covers both subject kinds, monthly or when a return trigger fires, under [the radar standard's REFRESH](references/standard-radar.md#45-refresh): it writes only this skill's canonical files in `ki-agent-backpack`, so from an installed copy, stop and redirect to the backpack. A PULSE verdict to act on an agentic or model signal fires its return trigger. Read [the tracked sources](references/sources.md), perform a bounded current-evidence review and reconcile proposed changes in both snapshots and the model-tier tables. Preserve uncertainty and counter-evidence. Provider claims alone cannot move a subject inward; Adopt or Trial requires a concrete Knowledge Islands use case and local evidence. Route material consequences to the owning capability REFRESH mode, a Decision Record or `ki-work next`; never mutate a consumer directly.
 
 ## Notes
 

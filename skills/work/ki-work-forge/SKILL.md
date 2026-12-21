@@ -16,7 +16,7 @@ argument-hint: 'help | shutdown hard | shutdown soft | startup | startup <territ
 
 **Kind:** process. Holds the forge, Knowledge Islands' agentic factory, and its reboot: bringing every actor, package and machine back online as if after a power cut when the picture of what is in flight is lost, or as a drill.
 
-Read [the forge standard](references/standard-forge.md) before running any part of a reboot, or returning to work under one. Read [the sources](references/sources.md) only to trace a rule to the change it came from.
+Read [the forge standard](references/standard-forge.md) before running any part of a reboot, or returning to work under one.
 
 ## The reboot
 
@@ -29,12 +29,7 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 
 ## Invocation
 
-- `help`, `-h` or `?` explains the forge, the reboot and these verbs, then stops without reading or writing anything.
-- `shutdown hard` or `shutdown soft`, by the guardian on the owner's word, asks every other actor to stand down as the standard's [4.3](references/standard-forge.md#43-shutdown) sets, then stops the automations.
-- `startup`, by the guardian, brings back the housekeepers and the estate's own actors, reconciling its own package first, then runs the readiness checks.
-- `startup <territory>`, by the guardian on the owner's word, brings one territory back down its tree.
-
-A returning leader or manager, woken under a startup, launches nothing and reconciles each package it is responsible for before it does anything else. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
+`help`, `-h` or `?` explains the forge, the reboot and these verbs, then stops without reading or writing anything. `shutdown hard` or `shutdown soft` runs step 2, `startup` steps 3 and 4 (the guardian reconciling its own package first), and `startup <territory>` step 5, each by the guardian on the owner's word. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
 
 ## Boundaries
 
@@ -45,6 +40,4 @@ A returning leader or manager, woken under a startup, launches nothing and recon
 
 ## Open points
 
-Where change 01's outline leaves a question open, this skill decides nothing; it waits on the owner in that change's Open section, 7.1.
-
-- **ESCALATIONS-DETAIL:** what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.
+This skill decides nothing the owner has left open: **ESCALATIONS-DETAIL** is what the Forge group's Escalations page shows, and how an escalation is raised, held and cleared.

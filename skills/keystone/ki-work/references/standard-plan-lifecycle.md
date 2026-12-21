@@ -23,8 +23,6 @@ ki-status: in force
 
 The procedure `ki-work plan` follows to shape a selected Now or Next record until it is ready to pull into a work package, and the one definition of that test. The kind and boundaries live in [the mode](mode-plan.md). The sources behind these rules are in the [sources file](sources.md).
 
-In plain terms, planning takes a record that has already been chosen for Now or Next and shapes it until a person could start on it: the record states a confirmed delivery boundary, checkable acceptance and its dependencies, and has a Pull section saying what the first change document of its work package needs. The owner then approves it, and only that approval makes it Ready. Planning stops there, and never captures, queues, pulls, delivers or closes a record, which are other skills' work.
-
 [Back to contents](#contents)
 
 ## 2. Scope
@@ -111,7 +109,7 @@ Read-only planning does not advance timestamps; remote adapters project provider
 
 ### 4.3 The Ready decision
 
-At the Ready decision, use the runtime's structured ask-user-questions interface when available. Include the canonical item link, the package it will be pulled into, its acceptance, any unresolved concern, and the consequence of approval in the question. Put an evidence-backed recommendation first among selectable responses and briefly explain it; recommend keeping the item in draft when readiness is uncertain. If the interface cannot render the item link, give a clickable link in adjacent prose; if it has no question tool, ask in prose with the same context. A preselected response never counts as approval.
+At the Ready decision, ask as the [owner questions rule](../SKILL.md#asking-the-owner) sets. Include the canonical item link, the package it will be pulled into, its acceptance, any unresolved concern and the consequence of approval. Recommend keeping the item in draft when readiness is uncertain.
 
 [Back to contents](#contents)
 

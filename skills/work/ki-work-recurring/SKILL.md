@@ -52,8 +52,7 @@ On the cadence in [the sources](references/sources.md), compare observed templat
 
 ## Boundaries
 
-- `ki-work next` selects, promotes, defers, and spawns due work; this skill only defines its inputs.
-- `ki-work plan`, `ki-work implement`, and `ki-work accept` own the spawned run's readiness, delivery, review, closure, and later pruning.
+- `ki-work next` and the other `ki-work` subcommands own the spawned run's selection, readiness, delivery, review, closure and pruning; this skill only defines its inputs.
 - Runtime-specific state-hygiene skills may be named by a recurring template, but they do not own this template model.
 - `ki-repo-kb` owns the KB Activity and collection; this skill owns the optional recurring-work profile in that same note. Ordinary Activities remain outside this lifecycle.
 

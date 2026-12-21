@@ -81,7 +81,7 @@ A portable subagent role is a runtime-neutral delegation contract for a [subagen
 
 ### 4.3 Record and projections
 
-The role record is carried by one designated primary projection, the `ki-subagents-claude` Markdown file under a domain directory of `subagents/`, as [ADR-KI-HARNESS-AGENTS-002](../../../../docs/decisions/ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) decides.
+The role record is carried by one designated primary projection, the `ki-subagents-claude` Markdown file under a domain directory of `subagents/`.
 
 - **Record fields** are identity (`name`), selection (`description`), and the instruction body that carries lane, grounding, hand-offs, orchestration, and outcome evidence. Portable criteria are judged against these in the primary file.
 - **Projection fields** are every other key an adapter supports, such as `model`, `color`, or `tools`. They belong to the runtime adapter, not to the role.

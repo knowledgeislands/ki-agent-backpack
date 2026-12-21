@@ -4,8 +4,6 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Implement
 
-`ki-work implement` is a subcommand of the Work guild's lead. It was the `ki-implement` process skill until the guild folded it into `ki-work`, and keeps that skill's procedure and boundaries.
-
 Delivers one pulled work record's work, through its work package, to an evidence-backed awaiting-review boundary.
 
 Read [the implementation procedure](standard-implementation.md) and [the local authority notes](sources.md) before acting.
@@ -27,17 +25,11 @@ The caller or `ki-work accept` owns the next decision.
 
 ## Relationship boundary
 
-`ki-work recap` may surface unfinished work and learning routes, but it does not start or close implementation.
-
-`ki-work next` selects and prepares forward work; it does not authorise its execution.
-
-`ki-work plan` owns the record's Pull section and readiness; the package's change documents own the plan; neither replaces this delivery procedure.
+`ki-work recap` and `ki-work next` surface and select work but never start, authorise or close its implementation. `ki-work plan` owns the record's Pull section and readiness, and the package's change documents own the plan; neither replaces this delivery procedure.
 
 The coordinating-work rule requires detached background runs for every unit; an in-session subagent is not such a run. Conversational bounded work may proceed directly, and a background run may use bounded subagents within its approved plan. `ki-delegation`, when active, owns run and durable-packet contracts. The delivering agent retains authority boundaries, dependency ordering, integration, verification and the final account of its unit; the coordinator retains the owner's conversation.
 
-[`ki-coordination`](../../../work/ki-coordination/SKILL.md) may deliver a frozen wave of independent records only within an unattended window's recorded grant.
-
-It does not bypass readiness, baseline, scope, verification, or human-review gates.
+[`ki-coordination`](../../../work/ki-coordination/SKILL.md) may deliver a frozen wave of independent records only within an unattended window's recorded grant. Implementation does not bypass readiness, baseline, scope, verification or human-review gates.
 
 ## Invocation
 

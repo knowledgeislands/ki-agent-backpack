@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard holds what `ki-radar`'s two subject kinds share: one authority boundary, one evidence core, one monthly cadence, one REFRESH and one adoption boundary. Each subject kind keeps its own standard and snapshot intact: [the agentic-radar standard](standard-agentic-radar.md) and `agentic-radar.toml` for agentic protocols, interfaces, organisations, architectures, research and vendor terms, and [the model-radar standard](standard-model-radar.md) and `model-radar.toml` for models, executable routes and benchmarks, with [the model-tier standard](standard-model-tiers.md) beside it. The two radars were merged on 22 November 2026; the sources behind this standard are in [the sources file](sources.md).
+This standard holds what `ki-radar`'s two subject kinds share: one authority boundary, one evidence core, one monthly cadence, one REFRESH and one adoption boundary. Each subject kind keeps its own standard and snapshot intact: [the agentic-radar standard](standard-agentic-radar.md) and `agentic-radar.toml` for agentic protocols, interfaces, organisations, architectures, research and vendor terms, and [the model-radar standard](standard-model-radar.md) and `model-radar.toml` for models, executable routes and benchmarks, with [the model-tier standard](standard-model-tiers.md) beside it. The sources behind this standard are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 

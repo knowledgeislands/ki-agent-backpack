@@ -26,9 +26,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This is the on-demand procedure for `ki-work implement`: delivering one pulled record's work, through its work package, to review. A roadmap record carries no plan; the package's change documents carry the plan and its progress. The kind, boundary, and relationship map live in [the mode](mode-implement.md). The sources behind these rules are in the [sources file](sources.md).
-
-In plain terms, the procedure takes one record that has been pulled, that is, started by being taken into a standing work package, and carries its approved plan out. Preflight first confirms that the record, its package and its plan are what they should be, and the pull recorded the commit the work started from, the baseline, as evidence of where it began. The steps of the package's change document are then followed in order, with delegation only where the plan or an explicit authority record allows it. Verification checks the result against the record's acceptance, and the record goes to review with a review packet. Delivery stops there, because human review, closure and pruning belong to `ki-work accept`. Where a step needs authority the plan does not give, the work stops rather than infers it. Section 5 holds the review packet's headings and the preflight model script that [4.4](#44-verify-and-prepare-review) and [4.6](#46-controlled-preflight-model) point to. It adds no rule.
+This is the on-demand procedure for `ki-work implement`: delivering one pulled record's work, through its work package, to review. A roadmap record carries no plan; the package's change documents carry the plan and its progress. The boundary and relationship map live in [the mode](mode-implement.md); the sources are in the [sources file](sources.md). Section 5 holds the review packet's headings and the preflight model script, and adds no rule.
 
 [Back to contents](#contents)
 
@@ -104,9 +102,7 @@ Use runtime subagents only when the plan explicitly calls for delegation, or whe
 
 In territory or Project coordinating work under [`ki-coordination`](../../../work/ki-coordination/SKILL.md), every implementation unit goes to a detached background run under `ki-delegation`. An in-session subagent does not satisfy that boundary. The coordinator keeps the owner's conversation available, sequences dependencies, resolves escalations and receives the verified delivery. A background run implementing one record may use bounded runtime subagents within the approved plan or explicit authority; it retains integration and final verification of that record.
 
-Apply `ki-delegation`'s suitability test and create or confirm a durable delegation packet where that contract requires one before spawning. Every delegated unit must retain the packet's inputs, bounded file or system scope, authority, isolation, locked decisions, escalation boundary, definition of done, verification gate, return contract, and checkpoint.
-
-Use the runtime's available sandbox, tool, permission, context, or worktree controls to enforce the packet as narrowly as practical. Conversational bounded work and a background run may continue locally or serially where further delegation is unsuitable. A coordinating session still dispatches its unit; if detached execution is unavailable or unsafe, it reports the blocker instead of doing the unit in-session.
+Apply `ki-delegation`'s suitability test and create or confirm a durable delegation packet where that contract requires one before spawning. Every delegated unit retains the packet's inputs, bounded scope, authority, isolation, locked decisions, escalation boundary, definition of done, verification gate, return contract and checkpoint, enforced as narrowly as the runtime's sandbox, tool, permission and worktree controls allow. Conversational bounded work and a background run may continue locally or serially where further delegation is unsuitable. A coordinating session still dispatches its unit; if detached execution is unavailable or unsafe, it reports the blocker instead of doing the unit in-session.
 
 Review and integrate every result before the next dependent unit.
 
@@ -127,9 +123,7 @@ Run the verification the change document's steps name, and check the outcome aga
 
 For a roadmap record, insert `## Review` immediately before `## Discussion`, with the six exact `###` headings of the review packet, in the order [5.1](#51-the-review-packets-headings) gives. The roadmap work-item format owns this schema; do not create a parallel version.
 
-Set the record to `awaiting-review` only when the change document's steps for it are done, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Add the packet under `## Review` in the canonical roadmap item only when the resolved local adapter uses that record shape.
-
-Then stop.
+Set the record to `awaiting-review` only when the change document's steps for it are done, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Then stop.
 
 `ki-work accept` owns human review, terminal closure, retention, and explicit pruning.
 
@@ -145,7 +139,7 @@ It never makes a vague plan executable, and it does not make closure automatic u
 
 ### 4.6 Controlled preflight model
 
-The procedure's stops and transitions are modelled by a pure no-write preflight script, so they can be checked without resolving a live adapter, editing a record, running a command or contacting a remote system. [5.2](#52-the-preflight-model-script) names the script and what its fixtures cover.
+A pure no-write preflight script models the procedure's stops and transitions; [5.2](#52-the-preflight-model-script) names it.
 
 [Back to contents](#contents)
 
@@ -166,6 +160,6 @@ The six `###` headings under a roadmap record's `## Review`, in this order:
 
 ### 5.2 The preflight model script
 
-`scripts/internal/implementation-cycle.ts` exposes a pure no-write preflight model. Its focused fixtures cover selected-adapter resolution, the remote stop, one canonical record pulled into its package, its immutable baseline, the `in-progress` → `awaiting-review` transition, the change document's completed steps, scope and gate stops, delegated-work authority, verification, and the exact acceptance handoff headings. It does not resolve a live adapter, edit a record, run a command, or contact a remote system.
+`scripts/internal/implementation-cycle.ts` exposes a pure no-write preflight model. Its fixtures cover adapter resolution, the remote stop, the pulled record and its baseline, the `in-progress` → `awaiting-review` transition, scope and gate stops, delegated-work authority, verification and the acceptance handoff headings. It resolves no live adapter, edits no record, runs no command and contacts no remote system.
 
 [Back to contents](#contents)

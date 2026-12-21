@@ -19,11 +19,11 @@ argument-hint: 'audit <agent-or-dir> | conform <agent> | help | educate <descrip
 
 `ki-subagents` owns the portable semantic contract, and `ki-agentic-ecosystems` what a subagent is, with Anthropic's own sense on its [subagent card](../../keystone/ki-agentic-ecosystems/knowledge/vendors/anthropic/anthropic.subagent.md). This adapter owns only its Claude Code Markdown/YAML projection: YAML parsing, native fields, and source discovery. Read the [Claude projection standard](references/standard-subagent-definitions.md) and generated [rubric](references/rubric.md) after reading the parent contract, and the [projection examples](references/exemplars.md) when writing or reviewing a projection.
 
-The backpack currently preserves candidate Claude source files under `subagents/`, but the host does not publish them to `.claude/agents` or consume its advertised `subagents` path. A clean audit therefore proves only a repository-owned source payload. Installation, selection precedence, activation, effective permissions, and execution are unavailable without a host and authorised runtime evidence path. Roles reach Claude Code only through the install run in `ki-subagents`' [register and install](../ki-subagents/references/standard-portable-subagents.md#45-register-and-install) rule, which links each registered role into the host's agents folder; the `ki` host gets no subagent tool surface.
+The backpack currently preserves candidate Claude source files under `subagents/`, but the host does not publish them to `.claude/agents` or consume its advertised `subagents` path. A clean audit therefore proves only a repository-owned source payload. Installation, selection precedence, activation, effective permissions, and execution are unavailable without a host and authorised runtime evidence path. Roles reach Claude Code only through the install run in `ki-subagents`' [register and install](../ki-subagents/references/standard-portable-subagents.md#45-register-and-install) rule; the `ki` host gets no subagent tool surface.
 
 ## Operating modes
 
-Like every governance skill it carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE here writes a new agent. Modes are named and alphabetical. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
+The universal four **AUDIT · CONFORM · EDUCATE · REFRESH**; EDUCATE here writes a new agent.
 
 ### Mode AUDIT — review an existing agent
 
@@ -47,11 +47,11 @@ Re-fetch the Claude Code subagents documentation, compare native field and sourc
 
 ### Mode HELP — orient without changing anything
 
-Invoked as `help`, `-h`, or `?`, explain the skill, invocation, modes, runtime binding, and off-ramps, then stop. With no recognisable mode, provide the same explanation and only offer a mode choice in an interactive session.
+Invoked as `help`, `-h` or `?`, or with no recognisable mode, emit the generated HELP block (name, purpose, invocation, modes, runtime binding, off-ramps) and stop, taking no action; only in an interactive session also offer the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
 
 ## Notes
 
 - Run the host audit, then judge. Structured items own the mechanical layer; the model owns the judgment layer.
-- A WARN is not a FAIL. Length and the third-person-description heuristic are _recommendations_ — report them, but an agent can ship over a soft cap with a reason.
-- This adapter audits Claude source definitions, not portable semantics, skills, or effective runtime state.
+- A WARN is not a FAIL. Length and the third-person-description heuristic are recommendations: report them, but an agent can ship over a soft cap with a reason.
+- This adapter audits Claude source definitions only, never portable semantics, skills or effective runtime state.
 - For Codex TOML use [`ki-subagents-chatgpt`](../ki-subagents-chatgpt/SKILL.md); for a `SKILL.md` use [`ki-skills`](../../keystone/ki-skills/SKILL.md).

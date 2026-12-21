@@ -19,7 +19,7 @@ argument-hint: 'accept <work> | accept prune [<record-or-glob>...] | audit <repo
 
 # Work
 
-This skill leads the Work guild: how work is chosen, planned, done, accepted and coordinated. It carries the work lifecycle as six subcommands, each loaded from its own reference only when called, and it selects one configured source of forward work; it never becomes a third tracker. The selected adapter owns record storage, identity allocation, and its local structural rules. The subcommands use the adapter to locate a record, assess readiness, record delivery or review evidence, and apply an explicitly authorised close or prune selection.
+This skill leads the Work guild: how work is chosen, planned, done, accepted and coordinated. It carries the work lifecycle as six subcommands, each loaded from its own reference only when called, and it selects one configured source of forward work; it never becomes a third tracker. The selected adapter owns record storage, identity allocation and its local structural rules; the subcommands use it to locate a record, assess readiness, record delivery or review evidence, and apply an explicitly authorised close or prune selection.
 
 Read [the change-management adapter standard](references/standard-change-management-adapters.md) before selecting an adapter or changing shared lifecycle behaviour. Read [the generated rubric](references/rubric.md) for its checkable contract, and [the sources](references/sources.md) when refreshing it.
 
@@ -36,7 +36,7 @@ recap (optional current-session context)
 design (shape a new Project or model before any record exists; its rollout goes to next)
 ```
 
-Two boundaries the separate skills kept are rules of their subcommands: **`implement` never accepts its own work**, and stops at Awaiting review; **`accept` needs the owner's approval**, which a clean gate, a commit, a recap or silence never supplies, and only an approval quoted from the owner, a recorded window grant naming closure, or, for a delivery alone, the owner's recorded [quick lane](references/standard-acceptance.md#421-the-quick-lane) gives: there the territory's governor accepts for the owner when all seven conditions hold, lists each acceptance in a daily sign-off digest, and the owner may reopen any within 7 days of it. Cancellations and everything outside those need the owner's exact approval. `ki bootstrap` activates this skill as a core user skill, so the subcommands work in any repository; they are not separate `.ki.toml` governance roots.
+Two boundaries the separate skills kept are rules of their subcommands: **`implement` never accepts its own work**, and stops at Awaiting review; **`accept` needs the owner's approval**, which a clean gate, a commit, a recap or silence never supplies, and only an approval quoted from the owner, a recorded window grant naming closure, or, for a delivery alone, the owner's recorded [quick lane](references/standard-acceptance.md#421-the-quick-lane) gives. Cancellations and everything outside those need the owner's exact approval. `ki bootstrap` activates this skill as a core user skill, so the subcommands work in any repository; they are not separate `.ki.toml` governance roots.
 
 ## The guild
 
@@ -55,15 +55,17 @@ Its other members, each with when to use it:
 
 **What a roadmap holds.** A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. An item actually taken up is pulled into a work package and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../work/ki-work-package/references/standard-work-package.md#three-places): everything in hand has a package, however small, the package names the items it was pulled from, each pulled item is marked in progress and points to its package, and work started without an item gets one written afterwards. A record never carries a plan or tracks progress: `plan` makes it ready to pull, with a Pull section that seeds the package's first change document, and the package holds the plan from then on. Nothing is set aside: work no longer wanted closes as a cancelled change, and an over-full package closes or keeps its changes under `ki-work-package`'s [WIP reset](../../work/ki-work-package/references/standard-work-package.md#4101-wip-reset).
 
-[`ki-repo`](../ki-repo/SKILL.md) keeps the GitHub Issues feature disabled, with no `package.json` `bugs` field, since no supported adapter is a GitHub Issues one.
+## Asking the owner
+
+When the owner must decide, use the runtime's structured ask-user-questions interface if it exists, otherwise a prose question with the same context. Put a reasoned, evidence-backed recommendation first among the selectable responses, with its reason in the option description where supported. Give the canonical record link, a clickable one only where the interface renders it, otherwise in adjacent prose. A preselected response is never an answer or approval.
 
 ## Operating modes
 
-Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH** modes and the six work subcommands, **ACCEPT · DESIGN · IMPLEMENT · NEXT · PLAN · RECAP**. Invoked as `help` / `-h` / `?`, it emits generated HELP and stops. With no recognised mode, it emits the same HELP and, only in an interactive session, offers the mode choice and prompts for the target shown in `argument-hint`. A subcommand invoked with `help` explains itself from its reference and stops.
+The universal **AUDIT · CONFORM · EDUCATE · REFRESH** modes and the six work subcommands, **ACCEPT · DESIGN · IMPLEMENT · NEXT · PLAN · RECAP**. `help` / `-h` / `?`, or no recognised mode, emits generated HELP and stops; only in an interactive session does it also offer the mode choice and prompt for the target shown in `argument-hint`. A subcommand invoked with `help` explains itself from its reference and stops.
 
 ### Mode ACCEPT
 
-`accept <work>` closes one reviewed record as done, or cancels an open record with an approved resolution; `accept prune <record-or-glob>...` deletes explicitly selected terminal records, and `accept prune` alone those terminal for 7 days with their commits landed, without asking the owner. Read [the accept reference](references/mode-accept.md) and follow it. It needs the owner's approval for every closure and cancellation, save a delivery the owner's quick lane covers, never for the standing prune, which waits out a quick-lane record's reopen window, and never chooses work, starts implementation or reconstructs missing verification.
+`accept <work>` closes one reviewed record as done, or cancels an open record with an approved resolution; `accept prune <record-or-glob>...` deletes explicitly selected terminal records, and `accept prune` alone those due under the standing prune, without asking the owner. Read [the accept reference](references/mode-accept.md) and follow it. It never chooses work, starts implementation or reconstructs missing verification.
 
 ### Mode AUDIT
 

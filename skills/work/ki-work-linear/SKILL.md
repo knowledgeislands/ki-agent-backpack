@@ -18,9 +18,9 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 This skill configures and explains one Linear team's Issues as a future forward-work adapter. It does not mirror Issues to a local tracker, resolve remote work for a process, or make remote writes. No remote executor is implemented, so a shared process selecting this adapter stops rather than guessing a local path or Linear operation.
 
-It is the Work guild's one remote-tracker skill: the GitHub Issues adapter folded into it, and one is spun out of it again only when a repository needs it.
+It is the Work guild's one remote-tracker skill; a GitHub Issues adapter is spun out of it only when a repository needs one.
 
-`ENG-123` is a **current team-scoped locator**, not durable cross-team identity. A team move creates a new identifier and URL; retain the old locator as historical alias evidence and re-resolve the current locator, team, workflow mapping, and affected fields before any future operation. No UUID persistence claim is made without official evidence.
+`ENG-123` is a **current team-scoped locator**, not durable cross-team identity: a team move creates a new identifier and URL, so retain the old locator as alias evidence and re-resolve the current locator, team, workflow mapping and affected fields before any future operation. Make no UUID persistence claim without official evidence.
 
 Read [the Linear adapter standard](references/standard-linear.md) before configuring or operating the adapter. Read [the generated rubric](references/rubric.md) for its checkable configuration contract.
 

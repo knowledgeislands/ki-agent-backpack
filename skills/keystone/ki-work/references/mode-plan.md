@@ -4,8 +4,6 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 # Plan
 
-`ki-work plan` is a subcommand of the Work guild's lead. It was the `ki-plan` process skill until the guild folded it into `ki-work`, and keeps that skill's procedure and boundaries.
-
 Shapes one or more selected Now or Next drafts until they are ready to pull into a work package.
 
 The class-level standard—horizons, identity, and file shape—is owned by [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md); read [the lifecycle procedure](standard-plan-lifecycle.md) for the complete operation.
@@ -33,17 +31,11 @@ ki-work next
 
 `ki-work plan` does not pull a record, implement work, assemble a review packet, close delivery, mark an item Done, or prune retained records.
 
-Those responsibilities belong to the other subcommands; `ki-work plan` carries no compatibility verbs or fallback path for them.
+Those responsibilities belong to the other subcommands.
 
 ## Planning is repo-first
 
-In a KI code repository the canonical record is `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand—not a runtime-native Plan Mode scratch file.
-
-`ki-work-roadmap` owns the stable `<REPO>` code and any fixed `<AREA>` namespace in `.ki.toml`; grouping lives in the classification fields `ki-kind`, `ki-purpose`, `ki-project`, `ki-initiative`, and `ki-component`.
-
-A native scratch file is only a draft.
-
-Where one exists, prefer to leave it a pointer to the governed item rather than duplicate content.
+In a KI code repository the canonical record is `docs/roadmap/items/<REPO>-<NNN>-<slug>.md`, or `docs/roadmap/items/<REPO>-<AREA>-<NNN>-<slug>.md` where the repository declares fixed issuing areas, authored through this subcommand, not a runtime-native Plan Mode scratch file. `ki-work-roadmap` owns the stable `<REPO>` code, any fixed `<AREA>` namespace in `.ki.toml` and the classification fields. A native scratch file is only a draft; leave it a pointer to the governed item rather than duplicate content.
 
 When referring to a specific work item in prose, link its canonical document using the host’s Markdown-link convention; use a bare identifier only in structured fields or lifecycle commands.
 
@@ -60,4 +52,4 @@ When referring to a specific work item in prose, link its canonical document usi
 
 ## Notes
 
-- This subcommand has no capture, status, import, or runtime scratch-plan verb. `ki-work next` owns queue changes and capture; an adapter may preserve a native scratch record only as a pointer to its governed record.
+- `ki-work next` owns queue changes and capture; this subcommand has no capture, status, import or runtime scratch-plan verb.

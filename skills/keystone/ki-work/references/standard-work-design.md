@@ -21,15 +21,11 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard was published under the skill name `ki-design-loop` until 14 October 2026, when the skill became `ki-work design`; the method is still called a design loop.
-
 The loop shapes one subject - a Project, a theme, or a cross-cutting model that precedes its Project - from the owner's proposal to approved decisions and a rollout of ordinary work records. It begins before any record exists and ends when the rollout records are captured and the pilot is selected. The records then follow `ki-work plan`, `ki-work implement` and `ki-work accept` as usual, delivered in frozen waves only inside an unattended window under `ki-coordination`.
 
 The loop fixes independence and diversity, not a roster: no stage requires a particular model, vendor or runtime.
 
 The sources behind these rules are in the [sources file](sources.md).
-
-In plain terms, the owner proposes a design and the orchestrator writes it up as a brief. At least two independent reviewers, on different models or runtimes, then each answer the brief on their own, and the orchestrator settles their views in a merged report that puts the real decisions to the owner. The design itself lives in a change document in the package of the work it concerns, so that what is agreed is written once, in one place, and the temporary brief and reviews stay in the run packet until the report has homed them. The decisions then become ordinary work records, and the loop stops when they are captured and the pilot is selected.
 
 [Back to contents](#contents)
 
