@@ -31,7 +31,7 @@ ki-work next
 
 `ki-work plan` does not pull a record, implement work, assemble a review packet, close delivery, mark an item Done, or prune retained records.
 
-Those responsibilities belong to the other subcommands.
+Those responsibilities belong to the other subcommands; `ki-work plan` carries no compatibility verbs or fallback path for them.
 
 ## Planning is repo-first
 

@@ -29,7 +29,7 @@ Read [the forge standard](references/standard-forge.md) before running any part 
 
 ## Invocation
 
-`help`, `-h` or `?` explains the forge, the reboot and these verbs, then stops without reading or writing anything. `shutdown hard` or `shutdown soft` runs step 2, `startup` steps 3 and 4 (the guardian reconciling its own package first), and `startup <territory>` step 5, each by the guardian on the owner's word. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
+`help`, `-h` or `?` explains the forge, the reboot and these verbs, then stops without reading or writing anything. `shutdown hard` or `shutdown soft` runs step 2, `startup` steps 3 and 4 (the guardian reconciling its own package first), and `startup <territory>` step 5, each by the guardian on the owner's word. A returning leader or manager, woken under any startup, launches nothing and reconciles each package it is responsible for before anything else. With no owner's word for a shutdown or a territory's return, say what is missing and stop.
 
 ## Boundaries
 
