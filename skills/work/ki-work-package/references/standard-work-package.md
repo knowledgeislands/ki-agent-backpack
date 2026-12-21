@@ -148,6 +148,7 @@ Every other package, a Project, regular work, ad hoc work or a secondary State o
 - **Delegate down.** A node passes work to the next node down that owns it, and that node keeps it.
 - **Own it if there is no one below.** Where the node the work would go to has no one seated, no seat under its `ki-workers` or only a vacant one, there is no one to cascade it to. The node holding the work owns it, or the actor a vacant seat's `carried_by` names where it names one, and does it itself, through its own runs where it delegates. It never leaves work on an empty node, and never waits for a seat to be filled.
 - **Escalate up.** Only a real escalation comes back up: a decision beyond the node's remit. A node never passes work back up because it got no response, and never because the work is hard.
+- **A keyholder drives its own package.** Work is pushed down to the package that owns it, as far as it will go. Each keyholder drives its packages towards a baseline: it restarts its stalled steps, puts right its Now and Held, and keeps every question and action for the owner in its change document's Open section, never kept on an Orca item. The guardian routes only what has no owner yet, and seats an owner for it.
 - **Confidence is no grant.** High confidence never licenses a node to act without coordination: what it does on its own confidence stays within its remit and is told to the node above, under `ki-coordination`'s [Weighing what to do](../../ki-coordination/references/standard-reporting.md#415-weighing-what-to-do).
 - **One path.** An escalation travels up the path the work came down, node by node. An apex has no parent, so a matter going up from an apex goes to the guardian by name, the keyholder of `cairn.apex`. The owner may still talk to any node directly.
 
@@ -346,7 +347,7 @@ Every writer is named, and every other party only reads. This standing contract 
 
 **The description.** The `ki-description` in `_index.md` is written at seeding by whoever seeds the package, and afterwards by its keyholder; anyone else proposes a change to it to the keyholder. Readers, such as `ki work status`, the Observatory and the rubrics, change nothing; a change of shape names them as consumers.
 
-**Changing hands.** A seat changes hands by acknowledged handover. The old seat reconciles its runs in flight, queued launches and pending writes, stops launching for the package and commits the change to `ki-workers` in one coherent write; the new seat acknowledges before it acts and takes supervision of the reconciled runs. A closed or quiet session, a missing binding or an old last-seen time transfers nothing, and there is no timeout takeover. Uncertain ownership is reported. A node acting for a package whose session is idle, under `ki-coordination`'s [acting for idle work](../../ki-coordination/references/standard-territory.md#411-territory-work), takes over nothing.
+**Changing hands.** A seat changes hands by acknowledged handover. The old seat reconciles its runs in flight, queued launches and pending writes, stops launching for the package and commits the change to `ki-workers` in one coherent write; the new seat acknowledges before it acts and takes supervision of the reconciled runs. Before it stops, the old seat also brings its package current, lists what is in flight and what lies with the owner, and says what the new seat must know first. A closed or quiet session, a missing binding or an old last-seen time transfers nothing, and there is no timeout takeover. Uncertain ownership is reported. A node acting for a package whose session is idle, under `ki-coordination`'s [acting for idle work](../../ki-coordination/references/standard-territory.md#411-territory-work), takes over nothing.
 
 **Runs.** A run brief names its reporting package separately from the product repository; the package's keyholder receives the result. A classification change reconciles running work and report destinations before rerouting anything.
 
@@ -494,6 +495,8 @@ A repository must be able to work on its own when it has to, so leaning on one s
 
 When a session cannot reach its package, it carries on from `AGENTS.md` within the last remit it was given and keeps a note in the repository of what it did and decided that would have gone up. When the store is back it re-coordinates: it reads its package, sends that note up as feedback to the guardian, and takes any fresh steer. Each package's bringing-in from its legacy reconciles its repositories' `AGENTS.md` this way.
 
+**Ground the work in the package's primary repository.** A session that starts in a folder that is not the repository, so that the repository's own rules file does not load by itself, reads it. At the start of every chat, after its own instructions, it reads the `_index.md` of each package it holds, takes that package's `ki-primary-repository`, and reads that repository's root `AGENTS.md`, and `CLAUDE.md` where it adds to it; it does the same before touching another package. It follows those files over its habits, commits from inside the repository (`git -C <repo>`) so its hooks run, and names the rules file it read in its first commit note there.
+
 Every repository's `AGENTS.md` carries one short orientation section near the top, in this form:
 
 ```markdown
@@ -508,7 +511,7 @@ It stops there: no package state, remit or open points, which are the package's;
 
 ### 4.19 Kinds of work
 
-Each kind of work has one home, as KINDS-OF-WORK decided. **A package holds only work that can move now.** In this section the Harbour is the owner's task management, the lists at `agenda/todo/<territory>.md` that the Agenda reads, not the ideas stores that `+/_harbour/` holds.
+Each kind of work has one home. **A package holds only work that can move now.** In this section the Harbour is the owner's task management, the lists at `agenda/todo/<territory>.md` that the Agenda reads, not the ideas stores that `+/_harbour/` holds.
 
 | Kind of work | Home | Held by | Moved by |
 | --- | --- | --- | --- |
@@ -519,11 +522,14 @@ Each kind of work has one home, as KINDS-OF-WORK decided. **A package holds only
 | A regular reflection, such as a weekly look back | A roadmap item that is pulled each time it is due and never closes | The area's lead | Being pulled |
 | A task that needs real work | A package, linked to its task | The package's bot | The package's steps |
 | A recurring job | A row in the jobs register, and the repository's housekeeping or the bot's Orca automation under [`ki-repo` 4.16](../../../keystone/ki-repo/references/standard-repository.md#416-repository-housekeeping) | The repository's owning bot, or the bot whose seat it serves | The schedule |
+| A record of landed work | The store's record for the work's theme, `record/<theme>.md`, under `ki-authoring`'s [Landing](../../../keystone/ki-authoring/references/standard-formats-change.md#45-landing) | The area's lead | As `ki-authoring`'s Landing sets |
+| A meeting | `meetings/<node id>/<date>-<slug>/`, under `ki-meeting` | The caller | As `ki-meeting` sets |
 
 - **Waiting work leaves the package by what it is.** An external or life task that waits goes to the Harbour; a work record that waits keeps a roadmap checkpoint, under [dated waits](#dated-waits). The test is whether the waiting thing is a task or a work record.
 - **A package may list its related Harbour tasks.** They never block the package and are never escalations. A task is a point-in-time thing, and once done it may bring back information that sets the package's next step.
 - **Nothing on the roadmap is copied into a Harbour task.** A task and a package or roadmap item that relate are linked both ways, so that each shows the other.
 - **A one-off wait or reminder needs no register row.** Only a recurring job has one.
+- **A mode is not work.** It is a setting on an area or an actor, changed by the owner's regroup phrase.
 
 The mapping in use:
 

@@ -248,6 +248,11 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 10. There is one library, `ki.reg.library`; a territory gets its own only if it needs one.
 11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.apex`'s governor only convenes and records.
 12. "Assistant" and "liaison" are not roles: whatever the owner is talking to is the owner's point of contact in that capacity.
+13. **A maker works for a seat.** It does its work for the seat that handed it over and reports back to that seat; the owner deals with that seat, not with the maker. Every handoff to a maker names the seat it reports to; the maker records its progress in that seat's change document and opens no Orca item.
+14. **When the owner asks a maker directly for something new,** the maker does not start a package of its own: it names the seat that owns the work in its first reply and copies that seat in.
+15. **Work spanning packages goes to the surface's owner.** It goes to the seat that owns the surface, such as the seat that owns an estate-wide inbox, not to each package.
+16. **Makers settle design between them.** Where they disagree, one message goes up with both views and each recommendation's confidence; the manager carries the options and reasons on unchanged, with a link.
+17. **A maker with no package** takes its baseline in time only.
 
 [Back to contents](#contents)
 
