@@ -27,7 +27,7 @@
  * (advisory); a regression is reported, not failed.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { scenarios as websitesScenarios } from './scenarios/ki-repo-website.ts'
@@ -51,6 +51,12 @@ import { scenarios as housekeepingScenarios } from './scenarios/ki-env-housekeep
 import { scenarios as bindingScenarios } from './scenarios/ki-env-binding.ts'
 import { scenarios as specsScenarios } from './scenarios/ki-specs.ts'
 import { scenarios as pulseScenarios } from './scenarios/ki-acquire-pulse.ts'
+import { scenarios as delegationGuardrailScenarios } from './scenarios/ki-delegation-guardrails.ts'
+import { scenarios as authoringGuardrailScenarios } from './scenarios/ki-authoring-guardrails.ts'
+import { scenarios as skillsGuardrailScenarios } from './scenarios/ki-skills-guardrails.ts'
+import { scenarios as acquireGuardrailScenarios } from './scenarios/ki-acquire-guardrails.ts'
+import { scenarios as decisionRecordsGuardrailScenarios } from './scenarios/ki-decision-records-guardrails.ts'
+import { scenarios as diagramsGuardrailScenarios } from './scenarios/ki-diagrams-guardrails.ts'
 
 export type Assertion = { name: string; re: RegExp }
 export type Scenario = { skill: string; id: string; prompt: string; assertions: Assertion[]; rubric: string }
@@ -77,7 +83,13 @@ const ALL: Scenario[] = [
   ...repoRoadmapScenarios,
   ...housekeepingScenarios,
   ...bindingScenarios,
-  ...pulseScenarios
+  ...pulseScenarios,
+  ...delegationGuardrailScenarios,
+  ...authoringGuardrailScenarios,
+  ...skillsGuardrailScenarios,
+  ...acquireGuardrailScenarios,
+  ...decisionRecordsGuardrailScenarios,
+  ...diagramsGuardrailScenarios
 ]
 
 const C = {
@@ -95,7 +107,17 @@ const CALL_TIMEOUT_MS = 240_000
 // Skills install here (symlinks back to this repo). The treatment arm runs in an
 // isolated temp cwd, so it needs this dir allowed to READ a skill's reference files
 // (the skill's deeper conventions live there) — otherwise the skill can't function.
-const SKILLS_DIR = join(homedir(), '.claude', 'skills')
+// The harness loads each skill from THIS checkout's `skills/` tree (found beside this file), so a run
+// from a worktree tests that worktree's skills, never the installed copies; the Skill tool is blocked
+// in both arms for the same reason.
+const SKILLS_DIR = join(import.meta.dir, '..', 'skills')
+const skillDirOf = (skill: string): string | null => {
+  for (const guild of readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+    const dir = join(SKILLS_DIR, guild.name, skill)
+    if (guild.isDirectory() && existsSync(join(dir, 'SKILL.md'))) return dir
+  }
+  return null
+}
 type Run = { text: string; costUsd: number; error: string | null }
 
 // One `claude -p` call in an isolated cwd. With `skill`, prepend the slash invocation
@@ -104,10 +126,13 @@ type Run = { text: string; costUsd: number; error: string | null }
 // alone does NOT stop a skill auto-loading by description match, so the baseline
 // would otherwise be contaminated by the very skill under test.)
 function runClaude(prompt: string, model: string, cwd: string, skill?: string): Run {
-  const input = skill ? `/${skill}\n\n${prompt}` : prompt
-  const args = ['-p', input, '--model', model, '--output-format', 'json']
+  const dir = skill ? skillDirOf(skill) : null
+  if (skill && !dir) return { text: '', costUsd: 0, error: `skill ${skill} not found under ${SKILLS_DIR}` }
+  const input = skill
+    ? `Apply the skill "${skill}" to the task below. Read ${dir}/SKILL.md first, follow it, and read its references/ files as it directs.\n\n${prompt}`
+    : prompt
+  const args = ['-p', input, '--model', model, '--output-format', 'json', '--disallowed-tools', 'Skill']
   if (skill) args.push('--add-dir', SKILLS_DIR)
-  else args.push('--disallowed-tools', 'Skill')
   try {
     const out = execFileSync('claude', args, {
       cwd,
@@ -175,6 +200,12 @@ const judgeModel = arg('--judge-model') ?? 'sonnet'
 const runs = Math.max(1, Number.parseInt(arg('--runs') ?? '1', 10) || 1)
 let scenarios = only ? ALL.filter((s) => s.id === only) : ALL
 if (skillOnly) scenarios = scenarios.filter((s) => s.skill === skillOnly)
+// --shard i/n runs every n-th scenario starting at i (1-based), so shards can run in parallel;
+// --out <file> writes the per-scenario results as JSON for comparison.
+const shard = /^(\d+)\/(\d+)$/.exec(arg('--shard') ?? '')
+if (shard) scenarios = scenarios.filter((_, idx) => idx % Number(shard[2]) === Number(shard[1]) - 1)
+const outFile = arg('--out')
+const results: unknown[] = []
 if (scenarios.length === 0) {
   console.error(paint(C.red, `no scenario matches ${only ? `--scenario ${only}` : `--skill ${skillOnly}`}`))
   process.exit(2)
@@ -280,7 +311,16 @@ for (const s of scenarios) {
     verdict = paint(C.yellow, 'no measurable difference')
   }
   console.log(`  ${paint(C.dim, 'verdict')}     ${verdict}`)
+  results.push({
+    id: s.id,
+    skill: s.skill,
+    runs,
+    errors,
+    assertions: s.assertions.map((a, idx) => ({ name: a.name, baseline: bHits[idx], treatment: tHits[idx] })),
+    judge: { baseline: jb, treatment: jt }
+  })
 }
+if (outFile) writeFileSync(outFile, JSON.stringify({ model, runs, cost: totalCost, results }, null, 2))
 
 console.log(
   `\n${paint(C.cyan, 'summary')}: ${scenarios.length} scenario(s) × ${runs} run(s) · ${paint(C.green, `${helped} helped`)} · ${paint(C.red, `${regressed} regressed`)} · ${paint(C.dim, `~$${totalCost.toFixed(2)} on ${model}`)}`
