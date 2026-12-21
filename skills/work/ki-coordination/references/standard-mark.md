@@ -19,6 +19,7 @@ ki-status: in force
   - [4.3 Pruning the package](#43-pruning-the-package)
   - [4.4 Closing out Orca workers](#44-closing-out-orca-workers)
   - [4.5 Finishing Project work](#45-finishing-project-work)
+  - [4.6 Restarting from the package](#46-restarting-from-the-package)
 - [5. Reference](#5-reference)
   - [5.1 Orca close-out commands](#51-orca-close-out-commands)
 
@@ -150,6 +151,19 @@ Project work moves to Finished once only, on the owner's `finish`, after the clo
 4. the package is deleted at the mark that closes it, under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), Git keeping it. Where the package outlives the finishing session, the State of play closes it at an owner-authorised mark of its own whose report names the package, rather than by steer into the finished work's package, which no coordinator reads.
 
 Before the Finished banner, every Orca worker the work started is settled under [Closing out Orca workers](#44-closing-out-orca-workers). The last report is the Stop at Finished under [Templates](standard-report-forms.md#415-templates), closing with the Finished banner. The Project note then points at the outcome. Reopening a Project is a new opener from the State of play, not a send.
+
+[Back to contents](#contents)
+
+### 4.6 Restarting from the package
+
+A session starts a fresh chat of its own only on the owner's "start fresh", or under their standing word when its context runs long, and only when no run is in flight. It runs this gate first, so the package alone carries the work across the restart.
+
+1. **Write the state into the seated package,** `_index.md` or an open change document: Now, Held, open queries, in-flight work with others and checkpoints.
+2. **Tidy the change documents:** delete those whose work has landed, merge overlaps and keep each to the result, without removing an authority or guard line, and gather the session's questions for the owner into their Open sections, checking other actors' first.
+3. **If the state is not durable,** say what is missing and write it in before restarting.
+4. **Strike a mark from the package,** `_index.md` Now and `ki-mark`, restart, and give the owner a Bootstrap.
+
+- **Several marks at once are staggered:** a call that has several actors strike marks gives each its own slot, two minutes apart, and an actor whose push is refused fetches, fast-forwards and tries again, never merging.
 
 [Back to contents](#contents)
 

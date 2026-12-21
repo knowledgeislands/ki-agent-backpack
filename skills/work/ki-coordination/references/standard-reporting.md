@@ -110,6 +110,7 @@ Every reply to the owner takes one of three forms.
 
 - **Reply id.** Every reply to the owner, in every form, opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The owner refers to a reply by it, often by voice, as in "about reply 13:27".
   - The coordinator footer hook checks it in every session, warning without holding the reply back when the id is more than about 5 minutes from the clock.
+  - The hook runs only where the host's setup loads it, as outside the Cairn store it may not. A session does not rely on it: in a chat that coordinates a package it checks its own reply id, banner and footer.
   - It is a line of its own, not a heading, and counts as none of the reply's prose.
   - A coordinator form puts it before its heading block, or, where it has none, before its Answer or banner, under [Blocks, parts and layouts](standard-report-forms.md#411-blocks-parts-and-layouts).
   - A saved report, such as a run report written into a package, carries none: its `#` heading stays its first line.
@@ -119,7 +120,9 @@ Every reply to the owner takes one of three forms.
   - after its prose, in a conversational reply;
   - after its queries and before any banner, in an owner report or coordinator form.
 
-  A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+  A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. A query for the owner stays in the reply block even where the host also shows it as buttons. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+
+- **Off voice.** A message for the owner when they are not on voice goes in the session's direct chat with them, never only in the voice room.
 
 - **No reply.** A turn with nothing for the owner, in any session, gives no reply: its whole last message is `NO_REPLY`, with no reply id, footer or other text, which Orca takes as nothing to report, and it writes no other text in the turn. Two kinds of turn qualify:
   1. One that only takes note of status mail or a notice needing no answer.
@@ -224,9 +227,12 @@ The label is written `Outstanding - no action requested now` and the query headi
 - **Done:** completed outcomes, one line each, with material failures, corrections and limitations beside them, not behind them. A background agent puts its commit identifiers and check results here, because the owner reads the report, not the log.
 
 - **Lessons:** one line closing `## Done` in every owner report and run report, `**Lessons:** <what this unit taught the next one>`, or `**Lessons:** None`. A lesson that should change a rule goes to the rule's owner as well, and the line says where it went.
+  - **Learning goes into the skills.** When work teaches something reusable, such as a pitfall, a working recipe or a corrected assumption, it goes to the guild lead of the skill it belongs to as the work lands, with the evidence, and the record says so. No secret goes in it, and each territory's boundary holds: no territory's own detail, a legal or sensitive territory's as much as any other, goes into a skill another territory owns.
 
 - **In Progress:** what is running and what is waiting, each with its owner or dependency. Then, under `Outstanding - no action requested now`, the matters that need nothing from the owner, grouped as agent work, receiver-owned work, verification limitations and retained material, apart from the decisions the owner must make.
   - A [Summary](standard-report-forms.md#417-the-summary) is windowed on its start: a handoff to other work is reported once, under `## Summary`, and not carried after; an item a record holds is left to the roadmap; and its status table holds only this work's own holdings. A Summary since an earlier time gives the longer view.
+
+- **Outstanding counts the package:** whenever a session that holds a work package says what is outstanding, gives a summary or a status, or closes a turn of work, it looks at its package as well as the items on its host: every open change document's unticked steps and open questions, and the package's Now and Held. It ticks each finished step with its evidence as it lands, closes a change once every decision has its home, and never reports nothing outstanding while its package still holds work.
 
 - **Findings:** optional, and only on the owner's request: anything the owner asks to have looked into or checked, such as whether a field still makes sense, is a finding with its own tag, and its finding is the output of that look, such as a survey, table, comparison, assessment or short answer, informing a judgement the owner has still to make. A run's own observations and check results stay in Done or become queries.
   - **Placement:** while at least one is open, every Full and Medium reply carries `## Findings`, between `## In Progress` and `## Queries` in a run report, Bootstrap or other Medium reply, and between `## Status` and `## Queries` in a [Summary](standard-report-forms.md#417-the-summary) or Status. A Minimal reply, an Update or Answer, carries instead one line at the end of its Answer counting the findings still open and naming their tags, as `Findings open: 1, THEME-FIELD.` With none open, both are left out.
@@ -300,6 +306,7 @@ Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or
 
 - **Links:** every record a report names is named by its title in plain words with its full code in brackets after it, and linked on those words under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
 - **Change documents:** a change document is named in plain words, its slug in sentence case, as "Case website" or "Site ia", and its number is only a link target, never shown alone and never "change 70": the number is only its priority. A link to one sits on those plain words. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
+- **Full names:** in any package or project list, give the full name, such as `ki.tools+stoa`, never only the part after the plus.
 - **Wording:** plain language; "background agents" for the worker processes and "runs" for their groups, never "helpers". When the owner must paste a message into another session, give it in a code block ready to copy.
 
 [Back to contents](#contents)
@@ -323,6 +330,14 @@ A link directs the owner to the right way to see the thing from where they are r
 - **On the phone, or in a remote or cloud session:** only `https://` links open. Give a pushed file's GitHub link on `main`, and name a file that is not pushed as such, with the machine it is on. Never a `cairn://` link or a local path alone.
 - **In an app's own sign-in,** a desktop or web app the owner is signed into: a link to that app's own artifact or page opens; never one that needs another sign-in, such as an artifact made from another app's session.
 - **Unsure where:** give the set for the thing, each link labelled, so whichever opens serves.
+
+**What the owner reviews opens on their rig.** Work carries on wherever each session sits, but anything the owner is to review is checked on the rig they read on before it goes to them.
+
+- **A repository file or a Wayfinder link:** pushed, and that rig's checkout pulled level with the remote.
+- **A file in a synced folder, such as OneDrive:** its SHA-256 on the session's rig matches the same file on the owner's rig, checked over SSH (`ssh <rig> shasum -a 256 <path>`), so the owner is sent the synced version and never a stale copy. If it does not match yet, wait for the sync or say so.
+- **Links** are ones that open on the owner's rig, never a local path from another rig.
+
+**Things for the owner to look at.** Anything the owner is to look at, such as a review sheet or a set of options, goes in the work package it serves, as Markdown with its images beside it, so it opens in the Wayfinder (`cairn://`) and on GitHub from the phone (`https://`), under `ki-work-package`'s [review images](../../ki-work-package/references/standard-work-package.md#review-images) and [stand-alone HTML page](../../ki-work-package/references/standard-work-package.md#html-page) rules. It is never a claude.ai artifact. Where Markdown cannot serve, such as an interactive or 3D view, a stand-alone HTML file is committed beside it and opened in the owner's own browser, and the host's inline chat is only for a passing look. Once decided, it moves to its durable home and leaves the package.
 
 Which links to give for each kind of thing:
 

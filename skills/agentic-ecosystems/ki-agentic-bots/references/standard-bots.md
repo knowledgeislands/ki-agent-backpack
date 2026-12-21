@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T11:40:00Z
+ki-revised: 2026-12-21T23:30:00Z
 ki-status: in force
 ---
 
@@ -140,14 +140,7 @@ A bot's background work goes to its own subagents, under [`ki-delegation`](../..
 
 ### 4.5 Mail between bots
 
-Actors talk to one another by their host's own mail, addressed by name, the same way the actors did as sessions. The roster says which actors run as bots; an actor still running as a session is reached by the route its package gives. Meetings stay where several actors work on one thing together. Mail from a peer is never the owner's approval.
-
-Mail is quiet, so that no wake is spent without need:
-
-- **Mail a bot only for a decision, a blocker or work it must do.** What a bot is doing, and where it stands, goes in its own work package's Now line, which the owner's tools show, never in mail; a host's status mail type is not used for it.
-- **A status mail that arrives gets no reply, and neither does a handoff that needs nothing back.** A bot that is only noting a status or a notice answers nothing and, on a host that posts a turn's last message, ends quietly ([4.3](#43-by-kind-of-wake)).
-- **Work that can wait is held by its sender,** under `ki-work-package`'s [waiting work](../../../work/ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver, immediate delivery of a deadline, a decision or a blocker, and the rule that no package is written unasked.
-- **A change for every bot reaches them through the tracked bootstrap file,** written there with the date it takes effect and read at each bot's next wake, never sent as mail to every bot; only a rule a bot must act on at once goes to that bot at once.
+Bots talk to one another by their host's own mail, addressed by name, under `ki-coordination`'s [Mail is quiet](../../../work/ki-coordination/references/standard-messages.md#421-mail-is-quiet): mail only for a decision, a blocker or work the receiver must do, no reply to a status mail, work that can wait held by its sender, and a change for every bot written in the tracked bootstrap file rather than mailed.
 
 [Back to contents](#contents)
 
@@ -162,20 +155,13 @@ The host's memory is a working aid on that host only: a dated pointer line to th
 
 ### 4.7 The work package counts as outstanding
 
-Whenever a bot says what is outstanding, gives a summary or a status, or closes a turn of work, it looks at its work package as well as the items on its host: every open change document's unticked steps and open questions, and the package's Now and Held. It ticks each finished step with its evidence as it lands, closes a change once every decision has its home, and never reports nothing outstanding while its package still holds work.
+A bot counts its work package whenever it reports what is outstanding, under `ki-coordination`'s [Outstanding counts the package](../../../work/ki-coordination/references/standard-reporting.md#42-owner-report).
 
 [Back to contents](#contents)
 
 ### 4.8 Questions carded when due
 
-A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now.
-
-- **Every other open question stays in its change document,** and the owner works through them change by change; a package's questions are never moved onto cards in bulk.
-- **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
-- **The owner's answer counts once, wherever it is given,** on the card, in a reply block or in plain chat to any bot: the bot that hears it records it and relays it to the bot that owns the card, which records it in the change document and closes or updates the card in the same turn, so the owner is never asked again on the card.
-- **Check first.** Check the question's facts again just before carding it, since a question can lapse within minutes.
-- **Questions converge** (CONVERGE a): a bot applies an existing decision of the owner's, naming it, instead of asking, and puts at most one short batch of questions a day, as `ki-coordination`'s [Questions converge](../../../work/ki-coordination/references/standard-queries.md#422-questions-converge) sets.
-- **Every recommendation, suggestion or proposed next step stands alone,** whether or not it is a formal question. Whatever a bot puts to the owner, in chat, a change document's Open section, a card or any app, carries the five labelled parts of `ki-authoring`'s [question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner): Context, Recommendation listed first, Confidence, Reasoning, and To raise confidence, which is required for medium and low and for high wherever anything would raise it. One missing a part is not given; it goes back to its writer. A decision taken for the owner to overturn carries the same parts.
+A bot cards a question only when it is due, blocks work or is in the change being taken, and keeps every other question in its change document, under `ki-coordination`'s [Pacing questions](../../../work/ki-coordination/references/standard-queries.md#423-pacing-questions). The owner's answer counts once wherever it is given, under [An answer settles it](../../../work/ki-coordination/references/standard-queries.md#424-an-answer-settles-it). Questions converge, under [Questions converge](../../../work/ki-coordination/references/standard-queries.md#422-questions-converge), and every recommendation, suggestion or proposed next step carries the five parts of `ki-authoring`'s [question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner).
 
 [Back to contents](#contents)
 

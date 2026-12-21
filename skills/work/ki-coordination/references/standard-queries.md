@@ -20,6 +20,9 @@ ki-status: in force
   - [4.2 Query cap](#42-query-cap)
     - [4.2.1 Query re-check](#421-query-re-check)
     - [4.2.2 Questions converge](#422-questions-converge)
+    - [4.2.3 Pacing questions](#423-pacing-questions)
+    - [4.2.4 An answer settles it](#424-an-answer-settles-it)
+    - [4.2.5 Keeping Open live](#425-keeping-open-live)
   - [4.3 Interactive pass](#43-interactive-pass)
     - [4.3.1 Quick round](#431-quick-round)
     - [4.3.2 Step pass](#432-step-pass)
@@ -155,11 +158,44 @@ While more than ten queries are open with the owner, a run re-checks every one a
 
 #### 4.2.2 Questions converge
 
-Questions converge and never multiply (CONVERGE a).
+Questions converge and never multiply.
 
 - **Check before asking.** Before a question reaches the owner it is checked for being done, overtaken or already answered by one of the owner's decisions.
 - **Apply, do not ask.** Where an existing decision answers it, the bot applies that decision and names it; it does not ask again.
 - **One short batch a day.** The owner gets at most one short batch of questions a day, the quickest to answer first. A later relaxation needs the owner's decision.
+
+[Back to contents](#contents)
+
+#### 4.2.3 Pacing questions
+
+- **Every question lives in the store first.** It is written in its change document's Open section, as `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule sets, with its tag, Context, Query and Options, before it goes into a chat. Just before it goes, it is rechecked against the decisions and facts as they stand, and the time checked is given; one the check finds overtaken is not asked but struck through there as withdrawn, with its reason and date, under the [re-check](#421-query-re-check).
+- **Where a question stands.** The change document holds every question for the owner. Chat is where they talk it through, one at a time, as open discussion with its context, not as closed choices; away from chat they answer in the Wayfinder's Outbox.
+- **A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now.** In chat, ask only such a question. Every other open question stays in its change document, and the owner works through them change by change, bit by bit; a package's questions are never brought to them in bulk or moved onto cards in bulk.
+- **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
+- **Before the owner goes away,** ask enough to run without them for that time: what blocks the work planned for their absence and what keeps it busy through it, most blocking first and paced across replies rather than in one pile. Leave the rest in their change documents.
+
+[Back to contents](#contents)
+
+#### 4.2.4 An answer settles it
+
+- **The owner's answer counts once, wherever it is given:** on a card, in a reply block, in any chat to any bot or session, or in the Outbox. It settles the question it answers. The one the owner told relays it at once to the one that owns the question, which applies the decision to the work and records the result in its change document in the same turn, and closes or updates the card in that turn too, so nobody asks the owner again.
+- **Once asked, wait.** Once a question or change has gone to the owner, nobody acts on its matter before they answer, however reversible, inside a window or out.
+- **"Needs more thinking" settles it too** and is not asked again; nothing is parked, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
+- **Stamp the answer with the clock time it arrived;** in the same commit point the question's link at its final home, and send one note to the owner of any standing rule it changes.
+- **Where an ask could mean two things,** say how you read it in the reply's first line.
+
+[Back to contents](#contents)
+
+#### 4.2.5 Keeping Open live
+
+Each keeper clears its own packages' noise as it works, and at least weekly.
+
+- **An answered question leaves Open** once its answer is in the Steps.
+- **A question held twice keeps one home.**
+- **A finished package holds no live question,** and nothing is put on hold.
+- **A question untouched for a week** is brought back or dropped.
+- **A question that waits carries its Defer or Blocked clause,** as `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work) and [clauses on open items](../../ki-work-package/references/standard-work-package.md#55-the-clauses-on-open-items) set, so it leaves the owner's do pile until its release.
+- **When the owner says `defer <thing> after <work>`,** write that clause and read it back. `defer <thing> until <time>` first takes `ki-work-package`'s [dated-waits](../../ki-work-package/references/standard-work-package.md#dated-waits) test, then the resulting disposition is recorded and read back.
 
 [Back to contents](#contents)
 

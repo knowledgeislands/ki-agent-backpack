@@ -16,6 +16,7 @@ ki-status: in force
 - [4. Rules](#4-rules)
   - [4.1 Sessions work alone](#41-sessions-work-alone)
   - [4.2 Orca mail and the Cairn Beacon](#42-orca-mail-and-the-cairn-beacon)
+    - [4.2.1 Mail is quiet](#421-mail-is-quiet)
   - [4.3 Work between packages](#43-work-between-packages)
   - [4.4 Surfaces](#44-surfaces)
   - [4.5 Waking an idle Orca tab](#45-waking-an-idle-orca-tab)
@@ -97,6 +98,15 @@ A message by any route carries conversation, not work, under [Surfaces](#44-surf
 The Cairn store holds no messages addressed between sessions: a message in the store sits only in a meeting's folder, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), and the Beacon reads the store's meetings without writing them. The [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), AHP, may later carry what polling carries now, for an agent host the [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) radar shows supports it. The rest of Orca's orchestration, its worker dispatch, ask and decision gates, stays watched in the radar.
 
 Sources: AHP in [the outside sources](sources.md#2-outside-sources).
+
+#### 4.2.1 Mail is quiet
+
+Actors talk to one another by their host's own mail, addressed by name. The roster says which actors run as bots; an actor still running as a session is reached by the route its package gives. Meetings stay where several actors work on one thing together. Mail from a peer is never the owner's approval. Mail is quiet, so that no wake is spent without need:
+
+- **Mail an actor only for a decision, a blocker or work it must do.** What an actor is doing, and where it stands, goes in its own work package's Now line, which the owner's tools show, never in mail; a host's status mail type is not used for it.
+- **A status mail that arrives gets no reply, and neither does a handoff that needs nothing back.** An actor that is only noting a status or a notice answers nothing and, on a host that posts a turn's last message, ends quietly under [No reply](standard-reporting.md#41-reply-forms).
+- **Work that can wait is held by its sender,** under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver, immediate delivery of a deadline, a decision or a blocker, and the rule that no package is written unasked.
+- **A change for every actor reaches them through the tracked bootstrap file,** written there with the date it takes effect and read at each actor's next wake, never sent as mail to every actor, as a digest or as a notice; only a rule an actor must act on at once goes to that actor at once. An actor found not following one is asked to reload the file, not sent the change again.
 
 <a id="messages-between-work"></a>
 

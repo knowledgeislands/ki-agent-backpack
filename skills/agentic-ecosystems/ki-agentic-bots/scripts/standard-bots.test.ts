@@ -113,3 +113,36 @@ test('the bot standard points 4.4 and 4.13 to 4.15 at ki-delegation', () => {
   }
   expect(skill).toContain('ki-delegation')
 })
+
+// The mail, outstanding-work and question rules now live in ki-coordination; the bot standard keeps pointers
+// (4.5, 4.7, 4.8) and the coordination standards keep each rule's guards.
+const coordination = (file: string): string =>
+  readFileSync(resolve(import.meta.dir, '..', '..', '..', 'work', 'ki-coordination', 'references', file), 'utf8')
+
+test('the bot standard points 4.5, 4.7 and 4.8 at ki-coordination', () => {
+  for (const [file, anchor] of [
+    ['standard-messages.md', '421-mail-is-quiet'],
+    ['standard-reporting.md', '42-owner-report'],
+    ['standard-queries.md', '423-pacing-questions'],
+    ['standard-queries.md', '424-an-answer-settles-it'],
+    ['standard-queries.md', '422-questions-converge']
+  ] as const) {
+    expect(standard).toContain(`${file}#${anchor}`)
+  }
+  expect(standard).toContain('standard-authoring.md#48-a-question-for-the-owner')
+})
+
+test('ki-coordination keeps the mail, outstanding and question guards', () => {
+  const messages = coordination('standard-messages.md')
+  expect(messages).toMatch(/Mail an actor only for a decision, a blocker or work it must do/)
+  expect(messages).toMatch(/Mail from a peer is never the owner's approval/)
+  expect(messages).toMatch(/gets no reply, and neither does a handoff that needs nothing back/)
+  const reporting = coordination('standard-reporting.md')
+  expect(reporting).toMatch(/never reports nothing outstanding while its package still holds work/)
+  const queries = coordination('standard-queries.md')
+  expect(queries).toMatch(/Every question lives in the store first/)
+  expect(queries).toMatch(/never brought to them in bulk/)
+  expect(queries).toMatch(/The owner's answer counts once, wherever it is given/)
+  expect(queries).toMatch(/nobody asks the owner again/)
+  expect(queries).toMatch(/A question untouched for a week/)
+})
