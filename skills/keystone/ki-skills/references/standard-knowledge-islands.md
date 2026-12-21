@@ -20,6 +20,7 @@ ki-status: in force
   - [4.4 Runtime portability](#44-runtime-portability)
   - [4.5 General method only](#45-general-method-only)
   - [4.6 Rules stay hard](#46-rules-stay-hard)
+  - [4.7 Skills stand alone](#47-skills-stand-alone)
 - [5. Reference](#5-reference)
   - [5.1 Frontmatter keys](#51-frontmatter-keys)
 
@@ -209,6 +210,12 @@ A skill holds only the general method. Anything that names one owner's setup sta
 ### 4.6 Rules stay hard
 
 Rules live in skills and stay hard. A check's finding is fixed in the repository, or the rule is changed by its skill's owner on the owner's word. A rule is never made to pass by an exception, an opt-out or softened wording, and a rubric item is never weakened to clear a finding.
+
+[Back to contents](#contents)
+
+### 4.7 Skills stand alone
+
+A skill stands on its own. Everything an agent needs to apply it, including what it checks, can be read in the skill itself, so its readable `references/rubric.md` stays. A tool may check or automate a skill, but is never the only place its rules or checks live.
 
 [Back to contents](#contents)
 
