@@ -23,7 +23,7 @@ ki-status: in force
 
 The Codex delta to the native-memory policy every agent host shares in `ki-env-housekeeping`: how a repository declares its Codex local-memory policy, how readable Codex settings are compared with it, and how retained memory files are reconciled.
 
-Codex can keep memory files of its own in its home directory. That store is generated state, not reviewed knowledge, and it is shared: it cannot show which repository a memory file came from (4.1, 4.2). The standard therefore treats it as generated state to be reconciled, never as the repository's record, and the checks it sets are read-only: they count files and read settings but do not read memory contents or change anything. The sources behind it are in [the sources file](sources.md).
+Codex keeps memory files in its home directory. That store is shared and cannot show which repository a file came from (4.1, 4.2), so it is reconciled, never taken as the repository's record. The checks are read-only: they count files and read settings, never memory contents. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 

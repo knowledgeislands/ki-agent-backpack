@@ -24,7 +24,7 @@ ki-status: in force
 
 This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. Every other skill that names hook registration points here: [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md), [`ki-git`](../../../repository/ki-git/SKILL.md) and [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md).
 
-In short, a backpack hook reaches a runtime in three parts: the backpack ships the hook's script, `ki` installs and checks it, and the user-environment manager, here chezmoi, registers it in the runtime's settings. This standard covers the third part, so that a registration is generated from data rather than edited by hand in a settings file, and so that turning a hook off removes its registration. 4.1 sets out the three parts; the literal file names, object shape and install path are collected in the [Reference](#5-reference).
+A backpack hook reaches a runtime in three parts, set out in 4.1; this standard covers the third, so that a registration is generated from data rather than edited by hand in a settings file, and turning a hook off removes its registration. Literal file names, object shape and install path are in the [Reference](#5-reference).
 
 The [generated rubric](rubric.md) has no hook criterion yet, so a reviewer reads this standard beside it; the sources behind it are in [the sources file](sources.md).
 
@@ -79,7 +79,7 @@ A hook reaches a runtime in three parts, as `ki-repo-backpack` sets out and the 
 
 Every rule governs a backpack hook. An outside hook is governed by rules 1, 4 and 6 as well; rules 2 and 5 govern backpack payloads only.
 
-1. **One partial for each hook or hook group.** Each registration partial (5.1) renders an object of two parts, `commands` and `hooks`: `commands` lists every command string the data owns, current and legacy, and `hooks` holds the event entries in the shape Claude Code's `settings.json` and Codex's `hooks.json` share under their `hooks` key. A disabled hook renders an empty `hooks` while keeping its `commands`, so its registration is removed rather than left behind.
+1. **One partial for each hook or hook group.** Each registration partial renders the `{commands, hooks}` object of 5.1. A disabled hook renders an empty `hooks` while keeping its `commands`, so its registration is removed rather than left behind.
 2. **Data turns each backpack hook on.** Each partial reads its own `.chezmoidata` entry for the command, timeout and enabled flag. The command names the installed payload path (5.1), never a source checkout.
 3. **The settings targets bind fragments.** Claude Code's `settings.json` target and Codex's `hooks.json` target read the partials they register and merge them as fragments, keeping every hook they do not own, such as a host's own hooks.
 4. **Codex trusts what it runs, unlike Claude Code.** A hook registered for Codex has its hash in Codex's `config.toml`, rendered from the same data, since Codex runs a user hook only once its hash is trusted; Claude Code needs no hash.
@@ -103,8 +103,7 @@ Literal names, shapes and paths for the rules in 4.2. This part holds values onl
 ### 5.1 Literal names, shapes and paths
 
 - **Registration partial name:** `.chezmoitemplates/<name>-hook-registrations-json`, one for each hook or hook group.
-- **Partial shape:** one `{commands, hooks}` object. `commands` is the list of command strings the data owns, current and legacy; `hooks` is the event entries, in the shape Claude Code's `settings.json` and Codex's `hooks.json` share under their `hooks` key.
+- **Partial shape:** one `{commands, hooks}` object. `commands` lists every command string the data owns, current and legacy; `hooks` holds the event entries, in the shape Claude Code's `settings.json` and Codex's `hooks.json` share under their `hooks` key.
 - **Installed payload path:** `~/.local/share/ki/backpacks/<org>/<backpack>/hooks/<hook>/<hook>.sh`.
-- **Data entry:** each partial reads its own `.chezmoidata` entry for the command, timeout and enabled flag.
 
 [Back to contents](#contents)

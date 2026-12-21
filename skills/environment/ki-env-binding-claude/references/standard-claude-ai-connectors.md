@@ -70,8 +70,6 @@ What to know first and the layers, each lever in turn, how connectors land in Cl
 
 claude.ai connectors are **installed and managed only in the claude.ai web interface**, at the account or organization level — not from within any chat, and not from a Claude Code session. A conversation can only _enable or disable_ what the account already carries; it cannot add or remove a connector. Claude Code, likewise, cannot install a claude.ai connector — it can only _filter_ which of them it exposes (§4.7).
 
-So "control" is really four layers at three different persistence scopes.
-
 [Back to contents](#contents)
 
 ### 4.2 The layers
@@ -83,17 +81,17 @@ So "control" is really four layers at three different persistence scopes.
 | Account connectors | Customize → Connectors ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)) | Whole account, all clients | Yes |
 | Org admin governance | Admin Console → Policies; Organization settings → Connectors | Every member | Yes |
 
-Only the first row is "just this session." Everything that is actual _control_ — what is installed, what is blocked, what an org may use — lives in persistent state (account UI, admin console, or on-disk config), never in a single conversation.
+Only the first row is "just this session"; everything that is actual _control_ lives in persistent state (account UI, admin console or on-disk config).
 
 [Back to contents](#contents)
 
 ### 4.3 Per-conversation — scope the surface per task
 
-Open the tools menu (composer **+**, or `/` → **Connectors**) to toggle which connectors and which individual tools are live for that chat. This is how a crowded connector set is kept from flooding context: enable only what the task needs. Resets each conversation.
+Open the tools menu (composer **+**, or `/` → **Connectors**) to toggle which connectors and which individual tools are live for that chat. Enable only what the task needs, so a crowded connector set does not flood context. Resets each conversation.
 
 **Tool access** in the same menu chooses **Auto**, the default, or **On demand**, which the vendor suggests once ten or more connectors are active.
 
-Watch the tool-count ceiling — connecting many connectors (≈10+) on one account can make chats fail immediately by exceeding Claude's per-request tool limit.† Keep the enabled set lean at the account level rather than relying on per-chat toggles to rescue an overloaded account.
+Watch the tool-count ceiling — connecting many connectors (≈10+) on one account can make chats fail immediately by exceeding Claude's per-request tool limit.† Keep the account's enabled set lean rather than relying on per-chat toggles.
 
 † The vendor states no hard cap; it suggests On demand tool access at ten or more active connectors. Treat ≈10 as a caution threshold, not a spec.
 
@@ -126,7 +124,7 @@ The strong levers are admin-side:
 
 ### 4.7 How claude.ai connectors surface in Claude Code
 
-This is the leg that matters most for the backpack: Claude Code carries its own admin-controlled MCP governance, and claude.ai connectors fall under it where Claude Code fetches them itself. The managed settings here outlive any session and **cannot be overridden by user or project settings**, but how far they reach a claude.ai connector depends on the kind of session (§4.7.4).
+Claude Code carries its own admin-controlled MCP governance, and claude.ai connectors fall under it where Claude Code fetches them itself. The managed settings here outlive any session and **cannot be overridden by user or project settings**, but how far they reach a claude.ai connector depends on the kind of session (§4.7.4).
 
 [Back to contents](#contents)
 
@@ -171,8 +169,6 @@ Four sharp edges:
 - **`allowAllClaudeAiMcps: true`** (v2.1.149+, admin-controlled tiers only) reloads the claude.ai connectors alongside the managed set. Allow/deny still apply, so specific connectors can still be blocked; it affects _only_ claude.ai connectors — plugin-provided servers stay suppressed.
 - **`disableClaudeAiConnectors`** turns claude.ai connectors off entirely. It works in any settings scope, and `true` in any source wins, so a checked-in project `.claude/settings.json` can opt a repository out; `ENABLE_CLAUDEAI_MCP_SERVERS=false` does the same for one shell session.
 - **`forceRemoteSettingsRefresh`** makes enforcement fail-closed — Claude Code refuses to start if managed settings cannot be fetched.
-
-This managed-settings surface is what makes claude.ai connectors governable _from the Claude Code side_, independent of the account/org levers in §4.6, in the sessions where Claude Code fetches the connectors itself (§4.7.4).
 
 [Back to contents](#contents)
 

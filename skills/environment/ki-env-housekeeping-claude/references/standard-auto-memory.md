@@ -28,9 +28,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-A bounded local-format standard for `ki-env-housekeeping-claude`. Native Claude settings establish the memory location; Headroom-rendered output is separate evidence and does not establish native selection or loading. It is the Claude delta to the native-memory policy every agent host shares in `ki-env-housekeeping`. The sources behind it are in [the sources file](sources.md).
+The Claude delta to the native-memory policy every agent host shares in `ki-env-housekeeping`: a bounded local-format standard for `ki-env-housekeeping-claude`. Native Claude settings establish the memory location; Headroom-rendered output is separate evidence and does not establish native selection or loading. The sources behind it are in [the sources file](sources.md).
 
-Claude Code's native auto-memory is a directory of Markdown memory files that Claude keeps for one repository, with an index, `MEMORY.md`, that is always loaded into context. Headroom is a separate tool whose `headroom learn` sweep can render a generated block into that index. This standard says where a repository's memory directory is and how it is chosen ([4.1](#41-layout)); whether memory is on at all, which is a deliberate per-project opt-in, and which repairs may be proposed or must stay manual ([4.2](#42-repair-boundary)); what the index may hold ([4.3](#43-memorymd)); how to repair a stale pattern that Headroom keeps regenerating ([4.4](#44-repairing-a-regenerated-cross-repo-learned-pattern)); the frontmatter every memory file carries ([4.5](#45-memorymd-frontmatter)); and what does not belong in a memory ([4.6](#46-what-does-not-belong-in-a-memory)). The layout tree, the index block, the frontmatter template and the Headroom commands are in [5.1](#51-directory-layout-and-slug) to [5.4](#54-headroom-commands).
+Claude Code's native auto-memory is a directory of Markdown memory files that Claude keeps for one repository, with an index, `MEMORY.md`, that is always loaded into context. Headroom is a separate tool whose `headroom learn` sweep can render a generated block into that index. The layout tree, index block, frontmatter template and Headroom commands are in [5.1](#51-directory-layout-and-slug) to [5.4](#54-headroom-commands).
 
 [Back to contents](#contents)
 

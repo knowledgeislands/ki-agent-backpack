@@ -28,9 +28,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, [`ki-env-tokenomics-claude`](../../ki-env-tokenomics-claude/SKILL.md) or [`ki-env-tokenomics-chatgpt`](../../ki-env-tokenomics-chatgpt/SKILL.md), says how its own logs supply the figures. The `ki tokens` command applies the method: it implements these definitions, records the weights and the format version, and writes no findings; reading the figures into findings and routing them stays with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
+A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, [`ki-env-tokenomics-claude`](../../ki-env-tokenomics-claude/SKILL.md) or [`ki-env-tokenomics-chatgpt`](../../ki-env-tokenomics-chatgpt/SKILL.md), says how its own logs supply the figures. The `ki tokens` command implements these definitions and records the weights and format version; it writes no findings, which stay with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
 
-The rules run in the order a snapshot is made. They say when one may be taken and what it may hold ([4.1](#41-authority-and-privacy)), the window it covers ([4.2](#42-the-window)), the components and weights every figure is built from ([4.3](#43-components-and-cost-weights)) and the measures taken from them ([4.4](#44-measures)). They go on to the tables the report carries ([4.5](#45-breakdowns)), where the two files live ([4.6](#46-folder-layout)) and the format of the data file ([4.7](#47-data-format)), then how to tell a good snapshot ([4.8](#48-a-good-snapshot)) and where each finding goes ([4.9](#49-findings-and-their-owners)). The field-by-field description of the data file is in [section 5](#5-reference).
+The rules run in the order a snapshot is made; the field-by-field description of the data file is in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -93,7 +93,7 @@ The window is seven days of 24 hours, ending at a stated UTC time, normally when
 
 Every token count splits into four components: fresh input `i`, cache write `cc`, cache read `cr` and output `o`, with the number of model calls. Weighted tokens are `1 × i + 1.25 × cc + 0.1 × cr + 5 × o`, so one weighted million costs about what a million fresh input tokens cost.
 
-These weights were set on 3 December 2026 from one provider's published relative rates, in [the sources file](sources.md): a five-minute cache write at 1.25 times base input, a cache read at 0.1 times, and output at five times. They are a fixed convention that keeps snapshots comparable, not a price list: a one-hour cache write costs 2 times, some models read the cache at 0.05 or 0.025 times, and other runtimes price differently, so weighted figures are approximate and labelled `~`. Each snapshot records its weights and stores the raw components, so a reader can re-weight.
+These weights come from one provider's published relative rates, in [the sources file](sources.md): a five-minute cache write at 1.25 times base input, a cache read at 0.1 times, and output at five times. They are a fixed convention that keeps snapshots comparable, not a price list: a one-hour cache write costs 2 times, some models read the cache at 0.05 or 0.025 times, and other runtimes price differently, so weighted figures are approximate and labelled `~`. Each snapshot records its weights and stores the raw components, so a reader can re-weight.
 
 [Back to contents](#contents)
 
@@ -144,9 +144,9 @@ A baseline may instead be a folder, `<stem>/`, holding `data.json` and `report.m
 
 ### 4.7 Data format
 
-**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is the only file a reader such as a dashboard reads ([4.6](#46-folder-layout)). The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens. A wake's `tok` and a session's `t` carry no `w`, since their weighted figure sits beside them.
+**Proposed, version `token-economics/1`:** the format awaits the owner's review, and its fields may still change before it is settled. The data file is one JSON object. Every token block is `{i, cc, cr, o, calls, w}`: fresh input, cache write, cache read, output, model calls and weighted tokens. A wake's `tok` and a session's `t` carry no `w`, since their weighted figure sits beside them.
 
-The data file's fields are in [5.1](#51-the-data-files-fields). They give the snapshot's identity (`schema`, `kind`, `taken`, `method` and `previous`), its window and weights, the totals for each machine, agent and account, the ten heaviest sessions, Codex totals kept apart from Claude's and the changes since `previous`. The remaining rules about the data follow.
+The data file's fields are in [5.1](#51-the-data-files-fields). The remaining rules about the data follow.
 
 - **Wake kinds** are `owner`, `mail`, `notification`, `automation`, `other_hook`, `other_title` and `other`: the owner in a chat; mail or a message from another actor; a task or run finishing; a scheduled or event run or the host's own injection; a hook's feedback; the host's chat-title request; and anything else. A new kind may be added, and a reader counts a kind it does not know under `other`.
 - **Seats:** each session's seat is read from the estate's seat-launch records and seat history, then the account-switching record for which account the machine was on at the time, otherwise the machine's live login at collection. A reader treats `account` and `accounts` as optional, since a baseline may have neither.
@@ -193,7 +193,7 @@ The material below is for looking up. The rules in [4.7](#47-data-format) point 
 
 ### 5.1 The data file's fields
 
-The fields of the data file, version `token-economics/1`, which [4.7](#47-data-format) describes. The token block `{i, cc, cr, o, calls, w}` and the rules about wake kinds, seats, derived figures, content and versions are in 4.7.
+The fields of the data file, version `token-economics/1`; the token block and the other rules are in [4.7](#47-data-format).
 
 | Field | Holds |
 | --- | --- |

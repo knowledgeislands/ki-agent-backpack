@@ -60,7 +60,7 @@ The rules, part by part.
 
 ### 4.1 What the guild covers
 
-The Environment guild keeps what Knowledge Islands sets up where agents run, in the sense of the environment card: where an agent's work runs, with its files, tools, access and limits. It has three concerns, each a family:
+The Environment guild keeps what Knowledge Islands sets up where agents run, in three concerns, each a family:
 
 | Concern | Family lead | What it keeps |
 | --- | --- | --- |

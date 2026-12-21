@@ -16,7 +16,7 @@ These illustrate [the Design System standard](standard-design-system.md) but do 
 - **The component library** - `apps/wayfinder/src/renderer/components/` sorts the components into atoms, molecules, organisms and templates, with pages beside them, and the components document gives each one its signature, what it owns, what it does not own and its hand-offs.
 - **Why** - each design document's Decisions section cites the decisions it rests on, each taken in a change document of the Cairn's work package; the repository keeps no decision records of its own yet.
 - **Proof** - `apps/wayfinder/src/renderer/styles.test.ts` finds any literal colour, duration, layer or monospace in a sheet, and `apps/wayfinder/src/renderer/contrast.test.ts` measures text at 4.5:1 and marks at 3:1 in night and day, naming today's shortfalls rather than hiding them; each component's suite checks its roles, names and keys.
-- **Design work** - the Wayfinder's pages were drawn at the three levels in design meetings, each level agreed before the next, and the agreed designs were built, consolidated into the guide, the tokens and the checks, and kept in the design book.
+- **Design work** - pages drawn at the three levels, each agreed before the next, then built, consolidated into the guide, tokens and checks, and kept in the design book.
 
 ## A declaration
 

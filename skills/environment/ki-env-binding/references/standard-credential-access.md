@@ -20,7 +20,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard says **how an agent reaches a credential** in the owner's managed environment, once a task has separately authorised it to: 1Password through the managed cached reader and Cloudflare through `~/bin/cf-token`. It is the one home of both rules. The 1Password rule came from `ki-delegation`'s authority tiers and the Cloudflare rule from [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md)'s hosting standard; both now point here.
+This standard says **how an agent reaches a credential** in the owner's managed environment, once a task has separately authorised it to: 1Password through the managed cached reader and Cloudflare through `~/bin/cf-token`. It is the one home of both rules; [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md)'s hosting standard and `ki-delegation` point here.
 
 These are access rules, never authority. Whether a run may read a credential or change a provider token at all is `ki-delegation`'s [authority tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#46-authority-tiers), and its [provider tokens](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#464-provider-tokens) rule stays the authority on how a token's permissions may change. The rubric has no credential criterion; the sources are in [the sources file](sources.md).
 

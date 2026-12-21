@@ -17,15 +17,13 @@ argument-hint: 'help | inspire <website-app-or-component> | refresh'
 
 Turn a curated collection of design galleries into useful references for the current website, app or component. This is a research and design process, with no required governance dependencies or implementation stack.
 
-Read [the source list](references/sources.md) when choosing resources or refreshing the collection. It owns the URLs, routing notes, and review dates. Inclusion expresses interest in a resource, not approval of every design or output it contains.
-
-Focused design tools may complement the galleries by turning inspiration into defensible implementation choices. Their inclusion records a useful design resource, not a universal product or accessibility recommendation.
+Read [the source list](references/sources.md) when choosing resources or refreshing the collection. It owns the URLs, routing notes, and review dates. Inclusion of a gallery or design tool expresses interest in it, not approval of every design or output it contains, nor evidence of accessibility, conversion performance or implementation quality, nor a universal product recommendation.
 
 ## Operating modes
 
 ### Mode HELP
 
-For `help`, `-h`, or `?`, explain the source collection, inspiration output, and refresh operation, then stop. With a design request, infer INSPIRE. With no design context, explain the skill and ask what website, app or component needs inspiration.
+For `help`, `-h`, or `?`, explain the source collection, inspiration output, and refresh operation, then stop. With a design request, infer INSPIRE; with no design context, explain the skill and ask what website, app or component needs inspiration.
 
 ### Mode INSPIRE
 
@@ -39,7 +37,7 @@ Choose the smallest useful set of resources from the source list. A component re
 
 Inspect promising entries visually using the available browser or image tools, and follow the original website when interaction or responsive behaviour matters. A text extract can establish a gallery's subject but cannot establish a design's appearance. For motion, observe a recording or live interaction; a still image does not establish timing or behaviour. If access is limited, identify the unverified aspects and offer accessible references without inventing observations.
 
-Return a short selection with a direct link to each inspected example, the observed design choice, why it fits the brief, and a concrete adaptation. Distinguish observation from proposed implementation. Assess the relevant tradeoffs: hierarchy and density for layouts, navigation and recovery for interactive components, and reduced motion and small-screen behaviour for animation. Gallery inclusion is not evidence of accessibility, conversion performance, or implementation quality.
+Return a short selection with a direct link to each inspected example, the observed design choice, why it fits the brief, and a concrete adaptation. Distinguish observation from proposed implementation. Assess the relevant tradeoffs: hierarchy and density for layouts, navigation and recovery for interactive components, and reduced motion and small-screen behaviour for animation.
 
 Conclude with a coherent recommended direction that fits the site's or app's content and identity. Extract reusable principles rather than copying a site's branding or assembling incompatible pieces. If implementation is also requested, pass the selected direction into that work under the current task's authority and toolchain.
 

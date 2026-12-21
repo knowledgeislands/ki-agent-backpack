@@ -41,11 +41,10 @@ ki-status: in force
   - [5.1 The design system folder layout](#51-the-design-system-folder-layout)
   - [5.2 A view's index](#52-a-views-index)
   - [5.3 The configuration block and keys](#53-the-configuration-block-and-keys)
-  - [5.4 Worked evidence for the floor](#54-worked-evidence-for-the-floor)
 
 ## 1. Introduction
 
-This standard defines how a Knowledge Islands repository keeps the knowledge behind its user interface: where each kind of design knowledge lives, how a design question moves from a brief to a settled rule, and what keeps those rules true as the interface changes. It governs the method, not the content: a repository's own design guide, decisions and checks say what its interface looks like. The hosted rubric enforces the mechanical criteria; the generated [rubric](rubric.md) publishes every criterion, and [exemplars](exemplars.md) point at a conforming repository. It was established by the 5G-EMERGE Phase 3 calendars page in October 2026. The sources behind it are in [the sources file](sources.md).
+This standard defines how a Knowledge Islands repository keeps the knowledge behind its user interface: where each kind of design knowledge lives, how a design question moves from a brief to a settled rule, and what keeps those rules true as the interface changes. It governs the method, not the content: a repository's own design guide, decisions and checks say what its interface looks like. The hosted rubric enforces the mechanical criteria; the generated [rubric](rubric.md) publishes every criterion, and [exemplars](exemplars.md) point at a conforming repository. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -336,7 +335,7 @@ A design question that changes what readers see is shaped as every design is, by
 3. **Consolidate.** The outcome moves to its homes: new values to the token source, new rules to the design guide, new stable behaviour to a Specification, a new or changed decision to a Decision Record, and every new checkable rule to a check.
 4. **Retire.** The brief, rounds, canvases and screenshots are working material. The option boards are not: each option not chosen goes into [the design book](standard-design-levels.md#45-the-design-book) with its standing, such as proposed, alternative or discounted, and stays listed in the repository's design catalogue, as `ki-design`'s [rule on where a design lives](../../../keystone/ki-design/references/standard-design.md#44-where-a-design-is-written-down) sets; setting it aside never deletes it. Once consolidated, the rest of the working material is not kept as documents: the work record that summarised it is pruned with the rest of the roadmap, and Git history keeps it. The final boards of the chosen design are not working material: they move, renamed by level, into [its design book](standard-design-levels.md#45-the-design-book), beside its design document. The annotated board itself stays, because it is a projection rather than working material; its next refresh shows the built design, and the mock-ups leave it.
 
-**Agreed decisions are drawn against the build**. Once a decision is agreed, its drawing follows the build rather than leading it: the agreed design is built, and any drawing of it after that is drawn against the build and checked with it. Drawings ahead of the build are for open choices only, drawn side by side for the owner. It holds for design work in a meeting or out of one; in the first design meeting, drawings ahead of an agreed build held the build up.
+**Agreed decisions are drawn against the build**. Once a decision is agreed, its drawing follows the build rather than leading it: the agreed design is built, and any drawing of it after that is drawn against the build and checked with it. Drawings ahead of the build are for open choices only, drawn side by side for the owner. It holds for design work in a meeting or out of one.
 
 **The gate is matched to the risk to layout**. A new page or feature and any structural layout change, such as moving controls between strips or removing one, take the full visual gate above. A quick fix is a change to text, a token or a single component, on one page or on every page; the owner's mark-up stands as its design. It ships without waiting for the sign-off: the builder builds it, the housekeeper installs it, and the owner checks it live, and the row reaches Signed off only after the batch's independent sign-off, which is its Checked. Until that is given the row stays at Released and its follow-up reads "batch check owed", then the sign-off clears it and records who and when (`ki-work-package`'s [work documents](../../../work/ki-work-package/references/standard-work-package.md#work-documents) set the stages). A batch finding returns the row to Built. The line is risk to layout, never the number of pages.
 
@@ -426,13 +425,13 @@ Every design system that adopts this standard meets four requirements, whatever 
 3. **Meaning is never carried by colour alone.** Each meaningful colour has a second carrier: a word, a code, a shape or a line style.
 4. **Keyboard parity.** Everything a pointer can do, a keyboard can do, with visible focus.
 
-Met in practice on the Cairn Wayfinder and its marks: a mark's second tone meets 3:1 against every ground it sits on, white and the page tint alike; a tinted edge is a non-text mark too, and a chip edge at 35% of its link colour failed 3:1 where 55% passed; and where hues already carry categories round the whole wheel, a magnitude such as heat is shown as lightness, not as another hue. The commits that show each case are listed in [5.4](#54-worked-evidence-for-the-floor).
+In practice: a mark's second tone meets 3:1 against every ground it sits on, white and the page tint alike; a tinted edge is a non-text mark too; and where hues already carry categories round the whole wheel, a magnitude such as heat is shown as lightness, not as another hue.
 
 [Back to contents](#contents)
 
 ### 4.11 Projections
 
-Every view published outside the repository is a projection: a cloud artifact, a canvas or a design-system artifact is only a published view of the files that [4.1](#41-where-design-knowledge-lives) makes the source of truth, refreshed from them and never edited as the source. It holds for every artifact and canvas, not only the design system. There are three kinds:
+Every view published outside the repository, of any artifact or canvas, is a projection: a view of the files that [4.1](#41-where-design-knowledge-lives) makes the source of truth, refreshed from them and never edited as the source. There are three kinds:
 
 - **Projections of the system** - a design-system artifact, a Figma library or a design canvas of components is refreshed from the token source and the guide.
 - **Projections of other artifacts** - a canvas of boards, a page or a deck published from files kept in the repository it serves is refreshed from those files.
@@ -440,7 +439,7 @@ Every view published outside the repository is a projection: a cloud artifact, a
 
 The guide names each projection of the design system. Every view records its url, type, publishing account and the source revision it was last refreshed from, so the guide holds no state that dates: a view of the design system in its copy's index, as below, and a view of another artifact in the same record beside that artifact's files. A projection that disagrees with its source, the token source, the artifact's files or what the interface draws, is stale, whatever its date.
 
-**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and when and by whom it was last published, so that a reader can tell which account may republish it and which source it was last refreshed from. Where the view came from a design tool's export, the index extends that export's own record, as [5.2](#52-a-views-index) lists.
+**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and when and by whom it was last published, so that a reader can tell which account may republish it and which source it was last refreshed from. Where the view came from a design tool's export, the index extends that export's own record, as [5.2](#52-a-views-index) sets.
 
 **Who republishes a view**. A view belongs to one account and the files are the one source, so only a seat in the view's own account republishes it, and every other seat works through the files:
 
@@ -448,7 +447,6 @@ The guide names each projection of the design system. Every view records its url
 - A view is republished only by a seat in the account its index names. Every other seat changes the files and asks that seat to republish.
 - A view no working seat can reach is republished fresh from the files in a reachable account, and the old view is retired once the owner has checked the new one; it is not migrated.
 - An edit made in a view, such as on a canvas, is brought back into the files before any republish, so no edit or comment lives only in the view.
-- How each kind of seat reaches the files is being trialled from every agent host and is not yet set here.
 
 **The way out of an account**. An artifact's files leave the cloud account that holds them only by being written to disk, into the repository or its sources store, by one of two routes:
 
@@ -461,7 +459,7 @@ Never publish an artifact for another account to read: a seat in another account
 
 ### 4.12 Configuration
 
-A repository declares the skill and its locations in `.ki.toml`, under `[skills.ki-design-system]`, so that the audit knows where its design values, guide and checks are. The three keys are `tokens`, the token source files, repository-relative, at least one; `guide`, the design guide, a Markdown file below `docs/guides/<audience>/`; and `checks`, the files that hold design checks, at least one. All three keys are required, and no other key is recognised. [The design system folder](#411-the-design-system-folder) takes no key: the audit finds it by its path, `docs/design/design-system/`. An example block and the key table are in [5.3](#53-the-configuration-block-and-keys).
+A repository declares the skill and its locations in `.ki.toml`, under `[skills.ki-design-system]`, so that the audit knows where its design values, guide and checks are. All three keys, `tokens`, `guide` and `checks`, are required, and no other key is recognised. [The design system folder](#411-the-design-system-folder) takes no key: the audit finds it by its path, `docs/design/design-system/`. An example block and the key table are in [5.3](#53-the-configuration-block-and-keys).
 
 [Back to contents](#contents)
 
@@ -505,7 +503,7 @@ The layout that [4.1.1](#411-the-design-system-folder) sets, with the files that
 
 ### 5.2 A view's index
 
-Each `projections/<name>/index.json` records the view's url, type, publishing account, source revision, and when and by whom it was last published. Where the view came from a design tool's export, the index extends that export's own record, such as the canvas, export time, author and each board's SHA-256.
+Each `projections/<name>/index.json` records the fields [4.11](#411-projections) lists. Where the view came from a design tool's export, the index extends that export's own record, such as the canvas, export time, author and each board's SHA-256.
 
 [Back to contents](#contents)
 
@@ -525,15 +523,5 @@ checks = ["apps/site/scripts/check-contrast.ts", "apps/site/tests/calendars.test
 | `tokens` | list of paths    | The token source files, repository-relative; at least one              |
 | `guide`  | path             | The design guide, a Markdown file below `docs/guides/<audience>/`       |
 | `checks` | list of paths    | Files that hold design checks; at least one                             |
-
-[Back to contents](#contents)
-
-### 5.4 Worked evidence for the floor
-
-The commits behind the examples in [4.10](#410-the-floor):
-
-- a mark's second tone meets 3:1 against white and the page tint alike: store `412dc33b`, `e3123d2d`;
-- a chip edge at 35% of its link colour failed 3:1 where 55% passed: Wayfinder `700360ad` to `ae0e3a9d`;
-- a magnitude such as heat shown as lightness, not as another hue: Wayfinder `a6c7153b`.
 
 [Back to contents](#contents)

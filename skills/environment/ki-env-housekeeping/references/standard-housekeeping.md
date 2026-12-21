@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The housekeeping rules every agent host shares, held by the family's lead so each runtime skill adds only its own host's surfaces and controls. The rules were drawn from what [`ki-env-housekeeping-claude`](../../ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../ki-env-housekeeping-chatgpt/SKILL.md) both already held. The sources behind them are in [the sources file](sources.md).
+The housekeeping rules every agent host shares, held by the family's lead so each runtime skill adds only its own host's surfaces and controls. The sources behind them are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 

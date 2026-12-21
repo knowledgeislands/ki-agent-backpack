@@ -18,9 +18,7 @@ argument-hint: 'audit | conform | educate | snapshot | refresh | help'
 
 `ki-env-tokenomics` owns the portable policy for the context a runtime carries on every turn. The policy is deliberately separate from inspecting a vendor's files: [`ki-env-tokenomics-claude`](../ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../ki-env-tokenomics-chatgpt/SKILL.md) compose this skill and supply their documented, bounded runtime evidence.
 
-The standing surface is the selected repository's instructions, memory, installed-skill descriptions, MCP tool definitions, and settings or output configuration. An audit attributes each measured cost to its repository or runtime-user layer and routes an artifact fix to its owner: [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-skills`](../../keystone/ki-skills/SKILL.md) for a skill description, and the relevant runtime adapter for runtime configuration.
-
-Budgets are guide-rails, not gates: every measured budget overage is a **WARN**, never a FAIL. FAIL is reserved for a malformed selected-repository `[skills.ki-env-tokenomics]` table or an explicitly required runtime integration that is missing. Estimates are labelled `~`; they are not billing or provider token counts.
+The [standard](references/standard-tokenomics.md) holds the standing surfaces, the budget guide-rails (an overage is a **WARN**, never a FAIL; FAIL is reserved for a malformed `[skills.ki-env-tokenomics]` table or a missing, explicitly required runtime integration; estimates are labelled `~` and are never billing counts) and where each finding is routed: [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-skills`](../../keystone/ki-skills/SKILL.md) for a skill description, the runtime adapter for runtime configuration.
 
 A token snapshot measures what the estate actually spent over one week, read from each runtime's session logs as totals only, and only when the owner asks or on a cadence the owner has set. Read [the snapshot standard](references/standard-snapshot.md) for its window, cost weights, measures, breakdowns, folder layout and data format, what makes one good, and where each finding goes. `ki tokens` (ki 0.19.0 or later) collects, merges and reports it under that standard.
 
@@ -45,11 +43,11 @@ mcp_servers = 5
 total = 30000
 ```
 
-Model types express purpose, not a provider product: `fast` for mechanical or bulk work, `standard` for well-scoped default work, `reasoning` for hard judgement, and `frontier` for long-horizon autonomous work. A coordinating thread under [`ki-coordination`](../../work/ki-coordination/SKILL.md) runs on a fast, low-effort model and hands heavy reasoning to background agents, under [the standard](references/standard-tokenomics.md#44-model-purpose). A runtime adapter may report an effective model only where its documented configuration exposes one; it does not change this portable purpose taxonomy. Dated candidates for each purpose live in [`ki-radar`](../../agentic-ecosystems/ki-radar/SKILL.md)'s model-tier standard.
+Model types express purpose, not a provider product; [the standard](references/standard-tokenomics.md#44-model-purpose) defines them and the coordinating-thread rule. A runtime adapter may report an effective model only where its documented configuration exposes one; it never changes this taxonomy.
 
 ## Operating modes
 
-Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE · REFRESH**; this one adds **SNAPSHOT**. Invoked as `help` / `-h` / `?`, it explains itself and stops — the generated HELP block (name, purpose, invocation, modes, off-ramps), taking no action. With no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
+Modes: **AUDIT · CONFORM · EDUCATE · REFRESH** and **SNAPSHOT**. `help`, `-h` or `?` explains the skill (name, purpose, invocation, modes, off-ramps) and stops, taking no action; with no mode it does the same, then, in an interactive session only, offers the mode choice via `AskUserQuestion`, prompting for any `argument-hint` target the chosen mode shows.
 
 ### Mode AUDIT
 

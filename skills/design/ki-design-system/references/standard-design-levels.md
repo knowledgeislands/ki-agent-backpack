@@ -107,7 +107,7 @@ Whoever draws may be able to check only the markup, not the picture: an agent th
 
 **The reviewer takes the PNG**. The reviewer who renders a board for review takes its PNG in the same pass, with the repository's own browser automation, and commits it beside the board; the drawing session never does. A board carrying store data is rendered on the caller's side, as `ki-meeting`'s [Git and private data](../../../work/ki-meeting/references/standard-meeting.md#412-git-and-private-data) sets.
 
-**Fitting the PNG to the page.** The board's page writes its own content height to an attribute once it has laid out, and the render reads that attribute back and takes the screenshot at that height, so the PNG holds the whole board and no blank tail; the browser step is in [5.1](#51-fitting-a-boards-png-to-its-page). A board's README names only files committed beside it: a mock's README that named its generator and render scripts, kept elsewhere, sent readers to nothing.
+**Fitting the PNG to the page.** The board's page writes its own content height to an attribute once it has laid out, and the render reads that attribute back and takes the screenshot at that height, so the PNG holds the whole board and no blank tail; the browser step is in [5.1](#51-fitting-a-boards-png-to-its-page). A board's README names only files committed beside it.
 
 [Back to contents](#contents)
 
@@ -138,7 +138,7 @@ Where the files sit is shown in [5.2](#52-the-design-books-folder-layout), and t
 2. **2.2 Wireframes:** each template and page frame, shells first.
 3. **2.3 Mock-ups,** by [the component library's levels](standard-design-system.md#44-the-component-library) from the outside in: pages, templates, organisms, molecules, atoms, then tokens, each level naming its parts as the components document does and showing each in every state.
 
-The levels named here are the component library's, which follows atomic design as the house's choice: a different taxonomy later changes that one table and the books sorted by it, not this standard.
+The levels named here are the component library's; a different taxonomy changes that one table and the books sorted by it, not this standard.
 
 [Back to contents](#contents)
 
@@ -146,7 +146,7 @@ The levels named here are the component library's, which follows atomic design a
 
 ### 5.1 Fitting a board's PNG to its page
 
-The step [4.4](#44-seeing-what-was-drawn) relies on (on a shared workstation only through the shared Obscura browser): headless Chrome's `--dump-dom` reads back the attribute in which the board's page wrote its own content height, and the screenshot is then taken at that height. The evidence for the fit, and for a README that names only files committed beside the board, is in the store at `c9853881`.
+The step [4.4](#44-seeing-what-was-drawn) relies on (on a shared workstation only through the shared Obscura browser): headless Chrome's `--dump-dom` reads back the attribute in which the board's page wrote its own content height, and the screenshot is then taken at that height.
 
 [Back to contents](#contents)
 

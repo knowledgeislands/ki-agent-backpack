@@ -17,7 +17,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Environment
 
-An environment is where an agent's work runs: the files, tools, access and limits it works with, in the sense of [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md)' environment card. The Environment guild keeps what Knowledge Islands sets up there. Each concern is a family: a portable lead that holds the rules every runtime shares, and a runtime skill for each agent host that adds only its own delta. [The environment standard](references/standard-environment.md) holds the rules.
+The Environment guild keeps what Knowledge Islands sets up where an agent's work runs, as [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md)' environment card defines it. Each concern is a family: a portable lead with the rules every runtime shares, and a runtime skill for each agent host adding only its own delta. [The environment standard](references/standard-environment.md) holds the rules.
 
 ## Members
 

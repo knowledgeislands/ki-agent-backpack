@@ -16,7 +16,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the Design System standard](standard-design-system.md), [the design levels](standard-design-levels.md), [the annotated board](standard-annotated-board.md) and [the rubric](rubric.md). The Design System standard is Knowledge Islands house policy, derived from the 5G-EMERGE Phase 3 calendars page of October 2026 and adopted as a harness standard by `KI-HARNESS-GOV-173`. The floor cites WCAG; the placement model rests on the harness's own documentation standards. Mode REFRESH reads this file and records what it checked in the [Last review](#3-last-review) block.
+The sources behind [the Design System standard](standard-design-system.md), [the design levels](standard-design-levels.md), [the annotated board](standard-annotated-board.md) and [the rubric](rubric.md). The Design System standard is Knowledge Islands house policy. The floor cites WCAG; the placement model rests on the harness's own documentation standards. Mode REFRESH reads this file and records what it checked in the [Last review](#3-last-review) block.
 
 [Back to contents](#contents)
 
@@ -57,7 +57,7 @@ The floor follows one specification, and the house's own documentation standards
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read the authoritative source and the atomic design source, and no rule needs a change. WCAG 2.2 is still the Recommendation of 12 December 2024, and 1.4.1, 1.4.3, 1.4.11, 2.1.1 and 2.4.7 read as [the floor](standard-design-system.md#410-the-floor) cites them; Brad Frost's atomic design still names atoms, molecules, organisms, templates and pages. The Guides, Specifications, Decision Records and design format standards still own what the skill routes to them.
+The latest review, on 23 November 2026, found no rule needing change: WCAG 2.2 criteria 1.4.1, 1.4.3, 1.4.11, 2.1.1 and 2.4.7 read as [the floor](standard-design-system.md#410-the-floor) cites them, atomic design still names the same six levels, and the routed-to standards still own what the skill routes to them.
 
 **Watching:**
 

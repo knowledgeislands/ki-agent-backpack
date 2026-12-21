@@ -60,22 +60,13 @@ The target and its rendering, the comparison, and recovery from a partial update
 
 ### 4.1 The native Codex surface
 
-`ki-env-binding-chatgpt` owns the native Codex surface after `ki-env-binding` establishes the canonical source.
-
 The target is `~/.codex/config.toml` and its `[mcp_servers.*]` entries. This is application-owned TOML that can contain non-KI entries, including app-provided servers. Compare full non-secret targeted definitions read-only during audit. Render only canonical entries targeting `chatgpt-codex`, using `codex mcp add` so Codex owns its merge and formatting behavior. Do not template or rewrite the complete TOML file; do not remove unrecognised entries. Repository selection and hosted Codex activation are coordinator-owned; configuration parity never proves either activation or runtime health.
 
 [Back to contents](#contents)
 
 ### 4.2 Comparison
 
-The comparison asks whether a native Codex definition says what the canonical source says. It is read-only: it never executes a configured command and never reads or compares a secret value. The matching rules are:
-
-- A command containing `/` matches only the exact source value.
-- A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never accepts basename equivalence.
-- Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion.
-- Environment keys are exact and literal values are exact. An `{ op: ... }` source requires the same key with a non-empty rendered string, without reading or comparing its secret value.
-- URLs remain exact.
-- Unrelated native servers are outside comparison scope.
+The comparison asks whether a native Codex definition says what the canonical source says, under the [native definition matching](../../ki-env-binding/references/standard-cross-surface-binding.md#45-native-definition-matching) rules.
 
 [Back to contents](#contents)
 

@@ -18,6 +18,7 @@ ki-status: in force
   - [4.2 Comparison and ownership](#42-comparison-and-ownership)
   - [4.3 Edits flow through the source](#43-edits-flow-through-the-source)
   - [4.4 Host surface selection](#44-host-surface-selection)
+  - [4.5 Native definition matching](#45-native-definition-matching)
 
 ## 1. Introduction
 
@@ -35,6 +36,7 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 - Comparing an explicitly selected mcporter configuration with the source.
 - Which skill owns each surface, and how edits flow.
 - Host surface selection for host-bound runtimes.
+- The matching rules every runtime adapter applies to native definitions.
 
 [Back to contents](#contents)
 
@@ -57,7 +59,7 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 
 ## 4. Rules
 
-The source, its comparison, how edits flow, and host surface selection.
+The source, its comparison, how edits flow, host surface selection and native definition matching.
 
 ### 4.1 The canonical source
 
@@ -91,5 +93,18 @@ Edits flow through the canonical source and its selected renderer or adapter. Ne
 A host-bound runtime reaches KI MCP servers through its own host's mcporter bridge. Claude Code, Claude Desktop and Codex are host-bound on whichever host they run on. claude.ai connectors belong to cloud sessions. An unauthorised connector in a host-bound session is expected state; report it only when a task needs that service and no bridge route provides it.
 
 Each host owns its canonical inventory, bridge and secret store. A runtime never depends on another host's loopback bridge. Reaching a bridge across hosts is an exposure decision for the host's owner, not a binding default.
+
+[Back to contents](#contents)
+
+### 4.5 Native definition matching
+
+Runtime adapters compare a native definition with the canonical source read-only: never executing a configured command and never reading or comparing a secret value. The matching rules are:
+
+- A command containing `/` matches only the exact source value.
+- A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never accepts basename equivalence.
+- Each argument matches its exact source value or, for `~` and `~/`, its deterministic selected-home expansion.
+- Environment keys are exact and literal values are exact. An `{ op: ... }` source requires the same key with a non-empty rendered string, without reading or comparing its secret value.
+- URLs remain exact.
+- Unrelated native servers are outside comparison scope.
 
 [Back to contents](#contents)
