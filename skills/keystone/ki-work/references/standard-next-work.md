@@ -165,12 +165,7 @@ Parked work is not a route: a change in a package is only ever open, done or can
 
 #### 4.4.1 Non-KB repositories
 
-Selection follows one order, as the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) states:
-
-1. adoption, holds and dependencies first;
-2. horizon;
-3. `ki-priority` (`high` a material cost from deferral, `medium` useful planned progress, `low` a discretionary benefit, an absent one reading as `medium`);
-4. `ki-size`, smallest first.
+Selection follows the one order the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) states: adoption, holds and dependencies first, then horizon, priority, target date and size, smallest first, an absent priority reading as `medium`.
 
 Priority never crosses horizons: a `high` record at a later horizon is not selected ahead of earlier work, but prompts a proposal to move its horizon through the steps below.
 

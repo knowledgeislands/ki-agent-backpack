@@ -112,7 +112,7 @@ Every adapter maps these abstract terms:
 - **Horizon** - when adopted, open work is intended: now, next, soon, future, or hold. Hold carries a reason, a named release condition, and an optional review date.
 - **Priority** - how important the work is among records at the same horizon: high, a material cost from deferral; medium, useful planned progress; or low, a discretionary benefit. It is written at capture, and an absent priority reads as medium.
 - **Size** - the relative end-to-end effort the work involves, from implementation to owner review but not external waiting, and not hours: s, m, l, or xl, xl meaning split before Ready. Required on open work from capture, provisional until revisited before Ready.
-- **Selection order** - adoption, holds and dependencies first, then horizon, then priority, then size, smallest first. Priority never crosses horizons; a high-priority record at a later horizon prompts a proposal to move its horizon.
+- **Selection order** - adoption, holds and dependencies first, then horizon, priority and size, smallest first, as the [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#43-priority-and-size) sets. Priority never crosses horizons; a high-priority record at a later horizon prompts a proposal to move its horizon.
 - **Resolution** - why cancelled work ended: obsolete, rejected, duplicate, merged, superseded, or returned, with a qualified target record for duplicate, merged, and superseded. Only the owning repository closes its own record.
 - **Classification** - `ki-kind` (deliver, decide, investigate, audit), optional `ki-purpose`, territory-owned `ki-project` or, for projectless work, an optional `ki-theme`, and repository-owned `ki-component`.
 

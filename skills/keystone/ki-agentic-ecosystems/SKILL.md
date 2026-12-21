@@ -54,13 +54,13 @@ Read them in order:
 16. [Instruction file](knowledge/industry/industry.instruction-file.md): a plain-text file a harness loads into sessions as standing instructions, such as `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`.
 17. [Plugin](knowledge/industry/industry.plugin.md): an installable bundle of skills and more that extends an agent harness.
 
-[Channel](knowledge/industry/industry.channel.md) is agreed too: something outside a session pushing events into it while it runs. Its place in the reading order is still to settle.
+[Channel](knowledge/industry/industry.channel.md) is agreed too: something outside a session pushing events into it while it runs.
 
 Pending, not yet defined here: integration, under a card for the ways into a session with channel and cross-session messaging.
 
 ### Specification cards
 
-All agreed, the last four on 19 November 2026, AHP's against its version 1.1.0:
+All agreed; AHP's is read against its version 1.1.0:
 
 - [The Agent Skills specification](knowledge/specs/agent-skills/spec.agent-skills.md), with its part [progressive disclosure](knowledge/specs/agent-skills/spec.agent-skills.progressive-disclosure.md).
 - [The Model Context Protocol](knowledge/specs/mcp/spec.mcp.md), with its parts [MCP host](knowledge/specs/mcp/spec.mcp.host.md), [MCP client](knowledge/specs/mcp/spec.mcp.client.md), [MCP server](knowledge/specs/mcp/spec.mcp.server.md), [tools](knowledge/specs/mcp/spec.mcp.tools.md) and [transports](knowledge/specs/mcp/spec.mcp.transports.md).
@@ -81,7 +81,7 @@ Knowledge Islands' own words, in the `system/` subgraph, each mapped onto the in
 - [Seat](knowledge/system/system.seat.md): the place for one role in one work package, `<package>@<role>`, held by an actor and kept when the actor changes.
 - [Bot](knowledge/system/system.bot.md), a proposal: an agent with its own memory and processes, a named identity an agent host keeps and wakes; the second of the two actor types that run, session and bot, `ki-kind: bot` on the roster, under the same rules and remit as a session, the store staying the record.
 
-One analogy card sits beside them, agreed on 19 November 2026: [the civic model, by analogy](knowledge/system/system.civic-map.md), the work model set beside the agora and forum, satrapies, edicts and memorials, the Royal Road's couriers and the tabularium, each with where it holds and where it breaks.
+One analogy card sits beside them: [the civic model, by analogy](knowledge/system/system.civic-map.md), the work model set beside the agora and forum, satrapies, edicts and memorials, the Royal Road's couriers and the tabularium, each with where it holds and where it breaks.
 
 ### Vendor subgraphs
 
@@ -100,7 +100,7 @@ Resource cards (`diagram.`) point to diagrams of the terms, kept with the backpa
 
 ## Adding a card
 
-A new card or a structural change is settled first on its own record in the backpack's roadmap, and the owner decides it; the site's resyncs go under the standing upkeep record, KI-HARNESS-GOV-287, and product cards' dated state-of-play edits are made in the site's repository. Only once settled is a card written here.
+A new card or a structural change is settled first on its own record in the backpack's roadmap, and the owner decides it; the site's resyncs go under the standing upkeep record, and product cards' dated state-of-play edits are made in the site's repository. Only once settled is a card written here.
 
 1. **Write the card** as `<id>.md` in its subgraph's folder under `knowledge/`, in the `ki-knowledge-graph` card format and with the properties [`_graph.md`](knowledge/_graph.md) requires of its type. A term card gives its purpose, then what the thing is and how it is built, the specifications it rests on, our conventions, and a link to the next card. A vendor card gives the vendor's word and its sense, its current examples, and its sources, and links to the industry's term with the predicate `_graph.md` sets for its match. A product card is not written here: it follows [the product cards standard](references/standard-product-cards.md) and is added to the site's repository.
 2. **Use only words already defined** on earlier term cards, and link the cards it builds on. Where a term rests on a specification, link the specification card, or a card for the part it rests on, or name the pending card's id until it is written.
@@ -122,13 +122,12 @@ This skill leads the Agentic ecosystems guild: its words, and agents at work. It
 
 ## Boundaries
 
-- **This skill says what a thing is.**
 - **`ki-knowledge-graph`** owns the card format, root definitions, subgraphs and link vocabularies, and how a graph is staged and tended; curating captures into cards belongs to the Inbox. It sits beside this skill in the Keystone guild.
 - **[`ki-skills`](../ki-skills/SKILL.md)** owns the knowledge kind and how a skill holds its graph.
 
 ## Operating modes
 
-Invoked as `help`, `-h` or `?`, explain the skill, its rules, its cards and its boundaries, then stop. With no recognised mode, give the same explanation and, only in an interactive session, offer a mode choice. It has no AUDIT or CONFORM: a knowledge skill holds knowledge and checks nothing.
+`help`, `-h` or `?`, or no recognised mode, explains the skill, its rules, its cards and its boundaries, then stops; only in an interactive session does it also offer a mode choice. It has no AUDIT or CONFORM: a knowledge skill holds knowledge and checks nothing.
 
 ### Mode EDUCATE
 
