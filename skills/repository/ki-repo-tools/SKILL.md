@@ -86,4 +86,4 @@ Invoked as `help`, `-h` or `?`, explain the skill, invocation, modes, capability
 
 - The standard is anchored to `tools-mgit` and `tools-ki`, plus external specs (shellcheck, bats, keep-a-changelog, semver, XDG, POSIX utility conventions, GNU coding standards, clig.dev, `NO_COLOR`); the [source list](references/sources.md) records them and Mode REFRESH re-fetches on the declared cadence.
 - Refer to another skill by its `name` (`ki-repo`, `ki-engineering`), never a file path; skills are relocatable.
-- The skill has no top-level public script; its executable governance surface is `scripts/rubric/items/index.ts`, loaded directly by `ki`.
+- Hosted execution carries no private checker, reporter, or compatibility wrapper. The skill has no top-level public script; its executable governance surface is `scripts/rubric/items/index.ts`, loaded directly by `ki`.

@@ -221,7 +221,7 @@ Each diagram has up to five forms under `docs/diagrams/`:
   - `light`: Archify's own `light` export, the light theme alone, its stylesheet and fonts inlined as in `dual`;
   - `dark`: Archify's own `dark` export, the dark theme alone, likewise;
   - `ki`: a static form painted from Tessera's light role, wash and font tokens, the `tessera-tokens` package the backpack vendors, with every paint resolved to a plain attribute, no `<style>`, no CSS variable and no `@font-face`, and each node icon whose meaning a KI symbol carries drawn as that symbol's glyph, so it renders the same in any SVG viewer, `rsvg-convert` included, for a design report or a page in the Knowledge Islands look;
-  - `ki-dark`: the `ki` form in Tessera's dark appearance, since a static SVG carries one palette. `ki-night` is its deprecated alias; use `ki-dark`.
+  - `ki-dark`: the `ki` form in Tessera's dark appearance, since a static SVG carries one palette. `ki-night` is its deprecated alias, accepted for one release so no repository declaring it breaks; use `ki-dark`.
 
   A design report uses `ki` or `light`, committed beside the subject's Project note as `ki-work design` sets.
 

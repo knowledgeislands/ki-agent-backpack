@@ -16,7 +16,7 @@ argument-hint: 'help | shutdown hard | shutdown soft | startup | startup <territ
 
 **Kind:** process. Holds the forge, Knowledge Islands' agentic factory, and its reboot: bringing every actor, package and machine back online as if after a power cut when the picture of what is in flight is lost, or as a drill.
 
-Read [the forge standard](references/standard-forge.md) before running any part of a reboot, or returning to work under one.
+Read [the forge standard](references/standard-forge.md) before running any part of a reboot, or returning to work under one. Read the sources only to trace a rule to the change it came from.
 
 ## The reboot
 
