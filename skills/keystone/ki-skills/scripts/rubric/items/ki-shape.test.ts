@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createKiShapeContext } from '../contexts/contexts.ts'
+import { skillMentions } from '../contexts/dependencies.ts'
 import { KI_SHAPE } from './ki-shape.ts'
 
 const referenceVocabulary = KI_SHAPE.items.find(({ code }) => code === 'KI-SHAPE-6')
@@ -298,6 +299,20 @@ describe('KI-SHAPE-21', () => {
         status: 'VIOLATION',
         message: 'line 7 relies on `ki-c` without declaring it in ki-depends-on or ki-optional-depends-on'
       }
+    ])
+  })
+
+  test('passes a KI-theme SVG export form name but still flags an unknown skill name', () => {
+    const run = (body: string) =>
+      bodyReferences.mechanical?.audit.run(
+        createKiShapeContext({
+          skill: { name: 'ki-a', dependsOn: '[ki-b]', dependencyGraph: graph, skillMentions: skillMentions(body) }
+        })
+      )
+    const forms = 'It exports the `dual`, `light`, `dark`, `ki` and `ki-dark` SVG forms; `ki-night` is an alias.'
+    expect(run(forms)).toEqual([{ status: 'PASS', message: expect.stringContaining('declared') }])
+    expect(run(`${forms}\nRoute layout questions to \`ki-darkroom\`.`)).toEqual([
+      { status: 'VIOLATION', message: 'line 2 references `ki-darkroom`, which is not a skill in this collection' }
     ])
   })
 })

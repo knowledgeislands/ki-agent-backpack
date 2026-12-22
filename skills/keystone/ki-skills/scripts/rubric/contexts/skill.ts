@@ -33,11 +33,16 @@ for (const family of d.families) for (const item of family.items) {
 }
 console.log(JSON.stringify({ judgmentOnly, unreviewed, invalid }))`
 
-/** Load the skill's own catalogue in a separate Bun process and read each judgment-only item's verdict. */
+/**
+ * Load the skill's own catalogue in a separate Bun process and read each judgment-only item's verdict.
+ * When the audit runs inside a compiled Bun executable such as `ki`, `process.execPath` is that
+ * executable, so `BUN_BE_BUN=1` makes it behave as the Bun CLI; plain Bun ignores the variable.
+ */
 const judgmentVerdicts = (indexPath: string): JudgmentVerdictEvidence => {
   if (!existsSync(indexPath)) return { state: 'absent' }
   const result = spawnSync(process.execPath, ['--eval', VERDICT_PROBE, pathToFileURL(indexPath).href], {
     encoding: 'utf8',
+    env: { ...process.env, BUN_BE_BUN: '1' },
     timeout: 60_000
   })
   if (result.status !== 0)

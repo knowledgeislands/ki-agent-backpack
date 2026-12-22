@@ -158,6 +158,14 @@ export const KI_FRONT_MATTER_FIELDS: ReadonlySet<string> = new Set([
   'ki-workers'
 ])
 
+/**
+ * Value names that share the `ki-` prefix but name no skill: the `ki-diagrams` SVG export forms
+ * painted in the KI theme, `ki-dark` and its deprecated alias `ki-night`. A body that names one
+ * in backticks is naming a form, so these exact tokens are not skill mentions; any other unknown
+ * `ki-*` token still is.
+ */
+export const KI_NON_SKILL_VALUES: ReadonlySet<string> = new Set(['ki-dark', 'ki-night'])
+
 const SKILL_NAME_RE = /`(ki-[a-z0-9]+(?:-[a-z0-9]+)*)`/g
 
 const stripFences = (markdown: string): string =>
@@ -173,7 +181,7 @@ export const skillMentions = (body: string): SkillMention[] => {
     .split(/\r?\n/)
     .forEach((line, index) => {
       for (const match of line.matchAll(SKILL_NAME_RE)) {
-        if (KI_FRONT_MATTER_FIELDS.has(match[1] as string)) continue
+        if (KI_FRONT_MATTER_FIELDS.has(match[1] as string) || KI_NON_SKILL_VALUES.has(match[1] as string)) continue
         const before = line.slice(Math.max(0, (match.index ?? 0) - 40), match.index)
         mentions.push({ name: match[1] as string, line: index + 1, reliance: RELIANCE_RE.test(before) })
       }
