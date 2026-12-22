@@ -1,7 +1,9 @@
 /**
  * Provenance tags in rule text (standard-authoring.md 4.9): a decision id such as `NAME-STAYS a`, or a parenthesised
- * name and full date, in the live Markdown of a repository. History lives in Git and in a change document's own
- * decision list, so decision records, a change document's decision list and closed or archived records are not read.
+ * name and full date, in the rule and guidance text of a repository: AGENTS.md, CLAUDE.md, souls, skills, standards
+ * and, in a Cairn store, its bot and binding pages. History lives in Git and in a change document's own decision
+ * list, so records, change documents, meetings, changelogs, roadmap items, inboxes and app docs are not read, nor are
+ * decision records and closed or archived documents.
  */
 
 export type ProvenanceTagHit = { path: string; line: number; text: string }
@@ -30,6 +32,22 @@ const field = (frontmatter: string, name: string): string | undefined =>
     ?.trim()
     .replace(/^(['"])(.*)\1$/, '$2')
 
+/**
+ * Whether a document holds rule or guidance text: AGENTS.md, CLAUDE.md, SOUL.md, SKILL.md, a `references/` file under
+ * a `skills/` tree, a `standard-*.md` standard and, in a Cairn store (`store`, set when STORE.md is at the repository
+ * root), the root BOTS.md, BINDINGS.md and STORE.md and the pages directly in `bots/`.
+ */
+export const provenanceInScope = (path: string, store = false): boolean => {
+  const parts = path.split('/')
+  const name = parts[parts.length - 1] ?? ''
+  if (['AGENTS.md', 'CLAUDE.md', 'SOUL.md', 'SKILL.md'].includes(name) || /^standard-.+\.md$/.test(name)) return true
+  const skills = parts.indexOf('skills')
+  if (skills >= 0 && parts.slice(skills + 1, -1).includes('references') && /\.md$/i.test(name)) return true
+  if (!store) return false
+  if (parts.length === 1) return ['BOTS.md', 'BINDINGS.md', 'STORE.md'].includes(name)
+  return parts.length === 2 && parts[0] === 'bots' && /\.md$/i.test(name)
+}
+
 /** Whether a document is a decision record, a closed or archived record, or lives where either does. */
 export const provenanceExempt = (path: string, content: string): boolean => {
   const parts = path.split('/')
@@ -44,9 +62,9 @@ export const provenanceExempt = (path: string, content: string): boolean => {
   return CLOSED.has((field(frontmatter, 'ki-status') ?? '').toLowerCase())
 }
 
-/** Each line of a live document that carries a provenance tag, outside fenced blocks and a change's decision list. */
-export const provenanceTagHits = (path: string, content: string): readonly ProvenanceTagHit[] => {
-  if (provenanceExempt(path, content)) return []
+/** Each line of a rule or guidance document that carries a provenance tag, outside fenced blocks and a change's decision list. */
+export const provenanceTagHits = (path: string, content: string, store = false): readonly ProvenanceTagHit[] => {
+  if (!provenanceInScope(path, store) || provenanceExempt(path, content)) return []
   const frontmatter = FRONTMATTER.exec(content)
   const change = /^change(?:@|$)/.test(field(frontmatter?.[1] ?? '', 'ki-document-type') ?? '')
   const hits: ProvenanceTagHit[] = []

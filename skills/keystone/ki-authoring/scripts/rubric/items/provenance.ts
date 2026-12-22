@@ -5,7 +5,7 @@ const PROV_TAGS: RubricItem<ProvenanceRubricContext> = {
   code: 'PROV-tags',
   title: 'rule text carries no provenance tag',
   description:
-    "No live Markdown document carries a decision id with its answer letter, or a name with a full date in brackets, beside its rule or guidance text. Fenced code blocks are not read, nor are decision records (`ADR-`, `XDR-` and `DDR-` files, and any document with `ki-decision-type`), a change document's decision list, documents whose `ki-status` is closed (`done`, `cancelled`, `closed`, `archived`, `superseded`, `withdrawn`, `obsolete` or `rejected`), or anything under an `archive`, `archived` or `decisions` folder. A plain document id in a link, such as `ADR-PERSONAL-DOTFILES-003`, is not a tag.",
+    "No rule or guidance document carries a decision id with its answer letter, or a name with a full date in brackets, beside its rule or guidance text. The documents read are AGENTS.md, CLAUDE.md, souls (`SOUL.md`), skills (`SKILL.md` and the `references/` files under a `skills/` tree) and standards (`standard-*.md`), and, in a Cairn store (STORE.md at the repository root), its BOTS.md, BINDINGS.md, STORE.md and the pages in `bots/`. Records, change documents, meetings, changelogs, roadmap items, inboxes and app docs are not read. Within those, fenced code blocks are not read, nor are decision records (`ADR-`, `XDR-` and `DDR-` files, and any document with `ki-decision-type`), a change document's decision list, documents whose `ki-status` is closed (`done`, `cancelled`, `closed`, `archived`, `superseded`, `withdrawn`, `obsolete` or `rejected`), or anything under an `archive`, `archived` or `decisions` folder. A plain document id in a link, such as `ADR-PERSONAL-DOTFILES-003`, is not a tag.",
   sources: ['standard-authoring.md#49-no-provenance-in-rule-text'],
   mechanical: {
     level: 'FAIL',
@@ -17,7 +17,8 @@ const PROV_TAGS: RubricItem<ProvenanceRubricContext> = {
     audit: {
       phase: 'INSPECT',
       run: ({ hits }) => {
-        if (hits.length === 0) return [{ status: 'PASS', message: 'no live document carries a provenance tag' }]
+        if (hits.length === 0)
+          return [{ status: 'PASS', message: 'no rule or guidance document carries a provenance tag' }]
         return hits.map((hit) => ({
           status: 'VIOLATION' as const,
           message: `line ${hit.line}: provenance tag in rule text — ${hit.text.length > 160 ? `${hit.text.slice(0, 157)}...` : hit.text}`,

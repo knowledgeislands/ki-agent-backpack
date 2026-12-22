@@ -280,7 +280,7 @@ export type FolderPagesRubricContext = {
   held: readonly string[]
 }
 export type ProvenanceRubricContext = {
-  /** Each line of a live document that carries a provenance tag. */
+  /** Each line of a rule or guidance document that carries a provenance tag. */
   hits: readonly ProvenanceTagHit[]
   /** Held folders the check did not read: held, not evaluated. */
   held: readonly string[]
@@ -1284,7 +1284,13 @@ export const createAuthoringSession = (
     },
     provenance: {
       hits: targetExists
-        ? typedPaths.flatMap((path) => provenanceTagHits(path, readFileSync(join(target, path), 'utf8')))
+        ? typedPaths.flatMap((path) =>
+            provenanceTagHits(
+              path,
+              readFileSync(join(target, path), 'utf8'),
+              !isHeld(held, 'STORE.md') && existsSync(join(target, 'STORE.md'))
+            )
+          )
         : [],
       held
     },

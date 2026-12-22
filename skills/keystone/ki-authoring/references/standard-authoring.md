@@ -244,7 +244,7 @@ History lives in Git and in a change document's own decision list, never in the 
 - **A change document's decision list,** where the id and the date are the record itself.
 - **A link to a decision record by its title,** with the record's full identifier in brackets after it, as 4.7 sets.
 
-A bare id that other text cross-references is changed to plain words or a link before it is removed. Rubric item **PROV-tags** fails a decision-id tag in the live Markdown of a repository; decision records, a change document's decision list and closed or archived records are not read.
+A bare id that other text cross-references is changed to plain words or a link before it is removed. Rubric item **PROV-tags** fails a decision-id tag in rule and guidance text only: AGENTS.md, CLAUDE.md, souls, skills (`SKILL.md` and their `references/` files) and standards, and, in a Cairn store, its BOTS.md, BINDINGS.md, STORE.md and `bots/` pages. Records, change documents, meetings, changelogs, roadmap items, inboxes and app docs are not read, nor are decision records and closed or archived documents.
 
 [Back to contents](#contents)
 
