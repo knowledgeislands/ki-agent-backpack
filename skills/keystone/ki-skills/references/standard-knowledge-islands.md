@@ -28,7 +28,7 @@ ki-status: in force
 
 The portable [Agent Skills standard](standard-agent-skills.md) says what any skill is. This standard adds what a skill must also do to belong to the Knowledge Islands set: survive being moved or symlinked; say plainly what kind of skill it is and when it applies; compose with its sibling skills in a way the tooling can read; be installable by any contributor, not only its author; and not compete with its siblings for the same request. Each rule below exists to keep one of those promises.
 
-The rules run in four parts. [4.1](#41-linking-and-portability) covers how a skill links to its own files and to other skills. [4.2](#42-skill-shape), the largest part, covers the shape of a skill: when it applies, what kind it is, how it relates to other skills, which files it holds and where. [4.3](#43-cross-skill-collision) checks a skill against its siblings, and [4.4](#44-runtime-portability) says when a skill may name an agent runtime. The [rubric](rubric.md) turns the rules into executable checks, in the KI-LINK, PORT, KI-SHAPE, KI-INVOKE and COLL families, derived from this standard and the decision records the rules cite. The frontmatter keys the rules set are tabulated in [5.1](#51-frontmatter-keys). The sources behind these rules are in [the sources file](sources.md).
+The [rubric](rubric.md) turns the rules into executable checks, in the KI-LINK, PORT, KI-SHAPE, KI-INVOKE and COLL families. The frontmatter keys the rules set are tabulated in [5.1](#51-frontmatter-keys). The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -85,7 +85,7 @@ Knowledge Islands skills survive relocation and symlinking, and a skill's on-dis
 
 ### 4.2 Skill shape
 
-This part sets what a skill declares about itself and how it is laid out: when it applies to a repository, what kind it is, how it relates to other skills and shares code with them, which runtimes and guild it names, how it reads repository configuration, which modes it offers, which files it may hold and where, and the one repository-local exception. The keys it names are listed in [5.1](#51-frontmatter-keys).
+What a skill declares about itself and how it is laid out. The keys it names are listed in [5.1](#51-frontmatter-keys).
 
 **Applicability.** Every KI skill declares one orthogonal repository-applicability value in exact frontmatter: `ki-applicability: baseline | detected | declaration-only | invocation-only`. It says when the skill is brought into play for a repository, and it is separate from kind, from dependency composition, from runtime compatibility and from host activation, none of which it replaces. (ADR-KI-HARNESS-SKILLS-013)
 
@@ -118,17 +118,11 @@ This part sets what a skill declares about itself and how it is laid out: when i
 - The extension-free module name resolves to one safe provider file at `scripts/shared/<module>.ts`, and the dependency materialiser places a regular-file copy at the same `scripts/shared/<module>.ts` path in the consumer. A skill imports only that local module, never a sibling skill source path or a checkout-relative path.
 - Published and materialised module names share one namespace and must not collide.
 - The declaration creates no governance coverage or composition edge.
-- `ki-skills` provides the canonical compile-time `rubric` contract; generic execution, validation, progress, transactions, and reporting belong to `ki`.
+- `ki-skills` provides the canonical compile-time `rubric` contract, as [the rubric-authoring standard](standard-rubric-authoring.md#43-target-layout) sets.
 
 **Runtime compatibility is installation metadata, not prose classification.** A skill that is useful only from specific agent runtimes declares `ki-supported-runtimes: [<runtime>...]` as a non-empty, duplicate-free single-line flow list using the same `claude-code` and `chatgpt-codex` identifiers as `[skills.ki-repo].supported_runtimes`. It also declares `ki-runtime-binding: true`, which separately marks its prose as intentionally runtime-specific. Absence of `ki-supported-runtimes` means the skill is portable across the runtimes an installed backpack and host support. Activation uses the list to create only compatible runtime-discovery links; it never infers compatibility from a suffix or duplicates a restricted skill into every configured agent.
 
-**Guild membership is declared, never foldered.** (rubric **KI-SHAPE-22**)
-
-- Every Knowledge Islands skill names the guild it belongs to in exact frontmatter, `ki-guild: <guild>`, and a lead skill also names the guild it leads, `ki-leads: <guild>`. Each key carries the `ki-` prefix every Knowledge Islands key carries, so none collides with the Agent Skills specification's.
-- A lead is a member of Keystone, `ki-guild: keystone`, and only `ki-keystone` leads Keystone.
-- The folder a skill sits in is storage, not structure: membership is read from the frontmatter, never from the path.
-- A repository-local `ki-self` belongs to no guild.
-- What a guild and its lead are, and how Keystone is joined, is set by [the guilds standard](standard-guilds.md).
+**Guild membership is declared, never foldered.** Every skill declares `ki-guild: <guild>`, and a lead also `ki-leads: <guild>`; the rules, including that the folder is storage, not structure, are in [the guilds standard](standard-guilds.md#44-membership). (rubric **KI-SHAPE-22**)
 
 **Repository configuration.** A skill that reads declared repo config does so through the shared **`.ki.toml`**, the file whose presence marks a Knowledge Islands–compliant repo and whose contract is defined by `ki-repo`, and only through **its own `[<skill-name>]` table**. It **validates that table**: it warns on a key it doesn't recognise (a typo or stale option should surface, not silently do nothing) and advises dropping one that merely restates a default, while leaving every other skill's table untouched, even keys it can't interpret. Validate down, ignore across. (`ki-repo` is the reference implementation.)
 
@@ -164,7 +158,7 @@ The rubric checks a graph mechanically. The root definition is a card of type `g
 
 A standard or sources file that does not yet follow its format is out of date: AUDIT reports it, and it is brought into line when next changed. A skill includes only the classes it needs. A bare `standards.md`, `<topic>-standards.md`, nested `references/` content, and ad hoc `guide`, `contract`, or `format` filenames are not alternate classes. Templates and other reusable output material live under `assets/`. The executable catalogue remains `scripts/rubric/items/index.ts`; domain-specific executable helpers remain under `scripts/`. Graph cards are named by their ids rather than by these classes. This is a convention of the `ki-*` set rather than a requirement on every Agent Skill, so a skill outside a Knowledge Islands repo is exempt for now (rubric **KI-SHAPE-6**). (ki-agent-backpack README)
 
-**Generated local state.** When a KI-governed skill needs durable, generated local state that is neither a source script nor a reference, it stores it in a root `.ki-meta/` directory; it remains local implementation state, not a second skill root. With `knowledge/`, which holds a skill's knowledge graph as set out above, it is one of the two KI-specific additions to the portable `references/` / `scripts/` / `assets/` support-directory vocabulary, which the Agent Skills specification allows, since a skill may hold any files and directories beyond `SKILL.md`. (rubric **LAY-3**)
+**Generated local state.** When a KI-governed skill needs durable, generated local state that is neither a source script nor a reference, it stores it in a root `.ki-meta/` directory; it remains local implementation state, not a second skill root. With `knowledge/`, it is one of the two KI-specific additions to the portable `references/` / `scripts/` / `assets/` vocabulary. (rubric **LAY-3**)
 
 **The repository-local exception.** A committed repository-local `.agents/skills/ki-self/` source is the one direct-governance exception to installed-backpack resolution. It still publishes `scripts/rubric/items/index.ts`, is executable only when the repository explicitly declares `[skills.ki-self]`, and remains subject to the retired-runner prohibition. Its REFRESH mode names the repository-owned source rather than a backpack owner.
 

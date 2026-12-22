@@ -84,7 +84,7 @@ The rules, part by part.
 4. **Detect phases.** Group consecutive events where the dynamics shift, and label each group from a descriptive vocabulary: opening, challenge, escalation, clarification, mediation, de-escalation, resolution, unresolved disagreement. The labels are descriptions, not a required sequence, and the boundaries come from the material.
 5. **Read the participants.** For each participant, describe their dominant tone, their conversational role, their assertiveness or defensiveness, whether their contributions build or confront, and how their approach changes over time, each with the events that show it and an alternative reading where the evidence allows one. Describe behaviour within this exchange only; make no claim about anyone's personality.
 6. **Conclude.** Write the key takeaways and an overall read: the character of the exchange, its main sources of tension or misunderstanding, its turning points, how far it resolved, and what stays uncertain.
-7. **Validate.** Every conclusion traces to events, every event to its place in the source, every score carries its basis, and alternative readings are kept where the evidence supports them. The contract below is checked mechanically before anything is rendered.
+7. **Validate.** Every conclusion traces to events, every event to its place in the source, every score carries its basis, and alternative readings are kept where the evidence supports them; [4.4](#44-the-analysis-contract) is checked mechanically before anything is rendered.
 
 [Back to contents](#contents)
 
@@ -128,7 +128,7 @@ One analysis is one JSON document conforming to [`assets/eda-analysis.schema.jso
 
 Each event carries a tension band that follows its score, as [5.2](#52-tension-bands) sets out.
 
-[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract and its cross-references, so that it checks event references and, where a source or cited messages are supplied, checks quotations against them, as [5.3](#53-what-the-validator-checks) lists. An analysis that fails is repaired before it is rendered.
+[`scripts/validate-analysis.ts`](../scripts/validate-analysis.ts) checks a document against the contract, its cross-references and, where a source is supplied, its quotations, as [5.3](#53-what-the-validator-checks) lists. An analysis that fails is repaired before it is rendered.
 
 [Back to contents](#contents)
 

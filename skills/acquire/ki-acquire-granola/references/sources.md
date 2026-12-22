@@ -46,7 +46,7 @@ Granola's published documentation, and the client whose transport the standard r
 
 On 3 December 2026 Granola's withdrawal of `list_meetings` moved enumeration onto `search_meetings`. Its live schema, read on the local bridge without calling any Granola tool, marks `list_meetings` deprecated in favour of `search_meetings` without keywords, and gives what [4.2](standard-granola-acquisition.md#42-complete-identity-enumeration) now relies on: browsing newest first without a query, `captured_by_me_only`, a page cap of 100, cursor paging that may return short or empty pages, a `completion_status` of `incomplete` when continuation is unavailable, cursors that expire after 15 minutes, grouped duplicate recordings, `folder_id` taking in nested folders, and at most two concurrent calls. Folder routing in [4.3](standard-granola-acquisition.md#43-folder-routing) now names folders by `fol_` IDs beside legacy UUIDs. The outside documentation was not re-read.
 
-The full review before that, on 23 November 2026, re-read all four outside sources, and no rule changed. The MCP documentation keeps its endpoint and browser OAuth, and the personal notes it now names include notes shared directly with the principal, which [4.1](standard-granola-acquisition.md#41-owned-notes-and-source-boundary) already excludes; shared-screen snapshots and historical export are unchanged in substance; and nothing in the mcporter configuration changes the credential boundary in 4.1. No live schema was inspected and no Granola tool was called.
+The review before that, on 23 November 2026, re-read all four outside sources and changed no rule.
 
 **Watching**
 

@@ -41,7 +41,7 @@ The standard follows the BCP 14 pair; a local sample supports discovery only.
 | --- | --- | --- |
 | SPECS-SAMPLE — Local sampled reference corpus — supporting discovery, not normative authority | Discovery of how Specifications are laid out in practice | 2026-08-12 |
 
-The initial `vallearmonia-website/docs/specs/` sample has no reproducible immutable locator in this source record. It remains supporting discovery only and cannot establish the house layout, serial, or verification contract. Reintroduce it as a reproducible source only with a stable URL and sampled revision.
+The `vallearmonia-website/docs/specs/` sample has no reproducible immutable locator. It remains supporting discovery only and cannot establish the house layout, serial, or verification contract; cite it as a source only with a stable URL and sampled revision.
 
 [Back to contents](#contents)
 

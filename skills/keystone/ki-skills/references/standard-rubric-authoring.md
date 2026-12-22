@@ -29,9 +29,6 @@ ki-status: in force
   - [4.13 Host findings and reporting](#413-host-findings-and-reporting)
   - [4.14 Generated rubric publication](#414-generated-rubric-publication)
   - [4.15 Verification](#415-verification)
-  - [4.16 Review boundary](#416-review-boundary)
-  - [4.17 Implementation units](#417-implementation-units)
-  - [4.18 Rollout checklist](#418-rollout-checklist)
 - [5. Reference](#5-reference)
   - [5.1 The target layout](#51-the-target-layout)
   - [5.2 The rubric item and execution types](#52-the-rubric-item-and-execution-types)
@@ -42,9 +39,7 @@ ki-status: in force
 
 A governance skill says what good looks like in a standard, and then needs a way to check it. This standard is the target model for turning that standard into a rubric that a machine can run: a structured catalogue of criteria, each with a stable code, that the `ki` host loads, audits against and, where it is safe, conforms. The aim is that a skill's author writes only the rules and the evidence for them, while everything generic, such as running the checks in order, turning outcomes into findings, reporting progress and publishing changes safely, belongs to the host and is written once.
 
-`ki-skills` proves the model as the self-governing root of the governance-skill system. Later skills adopt it one at a time, rather than each inventing its own checker architecture, so this standard is focused on the what, how and why, not the how-to-build. The rules follow the knowledge chain from sources to findings, then the layout, the parts of a rubric and their types, how a rubric runs, how a skill and the host divide the work, and how a skill is verified and rolled out. The exact layout tree and the TypeScript types are in [section 5](#5-reference).
-
-Use this guide when creating or refactoring a governance skill's rubric implementation. The sources behind these rules are in [the sources file](sources.md).
+`ki-skills` is the self-governing root of the governance-skill system, and every skill adopts the model rather than inventing its own checker architecture. The exact layout tree and the TypeScript types are in [section 5](#5-reference). Use this guide when creating or refactoring a governance skill's rubric implementation. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -58,7 +53,7 @@ How a governance skill's standard becomes a structured, executable rubric hosted
 - Rubric families and items, their maintenance, and the shared type shape.
 - Execution and phasing, context and evidence, and the host and session boundary.
 - The generated `rubric.md` publication and any optional projection.
-- The EDUCATE boundary, host findings and reporting, verification, review, implementation units and rollout.
+- The EDUCATE boundary, host findings and reporting, and verification.
 
 [Back to contents](#contents)
 
@@ -121,18 +116,13 @@ Each layer has one responsibility:
 
 ### 4.3 Target layout
 
-A governed skill is laid out as follows; the full tree is in [5.1](#51-the-target-layout).
-
-- Under `scripts/shared/`, the materialised compile-time rubric contract, `rubric.ts`, and its test.
-- Under `scripts/rubric/`, the skill's private implementation: `items/`, holding `index.ts`, the sole default-exported skill catalogue, and one `<family>.ts` for each family, each a complete `RubricFamily`; and `contexts/`, holding the domain evidence and safe draft capabilities in `<evidence>.ts` files and the operation-scoped `RubricSession` in `subjects.ts`.
-- `assets/` for templates.
-- Under `references/`, one or more normative `standard-<topic>.md` files, the generated `rubric.md` publication, `sources.md` for provenance and refresh state, and, optionally, `exemplars.md` for worked examples and a `mode-<verb>.md` for an independently invoked procedure.
+A governed skill is laid out as the tree in [5.1](#51-the-target-layout) shows: the materialised compile-time rubric contract in `scripts/shared/`, the skill's private implementation in `scripts/rubric/` (`items/` holding the sole default-exported catalogue and one complete `RubricFamily` per `<family>.ts`; `contexts/` holding the domain evidence, safe draft capabilities and the operation-scoped `RubricSession`), templates in `assets/`, and the closed `references/` vocabulary of [the Knowledge Islands standard](standard-knowledge-islands.md#42-skill-shape).
 
 The host loads only `scripts/rubric/items/index.ts`; a governed skill does not ship its own AUDIT, CONFORM, checker, or reporter command surface.
 
-Private reusable implementation lives in `scripts/internal/`. Modules published through `ki-shared-modules` and local copies materialised through `ki-shared-dependencies` live in `scripts/shared/`.
+Private reusable implementation lives in `scripts/internal/`; modules published through `ki-shared-modules` and local copies materialised through `ki-shared-dependencies` live in `scripts/shared/`.
 
-Every non-test TypeScript file directly under `scripts/` is a deliberate public skill command. Its leading documentation comment states `Purpose:`, the canonical `Run: bun scripts/<name> --help` invocation, and `Boundary:` (no-write or exact mutation scope). Retain one only when its capability sits outside governed rubric execution and it has useful `--help`, explicit error handling, and focused tests. Move private implementation to `scripts/internal/`, compile-time shared modules to `scripts/shared/`, and rubric behaviour to `scripts/rubric/`; remove wrappers, one-off migration helpers, and validators whose capability belongs to `ki` or to the rubric host.
+Every non-test TypeScript file directly under `scripts/` is a public command, as [the Agent Skills standard](standard-agent-skills.md#444-scripts) sets. Retain one only when its capability sits outside governed rubric execution and it has useful `--help`, explicit error handling, and focused tests. Move private implementation to `scripts/internal/`, compile-time shared modules to `scripts/shared/`, and rubric behaviour to `scripts/rubric/`; remove wrappers, one-off migration helpers, and validators whose capability belongs to `ki` or to the rubric host.
 
 Another skill receives a declared module at `scripts/shared/<module>.ts` and imports only that local copy. `ki-skills` uses its owned rubric module directly from the same location; it never materialises its own module back into itself.
 
@@ -149,12 +139,10 @@ When reviewing a governed skill beyond its policy content, compare it with the s
 Assess these boundaries, recording whether each difference is intentional concern-specific design, harmless variation, or a contract, safety, testability, or ownership defect:
 
 - **Governed entrypoint** — `scripts/rubric/items/index.ts` is the sole host-loaded entrypoint and default-exports one `SkillRubricDefinition`.
-- **Rubric structure and publication** — contexts, family catalogues, generated `references/rubric.md`, provenance, citations, and exact publication-parity evidence remain aligned with the structured catalogue.
-- **Reference set** — every top-level Markdown reference is a justified `standard-<topic>.md`, `rubric.md`, `sources.md`, `exemplars.md`, or one-mode-only `mode-<verb>.md`; templates live in `assets/`, and nested, combined-mode, or ad hoc guide, contract, and format names are absent.
-- **Public script surface** — every `scripts/*.ts` file is still a necessary public command with help, error handling, and focused tests; private, shared, rubric, and host-owned behaviour lives at its proper boundary.
+- **Rubric structure and publication** — contexts, family catalogues, provenance, citations, and the generated `references/rubric.md` agree exactly with the structured catalogue.
+- **Reference set and public script surface** — the closed reference vocabulary holds, and every `scripts/*.ts` file is still a necessary public command ([4.3](#43-target-layout)).
 - **Host boundary and shared modules** — private domain code stays local; a consumer imports only the materialised rubric type contract; generic runtime behaviour remains in `tools-ki`.
 - **Safe writes and external boundaries** — mutation scope, dry-run, idempotence, symlink handling, atomicity, and subprocess boundaries have evidence proportionate to their risk.
-- **Generated publication** — the source catalogue and tracked `references/rubric.md` agree exactly.
 - **Documentation, ownership, and evidence** — standards, provenance, implementation location, and focused tests identify the same owner; a test proving a private implementation contract normally lives with that implementation.
 
 Do not make test-file count, context count, renderer style, or other cosmetic similarity a requirement. Promote a recurring pattern to a rubric item only when its policy is genuinely shared and its mechanical evidence can be made trustworthy; otherwise retain it as review guidance or a focused follow-up.
@@ -195,7 +183,7 @@ Make a criterion mechanical only where there is high confidence that a determini
 
 Every judgment-only item records its `verdict`, so the decision is made once and kept: `judgment` where no deterministic check could ever decide the criterion, or `mechanical-unbuilt` where one could and its check is not built. A deterministic criterion stays deterministic before it is implemented: `mechanical-unbuilt` marks that work, deferred on criticality or waiting to be built, and is never a reason to call the criterion judgment. A hybrid or mechanical item carries no verdict. `ki-skills` KI-CHECKER-6 loads each catalogue and warns, never fails, on a judgment-only item with no verdict, so a later pass reviews only the unreviewed items and reads the `mechanical-unbuilt` backlog from the source.
 
-The item module owns its rule policy. Helpers, item constants and types used only by one family remain private in that family module, and the module exports only its complete family. Helpers, constants and types used only by one item action or session builder remain private there. Skill-specific behaviour shared by both commands belongs in `scripts/rubric/contexts/`; only behaviour deliberately reusable across other skills belongs in `scripts/shared/`.
+Helpers, constants and types used only by one item action or session builder remain private there. Skill-specific behaviour shared by audit and conform belongs in `scripts/rubric/contexts/`; only behaviour deliberately reusable across other skills belongs in `scripts/shared/`.
 
 [Back to contents](#contents)
 
@@ -204,7 +192,7 @@ The item module owns its rule policy. Helpers, item constants and types used onl
 Once a skill conforms to this structure, ordinary maintenance SHOULD be isolated to the rule being changed:
 
 1. Update the rubric item in its semantic family file.
-2. Before changing what a criterion requires of a value, search the whole catalogue, including CONFORM writers and scaffolds, for every other place that reads or writes that value, and change them together in one change. Otherwise one criterion warns on what another requires, and CONFORM silently reverts the new requirement. The same holds when a standard's rule adds a file or folder: check the audit's file inventory, the paths it reads, lists and reports, in the same change, or the audit passes over the new file; a rule adding a dark variant's subfolder was missed by DIAG-1 until [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md) `eaa85537e`.
+2. Before changing what a criterion requires of a value, search the whole catalogue, including CONFORM writers and scaffolds, for every other place that reads or writes that value, and change them together in one change. Otherwise one criterion warns on what another requires, and CONFORM silently reverts the new requirement. The same holds when a standard's rule adds a file or folder: check the audit's file inventory, the paths it reads, lists and reports, in the same change, or the audit passes over the new file.
 3. Add or refine focused context evidence only when the rule needs information or a safe write capability that the existing context does not provide.
 4. Regenerate `references/rubric.md` from the canonical TypeScript catalogue.
 5. Run the skill's focused tests, then exercise its catalogue through the live `ki` host.
@@ -226,7 +214,7 @@ The types are given in [5.2](#52-the-rubric-item-and-execution-types) as illustr
 
 An item carries its `code`, `title`, `description` and cited `sources`, and then a mechanical aspect, a judgment aspect or both. A mechanical aspect carries a default violation level, `FAIL` for a required criterion that blocks on failure or `WARN` for a recommended one that does not, and an AUDIT execution. It also carries a remediation class, described below, and may carry an `overrideLevels` list and a `heuristic` flag. The flag is presentation metadata for deterministic evidence with known limits. A mechanical aspect that is `automatic` also carries a conform execution and may carry `conformOn`. A judgment aspect carries only its review `prompt`. A judgment-only item also records its `verdict`, `judgment` or `mechanical-unbuilt` ([4.5](#45-rubric-families-and-items)); the type forbids a verdict on a hybrid or mechanical item, and the host loader ignores it.
 
-Every item contains a mechanical aspect, a judgment aspect, or both; it MUST contain at least one.
+Every item contains a mechanical aspect, a judgment aspect, or both; it MUST contain at least one, and the type and catalogue validator reject an item with neither.
 
 Evaluation and remediation are independent axes. A mechanical aspect is evaluated by AUDIT regardless of whether CONFORM can act on it. Its remediation class states what the host may do after a violation:
 
@@ -236,7 +224,7 @@ Evaluation and remediation are independent axes. A mechanical aspect is evaluate
 
 The type and dynamically loaded catalogue validator MUST enforce the same combinations: `automatic` requires `conform`; `diagnostic` and `guarded` forbid `conform` and `conformOn`; `guarded` requires a judgment aspect; and every report-only class requires non-empty specific guidance. A safe deterministic, locally owned repair is `automatic` by default. Do not relabel unfinished automation as `diagnostic`, manufacture judgment to enable a write, or remove a useful audit merely because its repair is unavailable.
 
-An item's published `RubricType` values are derived from the aspects it carries rather than repeated as authored metadata, and the type and catalogue validator rejects an item with neither aspect. The criterion's default violation level belongs to the mechanical item; callbacks do not repeat it alongside every result.
+An item's published `RubricType` values are derived from the aspects it carries rather than repeated as authored metadata. The criterion's default violation level belongs to the mechanical item; callbacks do not repeat it alongside every result.
 
 When one stable criterion intentionally distinguishes an exceptional violation from its ordinary severity, its mechanical aspect MAY declare the alternative in `overrideLevels`, and that `VIOLATION` outcome MAY select it. An undeclared override is invalid. Use this only to preserve one rule's established meaning; it is not a substitute for splitting unrelated rules.
 
@@ -260,11 +248,7 @@ The definition is the one object passed to host validation, execution, and rubri
 
 A rubric execution is the executable side of a mechanical rubric aspect.
 
-A mechanical item always declares an AUDIT execution and one remediation class. Only `automatic` adds a conform action; `diagnostic` and `guarded` remain report-only with specific guidance.
-
-A judgment aspect declares its review prompt and has no execution or phase.
-
-Each declared execution carries:
+Each declared execution (a mechanical item's AUDIT, and its conform action when `automatic`) carries:
 
 - its mode, derived from whether it is the item's `audit` or `conform` element;
 - a phase from the shared ordered vocabulary;
@@ -294,21 +278,9 @@ Several actions MAY touch the same file. They act in order on one session-owned 
 
 ### 4.9 Generated publication and optional projections
 
-The structured TypeScript definition is the authored source.
+The structured TypeScript definition is the authored source. The required projection is the readable `references/rubric.md` publication, generated as [4.14](#414-generated-rubric-publication) sets.
 
-The required projection is the readable `references/rubric.md` publication.
-
-It is generated from the structured catalogue, in the [rubric format](standard-formats-rubric.md), begins after its front matter with a conspicuous notice that the canonical definitions live under `scripts/rubric/`, and has an exact read-only parity check.
-
-The `ki-skills` exemplar's `RUBRIC-1` makes missing or differing publication bytes a FAIL. During CONFORM, the item requests only a host-injected derived-publication capability; `ki` validates the catalogue, chooses the target and bytes, and publishes each derived write atomically through its guarded incremental publisher. A later failure retains earlier safe writes, then re-audits and reports the remaining state; the host does not roll those writes back.
-
-A versioned machine projection of rubric metadata or an execution schedule MAY be added when a concrete consumer needs to load the catalogue without importing callback code.
-
-Such a projection is generated, never authored, and its path and responsibility-based name are decided by that integration rather than fixed prematurely here.
-
-It MUST contain no callbacks or filesystem paths to source modules, and it MUST have an exact parity gate against the structured catalogue.
-
-No additional machine projection is a prerequisite for proving the root `ki-skills` catalogue unless a concrete consumer cannot use the loaded definition.
+A versioned machine projection of rubric metadata or an execution schedule MAY be added when a concrete consumer needs to load the catalogue without importing callback code. Such a projection is generated, never authored; its path and responsibility-based name are decided by that integration. It MUST contain no callbacks or filesystem paths to source modules, and it MUST have an exact parity gate against the structured catalogue. No machine projection is a prerequisite for proving the root `ki-skills` catalogue unless a concrete consumer cannot use the loaded definition.
 
 [Back to contents](#contents)
 
@@ -367,13 +339,7 @@ A conform item receives only the domain capability it needs and changes only the
 
 The session proposal returns the final changed files and bounded commands once, after all item actions. Host validation and guarded-publication rules remain authoritative.
 
-An audit callback returns typed outcomes.
-
-A conform callback receives only the capabilities it needs, performs its declared safe draft action, and returns nothing; the host derives the final finding from the post-audit.
-
-Judgment work is not emitted as synthetic findings or accumulated in a private TODO collection.
-
-The response summary MUST report the number of selected rubric items carrying a judgment aspect that AUDIT or CONFORM did not mechanically evaluate.
+An audit callback returns typed outcomes; a conform callback returns nothing, and the host derives the final finding from the post-audit. Judgment work is never accumulated in a private TODO collection. The response summary MUST report the number of selected rubric items carrying a judgment aspect that AUDIT or CONFORM did not mechanically evaluate.
 
 [Back to contents](#contents)
 
@@ -385,7 +351,7 @@ AUDIT evaluates governed state and CONFORM safely remediates existing governed s
 
 An EDUCATE implementation may eventually consume rubric-derived templates or invoke `ki repo conform` after establishing a minimum subject, but it does not become a second rubric host merely to reuse orchestration.
 
-The retired `scripts/educate.ts` wrapper MUST NOT be restored as a compatibility path. The active plan decides whether each former scaffolding concern belongs in bootstrap, a separate `ki` command, or deliberate retirement.
+The retired `scripts/educate.ts` wrapper MUST NOT be restored as a compatibility path.
 
 [Back to contents](#contents)
 
@@ -399,15 +365,13 @@ The host does not parse `references/rubric.md`, invent criterion policy, read sk
 
 Presentation may render `${code}: ${title}`, subjects, progress, totals, or another host-supported view, but display choices never change which items execute or whether a violation blocks.
 
-A skill adopts the host contract atomically. There is no Markdown-policy fallback, legacy adapter, per-skill reporter, or dual execution path.
+A skill adopts the host contract atomically. There is no Markdown-policy fallback, legacy alias, compatibility adapter, dual response name, `createContext`, family mapper, `LegacyFamily` cast, catalogue barrel, separate execution wrapper, per-skill reporter, or dual execution path.
 
 [Back to contents](#contents)
 
 ### 4.14 Generated rubric publication
 
-The readable `references/rubric.md` remains useful for people and agents, but it is generated rather than maintained alongside the TypeScript catalogue.
-
-Its front matter is the `ki-document-type` the [rubric format](standard-formats-rubric.md) sets, and its first content after it is a generated notice naming `scripts/rubric/` as the canonical definition and directing changes there.
+The readable `references/rubric.md` remains useful for people and agents, but it is generated rather than maintained alongside the TypeScript catalogue, in the [rubric format](standard-formats-rubric.md): after its front matter comes a conspicuous generated notice naming `scripts/rubric/` as the canonical definition and directing changes there.
 
 The renderer uses family metadata and ordered item metadata to reproduce:
 
@@ -417,13 +381,9 @@ The renderer uses family metadata and ordered item metadata to reproduce:
 - source citations and standard links; and
 - stable item ordering.
 
-The generated file carries a clear generated marker.
-
-`ki dev skill rubric <skill>` verifies the tracked publication against the catalogue; `ki dev skill rubric <skill> --write` writes it. The exemplar also exposes that exact parity through `ki repo audit --skill ki-skills`; `ki repo conform --skill ki-skills` schedules the same host-owned publication write when drift is found.
+`ki dev skill rubric <skill>` verifies the tracked publication against the catalogue; `ki dev skill rubric <skill> --write` writes it. Exact parity is read-only: the `ki-skills` exemplar's `RUBRIC-1` makes missing or differing publication bytes a FAIL. During CONFORM, the item requests only a host-injected derived-publication capability; `ki` validates the catalogue, chooses the target and bytes, and publishes each derived write atomically through its guarded incremental publisher. A later failure retains earlier safe writes, then re-audits and reports the remaining state; the host does not roll those writes back.
 
 Runtime code never parses the generated Markdown back into policy.
-
-An unmigrated skill remains broken against the new contract until it is cut directly to the final catalogue shape; compatibility execution is not retained.
 
 [Back to contents](#contents)
 
@@ -446,61 +406,6 @@ At minimum, a structured rubric proves:
 - post-conform re-audit, not an item callback, determines which findings are fixed;
 - generated `rubric.md` exactly matches the structured catalogue; and
 - the materialised rubric type contract behaves the same as its source module.
-
-[Back to contents](#contents)
-
-### 4.16 Review boundary
-
-The root exemplar refactor changes `skills/keystone/ki-skills/` and the generic contract/runtime in `tools-ki`.
-
-It includes the shared rubric type module, the `ki-skills` domain catalogue, sessions and contexts, its generated rubric publication, and focused tests. `tools-ki` owns the corresponding host contract and generic runtime tests.
-
-It does not migrate another skill.
-
-Those consumers are addressed only after the root catalogue, family, session, context, and host boundaries pass review.
-
-The target contains no legacy aliases, compatibility adapters, dual response names, or Markdown policy fallback.
-
-[Back to contents](#contents)
-
-### 4.17 Implementation units
-
-Complete these units in order, keeping each independently reviewable.
-
-1. **Self-contained families.** Make every semantic family module return a complete `RubricFamily`; keep individual item constants private.
-2. **Single catalogue entrypoint.** Default-export one `SkillRubricDefinition` from `items/index.ts` with ordered families and `createSession`.
-3. **Item-owned behaviour.** Put every rule's audit and optional conform behaviour on that item; remove code-based dispatch and adapter mappers.
-4. **Session boundary.** Build focused subjects, retain one mutable conform draft per governed artifact, and return one final proposal.
-5. **Host runtime.** Keep loading, validation, ordering, progress, reporting, guarded incremental publication, and re-audit in `tools-ki`.
-6. **Generated publication.** Render and parity-check `references/rubric.md` from the default export.
-7. **Exemplar verification.** Prove real `ki repo audit --skill ki-skills` and `ki repo conform --skill ki-skills --dry-run`, including two ordered items touching one file.
-
-Do not migrate another skill until these seven units and the context review pass for `ki-skills`.
-
-[Back to contents](#contents)
-
-### 4.18 Rollout checklist
-
-Apply the model to one governance skill at a time after `ki-skills` proves it.
-
-Use an exemplar-first rollout. Finish and review `ki-skills`, record the per-skill defect inventory in the active plan, then cut each remaining skill directly to the final shape. Do not retain a transitional adapter merely to keep an intermediate state executable.
-
-- Confirm the standard and source list are current enough to serve as inputs.
-- Classify every Markdown reference into the closed Knowledge Islands vocabulary; remove or relocate anything outside it.
-- Justify every top-level `scripts/*.ts` public command and remove or relocate wrappers, validators, and private helpers.
-- Codify every criterion into ordered, self-contained families without changing its meaning or stable code.
-- Export each complete family, not its individual item constants.
-- Declare each mechanical item's AUDIT and optional conform action with their phases in the same catalogue.
-- Add the family metadata needed to render the readable rubric exactly.
-- Build operation-scoped subjects and focused contexts; keep policy in item modules.
-- Use `createSession`; do not retain `createContext`, family mappers, `LegacyFamily` casts, catalogue barrels, or a separate execution wrapper.
-- Move generic execution and reporting to `tools-ki`; vendor only the rubric type contract required for compilation.
-- Make conform actions change only session-owned drafts and return one coalesced final proposal.
-- Keep item-specific behaviour on the item; never branch on criterion codes elsewhere.
-- Generate `rubric.md` and add an exact parity gate before retiring Markdown as an authored input.
-- Test the source catalogue through `ki repo audit`, `ki repo conform --dry-run`, and the generated-publication command.
-- Migrate one skill atomically; broken intermediate states are acceptable inside the commit sequence, but the committed unit contains no compatibility path.
-- Record any reusable improvement in this guide before moving to the next skill.
 
 [Back to contents](#contents)
 

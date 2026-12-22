@@ -24,9 +24,7 @@ ki-status: in force
   - [4.8 Triaged-to-Captured moves](#48-triaged-to-captured-moves)
   - [4.9 Source retirement](#49-source-retirement)
 - [5. Reference](#5-reference)
-  - [5.1 Read tools and limits](#51-read-tools-and-limits)
-  - [5.2 Capture paths](#52-capture-paths)
-  - [5.3 The capture_moves table](#53-the-capture_moves-table)
+  - [5.1 The capture_moves table](#51-the-capture_moves-table)
 
 ## 1. Introduction
 
@@ -34,9 +32,9 @@ This standard adds Granola's completeness and capability rules to the `ki-acquir
 
 Acquisition keeps no ledger, checkpoint, journal or flagged-identity file. The committed capture is the only record: its front matter carries the source identity, account binding, hashes and folder memberships, and Git history holds earlier bytes. An interrupted run is simply repeated.
 
-In short, acquisition reads a principal's own Granola meeting notes through Granola's official remote MCP and writes each as a capture package in the receiving repository, without changing anything in Granola. Acquisition may be followed by one selected optional marking operation, which needs explicit confirmation each time: adding the meeting to an Acquired folder, or moving it from a Triaged to a Captured folder. The two are alternatives, and a repository declares one, never both. The rules run in that order. [4.1](#41-owned-notes-and-source-boundary) sets which notes are in and what the source is; [4.2](#42-complete-identity-enumeration) and [4.3](#43-folder-routing) say how to find every owned note and decide where it belongs; [4.4](#44-capture-packages) to [4.6](#46-acquisition-fidelity) say what a capture holds, where it lands, how a repeat run treats it and how faithful it must be; [4.7](#47-acquired-marker) and [4.8](#48-triaged-to-captured-moves) set the two alternative confirmed marking operations; and [4.9](#49-source-retirement) says why retiring a meeting from Granola stays a human act. The read tools and their limits, the capture paths and the `capture_moves` declaration are in [5.1](#51-read-tools-and-limits) to [5.3](#53-the-capture_moves-table).
+Acquisition reads a principal's own Granola meeting notes through Granola's official remote MCP and writes each as a capture package in the receiving repository, without changing anything in Granola. One selected optional marking operation may follow, needing explicit confirmation each time: adding the meeting to an Acquired folder, or moving it from a Triaged to a Captured folder. The two are alternatives.
 
-The sources behind these rules are in [the sources file](sources.md).
+The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -90,7 +88,7 @@ Acquisition covers the connected principal's own meeting notes.
 
 The official remote MCP is the source, and its read tools are the only reads.
 
-- Acquisition allowlists its read tools: account, folders, owned-note date-window browsing through `search_meetings`, meeting details in batches of at most ten, paged transcripts, and screenshots in batches of at most five ([5.1](#51-read-tools-and-limits)).
+- Acquisition allowlists its read tools: account, folders, owned-note date-window browsing through `search_meetings`, meeting details in batches of at most ten, paged transcripts, and screenshots in batches of at most five.
 - Enumeration calls `search_meetings` without `query` or `keywords`, so it browses newest first rather than ranking by relevance; a natural-language query or keyword search is exploratory, never an acquisition record.
 - `list_meetings`, which Granola is withdrawing, is no longer an acquisition read.
 - Stop when a required read changes shape.
@@ -103,7 +101,7 @@ The official remote MCP is the source, and its read tools are the only reads.
 
 ### 4.2 Complete identity enumeration
 
-Complete history is a reconciled set, not one response, because a single page or window can be short, empty or saturated while more remains. Browse the global population with `search_meetings` over explicit ISO-date windows ([5.1](#51-read-tools-and-limits)):
+Complete history is a reconciled set, not one response, because a single page or window can be short, empty or saturated while more remains. Browse the global population with `search_meetings` over explicit ISO-date windows:
 
 - Give both `from_date` and `to_date`, with `captured_by_me_only` set and `limit` at its cap of 100.
 - Follow `next_cursor` with the same filters until no cursor remains; a short or empty page ends nothing while a cursor is present.
@@ -142,9 +140,9 @@ The global UUID set is the coverage authority; complete folder-scoped sets suppl
 
 ### 4.4 Capture packages
 
-Captures land in the receiving repository's capture root, one package for each meeting, under its territory ([5.2](#52-capture-paths)).
+Captures land in the receiving repository's capture root, one package for each meeting, under its territory.
 
-- With `capture_root` and `folder_territories`, each meeting has one package at its territory's Granola folder under `<capture_root>`, with screenshots and their checksum manifest beside it.
+- With `capture_root` and `folder_territories`, each meeting has one package at `<capture_root>/<territory>/granola/<date>--<title>--<uuid>/meeting.md`, with screenshots and their checksum manifest beside it.
 - A package delivered on to a Capital lands in its `+/_harbour/<YYYY-MM-DD>-<slug>/`, one lower-case folder with no subfolder, as `ki-repo-kb`'s [delivery rule](../../../repository/ki-repo-kb/references/standard-acquired-triage.md#41-delivery) sets.
 - A meeting whose folders map to several territories, or to an unmapped folder, goes under the repository's top-level `_held/granola/`, or `_held/<territory>/granola/`, beside `<capture_root>`, for owner routing.
 - Without `capture_root`, nothing is captured: the run reports the missing setting.
@@ -192,13 +190,13 @@ Marking, `ki-muninn granola mark`, previews an exact window and optional UUID se
 
 ### 4.8 Triaged-to-Captured moves
 
-Instead of `acquired_folder_id`, a repository may declare `capture_moves`, a table pairing each territory's Triaged folder ID with that territory's private Captured folder ID ([5.3](#53-the-capture_moves-table)).
+Instead of `acquired_folder_id`, a repository may declare `capture_moves`, a table pairing each territory's Triaged folder ID with that territory's private Captured folder ID ([5.1](#51-the-capture_moves-table)).
 
 - Pairs are declared by ID, because a renamed folder keeps its ID but changes its title.
 - The table requires `capture_root` and `folder_territories`.
 - Both folders of a pair must be in `folder_ids` and map to the same territory, and each folder appears once across the table, so Triaged and Captured are always distinct.
 - Every Captured folder must be owner-controlled and private with audience `only you`, checked at import, at marking and again before each move.
-- A repository uses `capture_moves` or `acquired_folder_id`, never both; declaring both is refused.
+- Declaring both `capture_moves` and `acquired_folder_id` is refused.
 
 Captured membership counts as done, as Acquired membership does: import skips the meeting on membership alone, and marking reports it as already captured. A meeting is moved only from exactly one declared Triaged folder. A meeting in several Triaged folders, in Triaged and Captured together, or in no declared Triaged folder stays an exception with its reason.
 
@@ -232,34 +230,7 @@ The manifest names one account, each UUID and its source-version hash, and needs
 
 Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
 
-### 5.1 Read tools and limits
-
-The read tools of [4.1](#41-owned-notes-and-source-boundary) and the limits of [4.2](#42-complete-identity-enumeration).
-
-| Read | Tool or setting | Limit |
-| --- | --- | --- |
-| Owned-note browsing by date window | `search_meetings`, without `query` or `keywords`, with `from_date`, `to_date` and `captured_by_me_only` | `limit` 100, its cap; at most two concurrent calls across the account |
-| Continuing a browse | `next_cursor`, with the same filters | A cursor expires after 15 minutes |
-| Folder browsing | `folder_id` | Overlap boundaries by one date |
-| Meeting details | Batched reads | At most ten in a batch |
-| Transcripts | Paged reads | |
-| Screenshots | Batched reads | At most five in a batch |
-
-[Back to contents](#contents)
-
-### 5.2 Capture paths
-
-Where a capture lands, as [4.4](#44-capture-packages) sets it.
-
-| Case | Path |
-| --- | --- |
-| A meeting's package | `<capture_root>/<territory>/granola/<date>--<title>--<uuid>/meeting.md`, with screenshots and their checksum manifest beside it |
-| A package delivered on to a Capital | `+/_harbour/<YYYY-MM-DD>-<slug>/` |
-| A meeting with several territories or an unmapped folder | `_held/granola/` or `_held/<territory>/granola/`, beside `<capture_root>` |
-
-[Back to contents](#contents)
-
-### 5.3 The capture_moves table
+### 5.1 The capture_moves table
 
 The declaration of [4.8](#48-triaged-to-captured-moves), pairing a Triaged folder ID with its Captured folder ID.
 

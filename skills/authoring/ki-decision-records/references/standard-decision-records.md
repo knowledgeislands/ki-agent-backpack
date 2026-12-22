@@ -37,9 +37,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative standard behind [the generated rubric](rubric.md). Grounded in Michael Nygard's original 2011 ADR format (see [the source list](sources.md)) with house additions: decision-specific metadata, type-specific prefixes, and `## References`. Unified from the former `ki-adrs` and `ki-kdrs` instruments. A DR is a concise, self-contained **living present-state record**: it states the decision as it stands now and is edited in place, without historical narrative, a supersession chain, or changelog (see [Writing guidance](#411-writing-guidance)). Mode REFRESH re-reads the sources and proposes diffs here.
-
-A Decision Record is a short note that says what was decided, in the words of today, so that a reader who opens it needs nothing else to understand the decision as it now stands; when the decision changes, the record is edited, and no history is added. The rules below set out how a record is named so that its code is a lasting identity, where the collection lives and that it holds nothing but records and an index, what the front matter and the sections of a record hold, how the index orders the records as a build narrative, how the dependencies one record declares on another are kept acyclic, and how a record is written. The complete template is in [5.1](#51-the-universal-template).
+The normative standard behind [the generated rubric](rubric.md). Grounded in Michael Nygard's original 2011 ADR format (see [the source list](sources.md)) with house additions: decision-specific metadata, type-specific prefixes, and `## References`. A DR is a concise, self-contained **living present-state record**: a short note saying what was decided, in the words of today, so that a reader needs nothing else to understand the decision as it now stands. When the decision changes, the record is edited in place, with no historical narrative, supersession chain or changelog (see [Writing guidance](#411-writing-guidance)). The complete template is in [5.1](#51-the-universal-template).
 
 [Back to contents](#contents)
 
@@ -101,7 +99,7 @@ The rules, part by part.
   - Every record's scope equals `repo_code` or begins with `<repo_code>-`, with no exception: a decision owned by another repository is cited by its canonical URL, never copied under that repository's scope, and AUDIT fails any other scope, naming the expected one (ROOT-3).
 - **A record code is an identity, not a copy of the repository's name,** so it survives a rename: renaming a repository leaves its `repo_code`, and every record scope built on it, unchanged.
 - **`NNN`** is a zero-padded decimal serial (≥ 3 digits).
-  - Serials in each prefix+scope series **start at `001` and are contiguous** — no gaps, whatever the cause. Decision Records are living documents: refine, merge or supersede an existing record in place so every key decision stays visible, rather than adding a record beside it, which keeps removals rare.
+  - Serials in each prefix+scope series **start at `001` and are contiguous** — no gaps, whatever the cause. Refine or merge an existing record in place rather than adding one beside it, which keeps removals rare.
   - Numbering is **per prefix within the `<SCOPE>` namespace** — `GDR-KI-PRINCIPAL-001` and `SDR-KI-PRINCIPAL-001` may share the integer `001` because they carry different prefixes, and each prefix runs its own unbroken `001…NNN` sequence. The full DR code (prefix + scope + serial) is the globally unique identifier.
   - A pending DR not yet assigned a real serial uses the literal string `XXX` in place of `NNN` (e.g. `GDR-KI-PRINCIPAL-XXX-pending-decision.md`); it is renamed to the next available per-prefix serial once it is numbered.
   - When a record really is **removed** — merged into another or retired — or **reclassified** to a different prefix (e.g. an ADR that is really a governance decision becomes a GDR, taking the next serial in its new series), its old serial is **not** left vacant: the remaining records in the old series renumber to close the gap, and every citation of the moved and shifted codes — index, `ki-decision-depends-on`, prose, roadmap records and peer repositories — is swept in the same change. Git history and commit messages that mention the old codes are accepted staleness.
@@ -154,18 +152,7 @@ A record links only to sibling Decision Records and to external URLs. A relative
 
 Every Decision Record begins with YAML frontmatter. `ki-id`, `title`, `date`, `ki-status`, `ki-decision-type`, and `ki-decision-type-url` are required in every repository. Each field this standard defines is `ki-` and kebab case, as `ki-authoring`'s [format standard](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter) sets for every top-level field KI defines; `title` and `date` are on its one tracked list of outside tools' fields and keep their names. A generic type field is not decision-record metadata: the decision's kind is `ki-decision-type`, which keeps the decision classification explicit without creating a competing generic type taxonomy.
 
-**Universal template:**
-
-```yaml
----
-ki-id: GDR-<SCOPE>-NNN
-title: '<Title>'
-date: YYYY-MM-DD
-ki-status: current
-ki-decision-type: governance
-ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
----
-```
+The front matter is shown in the [template](#51-the-universal-template).
 
 - `ki-id` exactly repeats the H1 identifier and its canonical prefix/scope/serial value.
 - `title` exactly repeats the H1 title after `:`.
@@ -173,7 +160,7 @@ ki-decision-type-url: https://knowledgeislands.info/specifications/decision-reco
 - `ki-status` tracks the note's maintenance state (for example `draft`, `current`, `outdated`, or `archive`) — never a decision lifecycle.
 - `ki-decision-type` must exactly match the canonical value encoded by the filename prefix in the table above.
 - `ki-decision-type-url` exactly matches the house reference URL in the table above.
-- Choose the prefix by what the decision is actually about. If the filename and metadata disagree, a human resolves whether the canonical ID or the metadata is wrong; CONFORM never chooses by overwriting either side.
+- Choose the prefix by what the decision is actually about; if uncertain, prefer the broader category: a governance DR is about how the island is run, an architecture DR about how it is structured. If the filename and metadata disagree, a human resolves whether the canonical ID or the metadata is wrong; CONFORM never chooses by overwriting either side.
 - A field in an old form, unprefixed, as `id`, `status`, `decision_type` or a generic `type` or `type_url`, or `ki-` and not kebab case, warns and is never read; a required field missing beside its old form is left to that warning. The one-time migration script renames the old forms.
 - CONFORM may make only one source-preserving metadata repair, on a parseable, regular, non-symlink record whose filename is already canonical and which carries no old-form field: add a missing `ki-decision-type` or `ki-decision-type-url`, derived from the existing prefix. It refuses malformed, ambiguous, conflicting, or non-canonical sources.
 - `ki-decision-depends-on` is an optional YAML list of full DR codes that this decision logically depends on (e.g. `["GDR-KI-PRINCIPAL-001"]`). Cross-scope (cross-repo) references are permitted. Those edges form one directed acyclic graph across the whole collection, and body prose cites only backward, both under [Dependency graph](#410-dependency-graph). Omit the field when there are no dependencies.
@@ -196,7 +183,7 @@ The title is a short noun phrase — not a question, not a full sentence. The he
 
 #### 4.6.2 Frontmatter (before the heading)
 
-The required frontmatter carries the ID, title, date, maintenance status, and decision-specific classification. There is deliberately **no bold `Date`, `Status`, or `Mutability` line**: a DR is kept true by **editing it in place**. A change of direction edits the live record; historical wording is removed so the record reads as if written today.
+The required frontmatter ([4.5](#45-frontmatter)) carries the ID, title, date, maintenance status and decision classification. There is **no bold `Date`, `Status`, or `Mutability` line**.
 
 [Back to contents](#contents)
 
@@ -266,7 +253,7 @@ An index looks like this:
 2. [GDR-KI-PRINCIPAL-002](GDR-KI-PRINCIPAL-002-next-decision.md) — the next decision in the build sequence.
 ```
 
-Each item links the record by its ID and gives a short gloss of what it decides. Per-record dates and maintenance status live in each record's frontmatter, not in the index. There is no decision lifecycle marker — records are living and present-state.
+Each item gives a short gloss of what the record decides. Per-record dates and maintenance status live in each record's frontmatter, not in the index; there is no decision lifecycle marker.
 
 CONFORM may append a missing entry or restore a link target only for a recognised, regular, non-symlink record whose canonical filename is deterministically known. It preserves existing entry order, numbering markers, and unrelated index prose; stale links, duplicates, ordering, unordered links, and entries for non-canonical records remain human review.
 
@@ -293,14 +280,13 @@ Reclassifying a record — changing its prefix because it turned out to be about
 - **Length**: one to two pages (roughly 200-500 words of body). A DR is a decision record, not a design document.
 - **Voice**: active, present tense. "This island adopts X" not "X was adopted".
 - **Scope**: one decision per DR. If a decision has multiple independently-reconsidered parts, split them.
-- **Edit in place**: a DR is a living record — clarifications, realignments, and changes of direction all **edit the existing record** so it always reads as written today. Before authoring a new record, locate the record that owns the concern; refine or change that record unless the proposed decision is genuinely independent and has standalone durable value. There is no supersession chain, changelog, or historical account; obsolete wording simply goes. A significant change of direction is worth flagging to the human before applying, but it still lands as an in-place edit. Routine content additions, typo fixes and minor configuration changes do not warrant a new record.
+- **Edit in place**: clarifications, realignments, and changes of direction all **edit the existing record** so it always reads as written today. Before authoring a new record, locate the record that owns the concern; refine or change that record unless the proposed decision is genuinely independent and has standalone durable value. Obsolete wording simply goes. A significant change of direction is worth flagging to the human before applying, but it still lands as an in-place edit. Routine content additions, typo fixes and minor configuration changes do not warrant a new record.
 - **What is, not what was**: a record states the consolidated current decision. It carries no history of how the decision was reached or what it replaced, and no narrative of rejected alternatives or options considered; where a constraint matters, state it as part of the present Context. Sections titled for history, changelog, supersession, alternatives or options considered are a finding (mechanical - BODY-12); prose that narrates them is a judgment finding (BODY-10).
 - **No roadmap or TODO inside a DR**: a record states the decision as it currently stands. Forward-looking, still-to-do, or "revisit later" work is lifted to the repo's ROADMAP (code repo) or a stream (KB) — never narrated in the record as an "open roadmap item", "parked", or "not yet started".
 - **State the decision, not the enforcement detail**: a DR records what was decided and names the concept or standard that carries it — never the volatile identifiers the enforcing skill owns. Do not cite rubric or checker criterion IDs (a `SHAPE-N`, `SCRIPT-N`, `MEM-N` tag) or a standard's section numbers (`§4`): the enforcing skill renumbers them without the decision changing, silently staling the record. Say "the skills rubric enforces this" or "the [ki-env-tokenomics](../../../environment/ki-env-tokenomics/SKILL.md) standard covers model-tier selection", and let the skill own the specifics.
 - **Enactment**: a DR is the formal artefact for an Enactment Process proposal whose `Decision` output warrants a standalone record.
 - **Chaining**: the Consequences of one DR become the Context of the next. Write each as if handing off to a future author.
 - **Language**: follow the island's language convention (British English for KI islands).
-- **Prefix choice**: if you are uncertain which `ki-decision-type` fits, prefer the broader category. A governance DR is about how the island is run; an architecture DR is about how it is structured.
 
 [Back to contents](#contents)
 

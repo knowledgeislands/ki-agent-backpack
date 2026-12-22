@@ -25,7 +25,7 @@ ki-status: in force
 
 How D12 runs in a mailbox: queues and tags, protected labels, sweeps and Deposit routes, with what differs between Gmail and Microsoft 365. It applies the [D12 standard](standard-dodecakrisis.md), whose write and approval rules govern everything here.
 
-The sources behind these rules are in [the sources file](sources.md).
+The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -71,7 +71,7 @@ The rules, part by part.
 ### 4.1 Queues and tags
 
 - **One label or folder per outcome, numbered by its D, under one root.** With the root `D12`: `D12/03 Determine`, `D12/04 Decide`, `D12/05 Discuss`, `D12/06 Delegate`, `D12/07 Defer`, `D12/08 Dormant`, `D12/09 Digest`, `D12/10 Deposit` and `D12/11 Delete`. The numbers keep the provider's name order in D12's order. Deliveries is the inbox itself and Do is the rules, so neither has a label.
-- **In Microsoft 365 every outcome takes the item out of the inbox** into its folder, once forwarded for Delegate. **In Gmail, Determine and Decide stay in the inbox** under their labels, and every other outcome takes the item out of it (the owner's decision of 3 December 2026).
+- **In Microsoft 365 every outcome takes the item out of the inbox** into its folder, once forwarded for Delegate. **In Gmail, Determine and Decide stay in the inbox** under their labels, and every other outcome takes the item out of it.
 - **Defer carries its date** in a tag such as `Defer/2026-11-20`, and the Defer sweep returns it on that date.
 - **Deposit carries its retention** in a tag such as `Keep/12 months`, `Keep/7 years` or `Keep/Owner`.
 - **Provenance.** Every item a rule places also gets `<root>/Rules/<id>`, such as `D12/Rules/R07`. That label is how the learning loop notices a correction.
@@ -114,7 +114,7 @@ Each sweep runs as a dry run first and reports its count for each label, and eve
 
 ### 4.4 Deposit routes
 
-Each Deposit route in the rules file names its capture folder, its form, its destination and its owner. An item placed in Deposit gets its route's capture folder; the importer, `ki-muninn`'s mail import, reads that folder and writes the item in the route's form:
+An item placed in Deposit gets the capture folder of its [Deposit route](standard-dodecakrisis.md#43-the-rules-file); the importer, `ki-muninn`'s mail import, reads that folder and writes the item in the route's form:
 
 - **`capture`**: a faithful Markdown capture, for mail that is knowledge. [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) governs it from there.
 - **`eml.txt`**: the raw message written unchanged, with its attachments beside it, for evidential mail. The owner, such as Legal, names, files and verifies it.
@@ -126,7 +126,7 @@ The importer marks the item `<root>/10 Deposit` once written, so a second run sk
 ### 4.5 Gmail
 
 - Outcomes, topics and tags are labels; `/` in a label name nests it, so outcomes and topics take the same shape as in Microsoft 365, such as `D12/04 Decide/5G-EMERGE`.
-- Gmail runs **every** matching filter, not the first, so order protects nothing. Every Delete or Digest filter carries the evidential guard.
+- Gmail runs **every** matching filter, so every Delete or Digest filter carries the evidential guard.
 - A D12 filter's action adds the outcome and provenance labels and, for an automatic rule, removes `INBOX`. A filter's name is not stored by Gmail, so a D12 filter is known by the `D12/` labels its action adds; the rules file's `filter` names it for people.
 - Change history (`gsuite_email_history_list` and `gsuite_email_history_checkpoint`) feeds the learning loop.
 
@@ -137,7 +137,7 @@ The importer marks the item `<root>/10 Deposit` once written, so a second run sk
 - Outcomes are folders under the root. A message with a topic sits in a subfolder of its outcome's folder named for the topic, such as `D12/04 Decide/5G-EMERGE`, with no Topic level between them. A subfolder is made when first needed and kept once made; it is never pruned.
 - Tags are categories with path-like names, since a message is in one folder but can carry many categories.
 - **Each message also carries a `D12/<box>` status category**, such as `D12/04 Decide`, recording the decision that placed it. If the owner later moves the message, the category is left alone, so a mismatch between folder and category shows the message has been actioned.
-- An Outlook rule can stop later rules from running, so order decides what a message meets; the evidential guard goes in each Delete or Digest rule's exceptions all the same, and reordering touches only D12 rules.
+- An Outlook rule can stop later rules from running; the evidential guard goes in each Delete or Digest rule's exceptions all the same, and reordering touches only D12 rules.
 - Every D12 rule's name begins with `D12`, such as `D12 R07 newsletters to Digest`.
 - The mail change query feeds the learning loop.
 

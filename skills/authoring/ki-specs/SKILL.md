@@ -15,29 +15,15 @@ argument-hint: 'audit [dir] | conform [dir] | help | educate [dir] | new <area> 
 
 # Knowledge Islands Specifications standard
 
-You are applying the **Knowledge Islands Specifications standard** — how accepted behaviour and quality properties are written as a testable, append-only contract. A specification is the **what**. Its conformance state says whether the built system currently meets it; its verification plan and evidence make that claim reviewable. It sits between the **why** (Decision Records, [`ki-decision-records`](../ki-decision-records/SKILL.md)) and the **how** (guides).
+You are applying the **Knowledge Islands Specifications standard** — how accepted behaviour and quality properties are written as a testable, append-only contract. A specification is the **what**: its conformance state says whether the built system meets it, and its verification plan and evidence make that claim reviewable. It sits between the **why** ([`ki-decision-records`](../ki-decision-records/SKILL.md)) and the **how** (guides).
 
 Read [Specifications standard](references/standard-specs.md) completely before authoring, auditing, or conforming a corpus. The [rubric](references/rubric.md) publishes its checkable criteria, [exemplars](references/exemplars.md) illustrate representative shapes, and [sources](references/sources.md) records provenance.
 
 ## What this skill owns
 
-[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns the repository-wide documentation topology. This skill owns the `docs/specs/` concern within it.
-
-1. **The layout** — Specifications live flat in `docs/specs/`, one file per comprehensible feature area. `_index.md`, the corpus's landing page, explains the purpose, ID scheme, conformance states, Gaps convention, and areas table.
-2. **The table** — rows map each area file to one or more prefixes and a short scope. A prefix belongs to exactly one file.
-3. **The ID scheme** — each requirement heading is `### <PREFIX>-NNN — <title>`. Serials are zero-padded, append-only, and sequential within their prefix; complete IDs are unique. Retired IDs remain claimed and are never reused.
-4. **The requirement shape** — one BCP-14 normative statement describing a user-observable behaviour or quality property, followed by `_Conformance:_ conforming | pending | divergent`, `_Verify:_` naming the planned check, and `_Evidence:_` naming current proof when conforming.
-5. **The Gaps backlog** — optional unnumbered bullets hold candidate requirements not yet accepted into the contract. A Gap may be promoted before implementation when its truthful conformance state is pending or divergent.
-6. **The decision link** — a requirement governed by a recorded decision cites its Decision Record. This remains judgment rather than a mandatory link count.
-7. **The mechanical checker** — `ki repo audit --skill ki-specs` validates registry shape, IDs, prefixes, serial continuity, normative keywords, conformance states, verification plans, and evidence for conforming requirements. Gaps and deprecated entries are exempt.
+[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns the repository-wide documentation topology; this skill owns the `docs/specs/` concern within it: the flat layout and `_index.md` areas table, the `### <PREFIX>-NNN — <title>` requirement shape with its `_Conformance:_`, `_Verify:_` and `_Evidence:_` fields, append-only IDs, the Gaps backlog, the decision link, and the mechanical checker. `ki repo audit --skill ki-specs` validates registry shape, IDs, prefixes, serial continuity, normative keywords, conformance states, verification plans and evidence for conforming requirements; Gaps and deprecated entries are exempt.
 
 Applicability is declaration-led. Once a repository declares `ki-specs`, missing, malformed, or unsafe corpus evidence fails closed.
-
-## Audience-aware judgment
-
-- **User-observable behaviours** name outcomes a person or integrating system can verify through the supported product surface.
-- **Quality properties** name measurable or reviewable characteristics such as accessibility, compatibility, determinism, performance, reliability, security, and visual fidelity.
-- Both use the same corpus, IDs, lifecycle fields, and checker. Classification changes authoring and review, not identity mechanics.
 
 ## Operating modes
 
@@ -67,8 +53,6 @@ Read [references/mode-refresh.md](references/mode-refresh.md).
 
 ## Notes
 
-- Requirements state what is accepted. Decision Records explain why; guides explain how; work records plan when.
 - A numbered requirement stays in the contract when pending or divergent. Gaps are unaccepted candidates, not a hiding place for unfinished accepted behaviour.
 - Prefer one independently verifiable normative clause per requirement.
-- Serials are per prefix and never reused.
 - The `ki` host owns findings, dry-run publication, rollback, reporting, and post-conform verification.

@@ -19,10 +19,7 @@ You are applying the **Knowledge Islands Guides standard** — the durable home 
 
 ## What this skill owns
 
-1. **The guide root** — repository-local guides live below `docs/guides/`. Its `_index.md` is the reader's entry point, with no `README.md` beside it: it states the collection's scope and links to the guides or guide areas it contains.
-2. **The documentation boundary** — a guide answers **how**. Durable rationale belongs in a Decision Record, observable behaviour and its verification belong in a specification, and planned work belongs in a roadmap item. Do not use `docs/spec/` or `docs/developer/` as parallel documentation systems; a specialised operational owner, not this skill, classifies any `docs/logs/` area.
-3. **The guide shape** — each guide has one H1 and an explicit reader, outcome, or operating context. Every guide lives in a folder named for its audience; folder names are local, and no universal taxonomy is imposed.
-4. **The mechanical checker** — `ki repo audit --skill ki-guides` checks the controlled root and index, H1 presence, retired sibling roots, and the generated rubric publication. It leaves placement quality and procedural truth to explicit judgment.
+The guide root `docs/guides/` with its `_index.md`, the guide shape (one H1, an opening outcome, an audience folder), the boundary between guides and the other three documentation concerns, and the mechanical checker: `ki repo audit --skill ki-guides` checks the controlled root and index, H1 presence, retired sibling roots and the generated rubric publication, and leaves placement quality and procedural truth to judgment. The standard carries every rule.
 
 ## Operating modes
 
@@ -46,8 +43,6 @@ Carries the universal **AUDIT · CONFORM · EDUCATE · REFRESH**. Invoked as `he
 
 ## Notes
 
-- **Guide, not a second specification** — explain the sequence, conditions, and recovery needed to do work. Link to the applicable existing Specification when a guide needs to name a stable system behaviour; do not restate its normative contract. If the durable behaviour lacks a contract, route the gap to [`ki-specs`](../ki-specs/SKILL.md); do not create a speculative Specification corpus merely to make a guide look complete.
-- **No generic log archive** — a durable result belongs in its owning record, guide, specification, or roadmap item. Ephemeral command output and runtime logs remain untracked operational evidence unless a specialised system owns them.
-- **Developer documentation is a guide** — put contributor mechanics in `docs/guides/developer/`, not a sibling `docs/developer/` tree.
-- **Repository-kind overlays may require guide roles** — a specialised structure skill may require exact developer-guide paths. `ki-guides` still treats them as ordinary guides and does not standardise their substantive procedures.
-- The `ki` host owns findings, dry-run publication, reporting, and post-conform verification; judgment aspects are counted as unevaluated rather than emitted as synthetic mechanical findings.
+- A guide is not a second specification: link the applicable existing Specification for stable behaviour and route a missing contract to [`ki-specs`](../ki-specs/SKILL.md); never create a speculative Specification corpus to make a guide look complete.
+- A specialised structure skill may require exact developer-guide paths; `ki-guides` treats them as ordinary guides and does not standardise their procedures.
+- The `ki` host owns findings, dry-run publication, reporting and post-conform verification; judgment aspects are counted as unevaluated, never emitted as synthetic mechanical findings.

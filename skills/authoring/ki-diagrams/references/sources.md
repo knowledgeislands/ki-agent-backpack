@@ -18,7 +18,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the Diagrams standard](standard-diagrams.md) and its [rubric](rubric.md). The standard is Knowledge Islands house policy, derived from the `apps-observatory` pilot (`KI-OBSERVA-APP-034` there) and the tooling research of 2026-10-03, adopted by `KI-HARNESS-GOV-131`. The research reported two facts about D2 it could not verify; both were confirmed on 23 November 2026.
+The sources behind [the Diagrams standard](standard-diagrams.md) and its [rubric](rubric.md). The standard is Knowledge Islands house policy.
 
 [Back to contents](#contents)
 
@@ -36,7 +36,7 @@ The standard follows one tool, Archify; the other tools inform its preference or
 
 ### 2.2 Advisory
 
-The alternatives reviewed in the tooling research, and the tools added for the [tool preference order](standard-diagrams.md#42-tool-preference-by-diagram-kind).
+The alternatives reviewed, and the tools behind the [tool preference order](standard-diagrams.md#42-tool-preference-by-diagram-kind).
 
 #### 2.2.1 Reviewed alternatives
 
@@ -58,8 +58,6 @@ The alternatives reviewed in the tooling research, and the tools added for the [
 
 #### 2.2.2 Added for the tool preference order
 
-These sources were added on 2026-10-31 for the [tool preference order](standard-diagrams.md#42-tool-preference-by-diagram-kind) without fetching their pages, and first reviewed on 23 November 2026.
-
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
 | MERMAID — [Mermaid state diagrams](https://mermaid.js.org/syntax/stateDiagram.html) and [Sankey](https://mermaid.js.org/syntax/sankey.html) | Mermaid's re-evaluation and the sketch step | 2026-11-23 |
@@ -73,14 +71,12 @@ These sources were added on 2026-10-31 for the [tool preference order](standard-
 
 ## 3. Last review
 
-A fact check on 2 December 2026 brought the standard's text up to that review. Archify is 3.3.4, still under Apache-2.0: the standard now gives that licence, drops the tree-layout and command-line SVG limits, notes that Archify 3.3.4 lays out Lifecycle diagrams from their structure and lets an Architecture diagram opt into automatic placement, notes that Code Analysis reads import graphs into its own workbench rather than a diagram source, and dates the `tree` type to 3.1. Stately Sketch reads XState code, JSON, YAML and Mermaid; LikeC4 models define their own element kinds; `stan-smith/FossFLOW` still returns 404, leaving `markmanx/isoflow` and unofficial forks. The rows checked that day carry its date.
-
-The full review, on 23 November 2026, reviewed every source, the [2.2.2](#222-added-for-the-tool-preference-order) rows for the first time, and left the standard's text alone. Archify is 3.3.0 under Apache-2.0, with ten diagram types, one-page explainers, command-line SVG export and a Code Analysis module; D2 is now a non-profit project at `d2lang/d2`, and D2 0.9.0 bundles TALA as open source. Stately's visualiser is deprecated in favour of Sketch, FossFLOW's repository is gone in favour of the Isoflow it came from, LikeC4 now allows element kinds beyond C4, and Mermaid 12.3 draws state diagrams with its `neo` look and ELK layout by default; the paid and SaaS tools are unchanged in kind.
+The `Last reviewed` columns give each source's review date; Archify is 3.3.4 under Apache-2.0.
 
 **Watching:**
 
 - Mermaid's re-evaluation on its current rendering (state, Sankey), which settles the standard's Mermaid warning and Mermaid's place in the order; Mermaid 12.3's defaults are the evidence to judge.
-- Archify's own `export-svg.mjs`, which `scripts/export-svg.ts` now wraps for the `dual`, `light` and `dark` forms; the exporter paints only the `ki` and `ki-night` forms itself, which Archify does not offer.
+- Archify's own `export-svg.mjs`, which `scripts/export-svg.ts` now wraps for the `dual`, `light` and `dark` forms; the exporter paints only the `ki` and `ki-dark` forms itself, which Archify does not offer.
 - Stately's place in the order: its § footnote still limits it to XState machines, though Sketch now reads Mermaid, JSON and YAML too.
 - FossFLOW's home: no official successor to `stan-smith/FossFLOW` yet.
 

@@ -67,7 +67,7 @@ ki-document-type: exemplars@<version ref of standard-formats-exemplars.md>
 ```
 
 - **`ki-document-type`** is `exemplars@` and the version of this format the file follows. It is the only field.
-- **No `ki-revised`.** This standard replaces the format format's `ki-revised`, as [the skill format](standard-formats-skill.md#41-front-matter) does for `SKILL.md`: the examples change with the skill, whose history is in Git.
+- **No `ki-revised`,** as [the skill format](standard-formats-skill.md#41-front-matter) sets for `SKILL.md`: the examples change with the skill, whose history is Git.
 
 [Back to contents](#contents)
 

@@ -81,9 +81,9 @@ The rules, part by part.
 | `docs/guides/`    | How      | Guides (`ki-guides`)                     |
 | `docs/roadmap/`   | When     | Work records (`ki-work-roadmap`)         |
 
-A requirement states an accepted contract, not rationale or operating procedure. Reasoning belongs in a Decision Record; instructions belong in a guide.
+A requirement states an accepted contract, not rationale or operating procedure.
 
-Specifications distinguish two reader-facing forms:
+Specifications distinguish two reader-facing forms, which share one corpus, IDs, lifecycle fields and checker; classification changes authoring and review, not identity mechanics:
 
 - **User-observable behaviours** describe outcomes a person or integrating system can observe through the supported product surface.
 - **Quality properties** describe measurable or reviewable characteristics of those outcomes, such as accessibility, compatibility, determinism, performance, reliability, security, and visual fidelity.
@@ -139,7 +139,7 @@ _Evidence:_ `site-output.test.ts` asserts the absolute canonical URL for `/cultu
 - **`_Verify:_`** — the planned check: a concrete built-output assertion, test, inspection, or source symbol capable of deciding conformance.
 - **`_Evidence:_`** — current proof. It is required when conformance is `conforming`, optional when `divergent`, and normally absent when `pending`. Evidence names an actual result or implementation source rather than merely repeating the verification plan.
 
-A numbered requirement remains part of the accepted contract whether conforming, pending, or divergent. Do not hide accepted unfinished behaviour in Gaps.
+A numbered requirement remains part of the accepted contract whether conforming, pending, or divergent; never hide accepted unfinished behaviour in Gaps.
 
 [Back to contents](#contents)
 

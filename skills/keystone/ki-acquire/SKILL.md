@@ -19,11 +19,11 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse ca
 
 Read [the common acquisition standard](references/standard-acquisition.md), then the receiving repository's capture entry point and only the applicable source route. Keep capture simple: establish scope, find any existing capture, route, preserve, verify and report. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
 
-This skill owns the common capture contract; provider skills add source completeness and capability rules. Repository guides supply local paths, publication authority and environment steps. Knowledge Islands owns the durable lifecycle and rationale. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the acquisition the [`ki-acquire-granola`](../../acquire/ki-acquire-granola/SKILL.md) and [`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md) provider skills govern, which `ki acquire` in tools-ki ran until 5 November 2026, and will run as `ki muninn` once tools-ki's `ki-<name>` extension mechanism, KI-TOOL-KI-CLI-176, lands. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
+This skill owns the common capture contract and leads the Acquire guild, which brings knowledge in from outside; provider skills add source completeness and capability rules, repository guides supply local paths, publication authority and environment steps, and Knowledge Islands owns the durable lifecycle and rationale. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
 
-This skill leads the Acquire guild, which brings knowledge in from outside. Its members: `ki-acquire-chatgpt` and `ki-acquire-granola` for each provider's capture contract, and [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. The PULSE mode below discovers and triages current signals.
+Guild members: [`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../acquire/ki-acquire-granola/SKILL.md) for each provider's capture contract, and [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
 
-For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md). It owns exception-based session import; [`ki-env-housekeeping-claude`](../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../environment/ki-env-housekeeping-chatgpt/SKILL.md) retain inventory, memory and cleanup.
+For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping-claude`](../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../environment/ki-env-housekeeping-chatgpt/SKILL.md) retain inventory, memory and cleanup.
 
 ## Operating modes
 
@@ -43,7 +43,7 @@ Explain the common workflow and the repository's capture entry point, and route 
 
 ### Mode PULSE
 
-`pulse capture <url-or-source> [reason]`, `pulse scan <interest-or-query> [sources]` or `pulse triage [current-signals]` runs one bounded, on-demand pulse and keeps no standing state. Read [the pulse reference](references/mode-pulse.md) and follow it; it loads [the Pulse standard](references/standard-pulse.md). [`ki-radar`](../../agentic-ecosystems/ki-radar/SKILL.md) owns durable landscape posture.
+`pulse capture <url-or-source> [reason]`, `pulse scan <interest-or-query> [sources]` or `pulse triage [current-signals]` runs one bounded, on-demand pulse and keeps no standing state. Follow [the pulse reference](references/mode-pulse.md). [`ki-radar`](../../agentic-ecosystems/ki-radar/SKILL.md) owns durable landscape posture.
 
 ### Mode REFRESH
 

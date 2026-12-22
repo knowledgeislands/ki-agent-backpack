@@ -33,8 +33,7 @@ Every source the bootstrap guidance follows is in-house.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| ADR — [ADR-KI-HARNESS-012](../../../../docs/decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) | backpack payload, capability, and native-rubric ownership | 2026-11-23 |
-| HC — [Compatible harness decision, ADR-KI-HARNESS-012](../../../../docs/decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) | backpack identity, capability identity, and activation boundary | 2026-11-23 |
+| ADR — [ADR-KI-HARNESS-012](../../../../docs/decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md) | backpack payload, identity, capability, activation boundary, and native-rubric ownership | 2026-11-23 |
 | TK — installed `ki --help` surfaces | current public grammar, bootstrap, activation, local development, and diagnostics | 2026-11-23 |
 | KR — [`ki-repo`](../../ki-repo/SKILL.md) skill | `.ki.toml` and declared repository coverage | 2026-11-23 |
 

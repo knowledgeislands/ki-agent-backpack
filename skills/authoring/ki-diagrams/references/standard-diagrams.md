@@ -40,9 +40,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard defines how a Knowledge Islands repository or knowledge-base island keeps diagrams: living diagrams that explain the system as built, traced from named source files and kept current as the code changes, and [island diagrams](#49-island-diagrams) that explain a model or process. The hosted rubric enforces its mechanical criteria; the generated [rubric](rubric.md) publishes every criterion, and [exemplars](exemplars.md) point at a conforming set. It was established by the `apps-observatory` pilot (`KI-OBSERVA-APP-034` there) and adopted as a harness standard by `KI-HARNESS-GOV-131`. The decisions and sources behind it are in [the sources file](sources.md).
+This standard defines how a Knowledge Islands repository or knowledge-base island keeps diagrams: living diagrams that explain the system as built, traced from named source files and kept current as the code changes, and [island diagrams](#49-island-diagrams) that explain a model or process. The hosted rubric enforces its mechanical criteria; the generated [rubric](rubric.md) publishes every criterion, and [exemplars](exemplars.md) point at a conforming set. The sources behind it are in [the sources file](sources.md).
 
-The rules follow a diagram from its tool to its upkeep. They name the tool and the order in which tools are preferred ([4.1](#41-the-tool-archify) and [4.2](#42-tool-preference-by-diagram-kind)), choose a diagram's type from the question it answers ([4.3](#43-choosing-a-diagram-type)) and set the forms a diagram is committed in, how they are named and the manifest that lists them ([4.4](#44-committed-forms) and [4.5](#45-the-manifest)). They then say how a diagram is embedded ([4.6](#46-embedding)), what it must never carry ([4.7](#47-privacy)), how it is kept fresh and rebuilt ([4.8](#481-refreshing-a-diagram) onwards) and how the same rules apply to a knowledge-base island ([4.9](#49-island-diagrams)). The manifest's fields, the commands and the KI symbols the exporter draws are in [section 5](#5-reference).
+The rules follow a diagram from its tool ([4.1](#41-the-tool-archify), [4.2](#42-tool-preference-by-diagram-kind)) and type ([4.3](#43-choosing-a-diagram-type)) through its forms and manifest ([4.4](#44-committed-forms), [4.5](#45-the-manifest)), embedding ([4.6](#46-embedding)), privacy ([4.7](#47-privacy)) and upkeep ([4.8](#481-refreshing-a-diagram)), to island diagrams ([4.9](#49-island-diagrams)). Lookup tables and commands are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -91,14 +91,14 @@ The rules, part by part.
 
 Diagrams are authored with [Archify](https://tt-a1i.github.io/archify/) (Apache-2.0), installed for the principal as an Agent Skill through Rig (`[skill.archify]`, source `tt-a1i/archify`). Its command line is `node <archify>/bin/archify.mjs`, where `<archify>` is the installed skill directory.
 
-Archify was chosen on 2026-10-03 against six criteria: visual quality, a committable text source, local-first use for private repositories, SVG and interactive HTML output, generation from code, and licence and maintenance. It has the best look of the tools considered, a JSON source, local use, interactive HTML, a dual-theme SVG through its viewer and its own `export-svg` command, and the ten diagram types below. Its limits are known and accepted:
+Archify has the best look of the tools considered, a committable JSON source, local use for private repositories, interactive HTML, a dual-theme SVG through its viewer and its own `export-svg` command, and the ten diagram types below. Its limits are accepted:
 
 - nodes are placed by hand, except that Archify 3.3.4 lays out a Lifecycle diagram from its structure and lets an Architecture diagram opt into automatic placement with `layout.mode: "auto"`;
 - it has no route or import-graph importer: its Code Analysis module reads a repository's import graph into its own workbench, not into a diagram source.
 
 Mermaid and Graphviz are excluded as not good enough to look at. The rest of the field was judged as follows.
 
-- **Mermaid:** its place is pending re-evaluation on its current rendering (state, Sankey), which has much improved; until that re-evaluation settles it, the exclusion and the audit warning below stand.
+- **Mermaid:** its place is pending re-evaluation on its current rendering (state, Sankey); until that settles, the exclusion and the audit warning below stand.
   - The audit warns on each fenced `mermaid` block left in the repository's tracked Markdown, naming its file and line, until it is replaced by an Archify diagram or the owner decides to keep it.
   - A kept diagram carries `<!-- ki-diagrams: keep mermaid -->` on the line before its fence, so the decision sits beside it.
   - Mermaid diagrams found in a repository are replaced by Archify diagrams wherever Archify can carry them, such as activity diagrams, and the rest are flagged to the owner to decide.
@@ -107,13 +107,11 @@ Mermaid and Graphviz are excluded as not good enough to look at. The rest of the
 - **Structurizr:** looks dated.
 - **Stately Sketch:** draws state machines only, read from XState code, JSON, YAML or Mermaid.
 - **SlickMap:** has no dark theme.
-- **Ilograph, Eraser and IcePanel:** need payment or SaaS, which fails the private-repository rule.
+- **Ilograph, Eraser, IcePanel and Napkin:** are paid or SaaS, which fails the private-repository rule; [4.2.3](#423-inspiration-only) keeps them as inspiration.
 - **tldraw and Excalidraw:** are hand-drawn rather than generated.
 - **react-scanner, Storybook Composition and framework route visualisers:** are category mismatches.
 
-[Sources](sources.md) lists the evidence for each, and [tool preference by diagram kind](#42-tool-preference-by-diagram-kind) ranks the candidates in preference order.
-
-The tool choice is recorded here rather than in a Decision Record. `ADR-KI-HARNESS-TOOLCHAIN-002` lists Archify among the backpack's adopted complementary tools and links back to this section.
+[Sources](sources.md) lists the evidence for each, and [4.2](#42-tool-preference-by-diagram-kind) ranks the candidates.
 
 [Back to contents](#contents)
 
@@ -125,11 +123,11 @@ The tool preference order, how a diagram is sketched and then beautified, the to
 
 #### 4.2.1 The order
 
-The diagram tools are ranked as candidates for each kind of diagram, in a preference order, so that the best use is made of them. The order is built only from the owner's stated likes:
+The tools are ranked for each kind of diagram:
 
-1. **Archify** first: "I really like Archify".
-2. **Liked:** Stately/XState ("Stately might be pretty decent"), LikeC4 for C4 architecture ("the C4 ones, they're really good") and Isoflow/FossFLOW ("I love Isoflow as well"). FossFLOW's own repository has gone, leaving the open-source [Isoflow](https://github.com/markmanx/isoflow) and unofficial FossFLOW forks.
-3. **Then**, in this order: Mermaid, D2/TALA, D3 used directly ("we shouldn't rule out using D3 directly"), Typst/fletcher and TikZ.
+1. **Archify** first.
+2. **Liked:** Stately/XState, LikeC4 for C4 architecture and Isoflow/FossFLOW. FossFLOW's own repository has gone, leaving the open-source [Isoflow](https://github.com/markmanx/isoflow) and unofficial FossFLOW forks.
+3. **Then**, in this order: Mermaid, D2/TALA, D3 used directly, Typst/fletcher and TikZ.
 
 For each kind of diagram, reach for the first tool in that order that can draw it:
 
@@ -169,13 +167,13 @@ To find a diagram's shape quickly, sketch it in Mermaid and iterate on the simpl
 
 #### 4.2.3 Inspiration only
 
-Ilograph, Eraser, IcePanel and Napkin are paid or software-as-a-service tools, which fails the private-repository rule. They are inspiration only: study what they do well and reverse-engineer the parts KI likes into its own tools.
+Ilograph, Eraser, IcePanel and Napkin are paid or SaaS tools, which fails the private-repository rule. They are inspiration only: study what they do well and build the parts KI likes into its own tools.
 
 [Back to contents](#contents)
 
 #### 4.2.4 KI's own tool
 
-[infoschematics](https://infoschematics.info/) is Knowledge Islands' own diagramming tool, to grow: "we should probably end up coming up with things that are our own diagramming tools as part of knowledge islands ... infoschematics is a Knowledge Islands tool". It is not yet ranked; where it carries a kind of diagram well, propose it for the order above by a change to this standard.
+[infoschematics](https://infoschematics.info/) is Knowledge Islands' own diagramming tool. It is not yet ranked; where it carries a kind of diagram well, propose it for the order above by a change to this standard.
 
 [Back to contents](#contents)
 
@@ -223,11 +221,11 @@ Each diagram has up to five forms under `docs/diagrams/`:
   - `light`: Archify's own `light` export, the light theme alone, its stylesheet and fonts inlined as in `dual`;
   - `dark`: Archify's own `dark` export, the dark theme alone, likewise;
   - `ki`: a static form painted from Tessera's light role, wash and font tokens, the `tessera-tokens` package the backpack vendors, with every paint resolved to a plain attribute, no `<style>`, no CSS variable and no `@font-face`, and each node icon whose meaning a KI symbol carries drawn as that symbol's glyph, so it renders the same in any SVG viewer, `rsvg-convert` included, for a design report or a page in the Knowledge Islands look;
-  - `ki-dark`: the `ki` form in Tessera's dark appearance, since a static SVG carries one palette and the KI theme maps both the dark and light appearances. `ki-night` is its deprecated alias, accepted for one release so no repository declaring it breaks; use `ki-dark`.
+  - `ki-dark`: the `ki` form in Tessera's dark appearance, since a static SVG carries one palette. `ki-night` is its deprecated alias; use `ki-dark`.
 
   A design report uses `ki` or `light`, committed beside the subject's Project note as `ki-work design` sets.
 
-- **Dark variant** - `dark/<slug>.svg`, optional: the same diagram drawn for a dark theme, beside a light `<slug>.svg`, for a page that embeds one file per theme as [embedding](#46-embedding) sets. It has the same slug and the same one source, is self-contained as the SVG is, and is never committed without its light partner. Archify's `dual` form needs none, as it carries both themes; the `dark` export of a `light` diagram is one, and the `ki-night` export of a `ki` diagram another.
+- **Dark variant** - `dark/<slug>.svg`, optional: the same diagram drawn for a dark theme, beside a light `<slug>.svg`, for a page that embeds one file per theme as [embedding](#46-embedding) sets. It shares the slug and the one source, is self-contained, and is never committed without its light partner. Archify's `dual` form needs none; the `dark` export of a `light` diagram is one, and the `ki-dark` export of a `ki` diagram another.
 
 - **Interactive HTML** - `<slug>.html`, the finalized viewer with search, focus, zoom and source links, roughly 800 KB per diagram. Committed only for a diagram whose manifest table sets `commit_html = true`, as a repository that serves its diagrams does, or one whose readers open the viewer from a checkout or a forge; the opt-in then requires it. Otherwise it is rebuilt locally under `+/diagrams/<slug>/` and never committed.
 
@@ -247,9 +245,9 @@ The slug is lower-case kebab-case and names the question's subject, not the type
 
 `docs/diagrams/diagrams.toml` is the machine-readable authority: a reader such as the Observatory can list a repository's diagrams and flag stale ones without parsing prose. It has one table per slug and no other content. Every field is required except `commit_html` and `svg_form`.
 
-The fields, with what each holds, are in [5.1](#51-the-manifests-fields). In short: the diagram's `type`, the `question` it answers and its `audience`; the paths it was `traced` from and the changes that make it `stale_when`; the prompt to `regenerate` it and the commit it was `last_checked` against; and the two optional fields, `commit_html` and `svg_form`.
+The fields are in [5.1](#51-the-manifests-fields).
 
-`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s docs-folder rule; an earlier `README.md` alone is still read, with a warning, until renamed.
+`docs/diagrams/_index.md` is the reader-facing index and the folder's page, with no `README.md` beside it, under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s docs-folder rule. An old `README.md` alone is read with a warning until renamed.
 
 - It holds a short introduction, one section per diagram stating its question in prose, and the SVG embedded with `![Title](<slug>.svg)`, or, for a diagram with a [dark variant](#441-the-forms), the `<picture>` pair whose `<img>` is `<slug>.svg`.
 - A diagram with `commit_html = true` also links its figure to `<slug>.html`, for example `[![Title](<slug>.svg)](<slug>.html)`.
@@ -267,9 +265,9 @@ A diagram is embedded as its SVG, never as a screenshot. The inline figure alway
 
 Any other Markdown document embeds a diagram with a relative path to its SVG. Where a guide may embed one is `ki-guides`' concern.
 
-A page or app embeds the SVG as an image, an `<img>` or a Markdown image, never inlined into its own markup: a `dual` SVG carries its own `<style>` and theme, which a strict `style-src` Content Security Policy blocks and an app's `[data-theme]` rules override (Cairn, November 2026). A page with its own theme switch embeds the static forms as one file per theme, such as `ki` and `ki-night`, rather than the `dual` form's media query. An SVG drawn for a page read on a phone is 400 units wide with no text under 18 units, so that at 375 px no text falls below 16 px (`apps-agenticecosystems.info` `1ff89c5`).
+A page or app embeds the SVG as an image, an `<img>` or a Markdown image, never inlined into its own markup: a `dual` SVG carries its own `<style>` and theme, which a strict `style-src` Content Security Policy blocks and an app's `[data-theme]` rules override. A page with its own theme switch embeds the static forms as one file per theme, such as `ki` and `ki-dark`, rather than the `dual` form's media query. An SVG drawn for a page read on a phone is 400 units wide with no text under 18 units, so that at 375 px no text falls below 16 px.
 
-The dark file of such a pair is the diagram's [dark variant](#441-the-forms), `dark/<slug>.svg`, never a second slug. A page or README that follows the reader's system theme embeds the pair as a `<picture>` whose `<source>` carries the dark file under `prefers-color-scheme: dark`, with the light file as the `<img>`, so a reader that ignores `<source>` still shows the light diagram (`apps-ninja.midnight.tower` `9b5c1c7`):
+The dark file of such a pair is the diagram's [dark variant](#441-the-forms). A page or README that follows the reader's system theme embeds the pair as a `<picture>` whose `<source>` carries the dark file under `prefers-color-scheme: dark`, with the light file as the `<img>`, so a reader that ignores `<source>` still shows the light diagram:
 
 ```html
 <picture>
@@ -338,7 +336,7 @@ The build command, `build-html.ts` (its synopsis is in [5.2](#52-commands)), bui
 
 #### 4.8.3 The SVG exporter
 
-The SVG exporter, `export-svg.ts`, wraps Archify's own SVG export, which Archify added in 3.3; the synopses of both are in [5.2](#52-commands).
+The SVG exporter, `export-svg.ts`, wraps Archify's own SVG export (Archify 3.3 onwards); the synopses of both are in [5.2](#52-commands).
 
 - Archify's command opens the finalized HTML in the system Google Chrome or Chromium, headless, runs the viewer's Export menu and keeps the downloaded file, so the committed SVG is exactly what a reader's click would produce and cannot drift from Archify's own serialiser.
 - The `dual`, `light` and `dark` forms are its `auto`, `light` and `dark` exports, written as Archify writes them; Archify refuses an existing output file, so the exporter has it write into a fresh folder and moves the result into place.
@@ -358,8 +356,7 @@ For the painting the exporter drives the browser itself, found and launched the 
 - `ARCHIFY_CHROME` names the executable when set, otherwise the platform's fixed install paths are tried before the commands on `PATH`;
 - the browser runs headless with a throwaway profile, speaking the DevTools Protocol over its remote-debugging pipe;
 - the browser is closed under the headless-browser rule in [`ki-engineering` 4.2.6](../../../repository/ki-engineering/references/standard-engineering.md#426-the-users-working-environment): pid recorded, closed in `finally` and on exit and signals, profile deleted; on a shared workstation a bot runs it one at a time under the shared `lockf` lock, and a large run goes to the machine set aside for heavy work;
-- the exporter carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command;
-- its `dual` output was checked byte for byte against the viewer route it replaced on Archify 3.3.4, and its `ki` and `ki-dark` output with it.
+- the exporter carries its own small port of that route, so it depends on no Archify internals beyond the `export-svg` command.
 
 [Back to contents](#contents)
 
@@ -415,10 +412,9 @@ Export the SVG, step 3 of refreshing, with the manifest's `svg_form` as `--form`
 bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] +/diagrams/<slug>/<slug>.html docs/diagrams/<slug>.svg
 ```
 
-The exporter's general synopsis, and Archify's own export command it wraps ([4.8.3](#483-the-svg-exporter)):
+Archify's own export command that the exporter wraps ([4.8.3](#483-the-svg-exporter)):
 
 ```text
-bun <ki-diagrams>/scripts/export-svg.ts [--form <form>] <input.html> <output.svg>
 node <archify>/bin/export-svg.mjs <input.html> <output.svg> [auto|light|dark]
 ```
 

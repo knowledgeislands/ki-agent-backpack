@@ -24,7 +24,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-What one bounded, on-demand pulse keeps and decides: its brief, the record of each signal, the evidence it needs and the one disposition it gets, and who owns where it goes. Load this standard for any Capture, Scan, or Triage operation of [the pulse mode](mode-pulse.md). The sources behind these rules are in [the sources file](sources.md).
+What one bounded, on-demand pulse keeps and decides: its brief, the record of each signal, the evidence it needs and the one disposition it gets, and who owns where it goes. Load this standard for any Capture, Scan, or Triage operation of [the pulse mode](mode-pulse.md). The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -43,7 +43,7 @@ The rules every pulse operation shares.
 
 ### 2.2 Out of scope
 
-- Each operation's steps, boundary and off-ramps: [the pulse mode](mode-pulse.md).
+- Each operation's steps and boundary: [the pulse mode](mode-pulse.md).
 - Durable landscape posture: `ki-radar`.
 - What a destination does with a hand-off: its owner, such as Harbour's capture, `ki-radar`'s REFRESH, another governance skill's REFRESH mode or [`ki-work next`](../../ki-work/SKILL.md).
 

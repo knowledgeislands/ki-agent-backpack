@@ -23,7 +23,7 @@ ki-status: in force
 
 REVIEW and EXTRACT are judgment-led discovery modes. Their result is a compact proposal set for a user to assess, not permission to change a skill, a roadmap, or a plan. The sources behind these rules are in [the sources file](sources.md).
 
-In plain terms, a REVIEW or EXTRACT run ends by handing the user a short list of candidates, each saying what was found, on what evidence, what should happen to it and who should do it. The user then decides. Each candidate is judged against the roadmap first, so that the user is shown only the deduplicated set, and neither run writes a roadmap, plan, skill, script, agent, hook or transcript-derived memory itself: a roadmap change is made, through the repository's ordinary roadmap process, only after the user confirms it. Section 5 holds an example of the report that [4.1](#41-candidate-shape) points to. It adds no rule.
+A run ends by handing the user a short deduplicated list of candidates, each saying what was found, on what evidence, what should happen to it and who should do it; the user then decides. Section 5 holds an example of the report that [4.1](#41-candidate-shape) points to. It adds no rule.
 
 [Back to contents](#contents)
 

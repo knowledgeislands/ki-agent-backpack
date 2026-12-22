@@ -6,23 +6,9 @@ ki-document-type: exemplars@2026-11-17T00:55:00Z
 
 ## Contents
 
-- [Collections](#collections)
 - [Selected patterns](#selected-patterns)
 
-Curated illustrations of well-formed Decision Records. Use these when authoring a new DR, checking a draft against the format standard, or explaining the format to a new contributor. Each pattern is drawn from real DRs in the `ki-principal` base — the primary reference implementation — and annotated to make the convention visible. The examples below are conformed to the current standard even when their historical source used an earlier path. The exemplars demonstrate shape, not topic: the subject matter of a DR is incidental; the structure is the point.
-
-## Collections
-
-| Source | Covers | Last reviewed |
-| --- | --- | --- |
-| [Nygard (original)][nygard] | The section format and rationale style | 2026-06-25 |
-| [ADR GitHub community resources][adr-gh] | Community patterns: Options, Pros/Cons, multi-type variants | 2026-06-25 |
-| `ki-principal` `admin/governance/decisions/` † | The canonical KI KB-repo implementation of the DR format | 2026-06-25 |
-
-† The `ki-principal` base is not publicly hosted; the DRs are the primary exemplars for the KB-repo shape.
-
-[nygard]: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
-[adr-gh]: https://adr.github.io
+Illustrations of well-formed Decision Records, drawn from the `ki-principal` base (not publicly hosted), the primary reference implementation, and conformed to the current standard. They demonstrate shape, not topic.
 
 ## Selected patterns
 

@@ -67,7 +67,7 @@ ki-document-type: rubric@<version ref of standard-formats-rubric.md>
 
 - **The generator writes it:** `ki dev skill rubric <skill> --write` writes `ki-document-type` as `rubric@` and the version of this format it renders, and the field is never edited by hand.
 - **The version moves with the generator:** when this format changes, its `ki-version` and the generator's version move together, and every rubric is regenerated.
-- **No `ki-revised`.** This standard replaces the format format's `ki-revised`: the file's bytes are fixed by its catalogue, which a date would make depend on when it was generated, and the catalogue's history is in Git.
+- **No `ki-revised`:** the file's bytes are fixed by its catalogue, which a date would make depend on when it was generated.
 
 [Back to contents](#contents)
 

@@ -16,7 +16,7 @@ ki-refresh: canonical · on-change
 
 ## 1. Introduction
 
-The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside material changes to the common capture contract. Mode REFRESH reads this file, compares the durable acquisition model and actual capture practice with the standards, and records what it checked in [Last review](#3-last-review). The [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md) standards own provider fidelity, capability limits and separately authorised mutations, and are reviewed with their own skills.
+The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside material changes to the common capture contract. The [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md) standards own provider fidelity, capability limits and separately authorised mutations, and are reviewed with their own skills.
 
 [Back to contents](#contents)
 
@@ -29,7 +29,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | ACQ-PROCESS — [Knowledge Islands Acquisition Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Acquisition%20Process/_index.md) | The durable lifecycle of acquisition and its rationale | Not recorded |
-| ACQUIRE — Acquire's README, AGENTS.md and CAPTURE.md, its intake work `personal.reg.assistant-terra`, formerly `personal.reg.acquire-intake`, and that package's design note `design/acquire-structure.md` | The port and staging model: the `captured/`, `context/` and `curated/<territory>/<island>/` layout, incremental curation, front-matter card origins, cross-territory copies, meetings as sources, lean captures, held historical captures and future ideas. Acquire's own text is the authority for them for now, and Acquire intake is the primary source for the acquisition structure | 2026-11-01 |
+| ACQUIRE — Acquire's README, AGENTS.md and CAPTURE.md, its intake work `personal.reg.assistant-terra` and that package's design note `design/acquire-structure.md` | The port and staging model: the `captured/`, `context/` and `curated/<territory>/<island>/` layout, incremental curation, front-matter card origins, cross-territory copies, meetings as sources, lean captures, held historical captures and future ideas. Acquire's own text is the authority for them for now, and Acquire intake is the primary source for the acquisition structure | 2026-11-01 |
 | MUNINN — Harbour's `ki-muninn` README, in krisb/ki-cairn-harbour | Executable Granola and ChatGPT acquisition, outside the backpack | 2026-11-05 |
 
 [Back to contents](#contents)
@@ -45,7 +45,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 
 ## 3. Last review
 
-On 23 November 2026 the latest review confirmed that the common acquisition standard, the agent-session acquisition standard, the Pulse standard and the rubric still follow the acquisition model and the in-house text behind them, with curation and dispatch homed in Harbour rather than here. The outside sources were last refreshed on 5 November 2026, when Harbour's `ki-muninn` README and the tools-ki commit that removed `ki acquire` were read; Acquire's own text was last compared with the standards on 1 November 2026.
+On 23 November 2026 the review confirmed that the standards and the rubric still follow the acquisition model and the in-house text behind them. The outside sources were last refreshed on 5 November 2026; Acquire's own text was last compared with the standards on 1 November 2026.
 
 **Watching:**
 

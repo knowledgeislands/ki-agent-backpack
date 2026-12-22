@@ -11,4 +11,4 @@ Canonical, on-change: this skill tracks no external spec beyond BCP 14 (RFC 2119
 1. **Read [the source list](sources.md)** and re-examine the reference corpus. Confirm the [standard](standard-specs.md), structured rubric, and generated publication still match how a mature Specifications corpus is written.
 2. **Diff and propose.** Where the reference practice has moved, propose a diff to the standard and the owning rubric family together, then regenerate `rubric.md` with `ki dev skill rubric ki-specs --write`.
 3. **Bump the dates.** Update `last reviewed` in [sources.md](sources.md) and refresh its `## Last review` block. What changed is recorded in the commit, not a changelog.
-4. **Confirm BCP 14** is still the normative-keyword authority; if it is ever revised, re-derive the keyword set the checker recognises from it.
+4. **Confirm BCP 14** is still the normative-keyword authority; if revised, re-derive the checker's keyword set from it.

@@ -25,7 +25,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-How knowledge is brought in from outside, whatever its source: what a capture holds, how it is preserved and verified, how a port stages it, and how its receiver triages it. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour). Provider skills add each source's own completeness and capability rules. The sources behind these rules are in [the sources file](sources.md).
+How knowledge is brought in from outside, whatever its source: what a capture holds, how it is preserved and verified, how a port stages it, and how its receiver triages it. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour). Provider skills add each source's own completeness and capability rules. The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -75,7 +75,7 @@ The rules, part by part.
 
 ### 4.1 The capture package
 
-Acquisition faithfully preserves an authorised source scope as a transient capture package: a quick dumping point, not lasting provenance. Curation, evaluation, dispatch and source retirement are separate operations. The receiving repository supplies its capture entry point, paths and publication authority. A top-level `CAPTURE.md` serves as that entry point even for an older chat that can only read the repository through a GitHub connector (Harbour, `8f734355`). A drop-off folder that receives verbatim text, such as pasted chats, is excluded from the Markdown linter as captured packages already are, so text kept verbatim cannot fail the commit hook. This skill accepts no configuration keys and defines no storage layout or source adapter.
+Acquisition faithfully preserves an authorised source scope as a transient capture package: a quick dumping point, not lasting provenance. Curation, evaluation, dispatch and source retirement are separate operations. The receiving repository supplies its capture entry point, paths and publication authority. A top-level `CAPTURE.md` serves as that entry point even for an older chat that can only read the repository through a GitHub connector. A drop-off folder that receives verbatim text, such as pasted chats, is excluded from the Markdown linter as captured packages already are, so text kept verbatim cannot fail the commit hook. It defines no storage layout or source adapter.
 
 The capture package is the only record of what was acquired until curation empties it. Keep no ledger, checkpoint, journal, intake receipt or per-capture ticket beside it; Git history holds earlier bytes. A provider skill may add a source-side marker, such as Granola's Acquired folder, under its own separately authorised contract.
 
@@ -99,7 +99,7 @@ Route from owner and source evidence and the relevant territory context. An unkn
 
 ### 4.4 Preservation and originals
 
-Preserve the material the source route promises, with provenance and explicit omissions, keeping source statements, digest and interpretation distinguishable. Keep a capture lean: a short note goes in the capture's README rather than a separate verbatim text file, such as Acquire's `original.txt`, where the README note will do. Preserve required originals as exact bytes under their original filename. A capture that travels outside Git before it is committed carries a `SHA256SUMS` file, one `sha256sum`-format line for every other file in the capture and never one for itself, and keeps it once committed: Harbour's ZIP capture holds one beside its digest and manifest (Harbour CAPTURE.md, `a298e785`). Material committed straight to Git needs no separate checksum file, because Git's object hashes fingerprint every committed file, as Harbour's route for supplied text says. An original held outside Git keeps a recorded locator and hash. A preview, resized rendition or offered download does not establish receipt of an original. Optional originals awaiting consent may follow later; essential originals remain an explicit incomplete obligation.
+Preserve the material the source route promises, with provenance and explicit omissions, keeping source statements, digest and interpretation distinguishable. Keep a capture lean: a short note goes in the capture's README rather than a separate verbatim text file, such as Acquire's `original.txt`, where the README note will do. Preserve required originals as exact bytes under their original filename. A capture that travels outside Git before it is committed carries a `SHA256SUMS` file, one `sha256sum`-format line for every other file in the capture and never one for itself, and keeps it once committed (Harbour's ZIP capture holds one beside its digest and manifest). Material committed straight to Git needs no separate checksum file, because Git's object hashes fingerprint every committed file. An original held outside Git keeps a recorded locator and hash. A preview, resized rendition or offered download does not establish receipt of an original. Optional originals awaiting consent may follow later; essential originals remain an explicit incomplete obligation.
 
 [Back to contents](#contents)
 
@@ -121,17 +121,13 @@ Harbour keeps its material in three zones under `knowledge/`:
 
 `knowledge/shared/context/<territory>/` is a small graph of Semantic Markdown cards for each territory, joined by typed links such as `ki:routes-to`, `ki:stages-in` and `ki:signposts`; context cards may link into the captures and the staging area, but nothing under `knowledge/intake/captured/` links into the context, a one-way rule Harbour's own check enforces.
 
-Harbour's staging area is `knowledge/maturation/curated/<territory>/<island>/`, one island being one repository. Under each island the layout follows that island's own shape: for a principal, its own zone and folder names, such as `Pillars/`, `Resources/`, `Calendar/` and `docs/`, so a staged file's path says where it would land. Every territory principal has a scaffolded skeleton of its zones, each with a README saying what lands there, and other islands get folders only when needed. Its cards form a maturing knowledge graph, the realisation of semantic Markdown, much like Zettelkasten index cards. Cards are tended and matured there with no rush to move them. They migrate into the islands later, once they conform to the standards being built, or earlier when a card is plainly an addition to existing knowledge and its home is decided. The backlog is played in reverse date order, which shows where one card supersedes another. The port's own entry points must still work without its staged content, and no curated file ever stands in for an uncurated capture.
-
-Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
+Harbour's staging area is `knowledge/maturation/curated/<territory>/<island>/`, one island being one repository. Under each island the layout follows that island's own shape: for a principal, its own zone and folder names, such as `Pillars/`, `Resources/`, `Calendar/` and `docs/`, so a staged file's path says where it would land. Every territory principal has a scaffolded skeleton of its zones, each with a README saying what lands there, and other islands get folders only when needed. Its cards form a maturing knowledge graph, tended there with no rush to move them. They migrate into the islands later, once they conform to the standards being built, or earlier when a card is plainly an addition to existing knowledge and its home is decided. The backlog is played in reverse date order, which shows where one card supersedes another. The port's own entry points must still work without its staged content, and no curated file ever stands in for an uncurated capture.
 
 A port may hold material awaiting incorporation, worked back one day at a time, newest first, without bulk moves to classify it. Harbour holds captures whose territory is not yet settled, and for now every capture older than 31 October 2026, in `knowledge/intake/_held/`, and works them back that way, with dispatch on hold; Harbour's store, `sources-personal/ki-cairn-harbour/`, mirrors it. Holding means material awaiting incorporation; review means comments, findings and proposed changes.
 
 [Back to contents](#contents)
 
 ### 4.7 Authority
-
-Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
 
 Capture authority does not grant provider mutation, receiver reconciliation, source deletion or history compaction; each needs its own grant. Do not reset or rewrite history to hide a verification failure.
 

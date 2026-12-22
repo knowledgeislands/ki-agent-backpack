@@ -18,15 +18,13 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | sort <mailbox> 
 
 Read [the D12 standard](references/standard-dodecakrisis.md) first: the ten rules, the rules file and its guards, and the approval every write needs. Then read [the mailbox standard](references/standard-mailbox.md) for queues and their topics, tags, protected labels, sweeps and Deposit routes, and [the learning standard](references/standard-learning.md) for corrections and proposed rules. While [the migration overlay](references/migration-dodecakrisis.md) exists, read it last; it lists the temporary adjustments and the standards win wherever the two differ.
 
-The concept, the twelve Ds, their names and why D12 exists, is a fundamental tenet set out in the Knowledge Islands D12 card, which this skill does not restate. This skill holds the method; the declaring repository holds the data: its mailboxes, rules file and corrections log. The mail servers, `mcp-gsuite` and `mcp-m365`, own the protected-label list and enforce it. Harbour's muninn runner (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the sweeps and the learning loop (`ki-muninn d12 sweep`, `ki-muninn d12 learn`) under this standard; scheduling either is a separate approval each time. What happens to a deposited item, its capture, curation and dispatch, is an off-ramp to [`ki-acquire`](../../keystone/ki-acquire/SKILL.md). The [generated rubric](references/rubric.md) holds the review criteria.
-
-Configuration lives in the declaring repository's `.ki.toml` under `[skills.ki-dodecakrisis]`: `mailboxes`, `rules` and `corrections`, set out in the D12 standard's configuration section. An empty table declares the skill with no mailbox.
+The concept, the twelve Ds, their names and why D12 exists, is the Knowledge Islands D12 card's, which this skill does not restate. This skill holds the method; the declaring repository holds the data: its mailboxes, rules file and corrections log, declared under `[skills.ki-dodecakrisis]` in its `.ki.toml` as [the D12 standard's configuration](references/standard-dodecakrisis.md#42-configuration) sets out. The mail servers own the protected-label list and enforce it. Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the sweeps and the learning loop (`ki-muninn d12 sweep`, `ki-muninn d12 learn`) under this standard. What happens to a deposited item, its capture, curation and dispatch, is an off-ramp to [`ki-acquire`](../../keystone/ki-acquire/SKILL.md). The [generated rubric](references/rubric.md) holds the review criteria.
 
 ## Operating modes
 
 For `help`, `-h`, `?` or no recognised mode, explain D12, the modes and the off-ramps without reading a mailbox; offer a mode choice only in an interactive session.
 
-Every mode reads first and changes nothing by default. SORT, SWEEP and LEARN write to a mailbox or a repository only with an approval they cite, after a dry run with counts, and stop on the first protected-label refusal.
+Every mode reads first and changes nothing by default. SORT, SWEEP and LEARN write only under [the write rules](references/standard-dodecakrisis.md#44-writes-and-approvals): a cited approval, after a dry run with counts, stopping on the first protected-label refusal.
 
 ### Mode AUDIT
 

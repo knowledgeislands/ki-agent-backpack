@@ -77,10 +77,8 @@ What every knowledge graph shares, and the staging and tending of graphs.
 | **Typed link** | A front-matter `links` entry pairing a reference label with a predicate from a vocabulary the root definition declares, where an explicit semantic assertion is meant. **Standard:** this one, [4.4](#44-links) |
 | **Navigational link** | A link without a `links` entry, never given an invented predicate. **Standard:** this one, [4.4](#44-links) |
 | **Subgraph** | A part of a graph with its own subject, declared in the root definition, whose cards' ids carry its prefix. **Standard:** this one, [4.5](#45-subgraphs) |
-| **Layered graph** | A knowledge graph seen as a space holding several graphs, its layers, joined by the links that run between them. **Standard:** [layered graphs](standard-layered-graphs.md#41-the-space-and-its-layers) |
-| **Attachment point** | A card a graph declares fully confident will not move, which other graphs may pin to. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
-| **Shadow node** | A read-only pointer in a lower graph to an attachment point above, recording the card it shadows, where that card lives and when it was last checked. **Standard:** [layered graphs](standard-layered-graphs.md#45-layers-kept-by-different-graphs) |
-| **Curation** | The use of a graph that turns deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
+| **Layered graph**, **attachment point**, **shadow node** | Defined in the [layered-graphs standard](standard-layered-graphs.md#3-terms-and-definitions). |
+| **Curation** | Turning deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
 | **Graph-first** | The rule that the graph is written first and a site or document is generated from it, never the reverse. **Standard:** this one, [4.8.1](#481-graph-first) |
 | **Citation** | The record on a card of the source its claim rests on, in the graph. **Standard:** this one, [4.8.2](#482-citations) |
 | **Owner-direction citation** | A citation whose only support is the owner's word, with no document behind it, kept and marked so it never passes for a document. **Standard:** this one, [4.8.3](#483-owner-direction-citations) |

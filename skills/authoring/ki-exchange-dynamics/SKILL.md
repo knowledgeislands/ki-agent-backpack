@@ -18,7 +18,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | analyse <exchan
 
 Read [the exchange dynamics standard](references/standard-exchange-dynamics.md) first: the method, the four layers, the safeguards, the analysis contract, the workflow and privacy. Read [the rendering standard](references/standard-exchange-dynamics-rendering.md) before drawing anything. While [the migration overlay](references/migration-exchange-dynamics.md) exists, read it last; it lists temporary adjustments, and the standards win wherever they differ.
 
-The principle is **analyse once, render many ways**: one analysis, checked against [the schema](assets/eda-analysis.schema.json), is the only thing any rendering reads. Capture of the exchange itself is the [`ki-acquire`](../../keystone/ki-acquire/SKILL.md) skill's and its provider skills', and diagrams of systems are the [`ki-diagrams`](../ki-diagrams/SKILL.md) skill's. Drawing goes through the `archify` and `dataviz` renderers, which add no analysis. The invented [allotment example](assets/examples/allotment-tool-shed/design-decisions.md) shows a complete analysis beside its transcript. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
+The principle is **analyse once, render many ways**: one analysis, checked against [the schema](assets/eda-analysis.schema.json), is the only thing any rendering reads. Capture is [`ki-acquire`](../../keystone/ki-acquire/SKILL.md)'s and diagrams of systems are [`ki-diagrams`](../ki-diagrams/SKILL.md)'s. The invented [allotment example](assets/examples/allotment-tool-shed/design-decisions.md) shows a complete analysis beside its transcript; the [rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
 
 ## Operating modes
 
@@ -44,7 +44,7 @@ Take one named exchange and follow the standard's workflow, steps 1 to 10: scope
 
 ### Mode RENDER
 
-Take one validated analysis and render it under the rendering standard: an `archify` explainer for the infographic with the trajectory chart under `dataviz`'s rules, or a Markdown report written straight from the analysis. Record the renderer, variant and instructions in `design-decisions.md` beside the rendering. Validate the analysis first and stop if it fails; never change the reading in a rendering.
+Take one validated analysis and render it under the rendering standard, recording the design decisions beside the rendering. Validate the analysis first and stop if it fails; never change the reading in a rendering.
 
 ### Mode REFRESH
 

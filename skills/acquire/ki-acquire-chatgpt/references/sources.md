@@ -45,7 +45,7 @@ OpenAI's published documentation, and the in-house adapter whose evidence the st
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-read all three sources and changed no rule. Projects in ChatGPT still groups chats, files and instructions and offers no dedicated project export; the export page still gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export; and the housekeeping adapter stays read-only, treating local `*.data` records as opaque bytes.
+The review on 23 November 2026 re-read all three sources and changed no rule: Projects in ChatGPT offers no dedicated project export; the export page gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export; the housekeeping adapter stays read-only, treating local `*.data` records as opaque bytes.
 
 **Watching**
 

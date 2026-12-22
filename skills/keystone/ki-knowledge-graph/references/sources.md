@@ -42,10 +42,10 @@ Two sub-groups: the outside specification, and the in-house sources.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| GRAPH — The skill's own graph, [opened by its root definition](../knowledge/_graph.md): the 22 knowledge-graph cards the Inbox curated under the Principal's Pillars | The concepts the standard relies on: Semantic Markdown (the card format, typed links, status and sensitivity), the knowledge graph (progressive enrichment, addressing, relationships as knowledge), layered graphs (layers kept by different graphs, attachment points, shadow nodes and the shadow-node life cycle of lift, prune, touch point, look up before you grow, and regrow), contextual atomicity, semantic sovereignty and permeability, progressive disclosure and territories and islands | 2026-11-12 |
-| TENDING — The knowledge-tending cards in Harbour's staging graph, under `ki-principal/Pillars/knowledge-tending/` | The funnel (named on 3 November 2026, starting at Deposit since 6 November, with its pace), knowledge curation (curation quality and staging before stability, 2 and 3 November) and transactional curation (the struck-through capture) | 2026-11-07 |
+| GRAPH — The skill's own graph, [opened by its root definition](../knowledge/_graph.md): its knowledge-graph cards | The concepts the standard relies on: Semantic Markdown (the card format, typed links, status and sensitivity), the knowledge graph (progressive enrichment, addressing, relationships as knowledge), layered graphs (layers kept by different graphs, attachment points, shadow nodes and the shadow-node life cycle of lift, prune, touch point, look up before you grow, and regrow), contextual atomicity, semantic sovereignty and permeability, progressive disclosure and territories and islands | 2026-11-12 |
+| TENDING — The knowledge-tending cards in Harbour's staging graph, under `ki-principal/Pillars/knowledge-tending/` | The funnel, with its pace, knowledge curation (curation quality and staging before stability) and transactional curation (the struck-through capture) | 2026-11-07 |
 | EXPLORER — 5G Emerge's project site, whose knowledge explorer draws its graph as four stacked sheets | The layered-graphs model: a graph as a space of layers, layer membership by node kind, cross-layer links and anchors, reading one sheet or crossing between them, and the worked example | 2026-12-03 |
-| ACQUIRE — The `ki-acquire` standard's "Staging and curation" section, [4.6](../../ki-acquire/references/standard-acquisition.md#46-staging-and-curation) of its common acquisition standard; its curation and dispatch rules moved to the Inbox's, now Harbour's, `docs/guides/curation.md` and `docs/guides/operator/dispatch.md` on 19 November 2026 | The Acquire rules of 30 October to 1 November 2026 on cards, origins, future ideas and held material, which this standard restates for cards and staging | 2026-11-19 |
+| ACQUIRE — The `ki-acquire` standard's "Staging and curation" section, [4.6](../../ki-acquire/references/standard-acquisition.md#46-staging-and-curation) of its common acquisition standard; its curation and dispatch rules are Harbour's, in `docs/guides/curation.md` and `docs/guides/operator/dispatch.md` | The Acquire rules on cards, origins, future ideas and held material, which this standard restates for cards and staging | 2026-11-19 |
 
 [Back to contents](#contents)
 
@@ -57,7 +57,7 @@ None.
 
 ## 3. Last review
 
-The latest review, on 22 November 2026, confirmed that the standard, its rubric and its in-house sources name Harbour where they named the Inbox, with no rule changed. The in-house sources were last checked on 19 November 2026, and the SKOS Reference, the one outside specification, on 12 November 2026.
+The latest review changed no rule: the standard, its rubric and its in-house sources name Harbour. The in-house sources were last checked on 19 November 2026, and the SKOS Reference, the one outside specification, on 12 November 2026.
 
 **Watching:**
 

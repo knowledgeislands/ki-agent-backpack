@@ -68,7 +68,7 @@ ki-document-type: mode@<version ref of standard-formats-mode.md>
 ```
 
 - **`ki-document-type`** is `mode@` and the version of this format the file follows. It is the only field: the file's name already says which mode it holds, and its skill is the folder it sits in.
-- **No `ki-revised`.** This standard replaces the format format's `ki-revised`: a mode changes with the skill it belongs to, whose history is the backpack's Git history, as [the skill format](standard-formats-skill.md#41-front-matter) sets for `SKILL.md`.
+- **No `ki-revised`,** as [the skill format](standard-formats-skill.md#41-front-matter) sets for `SKILL.md`: a mode changes with its skill, whose history is Git.
 
 [Back to contents](#contents)
 

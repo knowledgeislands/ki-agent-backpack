@@ -25,9 +25,9 @@ ki-status: in force
 
 How D12's rules improve: corrections noticed from the owner's moves, rules the owner states, and drafts that go live only on the owner's answer. It applies the [D12 standard](standard-dodecakrisis.md), whose rule 7, Determine teaches, it carries out.
 
-The idea is that each time the owner corrects how an item was sorted, that correction is recorded in a small log and, when three agree on a sender domain or subject pattern, becomes a proposed change to the rules. Nothing a run proposes changes the rules until the owner answers it (4.3), and the log keeps no more than it needs to (4.2).
+Each correction is recorded in a small log and, when three agree, becomes a proposed change; nothing a run proposes changes the rules until the owner answers it ([4.3](#43-drafting-rules)).
 
-The sources behind these rules are in [the sources file](sources.md).
+The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -98,7 +98,7 @@ The corrections log is a JSON Lines file in the declaring repository, at the con
 
 ### 4.4 Stated rules
 
-The owner may state a rule in plain words, such as "mail from the parish goes to Digest". The rule is logged as a `D12-RULE` decision line in the owner's words in the coordinating work's change document, given a rule id, dry-run against the live mailbox and its count shown back. The owner's statement is the approval: it goes into the rules file with `origin = "stated"` and that line as its `approval` once the count matches what the owner expects. A stated rule outranks a learnt one.
+The owner may state a rule in plain words, such as "mail from the parish goes to Digest". The rule is logged as a `D12-RULE` decision line in the owner's words in the coordinating work's change document, given a rule id, dry-run against the live mailbox and its count shown back. The owner's statement is the approval: it goes into the rules file with `origin = "stated"` and that line as its `approval` once the count matches what the owner expects.
 
 [Back to contents](#contents)
 

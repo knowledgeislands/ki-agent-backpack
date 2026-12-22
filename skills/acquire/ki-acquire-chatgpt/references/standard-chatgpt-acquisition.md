@@ -22,9 +22,9 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard adds ChatGPT's coverage and capability rules to the [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) common contract. A capture is the digest the receiving repository's capture route writes from an accessible conversation, or a full-thread snapshot when one is requested. The capture is the only record: keep no checkpoint, mark file, intake receipt or conversation index beside it.
+This standard adds ChatGPT's coverage and capability rules to the [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md) common contract. A capture is the digest the receiving repository's capture route writes from an accessible conversation, or a full-thread snapshot when one is requested. The capture is the only record, as the common contract sets: keep no checkpoint, mark file, intake receipt or conversation index beside it.
 
-The sources behind these rules are in [the sources file](sources.md).
+The sources are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -66,7 +66,7 @@ The rules, part by part.
 
 ### 4.1 Readable source
 
-Capture only conversation text the runtime can actually read, or an official account export kept outside Git. Opaque local-store records, interface titles, browser scraping and undocumented private APIs are never conversation content. The executable bridge, Harbour's `ki-muninn chatgpt import` and `chatgpt export`, checks one user-prepared readable capture and writes it as a Knowledge Export Package; it contacts no provider and claims nothing more. An account export is a bounded snapshot, not proof of complete project membership.
+Capture only conversation text the runtime can actually read, or an official account export kept outside Git. Opaque local-store records, interface titles, browser scraping and undocumented private APIs are never conversation content. Harbour's `ki-muninn chatgpt import` and `chatgpt export` check one user-prepared readable capture and write it as a Knowledge Export Package; they contact no provider and claim nothing more. An account export is a bounded snapshot, not proof of complete project membership.
 
 [Back to contents](#contents)
 

@@ -21,9 +21,9 @@ Read the [Specifications standard](standard-specs.md) and [exemplars](exemplars.
 1. Choose a unique uppercase prefix.
 2. Create `docs/specs/<feature-area>.md` with `# <Title> — <PREFIX>`, a scope paragraph linking to `_index.md`, classification sections, and optional Gaps.
 3. Register its file, prefix, and coverage in the index areas table.
-4. Seed only accepted requirements; keep unaccepted candidates in Gaps.
+4. Seed only accepted requirements.
 5. Run the checker.
 
 ## Promoting a Gap
 
-Promote a Gap when it becomes accepted, not only when implementation lands. Allocate the next ID, write the contract, declare current conformance, add its verification plan, and remove the bullet.
+Promote a Gap when it becomes accepted, not only when implementation lands, as [4.6](standard-specs.md#46-gaps) sets out, and remove the bullet.

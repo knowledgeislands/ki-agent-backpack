@@ -75,7 +75,7 @@ A non-Knowledge-Base repository uses four durable documentation concerns. `ki-re
 | `docs/guides/` | How | Guides (**this skill**) |
 | `docs/roadmap/` | When | Repository work items (`ki-work-roadmap`) |
 
-Each source has one job. A guide names a Decision Record, Specification, or roadmap item when that helps a reader act, but it does not link one and does not duplicate the source's authority. A guide that relies on stable system behaviour routes to the applicable existing Specification. Where no durable behaviour contract exists, identify the gap for `ki-specs`; do not manufacture speculative requirements or require an unrelated corpus before publishing the guide.
+Each source has one job. A guide names a Decision Record, Specification, or roadmap item when that helps a reader act, but it does not link one and does not duplicate the source's authority. A guide that relies on stable system behaviour routes to the applicable existing Specification; where none exists, identify the gap for `ki-specs`, and never manufacture speculative requirements or require an unrelated corpus before publishing the guide.
 
 [Back to contents](#contents)
 
@@ -91,7 +91,7 @@ The floor every guide meets, then what its reader can be expected to reach.
 
 #### 4.3.1 Every guide
 
-A guide MUST read completely without following any link. The collection is therefore movable as a unit: a reader who has `docs/guides/` has everything its guides depend on, and the collection can be published, copied, or relocated without carrying a trail of documents behind it. This mirrors the same requirement on a Decision Record, and for the same reason.
+A guide MUST read completely without following any link. The collection is therefore movable as a unit: a reader who has `docs/guides/` has everything its guides depend on, and the collection can be published, copied, or relocated without carrying a trail of documents behind it.
 
 The line is **prose documents against code**, not distance. A guide may link or name any code artefact — a file path, a directory, a script, a configuration key — because that artefact is the subject the guide explains rather than a place the explanation lives. A guide naming `src/_data/projects.json5` is pointing at the registry it is about; nothing is deferred.
 
@@ -99,7 +99,7 @@ A guide MUST NOT link any other Markdown document outside its own collection: a 
 
 Where a guide needs a document the collection does not contain, it names it in prose, exactly as a Decision Record names the guides and standards it grounds in. `ADR-KI-WEBSITE-003` identifies a record without depending on it, and the identifier survives a prune that would break a link. Supporting material a guide genuinely needs lives in `docs/guides/references/`, inside the tree, where a relative sibling path reaches it.
 
-A vendored package's own adoption guide, such as `packages/<name>/ADOPTING.md`, belongs to that package's byte-locked tree and is not a guide of this collection: the audit reads only `docs/guides/`, and a guide that depends on it names its path in prose or code formatting rather than linking it, and states whatever the reader needs from it, because the collection must read completely without it. GUIDE-4 therefore stays as it is; there is no vendored-guide exception to claim.
+A vendored package's own adoption guide, such as `packages/<name>/ADOPTING.md`, belongs to that package's byte-locked tree and is not a guide of this collection: a guide that depends on it names its path in prose or code formatting rather than linking it, and states whatever the reader needs from it. GUIDE-4 has no vendored-guide exception.
 
 External URLs are permitted as supplementary. The guide must still read completely without following them.
 
@@ -125,9 +125,9 @@ Because every guide sits in an audience folder, the collection declares which gu
 - **`docs/guides/_index.md`** is the collection entry point, the folder's page with no `README.md` beside it, under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s docs-folder rule; an earlier `docs/guides/README.md` alone passes GUIDE-2 with a warning until renamed. It gives the reader a concise scope statement and links to each guide or guide area with enough description to choose one.
 - Every guide lives in a folder named for its audience, such as `developer/`, `operator/`, or `user/`, so a guide's location declares its reader. Folder names are open, local information architecture, not a KI-wide taxonomy, but each names a reader rather than a topic. A collection with one audience has one folder. A guide that serves several readers sits with its primary reader, and the index may link it from other areas. Only the root `_index.md` sits directly under `docs/guides/`.
 - `docs/guides/references/` holds supporting material that guides link to, not guides for an audience of its own.
-- Developer guide roles such as `developer/definition-of-done.md` and `developer/releasing.md` are optional under this general standard. A specialised repository-kind overlay may require their presence or an exact role path. When the role has a stable audience, that exact path should preserve the collection's audience route rather than bypass it with a root-level filename. `ki-guides` continues to govern ordinary guide placement and form rather than imposing a universal completion checklist or release policy.
+- Developer guide roles such as `developer/definition-of-done.md` and `developer/releasing.md` are optional. A specialised repository-kind overlay may require their presence or an exact role path, which should keep the collection's audience route rather than bypass it with a root-level filename. This skill imposes no universal completion checklist or release policy.
 - AUDIT fails every guide directly below `docs/guides/` other than the root `_index.md`. CONFORM never moves an authored guide between folders. Whether a folder name truly names an audience, and whether each guide sits with its primary reader, remain review judgments.
-- Each guide Markdown file other than the root `_index.md` has exactly one H1. It identifies the task, outcome, or operating context; its body gives the conditions, ordered work, verification, and recovery information appropriate to the topic.
+- Each guide Markdown file other than the root `_index.md` has exactly one H1 identifying the task, outcome, or operating context; its body gives the conditions, ordered work, verification, and recovery appropriate to the topic.
 
 [Back to contents](#contents)
 
@@ -142,6 +142,6 @@ Because every guide sits in an audience folder, the collection declares which gu
 
 ### 4.6 Judgment boundary
 
-The checker can prove that a root, entry point, headings, audience folders, and retired roots are present or absent. It cannot truthfully prove that a procedure is safe, complete, current, or placed in the most useful category. During review, ask whether the index and audience folders give each intended reader a clear route, whether specialised exact-role paths preserve that route, and whether a reader can complete the guide's outcome without hidden context, verify success, and recover from known failure states. Ask too whether each link's text carries a fact the guide states rather than standing in for content it owes. The checker measures the length of a guide's opening prose; whether that opening says what the reader will be able to do is a review judgment.
+The checker can prove that a root, entry point, headings, audience folders, and retired roots are present or absent. It cannot truthfully prove that a procedure is safe, complete, current, or placed in the most useful category. During review, ask whether the index and audience folders give each intended reader a clear route, whether specialised exact-role paths preserve that route, and whether a reader can complete the guide's outcome without hidden context, verify success, and recover from known failure states. Ask too whether each link's text carries a fact the guide states, and whether the opening prose, whose length the checker measures, says what the reader will be able to do.
 
 [Back to contents](#contents)

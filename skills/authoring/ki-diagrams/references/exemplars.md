@@ -10,7 +10,7 @@ These illustrate [the Diagrams standard](standard-diagrams.md) but do not add re
 
 `apps-observatory` at `0617cc4d43c69cd82737bec68ab82b0df377b182` keeps seven diagrams under `docs/diagrams/`, one or more of each type: `architecture`, `confirmed-operation` (workflow), `beacon-request` (sequence), `evidence-flow` (dataflow), `signal-lifecycle` (lifecycle), `site-map` and `page-components` (both architecture). Each section of its `README.md` states the question, audience, traced files, staleness trigger, regeneration prompt and last checked revision, and embeds the SVG.
 
-It predates the standard in three ways an adopting repository does not copy: its manifest is prose rather than `diagrams.toml`, its interactive builds go to `tmp/diagrams/` rather than `+/diagrams/`, and its exporter is a repository script rather than this skill's `scripts/export-svg.ts`.
+An adopting repository does not copy three of its choices: its manifest is prose rather than `diagrams.toml`, its interactive builds go to `tmp/diagrams/` rather than `+/diagrams/`, and its exporter is a repository script rather than this skill's `scripts/export-svg.ts`.
 
 ## A manifest table
 

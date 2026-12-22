@@ -40,11 +40,11 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative reference behind `ki-skills`: what a _good_ Agent Skill looks like, and why. The [Audit Rubric](rubric.md) is the line-by-line checklist derived from this — each rubric criterion (`NAME-1`, `DESC-2`, …) verifies a convention stated here. Read the standard to understand or quote a convention; run `ki repo audit --skill ki-skills` to check a repository's skills against it.
+The normative reference behind `ki-skills`: what a _good_ Agent Skill looks like, and why. The [Audit Rubric](rubric.md) is the line-by-line checklist derived from this — each rubric criterion (`NAME-1`, `DESC-2`, …) verifies a convention stated here; run `ki repo audit --skill ki-skills` to check a repository's skills against it.
 
-A skill is a directory with a `SKILL.md` (YAML frontmatter + markdown body) per the [Agent Skills open standard](https://agentskills.io/), optionally with `references/`, `scripts/`, `assets/`. Source abbreviations resolve in [the source list](sources.md). The sources behind these rules are in [the sources file](sources.md).
+A skill is a directory with a `SKILL.md` (YAML frontmatter + markdown body) per the [Agent Skills open standard](https://agentskills.io/), optionally with `references/`, `scripts/`, `assets/`. Source abbreviations resolve in [the sources file](sources.md).
 
-The standard works from the most portable authority to the most local. The portable contract says what every skill must have so that it works in any runtime: a layout and a frontmatter that parse and say what the skill is for. Established authoring practice says how to write a skill that agents select and follow well, within the room the contract leaves for judgement: how large it is, how its detail is deferred, what its body and scripts look like and how it is tested and kept current. Runtime binding then records where Claude Code and Codex differ, and the exact numbers gather the limits in one place. Fields and limits that only one runtime defines, and the table of exact numbers, are in [section 5](#5-reference).
+The standard works from the most portable authority to the most local: the portable contract (a layout and frontmatter that parse and say what the skill is for), established authoring practice (how to write a skill agents select and follow well), then runtime binding for Claude Code and Codex. Fields and limits only one runtime defines, and the table of exact numbers, are in [section 5](#5-reference).
 
 [Back to contents](#contents)
 
@@ -162,7 +162,7 @@ Open-spec optional fields are validated when present:
 
 #### 4.4.1 Size & conciseness
 
-The `SKILL.md` body stays under **500 lines** and **~5,000 tokens** (the recommended progressive-disclosure budget; metadata adds ~100 tokens). Both are soft performance recommendations, not hard caps (see ※5). Beyond raw size: spend no token on what a competent agent already knows — apply the "does the agent need this?" test to every paragraph — and write `SKILL.md` as an **overview that routes to detail**, not all detail inlined, because once loaded it persists across turns as recurring context cost. (SPEC, BP, CC)
+The `SKILL.md` body stays under **500 lines** and **~5,000 tokens** (the recommended progressive-disclosure budget; metadata adds ~100 tokens). Both are soft (see ※5). Beyond raw size: spend no token on what a competent agent already knows — apply the "does the agent need this?" test to every paragraph — and write `SKILL.md` as an **overview that routes to detail**, not all detail inlined, because once loaded it persists across turns as recurring context cost. (SPEC, BP, CC)
 
 [Back to contents](#contents)
 
@@ -209,7 +209,7 @@ These check the skill against **time** — they matter most once it ships into a
 - **※2 Description length.** Authoring cap is **1024 chars** (spec, BP). Claude Code's _runtime_ listing truncates `description` + `when_to_use` at **1,536 chars** (configurable; budget scales ~1% of context). Author to 1024; the larger number is a display limit, not an authoring target.
 - **※3 CC-only frontmatter.** Many Claude Code fields aren't in the open spec. Claude Code accepts them as well as the spec's `license`, `compatibility` and `metadata`, and ignores a field it doesn't recognise without reporting an error. claude.ai skill uploads (including enabling a personal skill for the account, as Cowork and cloud sessions need), the Skills API, and packaging with `package_skill.py` allow only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail with a hard error ("Unexpected key(s) in SKILL.md frontmatter") on any other key. CC also adds non-frontmatter extensions: dynamic context injection, which runs shell commands whose output is inlined before Claude sees the skill, and string substitutions, with their syntax in [5.3](#53-runtime-binding-claude-code-dynamic-context-injection-and-substitutions). These are CC runtime features, not part of the open spec. (CC)
 - **※4 Commands → skills.** In Claude Code, `.claude/commands/*.md` and `.claude/skills/<name>/SKILL.md` both yield `/<name>`; skills are the recommended form. Suggest migrating old command files.
-- **※5 Budgets are soft.** "< 500 lines" and "< 5,000 tokens" are performance recommendations, not enforced — the linter reports them as WARN, never FAIL. The reference validator (`skills-ref validate`) checks frontmatter/naming only.
+- **※5 Budgets are soft.** "< 500 lines" and "< 5,000 tokens" are not enforced — the linter reports them as WARN, never FAIL, and a skill can ship over a soft cap with a reason. The reference validator (`skills-ref validate`) checks frontmatter/naming only.
 
 [Back to contents](#contents)
 
@@ -221,7 +221,7 @@ Codex initially lists each skill's name, description, and file path within at mo
 
 ### 4.6 Exact numbers
 
-The table in [5.1](#51-the-exact-numbers) gives each number, whether it is a hard limit, a soft recommendation, information only, a recommendation or a runtime's own limit, and its source. The line and token budgets for the `SKILL.md` body are soft: the linter reports them as WARN, never FAIL (see ※5), and the runtime-specific Claude Code listing limit is a display limit, configurable, distinct from the portable authoring cap of 1024 characters (see ※2).
+The table in [5.1](#51-the-exact-numbers) gives each number with its hardness and source.
 
 [Back to contents](#contents)
 

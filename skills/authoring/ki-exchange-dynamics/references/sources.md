@@ -39,14 +39,13 @@ The note that owns the method, its design note, and the work and renderers aroun
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| The harness work package `ki.reg.guilds`, now the Cairn store's `work-legacy/batch-01-initial/ki/ki.reg.guilds/`, its live points taken up by `ki.guilds` | The decisions that placed the skill | 2026-11-23 |
 | The `archify` skill, a vendored third-party skill installed alongside the harness, and the `dataviz` chart-design skill | The renderers the rendering standard names; neither is owned here, and the standard relies only on archify's explainer page and dataviz's form, palette and colour-validator guidance | 2026-11-23 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, found the method note unchanged since the skill was written, its capture moved only by path into Harbour's `knowledge/intake/captured/`, the pinned design note still served, and the legacy guild package repointed to the Cairn store's `work-legacy/`. `archify` still offers the explainer page with native charts and HTML, SVG and image export, and `dataviz` still carries its form heuristic, mark specs, reference palette and a runnable light and dark validator. On 2 December 2026 the migration overlay's line keeping the skill in the `acquire` group was deleted, the skill now sitting in the `authoring` guild. The installed `archify` is now v3.3.4, upstream's latest of 1 December 2026; a rendering still records which version it used in its `design-decisions.md`. On 3 December 2026 ki.summit's change 23 settled EXCHANGE-LEGAL: SAFE-3 no longer takes "legal" as a trigger for the stronger tier, and the no-sharing clause stays as publishing care.
+Each source row carries its review date; the installed `archify` is v3.3.4, and a rendering records the version it used in its `design-decisions.md`.
 
 **Watching**
 

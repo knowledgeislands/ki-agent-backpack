@@ -91,4 +91,4 @@ ki diag --full
 ki repo audit --repo /absolute/path/to/governed-repository
 ```
 
-`ki diag --full` lists the recorded checkout under `locals` with `mode: off`, so every skill linked from the backpack, in user scope and in every repository on the machine, resolves from the verified archive the installed `ki` pins. After upgrading `ki`, `ki backpack reinstall knowledgeislands/ki-agent-backpack`, with development off, moves to the newly pinned release; start a new agent session after either change. No repository selects this mode alone: to keep a skill fixed in one repository whatever the machine selects, vendor it under [`ki-repo`](../../ki-repo/SKILL.md).
+`ki diag --full` lists the recorded checkout under `locals` with `mode: off`. After upgrading `ki`, run `ki backpack reinstall knowledgeislands/ki-agent-backpack` with development off, then start a new agent session. The rule is [4.9](standard-bootstrap.md#49-verified-backpack-selection).

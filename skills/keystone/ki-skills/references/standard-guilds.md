@@ -23,7 +23,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-How the skills of a Knowledge Islands backpack are grouped into guilds, each led by one skill, with Keystone as the guild of guilds. It sits beside [the Knowledge Islands skill standard](standard-knowledge-islands.md), whose skill shape declares the guild keys this standard gives meaning to. The sources behind these rules are in [the sources file](sources.md); they were settled in the Cairn apex's change 14.
+How the skills of a Knowledge Islands backpack are grouped into guilds, each led by one skill, with Keystone as the guild of guilds. It sits beside [the Knowledge Islands skill standard](standard-knowledge-islands.md), whose skill shape declares the guild keys this standard gives meaning to. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -101,13 +101,13 @@ The guilds' names and prefixes are settled:
 | Design | [`ki-design`](../../ki-design/SKILL.md) | `ki-design-` |
 | Authoring | [`ki-authoring`](../../ki-authoring/SKILL.md) | `ki-authoring-` |
 
-A member named before its guild was settled keeps its name until its guild is reviewed, as [`ki-git`](../../../repository/ki-git/SKILL.md), [`ki-engineering`](../../../repository/ki-engineering/SKILL.md), [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and the four writing skills of Authoring do: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** [`ki-calendars`](../../../repository/ki-calendars/SKILL.md), a Repository member, keeps its own name rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
+An existing member that lacks its guild's prefix, as [`ki-git`](../../../repository/ki-git/SKILL.md), [`ki-engineering`](../../../repository/ki-engineering/SKILL.md), [`ki-coordination`](../../../work/ki-coordination/SKILL.md) and the four writing skills of Authoring do, keeps its name until its guild is reviewed: the prefix is required of new members, and a rename is decided, never assumed. **Named exception:** [`ki-calendars`](../../../repository/ki-calendars/SKILL.md), a Repository member, keeps its own name rather than taking the `ki-repo-` prefix. A guild's machine name, the value its members declare, is its name in lower-case kebab case, as `agentic-ecosystems`.
 
 [Back to contents](#contents)
 
 ### 4.4 Membership
 
-Membership is declared, never foldered. Every Knowledge Islands skill names its guild in exact frontmatter, `ki-guild: <guild>`, and a lead also names the guild it leads, `ki-leads: <guild>`. Both keys carry the `ki-` prefix every Knowledge Islands key carries, so neither collides with the Agent Skills specification's.
+Membership is declared, never foldered. Every Knowledge Islands skill names its guild in exact frontmatter, `ki-guild: <guild>`, and a lead also names the guild it leads, `ki-leads: <guild>`. Both keys carry the `ki-` prefix, so neither collides with the Agent Skills specification's.
 
 - **A lead is a member of Keystone,** `ki-guild: keystone`, and only `ki-keystone` declares `ki-leads: keystone`.
 - **The folder is storage, not structure.** A backpack stores its skills in one folder per guild, named by the guild's machine name, with every lead in `keystone/`; tools and readers take membership from the frontmatter, never from the path.
@@ -124,7 +124,7 @@ A lead discloses its guild the way a skill discloses its references: a little at
 1. **One line of purpose.** The lead's description and opening say what the guild is for, so a session knows whether it is in the right place.
 2. **Its members, each with when to use it.** The lead names each member once, with the request or repository shape that calls for it, and leaves the member's own rules to the member. Where a member is a family's lead, the guild's lead names the family lead, not each runtime skill.
 3. **Family leads.** Where runtime skills share rules, a family lead holds them and each runtime skill adds only its runtime's delta, as `ki-env-binding`, [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md) and [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) do for their Claude and ChatGPT skills.
-4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, and `ki-acquire pulse`. `ki-bootstrap` became `ki-keystone bootstrap` the same way.
+4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, and `ki-acquire pulse`.
    - Each subcommand's detail is a reference, `references/mode-<verb>.md`, loaded only when the subcommand is called.
    - A boundary the separate skill kept survives as a rule of its subcommand: `implement` never accepts its own work, and `accept` needs the owner's approval.
    - Not every process folds: one outside a lifecycle stays a skill of its own until its guild is reviewed, as [`ki-design-inspiration`](../../../design/ki-design-inspiration/SKILL.md) does.

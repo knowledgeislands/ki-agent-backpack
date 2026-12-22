@@ -29,14 +29,9 @@ The `_graph.md` is the graph's root definition. It sets the graph's card types, 
 
 ## What does not change
 
-- **No folder is renamed.** A Knowledge Base keeps its top-level zone names, `admin/`, `journal/`, `pillars/` and `resources/`, and nothing is renamed to `knowledge/` or `graph/`. A graph is not a replacement for any zone.
-- **Graphs stay where they are.** An existing graph folder, whatever it is called, stays in place and gains a `_graph.md` where it lacks one.
-- **Placement is free.** A graph may be a whole repository, a top-level folder, a folder inside a zone or a branch of a hierarchy, and a repository may hold several. How graphs in different repositories join is set out in [Layered Graphs][layered].
-- **A folder without `_graph.md` is plain Markdown.** It is checked as plain Markdown and is never required to follow graph rules; its owner may make it a graph at any time by adding the file.
+No folder is renamed: a Knowledge Base keeps its zone names, an existing graph folder stays where it is and gains a `_graph.md`, and a graph may be a whole repository, a top-level folder, a folder inside a zone or a branch of a hierarchy, with several to a repository. How graphs in different repositories join is set out in [Layered Graphs][layered]. A folder without `_graph.md` is plain Markdown, never required to follow graph rules; its owner may make it a graph at any time by adding the file.
 
-## Where the cards sit
-
-A card's identity is its id, never its folder, so a graph may be flat or follow its subgraphs in folders, as the graph standard sets. The Obsidian-style folder note gives way to `_index.md`, the page every folder opens on, which in a graph is the folder's [map of content][moc].
+A card's identity is its id, never its folder, so a graph may be flat or follow its subgraphs in folders. The Obsidian-style folder note gives way to `_index.md`, the page every folder opens on, which in a graph is the folder's [map of content][moc].
 
 ## Links into plain Markdown
 

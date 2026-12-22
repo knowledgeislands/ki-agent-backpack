@@ -16,26 +16,22 @@ argument-hint: 'audit <skill-or-repo> | conform <skill> | educate <description> 
 
 # Knowledge Islands Skills
 
-You are helping author or audit **Agent Skills** — directories with a `SKILL.md` (frontmatter + body), per the [Agent Skills open standard](https://agentskills.io/). This skill is the house rubric for what a _good_ skill looks like and the procedures that apply it.
+You are helping author or audit **Agent Skills** — directories with a `SKILL.md` (frontmatter + body), per the [Agent Skills open standard](https://agentskills.io/). This skill is the house rubric for what a _good_ skill looks like and the procedures that apply it. It governs skill _quality_, not installation: the canonical home is the **ki-agent-backpack** repository, whose `README.md` covers install and structure.
 
-The canonical home for these skills is the **ki-agent-backpack** repository; its `README.md` covers install, the symlink workflow, and the Knowledge Islands structure. This skill governs skill _quality_, not installation.
+Every criterion is mechanical, judgment, or both ([the two aspects](references/standard-agent-skills.md#42-two-aspect-model)). **Always run the host first** (`ki repo audit --skill ki-skills`); never eyeball what deterministic code checks better.
 
-## The two-aspect model
+Load the applicable standards and [the generated rubric](references/rubric.md) (each criterion cites its standard section) before an AUDIT, CONFORM, or EDUCATE, and [the exemplars](references/exemplars.md) when a rule needs a worked example:
 
-Every criterion carries a mechanical aspect, a judgment aspect, or both:
-
-- **Mechanical** — deterministically checkable. `ki repo audit --skill ki-skills` runs these through the installed rubric host: file exists, frontmatter parses, `name` matches the directory and the charset rules, length caps, link resolution, no wikilinks. **Always run the host first** — do not eyeball what deterministic code checks better.
-- **Judgment** — needs a model. You assess these by reading: is the `description` trigger-rich and third-person, is the body at the right altitude, is detail correctly pushed into `references/`, does a standard skill avoid hard-coding one base. The linter cannot judge these.
-
-A hybrid criterion retains one code and shared meaning while its deterministic evidence runs mechanically and its remaining judgment is counted for later review.
-
-The portable and general conventions a good skill follows live in [the Agent Skills standard](references/standard-agent-skills.md); [the Knowledge Islands standard](references/standard-knowledge-islands.md) adds the house contract. [The guilds standard](references/standard-guilds.md) sets how skills group into guilds, each led by one lead skill, with Keystone as the guild of guilds; [`ki-keystone`](../ki-keystone/SKILL.md) holds the guild map and finds the lead for a piece of work. Every KI skill declares `ki-kind: governance`, `ki-kind: process` or `ki-kind: knowledge` in frontmatter, a knowledge skill only equipping a session with a body of knowledge held as a graph; the backpack has one knowledge skill, [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md). Source directories group the concern and never determine kind. A skill's own files have formats, each file naming its format and version in its front matter: [`SKILL.md`](references/standard-formats-skill.md), [a mode file](references/standard-formats-mode.md), [`exemplars.md`](references/standard-formats-exemplars.md) and [the generated `rubric.md`](references/standard-formats-rubric.md); load the one for the file you are writing or auditing. The current readable criteria live in [the generated rubric](references/rubric.md), each citing its standard section; [the exemplars](references/exemplars.md) illustrate selected authoring choices. Load the applicable standards and rubric before an AUDIT, CONFORM, or EDUCATE, and the exemplars when a rule needs a worked example.
-
-[The rubric-authoring standard](references/standard-rubric-authoring.md) defines the code-first catalogue, session, context, and host boundary for writing or reviewing a governance rubric. It also sets when a criterion is worth a mechanical check: only with high confidence and enough criticality, every judgment-only item recording its verdict. Generic execution, findings, progress, transactions, and reporting belong to `ki`, not this skill. REVIEW and EXTRACT use the shared [candidate-finding standard](references/standard-candidate-findings.md) and their focused [REVIEW](references/mode-review.md) or [EXTRACT](references/mode-extract.md) procedure.
+- [The Agent Skills standard](references/standard-agent-skills.md): the portable contract and established authoring practice.
+- [The Knowledge Islands standard](references/standard-knowledge-islands.md): the house contract, including the three kinds (`governance`, `process`, `knowledge`).
+- [The guilds standard](references/standard-guilds.md): how skills group into guilds, each led by one lead skill, with Keystone as the guild of guilds; [`ki-keystone`](../ki-keystone/SKILL.md) holds the guild map and finds the lead for a piece of work.
+- The file formats, each file naming its format and version in its front matter: [`SKILL.md`](references/standard-formats-skill.md), [a mode file](references/standard-formats-mode.md), [`exemplars.md`](references/standard-formats-exemplars.md) and [the generated `rubric.md`](references/standard-formats-rubric.md). Load the one for the file you write or audit.
+- [The rubric-authoring standard](references/standard-rubric-authoring.md): the catalogue, session, context and host boundary, and when a criterion earns a mechanical check. Load it to write or review a governance rubric.
+- [The candidate-finding standard](references/standard-candidate-findings.md), with the [REVIEW](references/mode-review.md) and [EXTRACT](references/mode-extract.md) procedures.
 
 ## Operating modes
 
-Like every governance skill it carries the four universal acting modes **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE here writes a new skill; **EXTRACT** identifies candidate reusable capabilities from an explicitly scoped repository and history; **OPTIMISE** pushes a compliant skill from the floor toward excellent; **REVIEW** assesses an existing skill's architecture and automation opportunities. Modes are named and alphabetical. Its required non-acting HELP entry point explains the skill and stops when invoked as `help` / `-h` / `?` — the generated HELP block names its purpose, invocation, modes, and off-ramps. With no mode it gives the same explanation, then, in an interactive session only, offers the mode choice through the host's question tool, prompting for any `argument-hint` target the chosen mode shows.
+Like every governance skill it carries the four universal acting modes **AUDIT · CONFORM · EDUCATE · REFRESH** — EDUCATE here writes a new skill — plus **EXTRACT** (identify candidate reusable capabilities from an explicitly scoped repository and history), **OPTIMISE** (push a compliant skill toward excellent) and **REVIEW** (assess a skill's architecture and automation opportunities). Its required non-acting HELP entry point explains the skill and stops when invoked as `help` / `-h` / `?`; the generated HELP block names its purpose, invocation, modes, and off-ramps. With no mode it gives the same explanation, then, in an interactive session only, offers the mode choice through the host's question tool, prompting for any `argument-hint` target the chosen mode shows.
 
 ### Mode AUDIT — review an existing skill
 
@@ -43,14 +39,14 @@ Review a skill (or every skill in a repo) against the rubric and report.
 
 **Auditing a whole repo? Keep mechanics central; isolate only judgment** ([ADR-KI-HARNESS-AGENTS-001](../../../docs/decisions/ADR-KI-HARNESS-AGENTS-001-subagent-isolation-for-multi-skill-invocation.md)): run the linter's whole-repo pass (COLL-1) and the description-reciprocity review (COLL-2) in the main context. For a large review, use runtime subagents to fan out only independent [J] review after capturing the mechanical output; each reviewer receives one bounded concern and returns findings for the orchestrator to synthesise. When [`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md) is active in the same scope, read its standard before creating a durable delegation packet. Rank findings by the foundations-first review priority in [ADR-KI-HARNESS-SKILLS-003](../../../docs/decisions/ADR-KI-HARNESS-SKILLS-003-dependency-order-for-multi-skill-composition.md); executable order comes from `ki-depends-on:` instead. Do not maintain a runtime-specific workflow to re-run the checker fleet.
 
-1. **Run the host.** Run `ki repo audit --skill ki-skills --repo <repo>` against the repository containing the target skill. It uses `FAIL`, `WARN`, `INFO`, `NOT_APPLICABLE`, and `PASS`, and exits non-zero on any `FAIL` finding. Judgment aspects are not emitted as synthetic findings; the summary counts them as unevaluated. Capture the findings verbatim rather than re-deriving them. Repository scope is required because the cross-skill collision pass (COLL-1) compares siblings.
+1. **Run the host.** Run `ki repo audit --skill ki-skills --repo <repo>` against the repository containing the target skill; it exits non-zero on any `FAIL`, and the summary counts judgment aspects as unevaluated. Capture the findings verbatim rather than re-deriving them. Repository scope is required because the cross-skill collision pass (COLL-1) compares siblings.
 2. **Read the `SKILL.md`** (and any `references/`, `scripts/`, `assets/`) and apply the **judgment** ([J]-tagged) criteria from [the rubric](references/rubric.md) — the linter owns the [M] ones. Focus on:
-   - **Description** — does it state both _what it does_ and _when to use it_, in the third person, with concrete trigger phrases a user would actually say? Does it earn its standing source cost by retaining scope, its primary trigger, and only essential collision guidance? It is the primary portable signal for implicit selection.
-   - **Altitude & conciseness** — is anything in the body something a competent agent already knows? Is detail that's read rarely pushed into `references/` rather than inlined?
-   - **Progressive disclosure** — is every bundled file referenced from `SKILL.md` with a note on when to load it? Any orphan files?
-   - **Knowledge Islands fit** — is it correctly a _standard_ skill (resolves base bindings at runtime, hard-codes no base), and is every claimed **composition** a necessary prerequisite declared in `ki-depends-on:`? Keep coverage-detected standards, off-ramps, and shared modules distinct from composition, and reject retired base-coupled extension. See [the rubric](references/rubric.md) area KI-SHAPE.
-   - **Collision & longevity** — for any trigger the linter flags as shared (or that you judge semantically overlapping), does **each** description name the other as an off-ramp, or is the guard one-directional? And does the skill hard-code volatile facts (model IDs, API / tool names, URLs, dated specs) without resolving them at runtime or carrying a refresh path — the staleness that bites hardest once a skill ships to a cloud catalogue it can't be eyeballed in? See [the rubric](references/rubric.md) areas COLL and LONG.
-3. **Report** as a table: criterion → verdict (✅ pass / ⚠️ warn / ❌ fail) → the specific fix. Lead with FAILs, then WARNs, then a one-line overall verdict. Cite the rubric criterion number. Offer to apply the fixes.
+   - **Description** — what it does _and_ when to use it, with concrete trigger phrases, earning its standing source cost.
+   - **Altitude & conciseness** — nothing a competent agent already knows; rarely-read detail in `references/`.
+   - **Progressive disclosure** — every bundled file referenced from `SKILL.md` with when to load it; no orphans.
+   - **Knowledge Islands fit** — a _standard_ skill hard-coding no base, and every claimed composition a necessary prerequisite in `ki-depends-on:` (area KI-SHAPE).
+   - **Collision & longevity** — for each shared or overlapping trigger, **each** description names the other as an off-ramp; volatile facts are resolved at runtime or carry a refresh path (areas COLL and LONG).
+3. **Report** as a table: criterion → verdict (✅ pass / ⚠️ warn / ❌ fail) → the specific fix. Lead with FAILs, then WARNs, then a one-line overall verdict. Cite the rubric criterion number. Offer to apply the fixes. This skill audits itself: after changing the rubric, re-run AUDIT on `ki-skills`.
 
 ### Mode CONFORM — bring an existing skill into line
 
@@ -60,11 +56,11 @@ Review a skill (or every skill in a repo) against the rubric and report.
 
 ### Mode EDUCATE — write a new skill
 
-1. **Clarify scope first**: what should fire the skill (the triggers), what kind it is (governance, process or knowledge — see [the Knowledge Islands standard](references/standard-knowledge-islands.md#42-skill-shape)), and how it relates to siblings. Declare **composition** only when selecting this skill necessarily selects and runs the sibling first; treat coverage-detected governance, off-ramps, and shared modules as separate relationships. Never create a base-coupled extension that takes another skill's modes.
+1. **Clarify scope first**: what should fire the skill (the triggers), what kind it is ([the Knowledge Islands standard](references/standard-knowledge-islands.md#42-skill-shape)), and how it relates to siblings. Declare **composition** only when selecting this skill necessarily selects and runs the sibling first.
 2. **Scaffold** `<name>/SKILL.md` with `references/`, `scripts/`, `assets/` only as needed. The directory name **is** the `name:` frontmatter (lowercase, hyphenated, in sync).
-3. **Write to the rubric, not from memory** — open [the rubric](references/rubric.md) and satisfy each criterion as you draft. In particular: trigger-rich third-person `description`; body under 500 lines / ~5,000 tokens; one default approach with an escape hatch, not a menu; detail in `references/`; relative markdown links (angle-bracket form for paths with spaces), never wikilinks; refer to other skills by `name`, never path.
+3. **Write to the rubric, not from memory** — open [the rubric](references/rubric.md) and satisfy each criterion as you draft.
 4. **Self-audit before finishing** — run Mode AUDIT on the new skill. EDUCATE and AUDIT share one rubric on purpose.
-5. **Declare its refresh cadence** — give the new skill's `references/sources.md` its `ki-refresh` cadence (LONG-2). No scheduled job sweeps the set's REFRESH: REFRESH runs on demand, and once a skill's stalest source is older than its cadence plus 14 days' grace, audit check LONG-3 warns for two months and then fails, so a stale skill shows at audit rather than falling silently out of date.
+5. **Declare its refresh cadence** — give the new skill's `references/sources.md` its `ki-refresh` cadence (LONG-2). REFRESH runs on demand; once a skill's stalest source is older than its cadence plus 14 days' grace, LONG-3 warns for two months and then fails.
 
 ### Mode EXTRACT — identify reusable capabilities from a project
 
@@ -74,13 +70,13 @@ Read and follow [the EXTRACT procedure](references/mode-extract.md). It produces
 
 ### Mode OPTIMISE — push a compliant skill toward excellent
 
-**Precondition: the skill is already clean.** OPTIMISE assumes AUDIT (and CONFORM where needed) pass with zero FAIL — it improves a skill that has no violations, it does not fix one that does. If AUDIT is not clean, run CONFORM first. This mode works _above_ the caps, not at them; the target is **discoverability-per-token**, not the shortest possible skill — rich enough to fire, lean enough not to tax every turn. Optimising one lever blindly hurts the other; holding both is the work.
+**Precondition: the skill is already clean.** OPTIMISE improves a skill with zero FAIL; if AUDIT is not clean, run CONFORM first. It works _above_ the caps, not at them: the target is **discoverability-per-token**, not the shortest possible skill.
 
-1. **Measure the footprint.** Use [`ki-env-tokenomics`](../../environment/ki-env-tokenomics/SKILL.md) for the environment-level `skills_surface`. A future per-skill projection belongs in an explicit host capability, not a private runner or a dormant rubric mode.
-2. **Lever one — token-efficiency (operationalises SIZE-3 / SIZE-4).** Cut what a competent agent already knows, restated context, and ceremony (SIZE-3). Lift rarely-read detail out of `SKILL.md` into a `references/` file so the body stays an overview that routes (SIZE-4) — this _moves_ tokens off the every-fire path, it does not delete function. When the body is dominated by many independently invoked modes, the heavy-skill move is **mode-routing** (REF-5; [the mode-router shape](references/standard-agent-skills.md#442-progressive-disclosure)): keep the shared model plus a dispatch table in the body and lift each mode's procedure to a flat `references/mode-<name>.md`, so only the fired mode loads.
-3. **Lever two — discoverability (operationalises DESC-7 / DESC-9 / COLL-2).** Tune the `description` to win its own trigger phrases: front-load the single most important trigger (DESC-7); where a sibling is genuinely adjacent, add explicit non-triggers / reciprocal off-ramps (DESC-9, COLL-2). Use the linter's whole-repo **COLL-1** pass as evidence of which phrases collide — run it over the repo, not one skill.
-4. **Hold the tension.** A cut that costs a trigger, or an off-ramp that bloats the `description` past where it earns its standing cost, is a regression even when each looks like a local win. The tie-breaker is value-per-token of the **standing** surface — the `description`, paid every turn — over the on-demand body and references.
-5. **Re-audit.** Run Mode AUDIT (and the linter). OPTIMISE must leave the skill clean: nothing here may introduce a FAIL or WARN.
+1. **Measure the footprint** with [`ki-env-tokenomics`](../../environment/ki-env-tokenomics/SKILL.md)'s environment-level `skills_surface`; a per-skill projection belongs in an explicit host capability, not a private runner or a dormant rubric mode.
+2. **Token-efficiency (SIZE-3 / SIZE-4).** Cut what a competent agent already knows, restated context, and ceremony. Lift rarely-read detail into `references/`, which _moves_ tokens off the every-fire path without deleting function. When many independently invoked modes dominate the body, use **mode-routing** (REF-5; [the mode-router shape](references/standard-agent-skills.md#442-progressive-disclosure)).
+3. **Discoverability (DESC-7 / DESC-9 / COLL-2).** Front-load the single most important trigger; where a sibling is genuinely adjacent, add non-triggers and reciprocal off-ramps. Use the whole-repo **COLL-1** pass as evidence of which phrases collide.
+4. **Hold the tension.** A cut that costs a trigger, or an off-ramp that bloats the `description` past its standing cost, is a regression even when each looks like a local win; the tie-breaker is value-per-token of the **standing** surface, the `description`, over the on-demand body and references.
+5. **Re-audit.** OPTIMISE must leave the skill clean: nothing here may introduce a FAIL or WARN.
 
 ### Mode REFRESH — re-anchor best practice
 
@@ -99,10 +95,3 @@ Keep the rubric current — the standard and the community move, and this is why
 Assess an existing skill or skill set beyond rubric conformance: its guidance, references, scripts, repeated procedures, and appropriate automation boundary.
 
 Read and follow [the REVIEW procedure](references/mode-review.md). It begins with AUDIT, produces candidate findings, and reconciles them with the canonical roadmap; it does not silently alter the reviewed skill or create follow-on work.
-
-## Notes
-
-- **Run the linter, then judge.** The linter owns the mechanical layer; you own the judgment layer. Reporting a mechanical failure the linter already catches, or hand-waving a judgment call the linter can't make, are both misses.
-- A WARN is not a FAIL. Line/token budgets and the third-person description heuristic are _recommendations_ — report them, but a skill can ship over a soft cap with a reason.
-- This skill audits skills, including itself. When you change the rubric, re-run Mode AUDIT on `ki-skills`.
-- The catalogue owns criterion policy and typed outcomes; the `ki` host owns finding conversion, progress, reporting, exit status, and publication.

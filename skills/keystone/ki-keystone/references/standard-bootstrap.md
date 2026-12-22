@@ -92,9 +92,7 @@ The backpack payload, configuration, cache, and mutable state occupy separate XD
 
 Verified installed compatible backpacks are the sole source of registered capabilities and operations.
 
-A local backpack checkout, a cached temporary acquisition, a repository `.ki/` directory, or a runtime-discovery link cannot supply a missing capability or substitute for integrity verification.
-
-If a required backpack is unavailable, untrusted, or incompatible, the command must fail with recovery guidance before repository or runtime state changes.
+A local backpack checkout, a cached temporary acquisition, a repository `.ki/` directory, or a runtime-discovery link cannot supply a missing capability or substitute for integrity verification. If a required backpack is unavailable, untrusted, or incompatible, the command must fail with recovery guidance before repository or runtime state changes.
 
 The canonical backpack cannot be uninstalled. `ki backpack uninstall <backpack-id>` applies only to an installed non-canonical backpack and removes it only after ownership checks pass.
 
@@ -122,7 +120,7 @@ Activation resolves a bare skill name only when one installed backpack provides 
 
 ### 4.4 Skill access in delegated work
 
-A session can invoke only the user-scope skills (the process skills) and the skills projected into the repository it started in. It does not gain the target repository's declared skills by working there, so a recipient sent into another repository may lack a governance skill that repository declares. Observed for Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`) on 2026-10-04; Cowork has not been verified.
+A session can invoke only the user-scope skills (the process skills) and the skills projected into the repository it started in. It does not gain the target repository's declared skills by working there, so a recipient sent into another repository may lack a governance skill that repository declares. This holds for Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`); Cowork has not been verified.
 
 A delegator sending work into another repository therefore names each governance skill the work needs with a readable source: the target's projection (`<target>/.agents/skills/<name>/SKILL.md` or `<target>/.claude/skills/<name>/SKILL.md`) or the canonical backpack source. The recipient reads that file when the skill is absent from its own list, rather than discovering the gap by a failed invocation. `ki repo audit --skill <name>` runs from the target repository without runtime invocation. A missing or dangling projection is reported as an activation repair, not repaired by the recipient.
 
@@ -147,7 +145,7 @@ The host never executes `scripts/govern.ts`, `.ki/bin` wrappers, copied checkers
 - detect supported local agent runtimes;
 - create the KI user configuration when absent;
 - install or restore the verified canonical backpack; and
-- activate the core user skills, `ki-keystone` and [`ki-work`](../../ki-work/SKILL.md), for each detected runtime; `ki-keystone` carries this bootstrap guidance and `ki-work` the work subcommands that were once skills of their own.
+- activate the core user skills, `ki-keystone` and [`ki-work`](../../ki-work/SKILL.md), for each detected runtime; `ki-keystone` carries this bootstrap guidance and `ki-work` the work subcommands.
 
 Repeated bootstrap is idempotent over correctly managed state. `ki bootstrap --refresh` redetects runtimes and rebuilds the recorded installed-backpack and managed user-skill inventory from current state.
 
@@ -219,13 +217,13 @@ Each installed backpack resolves from one source at a time, selected per backpac
 | **Development** | The recorded checkout's working tree, uncommitted edits included | Any edit to the checkout | `ki dev local on [backpack-id]`, after `ki dev local set` |
 | **Vendored**, one repository's own | The copy committed in that repository | Its owner refreshes the copy | `mode = "vendored"` in the skill's `.ki.toml` table, under `ki-repo`'s [vendored skills](../../ki-repo/references/standard-configuration.md#434-vendored-skills) |
 
-The **released-backpack mode** is the first row. It sits between a repository's ordinary current declaration and a vendored copy: a skill linked from a released backpack stays fixed until the next verified release is installed, as a vendored copy does, yet nothing is committed into the repository, and the owner never refreshes a copy by hand. It is part of verified backpack selection, not a mode of its own: `.ki.toml`'s `mode` keeps its two values, and a repository's `"current"` declaration resolves through whichever source the machine has selected. There is therefore no released mode for one repository alone. A repository that must keep a skill fixed whatever the machine selects vendors it.
+The **released-backpack mode** is the first row. It sits between a repository's ordinary current declaration and a vendored copy: a skill linked from a released backpack stays fixed until the next verified release is installed, as a vendored copy does, yet nothing is committed into the repository, and the owner never refreshes a copy by hand. It is part of verified backpack selection, not a mode of its own: `.ki.toml`'s `mode` keeps its two values, and a repository's `"current"` declaration resolves through whichever source the machine has selected, so there is no released mode for one repository alone. A repository that must keep a skill fixed whatever the machine selects vendors it.
 
-Released is the default and the state to return to. `ki bootstrap` installs the verified release, a backpack with no recorded checkout is always released, and development is only ever the explicit exception of [4.8](#48-local-backpack-development). `ki diag --full` shows the selection: each recorded checkout under `locals` reports `mode: on` for development and `mode: off` for released.
+Released is the default and the state to return to; a backpack with no recorded checkout is always released, and development is only ever the explicit exception of [4.8](#48-local-backpack-development). `ki diag --full` shows the selection: each recorded checkout under `locals` reports `mode: on` for development and `mode: off` for released.
 
-Use the released mode wherever a result must be reproducible or comparable across sessions and machines: CI and direct automation ([4.12](#412-ci-and-direct-automation)), and any audit whose figures are reported as a check. Use development only while the backpack itself is being edited, and expect governance to move under it as 4.8 describes.
+Use the released mode wherever a result must be reproducible or comparable across sessions and machines: CI and direct automation ([4.12](#412-ci-and-direct-automation)), and any audit whose figures are reported as a check. Use development only while the backpack itself is being edited.
 
-A released backpack moves only with a release. Each tool is released through its own formula in the shared Homebrew tap, with its own release cycle, and the canonical backpack's released revision is the one pinned by the installed `ki` release. To move it, upgrade `ki`, then, with development off, run `ki backpack reinstall knowledgeislands/ki-agent-backpack`, which replaces the installed archive with the newly pinned release. A compatible backpack other than the canonical one moves the same way when its configured release changes. After switching the selection or installing a release, start a new agent session, as [4.10](#410-managed-state-recovery) says.
+A released backpack moves only with a release. Each tool is released through its own formula in the shared Homebrew tap, with its own release cycle, and the canonical backpack's released revision is the one pinned by the installed `ki` release. To move it, upgrade `ki`, then, with development off, run `ki backpack reinstall knowledgeislands/ki-agent-backpack`, which replaces the installed archive with the newly pinned release. Another compatible backpack moves the same way when its configured release changes. After switching the selection or installing a release, start a new agent session ([4.10](#410-managed-state-recovery)).
 
 [Back to contents](#contents)
 
@@ -259,11 +257,7 @@ Recovery guidance must identify the failed layer: CLI release, backpack acquisit
 
 ### 4.13 Scope and safety separation
 
-User state comprises the XDG-owned backpack registry and data, configuration, cache, state, and user-runtime activation.
-
-Repository state comprises `.ki.toml`, repository-scope activation links, and registered native-operation writes.
-
-No unscoped operation infers or crosses either boundary.
+User state and repository state, as defined in [3](#3-terms-and-definitions), are separate. No unscoped operation infers or crosses either boundary.
 
 Every mutating operation resolves its selected scope first, calculates and validates its complete write or removal set, and refuses unsafe state before any partial change.
 

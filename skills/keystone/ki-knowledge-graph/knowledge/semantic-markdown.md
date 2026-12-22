@@ -33,7 +33,7 @@ links:
 
 Semantic Markdown is the proposed authoring format for the [Knowledge Graph][graph], and one Semantic Markdown file is a card: a coherent, addressable knowledge resource. YAML front matter defines identity and metadata, prose remains human-readable, and ordinary reference-style Markdown links provide navigation. Markdown is chosen over collections of opaque word-processor documents so that the model stays open and inspectable by both people and machines.
 
-A front-matter `links` map associates a reference identifier with an [RDF][rdf] predicate, drawn from the [Semantic Vocabularies][vocabularies], when an explicit semantic assertion is intended. An unannotated link remains navigational and must not acquire an invented predicate. Link definitions appear at the bottom of the document and contain only destinations; the visible, descriptive link text stays in the prose.
+A front-matter `links` map associates a reference identifier with an [RDF][rdf] predicate, drawn from the [Semantic Vocabularies][vocabularies], when an explicit semantic assertion is intended. An unannotated link remains navigational. The [knowledge-graph standard](../references/standard-knowledge-graph.md#44-links) sets the link rules.
 
 For example:
 
@@ -51,7 +51,7 @@ The [Knowledge Islands Graph (KIG)][kig] provides a CLI.
 
 A local reference identifier is not a canonical [IRI][iri]; how IRIs map to files and survive relocation is set out under the Knowledge Graph's [Addressing][addressing].
 
-Two optional front-matter conventions qualify a card. A card may carry `sensitive: true` with `sensitivity: <reason>`, and the mark is weighed whenever someone considers using the card outside its principal or its own island, such as on a project site not managed from there alone; most cards carry neither, and there is no general audience field. A card's `status:`, one of `proposal`, `future-concept` or `agreed`, tells an idea from adopted practice.
+Two front-matter conventions qualify a card: `status:` tells an idea from adopted practice, and `sensitive: true` with `sensitivity: <reason>` is weighed whenever the card would be used outside its island; there is no general audience field. The standard sets both, under [cards](../references/standard-knowledge-graph.md#43-cards).
 
 [KIRI][kiri] is the proposed semantic engine, with [RDF output][foundations] as a derived serialisation rather than the Markdown authoring language. Candidate standards for comparison include Vault-LD, Enola YAML-LD and typed Markdown link approaches. The exact convention remains experimental; the `ki:` prefix is declared in the Knowledge Islands territory card. RDFa was considered but is not native Markdown, and no Markdown-to-RDF standard has been chosen. Established standards and how widely they are used are reviewed before any custom syntax is invented.
 
