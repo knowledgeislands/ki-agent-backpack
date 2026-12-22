@@ -1,17 +1,28 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-const escapePattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/**
+ * The vendored copy a tool file sits in: its folder under `packages/` is `<name>` or `<name>-<part>` for a `<name>` whose
+ * `<name>-lock.json` is at the repository root (npm's `package-lock.json` apart).
+ */
+const vendored = (root: string, file: string): boolean => {
+  const [top, folder = '', ...rest] = file.split('/')
+  if (top !== 'packages' || rest.length === 0 || !/^[\w.-]+$/.test(folder)) return false
+  const parts = folder.split('-')
+  return parts.some((_part, index) => {
+    const name = parts.slice(0, index + 1).join('-')
+    return name !== 'package' && existsSync(join(root, `${name}-lock.json`))
+  })
+}
 
 /**
- * One vendored package's verify step: exactly `bun run self:<name>:verify`, where a root `<name>-lock.json` locks the
- * copy and the script `self:<name>:verify` is exactly the vendoring tool's `verify`, a runtime (`bun`, `node` or `tsx`)
- * on an existing tool file inside `packages/<name>/` or `packages/<name>-<part>/` with `verify` as its one argument.
+ * One vendored package's verify step: exactly `bun run self:<package>:verify`, where the script `self:<package>:verify`
+ * is exactly the vendoring tool's `verify`: a runtime (`bun`, `node` or `tsx`) on an existing tool file inside a
+ * vendored copy, with `verify` as its one argument.
  */
 const verifyStep = (root: string, scripts: Readonly<Record<string, unknown>>, step: string): boolean => {
   const name = /^bun +run +self:([\w.-]+):verify$/.exec(step)?.[1]
-  if (name === undefined || !existsSync(join(root, `${name}-lock.json`))) return false
-  const body = scripts[`self:${name}:verify`]
+  const body = name === undefined ? undefined : scripts[`self:${name}:verify`]
   if (typeof body !== 'string') return false
   const words = body.trim().split(/\s+/)
   const [runtime = '', file = '', argument] = words
@@ -19,8 +30,9 @@ const verifyStep = (root: string, scripts: Readonly<Record<string, unknown>>, st
     words.length === 3 &&
     ['bun', 'node', 'tsx'].includes(runtime) &&
     argument === 'verify' &&
-    new RegExp(`^packages/${escapePattern(name)}(?:-[\\w.-]+)?/[\\w./-]+$`).test(file) &&
+    /^[\w./-]+$/.test(file) &&
     !file.split('/').includes('..') &&
+    vendored(root, file) &&
     existsSync(join(root, file))
   )
 }

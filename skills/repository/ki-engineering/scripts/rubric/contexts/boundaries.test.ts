@@ -959,7 +959,7 @@ test('NEGATIVE: a lock-excluded folder returns to the source checks when its loc
 
 test('a root entrypoint may run the vendored packages verify steps and then its runner, and nothing looser', async () => {
   const lock = (root: string) => writeAll(root, { 'stoa-lock.json': oneFileLock() })
-  const verify = { 'self:stoa:verify': TOOL, 'self:kg:verify': 'bun packages/kg-base/tooling/kg.ts verify' }
+  const verify = { 'self:stoa:verify': TOOL, 'self:kg:verify': 'bun packages/knowledge-graph/src/vendor.ts verify' }
   const cases: [string, 'PASS' | 'FAIL'][] = [
     ['vitest run', 'PASS'],
     ['bun run self:stoa:verify && vitest run', 'PASS'],
@@ -978,8 +978,8 @@ test('a root entrypoint may run the vendored packages verify steps and then its 
     const root = fixture()
     writeAll(root, {
       'packages/stoa/tooling/lock.js': 'export {}\n',
-      'packages/kg-base/tooling/kg.ts': 'export {}\n',
-      'kg-lock.json': oneFileLock(),
+      'packages/knowledge-graph/src/vendor.ts': 'export {}\n',
+      'knowledge-graph-lock.json': oneFileLock(),
       'package.json': JSON.stringify({
         devDependencies: { 'dependency-cruiser': '^18' },
         scripts: {
@@ -1021,4 +1021,25 @@ test('a root entrypoint may run the vendored packages verify steps and then its 
     })
     expect((await inspectBoundaries(root, undefined, runner()))[0]?.level).toBe('FAIL')
   }
+})
+
+test('a member proof runs from a root script of verify steps and then turbo run test', async () => {
+  const root = workspaceFixture()
+  writeAll(root, {
+    'packages/stoa/tooling/lock.js': 'export {}\n',
+    'packages/knowledge-graph/src/vendor.ts': 'export {}\n',
+    'stoa-lock.json': oneFileLock(),
+    'knowledge-graph-lock.json': oneFileLock(),
+    'package.json': JSON.stringify({
+      devDependencies: { 'dependency-cruiser': '^18' },
+      scripts: {
+        prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise',
+        'self:stoa:verify': TOOL,
+        'self:kg:verify': 'bun packages/knowledge-graph/src/vendor.ts verify',
+        test: 'bun run self:stoa:verify && bun run self:kg:verify && turbo run test'
+      },
+      workspaces: ['apps/*']
+    })
+  })
+  expect((await inspectBoundaries(root, undefined, runner({ graph: workspaceGraph() })))[0]?.level).toBe('PASS')
 })

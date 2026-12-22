@@ -11,7 +11,7 @@ afterEach(() => {
 
 const VERIFY = {
   'self:stoa:verify': 'bun packages/stoa-base-elements/tooling/stoa.js verify',
-  'self:kg:verify': 'bun packages/kg/tooling/kg.ts verify'
+  'self:kg:verify': 'bun packages/knowledge-graph/src/vendor.ts verify'
 }
 /** A consumer with two vendored copies: each a root lock, its tool file and its `self:<name>:verify` script. */
 const consumer = (files: Record<string, string> = {}) => {
@@ -19,9 +19,9 @@ const consumer = (files: Record<string, string> = {}) => {
   temporary.push(root)
   const all: Record<string, string> = {
     'stoa-lock.json': '{}\n',
-    'kg-lock.json': '{}\n',
+    'knowledge-graph-lock.json': '{}\n',
     'packages/stoa-base-elements/tooling/stoa.js': 'export {}\n',
-    'packages/kg/tooling/kg.ts': 'export {}\n',
+    'packages/knowledge-graph/src/vendor.ts': 'export {}\n',
     ...files
   }
   for (const [path, text] of Object.entries(all)) {
@@ -70,7 +70,8 @@ test('TEST-1 rejects the runner first, other commands, other separators and a mi
 test('TEST-1 counts a verify step only for a vendored copy whose script is exactly its tool verify', () => {
   const script = 'bun run self:stoa:verify && vitest run'
   expect(testLevel(consumer(), { ...VERIFY, test: script })[0]).toBe('PASS')
-  const unlocked = consumer()
+  // npm's own lock is not a vendoring lock, even for a folder named `package-…`.
+  const unlocked = consumer({ 'package-lock.json': '{}\n', 'packages/package-stoa/tooling/stoa.js': 'export {}\n' })
   rmSync(join(unlocked, 'stoa-lock.json'))
   expect(testLevel(unlocked, { ...VERIFY, test: script })[0]).toBe('FAIL')
   expect(testLevel(consumer(), { test: script })[0]).toBe('FAIL')
@@ -80,6 +81,8 @@ test('TEST-1 counts a verify step only for a vendored copy whose script is exact
     'bun packages/stoa-base-elements/tooling/absent.js verify',
     'bun packages/stoa-base-elements/tooling/stoa.js sync',
     'bun packages/stoa-base-elements/../../stoa.js verify',
+    'bun packages/package-stoa/tooling/stoa.js verify',
+    'bun packages/unlocked/tooling/stoa.js verify',
     'echo verify'
   ])
     expect([verify, testLevel(consumer(), { 'self:stoa:verify': verify, test: script })[0]]).toEqual([verify, 'FAIL'])
