@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-21T23:30:00Z
+ki-revised: 2026-12-22T16:41:25Z
 ki-status: in force
 ---
 
@@ -94,7 +94,7 @@ A bot's background work goes to its own subagents, and to the host's workers onl
 
 ### 4.5 Mail between bots
 
-Bots mail one another by name through the host's mail, under `ki-coordination`'s [Mail is quiet](../../../work/ki-coordination/references/standard-messages.md#421-mail-is-quiet): only for a decision, a blocker or work the receiver must do, a status mail gets no reply, and work that can wait is held by its sender. A change for every bot goes in the tracked bootstrap file, never mail.
+Bots mail one another by name through the host's mail, under `ki-coordination`'s [Mail is quiet](../../../work/ki-coordination/references/standard-messages.md#421-mail-is-quiet): only for a decision, a blocker or work the receiver must do, a status mail gets no reply, and work that can wait is held by its sender. A change for every bot goes in the tracked bootstrap file, never mail: a batch of the owner's rule decisions reaches the bots through that file at their next wake, never as a digest or a notice. A rule a bot must act on at once still goes to that bot at once, by mail, as well as into the bootstrap file where it is common to every bot.
 
 [Back to contents](#contents)
 

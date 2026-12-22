@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:14:27Z
+ki-revised: 2026-12-22T16:41:25Z
 ki-status: in force
 ---
 
@@ -93,7 +93,7 @@ Every institution in this model exists to serve its purpose and the people it se
 | --- | --- | --- | --- | --- |
 | leaders | Within their territory; matters that cross territories go to the leaders together | The owner, with queries | councillor | guardian, governor |
 | managers | Within standing grants; exceptions go up to the territory's leaders | The territory's leaders | warden | guildmaster, quartermaster, librarian, harbourmaster, housekeeper |
-| makers | Within the hand-off they were given | The seat that handed the work over, never the owner directly | journeyman | voice, technical-architect, information-architect, graphic-designer |
+| makers | Within the hand-off they were given | The seat that handed the work over, never the owner directly, save the open questions it may put to the owner [when the owner sits with it](#owner-sits-with-a-maker) | journeyman | voice, technical-architect, information-architect, graphic-designer |
 
 Each tier has one default role, and every other role in the tier is a specialisation of it: the governor is the leader at the head of one territory, the housekeeper is the warden of a machine, the harbourmaster of what comes in and goes out, the librarian of the library, the guildmaster of the standards and skills and the quartermaster of the island's tools. The leaders' default is the councillor, not the governor, since the governor is specifically the head of a territory; every territory's apex is still seated by its governor.
 
@@ -248,7 +248,7 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 10. There is one library, `ki.reg.library`; a territory gets its own only if it needs one.
 11. Each territory's council is its governor and any councillors. Matters that cross territories go to the governors together. No governor outranks another; `ki.apex`'s governor only convenes and records.
 12. "Assistant" and "liaison" are not roles: whatever the owner is talking to is the owner's point of contact in that capacity.
-13. **A maker works for a seat.** It does its work for the seat that handed it over and reports back to that seat; the owner deals with that seat, not with the maker. Every handoff to a maker names the seat it reports to; the maker records its progress in that seat's change document and opens no Orca item.
+13. **A maker works for a seat.** It does its work for the seat that handed it over and reports back to that seat; the owner deals with that seat, not with the maker. Every handoff to a maker names the seat it reports to; the maker records its progress in that seat's change document and opens no Orca item. <a id="owner-sits-with-a-maker"></a>**An exception: the owner sits with a maker.** When the owner sits with a maker, the maker may put its open questions to the owner there and then, and the same day it sends the seat it reports to a list of the questions it put and the answers given. This is a question, not a report: the maker's progress and results still go only to that seat.
 14. **When the owner asks a maker directly for something new,** the maker does not start a package of its own: it names the seat that owns the work in its first reply and copies that seat in.
 15. **Work spanning packages goes to the surface's owner.** It goes to the seat that owns the surface, such as the seat that owns an estate-wide inbox, not to each package.
 16. **Makers settle design between them.** Where they disagree, one message goes up with both views and each recommendation's confidence; the manager carries the options and reasons on unchanged, with a link.

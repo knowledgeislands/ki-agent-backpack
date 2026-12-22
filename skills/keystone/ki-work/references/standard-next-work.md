@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:38:12Z
+ki-revised: 2026-12-22T16:41:25Z
 ki-status: in force
 ---
 
@@ -128,7 +128,7 @@ When to capture, what is not captured and where it goes instead:
 
 - During the current interaction, capture a distinct prospective outcome, concern, dependency, or decision once it is substantive enough to state a plain-language Goal, Context, Boundary, and decision-useful Discussion, and it passes the [graduation test](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation): it is actionable, a decision with an owner and a needed-by date, or must survive the session. Goal, Context, and Boundary alone are not enough.
 - An idea or any other item that does not yet graduate goes to the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never to a Project note, under the roadmap standard's [ideas rule](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation); a small audit fix needs no record.
-- Capture follows the shelf rule: `triage` holds only records that pass the graduation test, and any keeper may add one; work not yet ready waits in the territory's ideation; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage).
+- Capture follows the shelf rule: `triage` holds only records that pass the graduation test, and any keeper may add one; work that is definite but not ready to start is a roadmap record, and a bare idea waits in the territory's ideation; `now` and `next` keep their own entry rules under the roadmap standard's [Triage](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#44-triage).
 - A background run never creates a record: an idea it finds it captures into the [territory's ideation](standard-project-registry.md#48-rooting), naming the Project or theme it would serve, never as a `triage` record, and it names any other candidate in its report; in coordinating work the owning work's coordinator captures.
 - The standing burn-down focus still applies to all Knowledge Islands work and every agent brief: prefer closing, merging or rejecting existing work to opening new.
 - A handoff or a rollout is never captured as a record in the receiving repository, as [4.2](#42-triage-inbound-handoffs) sets, and a rollout that needs people to make its changes soon goes as a message; only work genuinely deferred, which the receiver owns, may become a record, captured by the receiver's own coordinator under this rule.
