@@ -41,7 +41,7 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
     mechanical(
       'TEST-1',
       'Test capability and Vitest profile',
-      'Test-capable repos expose bare `test`; a recognised root Vitest config requires the canonical test, coverage, and watch scripts, while no capability is not applicable.',
+      'Test-capable repos expose bare `test`; a recognised root Vitest config requires the canonical test, coverage, and watch scripts, where `test` may only be `vitest run` or the vendored packages’ verify steps and then `vitest run`, while no capability is not applicable.',
       'WARN',
       (context) => context.test1,
       { overrideLevels: ['FAIL'] }

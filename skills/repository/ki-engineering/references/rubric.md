@@ -282,7 +282,7 @@ Advisory evidence for a focused review of accumulated code changes.
 
 Runner-neutral tests and the conditional Vitest coverage profile.
 
-- **TEST-1 [M] — Test capability and Vitest profile** — Test-capable repos expose bare `test`; a recognised root Vitest config requires the canonical test, coverage, and watch scripts, while no capability is not applicable. (standard-engineering.md)
+- **TEST-1 [M] — Test capability and Vitest profile** — Test-capable repos expose bare `test`; a recognised root Vitest config requires the canonical test, coverage, and watch scripts, where `test` may only be `vitest run` or the vendored packages’ verify steps and then `vitest run`, while no capability is not applicable. (standard-engineering.md)
   - _Remediation:_ diagnostic — Align the test runner or Vitest coverage configuration with the declared test capability, then rerun the audit.
 - **TEST-2 [M] — Vitest coverage thresholds** — Under the Vitest profile, coverage thresholds are exactly 100% for lines, functions, branches, and statements. (standard-engineering.md)
   - _Remediation:_ diagnostic — Align the test runner or Vitest coverage configuration with the declared test capability, then rerun the audit.

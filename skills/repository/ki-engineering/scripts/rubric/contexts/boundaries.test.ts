@@ -956,3 +956,69 @@ test('NEGATIVE: a lock-excluded folder returns to the source checks when its loc
   const exclude = args[args.indexOf('--exclude') + 1]
   expect(exclude === undefined || !new RegExp(exclude).test('packages/stoa-site/src/page.js')).toBe(true)
 })
+
+test('a root entrypoint may run the vendored packages verify steps and then its runner, and nothing looser', async () => {
+  const lock = (root: string) => writeAll(root, { 'stoa-lock.json': oneFileLock() })
+  const verify = { 'self:stoa:verify': TOOL, 'self:kg:verify': 'bun packages/kg-base/tooling/kg.ts verify' }
+  const cases: [string, 'PASS' | 'FAIL'][] = [
+    ['vitest run', 'PASS'],
+    ['bun run self:stoa:verify && vitest run', 'PASS'],
+    ['bun run self:stoa:verify && bun run self:kg:verify && vitest run', 'PASS'],
+    ['bun run self:stoa:verify && bun test', 'PASS'],
+    ['vitest run && bun run self:stoa:verify', 'FAIL'],
+    ['bun run self:stoa:verify && echo ready && vitest run', 'FAIL'],
+    ['echo ready && vitest run', 'FAIL'],
+    ['bun run self:stoa:verify || vitest run', 'FAIL'],
+    ['bun run self:stoa:verify; vitest run', 'FAIL'],
+    ['bun run self:stoa:verify && vitest run --coverage', 'FAIL'],
+    ['bun run self:stoa:verify', 'FAIL'],
+    ['bun run self:other:verify && vitest run', 'FAIL']
+  ]
+  for (const [script, level] of cases) {
+    const root = fixture()
+    writeAll(root, {
+      'packages/stoa/tooling/lock.js': 'export {}\n',
+      'packages/kg-base/tooling/kg.ts': 'export {}\n',
+      'kg-lock.json': oneFileLock(),
+      'package.json': JSON.stringify({
+        devDependencies: { 'dependency-cruiser': '^18' },
+        scripts: {
+          prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise',
+          'self:other:verify': 'bun packages/other/tooling/lock.js verify',
+          ...verify,
+          test: script
+        }
+      })
+    })
+    lock(root)
+    const calls: { args: readonly string[]; cwd: string }[] = []
+    expect([script, (await inspectBoundaries(root, undefined, runner({ calls })))[0]?.level]).toEqual([script, level])
+    // Vitest still runs through the entrypoint, verify steps and all, with the proof's arguments on its runner.
+    if (level === 'PASS' && script.endsWith('vitest run'))
+      expect(calls.filter((call) => call.args[0] === 'run').map((call) => call.args[1])).toEqual(['test', 'test'])
+  }
+  // A verify step counts only for a vendored copy: its lock at the root and a script that is exactly its tool's verify.
+  for (const [files, scripts] of [
+    [{}, verify],
+    [{ 'stoa-lock.json': oneFileLock() }, { 'self:stoa:verify': 'bun packages/stoa/tooling/lock.js verify && true' }],
+    [{ 'stoa-lock.json': oneFileLock() }, { 'self:stoa:verify': 'bun packages/elsewhere/lock.js verify' }],
+    [{ 'stoa-lock.json': oneFileLock() }, { 'self:stoa:verify': 'bun packages/stoa/tooling/missing.js verify' }],
+    [{ 'stoa-lock.json': oneFileLock() }, { 'self:stoa:verify': 'echo verify' }]
+  ] as const) {
+    const root = fixture()
+    rmSync(join(root, 'stoa-lock.json'), { force: true })
+    writeAll(root, {
+      ...files,
+      'packages/stoa/tooling/lock.js': 'export {}\n',
+      'package.json': JSON.stringify({
+        devDependencies: { 'dependency-cruiser': '^18' },
+        scripts: {
+          prepare: 'bun install --frozen-lockfile --cwd tooling/depcruise',
+          ...scripts,
+          test: 'bun run self:stoa:verify && vitest run'
+        }
+      })
+    })
+    expect((await inspectBoundaries(root, undefined, runner()))[0]?.level).toBe('FAIL')
+  }
+})

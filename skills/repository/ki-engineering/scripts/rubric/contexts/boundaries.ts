@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import type { RubricEmitter } from '../../shared/rubric.ts'
 import type { EngineeringEvidenceFinding } from './audit-evidence.ts'
+import { testRunner } from './test-entrypoint.ts'
 
 const execute = promisify(execFile)
 const configurations = ['.dependency-cruiser.ts', '.dependency-cruiser.mjs'] as const
@@ -754,8 +755,10 @@ export const inspectBoundaries = async (
     for (const path of sources.filter((path) => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)))
       if (provesBoundaries(await readFile(join(root, path), 'utf8'))) tests.push(path)
     // A boundary test runs under its own member's bare Vitest or Bun entrypoint, else under the root's, and that
-    // entrypoint's own suite must contain it; one entrypoint per proof.
-    const rootScripts = pkg.scripts as Record<string, unknown> | undefined
+    // entrypoint's own suite must contain it; one entrypoint per proof. The root's entrypoint may first run the
+    // vendored packages' verify steps; its runner is the command after them.
+    const declaredScripts = pkg.scripts as Record<string, unknown> | undefined
+    const rootScripts = declaredScripts && { ...declaredScripts, test: testRunner(root, declaredScripts) }
     const runners = new Set(
       tests.map((path) => {
         const owner = members.find((member) => path.startsWith(`${member.path}${sep}`))

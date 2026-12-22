@@ -37,6 +37,7 @@ import {
   hasLegacyPreCommitBaseline,
   hasPreCommitBaseline
 } from './git-hooks.ts'
+import { testRunner } from './test-entrypoint.ts'
 
 // Unified severity ladder — shared by every KI checker (checker-contract).
 // area is the minted rubric code (references/rubric.md); ref is its
@@ -688,6 +689,45 @@ export const engineeringCheckExempt = (configuration: string, id: string): boole
   if (tables.length !== 1) return false
   const checks = tables[0]?.checks
   return checks !== null && typeof checks === 'object' && (checks as Record<string, unknown>)[id] === false
+}
+
+/**
+ * TEST-1 under the Vitest profile: `test` is `vitest run`, or the vendored packages' verify steps and then `vitest run`
+ * (so the consumer standard's verify can run in the suite), `test:coverage` is `vitest run --coverage` and `test:watch`
+ * is `vitest`. Nothing else stands in for any of them.
+ */
+export const inspectVitestScripts = (
+  repository: string,
+  scripts: Readonly<Record<string, unknown>>
+): EngineeringEvidenceFinding[] => {
+  const want: Record<string, string> = {
+    test: 'vitest run',
+    'test:coverage': 'vitest run --coverage',
+    'test:watch': 'vitest'
+  }
+  return Object.entries(want).map(([key, value]): EngineeringEvidenceFinding => {
+    const script = scripts[key]
+    if (!script)
+      return {
+        level: 'WARN',
+        code: 'TEST-1',
+        message: `test capability: script "${key}" missing (expected ${JSON.stringify(value)})`,
+        subject: 'package.json'
+      }
+    const runner = key === 'test' ? testRunner(repository, scripts) : script
+    const expected =
+      key === 'test'
+        ? `${JSON.stringify(value)}, or the vendored packages' verify steps and then ${JSON.stringify(value)}`
+        : JSON.stringify(value)
+    return runner === value
+      ? { level: 'PASS', code: 'TEST-1', message: `${key} = ${JSON.stringify(script)}`, subject: 'package.json' }
+      : {
+          level: 'FAIL',
+          code: 'TEST-1',
+          message: `${key} should be ${expected}, got ${JSON.stringify(script)}`,
+          subject: 'package.json'
+        }
+  })
 }
 
 const servedUrlPrefix = /^\/(?:[A-Za-z0-9_.~-]+\/)+$/
@@ -2421,31 +2461,8 @@ export const collectAuditEvidence = async (
   // standalone *.test.ts checker scripts via the bare `test` idiom). The vitest key-shape +
   // 100%-coverage checks fire only when a vitest.config.* is actually present.
   if (vitestFile) {
-    const wantTest: Record<string, string> = {
-      test: 'vitest run',
-      'test:coverage': 'vitest run --coverage',
-      'test:watch': 'vitest'
-    }
-    for (const [k, v] of Object.entries(wantTest)) {
-      if (!scripts[k])
-        add(
-          'WARN',
-          'TEST-1',
-          `test capability: script "${k}" missing (expected ${JSON.stringify(v)})`,
-          STD,
-          'package.json'
-        )
-      else
-        scripts[k] === v
-          ? add('PASS', 'TEST-1', `${k} = ${JSON.stringify(v)}`, STD, 'package.json')
-          : add(
-              'FAIL',
-              'TEST-1',
-              `${k} should be ${JSON.stringify(v)}, got ${JSON.stringify(scripts[k])}`,
-              STD,
-              'package.json'
-            )
-    }
+    for (const finding of inspectVitestScripts(repo, scripts))
+      add(finding.level, finding.code, finding.message, STD, finding.subject)
     {
       const vc = read(vitestFile)
       const objectAt = (source: string, open: number): string | undefined => {
