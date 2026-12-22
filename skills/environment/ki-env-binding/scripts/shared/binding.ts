@@ -17,6 +17,7 @@ export type ServerEntry =
       args: readonly string[]
       env: Readonly<Record<string, EnvValue>>
       lifecycle?: Lifecycle
+      rigs?: readonly string[]
     }
   | {
       name: string
@@ -26,6 +27,7 @@ export type ServerEntry =
       transports: Readonly<Partial<Record<Client, Transport>>>
       headers?: Readonly<Record<string, EnvValue>>
       lifecycle?: Lifecycle
+      rigs?: readonly string[]
     }
 export type SourceState =
   | { kind: 'absent' }
@@ -88,9 +90,19 @@ const parseEntry = (value: unknown, index: number): ServerEntry => {
   if (
     keys.some(
       (key) =>
-        !['name', 'clients', 'command', 'args', 'env', 'url', 'transports', 'headers', 'auth', 'lifecycle'].includes(
-          key
-        )
+        ![
+          'name',
+          'clients',
+          'command',
+          'args',
+          'env',
+          'url',
+          'transports',
+          'headers',
+          'auth',
+          'lifecycle',
+          'rigs'
+        ].includes(key)
     )
   )
     throw new Error(`entry ${index + 1} has an unsupported field`)
@@ -106,6 +118,15 @@ const parseEntry = (value: unknown, index: number): ServerEntry => {
   if (entry.lifecycle !== undefined && !LIFECYCLES.includes(entry.lifecycle as Lifecycle))
     throw new Error(`entry ${index + 1} has an invalid lifecycle`)
   const lifecycle = entry.lifecycle as Lifecycle | undefined
+  if (
+    entry.rigs !== undefined &&
+    (!Array.isArray(entry.rigs) ||
+      !entry.rigs.length ||
+      !entry.rigs.every((rig) => typeof rig === 'string' && rig.length > 0) ||
+      new Set(entry.rigs).size !== entry.rigs.length)
+  )
+    throw new Error(`entry ${index + 1} has invalid rigs`)
+  const rigs = entry.rigs as string[] | undefined
   if ((typeof entry.command === 'string') === (typeof entry.url === 'string'))
     throw new Error(`entry ${index + 1} must define exactly one command or url`)
   if (typeof entry.command === 'string') {
@@ -127,7 +148,8 @@ const parseEntry = (value: unknown, index: number): ServerEntry => {
       command: entry.command,
       args: (entry.args as string[] | undefined) ?? [],
       env: variables,
-      ...(lifecycle ? { lifecycle } : {})
+      ...(lifecycle ? { lifecycle } : {}),
+      ...(rigs ? { rigs } : {})
     }
   }
   if (!entry.url || entry.args !== undefined || entry.env !== undefined)
@@ -152,7 +174,8 @@ const parseEntry = (value: unknown, index: number): ServerEntry => {
     ...(entry.auth ? { auth: entry.auth } : {}),
     transports: transports as Partial<Record<Client, Transport>>,
     headers,
-    ...(lifecycle ? { lifecycle } : {})
+    ...(lifecycle ? { lifecycle } : {}),
+    ...(rigs ? { rigs } : {})
   }
 }
 

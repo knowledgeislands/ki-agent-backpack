@@ -64,7 +64,7 @@ const BIND_2: RubricItem<BindingRubricContext> = {
   code: 'BIND-2',
   title: 'Single MCP source is valid',
   description:
-    'The resolved canonical source is a physical file with a closed, portable server schema; auth is URL-only and accepts only oauth.',
+    'The resolved canonical source is a physical file with a closed, portable server schema; auth is URL-only and accepts only oauth; an optional rigs is a non-empty list of unique rig names.',
   sources: ['standard-cross-surface-binding.md'],
   mechanical: {
     level: 'FAIL',

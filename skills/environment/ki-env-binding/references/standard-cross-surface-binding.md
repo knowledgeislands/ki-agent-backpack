@@ -72,7 +72,7 @@ Every entry has a unique non-empty `name`, a non-empty unique `clients:` list, a
   - `http` or `sse` for `mcporter`, `claude-code`, and `claude-desktop`;
   - `streamable_http` for `chatgpt-codex`.
 
-A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definition may carry a `lifecycle` of `ephemeral` or `keep-alive` for renderers that manage connection retention. `auth` is valid only on URL entries and accepts only `oauth`; renderers emit it only for mcporter, which uses the marker to refresh tokens and retry after a 401 response. No other fields are portable. Recognised client tokens are `mcporter`, `claude-code`, `claude-desktop`, and `chatgpt-codex`.
+A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definition may carry a `lifecycle` of `ephemeral` or `keep-alive` for renderers that manage connection retention. `auth` is valid only on URL entries and accepts only `oauth`; renderers emit it only for mcporter, which uses the marker to refresh tokens and retry after a 401 response. Either definition may also carry an optional `rigs:` list, non-empty and without repeats, of rig profile names (strings) that limit which machines a renderer renders the server on; absent means every machine. The audit checks the shape, not the names, because the rig profiles belong to the renderer's own data. No other fields are portable. Recognised client tokens are `mcporter`, `claude-code`, `claude-desktop`, and `chatgpt-codex`.
 
 [Back to contents](#contents)
 

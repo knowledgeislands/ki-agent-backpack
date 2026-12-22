@@ -352,3 +352,47 @@ test('mcporter comparison preserves URL OAuth and detects missing or unexpected 
     expect(context().mcporter.kind).toBe('invalid')
   }
 })
+
+test('an optional rigs list must be a non-empty list of unique names, and other unknown fields still fail', () => {
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
+  temporaryDirectories.push(repository, userHome)
+  const source = join(userHome, 'mcp-servers.yaml')
+  process.env.KI_MCP_SOURCE = source
+  const read = () =>
+    createBindingSession({ mode: 'audit', repository, userHome, configuration: {} }).subjects[0]?.context() as
+      | BindingRubricContext
+      | undefined
+  const state = (extra: string) => {
+    writeFileSync(source, `mcpServers:\n  - name: ki-stdio\n    clients: [mcporter]\n    command: node\n${extra}`)
+    return read()?.sourceState
+  }
+  expect(state('    rigs: [alpha]\n')).toMatchObject({ kind: 'valid', entries: [{ rigs: ['alpha'] }] })
+  expect(state('    rigs: [alpha, beta]\n')).toMatchObject({ kind: 'valid' })
+  expect(state('')).toMatchObject({ kind: 'valid' })
+  for (const bad of [
+    'rigs: []',
+    'rigs: alpha',
+    'rigs: [alpha, alpha]',
+    'rigs: [""]',
+    'rigs: [1]',
+    'rigs:',
+    'rigs: {alpha: true}'
+  ])
+    expect(state(`    ${bad}\n`)).toMatchObject({ kind: 'invalid', message: expect.stringContaining('invalid rigs') })
+  expect(state('    rig: [alpha]\n')).toMatchObject({
+    kind: 'invalid',
+    message: expect.stringContaining('unsupported field')
+  })
+  writeFileSync(
+    source,
+    'mcpServers:\n  - name: ki-url\n    clients: [mcporter]\n    url: https://example.invalid/mcp\n    transports:\n      mcporter: http\n    rigs: [alpha]\n'
+  )
+  const url = createBindingSession({
+    mode: 'audit',
+    repository,
+    userHome,
+    configuration: {}
+  }).subjects[0]?.context() as BindingRubricContext
+  expect(url.sourceState).toMatchObject({ kind: 'valid' })
+})

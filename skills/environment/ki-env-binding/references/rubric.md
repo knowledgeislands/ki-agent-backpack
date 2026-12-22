@@ -23,7 +23,7 @@ Portable source validity, client targeting, and non-secret mcporter definition e
 
 - **BIND-1 [M] — mcporter agrees with source definitions** — An explicitly selected mcporter target has the complete non-secret definitions for each mcporter-targeted server, including header names, literal header values, URL OAuth markers, and lifecycle; secret-derived header values are checked only for non-empty presence. (standard-cross-surface-binding.md)
   - _Remediation:_ diagnostic — Select an authoritative mcporter config through MCPORTER_CONFIG, then reconcile its full non-secret targeted definitions through the binding workflow.
-- **BIND-2 [M] — Single MCP source is valid** — The resolved canonical source is a physical file with a closed, portable server schema; auth is URL-only and accepts only oauth. (standard-cross-surface-binding.md)
+- **BIND-2 [M] — Single MCP source is valid** — The resolved canonical source is a physical file with a closed, portable server schema; auth is URL-only and accepts only oauth; an optional rigs is a non-empty list of unique rig names. (standard-cross-surface-binding.md)
   - _Remediation:_ diagnostic — Correct the canonical MCP source so every server has one valid transport definition and current, intentional client targets.
 - **BIND-J1 [J] — Client targeting is right for use** — The clients set reflects intended, least-surprising client availability. (standard-cross-surface-binding.md)
   - _Evidence scope:_ Every canonical MCP server and its intended client availability.
