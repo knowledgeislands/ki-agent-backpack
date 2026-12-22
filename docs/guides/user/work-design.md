@@ -2,14 +2,14 @@
 
 Use the `ki-work design` skill to shape a Project or a cross-cutting model before any work record exists. The skill's standard, `references/standard-work-design.md`, owns the stage contracts; this guide explains when and how to start it.
 
-The loop was the `ki-design-loop` skill until 14 October 2026 and the `ki-work-design` skill until 14 November 2026; `/ki-work design` is the current command.
+Start it with `/ki-work design`; the older `ki-design-loop` and `ki-work-design` skills are retired into it.
 
 ## When to use it
 
 Start a design loop when you have a proposal whose shape is still open and a wrong choice would be costly to unwind:
 
 - a new Project, such as Techné;
-- a model several skills or repositories must share, such as the roadmap model of 7 October 2026;
+- a model several skills or repositories must share, such as the roadmap model;
 - a migration across the estate.
 
 Skip it when the work already has a clear goal. Capture that with `ki-work next` and ready it with `ki-work plan`.

@@ -30,8 +30,6 @@ The procedure supplies default lenses for an ad hoc review. It is not a universa
 
 Each item is atomic and answerable yes or no. An item that needs a paragraph to answer is hiding a second item.
 
-Items were derived from recurring review requests across the estate between August and September 2026.
-
 ## Reference structure
 
 The structure of this reference is part of its usability. Preserve this progression when revising it: purpose and boundary, invocation, reusable prompt, method and routing, output contract, broad-to-narrow assessment lenses, review-record lifecycle, and checklist evolution.
