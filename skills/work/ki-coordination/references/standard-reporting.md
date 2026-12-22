@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-10T01:54:37Z
+ki-revised: 2026-12-22T16:45:00Z
 ki-status: in force
 ---
 
@@ -109,7 +109,7 @@ Every reply to the owner takes one of three forms.
 - **Suggestions carry a confidence.** In every reply form and every session, a suggestion is a recommendation carrying a confidence, `high`, `medium` or `low`: a query's options under the [owner report](#42-owner-report), a suggestion in a conversational reply, a plan proposed for agreement and a run report alike.
 
 - **Reply id.** Every reply to the owner, in every form, opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The owner refers to a reply by it, often by voice, as in "about reply 13:27".
-  - The coordinator footer hook checks it in every session, warning without holding the reply back when the id is more than about 5 minutes from the clock.
+  - The coordinator footer hook checks it in every session, holding the reply back once, then warning, when the id is missing or more than 2 minutes from the clock, as [Recording times](standard-coordination.md#483-recording-times) sets.
   - The hook runs only where the host's setup loads it, as outside the Cairn store it may not. A session does not rely on it: in a chat that coordinates a package it checks its own reply id, banner and footer.
   - It is a line of its own, not a heading, and counts as none of the reply's prose.
   - A coordinator form puts it before its heading block, or, where it has none, before its Answer or banner, under [Blocks, parts and layouts](standard-report-forms.md#411-blocks-parts-and-layouts).

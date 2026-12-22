@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T08:44:00Z
+ki-revised: 2026-12-22T16:45:00Z
 ki-status: in force
 ---
 
@@ -169,7 +169,7 @@ Questions converge and never multiply.
 #### 4.2.3 Pacing questions
 
 - **Every question lives in the store first.** It is written in its change document's Open section, as `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule sets, with its tag, Context, Query and Options, before it goes into a chat. Just before it goes, it is rechecked against the decisions and facts as they stand, and the time checked is given; one the check finds overtaken is not asked but struck through there as withdrawn, with its reason and date, under the [re-check](#421-query-re-check).
-- **Where a question stands.** The change document holds every question for the owner. Chat is where they talk it through, one at a time, as open discussion with its context, not as closed choices; away from chat they answer in the Wayfinder's Outbox.
+- **Where a question stands.** The change document holds every question for the owner. Chat is where they talk it through, one at a time, as open discussion with its context, not as closed choices: a question there may come as an option card, its background first in plain chat, and a card always leaves room for the owner's own answer, so the talk stays open. Away from chat they answer in the Wayfinder's Outbox.
 - **A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now.** In chat, ask only such a question. Every other open question stays in its change document, and the owner works through them change by change, bit by bit; a package's questions are never brought to them in bulk or moved onto cards in bulk.
 - **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
 - **Before the owner goes away,** ask enough to run without them for that time: what blocks the work planned for their absence and what keeps it busy through it, most blocking first and paced across replies rather than in one pile. Leave the rest in their change documents.
@@ -181,7 +181,7 @@ Questions converge and never multiply.
 - **The owner's answer counts once, wherever it is given:** on a card, in a reply block, in any chat to any bot or session, or in the Outbox. It settles the question it answers. The one the owner told relays it at once to the one that owns the question, which applies the decision to the work and records the result in its change document in the same turn, and closes or updates the card in that turn too, so nobody asks the owner again.
 - **Once asked, wait.** Once a question or change has gone to the owner, nobody acts on its matter before they answer, however reversible, inside a window or out.
 - **"Needs more thinking" settles it too** and is not asked again; nothing is parked, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
-- **Stamp the answer with the clock time it arrived;** in the same commit point the question's link at its final home, and send one note to the owner of any standing rule it changes.
+- **The answer's time stays in the chat,** where each reply's id lets the owner say which reply they are answering. A change document never carries it, since change records keep no history, only what is true now. In the commit that applies the answer, point the question's link at its final home, and send one note to the owner of any standing rule it changes.
 - **Where an ask could mean two things,** say how you read it in the reply's first line.
 
 [Back to contents](#contents)

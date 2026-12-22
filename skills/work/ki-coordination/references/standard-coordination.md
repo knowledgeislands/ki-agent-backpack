@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T02:45:34Z
+ki-revised: 2026-12-22T16:45:00Z
 ki-status: in force
 ---
 
@@ -210,7 +210,7 @@ The coordinator stays responsive, so the owner never has to remind it to delegat
   - A coordinator removes through a bounded run; a run uses literal absolute paths or leaves removal to the tool that made the thing, under the `ki-delegation` [permission prompts](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#483-permission-prompts) rule.
   - The interactive cause is probable, not proven, until the owner reports a prompt's wording. This grants no bypass of a permission gate.
 - **Owner messages:** a new owner message steers; it is not a stop and moves nothing. Fold it into running and queued work, redirecting, re-queuing or applying a decision as needed, and keep going. Stop or abort a background agent or piece of work only when the owner expressly says so, naming the work. Never mid-way through long work, the coordinator answers promptly.
-- **Feedback order:** class each piece of owner feedback as it lands as a fix, a feature or a cosmetic change, and work fixes first, then features, then cosmetics, unless the owner says otherwise; cosmetics wait for one sweep. Feedback folds into the build already running, with one install per batch, under the `ki-delegation` [check tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape).
+- **Feedback order:** class each piece of owner feedback as it lands as a fix, a feature or a cosmetic change, and work fixes first, then features, then cosmetics, unless the owner says otherwise; cosmetics wait for one sweep. Feedback folds into the build already running, and each change installs as it lands, one install per change and never a batch, under the `ki-delegation` [check tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape) and `ki-engineering`'s [delivery on landing](../../../repository/ki-engineering/references/standard-engineering.md#429-delivery-on-landing).
 - **Cadence:** while work lies with a worker, the coordinator speaks rarely and briefly, so that each message the owner sees carries news:
   - give timed updates of one or two lines when launching work and when an agent finishes, and none while waiting, each timestamped from the clock in that turn, never from recalled labels;
   - raise a blocking query in a single line the moment it arises, not at the next report;
