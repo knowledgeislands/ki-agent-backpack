@@ -81,8 +81,8 @@ title = "SWE-bench official leaderboards"
 url = "https://www.swebench.com/"
 unit = "task-environment"
 independence = "independent"
-reviewed_on = "2026-11-23"
-notes = "The full set has 2,294 real issues; Verified has 500 human-filtered instances and its default view uses one mini-SWE-agent environment. On 2026-10-18 and again on 2026-11-15 the page rendered only its Verified, Multimodal, Multilingual, Lite, and Full tabs and the mini-SWE-agent environment filter, so the instance counts carry from the 2026-10-06 review."
+reviewed_on = "2026-12-22"
+notes = "The full set has 2,294 real issues from 12 Python repositories; Verified has 500 human-filtered instances, Lite 300, Multilingual 300 and Multimodal 480. The default Verified view, Bash Only, runs every model in the same mini-SWE-agent environment. The newest leaderboard entry is dated 2026-02-26."
 
 [evidence.terminal-bench-4]
 id = "terminal-bench-4"
@@ -1020,8 +1020,8 @@ run_cost = "High container, agent, and model cost"
 applicability = "primary"
 lifecycle = "current"
 published_on = "2023-10-10"
-data_as_of = "2026-05-01"
-reviewed_on = "2026-11-15"
+data_as_of = "2026-02-26"
+reviewed_on = "2026-12-22"
 evidence = ["swe-bench-leaderboards"]
 
 [benchmarks.terminal-bench]
@@ -1057,5 +1057,5 @@ applicability = "corroborating"
 lifecycle = "watch"
 published_on = "2023-01-01"
 data_as_of = "2026-06-01"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 evidence = ["helm-maintenance"]

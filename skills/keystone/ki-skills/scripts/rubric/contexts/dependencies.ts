@@ -172,8 +172,8 @@ const stripFences = (markdown: string): string =>
   markdown.replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ' '))
 
 /**
- * Every backticked `ki-*` token in a body that is not a KI front-matter field name, with line
- * number and reliance-cue classification.
+ * Every backticked `ki-*` token in a body that is not a KI front-matter field name or a non-skill
+ * value name, with line number and reliance-cue classification.
  */
 export const skillMentions = (body: string): SkillMention[] => {
   const mentions: SkillMention[] = []

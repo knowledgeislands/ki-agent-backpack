@@ -18,7 +18,7 @@ title = "MCP joins the Agentic AI Foundation"
 url = "https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The MCP project records its transfer to the Linux Foundation's Agentic AI Foundation."
 
 [evidence.mcp-sdk-conformance]
@@ -72,7 +72,7 @@ title = "Agent Client Protocol schema v1.23.0"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.23.0"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project published stable schema release v1.23.0 on 2026-09-18 while retaining wire protocolVersion 1; superseded by v1.24.0 and v1.24.1 on 2026-09-30."
 
 [evidence.acp-schema-v1-24-1]
@@ -81,7 +81,7 @@ title = "Agent Client Protocol schema v1.24.1"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.24.1"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project published schema v1.24.1 on 2026-09-30, superseded by v1.25.0 on 2026-10-09. It follows v1.24.0 from the same day, which added an unstable subagents RFD and schema and request-scoped MCP-over-ACP; v1.24.1 fixes unstable MCP response extensions. The unstable additions are not stable protocol surface."
 
 [evidence.acp-schema-v1-25-0]
@@ -118,7 +118,7 @@ title = "Agent Client Protocol schema v2.0.0 alpha 5"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-alpha.5"
 evidence_class = "governance-release"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project published v2 alpha 5 on 2026-09-18; superseded by alpha 6, alpha 7 (2026-09-30), and alpha 8 (2026-10-09)."
 
 [evidence.acp-schema-v2-alpha-7]
@@ -127,7 +127,7 @@ title = "Agent Client Protocol schema v2.0.0 alpha 7"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-alpha.7"
 evidence_class = "governance-release"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project published v2 alpha 7 as a prerelease on 2026-09-30; superseded by alpha 8 on 2026-10-09. Not a stable wire-protocol replacement."
 
 [evidence.acp-schema-v2-alpha-8]
@@ -136,8 +136,8 @@ title = "Agent Client Protocol schema v2.0.0 alpha 8"
 url = "https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-alpha.8"
 evidence_class = "governance-release"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-15"
-notes = "The official project published v2 alpha 8 as a prerelease on 2026-10-09; superseded by later alphas up to alpha 16 (2026-11-14). It is not a stable wire-protocol replacement for protocolVersion 1."
+reviewed_on = "2026-12-22"
+notes = "The official project published v2 alpha 8 as a prerelease on 2026-10-09; superseded by later alphas and, from 2026-11-20, the v2 beta prereleases. It is not a stable wire-protocol replacement for protocolVersion 1."
 
 [evidence.acp-schema-v2-alpha-16]
 id = "acp-schema-v2-alpha-16"
@@ -208,8 +208,8 @@ title = "Agent Host Protocol specification overview"
 url = "https://microsoft.github.io/agent-host-protocol/specification/overview.html"
 evidence_class = "normative-text"
 source_role = "primary"
-reviewed_on = "2026-11-15"
-notes = "The Microsoft specification defines the host-agent protocol and SemVer protocol negotiation; it defers the current published version to GitHub Releases, where spec v1.1.0 is current on 2026-11-15, and the site also offers a 1.2.0 draft."
+reviewed_on = "2026-12-22"
+notes = "The Microsoft specification defines the host-agent protocol and SemVer protocol negotiation; it defers the current published version to GitHub Releases, where spec v1.1.0 is current on 2026-12-22, and the site also offers a 1.2.0 draft."
 
 [evidence.ahp-release-0-9-0]
 id = "ahp-release-0-9-0"
@@ -217,7 +217,7 @@ title = "Agent Host Protocol specification v0.9.0 release"
 url = "https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv0.9.0"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project released specification v0.9.0 on 2026-08-28; superseded by v1.0.0 on 2026-10-02."
 
 [evidence.ahp-release-1-0-0]
@@ -226,7 +226,7 @@ title = "Agent Host Protocol specification v1.0.0 release"
 url = "https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv1.0.0"
 evidence_class = "governance-release"
 source_role = "primary"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The official project released specification v1.0.0 on 2026-10-02, the first MAJOR 1 release. It adds OAuth token lifetime, chat navigation summaries, changeset catalogues, automation disable conditions, and experimental per-canvas channels, and advertises 1.0.0 and 0.9.0 as compatibility baselines. Superseded by v1.1.0 on 2026-11-12."
 
 [evidence.ahp-release-1-1-0]
@@ -326,8 +326,8 @@ title = "Orca orchestration, first implementation"
 url = "https://github.com/stablyai/orca/pull/1188"
 evidence_class = "reference-implementation"
 source_role = "primary"
-reviewed_on = "2026-11-15"
-notes = "The pull request, merged on 28 April 2026 and first shipped in v1.3.24-rc.2, adds Orca's orchestration: a coordinator dispatching a task graph to Orca workers, with decision gates and worker completion; worker ask and coordinator reply came later."
+reviewed_on = "2026-12-22"
+notes = "The pull request, merged on 28 April 2026 and first shipped in v1.3.24-rc.2, adds Orca's orchestration: a message store with send, check, reply and inbox, a coordinator dispatching a task graph to Orca workers, decision gates and worker completion; the worker ask command came later."
 
 [evidence.orca-orchestration-docs]
 id = "orca-orchestration-docs"
@@ -470,8 +470,8 @@ title = "AI Agent Protocol Community Group draft"
 url = "https://w3c-cg.github.io/ai-agent-protocol/protocol.html"
 evidence_class = "normative-text"
 source_role = "primary"
-reviewed_on = "2026-11-15"
-notes = "The living Community Group draft dated 2025-08-19 proposes an exploratory agent protocol."
+reviewed_on = "2026-12-22"
+notes = "The living Community Group draft proposes an exploratory agent protocol. The group's page still dates the draft report 2025-08-19; the draft gained an Agent Authorization section, with a companion specification, on 2026-12-16."
 
 [evidence.w3c-cg-nonendorsement]
 id = "w3c-cg-nonendorsement"
@@ -488,7 +488,7 @@ title = "AI Agent Protocol draft open sections"
 url = "https://w3c-cg.github.io/ai-agent-protocol/protocol.html"
 evidence_class = "normative-text"
 source_role = "counter-evidence"
-reviewed_on = "2026-11-15"
+reviewed_on = "2026-12-22"
 notes = "The draft contains TODO and continuous-refinement sections and is not a completed formal standard."
 
 [evidence.obscura-reference-implementation]

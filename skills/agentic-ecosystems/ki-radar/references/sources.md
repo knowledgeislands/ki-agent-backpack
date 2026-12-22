@@ -49,7 +49,7 @@ Each row's date is when its sources were last re-fetched; the weekly reviews of 
 | Agent Host Protocol (AHP) | the [specification overview](https://microsoft.github.io/agent-host-protocol/specification/overview.html), [1.0.0 release](https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv1.0.0), and [versioning policy](https://microsoft.github.io/agent-host-protocol/specification/versioning) establish a 1.0 Microsoft protocol (released 2026-10-02) with SemVer compatibility within a MAJOR for Stable channels. The [1.1.0 release](https://github.com/microsoft/agent-host-protocol/releases/tag/spec%2Fv1.1.0) (2026-11-12) is current and a 1.2.0 draft is published; 1.1.0 promotes no channel and adds an experimental TCP channel. Root, Session, Chat, Terminal, Telemetry, and Resource watch are Stable; Canvas, Annotations, Changeset, MCP, TCP, and both Automation channels remain below Stable; unchanged on 2026-11-22. | 2026-11-22 |
 | Agent2Agent Protocol (A2A) | the [latest specification](https://a2a-protocol.org/latest/specification/) and [v1.0.1 release](https://github.com/a2aproject/A2A/releases/tag/v1.0.1) establish the current Linux Foundation protocol release, still the latest on 2026-11-23; the project's [Agentic AI Foundation post](https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/) of 2026-08-27 records its move into the foundation as a Growth Stage project. | 2026-11-23 |
 | AGENTS.md | the [format site](https://agents.md/) describes the unversioned repository instruction format; the [Linux Foundation Agentic AI Foundation announcement](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) records its transfer to foundation governance, which the format site states on 2026-12-02, still with no version or formal specification. | 2026-12-02 |
-| W3C AI Agent Protocol Community Group | the [Community Group page](https://www.w3.org/community/agentprotocol/) identifies the incubating group and its draft report; the [living protocol draft](https://w3c-cg.github.io/ai-agent-protocol/protocol.html) is exploratory Community Group work, not a W3C Recommendation; on 2026-11-22 the newest drafts are still those of 2025-08-19. | 2026-11-22 |
+| W3C AI Agent Protocol Community Group | the [Community Group page](https://www.w3.org/community/agentprotocol/) identifies the incubating group and its draft report; the [living protocol draft](https://w3c-cg.github.io/ai-agent-protocol/protocol.html) is exploratory Community Group work, not a W3C Recommendation; the group page still dates the draft report 2025-08-19, and on 2026-12-16 the living draft gained an Agent Authorization section with a companion specification. | 2026-12-22 |
 
 > [!IMPORTANT]
 > In this ledger, **ACP** means the Agent Client Protocol stewarded by Zed and JetBrains. It does not mean IBM's Agent Communication Protocol or AGNTCY's Agent Connect Protocol.
@@ -188,11 +188,11 @@ Independent benchmark and methodology owners.
 | [Arena-Rank methodology][arena-rank] | Bradley–Terry ranking and uncertainty | 2026-12-02 |
 | [Arena leaderboard policy][arena-policy] | Public model and data policy | 2026-12-02 |
 | [Arena leaderboard changelog][arena-changelog] | Leaderboard method and data changes | 2026-12-02 |
-| [SWE-bench leaderboards][swe-bench] | Current benchmark-family shape | 2026-11-23 |
+| [SWE-bench leaderboards][swe-bench] | Current benchmark-family shape | 2026-12-22 |
 | [Terminal-Bench 4.1][terminal-bench] | Current terminal benchmark | 2026-12-02 |
 | [Harbor core concepts][harbor] | Task-environment evaluation unit | 2026-11-23 |
-| [HELM repository][helm] | Framework and leaderboard scope | 2026-11-23 |
-| [HELM maintenance policy][helm-maintenance] | Maintenance lifecycle | 2026-11-23 |
+| [HELM repository][helm] | Framework and leaderboard scope | 2026-12-22 |
+| [HELM maintenance policy][helm-maintenance] | Maintenance lifecycle | 2026-12-22 |
 
 [Back to contents](#contents)
 
@@ -203,6 +203,8 @@ The latest review of each subject kind, and what it is watching.
 ### 3.1 Agentic subjects
 
 The latest review, on 23 November 2026, re-fetched the sources the 22 November review had left at their 15 November dates, the structural vocabulary and the independent-implementation pages for MCP, ACP, A2A and AGENTS.md, and rechecked the fast-moving releases; the 22 November review had re-fetched every other row. ACP's latest stable schema is still v1.34.1, A2A still v1.0.1 and AHP still spec v1.1.0, no agent host names AHP support, and no stance or movement needs to change. A check on 2 December 2026 brought `agentic-radar.toml`'s root date and the dates of the evidence those reviews re-fetched up to them, leaving at their earlier dates the records no review has re-fetched since, found ACP's latest stable schema now v1.35.0 of 2026-11-23, re-fetched the A2A and AGENTS.md implementation and AGENTS.md format sources, found ADK's A2A guide now marking only Go, Java and Kotlin experimental, and recorded Codex's global file, `AGENTS.override.md` preference and 32 KiB default cap; no stance or movement changed.
+
+A focused check on 22 December 2026 re-fetched the evidence last read on 15 November: the MCP foundation post, the ACP v1.23.0, v1.24.1 and v2 alpha 5, 7 and 8 releases, the AHP specification and its v0.9.0 and v1.0.0 releases, Orca's first orchestration pull request and the W3C Community Group draft. It found the draft's new Agent Authorization section and corrected the Orca and ACP alpha notes. It did not fold in ACP's newer releases, stable v1.36.0 to v1.39.1 and v2 beta 4 to beta 9, which the next monthly review takes up.
 
 **Watching:**
 
@@ -215,6 +217,8 @@ The latest review, on 23 November 2026, re-fetched the sources the 22 November r
 ### 3.2 Model subjects
 
 The latest review, on 23 November 2026, rechecked every tracked source, including the standards, licences and local owner sources, and found no ring, support level, applicability or default that needs to change; the data updates it found are held as proposals under Watching. Provider identities, lifecycles and licences are otherwise unchanged since 22 November, the model-tier tables still match the Claude models overview and the GPT-6 guide, and the Thoughtworks FAQ still names the fourth ring Caution, as the radar's local adaptation of its four rings reads. A check on 2 December 2026 brought `model-radar.toml`'s root and evidence dates up to that review and re-fetched the benchmark sources it had held as proposals: BenchLM now reads BenchAlign v6.0, method bench-align-v6.0-2026-11-19, with data of 2026-11-27; Arena's changelog runs to 2026-11-30 and records the 17 November Alignment Index and 18 November Agent Arena method changes; Terminal-Bench 4.1's newest entries are of 2026-11-18. It also fetched Kimi K3.1 Pro's own repository and licence and added it as a model identity with no route.
+
+A focused check on 22 December 2026 re-fetched the SWE-bench leaderboards and the HELM policy and repository. HELM is unchanged; SWE-bench's newest leaderboard entry is dated 26 February 2026, so its data date moves back to that from 1 May 2026.
 
 **Watching:**
 
