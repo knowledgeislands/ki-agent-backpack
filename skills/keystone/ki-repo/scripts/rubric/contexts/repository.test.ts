@@ -2694,6 +2694,7 @@ supported_runtimes = ["claude-code", "chatgpt-codex"]
       }) as never)
     )
     const audited: string[] = []
+    const levelled: string[] = []
     try {
       // The real inspection: no stub.
       const session = await createRepoSession(options(root, 'conform'))
@@ -2704,7 +2705,11 @@ supported_runtimes = ["claude-code", "chatgpt-codex"]
           const context = (family.selectContext as (context: unknown) => never)(subject.context())
           for (const item of family.items) {
             const outcomes = item.mechanical?.audit?.run(context)
-            for (const outcome of outcomes ?? []) audited.push(`${outcome.status} ${outcome.message}`)
+            for (const outcome of outcomes ?? []) {
+              audited.push(`${outcome.status} ${outcome.message}`)
+              // The runtime refuses a level on any outcome but a VIOLATION, so a held outcome carries none.
+              if ('level' in outcome && outcome.status !== 'VIOLATION') levelled.push(item.code)
+            }
           }
         }
       expect(session.proposal()).toEqual({ writes: [], commands: [] })
@@ -2713,6 +2718,7 @@ supported_runtimes = ["claude-code", "chatgpt-codex"]
     }
     expect(audited.length).toBeGreaterThan(0)
     for (const line of audited) expect(line).toMatch(/^INFO held, not evaluated/u)
+    expect(levelled).toEqual([])
     const inside = paths.filter((path) => path.startsWith(`${root}/`))
     expect(inside.filter((path) => !path.endsWith('/.ki.toml') && !path.endsWith('/.git'))).toEqual([])
   })

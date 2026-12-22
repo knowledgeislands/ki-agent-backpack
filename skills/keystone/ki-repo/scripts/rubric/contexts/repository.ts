@@ -283,12 +283,19 @@ export type RepoRubricContext = {
   hooks: HooksRubricContext
 }
 
+/**
+ * A wholly held repository stands an outcome in for evidence it never read (see `heldRepositoryContext`), so an evidence
+ * list may carry a ready outcome, which passes through unchanged.
+ */
+const isOutcome = (entry: RepoEvidenceFinding | AuditOutcome): entry is AuditOutcome => 'status' in entry
+
 export const auditEvidence = (
-  evidence: readonly RepoEvidenceFinding[],
+  evidence: readonly (RepoEvidenceFinding | AuditOutcome)[],
   defaultLevel: ViolationLevel,
   overrideLevels?: readonly ViolationLevel[]
 ): readonly AuditOutcome[] =>
   evidence.map((finding): AuditOutcome => {
+    if (isOutcome(finding)) return finding
     if (finding.level === 'FAIL' || finding.level === 'WARN') {
       const level = finding.level
       return {
@@ -1042,10 +1049,6 @@ const CONTEXT_FAMILIES: readonly string[] = [
  * The context of a wholly held repository: every outcome is held, not evaluated, and no conform action exists. It is a
  * stand-in for evidence that was never read, so nothing about the held repository is built from its files.
  */
-/** The held outcomes, also shaped as evidence findings, since some families read their context as either. */
-const heldOutcomesAndFindings = (): readonly unknown[] =>
-  heldRepositoryOutcomes().map((outcome) => ({ ...outcome, level: 'INFO' }))
-
 const heldRepositoryContext = (): RepoRubricContext => {
   const group = new Proxy(
     {},
@@ -1053,7 +1056,9 @@ const heldRepositoryContext = (): RepoRubricContext => {
       get: (_target, key) =>
         typeof key === 'string' && /^(?:ensure|request|remove|apply|propose)/u.test(key)
           ? undefined
-          : heldOutcomesAndFindings()
+          : // A plain outcome, never one carrying a level: the runtime rejects a level outside VIOLATION, and
+            // `auditEvidence` passes an outcome through where a family reads its context as evidence.
+            heldRepositoryOutcomes()
     }
   )
   return new Proxy({}, { get: () => group }) as unknown as RepoRubricContext
