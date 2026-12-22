@@ -74,7 +74,7 @@ Refresh only in `ki-agent-backpack`; from an installed copy, stop and redirect t
 ## Composition
 
 - `ki-env-tokenomics-claude` and `ki-env-tokenomics-chatgpt` compose this policy with their own documented runtime evidence, and each says how a snapshot reads its own session logs. They do not share fallback paths or inspect the other runtime.
-- [`ki-agentic-bots`](../../agentic-ecosystems/ki-agentic-bots/SKILL.md) owns the kinds of wake a snapshot counts; [`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md) and `ki-radar` own model choice; the snapshot only measures and routes.
+- [`ki-agentic-bots`](../../agentic-ecosystems/ki-agentic-bots/SKILL.md) owns the kinds of wake a snapshot counts; [`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md) and [`ki-radar`](../../agentic-ecosystems/ki-radar/SKILL.md) own model choice; the snapshot only measures and routes.
 - `ki-repo-mcp` owns MCP-server design; `ki-skills` owns skill descriptions; a runtime adapter owns its instruction, memory, and settings evidence.
 
 ## Notes
